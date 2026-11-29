@@ -116,10 +116,11 @@ export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
 
   const resolvedBookings = tabDataMap?.['bookings']?.items || bookings || [];
   const resolvedNotes = tabDataMap?.['notes']?.items || notes || [];
+  const resolvedTimelineNotes = tabDataMap?.['timelineNotes']?.items || resolvedNotes;
   const resolvedCalls = tabDataMap?.['calls']?.items || calls || [];
 
   const bCount = Math.max(counts?.bookingCount ?? 0, resolvedBookings.length);
-  const nCount = Math.max(counts?.noteCount ?? 0, resolvedNotes.length);
+  const nCount = Math.max(counts?.noteCount ?? 0, tabDataMap?.['notes']?.totalCount ?? 0, resolvedNotes.length);
   const cCount = Math.max(counts?.callCount ?? 0, resolvedCalls.length);
 
   return (
@@ -289,7 +290,7 @@ export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
                       children: (
                         <TimelineViewTab
                           bookings={resolvedBookings}
-                          notes={resolvedNotes}
+                          notes={resolvedTimelineNotes}
                           calls={resolvedCalls}
                           themeMode={themeMode}
                         />

@@ -1,6 +1,13 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { SafeAny, isAdminOrSuperAdminRole } from '@mos-lab/shared';
+import {
+  fetchCampaignTouchpointNotes,
+  fetchCustomerBookingNotes,
+  fetchCustomerCallNotes,
+  fetchLegacyUserNotes,
+  fetchLocaTouchpointNotes,
+} from './customer-notes.helper.js';
 import { createRouteHelpers } from './helpers.js';
 
 export async function repairCustomerNotesIntegrity(tx: SafeAny, customerId: number): Promise<void> {
@@ -251,15 +258,25 @@ export async function registerCustomerNotesRoutes(fastify: FastifyInstance) {
   });
 
   // GET /api/customers/:id/notes
-  // Paginated customer notes endpoint
+  // Paginated customer notes endpoint (unified across user_note, LoCa/Campaign touchpoints, call logs, and booking notes)
   fastify.get('/customers/:id/notes', { preHandler: [requireAuth] }, async (request, reply) => {
     const { id } = request.params as { id: string };
     const customerId = parseInt(id, 10);
-    const { page = '1', limit = '15' } = request.query as { page?: string; limit?: string };
+    const {
+      page = '1',
+      limit = '15',
+      excludeSources = '',
+    } = request.query as { page?: string; limit?: string; excludeSources?: string };
 
     const pageNum = Math.max(1, parseInt(page, 10) || 1);
     const limitNum = Math.max(1, Math.min(100, parseInt(limit, 10) || 15));
     const offset = (pageNum - 1) * limitNum;
+    const excluded = new Set(
+      String(excludeSources || '')
+        .split(',')
+        .map((s) => s.trim())
+        .filter(Boolean)
+    );
 
     if (isNaN(customerId)) {
       return reply.status(400).send({ error: 'Bad Request', message: 'Invalid customer ID' });
@@ -271,162 +288,15 @@ export async function registerCustomerNotesRoutes(fastify: FastifyInstance) {
       // Proactively self-heal any unhealed customer notes
       await repairCustomerNotesIntegrity(fastify.prisma.legacy, customerId);
 
-      const notesSql = `
-        SELECT 
-          un.id,
-          un.order_id as orderId,
-          un.note,
-          un.note_field_key as noteFieldKey,
-          un.is_sticky as isSticky,
-          un.is_issue as isIssue,
-          un.date_created as dateCreated,
-          COALESCE(up.full_name, 'System') as staffName,
-          up.avatar as staffAvatar
-        FROM user_note un
-        LEFT JOIN user_profile up ON un.created_staff_id = up.user_id
-        WHERE un.user_id = ? AND (un.is_disabled = 0 OR un.note_field_key = 'order_note')
-        ORDER BY un.date_created DESC
-      `;
+      const [legacyItems, locaItems, campaignItems, callItems, bookingItems] = await Promise.all([
+        excluded.has('user_note') ? Promise.resolve([]) : fetchLegacyUserNotes(fastify, customerId),
+        excluded.has('loca_touchpoint') ? Promise.resolve([]) : fetchLocaTouchpointNotes(fastify, customerId),
+        excluded.has('campaign_touchpoint') ? Promise.resolve([]) : fetchCampaignTouchpointNotes(fastify, customerId),
+        excluded.has('call_log') ? Promise.resolve([]) : fetchCustomerCallNotes(fastify, customerId),
+        excluded.has('booking_note') ? Promise.resolve([]) : fetchCustomerBookingNotes(fastify, customerId),
+      ]);
 
-      const notesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(notesSql, customerId);
-
-      const legacyItems = notesRaw.map((n) => {
-        let safeIsoDate: string | null = null;
-        if (n.dateCreated) {
-          if (n.dateCreated instanceof Date) {
-            safeIsoDate = isNaN(n.dateCreated.getTime()) ? null : n.dateCreated.toISOString();
-          } else if (typeof n.dateCreated === 'string') {
-            const parsed = new Date(n.dateCreated.replace(' ', 'T'));
-            safeIsoDate = isNaN(parsed.getTime()) ? null : parsed.toISOString();
-          } else {
-            const parsed = new Date(n.dateCreated);
-            safeIsoDate = isNaN(parsed.getTime()) ? null : parsed.toISOString();
-          }
-        }
-        return {
-          id: Number(n.id),
-          orderId: n.orderId ? Number(n.orderId) : null,
-          note: n.note || '',
-          noteFieldKey: n.noteFieldKey || 'note',
-          isSticky: Boolean(n.isSticky),
-          isIssue: Boolean(n.isIssue),
-          dateCreated: safeIsoDate,
-          staffName: n.staffName,
-          staffAvatar: n.staffAvatar || null,
-          source: 'user_note',
-        };
-      });
-
-      // Query LoCa touchpoint notes
-      let locaItems: SafeAny[] = [];
-      try {
-        const locaTouchpoints = await fastify.prisma.crm.crmLocaTouchpoint.findMany({
-          where: {
-            legacyUserId: customerId,
-            note: { not: null },
-          },
-        });
-        locaItems = locaTouchpoints
-          .filter((tp) => tp.note && tp.note.trim() !== '')
-          .map((loca) => {
-            const safeDate = loca.checkedAt
-              ? loca.checkedAt.toISOString()
-              : loca.updatedAt
-                ? loca.updatedAt.toISOString()
-                : loca.createdAt.toISOString();
-
-            let tpLabel = `LoCa ${loca.touchpointKey}`;
-            switch (loca.touchpointKey) {
-              case '24h':
-                tpLabel = 'LoCa 24h';
-                break;
-              case '17':
-                tpLabel = 'LoCa Dặm mi 17d';
-                break;
-              case '19':
-                tpLabel = 'LoCa Dặm mi 19d';
-                break;
-              case '21':
-                tpLabel = 'LoCa Dặm mi 21d';
-                break;
-              case '23':
-                tpLabel = 'LoCa Dặm mi 23d';
-                break;
-              case '25':
-                tpLabel = 'LoCa Dặm mi 25d';
-                break;
-              case '30':
-                tpLabel = 'LoCa Dặm mi 30d';
-                break;
-              case '30plus':
-                tpLabel = 'LoCa >30d';
-                break;
-            }
-
-            return {
-              id: 10000000 + Number(loca.id),
-              note: loca.note || '',
-              noteFieldKey: 'touchpoint_note',
-              isSticky: false,
-              isIssue: false,
-              dateCreated: safeDate,
-              staffName: loca.checkedByStaffName || 'Staff',
-              staffAvatar: null,
-              source: 'loca_touchpoint',
-              touchpointKey: loca.touchpointKey,
-              touchpointLabel: tpLabel,
-              status: loca.status || (loca.isChecked ? 'SUCCESS' : null),
-            };
-          });
-      } catch (locaErr) {
-        fastify.log.warn(locaErr, 'Failed to fetch loca touchpoint notes for customer');
-      }
-
-      // Query Custom Campaign touchpoint notes
-      let campaignItems: SafeAny[] = [];
-      try {
-        const campaignTouchpoints = await fastify.prisma.crm.crmCampaignTouchpointLog.findMany({
-          where: {
-            campaignCustomer: {
-              legacyUserId: customerId,
-            },
-            note: { not: null },
-          },
-          include: {
-            touchpoint: {
-              include: {
-                campaign: { select: { name: true } },
-              },
-            },
-          },
-        });
-        campaignItems = campaignTouchpoints
-          .filter((camp) => camp.note && camp.note.trim() !== '')
-          .map((camp) => {
-            const safeDate = camp.completedAt ? camp.completedAt.toISOString() : new Date().toISOString();
-            const cName = camp.touchpoint?.campaign?.name || 'Chiến dịch';
-            const tpLabel = camp.touchpoint?.label || camp.touchpoint?.key || 'Điểm chạm';
-
-            return {
-              id: 20000000 + Number(camp.id),
-              note: camp.note || '',
-              noteFieldKey: 'touchpoint_note',
-              isSticky: false,
-              isIssue: false,
-              dateCreated: safeDate,
-              staffName: camp.completedByStaffName || 'Staff',
-              staffAvatar: null,
-              source: 'campaign_touchpoint',
-              touchpointKey: camp.touchpoint?.key || null,
-              touchpointLabel: `${cName} - ${tpLabel}`,
-              status: camp.status || (camp.isChecked ? 'SUCCESS' : null),
-            };
-          });
-      } catch (campErr) {
-        fastify.log.warn(campErr, 'Failed to fetch campaign touchpoint notes for customer');
-      }
-
-      const allItems = [...legacyItems, ...locaItems, ...campaignItems].sort((a, b) => {
+      const allItems = [...legacyItems, ...locaItems, ...campaignItems, ...callItems, ...bookingItems].sort((a, b) => {
         const timeA = a.dateCreated ? new Date(a.dateCreated).getTime() : 0;
         const timeB = b.dateCreated ? new Date(b.dateCreated).getTime() : 0;
         return timeB - timeA;

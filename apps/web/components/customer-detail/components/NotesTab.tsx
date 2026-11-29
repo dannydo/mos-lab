@@ -11,6 +11,7 @@ import {
   MessageOutlined,
   CloseCircleOutlined,
   HeartOutlined,
+  CalendarOutlined,
 } from '@ant-design/icons';
 
 interface NotesTabProps {
@@ -41,13 +42,18 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
               items={notes.map((n: SafeAny) => {
                 const isSticky = n.isSticky;
                 const isTouchpoint = n.source === 'loca_touchpoint' || n.source === 'campaign_touchpoint';
+                const isCallLog = n.source === 'call_log';
+                const isBookingNote = n.source === 'booking_note';
+                const canPinNote = !n.source || n.source === 'user_note';
 
                 let formattedDate = 'N/A';
                 if (n.dateCreated) {
                   const d = new Date(n.dateCreated);
-                  const dayPrefixes = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
-                  const dayPrefix = dayPrefixes[d.getDay()];
-                  formattedDate = `${dayPrefix}, ${d.toLocaleString('vi-VN')}`;
+                  if (!isNaN(d.getTime())) {
+                    const dayPrefixes = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
+                    const dayPrefix = dayPrefixes[d.getDay()];
+                    formattedDate = `${dayPrefix}, ${d.toLocaleString('vi-VN')}`;
+                  }
                 }
 
                 let dotIcon = isSticky ? (
@@ -66,7 +72,58 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
                   } else {
                     dotIcon = <PhoneOutlined style={{ color: '#10b981', fontSize: '15px' }} />;
                   }
+                } else if (isCallLog) {
+                  dotIcon = <PhoneOutlined style={{ color: '#10b981', fontSize: '15px' }} />;
+                } else if (isBookingNote) {
+                  dotIcon = <CalendarOutlined style={{ color: '#d97706', fontSize: '15px' }} />;
                 }
+
+                const callLabel =
+                  n.callType === 'CAMPAIGN_BOOKING'
+                    ? 'Cuộc gọi đặt lịch'
+                    : n.callType === 'INBOUND'
+                      ? 'Cuộc gọi đến'
+                      : 'Cuộc gọi đi';
+
+                const cardBackground = isSticky
+                  ? themeMode === 'dark'
+                    ? '#2a1215'
+                    : '#fff1f0'
+                  : isTouchpoint
+                    ? themeMode === 'dark'
+                      ? '#0f172a'
+                      : '#f0f9ff'
+                    : isCallLog
+                      ? themeMode === 'dark'
+                        ? '#0c1f1a'
+                        : '#f0fdf4'
+                      : isBookingNote
+                        ? themeMode === 'dark'
+                          ? '#231b0e'
+                          : '#fffbeb'
+                        : themeMode === 'dark'
+                          ? '#141414'
+                          : '#fafafa';
+
+                const cardBorderColor = isSticky
+                  ? themeMode === 'dark'
+                    ? '#5c1d24'
+                    : '#ffa39e'
+                  : isTouchpoint
+                    ? themeMode === 'dark'
+                      ? '#1e293b'
+                      : '#bae6fd'
+                    : isCallLog
+                      ? themeMode === 'dark'
+                        ? '#134e4a'
+                        : '#bbf7d0'
+                      : isBookingNote
+                        ? themeMode === 'dark'
+                          ? '#78350f'
+                          : '#fde68a'
+                        : themeMode === 'dark'
+                          ? '#303030'
+                          : '#f0f0f0';
 
                 return {
                   key: n.id,
@@ -74,30 +131,8 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
                   children: (
                     <div
                       style={{
-                        background: isSticky
-                          ? themeMode === 'dark'
-                            ? '#2a1215'
-                            : '#fff1f0'
-                          : isTouchpoint
-                            ? themeMode === 'dark'
-                              ? '#0f172a'
-                              : '#f0f9ff'
-                            : themeMode === 'dark'
-                              ? '#141414'
-                              : '#fafafa',
-                        border: `1px solid ${
-                          isSticky
-                            ? themeMode === 'dark'
-                              ? '#5c1d24'
-                              : '#ffa39e'
-                            : isTouchpoint
-                              ? themeMode === 'dark'
-                                ? '#1e293b'
-                                : '#bae6fd'
-                              : themeMode === 'dark'
-                                ? '#303030'
-                                : '#f0f0f0'
-                        }`,
+                        background: cardBackground,
+                        border: `1px solid ${cardBorderColor}`,
                         borderRadius: '8px',
                         padding: '12px 16px',
                         marginBottom: '12px',
@@ -105,7 +140,9 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
                     >
                       <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
                         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
-                          <span style={{ fontSize: '12px', color: '#888', fontWeight: '500' }}>{formattedDate}</span>
+                          <span className="tabular-nums" style={{ fontSize: '12px', color: '#888', fontWeight: '500' }}>
+                            {formattedDate}
+                          </span>
                           {isTouchpoint && n.touchpointLabel && (
                             <Tag
                               color="cyan"
@@ -114,8 +151,24 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
                               {n.touchpointLabel}
                             </Tag>
                           )}
+                          {isCallLog && (
+                            <Tag
+                              color="green"
+                              style={{ margin: 0, borderRadius: '4px', fontSize: '11px', fontWeight: 600 }}
+                            >
+                              {callLabel}
+                            </Tag>
+                          )}
+                          {isBookingNote && (
+                            <Tag
+                              color="gold"
+                              style={{ margin: 0, borderRadius: '4px', fontSize: '11px', fontWeight: 600 }}
+                            >
+                              Ghi chú đặt lịch
+                            </Tag>
+                          )}
                         </div>
-                        {!isTouchpoint && onPinToggle && (
+                        {canPinNote && onPinToggle && (
                           <Tooltip title={isSticky ? 'Bỏ ghim' : 'Ghim ghi chú'}>
                             <Button
                               type="text"
@@ -162,7 +215,7 @@ export const NotesTab: React.FC<NotesTabProps> = React.memo(
                           paddingTop: '4px',
                         }}
                       >
-                        {isTouchpoint ? 'Thực hiện bởi:' : 'Tạo bởi:'} <strong>{n.staffName}</strong>
+                        {isTouchpoint || isCallLog ? 'Thực hiện bởi:' : 'Tạo bởi:'} <strong>{n.staffName}</strong>
                       </div>
                     </div>
                   ),
