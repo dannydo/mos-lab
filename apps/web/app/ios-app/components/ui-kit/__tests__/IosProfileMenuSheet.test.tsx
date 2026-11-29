@@ -3,6 +3,7 @@ import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent } from '@testing-library/react';
 import { IosProfileMenuSheet } from '../IosProfileMenuSheet';
 import { Screen01IncomingBookings } from '../../screens/Screen01IncomingBookings';
+import { ScreenSettingsRoleSwitch } from '../../screens/ScreenSettingsRoleSwitch';
 import { ActiveActorProfile } from '../../../state/useIosAppState';
 import { BookingItem } from '../../../state/mockData';
 
@@ -338,5 +339,80 @@ describe('IosProfileMenuSheet Theme & Mode Switching', () => {
     fireEvent.click(switchBtn);
     expect(screen.getByText('Chọn Chi Nhánh Vận Hành')).toBeInTheDocument();
     expect(screen.getByText('Chi nhánh Estella Place')).toBeInTheDocument();
+  });
+
+  it('provides direct top-right personal settings & simulation trigger in Screen01IncomingBookings (MOS-BUG-274)', () => {
+    const onOpenProfileMenu = vi.fn();
+    const onToggleSimulationMode = vi.fn();
+
+    const { rerender } = render(
+      <Screen01IncomingBookings
+        bookings={[]}
+        bookingSegment="INCOMING"
+        setBookingSegment={vi.fn()}
+        onSelectBooking={vi.fn()}
+        onOpenProfileMenu={onOpenProfileMenu}
+        role="CVL"
+        isSimulationMode={false}
+        actor={defaultActor}
+      />
+    );
+
+    const triggerBtn = screen.getByTestId('ios-open-profile-settings-btn');
+    expect(triggerBtn).toBeInTheDocument();
+    expect(triggerBtn).toHaveAttribute('title', 'Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng');
+    fireEvent.click(triggerBtn);
+    expect(onOpenProfileMenu).toHaveBeenCalledTimes(1);
+
+    rerender(
+      <Screen01IncomingBookings
+        bookings={[]}
+        bookingSegment="INCOMING"
+        setBookingSegment={vi.fn()}
+        onSelectBooking={vi.fn()}
+        onOpenProfileMenu={onOpenProfileMenu}
+        role="CC"
+        isSimulationMode={true}
+        actor={defaultActor}
+      />
+    );
+
+    expect(screen.getByTestId('ios-open-profile-settings-btn')).toHaveAttribute(
+      'title',
+      'Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng (Đang bật)'
+    );
+
+    render(
+      <IosProfileMenuSheet
+        isOpen={true}
+        onClose={vi.fn()}
+        actor={defaultActor}
+        role="CC"
+        isSimulationMode={false}
+        onToggleSimulationMode={onToggleSimulationMode}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Phòng Tập Luyện \(Mô Phỏng\)/i }));
+    expect(onToggleSimulationMode).toHaveBeenCalledTimes(1);
+  });
+
+  it('exposes personal settings & simulation shortcut inside ScreenSettingsRoleSwitch (MOS-BUG-274)', () => {
+    const onOpenPersonalSettings = vi.fn();
+    render(
+      <ScreenSettingsRoleSwitch
+        currentRole="CVL"
+        onRoleChange={vi.fn()}
+        onBack={vi.fn()}
+        isSimulationMode={true}
+        onOpenPersonalSettings={onOpenPersonalSettings}
+      />
+    );
+
+    const personalBtn = screen.getByTestId('ios-settings-open-personal-btn');
+    expect(personalBtn).toBeInTheDocument();
+    expect(personalBtn).toHaveTextContent('ĐANG BẬT');
+    fireEvent.click(personalBtn);
+    expect(onOpenPersonalSettings).toHaveBeenCalledTimes(1);
   });
 });

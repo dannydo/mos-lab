@@ -20,6 +20,7 @@ import { ComboWalletDetailModal } from '../ui-kit/ComboWalletDetailModal';
 import { SegmentCounts } from './incoming/incomingBookingHelpers';
 import { IncomingBookingCard } from './incoming/IncomingBookingCard';
 import { IncomingBookingsModals } from './incoming/IncomingBookingsModals';
+import { IncomingHeaderProfileButton } from './incoming/IncomingHeaderProfileButton';
 import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar, Package, Plus } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import MosAppLauncher from '../../../../components/layout/MosAppLauncher';
@@ -242,50 +243,60 @@ export function Screen01IncomingBookings({
           </div>
         </div>
 
-        {/* Right: Chuyển ngày < Hôm nay > mượt mà */}
-        <div
-          className="flex items-center gap-0.5 px-1 py-0.5 rounded-full border shadow-inner"
-          style={{
-            backgroundColor: 'var(--mos-surface-muted)',
-            borderColor: 'var(--mos-surface-border)',
-          }}
-        >
-          <button
-            onClick={() => onDateOffsetChange?.(dateOffset - 1)}
-            className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--mos-text-muted)' }}
-            title="Xem ngày trước"
+        {/* Right: Chuyển ngày < Hôm nay > + Nút mở Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div
+            className="flex items-center gap-0.5 px-1 py-0.5 rounded-full border shadow-inner"
+            style={{
+              backgroundColor: 'var(--mos-surface-muted)',
+              borderColor: 'var(--mos-surface-border)',
+            }}
           >
-            <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
-
-          <button
-            onClick={() => onDateOffsetChange?.(0)}
-            className="px-2 py-0.5 flex items-center gap-1.5 cursor-pointer active:opacity-75"
-            title={dateOffset !== 0 ? 'Bấm để về lại Hôm nay' : undefined}
-          >
-            <span
-              className="text-[12px] font-black leading-tight"
-              style={{ color: dateOffset === 0 ? 'var(--mos-accent)' : 'var(--mos-text)' }}
-            >
-              {dateLabel}
-            </span>
-            <span
-              className="text-[10px] font-semibold tabular-nums leading-none"
+            <button
+              onClick={() => onDateOffsetChange?.(dateOffset - 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
               style={{ color: 'var(--mos-text-muted)' }}
+              title="Xem ngày trước"
             >
-              {subDateLabel}
-            </span>
-          </button>
+              <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
 
-          <button
-            onClick={() => onDateOffsetChange?.(dateOffset + 1)}
-            className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--mos-text-muted)' }}
-            title="Xem ngày kế tiếp"
-          >
-            <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
+            <button
+              onClick={() => onDateOffsetChange?.(0)}
+              className="px-1.5 sm:px-2 py-0.5 flex items-center gap-1 cursor-pointer active:opacity-75"
+              title={dateOffset !== 0 ? 'Bấm để về lại Hôm nay' : undefined}
+            >
+              <span
+                className="text-[12px] font-black leading-tight"
+                style={{ color: dateOffset === 0 ? 'var(--mos-accent)' : 'var(--mos-text)' }}
+              >
+                {dateLabel}
+              </span>
+              <span
+                className="text-[10px] font-semibold tabular-nums leading-none"
+                style={{ color: 'var(--mos-text-muted)' }}
+              >
+                {subDateLabel}
+              </span>
+            </button>
+
+            <button
+              onClick={() => onDateOffsetChange?.(dateOffset + 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              style={{ color: 'var(--mos-text-muted)' }}
+              title="Xem ngày kế tiếp"
+            >
+              <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          </div>
+
+          <IncomingHeaderProfileButton
+            actor={actor}
+            actorName={actorName}
+            isDark={isDark}
+            isSimulationMode={isSimulationMode}
+            onOpenProfileMenu={onOpenProfileMenu}
+          />
         </div>
       </div>
 

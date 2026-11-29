@@ -18,6 +18,8 @@ import {
   Sparkles,
   Award,
   Building2,
+  FlaskConical,
+  ChevronRight,
 } from 'lucide-react';
 
 interface ScreenSettingsRoleSwitchProps {
@@ -30,6 +32,8 @@ interface ScreenSettingsRoleSwitchProps {
   onSelectBranch?: (storeId: number) => void;
   availableBranches?: IosBranchConfig[];
   isAdmin?: boolean;
+  isSimulationMode?: boolean;
+  onOpenPersonalSettings?: () => void;
 }
 
 export function ScreenSettingsRoleSwitch({
@@ -42,6 +46,8 @@ export function ScreenSettingsRoleSwitch({
   onSelectBranch,
   availableBranches = [],
   isAdmin = false,
+  isSimulationMode = false,
+  onOpenPersonalSettings,
 }: ScreenSettingsRoleSwitchProps) {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
@@ -140,6 +146,48 @@ export function ScreenSettingsRoleSwitch({
       <IosNavigationBar title="Cài Đặt & Chuyển Vai Trò" leftAction={{ label: 'Xong', onClick: onBack }} />
 
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+        {onOpenPersonalSettings && (
+          <div>
+            <h3 className="text-xs font-semibold text-[#8E8E93] uppercase tracking-wider mb-2 px-1">
+              Hồ Sơ, Cài Đặt Cá Nhân & Mô Phỏng
+            </h3>
+            <button
+              type="button"
+              data-testid="ios-settings-open-personal-btn"
+              onClick={onOpenPersonalSettings}
+              className={`w-full p-3.5 rounded-xl border flex items-center justify-between gap-3 text-left transition-colors cursor-pointer shadow-xs ${
+                isSimulationMode
+                  ? isDark
+                    ? 'bg-amber-950/50 border-amber-500/40 hover:bg-amber-950/70'
+                    : 'bg-amber-50 border-amber-300 hover:bg-amber-100'
+                  : isDark
+                    ? 'bg-[#1C1C1E] border-neutral-800 hover:bg-neutral-800/70'
+                    : 'bg-white border-[#E5E5EA] hover:bg-[#F9F9FB]'
+              }`}
+            >
+              <div className="flex items-center gap-3 min-w-0">
+                <div className="w-9 h-9 rounded-lg bg-[#FFB400]/20 text-[#FF9500] flex items-center justify-center shrink-0">
+                  <FlaskConical className="w-5 h-5 stroke-[2]" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-bold text-[var(--mos-text)] flex items-center gap-1.5 flex-wrap">
+                    <span>Cài Đặt Cá Nhân & Phòng Tập Luyện (Mô Phỏng)</span>
+                    {isSimulationMode && (
+                      <span className="text-[9.5px] font-black px-1.5 py-0.5 rounded-full bg-amber-400 text-black leading-none">
+                        ĐANG BẬT
+                      </span>
+                    )}
+                  </div>
+                  <div className="text-[11px] text-[#8E8E93] mt-0.5 leading-snug">
+                    Đổi giao diện Sáng/Tối, cỡ chữ cá nhân, ảnh đại diện & bật/tắt Chế độ mô phỏng
+                  </div>
+                </div>
+              </div>
+              <ChevronRight className="w-4 h-4 text-[#8E8E93] shrink-0" />
+            </button>
+          </div>
+        )}
+
         {/* Role Switcher Section */}
         <div>
           <h3 className="text-xs font-semibold text-[#8E8E93] uppercase tracking-wider mb-2 px-1">
