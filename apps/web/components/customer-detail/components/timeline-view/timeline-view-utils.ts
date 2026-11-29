@@ -199,6 +199,7 @@ export function buildProcessedTimelineGroups(params: {
 
   // 3. Add CC notes (order_note)
   notes.forEach((n: SafeAny) => {
+    if (n.source === 'call_log' || n.source === 'booking_note') return;
     if (n.noteFieldKey !== 'order_note') return;
 
     let targetBookingId = n.orderId && groupsMap.has(String(n.orderId)) ? String(n.orderId) : null;
@@ -224,8 +225,9 @@ export function buildProcessedTimelineGroups(params: {
     appendNoteToGroupMap(groupsMap, targetBookingId, item);
   });
 
-  // 4. Add CS notes (general + call logs)
+  // 4. Add CS notes (general + touchpoints)
   notes.forEach((n: SafeAny) => {
+    if (n.source === 'call_log' || n.source === 'booking_note') return;
     if (n.noteFieldKey === 'order_note') return;
 
     let targetBookingId = n.orderId && groupsMap.has(String(n.orderId)) ? String(n.orderId) : null;

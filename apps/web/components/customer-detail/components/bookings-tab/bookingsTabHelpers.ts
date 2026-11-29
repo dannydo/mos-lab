@@ -95,6 +95,7 @@ export function buildNotesByBookingMap(notes?: SafeAny[], bookings?: SafeAny[]):
   }
 
   notes.forEach((n: SafeAny) => {
+    if (n.source === 'call_log' || n.source === 'booking_note') return;
     let targetBookingId: string | null = n.orderId ? String(n.orderId) : null;
 
     if (!targetBookingId) {

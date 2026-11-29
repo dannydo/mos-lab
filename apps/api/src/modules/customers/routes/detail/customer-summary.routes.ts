@@ -103,6 +103,10 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
         gemBalanceRow,
         bookingCountResult,
         noteCountResult,
+        bookingNoteCountResult,
+        locaNoteCount,
+        campaignNoteCount,
+        callNoteCount,
         callCount,
         timelineCount,
         referrerRow,
@@ -145,6 +149,30 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
           `SELECT COUNT(*) as cnt FROM user_note WHERE user_id = ? AND (is_disabled = 0 OR note_field_key = 'order_note')`,
           customerId
         ),
+        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          `SELECT COUNT(*) as cnt FROM \`order\` WHERE user_id = ? AND booking_note IS NOT NULL AND TRIM(booking_note) != ''`,
+          customerId
+        ),
+        fastify.prisma.crm?.crmLocaTouchpoint?.count
+          ? fastify.prisma.crm.crmLocaTouchpoint
+              .count({ where: { legacyUserId: customerId, AND: [{ note: { not: null } }, { note: { not: '' } }] } })
+              .catch(() => 0)
+          : Promise.resolve(0),
+        fastify.prisma.crm?.crmCampaignTouchpointLog?.count
+          ? fastify.prisma.crm.crmCampaignTouchpointLog
+              .count({
+                where: {
+                  campaignCustomer: { legacyUserId: customerId },
+                  AND: [{ note: { not: null } }, { note: { not: '' } }],
+                },
+              })
+              .catch(() => 0)
+          : Promise.resolve(0),
+        fastify.prisma.crm?.crmCallLog?.count
+          ? fastify.prisma.crm.crmCallLog
+              .count({ where: { legacyUserId: customerId, AND: [{ note: { not: null } }, { note: { not: '' } }] } })
+              .catch(() => 0)
+          : Promise.resolve(0),
         fastify.prisma.crm.crmCallLog.count({ where: { legacyUserId: customerId } }),
         fastify.prisma.crm.crmAllocationLedgerEvent.count({ where: { legacyUserId: customerId } }),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
@@ -249,7 +277,12 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
       );
 
       const bookingCount = Number(bookingCountResult[0]?.cnt || 0);
-      const noteCount = Number(noteCountResult[0]?.cnt || 0);
+      const noteCount =
+        Number(noteCountResult[0]?.cnt || 0) +
+        Number(bookingNoteCountResult[0]?.cnt || 0) +
+        Number(locaNoteCount || 0) +
+        Number(campaignNoteCount || 0) +
+        Number(callNoteCount || 0);
 
       let duplicateNotice: {
         originalCustomerId: number;

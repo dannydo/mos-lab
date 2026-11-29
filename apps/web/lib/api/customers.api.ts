@@ -297,7 +297,7 @@ export const customersApi = {
     },
     getNotes: async (
       id: number,
-      params?: { page?: number; limit?: number }
+      params?: { page?: number; limit?: number; excludeSources?: string }
     ): Promise<{ items: SafeAny[]; totalCount: number; hasMore: boolean }> => {
       const response = await api.get(`/customers/${id}/notes`, { params });
       return response.data;

@@ -120,6 +120,12 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
           res = await apiClient.customers.getBookings(customerId, { page: pageNum, limit: 15 });
         } else if (tabKey === 'notes') {
           res = await apiClient.customers.getNotes(customerId, { page: pageNum, limit: 15 });
+        } else if (tabKey === 'timelineNotes') {
+          res = await apiClient.customers.getNotes(customerId, {
+            page: pageNum,
+            limit: 50,
+            excludeSources: 'call_log,booking_note',
+          });
         } else if (tabKey === 'calls') {
           res = await apiClient.customers.getCalls(customerId, { page: pageNum, limit: 15 });
         } else {
@@ -167,7 +173,9 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
   }, [fetchDetails, fetchTabData, optionsRef]);
 
   const refreshAllDetails = useCallback(async () => {
-    const loadedTabs = Object.keys(tabDataMapRef.current).filter((key) => ['bookings', 'notes', 'calls'].includes(key));
+    const loadedTabs = Object.keys(tabDataMapRef.current).filter((key) =>
+      ['bookings', 'notes', 'calls', 'timelineNotes'].includes(key)
+    );
     await Promise.all([fetchDetails(), ...loadedTabs.map((key) => fetchTabData(key, 1, false, true))]);
     optionsRef.current?.onUpdate?.();
   }, [fetchDetails, fetchTabData, optionsRef]);
@@ -195,7 +203,11 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     (key: string) => {
       setActiveTab(key);
       if (key === 'timeline') {
-        void Promise.all([fetchTabData('notes', 1, false), fetchTabData('calls', 1, false)]);
+        void Promise.all([
+          fetchTabData('timelineNotes', 1, false),
+          fetchTabData('notes', 1, false),
+          fetchTabData('calls', 1, false),
+        ]);
         return;
       }
       void fetchTabData(key, 1, false);
