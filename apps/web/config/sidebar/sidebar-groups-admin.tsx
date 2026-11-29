@@ -267,6 +267,12 @@ export function buildAdminAndReportSidebarGroups(params: {
       icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
       path: '/dashboard/finance/cash-flow',
     });
+    financeItems.push({
+      key: 'finance-cash-float',
+      label: 'Quỹ tiền mặt & Nộp quỹ',
+      icon: <AppIcon icon={WalletCards} size="sm" className="text-amber-500" />,
+      path: '/dashboard/finance/cash-float',
+    });
   }
 
   const financeGroup: SidebarGroupConfig | null =

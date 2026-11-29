@@ -66,6 +66,7 @@ export interface BuildLegacyPaymentPayloadInput {
   underComboPromotion?: IosPromotionOption | null;
   billing?: SafeAny;
   settlementActorTier?: string | null;
+  hasActiveCashFloatWallet?: boolean;
   catalog: LegacyOrderCatalogSnapshot;
 }
 
@@ -115,7 +116,8 @@ export function shouldAutoCompleteLegacyOrder(
   paymentMethod: string,
   grandTotal: number,
   actorTierOrRole?: string | null,
-  paymentBreakdown?: Partial<IosPaymentBreakdown> | null
+  paymentBreakdown?: Partial<IosPaymentBreakdown> | null,
+  hasActiveCashFloatWallet?: boolean
 ): boolean {
   if (Math.round(Number(grandTotal || 0)) <= 0) {
     return true;
@@ -124,7 +126,7 @@ export function shouldAutoCompleteLegacyOrder(
   if (normalized.isPureVietqrOrZero) {
     return true;
   }
-  return canDirectlySettleCounterPayment(actorTierOrRole);
+  return canDirectlySettleCounterPayment(actorTierOrRole, { hasActiveCashFloatWallet });
 }
 
 /**
@@ -152,6 +154,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     serviceName = '',
     billing = {},
     settlementActorTier,
+    hasActiveCashFloatWallet,
     catalog,
   } = input;
 
@@ -385,7 +388,8 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     paymentMethod,
     grandTotal,
     settlementActorTier,
-    normalizedPayment.breakdown
+    normalizedPayment.breakdown,
+    hasActiveCashFloatWallet
   );
 
   const bankTransferRef =

@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useMemo, useEffect } from 'react';
-import type { IosBookingListResponse, IosCustomerHistoryTab } from '@mos-lab/shared';
+import type { ActorCashFloatSummaryDto, IosBookingListResponse, IosCustomerHistoryTab } from '@mos-lab/shared';
 import { canDirectlySettleCounterPayment, canSwitchIosBranch } from '@mos-lab/shared';
 import { PendingCounterSettlementBanner } from './incoming/PendingCounterSettlementBanner';
+import { IosCashFloatBanner } from '../cash-float/IosCashFloatBanner';
+import { IosCashFloatSheet } from '../cash-float/IosCashFloatSheet';
 import { BookingItem, resolveCustomerBookingTab, sortDoneBookingsWithCheckoutFirst } from '../../state/mockData';
 import {
   ActiveActorProfile,
@@ -55,6 +57,7 @@ interface Screen01IncomingBookingsProps {
   userRole?: string | null;
   teamCodes?: readonly string[] | null;
   trainingMentorshipMeta?: IosBookingListResponse['trainingMentorshipMeta'] | null;
+  actorCashFloat?: ActorCashFloatSummaryDto | null;
 }
 
 export function Screen01IncomingBookings({
@@ -86,9 +89,11 @@ export function Screen01IncomingBookings({
   userRole,
   teamCodes,
   trainingMentorshipMeta,
+  actorCashFloat,
 }: Screen01IncomingBookingsProps) {
   // Modal chọn chi nhánh cho Admin
   const [isBranchSheetOpen, setIsBranchSheetOpen] = useState(false);
+  const [isCashFloatOpen, setIsCashFloatOpen] = useState(false);
 
   // Invariant (UI-010): Chỉ Admin thực sự (và không ở vai trò CV/CVL/CVLL) mới được đổi chi nhánh
   const canSwitchBranch = canSwitchIosBranch({ isAdmin, iosRole: role });
@@ -408,11 +413,17 @@ export function Screen01IncomingBookings({
         </div>
       </div>
 
+      <div className="px-3 pt-1.5">
+        <IosCashFloatBanner summary={actorCashFloat} isDark={isDark} onOpenSheet={() => setIsCashFloatOpen(true)} />
+      </div>
+
       <PendingCounterSettlementBanner
         bookings={bookings}
         bookingSegment={bookingSegment}
         isDark={isDark}
-        canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier || (isAdmin ? 'ADMIN' : role))}
+        canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier || (isAdmin ? 'ADMIN' : role), {
+          hasActiveCashFloatWallet: actorCashFloat?.status === 'ACTIVE',
+        })}
         onSelectDoneTab={() => setBookingSegment('DONE')}
         onSelectBooking={onSelectBooking}
       />
@@ -540,6 +551,13 @@ export function Screen01IncomingBookings({
           availableBranches={availableBranches}
         />
       )}
+      <IosCashFloatSheet
+        isOpen={isCashFloatOpen}
+        isDark={isDark}
+        initialSummary={actorCashFloat}
+        onClose={() => setIsCashFloatOpen(false)}
+        onUpdated={() => onRefreshDb?.()}
+      />
     </div>
   );
 }

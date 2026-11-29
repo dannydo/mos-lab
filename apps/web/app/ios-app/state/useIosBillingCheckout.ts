@@ -74,6 +74,7 @@ export interface UseIosBillingCheckoutParams {
   isSimulationMode?: boolean;
   onSimulationAttemptSaved?: (bookingId: number, attempt: IosSimulationAttemptSummary | undefined) => void;
   actor: ActiveActorProfile;
+  hasActiveCashFloatWallet?: boolean;
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   /** Referral đang pending — sẽ được inject vào COMPLETE_ORDER để backend trao 100 KC */
   pendingReferral?: { referrerUserId: number; referrerName: string } | null;
@@ -92,6 +93,7 @@ export function useIosBillingCheckout({
   isSimulationMode = false,
   onSimulationAttemptSaved,
   actor,
+  hasActiveCashFloatWallet = false,
   cvPlusRules,
   pendingReferral,
   onReferralGranted,
@@ -242,6 +244,7 @@ export function useIosBillingCheckout({
           promotionSelection,
           actor,
           completedAt,
+          hasActiveCashFloatWallet,
         });
         calculatedBilling = result.calculatedBilling;
         promoActionSnapshot = result.promoActionSnapshot;
@@ -324,7 +327,14 @@ export function useIosBillingCheckout({
       let calculatedBilling: any = null;
 
       updateActiveBooking((prev) => {
-        const nextBilling = buildRecordedTipBillingSnapshot(prev, tipAmount, actor.tier, completedAt, actor);
+        const nextBilling = buildRecordedTipBillingSnapshot(
+          prev,
+          tipAmount,
+          actor.tier,
+          completedAt,
+          actor,
+          hasActiveCashFloatWallet
+        );
         calculatedBilling = nextBilling;
 
         return {

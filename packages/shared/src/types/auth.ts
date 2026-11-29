@@ -148,14 +148,25 @@ export function isCcRole(role?: string | null): boolean {
 /**
  * Roles / operational tiers authorized to collect Cash or POS and immediately finalize
  * an `/ios-app` checkout to `Completed` without waiting for Legacy Cashier settlement.
- * Tech tiers (`CVL`, `CVLL`, `CV`) collecting Cash/POS > 0đ still stop at `PENDING_COUNTER_SETTLEMENT`.
+ * Tech tiers (`CVL`, `CVLL`, `CV`) collecting Cash/POS > 0đ stop at `PENDING_COUNTER_SETTLEMENT`
+ * UNLESS they hold an `ACTIVE` Personal Cash Float wallet (`hasActiveCashFloatWallet: true`).
  */
-export function canDirectlySettleCounterPayment(roleOrTier?: string | null): boolean {
+export function canDirectlySettleCounterPayment(
+  roleOrTier?: string | null,
+  options?: { hasActiveCashFloatWallet?: boolean }
+): boolean {
   const raw = String(roleOrTier || '').trim();
   if (!raw) return false;
   if (isCcRole(raw) || isAdminOrSuperAdminRole(raw)) return true;
   const lower = raw.toLowerCase();
-  return lower === 'cashier' || lower === 'reception';
+  if (lower === 'cashier' || lower === 'reception') return true;
+  if (
+    options?.hasActiveCashFloatWallet &&
+    (lower === 'cvl' || lower === 'cvll' || lower === 'cv_plus' || lower === 'cv_plus_plus')
+  ) {
+    return true;
+  }
+  return false;
 }
 
 /**

@@ -1,9 +1,12 @@
 'use client';
 
-import React, { useMemo } from 'react';
+import React, { useMemo, useState } from 'react';
+import type { ActorCashFloatSummaryDto } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { CvFeather1Badge, CvFeather2Badge } from '../ui-kit/CvFeatherLabels';
+import { IosCashFloatBanner } from '../cash-float/IosCashFloatBanner';
+import { IosCashFloatSheet } from '../cash-float/IosCashFloatSheet';
 import { BookingItem } from '../../state/mockData';
 import { ActiveActorProfile, StaffMonthlyStats } from '../../state/useIosAppState';
 import { calculateActorTipBreakdown } from '../../state/useIosBillingCheckout';
@@ -12,22 +15,27 @@ import { Award, Clock, HeartHandshake, Sparkles, TrendingUp } from 'lucide-react
 interface ScreenCvPaystubProps {
   actor?: ActiveActorProfile;
   staffStats?: (Partial<StaffMonthlyStats> & Record<string, any>) | null;
+  actorCashFloat?: ActorCashFloatSummaryDto | null;
   bookings?: BookingItem[];
   isDemoMode?: boolean;
   onBack?: () => void;
   onOpenSettings?: () => void;
+  onRefreshDb?: () => void;
 }
 
 export function ScreenCvPaystub({
   actor,
   staffStats,
+  actorCashFloat,
   bookings = [],
   isDemoMode = false,
   onBack,
   onOpenSettings,
+  onRefreshDb,
 }: ScreenCvPaystubProps) {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
+  const [isCashFloatOpen, setIsCashFloatOpen] = useState(false);
 
   const now = new Date();
   const currentMonthLabel = `Tháng ${String(now.getMonth() + 1).padStart(2, '0')}/${now.getFullYear()}`;
@@ -171,6 +179,7 @@ export function ScreenCvPaystub({
       />
 
       <div className="flex-1 overflow-y-auto px-4 py-3 space-y-4">
+        <IosCashFloatBanner summary={actorCashFloat} isDark={isDark} onOpenSheet={() => setIsCashFloatOpen(true)} />
         {/* Main Earnings Card */}
         <div className="bg-gradient-to-br from-[#1C1C1E] via-[#2A2A2E] to-[#1C1C1E] rounded-2xl p-5 text-white shadow-md relative overflow-hidden border border-neutral-800">
           <div className="absolute top-0 right-0 w-32 h-32 bg-[#FF9500]/10 rounded-full blur-2xl"></div>
@@ -290,6 +299,14 @@ export function ScreenCvPaystub({
           </div>
         </div>
       </div>
+
+      <IosCashFloatSheet
+        isOpen={isCashFloatOpen}
+        isDark={isDark}
+        initialSummary={actorCashFloat}
+        onClose={() => setIsCashFloatOpen(false)}
+        onUpdated={() => onRefreshDb?.()}
+      />
     </div>
   );
 }

@@ -144,6 +144,7 @@ function IosAppInner() {
       userRole={state.loggedInUser?.role}
       teamCodes={state.loggedInUser?.teamCodes}
       trainingMentorshipMeta={state.trainingMentorshipMeta}
+      actorCashFloat={state.actorCashFloat}
       onOpenCreateBooking={!state.isReadOnlyMentorView ? () => state.setIsCreateBookingOpen(true) : undefined}
     />
   );
@@ -204,8 +205,10 @@ function IosAppInner() {
         <ScreenCvPaystub
           actor={state.actor}
           staffStats={state.staffStats}
+          actorCashFloat={state.actorCashFloat}
           bookings={state.bookings}
           isDemoMode={isDemoMode}
+          onRefreshDb={() => state.refreshDb()}
           onBack={() => {
             state.setActiveTab('booking');
             state.setCurrentStep(IOS_STEPS.INCOMING);
@@ -381,6 +384,7 @@ function IosAppInner() {
           <Screen12CheckoutBilling
             booking={currentBooking}
             actor={state.actor}
+            hasActiveCashFloatWallet={state.actorCashFloat?.status === 'ACTIVE'}
             cvPlusRules={state.staffStats?.cvPlusRules}
             onBack={() => {
               if (isDoneBookingPendingCheckout(currentBooking)) {

@@ -415,7 +415,8 @@ export function buildRecordedTipBillingSnapshot(
   tipAmount: number,
   actorTier?: string,
   completedAt: string = new Date().toISOString(),
-  actor?: Partial<IosActiveActorProfile> | null
+  actor?: Partial<IosActiveActorProfile> | null,
+  hasActiveCashFloatWallet?: boolean
 ) {
   const tipBreakdown = calculateActorTipBreakdown(
     prev,
@@ -454,7 +455,7 @@ export function buildRecordedTipBillingSnapshot(
   const grandTotal = Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount);
   const method = prev.billing?.paymentMethod || 'VIETQR';
   const optimisticSettlement: IosSettlementStatus =
-    grandTotal <= 0 || method === 'VIETQR' || canDirectlySettleCounterPayment(actorTier)
+    grandTotal <= 0 || method === 'VIETQR' || canDirectlySettleCounterPayment(actorTier, { hasActiveCashFloatWallet })
       ? 'SETTLED_COMPLETED'
       : 'PENDING_COUNTER_SETTLEMENT';
 

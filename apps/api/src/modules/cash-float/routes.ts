@@ -1,0 +1,397 @@
+import crypto from 'node:crypto';
+import fs from 'node:fs/promises';
+import path from 'node:path';
+import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
+import {
+  canAccessIosConsultationApp,
+  isAdminOrSuperAdminRole,
+  type BankTransferWebhookPayload,
+  type StaffCashFloatOverviewDto,
+  type StaffCashFloatSettingsDto,
+} from '@mos-lab/shared';
+import { requireAuth, requireRole, type JwtUserPayload } from '../../middlewares/auth.js';
+import {
+  ensureStoreChangeSafeAccounts,
+  getCashFloatSettings,
+  updateCashFloatSettings,
+  updateStoreChangeSafeBalance,
+} from './cash-float-config.service.js';
+import { listPosSlipAuditItems } from './cash-float-pos-audit.service.js';
+import { runDailyCutoffSweeps, runOverdueEscalations, runSweepReminders } from './cash-float-scheduler.service.js';
+import {
+  createOrRefreshSweepRequest,
+  getCashFloatProofDir,
+  processBankTransferWebhook,
+  rejectSweepRequest,
+  settleSweepRequest,
+  submitSweepProofImage,
+} from './cash-float-sweep.service.js';
+import {
+  acceptStaffCashFloat,
+  closeAndReturnStaffWallet,
+  getActorCashFloatSummary,
+  issueStaffCashWallet,
+  mapLedgerRow,
+  mapSweepRow,
+  mapWalletRow,
+  recordWalletAuditAdjustment,
+} from './cash-float-wallet.service.js';
+
+function verifyWebhookSecret(request: FastifyRequest): boolean {
+  const configured = String(process.env.STAFF_CASH_WEBHOOK_SECRET || '').trim();
+  if (!configured) return false;
+  const headerAuth = String(request.headers.authorization || '').trim();
+  const bearerToken = headerAuth.toLowerCase().startsWith('bearer ') ? headerAuth.slice(7).trim() : '';
+  const apiKeyHeader = String(request.headers['x-webhook-secret'] || request.headers['x-api-key'] || '').trim();
+  const incoming = apiKeyHeader || bearerToken;
+  if (!incoming) return false;
+  const a = Buffer.from(configured, 'utf8');
+  const b = Buffer.from(incoming, 'utf8');
+  return a.length === b.length && crypto.timingSafeEqual(a, b);
+}
+
+function handleRouteError(reply: FastifyReply, err: unknown) {
+  const statusCode = Number((err as { statusCode?: number })?.statusCode || 500);
+  const message = err instanceof Error ? err.message : 'Lỗi xử lý quỹ tiền mặt.';
+  return reply.status(statusCode).send({ success: false, error: message });
+}
+
+export async function cashFloatRoutes(fastify: FastifyInstance) {
+  // ── 1. Self-service endpoints for CC / CVL / CVLL on /ios-app ───────────
+  fastify.get('/cash-float/my/wallet', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!canAccessIosConsultationApp(user.role)) {
+      return reply.status(403).send({ success: false, error: 'Chỉ CC / CVL / CVLL / Admin được xem Ví Quỹ.' });
+    }
+    const summary = await getActorCashFloatSummary(fastify.prisma.crm, { staffId: user.id });
+    const wallet = summary.walletId
+      ? await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { id: summary.walletId } })
+      : null;
+    const ledgers = wallet
+      ? await fastify.prisma.crm.crmStaffCashLedger.findMany({
+          where: { walletId: wallet.id },
+          orderBy: { id: 'desc' },
+          take: 30,
+        })
+      : [];
+    const sweeps = wallet
+      ? await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+          where: { walletId: wallet.id },
+          orderBy: { id: 'desc' },
+          take: 15,
+        })
+      : [];
+    return {
+      success: true,
+      summary,
+      wallet: wallet ? mapWalletRow(wallet) : null,
+      ledgers: ledgers.map(mapLedgerRow),
+      sweeps: sweeps.map(mapSweepRow),
+    };
+  });
+
+  fastify.post('/cash-float/my/accept', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!canAccessIosConsultationApp(user.role)) {
+      return reply.status(403).send({ success: false, error: 'Không có quyền xác nhận ví quỹ.' });
+    }
+    try {
+      const wallet = await acceptStaffCashFloat(fastify, user.id, request.ip || 'unknown');
+      return { success: true, wallet };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.post('/cash-float/my/sweeps', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!canAccessIosConsultationApp(user.role)) {
+      return reply.status(403).send({ success: false, error: 'Không có quyền tạo lệnh nộp quỹ.' });
+    }
+    try {
+      const wallet = await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { staffId: user.id } });
+      if (!wallet) {
+        return reply.status(404).send({ success: false, error: 'Bạn chưa được cấp ví quỹ tiền mặt.' });
+      }
+      const sweep = await createOrRefreshSweepRequest(fastify, wallet.id, 'EARLY_VOLUNTARY');
+      return { success: true, sweep };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.post('/cash-float/my/sweeps/:id/proof', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const { id } = request.params as { id: string };
+    const body = request.body as { imageBase64?: string; submittedAmount?: number };
+    try {
+      const sweep = await submitSweepProofImage(fastify, {
+        sweepId: Number(id),
+        staffId: user.id,
+        imageBase64: String(body?.imageBase64 || ''),
+        submittedAmount: body?.submittedAmount,
+      });
+      return { success: true, sweep };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.get('/cash-float/proof/:filename', { preHandler: [requireAuth] }, async (request, reply) => {
+    const { filename } = request.params as { filename: string };
+    if (!filename || filename.includes('..') || filename.includes('/') || filename.includes('\\')) {
+      return reply.status(400).send({ error: 'Invalid filename' });
+    }
+    try {
+      const fileBuffer = await fs.readFile(path.join(getCashFloatProofDir(), filename));
+      const ext = path.extname(filename).toLowerCase().replace('.', '');
+      const contentType = ext === 'png' ? 'image/png' : ext === 'webp' ? 'image/webp' : 'image/jpeg';
+      return reply.header('Content-Type', contentType).send(fileBuffer);
+    } catch {
+      return reply.status(404).send({ error: 'Not found' });
+    }
+  });
+
+  // ── 2. External Bank Transfer Webhook (SePay / Casso compatible) ────────
+  fastify.post('/cash-float/webhooks/bank-transfer', async (request, reply) => {
+    if (!verifyWebhookSecret(request)) {
+      return reply.status(401).send({ success: false, error: 'Unauthorized webhook secret' });
+    }
+    try {
+      const result = await processBankTransferWebhook(fastify, (request.body || {}) as BankTransferWebhookPayload);
+      return { success: true, ...result };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  // ── 3. Admin / Finance Management Endpoints (Zero-Trust Admin-Only) ──────
+  const adminOnly = [requireAuth, requireRole('admin')];
+
+  fastify.get('/cash-float/admin/overview', { preHandler: adminOnly }, async () => {
+    const [wallets, openSweeps, safes] = await Promise.all([
+      fastify.prisma.crm.crmStaffCashWallet.findMany(),
+      fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+        where: { status: { in: ['PENDING', 'AI_VERIFIED', 'NEEDS_REVIEW', 'REJECTED', 'OVERDUE'] } },
+      }),
+      ensureStoreChangeSafeAccounts(fastify),
+    ]);
+
+    const activeWallets = wallets.filter((w) => w.status === 'ACTIVE');
+    const overview: StaffCashFloatOverviewDto = {
+      totalIssuedFloatVnd: activeWallets.reduce((s, w) => s + w.baseFloatAmount, 0),
+      totalCashHeldVnd: activeWallets.reduce((s, w) => s + w.currentBalance, 0),
+      totalExcessPendingVnd: activeWallets.reduce((s, w) => s + Math.max(0, w.currentBalance - w.baseFloatAmount), 0),
+      activeWalletCount: activeWallets.length,
+      pendingAcceptanceCount: wallets.filter((w) => w.status === 'PENDING_ACCEPTANCE').length,
+      openSweepCount: openSweeps.length,
+      aiVerifiedQueueCount: openSweeps.filter((s) => s.status === 'AI_VERIFIED').length,
+      overdueSweepCount: openSweeps.filter((s) => s.status === 'OVERDUE').length,
+      storeSafesCount: safes.length,
+      totalStoreSafeBalanceVnd: safes.reduce((s, a) => s + Number(a.currentBalance || 0), 0),
+    };
+    return { success: true, overview };
+  });
+
+  fastify.get('/cash-float/admin/wallets', { preHandler: adminOnly }, async () => {
+    const [wallets, eligibleStaff] = await Promise.all([
+      fastify.prisma.crm.crmStaffCashWallet.findMany({ orderBy: [{ status: 'asc' }, { id: 'desc' }] }),
+      fastify.prisma.crm.crmStaff.findMany({
+        where: {
+          isActive: true,
+          role: { in: ['cc', 'cv_plus', 'cv_plus_plus', 'consultant', 'admin', 'super_admin'] },
+        },
+        select: { id: true, displayName: true, role: true, legacyStaffId: true, staffCode: true },
+        orderBy: { displayName: 'asc' },
+      }),
+    ]);
+    return {
+      success: true,
+      wallets: wallets.map(mapWalletRow),
+      eligibleStaff,
+    };
+  });
+
+  fastify.get('/cash-float/admin/wallets/:id/ledger', { preHandler: adminOnly }, async (request) => {
+    const { id } = request.params as { id: string };
+    const ledgers = await fastify.prisma.crm.crmStaffCashLedger.findMany({
+      where: { walletId: Number(id) },
+      orderBy: { id: 'desc' },
+      take: 100,
+    });
+    return { success: true, ledgers: ledgers.map(mapLedgerRow) };
+  });
+
+  fastify.post('/cash-float/admin/wallets/issue', { preHandler: adminOnly }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!isAdminOrSuperAdminRole(user.role)) {
+      return reply.status(403).send({ success: false, error: 'Forbidden' });
+    }
+    const body = request.body as { staffId: number; storeId?: number; baseFloatAmount?: number; notes?: string };
+    try {
+      const wallet = await issueStaffCashWallet(fastify, body, {
+        id: user.id,
+        displayName: user.displayName || user.username,
+      });
+      return { success: true, wallet };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.post('/cash-float/admin/wallets/:id/audit-adjust', { preHandler: adminOnly }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const { id } = request.params as { id: string };
+    const body = request.body as { deltaAmount: number; note: string };
+    try {
+      const wallet = await recordWalletAuditAdjustment(fastify, Number(id), body, {
+        id: user.id,
+        displayName: user.displayName || user.username,
+      });
+      return { success: true, wallet };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.post('/cash-float/admin/wallets/:id/close', { preHandler: adminOnly }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const { id } = request.params as { id: string };
+    const body = (request.body || {}) as { returnedAmount?: number; note?: string };
+    try {
+      const wallet = await closeAndReturnStaffWallet(fastify, Number(id), body, {
+        id: user.id,
+        displayName: user.displayName || user.username,
+      });
+      return { success: true, wallet };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.get('/cash-float/admin/sweeps', { preHandler: adminOnly }, async (request) => {
+    const query = request.query as { status?: string };
+    const statusFilter = String(query?.status || '').trim();
+    const sweeps = await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+      where: statusFilter && statusFilter !== 'ALL' ? { status: statusFilter } : undefined,
+      orderBy: [{ createdAt: 'desc' }],
+      take: 100,
+    });
+    return { success: true, sweeps: sweeps.map(mapSweepRow) };
+  });
+
+  fastify.post('/cash-float/admin/sweeps/:id/approve', { preHandler: adminOnly }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const { id } = request.params as { id: string };
+    const body = (request.body || {}) as { submittedAmount?: number };
+    try {
+      const sweep = await settleSweepRequest(fastify, {
+        sweepId: Number(id),
+        mode: 'APPROVED',
+        actor: { id: user.id, displayName: user.displayName || user.username },
+        submittedAmount: body.submittedAmount,
+      });
+      return { success: true, sweep };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.post('/cash-float/admin/sweeps/batch-approve', { preHandler: adminOnly }, async (request) => {
+    const user = request.user as JwtUserPayload;
+    const body = (request.body || {}) as { sweepIds?: number[] };
+    const targetSweeps =
+      Array.isArray(body.sweepIds) && body.sweepIds.length > 0
+        ? await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+            where: { id: { in: body.sweepIds.map(Number) }, status: 'AI_VERIFIED' },
+          })
+        : await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+            where: { status: 'AI_VERIFIED' },
+          });
+
+    const settled = [];
+    for (const s of targetSweeps) {
+      settled.push(
+        await settleSweepRequest(fastify, {
+          sweepId: s.id,
+          mode: 'APPROVED',
+          actor: { id: user.id, displayName: user.displayName || user.username },
+        })
+      );
+    }
+    return { success: true, approvedCount: settled.length, sweeps: settled };
+  });
+
+  fastify.post('/cash-float/admin/sweeps/:id/reject', { preHandler: adminOnly }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const { id } = request.params as { id: string };
+    const body = (request.body || {}) as { reason: string };
+    try {
+      const sweep = await rejectSweepRequest(fastify, Number(id), body.reason, {
+        id: user.id,
+        displayName: user.displayName || user.username,
+      });
+      return { success: true, sweep };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.get('/cash-float/admin/settings', { preHandler: adminOnly }, async () => {
+    const [settings, bankAccounts] = await Promise.all([
+      getCashFloatSettings(fastify),
+      fastify.prisma.crm.crmCashAccount.findMany({
+        where: { accountType: 'BANK', isActive: true },
+        orderBy: { id: 'asc' },
+      }),
+    ]);
+    return { success: true, settings, bankAccounts };
+  });
+
+  fastify.put('/cash-float/admin/settings', { preHandler: adminOnly }, async (request) => {
+    const body = (request.body || {}) as Partial<StaffCashFloatSettingsDto>;
+    const settings = await updateCashFloatSettings(fastify, body);
+    return { success: true, settings };
+  });
+
+  fastify.get('/cash-float/admin/store-safes', { preHandler: adminOnly }, async () => {
+    const safes = await ensureStoreChangeSafeAccounts(fastify);
+    return { success: true, safes };
+  });
+
+  fastify.put('/cash-float/admin/store-safes/:accountId', { preHandler: adminOnly }, async (request, reply) => {
+    const { accountId } = request.params as { accountId: string };
+    const body = (request.body || {}) as { currentBalance: number; notes?: string };
+    try {
+      const safe = await updateStoreChangeSafeBalance(fastify, Number(accountId), body);
+      return { success: true, safe };
+    } catch (err) {
+      return handleRouteError(reply, err);
+    }
+  });
+
+  fastify.get('/cash-float/admin/pos-audit', { preHandler: adminOnly }, async (request) => {
+    const query = request.query as { date?: string; storeId?: string };
+    const items = await listPosSlipAuditItems(fastify, {
+      date: query?.date,
+      storeId: query?.storeId ? Number(query.storeId) : undefined,
+    });
+    return { success: true, items };
+  });
+
+  fastify.post('/cash-float/admin/scheduler/run', { preHandler: adminOnly }, async (request) => {
+    const body = (request.body || {}) as { job?: 'cutoff' | 'reminders' | 'overdue' | 'all' };
+    const job = body?.job || 'all';
+    const result: Record<string, unknown> = {};
+    if (job === 'cutoff' || job === 'all') {
+      result.cutoff = await runDailyCutoffSweeps(fastify);
+    }
+    if (job === 'reminders' || job === 'all') {
+      result.reminders = await runSweepReminders(fastify);
+    }
+    if (job === 'overdue' || job === 'all') {
+      result.overdue = await runOverdueEscalations(fastify);
+    }
+    return { success: true, result };
+  });
+}

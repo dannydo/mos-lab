@@ -58,6 +58,7 @@ export interface ChoosePaymentUpdateParams {
   promotionSelection?: PaymentPromotionSelection;
   actor: ActiveActorProfile;
   completedAt: string;
+  hasActiveCashFloatWallet?: boolean;
 }
 
 /**
@@ -253,6 +254,7 @@ export function buildChoosePaymentBookingUpdate(
     promotionSelection,
     actor,
     completedAt,
+    hasActiveCashFloatWallet,
   }: ChoosePaymentUpdateParams
 ): {
   nextBooking: BookingItem;
@@ -358,7 +360,9 @@ export function buildChoosePaymentBookingUpdate(
     promotionSelection?.paymentBreakdown ?? (method === 'MIXED' ? prev.billing?.paymentBreakdown : undefined)
   );
   const optimisticSettlement: IosSettlementStatus =
-    grandTotal <= 0 || normalizedPayment.isPureVietqrOrZero || canDirectlySettleCounterPayment(actor.tier)
+    grandTotal <= 0 ||
+    normalizedPayment.isPureVietqrOrZero ||
+    canDirectlySettleCounterPayment(actor.tier, { hasActiveCashFloatWallet })
       ? 'SETTLED_COMPLETED'
       : 'PENDING_COUNTER_SETTLEMENT';
 

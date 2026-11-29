@@ -1,3 +1,4 @@
+import type { FastifyInstance } from 'fastify';
 import {
   canAdjustDoneBookingPostCheckout,
   canDirectlySettleCounterPayment,
@@ -17,6 +18,7 @@ import { BookingOverrideRecord, createOverrideRepository } from './ios-overrides
 import { reconcileAndSettlePostCheckoutOrderWithLegacyPhp } from './ios-post-checkout-bridge.service.js';
 import { buildSnapshot, fetchLiveBaselineIfNeeded, listIosCheckoutEligibleStaff } from './ios-post-checkout-helpers.js';
 import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
+import { syncPostCheckoutAdjustmentCashFloat } from '../../cash-float/cash-float-wallet.service.js';
 
 export { listIosCheckoutEligibleStaff };
 
@@ -34,6 +36,7 @@ export async function executePostCheckoutAdjustmentAction(params: {
   actorStaffId: number;
   actorStaffName: string;
   actorStaffTier: string;
+  fastify?: FastifyInstance;
 }): Promise<{ statusCode: number; payload: Record<string, SafeAny> }> {
   const {
     authUser,
@@ -47,6 +50,7 @@ export async function executePostCheckoutAdjustmentAction(params: {
     actorStaffId,
     actorStaffName,
     actorStaffTier,
+    fastify,
   } = params;
   const baseline = await fetchLiveBaselineIfNeeded(bookingId, current, isSimulationMode, bridgeDepsOverride);
   const effectiveStatus =
@@ -625,6 +629,19 @@ export async function executePostCheckoutAdjustmentAction(params: {
       previousCheckOutStaffId,
       targetCheckOutStaffId,
     ]);
+    if (settlement.settlementStatus === 'SETTLED_COMPLETED' && fastify?.prisma?.crm) {
+      await syncPostCheckoutAdjustmentCashFloat(fastify.prisma.crm, {
+        orderId: bookingId,
+        adjustmentId,
+        previousCheckOutStaffId,
+        targetCheckOutStaffId,
+        previousCashAmount: delta.previousPaymentBreakdown?.cashAmount || 0,
+        nextCashAmount: delta.combinedPaymentBreakdown?.cashAmount || 0,
+        reason,
+        actorStaffId,
+        actorStaffName,
+      }).catch((err) => fastify.log?.error?.({ err, bookingId }, '[cash-float] ORDER_ADJUSTMENT failed'));
+    }
   }
 
   return {

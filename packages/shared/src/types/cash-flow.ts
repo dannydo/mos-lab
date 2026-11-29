@@ -5,6 +5,8 @@ export type CashFlowCategory =
   | 'REVENUE_PRODUCT'
   | 'REVENUE_ACADEMY'
   | 'REVENUE_OTHER'
+  | 'STAFF_FLOAT_TRANSFER'
+  | 'STAFF_CASH_REMITTANCE'
   | 'SALARY'
   | 'RENT'
   | 'SUPPLIER_MATERIAL'
@@ -158,4 +160,3 @@ export interface CashAccountBalanceAdjustment {
   minSafetyThreshold?: number;
   notes?: string;
 }
-

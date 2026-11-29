@@ -24,6 +24,7 @@ import { useCheckoutBillingState } from './checkout/useCheckoutBillingState';
 interface Screen12CheckoutBillingProps {
   booking?: BookingItem;
   actor?: ActiveActorProfile;
+  hasActiveCashFloatWallet?: boolean;
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   pendingReferral?: { referrerUserId: number; referrerName: string; referrerPhone: string } | null;
   onBack: () => void;
@@ -68,6 +69,7 @@ interface Screen12CheckoutBillingProps {
 export function Screen12CheckoutBilling({
   booking,
   actor,
+  hasActiveCashFloatWallet = false,
   cvPlusRules,
   onBack,
   onChoosePayment,
@@ -237,7 +239,7 @@ export function Screen12CheckoutBilling({
           trainingMentorName={booking?.trainingMentorName}
           dualComboTotalBonus={dualComboBonus.totalBonus}
           isPendingCounterSettlement={Boolean(booking && isDoneBookingPendingCheckout(booking))}
-          canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier)}
+          canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier, { hasActiveCashFloatWallet })}
           pendingGrandTotal={amountDueAtCheckout > 0 ? amountDueAtCheckout : Number(booking?.billing?.grandTotal || 0)}
           pendingTipAmount={tipAmount > 0 ? tipAmount : Number(booking?.billing?.tipAmount || 0)}
           pendingPaymentMethod={booking?.billing?.paymentMethod || selectedMethod}
@@ -328,7 +330,7 @@ export function Screen12CheckoutBilling({
         <CheckoutPaymentMethodSection
           isDark={isDark}
           showStaffRewards={showStaffRewards}
-          canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier)}
+          canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier, { hasActiveCashFloatWallet })}
           selectedMethod={selectedMethod}
           onSelectMethod={(method) => {
             setSelectedMethod(method);

@@ -75,6 +75,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/design-system')) return 'design-system';
   if (pathname.includes('/dashboard/funds')) return 'finance-funds-manage';
   if (pathname.includes('/dashboard/finance/cash-flow')) return 'finance-cash-flow';
+  if (pathname.includes('/dashboard/finance/cash-float')) return 'finance-cash-float';
   if (pathname.includes('/dashboard/bug-reports')) return 'bug-reports';
   if (pathname.includes('/dashboard/cskh')) return 'cs-hub';
   if (pathname.includes('/dashboard/cs')) return 'cs';

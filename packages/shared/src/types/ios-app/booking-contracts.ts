@@ -22,6 +22,7 @@ import type {
   LashHistoryItem,
 } from './booking-models.js';
 import type { IosCustomerNoteItem } from './customer-history.js';
+import type { ActorCashFloatSummaryDto } from '../cash-float.js';
 import type { IosPaymentBreakdown, IosPaymentMethod } from './scope-and-payments.js';
 
 export interface IosBookingItem {
@@ -248,6 +249,7 @@ export interface IosBookingListResponse {
   totalStoreCount?: number;
   bookings: IosBookingItem[];
   staffStats?: IosStaffMonthlyStats;
+  actorCashFloat?: ActorCashFloatSummaryDto | null;
   trainingMentorshipMeta?: {
     status: 'OFFICIAL' | 'TRAINING' | null;
     mentorName?: string;

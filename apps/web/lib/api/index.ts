@@ -14,6 +14,7 @@ import { pilotApi } from './pilot.api';
 import { careerApi } from './career.api';
 import { chatApi } from './chat.api';
 import { cashFlowApi } from './cash-flow.api';
+import { cashFloatApi } from './cash-float.api';
 import { notificationsApi } from './notifications.api';
 import { telesaleCompetencyApi } from './telesale-competency.api';
 import { bibleApi } from './bible.api';
@@ -30,6 +31,7 @@ export * from './pilot.api';
 export * from './career.api';
 export * from './chat.api';
 export * from './cash-flow.api';
+export * from './cash-float.api';
 export * from './notifications.api';
 export * from './telesale-competency.api';
 export * from './bible.api';
@@ -57,6 +59,7 @@ export const apiClient = {
   ...careerApi,
   ...chatApi,
   ...cashFlowApi,
+  ...cashFloatApi,
   ...fundsApi,
   ...notificationsApi,
   ...telesaleCompetencyApi,

@@ -27,6 +27,7 @@ import {
 import { buildDemoCvSelfSpeedProfile, fetchLiveCvSelfSpeedProfiles } from './ios-cv-self-speed.service.js';
 import { collectPromotionIdsFromSources, fetchPromotionsByIds } from './ios-promotions.service.js';
 import { CvlTrainingMentorshipService } from '../../kpi/services/cvl-training-mentorship.service.js';
+import { getActorCashFloatSummary } from '../../cash-float/cash-float-wallet.service.js';
 import {
   enrichSimulationBookings,
   getSimulationOverrideRepository,
@@ -407,6 +408,18 @@ export async function queryIosBookingsList(
     cvSelfSpeedHistory: speedProfilesMap.get(Number(b.assignedStaffId) || simActiveStaffId),
   }));
 
+  let actorCashFloat = null;
+  if (!isSimulationMode && fastify.prisma?.crm) {
+    try {
+      actorCashFloat = await getActorCashFloatSummary(fastify.prisma.crm, {
+        staffId: authUser.id,
+        legacyStaffId: simActiveStaffId,
+      });
+    } catch {
+      actorCashFloat = null;
+    }
+  }
+
   return {
     success: true,
     source: 'mysql_live',
@@ -430,6 +443,7 @@ export async function queryIosBookingsList(
     ...(simEffectiveRole !== 'CVL' ? { totalStoreCount: allMappedBookings.length } : {}),
     bookings: enrichedLiveList,
     staffStats: staffStatsWithSpeed,
+    ...(actorCashFloat ? { actorCashFloat } : {}),
     ...(trainingMentorshipMeta ? { trainingMentorshipMeta } : {}),
     timestamp: new Date().toISOString(),
   };

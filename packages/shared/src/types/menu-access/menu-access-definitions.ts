@@ -445,6 +445,13 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     groupLabel: 'Tài chính',
     path: '/dashboard/finance/cash-flow',
   },
+  {
+    key: 'finance-cash-float',
+    label: 'Quỹ tiền mặt & Nộp quỹ',
+    groupKey: 'finance',
+    groupLabel: 'Tài chính',
+    path: '/dashboard/finance/cash-float',
+  },
 ] as const;
 
 export function isManagedMenuAccessKey(value: string): boolean {

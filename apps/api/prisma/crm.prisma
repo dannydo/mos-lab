@@ -4150,4 +4150,100 @@ model CrmFundPeriod {
   @@map("crm_fund_periods")
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// Staff Personal Cash Float (500K CC / 1M CVL·CVLL) & Sweep Ledger (CASH-001)
+// ═══════════════════════════════════════════════════════════════════
+
+model CrmStaffCashWallet {
+  id                   Int       @id @default(autoincrement())
+  staffId              Int       @unique @map("staff_id")
+  legacyStaffId        Int?      @map("legacy_staff_id")
+  staffName            String    @map("staff_name") @db.VarChar(120)
+  staffRole            String    @map("staff_role") @db.VarChar(40)
+  staffCode            String?   @map("staff_code") @db.VarChar(40)
+  storeId              Int?      @map("store_id")
+  status               String    @default("PENDING_ACCEPTANCE") @db.VarChar(30) // PENDING_ACCEPTANCE, ACTIVE, SUSPENDED, CLOSED
+  baseFloatAmount      Int       @default(1000000) @map("base_float_amount")
+  sweepThresholdAmount Int       @default(2000000) @map("sweep_threshold_amount")
+  currentBalance       Int       @default(0) @map("current_balance")
+  issuedByStaffId      Int?      @map("issued_by_staff_id")
+  issuedAt             DateTime? @map("issued_at") @db.DateTime(0)
+  acceptedAt           DateTime? @map("accepted_at") @db.DateTime(0)
+  acceptedIp           String?   @map("accepted_ip") @db.VarChar(64)
+  closedAt             DateTime? @map("closed_at") @db.DateTime(0)
+  notes                String?   @db.Text
+  createdAt            DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt            DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([status], map: "staff_cash_wallet_status_idx")
+  @@index([storeId], map: "staff_cash_wallet_store_idx")
+  @@index([legacyStaffId], map: "staff_cash_wallet_legacy_staff_idx")
+  @@map("crm_staff_cash_wallets")
+}
+
+model CrmStaffCashLedger {
+  id              Int      @id @default(autoincrement())
+  walletId        Int      @map("wallet_id")
+  staffId         Int      @map("staff_id")
+  storeId         Int?     @map("store_id")
+  entryType       String   @map("entry_type") @db.VarChar(30) // FLOAT_ISSUE, ORDER_CASH_IN, ORDER_ADJUSTMENT, SWEEP_REMITTANCE, AUDIT_ADJUSTMENT, FLOAT_RETURN
+  amount          Int
+  balanceBefore   Int      @map("balance_before")
+  balanceAfter    Int      @map("balance_after")
+  orderId         Int?     @map("order_id")
+  sweepRequestId  Int?     @map("sweep_request_id")
+  cashFlowEntryId Int?     @map("cash_flow_entry_id")
+  idempotencyKey  String   @unique @map("idempotency_key") @db.VarChar(120)
+  note            String?  @db.Text
+  actorStaffId    Int?     @map("actor_staff_id")
+  actorStaffName  String?  @map("actor_staff_name") @db.VarChar(120)
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@index([walletId, createdAt], map: "staff_cash_ledger_wallet_created_idx")
+  @@index([staffId, createdAt], map: "staff_cash_ledger_staff_created_idx")
+  @@index([orderId], map: "staff_cash_ledger_order_idx")
+  @@index([sweepRequestId], map: "staff_cash_ledger_sweep_idx")
+  @@map("crm_staff_cash_ledgers")
+}
+
+model CrmStaffCashSweepRequest {
+  id                  Int       @id @default(autoincrement())
+  walletId            Int       @map("wallet_id")
+  staffId             Int       @map("staff_id")
+  staffName           String    @map("staff_name") @db.VarChar(120)
+  storeId             Int?      @map("store_id")
+  triggerType         String    @map("trigger_type") @db.VarChar(30) // THRESHOLD_2M, MONTH_END, EARLY_VOLUNTARY, OFFBOARDING
+  referenceCode       String    @unique @map("reference_code") @db.VarChar(80)
+  targetBankAccountId Int?      @map("target_bank_account_id")
+  targetBankCode      String?   @map("target_bank_code") @db.VarChar(30)
+  targetAccountNumber String?   @map("target_account_number") @db.VarChar(60)
+  targetAccountName   String?   @map("target_account_name") @db.VarChar(120)
+  snapshotBalance     Int       @map("snapshot_balance")
+  requiredAmount      Int       @map("required_amount")
+  submittedAmount     Int?      @map("submitted_amount")
+  dueAt               DateTime  @map("due_at") @db.DateTime(0)
+  status              String    @default("PENDING") @db.VarChar(30) // PENDING, AI_VERIFIED, NEEDS_REVIEW, APPROVED, AUTO_MATCHED, REJECTED, OVERDUE, CANCELLED
+  proofImageUrl       String?   @map("proof_image_url") @db.VarChar(255)
+  proofImageSha256    String?   @map("proof_image_sha256") @db.VarChar(64)
+  bankTransactionRef  String?   @unique @map("bank_transaction_ref") @db.VarChar(100)
+  aiVerificationJson  Json?     @map("ai_verification_json")
+  verifiedByStaffId   Int?      @map("verified_by_staff_id")
+  verifiedByStaffName String?   @map("verified_by_staff_name") @db.VarChar(120)
+  verifiedAt          DateTime? @map("verified_at") @db.DateTime(0)
+  rejectionReason     String?   @map("rejection_reason") @db.Text
+  reminderCount       Int       @default(0) @map("reminder_count")
+  lastRemindedAt      DateTime? @map("last_reminded_at") @db.DateTime(0)
+  escalatedAt         DateTime? @map("escalated_at") @db.DateTime(0)
+  finalEscalatedAt    DateTime? @map("final_escalated_at") @db.DateTime(0)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt           DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([status, dueAt], map: "staff_cash_sweep_status_due_idx")
+  @@index([walletId, status], map: "staff_cash_sweep_wallet_status_idx")
+  @@index([staffId, status], map: "staff_cash_sweep_staff_status_idx")
+  @@index([proofImageSha256], map: "staff_cash_sweep_sha256_idx")
+  @@map("crm_staff_cash_sweep_requests")
+}
+
+
 

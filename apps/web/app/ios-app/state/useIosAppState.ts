@@ -62,7 +62,6 @@ export function useIosAppState(
   const [simulationActorStaffName, setSimulationActorStaffName] = useState<string | undefined>(undefined);
   const [currentStep, setCurrentStep] = useState<number>(initialStep);
   const [consultationReturnStep, setConsultationReturnStep] = useState<number | null>(null);
-  // ── Referral Diamond State ────────────────────────────────────────────────
   const [pendingReferral, setPendingReferral] = useState<PendingReferral | null>(null);
 
   const handleOpenConsultation = useCallback(
@@ -90,10 +89,7 @@ export function useIosAppState(
     IosBookingListResponse['trainingMentorshipMeta'] | null
   >(null);
 
-  // Quản lý ngày xem lịch hẹn (0 = Hôm nay, -1 = Hôm qua, -2 = 2 ngày trước, ...)
   const [selectedDateOffset, setSelectedDateOffset] = useState<number>(0);
-
-  // Quản lý chi nhánh được chọn (mặc định Đề Thám storeId=6, hoặc Estella Place storeId=16)
   const [selectedStoreId, setSelectedStoreIdState] = useState<number>(() => {
     if (typeof window !== 'undefined') {
       const savedStore = window.localStorage.getItem('mos_ios_selected_store_id');
@@ -202,9 +198,6 @@ export function useIosAppState(
   const canSwitchRole = Boolean(isAdmin);
   const rawActor = resolveActorProfile(role, loggedInUser);
 
-  // Invariant (UI-010 & Chuyên Viên / CC Salon Anchor):
-  // - Chuyên Viên (CV/CVL/CVLL) và CC không phải Admin luôn bị neo chặt vào duy nhất chi nhánh gốc của mình (kể cả trong Sandbox Mode).
-  // - Chỉ Admin / Super Admin được chọn chi nhánh vận hành (DT / EP).
   const assignedStoreId =
     serverAssignedStoreId && serverAssignedStoreId > 0
       ? serverAssignedStoreId
@@ -227,9 +220,6 @@ export function useIosAppState(
     return IOS_AVAILABLE_BRANCHES.find((b) => b.id === effectiveStoreId) || IOS_AVAILABLE_BRANCHES[0];
   }, [effectiveStoreId]);
 
-  // Invariant (Kinh Thánh mOS Điều răn UI-010):
-  // - CVL luôn bị khóa cứng ở chế độ MY_CUSTOMERS (1 khách kế tiếp đầu tua + khách book của mình).
-  // - CC & STORE luôn xem toàn bộ sảnh chi nhánh (STORE_ALL), kể cả khi Admin đang kiểm thử dưới góc nhìn CC.
   const scopeMode: BookingScopeMode =
     role === 'CVL' ? 'MY_CUSTOMERS' : role === 'CC' || role === 'STORE' ? 'STORE_ALL' : scopeModeState;
 
@@ -412,6 +402,7 @@ export function useIosAppState(
   const {
     totalStoreCount,
     staffStats,
+    actorCashFloat,
     isRefreshing,
     lastRefreshedAt,
     isLiveDb,
@@ -546,6 +537,7 @@ export function useIosAppState(
     isSimulationMode,
     onSimulationAttemptSaved: simulation.upsertAttemptInCache,
     actor: effectiveActor,
+    hasActiveCashFloatWallet: actorCashFloat?.status === 'ACTIVE',
     cvPlusRules: staffStats?.cvPlusRules,
     updateActiveBooking,
     postAction,
@@ -600,6 +592,7 @@ export function useIosAppState(
     setIsSettingsOpen,
     counts,
     staffStats,
+    actorCashFloat,
     isRefreshing,
     lastRefreshedAt,
     isLiveDb,

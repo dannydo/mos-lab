@@ -89,10 +89,12 @@ export async function settleIosOrderWithLegacyPhp(
     assignedStaffId: number;
     checkOutStaffId: number;
     settlementActorTier?: string | null;
+    hasActiveCashFloatWallet?: boolean;
   },
   deps: SettleLegacyOrderBridgeDeps
 ): Promise<SettleLegacyOrderResult> {
-  const { bookingId, mergedOverride, checkInStaffId, assignedStaffId, checkOutStaffId } = params;
+  const { bookingId, mergedOverride, checkInStaffId, assignedStaffId, checkOutStaffId, hasActiveCashFloatWallet } =
+    params;
   const settlementActorTier =
     params.settlementActorTier || mergedOverride.billing?.settledByTier || mergedOverride.checkOutStaffTier;
   const nowIso = new Date().toISOString();
@@ -128,7 +130,8 @@ export async function settleIosOrderWithLegacyPhp(
     requestedMethod,
     requestedGrandTotal,
     settlementActorTier,
-    normalizedRequested.breakdown
+    normalizedRequested.breakdown,
+    hasActiveCashFloatWallet
   );
 
   const prevBreakdown = existingReceipt?.paymentBreakdown;
@@ -275,6 +278,7 @@ export async function settleIosOrderWithLegacyPhp(
       underComboPromotion: mergedOverride.underComboPromotion,
       billing: mergedOverride.billing,
       settlementActorTier,
+      hasActiveCashFloatWallet,
       catalog,
     });
 

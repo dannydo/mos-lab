@@ -88,6 +88,7 @@ export * from './utils/chat-checklist-summarizer.js';
 export * from './utils/google-workspace-link.js';
 export * from './utils/phone.js';
 export * from './types/cash-flow.js';
+export * from './types/cash-float.js';
 export * from './types/mos-notifications.js';
 export * from './types/telesale-competency.js';
 export * from './types/cb-telemetry.js';

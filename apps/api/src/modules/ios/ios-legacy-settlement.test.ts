@@ -1067,3 +1067,45 @@ test('A8-Split & Custom Diamond: MIXED 3-way payment split syncs paid_*_amount t
   assert.equal(ccBuilt.shouldSettleCompletedImmediately, true);
   assert.deepEqual(ccBuilt.paymentBreakdown, breakdown);
 });
+
+test('CASH-001: CVL with ACTIVE personal cash float wallet settles CASH/POS straight to Completed; inactive wallet stops at CheckOut', () => {
+  const activeCvlBuilt = buildLegacyOrderPayloads({
+    orderId: 339990,
+    assignedStaffId: 46272,
+    serviceName: 'Flawless Mink 1D 880',
+    servicePrice: 880000,
+    settlementActorTier: 'CVL',
+    hasActiveCashFloatWallet: true,
+    billing: {
+      paymentMethod: 'CASH',
+      tipAmount: 100000,
+    },
+    catalog: createMockCatalogSnapshot({
+      underService: undefined,
+      underCombo: undefined,
+      products: [],
+      existingOrderServiceIds: [501002],
+    }),
+  });
+  assert.equal(activeCvlBuilt.shouldSettleCompletedImmediately, true);
+
+  const inactiveCvlBuilt = buildLegacyOrderPayloads({
+    orderId: 339991,
+    assignedStaffId: 46272,
+    serviceName: 'Flawless Mink 1D 880',
+    servicePrice: 880000,
+    settlementActorTier: 'CVL',
+    hasActiveCashFloatWallet: false,
+    billing: {
+      paymentMethod: 'CASH',
+      tipAmount: 100000,
+    },
+    catalog: createMockCatalogSnapshot({
+      underService: undefined,
+      underCombo: undefined,
+      products: [],
+      existingOrderServiceIds: [501003],
+    }),
+  });
+  assert.equal(inactiveCvlBuilt.shouldSettleCompletedImmediately, false);
+});

@@ -1,4 +1,9 @@
-import { IosPromotionOption, isPromotionEligibleForCustomer, SafeAny } from '@mos-lab/shared';
+import {
+  IosPromotionOption,
+  isPromotionEligibleForCustomer,
+  resolveNormalizedPaymentBreakdown,
+  SafeAny,
+} from '@mos-lab/shared';
 import type { FastifyInstance } from 'fastify';
 import { getLegacyPool } from './db-pools.js';
 import type { IosAuthContext } from './ios-auth.service.js';
@@ -17,6 +22,8 @@ import {
 } from './ios-promotions.service.js';
 import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
 import { grantReferralDiamond } from './ios-referral-diamond.service.js';
+import { persistProgressPhotoToCloud } from './ios-photos.service.js';
+import { hasActiveCashFloatWallet, recordOrderCashIn } from '../../cash-float/cash-float-wallet.service.js';
 
 type IosOverrideRepository = ReturnType<typeof createOverrideRepository>;
 
@@ -119,6 +126,33 @@ export async function executeCompleteOrderTransition(params: {
 
   const resolvedPromos = resolveCheckoutOverridePromotions(current, body);
 
+  const rawBilling = {
+    ...(current.billing || {}),
+    ...(body.billing || {}),
+  };
+  let persistedProofPhoto = rawBilling.transferProofPhoto;
+  if (!isSimulationMode && typeof persistedProofPhoto === 'string' && persistedProofPhoto.startsWith('data:image/')) {
+    persistedProofPhoto = await persistProgressPhotoToCloud(bookingId, 'payment_proof', persistedProofPhoto);
+  }
+  const normalizedCheckoutPayment = resolveNormalizedPaymentBreakdown(
+    Number(rawBilling.grandTotal ?? 0),
+    rawBilling.paymentMethod,
+    rawBilling.paymentBreakdown
+  );
+
+  let actorHasActiveCashFloatWallet = Boolean(body?.hasActiveCashFloatWallet);
+  if (!isSimulationMode && !actorHasActiveCashFloatWallet && fastify?.prisma?.crm) {
+    try {
+      const check = await hasActiveCashFloatWallet(fastify.prisma.crm, {
+        staffId: authUser.id,
+        legacyStaffId: checkOutStaffId,
+      });
+      actorHasActiveCashFloatWallet = check.active;
+    } catch {
+      actorHasActiveCashFloatWallet = false;
+    }
+  }
+
   const draftOverride: BookingOverrideRecord = {
     ...current,
     ...walletSelectionPatch,
@@ -142,8 +176,11 @@ export async function executeCompleteOrderTransition(params: {
     underComboPromotionId: resolvedPromos.underComboPromotionId,
     underComboPromotion: resolvedPromos.underComboPromotion,
     billing: {
-      ...(current.billing || {}),
-      ...(body.billing || {}),
+      ...rawBilling,
+      ...(persistedProofPhoto ? { transferProofPhoto: persistedProofPhoto } : {}),
+      ...(normalizedCheckoutPayment.breakdown.posAmount > 0 && persistedProofPhoto
+        ? { posProofPhotoUrl: persistedProofPhoto }
+        : {}),
       promotionId: resolvedPromos.promotionId,
       ...(resolvedPromos.appliedPromotion ? { promotionName: resolvedPromos.appliedPromotion.name } : {}),
       ...(resolvedPromos.legacyCreditLocked ? { diamondUsed: 0, diamondDiscountAmount: 0 } : {}),
@@ -174,6 +211,7 @@ export async function executeCompleteOrderTransition(params: {
           assignedStaffId,
           checkOutStaffId,
           settlementActorTier: trustedSettlementTier,
+          hasActiveCashFloatWallet: actorHasActiveCashFloatWallet,
         },
         {
           loadSettlementReceipt: (id) => repo.loadSettlementReceipt(id),
@@ -195,6 +233,23 @@ export async function executeCompleteOrderTransition(params: {
 
   if (!isSimulationMode) {
     invalidateStaffStatsCache([actorStaffId, assignedStaffId, checkInStaffId, checkOutStaffId]);
+    if (
+      settlement.settlementStatus === 'SETTLED_COMPLETED' &&
+      normalizedCheckoutPayment.breakdown.cashAmount > 0 &&
+      fastify?.prisma?.crm
+    ) {
+      try {
+        await recordOrderCashIn(fastify.prisma.crm, {
+          orderId: bookingId,
+          legacyStaffId: checkOutStaffId,
+          cashAmount: normalizedCheckoutPayment.breakdown.cashAmount,
+          actorStaffId,
+          actorStaffName,
+        });
+      } catch (err) {
+        fastify.log?.error?.({ err, bookingId }, '[cash-float] Failed to record ORDER_CASH_IN');
+      }
+    }
     // ── 💎 Referral Diamond Grant (100 KC cho người giới thiệu) ────────────
     const referralPending = body?.referralPending as { referrerUserId: number; referrerName?: string } | undefined;
     const newCustomerId = Number(current.customerId || effectiveCustomerId || 0);

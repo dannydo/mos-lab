@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useEffect, useCallback, useRef, MutableRefObject, Dispatch, SetStateAction } from 'react';
-import { canSwitchIosBranch, type IosBookingListResponse } from '@mos-lab/shared';
+import { canSwitchIosBranch, type ActorCashFloatSummaryDto, type IosBookingListResponse } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { BookingItem, INITIAL_BOOKINGS } from './mockData';
 import { mergeServerBookingsWithLocalState } from './iosBookingMerge';
@@ -81,6 +81,7 @@ export function useIosBookingsSync({
 }: UseIosBookingsSyncParams) {
   const [totalStoreCount, setTotalStoreCount] = useState<number | undefined>(undefined);
   const [staffStats, setStaffStats] = useState<StaffMonthlyStats | null>(null);
+  const [actorCashFloat, setActorCashFloat] = useState<ActorCashFloatSummaryDto | null>(null);
   const [isRefreshing, setIsRefreshing] = useState<boolean>(false);
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const [isLiveDb, setIsLiveDb] = useState<boolean>(false);
@@ -366,6 +367,9 @@ export function useIosBookingsSync({
           if (data.staffStats) {
             setStaffStats(data.staffStats);
           }
+          if (data.actorCashFloat !== undefined) {
+            setActorCashFloat(data.actorCashFloat ?? null);
+          }
           onTrainingMentorshipMetaLoaded?.(data.trainingMentorshipMeta ?? null);
           setIsLiveDb(true);
           setLastRefreshedAt(
@@ -605,6 +609,7 @@ export function useIosBookingsSync({
   return {
     totalStoreCount,
     staffStats,
+    actorCashFloat,
     isRefreshing,
     lastRefreshedAt,
     isLiveDb,

@@ -52,6 +52,8 @@ import { telesaleCompetencyRoutes } from './modules/telesale-competency/telesale
 import { mosChatRoutes } from './modules/chat/routes.js';
 import { bibleRoutes } from './modules/bible/bible.routes.js';
 import { cashFlowRoutes } from './modules/cash-flow/routes.js';
+import { cashFloatRoutes } from './modules/cash-float/routes.js';
+import { startCashFloatScheduler } from './modules/cash-float/cash-float-scheduler.service.js';
 import { fundRoutes } from './modules/funds/routes.js';
 import notificationRoutes from './modules/notifications/routes.js';
 import { iosRoutes } from './modules/ios/routes.js';
@@ -381,6 +383,7 @@ const start = async () => {
     await server.register(mosChatRoutes, { prefix: '/api' });
     await server.register(bibleRoutes, { prefix: '/api' });
     await server.register(cashFlowRoutes, { prefix: '/api' });
+    await server.register(cashFloatRoutes, { prefix: '/api' });
     await server.register(fundRoutes, { prefix: '/api' });
     await server.register(notificationRoutes, { prefix: '/api' });
     await server.register(iosRoutes, { prefix: '/api' });
@@ -434,6 +437,7 @@ const start = async () => {
       // Start shared pool claim TTL and maintenance worker
       CampaignService.startMaintenanceWorker(server);
       startInventoryCronScheduler(server);
+      startCashFloatScheduler(server);
     }
 
     const port = Number(process.env.PORT) || 3001;

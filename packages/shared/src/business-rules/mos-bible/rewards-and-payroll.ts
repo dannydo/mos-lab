@@ -102,15 +102,15 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
       'Duy nhất Tiền Tip (tipAmount) của khách hàng trao tặng cho Chuyên Viên và nhân sự phục vụ TUYỆT ĐỐI KHÔNG chịu thuế VAT. Tiền tip được chuyển trọn vẹn 100% vào cơ cấu phân bổ thưởng nhân sự (CV 70%, In/Out 20%, Quỹ 10%).',
       'Tổng tiền thanh toán cuối cùng (Grand Total) bắt buộc tuân thủ công thức: Grand Total = Tạm tính (Subtotal) + Thuế VAT (8%) + Tiền Tip (♥) - Cấn trừ Ví Kim Cương (💎).',
       'Tất cả hóa đơn in nhiệt xuất cho khách hàng (Thermal Receipt Screen 14) bắt buộc phải in minh bạch dòng Thuế VAT (8%) ngay sau phần Tạm tính và trước Tiền Tip.',
-      'Kiểm soát dòng tiền & Kết chuyển sổ thuế trên /ios-app (Idempotent Legacy PHP Bridge): Đơn 0đ (trừ gói), chuyển khoản VIETQR (có mã tham chiếu / ảnh chứng từ ngân hàng), hoặc đơn Tiền mặt (CASH) / Máy POS Quẹt thẻ do CC / Thu ngân / Admin trực tiếp xác nhận thu trên /ios-app được kết chuyển thẳng sang Completed (order_payment, report_order, accountant_revenue_gst, client_store_balance). Đơn Tiền mặt (CASH) / POS > 0đ do CV🪶 / 🪶CV🪶 thao tác vẫn dừng ở CheckOut (Chờ Quầy chốt) để CC / Thu ngân xác nhận hoàn tất.',
+      'Kiểm soát dòng tiền & Kết chuyển sổ thuế trên /ios-app (Idempotent Legacy PHP Bridge): Đơn 0đ (trừ gói), chuyển khoản VIETQR (có mã tham chiếu / ảnh chứng từ ngân hàng), hoặc đơn Tiền mặt (CASH) / Máy POS Quẹt thẻ do CC / Thu ngân / Admin — hoặc CVL / CVLL đã kích hoạt Ví Quỹ Tiền Mặt Cá Nhân (ACTIVE) — trực tiếp xác nhận thu trên /ios-app được kết chuyển thẳng sang Completed (order_payment, report_order, accountant_revenue_gst, client_store_balance). Đơn CASH / POS > 0đ do CVL / CVLL chưa kích hoạt ví quỹ thao tác vẫn dừng ở CheckOut (Chờ Quầy chốt). Mọi đơn có thanh toán POS > 0đ bắt buộc chụp ảnh biên lai POS ngay lúc checkout.',
     ],
     rationale:
       'Đảm bảo tuân thủ 100% quy định thuế GTGT hiện hành của nhà nước, minh bạch tài chính cho khách hàng trên hóa đơn điện tử/hóa đơn in nhiệt, đồng thời bảo vệ trọn vẹn quyền lợi tiền tip của nhân sự.',
     tags: ['VAT', '8%', 'CHECKOUT', 'BILLING', 'RECEIPT', 'TAX', 'TIP_EXEMPT', 'VIETQR', 'CASH_DRAWER'],
     routeScopes: ['/ios-app', '/dashboard/revenue', '/dashboard/finance'],
     status: 'ACTIVE',
-    version: '1.2.0',
-    effectiveFrom: '2026-11-14',
+    version: '1.3.0',
+    effectiveFrom: '2026-11-29',
     sources: [
       { label: 'Quy tắc VAT 8% Checkout', reference: 'Kinh Thánh mOS Điều răn VAT-001' },
       { label: 'Nghị định 72/2024/NĐ-CP', reference: 'Chính sách giảm thuế GTGT 8%' },
@@ -595,6 +595,33 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
         label: 'Career Config & Progression Service',
         reference: 'apps/api/src/modules/career/career-service/career-progression.service.ts',
       },
+    ],
+  },
+  {
+    id: 'CASH-001',
+    book: 'REWARDS',
+    title: 'Quỹ Tiền Mặt Cá Nhân (500K CC / 1M CVL·CVLL), Két Đổi Tiền 1M & Tự Động Hóa Nộp Quỹ',
+    summary:
+      'Mỗi CC được cấp 500.000đ và mỗi CVL / CVLL được cấp 1.000.000đ quỹ tiền mặt cá nhân để thối khách, đồng thời mỗi chi nhánh có Két tổng đổi tiền lẻ cố định 1.000.000đ. Toàn bộ tiền mặt thực thu (gồm Tip tiền mặt) cộng vào ví người bấm chốt thu; khi thu thêm >= 1.000.000đ phải chuyển khoản nộp hết phần dư về tài khoản công ty trước 21:00 ngày hôm sau.',
+    commandments: [
+      'Định Mức Quỹ Gốc & Két Đổi Tiền Lẻ: CC nhận quỹ gốc 500.000đ (ngưỡng kích hoạt nộp >= 1.500.000đ); CVL và CVLL nhận quỹ gốc 1.000.000đ (ngưỡng kích hoạt nộp >= 2.000.000đ). Két tổng chi nhánh giữ cố định 1.000.000đ chỉ dùng đổi tiền lẻ 1-đổi-1.',
+      'Chốt Thẳng Completed & Nguyên Tắc Người Thu Chịu Sổ: CC / CVL / CVLL có ví quỹ ACTIVE được chốt thẳng Completed cho cả đơn CASH và POS trên /ios-app. 100% tiền mặt thực thu (bao gồm cả tiền Tip tiền mặt) ghi vào sổ cái của đúng checkOutStaffId; nghiêm cấm chuyển nợ tiền mặt tay ngang giữa các nhân sự. Mọi giao dịch POS > 0đ bắt buộc chụp ảnh biên lai POS ngay lúc checkout.',
+      'Công Thức Nộp Quỹ & Chốt Cuối Tháng: Khi số dư đạt ngưỡng kích hoạt (thu thêm >= 1.000.000đ), số tiền phải nộp = Số dư hiện tại - Quỹ gốc (đưa ví về đúng 500.000đ hoặc 1.000.000đ). Cuối mỗi tháng (23:59 ngày cuối tháng) hoặc khi nghỉ việc, hệ thống tự động tạo lệnh nộp toàn bộ phần dư > Quỹ gốc.',
+      'Lịch Tự Động & Hạn Nộp 21:00 T+1 (Kể Cả Ngày OFF): Chốt số dư lúc 23:59 ngày T; hạn chót nộp tiền là 21:00 ngày T+1 (chuyển khoản online qua VietQR động, áp dụng cả ngày nghỉ OFF). Hệ thống nhắc tự động qua mOS Chat DM lúc 09:00 & 18:00; quá 21:00 tự đánh dấu OVERDUE và báo Quản lý/Admin (không khóa ca phục vụ khách).',
+      'Xác Minh Hybrid AI OCR & Sẵn Sàng Webhook Ngân Hàng: VietQR động điền sẵn STK công ty cấu hình từ CrmCashAccount (có thể tách riêng khỏi STK VietQR khách hàng) và mã tham chiếu WINGS NOPQUY <MA_NV> <DDMM>. Upload ảnh biên lai được Gemini Vision OCR kiểm tra tự động và chặn trùng mã giao dịch/SHA-256 trước khi Kế toán duyệt 1 chạm (hoặc tự gạch nợ AUTO_MATCHED qua Webhook SePay/Casso).',
+      'Bút Toán Bù Trừ Sau Checkout: Mọi điều chỉnh thanh toán sau checkout (hoàn tiền hoặc đổi CASH <-> VIETQR/POS) tự động sinh bút toán ORDER_ADJUSTMENT theo chênh lệch tiền mặt thực tế trên sổ cái ví cá nhân.',
+    ],
+    rationale:
+      'Giải phóng toàn bộ ách tắc chờ quầy chốt CheckOut, trao quyền thu ngân tự chủ minh bạch cho CC / CVL / CVLL, tách bạch sao kê doanh thu chuyển khoản và tiền mặt nộp quỹ, và kiểm soát chặt chẽ rủi ro thất thoát tiền mặt theo thời gian thực.',
+    tags: ['CASH_FLOAT', '500K', '1M', 'SWEEP', 'VIETQR', 'AI_OCR', 'WEBHOOK', 'POS_SLIP'],
+    routeScopes: ['/ios-app', '/dashboard/finance/cash-float', '/dashboard/finance/cash-flow'],
+    status: 'ACTIVE',
+    version: '1.0.0',
+    effectiveFrom: '2026-11-29',
+    sources: [
+      { label: 'Cash Float Module', reference: 'apps/api/src/modules/cash-float/' },
+      { label: 'Shared Cash Float Contract', reference: 'packages/shared/src/types/cash-float.ts' },
+      { label: 'mOS Cash Float Dashboard', reference: 'apps/web/app/dashboard/finance/cash-float/page.tsx' },
     ],
   },
 ];

@@ -240,6 +240,15 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
+  // 2.6. Staff Personal Cash Float self-service & webhook endpoints
+  if (
+    clean.startsWith('/cash-float/my') ||
+    clean.startsWith('/cash-float/proof') ||
+    clean.startsWith('/cash-float/webhooks')
+  ) {
+    return ['__SESSION_ALLOWED__'];
+  }
+
   // 3. CV Report & Career Path (Allowed for CV)
   if (clean.startsWith('/kpi/cv') || clean.startsWith('/cv')) {
     return ['cv'];

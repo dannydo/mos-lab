@@ -174,12 +174,17 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(canDirectlySettleCounterPayment('reception'), true);
     assert.equal(canDirectlySettleCounterPayment('CVL'), false);
     assert.equal(canDirectlySettleCounterPayment('CVLL'), false);
+    assert.equal(canDirectlySettleCounterPayment('CVL', { hasActiveCashFloatWallet: true }), true);
+    assert.equal(canDirectlySettleCounterPayment('CVLL', { hasActiveCashFloatWallet: true }), true);
+    assert.equal(canDirectlySettleCounterPayment('CV', { hasActiveCashFloatWallet: true }), false);
     assert.equal(canDirectlySettleCounterPayment('CV'), false);
     assert.equal(canDirectlySettleCounterPayment(null), false);
   });
 
   it('should enforce Zero-Trust Admin-Only default on unregistered APIs and paths', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/brand-new-unregistered-feature'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/my/wallet'), ['__SESSION_ALLOWED__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/overview'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cv'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvl'), true);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvll'), true);

@@ -135,6 +135,7 @@ export async function executeIosBookingAction(
         actorStaffId,
         actorStaffName,
         actorStaffTier,
+        fastify,
       });
     }
 
