@@ -6,6 +6,7 @@ import {
   calculateIosPromotionDiscount,
   isPromotionEligibleForCustomer,
   normalizePromotionApplyTarget,
+  summarizeIosPromotionVatImpact,
   type IosPromotionOption,
   type IosPromotionTargetScope,
 } from '@mos-lab/shared';
@@ -38,18 +39,19 @@ const APPLY_SCOPE_LABELS: Record<string, string> = {
   all: 'Toàn hóa đơn',
 };
 
-function formatPromoRuleBadge(promo: IosPromotionOption): string {
+function formatPromoRuleBadge(promo: IosPromotionOption, vatRate: number): string {
+  const vatSuffix = vatRate > 0 ? ' (gồm VAT)' : '';
   if (promo.exactlyAmount > 0) {
     return `Đồng giá ${Math.round(promo.exactlyAmount / 1000).toLocaleString('vi-VN')}K`;
   }
   if (promo.discountPercentage > 0 && promo.discountAmount > 0) {
-    return `-${promo.discountPercentage}% & -${Math.round(promo.discountAmount / 1000).toLocaleString('vi-VN')}K`;
+    return `-${promo.discountPercentage}% & -${Math.round(promo.discountAmount / 1000).toLocaleString('vi-VN')}K${vatSuffix}`;
   }
   if (promo.discountPercentage > 0) {
     return `Giảm ${promo.discountPercentage}%`;
   }
   if (promo.discountAmount > 0) {
-    return `-${promo.discountAmount.toLocaleString('vi-VN')}đ`;
+    return `-${promo.discountAmount.toLocaleString('vi-VN')}đ${vatSuffix}`;
   }
   return 'Ưu đãi';
 }
@@ -174,6 +176,22 @@ export function CheckoutPromotionPickerModal({
             )}
           </div>
 
+          {vatRate > 0 && applicablePromotions.some((p) => p.discountAmount > 0) && (
+            <div
+              data-testid="promo-vat-explanation-banner"
+              className={`px-2.5 py-2 rounded-xl border text-[11px] leading-snug font-medium ${
+                isDark
+                  ? 'bg-amber-950/30 border-amber-800/60 text-amber-200/90'
+                  : 'bg-amber-50/90 border-amber-200 text-amber-900'
+              }`}
+            >
+              <span className="font-bold">Lưu ý VAT {Math.round(vatRate * 100)}%:</span> Mã giảm tiền mặt (VD: 550K) là{' '}
+              <span className="font-bold">giá trị đã gồm VAT</span>. Hệ thống quy đổi sang phần{' '}
+              <span className="font-bold">trước VAT</span> (VD: 550.000đ ÷ 1,08 = 509.259đ) để phần thuế VAT giảm theo,
+              giúp tổng hóa đơn giảm đúng mệnh giá mã.
+            </div>
+          )}
+
           {selectedPromotionId ? (
             <button
               type="button"
@@ -282,7 +300,7 @@ export function CheckoutPromotionPickerModal({
                             : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                         }`}
                       >
-                        {formatPromoRuleBadge(promo)}
+                        {formatPromoRuleBadge(promo, vatRate)}
                       </span>
                       <span
                         className={`inline-flex items-center px-2 py-0.5 rounded-md border leading-none ${
@@ -324,24 +342,57 @@ export function CheckoutPromotionPickerModal({
                     </div>
                   </div>
 
-                  <div className="text-right shrink-0">
-                    <div
-                      className={`text-[13px] font-black tabular-nums whitespace-nowrap ${
-                        preview.totalDiscount > 0
-                          ? isDark
-                            ? 'text-emerald-400'
-                            : 'text-emerald-700'
-                          : isDark
-                            ? 'text-neutral-500'
-                            : 'text-neutral-400'
-                      }`}
-                    >
-                      {preview.totalDiscount > 0 ? `-${preview.totalDiscount.toLocaleString('vi-VN')}đ` : '0đ'}
-                    </div>
-                    <div className={`text-[10px] font-medium ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>
-                      {eligible ? 'Dự kiến giảm' : `Khách lần #${customerVisits}`}
-                    </div>
-                  </div>
+                  {(() => {
+                    const previewBaseSubtotal =
+                      targetScope === 'service'
+                        ? Math.max(0, Math.round(Number(targetAmount ?? serviceAmount) || 0))
+                        : targetScope === 'product'
+                          ? Math.max(0, Math.round(Number(targetAmount ?? productAmount) || 0))
+                          : Math.max(0, Math.round(Number(serviceAmount) || 0)) +
+                            Math.max(0, Math.round(Number(comboAmount) || 0)) +
+                            Math.max(0, Math.round(Number(productAmount) || 0));
+                    const vatImpact = summarizeIosPromotionVatImpact({
+                      subtotal: previewBaseSubtotal,
+                      promotionDiscountAmount: preview.totalDiscount,
+                      vatRate,
+                      vatAmountAfterDiscount: preview.vatAmount,
+                    });
+
+                    return (
+                      <div className="text-right shrink-0 space-y-0.5">
+                        <div
+                          className={`text-[13px] font-black tabular-nums whitespace-nowrap ${
+                            preview.totalDiscount > 0
+                              ? isDark
+                                ? 'text-emerald-400'
+                                : 'text-emerald-700'
+                              : isDark
+                                ? 'text-neutral-500'
+                                : 'text-neutral-400'
+                          }`}
+                        >
+                          {preview.totalDiscount > 0 ? `-${preview.totalDiscount.toLocaleString('vi-VN')}đ` : '0đ'}
+                        </div>
+                        <div className={`text-[10px] font-medium ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>
+                          {!eligible
+                            ? `Khách lần #${customerVisits}`
+                            : preview.totalDiscount > 0 && vatImpact.vatSaved > 0
+                              ? 'Trừ trước VAT'
+                              : 'Dự kiến giảm'}
+                        </div>
+                        {eligible && preview.totalDiscount > 0 && vatImpact.vatSaved > 0 && (
+                          <div
+                            data-testid={`promotion-option-vat-total-${promo.promotionId}`}
+                            className={`text-[10px] font-bold tabular-nums whitespace-nowrap ${
+                              isDark ? 'text-emerald-300/90' : 'text-emerald-800/90'
+                            }`}
+                          >
+                            Gồm VAT: -{vatImpact.totalReductionWithVat.toLocaleString('vi-VN')}đ
+                          </div>
+                        )}
+                      </div>
+                    );
+                  })()}
                 </button>
               );
             })

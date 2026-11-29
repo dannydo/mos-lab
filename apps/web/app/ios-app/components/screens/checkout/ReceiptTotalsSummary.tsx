@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { computePreCheckoutPaymentSummary } from '@mos-lab/shared';
+import { computePreCheckoutPaymentSummary, summarizeIosPromotionVatImpact } from '@mos-lab/shared';
 import { Heart } from 'lucide-react';
 import type { BookingItem } from '../../../state/mockData';
 
@@ -11,6 +11,8 @@ export interface ReceiptTotalsSummaryProps {
   subtotal: number;
   appliedPromotionName?: string | null;
   promotionDiscountAmount: number;
+  fixedVoucherFaceTotal?: number;
+  vatRate?: number;
   vatAmount: number;
   tipAmount: number;
   effectiveDiamondUsed: number;
@@ -27,6 +29,8 @@ export function ReceiptTotalsSummary({
   subtotal,
   appliedPromotionName,
   promotionDiscountAmount,
+  fixedVoucherFaceTotal = 0,
+  vatRate = 0.08,
   vatAmount,
   tipAmount,
   effectiveDiamondUsed,
@@ -41,6 +45,13 @@ export function ReceiptTotalsSummary({
     grandTotal: finalGrandTotal,
     billing: booking?.billing,
   });
+  const promoVatImpact = summarizeIosPromotionVatImpact({
+    subtotal,
+    promotionDiscountAmount,
+    vatRate,
+    vatAmountAfterDiscount: vatAmount,
+  });
+  const vatPercentLabel = Math.round(vatRate * 100);
   return (
     <>
       <div
@@ -49,7 +60,7 @@ export function ReceiptTotalsSummary({
         } space-y-1.5 border-t text-[12px]`}
       >
         <div className="flex items-center justify-between text-[var(--mos-text-muted)] font-medium">
-          <span>Tạm tính dịch vụ &amp; SP:</span>
+          <span>Tạm tính dịch vụ &amp; SP{vatRate > 0 ? ' (chưa VAT)' : ''}:</span>
           <span
             className={`${isDark ? 'text-neutral-200' : 'text-neutral-900'} font-bold tabular-nums whitespace-nowrap shrink-0`}
           >
@@ -59,20 +70,37 @@ export function ReceiptTotalsSummary({
         {promotionDiscountAmount > 0 && (
           <div
             data-testid="receipt-promotion-row"
-            className={`flex items-center justify-between font-bold px-2.5 py-1.5 rounded-xl border ${
+            className={`px-2.5 py-1.5 rounded-xl border space-y-1 ${
               isDark
                 ? 'text-emerald-300 bg-emerald-950/35 border-emerald-800/60'
                 : 'text-emerald-800 bg-emerald-50/80 border-emerald-200'
             }`}
           >
-            <span className="truncate mr-2">🏷️ Khuyến mãi ({appliedPromotionName || 'Ưu đãi'}):</span>
-            <span className="font-black tabular-nums whitespace-nowrap shrink-0">
-              -{promotionDiscountAmount.toLocaleString('vi-VN')}đ
-            </span>
+            <div className="flex items-center justify-between font-bold gap-2">
+              <span className="truncate">🏷️ Khuyến mãi ({appliedPromotionName || 'Ưu đãi'}):</span>
+              <span className="font-black tabular-nums whitespace-nowrap shrink-0">
+                -{promotionDiscountAmount.toLocaleString('vi-VN')}đ
+                {promoVatImpact.vatSaved > 0 && (
+                  <span className="text-[10px] font-semibold opacity-80 ml-1">(trước VAT)</span>
+                )}
+              </span>
+            </div>
+            {promoVatImpact.vatSaved > 0 && (
+              <div
+                data-testid="receipt-promotion-vat-breakdown"
+                className={`text-[10.5px] font-medium tabular-nums leading-snug ${
+                  isDark ? 'text-emerald-200/85' : 'text-emerald-900/80'
+                }`}
+              >
+                {fixedVoucherFaceTotal > 0
+                  ? `Mã giảm ${fixedVoucherFaceTotal.toLocaleString('vi-VN')}đ (gồm VAT) · Trừ trước VAT -${promotionDiscountAmount.toLocaleString('vi-VN')}đ + giảm ${promoVatImpact.vatSaved.toLocaleString('vi-VN')}đ VAT → Tổng giảm -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')}đ`
+                  : `Trừ trước VAT · Giảm thêm ${promoVatImpact.vatSaved.toLocaleString('vi-VN')}đ thuế VAT → Tổng giảm trên bill -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')}đ`}
+              </div>
+            )}
           </div>
         )}
         <div className="flex items-center justify-between text-[var(--mos-text-muted)] font-medium">
-          <span>Thuế VAT (8%):</span>
+          <span>Thuế VAT ({vatPercentLabel}%):</span>
           <span
             className={`${isDark ? 'text-neutral-200' : 'text-neutral-900'} font-bold tabular-nums whitespace-nowrap shrink-0`}
           >
@@ -154,13 +182,15 @@ export function ReceiptTotalsSummary({
             TỔNG TIỀN THANH TOÁN
           </span>
           <span className="text-[10.5px] text-[var(--mos-text-muted)] font-medium">
-            {effectiveDiamondUsed > 0
-              ? `Đã cấn trừ ${effectiveDiamondUsed} 💎 (-${diamondDiscountAmount.toLocaleString('vi-VN')}đ)`
-              : promotionDiscountAmount > 0
-                ? `Đã giảm -${promotionDiscountAmount.toLocaleString('vi-VN')}đ KM · Đã gồm 8% VAT`
-                : tipAmount > 0
-                  ? 'Đã gồm Dịch vụ + 8% VAT + Tiền tip'
-                  : 'Đã bao gồm 8% thuế VAT'}
+            {effectiveDiamondUsed > 0 && promotionDiscountAmount > 0
+              ? `Đã giảm -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')}đ KM${promoVatImpact.vatSaved > 0 ? ' (gồm VAT)' : ''} · ${effectiveDiamondUsed} 💎 (-${diamondDiscountAmount.toLocaleString('vi-VN')}đ)`
+              : effectiveDiamondUsed > 0
+                ? `Đã cấn trừ ${effectiveDiamondUsed} 💎 (-${diamondDiscountAmount.toLocaleString('vi-VN')}đ)`
+                : promotionDiscountAmount > 0
+                  ? `Đã giảm -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')}đ KM${promoVatImpact.vatSaved > 0 ? ' (gồm VAT)' : ''} · Đã gồm ${vatPercentLabel}% VAT`
+                  : tipAmount > 0
+                    ? `Đã gồm Dịch vụ + ${vatPercentLabel}% VAT + Tiền tip`
+                    : `Đã bao gồm ${vatPercentLabel}% thuế VAT`}
           </span>
         </div>
         <span className="text-[20px] font-black text-[#FF9500] tabular-nums whitespace-nowrap shrink-0 tracking-tight">

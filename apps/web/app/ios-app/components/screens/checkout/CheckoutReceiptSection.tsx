@@ -4,6 +4,7 @@ import React from 'react';
 import {
   isPureUnderLashServiceName,
   resolveActiveBookingComboWallets,
+  sumFixedAmountPromotionFaceValues,
   type IosPromotionOption,
   type IosPromotionTargetScope,
 } from '@mos-lab/shared';
@@ -57,10 +58,12 @@ export interface CheckoutReceiptSectionProps {
   underComboBonus?: number;
   isCheckoutStaffCc?: boolean;
   subtotal: number;
+  vatRate?: number;
   vatAmount: number;
   appliedPromotionName?: string | null;
   promotionDiscountAmount?: number;
   servicePromotion?: IosPromotionOption | null;
+  fallbackOrderPromo?: IosPromotionOption | null;
   serviceDiscountAmount?: number;
   productDiscounts?: number[];
   onOpenItemPromotionPicker?: (target: ReceiptPromotionOpenTarget) => void;
@@ -106,10 +109,12 @@ export function CheckoutReceiptSection({
   underComboBonus = 0,
   isCheckoutStaffCc = false,
   subtotal,
+  vatRate = 0.08,
   vatAmount,
   appliedPromotionName,
   promotionDiscountAmount = 0,
   servicePromotion,
+  fallbackOrderPromo,
   serviceDiscountAmount = 0,
   productDiscounts = [],
   onOpenItemPromotionPicker,
@@ -135,6 +140,18 @@ export function CheckoutReceiptSection({
     !comboRedemption &&
     (Boolean(selectedCombo && selectedCombo.todaySingleServiceWaived !== false) ||
       Boolean(selectedUnderCombo && selectedUnderCombo.todaySingleServiceWaived !== false));
+  const fixedVoucherFaceTotal = sumFixedAmountPromotionFaceValues([
+    {
+      promotion:
+        servicePromotion ??
+        (!hasNewComboWaiver && !cartProducts.some((p) => p.appliedPromotion) ? fallbackOrderPromo : null),
+      appliedDiscount: servicePromotion ? serviceDiscountAmount : promotionDiscountAmount,
+    },
+    ...cartProducts.map((p, idx) => ({
+      promotion: p.appliedPromotion,
+      appliedDiscount: productDiscounts[idx] ?? 0,
+    })),
+  ]);
   return (
     <>
       {/* Customer & Specialist iOS Minimal Card */}
@@ -276,6 +293,7 @@ export function CheckoutReceiptSection({
                 itemAmount={effectiveServiceCharge}
                 appliedPromotion={servicePromotion}
                 discountAmount={serviceDiscountAmount}
+                vatRate={vatRate}
                 testIdPrefix="service"
                 onOpenPicker={
                   !isSettled && onOpenItemPromotionPicker
@@ -452,6 +470,7 @@ export function CheckoutReceiptSection({
                       itemAmount={lineGross}
                       appliedPromotion={p.appliedPromotion}
                       discountAmount={lineDiscount}
+                      vatRate={vatRate}
                       testIdPrefix={`product-${idx}`}
                       onOpenPicker={
                         !isSettled && onOpenItemPromotionPicker
@@ -507,6 +526,8 @@ export function CheckoutReceiptSection({
             subtotal={subtotal}
             appliedPromotionName={appliedPromotionName}
             promotionDiscountAmount={promotionDiscountAmount}
+            fixedVoucherFaceTotal={fixedVoucherFaceTotal}
+            vatRate={vatRate}
             vatAmount={vatAmount}
             tipAmount={tipAmount}
             effectiveDiamondUsed={effectiveDiamondUsed}
