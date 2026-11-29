@@ -1,8 +1,8 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import jsQR from 'jsqr';
 import { Camera, CheckCircle2, Keyboard, QrCode, Search, ShieldAlert, X } from 'lucide-react';
+import { loadJsQr } from '../../../lib/lazy-jsqr';
 import type {
   WingsGardenLegacyQrLookup,
   WingsGardenLiveSampleQr,
@@ -237,6 +237,12 @@ export function WingsQrScannerModal({
           }
         }
         setCameraStatus('active');
+
+        const jsQR = await loadJsQr();
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
 
         const scanLoop = (ts: number) => {
           if (cancelled) return;

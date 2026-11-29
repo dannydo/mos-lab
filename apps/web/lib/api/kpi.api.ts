@@ -88,7 +88,7 @@ import type {
   CbDrilldownItem,
 } from '@mos-lab/shared';
 
-import { api } from './base';
+import { api, invalidateApiGetCache, swrApiGet } from './base';
 
 export const kpiApi = {
   kpi: {
@@ -98,8 +98,7 @@ export const kpiApi = {
       staffId?: string;
       role?: string;
     }): Promise<KPISummary> => {
-      const response = await api.get('/kpi/summary', { params });
-      return response.data;
+      return swrApiGet<KPISummary>('/kpi/summary', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getTrends: async (params: {
       startDate: string;
@@ -107,8 +106,7 @@ export const kpiApi = {
       staffId?: string;
       role?: string;
     }): Promise<TrendsResponse> => {
-      const response = await api.get('/kpi/trends', { params });
-      return response.data;
+      return swrApiGet<TrendsResponse>('/kpi/trends', params, { ttlMs: 30_000, swrMs: 60_000 });
     },
     getLeaderboard: async (params: {
       date_from?: string;
@@ -118,15 +116,14 @@ export const kpiApi = {
       role?: string;
       staffIds?: string;
     }): Promise<LeaderboardEntry[]> => {
-      const response = await api.get('/kpi/leaderboard', { params });
-      return response.data;
+      return swrApiGet<LeaderboardEntry[]>('/kpi/leaderboard', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getSalaryConfig: async (): Promise<SalaryConfig> => {
-      const response = await api.get('/kpi/salary-config');
-      return response.data;
+      return swrApiGet<SalaryConfig>('/kpi/salary-config', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     updateSalaryConfig: async (config: SalaryConfig): Promise<{ success: boolean; message: string }> => {
       const response = await api.post('/kpi/salary-config', config);
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     getPackageAudits: async (params?: PackageAuditListParams): Promise<PackageAuditListResponse> => {
@@ -137,6 +134,7 @@ export const kpiApi = {
       data: ReviewPackageAuditParams
     ): Promise<{ success: boolean; message: string; reviewStatus: string }> => {
       const response = await api.post('/kpi/package-audit/review', data);
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     getBookerAppointments: async (params: Record<string, unknown>): Promise<unknown> => {
@@ -144,32 +142,38 @@ export const kpiApi = {
       return response.data;
     },
     getStaffLevels: async (): Promise<unknown> => {
-      const response = await api.get('/kpi/staff-levels');
-      return response.data;
+      return swrApiGet<unknown>('/kpi/staff-levels', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     updateStaffLevels: async (data: Record<string, unknown>): Promise<unknown> => {
       const response = await api.post('/kpi/staff-levels', data);
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     getCcXoayReport: async (params?: CcQueryParams): Promise<CcXoayReportResponse> => {
-      const response = await api.get('/kpi/cc-xoay', { params });
-      return response.data;
+      return swrApiGet<CcXoayReportResponse>('/kpi/cc-xoay', params as Record<string, unknown>, {
+        ttlMs: 20_000,
+        swrMs: 60_000,
+      });
     },
     getCcLeaderboard: async (params?: CcQueryParams): Promise<CcLeaderboardResponse> => {
-      const response = await api.get('/kpi/cc-leaderboard', { params });
-      return response.data;
+      return swrApiGet<CcLeaderboardResponse>('/kpi/cc-leaderboard', params as Record<string, unknown>, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getCcConfig: async (): Promise<CcConfigResponse> => {
-      const response = await api.get('/kpi/cc-config');
-      return response.data;
+      return swrApiGet<CcConfigResponse>('/kpi/cc-config', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     updateCcConfig: async (activeCcIds: number[]): Promise<{ success: boolean; message: string }> => {
       const response = await api.post('/kpi/cc-config', { activeCcIds });
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     getCcPaystub: async (params?: CcQueryParams): Promise<CcPaystubResponse> => {
-      const response = await api.get('/kpi/cc-paystub', { params });
-      return response.data;
+      return swrApiGet<CcPaystubResponse>('/kpi/cc-paystub', params as Record<string, unknown>, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getCvlTrainingMentorshipConfig: async (): Promise<CvlTrainingMentorshipConfigResponse> => {
       const response = await api.get('/kpi/cvl-training-mentorship/config');
@@ -204,12 +208,16 @@ export const kpiApi = {
       return response.data;
     },
     getCcTipLeaderboard: async (params?: CcQueryParams): Promise<CcTipLeaderboardResponse> => {
-      const response = await api.get('/kpi/cc-tip/leaderboard', { params });
-      return response.data;
+      return swrApiGet<CcTipLeaderboardResponse>('/kpi/cc-tip/leaderboard', params as Record<string, unknown>, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getCcTipRecords: async (params?: CcTipQueryParams): Promise<CcTipResponse> => {
-      const response = await api.get('/kpi/cc-tip/records', { params });
-      return response.data;
+      return swrApiGet<CcTipResponse>('/kpi/cc-tip/records', params as Record<string, unknown>, {
+        ttlMs: 20_000,
+        swrMs: 45_000,
+      });
     },
     getCcDiamondData: async (params?: {
       month?: string;
@@ -230,16 +238,13 @@ export const kpiApi = {
       return response.data;
     },
     getCvXoayReport: async (params?: Record<string, unknown>): Promise<CvXoayReportResponse> => {
-      const response = await api.get('/kpi/cv-xoay', { params });
-      return response.data;
+      return swrApiGet<CvXoayReportResponse>('/kpi/cv-xoay', params, { ttlMs: 20_000, swrMs: 60_000 });
     },
     getCvTipLeaderboard: async (params?: Record<string, unknown>): Promise<CvTipLeaderboardResponse> => {
-      const response = await api.get('/kpi/cv-tip/leaderboard', { params });
-      return response.data;
+      return swrApiGet<CvTipLeaderboardResponse>('/kpi/cv-tip/leaderboard', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getCvTipRecords: async (params?: Record<string, unknown>): Promise<CvTipResponse> => {
-      const response = await api.get('/kpi/cv-tip/records', { params });
-      return response.data;
+      return swrApiGet<CvTipResponse>('/kpi/cv-tip/records', params, { ttlMs: 20_000, swrMs: 45_000 });
     },
     getCvTipCustomerHistory: async (params: {
       clientId: number;
@@ -249,8 +254,7 @@ export const kpiApi = {
       return response.data;
     },
     getCvPaystub: async (params?: Record<string, unknown>): Promise<CvPaystubResponse> => {
-      const response = await api.get('/kpi/cv-paystub', { params });
-      return response.data;
+      return swrApiGet<CvPaystubResponse>('/kpi/cv-paystub', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getCvWorkLogs: async (params: {
       staffId: number;
@@ -265,25 +269,24 @@ export const kpiApi = {
       dateTo?: string;
       store?: string;
     }): Promise<CvDisciplineResponse> => {
-      const response = await api.get('/kpi/cv-discipline', { params });
-      return response.data;
+      return swrApiGet<CvDisciplineResponse>('/kpi/cv-discipline', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getCvConfig: async (): Promise<CvConfigResponse> => {
-      const response = await api.get('/kpi/cv-config');
-      return response.data;
+      return swrApiGet<CvConfigResponse>('/kpi/cv-config', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     updateCvConfig: async (activeCvIds: number[]): Promise<{ success: boolean; activeCvIds: number[] }> => {
       const response = await api.post('/kpi/cv-config', { activeCvIds });
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     getCvSeniorityConfig: async (): Promise<{ minMonths: number; bonusPercent: number }[]> => {
-      const response = await api.get('/kpi/cv-seniority-config');
-      return response.data;
+      return swrApiGet('/kpi/cv-seniority-config', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     updateCvSeniorityConfig: async (
       rules: { minMonths: number; bonusPercent: number }[]
     ): Promise<{ success: boolean; rules: { minMonths: number; bonusPercent: number }[] }> => {
       const response = await api.post('/kpi/cv-seniority-config', { rules });
+      invalidateApiGetCache(['/kpi/']);
       return response.data;
     },
     cvSpeed: {
@@ -392,40 +395,49 @@ export const kpiApi = {
       return response.data;
     },
     getBookingLeaderboard: async (params?: BkBookingLeaderboardParams): Promise<BkBookingLeaderboardResponse> => {
-      const response = await api.get('/kpi/bk/booking/leaderboard', { params });
-      return response.data;
+      return swrApiGet<BkBookingLeaderboardResponse>('/kpi/bk/booking/leaderboard', params as Record<string, unknown>, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getBookingDetails: async (params?: BkBookingDetailsParams): Promise<BkBookingResponse> => {
-      const response = await api.get('/kpi/bk/booking/details', { params });
-      return response.data;
+      return swrApiGet<BkBookingResponse>('/kpi/bk/booking/details', params as Record<string, unknown>, {
+        ttlMs: 20_000,
+        swrMs: 45_000,
+      });
     },
     getDoneLeaderboard: async (params?: Record<string, unknown>): Promise<BkDoneLeaderboardResponse> => {
-      const response = await api.get('/kpi/bk/done/leaderboard', { params });
-      return response.data;
+      return swrApiGet<BkDoneLeaderboardResponse>('/kpi/bk/done/leaderboard', params, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getDoneDetails: async (params?: BkDoneDetailsParams): Promise<BkDoneResponse> => {
-      const response = await api.get('/kpi/bk/done/details', { params });
-      return response.data;
+      return swrApiGet<BkDoneResponse>('/kpi/bk/done/details', params as Record<string, unknown>, {
+        ttlMs: 20_000,
+        swrMs: 45_000,
+      });
     },
     getTipLeaderboard: async (params?: Record<string, unknown>): Promise<BkTipLeaderboardResponse> => {
-      const response = await api.get('/kpi/bk/tip/leaderboard', { params });
-      return response.data;
+      return swrApiGet<BkTipLeaderboardResponse>('/kpi/bk/tip/leaderboard', params, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getTipDetails: async (params?: Record<string, unknown>): Promise<BkTipResponse> => {
-      const response = await api.get('/kpi/bk/tip/details', { params });
-      return response.data;
+      return swrApiGet<BkTipResponse>('/kpi/bk/tip/details', params, { ttlMs: 20_000, swrMs: 45_000 });
     },
     getRevenueLeaderboard: async (params?: Record<string, unknown>): Promise<BkRevenueLeaderboardResponse> => {
-      const response = await api.get('/kpi/bk/revenue/leaderboard', { params });
-      return response.data;
+      return swrApiGet<BkRevenueLeaderboardResponse>('/kpi/bk/revenue/leaderboard', params, {
+        ttlMs: 25_000,
+        swrMs: 60_000,
+      });
     },
     getRevenueDetails: async (params?: Record<string, unknown>): Promise<BkRevenueResponse> => {
-      const response = await api.get('/kpi/bk/revenue/details', { params });
-      return response.data;
+      return swrApiGet<BkRevenueResponse>('/kpi/bk/revenue/details', params, { ttlMs: 20_000, swrMs: 45_000 });
     },
     getPaystub: async (params?: Record<string, unknown>): Promise<BkPaystubResponse> => {
-      const response = await api.get('/kpi/bk/paystub', { params });
-      return response.data;
+      return swrApiGet<BkPaystubResponse>('/kpi/bk/paystub', params, { ttlMs: 25_000, swrMs: 60_000 });
     },
     getWorkLogs: async (params: {
       staffId: number;
@@ -513,19 +525,20 @@ export const kpiApi = {
   },
   telesaleTarget: {
     getOverview: async (month?: string): Promise<TelesaleTargetOverview> => {
-      const response = await api.get('/kpi/telesale-target', { params: { month } });
-      return response.data;
+      return swrApiGet<TelesaleTargetOverview>('/kpi/telesale-target', { month }, { ttlMs: 25_000, swrMs: 60_000 });
     },
     saveConfig: async (
       data: TelesaleTargetConfigDto
     ): Promise<{ success: boolean; config: TelesaleTargetConfigDto }> => {
       const response = await api.post('/kpi/telesale-target/config', data);
+      invalidateApiGetCache(['/kpi/telesale-target']);
       return response.data;
     },
     cloneConfig: async (
       data: TelesaleTargetCloneDto
     ): Promise<{ success: boolean; config: TelesaleTargetConfigDto }> => {
       const response = await api.post('/kpi/telesale-target/clone', data);
+      invalidateApiGetCache(['/kpi/telesale-target']);
       return response.data;
     },
     selectTeam: async (data: {
@@ -533,11 +546,15 @@ export const kpiApi = {
       teamCode: string;
     }): Promise<{ success: boolean; config: TelesaleTargetConfigDto }> => {
       const response = await api.post('/kpi/telesale-target/select-team', data);
+      invalidateApiGetCache(['/kpi/telesale-target']);
       return response.data;
     },
     getMonths: async (): Promise<string[]> => {
-      const response = await api.get('/kpi/telesale-target/months');
-      return response.data?.months || ['2026-10'];
+      const data = await swrApiGet<{ months?: string[] }>('/kpi/telesale-target/months', undefined, {
+        ttlMs: 45_000,
+        swrMs: 120_000,
+      });
+      return data?.months || ['2026-10'];
     },
     getCustomerPool: async (params: {
       stage: string;

@@ -1,10 +1,10 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import jsQR from 'jsqr';
 import { Camera, CheckCircle2, Keyboard, QrCode, ShieldAlert, Trash2, X } from 'lucide-react';
 import type { IosScannedProductCatalogMatch } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
+import { loadJsQr } from '~/lib/lazy-jsqr';
 import type { BookingItem } from '../../state/mockData';
 import { collectScannedWarehouseItemIds, formatCartProductDisplayName } from '../screens/upsell/upsellCheckoutHelpers';
 
@@ -180,6 +180,12 @@ export function ProductQrScannerModal({
           }
         }
         setCameraStatus('active');
+
+        const jsQR = await loadJsQr();
+        if (cancelled) {
+          stream.getTracks().forEach((t) => t.stop());
+          return;
+        }
 
         const scanLoop = (timestamp: number) => {
           if (cancelled) return;

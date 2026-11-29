@@ -140,12 +140,22 @@ export const CvScheduleDrawer: React.FC<CvScheduleDrawerProps> = React.memo(
         }
       };
 
-      fetchStatus();
-      // Auto-refresh every 30 seconds
-      const interval = setInterval(fetchStatus, 30000);
+      const isVisible = () => typeof document === 'undefined' || document.visibilityState === 'visible';
+      if (isVisible()) {
+        void fetchStatus();
+      }
+      // Auto-refresh every 30 seconds while tab is visible
+      const interval = setInterval(() => {
+        if (isVisible()) void fetchStatus();
+      }, 30000);
+      const handleVisibilityChange = () => {
+        if (isVisible()) void fetchStatus();
+      };
+      document.addEventListener('visibilitychange', handleVisibilityChange);
       return () => {
         cancelled = true;
         clearInterval(interval);
+        document.removeEventListener('visibilitychange', handleVisibilityChange);
       };
     }, [open, currentDate]);
 

@@ -22,14 +22,29 @@ export function useInventorySse(opts: {
     }
 
     const url = apiClient.inventory.getSseEventsUrl({ previewRole, previewStoreId });
-    const source = new EventSource(url);
+    let source: EventSource | null = null;
+    let reconnectTimer: number | null = null;
+    let backoffMs = 1000;
+    let disposed = false;
 
-    source.addEventListener('connected', () => setConnected(true));
-    source.onopen = () => setConnected(true);
-    source.onerror = () => setConnected(false);
+    const clearReconnectTimer = () => {
+      if (reconnectTimer !== null) {
+        window.clearTimeout(reconnectTimer);
+        reconnectTimer = null;
+      }
+    };
 
-    const listen = (type: InventorySseEventPayload['type']) => {
-      source.addEventListener(type, (evt) => {
+    const closeSource = () => {
+      clearReconnectTimer();
+      if (source) {
+        source.close();
+        source = null;
+      }
+      setConnected(false);
+    };
+
+    const listen = (es: EventSource, type: InventorySseEventPayload['type']) => {
+      es.addEventListener(type, (evt) => {
         try {
           const parsed = JSON.parse((evt as MessageEvent).data) as InventorySseEventPayload;
           handlerRef.current(parsed);
@@ -39,15 +54,59 @@ export function useInventorySse(opts: {
       });
     };
 
-    listen('check-update');
-    listen('output-assign');
-    listen('order-add');
-    listen('job-completed');
-    listen('order-push-digest');
+    const connect = () => {
+      if (disposed || document.hidden || source) return;
+      const es = new EventSource(url);
+      source = es;
+
+      es.addEventListener('connected', () => {
+        backoffMs = 1000;
+        setConnected(true);
+      });
+      es.onopen = () => {
+        backoffMs = 1000;
+        setConnected(true);
+      };
+      es.onerror = () => {
+        setConnected(false);
+        es.close();
+        if (source === es) {
+          source = null;
+        }
+        if (disposed || document.hidden || reconnectTimer !== null) return;
+        const delay = backoffMs;
+        backoffMs = Math.min(30_000, backoffMs * 2);
+        reconnectTimer = window.setTimeout(() => {
+          reconnectTimer = null;
+          connect();
+        }, delay);
+      };
+
+      listen(es, 'check-update');
+      listen(es, 'output-assign');
+      listen(es, 'order-add');
+      listen(es, 'job-completed');
+      listen(es, 'order-push-digest');
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.hidden) {
+        closeSource();
+      } else {
+        backoffMs = 1000;
+        connect();
+      }
+    };
+
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+    if (!document.hidden) {
+      connect();
+    }
 
     return () => {
-      setConnected(false);
-      source.close();
+      disposed = true;
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+      closeSource();
     };
   }, [enabled, previewRole, previewStoreId]);
 

@@ -8,7 +8,7 @@ import type { MosChatActiveSubtab } from '../../components/mos-chat/types/mos-ch
 import { AI_COPILOT_CONV_ID } from '../../components/mos-chat/constants/chat-constants';
 import { readMosChatSessionId } from '../../components/mos-chat/utils/mos-chat-permalink';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
-import { OmiCallProvider } from '../../context/OmiCallContext';
+import { OmiCallProvider, useOmiCall } from '../../context/OmiCallContext';
 import { apiClient } from '../../lib/api-client';
 
 const MosGoogleChatPortal = dynamic(() => import('../../components/mos-chat/MosGoogleChatPortal'), { ssr: false });
@@ -122,6 +122,34 @@ function ChatPageContent() {
   );
 }
 
+function GatedChatCallControls() {
+  const {
+    canAccessOmiCall,
+    isAdmin,
+    adminOmiCallEnabled,
+    callState,
+    omicallReady,
+    floatingLauncherVisible,
+    isCallLogModalOpen,
+  } = useOmiCall();
+
+  if (!canAccessOmiCall && !isCallLogModalOpen) {
+    return null;
+  }
+
+  const shouldRenderWidget =
+    canAccessOmiCall &&
+    !(isAdmin && !adminOmiCallEnabled && callState === 'idle') &&
+    (callState !== 'idle' || omicallReady || floatingLauncherVisible);
+
+  return (
+    <>
+      {shouldRenderWidget ? <OmiCallWidget /> : null}
+      {isCallLogModalOpen ? <CallLogModal /> : null}
+    </>
+  );
+}
+
 export default function ChatPage() {
   return (
     <ErrorBoundary fallback={<div className="p-8 text-center text-slate-400">Không thể tải mOS Chat</div>}>
@@ -135,8 +163,7 @@ export default function ChatPage() {
         >
           <ChatPageContent />
         </Suspense>
-        <OmiCallWidget />
-        <CallLogModal />
+        <GatedChatCallControls />
       </OmiCallProvider>
     </ErrorBoundary>
   );

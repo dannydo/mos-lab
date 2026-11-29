@@ -1,4 +1,4 @@
-import { isMathValid } from './KatexMath';
+import { isMathValid } from './loadKatex';
 
 export type InlineToken =
   | { type: 'text'; content: string }

@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent } from '@testing-library/react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { MosChatMathBlock, MosChatMathInline, isMathValid } from '../MosChatMathBlock';
 
 describe('isMathValid', () => {
@@ -32,26 +32,30 @@ describe('MosChatMathBlock', () => {
   const sampleMath =
     '\\text{Tổng Thưởng Ngày} = \\text{Thưởng CC Xoay} + \\text{Thưởng Combo/SP} + \\text{Thưởng Tip (20\\%)} + \\text{Thưởng Minigame}';
 
-  it('renders Math block header and KaTeX equation visual', () => {
+  it('renders Math block header and KaTeX equation visual', async () => {
     const { container } = render(<MosChatMathBlock math={sampleMath} isDark={false} />);
 
     expect(screen.getByText('Công thức Toán học')).toBeDefined();
-    // KaTeX renders .katex and .katex-display
-    const katexEl = container.querySelector('.katex');
-    expect(katexEl).not.toBeNull();
+    // KaTeX renders .katex and .katex-display asynchronously once lazy-loaded
+    await waitFor(() => {
+      expect(container.querySelector('.katex')).not.toBeNull();
+    });
   });
 
-  it('strips wrapping $$ if provided in math prop', () => {
+  it('strips wrapping $$ if provided in math prop', async () => {
     const { container } = render(<MosChatMathBlock math={`$$${sampleMath}$$`} isDark={true} />);
-    const katexEl = container.querySelector('.katex');
-    expect(katexEl).not.toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector('.katex')).not.toBeNull();
+    });
   });
 
-  it('allows toggling between rendered visual and LaTeX code view', () => {
+  it('allows toggling between rendered visual and LaTeX code view', async () => {
     const { container } = render(<MosChatMathBlock math="E = mc^2" isDark={false} />);
 
-    // Initially in rendered mode
-    expect(container.querySelector('.katex')).not.toBeNull();
+    // Initially in rendered mode once KaTeX loads
+    await waitFor(() => {
+      expect(container.querySelector('.katex')).not.toBeNull();
+    });
 
     // Click code button
     const codeBtn = screen.getByLabelText('Xem mã nguồn LaTeX');
@@ -78,15 +82,17 @@ describe('MosChatMathBlock', () => {
 });
 
 describe('MosChatMathInline', () => {
-  it('renders inline math symbol successfully', () => {
+  it('renders inline math symbol successfully', async () => {
     const { container } = render(<MosChatMathInline math="\\rightarrow" />);
-    const katexEl = container.querySelector('.katex');
-    expect(katexEl).not.toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector('.katex')).not.toBeNull();
+    });
   });
 
-  it('renders inline inequality symbol correctly', () => {
+  it('renders inline inequality symbol correctly', async () => {
     const { container } = render(<MosChatMathInline math="$\\ne$" />);
-    const katexEl = container.querySelector('.katex');
-    expect(katexEl).not.toBeNull();
+    await waitFor(() => {
+      expect(container.querySelector('.katex')).not.toBeNull();
+    });
   });
 });

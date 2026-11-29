@@ -1,8 +1,9 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
+import React, { useEffect, useMemo, useState } from 'react';
+import { getLoadedKatex, isMathValid, loadKatex } from './loadKatex';
+
+export { isMathValid };
 
 export interface KatexMathProps {
   math: string;
@@ -11,35 +12,12 @@ export interface KatexMathProps {
 }
 
 /**
- * Kiểm tra xem một chuỗi có phải cú pháp công thức Toán LaTeX hợp lệ hay không.
- * Ngăn chặn việc parse nhầm số tiền hoặc ký tự dollar thông thường ($100, $200).
- */
-export function isMathValid(tex: string): boolean {
-  if (!tex || !tex.trim()) return false;
-  const trimmed = tex.trim();
-  // Nếu bắt đầu bằng chữ số và không chứa ký tự toán học hoặc lệnh LaTeX escape, nhiều khả năng là tiền tệ
-  if (/^\d/.test(trimmed) && !/[\\=+\-*\/^_<>%]/.test(trimmed)) {
-    return false;
-  }
-  try {
-    katex.renderToString(trimmed, {
-      throwOnError: true,
-      strict: (errorCode) => {
-        if (errorCode === 'unicodeTextInMathMode') return 'error';
-        return 'ignore';
-      },
-    });
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-/**
  * Component hiển thị công thức Toán học KaTeX chuẩn:
  * Hỗ trợ cả Inline Math ($...$) và Display/Block Math ($$...$$).
  */
 export const KatexMath: React.FC<KatexMathProps> = ({ math, block = false, className = '' }) => {
+  const [katexMod, setKatexMod] = useState(() => getLoadedKatex());
+
   const cleanMath = useMemo(() => {
     let text = String(math || '').trim();
     if (block) {
@@ -54,10 +32,21 @@ export const KatexMath: React.FC<KatexMathProps> = ({ math, block = false, class
     return text;
   }, [math, block]);
 
+  useEffect(() => {
+    if (katexMod || !cleanMath) return;
+    let active = true;
+    void loadKatex().then((mod) => {
+      if (active && mod) setKatexMod(() => mod);
+    });
+    return () => {
+      active = false;
+    };
+  }, [cleanMath, katexMod]);
+
   const html = useMemo(() => {
-    if (!cleanMath) return null;
+    if (!cleanMath || !katexMod) return null;
     try {
-      return katex.renderToString(cleanMath, {
+      return katexMod.renderToString(cleanMath, {
         displayMode: block,
         throwOnError: false,
         strict: 'ignore',
@@ -66,7 +55,7 @@ export const KatexMath: React.FC<KatexMathProps> = ({ math, block = false, class
     } catch {
       return null;
     }
-  }, [cleanMath, block]);
+  }, [cleanMath, block, katexMod]);
 
   if (!html) {
     return (

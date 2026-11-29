@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect } from 'react';
-import { useOmiCall } from '../context/OmiCallContext';
+import { useOmiCall, useOmiCallDuration } from '../context/OmiCallContext';
 import { useTheme } from '../context/ThemeContext';
 import { theme } from 'antd';
 import { PhoneOutlined } from '@ant-design/icons';
@@ -28,7 +28,7 @@ export default function OmiCallWidget() {
     isRegistered,
     isTabMuted,
     callState,
-    callDuration,
+    callDuration: settledCallDuration,
     currentCall,
     executeCall,
     cancelConfirm,
@@ -59,6 +59,8 @@ export default function OmiCallWidget() {
     isAdmin,
     adminOmiCallEnabled,
   } = useOmiCall();
+  const liveCallDuration = useOmiCallDuration();
+  const callDuration = callState === 'connected' ? liveCallDuration : settledCallDuration;
 
   const { themeMode } = useTheme();
   const responsiveTier = useResponsiveTier();

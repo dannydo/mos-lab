@@ -51,9 +51,11 @@ export function useCallLogModal({
     closeCallLogModal,
     callState,
     currentCall,
-    callDuration,
+    callDuration: settledCallDuration,
+    getCallDuration,
     resolvedLog: rawResolvedLog,
   } = useOmiCall();
+  const callDuration = settledCallDuration > 0 ? settledCallDuration : (getCallDuration?.() ?? 0);
 
   const baseResolvedLog = (rawResolvedLog ?? null) as ResolvedCallLog | null;
   const resolvedLog: ResolvedCallLog | null = unlockedLogOverride
@@ -122,7 +124,8 @@ export function useCallLogModal({
       setCanReviewQa(false);
     }
     form.resetFields();
-    const defaults = resolveInitialCallDefaults(activeCall, resolvedLog, callDuration);
+    const resolvedDuration = getCallDuration ? getCallDuration() : settledCallDuration;
+    const defaults = resolveInitialCallDefaults(activeCall, resolvedLog, resolvedDuration);
     const savedNoteDraft = readSessionDraft<string>(noteDraftKey);
     form.setFieldsValue({
       callResult: defaults.callResult,
@@ -131,7 +134,7 @@ export function useCallLogModal({
     });
     setCallResult(defaults.callResult);
     setOutcome(defaults.outcome);
-  }, [visible, form, activeCall, resolvedLog, callDuration, noteDraftKey]);
+  }, [visible, form, activeCall, resolvedLog, settledCallDuration, getCallDuration, noteDraftKey]);
 
   useEffect(() => {
     if (!visible || !noteDraftKey || watchedNote === undefined) return;
@@ -269,6 +272,7 @@ export function useCallLogModal({
   };
 
   const handleQuickAction = async (actionType: QuickActionType) => {
+    const resolvedDuration = getCallDuration ? getCallDuration() : callDuration;
     await submitCallLog(
       (targetUserId) =>
         buildQuickActionPayload({
@@ -276,7 +280,7 @@ export function useCallLogModal({
           targetUserId,
           planId,
           activeCall,
-          callDuration,
+          callDuration: resolvedDuration,
           resolvedLog,
         }),
       'Ghi nhận cuộc gọi nhanh thành công!',
@@ -285,6 +289,7 @@ export function useCallLogModal({
   };
 
   const handleFinish = async (values: CallLogFormValues) => {
+    const resolvedDuration = getCallDuration ? getCallDuration() : callDuration;
     await submitCallLog(
       (targetUserId) =>
         buildFormSubmitPayload({
@@ -292,7 +297,7 @@ export function useCallLogModal({
           targetUserId,
           planId,
           activeCall,
-          callDuration,
+          callDuration: resolvedDuration,
           resolvedLog,
         }),
       'Ghi nhận lịch sử cuộc gọi thành công!',

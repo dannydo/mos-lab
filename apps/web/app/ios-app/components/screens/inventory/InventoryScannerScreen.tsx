@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import jsQR from 'jsqr';
+import { loadJsQr } from '~/lib/lazy-jsqr';
 import {
   getVisibleMobileScannerModes,
   INVENTORY_SCAN_MODE_LABELS,
@@ -162,12 +162,18 @@ export function InventoryScannerScreen({
   useEffect(() => {
     let timerId: number | null = null;
     let active = true;
+    let jsQR: Awaited<ReturnType<typeof loadJsQr>> | null = null;
+    void loadJsQr()
+      .then((fn) => {
+        if (active) jsQR = fn;
+      })
+      .catch(() => {});
 
     const tick = () => {
       if (!active) return;
       const video = videoRef.current;
       const canvas = canvasRef.current;
-      if (!pausedRef.current && video && canvas && video.readyState >= 2 && video.videoWidth > 0) {
+      if (jsQR && !pausedRef.current && video && canvas && video.readyState >= 2 && video.videoWidth > 0) {
         const w = video.videoWidth;
         const h = video.videoHeight;
         if (canvas.width !== w) canvas.width = w;

@@ -1,9 +1,10 @@
 'use client';
 
 import '../app/suppress-warnings';
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { ConfigProvider, theme as antdTheme } from 'antd';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
+import { buildAntdThemeConfig } from './buildAntdThemeConfig';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -64,10 +65,7 @@ function isThemePreference(value: unknown): value is ThemePreference {
   return value === 'light' || value === 'dark' || value === 'auto';
 }
 
-function syncHeadThemeMetaTags(
-  themeColor: string,
-  colorSchemeContent: 'light' | 'dark' | 'light dark'
-): void {
+function syncHeadThemeMetaTags(themeColor: string, colorSchemeContent: 'light' | 'dark' | 'light dark'): void {
   if (typeof document === 'undefined' || !document.head) return;
   let schemeMeta = document.querySelector<HTMLMetaElement>('meta[name="color-scheme"]');
   if (!schemeMeta) {
@@ -369,7 +367,7 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
     } catch (_) {}
   }, [coreTheme, desktopDensity, effectiveDensity, mounted, themeMode, themePreference]);
 
-  const setThemePreference = (preference: ThemePreference) => {
+  const setThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreferenceState(preference);
     safeStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, preference);
     const resolved: ThemeMode = preference === 'auto' ? readSystemThemeMode() : preference;
@@ -386,79 +384,91 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
       root.dataset.themeBase = resolved;
       root.dataset.themePreference = preference;
     }
-  };
+  }, []);
 
-  const setThemeMode = (mode: ThemeMode) => {
-    setThemePreference(mode);
-  };
+  const setThemeMode = useCallback(
+    (mode: ThemeMode) => {
+      setThemePreference(mode);
+    },
+    [setThemePreference]
+  );
 
-  const toggleTheme = () => {
+  const toggleTheme = useCallback(() => {
     const nextTheme = themeMode === 'light' ? 'dark' : 'light';
     setThemePreference(nextTheme);
-  };
+  }, [setThemePreference, themeMode]);
 
-  const setDesktopDensity = (density: DesktopDensity) => {
+  const setDesktopDensity = useCallback((density: DesktopDensity) => {
     setDesktopDensityState(density);
     safeStorage.setItem(DESKTOP_DENSITY_STORAGE_KEY, density);
-  };
+  }, []);
 
-  const setCoreThemeId = (themeId: string) => {
-    const target = mergedThemeRegistry[themeId];
-    if (!target) return;
-    setCoreThemeIdState(themeId);
-    safeStorage.setItem(CORE_THEME_STORAGE_KEY, themeId);
+  const setCoreThemeId = useCallback(
+    (themeId: string) => {
+      const target = mergedThemeRegistry[themeId];
+      if (!target) return;
+      setCoreThemeIdState(themeId);
+      safeStorage.setItem(CORE_THEME_STORAGE_KEY, themeId);
 
-    // Unified Mode Rule: Always preserve the current screen's themeMode (dark stays dark, light stays light)
-    if (typeof document !== 'undefined') {
-      const root = document.documentElement;
-      if (themeMode === 'light') {
-        root.classList.remove('dark-theme', 'dark');
-        root.classList.add('light-theme');
-      } else {
-        root.classList.remove('light-theme');
-        root.classList.add('dark-theme', 'dark');
+      // Unified Mode Rule: Always preserve the current screen's themeMode (dark stays dark, light stays light)
+      if (typeof document !== 'undefined') {
+        const root = document.documentElement;
+        if (themeMode === 'light') {
+          root.classList.remove('dark-theme', 'dark');
+          root.classList.add('light-theme');
+        } else {
+          root.classList.remove('light-theme');
+          root.classList.add('dark-theme', 'dark');
+        }
+        Array.from(root.classList).forEach((cls) => {
+          if (cls.startsWith('theme-')) root.classList.remove(cls);
+        });
+        root.classList.add(`theme-${target.id}`);
+        root.dataset.theme = target.id;
+        root.dataset.themeBase = themeMode;
       }
-      Array.from(root.classList).forEach((cls) => {
-        if (cls.startsWith('theme-')) root.classList.remove(cls);
-      });
-      root.classList.add(`theme-${target.id}`);
-      root.dataset.theme = target.id;
-      root.dataset.themeBase = themeMode;
-    }
-  };
+    },
+    [mergedThemeRegistry, themeMode]
+  );
 
-  const saveCustomTheme = (input: ThemePresetInput) => {
-    if (!isAdmin) {
-      console.warn('Unauthorized: Only admins can create or edit themes.');
-      return;
-    }
-    try {
-      defineTheme(input); // Validate definition
-      const updated = { ...customThemes, [input.id]: input };
+  const saveCustomTheme = useCallback(
+    (input: ThemePresetInput) => {
+      if (!isAdmin) {
+        console.warn('Unauthorized: Only admins can create or edit themes.');
+        return;
+      }
+      try {
+        defineTheme(input); // Validate definition
+        const updated = { ...customThemes, [input.id]: input };
+        setCustomThemes(updated);
+        safeStorage.setItem(CUSTOM_THEMES_STORAGE_KEY, JSON.stringify(updated));
+        setCoreThemeIdState(input.id);
+        safeStorage.setItem(CORE_THEME_STORAGE_KEY, input.id);
+        setThemePreference(input.base);
+      } catch (err) {
+        console.error('Failed to save custom theme', err);
+      }
+    },
+    [customThemes, isAdmin, setThemePreference]
+  );
+
+  const deleteCustomTheme = useCallback(
+    (id: string) => {
+      if (!isAdmin) {
+        console.warn('Unauthorized: Only admins can delete themes.');
+        return;
+      }
+      if (coreThemeRegistry[id]) return;
+      const updated = { ...customThemes };
+      delete updated[id];
       setCustomThemes(updated);
       safeStorage.setItem(CUSTOM_THEMES_STORAGE_KEY, JSON.stringify(updated));
-      setCoreThemeIdState(input.id);
-      safeStorage.setItem(CORE_THEME_STORAGE_KEY, input.id);
-      setThemePreference(input.base);
-    } catch (err) {
-      console.error('Failed to save custom theme', err);
-    }
-  };
-
-  const deleteCustomTheme = (id: string) => {
-    if (!isAdmin) {
-      console.warn('Unauthorized: Only admins can delete themes.');
-      return;
-    }
-    if (coreThemeRegistry[id]) return;
-    const updated = { ...customThemes };
-    delete updated[id];
-    setCustomThemes(updated);
-    safeStorage.setItem(CUSTOM_THEMES_STORAGE_KEY, JSON.stringify(updated));
-    if (coreThemeId === id) {
-      setCoreThemeId(DEFAULT_CORE_THEME_ID);
-    }
-  };
+      if (coreThemeId === id) {
+        setCoreThemeId(DEFAULT_CORE_THEME_ID);
+      }
+    },
+    [coreThemeId, customThemes, isAdmin, setCoreThemeId]
+  );
 
   const isDark = themeMode === 'dark';
   const activeMode = coreTheme.modes[themeMode] ?? coreTheme.modes[coreTheme.defaultMode];
@@ -467,152 +477,67 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
   const componentTokens = activeMode.components;
   const density = getDensityMeasurements(effectiveDensity);
 
+  const themeContextValue = useMemo<ThemeContextType>(
+    () => ({
+      coreThemeId: coreTheme.id,
+      themeId: coreTheme.id,
+      availableCoreThemes,
+      setCoreThemeId,
+      setThemeId: setCoreThemeId,
+      themeMode,
+      themePreference,
+      systemThemeMode,
+      setThemeMode,
+      setThemePreference,
+      toggleTheme,
+      desktopDensity,
+      effectiveDensity,
+      setDesktopDensity,
+      saveCustomTheme,
+      deleteCustomTheme,
+      activeThemeDefinition: coreTheme,
+      canManageThemes: isAdmin,
+    }),
+    [
+      availableCoreThemes,
+      coreTheme,
+      deleteCustomTheme,
+      desktopDensity,
+      effectiveDensity,
+      isAdmin,
+      saveCustomTheme,
+      setCoreThemeId,
+      setDesktopDensity,
+      setThemeMode,
+      setThemePreference,
+      systemThemeMode,
+      themeMode,
+      themePreference,
+      toggleTheme,
+    ]
+  );
+
+  const antdThemeConfig = useMemo(
+    () =>
+      buildAntdThemeConfig({
+        isDark,
+        coreTheme,
+        currentTokens,
+        semanticTokens,
+        componentTokens,
+        density,
+      }),
+    [componentTokens, coreTheme, currentTokens, density, isDark, semanticTokens]
+  );
+
   return (
-    <ThemeContext.Provider
-      value={{
-        coreThemeId: coreTheme.id,
-        themeId: coreTheme.id,
-        availableCoreThemes,
-        setCoreThemeId,
-        setThemeId: setCoreThemeId,
-        themeMode,
-        themePreference,
-        systemThemeMode,
-        setThemeMode,
-        setThemePreference,
-        toggleTheme,
-        desktopDensity,
-        effectiveDensity,
-        setDesktopDensity,
-        saveCustomTheme,
-        deleteCustomTheme,
-        activeThemeDefinition: coreTheme,
-        canManageThemes: isAdmin,
-      }}
-    >
+    <ThemeContext.Provider value={themeContextValue}>
       <ConfigProvider
         locale={viVN}
         pagination={{
           showSizeChanger: true,
         }}
-        theme={{
-          algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
-          token: {
-            colorPrimary: currentTokens.primary,
-            colorInfo: currentTokens.info,
-            colorSuccess: currentTokens.success,
-            colorWarning: currentTokens.warning,
-            colorError: currentTokens.error,
-            controlOutline: componentTokens.controlOutline,
-            controlOutlineWidth: 2,
-            controlHeight: density.controlHeight,
-            fontSize: density.fontSize,
-            borderRadius: coreTheme.radii.md,
-            borderRadiusLG: coreTheme.radii.xl,
-            borderRadiusSM: coreTheme.radii.sm,
-            borderRadiusXS: coreTheme.radii.xs,
-            fontFamily: coreTheme.typography.fontFamily,
-            colorBgContainer: currentTokens.bgContainer,
-            colorBgElevated: currentTokens.bgElevated,
-            colorBgLayout: currentTokens.bgLayout,
-            colorBorder: currentTokens.borderColor,
-            colorBorderSecondary: currentTokens.borderSecondary,
-            colorText: currentTokens.textPrimary,
-            colorTextSecondary: currentTokens.textSecondary,
-            colorTextDescription: currentTokens.textSecondary,
-          },
-          components: {
-            DatePicker: {
-              colorBorder: currentTokens.borderColor,
-            },
-            Card: {
-              paddingLG: 16,
-              headerHeight: 48,
-              borderRadiusLG: 12,
-              colorBgContainer: currentTokens.bgContainer,
-              colorBorderSecondary: currentTokens.borderColor,
-            },
-            Table: {
-              padding: density.cellPaddingInline,
-              paddingContentVertical: density.cellPaddingBlock,
-              headerBg: componentTokens.tableHeaderBg,
-              headerColor: componentTokens.tableHeaderColor,
-              headerSplitColor: componentTokens.tableHeaderSplit,
-              rowHoverBg: componentTokens.tableRowHover,
-              borderColor: currentTokens.borderColor,
-            },
-            Button: {
-              borderRadius: 6,
-              fontWeight: 500,
-              paddingInline: density.paddingInline,
-            },
-            Tag: {
-              borderRadiusSM: 4,
-              marginXS: 0,
-            },
-            Modal: {
-              borderRadiusLG: 16,
-              contentBg: currentTokens.bgContainer,
-              headerBg: currentTokens.bgContainer,
-            },
-            Drawer: {
-              colorBgContainer: currentTokens.bgContainer,
-            },
-            Notification: {
-              colorBgElevated: semanticTokens.surfaceRaised,
-              colorText: currentTokens.textPrimary,
-              colorTextHeading: currentTokens.textPrimary,
-              colorIcon: currentTokens.textSecondary,
-              colorIconHover: currentTokens.textPrimary,
-              borderRadiusLG: 14,
-            },
-            Message: {
-              contentBg: semanticTokens.surfaceRaised,
-              colorText: currentTokens.textPrimary,
-              borderRadiusLG: 12,
-            },
-            Popover: {
-              colorBgElevated: semanticTokens.surfaceRaised,
-              colorText: currentTokens.textPrimary,
-              borderRadiusLG: 12,
-            },
-            Tabs: {
-              horizontalItemPadding: '10px 16px',
-              cardGutter: 6,
-            },
-            Input: {
-              borderRadius: 6,
-              colorBgContainer: componentTokens.inputBg,
-            },
-            Select: {
-              borderRadius: 6,
-              colorBgContainer: componentTokens.inputBg,
-            },
-            Pagination: {
-              // Pagination is an application control, not a table-specific
-              // afterthought. Keeping it in the same density pipeline makes
-              // every Ant table and standalone pager honour the selected
-              // Compact / Standard / Comfortable profile.
-              itemSize: density.controlHeight,
-              itemSizeSM: density.controlHeight,
-              itemBg: semanticTokens.surfaceRaised,
-              itemLinkBg: semanticTokens.surfaceRaised,
-              itemActiveBg: semanticTokens.accent,
-              itemActiveColor: semanticTokens.accentContrast,
-              itemActiveColorHover: semanticTokens.accentContrast,
-              itemActiveBgDisabled: semanticTokens.surfaceMuted,
-              itemActiveColorDisabled: semanticTokens.textMuted,
-              itemInputBg: semanticTokens.surfaceRaised,
-            },
-            Menu: {
-              itemSelectedBg: semanticTokens.accent,
-              itemSelectedColor: semanticTokens.accentContrast,
-              itemHoverBg: semanticTokens.focusRing,
-              itemHoverColor: semanticTokens.accent,
-              subMenuItemBg: 'transparent',
-            },
-          },
-        }}
+        theme={antdThemeConfig}
       >
         <div>{children}</div>
       </ConfigProvider>

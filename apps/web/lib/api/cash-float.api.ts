@@ -1,4 +1,4 @@
-import { api } from './base';
+import { api, invalidateApiGetCache, swrApiGet } from './base';
 import type {
   ActorCashFloatSummaryDto,
   CashAccount,
@@ -42,8 +42,7 @@ export const cashFloatApi = {
       shiftSummary?: StaffCashShiftSummaryDto;
       sweeps: StaffCashSweepRequestDto[];
     }> {
-      const res = await api.get('/cash-float/my/wallet', { params: { period } });
-      return res.data;
+      return swrApiGet('/cash-float/my/wallet', { period }, { ttlMs: 15_000, swrMs: 45_000 });
     },
 
     async downloadMyCsv(period: StaffCashLedgerPeriod = 'month'): Promise<void> {
@@ -62,11 +61,13 @@ export const cashFloatApi = {
 
     async acceptMyFloat(): Promise<{ success: boolean; wallet: StaffCashWalletDto }> {
       const res = await api.post('/cash-float/my/accept');
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
     async createMySweep(): Promise<{ success: boolean; sweep: StaffCashSweepRequestDto }> {
       const res = await api.post('/cash-float/my/sweeps');
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -75,6 +76,7 @@ export const cashFloatApi = {
       payload: { imageBase64: string; submittedAmount?: number }
     ): Promise<{ success: boolean; sweep: StaffCashSweepRequestDto }> {
       const res = await api.post(`/cash-float/my/sweeps/${sweepId}/proof`, payload);
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -83,8 +85,7 @@ export const cashFloatApi = {
       overview: StaffCashFloatOverviewDto;
       scope?: { isAdmin: boolean; restrictedStoreId: number | null };
     }> {
-      const res = await api.get('/cash-float/admin/overview');
-      return res.data;
+      return swrApiGet('/cash-float/admin/overview', undefined, { ttlMs: 15_000, swrMs: 45_000 });
     },
 
     async listWallets(): Promise<{
@@ -92,8 +93,7 @@ export const cashFloatApi = {
       wallets: StaffCashWalletDto[];
       eligibleStaff: CashFloatEligibleStaffDto[];
     }> {
-      const res = await api.get('/cash-float/admin/wallets');
-      return res.data;
+      return swrApiGet('/cash-float/admin/wallets', undefined, { ttlMs: 15_000, swrMs: 45_000 });
     },
 
     async getWalletLedger(walletId: number): Promise<{ success: boolean; ledgers: StaffCashLedgerItemDto[] }> {
@@ -108,6 +108,7 @@ export const cashFloatApi = {
       notes?: string;
     }): Promise<{ success: boolean; wallet: StaffCashWalletDto }> {
       const res = await api.post('/cash-float/admin/wallets/issue', payload);
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -116,6 +117,7 @@ export const cashFloatApi = {
       payload: { deltaAmount: number; note: string }
     ): Promise<{ success: boolean; wallet: StaffCashWalletDto }> {
       const res = await api.post(`/cash-float/admin/wallets/${walletId}/audit-adjust`, payload);
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -124,6 +126,7 @@ export const cashFloatApi = {
       payload?: { returnedAmount?: number; note?: string }
     ): Promise<{ success: boolean; wallet: StaffCashWalletDto }> {
       const res = await api.post(`/cash-float/admin/wallets/${walletId}/close`, payload || {});
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -137,6 +140,7 @@ export const cashFloatApi = {
       payload?: { submittedAmount?: number }
     ): Promise<{ success: boolean; sweep: StaffCashSweepRequestDto }> {
       const res = await api.post(`/cash-float/admin/sweeps/${sweepId}/approve`, payload || {});
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -144,11 +148,13 @@ export const cashFloatApi = {
       sweepIds?: number[]
     ): Promise<{ success: boolean; approvedCount: number; sweeps: StaffCashSweepRequestDto[] }> {
       const res = await api.post('/cash-float/admin/sweeps/batch-approve', { sweepIds });
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
     async rejectSweep(sweepId: number, reason: string): Promise<{ success: boolean; sweep: StaffCashSweepRequestDto }> {
       const res = await api.post(`/cash-float/admin/sweeps/${sweepId}/reject`, { reason });
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -158,8 +164,7 @@ export const cashFloatApi = {
       bankAccounts: CashAccount[];
       chatSpaces?: Array<{ id: string; name: string }>;
     }> {
-      const res = await api.get('/cash-float/admin/settings');
-      return res.data;
+      return swrApiGet('/cash-float/admin/settings', undefined, { ttlMs: 30_000, swrMs: 60_000 });
     },
 
     async downloadAdminSweepsCsv(month?: string): Promise<void> {
@@ -177,12 +182,12 @@ export const cashFloatApi = {
       payload: Partial<StaffCashFloatSettingsDto>
     ): Promise<{ success: boolean; settings: StaffCashFloatSettingsDto }> {
       const res = await api.put('/cash-float/admin/settings', payload);
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
     async listStoreSafes(): Promise<{ success: boolean; safes: CashAccount[] }> {
-      const res = await api.get('/cash-float/admin/store-safes');
-      return res.data;
+      return swrApiGet('/cash-float/admin/store-safes', undefined, { ttlMs: 15_000, swrMs: 45_000 });
     },
 
     async updateStoreSafe(
@@ -190,6 +195,7 @@ export const cashFloatApi = {
       payload: { currentBalance: number; notes?: string }
     ): Promise<{ success: boolean; safe: CashAccount }> {
       const res = await api.put(`/cash-float/admin/store-safes/${accountId}`, payload);
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
 
@@ -206,6 +212,7 @@ export const cashFloatApi = {
       result: Record<string, unknown>;
     }> {
       const res = await api.post('/cash-float/admin/scheduler/run', { job });
+      invalidateApiGetCache(['/cash-float/']);
       return res.data;
     },
   },

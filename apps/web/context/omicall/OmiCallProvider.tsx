@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
 import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isTelesalesRole } from '@mos-lab/shared';
 import { message } from 'antd';
 import {
@@ -25,6 +25,45 @@ import {
 } from './useSipConnection';
 
 const OmiCallContext = createContext<OmiCallContextType | undefined>(undefined);
+const OmiCallDurationContext = createContext<number>(0);
+
+function OmiCallDurationProvider({
+  callState,
+  onCommitDuration,
+  durationRef,
+  children,
+}: {
+  callState: CallState;
+  onCommitDuration: (durationSec: number) => void;
+  durationRef: React.MutableRefObject<number>;
+  children: React.ReactNode;
+}) {
+  const [liveDuration, setLiveDuration] = useState(0);
+
+  useEffect(() => {
+    if (callState === 'connected') {
+      const timer = setInterval(() => {
+        setLiveDuration((prev) => {
+          const next = prev + 1;
+          durationRef.current = next;
+          return next;
+        });
+      }, 1000);
+      return () => clearInterval(timer);
+    }
+
+    if (callState === 'idle') {
+      durationRef.current = 0;
+      setLiveDuration(0);
+      onCommitDuration(0);
+    } else if (durationRef.current > 0) {
+      onCommitDuration(durationRef.current);
+    }
+    return undefined;
+  }, [callState, durationRef, onCommitDuration]);
+
+  return <OmiCallDurationContext.Provider value={liveDuration}>{children}</OmiCallDurationContext.Provider>;
+}
 
 export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<SafeAny>(() => getCurrentStoredUser());
@@ -191,38 +230,41 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   // Set ready status helper
-  const setOmicallReady = (ready: boolean) => {
-    if (!canAccessOmiCall) return;
-    if (isAdmin && ready && !adminOmiCallEnabled) {
-      setAdminOmiCallEnabledState(true);
+  const setOmicallReady = useCallback(
+    (ready: boolean) => {
+      if (!canAccessOmiCall) return;
+      if (isAdmin && ready && !adminOmiCallEnabled) {
+        setAdminOmiCallEnabledState(true);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem(getAdminOmiCallEnabledKey(), 'true');
+        }
+        setFloatingLauncherVisibleState(true);
+      }
+      setOmicallReadyState(ready);
       if (typeof window !== 'undefined') {
-        localStorage.setItem(getAdminOmiCallEnabledKey(), 'true');
-      }
-      setFloatingLauncherVisibleState(true);
-    }
-    setOmicallReadyState(ready);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem('mos_omicall_auto_init', String(ready));
-      // If we turned it off, unregister OmiCall to release connection resources
-      if (!ready) {
-        if (pendingOutboundCallRef.current) {
-          message.destroy('omicall_queue_msg');
-          pendingOutboundCallRef.current = null;
-        }
-        if (window.OMICallSDK && (window as SafeAny).__omicall_initialized) {
-          try {
-            window.OMICallSDK.unregister();
-          } catch (e) {
-            console.warn('[OmiCallContext] Failed to unregister on toggle off:', e);
+        localStorage.setItem('mos_omicall_auto_init', String(ready));
+        // If we turned it off, unregister OmiCall to release connection resources
+        if (!ready) {
+          if (pendingOutboundCallRef.current) {
+            message.destroy('omicall_queue_msg');
+            pendingOutboundCallRef.current = null;
           }
+          if (window.OMICallSDK && (window as SafeAny).__omicall_initialized) {
+            try {
+              window.OMICallSDK.unregister();
+            } catch (e) {
+              console.warn('[OmiCallContext] Failed to unregister on toggle off:', e);
+            }
+          }
+          setIsRegistered(false);
+          setShouldInit(false);
+        } else {
+          setShouldInit(true);
         }
-        setIsRegistered(false);
-        setShouldInit(false);
-      } else {
-        setShouldInit(true);
       }
-    }
-  };
+    },
+    [adminOmiCallEnabled, canAccessOmiCall, isAdmin]
+  );
 
   const setFloatingLauncherVisible = useCallback(
     (visible: boolean) => {
@@ -249,11 +291,16 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   }, [currentCall]);
 
   const [callDuration, setCallDuration] = useState(0);
+  const callDurationRef = useRef(0);
+  const getCallDuration = useCallback(() => callDurationRef.current || callDuration, [callDuration]);
   const [isMuted, setIsMuted] = useState(false);
   const [isHeld, setIsHeld] = useState(false);
 
   // Multi-Tab Sync State
   const [isTabMuted] = useState(false);
+
+  // Defer device enumeration until user has OmiCall access and widget/call is activated
+  const shouldEnumerateAudio = canAccessOmiCall && (omicallReady || callState !== 'idle');
 
   // Use the extracted Audio Manager hook
   const {
@@ -264,7 +311,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     setSelectedAudioInputId,
     setSelectedAudioOutputId,
     refreshAudioDevices,
-  } = useAudioManager(callState);
+  } = useAudioManager(callState, shouldEnumerateAudio);
 
   // Listen to audio input selected reinforcement requests
   useEffect(() => {
@@ -358,21 +405,6 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     document.body.appendChild(script);
   }, [initOmiCallSdk, shouldInit]);
 
-  // 3. Audio Recording Timer
-  useEffect(() => {
-    let timer: SafeAny = null;
-    if (callState === 'connected') {
-      timer = setInterval(() => {
-        setCallDuration((prev) => prev + 1);
-      }, 1000);
-    } else if (callState === 'idle') {
-      setCallDuration(0);
-    }
-    return () => {
-      if (timer) clearInterval(timer);
-    };
-  }, [callState]);
-
   useOmiCallWrapupPolling({
     callState,
     currentCall,
@@ -433,60 +465,111 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setIsCallLogModalOpen,
     });
 
+  const contextValue = useMemo<OmiCallContextType>(
+    () => ({
+      sdkLoaded,
+      isSdkReady,
+      sdkError,
+      isRegistered,
+      isTabMuted,
+      callState,
+      callDuration,
+      getCallDuration,
+      currentCall,
+      makeCall,
+      executeCall,
+      cancelConfirm,
+      answerCall,
+      rejectCall,
+      hangUp,
+      toggleMute,
+      toggleHold,
+      isMuted,
+      isHeld,
+      sipConfig,
+      setCallState,
+      setCurrentCall,
+      isSimulated,
+      setIsSimulated,
+      audioInputDevices,
+      audioOutputDevices,
+      selectedAudioInputId,
+      selectedAudioOutputId,
+      setSelectedAudioInputId,
+      setSelectedAudioOutputId,
+      refreshAudioDevices,
+      omicallReady,
+      setOmicallReady,
+      floatingLauncherVisible,
+      setFloatingLauncherVisible,
+      canAccessOmiCall,
+      isGrowthMember,
+      isAdmin,
+      adminOmiCallEnabled,
+      setAdminOmiCallEnabled,
+      lastRegisterEvent,
+      isCallLogModalOpen,
+      callLogCustomerInfo,
+      openCallLogModal,
+      closeCallLogModal,
+      resolvedLog,
+      setResolvedLog,
+      submittingWrapup,
+      setSubmittingWrapup,
+    }),
+    [
+      adminOmiCallEnabled,
+      answerCall,
+      audioInputDevices,
+      audioOutputDevices,
+      callDuration,
+      callLogCustomerInfo,
+      callState,
+      canAccessOmiCall,
+      cancelConfirm,
+      closeCallLogModal,
+      currentCall,
+      executeCall,
+      floatingLauncherVisible,
+      getCallDuration,
+      hangUp,
+      isAdmin,
+      isCallLogModalOpen,
+      isGrowthMember,
+      isHeld,
+      isMuted,
+      isRegistered,
+      isSdkReady,
+      isSimulated,
+      isTabMuted,
+      lastRegisterEvent,
+      makeCall,
+      omicallReady,
+      openCallLogModal,
+      refreshAudioDevices,
+      rejectCall,
+      resolvedLog,
+      sdkError,
+      sdkLoaded,
+      selectedAudioInputId,
+      selectedAudioOutputId,
+      setAdminOmiCallEnabled,
+      setFloatingLauncherVisible,
+      setOmicallReady,
+      setSelectedAudioInputId,
+      setSelectedAudioOutputId,
+      sipConfig,
+      submittingWrapup,
+      toggleHold,
+      toggleMute,
+    ]
+  );
+
   return (
-    <OmiCallContext.Provider
-      value={{
-        sdkLoaded,
-        isSdkReady,
-        sdkError,
-        isRegistered,
-        isTabMuted,
-        callState,
-        callDuration,
-        currentCall,
-        makeCall,
-        executeCall,
-        cancelConfirm,
-        answerCall,
-        rejectCall,
-        hangUp,
-        toggleMute,
-        toggleHold,
-        isMuted,
-        isHeld,
-        sipConfig,
-        setCallState,
-        setCurrentCall,
-        isSimulated,
-        setIsSimulated,
-        audioInputDevices,
-        audioOutputDevices,
-        selectedAudioInputId,
-        selectedAudioOutputId,
-        setSelectedAudioInputId,
-        setSelectedAudioOutputId,
-        refreshAudioDevices,
-        omicallReady,
-        setOmicallReady,
-        floatingLauncherVisible,
-        setFloatingLauncherVisible,
-        canAccessOmiCall,
-        isGrowthMember,
-        isAdmin,
-        adminOmiCallEnabled,
-        setAdminOmiCallEnabled,
-        lastRegisterEvent,
-        isCallLogModalOpen,
-        callLogCustomerInfo,
-        openCallLogModal,
-        closeCallLogModal,
-        resolvedLog,
-        setResolvedLog,
-        submittingWrapup,
-        setSubmittingWrapup,
-      }}
-    >
-      {children}
+    <OmiCallContext.Provider value={contextValue}>
+      <OmiCallDurationProvider callState={callState} onCommitDuration={setCallDuration} durationRef={callDurationRef}>
+        {children}
+      </OmiCallDurationProvider>
       <div id="omicall-root" style={{ display: 'none' }} />
     </OmiCallContext.Provider>
   );
@@ -495,4 +578,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
 export function useOmiCall() {
   const context = useContext(OmiCallContext);
   return context ?? defaultOmiCallFallback;
+}
+
+export function useOmiCallDuration() {
+  return useContext(OmiCallDurationContext);
 }

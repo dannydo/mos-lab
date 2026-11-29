@@ -49,7 +49,7 @@ import type {
   UpdateBookingRequest,
 } from '@mos-lab/shared';
 
-import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, ApiRequestOptions } from './base';
+import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiGet, ApiRequestOptions } from './base';
 
 export const customersApi = {
   customers: {
@@ -57,13 +57,21 @@ export const customersApi = {
       return dedupeInFlightApiGet<ListCustomersResponse>('/customers', params, options);
     },
     getStats: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<CustomerStatsResponse> => {
-      return dedupeInFlightApiGet<CustomerStatsResponse>('/customers/stats', params, options);
+      return swrApiGet<CustomerStatsResponse>('/customers/stats', params as Record<string, unknown>, {
+        ...options,
+        ttlMs: 20_000,
+        swrMs: 45_000,
+      });
     },
     getCreationOptions: async (): Promise<CustomerCreationOptionsResponse> => {
-      return dedupeInFlightApiGet<CustomerCreationOptionsResponse>('/customers/create-options');
+      return swrApiGet<CustomerCreationOptionsResponse>('/customers/create-options', undefined, {
+        ttlMs: 45_000,
+        swrMs: 90_000,
+      });
     },
     create: async (data: CreateCustomerInput): Promise<CreateCustomerResponse> => {
       const response = await api.post('/customers/create', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     getLocaStats: async (
@@ -72,8 +80,7 @@ export const customersApi = {
       tabs: Record<string, number>;
       touchpoints: Record<string, number>;
     }> => {
-      const response = await api.get('/customers/loca-stats', { params });
-      return response.data;
+      return swrApiGet('/customers/loca-stats', params, { ttlMs: 20_000, swrMs: 45_000 });
     },
     getNycStats: async (
       params?: Record<string, unknown>,
@@ -82,14 +89,11 @@ export const customersApi = {
       tabs: Record<string, number>;
       touchpoints: Record<string, number>;
     }> => {
-      const response = await api.get('/customers/nyc-stats', {
-        params,
-        signal: options?.signal,
-        isPolling: options?.isPolling,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet('/customers/nyc-stats', params, {
+        ...options,
+        ttlMs: 20_000,
+        swrMs: 45_000,
       });
-      return response.data;
     },
     getDetails: async (id: number): Promise<Customer> => {
       const response = await api.get(`/customers/${id}`);
@@ -141,6 +145,7 @@ export const customersApi = {
       callbackDate?: string;
     }): Promise<{ success: boolean; touchpoint: SafeAny }> => {
       const response = await api.post('/customers/loca-touchpoint', data);
+      invalidateApiGetCache(['/customers/loca-stats', '/customers/nyc-stats', '/customers/stats']);
       return response.data;
     },
     getHistory: async (id: number): Promise<CustomerHistoryEntry[]> => {
@@ -165,6 +170,7 @@ export const customersApi = {
       parentBatchId?: string;
     }): Promise<{ success: boolean; count: number; batchId?: string }> => {
       const response = await api.post('/customers/assign', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     revoke: async (data: {
@@ -182,6 +188,7 @@ export const customersApi = {
       batchId?: string;
     }> => {
       const response = await api.post('/customers/revoke', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     unassign: async (data: {
@@ -189,6 +196,7 @@ export const customersApi = {
       reason?: string;
     }): Promise<{ success: boolean; count: number }> => {
       const response = await api.post('/customers/unassign', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     retain: async (data: {
@@ -196,6 +204,7 @@ export const customersApi = {
       isRetained?: boolean;
     }): Promise<{ success: boolean; message: string }> => {
       const response = await api.post('/customers/retain', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/booker-retain-quota']);
       return response.data;
     },
     getRetainQuota: async (): Promise<{ retainedCount: number; quotaLimit: number; remainingQuota: number }> => {
@@ -311,14 +320,17 @@ export const customersApi = {
     },
     delete: async (id: number): Promise<{ success: boolean; message: string }> => {
       const response = await api.delete(`/customers/${id}`);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     restore: async (id: number): Promise<{ success: boolean; message: string }> => {
       const response = await api.post(`/customers/${id}/restore`);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     bulkDelete: async (ids: number[]): Promise<BulkDeleteCustomersResponse> => {
       const response = await api.post('/customers/bulk-delete', { ids });
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     update: async (
@@ -333,6 +345,7 @@ export const customersApi = {
       }
     ): Promise<Customer> => {
       const response = await api.put(`/customers/${id}`, data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     getPromotions: async (): Promise<Promotion[]> => {
@@ -343,7 +356,10 @@ export const customersApi = {
       return dedupeApiGet<Service[]>('/customers/services', undefined, 60_000);
     },
     getServiceFilterOptions: async (): Promise<CustomerServiceFilterOptionsResponse> => {
-      return dedupeApiGet<CustomerServiceFilterOptionsResponse>('/customers/service-filter-options', undefined, 60_000);
+      return swrApiGet<CustomerServiceFilterOptionsResponse>('/customers/service-filter-options', undefined, {
+        ttlMs: 45_000,
+        swrMs: 120_000,
+      });
     },
     getBookingSlots: async (params: Record<string, unknown>): Promise<unknown> => {
       const response = await api.get('/customers/booking-slots', { params });
@@ -351,6 +367,7 @@ export const customersApi = {
     },
     createBooking: async (data: Record<string, unknown>): Promise<unknown> => {
       const response = await api.post('/customers/booking', data);
+      invalidateApiGetCache(['/customers/stats', '/customers/loca-stats', '/customers/nyc-stats']);
       return response.data;
     },
     getBookingPromotionOptions: async (orderId: number): Promise<BookingPromotionOptionsResponse> => {
@@ -439,15 +456,16 @@ export const customersApi = {
   },
   savedFilters: {
     list: async (): Promise<unknown[]> => {
-      const response = await api.get('/saved-filters');
-      return response.data;
+      return swrApiGet<unknown[]>('/saved-filters', undefined, { ttlMs: 45_000, swrMs: 120_000 });
     },
     create: async (data: Record<string, unknown>): Promise<unknown> => {
       const response = await api.post('/saved-filters', data);
+      invalidateApiGetCache(['/saved-filters']);
       return response.data;
     },
     delete: async (id: string | number): Promise<{ success: boolean }> => {
       const response = await api.delete(`/saved-filters/${id}`);
+      invalidateApiGetCache(['/saved-filters']);
       return response.data;
     },
   },
@@ -472,6 +490,7 @@ export const customersApi = {
   allocation: {
     createBatch: async (data: CreateAllocationBatchDto): Promise<CustomerAllocationBatch> => {
       const response = await api.post('/allocation/batch', data);
+      invalidateApiGetCache(['/allocation/pending', '/customers/stats', '/customers/loca-stats']);
       return response.data;
     },
     getPendingBatches: async (options?: ApiRequestOptions): Promise<CustomerAllocationBatch[]> => {
@@ -490,6 +509,7 @@ export const customersApi = {
     },
     acceptBatch: async (batchId: number): Promise<{ success: boolean; message: string; count: number }> => {
       const response = await api.post(`/allocation/batches/${batchId}/accept`);
+      invalidateApiGetCache(['/allocation/pending', '/customers/stats', '/customers/loca-stats']);
       return response.data;
     },
     declineBatch: async (
@@ -497,6 +517,7 @@ export const customersApi = {
       data: DeclineAllocationBatchDto
     ): Promise<{ success: boolean; message: string }> => {
       const response = await api.post(`/allocation/batches/${batchId}/decline`, data);
+      invalidateApiGetCache(['/allocation/pending']);
       return response.data;
     },
     recallBatch: async (
@@ -504,6 +525,7 @@ export const customersApi = {
       data: RecallAllocationBatchDto
     ): Promise<{ success: boolean; message: string; count: number }> => {
       const response = await api.post(`/allocation/batches/${batchId}/recall`, data);
+      invalidateApiGetCache(['/allocation/pending', '/customers/stats', '/customers/loca-stats']);
       return response.data;
     },
     checkExpired: async (): Promise<{ success: boolean; message: string }> => {

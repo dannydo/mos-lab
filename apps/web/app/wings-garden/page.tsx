@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useCallback, useEffect, useState } from 'react';
+import dynamic from 'next/dynamic';
 import {
   isAdminOrSuperAdminRole,
   WINGS_GARDEN_WAREHOUSES,
@@ -38,10 +39,14 @@ import {
   WingsGardenAuthScreen,
 } from './components/GardenVisuals';
 import { WingsGardenTabId, WingsGardenTabs } from './components/WingsGardenTabs';
-import { WingsQrScannerModal } from './components/WingsQrScannerModal';
 import { ChestRewardDialog, FmInsuranceDialog, ItemInspectorDialog } from './components/WingsGardenActionDialogs';
 import { playGardenFx } from './utils/soundFx';
 import './wings-garden.css';
+
+const WingsQrScannerModal = dynamic(
+  () => import('./components/WingsQrScannerModal').then((m) => m.WingsQrScannerModal),
+  { ssr: false }
+);
 
 type SkyMood = 'dawn' | 'sunset' | 'starlight';
 
@@ -566,22 +571,24 @@ export default function WingsGardenPage() {
       </div>
 
       {/* Native <dialog> Modals */}
-      <WingsQrScannerModal
-        open={scannerOpen}
-        isDark={isDark}
-        warehouseId={warehouseId}
-        warehouseShortName={currentMeta.shortName}
-        initialSku={scannerSku}
-        initialPayMethod={scannerPayMethod}
-        activeItems={state?.island.items || []}
-        sampleStickers={state?.legacyCounts.sampleNewStickers || []}
-        busy={busy}
-        onScanSubmit={({ scanCode, skuId, payMethod }) =>
-          runAction({ action: 'SCAN_QR', scanCode, skuId, payMethod }, 'scan')
-        }
-        onScanImport={(scanCode) => runAction({ action: 'SCAN_IMPORT_QR', scanCode }, 'scan')}
-        onClose={() => setScannerOpen(false)}
-      />
+      {scannerOpen && (
+        <WingsQrScannerModal
+          open={scannerOpen}
+          isDark={isDark}
+          warehouseId={warehouseId}
+          warehouseShortName={currentMeta.shortName}
+          initialSku={scannerSku}
+          initialPayMethod={scannerPayMethod}
+          activeItems={state?.island.items || []}
+          sampleStickers={state?.legacyCounts.sampleNewStickers || []}
+          busy={busy}
+          onScanSubmit={({ scanCode, skuId, payMethod }) =>
+            runAction({ action: 'SCAN_QR', scanCode, skuId, payMethod }, 'scan')
+          }
+          onScanImport={(scanCode) => runAction({ action: 'SCAN_IMPORT_QR', scanCode }, 'scan')}
+          onClose={() => setScannerOpen(false)}
+        />
+      )}
 
       <ItemInspectorDialog
         item={inspectorItem}
