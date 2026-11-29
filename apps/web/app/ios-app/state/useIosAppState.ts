@@ -36,6 +36,7 @@ export type { ActorTipBreakdown } from './useIosBillingCheckout';
 import type { PendingReferral } from '../components/screens/checkin/NewCustomerReferralModal';
 import { useIosSimulationMode, IOS_SIM_MODE_SESSION_KEY } from './useIosSimulationMode';
 import { useIosAddUnderMink } from './useIosAddUnderMink';
+import { IOS_PERSISTABLE_ADMIN_ROLES, readPersistedAdminIosRole } from './iosRolePersistence';
 
 export { IOS_AVAILABLE_BRANCHES, resolveActorProfile };
 
@@ -47,7 +48,8 @@ export function useIosAppState(
   initialRole: IosUserRole = 'CVL',
   initialBookingId?: number,
   isDemoMode: boolean = false,
-  initialSimMode: boolean = false
+  initialSimMode: boolean = false,
+  hasExplicitRoleParam: boolean = false
 ) {
   const [bookings, setBookings] = useState<BookingItem[]>(() => (isDemoMode ? INITIAL_BOOKINGS : []));
   const [activeBookingId, setActiveBookingId] = useState<number>(initialBookingId ?? (isDemoMode ? 336695 : 0));
@@ -124,14 +126,9 @@ export function useIosAppState(
         const parsed = JSON.parse(raw);
         setLoggedInUser(parsed);
         const userIsAdmin = isAdminOrSuperAdminRole(parsed?.role);
-        const savedRole = userIsAdmin
-          ? (window.localStorage.getItem('mos_ios_selected_role') as IosUserRole | null)
-          : null;
-        const allowedRoles: readonly IosUserRole[] = ['CVL', 'CVLL', 'CC', 'CV', 'STORE', 'INVENTORY'];
+        const savedRole = userIsAdmin ? readPersistedAdminIosRole() : null;
         const effectiveRequestedRole =
-          userIsAdmin && savedRole && allowedRoles.includes(savedRole) && initialRole === 'CVL'
-            ? savedRole
-            : initialRole;
+          !hasExplicitRoleParam && userIsAdmin && savedRole && initialRole === 'CVL' ? savedRole : initialRole;
         const lockedRole = resolveLockedIosRoleForUser(parsed?.role, effectiveRequestedRole, parsed?.teamCodes);
         setRoleState(lockedRole);
         setScopeModeState(userIsAdmin ? 'STORE_ALL' : lockedRole === 'CVL' ? 'MY_CUSTOMERS' : 'STORE_ALL');
@@ -151,14 +148,9 @@ export function useIosAppState(
           .then((freshUser) => {
             if (cancelled || !freshUser || !freshUser.id) return;
             const freshIsAdmin = isAdminOrSuperAdminRole(freshUser.role);
-            const savedRole = freshIsAdmin
-              ? (window.localStorage.getItem('mos_ios_selected_role') as IosUserRole | null)
-              : null;
-            const allowedRoles: readonly IosUserRole[] = ['CVL', 'CVLL', 'CC', 'CV', 'STORE', 'INVENTORY'];
+            const savedRole = freshIsAdmin ? readPersistedAdminIosRole() : null;
             const effectiveRequested =
-              freshIsAdmin && savedRole && allowedRoles.includes(savedRole) && initialRole === 'CVL'
-                ? savedRole
-                : initialRole;
+              !hasExplicitRoleParam && freshIsAdmin && savedRole && initialRole === 'CVL' ? savedRole : initialRole;
             const freshLockedRole = resolveLockedIosRoleForUser(
               freshUser.role,
               effectiveRequested,
@@ -186,7 +178,7 @@ export function useIosAppState(
     return () => {
       cancelled = true;
     };
-  }, [initialRole]);
+  }, [initialRole, hasExplicitRoleParam]);
 
   const isAdmin = Boolean(
     loggedInUser
@@ -251,7 +243,11 @@ export function useIosAppState(
       } else if (effectiveRole === 'CVLL' || effectiveRole === 'CC' || effectiveRole === 'STORE') {
         setScopeModeState('STORE_ALL');
       }
-      if (typeof window !== 'undefined' && isAdminOrSuperAdminRole(loggedInUser?.role)) {
+      if (
+        typeof window !== 'undefined' &&
+        isAdminOrSuperAdminRole(loggedInUser?.role) &&
+        IOS_PERSISTABLE_ADMIN_ROLES.includes(effectiveRole)
+      ) {
         try {
           window.localStorage.setItem('mos_ios_selected_role', effectiveRole);
         } catch {

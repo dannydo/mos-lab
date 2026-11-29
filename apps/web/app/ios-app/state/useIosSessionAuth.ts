@@ -8,6 +8,7 @@ import {
   resolveLockedIosRoleForUser,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
+import { readPersistedAdminIosRole } from './iosRolePersistence';
 import type { IosUserRole } from './useIosAppState';
 
 /**
@@ -27,12 +28,7 @@ export function useIosSessionAuth(
       const userRole = String(userObj?.role || '').trim();
       const teamCodes = Array.isArray(userObj?.teamCodes) ? userObj.teamCodes : undefined;
       const userIsAdmin = isAdminOrSuperAdminRole(userRole);
-      const savedRole = userIsAdmin
-        ? (window.localStorage.getItem('mos_ios_selected_role') as IosUserRole | null)
-        : null;
-      const allowedRoles: readonly IosUserRole[] = ['CVL', 'CVLL', 'CC', 'CV', 'STORE', 'INVENTORY'];
-      const effectiveRoleParam =
-        roleParam || (userIsAdmin && savedRole && allowedRoles.includes(savedRole) ? savedRole : undefined);
+      const effectiveRoleParam = roleParam || (userIsAdmin ? readPersistedAdminIosRole() : null) || undefined;
       const lockedRole = resolveLockedIosRoleForUser(userRole, effectiveRoleParam, teamCodes);
       setRole(lockedRole);
       setAuthorized(true);

@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useMemo, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Menu } from 'antd';
 import { ChevronDown, ChevronRight } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
@@ -67,6 +67,16 @@ function SidebarNavComponent({
   const { openKeys, handleOpenChange, collapsedGroupKeys, handleGroupCollapse, openRailMenuKey, setOpenRailMenuKey } =
     useSidebarMenuExpansion(pathname);
 
+  const [savedAdminRole, setSavedAdminRole] = useState<string | null>(null);
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      setSavedAdminRole(window.localStorage.getItem('mos_ios_selected_role'));
+    } catch {
+      setSavedAdminRole(null);
+    }
+  }, [pathname]);
+
   const ecosystemModel = useMemo(
     () =>
       buildEcosystemNavModel({
@@ -74,9 +84,10 @@ function SidebarNavComponent({
         teamCodes,
         unreadChatCount,
         missionBadgeCount: bugInboxApprovalCount,
+        savedAdminRole,
         menuVisibility,
       }),
-    [userRole, teamCodes, unreadChatCount, bugInboxApprovalCount, menuVisibility]
+    [userRole, teamCodes, unreadChatCount, bugInboxApprovalCount, savedAdminRole, menuVisibility]
   );
 
   const handleNavigateInternal = useCallback(
