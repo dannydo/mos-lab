@@ -3,11 +3,11 @@ import { FastifyInstance } from 'fastify';
 import {
   canAccessIosConsultationApp,
   getVietnamDateYmd,
-  IOS_SIM_BOOKING_ID_MIN,
   IosBookingItem,
   IosCreateBookingRequest,
   IosCreateBookingResponse,
   isAdminOrSuperAdminRole,
+  isPackageSaleOnlyBooking,
   normalizeCustomerDateOfBirth,
   resolveAssignedSalonStoreId,
   SafeAny,
@@ -25,67 +25,15 @@ import { BookingAuditService } from '../../customers/services/booking-audit.serv
 import {
   FALLBACK_SERVICE_CATALOG,
   fetchIosBookingServiceCatalog,
+  formatSqlDateTimeRange,
   lookupIosCustomersForBooking,
+  nextSyntheticBookingId,
+  nextSyntheticCustomerId,
+  normalizeTimeHm,
+  to12hFormat,
 } from './ios-booking-create-lookup.helper.js';
 
 export { fetchIosBookingServiceCatalog, lookupIosCustomersForBooking };
-
-function normalizeTimeHm(raw: string | undefined): string {
-  const cleaned = String(raw || '').trim();
-  const match = cleaned.match(/^(\d{1,2}):(\d{2})/);
-  if (!match) {
-    const now = new Date();
-    const vn = new Intl.DateTimeFormat('en-GB', {
-      timeZone: 'Asia/Ho_Chi_Minh',
-      hour: '2-digit',
-      minute: '2-digit',
-      hour12: false,
-    }).format(now);
-    return vn;
-  }
-  const hh = Math.min(23, Math.max(0, Number(match[1])));
-  const mm = Math.min(59, Math.max(0, Number(match[2])));
-  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
-}
-
-function to12hFormat(hm: string): string {
-  const [hhStr, mmStr] = hm.split(':');
-  const hh = Number(hhStr || 10);
-  const suffix = hh >= 12 ? 'PM' : 'AM';
-  const h12 = hh % 12 || 12;
-  return `${h12}:${mmStr || '00'} ${suffix}`;
-}
-
-function formatSqlDateTimeRange(
-  dateYmd: string,
-  hm: string,
-  durationMinutes: number
-): {
-  mysqlStart: string;
-  mysqlEnd: string;
-  startDate: Date;
-} {
-  const [y, m, d] = dateYmd.split('-').map(Number);
-  const [hh, mm] = hm.split(':').map(Number);
-  const startDate = new Date(Date.UTC(y, (m || 1) - 1, d || 1, hh || 10, mm || 0, 0));
-  const endDate = new Date(startDate.getTime() + Math.max(30, durationMinutes) * 60_000);
-  const fmt = (dt: Date) =>
-    `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')} ` +
-    `${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}:00`;
-  return {
-    mysqlStart: fmt(startDate),
-    mysqlEnd: fmt(endDate),
-    startDate,
-  };
-}
-
-function nextSyntheticBookingId(): number {
-  return IOS_SIM_BOOKING_ID_MIN + (Date.now() % 30_000_000) * 10 + Math.floor(Math.random() * 10);
-}
-
-function nextSyntheticCustomerId(): number {
-  return 950_000_000 + (Date.now() % 30_000_000) * 10 + Math.floor(Math.random() * 10);
-}
 
 export async function createIosDualModeBooking(
   fastify: FastifyInstance | null,
@@ -116,14 +64,26 @@ export async function createIosDualModeBooking(
   const storeId =
     isAdmin && Number.isFinite(requestedStoreId) && requestedStoreId > 0 ? requestedStoreId : assignedStoreId;
 
+  const isPackageSaleLog = isPackageSaleOnlyBooking({
+    serviceType: input.serviceType,
+    isPackageSaleOnly: input.isPackageSaleOnly,
+  });
   const catalog = await fetchIosBookingServiceCatalog(fastify);
+  const preferredLogFallback = catalog.find((s) => s.serviceId === 77) || catalog[0] || FALLBACK_SERVICE_CATALOG[0];
   const matchedService =
-    catalog.find((s) => Number(s.serviceId) === Number(input.serviceId)) || catalog[0] || FALLBACK_SERVICE_CATALOG[0];
+    catalog.find((s) => Number(s.serviceId) === Number(input.serviceId)) ||
+    (isPackageSaleLog ? preferredLogFallback : catalog[0] || FALLBACK_SERVICE_CATALOG[0]);
 
-  const finalServiceId = Number(input.serviceId || matchedService.serviceId || 1);
-  const finalServiceName = String(input.serviceName || matchedService.serviceName || 'Classic 1D');
-  const finalServicePrice = Number(input.servicePrice ?? matchedService.price ?? 550000);
-  const finalServiceDuration = Number(input.serviceDuration || matchedService.durationMinute || 75);
+  const finalServiceId = Number(
+    (isPackageSaleLog && Number(input.serviceId || 0) <= 1 ? preferredLogFallback.serviceId : input.serviceId) ||
+      matchedService.serviceId ||
+      1
+  );
+  const finalServiceName = isPackageSaleLog
+    ? String(input.serviceName || 'Lịch Log Bán Gói (Không làm mi)')
+    : String(input.serviceName || matchedService.serviceName || 'Classic 1D');
+  const finalServicePrice = isPackageSaleLog ? 0 : Number(input.servicePrice ?? matchedService.price ?? 550000);
+  const finalServiceDuration = isPackageSaleLog ? 15 : Number(input.serviceDuration || matchedService.durationMinute || 75);
 
   // Enforce UI-010: CVL may only create bookings assigned to themselves
   const effectiveAssignedStaffId = isCvl
@@ -223,24 +183,39 @@ export async function createIosDualModeBooking(
       customerId: finalCustomerId,
       customerDateOfBirth,
       customerVisits,
-      customerNote: String(input.bookingNote || '').trim() || 'Đặt lịch trong Phòng Tập Luyện Mô Phỏng',
+      customerNote:
+        String(input.bookingNote || '').trim() ||
+        (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : 'Đặt lịch trong Phòng Tập Luyện Mô Phỏng'),
       timeSlot: `${timeHm} (${finalServiceDuration}m)`,
       time12h: to12hFormat(timeHm),
       serviceName: finalServiceName,
-      serviceType: input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal'),
+      serviceType: isPackageSaleLog ? 'Log' : input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal'),
+      ...(isPackageSaleLog ? { isPackageSaleOnly: true } : {}),
       servicePrice: finalServicePrice,
       serviceDuration: finalServiceDuration,
       originalBookedServiceName: finalServiceName,
       originalBookedServicePrice: finalServicePrice,
       bookerName: actorStaffName,
-      assignedStaffId: effectiveAssignedStaffId,
-      assignedStaffName: effectiveAssignedStaffName,
+      assignedStaffId: isPackageSaleLog ? effectiveAssignedStaffId || actorStaffId : effectiveAssignedStaffId,
+      assignedStaffName:
+        isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName,
       assignedStaffTier: isCvl ? 'CVL' : authUser.careerTier || 'CC',
-      isUnassignedQueue: !effectiveAssignedStaffId,
-      isBookedInAdvance: effectiveAssignedStaffId > 0,
-      bookingAccessTag: effectiveAssignedStaffId > 0 ? 'MY_BOOKED_CUSTOMER' : 'NEXT_QUEUE_CUSTOMER',
-      status: 'INCOMING',
-      orderState: 'Confirmed',
+      ...(isPackageSaleLog
+        ? {
+            checkInStaffId: actorStaffId,
+            checkInStaffName: actorStaffName,
+            checkInStaffTier: authUser.careerTier || 'CVL',
+            status: 'SERVICING' as const,
+            orderState: 'Check-in',
+            progress: { currentStep: 12, elapsedSeconds: 0, timerRunning: false },
+          }
+        : {
+            isUnassignedQueue: !effectiveAssignedStaffId,
+            isBookedInAdvance: effectiveAssignedStaffId > 0,
+            bookingAccessTag: effectiveAssignedStaffId > 0 ? ('MY_BOOKED_CUSTOMER' as const) : ('NEXT_QUEUE_CUSTOMER' as const),
+            status: 'INCOMING' as const,
+            orderState: 'Confirmed',
+          }),
       comboLiveStatus,
       underMinkComboStatus,
       comboWallets,
@@ -358,8 +333,13 @@ export async function createIosDualModeBooking(
     );
 
     const orderKey = 'ios_bk_' + Math.random().toString(36).slice(2, 12);
-    const techIdOrNull = effectiveAssignedStaffId > 0 ? effectiveAssignedStaffId : null;
-    const finalNote = String(input.bookingNote || '').trim();
+    const liveAssignedStaffId = isPackageSaleLog ? effectiveAssignedStaffId || actorStaffId : effectiveAssignedStaffId;
+    const liveAssignedStaffName =
+      isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName;
+    const techIdOrNull = liveAssignedStaffId > 0 ? liveAssignedStaffId : null;
+    const finalNote =
+      String(input.bookingNote || '').trim() ||
+      (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : '');
 
     await fastify.prisma.legacy.$executeRawUnsafe(
       `INSERT INTO \`order\` (
@@ -413,21 +393,33 @@ export async function createIosDualModeBooking(
       mysqlEnd
     );
 
-    const resolvedServiceType = input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal');
+    const resolvedServiceType = isPackageSaleLog
+      ? 'Log'
+      : input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal');
     const resolvedServiceGroup = finalServiceId === 127 || finalServiceId === 128 ? 'LashesUnder' : serviceGroup;
+
+    let logPriceId: number | null = null;
+    if (isPackageSaleLog) {
+      const logPriceRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+        `SELECT id FROM service_price WHERE service_id = ? AND service_price_package_key = 'log' AND is_disabled = 0 LIMIT 1`,
+        finalServiceId
+      );
+      logPriceId = logPriceRows.length > 0 ? Number(logPriceRows[0].id) : null;
+    }
 
     await fastify.prisma.legacy.$executeRawUnsafe(
       `INSERT INTO order_service (
-        client_id, client_business_id, user_id, order_id, service_id,
+        client_id, client_business_id, user_id, order_id, service_id, ${logPriceId ? 'service_price_id,' : ''}
         service_type, service_group, user_service_type, assigned_staff_id, booked_staff_id,
         duration_minute, quantity, service_price, discount_amount, paid_credit_amount,
         tax_amount, balance_price, upgrade_price, downgrade_price, refund_price, total_price, date_created
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+      ) VALUES (?, ?, ?, ?, ?, ${logPriceId ? '?,' : ''} ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
       11,
       1,
       finalCustomerId,
       orderId,
       finalServiceId,
+      ...(logPriceId ? [logPriceId] : []),
       resolvedServiceType,
       resolvedServiceGroup,
       userServiceType || 'lead_book',
@@ -447,14 +439,15 @@ export async function createIosDualModeBooking(
     );
 
     const liveNl = await defaultIosOverrideRepo.loadCustomerNaturalLashProfile(finalCustomerId);
-    if (input.attributes) {
+    if (isPackageSaleLog || input.attributes) {
       await defaultIosOverrideRepo.saveBookingOverride(orderId, {
         customerId: finalCustomerId,
         serviceName: finalServiceName,
         servicePrice: finalServicePrice,
         serviceType: resolvedServiceType,
+        ...(isPackageSaleLog ? { isPackageSaleOnly: true, status: 'SERVICING', orderState: 'Check-in', checkInStaffId: actorStaffId, checkInStaffName: actorStaffName, checkInStaffTier: authUser.careerTier || 'CVL', assignedStaffId: liveAssignedStaffId, assignedStaffName: liveAssignedStaffName, progress: { currentStep: 12 } } : {}),
         serviceDuration: finalServiceDuration,
-        attributes: { ...(liveNl || {}), ...input.attributes } as IosBookingItem['attributes'],
+        ...(input.attributes ? { attributes: { ...(liveNl || {}), ...input.attributes } as IosBookingItem['attributes'] } : {}),
       });
     }
 
@@ -464,8 +457,8 @@ export async function createIosDualModeBooking(
       actorStaffId,
       actorStaffName,
       reasonCategory: 'IOS_BOOKING_CREATE',
-      reasonNote: 'Tạo lịch hẹn từ /ios-app',
-      newData: { source: 'ios-app', customerMode: input.customerMode, serviceId: finalServiceId },
+      reasonNote: isPackageSaleLog ? 'Tạo lịch Log bán gói (không làm mi) từ /ios-app' : 'Tạo lịch hẹn từ /ios-app',
+      newData: { source: 'ios-app', customerMode: input.customerMode, serviceId: finalServiceId, serviceType: resolvedServiceType },
     });
 
     return {
@@ -488,15 +481,24 @@ export async function createIosDualModeBooking(
           time12h: to12hFormat(timeHm),
           serviceName: finalServiceName,
           serviceType: resolvedServiceType,
+          ...(isPackageSaleLog ? { isPackageSaleOnly: true } : {}),
           servicePrice: finalServicePrice,
           serviceDuration: finalServiceDuration,
           ...(input.attributes
             ? { attributes: { ...(liveNl || {}), ...input.attributes } as IosBookingItem['attributes'] }
             : {}),
-          assignedStaffId: effectiveAssignedStaffId,
-          assignedStaffName: effectiveAssignedStaffName,
-          status: 'INCOMING',
-          orderState: 'Confirmed',
+          assignedStaffId: liveAssignedStaffId,
+          assignedStaffName: liveAssignedStaffName,
+          ...(isPackageSaleLog
+            ? {
+                checkInStaffId: actorStaffId,
+                checkInStaffName: actorStaffName,
+                checkInStaffTier: authUser.careerTier || 'CVL',
+                status: 'SERVICING' as const,
+                orderState: 'Check-in',
+                progress: { currentStep: 12, elapsedSeconds: 0, timerRunning: false },
+              }
+            : { status: 'INCOMING' as const, orderState: 'Confirmed' }),
           storeId,
         },
       },

@@ -38,6 +38,7 @@ export interface IosBookingItem {
   time12h?: string;
   serviceName: string;
   serviceType?: string;
+  isPackageSaleOnly?: boolean;
   servicePrice: number;
   serviceDuration: number;
   originalBookedServiceName?: string;
@@ -413,7 +414,8 @@ export interface IosCreateBookingRequest {
   serviceName?: string;
   servicePrice?: number;
   serviceDuration?: number;
-  serviceType?: 'Normal' | 'Retain';
+  serviceType?: 'Normal' | 'Retain' | 'Log';
+  isPackageSaleOnly?: boolean;
   attributes?: Partial<IosBookingAttributes>;
   assignedStaffId?: number;
   bookingNote?: string;

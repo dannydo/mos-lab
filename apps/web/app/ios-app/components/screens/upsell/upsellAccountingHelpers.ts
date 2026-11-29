@@ -1,5 +1,6 @@
 import {
   calculateComboRedemptionAccounting,
+  isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
   MatchedComboPackageOption,
   WingsComboCategoryId,
@@ -110,28 +111,31 @@ export function computeUpsellTotals({
   const newComboBonus = hasBothCombos ? totalComboBonus : upperComboStandaloneBonus;
   const underComboBonus = hasBothCombos ? 0 : underComboStandaloneBonus;
 
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const effectiveServiceChargeToday = resolveEffectiveServiceTotal({
-    servicePrice,
-    upgradePrice: booking?.upgradePrice,
+    servicePrice: isLogSale ? 0 : servicePrice,
+    upgradePrice: isLogSale ? 0 : booking?.upgradePrice,
     serviceName: booking?.serviceName,
-    isComboLive: shouldUseOldUpperComboToday,
+    serviceType: booking?.serviceType,
+    isPackageSaleOnly: isLogSale,
+    isComboLive: !isLogSale && shouldUseOldUpperComboToday,
     hasUnderMink: booking?.attributes?.hasUnderMink,
     underMinkServiceType: booking?.attributes?.underMinkServiceType,
-    hasUnderMinkCombo: hasUnderMinkComboActive,
+    hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
     selectedCombo: selectedNewComboPkg
       ? {
           price: selectedNewComboPkg.comboPrice,
-          todaySingleServiceWaived: upperTodayUsageMode === 'USE_NEW_COMBO',
+          todaySingleServiceWaived: !isLogSale && upperTodayUsageMode === 'USE_NEW_COMBO',
         }
       : null,
     selectedUnderCombo: selectedUnderComboPkg
       ? {
           price: selectedUnderComboPkg.comboPrice,
-          todaySingleServiceWaived: shouldWaiveUnderToday,
+          todaySingleServiceWaived: !isLogSale && shouldWaiveUnderToday,
         }
       : null,
     comboRedemption:
-      shouldUseOldUpperComboToday && redemptionAccounting
+      !isLogSale && shouldUseOldUpperComboToday && redemptionAccounting
         ? { totalCustomerPayToday: redemptionAccounting.totalCustomerPayToday }
         : null,
   });

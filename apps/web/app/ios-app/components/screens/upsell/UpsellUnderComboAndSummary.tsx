@@ -5,6 +5,7 @@ import { Sparkles } from 'lucide-react';
 import {
   calculateComboRedemptionAccounting,
   calculateIosItemizedPromotionDiscounts,
+  isPackageSaleOnlyBooking,
   MatchedComboPackageOption,
   type ComboPurchaseExpiryResult,
   type ComboTodayUsageMode,
@@ -223,6 +224,13 @@ export function UpsellUnderComboAndSummary({
               {effectiveServiceChargeToday > 0
                 ? `+${effectiveServiceChargeToday.toLocaleString('vi-VN')}đ (Phụ thu)`
                 : '0đ (Trừ gói)'}
+            </span>
+          ) : isPackageSaleOnlyBooking(booking) ? (
+            <span className={`${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-bold tabular-nums`}>
+              0đ{' '}
+              <span className={`text-[11px] font-semibold ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`}>
+                (Không làm mi · Lịch Log)
+              </span>
             </span>
           ) : effectiveServiceChargeToday === 0 && (selectedNewComboPkg || selectedUnderComboPkg) ? (
             <span className={`${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-bold tabular-nums`}>

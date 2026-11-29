@@ -20,7 +20,7 @@ import { ComboWalletDetailModal } from '../ui-kit/ComboWalletDetailModal';
 import { SegmentCounts } from './incoming/incomingBookingHelpers';
 import { IncomingBookingCard } from './incoming/IncomingBookingCard';
 import { IncomingBookingsModals } from './incoming/IncomingBookingsModals';
-import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar, Package, Plus } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import MosAppLauncher from '../../../../components/layout/MosAppLauncher';
 
@@ -52,7 +52,7 @@ interface Screen01IncomingBookingsProps {
   currentBranch?: IosBranchConfig;
   availableBranches?: IosBranchConfig[];
   totalStoreBookingsCount?: number;
-  onOpenCreateBooking?: () => void;
+  onOpenCreateBooking?: (kind?: 'LASH_SERVICE' | 'PACKAGE_SALE_LOG') => void;
   isSimulationMode?: boolean;
   userRole?: string | null;
   teamCodes?: readonly string[] | null;
@@ -413,6 +413,38 @@ export function Screen01IncomingBookings({
         </div>
       </div>
 
+      {onOpenCreateBooking && (
+        <div className="px-3 pb-1.5 flex items-center gap-2 shrink-0">
+          <button
+            type="button"
+            data-testid="open-create-booking-btn"
+            onClick={() => onOpenCreateBooking('LASH_SERVICE')}
+            className="flex-1 py-1.5 px-2.5 rounded-xl border text-[11.5px] font-extrabold flex items-center justify-center gap-1.5 transition-all active:scale-98 cursor-pointer"
+            style={{
+              backgroundColor: 'var(--mos-surface)',
+              borderColor: 'var(--mos-surface-border)',
+              color: 'var(--mos-text)',
+            }}
+          >
+            <Plus className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mos-accent)' }} />
+            <span>Tạo Lịch Hẹn</span>
+          </button>
+          <button
+            type="button"
+            data-testid="open-package-sale-log-btn"
+            onClick={() => onOpenCreateBooking('PACKAGE_SALE_LOG')}
+            className={`flex-1 py-1.5 px-2.5 rounded-xl border text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all active:scale-98 cursor-pointer ${
+              isDark
+                ? 'bg-emerald-950/35 border-emerald-500/45 text-emerald-300 hover:bg-emerald-950/55'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
+            }`}
+          >
+            <Package className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+            <span>Bán Gói (Không Làm Mi)</span>
+          </button>
+        </div>
+      )}
+
       <div className="px-3 pt-1.5">
         <IosCashFloatBanner summary={actorCashFloat} isDark={isDark} onOpenSheet={() => setIsCashFloatOpen(true)} />
       </div>
@@ -464,7 +496,7 @@ export function Screen01IncomingBookings({
             {onOpenCreateBooking && bookingSegment === 'INCOMING' && (
               <button
                 type="button"
-                onClick={onOpenCreateBooking}
+                onClick={() => onOpenCreateBooking('LASH_SERVICE')}
                 className="ml-2 px-3.5 py-1.5 rounded-full font-extrabold text-[11px] border shadow-xs active:scale-95 transition-transform cursor-pointer"
                 style={{
                   backgroundColor: 'var(--mos-surface)',

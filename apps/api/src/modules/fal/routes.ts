@@ -165,6 +165,8 @@ async function findLegacyFalRows(fastify: FastifyInstance, options: FalListOptio
           WHEN parent_fix.id IS NOT NULL THEN 'Fix'
           WHEN parent_adjust.id IS NOT NULL THEN 'Adjust'
           WHEN parent_log.id IS NOT NULL THEN 'Log'
+          WHEN COALESCE(ros.service_type, os.service_type, s.service_type) = 'Log'
+            AND EXISTS (SELECT 1 FROM order_service_combo osc_pkg WHERE osc_pkg.order_service_id = os.id) THEN ''
           WHEN ros.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN ros.service_type
           WHEN s.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN s.service_type
           ELSE ''
@@ -305,6 +307,8 @@ async function countLegacyFalRows(fastify: FastifyInstance, options: FalListOpti
         WHEN parent_fix.id IS NOT NULL THEN 'Fix'
         WHEN parent_adjust.id IS NOT NULL THEN 'Adjust'
         WHEN parent_log.id IS NOT NULL THEN 'Log'
+        WHEN COALESCE(ros.service_type, os.service_type, s.service_type) = 'Log'
+          AND EXISTS (SELECT 1 FROM order_service_combo osc_pkg WHERE osc_pkg.order_service_id = os.id) THEN ''
         WHEN ros.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN ros.service_type
         WHEN s.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN s.service_type
         ELSE ''

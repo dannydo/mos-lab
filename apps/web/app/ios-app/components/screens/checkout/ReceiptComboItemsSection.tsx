@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { ComboTodayUsageMode, IosPromotionOption } from '@mos-lab/shared';
+import { isPackageSaleOnlyBooking, type ComboTodayUsageMode, type IosPromotionOption } from '@mos-lab/shared';
 import { Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { BookingItem } from '../../../state/mockData';
 import type { CheckoutComboSelectionController } from '../../../state/useCheckoutComboSelection';
@@ -182,64 +182,66 @@ export function ReceiptComboItemsSection({
 
           {canEditCombo && comboSelection && (
             <div className="space-y-1.5 pt-0.5">
-              <div
-                data-testid="checkout-upper-combo-usage-mode"
-                className={`p-1 rounded-xl grid ${isExistingUpperLive ? 'grid-cols-3' : 'grid-cols-2'} gap-1 border ${
-                  isDark ? 'bg-neutral-900/90 border-neutral-800' : 'bg-white border-amber-200/80'
-                }`}
-              >
-                {isExistingUpperLive && (
+              {!isPackageSaleOnlyBooking(booking) && (
+                <div
+                  data-testid="checkout-upper-combo-usage-mode"
+                  className={`p-1 rounded-xl grid ${isExistingUpperLive ? 'grid-cols-3' : 'grid-cols-2'} gap-1 border ${
+                    isDark ? 'bg-neutral-900/90 border-neutral-800' : 'bg-white border-amber-200/80'
+                  }`}
+                >
+                  {isExistingUpperLive && (
+                    <button
+                      type="button"
+                      data-testid="checkout-combo-mode-use-old"
+                      onClick={() => comboSelection.handleChangeUpperUsageMode('USE_OLD_COMBO')}
+                      className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
+                        currentUpperMode === 'USE_OLD_COMBO'
+                          ? 'bg-[#FFB400] text-black shadow-2xs'
+                          : isDark
+                            ? 'text-neutral-400 hover:text-neutral-200'
+                            : 'text-neutral-600 hover:text-neutral-900'
+                      }`}
+                    >
+                      Trừ gói cũ (0đ)
+                    </button>
+                  )}
                   <button
                     type="button"
-                    data-testid="checkout-combo-mode-use-old"
-                    onClick={() => comboSelection.handleChangeUpperUsageMode('USE_OLD_COMBO')}
+                    data-testid="checkout-combo-mode-retail"
+                    onClick={() => comboSelection.handleChangeUpperUsageMode('RETAIL_OR_VOUCHER')}
                     className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                      currentUpperMode === 'USE_OLD_COMBO'
-                        ? 'bg-[#FFB400] text-black shadow-2xs'
+                      currentUpperMode === 'RETAIL_OR_VOUCHER'
+                        ? isDark
+                          ? 'bg-indigo-500/25 text-indigo-300 border border-indigo-400/50 shadow-2xs'
+                          : 'bg-indigo-600 text-white shadow-2xs'
                         : isDark
                           ? 'text-neutral-400 hover:text-neutral-200'
                           : 'text-neutral-600 hover:text-neutral-900'
                     }`}
                   >
-                    Trừ gói cũ (0đ)
+                    {rememberedServicePromo ? 'Trả lẻ hưởng ưu đãi (+21N)' : 'Trả lẻ ca này (+21N)'}
                   </button>
-                )}
-                <button
-                  type="button"
-                  data-testid="checkout-combo-mode-retail"
-                  onClick={() => comboSelection.handleChangeUpperUsageMode('RETAIL_OR_VOUCHER')}
-                  className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                    currentUpperMode === 'RETAIL_OR_VOUCHER'
-                      ? isDark
-                        ? 'bg-indigo-500/25 text-indigo-300 border border-indigo-400/50 shadow-2xs'
-                        : 'bg-indigo-600 text-white shadow-2xs'
-                      : isDark
-                        ? 'text-neutral-400 hover:text-neutral-200'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  {rememberedServicePromo ? 'Trả lẻ hưởng ưu đãi (+21N)' : 'Trả lẻ ca này (+21N)'}
-                </button>
-                <button
-                  type="button"
-                  data-testid="checkout-combo-mode-use-new"
-                  onClick={() => comboSelection.handleChangeUpperUsageMode('USE_NEW_COMBO')}
-                  className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                    currentUpperMode === 'USE_NEW_COMBO'
-                      ? isDark
-                        ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 shadow-2xs'
-                        : 'bg-emerald-600 text-white shadow-2xs'
-                      : isDark
-                        ? 'text-neutral-400 hover:text-neutral-200'
-                        : 'text-neutral-600 hover:text-neutral-900'
-                  }`}
-                >
-                  <span>Trừ Buổi 1 gói mới (0đ)</span>
-                  {rememberedServicePromo && (
-                    <span className="block text-[9px] font-semibold opacity-85">(Bỏ mã ưu đãi ca này)</span>
-                  )}
-                </button>
-              </div>
+                  <button
+                    type="button"
+                    data-testid="checkout-combo-mode-use-new"
+                    onClick={() => comboSelection.handleChangeUpperUsageMode('USE_NEW_COMBO')}
+                    className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
+                      currentUpperMode === 'USE_NEW_COMBO'
+                        ? isDark
+                          ? 'bg-emerald-500/25 text-emerald-300 border border-emerald-400/50 shadow-2xs'
+                          : 'bg-emerald-600 text-white shadow-2xs'
+                        : isDark
+                          ? 'text-neutral-400 hover:text-neutral-200'
+                          : 'text-neutral-600 hover:text-neutral-900'
+                    }`}
+                  >
+                    <span>Trừ Buổi 1 gói mới (0đ)</span>
+                    {rememberedServicePromo && (
+                      <span className="block text-[9px] font-semibold opacity-85">(Bỏ mã ưu đãi ca này)</span>
+                    )}
+                  </button>
+                </div>
+              )}
               {!selectedUnderCombo && (
                 <div>
                   <button
@@ -336,7 +338,7 @@ export function ReceiptComboItemsSection({
 
           {canEditCombo && comboSelection && (
             <div className="space-y-1.5">
-              {booking?.attributes?.hasUnderMink && (
+              {!isPackageSaleOnlyBooking(booking) && booking?.attributes?.hasUnderMink && (
                 <div
                   data-testid="checkout-under-combo-usage-mode"
                   className={`p-1 rounded-xl grid grid-cols-2 gap-1 border ${

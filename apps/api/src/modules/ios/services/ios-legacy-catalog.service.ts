@@ -7,6 +7,7 @@ export interface LegacyCatalogServiceMatch {
   singlePriceId: number;
   singlePriceAmount: number;
   balancePriceId: number;
+  logPriceId?: number;
   staffSurveySetId: number;
   customerSurveySetId: number;
 }
@@ -197,6 +198,11 @@ async function resolveUpperServiceId(
     return existingServiceId;
   }
 
+  const isLogSale = String(params.serviceType || '').trim().toLowerCase() === 'log';
+  if (isLogSale && !params.selectedCombo && params.selectedUnderCombo) {
+    return 127;
+  }
+
   const rawSvcLower = String(params.serviceName || '').toLowerCase();
   const isPureUnder =
     (rawSvcLower.includes('mi dưới') || rawSvcLower.includes('under mink') || rawSvcLower.includes('under lash')) &&
@@ -306,13 +312,14 @@ async function resolveServiceMatch(
      FROM service_price
      WHERE service_id = ?
        AND is_disabled = 0
-       AND service_price_package_key IN ('single', 'balance')
+       AND service_price_package_key IN ('single', 'balance', 'log')
      ORDER BY id ASC`,
     [serviceId]
   );
 
   const singleRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'single') || priceRows[0];
   const balanceRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'balance') || singleRow;
+  const logRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'log');
 
   return {
     serviceId,
@@ -320,6 +327,7 @@ async function resolveServiceMatch(
     singlePriceId: Number(singleRow?.id || 0),
     singlePriceAmount: Number(singleRow?.service_price ?? fallbackPrice ?? 0),
     balancePriceId: Number(balanceRow?.id || singleRow?.id || 0),
+    logPriceId: Number(logRow?.id || 0),
     staffSurveySetId: Number(svcRows?.[0]?.staffSurveySetId || 0),
     customerSurveySetId: Number(svcRows?.[0]?.customerSurveySetId || 0),
   };
@@ -437,11 +445,19 @@ export async function resolveLegacyOrderCatalogSnapshot(
     );
   }
 
+  const isPureUnderLogComboOnly =
+    isPureUnderOrder &&
+    String(params.serviceType || '').trim().toLowerCase() === 'log' &&
+    !selectedCombo &&
+    Boolean(selectedUnderCombo);
+
   const upperCombo = selectedCombo
     ? await resolveComboPriceRow(pool, upperService.serviceId, selectedCombo)
-    : undefined;
+    : isPureUnderLogComboOnly
+      ? await resolveComboPriceRow(pool, upperService.serviceId, selectedUnderCombo)
+      : undefined;
   const underCombo =
-    selectedUnderCombo && underService
+    !isPureUnderLogComboOnly && selectedUnderCombo && underService
       ? await resolveComboPriceRow(pool, underService.serviceId, selectedUnderCombo)
       : undefined;
 

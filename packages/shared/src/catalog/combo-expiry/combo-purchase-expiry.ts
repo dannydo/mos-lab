@@ -50,10 +50,35 @@ export function calculateComboPurchaseExpiry(input: ComboPurchaseExpiryInput): C
     todayYmd: today,
   });
 
+  const isPackageSaleLog = Boolean(input.isPackageSaleOnly);
+
   // =========================================================================
   // NHÓM A: KHÁCH KHÔNG CÒN COMBO (oldTotal <= 0)
   // =========================================================================
   if (oldTotal <= 0) {
+    if (isPackageSaleLog) {
+      const dateExpired = addMonthsAndDaysYmd(today, newMonths, 0);
+      return {
+        dateExpired,
+        dateExpiredDisplay: formatExpiryDateDdMmYyyy(dateExpired),
+        totalDaysFromToday: diffDaysYmd(today, dateExpired),
+        addedMonths: newMonths,
+        addedDays: 0,
+        earlyRenewalBonusMonths: 0,
+        retailVoucherBonusDays: 0,
+        revivedExpiredSessions: 0,
+        revivedNormalSessions: 0,
+        revivedRetainSessions: 0,
+        revivedMonthsFromNormal: 0,
+        revivedDaysFromRetain: 0,
+        formulaCode: 'NEW_PACKAGE_SALE_LOG',
+        formulaSummaryVi: `${newMonths} tháng theo quy định gói (Lịch Log bán gói · Không trừ buổi hôm nay)`,
+        combinedNormalAfterToday: newNormal,
+        combinedRetainAfterToday: newRetain,
+        combinedTotalAfterToday: newNormal + newRetain,
+      };
+    }
+
     const isRetailOrVoucher = input.todayUsageMode === 'RETAIL_OR_VOUCHER';
     const bonusDays = isRetailOrVoucher ? COMBO_RETAIL_OR_VOUCHER_BONUS_DAYS : 0;
     const dateExpired = addMonthsAndDaysYmd(today, newMonths, bonusDays);
@@ -92,7 +117,7 @@ export function calculateComboPurchaseExpiry(input: ComboPurchaseExpiryInput): C
   if (existingStatus.isExpired) {
     const revivedMonths = oldNormal * COMBO_EXPIRED_REVIVAL_NORMAL_MONTHS;
     const revivedDays = oldRetain * COMBO_EXPIRED_REVIVAL_RETAIN_DAYS;
-    const isRetailOrVoucher = input.todayUsageMode === 'RETAIL_OR_VOUCHER';
+    const isRetailOrVoucher = !isPackageSaleLog && input.todayUsageMode === 'RETAIL_OR_VOUCHER';
     const retailBonusDays = isRetailOrVoucher ? COMBO_RETAIL_OR_VOUCHER_BONUS_DAYS : 0;
 
     const totalAddedMonths = newMonths + revivedMonths;
@@ -101,9 +126,10 @@ export function calculateComboPurchaseExpiry(input: ComboPurchaseExpiryInput): C
 
     const pooledNormal = oldNormal + newNormal;
     const pooledRetain = oldRetain + newRetain;
-    const afterCounts = isRetailOrVoucher
-      ? { normal: pooledNormal, retain: pooledRetain }
-      : deductOneSessionFromCounts(pooledNormal, pooledRetain, serviceType);
+    const afterCounts =
+      isPackageSaleLog || isRetailOrVoucher
+        ? { normal: pooledNormal, retain: pooledRetain }
+        : deductOneSessionFromCounts(pooledNormal, pooledRetain, serviceType);
 
     const revivalParts: string[] = [];
     if (oldNormal > 0) revivalParts.push(`${oldNormal} Mới (+${revivedMonths}T)`);
@@ -122,10 +148,16 @@ export function calculateComboPurchaseExpiry(input: ComboPurchaseExpiryInput): C
       revivedRetainSessions: oldRetain,
       revivedMonthsFromNormal: revivedMonths,
       revivedDaysFromRetain: revivedDays,
-      formulaCode: isRetailOrVoucher ? 'REVIVE_EXPIRED_RETAIL_PLUS_21D' : 'REVIVE_EXPIRED_USE_COMBO',
-      formulaSummaryVi: isRetailOrVoucher
-        ? `Cứu ${oldTotal} buổi cũ (${revivalParts.join(', ')}) + ${newMonths}T gói mới + ${COMBO_RETAIL_OR_VOUCHER_BONUS_DAYS}N đi lẻ/Voucher`
-        : `Cứu ${oldTotal} buổi cũ (${revivalParts.join(', ')}) + ${newMonths}T gói mới`,
+      formulaCode: isPackageSaleLog
+        ? 'REVIVE_EXPIRED_PACKAGE_SALE_LOG'
+        : isRetailOrVoucher
+          ? 'REVIVE_EXPIRED_RETAIL_PLUS_21D'
+          : 'REVIVE_EXPIRED_USE_COMBO',
+      formulaSummaryVi: isPackageSaleLog
+        ? `Cứu ${oldTotal} buổi cũ (${revivalParts.join(', ')}) + ${newMonths}T gói mới (Lịch Log bán gói · Không trừ buổi)`
+        : isRetailOrVoucher
+          ? `Cứu ${oldTotal} buổi cũ (${revivalParts.join(', ')}) + ${newMonths}T gói mới + ${COMBO_RETAIL_OR_VOUCHER_BONUS_DAYS}N đi lẻ/Voucher`
+          : `Cứu ${oldTotal} buổi cũ (${revivalParts.join(', ')}) + ${newMonths}T gói mới`,
       combinedNormalAfterToday: afterCounts.normal,
       combinedRetainAfterToday: afterCounts.retain,
       combinedTotalAfterToday: afterCounts.normal + afterCounts.retain,
@@ -139,6 +171,31 @@ export function calculateComboPurchaseExpiry(input: ComboPurchaseExpiryInput): C
     ? existingStatus.dateExpired
     : addMonthsAndDaysYmd(today, Math.max(1, Number(input.existingCombo?.validityMonthsFallback || 3)), 0);
   const oldRemainingDays = Math.max(0, diffDaysYmd(today, anchorOldExpiryYmd));
+
+  if (isPackageSaleLog) {
+    const dateExpired = addMonthsAndDaysYmd(anchorOldExpiryYmd, newMonths + COMBO_EARLY_RENEWAL_BONUS_MONTHS, 0);
+    const combinedNormal = oldNormal + newNormal;
+    const combinedRetain = oldRetain + newRetain;
+    return {
+      dateExpired,
+      dateExpiredDisplay: formatExpiryDateDdMmYyyy(dateExpired),
+      totalDaysFromToday: diffDaysYmd(today, dateExpired),
+      addedMonths: newMonths + COMBO_EARLY_RENEWAL_BONUS_MONTHS,
+      addedDays: oldRemainingDays,
+      earlyRenewalBonusMonths: COMBO_EARLY_RENEWAL_BONUS_MONTHS,
+      retailVoucherBonusDays: 0,
+      revivedExpiredSessions: 0,
+      revivedNormalSessions: 0,
+      revivedRetainSessions: 0,
+      revivedMonthsFromNormal: 0,
+      revivedDaysFromRetain: 0,
+      formulaCode: 'RENEW_PACKAGE_SALE_LOG_PLUS_1M',
+      formulaSummaryVi: `${newMonths}T gói mới + ${oldRemainingDays}N gói cũ + 1T thưởng mua sớm (Lịch Log · Không trừ buổi)`,
+      combinedNormalAfterToday: combinedNormal,
+      combinedRetainAfterToday: combinedRetain,
+      combinedTotalAfterToday: combinedNormal + combinedRetain,
+    };
+  }
 
   // Nhánh B1: Buổi cuối cùng của gói cũ (oldTotal === 1) và hôm nay trừ nốt về 0 (USE_OLD_COMBO)
   if (oldTotal === 1 && input.todayUsageMode === 'USE_OLD_COMBO') {

@@ -2,6 +2,7 @@
 
 import React from 'react';
 import {
+  isPackageSaleOnlyBooking,
   isPureUnderLashServiceName,
   resolveActiveBookingComboWallets,
   type IosPromotionOption,
@@ -224,7 +225,7 @@ export function CheckoutReceiptSection({
                 <span className={`text-[13px] font-extrabold text-[var(--mos-text)] tracking-tight`}>
                   {serviceName}
                 </span>
-                {onEditService && !isSettled && (
+                {onEditService && !isSettled && !isPackageSaleOnlyBooking(booking) && (
                   <button
                     type="button"
                     onClick={onEditService}
@@ -257,7 +258,10 @@ export function CheckoutReceiptSection({
                 effectiveServiceCharge={effectiveServiceCharge}
                 upgradePrice={upgradePrice}
               />
-              {!booking?.attributes?.hasUnderMink && !isPureUnderLashServiceName(serviceName) && onOpenAddUnderMink && (
+              {!isPackageSaleOnlyBooking(booking) &&
+                !booking?.attributes?.hasUnderMink &&
+                !isPureUnderLashServiceName(serviceName) &&
+                onOpenAddUnderMink && (
                 <button
                   type="button"
                   data-testid="add-under-mink-cta-checkout"

@@ -133,6 +133,7 @@ export function IosAppGlobalOverlays({
       {state.isCreateBookingOpen && (
         <IosCreateBookingSheet
           isOpen={state.isCreateBookingOpen}
+          initialBookingKind={state.createBookingKind}
           onClose={() => state.setIsCreateBookingOpen(false)}
           isSimulationMode={state.isSimulationMode}
           selectedStoreId={state.selectedStoreId}

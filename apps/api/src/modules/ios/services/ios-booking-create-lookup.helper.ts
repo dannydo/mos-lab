@@ -1,10 +1,62 @@
 import mysql from 'mysql2/promise';
 import { FastifyInstance } from 'fastify';
-import { canAccessIosConsultationApp, IosBookingServiceCatalogItem, IosCustomerLookupCandidate } from '@mos-lab/shared';
+import {
+  canAccessIosConsultationApp,
+  IOS_SIM_BOOKING_ID_MIN,
+  IosBookingServiceCatalogItem,
+  IosCustomerLookupCandidate,
+} from '@mos-lab/shared';
 import { getLegacyPool } from './db-pools.js';
 import { IosAuthContext } from './ios-auth.service.js';
 import { defaultIosOverrideRepo } from './ios-overrides.service.js';
 import { formatPhoneNumberDots } from './ios-bookings-formatters.js';
+
+export function normalizeTimeHm(raw: string | undefined): string {
+  const cleaned = String(raw || '').trim();
+  const match = cleaned.match(/^(\d{1,2}):(\d{2})/);
+  if (!match) {
+    return new Intl.DateTimeFormat('en-GB', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date());
+  }
+  const hh = Math.min(23, Math.max(0, Number(match[1])));
+  const mm = Math.min(59, Math.max(0, Number(match[2])));
+  return `${String(hh).padStart(2, '0')}:${String(mm).padStart(2, '0')}`;
+}
+
+export function to12hFormat(hm: string): string {
+  const [hhStr, mmStr] = hm.split(':');
+  const hh = Number(hhStr || 10);
+  const suffix = hh >= 12 ? 'PM' : 'AM';
+  const h12 = hh % 12 || 12;
+  return `${h12}:${mmStr || '00'} ${suffix}`;
+}
+
+export function formatSqlDateTimeRange(
+  dateYmd: string,
+  hm: string,
+  durationMinutes: number
+): { mysqlStart: string; mysqlEnd: string; startDate: Date } {
+  const [y, m, d] = dateYmd.split('-').map(Number);
+  const [hh, mm] = hm.split(':').map(Number);
+  const startDate = new Date(Date.UTC(y, (m || 1) - 1, d || 1, hh || 10, mm || 0, 0));
+  const endDate = new Date(startDate.getTime() + Math.max(30, durationMinutes) * 60_000);
+  const fmt = (dt: Date) =>
+    `${dt.getUTCFullYear()}-${String(dt.getUTCMonth() + 1).padStart(2, '0')}-${String(dt.getUTCDate()).padStart(2, '0')} ` +
+    `${String(dt.getUTCHours()).padStart(2, '0')}:${String(dt.getUTCMinutes()).padStart(2, '0')}:00`;
+  return { mysqlStart: fmt(startDate), mysqlEnd: fmt(endDate), startDate };
+}
+
+export function nextSyntheticBookingId(): number {
+  return IOS_SIM_BOOKING_ID_MIN + (Date.now() % 30_000_000) * 10 + Math.floor(Math.random() * 10);
+}
+
+export function nextSyntheticCustomerId(): number {
+  return 950_000_000 + (Date.now() % 30_000_000) * 10 + Math.floor(Math.random() * 10);
+}
 
 export const FALLBACK_SERVICE_CATALOG: IosBookingServiceCatalogItem[] = [
   { serviceId: 1, serviceName: 'Classic 1D', serviceGroup: 'LashesTop', price: 550000, durationMinute: 90 },

@@ -4,6 +4,7 @@ import {
   IosPaymentBreakdown,
   IosPaymentMethod,
   IosPromotionOption,
+  isPackageSaleOnlyBooking,
   resolveEffectiveServiceTotal,
   resolveNormalizedPaymentBreakdown,
   SafeAny,
@@ -44,6 +45,7 @@ export interface BuildLegacyPaymentPayloadInput {
   orderId: number;
   assignedStaffId: number;
   serviceType?: string;
+  isPackageSaleOnly?: boolean;
   upgradePrice?: number;
   attributes?: SafeAny;
   hasUnderMink?: boolean;
@@ -140,7 +142,9 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   const {
     orderId,
     assignedStaffId,
-    upgradePrice = 0,
+    serviceType,
+    isPackageSaleOnly,
+    upgradePrice: rawUpgradePrice = 0,
     attributes = {},
     hasUnderMink = false,
     underMinkServiceType = 'Normal',
@@ -158,33 +162,63 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     catalog,
   } = input;
 
-  const hasUpperComboPurchase = Boolean(selectedCombo && Number(selectedCombo.price || 0) > 0 && catalog.upperCombo);
+  const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType, isPackageSaleOnly });
+  const upgradePrice = isPackageSaleLog ? 0 : rawUpgradePrice;
+  const isPureUnderLogComboOnly = Boolean(
+    isPackageSaleLog &&
+    !selectedCombo &&
+    selectedUnderCombo &&
+    Number(selectedUnderCombo.price || 0) > 0 &&
+    (catalog.upperService.serviceId === 127 || catalog.upperService.serviceId === 128) &&
+    catalog.upperCombo
+  );
+
+  const hasUpperComboPurchase = Boolean(
+    (selectedCombo && Number(selectedCombo.price || 0) > 0 && catalog.upperCombo) || isPureUnderLogComboOnly
+  );
   const hasUnderComboPurchase = Boolean(
-    selectedUnderCombo && Number(selectedUnderCombo.price || 0) > 0 && catalog.underCombo
+    !isPureUnderLogComboOnly &&
+    selectedUnderCombo &&
+    Number(selectedUnderCombo.price || 0) > 0 &&
+    catalog.underCombo
   );
-  const includeUnderServiceSlot = Boolean((hasUnderMink || hasUnderComboPurchase) && catalog.underService);
-
-  const upperUsesBalancePackage = Boolean(
-    comboRedemption?.redeemSession ||
-    (isComboLive && !hasUpperComboPurchase) ||
-    (hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false)
-  );
-
-  const underUsesBalancePackage = Boolean(
-    hasUnderMinkCombo || (hasUnderComboPurchase && selectedUnderCombo?.todaySingleServiceWaived !== false)
+  const includeUnderServiceSlot = Boolean(
+    !isPureUnderLogComboOnly &&
+    ((!isPackageSaleLog && hasUnderMink) || hasUnderComboPurchase) &&
+    catalog.underService
   );
 
-  const upperPriceId = upperUsesBalancePackage
-    ? catalog.upperService.balancePriceId || catalog.upperService.singlePriceId
-    : catalog.upperService.singlePriceId;
+  const upperUsesBalancePackage =
+    !isPackageSaleLog &&
+    Boolean(
+      comboRedemption?.redeemSession ||
+      (isComboLive && !hasUpperComboPurchase) ||
+      (hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false)
+    );
 
-  const normalizedUpperCombo = selectedCombo ? { todaySingleServiceWaived: true, ...selectedCombo } : null;
-  const normalizedUnderCombo = selectedUnderCombo ? { todaySingleServiceWaived: true, ...selectedUnderCombo } : null;
+  const underUsesBalancePackage =
+    !isPackageSaleLog &&
+    Boolean(hasUnderMinkCombo || (hasUnderComboPurchase && selectedUnderCombo?.todaySingleServiceWaived !== false));
+
+  const upperPriceId = isPackageSaleLog
+    ? catalog.upperService.logPriceId || catalog.upperService.singlePriceId
+    : upperUsesBalancePackage
+      ? catalog.upperService.balancePriceId || catalog.upperService.singlePriceId
+      : catalog.upperService.singlePriceId;
+
+  const normalizedUpperCombo = selectedCombo
+    ? { todaySingleServiceWaived: !isPackageSaleLog, ...selectedCombo }
+    : null;
+  const normalizedUnderCombo = selectedUnderCombo
+    ? { todaySingleServiceWaived: !isPackageSaleLog, ...selectedUnderCombo }
+    : null;
 
   const effectiveServiceTotal = resolveEffectiveServiceTotal({
     servicePrice: Number(servicePrice || catalog.upperService.singlePriceAmount || 0),
     upgradePrice: Number(upgradePrice || 0),
     serviceName,
+    serviceType,
+    isPackageSaleOnly: isPackageSaleLog,
     isComboLive,
     hasUnderMink,
     underMinkServiceType,
@@ -194,9 +228,11 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     comboRedemption,
   });
 
-  const upperComboPrice = hasUpperComboPurchase
-    ? Number(selectedCombo?.price || catalog.upperCombo?.comboPriceAmount || 0)
-    : 0;
+  const upperComboPrice = isPureUnderLogComboOnly
+    ? Number(selectedUnderCombo?.price || catalog.upperCombo?.comboPriceAmount || 0)
+    : hasUpperComboPurchase
+      ? Number(selectedCombo?.price || catalog.upperCombo?.comboPriceAmount || 0)
+      : 0;
   const underComboPrice = hasUnderComboPurchase
     ? Number(selectedUnderCombo?.price || catalog.underCombo?.comboPriceAmount || 0)
     : 0;
@@ -221,7 +257,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   const comboPromotion = input.comboPromotion ?? null;
   const underComboPromotion = input.underComboPromotion ?? null;
   const isSessionWaivedIntoNewCombo = Boolean(
-    hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false
+    !isPackageSaleLog && hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false
   );
   const hasSuspendedSessionPromo = Boolean(
     isSessionWaivedIntoNewCombo && (appliedPromotion || servicePromotion || input.promotionId === null)
@@ -284,12 +320,16 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
       ? 0
       : Math.max(0, Math.round(Number(catalog.upperService.singlePriceAmount || effectiveServiceTotal)))) +
     Math.max(0, Math.round(Number(upgradePrice || 0)));
-  const upperServiceDiscount =
-    chargeIncludesSingleUnder && serviceDiscount > 0
+  const upperServiceDiscount = isPackageSaleLog
+    ? 0
+    : chargeIncludesSingleUnder && serviceDiscount > 0
       ? Math.min(upperServiceChargeCap, serviceDiscount)
       : serviceDiscount;
-  const underServiceDiscount =
-    chargeIncludesSingleUnder && serviceDiscount > 0 ? Math.max(0, serviceDiscount - upperServiceDiscount) : 0;
+  const underServiceDiscount = isPackageSaleLog
+    ? 0
+    : chargeIncludesSingleUnder && serviceDiscount > 0
+      ? Math.max(0, serviceDiscount - upperServiceDiscount)
+      : 0;
 
   const serviceLineCredits = !isServiceCreditRestricted ? diamondCredits : 0;
   const remainingProductCreditsToAssign = isServiceCreditRestricted ? diamondCredits : 0;
@@ -301,7 +341,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
       service_price_id: String(upperPriceId),
       service_price_ids: [String(upperPriceId)],
       assigned_staff_id: String(assignedStaffId),
-      upgrade_price: String(Math.max(0, Math.round(Number(upgradePrice || 0)))),
+      upgrade_price: isPackageSaleLog ? '0' : String(Math.max(0, Math.round(Number(upgradePrice || 0)))),
       downgrade_price: '0',
       ...(resolvedServicePromoId && upperServiceDiscount > 0 ? { promotion_id: String(resolvedServicePromoId) } : {}),
       discount_amount: String(upperServiceDiscount),
@@ -310,9 +350,11 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   ];
 
   if (includeUnderServiceSlot && catalog.underService) {
-    const underPriceId = underUsesBalancePackage
-      ? catalog.underService.balancePriceId || catalog.underService.singlePriceId
-      : catalog.underService.singlePriceId;
+    const underPriceId = isPackageSaleLog
+      ? catalog.underService.logPriceId || catalog.underService.singlePriceId
+      : underUsesBalancePackage
+        ? catalog.underService.balancePriceId || catalog.underService.singlePriceId
+        : catalog.underService.singlePriceId;
     selectedService.push({
       ...(catalog.existingOrderServiceIds[1] ? { order_service_id: String(catalog.existingOrderServiceIds[1]) } : {}),
       service_id: String(catalog.underService.serviceId),

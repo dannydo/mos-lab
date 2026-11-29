@@ -5,12 +5,15 @@ export type ComboTodayUsageMode = 'USE_NEW_COMBO' | 'USE_OLD_COMBO' | 'RETAIL_OR
 export type ComboPurchaseExpiryFormulaCode =
   | 'NEW_USE_1'
   | 'NEW_RETAIL_PLUS_21D'
+  | 'NEW_PACKAGE_SALE_LOG'
   | 'RENEW_LAST_SESSION_PLUS_1M'
   | 'RENEW_USE_NEW_STACK'
   | 'RENEW_USE_OLD_PLUS_1M'
   | 'RENEW_RETAIL_PLUS_1M_21D'
+  | 'RENEW_PACKAGE_SALE_LOG_PLUS_1M'
   | 'REVIVE_EXPIRED_USE_COMBO'
-  | 'REVIVE_EXPIRED_RETAIL_PLUS_21D';
+  | 'REVIVE_EXPIRED_RETAIL_PLUS_21D'
+  | 'REVIVE_EXPIRED_PACKAGE_SALE_LOG';
 
 export interface IosCustomerComboWalletItem {
   balanceId: number;
@@ -50,6 +53,7 @@ export interface ComboPurchaseExpiryInput {
   newComboRetainCount?: number;
   todayUsageMode: ComboTodayUsageMode;
   todayServiceType?: 'Normal' | 'Retain';
+  isPackageSaleOnly?: boolean;
   existingCombo?: ExistingComboSnapshotForExpiry | null;
 }
 

@@ -284,6 +284,7 @@ export interface BuildUpsellCheckoutPayloadParams {
   selectedUnderComboBalanceId?: number | null;
   skipUpperCombo?: boolean;
   skipUnderCombo?: boolean;
+  isPackageSaleOnly?: boolean;
 }
 
 export function buildUpsellCheckoutPayload({
@@ -313,14 +314,16 @@ export function buildUpsellCheckoutPayload({
   selectedUnderComboBalanceId,
   skipUpperCombo,
   skipUnderCombo,
+  isPackageSaleOnly = false,
 }: BuildUpsellCheckoutPayloadParams) {
   const cartProducts = upsertYeppeumInCartProducts(existingCartProducts, yeppeumCount, selectedSerumTier);
 
   const effectiveUseOldComboToday =
-    shouldUseOldUpperComboToday !== undefined ? shouldUseOldUpperComboToday : isExistingComboLive;
-  const waiveByNewUpperCombo = upperTodayUsageMode
-    ? upperTodayUsageMode === 'USE_NEW_COMBO'
-    : !isExistingComboLive && deductTodayIntoCombo;
+    !isPackageSaleOnly && (shouldUseOldUpperComboToday !== undefined ? shouldUseOldUpperComboToday : isExistingComboLive);
+  const waiveByNewUpperCombo =
+    !isPackageSaleOnly &&
+    (upperTodayUsageMode ? upperTodayUsageMode === 'USE_NEW_COMBO' : !isExistingComboLive && deductTodayIntoCombo);
+  const effectiveDeductUnder = !isPackageSaleOnly && deductUnderTodayIntoCombo;
 
   const rawRemainingWallet = selectedNewComboPkg
     ? waiveByNewUpperCombo && purchaseAccounting
@@ -372,7 +375,7 @@ export function buildUpsellCheckoutPayload({
           recognizedRevenueToday:
             waiveByNewUpperCombo && purchaseAccounting
               ? purchaseAccounting.recognizedRevenueToday
-              : effectiveUseOldComboToday
+              : effectiveUseOldComboToday || isPackageSaleOnly
                 ? 0
                 : servicePrice,
           deferredRevenueBalance:
@@ -411,7 +414,7 @@ export function buildUpsellCheckoutPayload({
       : null;
 
   const rawUnderRemaining = selectedUnderComboPkg
-    ? deductUnderTodayIntoCombo && underPurchaseAccounting
+    ? effectiveDeductUnder && underPurchaseAccounting
       ? underPurchaseAccounting.remainingWalletAfterToday
       : {
           paidNew: selectedUnderComboPkg.comboNewCount,
@@ -437,14 +440,14 @@ export function buildUpsellCheckoutPayload({
           retailTotal: selectedUnderComboPkg.retailTotal,
           savingsAmount: selectedUnderComboPkg.savingsAmount,
           avgPerSessionPrice: selectedUnderComboPkg.avgPerSessionPrice,
-          todaySingleServiceWaived: deductUnderTodayIntoCombo,
+          todaySingleServiceWaived: effectiveDeductUnder,
           todayUsageMode: underTodayUsageMode,
           dateExpired: selectedUnderExpiry?.dateExpired,
           dateExpiredDisplay: selectedUnderExpiry?.dateExpiredDisplay,
           expiryFormulaSummary: selectedUnderExpiry?.formulaSummaryVi,
           revivedExpiredSessions: selectedUnderExpiry?.revivedExpiredSessions || 0,
-          recognizedRevenueToday: deductUnderTodayIntoCombo ? underPurchaseAccounting.recognizedRevenueToday : 0,
-          deferredRevenueBalance: deductUnderTodayIntoCombo
+          recognizedRevenueToday: effectiveDeductUnder ? underPurchaseAccounting.recognizedRevenueToday : 0,
+          deferredRevenueBalance: effectiveDeductUnder
             ? underPurchaseAccounting.deferredRevenueBalance
             : selectedUnderComboPkg.comboPrice,
           remainingAfterToday:

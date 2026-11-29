@@ -178,10 +178,20 @@ export function resolveServicePriceSplit(params: {
   return { upperServicePrice: 0, underServicePrice: baseServicePrice };
 }
 
+export function isPackageSaleOnlyBooking(
+  booking?: { serviceType?: string | null; isPackageSaleOnly?: boolean } | null
+): boolean {
+  if (!booking) return false;
+  if (booking.isPackageSaleOnly === true) return true;
+  return String(booking.serviceType || '').trim().toLowerCase() === 'log';
+}
+
 export function resolveEffectiveServiceTotal(params: {
   servicePrice?: number;
   upgradePrice?: number;
   serviceName?: string;
+  serviceType?: string | null;
+  isPackageSaleOnly?: boolean;
   isComboLive?: boolean;
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
@@ -190,6 +200,9 @@ export function resolveEffectiveServiceTotal(params: {
   selectedUnderCombo?: Partial<IosSelectedUnderCombo> | null;
   comboRedemption?: Partial<IosComboRedemption> | null;
 }): number {
+  if (isPackageSaleOnlyBooking({ serviceType: params.serviceType, isPackageSaleOnly: params.isPackageSaleOnly })) {
+    return 0;
+  }
   const baseServicePrice = Math.max(0, Number(params.servicePrice ?? 0));
   const upgradePrice = Math.max(0, Number(params.upgradePrice ?? 0));
   const { upperServicePrice, underServicePrice } = resolveServicePriceSplit({
@@ -248,6 +261,8 @@ export function resolveCheckoutTipBaseAmount(params: {
   servicePrice?: number;
   effectiveServiceCharge?: number;
   serviceName?: string;
+  serviceType?: string | null;
+  isPackageSaleOnly?: boolean;
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
   hasUnderMinkCombo?: boolean;
@@ -258,8 +273,12 @@ export function resolveCheckoutTipBaseAmount(params: {
   productsTotal: number;
   isVirtualServiceBase: boolean;
 } {
-  const baseServicePrice = Math.max(0, Number(params.servicePrice ?? 0));
-  const effectiveCharge = Math.max(0, Number(params.effectiveServiceCharge ?? 0));
+  const isLogSale = isPackageSaleOnlyBooking({
+    serviceType: params.serviceType,
+    isPackageSaleOnly: params.isPackageSaleOnly,
+  });
+  const baseServicePrice = isLogSale ? 0 : Math.max(0, Number(params.servicePrice ?? 0));
+  const effectiveCharge = isLogSale ? 0 : Math.max(0, Number(params.effectiveServiceCharge ?? 0));
   const svcNameLower = String(params.serviceName || '').toLowerCase();
   const isPureUnderLash =
     (svcNameLower.includes('mi dưới') || svcNameLower.includes('under mink')) && !svcNameLower.includes('+');
@@ -268,6 +287,7 @@ export function resolveCheckoutTipBaseAmount(params: {
     svcNameLower.includes('mi dưới (dặm') ||
     svcNameLower.includes('dặm 250k');
   const underComboListValue =
+    !isLogSale &&
     !isPureUnderLash &&
     Boolean(params.hasUnderMink) &&
     (Boolean(params.hasUnderMinkCombo) || svcNameLower.includes('trừ gói mi dưới'))
@@ -276,7 +296,7 @@ export function resolveCheckoutTipBaseAmount(params: {
         : 390000
       : 0;
 
-  const serviceRetailValue = Math.max(effectiveCharge, baseServicePrice + underComboListValue);
+  const serviceRetailValue = isLogSale ? 0 : Math.max(effectiveCharge, baseServicePrice + underComboListValue);
   const productsTotal = (params.cartProducts || []).reduce(
     (sum, p) => sum + Math.max(0, Number(p.price || 0)) * Math.max(0, Number(p.quantity || 0)),
     0

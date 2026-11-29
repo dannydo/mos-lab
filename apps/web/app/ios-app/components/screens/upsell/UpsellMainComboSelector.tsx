@@ -25,6 +25,7 @@ type PurchaseAccountingResult = ReturnType<typeof calculateComboPurchaseAccounti
 export interface UpsellMainComboSelectorProps {
   isDark: boolean;
   booking?: BookingItem;
+  isPackageSaleLog?: boolean;
   customerName: string;
   isExistingComboLive: boolean;
   remainingSessions: number;
@@ -62,6 +63,7 @@ export interface UpsellMainComboSelectorProps {
 export function UpsellMainComboSelector({
   isDark,
   booking,
+  isPackageSaleLog = false,
   customerName,
   isExistingComboLive,
   remainingSessions,
@@ -293,7 +295,7 @@ export function UpsellMainComboSelector({
           )}
 
           {/* Up-Tier Upsell Privilege Banner — Minimalist Bedside Pitch */}
-          {isUpTierPackage && (
+          {isUpTierPackage && !isPackageSaleLog && (
             <div
               className={`rounded-xl px-2.5 py-2 ${isDark ? 'bg-amber-950/40 border border-amber-500/40' : 'bg-amber-50/90 border border-amber-300'} flex items-center justify-between gap-2 shadow-xs`}
             >
@@ -369,7 +371,7 @@ export function UpsellMainComboSelector({
             </div>
           )}
 
-          {/* Segmented Mode Selector: Chỉ làm lẻ ca này (Không mua gói) vs Mua gói Combo */}
+          {/* Segmented Mode Selector: Chỉ làm lẻ / Không mua gói vs Mua gói Combo */}
           {!isExistingComboLive && (
             <div
               className={`p-1 rounded-xl grid grid-cols-2 gap-1 text-[11.5px] font-bold ${isDark ? 'bg-neutral-800' : 'bg-slate-200/90'}`}
@@ -388,7 +390,7 @@ export function UpsellMainComboSelector({
                 }`}
               >
                 {selectedNewComboId === 'NONE' && <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400" />}
-                <span>Chỉ làm lẻ ca này</span>
+                <span>{isPackageSaleLog ? 'Chỉ mua dưỡng / lẻ' : 'Chỉ làm lẻ ca này'}</span>
               </button>
               <button
                 type="button"
@@ -433,6 +435,7 @@ export function UpsellMainComboSelector({
 
           <UpsellComboWalletAccountingCard
             isDark={isDark}
+            isPackageSaleLog={isPackageSaleLog}
             isExistingComboLive={isExistingComboLive}
             selectedNewComboPkg={selectedNewComboPkg}
             purchaseAccounting={purchaseAccounting}

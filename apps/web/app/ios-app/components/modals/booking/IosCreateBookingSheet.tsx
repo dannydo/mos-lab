@@ -1,10 +1,33 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { X, Search, UserPlus, Users, Clock, Calendar, Check, Sparkles, FlaskConical, Loader2 } from 'lucide-react';
+import {
+  X,
+  Search,
+  UserPlus,
+  Users,
+  Clock,
+  Calendar,
+  Check,
+  Sparkles,
+  FlaskConical,
+  Loader2,
+  Package,
+} from 'lucide-react';
 import type { IosBookingItem, IosBookingServiceCatalogItem, IosCustomerLookupCandidate } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { useTheme } from '../../../../../context/ThemeContext';
+
+export type IosCreateBookingKind = 'LASH_SERVICE' | 'PACKAGE_SALE_LOG';
+
+function getCurrentVietnamTimeHm(): string {
+  return new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Asia/Ho_Chi_Minh',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  }).format(new Date());
+}
 
 const TIME_SLOT_PRESETS = ['09:30', '11:00', '13:30', '15:00', '17:00', '19:00'];
 
@@ -18,6 +41,7 @@ const DEFAULT_BOOKING_SERVICES: IosBookingServiceCatalogItem[] = [
 
 interface IosCreateBookingSheetProps {
   isOpen: boolean;
+  initialBookingKind?: IosCreateBookingKind;
   onClose: () => void;
   isSimulationMode: boolean;
   selectedStoreId: number;
@@ -29,6 +53,7 @@ interface IosCreateBookingSheetProps {
 
 export function IosCreateBookingSheet({
   isOpen,
+  initialBookingKind = 'LASH_SERVICE',
   onClose,
   isSimulationMode,
   selectedStoreId,
@@ -40,6 +65,7 @@ export function IosCreateBookingSheet({
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
 
+  const [bookingKind, setBookingKind] = useState<IosCreateBookingKind>(initialBookingKind);
   const [customerMode, setCustomerMode] = useState<'EXISTING' | 'NEW'>('EXISTING');
   const [searchQuery, setSearchQuery] = useState('');
   const [lookupResults, setLookupResults] = useState<IosCustomerLookupCandidate[]>([]);
@@ -52,7 +78,7 @@ export function IosCreateBookingSheet({
   const [services, setServices] = useState<IosBookingServiceCatalogItem[]>(DEFAULT_BOOKING_SERVICES);
   const [selectedService, setSelectedService] = useState<IosBookingServiceCatalogItem>(DEFAULT_BOOKING_SERVICES[0]);
   const [dateStr, setDateStr] = useState(targetDate);
-  const [timeSlot, setTimeSlot] = useState('15:00');
+  const [timeSlot, setTimeSlot] = useState(initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00');
   const [bookingNote, setBookingNote] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -60,7 +86,9 @@ export function IosCreateBookingSheet({
 
   useEffect(() => {
     if (!isOpen) return;
+    setBookingKind(initialBookingKind);
     setDateStr(targetDate);
+    setTimeSlot(initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00');
     setErrorMsg(null);
     let cancelled = false;
 
@@ -127,6 +155,7 @@ export function IosCreateBookingSheet({
       return;
     }
 
+    const isPackageSaleLog = bookingKind === 'PACKAGE_SALE_LOG';
     setIsSubmitting(true);
     try {
       const res = await apiClient.ios.createBooking({
@@ -138,10 +167,12 @@ export function IosCreateBookingSheet({
         existingCustomerId: customerMode === 'EXISTING' ? selectedCandidate?.customerId : undefined,
         customerName: customerMode === 'EXISTING' ? selectedCandidate?.fullName : newCustomerName.trim(),
         customerPhone: customerMode === 'NEW' ? newCustomerPhone.trim() || undefined : undefined,
-        serviceId: selectedService.serviceId,
-        serviceName: selectedService.serviceName,
-        servicePrice: selectedService.price,
-        serviceDuration: selectedService.durationMinute,
+        serviceId: isPackageSaleLog ? 77 : selectedService.serviceId,
+        serviceName: isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : selectedService.serviceName,
+        serviceType: isPackageSaleLog ? 'Log' : undefined,
+        isPackageSaleOnly: isPackageSaleLog || undefined,
+        servicePrice: isPackageSaleLog ? 0 : selectedService.price,
+        serviceDuration: isPackageSaleLog ? 15 : selectedService.durationMinute,
         assignedStaffId: actorStaffId,
         bookingNote: bookingNote.trim() || undefined,
       });
@@ -209,6 +240,45 @@ export function IosCreateBookingSheet({
 
         {/* Form Body */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-3.5">
+          {/* Booking Kind Mode Switch */}
+          <div
+            className={`grid grid-cols-2 gap-1 p-1 rounded-2xl border ${
+              isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-100 border-neutral-200'
+            }`}
+          >
+            <button
+              type="button"
+              onClick={() => setBookingKind('LASH_SERVICE')}
+              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                bookingKind === 'LASH_SERVICE'
+                  ? 'bg-[#FFB400] text-black shadow-xs'
+                  : isDark
+                    ? 'text-neutral-400 hover:text-white'
+                    : 'text-neutral-600 hover:text-black'
+              }`}
+            >
+              <Sparkles className="w-3.5 h-3.5 shrink-0" />
+              <span>Làm mi (+ Gói)</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => {
+                setBookingKind('PACKAGE_SALE_LOG');
+                setTimeSlot(getCurrentVietnamTimeHm());
+              }}
+              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                bookingKind === 'PACKAGE_SALE_LOG'
+                  ? 'bg-emerald-500 text-black shadow-xs'
+                  : isDark
+                    ? 'text-neutral-400 hover:text-white'
+                    : 'text-neutral-600 hover:text-black'
+              }`}
+            >
+              <Package className="w-3.5 h-3.5 shrink-0" />
+              <span>Bán gói (Không làm mi)</span>
+            </button>
+          </div>
+
           {/* Customer Type Tabs */}
           <div
             className={`grid grid-cols-2 gap-1 p-1 rounded-2xl border ${
@@ -350,50 +420,74 @@ export function IosCreateBookingSheet({
             </div>
           )}
 
-          {/* Service Selection */}
-          <div className="space-y-1.5">
-            <label className="block text-[11px] font-extrabold uppercase tracking-wider opacity-70">
-              Dịch vụ nối mi dự kiến
-            </label>
-            <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 pr-0.5">
-              {services.slice(0, 24).map((svc) => {
-                const active = selectedService.serviceId === svc.serviceId;
-                const isUnderOnly =
-                  svc.serviceGroup === 'LashesUnder' || /chỉ\s*mi\s*dưới|mi\s*dưới/i.test(svc.serviceName);
-                return (
-                  <button
-                    key={svc.serviceId}
-                    type="button"
-                    onClick={() => setSelectedService(svc)}
-                    className={`px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
-                      active
-                        ? isDark
-                          ? 'bg-amber-950/40 border-amber-400 text-white'
-                          : 'bg-amber-50 border-amber-500 text-neutral-900'
-                        : isDark
-                          ? 'bg-neutral-900/60 border-neutral-800 text-neutral-200'
-                          : 'bg-neutral-50 border-neutral-200 text-neutral-800'
-                    }`}
-                  >
-                    <div className="min-w-0">
-                      <div className="flex items-center gap-1.5">
-                        <span className="text-[12px] font-bold truncate">{svc.serviceName}</span>
-                        {isUnderOnly && (
-                          <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-purple-500/15 text-purple-400 shrink-0">
-                            Mi Dưới
-                          </span>
-                        )}
-                      </div>
-                      <div className="text-[10px] opacity-70 tabular-nums">{svc.durationMinute} phút</div>
-                    </div>
-                    <span className="text-[12px] font-black text-amber-500 tabular-nums shrink-0">
-                      {svc.price.toLocaleString('vi-VN')}đ
-                    </span>
-                  </button>
-                );
-              })}
+          {/* Service Selection (hidden in Log package-sale mode) */}
+          {bookingKind === 'PACKAGE_SALE_LOG' ? (
+            <div
+              className={`rounded-2xl border p-3 space-y-1 ${
+                isDark
+                  ? 'bg-emerald-950/25 border-emerald-500/40 text-emerald-100'
+                  : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[12px] font-black flex items-center gap-1.5">
+                  <Package className="w-4 h-4 text-emerald-500 shrink-0" />
+                  Lịch Log Bán Gói · Không làm mi
+                </span>
+                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 tabular-nums">
+                  0đ công mi
+                </span>
+              </div>
+              <p className="text-[11px] leading-relaxed opacity-85">
+                Tạo đơn <span className="font-bold">Log</span> (bỏ qua 7 chỉ số đo mi &amp; chụp ảnh), vào thẳng bước{' '}
+                <span className="font-bold">Chọn Combo / Dưỡng mi &amp; Thanh toán</span>. Không trừ buổi gói mới mua.
+              </p>
             </div>
-          </div>
+          ) : (
+            <div className="space-y-1.5">
+              <label className="block text-[11px] font-extrabold uppercase tracking-wider opacity-70">
+                Dịch vụ nối mi dự kiến
+              </label>
+              <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 pr-0.5">
+                {services.slice(0, 24).map((svc) => {
+                  const active = selectedService.serviceId === svc.serviceId;
+                  const isUnderOnly =
+                    svc.serviceGroup === 'LashesUnder' || /chỉ\s*mi\s*dưới|mi\s*dưới/i.test(svc.serviceName);
+                  return (
+                    <button
+                      key={svc.serviceId}
+                      type="button"
+                      onClick={() => setSelectedService(svc)}
+                      className={`px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
+                        active
+                          ? isDark
+                            ? 'bg-amber-950/40 border-amber-400 text-white'
+                            : 'bg-amber-50 border-amber-500 text-neutral-900'
+                          : isDark
+                            ? 'bg-neutral-900/60 border-neutral-800 text-neutral-200'
+                            : 'bg-neutral-50 border-neutral-200 text-neutral-800'
+                      }`}
+                    >
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5">
+                          <span className="text-[12px] font-bold truncate">{svc.serviceName}</span>
+                          {isUnderOnly && (
+                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-purple-500/15 text-purple-400 shrink-0">
+                              Mi Dưới
+                            </span>
+                          )}
+                        </div>
+                        <div className="text-[10px] opacity-70 tabular-nums">{svc.durationMinute} phút</div>
+                      </div>
+                      <span className="text-[12px] font-black text-amber-500 tabular-nums shrink-0">
+                        {svc.price.toLocaleString('vi-VN')}đ
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+            </div>
+          )}
 
           {/* Date & Time Slot */}
           <div className="space-y-2">
@@ -482,7 +576,15 @@ export function IosCreateBookingSheet({
                 <span>Đang khởi tạo lịch hẹn...</span>
               </>
             ) : (
-              <span>{isSimulationMode ? 'TẠO LỊCH MÔ PHỎNG NGAY →' : 'LƯU LỊCH HẸN THỰC TẾ →'}</span>
+              <span>
+                {bookingKind === 'PACKAGE_SALE_LOG'
+                  ? isSimulationMode
+                    ? 'TẠO LỊCH LOG BÁN GÓI (MÔ PHỎNG) →'
+                    : 'TẠO LỊCH LOG & CHỌN GÓI NGAY →'
+                  : isSimulationMode
+                    ? 'TẠO LỊCH MÔ PHỎNG NGAY →'
+                    : 'LƯU LỊCH HẸN THỰC TẾ →'}
+              </span>
             )}
           </button>
         </form>

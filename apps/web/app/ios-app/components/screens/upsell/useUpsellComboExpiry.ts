@@ -1,7 +1,11 @@
 'use client';
 
 import { useCallback, useMemo, useState } from 'react';
-import type { ComboTodayUsageMode, MatchedComboPackageOption } from '@mos-lab/shared';
+import {
+  isPackageSaleOnlyBooking,
+  type ComboTodayUsageMode,
+  type MatchedComboPackageOption,
+} from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
 import {
   buildPackagesExpiryPreviewMap,
@@ -85,6 +89,7 @@ export function useUpsellComboExpiry({
     [setUpperTodayUsageMode]
   );
 
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const todayServiceType: 'Normal' | 'Retain' = booking?.serviceType === 'Retain' ? 'Retain' : 'Normal';
   const underServiceType: 'Normal' | 'Retain' =
     booking?.attributes?.underMinkServiceType === 'Retain' ? 'Retain' : 'Normal';
@@ -96,8 +101,9 @@ export function useUpsellComboExpiry({
         todayUsageMode: upperTodayUsageMode,
         todayServiceType,
         existingCombo: existingUpperExpirySnapshot,
+        isPackageSaleOnly: isLogSale,
       }),
-    [matchedPackages, upperTodayUsageMode, todayServiceType, existingUpperExpirySnapshot]
+    [matchedPackages, upperTodayUsageMode, todayServiceType, existingUpperExpirySnapshot, isLogSale]
   );
 
   const underExpiryPreviewMap = useMemo(
@@ -107,8 +113,9 @@ export function useUpsellComboExpiry({
         todayUsageMode: underTodayUsageMode,
         todayServiceType: underServiceType,
         existingCombo: existingUnderExpirySnapshot,
+        isPackageSaleOnly: isLogSale,
       }),
-    [underLashPackages, underTodayUsageMode, underServiceType, existingUnderExpirySnapshot]
+    [underLashPackages, underTodayUsageMode, underServiceType, existingUnderExpirySnapshot, isLogSale]
   );
 
   const selectedUpperExpiry = useMemo(
@@ -119,9 +126,10 @@ export function useUpsellComboExpiry({
             todayUsageMode: upperTodayUsageMode,
             todayServiceType,
             existingCombo: existingUpperExpirySnapshot,
+            isPackageSaleOnly: isLogSale,
           })
         : null,
-    [selectedNewComboPkg, upperTodayUsageMode, todayServiceType, existingUpperExpirySnapshot]
+    [selectedNewComboPkg, upperTodayUsageMode, todayServiceType, existingUpperExpirySnapshot, isLogSale]
   );
 
   const selectedUnderExpiry = useMemo(
@@ -132,16 +140,17 @@ export function useUpsellComboExpiry({
             todayUsageMode: underTodayUsageMode,
             todayServiceType: underServiceType,
             existingCombo: existingUnderExpirySnapshot,
+            isPackageSaleOnly: isLogSale,
           })
         : null,
-    [selectedUnderComboPkg, underTodayUsageMode, underServiceType, existingUnderExpirySnapshot]
+    [selectedUnderComboPkg, underTodayUsageMode, underServiceType, existingUnderExpirySnapshot, isLogSale]
   );
 
   const shouldUseOldUpperComboToday = Boolean(
-    isExistingComboLive && (!selectedNewComboPkg || upperTodayUsageMode === 'USE_OLD_COMBO')
+    !isLogSale && isExistingComboLive && (!selectedNewComboPkg || upperTodayUsageMode === 'USE_OLD_COMBO')
   );
   const shouldWaiveUnderToday = Boolean(
-    hasUnderServiceToday && !hasUnderMinkComboActive && underTodayUsageMode === 'USE_NEW_COMBO'
+    !isLogSale && hasUnderServiceToday && !hasUnderMinkComboActive && underTodayUsageMode === 'USE_NEW_COMBO'
   );
 
   return {

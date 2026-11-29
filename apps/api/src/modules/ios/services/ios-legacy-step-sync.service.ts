@@ -247,6 +247,7 @@ export async function syncIosStepWithLegacyPhp(
       orderId: bookingId,
       assignedStaffId,
       serviceType: mergedOverride.serviceType,
+      isPackageSaleOnly: mergedOverride.isPackageSaleOnly,
       upgradePrice: mergedOverride.upgradePrice,
       attributes: mergedOverride.attributes,
       hasUnderMink: mergedOverride.attributes?.hasUnderMink,

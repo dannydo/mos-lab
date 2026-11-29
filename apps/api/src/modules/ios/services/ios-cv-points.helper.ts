@@ -241,6 +241,9 @@ export function computeCanonicalCvRotationPoints(params: {
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
 }): { totalPoints: number; breakdownLabel: string } {
+  if (String(params.serviceType || '').trim().toLowerCase() === 'log') {
+    return { totalPoints: 0, breakdownLabel: 'Lịch Log bán gói (0 điểm xoay tua)' };
+  }
   const code = resolveBackendMaterialCode(params.material, params.serviceName);
   const classPts =
     code === 'IVYLIGHT' ? 20 : code === 'FLAWLESS_MINK' || code === 'UNDER_MINK' ? 5 : code === 'NEW_CLASSIC' ? 0 : 3;

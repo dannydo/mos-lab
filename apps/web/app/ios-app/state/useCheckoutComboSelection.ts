@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   checkWelcomeComboEligibility,
+  isPackageSaleOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   resolveMatchedUnderComboFromSaved,
   resolveMatchedUpperComboFromSaved,
@@ -25,6 +26,7 @@ import {
 } from '../components/screens/consultation/comboExpiryConsultHelpers';
 
 export function resolveCheckoutBaseServicePrice(booking?: BookingItem | null, resolvedServiceName?: string): number {
+  if (isPackageSaleOnlyBooking(booking)) return 0;
   if (booking?.servicePrice && booking.servicePrice > 0) return booking.servicePrice;
   const serviceName = resolvedServiceName || booking?.serviceName || '';
   const menuDetail = getWingsMenuDetail(
@@ -163,13 +165,15 @@ export function useCheckoutComboSelection({
   const existingUpperExpirySnapshot = useMemo(() => extractExistingUpperExpirySnapshot(booking), [booking]);
   const existingUnderExpirySnapshot = useMemo(() => extractExistingUnderExpirySnapshot(booking), [booking]);
 
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const isExistingUpperComboLive = Boolean(
+    !isLogSale &&
     booking?.comboLiveStatus?.isComboLive &&
     !booking?.comboLiveStatus?.isExpired &&
     (booking?.comboLiveStatus?.remainingSessions ?? 0) > 0
   );
 
-  const { upperServicePrice: todaySingleUpperPrice, underServicePrice: todaySingleUnderPrice } = useMemo(
+  const { upperServicePrice: rawTodaySingleUpperPrice, underServicePrice: rawTodaySingleUnderPrice } = useMemo(
     () =>
       resolveServicePriceSplit({
         servicePrice,
@@ -190,6 +194,8 @@ export function useCheckoutComboSelection({
       booking?.underMinkComboStatus?.remainingSessions,
     ]
   );
+  const todaySingleUpperPrice = isLogSale ? 0 : rawTodaySingleUpperPrice;
+  const todaySingleUnderPrice = isLogSale ? 0 : rawTodaySingleUnderPrice;
 
   const todayServiceType: 'Normal' | 'Retain' = booking?.serviceType === 'Retain' ? 'Retain' : 'Normal';
   const underServiceType: 'Normal' | 'Retain' =

@@ -2,7 +2,12 @@
 
 import { useCallback, useEffect, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import type { IosBookingItem, IosSimulationAttemptSummary, IosSimulationMenteeOption } from '@mos-lab/shared';
+import {
+  isPackageSaleOnlyBooking,
+  type IosBookingItem,
+  type IosSimulationAttemptSummary,
+  type IosSimulationMenteeOption,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import type { IosUserRole } from './iosActorProfile';
 import {
@@ -85,6 +90,11 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
 
   const [menteesList, setMenteesList] = useState<IosSimulationMenteeOption[]>([]);
   const [isCreateBookingOpen, setIsCreateBookingOpen] = useState<boolean>(false);
+  const [createBookingKind, setCreateBookingKind] = useState<'LASH_SERVICE' | 'PACKAGE_SALE_LOG'>('LASH_SERVICE');
+  const openCreateBookingModal = useCallback((kind: 'LASH_SERVICE' | 'PACKAGE_SALE_LOG' = 'LASH_SERVICE') => {
+    setCreateBookingKind(kind);
+    setIsCreateBookingOpen(true);
+  }, []);
   const [simActionError, setSimActionError] = useState<string | null>(null);
   const [isSimActionBusy, setIsSimActionBusy] = useState<boolean>(false);
   const { simPresetMode, selectSimPresetMode, simMaterialsChecklist, toggleSimMaterialCheck } = useIosSandboxPresets();
@@ -438,9 +448,10 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
         setBookings((prev) => [createdBooking, ...prev.filter((b) => b.id !== createdBooking.id)]);
         setActiveBookingId(createdBooking.id);
       }
-      setBookingSegment('INCOMING');
+      const isLogSale = isPackageSaleOnlyBooking(createdBooking);
+      setBookingSegment(isLogSale ? 'SERVICING' : 'INCOMING');
       setActiveTab('booking');
-      setCurrentStep(1);
+      setCurrentStep(isLogSale ? 12 : 1);
       void refreshDb();
     },
     [refreshDb, setActiveBookingId, setActiveTab, setBookingSegment, setBookings, setCurrentStep]
@@ -453,6 +464,8 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
     menteesList,
     isCreateBookingOpen,
     setIsCreateBookingOpen,
+    createBookingKind,
+    openCreateBookingModal,
     isHistorySheetOpen,
     setIsHistorySheetOpen,
     historyBookingId,

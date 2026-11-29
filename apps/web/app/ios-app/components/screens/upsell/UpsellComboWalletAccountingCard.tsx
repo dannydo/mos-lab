@@ -15,6 +15,7 @@ type PurchaseAccountingResult = ReturnType<typeof calculateComboPurchaseAccounti
 
 export interface UpsellComboWalletAccountingCardProps {
   isDark: boolean;
+  isPackageSaleLog?: boolean;
   isExistingComboLive: boolean;
   selectedNewComboPkg: MatchedComboPackageOption | null;
   purchaseAccounting: PurchaseAccountingResult | null;
@@ -32,6 +33,7 @@ export interface UpsellComboWalletAccountingCardProps {
 
 export function UpsellComboWalletAccountingCard({
   isDark,
+  isPackageSaleLog = false,
   isExistingComboLive,
   selectedNewComboPkg,
   purchaseAccounting,
@@ -196,55 +198,69 @@ export function UpsellComboWalletAccountingCard({
               <div
                 className={`rounded-2xl p-3 ${isDark ? 'bg-neutral-900/90 border-neutral-800' : 'bg-gradient-to-br from-[#F8FAFC] via-[#F1F5F9] to-[#E2E8F0] border-[#CBD5E1]'} border shadow-sm space-y-2.5`}
               >
-                {/* Segmented Switch: Trừ vào gói vs Trả lẻ ca này */}
-                <div className="space-y-1.5">
+                {isPackageSaleLog ? (
                   <div
-                    className={`${isDark ? 'bg-neutral-800' : 'bg-slate-200/90'} p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-bold`}
+                    className={`rounded-xl px-3 py-2 border text-[11px] font-bold flex items-center justify-between gap-2 ${
+                      isDark
+                        ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-300'
+                        : 'bg-emerald-50 border-emerald-300 text-emerald-800'
+                    }`}
                   >
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSetDeductTodayIntoCombo(true);
-                        onSetUpperTodayUsageMode?.('USE_NEW_COMBO');
-                      }}
-                      className={`py-2 px-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
-                        deductTodayIntoCombo
-                          ? isDark
-                            ? 'bg-neutral-900 text-emerald-400 shadow-xs font-black'
-                            : 'bg-white text-emerald-800 shadow-xs font-black'
-                          : isDark
-                            ? 'text-neutral-400 hover:text-neutral-200 font-semibold'
-                            : 'text-slate-600 hover:text-slate-900 font-semibold'
-                      }`}
-                    >
-                      {deductTodayIntoCombo && <span>✓</span>}
-                      <span>Trừ vào gói (0đ hôm nay)</span>
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        onSetDeductTodayIntoCombo(false);
-                        onSetUpperTodayUsageMode?.('RETAIL_OR_VOUCHER');
-                      }}
-                      className={`py-2 px-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
-                        !deductTodayIntoCombo
-                          ? isDark
-                            ? 'bg-neutral-900 text-indigo-400 shadow-xs font-black'
-                            : 'bg-white text-indigo-900 shadow-xs font-black'
-                          : isDark
-                            ? 'text-neutral-400 hover:text-neutral-200 font-semibold'
-                            : 'text-slate-600 hover:text-slate-900 font-semibold'
-                      }`}
-                    >
-                      {!deductTodayIntoCombo && <span>✓</span>}
-                      <span>
-                        {activeBookingPromotion
-                          ? `Hưởng ưu đãi lẻ · Giữ đủ ${selectedNewComboPkg.totalSessions}b (+21N)`
-                          : 'Đi lẻ / Voucher (+21N)'}
-                      </span>
-                    </button>
+                    <span>Lịch Log Bán Gói · Không làm mi</span>
+                    <span className="tabular-nums font-black">
+                      Giữ đủ {selectedNewComboPkg.totalSessions} buổi · 0đ công mi
+                    </span>
                   </div>
-                </div>
+                ) : (
+                  <div className="space-y-1.5">
+                    <div
+                      className={`${isDark ? 'bg-neutral-800' : 'bg-slate-200/90'} p-1 rounded-xl grid grid-cols-2 gap-1 text-[11px] font-bold`}
+                    >
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSetDeductTodayIntoCombo(true);
+                          onSetUpperTodayUsageMode?.('USE_NEW_COMBO');
+                        }}
+                        className={`py-2 px-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
+                          deductTodayIntoCombo
+                            ? isDark
+                              ? 'bg-neutral-900 text-emerald-400 shadow-xs font-black'
+                              : 'bg-white text-emerald-800 shadow-xs font-black'
+                            : isDark
+                              ? 'text-neutral-400 hover:text-neutral-200 font-semibold'
+                              : 'text-slate-600 hover:text-slate-900 font-semibold'
+                        }`}
+                      >
+                        {deductTodayIntoCombo && <span>✓</span>}
+                        <span>Trừ vào gói (0đ hôm nay)</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          onSetDeductTodayIntoCombo(false);
+                          onSetUpperTodayUsageMode?.('RETAIL_OR_VOUCHER');
+                        }}
+                        className={`py-2 px-2.5 rounded-lg transition-all text-center flex items-center justify-center gap-1.5 cursor-pointer ${
+                          !deductTodayIntoCombo
+                            ? isDark
+                              ? 'bg-neutral-900 text-indigo-400 shadow-xs font-black'
+                              : 'bg-white text-indigo-900 shadow-xs font-black'
+                            : isDark
+                              ? 'text-neutral-400 hover:text-neutral-200 font-semibold'
+                              : 'text-slate-600 hover:text-slate-900 font-semibold'
+                        }`}
+                      >
+                        {!deductTodayIntoCombo && <span>✓</span>}
+                        <span>
+                          {activeBookingPromotion
+                            ? `Hưởng ưu đãi lẻ · Giữ đủ ${selectedNewComboPkg.totalSessions}b (+21N)`
+                            : 'Đi lẻ / Voucher (+21N)'}
+                        </span>
+                      </button>
+                    </div>
+                  </div>
+                )}
 
                 {/* Card Header */}
                 <div className="flex items-center justify-between gap-2">
@@ -262,28 +278,36 @@ export function UpsellComboWalletAccountingCard({
                       <div
                         className={`text-[11px] font-black ${isDark ? 'text-neutral-200' : 'text-slate-800'} uppercase tracking-wide leading-tight`}
                       >
-                        {deductTodayIntoCombo
-                          ? 'Đặc quyền trừ buổi hôm nay vào gói'
-                          : 'Thanh toán lẻ riêng & Giữ nguyên gói'}
+                        {isPackageSaleLog
+                          ? 'Bán gói mới · Giữ đủ 100% số buổi'
+                          : deductTodayIntoCombo
+                            ? 'Đặc quyền trừ buổi hôm nay vào gói'
+                            : 'Thanh toán lẻ riêng & Giữ nguyên gói'}
                       </div>
                       <div
                         className={`text-[9.5px] ${isDark ? 'text-neutral-400' : 'text-slate-500'} font-medium leading-tight`}
                       >
-                        {deductTodayIntoCombo
-                          ? `Gói ${selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName} · Buổi hôm nay tính làm Lượt 1`
-                          : `Gói ${selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName} · Giữ nguyên ${selectedNewComboPkg.totalSessions} buổi cho lần sau`}
+                        {isPackageSaleLog
+                          ? `Gói ${selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName} · Khách không làm mi hôm nay`
+                          : deductTodayIntoCombo
+                            ? `Gói ${selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName} · Buổi hôm nay tính làm Lượt 1`
+                            : `Gói ${selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName} · Giữ nguyên ${selectedNewComboPkg.totalSessions} buổi cho lần sau`}
                       </div>
                     </div>
                   </div>
                   <div
                     className={`inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-[10.5px] font-black tabular-nums shadow-xs flex-shrink-0 ${
-                      deductTodayIntoCombo
+                      deductTodayIntoCombo || isPackageSaleLog
                         ? 'bg-emerald-500/15 border border-emerald-500/30 text-emerald-500'
                         : 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-400'
                     }`}
                   >
-                    <span>{deductTodayIntoCombo ? 'Miễn thu lẻ' : 'Thu lẻ riêng'}</span>
-                    <span className="font-extrabold">{servicePrice.toLocaleString('vi-VN')}đ</span>
+                    <span>
+                      {isPackageSaleLog ? 'Không làm mi' : deductTodayIntoCombo ? 'Miễn thu lẻ' : 'Thu lẻ riêng'}
+                    </span>
+                    <span className="font-extrabold">
+                      {isPackageSaleLog ? '0đ' : `${servicePrice.toLocaleString('vi-VN')}đ`}
+                    </span>
                   </div>
                 </div>
 

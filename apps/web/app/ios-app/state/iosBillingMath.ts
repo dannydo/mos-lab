@@ -4,6 +4,7 @@ import {
   calculateDualComboTierBonus,
   calculateIosItemizedPromotionDiscounts,
   canDirectlySettleCounterPayment,
+  isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
   resolveEffectiveServiceTotal,
   type CvToCvPlusRequirements,
@@ -36,6 +37,8 @@ export function computeFreshBillingLineTotals(
     | 'servicePrice'
     | 'upgradePrice'
     | 'serviceName'
+    | 'serviceType'
+    | 'isPackageSaleOnly'
     | 'attributes'
     | 'comboLiveStatus'
     | 'underMinkComboStatus'
@@ -94,14 +97,17 @@ export function computeFreshBillingLineTotals(
       !booking.selectedCombo.todayUsageMode ||
       booking.selectedCombo.todayUsageMode === 'USE_OLD_COMBO')
   );
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const serviceTotal = resolveEffectiveServiceTotal({
     servicePrice: booking.servicePrice,
     upgradePrice: booking.upgradePrice,
     serviceName: booking.serviceName,
-    isComboLive: shouldUseOldUpperCombo,
+    serviceType: booking.serviceType,
+    isPackageSaleOnly: isLogSale,
+    isComboLive: !isLogSale && shouldUseOldUpperCombo,
     hasUnderMink: booking.attributes?.hasUnderMink,
     underMinkServiceType: booking.attributes?.underMinkServiceType,
-    hasUnderMinkCombo: hasUnderMinkComboActive,
+    hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
     selectedCombo: booking.selectedCombo,
     selectedUnderCombo: booking.selectedUnderCombo,
     comboRedemption: booking.comboRedemption,
@@ -113,7 +119,7 @@ export function computeFreshBillingLineTotals(
   const subtotal = serviceTotal + comboTotal + productTotal;
   const vatRate = booking.billing?.vatRate ?? 0.08;
   const isSessionWaivedIntoNewCombo = Boolean(
-    booking.selectedCombo && booking.selectedCombo.todaySingleServiceWaived !== false
+    !isLogSale && booking.selectedCombo && booking.selectedCombo.todaySingleServiceWaived !== false
   );
   const itemized = calculateIosItemizedPromotionDiscounts({
     serviceAmount: serviceTotal,

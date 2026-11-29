@@ -2,7 +2,12 @@
 
 import React, { Suspense, useEffect, useState } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { canSwitchIosBranch, hasCompleteNaturalLashSet, isDoneBookingPendingCheckout } from '@mos-lab/shared';
+import {
+  canSwitchIosBranch,
+  hasCompleteNaturalLashSet,
+  isDoneBookingPendingCheckout,
+  isPackageSaleOnlyBooking,
+} from '@mos-lab/shared';
 import { useIosAppState, IosUserRole } from './state/useIosAppState';
 import { IOS_STEPS } from './state/iosStepRegistry';
 import { useIosSessionAuth } from './state/useIosSessionAuth';
@@ -97,6 +102,13 @@ function IosAppInner() {
       state.setCurrentStep(IOS_STEPS.CHECKOUT);
     } else if (target?.status === 'DONE' || Boolean(target?.billing?.completedAt)) {
       state.setCurrentStep(IOS_STEPS.RECEIPT_DONE);
+    } else if (isPackageSaleOnlyBooking(target)) {
+      const step = target?.progress?.currentStep;
+      if (step === IOS_STEPS.CHECKOUT || step === IOS_STEPS.CHECKOUT_TIP) {
+        state.setCurrentStep(step);
+      } else {
+        state.setCurrentStep(IOS_STEPS.PRODUCT_UPSELL);
+      }
     } else if (target?.status === 'SERVICING') {
       const needsNaturalLashCheck = !hasCompleteNaturalLashSet(target) && !target.progress?.startedAt;
       const step = target.progress?.currentStep;
@@ -149,7 +161,9 @@ function IosAppInner() {
       teamCodes={state.loggedInUser?.teamCodes}
       trainingMentorshipMeta={state.trainingMentorshipMeta}
       actorCashFloat={state.actorCashFloat}
-      onOpenCreateBooking={!state.isReadOnlyMentorView ? () => state.setIsCreateBookingOpen(true) : undefined}
+      onOpenCreateBooking={
+        !state.isReadOnlyMentorView ? (kind) => state.openCreateBookingModal(kind ?? 'LASH_SERVICE') : undefined
+      }
     />
   );
 
@@ -376,7 +390,11 @@ function IosAppInner() {
             actor={state.actor}
             isAdmin={state.isAdmin}
             onRefreshDb={() => state.refreshDb()}
-            onBack={state.handleBackToAfterPhoto}
+            onBack={
+              isPackageSaleOnlyBooking(currentBooking)
+                ? () => state.setCurrentStep(IOS_STEPS.INCOMING)
+                : state.handleBackToAfterPhoto
+            }
             onUpdateCartProducts={state.handleUpdateCartProducts}
             onSelectComboWallet={state.handleSelectComboWallet}
             onGoToBilling={state.handleGoToBilling}

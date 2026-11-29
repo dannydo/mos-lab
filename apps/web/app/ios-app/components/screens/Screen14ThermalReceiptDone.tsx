@@ -6,6 +6,7 @@ import {
   formatIosPaymentMethodLabel,
   getVietnamDateYmd,
   isDoneBookingPendingPostCheckoutAdjustment,
+  isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
 } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -90,8 +91,9 @@ export function Screen14ThermalReceiptDone({
   const assignedStaff = booking?.assignedStaffName || 'Thảo Ly';
   const checkInStaff = booking?.checkInStaffName || assignedStaff;
   const checkOutStaff = booking?.checkOutStaffName || assignedStaff;
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const serviceName = resolveDisplayServiceName(booking);
-  const servicePrice = booking?.servicePrice || 770000;
+  const servicePrice = isLogSale ? 0 : booking?.servicePrice || 770000;
   const selectedCombo = booking?.selectedCombo || null;
   const selectedUnderCombo = booking?.selectedUnderCombo || null;
   const comboRedemption = booking?.comboRedemption || null;
@@ -100,12 +102,15 @@ export function Screen14ThermalReceiptDone({
   const diamondUsed = booking?.billing?.diamondUsed || 0;
   const diamondDiscountAmount = booking?.billing?.diamondDiscountAmount || diamondUsed * 1000;
   const resolvedWallets = resolveActiveBookingComboWallets(booking || {});
-  const hasUnderMinkCombo = resolvedWallets.isRedeemingUnderToday;
+  const hasUnderMinkCombo = !isLogSale && resolvedWallets.isRedeemingUnderToday;
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
     servicePrice,
     upgradePrice: booking?.upgradePrice || 0,
     serviceName: booking?.serviceName,
+    serviceType: booking?.serviceType,
+    isPackageSaleOnly: isLogSale,
     isComboLive: Boolean(
+      !isLogSale &&
       resolvedWallets.isRedeemingUpperToday &&
       (!selectedCombo || !selectedCombo.todayUsageMode || selectedCombo.todayUsageMode === 'USE_OLD_COMBO')
     ),

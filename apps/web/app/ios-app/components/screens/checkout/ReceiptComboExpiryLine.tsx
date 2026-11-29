@@ -4,6 +4,7 @@ import React from 'react';
 import { CalendarClock } from 'lucide-react';
 import {
   formatExpiryDateDdMmYyyy,
+  isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
   type ResolveActiveBookingComboWalletsResult,
 } from '@mos-lab/shared';
@@ -227,7 +228,19 @@ export function CheckoutServiceComboStatusBadges({
 
   return (
     <>
-      {comboRedemption ? (
+      {isPackageSaleOnlyBooking(booking) ? (
+        <div className="pt-0.5">
+          <span
+            className={`inline-flex items-center text-[10px] font-bold ${
+              isDark
+                ? 'text-emerald-300 bg-emerald-950/40 border-emerald-500/40'
+                : 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            } border px-1.5 py-0.5 rounded`}
+          >
+            Không làm mi (Lịch Log) · Bảo toàn 100% số buổi gói
+          </span>
+        </div>
+      ) : comboRedemption ? (
         <div className="pt-0.5 space-y-0.5 text-[10px]">
           <div className="flex items-center gap-1.5 flex-wrap">
             <span

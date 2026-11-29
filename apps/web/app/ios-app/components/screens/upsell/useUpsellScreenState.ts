@@ -8,6 +8,7 @@ import {
   getLashFamilyInfo,
   getUnderLashComboPackages,
   getWingsComboCategory,
+  isPackageSaleOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   resolveActiveBookingComboWallets,
   resolveMatchedUnderComboFromSaved,
@@ -139,19 +140,21 @@ export function useUpsellScreenState({
     [activeCategoryId, activeVolume, welcomeEligibility]
   );
 
-  const isExistingComboLive = resolvedWallets.isRedeemingUpperToday;
+  const isPackageSaleLog = isPackageSaleOnlyBooking(booking);
+  const isExistingComboLive = !isPackageSaleLog && resolvedWallets.isRedeemingUpperToday;
   const remainingSessions = effectiveUpperStatus.remainingSessions ?? 0;
 
   const hasPreselectedAnyCombo = Boolean(booking?.selectedCombo || booking?.selectedUnderCombo);
   const activeBookingPromotion = booking?.servicePromotion ?? booking?.appliedPromotion ?? null;
   const shouldAutoExpandRenewal = Boolean(
+    isPackageSaleLog ||
     effectiveUpperStatus.isExpired ||
     effectiveUpperStatus.isExpiringSoon ||
     remainingSessions <= 2 ||
     hasPreselectedAnyCombo ||
     hasBookingPreattachedOrServicePromotion(booking)
   );
-  const shouldCollapseNewComboByDefault = isExistingComboLive && !shouldAutoExpandRenewal;
+  const shouldCollapseNewComboByDefault = !isPackageSaleLog && isExistingComboLive && !shouldAutoExpandRenewal;
   const [showNewComboSection, setShowNewComboSection] = useState<boolean>(!shouldCollapseNewComboByDefault);
 
   useEffect(() => {
@@ -207,19 +210,22 @@ export function useUpsellScreenState({
     [matchedPackages, selectedNewComboId]
   );
 
-  const servicePrice = booking?.servicePrice || 770000;
-  const serviceName = booking?.serviceName || 'Flawless Mink 770';
-  const hasUnderMinkComboActive = resolvedWallets.isRedeemingUnderToday;
+  const servicePrice = isPackageSaleLog ? 0 : booking?.servicePrice || 770000;
+  const serviceName = booking?.serviceName || (isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : 'Flawless Mink 770');
+  const hasUnderMinkComboActive = !isPackageSaleLog && resolvedWallets.isRedeemingUnderToday;
   const { upperServicePrice, underServicePrice } = useMemo(
     () =>
-      resolveServicePriceSplit({
-        servicePrice,
-        serviceName: booking?.serviceName,
-        hasUnderMink: booking?.attributes?.hasUnderMink,
-        underMinkServiceType: booking?.attributes?.underMinkServiceType,
-        hasUnderMinkCombo: hasUnderMinkComboActive,
-      }),
+      isPackageSaleLog
+        ? { upperServicePrice: 0, underServicePrice: 0 }
+        : resolveServicePriceSplit({
+            servicePrice,
+            serviceName: booking?.serviceName,
+            hasUnderMink: booking?.attributes?.hasUnderMink,
+            underMinkServiceType: booking?.attributes?.underMinkServiceType,
+            hasUnderMinkCombo: hasUnderMinkComboActive,
+          }),
     [
+      isPackageSaleLog,
       servicePrice,
       booking?.serviceName,
       booking?.attributes?.hasUnderMink,
@@ -227,7 +233,7 @@ export function useUpsellScreenState({
       hasUnderMinkComboActive,
     ]
   );
-  const effectiveUpperSinglePrice = upperServicePrice > 0 ? upperServicePrice : servicePrice;
+  const effectiveUpperSinglePrice = isPackageSaleLog ? 0 : upperServicePrice > 0 ? upperServicePrice : servicePrice;
 
   const customerName = (booking?.customerName || 'Chị Trúc').replace(/\s*\(\s*Khách\s*Mới\s*\)/i, '').trim();
   const customerPhone = booking?.customerPhone || '';
@@ -417,12 +423,14 @@ export function useUpsellScreenState({
         selectedUnderComboBalanceId: resolvedWallets.selectedUnderComboBalanceId,
         skipUpperCombo: resolvedWallets.skipUpperCombo,
         skipUnderCombo: resolvedWallets.skipUnderCombo,
+        isPackageSaleOnly: isPackageSaleLog,
       })
     );
   };
 
   return {
     isSettled,
+    isPackageSaleLog,
     selectedSerumTierId,
     localCartProducts,
     yeppeumCount,

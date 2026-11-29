@@ -1,6 +1,7 @@
 import {
   hasCompleteNaturalLashAttributes,
   IosBookingItem,
+  isPackageSaleOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   NaturalLashConsultationAttributes,
 } from '@mos-lab/shared';
@@ -96,9 +97,19 @@ export function resolveCanonicalBookedServicePrice(
     | 'is_temporary'
     | 'promotion_id'
     | 'os_promotion_id'
-  >,
-  overrideServicePrice?: unknown
+  > & Partial<Pick<RawIosOrderSnapshot, 'service_type'>>,
+  overrideServicePrice?: unknown,
+  overrideIsPackageSaleOnly?: boolean,
+  overrideServiceType?: string
 ): number {
+  if (
+    isPackageSaleOnlyBooking({
+      serviceType: overrideServiceType || r.service_type,
+      isPackageSaleOnly: overrideIsPackageSaleOnly,
+    })
+  ) {
+    return 0;
+  }
   const explicitOverride = Number(overrideServicePrice);
   if (Number.isFinite(explicitOverride) && explicitOverride > 0) return explicitOverride;
   const osGross = Number(r.os_service_price);

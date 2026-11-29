@@ -54,6 +54,7 @@ export function Screen11ProductUpsell({
 
   const {
     isSettled,
+    isPackageSaleLog,
     selectedSerumTierId,
     localCartProducts,
     yeppeumCount,
@@ -146,9 +147,9 @@ export function Screen11ProductUpsell({
   return (
     <div className={`flex-1 flex flex-col bg-[var(--background)] text-[var(--mos-text)] overflow-y-auto select-none`}>
       <IosNavigationBar
-        title="Dưỡng Mi & Combo"
+        title={isPackageSaleLog ? 'Bán Gói · Không Làm Mi' : 'Dưỡng Mi & Combo'}
         onBack={onBack}
-        backTitle="Ảnh After"
+        backTitle={isPackageSaleLog ? 'Lịch Hẹn' : 'Ảnh After'}
         rightAction={
           <div className="flex items-center gap-1.5">
             <IosStaffVisibilityToggle
@@ -184,6 +185,27 @@ export function Screen11ProductUpsell({
             </div>
           </div>
         )}
+        {isPackageSaleLog && (
+          <div
+            data-testid="package-sale-log-upsell-banner"
+            className={`rounded-2xl border p-3 text-xs space-y-1 shadow-2xs ${
+              isDark
+                ? 'bg-emerald-950/35 border-emerald-500/40 text-emerald-100'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-950'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 font-black text-[12px]">
+              <span>LỊCH LOG BÁN GÓI · KHÔNG LÀM MI</span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 tabular-nums">
+                0đ công mi · Giữ đủ 100% buổi
+              </span>
+            </div>
+            <p className="text-[11px] opacity-85 leading-relaxed">
+              Khách không nối mi hôm nay. Gói mới mua sẽ được bảo toàn <span className="font-bold">100% số buổi</span>{' '}
+              và không trừ buổi gói cũ.
+            </p>
+          </div>
+        )}
         <UpsellHeaderAndSerumSection
           isDark={isDark}
           booking={booking}
@@ -213,6 +235,7 @@ export function Screen11ProductUpsell({
         <UpsellMainComboSelector
           isDark={isDark}
           booking={booking}
+          isPackageSaleLog={isPackageSaleLog}
           customerName={customerName}
           isExistingComboLive={isExistingComboLive}
           remainingSessions={remainingSessions}
@@ -248,6 +271,7 @@ export function Screen11ProductUpsell({
         />
 
         {onOpenAddUnderMink &&
+          !isPackageSaleLog &&
           !isSettled &&
           !booking?.attributes?.hasUnderMink &&
           !isPureUnderLashServiceName(booking?.serviceName) && (

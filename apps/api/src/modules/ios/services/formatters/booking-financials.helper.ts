@@ -15,6 +15,8 @@ export function computeBookingFinancials(params: {
   servicePrice: number;
   upgradePrice: number;
   serviceName?: string;
+  serviceType?: string | null;
+  isPackageSaleOnly?: boolean;
   isComboLive: boolean;
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
@@ -41,6 +43,8 @@ export function computeBookingFinancials(params: {
     servicePrice,
     upgradePrice,
     serviceName,
+    serviceType,
+    isPackageSaleOnly,
     isComboLive,
     hasUnderMink,
     underMinkServiceType,
@@ -68,22 +72,29 @@ export function computeBookingFinancials(params: {
   const underComboTotal = selectedUnderCombo ? Number(selectedUnderCombo.price || 0) : 0;
   const comboTotal = upperComboTotal + underComboTotal;
 
-  const normalizedSelectedCombo = selectedCombo ? { todaySingleServiceWaived: true, ...selectedCombo } : null;
+  const isLogSale = Boolean(
+    isPackageSaleOnly || String(serviceType || '').trim().toLowerCase() === 'log'
+  );
+  const normalizedSelectedCombo = selectedCombo
+    ? { todaySingleServiceWaived: !isLogSale, ...selectedCombo }
+    : null;
   const normalizedSelectedUnderCombo = selectedUnderCombo
-    ? { todaySingleServiceWaived: true, ...selectedUnderCombo }
+    ? { todaySingleServiceWaived: !isLogSale, ...selectedUnderCombo }
     : null;
 
   const effectiveServiceTotal = resolveEffectiveServiceTotal({
     servicePrice,
     upgradePrice,
     serviceName,
+    serviceType,
+    isPackageSaleOnly: isLogSale,
     isComboLive,
     hasUnderMink,
     underMinkServiceType,
     hasUnderMinkCombo,
+    comboRedemption,
     selectedCombo: normalizedSelectedCombo,
     selectedUnderCombo: normalizedSelectedUnderCombo,
-    comboRedemption,
   });
 
   const subtotal = effectiveServiceTotal + comboTotal + productTotal;

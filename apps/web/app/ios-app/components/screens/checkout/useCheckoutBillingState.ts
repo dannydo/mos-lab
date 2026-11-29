@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   combinePaymentBreakdowns,
   computePreCheckoutPaymentSummary,
+  isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
   resolveNormalizedPaymentBreakdown,
   type IosPaymentBreakdown,
@@ -166,15 +167,19 @@ export function useCheckoutBillingState({
         : undefined,
     [booking, localCartProducts, selectedCombo, selectedUnderCombo, comboRedemption]
   );
+  const isLogSale = isPackageSaleOnlyBooking(booking);
   const isComboLive = Boolean(
+    !isLogSale &&
     resolvedWallets.isRedeemingUpperToday &&
     (!selectedCombo || !selectedCombo.todayUsageMode || selectedCombo.todayUsageMode === 'USE_OLD_COMBO')
   );
-  const hasUnderMinkCombo = resolvedWallets.isRedeemingUnderToday;
+  const hasUnderMinkCombo = !isLogSale && resolvedWallets.isRedeemingUnderToday;
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
     servicePrice,
     upgradePrice,
     serviceName: booking?.serviceName,
+    serviceType: booking?.serviceType,
+    isPackageSaleOnly: isLogSale,
     isComboLive,
     hasUnderMink: booking?.attributes?.hasUnderMink,
     underMinkServiceType: booking?.attributes?.underMinkServiceType,
@@ -286,6 +291,8 @@ export function useCheckoutBillingState({
         servicePrice,
         effectiveServiceCharge,
         serviceName: booking?.serviceName || serviceName,
+        serviceType: booking?.serviceType,
+        isPackageSaleOnly: isLogSale,
         hasUnderMink: booking?.attributes?.hasUnderMink,
         underMinkServiceType: booking?.attributes?.underMinkServiceType,
         hasUnderMinkCombo,
@@ -295,6 +302,8 @@ export function useCheckoutBillingState({
       servicePrice,
       effectiveServiceCharge,
       booking?.serviceName,
+      booking?.serviceType,
+      isLogSale,
       serviceName,
       booking?.attributes?.hasUnderMink,
       booking?.attributes?.underMinkServiceType,

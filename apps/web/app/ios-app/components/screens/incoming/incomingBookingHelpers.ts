@@ -1,3 +1,4 @@
+import { isPackageSaleOnlyBooking } from '@mos-lab/shared';
 import { BookingItem, isDoneBookingPendingCheckout } from '../../../state/mockData';
 import { resolveServiceSpecsFromComboOrHistory } from '../consultation/constraints/comboAndUnderMinkPresets';
 import { calculateLashPricingAndCvPoints } from '../consultation/constraints/pricingAndCvPoints';
@@ -160,6 +161,9 @@ function resolveCanonicalBookingLashSpec(b: BookingItem): {
  * Trong đó PriceCode luôn là mã và giá Nối Mới chuẩn Menu Wings (PriceCode * 1000 VNĐ) của đúng (Material, Volume, Count).
  */
 export function formatLashSpecLine(b: BookingItem): string {
+  if (isPackageSaleOnlyBooking(b)) {
+    return 'Lịch Log · Bán Gói (Không làm mi)';
+  }
   const spec = resolveCanonicalBookingLashSpec(b);
   return [spec.material, spec.volume, spec.priceCode, spec.countNum].filter(Boolean).join(' ');
 }

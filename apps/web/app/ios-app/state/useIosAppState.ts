@@ -4,6 +4,7 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { apiClient } from '~/lib/api-client';
 import {
   isAdminOrSuperAdminRole,
+  isPackageSaleOnlyBooking,
   resolveAssignedSalonStoreId,
   resolveLockedIosRoleForUser,
   maskPhoneNumber,
@@ -271,6 +272,7 @@ export function useIosAppState(
           b.checkOutStaffId === actor.staffId;
         if (!belongsToActor) return false;
         if (
+          isPackageSaleOnlyBooking(b) ||
           b.status === 'DONE' ||
           b.status === 'CANCELLED' ||
           Boolean(b.billing?.completedAt) ||
