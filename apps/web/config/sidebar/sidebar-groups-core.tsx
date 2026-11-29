@@ -26,7 +26,7 @@ import {
   UsersRound,
   WalletCards,
 } from 'lucide-react';
-import type { SafeAny } from '@mos-lab/shared';
+import { canAccessIosConsultationApp, type SafeAny } from '@mos-lab/shared';
 import { AppIcon } from '../../components/ui/AppIcon';
 import type { SidebarGroupConfig, SidebarItemConfig } from './sidebar-types';
 
@@ -86,6 +86,16 @@ export function buildPrimarySidebarGroups(params: {
         icon: <ShopOutlined />,
         path: '/dashboard/branches',
       },
+      ...(isAdmin || canAccessIosConsultationApp(normalizedRole)
+        ? [
+            {
+              key: 'my-cash-float',
+              label: 'Ví Quỹ Cá Nhân',
+              icon: <AppIcon icon={WalletCards} size="sm" />,
+              path: '/dashboard/my-cash-float',
+            },
+          ]
+        : []),
     ],
   };
 

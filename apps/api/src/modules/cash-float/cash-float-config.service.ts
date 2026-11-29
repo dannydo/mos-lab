@@ -21,6 +21,7 @@ export const DEFAULT_STAFF_CASH_FLOAT_SETTINGS: StaffCashFloatSettingsDto = {
   excessTriggerAmount: CASH_FLOAT_EXCESS_TRIGGER_VND,
   storeChangeSafeTarget: STORE_CHANGE_SAFE_TARGET_VND,
   webhookEnabled: false,
+  proofChatSpaceId: null,
 };
 
 /** Resolve Bank BIN / short code suitable for img.vietqr.io URLs. */
@@ -118,6 +119,7 @@ export async function getCashFloatSettings(fastify: FastifyInstance): Promise<St
       Math.round(Number(parsed.storeChangeSafeTarget || DEFAULT_STAFF_CASH_FLOAT_SETTINGS.storeChangeSafeTarget))
     ),
     webhookEnabled: Boolean(parsed.webhookEnabled),
+    proofChatSpaceId: parsed.proofChatSpaceId ? String(parsed.proofChatSpaceId).trim() : null,
   };
 }
 
@@ -175,6 +177,12 @@ export async function updateCashFloatSettings(
         ? Math.max(100_000, Math.round(Number(patch.storeChangeSafeTarget)))
         : current.storeChangeSafeTarget,
     webhookEnabled: patch.webhookEnabled !== undefined ? Boolean(patch.webhookEnabled) : current.webhookEnabled,
+    proofChatSpaceId:
+      patch.proofChatSpaceId !== undefined
+        ? patch.proofChatSpaceId
+          ? String(patch.proofChatSpaceId).trim()
+          : null
+        : (current.proofChatSpaceId ?? null),
   };
 
   await fastify.prisma.crm.crmConfig.upsert({

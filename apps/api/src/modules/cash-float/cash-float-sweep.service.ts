@@ -9,7 +9,11 @@ import {
   type StaffCashSweepTriggerType,
 } from '@mos-lab/shared';
 import { getCashFloatSettings } from './cash-float-config.service.js';
-import { sendCashFloatChatDm } from './cash-float-chat-notify.service.js';
+import {
+  notifyApproversProofUploaded,
+  sendCashFloatChatDm,
+  sendCashFloatSpaceBroadcast,
+} from './cash-float-chat-notify.service.js';
 import { type GeminiVisionCaller, verifyTransferProofWithGemini } from './cash-float-ocr.service.js';
 import { formatVnYmd, mapSweepRow } from './cash-float-wallet.service.js';
 
@@ -219,6 +223,15 @@ export async function submitSweepProofImage(
     },
   });
 
+  const settings = await getCashFloatSettings(fastify);
+  const aiSummaryLabel = aiResult.verified
+    ? 'AI OCR khớp 4/4 tiêu chí (sẵn sàng Duyệt 1 chạm)'
+    : `Cần đối soát thêm (${aiResult.notes || aiResult.fallbackReason || 'kiểm tra app ngân hàng'})`;
+  await notifyApproversProofUploaded(fastify, {
+    proofChatSpaceId: settings.proofChatSpaceId,
+    text: `📸 **Biên lai nộp quỹ mới** từ **${sweep.staffName}** · **${sweep.requiredAmount.toLocaleString('vi-VN')}đ**\n• Mã tham chiếu: \`${sweep.referenceCode}\`\n• AI đối soát: ${aiSummaryLabel}\n• Chứng từ: ${proofImageUrl}\n• Duyệt ngay: /dashboard/finance/cash-float`,
+  });
+
   return mapSweepRow(updated);
 }
 
@@ -275,6 +288,7 @@ export async function settleSweepRequest(
           storeId: sweep.storeId,
           paymentMethod: 'BANK_TRANSFER',
           sourceRef: sweep.referenceCode,
+          attachmentUrl: sweep.proofImageUrl || null,
           createdByStaffId: sweep.staffId,
           createdByName: sweep.staffName,
           approvedByStaffId: actor.id,
@@ -322,11 +336,16 @@ export async function settleSweepRequest(
     });
   });
 
+  const settings = await getCashFloatSettings(fastify);
   await sendCashFloatChatDm(
     fastify,
     result.staffId,
     `✅ Đã xác nhận nộp quỹ **${(result.submittedAmount || result.requiredAmount).toLocaleString('vi-VN')}đ** (${result.referenceCode}). Ví quỹ tiền mặt của bạn đã được đối soát về định mức chuẩn!`
   );
+  await sendCashFloatSpaceBroadcast(fastify, {
+    spaceId: settings.proofChatSpaceId,
+    text: `✅ **Đã đối soát & gạch nợ nộp quỹ** · **${result.staffName}** · **${(result.submittedAmount || result.requiredAmount).toLocaleString('vi-VN')}đ** (${result.referenceCode})\n• Trạng thái: \`${mode}\` · Người duyệt: **${actor.displayName}**${result.proofImageUrl ? `\n• Biên lai lưu trữ: ${result.proofImageUrl}` : ''}`,
+  });
 
   return mapSweepRow(result);
 }

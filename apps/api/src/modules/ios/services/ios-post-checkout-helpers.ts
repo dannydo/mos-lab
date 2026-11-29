@@ -18,6 +18,8 @@ import { computeBookingFinancials, resolveStaffAvatar } from './ios-bookings-for
 import { SettleLegacyOrderBridgeDeps } from './ios-legacy-bridge.service.js';
 import { BookingOverrideRecord } from './ios-overrides.service.js';
 import { resolveCheckoutOverridePromotions } from './ios-promotions.service.js';
+import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
+import { syncPostCheckoutAdjustmentCashFloat } from '../../cash-float/cash-float-wallet.service.js';
 
 const FALLBACK_CHECKOUT_STAFF: IosCheckoutStaffOption[] = [
   { staffId: 13783, name: 'Khanh Cao', tier: 'CVL', storeId: 6, branchCode: 'DT' },
@@ -343,4 +345,36 @@ export function buildSnapshot(params: {
   };
 
   return { snapshot, billing: financials.billing, resolvedPromos };
+}
+
+export async function applyPostCheckoutSettlementEffects(params: {
+  bookingId: number;
+  adjustmentId: string;
+  settlementStatus?: string | null;
+  staffIds: number[];
+  previousCheckOutStaffId: number;
+  targetCheckOutStaffId: number;
+  previousCashAmount: number;
+  nextCashAmount: number;
+  reason?: string;
+  actorStaffId: number;
+  actorStaffName: string;
+  fastify?: FastifyInstance;
+}): Promise<void> {
+  invalidateStaffStatsCache(params.staffIds);
+  if (params.settlementStatus === 'SETTLED_COMPLETED' && params.fastify?.prisma?.crm) {
+    await syncPostCheckoutAdjustmentCashFloat(params.fastify.prisma.crm, {
+      orderId: params.bookingId,
+      adjustmentId: params.adjustmentId,
+      previousCheckOutStaffId: params.previousCheckOutStaffId,
+      targetCheckOutStaffId: params.targetCheckOutStaffId,
+      previousCashAmount: params.previousCashAmount,
+      nextCashAmount: params.nextCashAmount,
+      reason: params.reason,
+      actorStaffId: params.actorStaffId,
+      actorStaffName: params.actorStaffName,
+    }).catch((err) =>
+      params.fastify?.log?.error?.({ err, bookingId: params.bookingId }, '[cash-float] ORDER_ADJUSTMENT failed')
+    );
+  }
 }

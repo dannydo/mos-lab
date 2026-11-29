@@ -36,6 +36,9 @@ export function isCvAllowedPath(
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
     return userRole || teamCodes?.length ? canAccessIosConsultationApp(userRole, teamCodes) : false;
   }
+  if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
+    return userRole || teamCodes?.length ? canAccessIosConsultationApp(userRole, teamCodes) : false;
+  }
   if (
     cleanPath === '/dashboard/fm-simulator' ||
     cleanPath.startsWith('/dashboard/fm-simulator/') ||
@@ -76,6 +79,9 @@ export function isNonAdminAllowedDashboardPath(
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
+    return canAccessIosConsultationApp(userRole, teamCodes);
+  }
+  if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
     return canAccessIosConsultationApp(userRole, teamCodes);
   }
   if (

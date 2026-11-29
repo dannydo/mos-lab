@@ -2,6 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import {
   resolveDefaultCashFloatAmounts,
   type ActorCashFloatSummaryDto,
+  type StaffCashLedgerItemDto,
+  type StaffCashLedgerPeriod,
+  type StaffCashShiftSummaryDto,
   type StaffCashWalletDto,
   type StaffCashWalletStatus,
 } from '@mos-lab/shared';
@@ -264,6 +267,9 @@ async function appendOrderWalletLedgerEntry(
     amount: number;
     idempotencyKey: string;
     note: string;
+    customerName?: string | null;
+    serviceCashAmount?: number | null;
+    tipCashAmount?: number | null;
     staffId?: number | null;
     legacyStaffId?: number | null;
     storeId?: number | null;
@@ -298,6 +304,15 @@ async function appendOrderWalletLedgerEntry(
         balanceBefore,
         balanceAfter,
         orderId: params.orderId,
+        customerName: params.customerName ? String(params.customerName).trim().slice(0, 120) : null,
+        serviceCashAmount:
+          params.serviceCashAmount !== undefined && params.serviceCashAmount !== null
+            ? Math.round(Number(params.serviceCashAmount))
+            : null,
+        tipCashAmount:
+          params.tipCashAmount !== undefined && params.tipCashAmount !== null
+            ? Math.round(Number(params.tipCashAmount))
+            : null,
         idempotencyKey: params.idempotencyKey,
         note: params.note,
         actorStaffId: params.actorStaffId ?? wallet.staffId,
@@ -316,19 +331,92 @@ export async function recordOrderCashIn(
     legacyStaffId?: number | null;
     storeId?: number | null;
     cashAmount: number;
+    customerName?: string | null;
+    serviceCashAmount?: number | null;
+    tipCashAmount?: number | null;
     actorStaffId?: number | null;
     actorStaffName?: string | null;
   }
 ): Promise<boolean> {
   const cashAmount = Math.round(Number(params.cashAmount || 0));
   if (cashAmount <= 0) return false;
+  const tipCashAmount =
+    params.tipCashAmount !== undefined && params.tipCashAmount !== null
+      ? Math.min(cashAmount, Math.max(0, Math.round(Number(params.tipCashAmount))))
+      : 0;
+  const serviceCashAmount =
+    params.serviceCashAmount !== undefined && params.serviceCashAmount !== null
+      ? Math.max(0, Math.round(Number(params.serviceCashAmount)))
+      : Math.max(0, cashAmount - tipCashAmount);
+  const custSuffix = params.customerName ? ` · KH: ${String(params.customerName).trim()}` : '';
   return appendOrderWalletLedgerEntry(crm, {
     ...params,
+    serviceCashAmount,
+    tipCashAmount,
     entryType: 'ORDER_CASH_IN',
     amount: cashAmount,
     idempotencyKey: `ORDER_CASH_IN:${params.orderId}`,
-    note: `Thu tiền mặt đơn #${params.orderId}`,
+    note: `Thu tiền mặt đơn #${params.orderId}${custSuffix} (DV ${serviceCashAmount.toLocaleString('vi-VN')}đ + Tip ${tipCashAmount.toLocaleString('vi-VN')}đ)`,
   });
+}
+
+export async function queryStaffWalletLedgersWithSummary(
+  crm: CrmPrismaClient,
+  walletId: number,
+  currentBalance: number,
+  period: StaffCashLedgerPeriod = 'since_sweep'
+): Promise<{ ledgers: StaffCashLedgerItemDto[]; shiftSummary: StaffCashShiftSummaryDto }> {
+  const now = new Date();
+  const vnYmd = formatVnYmd(now);
+  const [y, m, d] = vnYmd.split('-').map(Number);
+
+  let sinceDate: Date | undefined;
+  if (period === 'today') {
+    // 00:00 UTC+7 == previous day 17:00 UTC
+    sinceDate = new Date(Date.UTC(y, m - 1, d, -7, 0, 0, 0));
+  } else if (period === 'month') {
+    sinceDate = new Date(Date.UTC(y, m - 1, 1, -7, 0, 0, 0));
+  } else {
+    const latestSettled = await crm.crmStaffCashSweepRequest.findFirst({
+      where: { walletId, status: { in: ['APPROVED', 'AUTO_MATCHED'] } },
+      orderBy: [{ verifiedAt: 'desc' }, { id: 'desc' }],
+      select: { verifiedAt: true, updatedAt: true },
+    });
+    if (latestSettled) {
+      sinceDate = latestSettled.verifiedAt || latestSettled.updatedAt;
+    }
+  }
+
+  const rows = await crm.crmStaffCashLedger.findMany({
+    where: {
+      walletId,
+      ...(sinceDate ? { createdAt: { gte: sinceDate } } : {}),
+    },
+    orderBy: { id: 'desc' },
+    take: 100,
+  });
+
+  const mapped = rows.map(mapLedgerRow);
+  const orderRows = mapped.filter((r) => r.entryType === 'ORDER_CASH_IN');
+  const serviceCashTotal = orderRows.reduce((s, r) => s + Number(r.serviceCashAmount ?? r.amount ?? 0), 0);
+  const tipCashTotal = orderRows.reduce((s, r) => s + Number(r.tipCashAmount ?? 0), 0);
+  const totalCashInVnd = mapped.filter((r) => r.amount > 0).reduce((s, r) => s + r.amount, 0);
+  const totalSweepOutVnd = mapped
+    .filter((r) => r.entryType === 'SWEEP_REMITTANCE')
+    .reduce((s, r) => s + Math.abs(r.amount), 0);
+
+  return {
+    ledgers: mapped,
+    shiftSummary: {
+      period,
+      cashOrderCount: orderRows.length,
+      serviceCashTotal,
+      tipCashTotal,
+      totalCashInVnd,
+      totalSweepOutVnd,
+      currentBalance,
+    },
+  };
 }
 
 export async function recordOrderCashAdjustment(

@@ -1,12 +1,13 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button, Image, Select, Space, Input, message } from 'antd';
+import { Button, Select, Space, Input, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { StaffCashSweepRequestDto } from '@mos-lab/shared';
-import { CheckCircle2, XCircle, Sparkles } from 'lucide-react';
+import { CheckCircle2, Download, Eye, Sparkles, XCircle } from 'lucide-react';
 import { apiClient } from '../../../../../lib/api-client';
 import { AdaptiveModal, AppIcon, DataTable, StatusTag, type StatusType } from '../../../../../components/ui';
+import { ProofImagePreviewModal } from '../../../../../components/cash-float/ProofImagePreviewModal';
 
 interface SweepApprovalQueueTabProps {
   sweeps: StaffCashSweepRequestDto[];
@@ -36,6 +37,9 @@ export function SweepApprovalQueueTab({
 }: SweepApprovalQueueTabProps) {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [batchBusy, setBatchBusy] = useState(false);
+  const [exportBusy, setExportBusy] = useState(false);
+  const [exportMonth, setExportMonth] = useState(() => new Date().toISOString().slice(0, 7));
+  const [previewProof, setPreviewProof] = useState<{ title: string; url: string } | null>(null);
   const [rejectModal, setRejectModal] = useState<StaffCashSweepRequestDto | null>(null);
   const [rejectReason, setRejectReason] = useState('');
 
@@ -109,7 +113,13 @@ export function SweepApprovalQueueTab({
       key: 'proof',
       render: (_, r) =>
         r.proofImageUrl ? (
-          <Image src={r.proofImageUrl} alt={r.referenceCode} width={56} height={56} className="rounded object-cover" />
+          <Button
+            size="small"
+            icon={<AppIcon icon={Eye} size="sm" />}
+            onClick={() => setPreviewProof({ title: `Biên lai ${r.referenceCode}`, url: r.proofImageUrl! })}
+          >
+            Xem bill
+          </Button>
         ) : (
           <span className="text-xs opacity-60">Chưa có ảnh</span>
         ),
@@ -209,15 +219,37 @@ export function SweepApprovalQueueTab({
           />
         </Space>
 
-        <Button
-          type="primary"
-          icon={<AppIcon icon={Sparkles} size="sm" />}
-          disabled={aiVerifiedCount === 0}
-          loading={batchBusy}
-          onClick={() => void handleBatchApprove()}
-        >
-          Duyệt tất cả AI khớp 100% ({aiVerifiedCount})
-        </Button>
+        <Space wrap>
+          <Input
+            type="month"
+            value={exportMonth}
+            onChange={(e) => setExportMonth(e.target.value)}
+            className="w-40"
+            aria-label="Chọn tháng xuất CSV đối soát"
+          />
+          <Button
+            icon={<AppIcon icon={Download} size="sm" />}
+            loading={exportBusy}
+            onClick={() => {
+              setExportBusy(true);
+              void apiClient.cashFloat
+                .downloadAdminSweepsCsv(exportMonth)
+                .catch(() => message.error('Không thể xuất CSV đối soát tháng.'))
+                .finally(() => setExportBusy(false));
+            }}
+          >
+            Xuất CSV đối soát tháng
+          </Button>
+          <Button
+            type="primary"
+            icon={<AppIcon icon={Sparkles} size="sm" />}
+            disabled={aiVerifiedCount === 0}
+            loading={batchBusy}
+            onClick={() => void handleBatchApprove()}
+          >
+            Duyệt tất cả AI khớp 100% ({aiVerifiedCount})
+          </Button>
+        </Space>
       </div>
 
       <DataTable<StaffCashSweepRequestDto>
@@ -249,6 +281,12 @@ export function SweepApprovalQueueTab({
           />
         </div>
       </AdaptiveModal>
+      <ProofImagePreviewModal
+        open={Boolean(previewProof)}
+        title={previewProof?.title}
+        proofUrl={previewProof?.url || null}
+        onClose={() => setPreviewProof(null)}
+      />
     </div>
   );
 }

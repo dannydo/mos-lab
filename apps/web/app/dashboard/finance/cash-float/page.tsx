@@ -27,6 +27,7 @@ export default function StaffCashFloatDashboardPage() {
   const [settings, setSettings] = useState<StaffCashFloatSettingsDto | null>(null);
   const [bankAccounts, setBankAccounts] = useState<CashAccount[]>([]);
   const [safes, setSafes] = useState<CashAccount[]>([]);
+  const [chatSpaces, setChatSpaces] = useState<Array<{ id: string; name: string }>>([]);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
@@ -44,6 +45,7 @@ export default function StaffCashFloatDashboardPage() {
       setSweeps(swRes.sweeps || []);
       setSettings(stRes.settings);
       setBankAccounts(stRes.bankAccounts || []);
+      setChatSpaces(stRes.chatSpaces || []);
       setSafes(sfRes.safes || []);
     } catch {
       message.error('Không thể tải dữ liệu Quỹ Tiền Mặt & Nộp Quỹ.');
@@ -141,6 +143,7 @@ export default function StaffCashFloatDashboardPage() {
                   settings={settings}
                   bankAccounts={bankAccounts}
                   safes={safes}
+                  chatSpaces={chatSpaces}
                   onRefresh={() => void loadAll()}
                 />
               ),

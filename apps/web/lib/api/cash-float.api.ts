@@ -6,9 +6,23 @@ import type {
   StaffCashFloatOverviewDto,
   StaffCashFloatSettingsDto,
   StaffCashLedgerItemDto,
+  StaffCashLedgerPeriod,
+  StaffCashShiftSummaryDto,
   StaffCashSweepRequestDto,
   StaffCashWalletDto,
 } from '@mos-lab/shared';
+
+function triggerBlobDownload(blob: Blob, filename: string): void {
+  if (typeof window === 'undefined') return;
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = filename;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
 
 export interface CashFloatEligibleStaffDto {
   id: number;
@@ -20,15 +34,30 @@ export interface CashFloatEligibleStaffDto {
 
 export const cashFloatApi = {
   cashFloat: {
-    async getMyWallet(): Promise<{
+    async getMyWallet(period: StaffCashLedgerPeriod = 'since_sweep'): Promise<{
       success: boolean;
       summary: ActorCashFloatSummaryDto;
       wallet: StaffCashWalletDto | null;
       ledgers: StaffCashLedgerItemDto[];
+      shiftSummary?: StaffCashShiftSummaryDto;
       sweeps: StaffCashSweepRequestDto[];
     }> {
-      const res = await api.get('/cash-float/my/wallet');
+      const res = await api.get('/cash-float/my/wallet', { params: { period } });
       return res.data;
+    },
+
+    async downloadMyCsv(period: StaffCashLedgerPeriod = 'month'): Promise<void> {
+      const res = await api.get('/cash-float/my/export.csv', {
+        params: { period },
+        responseType: 'blob',
+      });
+      triggerBlobDownload(new Blob([res.data], { type: 'text/csv;charset=utf-8;' }), `sao-ke-quy-${period}.csv`);
+    },
+
+    async fetchProofObjectUrl(proofUrl: string): Promise<string> {
+      const normalized = proofUrl.startsWith('/api/') ? proofUrl.slice(4) : proofUrl;
+      const res = await api.get(normalized, { responseType: 'blob' });
+      return URL.createObjectURL(res.data);
     },
 
     async acceptMyFloat(): Promise<{ success: boolean; wallet: StaffCashWalletDto }> {
@@ -123,9 +152,21 @@ export const cashFloatApi = {
       success: boolean;
       settings: StaffCashFloatSettingsDto;
       bankAccounts: CashAccount[];
+      chatSpaces?: Array<{ id: string; name: string }>;
     }> {
       const res = await api.get('/cash-float/admin/settings');
       return res.data;
+    },
+
+    async downloadAdminSweepsCsv(month?: string): Promise<void> {
+      const res = await api.get('/cash-float/admin/sweeps/export.csv', {
+        params: month ? { month } : undefined,
+        responseType: 'blob',
+      });
+      triggerBlobDownload(
+        new Blob([res.data], { type: 'text/csv;charset=utf-8;' }),
+        `doi-soat-nop-quy-${month || 'all'}.csv`
+      );
     },
 
     async updateSettings(

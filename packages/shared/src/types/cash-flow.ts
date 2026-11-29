@@ -64,6 +64,7 @@ export interface CashFlowEntry {
   recurringInterval?: 'ONCE' | 'WEEKLY' | 'MONTHLY' | 'QUARTERLY' | 'YEARLY' | null;
   recurringEndDate?: string | null;
   sourceRef?: string | null;
+  attachmentUrl?: string | null;
   projectName?: string | null;
   createdByStaffId?: number | null;
   createdByName?: string | null;

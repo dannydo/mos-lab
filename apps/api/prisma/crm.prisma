@@ -3818,6 +3818,7 @@ model CrmCashFlowEntry {
   recurringInterval String?   @map("recurring_interval") @db.VarChar(20) // ONCE, WEEKLY, MONTHLY, QUARTERLY, YEARLY
   recurringEndDate  DateTime? @map("recurring_end_date") @db.Date
   sourceRef         String?   @map("source_ref") @db.VarChar(100)
+  attachmentUrl     String?   @map("attachment_url") @db.VarChar(255)
   createdByStaffId  Int?      @map("created_by_staff_id")
   createdByName     String?   @map("created_by_name") @db.VarChar(100)
   approvedByStaffId Int?      @map("approved_by_staff_id")
@@ -4190,8 +4191,11 @@ model CrmStaffCashLedger {
   amount          Int
   balanceBefore   Int      @map("balance_before")
   balanceAfter    Int      @map("balance_after")
-  orderId         Int?     @map("order_id")
-  sweepRequestId  Int?     @map("sweep_request_id")
+  orderId           Int?     @map("order_id")
+  customerName      String?  @map("customer_name") @db.VarChar(120)
+  serviceCashAmount Int?     @map("service_cash_amount")
+  tipCashAmount     Int?     @map("tip_cash_amount")
+  sweepRequestId    Int?     @map("sweep_request_id")
   cashFlowEntryId Int?     @map("cash_flow_entry_id")
   idempotencyKey  String   @unique @map("idempotency_key") @db.VarChar(120)
   note            String?  @db.Text

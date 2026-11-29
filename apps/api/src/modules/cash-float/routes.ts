@@ -8,14 +8,17 @@ import {
   type BankTransferWebhookPayload,
   type StaffCashFloatOverviewDto,
   type StaffCashFloatSettingsDto,
+  type StaffCashLedgerPeriod,
 } from '@mos-lab/shared';
 import { requireAuth, requireRole, type JwtUserPayload } from '../../middlewares/auth.js';
+import { listCashFloatChatSpaces } from './cash-float-chat-notify.service.js';
 import {
   ensureStoreChangeSafeAccounts,
   getCashFloatSettings,
   updateCashFloatSettings,
   updateStoreChangeSafeBalance,
 } from './cash-float-config.service.js';
+import { buildCsvWithBom } from './cash-float-mappers.js';
 import { listPosSlipAuditItems } from './cash-float-pos-audit.service.js';
 import { runDailyCutoffSweeps, runOverdueEscalations, runSweepReminders } from './cash-float-scheduler.service.js';
 import {
@@ -34,6 +37,7 @@ import {
   mapLedgerRow,
   mapSweepRow,
   mapWalletRow,
+  queryStaffWalletLedgersWithSummary,
   recordWalletAuditAdjustment,
 } from './cash-float-wallet.service.js';
 
@@ -63,31 +67,89 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     if (!canAccessIosConsultationApp(user.role)) {
       return reply.status(403).send({ success: false, error: 'Chỉ CC / CVL / CVLL / Admin được xem Ví Quỹ.' });
     }
+    const rawPeriod = String((request.query as { period?: string })?.period || 'since_sweep');
+    const period: StaffCashLedgerPeriod = rawPeriod === 'today' || rawPeriod === 'month' ? rawPeriod : 'since_sweep';
+
     const summary = await getActorCashFloatSummary(fastify.prisma.crm, { staffId: user.id });
     const wallet = summary.walletId
       ? await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { id: summary.walletId } })
       : null;
-    const ledgers = wallet
-      ? await fastify.prisma.crm.crmStaffCashLedger.findMany({
-          where: { walletId: wallet.id },
-          orderBy: { id: 'desc' },
-          take: 30,
-        })
-      : [];
+    const { ledgers, shiftSummary } = wallet
+      ? await queryStaffWalletLedgersWithSummary(fastify.prisma.crm, wallet.id, summary.currentBalance, period)
+      : {
+          ledgers: [],
+          shiftSummary: {
+            period,
+            cashOrderCount: 0,
+            serviceCashTotal: 0,
+            tipCashTotal: 0,
+            totalCashInVnd: 0,
+            totalSweepOutVnd: 0,
+            currentBalance: 0,
+          },
+        };
     const sweeps = wallet
       ? await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
           where: { walletId: wallet.id },
           orderBy: { id: 'desc' },
-          take: 15,
+          take: 50,
         })
       : [];
     return {
       success: true,
       summary,
       wallet: wallet ? mapWalletRow(wallet) : null,
-      ledgers: ledgers.map(mapLedgerRow),
+      ledgers,
+      shiftSummary,
       sweeps: sweeps.map(mapSweepRow),
     };
+  });
+
+  fastify.get('/cash-float/my/export.csv', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!canAccessIosConsultationApp(user.role)) {
+      return reply.status(403).send({ success: false, error: 'Chỉ CC / CVL / CVLL / Admin được xuất sao kê quỹ.' });
+    }
+    const rawPeriod = String((request.query as { period?: string })?.period || 'month');
+    const period: StaffCashLedgerPeriod = rawPeriod === 'today' || rawPeriod === 'since_sweep' ? rawPeriod : 'month';
+    const wallet = await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { staffId: user.id } });
+    if (!wallet) {
+      return reply.status(404).send({ success: false, error: 'Bạn chưa có ví quỹ tiền mặt.' });
+    }
+    const { ledgers } = await queryStaffWalletLedgersWithSummary(
+      fastify.prisma.crm,
+      wallet.id,
+      wallet.currentBalance,
+      period
+    );
+    const csv = buildCsvWithBom(
+      [
+        'Thoi_Gian',
+        'Ma_Don',
+        'Khach_Hang',
+        'Loai',
+        'Tien_DV_TM',
+        'Tien_Tip_TM',
+        'Bien_Dong_VND',
+        'So_Du_Sau_VND',
+        'Ghi_Chu',
+      ],
+      ledgers.map((l) => [
+        new Date(l.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+        l.orderId ? `#${l.orderId}` : 'QUY',
+        l.customerName || '',
+        l.entryType,
+        l.serviceCashAmount ?? '',
+        l.tipCashAmount ?? '',
+        l.amount,
+        l.balanceAfter,
+        l.note || '',
+      ])
+    );
+    return reply
+      .header('Content-Type', 'text/csv; charset=utf-8')
+      .header('Content-Disposition', `attachment; filename="sao-ke-quy-${wallet.staffId}-${period}.csv"`)
+      .send(csv);
   });
 
   fastify.post('/cash-float/my/accept', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -337,15 +399,65 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
+  fastify.get('/cash-float/admin/sweeps/export.csv', { preHandler: adminOnly }, async (request, reply) => {
+    const monthParam = String((request.query as { month?: string })?.month || '').trim();
+    let dateRangeFilter: { gte: Date; lt: Date } | undefined;
+    if (/^\d{4}-\d{2}$/.test(monthParam)) {
+      const [y, m] = monthParam.split('-').map(Number);
+      dateRangeFilter = {
+        gte: new Date(Date.UTC(y, m - 1, 1, -7, 0, 0, 0)),
+        lt: new Date(Date.UTC(y, m, 1, -7, 0, 0, 0)),
+      };
+    }
+    const sweeps = await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
+      where: dateRangeFilter ? { createdAt: dateRangeFilter } : undefined,
+      orderBy: [{ createdAt: 'desc' }],
+      take: 1000,
+    });
+    const csv = buildCsvWithBom(
+      [
+        'Ngay_Tao',
+        'Ma_Tham_Chieu',
+        'Nhan_Su',
+        'Chi_Nhanh',
+        'So_Tien_Yeu_Cau',
+        'So_Tien_Thuc_Nop',
+        'Trang_Thai',
+        'Ma_GD_Bank',
+        'Nguoi_Duyet',
+        'Gio_Duyet',
+        'Link_Anh_Bill',
+      ],
+      sweeps.map((s) => [
+        new Date(s.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }),
+        s.referenceCode,
+        s.staffName,
+        s.storeId || '',
+        s.requiredAmount,
+        s.submittedAmount ?? '',
+        s.status,
+        s.bankTransactionRef || '',
+        s.verifiedByStaffName || '',
+        s.verifiedAt ? new Date(s.verifiedAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' }) : '',
+        s.proofImageUrl || '',
+      ])
+    );
+    return reply
+      .header('Content-Type', 'text/csv; charset=utf-8')
+      .header('Content-Disposition', `attachment; filename="doi-soat-nop-quy-${monthParam || 'all'}.csv"`)
+      .send(csv);
+  });
+
   fastify.get('/cash-float/admin/settings', { preHandler: adminOnly }, async () => {
-    const [settings, bankAccounts] = await Promise.all([
+    const [settings, bankAccounts, chatSpaces] = await Promise.all([
       getCashFloatSettings(fastify),
       fastify.prisma.crm.crmCashAccount.findMany({
         where: { accountType: 'BANK', isActive: true },
         orderBy: { id: 'asc' },
       }),
+      listCashFloatChatSpaces(fastify),
     ]);
-    return { success: true, settings, bankAccounts };
+    return { success: true, settings, bankAccounts, chatSpaces };
   });
 
   fastify.put('/cash-float/admin/settings', { preHandler: adminOnly }, async (request) => {

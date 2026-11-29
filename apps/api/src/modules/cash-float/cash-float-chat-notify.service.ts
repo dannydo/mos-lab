@@ -117,6 +117,90 @@ export async function sendCashFloatChatDm(
   }
 }
 
+export async function sendCashFloatSpaceBroadcast(
+  fastify: FastifyInstance,
+  params: { spaceId?: string | null; text: string }
+): Promise<boolean> {
+  const cleanText = String(params.text || '').trim();
+  if (!cleanText) return false;
+  try {
+    return await withChatMutationLock(async () => {
+      const { conversations } = await loadChatState(fastify);
+      const preferredId = String(params.spaceId || '').trim();
+      const targetSpace =
+        (preferredId ? conversations.find((c) => c.id === preferredId && c.type === 'space') : undefined) ||
+        conversations.find((c) => c.type === 'space' && c.name.toLowerCase().includes('nộp quỹ'));
+      if (!targetSpace) return false;
+
+      const now = new Date();
+      const nowIso = now.toISOString();
+      const newMessage: MosChatMessage = {
+        id: `msg-${crypto.randomUUID().slice(0, 8)}`,
+        conversationId: targetSpace.id,
+        senderId: 'wings-ai-copilot',
+        senderName: '🤖 MAI · Quỹ Tiền Mặt',
+        senderRole: 'mOS AI',
+        senderAvatar: 'MAI',
+        roleColor: '#8b5cf6',
+        text: cleanText,
+        timeLabel: formatTimeLabel(now),
+        createdAt: nowIso,
+        reactions: {},
+        customerCard: null,
+        thread: [],
+        isAiBot: true,
+      };
+      targetSpace.messages.push(newMessage);
+      targetSpace.updatedAt = nowIso;
+      await saveConversations(fastify, conversations, {
+        touchedConversation: targetSpace,
+        touchedMessage: newMessage,
+      });
+      chatRealtimeHub.publish({
+        type: 'MESSAGE_CREATED',
+        conversationId: targetSpace.id,
+        actorStaffId: 1,
+        payload: { conversationId: targetSpace.id, message: newMessage },
+      });
+      return true;
+    });
+  } catch (err) {
+    fastify.log?.warn?.({ err }, '[cash-float] Failed to dispatch mOS Chat space broadcast');
+    return false;
+  }
+}
+
+export async function listCashFloatChatSpaces(fastify: FastifyInstance): Promise<Array<{ id: string; name: string }>> {
+  try {
+    const { conversations } = await loadChatState(fastify);
+    return conversations.filter((c) => c.type === 'space').map((c) => ({ id: c.id, name: c.name }));
+  } catch {
+    return [];
+  }
+}
+
+export async function notifyApproversProofUploaded(
+  fastify: FastifyInstance,
+  params: { text: string; proofChatSpaceId?: string | null }
+): Promise<void> {
+  await Promise.all([
+    sendCashFloatSpaceBroadcast(fastify, { spaceId: params.proofChatSpaceId, text: params.text }),
+    (async () => {
+      try {
+        const approvers = await fastify.prisma.crm.crmStaff.findMany({
+          where: { isActive: true, role: { in: ['super_admin', 'admin'] } },
+          select: { id: true },
+        });
+        for (const admin of approvers) {
+          await sendCashFloatChatDm(fastify, admin.id, params.text);
+        }
+      } catch (err) {
+        fastify.log?.warn?.({ err }, '[cash-float] Failed to DM approvers for uploaded proof');
+      }
+    })(),
+  ]);
+}
+
 export async function notifyManagersCashFloatOverdue(fastify: FastifyInstance, text: string): Promise<number> {
   try {
     const managers = await fastify.prisma.crm.crmStaff.findMany({

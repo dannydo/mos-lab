@@ -4,12 +4,16 @@ import React, { useCallback, useEffect, useState } from 'react';
 import type {
   ActorCashFloatSummaryDto,
   StaffCashLedgerItemDto,
+  StaffCashLedgerPeriod,
+  StaffCashShiftSummaryDto,
   StaffCashSweepRequestDto,
   StaffCashWalletDto,
 } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { compressLashImage } from '../../utils/imageCompressor';
 import { Check, Copy, QrCode, RefreshCw, Upload, Wallet, X } from 'lucide-react';
+import { IosCashFloatLedgerTab } from './IosCashFloatLedgerTab';
+import { IosCashFloatHistoryTab } from './IosCashFloatHistoryTab';
 
 interface IosCashFloatSheetProps {
   isOpen: boolean;
@@ -19,6 +23,8 @@ interface IosCashFloatSheetProps {
   onUpdated?: () => void;
 }
 
+type SheetTab = 'overview' | 'ledger' | 'history';
+
 export function IosCashFloatSheet({
   isOpen,
   isDark = false,
@@ -26,6 +32,8 @@ export function IosCashFloatSheet({
   onClose,
   onUpdated,
 }: IosCashFloatSheetProps) {
+  const [activeTab, setActiveTab] = useState<SheetTab>('overview');
+  const [period, setPeriod] = useState<StaffCashLedgerPeriod>('since_sweep');
   const [loading, setLoading] = useState(false);
   const [submitting, setSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -33,17 +41,19 @@ export function IosCashFloatSheet({
   const [summary, setSummary] = useState<ActorCashFloatSummaryDto | null>(initialSummary || null);
   const [sweeps, setSweeps] = useState<StaffCashSweepRequestDto[]>([]);
   const [ledgers, setLedgers] = useState<StaffCashLedgerItemDto[]>([]);
+  const [shiftSummary, setShiftSummary] = useState<StaffCashShiftSummaryDto | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  const loadWallet = useCallback(async () => {
+  const loadWallet = useCallback(async (targetPeriod: StaffCashLedgerPeriod) => {
     setLoading(true);
     setErrorMsg(null);
     try {
-      const res = await apiClient.cashFloat.getMyWallet();
+      const res = await apiClient.cashFloat.getMyWallet(targetPeriod);
       setSummary(res.summary);
       setWallet(res.wallet);
       setSweeps(res.sweeps || []);
       setLedgers(res.ledgers || []);
+      setShiftSummary(res.shiftSummary || null);
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.error || err?.message || 'Không thể tải thông tin ví quỹ.');
     } finally {
@@ -53,9 +63,9 @@ export function IosCashFloatSheet({
 
   useEffect(() => {
     if (isOpen) {
-      void loadWallet();
+      void loadWallet(period);
     }
-  }, [isOpen, loadWallet]);
+  }, [isOpen, period, loadWallet]);
 
   if (!isOpen) return null;
 
@@ -82,7 +92,7 @@ export function IosCashFloatSheet({
     setErrorMsg(null);
     try {
       await apiClient.cashFloat.acceptMyFloat();
-      await loadWallet();
+      await loadWallet(period);
       onUpdated?.();
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.error || err?.message || 'Không thể xác nhận nhận quỹ.');
@@ -96,7 +106,7 @@ export function IosCashFloatSheet({
     setErrorMsg(null);
     try {
       await apiClient.cashFloat.createMySweep();
-      await loadWallet();
+      await loadWallet(period);
       onUpdated?.();
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.error || err?.message || 'Không thể tạo lệnh nộp quỹ.');
@@ -118,12 +128,20 @@ export function IosCashFloatSheet({
       });
       const compressed = await compressLashImage(rawDataUrl, 1400, 0.82);
       await apiClient.cashFloat.uploadSweepProof(sweepId, { imageBase64: compressed });
-      await loadWallet();
+      await loadWallet(period);
       onUpdated?.();
     } catch (err: any) {
       setErrorMsg(err?.response?.data?.error || err?.message || 'Không thể tải ảnh biên lai.');
     } finally {
       setSubmitting(false);
+    }
+  };
+
+  const handleDownloadCsv = async () => {
+    try {
+      await apiClient.cashFloat.downloadMyCsv(period);
+    } catch {
+      setErrorMsg('Không thể tải file CSV sao kê.');
     }
   };
 
@@ -144,7 +162,7 @@ export function IosCashFloatSheet({
           <div className="flex items-center gap-2">
             <button
               type="button"
-              onClick={() => void loadWallet()}
+              onClick={() => void loadWallet(period)}
               className="p-1.5 rounded-full hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
               aria-label="Làm mới"
             >
@@ -161,6 +179,34 @@ export function IosCashFloatSheet({
           </div>
         </div>
 
+        <div
+          role="tablist"
+          aria-label="Mục Ví Quỹ Cá Nhân"
+          className="flex border-b border-[var(--mos-surface-border)] px-3 gap-1"
+        >
+          {[
+            { id: 'overview' as const, label: 'Tổng quan & Nộp QR' },
+            { id: 'ledger' as const, label: 'Sao kê nguồn tiền' },
+            { id: 'history' as const, label: `Lịch sử đã nộp (${sweeps.length})` },
+          ].map((tab) => {
+            const selected = activeTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                role="tab"
+                aria-selected={selected}
+                onClick={() => setActiveTab(tab.id)}
+                className={`px-3 py-2.5 text-xs font-bold border-b-2 transition cursor-pointer whitespace-nowrap ${
+                  selected ? 'border-amber-500 text-amber-500' : 'border-transparent opacity-70 hover:opacity-100'
+                }`}
+              >
+                {tab.label}
+              </button>
+            );
+          })}
+        </div>
+
         <div className="flex-1 overflow-y-auto p-4 space-y-4">
           {errorMsg && (
             <div className="rounded-xl border border-red-400/40 bg-red-500/10 px-3 py-2 text-xs text-red-500 font-medium">
@@ -168,188 +214,169 @@ export function IosCashFloatSheet({
             </div>
           )}
 
-          {status === 'PENDING_ACCEPTANCE' && (
-            <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 space-y-3">
-              <div className="text-sm font-bold text-amber-500">
-                Xác nhận nhận quỹ tiền mặt gốc {baseFloat.toLocaleString('vi-VN')}đ
-              </div>
-              <p className="text-xs opacity-80 leading-relaxed">
-                Quỹ dùng để thối tiền cho khách. Khi xác nhận nhận đủ tiền, bạn có thể chốt thẳng hoàn tất mọi đơn Tiền
-                mặt & POS trên /ios-app.
-              </p>
-              <button
-                type="button"
-                disabled={submitting}
-                onClick={handleAcceptFloat}
-                className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs cursor-pointer disabled:opacity-50"
-              >
-                {submitting ? 'Đang xác nhận...' : `Xác nhận đã nhận đủ ${baseFloat.toLocaleString('vi-VN')}đ`}
-              </button>
-            </div>
-          )}
-
-          <div className="grid grid-cols-3 gap-2.5">
-            <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
-              <div className="text-[11px] opacity-70">Quỹ gốc</div>
-              <div className="text-sm font-extrabold tabular-nums mt-0.5">{baseFloat.toLocaleString('vi-VN')}đ</div>
-            </div>
-            <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
-              <div className="text-[11px] opacity-70">Đang giữ</div>
-              <div className="text-sm font-extrabold tabular-nums mt-0.5">
-                {currentBalance.toLocaleString('vi-VN')}đ
-              </div>
-            </div>
-            <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
-              <div className="text-[11px] opacity-70">Phần dư</div>
-              <div
-                className={`text-sm font-extrabold tabular-nums mt-0.5 ${excessAmount > 0 ? 'text-amber-500' : 'text-emerald-500'}`}
-              >
-                {excessAmount.toLocaleString('vi-VN')}đ
-              </div>
-            </div>
-          </div>
-
-          {status === 'ACTIVE' && !activeSweep && excessAmount > 0 && (
-            <button
-              type="button"
-              disabled={submitting}
-              onClick={handleCreateSweep}
-              className="w-full py-2.5 rounded-2xl bg-[#FFB400] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
-            >
-              <QrCode className="w-4 h-4" />
-              <span>Tạo mã VietQR nộp phần dư ({excessAmount.toLocaleString('vi-VN')}đ)</span>
-            </button>
-          )}
-
-          {activeSweep && (
-            <div className="rounded-2xl border border-[var(--mos-surface-border)] p-4 space-y-3">
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-xs font-bold">Lệnh nộp quỹ #{activeSweep.id}</span>
-                <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
-                  {activeSweep.status}
-                </span>
-              </div>
-
-              <div className="flex flex-col sm:flex-row gap-3 items-center">
-                { }
-                <img
-                  src={activeSweep.vietQrUrl}
-                  alt={`VietQR ${activeSweep.referenceCode}`}
-                  className="w-36 h-36 rounded-xl border border-slate-200 bg-white object-contain shrink-0"
-                />
-                <div className="flex-1 w-full space-y-1.5 text-xs">
-                  <div>
-                    <span className="opacity-70">Ngân hàng:</span>{' '}
-                    <strong>{activeSweep.targetBankCode || 'VCB'}</strong> ·{' '}
-                    <span className="tabular-nums font-bold">{activeSweep.targetAccountNumber}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy('acct', activeSweep.targetAccountNumber || '')}
-                      className="ml-1.5 inline-flex items-center text-amber-500 cursor-pointer"
-                    >
-                      {copiedKey === 'acct' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    </button>
+          {activeTab === 'overview' && (
+            <>
+              {status === 'PENDING_ACCEPTANCE' && (
+                <div className="rounded-2xl border border-amber-400/40 bg-amber-500/10 p-4 space-y-3">
+                  <div className="text-sm font-bold text-amber-500">
+                    Xác nhận nhận quỹ tiền mặt gốc {baseFloat.toLocaleString('vi-VN')}đ
                   </div>
-                  <div>
-                    <span className="opacity-70">Số tiền nộp:</span>{' '}
-                    <strong className="tabular-nums text-amber-500">
-                      {activeSweep.requiredAmount.toLocaleString('vi-VN')}đ
-                    </strong>
-                  </div>
-                  <div>
-                    <span className="opacity-70">Nội dung CK:</span>{' '}
-                    <code className="font-bold">{activeSweep.referenceCode}</code>
-                    <button
-                      type="button"
-                      onClick={() => handleCopy('ref', activeSweep.referenceCode)}
-                      className="ml-1.5 inline-flex items-center text-amber-500 cursor-pointer"
-                    >
-                      {copiedKey === 'ref' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                    </button>
-                  </div>
-                  <div className="text-[11px] opacity-75">
-                    Hạn nộp: {new Date(activeSweep.dueAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
-                  </div>
-                </div>
-              </div>
-
-              {activeSweep.rejectionReason && (
-                <div className="rounded-xl bg-red-500/10 border border-red-400/30 px-3 py-2 text-[11px] text-red-400">
-                  Lý do từ chối: {activeSweep.rejectionReason}
-                </div>
-              )}
-
-              {activeSweep.aiVerification && (
-                <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1">
-                  {[
-                    { label: 'Đúng STK nhận', ok: activeSweep.aiVerification.checks.accountMatched },
-                    { label: 'Đúng số tiền', ok: activeSweep.aiVerification.checks.amountMatched },
-                    { label: 'Đúng mã WINGS NOPQUY', ok: activeSweep.aiVerification.checks.referenceMatched },
-                    { label: 'Có mã GD ngân hàng', ok: activeSweep.aiVerification.checks.transactionRefPresent },
-                  ].map((c) => (
-                    <div
-                      key={c.label}
-                      className={`px-2 py-1 rounded-lg border ${c.ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' : 'border-red-400/30 bg-red-500/10 text-red-400'}`}
-                    >
-                      {c.ok ? '✓' : '✕'} {c.label}
-                    </div>
-                  ))}
-                </div>
-              )}
-
-              <label className="w-full py-2.5 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 text-amber-500 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
-                <Upload className="w-4 h-4" />
-                <span>{submitting ? 'AI đang đọc biên lai...' : 'Tải ảnh chụp biên lai chuyển khoản'}</span>
-                <input
-                  type="file"
-                  accept="image/*"
-                  disabled={submitting}
-                  className="hidden"
-                  onChange={(e) => {
-                    const file = e.target.files?.[0];
-                    e.target.value = '';
-                    void handleUploadProof(activeSweep.id, file);
-                  }}
-                />
-              </label>
-            </div>
-          )}
-
-          <div className="space-y-2">
-            <div className="text-xs font-bold opacity-80">Lịch sử thu & nộp tiền mặt</div>
-            {ledgers.length === 0 ? (
-              <div className="text-xs opacity-60 py-4 text-center">Chưa có giao dịch tiền mặt nào.</div>
-            ) : (
-              <div className="space-y-1.5">
-                {ledgers.slice(0, 15).map((item) => (
-                  <div
-                    key={item.id}
-                    className="rounded-xl border border-[var(--mos-surface-border)] px-3 py-2 flex items-center justify-between gap-2 text-xs"
+                  <p className="text-xs opacity-80 leading-relaxed">
+                    Quỹ dùng để thối tiền cho khách. Khi xác nhận nhận đủ tiền, bạn có thể chốt thẳng hoàn tất mọi đơn
+                    Tiền mặt &amp; POS trên /ios-app.
+                  </p>
+                  <button
+                    type="button"
+                    disabled={submitting}
+                    onClick={handleAcceptFloat}
+                    className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs cursor-pointer disabled:opacity-50"
                   >
-                    <div className="min-w-0">
-                      <div className="font-semibold truncate">{item.note || item.entryType}</div>
-                      <div className="text-[10px] opacity-65 tabular-nums">
-                        {new Date(item.createdAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
+                    {submitting ? 'Đang xác nhận...' : `Xác nhận đã nhận đủ ${baseFloat.toLocaleString('vi-VN')}đ`}
+                  </button>
+                </div>
+              )}
+
+              <div className="grid grid-cols-3 gap-2.5">
+                <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
+                  <div className="text-[11px] opacity-70">Quỹ gốc</div>
+                  <div className="text-sm font-extrabold tabular-nums mt-0.5">{baseFloat.toLocaleString('vi-VN')}đ</div>
+                </div>
+                <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
+                  <div className="text-[11px] opacity-70">Đang giữ</div>
+                  <div className="text-sm font-extrabold tabular-nums mt-0.5">
+                    {currentBalance.toLocaleString('vi-VN')}đ
+                  </div>
+                </div>
+                <div className="rounded-2xl border border-[var(--mos-surface-border)] p-3">
+                  <div className="text-[11px] opacity-70">Phần dư</div>
+                  <div
+                    className={`text-sm font-extrabold tabular-nums mt-0.5 ${excessAmount > 0 ? 'text-amber-500' : 'text-emerald-500'}`}
+                  >
+                    {excessAmount.toLocaleString('vi-VN')}đ
+                  </div>
+                </div>
+              </div>
+
+              {status === 'ACTIVE' && !activeSweep && excessAmount > 0 && (
+                <button
+                  type="button"
+                  disabled={submitting}
+                  onClick={handleCreateSweep}
+                  className="w-full py-2.5 rounded-2xl bg-[#FFB400] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                >
+                  <QrCode className="w-4 h-4" />
+                  <span>Tạo mã VietQR nộp phần dư ({excessAmount.toLocaleString('vi-VN')}đ)</span>
+                </button>
+              )}
+
+              {activeSweep && (
+                <div className="rounded-2xl border border-[var(--mos-surface-border)] p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="text-xs font-bold">Lệnh nộp quỹ #{activeSweep.id}</span>
+                    <span className="text-[11px] font-bold px-2 py-0.5 rounded-full bg-amber-500/15 text-amber-500">
+                      {activeSweep.status}
+                    </span>
+                  </div>
+
+                  <div className="flex flex-col sm:flex-row gap-3 items-center">
+                    <img
+                      src={activeSweep.vietQrUrl}
+                      alt={`VietQR ${activeSweep.referenceCode}`}
+                      className="w-36 h-36 rounded-xl border border-slate-200 bg-white object-contain shrink-0"
+                    />
+                    <div className="flex-1 w-full space-y-1.5 text-xs">
+                      <div>
+                        <span className="opacity-70">Ngân hàng:</span>{' '}
+                        <strong>{activeSweep.targetBankCode || 'VCB'}</strong> ·{' '}
+                        <span className="tabular-nums font-bold">{activeSweep.targetAccountNumber}</span>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy('acct', activeSweep.targetAccountNumber || '')}
+                          className="ml-1.5 inline-flex items-center text-amber-500 cursor-pointer"
+                        >
+                          {copiedKey === 'acct' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        </button>
                       </div>
-                    </div>
-                    <div className="text-right shrink-0">
-                      <div
-                        className={`font-bold tabular-nums ${item.amount >= 0 ? 'text-emerald-500' : 'text-amber-500'}`}
-                      >
-                        {item.amount >= 0
-                          ? `+${item.amount.toLocaleString('vi-VN')}`
-                          : item.amount.toLocaleString('vi-VN')}
-                        đ
+                      <div>
+                        <span className="opacity-70">Số tiền nộp:</span>{' '}
+                        <strong className="tabular-nums text-amber-500">
+                          {activeSweep.requiredAmount.toLocaleString('vi-VN')}đ
+                        </strong>
                       </div>
-                      <div className="text-[10px] opacity-65 tabular-nums">
-                        Dư: {item.balanceAfter.toLocaleString('vi-VN')}đ
+                      <div>
+                        <span className="opacity-70">Nội dung CK:</span>{' '}
+                        <code className="font-bold">{activeSweep.referenceCode}</code>
+                        <button
+                          type="button"
+                          onClick={() => handleCopy('ref', activeSweep.referenceCode)}
+                          className="ml-1.5 inline-flex items-center text-amber-500 cursor-pointer"
+                        >
+                          {copiedKey === 'ref' ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
+                        </button>
+                      </div>
+                      <div className="text-[11px] opacity-75">
+                        Hạn nộp: {new Date(activeSweep.dueAt).toLocaleString('vi-VN', { timeZone: 'Asia/Ho_Chi_Minh' })}
                       </div>
                     </div>
                   </div>
-                ))}
-              </div>
-            )}
-          </div>
+
+                  {activeSweep.rejectionReason && (
+                    <div className="rounded-xl bg-red-500/10 border border-red-400/30 px-3 py-2 text-[11px] text-red-400">
+                      Lý do từ chối: {activeSweep.rejectionReason}
+                    </div>
+                  )}
+
+                  {activeSweep.aiVerification && (
+                    <div className="grid grid-cols-2 gap-1.5 text-[11px] pt-1">
+                      {[
+                        { label: 'Đúng STK nhận', ok: activeSweep.aiVerification.checks.accountMatched },
+                        { label: 'Đúng số tiền', ok: activeSweep.aiVerification.checks.amountMatched },
+                        { label: 'Đúng mã WINGS NOPQUY', ok: activeSweep.aiVerification.checks.referenceMatched },
+                        { label: 'Có mã GD ngân hàng', ok: activeSweep.aiVerification.checks.transactionRefPresent },
+                      ].map((c) => (
+                        <div
+                          key={c.label}
+                          className={`px-2 py-1 rounded-lg border ${c.ok ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-500' : 'border-red-400/30 bg-red-500/10 text-red-400'}`}
+                        >
+                          {c.ok ? '✓' : '✕'} {c.label}
+                        </div>
+                      ))}
+                    </div>
+                  )}
+
+                  <label className="w-full py-2.5 rounded-xl border border-dashed border-amber-500/50 bg-amber-500/10 text-amber-500 font-bold text-xs flex items-center justify-center gap-2 cursor-pointer">
+                    <Upload className="w-4 h-4" />
+                    <span>{submitting ? 'AI đang đọc biên lai...' : 'Tải ảnh chụp biên lai chuyển khoản'}</span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      disabled={submitting}
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        e.target.value = '';
+                        void handleUploadProof(activeSweep.id, file);
+                      }}
+                    />
+                  </label>
+                </div>
+              )}
+            </>
+          )}
+
+          {activeTab === 'ledger' && (
+            <IosCashFloatLedgerTab
+              period={period}
+              ledgers={ledgers}
+              shiftSummary={shiftSummary}
+              currentBalance={currentBalance}
+              loading={loading}
+              onChangePeriod={setPeriod}
+              onDownloadCsv={() => void handleDownloadCsv()}
+            />
+          )}
+
+          {activeTab === 'history' && <IosCashFloatHistoryTab sweeps={sweeps} />}
         </div>
       </div>
     </div>

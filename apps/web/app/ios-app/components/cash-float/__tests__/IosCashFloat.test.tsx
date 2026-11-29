@@ -9,6 +9,8 @@ const mockGetMyWallet = vi.fn();
 const mockAcceptMyFloat = vi.fn();
 const mockCreateMySweep = vi.fn();
 const mockUploadSweepProof = vi.fn();
+const mockDownloadMyCsv = vi.fn();
+const mockFetchProofObjectUrl = vi.fn();
 
 vi.mock('~/lib/api-client', () => ({
   apiClient: {
@@ -17,6 +19,8 @@ vi.mock('~/lib/api-client', () => ({
       acceptMyFloat: (...args: any[]) => mockAcceptMyFloat(...args),
       createMySweep: (...args: any[]) => mockCreateMySweep(...args),
       uploadSweepProof: (...args: any[]) => mockUploadSweepProof(...args),
+      downloadMyCsv: (...args: any[]) => mockDownloadMyCsv(...args),
+      fetchProofObjectUrl: (...args: any[]) => mockFetchProofObjectUrl(...args),
     },
   },
 }));
@@ -161,7 +165,38 @@ describe('IosCashFloatBanner & IosCashFloatSheet (CASH-001)', () => {
         updatedAt: '2026-11-29T00:00:00.000Z',
       },
       sweeps: [cvlSummary.activeSweep],
-      ledgers: [],
+      ledgers: [
+        {
+          id: 501,
+          walletId: 20,
+          staffId: 55,
+          storeId: 6,
+          entryType: 'ORDER_CASH_IN',
+          amount: 1_350_000,
+          balanceBefore: 1_000_000,
+          balanceAfter: 2_350_000,
+          orderId: 340500,
+          customerName: 'Nguyễn Minh Anh',
+          serviceCashAmount: 1_250_000,
+          tipCashAmount: 100_000,
+          sweepRequestId: null,
+          cashFlowEntryId: null,
+          idempotencyKey: 'ORDER_CASH_IN:340500',
+          note: null,
+          actorStaffId: 55,
+          actorStaffName: 'Thảo Ly',
+          createdAt: '2026-11-29T10:00:00.000Z',
+        },
+      ],
+      shiftSummary: {
+        period: 'since_sweep',
+        cashOrderCount: 1,
+        serviceCashTotal: 1_250_000,
+        tipCashTotal: 100_000,
+        totalCashInVnd: 1_350_000,
+        totalSweepOutVnd: 0,
+        currentBalance: 2_350_000,
+      },
     });
 
     render(<IosCashFloatBanner summary={cvlSummary} isDark={true} onOpenSheet={vi.fn()} />);
@@ -171,5 +206,14 @@ describe('IosCashFloatBanner & IosCashFloatSheet (CASH-001)', () => {
     expect(await screen.findByText(/WINGS NOPQUY CVL55 2911/i)).toBeInTheDocument();
     expect(screen.getByText(/Đúng STK nhận/i)).toBeInTheDocument();
     expect(screen.getByAltText(/VietQR WINGS NOPQUY CVL55 2911/i)).toBeInTheDocument();
+
+    // Switch to Tab 2: Sao kê nguồn tiền
+    fireEvent.click(screen.getByRole('tab', { name: /Sao kê nguồn tiền/i }));
+    expect(await screen.findByText(/Đơn #340500 · Nguyễn Minh Anh/i)).toBeInTheDocument();
+    expect(screen.getByText(/DV 1\.250\.000đ \+ Tip 100\.000đ/i)).toBeInTheDocument();
+
+    // Switch to Tab 3: Lịch sử đã nộp
+    fireEvent.click(screen.getByRole('tab', { name: /Lịch sử đã nộp/i }));
+    expect(await screen.findByRole('button', { name: /Xem ảnh biên lai/i })).toBeInTheDocument();
   });
 });

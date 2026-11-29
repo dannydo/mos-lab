@@ -6,10 +6,12 @@ import { cashFloatRoutes } from './routes.js';
 import {
   acceptStaffCashFloat,
   issueStaffCashWallet,
+  queryStaffWalletLedgersWithSummary,
   recordOrderCashAdjustment,
   recordOrderCashIn,
   syncPostCheckoutAdjustmentCashFloat,
 } from './cash-float-wallet.service.js';
+import { buildCsvWithBom } from './cash-float-mappers.js';
 import {
   createOrRefreshSweepRequest,
   processBankTransferWebhook,
@@ -87,6 +89,7 @@ function createInMemoryCashFloatApp(
         if ('notIn' in cond && cond.notIn.includes(row[k])) return false;
         if ('not' in cond && row[k] === cond.not) return false;
         if ('lt' in cond && !(new Date(row[k]).getTime() < new Date(cond.lt).getTime())) return false;
+        if ('gte' in cond && !(new Date(row[k]).getTime() >= new Date(cond.gte).getTime())) return false;
         if ('startsWith' in cond && !String(row[k] || '').startsWith(String(cond.startsWith))) return false;
       } else if (row[k] !== v) {
         return false;
@@ -275,11 +278,14 @@ test('CC (500K) & CVL (1M) float issuance, electronic acceptance, idempotent ORD
   assert.equal(cashFlowEntries.length, 2);
   assert.equal(cashFlowEntries[0].category, 'STAFF_FLOAT_TRANSFER');
 
-  // 3. Idempotent ORDER_CASH_IN (including cash tip)
+  // 3. Idempotent ORDER_CASH_IN (including customerName & service vs tip split)
   const added1 = await recordOrderCashIn(crm, {
     orderId: 340500,
     legacyStaffId: 46272,
     cashAmount: 1_350_000,
+    customerName: 'Nguyễn Minh Anh',
+    serviceCashAmount: 1_250_000,
+    tipCashAmount: 100_000,
   });
   const addedDup = await recordOrderCashIn(crm, {
     orderId: 340500,
@@ -288,6 +294,11 @@ test('CC (500K) & CVL (1M) float issuance, electronic acceptance, idempotent ORD
   });
   assert.equal(added1, true);
   assert.equal(addedDup, false);
+  const cvlSummary = await queryStaffWalletLedgersWithSummary(crm, cvlActive.id, 2_350_000, 'since_sweep');
+  assert.equal(cvlSummary.shiftSummary.cashOrderCount, 1);
+  assert.equal(cvlSummary.shiftSummary.serviceCashTotal, 1_250_000);
+  assert.equal(cvlSummary.shiftSummary.tipCashTotal, 100_000);
+  assert.equal(cvlSummary.ledgers[0].customerName, 'Nguyễn Minh Anh');
 
   // 4. ORDER_ADJUSTMENT delta & reassignment
   await recordOrderCashIn(crm, {
@@ -415,7 +426,11 @@ test('23:59 cutoff sweep, month-end sweep, Gemini OCR + duplicate SHA256/FT guar
   assert.equal(webhookRes.sweep?.status, 'AUTO_MATCHED');
   const ccWalletAfter = await crm.crmStaffCashWallet.findUnique({ where: { staffId: 31 } });
   assert.equal(ccWalletAfter.currentBalance, 500_000);
-  assert.ok(cashFlowEntries.some((e) => e.category === 'STAFF_CASH_REMITTANCE' && e.status === 'COLLECTED'));
+  assert.ok(
+    cashFlowEntries.some(
+      (e) => e.category === 'STAFF_CASH_REMITTANCE' && e.status === 'COLLECTED' && Boolean(e.attachmentUrl)
+    )
+  );
 
   // Reminders & Overdue escalation on remaining CVLL sweep
   const rem = await runSweepReminders(app, new Date('2026-12-01T02:00:00Z'));
@@ -473,4 +488,8 @@ test('Store Change Safe 1M & webhook secret verification via Fastify routes', as
   assert.equal(ocrMismatch.verified, false);
   assert.equal(ocrMismatch.checks.accountMatched, false);
   assert.equal(ocrMismatch.checks.amountMatched, false);
+
+  const csv = buildCsvWithBom(['ColA', 'ColB'], [['Hello, World', 500000]]);
+  assert.ok(csv.startsWith('\uFEFFColA,ColB'));
+  assert.ok(csv.includes('"Hello, World",500000'));
 });

@@ -64,6 +64,9 @@ export function mapLedgerRow(row: {
   balanceBefore: number;
   balanceAfter: number;
   orderId: number | null;
+  customerName?: string | null;
+  serviceCashAmount?: number | null;
+  tipCashAmount?: number | null;
   sweepRequestId: number | null;
   cashFlowEntryId: number | null;
   idempotencyKey: string;
@@ -82,6 +85,9 @@ export function mapLedgerRow(row: {
     balanceBefore: row.balanceBefore,
     balanceAfter: row.balanceAfter,
     orderId: row.orderId,
+    customerName: row.customerName ?? null,
+    serviceCashAmount: row.serviceCashAmount ?? null,
+    tipCashAmount: row.tipCashAmount ?? null,
     sweepRequestId: row.sweepRequestId,
     cashFlowEntryId: row.cashFlowEntryId,
     idempotencyKey: row.idempotencyKey,
@@ -161,4 +167,21 @@ export function mapSweepRow(row: {
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };
+}
+
+function escapeCsvCell(value: string | number | null | undefined): string {
+  const raw = value === null || value === undefined ? '' : String(value);
+  if (/[",\r\n]/.test(raw)) {
+    return `"${raw.replace(/"/g, '""')}"`;
+  }
+  return raw;
+}
+
+/** Builds an Excel-friendly UTF-8 BOM CSV string. */
+export function buildCsvWithBom(headers: string[], rows: Array<Array<string | number | null | undefined>>): string {
+  const lines = [headers.map(escapeCsvCell).join(',')];
+  for (const row of rows) {
+    lines.push(row.map(escapeCsvCell).join(','));
+  }
+  return `\uFEFF${lines.join('\r\n')}`;
 }

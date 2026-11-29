@@ -64,6 +64,7 @@ export function mapCashFlowEntry(e: {
   recurringInterval: string | null;
   recurringEndDate: Date | null;
   sourceRef: string | null;
+  attachmentUrl?: string | null;
   createdByStaffId: number | null;
   createdByName: string | null;
   approvedByStaffId: number | null;
@@ -94,6 +95,7 @@ export function mapCashFlowEntry(e: {
     recurringInterval: e.recurringInterval as CashFlowEntry['recurringInterval'],
     recurringEndDate: e.recurringEndDate ? e.recurringEndDate.toISOString().slice(0, 10) : null,
     sourceRef: e.sourceRef,
+    attachmentUrl: e.attachmentUrl ?? null,
     projectName: e.sourceRef?.startsWith('PROJECT:')
       ? e.sourceRef.replace(/^PROJECT:\s*/, '')
       : e.category === 'REVENUE_OTHER'

@@ -65,6 +65,9 @@ export interface StaffCashLedgerItemDto {
   balanceBefore: number;
   balanceAfter: number;
   orderId: number | null;
+  customerName?: string | null;
+  serviceCashAmount?: number | null;
+  tipCashAmount?: number | null;
   sweepRequestId: number | null;
   cashFlowEntryId: number | null;
   idempotencyKey: string;
@@ -72,6 +75,18 @@ export interface StaffCashLedgerItemDto {
   actorStaffId: number | null;
   actorStaffName: string | null;
   createdAt: string;
+}
+
+export type StaffCashLedgerPeriod = 'since_sweep' | 'today' | 'month';
+
+export interface StaffCashShiftSummaryDto {
+  period: StaffCashLedgerPeriod;
+  cashOrderCount: number;
+  serviceCashTotal: number;
+  tipCashTotal: number;
+  totalCashInVnd: number;
+  totalSweepOutVnd: number;
+  currentBalance: number;
 }
 
 export interface StaffCashSweepRequestDto {
@@ -117,6 +132,7 @@ export interface StaffCashFloatSettingsDto {
   excessTriggerAmount: number;
   storeChangeSafeTarget: number;
   webhookEnabled: boolean;
+  proofChatSpaceId?: string | null;
 }
 
 export interface ActorCashFloatSummaryDto {

@@ -16,9 +16,12 @@ import { IosAuthContext } from './ios-auth.service.js';
 import { SettleLegacyOrderBridgeDeps } from './ios-legacy-bridge.service.js';
 import { BookingOverrideRecord, createOverrideRepository } from './ios-overrides.service.js';
 import { reconcileAndSettlePostCheckoutOrderWithLegacyPhp } from './ios-post-checkout-bridge.service.js';
-import { buildSnapshot, fetchLiveBaselineIfNeeded, listIosCheckoutEligibleStaff } from './ios-post-checkout-helpers.js';
-import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
-import { syncPostCheckoutAdjustmentCashFloat } from '../../cash-float/cash-float-wallet.service.js';
+import {
+  applyPostCheckoutSettlementEffects,
+  buildSnapshot,
+  fetchLiveBaselineIfNeeded,
+  listIosCheckoutEligibleStaff,
+} from './ios-post-checkout-helpers.js';
 
 export { listIosCheckoutEligibleStaff };
 
@@ -622,26 +625,20 @@ export async function executePostCheckoutAdjustmentAction(params: {
 
   await repo.saveBookingOverride(bookingId, finalOverride);
   if (!isSimulationMode) {
-    invalidateStaffStatsCache([
-      actorStaffId,
-      assignedStaffId,
-      checkInStaffId,
+    await applyPostCheckoutSettlementEffects({
+      bookingId,
+      adjustmentId,
+      settlementStatus: settlement.settlementStatus,
+      staffIds: [actorStaffId, assignedStaffId, checkInStaffId, previousCheckOutStaffId, targetCheckOutStaffId],
       previousCheckOutStaffId,
       targetCheckOutStaffId,
-    ]);
-    if (settlement.settlementStatus === 'SETTLED_COMPLETED' && fastify?.prisma?.crm) {
-      await syncPostCheckoutAdjustmentCashFloat(fastify.prisma.crm, {
-        orderId: bookingId,
-        adjustmentId,
-        previousCheckOutStaffId,
-        targetCheckOutStaffId,
-        previousCashAmount: delta.previousPaymentBreakdown?.cashAmount || 0,
-        nextCashAmount: delta.combinedPaymentBreakdown?.cashAmount || 0,
-        reason,
-        actorStaffId,
-        actorStaffName,
-      }).catch((err) => fastify.log?.error?.({ err, bookingId }, '[cash-float] ORDER_ADJUSTMENT failed'));
-    }
+      previousCashAmount: delta.previousPaymentBreakdown?.cashAmount || 0,
+      nextCashAmount: delta.combinedPaymentBreakdown?.cashAmount || 0,
+      reason,
+      actorStaffId,
+      actorStaffName,
+      fastify,
+    });
   }
 
   return {

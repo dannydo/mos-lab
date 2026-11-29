@@ -12,10 +12,17 @@ interface StoreSafeAndSettingsTabProps {
   settings: StaffCashFloatSettingsDto | null;
   bankAccounts: CashAccount[];
   safes: CashAccount[];
+  chatSpaces?: Array<{ id: string; name: string }>;
   onRefresh: () => void;
 }
 
-export function StoreSafeAndSettingsTab({ settings, bankAccounts, safes, onRefresh }: StoreSafeAndSettingsTabProps) {
+export function StoreSafeAndSettingsTab({
+  settings,
+  bankAccounts,
+  safes,
+  chatSpaces = [],
+  onRefresh,
+}: StoreSafeAndSettingsTabProps) {
   const [form] = Form.useForm<StaffCashFloatSettingsDto>();
   const [safeForm] = Form.useForm();
   const [saving, setSaving] = useState(false);
@@ -164,6 +171,18 @@ export function StoreSafeAndSettingsTab({ settings, bankAccounts, safes, onRefre
             </Form.Item>
             <Form.Item name="excessTriggerAmount" label="Ngưỡng tiền thu thêm kích hoạt nộp (VNĐ)">
               <InputNumber className="w-full" step={100000} />
+            </Form.Item>
+            <Form.Item name="proofChatSpaceId" label="Nhóm mOS Chat lưu bản sao biên lai (# Nộp Quỹ Tiền Mặt)">
+              <Select
+                allowClear
+                showSearch
+                optionFilterProp="label"
+                placeholder="Chọn nhóm mOS Chat nhận bản sao chứng từ"
+                options={chatSpaces.map((sp) => ({
+                  value: sp.id,
+                  label: `${sp.name} (${sp.id})`,
+                }))}
+              />
             </Form.Item>
             <Form.Item
               name="webhookEnabled"

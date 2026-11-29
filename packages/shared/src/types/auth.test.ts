@@ -188,6 +188,11 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cv'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvl'), true);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvll'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cc'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cvl'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cv'), false);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'telesales'), false);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/finance/cash-float', { dashboard: true }, 'cc'), false);
     assert.equal(
       isNonAdminAllowedDashboardPath('/dashboard/brand-new-unregistered-page', { dashboard: true }, 'cc'),
       false

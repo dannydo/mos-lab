@@ -12,6 +12,8 @@ export const CASH_FLOW_CATEGORY_NAMES: Record<string, string> = {
   TRANSACTION_FEE: 'Phí giao dịch / POS',
   OPEX: 'Chi phí vận hành',
   OTHER: 'Chi phí khác',
+  STAFF_FLOAT_TRANSFER: 'Cấp / Thu hồi Quỹ Tiền Mặt NV',
+  STAFF_CASH_REMITTANCE: 'Nộp Quỹ Tiền Mặt Nhân Sự',
 };
 
 export const CASH_FLOW_PRIORITY_META: Record<CashFlowPriority, { label: string; badgeClass: string; desc: string }> = {

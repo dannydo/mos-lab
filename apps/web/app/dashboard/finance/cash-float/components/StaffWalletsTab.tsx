@@ -228,6 +228,24 @@ export function StaffWalletsTab({ wallets, eligibleStaff, loading, onRefresh }: 
       render: (t: string) => <StatusTag status="default" label={t} />,
     },
     {
+      title: 'Khách hàng / Nguồn DV + Tip',
+      key: 'source',
+      render: (_, r) => (
+        <div className="text-xs">
+          <div className="font-semibold">
+            {r.orderId ? `Đơn #${r.orderId}` : 'Quỹ'}
+            {r.customerName ? ` · ${r.customerName}` : ''}
+          </div>
+          {r.entryType === 'ORDER_CASH_IN' && (
+            <div className="opacity-75 tabular-nums">
+              DV {(r.serviceCashAmount ?? r.amount).toLocaleString('vi-VN')}đ + Tip{' '}
+              {(r.tipCashAmount ?? 0).toLocaleString('vi-VN')}đ
+            </div>
+          )}
+        </div>
+      ),
+    },
+    {
       title: 'Biến động',
       dataIndex: 'amount',
       key: 'amount',

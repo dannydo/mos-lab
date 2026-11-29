@@ -1,18 +1,11 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Card, Col, Popconfirm, Row, Space } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import {
-  TrendingUp,
-  Plus,
-  GraduationCap,
-  Briefcase,
-  Wallet,
-  Sparkles,
-  CheckCircle2,
-} from 'lucide-react';
+import { TrendingUp, Plus, GraduationCap, Briefcase, Wallet, Sparkles, CheckCircle2, Eye } from 'lucide-react';
 import { DataTable, SectionCard, AppIcon } from '../../../../../components/ui';
+import { ProofImagePreviewModal } from '../../../../../components/cash-float/ProofImagePreviewModal';
 import type { CashFlowEntry, CashFlowInflowBreakdown, CashFlowStatus } from '@mos-lab/shared';
 
 interface InflowTabProps {
@@ -38,6 +31,7 @@ export function InflowTab({
   categoryNames,
   statusMeta,
 }: InflowTabProps) {
+  const [previewProof, setPreviewProof] = useState<{ title: string; url: string } | null>(null);
   const breakdown: CashFlowInflowBreakdown = inflowBreakdown || {
     wingsLashesAchieved: 0,
     wingsLashesProjectedAdditional: 0,
@@ -106,7 +100,9 @@ export function InflowTab({
       dataIndex: 'expectedDate',
       key: 'expectedDate',
       width: 130,
-      render: (date: string) => <span className="tabular-nums text-xs text-neutral-600 dark:text-neutral-300">{date}</span>,
+      render: (date: string) => (
+        <span className="tabular-nums text-xs text-neutral-600 dark:text-neutral-300">{date}</span>
+      ),
     },
     {
       title: 'Chi nhánh',
@@ -139,6 +135,15 @@ export function InflowTab({
       width: 130,
       render: (_, record) => (
         <Space size="small">
+          {record.attachmentUrl && (
+            <Button
+              size="small"
+              icon={<AppIcon icon={Eye} size="sm" />}
+              onClick={() => setPreviewProof({ title: record.title, url: record.attachmentUrl! })}
+            >
+              Xem bill
+            </Button>
+          )}
           {record.status !== 'COLLECTED' && (
             <Button
               size="small"
@@ -282,7 +287,10 @@ export function InflowTab({
 
         {/* Thẻ 4: Tổng dự kiến Thu */}
         <Col xs={24} sm={12} lg={6}>
-          <Card bordered={false} className="shadow-sm border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/30 dark:bg-emerald-950/20 h-full">
+          <Card
+            bordered={false}
+            className="shadow-sm border border-emerald-200 dark:border-emerald-800/80 bg-emerald-50/30 dark:bg-emerald-950/20 h-full"
+          >
             <div className="flex items-center justify-between mb-2">
               <span className="text-xs font-semibold uppercase tracking-wider text-emerald-800 dark:text-emerald-300 flex items-center gap-1.5">
                 <AppIcon icon={Wallet} size="sm" className="text-emerald-600" />
@@ -330,6 +338,13 @@ export function InflowTab({
           pagination={{ pageSize: 15 }}
         />
       </SectionCard>
+
+      <ProofImagePreviewModal
+        open={Boolean(previewProof)}
+        title={previewProof?.title}
+        proofUrl={previewProof?.url || null}
+        onClose={() => setPreviewProof(null)}
+      />
     </div>
   );
 }

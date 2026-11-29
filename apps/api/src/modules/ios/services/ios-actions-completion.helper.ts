@@ -239,10 +239,25 @@ export async function executeCompleteOrderTransition(params: {
       fastify?.prisma?.crm
     ) {
       try {
+        const cashAmount = normalizedCheckoutPayment.breakdown.cashAmount;
+        const tipAmount = Math.max(0, Math.round(Number(rawBilling.tipAmount || 0)));
+        const tipCashAmount = Math.min(cashAmount, tipAmount);
+        const serviceCashAmount = Math.max(0, cashAmount - tipCashAmount);
+        let customerName = String(body.customerName || current.customerName || '').trim() || null;
+        if (!customerName && effectiveCustomerId > 0) {
+          const prof = await fastify.prisma.legacy.user_profile.findFirst({
+            where: { user_id: Number(effectiveCustomerId) },
+            select: { full_name: true },
+          });
+          customerName = prof?.full_name ? String(prof.full_name).trim() : null;
+        }
         await recordOrderCashIn(fastify.prisma.crm, {
           orderId: bookingId,
           legacyStaffId: checkOutStaffId,
-          cashAmount: normalizedCheckoutPayment.breakdown.cashAmount,
+          cashAmount,
+          customerName,
+          serviceCashAmount,
+          tipCashAmount,
           actorStaffId,
           actorStaffName,
         });
