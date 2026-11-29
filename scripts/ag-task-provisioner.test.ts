@@ -789,3 +789,52 @@ test('detectAntigravityLsEnv ignores unreachable ANTIGRAVITY_LS_ADDRESS env over
     await rm(daemonDir, { recursive: true, force: true });
   }
 });
+
+test('runProvisionerOnce clears stale local ledger entry when /complete rejects with 409 IDE_TASK_BIND_REJECTED', async () => {
+  const temporary = await mkdtemp(join(tmpdir(), 'ag-prov-409-'));
+  const ledgerPath = join(temporary, 'ledger.json');
+  await writeFile(
+    ledgerPath,
+    JSON.stringify({
+      [mockRequest.requestId]: { taskId: 'stale-task-id', worktreePath: join(temporary, 'worktree') },
+    }),
+    { mode: 0o600 }
+  );
+
+  const fetcher: typeof fetch = async (input) => {
+    const url = String(input);
+    if (url.endsWith('/ag-task-bridge/provisioning/next')) {
+      return jsonResponse(mockRequest);
+    }
+    if (url.endsWith('/complete')) {
+      return new Response(
+        JSON.stringify({ error: 'IDE_TASK_BIND_REJECTED', code: 'IDE_TASK_BIND_REJECTED' }),
+        { status: 409, headers: { 'Content-Type': 'application/json' } }
+      );
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+
+  try {
+    await assert.rejects(
+      () =>
+        runProvisionerOnce({
+          apiUrl: 'http://127.0.0.1:4001/api',
+          createTask: async () => {
+            throw new Error('should not createTask when ledger entry exists');
+          },
+          prepareWorktree: async () => {
+            throw new Error('should not prepareWorktree when ledger entry exists');
+          },
+          fetch: fetcher,
+          ledgerPath,
+          provisionerId: 'test-ag-provisioner',
+          token: 'test-token-over-thirty-two-chars-long-example',
+        }),
+      /IDE_TASK_BIND_REJECTED/
+    );
+    assert.deepEqual(readProvisioningLedger(ledgerPath), {});
+  } finally {
+    await rm(temporary, { recursive: true, force: true });
+  }
+});

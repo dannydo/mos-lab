@@ -950,7 +950,13 @@ export async function runProvisionerOnce(deps: ProvisionerDeps): Promise<'IDLE' 
 
     return 'BOUND';
   } catch (error) {
-    if (!existing) {
+    if (existing) {
+      const message = error instanceof Error ? error.message : String(error);
+      if (message.includes('IDE_TASK_BIND_REJECTED') || message.includes('IDE_PROVISIONING_REJECTED')) {
+        delete ledger[request.requestId];
+        writeProvisioningLedger(deps.ledgerPath, ledger);
+      }
+    } else {
       try {
         await bridgeJson(
           deps.fetch,
@@ -2068,27 +2074,7 @@ export async function main() {
   const config = readManagedRuntimeConfig();
   const ledger = runtimePath();
 
-  const run = async () => {
-    try {
-      const result = await runProvisionerOnce({
-        createTask: getOrCreateAntigravitySession,
-        prepareWorktree: prepareAgWorktree,
-        notifyVoice,
-        fetch,
-        ledgerPath: ledger,
-        token,
-        apiUrl: config.apiUrl,
-        provisionerId: config.provisionerId,
-      });
-      if (result === 'BOUND') {
-        process.stdout.write(`[${new Date().toISOString()}] Antigravity task provisioned successfully.\n`);
-      }
-    } catch (err) {
-      process.stderr.write(
-        `[${new Date().toISOString()}] Provisioner error: ${err instanceof Error ? err.message : String(err)}\n`
-      );
-    }
-
+  const runDeployOnce = async () => {
     try {
       const deployResult = await runAutoDeployWatcher({
         apiUrl: config.apiUrl,
@@ -2103,6 +2089,29 @@ export async function main() {
     } catch (err) {
       process.stderr.write(
         `[${new Date().toISOString()}] AutoDeploy error: ${err instanceof Error ? err.message : String(err)}\n`
+      );
+    }
+  };
+
+  const run = async () => {
+    try {
+      for (let i = 0; i < 4; i++) {
+        const result = await runProvisionerOnce({
+          createTask: getOrCreateAntigravitySession,
+          prepareWorktree: prepareAgWorktree,
+          notifyVoice,
+          fetch,
+          ledgerPath: ledger,
+          token,
+          apiUrl: config.apiUrl,
+          provisionerId: config.provisionerId,
+        });
+        if (result !== 'BOUND') break;
+        process.stdout.write(`[${new Date().toISOString()}] Antigravity task provisioned successfully.\n`);
+      }
+    } catch (err) {
+      process.stderr.write(
+        `[${new Date().toISOString()}] Provisioner error: ${err instanceof Error ? err.message : String(err)}\n`
       );
     }
 
@@ -2143,8 +2152,17 @@ export async function main() {
 
   if (!isDaemon) {
     await run();
+    await runDeployOnce();
     return;
   }
+
+  // Dedicated non-blocking auto-deploy loop so a 5-min deploy/verify never blocks provisioning/clarify/plan
+  (async () => {
+    while (true) {
+      await runDeployOnce();
+      await new Promise((resolve) => setTimeout(resolve, 15_000));
+    }
+  })();
 
   // Start low-latency continuous chat bridge listener in background
   (async () => {

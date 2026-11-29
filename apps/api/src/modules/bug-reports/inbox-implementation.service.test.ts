@@ -2206,6 +2206,58 @@ test('Antigravity task bridge provisioning includes recent subthread comments wh
   ]);
 });
 
+test('claimAgTaskProvisioning filters terminal reports in where and marks orphan jobs STALE', async () => {
+  InboxWorkerStatusService.resetForTesting();
+  let capturedWhere: Record<string, unknown> | undefined;
+  let updatedWhere: Record<string, unknown> | undefined;
+  let updatedData: Record<string, unknown> | undefined;
+
+  const orphanJob = {
+    id: 'orphan-job-267',
+    reportId: 267,
+    branchName: 'codex/inbox/mos-feat-267-483f4498',
+    sourceVersion: 'source-v1',
+    planVersion: 'plan-v1',
+    ideProvisioningRequestId: 'req-orphan-267',
+    progressLabel: null,
+    report: {
+      id: 267,
+      requestType: 'FEATURE',
+      title: 'Orphan job test',
+      implementationActiveJobId: 'newer-active-job-267',
+      comments: [],
+    },
+  };
+
+  const fastify = {
+    prisma: {
+      crm: {
+        crmInboxImplementationJob: {
+          findFirst: async (args: { where: Record<string, unknown> }) => {
+            capturedWhere = args.where;
+            return orphanJob;
+          },
+          updateMany: async (args: { where: Record<string, unknown>; data: Record<string, unknown> }) => {
+            updatedWhere = args.where;
+            updatedData = args.data;
+            return { count: 1 };
+          },
+        },
+      },
+    },
+  };
+
+  const claimed = await InboxImplementationService.claimAgTaskProvisioning(fastify as never, 'danny-win-ag');
+  assert.equal(claimed, null);
+  assert.deepEqual(capturedWhere?.report, {
+    status: { notIn: ['CLOSED', 'FIXED', 'REJECTED', 'DUPLICATE'] },
+    implementationActiveJobId: { not: null },
+  });
+  assert.deepEqual(updatedWhere, { id: 'orphan-job-267', status: 'PENDING' });
+  assert.equal(updatedData?.status, 'STALE');
+  assert.equal(updatedData?.failureCode, 'IDE_ORPHAN_JOB_STALE');
+});
+
 test('approveImplementation is idempotent and creates only one IMPLEMENTATION_APPROVED audit for same source version', async () => {
   let auditsCreated = 0;
   let updatesCount = 0;

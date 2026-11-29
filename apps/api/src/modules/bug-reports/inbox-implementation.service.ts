@@ -944,6 +944,125 @@ function buildProvisioningClaimableFilter(now: Date) {
 }
 
 const PROVISIONING_CLAIM_ORDER_BY = [{ ideProvisioningAttemptCount: 'asc' as const }, { createdAt: 'asc' as const }];
+const TERMINAL_REPORT_STATUSES = ['CLOSED', 'FIXED', 'REJECTED', 'DUPLICATE'] as const;
+
+type ClaimableCandidate = {
+  id: string;
+  reportId: number;
+  ideProvisioningRequestId: string | null;
+  branchName: string;
+  sourceVersion: string;
+  planVersion: string;
+  progressLabel: string | null;
+  report: {
+    id: number;
+    requestType: string;
+    title: string;
+    implementationActiveJobId?: string | null;
+    comments?: Array<{
+      id: number;
+      body: string;
+      authorType: string;
+      createdAt?: Date | string | null;
+      author?: { displayName?: string | null } | null;
+    }>;
+  };
+};
+
+async function claimPendingProvisioningCandidate(
+  fastify: FastifyInstance,
+  eligibleOwners: string[],
+  now: Date,
+  resolveUpdate: (candidate: ClaimableCandidate) => {
+    executionOwner: string;
+    progressLabel: string;
+    modelTier?: InboxIdeTaskProvisioningRequest['modelTier'];
+  }
+): Promise<InboxIdeTaskProvisioningRequest | null> {
+  const candidate = (await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
+    where: {
+      executionOwner: { in: eligibleOwners },
+      status: 'PENDING',
+      ideTaskId: null,
+      ideHandoffRevokedAt: null,
+      ideProvisioningRequestId: { not: null },
+      report: { status: { notIn: [...TERMINAL_REPORT_STATUSES] }, implementationActiveJobId: { not: null } },
+      OR: buildProvisioningClaimableFilter(now),
+    },
+    include: {
+      report: {
+        select: {
+          id: true,
+          requestType: true,
+          title: true,
+          implementationActiveJobId: true,
+          comments: {
+            select: { id: true, body: true, authorType: true, createdAt: true, author: { select: { displayName: true } } },
+            orderBy: { createdAt: 'desc' },
+            take: 8,
+          },
+        },
+      },
+    },
+    orderBy: PROVISIONING_CLAIM_ORDER_BY,
+  })) as ClaimableCandidate | null;
+  if (!candidate?.ideProvisioningRequestId) return null;
+  if (candidate.report?.implementationActiveJobId !== undefined && candidate.report.implementationActiveJobId !== candidate.id) {
+    await fastify.prisma.crm.crmInboxImplementationJob.updateMany?.({
+      where: { id: candidate.id, status: 'PENDING' },
+      data: {
+        status: 'STALE',
+        executionPhase: 'IDE_HANDOFF_CANCELLED',
+        ideHandoffRevokedAt: now,
+        ideReceiptNonce: null,
+        ideProvisioningLeaseToken: null,
+        ideProvisioningLeaseExpiresAt: null,
+        failureCode: 'IDE_ORPHAN_JOB_STALE',
+      },
+    });
+    return null;
+  }
+  const { executionOwner, progressLabel, modelTier } = resolveUpdate(candidate);
+  const claimed = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
+    where: {
+      id: candidate.id,
+      status: 'PENDING',
+      ideTaskId: null,
+      ideHandoffRevokedAt: null,
+      ideProvisioningRequestId: candidate.ideProvisioningRequestId,
+      OR: buildProvisioningClaimableFilter(now),
+    },
+    data: {
+      executionOwner,
+      ideProvisioningState: 'LEASED',
+      ideProvisioningLeaseToken: randomUUID(),
+      ideProvisioningLeaseExpiresAt: new Date(now.getTime() + IDE_PROVISIONING_LEASE_MS),
+      ideProvisioningAttemptCount: { increment: 1 },
+      ideProvisioningFailureCode: null,
+      executionPhase: 'IDE_PROVISIONING_LEASED',
+      progressLabel,
+    },
+  });
+  if (!claimed.count) return null;
+  const recentComments = (candidate.report.comments || []).map((c) => ({
+    id: c.id,
+    authorName: c.author?.displayName || (c.authorType === 'AGENT' ? 'Antigravity' : c.authorType),
+    content: c.body,
+    createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : new Date().toISOString(),
+  }));
+  return {
+    jobId: candidate.id,
+    requestId: candidate.ideProvisioningRequestId,
+    reportId: candidate.reportId,
+    ticketKey: formatBugReportKey(candidate.report.id, candidate.report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG'),
+    title: clean(candidate.report.title, 240),
+    branchName: candidate.branchName,
+    sourceVersion: candidate.sourceVersion,
+    planVersion: candidate.planVersion,
+    ...(modelTier ? { modelTier } : {}),
+    ...(recentComments.length > 0 ? { recentComments } : {}),
+  };
+}
 
 export class InboxImplementationService {
   /**
@@ -955,12 +1074,9 @@ export class InboxImplementationService {
     fastify: FastifyInstance,
     provisionerId: unknown
   ): Promise<InboxIdeTaskProvisioningRequest | null> {
-    const rawProvisionerId = safeWorkerId(provisionerId);
-    const callerNode = classifyAgNodeFromProvisionerId(rawProvisionerId);
+    const callerNode = classifyAgNodeFromProvisionerId(safeWorkerId(provisionerId));
     const now = new Date();
-
-    const activeNodeCount = await InboxWorkerStatusService.countNodeActiveCodingSessions(fastify, callerNode);
-    if (activeNodeCount >= MAX_CODING_SLOTS_PER_NODE) {
+    if ((await InboxWorkerStatusService.countNodeActiveCodingSessions(fastify, callerNode)) >= MAX_CODING_SLOTS_PER_NODE) {
       return null;
     }
 
@@ -970,92 +1086,25 @@ export class InboxImplementationService {
     } else {
       const winOnline = await InboxWorkerStatusService.isNodeOnline(fastify, 'AG_WIN', now);
       const winCount = await InboxWorkerStatusService.countNodeActiveCodingSessions(fastify, 'AG_WIN');
-      if (winOnline && winCount < MAX_CODING_SLOTS_PER_NODE) {
-        eligibleOwners = ['AG_MAC'];
-      } else {
-        eligibleOwners = winOnline ? ['AG_MAC', 'AUTO'] : ['AG_MAC', 'AUTO', 'AG'];
-      }
+      eligibleOwners =
+        winOnline && winCount < MAX_CODING_SLOTS_PER_NODE
+          ? ['AG_MAC']
+          : winOnline
+            ? ['AG_MAC', 'AUTO']
+            : ['AG_MAC', 'AUTO', 'AG'];
     }
 
-    const candidate = await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
-      where: {
-        executionOwner: { in: eligibleOwners },
-        status: 'PENDING',
-        ideTaskId: null,
-        ideHandoffRevokedAt: null,
-        ideProvisioningRequestId: { not: null },
-        OR: buildProvisioningClaimableFilter(now),
-      },
-      include: {
-        report: {
-          select: {
-            id: true,
-            requestType: true,
-            title: true,
-            comments: {
-              select: {
-                id: true,
-                body: true,
-                authorType: true,
-                createdAt: true,
-                author: { select: { displayName: true } },
-              },
-              orderBy: { createdAt: 'desc' },
-              take: 8,
-            },
-          },
-        },
-      },
-      orderBy: PROVISIONING_CLAIM_ORDER_BY,
-    });
-    if (!candidate?.ideProvisioningRequestId) return null;
-    const modelTier = extractModelTierFromLabel(candidate.progressLabel);
     const nodeLabel = callerNode === 'AG_WIN' ? 'Win AG' : 'Mac AG';
-    const leaseToken = randomUUID();
-    const claimed = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
-      where: {
-        id: candidate.id,
-        status: 'PENDING',
-        ideTaskId: null,
-        ideHandoffRevokedAt: null,
-        ideProvisioningRequestId: candidate.ideProvisioningRequestId,
-        OR: buildProvisioningClaimableFilter(now),
-      },
-      data: {
+    return claimPendingProvisioningCandidate(fastify, eligibleOwners, now, (candidate) => {
+      const modelTier = extractModelTierFromLabel(candidate.progressLabel);
+      return {
         executionOwner: callerNode,
-        ideProvisioningState: 'LEASED',
-        ideProvisioningLeaseToken: leaseToken,
-        ideProvisioningLeaseExpiresAt: new Date(now.getTime() + IDE_PROVISIONING_LEASE_MS),
-        ideProvisioningAttemptCount: { increment: 1 },
-        ideProvisioningFailureCode: null,
-        executionPhase: 'IDE_PROVISIONING_LEASED',
+        modelTier,
         progressLabel: modelTier
           ? `${nodeLabel} đang tạo handoff cục bộ. [model:${modelTier}]`
           : `${nodeLabel} đang tạo handoff cục bộ.`,
-      },
+      };
     });
-    if (!claimed.count) return null;
-    const recentComments = (candidate.report.comments || []).map((c) => ({
-      id: c.id,
-      authorName: c.author?.displayName || (c.authorType === 'AGENT' ? 'Antigravity' : c.authorType),
-      content: c.body,
-      createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : new Date().toISOString(),
-    }));
-    return {
-      jobId: candidate.id,
-      requestId: candidate.ideProvisioningRequestId,
-      reportId: candidate.reportId,
-      ticketKey: formatBugReportKey(
-        candidate.report.id,
-        candidate.report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG'
-      ),
-      title: clean(candidate.report.title, 240),
-      branchName: candidate.branchName,
-      sourceVersion: candidate.sourceVersion,
-      planVersion: candidate.planVersion,
-      ...(modelTier ? { modelTier } : {}),
-      ...(recentComments.length > 0 ? { recentComments } : {}),
-    };
   }
 
   static async claimIdeTaskProvisioning(
@@ -1063,81 +1112,10 @@ export class InboxImplementationService {
     provisionerId: unknown
   ): Promise<InboxIdeTaskProvisioningRequest | null> {
     safeWorkerId(provisionerId);
-    const now = new Date();
-    const candidate = await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
-      where: {
-        executionOwner: { in: ['AG', 'IDE', 'AUTO'] },
-        status: 'PENDING',
-        ideTaskId: null,
-        ideHandoffRevokedAt: null,
-        ideProvisioningRequestId: { not: null },
-        OR: buildProvisioningClaimableFilter(now),
-      },
-      include: {
-        report: {
-          select: {
-            id: true,
-            requestType: true,
-            title: true,
-            comments: {
-              select: {
-                id: true,
-                body: true,
-                authorType: true,
-                createdAt: true,
-                author: { select: { displayName: true } },
-              },
-              orderBy: { createdAt: 'desc' },
-              take: 8,
-            },
-          },
-        },
-      },
-      orderBy: PROVISIONING_CLAIM_ORDER_BY,
-    });
-    if (!candidate?.ideProvisioningRequestId) return null;
-    const leaseToken = randomUUID();
-    const claimed = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
-      where: {
-        id: candidate.id,
-        status: 'PENDING',
-        ideTaskId: null,
-        ideHandoffRevokedAt: null,
-        ideProvisioningRequestId: candidate.ideProvisioningRequestId,
-        OR: buildProvisioningClaimableFilter(now),
-      },
-      data: {
-        executionOwner: 'IDE',
-        ideProvisioningState: 'LEASED',
-        ideProvisioningLeaseToken: leaseToken,
-        ideProvisioningLeaseExpiresAt: new Date(now.getTime() + IDE_PROVISIONING_LEASE_MS),
-        ideProvisioningAttemptCount: { increment: 1 },
-        ideProvisioningFailureCode: null,
-        executionPhase: 'IDE_PROVISIONING_LEASED',
-        progressLabel: 'Codex IDE đang tạo handoff cục bộ.',
-      },
-    });
-    if (!claimed.count) return null;
-    const recentComments = (candidate.report.comments || []).map((c) => ({
-      id: c.id,
-      authorName: c.author?.displayName || (c.authorType === 'AGENT' ? 'Antigravity' : c.authorType),
-      content: c.body,
-      createdAt: c.createdAt ? new Date(c.createdAt).toISOString() : new Date().toISOString(),
+    return claimPendingProvisioningCandidate(fastify, ['AG', 'IDE', 'AUTO'], new Date(), () => ({
+      executionOwner: 'IDE',
+      progressLabel: 'Codex IDE đang tạo handoff cục bộ.',
     }));
-    return {
-      jobId: candidate.id,
-      requestId: candidate.ideProvisioningRequestId,
-      reportId: candidate.reportId,
-      ticketKey: formatBugReportKey(
-        candidate.report.id,
-        candidate.report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG'
-      ),
-      title: clean(candidate.report.title, 240),
-      branchName: candidate.branchName,
-      sourceVersion: candidate.sourceVersion,
-      planVersion: candidate.planVersion,
-      ...(recentComments.length > 0 ? { recentComments } : {}),
-    };
   }
 
   static async deferIdeTaskProvisioning(

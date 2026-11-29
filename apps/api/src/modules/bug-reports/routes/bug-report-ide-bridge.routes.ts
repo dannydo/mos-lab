@@ -74,15 +74,26 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
           status: 'AWAITING_DEPLOY_REVIEW',
           executionPhase: 'DEPLOY_APPROVED',
           commitSha: { not: null },
+          report: { status: { notIn: ['CLOSED', 'FIXED', 'REJECTED', 'DUPLICATE'] } },
         },
         include: {
-          report: { select: { id: true, requestType: true, title: true } },
+          report: { select: { id: true, requestType: true, title: true, status: true, implementationActiveJobId: true } },
         },
         orderBy: { updatedAt: 'asc' },
         take: 5,
       });
       let job: (typeof jobs)[number] | null = null;
       for (const candidate of jobs) {
+        const reportStatus = String(candidate.report?.status || '');
+        if (['CLOSED', 'FIXED', 'REJECTED', 'DUPLICATE'].includes(reportStatus)) {
+          continue;
+        }
+        if (
+          candidate.report?.implementationActiveJobId !== undefined &&
+          candidate.report.implementationActiveJobId !== candidate.id
+        ) {
+          continue;
+        }
         const ownerNode: 'AG_WIN' | 'AG_MAC' = candidate.executionOwner === 'AG_WIN' ? 'AG_WIN' : 'AG_MAC';
         if (ownerNode === callerNode || !(await InboxWorkerStatusService.isNodeOnline(fastify, ownerNode))) {
           job = candidate;
