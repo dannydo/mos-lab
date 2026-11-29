@@ -205,7 +205,10 @@ export function maintainSharedPoolThrottled(fastify: FastifyInstance, campaignId
  * Background maintenance worker: periodically releases expired claims across all active shared pool campaigns.
  */
 export function startMaintenanceWorker(fastify: FastifyInstance): void {
+  let running = false;
   const runMaintenance = async () => {
+    if (running) return;
+    running = true;
     try {
       const campaigns = await fastify.prisma.crm.crmCustomCampaign.findMany({
         where: { operationMode: 'SHARED_POOL', deletedAt: null, status: 'ACTIVE' },
@@ -214,12 +217,19 @@ export function startMaintenanceWorker(fastify: FastifyInstance): void {
       for (const camp of campaigns) {
         await maintainSharedPool(fastify, camp.id);
       }
-    } catch (err: any) {
+    } catch (err: unknown) {
       fastify.log.warn({ err }, 'Shared pool background maintenance error');
+    } finally {
+      running = false;
     }
   };
-  const initialTimer = setTimeout(runMaintenance, 5_000);
+  const initialTimer = setTimeout(() => void runMaintenance(), 5_000);
   initialTimer.unref();
-  const intervalTimer = setInterval(runMaintenance, 10_000);
+  const intervalTimer = setInterval(() => void runMaintenance(), 15_000);
   intervalTimer.unref();
+
+  fastify.addHook('onClose', async () => {
+    clearTimeout(initialTimer);
+    clearInterval(intervalTimer);
+  });
 }

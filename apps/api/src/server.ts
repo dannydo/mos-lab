@@ -1,6 +1,7 @@
 process.env.TZ = 'Asia/Ho_Chi_Minh';
 
 import Fastify from 'fastify';
+import zlib from 'node:zlib';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
 import swagger from '@fastify/swagger';
@@ -61,13 +62,7 @@ import { wingsGardenRoutes } from './modules/wings-garden/routes.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
 import { closeInventoryPool } from './modules/inventory/services/inventory-db.js';
 import { startInventoryCronScheduler } from './modules/inventory/services/inventory-jobs-runner.service.js';
-import { startBugReportCleanup } from './modules/bug-reports/bug-report.service.js';
-import { RequestClassificationService } from './modules/bug-reports/request-classification.service.js';
-import { RequestConversationService } from './modules/bug-reports/request-conversation.service.js';
-import { startRequestClassifierWorkerHealthMonitor } from './modules/bug-reports/request-classifier-worker-health.service.js';
-import { startPancakeAcademySync } from './modules/academy-sales/pancake-sync.service.js';
-import { startRecordingAnalyzer } from './modules/omicall/analyzer.js';
-import { startProjectionWorker } from './modules/projections/projection-worker.service.js';
+import { registerStandaloneBackgroundWorkers } from './workers/register-background-workers.js';
 
 import { CampaignPromotionSyncService } from './modules/campaigns/campaign-promotion-sync.service.js';
 import { CampaignService } from './modules/campaigns/campaign.service.js';
@@ -83,8 +78,13 @@ assertSafeDevConfiguration();
   return Number(this);
 };
 
+const isProductionRuntime = process.env.NODE_ENV === 'production';
+
 const server = Fastify({
-  logger: true,
+  logger: {
+    level: process.env.LOG_LEVEL || (isProductionRuntime ? 'warn' : 'info'),
+  },
+  disableRequestLogging: isProductionRuntime,
   bodyLimit: 64 * 1024 * 1024, // 64MB payload limit matching Nginx client_max_body_size
 });
 
@@ -142,34 +142,41 @@ const start = async () => {
       secret: process.env.JWT_SECRET || 'super_secret_mos_lab_jwt_key_development_only',
     });
 
-    // Register Swagger Documentation
-    await server.register(swagger, {
-      openapi: {
-        info: {
-          title: 'mos-lab CRM API',
-          description: 'Fastify Backend API for mos-lab CRM & KPI Gamification Platform',
-          version: '1.0.0',
-        },
-        components: {
-          securitySchemes: {
-            bearerAuth: {
-              type: 'http',
-              scheme: 'bearer',
-              bearerFormat: 'JWT',
+    // Register Swagger Documentation only outside production unless explicitly enabled
+    if (!isProductionRuntime || process.env.ENABLE_SWAGGER === 'true') {
+      await server.register(swagger, {
+        openapi: {
+          info: {
+            title: 'mos-lab CRM API',
+            description: 'Fastify Backend API for mos-lab CRM & KPI Gamification Platform',
+            version: '1.0.0',
+          },
+          components: {
+            securitySchemes: {
+              bearerAuth: {
+                type: 'http',
+                scheme: 'bearer',
+                bearerFormat: 'JWT',
+              },
             },
           },
         },
-      },
-    });
+      });
 
-    await server.register(swaggerUi, {
-      routePrefix: '/documentation',
-    });
+      await server.register(swaggerUi, {
+        routePrefix: '/documentation',
+      });
+    }
 
-    // Register Compression (Gzip / Brotli)
+    // Register Compression (Gzip / Brotli quality 4 avoids event-loop stalls on large JSON)
     await server.register(compress, {
       threshold: 1024, // Only compress responses larger than 1KB
       global: true,
+      brotliOptions: {
+        params: {
+          [zlib.constants.BROTLI_PARAM_QUALITY]: 4,
+        },
+      },
     });
 
     // Register In-Memory Cache Plugin
@@ -397,44 +404,19 @@ const start = async () => {
     if (isSafeDev()) {
       server.log.info('Safe Dev enabled: background jobs and external synchronization are disabled.');
     } else {
-      startPancakeAcademySync(server);
+      if (process.env.ENABLE_BACKGROUND_WORKERS !== 'false') {
+        registerStandaloneBackgroundWorkers(server);
+      } else {
+        server.log.info('Standalone background workers disabled in API process (ENABLE_BACKGROUND_WORKERS=false).');
+      }
 
-      // Start background analyzer polling for AI laugh detection
-      startRecordingAnalyzer(server);
-      startProjectionWorker(server);
-      startBugReportCleanup(server);
-      startRequestClassifierWorkerHealthMonitor(server);
-      const cleanupExperienceJournal = () =>
-        ExperienceJournalService.cleanupExpired(server).catch((error) =>
-          server.log.warn({ error }, 'Experience Journal retention cleanup failed')
-        );
-      const experienceJournalCleanupInitial = setTimeout(cleanupExperienceJournal, 60_000);
-      experienceJournalCleanupInitial.unref();
-      const experienceJournalCleanupInterval = setInterval(cleanupExperienceJournal, 24 * 60 * 60 * 1000);
-      experienceJournalCleanupInterval.unref();
-      const cleanupClassifications = () =>
-        RequestClassificationService.cleanupExpired(server).catch((error) =>
-          server.log.warn({ error }, 'Request classification cleanup failed')
-        );
-      const classificationCleanupInitial = setTimeout(cleanupClassifications, 45_000);
-      classificationCleanupInitial.unref();
-      const classificationCleanupInterval = setInterval(cleanupClassifications, 10 * 60 * 1000);
-      classificationCleanupInterval.unref();
-      const cleanupConversations = () =>
-        RequestConversationService.cleanupExpired(server).catch((error) =>
-          server.log.warn({ error }, 'Request conversation retention cleanup failed')
-        );
-      const conversationCleanupInitial = setTimeout(cleanupConversations, 50_000);
-      conversationCleanupInitial.unref();
-      const conversationCleanupInterval = setInterval(cleanupConversations, 10 * 60 * 1000);
-      conversationCleanupInterval.unref();
+      if (process.env.RUN_CAMPAIGN_PROMO_BACKFILL === 'true') {
+        CampaignPromotionSyncService.backfillExistingPromotions(server).catch((err) => {
+          server.log.warn('Backfill campaign promotions error:', err);
+        });
+      }
 
-      // Run backfill migration for existing CRM promotions to sync to legacy DB
-      CampaignPromotionSyncService.backfillExistingPromotions(server).catch((err) => {
-        server.log.warn('Backfill campaign promotions error:', err);
-      });
-
-      // Start shared pool claim TTL and maintenance worker
+      // Schedulers that publish to in-process SSE brokers or in-memory chat state stay in the API process.
       CampaignService.startMaintenanceWorker(server);
       startInventoryCronScheduler(server);
       startCashFloatScheduler(server);

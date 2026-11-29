@@ -243,4 +243,8 @@ export function startBugReportCleanup(fastify: FastifyInstance) {
   initial.unref();
   const interval = setInterval(run, 24 * 60 * 60 * 1000);
   interval.unref();
+  fastify.addHook('onClose', async () => {
+    clearTimeout(initial);
+    clearInterval(interval);
+  });
 }
