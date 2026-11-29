@@ -248,7 +248,7 @@ export const MosChatMobileComposer: React.FC<MosChatMobileComposerProps> = ({
         transition: 'transform 0.15s ease-out',
         paddingBottom: isKeyboardOpen ? '6px' : 'max(env(safe-area-inset-bottom, 6px), 6px)',
       }}
-      className="sticky bottom-0 z-30 bg-[var(--mos-surface)]/95 backdrop-blur-xl border-t border-[var(--mos-surface-border)] px-2.5 pt-1.5 shadow-sm"
+      className="sticky bottom-0 z-30 bg-[var(--mos-surface)]/96 backdrop-blur-sm border-t border-[var(--mos-surface-border)] px-2.5 pt-1.5 shadow-sm"
     >
       {/* Autocomplete when typing @mention */}
       <MosChatMobileMentionAutocomplete

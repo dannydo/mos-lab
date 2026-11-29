@@ -4,7 +4,7 @@ import { useState, useEffect, useCallback, useRef, MutableRefObject, Dispatch, S
 import { canSwitchIosBranch, type ActorCashFloatSummaryDto, type IosBookingListResponse } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { BookingItem, INITIAL_BOOKINGS } from './mockData';
-import { mergeServerBookingsWithLocalState } from './iosBookingMerge';
+import { buildBookingsResponseSignature, mergeServerBookingsWithLocalState } from './iosBookingMerge';
 import {
   enqueueOfflineAction,
   saveLocalProgressSnapshot,
@@ -86,6 +86,7 @@ export function useIosBookingsSync({
   const [lastRefreshedAt, setLastRefreshedAt] = useState<string | null>(null);
   const [isLiveDb, setIsLiveDb] = useState<boolean>(false);
   const isRefreshInFlightRef = useRef<boolean>(false);
+  const lastPollSignatureRef = useRef<string | null>(null);
 
   const getDateStrForOffset = useCallback((offset: number) => {
     const d = new Date();
@@ -355,6 +356,13 @@ export function useIosBookingsSync({
         }
 
         if (data?.success && Array.isArray(data.bookings)) {
+          const nextSignature = buildBookingsResponseSignature(data);
+          if (options?.isPolling && nextSignature === lastPollSignatureRef.current) {
+            setIsLiveDb((prev) => (prev ? prev : true));
+            return;
+          }
+          lastPollSignatureRef.current = nextSignature;
+
           if (!isAdmin && data.storeId && Number(data.storeId) > 0) {
             setServerAssignedStoreId?.(Number(data.storeId));
           }
@@ -511,19 +519,23 @@ export function useIosBookingsSync({
     void refreshDb();
   }, [bookingSegment, scopeMode, role, enabled, refreshDb]);
 
-  // Tự động đồng bộ tức thì xuyên thiết bị (Cross-device Real-time Sync)
+  // Tự động đồng bộ tức thì xuyên thiết bị (Cross-device Real-time Sync) với chu kỳ thích ứng
   useEffect(() => {
     if (!enabled || typeof window === 'undefined') return;
+
+    const isLiveQueueView =
+      selectedDateOffset === 0 && (bookingSegment === 'INCOMING' || bookingSegment === 'SERVICING');
+    const pollIntervalMs = isLiveQueueView ? 5000 : 15000;
 
     const interval = setInterval(() => {
       if (document.visibilityState === 'visible') {
         void refreshDb({ isPolling: true });
       }
-    }, 5000);
+    }, pollIntervalMs);
 
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        void refreshDb();
+        void refreshDb({ isPolling: true });
       }
     };
 
@@ -533,7 +545,7 @@ export function useIosBookingsSync({
       clearInterval(interval);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
-  }, [enabled, refreshDb]);
+  }, [bookingSegment, enabled, refreshDb, selectedDateOffset]);
 
   // Tự động đồng bộ các action offline khi có mạng hoặc định kỳ mỗi 20 giây
   useEffect(() => {

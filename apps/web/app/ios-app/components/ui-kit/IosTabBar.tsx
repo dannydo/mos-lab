@@ -55,7 +55,7 @@ export function IosTabBar({
 
   return (
     <div
-      className="w-full backdrop-blur-xl border-t pt-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] select-none z-40 relative shadow-2xl flex-shrink-0 transition-colors"
+      className="w-full border-t pt-1.5 pb-[calc(env(safe-area-inset-bottom,0px)+8px)] select-none z-40 relative shadow-2xl flex-shrink-0 transition-colors"
       style={{
         backgroundColor: 'var(--mos-surface)',
         borderColor: 'var(--mos-surface-border)',

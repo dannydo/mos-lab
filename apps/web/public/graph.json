@@ -41555,6 +41555,18 @@
       }
     },
     {
+      "id": "uicomp:MosChatMobilePortalShell",
+      "type": "UIComponent",
+      "label": "<MosChatMobilePortalShell />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatMobilePortalShell.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatMobilePortalShell",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosChatModals",
       "type": "UIComponent",
       "label": "<MosChatModals />",
@@ -60588,8 +60600,8 @@
       "filePath": "apps/web/app/chat/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5796,
-        "lineCount": 171,
+        "sizeBytes": 5908,
+        "lineCount": 173,
         "ext": ".tsx"
       }
     },
@@ -62304,8 +62316,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 259,
-        "lineCount": 9,
+        "sizeBytes": 289,
+        "lineCount": 10,
         "ext": ".tsx"
       }
     },
@@ -66399,8 +66411,8 @@
       "filePath": "apps/web/app/dashboard/cc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22063,
-        "lineCount": 611,
+        "sizeBytes": 22124,
+        "lineCount": 612,
         "ext": ".tsx"
       }
     },
@@ -68141,8 +68153,8 @@
       "filePath": "apps/web/app/dashboard/cv/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13593,
-        "lineCount": 378,
+        "sizeBytes": 13654,
+        "lineCount": 379,
         "ext": ".tsx"
       }
     },
@@ -68440,8 +68452,8 @@
       "filePath": "apps/web/app/dashboard/fal/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4390,
-        "lineCount": 145,
+        "sizeBytes": 4410,
+        "lineCount": 146,
         "ext": ".tsx"
       }
     },
@@ -70013,8 +70025,8 @@
       "filePath": "apps/web/app/dashboard/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14527,
-        "lineCount": 355,
+        "sizeBytes": 14590,
+        "lineCount": 356,
         "ext": ".tsx"
       }
     },
@@ -73133,7 +73145,7 @@
       "filePath": "apps/web/app/dashboard/qa-shop/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12556,
+        "sizeBytes": 12582,
         "lineCount": 316,
         "ext": ".tsx"
       }
@@ -74641,8 +74653,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-today-tv-monitor-card/TvMonitorHeaderBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9914,
-        "lineCount": 244,
+        "sizeBytes": 9950,
+        "lineCount": 245,
         "ext": ".tsx"
       }
     },
@@ -74862,8 +74874,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-tv-monitor-fullscreen/TvFullscreenTopBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17996,
-        "lineCount": 457,
+        "sizeBytes": 18032,
+        "lineCount": 458,
         "ext": ".tsx"
       }
     },
@@ -75096,8 +75108,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14453,
-        "lineCount": 357,
+        "sizeBytes": 14485,
+        "lineCount": 358,
         "ext": ".tsx"
       }
     },
@@ -76188,8 +76200,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen01IncomingBookings.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25680,
-        "lineCount": 607,
+        "sizeBytes": 25709,
+        "lineCount": 606,
         "ext": ".tsx"
       }
     },
@@ -77501,8 +77513,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/IncomingBookingCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17017,
-        "lineCount": 411,
+        "sizeBytes": 16885,
+        "lineCount": 405,
         "ext": ".tsx"
       }
     },
@@ -77572,6 +77584,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/screens/incoming/card/ArrivalCountdown.tsx",
+      "type": "File",
+      "label": "ArrivalCountdown.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/incoming/card/ArrivalCountdown.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2955,
+        "lineCount": 90,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/screens/incoming/card/IncomingCardAvatarCluster.tsx",
       "type": "File",
       "label": "IncomingCardAvatarCluster.tsx",
@@ -77579,8 +77604,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/card/IncomingCardAvatarCluster.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5181,
-        "lineCount": 133,
+        "sizeBytes": 5558,
+        "lineCount": 147,
         "ext": ".tsx"
       }
     },
@@ -77592,8 +77617,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/card/IncomingCardRightColumn.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11382,
-        "lineCount": 257,
+        "sizeBytes": 10335,
+        "lineCount": 232,
         "ext": ".tsx"
       }
     },
@@ -78463,7 +78488,7 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/IosTabBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13673,
+        "sizeBytes": 13656,
         "lineCount": 339,
         "ext": ".tsx"
       }
@@ -78840,8 +78865,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBookingMerge.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16901,
-        "lineCount": 387,
+        "sizeBytes": 17664,
+        "lineCount": 408,
         "ext": ".ts"
       }
     },
@@ -78905,8 +78930,8 @@
       "filePath": "apps/web/app/ios-app/state/offlineSync.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17426,
-        "lineCount": 505,
+        "sizeBytes": 19134,
+        "lineCount": 557,
         "ext": ".ts"
       }
     },
@@ -79035,8 +79060,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosBookingsSync.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23220,
-        "lineCount": 623,
+        "sizeBytes": 23896,
+        "lineCount": 635,
         "ext": ".ts"
       }
     },
@@ -80543,8 +80568,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14086,
-        "lineCount": 419,
+        "sizeBytes": 14076,
+        "lineCount": 417,
         "ext": ".ts"
       }
     },
@@ -108335,6 +108360,20 @@
     {
       "id": "edge:uicomp:MosChatMessageThreadAndReactions:token:color:primary",
       "source": "uicomp:MosChatMessageThreadAndReactions",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatMobilePortalShell:ws:apps/web",
+      "source": "uicomp:MosChatMobilePortalShell",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatMobilePortalShell:token:color:primary",
+      "source": "uicomp:MosChatMobilePortalShell",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -141843,8 +141882,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6451,
-    "totalEdges": 8403,
+    "totalNodes": 6453,
+    "totalEdges": 8405,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -141852,14 +141891,14 @@
       "Component": 88,
       "SharedType": 1714,
       "DesignToken": 12,
-      "UIComponent": 841,
-      "File": 2776
+      "UIComponent": 842,
+      "File": 2777
     },
     "edgeTypeCounts": {
       "EXPORTS": 1912,
       "HANDLES_ROUTE": 831,
-      "RENDERS": 929,
-      "USES_TOKEN": 843,
+      "RENDERS": 930,
+      "USES_TOKEN": 844,
       "IMPORTS": 1715,
       "QUERIES_MODEL": 640,
       "API_CALL": 1533

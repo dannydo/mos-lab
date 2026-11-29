@@ -264,8 +264,52 @@ export function removeOfflineAction(id: string) {
 const progressMemoryCache = new Map<number, any>();
 const simProgressMemoryCache = new Map<number, any>();
 
+const persistedIdsIndex = {
+  live: null as Set<number> | null,
+  liveLsLen: -1,
+  sim: null as Set<number> | null,
+  simLsLen: -1,
+};
+
 function getProgressMemoryCache(simOverride?: boolean): Map<number, any> {
   return (simOverride ?? simulationNamespaceEnabled) ? simProgressMemoryCache : progressMemoryCache;
+}
+
+function syncPersistedIdsLen(simOverride?: boolean): void {
+  if (typeof window === 'undefined') return;
+  const isSim = simOverride ?? simulationNamespaceEnabled;
+  if (isSim) persistedIdsIndex.simLsLen = window.localStorage.length;
+  else persistedIdsIndex.liveLsLen = window.localStorage.length;
+}
+
+function getPersistedBookingIdsSet(simOverride?: boolean): Set<number> {
+  const isSim = simOverride ?? simulationNamespaceEnabled;
+  const prefix = getProgressPrefix(isSim);
+  const lsLen = window.localStorage.length;
+  const existing = isSim ? persistedIdsIndex.sim : persistedIdsIndex.live;
+  const existingLen = isSim ? persistedIdsIndex.simLsLen : persistedIdsIndex.liveLsLen;
+
+  if (existing && existingLen === lsLen) {
+    return existing;
+  }
+
+  const rebuilt = new Set<number>();
+  for (let i = 0; i < lsLen; i++) {
+    const key = window.localStorage.key(i);
+    if (key && key.startsWith(prefix)) {
+      const id = Number(key.slice(prefix.length));
+      if (Number.isFinite(id) && id > 0) rebuilt.add(id);
+    }
+  }
+
+  if (isSim) {
+    persistedIdsIndex.sim = rebuilt;
+    persistedIdsIndex.simLsLen = lsLen;
+  } else {
+    persistedIdsIndex.live = rebuilt;
+    persistedIdsIndex.liveLsLen = lsLen;
+  }
+  return rebuilt;
 }
 
 /**
@@ -286,6 +330,7 @@ export function saveLocalProgressSnapshot(bookingId: number, progress: any) {
 
     // 1. Luôn cập nhật bộ nhớ RAM ngay tức thì
     cacheMap.set(bookingId, merged);
+    getPersistedBookingIdsSet().add(Number(bookingId));
 
     // 2. Lưu vào IndexedDB (dung lượng gigabytes, lưu trữ an toàn ảnh base64 mà không sợ tràn quota)
     void saveToIndexedDb(`${prefix}${bookingId}`, merged);
@@ -293,6 +338,7 @@ export function saveLocalProgressSnapshot(bookingId: number, progress: any) {
     // 3. Lưu phòng vệ vào localStorage (có cơ chế dọn dẹp chống QuotaExceededError)
     try {
       window.localStorage.setItem(`${prefix}${bookingId}`, JSON.stringify(merged));
+      syncPersistedIdsLen();
     } catch (lsErr) {
       console.warn('[OfflineSync] LocalStorage quota exceeded, pruning old keys and retrying:', lsErr);
       try {
@@ -389,6 +435,10 @@ export function getLocalProgressSnapshot(bookingId: number) {
   // Ưu tiên đọc từ RAM cache trước
   const inMem = cacheMap.get(bookingId);
   if (inMem) return sanitizeProgressSnapshot(inMem);
+  // Skip expensive synchronous localStorage.getItem for booking IDs with no local snapshot
+  if (!getPersistedBookingIdsSet().has(Number(bookingId))) {
+    return null;
+  }
   try {
     const raw = window.localStorage.getItem(`${prefix}${bookingId}`);
     if (raw) {
@@ -441,7 +491,9 @@ export function clearLocalProgressSnapshot(bookingId: number) {
     const cacheMap = getProgressMemoryCache();
     const prefix = getProgressPrefix();
     cacheMap.delete(idNum);
+    getPersistedBookingIdsSet().delete(idNum);
     window.localStorage.removeItem(`${prefix}${idNum}`);
+    syncPersistedIdsLen();
     void saveToIndexedDb(`${prefix}${idNum}`, null);
     const activeId = getActiveServicingBookingId();
     if (activeId && Number(activeId) === idNum) {

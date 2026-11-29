@@ -1,0 +1,105 @@
+/* Mobile Message Double-Tap Heart Burst Animation */
+@keyframes heartBurst {
+  0% {
+    transform: scale(0.25);
+    opacity: 0;
+  }
+  35% {
+    transform: scale(1.35);
+    opacity: 1;
+  }
+  65% {
+    transform: scale(1);
+    opacity: 1;
+  }
+  100% {
+    transform: scale(1.4) translateY(-14px);
+    opacity: 0;
+  }
+}
+
+.animate-heart-burst {
+  animation: heartBurst 0.82s cubic-bezier(0.175, 0.885, 0.32, 1.275) forwards;
+}
+
+/* Light-Theme Contrast Normalization inside mOS Chat Portal & Modals */
+.light-theme .mos-chat-theme-scope .text-slate-100,
+.light-theme .mos-chat-theme-scope .text-slate-200,
+.light-theme .mos-chat-theme-scope .text-white\/90 {
+  color: var(--mos-text) !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-slate-300 {
+  color: color-mix(in srgb, var(--mos-text) 82%, var(--mos-text-muted)) !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-slate-400 {
+  color: var(--mos-text-muted) !important;
+}
+
+.light-theme .mos-chat-theme-scope .border-white\/5,
+.light-theme .mos-chat-theme-scope .border-white\/10,
+.light-theme .mos-chat-theme-scope .border-white\/15 {
+  border-color: var(--mos-surface-border) !important;
+}
+
+.light-theme .mos-chat-theme-scope .bg-black\/20 {
+  background-color: var(--mos-surface-muted) !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-amber-300,
+.light-theme .mos-chat-theme-scope .text-amber-400 {
+  color: #b45309 !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-purple-300,
+.light-theme .mos-chat-theme-scope .text-purple-400 {
+  color: #6d28d9 !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-emerald-300,
+.light-theme .mos-chat-theme-scope .text-emerald-400 {
+  color: #047857 !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-sky-300,
+.light-theme .mos-chat-theme-scope .text-sky-400 {
+  color: #0369a1 !important;
+}
+
+.light-theme .mos-chat-theme-scope .text-rose-300,
+.light-theme .mos-chat-theme-scope .text-rose-400 {
+  color: #be123c !important;
+}
+
+/* ==========================================================================
+   mOS Chat — Quote Flash Highlight Animation
+   Triggered via JS: el.classList.add('mos-chat-quote-flash')
+   ========================================================================== */
+@keyframes mosChatQuoteFlash {
+  0% {
+    background-color: rgba(251, 191, 36, 0);
+  }
+  20% {
+    background-color: rgba(251, 191, 36, 0.4);
+  }
+  60% {
+    background-color: rgba(251, 191, 36, 0.28);
+  }
+  100% {
+    background-color: rgba(251, 191, 36, 0);
+  }
+}
+
+.mos-chat-quote-flash {
+  animation: mosChatQuoteFlash 0.9s ease-out forwards;
+  border-radius: 8px;
+}
+
+/* Blockquote line-clamp override — ensures 2-line truncation renders correctly */
+.mos-chat-blockquote-truncated {
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}

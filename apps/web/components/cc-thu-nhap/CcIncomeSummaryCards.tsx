@@ -1,5 +1,6 @@
 'use client';
 
+import './cc-and-diamond.css';
 import React from 'react';
 import { Row, Col, Card, Statistic, theme } from 'antd';
 import {

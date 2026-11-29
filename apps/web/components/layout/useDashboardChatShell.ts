@@ -181,10 +181,12 @@ export function useDashboardChatShell(userRole?: string) {
 
   // Ultra-lightweight unread summary polling + BroadcastChannel 0ms sync
   useEffect(() => {
-    let timer: NodeJS.Timeout;
+    let timer: NodeJS.Timeout | undefined;
     let channel: BroadcastChannel | null = null;
+    const isHidden = () => typeof document !== 'undefined' && document.hidden;
 
     const fetchUnread = async () => {
+      if (isHidden() || isMosChatOpen) return;
       try {
         const res = await apiClient.chat.getUnreadSummary({ isPolling: true });
         if (res) {
@@ -197,16 +199,18 @@ export function useDashboardChatShell(userRole?: string) {
       }
     };
 
-    fetchUnread();
-
     const scheduleNext = () => {
-      const delay = typeof document !== 'undefined' && document.hidden ? 60_000 : 35_000;
+      if (isHidden() || isMosChatOpen) return;
       timer = setTimeout(() => {
-        fetchUnread();
+        void fetchUnread();
         scheduleNext();
-      }, delay);
+      }, 35_000);
     };
-    scheduleNext();
+
+    if (!isHidden() && !isMosChatOpen) {
+      void fetchUnread();
+      scheduleNext();
+    }
 
     if (typeof window !== 'undefined' && typeof BroadcastChannel !== 'undefined') {
       channel = new BroadcastChannel('mos_chat_sync');
@@ -223,18 +227,26 @@ export function useDashboardChatShell(userRole?: string) {
     }
 
     const handleVisibility = () => {
-      if (typeof document !== 'undefined' && !document.hidden) {
-        fetchUnread();
+      if (isHidden()) {
+        if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+      } else if (!isMosChatOpen) {
+        void fetchUnread();
+        if (!timer) {
+          scheduleNext();
+        }
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       channel?.close();
       document.removeEventListener('visibilitychange', handleVisibility);
     };
-  }, []);
+  }, [isMosChatOpen]);
 
   return {
     mosChatUnreadCount,

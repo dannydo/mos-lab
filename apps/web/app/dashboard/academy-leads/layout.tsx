@@ -1,5 +1,6 @@
 'use client';
 
+import './academy-leads.css';
 import React from 'react';
 import AcademyAccessGate from './components/AcademyAccessGate';
 

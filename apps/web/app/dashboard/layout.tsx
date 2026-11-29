@@ -2,6 +2,7 @@
 
 import '../suppress-warnings';
 import '../../components/layout/dashboard-shell.css';
+import '../../components/layout/dashboard-antd-overrides.css';
 import React, { useEffect, useState } from 'react';
 import { Layout, theme } from 'antd';
 import dynamic from 'next/dynamic';

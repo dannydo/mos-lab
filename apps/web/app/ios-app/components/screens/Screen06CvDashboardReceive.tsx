@@ -229,7 +229,7 @@ export function Screen06CvDashboardReceive({
   return (
     <div className="flex-1 flex flex-col bg-[var(--background)] text-[var(--mos-text)] overflow-hidden select-none font-sans">
       {/* 1. Sleek Native iOS Navigation Bar (Replaces bulky avatar & NOW header) */}
-      <div className="h-12 px-3.5 bg-[var(--mos-surface)]/95 backdrop-blur-xl border-b border-[var(--mos-surface-border)] flex items-center justify-between z-20 sticky top-0 flex-shrink-0">
+      <div className="h-12 px-3.5 bg-[var(--mos-surface)]/95 backdrop-blur-sm border-b border-[var(--mos-surface-border)] flex items-center justify-between z-20 sticky top-0 flex-shrink-0">
         {/* Left: Back to Lobby Button */}
         <div className="flex items-center min-w-[70px]">
           {onBack ? (

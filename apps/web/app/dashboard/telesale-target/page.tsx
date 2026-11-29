@@ -1,5 +1,6 @@
 'use client';
 
+import './telesale-target.css';
 import { Suspense, useCallback, useEffect, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, message } from 'antd';

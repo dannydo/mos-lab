@@ -1,5 +1,6 @@
 'use client';
 
+import '../../telesale-target.css';
 import React from 'react';
 import { Badge, Button, Popover, Tooltip } from 'antd';
 import {

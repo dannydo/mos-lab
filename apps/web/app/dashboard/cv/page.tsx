@@ -1,5 +1,6 @@
 'use client';
 
+import '../../../components/cc-thu-nhap/cc-and-diamond.css';
 import React, { useState, useEffect } from 'react';
 import { useRouter } from 'next/navigation';
 import { Card, Tabs, Tooltip, theme, Typography, Space } from 'antd';

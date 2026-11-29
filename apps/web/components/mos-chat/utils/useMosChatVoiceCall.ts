@@ -409,7 +409,12 @@ export function useMosChatVoiceCall(options: UseMosChatVoiceCallOptions) {
           activeSpeakers.push(staffId);
         }
       }
-      setSpeakingStaffIds(activeSpeakers);
+      setSpeakingStaffIds((prev) => {
+        if (prev.length === activeSpeakers.length && prev.every((id, index) => id === activeSpeakers[index])) {
+          return prev;
+        }
+        return activeSpeakers;
+      });
     }, 250);
     return () => clearInterval(timer);
   }, [currentCall, isMuted, myStaffId]);

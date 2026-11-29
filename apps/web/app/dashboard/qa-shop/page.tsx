@@ -22,7 +22,7 @@ import {
   ImagePreviewModal,
 } from '~/components/qa-shop';
 import { FullBranchAuditReportTab } from './components/FullBranchAuditReportTab';
-import styles from './qa-shop.module.css';
+import styles from '../../../components/qa-shop/qa-shop.module.css';
 
 export default function QaShopPage() {
   const { themeMode } = useTheme();

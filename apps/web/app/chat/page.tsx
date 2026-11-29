@@ -1,5 +1,7 @@
 'use client';
 
+import '../../components/layout/dashboard-antd-overrides.css';
+import '../../components/mos-chat/mos-chat.css';
 import React, { useState, useEffect, Suspense, useMemo } from 'react';
 import dynamic from 'next/dynamic';
 import { useSearchParams } from 'next/navigation';

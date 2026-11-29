@@ -8,6 +8,7 @@ import { MosChatThreadPaneBar } from './MosChatThreadPaneBar';
 import { MosChatThreadRootContent } from './MosChatThreadRootHeader';
 import { MosChatThreadReplyItem } from './MosChatThreadReplyItem';
 import { MosChatThreadComposer } from './MosChatThreadComposer';
+import { AiThinkingElapsed } from './MosChatMessageFeed';
 
 export type { MosChatThreadDrawerProps } from './MosChatThreadDrawer.types';
 
@@ -372,7 +373,8 @@ export const MosChatThreadDrawer: React.FC<MosChatThreadDrawerProps> = React.mem
               >
                 <span className="font-semibold text-purple-400">🤖 MAI</span>
                 <span className="text-slate-400 ml-1.5 animate-pulse tabular-nums">
-                  Đang phân tích luồng ({aiElapsedSec}s)...
+                  Đang phân tích luồng (<AiThinkingElapsed initialSec={aiElapsedSec} />
+                  )...
                 </span>
               </div>
             </div>
@@ -434,7 +436,6 @@ export const MosChatThreadDrawer: React.FC<MosChatThreadDrawerProps> = React.mem
       prev.stagedCustomerCard === next.stagedCustomerCard &&
       prev.isUrgentSendThread === next.isUrgentSendThread &&
       prev.aiThinkingActive === next.aiThinkingActive &&
-      prev.aiElapsedSec === next.aiElapsedSec &&
       prev.uniqueTasks === next.uniqueTasks &&
       prev.stoppedReadersByReplyId === next.stoppedReadersByReplyId &&
       prev.mentionRenderKey === next.mentionRenderKey &&

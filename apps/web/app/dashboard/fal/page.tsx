@@ -11,6 +11,7 @@ import { FalTraceDrawer } from './fal-page-modules/FalTraceDrawer';
 import { FAL_PAGE_SIZE_OPTIONS, type FalCase } from './fal-page-modules/falPageTypes';
 import { buildFalTableColumns, FAL_COLUMN_PRIORITY, FalMobileRecordCard } from './fal-page-modules/falTableColumns';
 import { useFalControlTowerPage } from './fal-page-modules/useFalControlTowerPage';
+import './fal.css';
 import styles from './fal.module.css';
 
 const CustomerDetailDrawer = dynamic(() => import('../../../components/CustomerDetailDrawer'), { ssr: false });

@@ -1,6 +1,7 @@
 'use client';
 
-import React from 'react';
+import './mos-chat.css';
+import React, { useEffect, useState } from 'react';
 import { Tooltip, message as antdMessageStatic, notification as notificationStatic, theme } from 'antd';
 import { Lock } from 'lucide-react';
 import { hexToRgba, isCvRole, type SafeAny } from '@mos-lab/shared';
@@ -9,11 +10,10 @@ import { MosChatDesktopMainColumn } from './components/MosChatDesktopMainColumn'
 import { MosChatDesktopOverlays } from './components/MosChatDesktopOverlays';
 import { MosChatDesktopSidebarPane } from './components/MosChatDesktopSidebarPane';
 import { MosChatDesktopThreadAndWorkspace } from './components/MosChatDesktopThreadAndDrawers';
+import { MosChatMobilePortalShell } from './components/MosChatMobilePortalShell';
 import { MosChatPortalModalStack } from './components/MosChatPortalModalStack';
 import { AI_COPILOT_CONV_ID } from './constants/chat-constants';
-import { MosChatProvider } from './context/MosChatContext';
 import { usePortalStateWiring } from './hooks/usePortalStateWiring';
-import { MosChatMobileApp } from './mobile/MosChatMobileApp';
 import type { MosChatActiveSubtab } from './types/mos-chat-types';
 
 export { AI_COPILOT_CONV_ID };
@@ -38,24 +38,26 @@ export interface MosGoogleChatPortalProps {
   } | null;
 }
 
-export const MosGoogleChatPortal: React.FC<MosGoogleChatPortalProps> = ({
-  open,
-  standalone = false,
-  onOpen,
-  onClose,
-  onToggle,
-  currentUser,
-  onAccessChange,
-  onUnreadCountChange,
-  targetNavigation,
-}) => {
+export const MosGoogleChatPortal: React.FC<MosGoogleChatPortalProps> = (props) => {
   const { themeMode, activeThemeDefinition } = useTheme();
   const { token } = theme.useToken();
   const isDark = themeMode === 'dark';
-  const [antdMessage, messageContextHolder] = antdMessageStatic.useMessage();
-  const [notification, notificationContextHolder] = notificationStatic.useNotification({
-    maxCount: 3, // Anti-flooding: max 3 toasts visible simultaneously
+  const [isMobileViewport, setIsMobileViewport] = useState<boolean>(() => {
+    if (typeof window !== 'undefined' && window.innerWidth > 0) {
+      return window.innerWidth <= 768;
+    }
+    return false;
   });
+
+  useEffect(() => {
+    const handleResize = () => {
+      const mobile = typeof window !== 'undefined' && window.innerWidth > 0 ? window.innerWidth <= 768 : false;
+      setIsMobileViewport(mobile);
+    };
+    handleResize();
+    window.addEventListener('resize', handleResize);
+    return () => window.removeEventListener('resize', handleResize);
+  }, []);
 
   const activeMode =
     activeThemeDefinition.modes[themeMode] ?? activeThemeDefinition.modes[activeThemeDefinition.defaultMode];
@@ -70,6 +72,84 @@ export const MosGoogleChatPortal: React.FC<MosGoogleChatPortalProps> = ({
   const accentContrast = currentModeSemantic.accentContrast;
   const accentSoftBg = hexToRgba(accentColor, isDark ? 0.16 : 0.12);
   const accentBorder = hexToRgba(accentColor, isDark ? 0.38 : 0.34);
+
+  if (isMobileViewport) {
+    return (
+      <MosChatMobilePortalShell
+        open={props.open}
+        standalone={props.standalone}
+        onClose={props.onClose}
+        currentUser={props.currentUser}
+        onUnreadCountChange={props.onUnreadCountChange}
+        targetNavigation={props.targetNavigation}
+        isDark={isDark}
+        surfaceBg={surfaceBg}
+        textColor={token.colorText}
+      />
+    );
+  }
+
+  return (
+    <MosChatDesktopPortalShell
+      {...props}
+      isDark={isDark}
+      themeMode={themeMode}
+      token={token}
+      surfaceBg={surfaceBg}
+      surfaceRaised={surfaceRaised}
+      canvasBg={canvasBg}
+      borderColor={borderColor}
+      borderStrong={borderStrong}
+      accentColor={accentColor}
+      accentContrast={accentContrast}
+      accentSoftBg={accentSoftBg}
+      accentBorder={accentBorder}
+    />
+  );
+};
+
+interface MosChatDesktopPortalShellProps extends MosGoogleChatPortalProps {
+  isDark: boolean;
+  themeMode: 'light' | 'dark';
+  token: ReturnType<typeof theme.useToken>['token'];
+  surfaceBg: string;
+  surfaceRaised: string;
+  canvasBg: string;
+  borderColor: string;
+  borderStrong: string;
+  accentColor: string;
+  accentContrast: string;
+  accentSoftBg: string;
+  accentBorder: string;
+}
+
+const MosChatDesktopPortalShell: React.FC<MosChatDesktopPortalShellProps> = ({
+  open,
+  standalone = false,
+  onOpen,
+  onClose,
+  onToggle,
+  currentUser,
+  onAccessChange,
+  onUnreadCountChange,
+  targetNavigation,
+  isDark,
+  themeMode,
+  token,
+  surfaceBg,
+  surfaceRaised,
+  canvasBg,
+  borderColor,
+  borderStrong,
+  accentColor,
+  accentContrast,
+  accentSoftBg,
+  accentBorder,
+}) => {
+  const [antdMessage, messageContextHolder] = antdMessageStatic.useMessage();
+  const [notification, notificationContextHolder] = notificationStatic.useNotification({
+    maxCount: 3, // Anti-flooding: max 3 toasts visible simultaneously
+  });
 
   const portal = usePortalStateWiring({
     open,
@@ -279,21 +359,7 @@ export const MosGoogleChatPortal: React.FC<MosGoogleChatPortalProps> = ({
           </Tooltip>
         )}
 
-        {layout.isMobile ? (
-          <div className="w-full h-full flex flex-col relative bg-slate-950">
-            <MosChatProvider
-              currentUser={currentUser}
-              initialConvId={layout.activeConvId}
-              onUnreadCountChange={onUnreadCountChange}
-            >
-              <MosChatMobileApp
-                standalone={false}
-                onClose={onClose}
-                onStartVoiceCall={(cid) => void portal.realtime.voiceCall.startOrJoinVoiceCall(cid)}
-              />
-            </MosChatProvider>
-          </div>
-        ) : (
+        {!layout.isMobile && (
           <>
             <MosChatDesktopSidebarPane
               standalone={standalone}

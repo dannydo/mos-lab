@@ -18,7 +18,7 @@ export interface IncomingCardAvatarClusterProps {
   isBookedInAdvance: boolean;
 }
 
-export function IncomingCardAvatarCluster({
+export const IncomingCardAvatarCluster = React.memo(function IncomingCardAvatarCluster({
   booking: b,
   idx,
   isDark,
@@ -62,13 +62,21 @@ export function IncomingCardAvatarCluster({
           <img
             src={b.customerAvatar}
             alt={b.customerName}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.classList.add('hidden');
             }}
           />
         ) : (
-          <img src="/ios-assets/no-image.png" alt="No Image" className="w-full h-full object-cover" />
+          <img
+            src="/ios-assets/no-image.png"
+            alt="No Image"
+            loading="lazy"
+            decoding="async"
+            className="w-full h-full object-cover"
+          />
         )}
       </div>
 
@@ -83,6 +91,8 @@ export function IncomingCardAvatarCluster({
           <img
             src={b.bookerAvatar}
             alt={b.bookerName || 'Booker'}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.classList.add('hidden');
@@ -93,6 +103,8 @@ export function IncomingCardAvatarCluster({
             <img
               src="/images/combo-cards/wings-logo-gold.png"
               alt="Wings Online"
+              loading="lazy"
+              decoding="async"
               className="w-[180%] max-w-none h-full object-cover object-left"
             />
           </div>
@@ -120,6 +132,8 @@ export function IncomingCardAvatarCluster({
           <img
             src={cvStaffAvatar}
             alt={effectiveStaffName || 'Chuyên Viên'}
+            loading="lazy"
+            decoding="async"
             className="w-full h-full object-cover"
             onError={(e) => {
               e.currentTarget.classList.add('hidden');
@@ -129,4 +143,4 @@ export function IncomingCardAvatarCluster({
       )}
     </div>
   );
-}
+});

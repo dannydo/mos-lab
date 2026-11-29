@@ -1,5 +1,6 @@
 'use client';
 
+import './allocation-history.css';
 import { CopyPhoneButton, StandardPagination, TableIndexHeader } from '~/components/ui';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';

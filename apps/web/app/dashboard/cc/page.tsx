@@ -1,6 +1,7 @@
 'use client';
 
 import '../../suppress-warnings';
+import '../../../components/cc-thu-nhap/cc-and-diamond.css';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Typography, Card, theme, Tabs, Spin, message, Dropdown, Space } from 'antd';

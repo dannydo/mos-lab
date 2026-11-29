@@ -342,14 +342,19 @@ export function usePortalBootstrapAndRealtime({
   );
 
   useEffect(() => {
-    void fetchBootstrap();
-    let timer: NodeJS.Timeout;
+    const isHidden = () => typeof document !== 'undefined' && document.hidden;
+    if (!isHidden()) {
+      void fetchBootstrap();
+    }
+    let timer: NodeJS.Timeout | undefined;
 
     const scheduleNext = () => {
-      const isHidden = typeof document !== 'undefined' && document.hidden;
-      const delay = isHidden ? 20000 : open || dockedConvIds.length > 0 ? 5000 : 15000;
+      if (isHidden()) return;
+      const delay = open || dockedConvIds.length > 0 ? 5000 : 15000;
       timer = setTimeout(() => {
-        void fetchBootstrap();
+        if (!isHidden()) {
+          void fetchBootstrap();
+        }
         scheduleNext();
       }, delay);
     };
@@ -357,20 +362,29 @@ export function usePortalBootstrapAndRealtime({
     scheduleNext();
 
     const handleVisibility = () => {
-      if (typeof document !== 'undefined' && !document.hidden) {
+      if (isHidden()) {
+        if (timer) {
+          clearTimeout(timer);
+          timer = undefined;
+        }
+      } else {
         void fetchBootstrap();
+        if (!timer) {
+          scheduleNext();
+        }
       }
     };
     document.addEventListener('visibilitychange', handleVisibility);
 
     return () => {
-      clearTimeout(timer);
+      if (timer) clearTimeout(timer);
       document.removeEventListener('visibilitychange', handleVisibility);
     };
   }, [fetchBootstrap, open, dockedConvIds.length]);
 
+  // fetchBootstrap already polls every 5s when open/docked; keep periodic syncDelta disabled to prevent overlapping requests
   useChatRealtimeSync({
-    enabled: Boolean(open || dockedConvIds.length > 0),
+    enabled: false,
     intervalMs: 12_000,
     onDeltaSynced: (delta) => {
       if (

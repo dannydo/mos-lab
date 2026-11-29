@@ -1,4 +1,4 @@
-import React, { useState, useMemo } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { ImagePlus, Loader2, Sparkles } from 'lucide-react';
 import type {
   MosChatConversation,
@@ -10,6 +10,24 @@ import type {
 import { sanitizeMovedThreadDuplicates } from '../store/useChatRealtimeSync';
 import { MosChatPinnedBanner } from './MosChatPinnedBanner';
 import { MosChatMessageItem } from './MosChatMessageItem';
+
+const EMPTY_STOPPED_READERS: SafeAny[] = [];
+const EMPTY_READ_BREAKDOWN: { seenBy: SafeAny[]; unseenBy: SafeAny[] } = { seenBy: [], unseenBy: [] };
+
+export const AiThinkingElapsed: React.FC<{ initialSec?: number }> = React.memo(({ initialSec = 0 }) => {
+  const [elapsedSec, setElapsedSec] = useState<number>(initialSec);
+
+  useEffect(() => {
+    setElapsedSec(initialSec);
+    const timer = setInterval(() => {
+      setElapsedSec((prev) => prev + 1);
+    }, 1000);
+    return () => clearInterval(timer);
+  }, [initialSec]);
+
+  return <span>{elapsedSec}s</span>;
+});
+AiThinkingElapsed.displayName = 'AiThinkingElapsed';
 
 export interface MosChatMessageFeedProps {
   isMobile: boolean;
@@ -245,6 +263,14 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
       );
     }, [activeConversation]);
 
+    const msgReadBreakdownById = useMemo(() => {
+      const map = new Map<string, { seenBy: SafeAny[]; unseenBy: SafeAny[] }>();
+      for (const m of visibleMessages) {
+        map.set(m.id, getMessageReadBreakdown(activeConversation, m));
+      }
+      return map;
+    }, [visibleMessages, activeConversation, getMessageReadBreakdown]);
+
     return (
       <>
         {isDraggingOver && !draggingRootMsgId && (
@@ -311,8 +337,8 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
               !m.isSystemReminder
             );
             const isAiMessage = Boolean(m.isAiBot || m.senderId === 'wings-ai-copilot');
-            const msgReadBreakdown = getMessageReadBreakdown(activeConversation, m);
-            const stoppedReadersForMsg = stoppedReadersByMsgId[m.id] || [];
+            const msgReadBreakdown = msgReadBreakdownById.get(m.id) ?? EMPTY_READ_BREAKDOWN;
+            const stoppedReadersForMsg = stoppedReadersByMsgId[m.id] || EMPTY_STOPPED_READERS;
             const canMoveThisMsg =
               (isMine || canManageChatThreads) &&
               !m.isDeleted &&
@@ -368,7 +394,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
                 renderReadStatusCheckmark={renderReadStatusCheckmark}
                 renderUserAvatarNode={renderUserAvatarNode}
                 setExpandedThinkingIds={setExpandedThinkingIds}
-                editingText={editingText}
+                editingText={editingMessageId === m.id && !editingReplyId ? editingText : ''}
                 setEditingText={setEditingText}
                 handleCancelEdit={handleCancelEdit}
                 handleSaveEdit={handleSaveEdit}
@@ -450,7 +476,9 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
                 }}
               >
                 <Sparkles size={13} />
-                <span>MAI đang suy luận & phân tích dữ liệu... ({aiElapsedSec}s)</span>
+                <span>
+                  MAI đang suy luận & phân tích dữ liệu... (<AiThinkingElapsed initialSec={aiElapsedSec} />)
+                </span>
               </div>
             </div>
           )}
@@ -475,6 +503,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
       prev.expandedThinkingIds === next.expandedThinkingIds &&
       prev.editingMessageId === next.editingMessageId &&
       prev.editingReplyId === next.editingReplyId &&
+      (!next.editingMessageId || prev.editingText === next.editingText) &&
       prev.isSavingEdit === next.isSavingEdit &&
       prev.heartFlyMsgId === next.heartFlyMsgId &&
       prev.appliedActionIds === next.appliedActionIds &&
@@ -484,7 +513,6 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
       prev.openMovePopoverKey === next.openMovePopoverKey &&
       prev.openStickerPopoverKey === next.openStickerPopoverKey &&
       prev.aiThinkingActive === next.aiThinkingActive &&
-      prev.aiElapsedSec === next.aiElapsedSec &&
       prev.workflowInstances === next.workflowInstances &&
       prev.movingThreadItemKey === next.movingThreadItemKey &&
       prev.threadOpen === next.threadOpen &&
