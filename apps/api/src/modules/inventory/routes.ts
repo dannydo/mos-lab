@@ -22,6 +22,7 @@ import { assignWarehouseItemToStaff, getWarehouseItemHistory } from './services/
 import { inventoryAdminRoutes } from './routes-admin.js';
 import { inventoryOrderRoutes } from './routes-orders.js';
 import { inventoryJobRoutes } from './routes-jobs.js';
+import { cachedOrCompute } from '../../plugins/cache.js';
 
 interface HttpErrorLike {
   statusCode?: number;
@@ -29,6 +30,12 @@ interface HttpErrorLike {
 }
 
 export async function inventoryRoutes(fastify: FastifyInstance): Promise<void> {
+  fastify.addHook('onResponse', async (request, reply) => {
+    if (request.method !== 'GET' && reply.statusCode < 400) {
+      fastify.cache?.invalidatePattern('^inv:(warehouses|staff:onboard):');
+    }
+  });
+
   await inventoryAdminRoutes(fastify);
   await inventoryOrderRoutes(fastify);
   await inventoryJobRoutes(fastify);
@@ -67,12 +74,26 @@ export async function inventoryRoutes(fastify: FastifyInstance): Promise<void> {
       keyword?: string;
     };
 
-    const warehouses = await listInventoryWarehouses(ctx, {
-      isInternalWarehouse: query.isInternalWarehouse !== 'false',
-      scopedByStore: query.scopedByStore === 'true',
-      includeDisabled: query.includeDisabled === 'true',
-      keyword: query.keyword,
-    });
+    const isInternalWarehouse = query.isInternalWarehouse !== 'false';
+    const scopedByStore = query.scopedByStore === 'true';
+    const includeDisabled = query.includeDisabled === 'true';
+    const storeScopeKey = scopedByStore
+      ? `${ctx.previewStoreId ?? ctx.clientStoreId ?? ''}:${ctx.allowedStoreIds.join(',')}`
+      : 'all';
+    const cacheKey = `inv:warehouses:${isInternalWarehouse}:${scopedByStore}:${includeDisabled}:${storeScopeKey}:${query.keyword || ''}`;
+    const warehouses = await cachedOrCompute(
+      fastify,
+      cacheKey,
+      60_000,
+      () =>
+        listInventoryWarehouses(ctx, {
+          isInternalWarehouse,
+          scopedByStore,
+          includeDisabled,
+          keyword: query.keyword,
+        }),
+      { swrMs: 120_000 }
+    );
 
     return reply.send({ success: true, warehouses });
   });
@@ -82,7 +103,10 @@ export async function inventoryRoutes(fastify: FastifyInstance): Promise<void> {
     if (!ctx) return;
 
     const query = (request.query || {}) as { keyword?: string };
-    const staff = await listOnboardStaff(query.keyword);
+    const cacheKey = `inv:staff:onboard:${query.keyword || ''}`;
+    const staff = await cachedOrCompute(fastify, cacheKey, 60_000, () => listOnboardStaff(query.keyword), {
+      swrMs: 120_000,
+    });
     return reply.send({ success: true, staff });
   });
 

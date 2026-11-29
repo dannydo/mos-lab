@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { isHrOrAdminRole, OnlineStaffPresenceItem, SafeAny, TELESALES_EXECUTIVE_STANDARDS } from '@mos-lab/shared';
 import { requireAuth } from '../../../middlewares/auth.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 import { loadStaffExtraPhonesMap } from '../staff-extra-phones.service.js';
 import { getManagedStaffIdsForManager, maskStaffSensitiveData } from './staff-access.helpers.js';
 
@@ -14,84 +15,93 @@ export function registerStaffReadRoutes(fastify: FastifyInstance) {
     };
 
     const currentUser = request.user as { id: number; role: string };
+    const isHrOrAdmin = isHrOrAdminRole(currentUser.role);
+    const cacheScope = currentUser.role === 'manager' ? `mgr-${currentUser.id}` : isHrOrAdmin ? 'hr-admin' : 'standard';
+    const cacheKey = `staff:list:${cacheScope}:${role || 'all'}:${isActive ?? 'all'}:${search || ''}`;
 
     try {
-      const whereClause: Record<string, unknown> = {};
+      return await cachedOrCompute(
+        fastify,
+        cacheKey,
+        30_000,
+        async () => {
+          const whereClause: Record<string, unknown> = {};
 
-      if (role) {
-        whereClause.role = role;
-      }
+          if (role) {
+            whereClause.role = role;
+          }
 
-      if (isActive !== undefined) {
-        whereClause.isActive = isActive === 'true';
-      }
+          if (isActive !== undefined) {
+            whereClause.isActive = isActive === 'true';
+          }
 
-      if (search) {
-        whereClause.OR = [{ displayName: { contains: search } }, { username: { contains: search } }];
-      }
+          if (search) {
+            whereClause.OR = [{ displayName: { contains: search } }, { username: { contains: search } }];
+          }
 
-      const selectFields: Record<string, boolean> = {
-        id: true,
-        username: true,
-        displayName: true,
-        role: true,
-        isActive: true,
-        avatarUrl: true,
-        lastActiveAt: true,
-        omicallAutoInit: true,
-      };
+          const selectFields: Record<string, boolean> = {
+            id: true,
+            username: true,
+            displayName: true,
+            role: true,
+            isActive: true,
+            avatarUrl: true,
+            lastActiveAt: true,
+            omicallAutoInit: true,
+          };
 
-      if (isHrOrAdminRole(currentUser.role) || currentUser.role === 'manager') {
-        selectFields.createdAt = true;
-        selectFields.email = true;
-        selectFields.phone = true;
-        selectFields.joinedAt = true;
-        selectFields.birthDate = true;
-        selectFields.gender = true;
-        selectFields.address = true;
-        selectFields.emergencyContact = true;
-        selectFields.emergencyPhone = true;
-        selectFields.notes = true;
-        selectFields.legacyStaffId = true;
-        selectFields.lastLoginAt = true;
-        selectFields.baseSalary = true;
-        selectFields.hourlyWage = true;
-        selectFields.payBasis = true;
-        selectFields.seniorityOffset = true;
-        selectFields.staffCode = true;
-        selectFields.employmentStatus = true;
-        selectFields.contractStatus = true;
-        selectFields.contractStartDate = true;
-        selectFields.contractEndDate = true;
-        selectFields.nationalId = true;
-        selectFields.socialInsuranceNo = true;
-        selectFields.bankName = true;
-        selectFields.bankAccountNumber = true;
-      }
+          if (isHrOrAdmin || currentUser.role === 'manager') {
+            selectFields.createdAt = true;
+            selectFields.email = true;
+            selectFields.phone = true;
+            selectFields.joinedAt = true;
+            selectFields.birthDate = true;
+            selectFields.gender = true;
+            selectFields.address = true;
+            selectFields.emergencyContact = true;
+            selectFields.emergencyPhone = true;
+            selectFields.notes = true;
+            selectFields.legacyStaffId = true;
+            selectFields.lastLoginAt = true;
+            selectFields.baseSalary = true;
+            selectFields.hourlyWage = true;
+            selectFields.payBasis = true;
+            selectFields.seniorityOffset = true;
+            selectFields.staffCode = true;
+            selectFields.employmentStatus = true;
+            selectFields.contractStatus = true;
+            selectFields.contractStartDate = true;
+            selectFields.contractEndDate = true;
+            selectFields.nationalId = true;
+            selectFields.socialInsuranceNo = true;
+            selectFields.bankName = true;
+            selectFields.bankAccountNumber = true;
+          }
 
-      const [rawStaffList, extraPhonesMap] = await Promise.all([
-        fastify.prisma.crm.crmStaff.findMany({
-          where: whereClause,
-          orderBy: { createdAt: 'desc' },
-          select: selectFields,
-        }),
-        selectFields.phone
-          ? loadStaffExtraPhonesMap(fastify).catch(() => ({}) as Record<string, string[]>)
-          : Promise.resolve({} as Record<string, string[]>),
-      ]);
+          const [rawStaffList, extraPhonesMap, managedStaffIds] = await Promise.all([
+            fastify.prisma.crm.crmStaff.findMany({
+              where: whereClause,
+              orderBy: { createdAt: 'desc' },
+              select: selectFields,
+            }),
+            selectFields.phone
+              ? loadStaffExtraPhonesMap(fastify).catch(() => ({}) as Record<string, string[]>)
+              : Promise.resolve({} as Record<string, string[]>),
+            currentUser.role === 'manager'
+              ? getManagedStaffIdsForManager(fastify, currentUser.id)
+              : Promise.resolve(undefined),
+          ]);
 
-      let managedStaffIds: Set<number> | undefined;
-      if (currentUser.role === 'manager') {
-        managedStaffIds = await getManagedStaffIdsForManager(fastify, currentUser.id);
-      }
-
-      return rawStaffList.map((s) => {
-        const masked = maskStaffSensitiveData(s, currentUser, managedStaffIds);
-        if (selectFields.phone) {
-          return { ...masked, extraPhones: extraPhonesMap[String(s.id)] || [] };
-        }
-        return masked;
-      });
+          return rawStaffList.map((s) => {
+            const masked = maskStaffSensitiveData(s, currentUser, managedStaffIds);
+            if (selectFields.phone) {
+              return { ...masked, extraPhones: extraPhonesMap[String(s.id)] || [] };
+            }
+            return masked;
+          });
+        },
+        { swrMs: 60_000 }
+      );
     } catch (error: SafeAny) {
       fastify.log.error(error as Error, 'Fetch staff error:');
       return reply.status(500).send({

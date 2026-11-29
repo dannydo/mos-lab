@@ -93,12 +93,20 @@ export async function loadChatState(fastify: FastifyInstance): Promise<{
 
   const loadPromise = (async () => {
     const syncStartedAt = Date.now();
-    const [convRecord, taskRecord, accessRecord, prefsRecord] = await Promise.all([
-      fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_CONVERSATIONS_CONFIG_KEY } }),
-      fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_TASKS_CONFIG_KEY } }),
-      fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_ACCESS_CONFIG_KEY } }),
-      fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_USER_PREFS_CONFIG_KEY } }),
-    ]);
+    const crm = (fastify.prisma as unknown as { crm?: { crmChatConversation?: { count?: () => Promise<number> } } })
+      ?.crm;
+    const relationalConvCount =
+      typeof crm?.crmChatConversation?.count === 'function' ? await crm.crmChatConversation.count().catch(() => 0) : 0;
+
+    const accessRecord = await fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_ACCESS_CONFIG_KEY } });
+    const [convRecord, taskRecord, prefsRecord] =
+      relationalConvCount > 0
+        ? [null, null, null]
+        : await Promise.all([
+            fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_CONVERSATIONS_CONFIG_KEY } }),
+            fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_TASKS_CONFIG_KEY } }),
+            fastify.prisma.crm.crmConfig.findUnique({ where: { key: CHAT_USER_PREFS_CONFIG_KEY } }),
+          ]);
 
     let conversations: MosChatConversation[] | null = null;
     let tasks: MosChatTaskItem[] | null = null;
@@ -149,39 +157,44 @@ export async function loadChatState(fastify: FastifyInstance): Promise<{
       }
     }
 
-    if (!conversations) {
-      conversations = buildDefaultConversations();
-      await fastify.prisma.crm.crmConfig.upsert({
-        where: { key: CHAT_CONVERSATIONS_CONFIG_KEY },
-        update: { value: JSON.stringify(conversations) },
-        create: { key: CHAT_CONVERSATIONS_CONFIG_KEY, value: JSON.stringify(conversations) },
-      });
-    }
-
-    if (!tasks) {
-      tasks = buildDefaultTasks();
-      await fastify.prisma.crm.crmConfig.upsert({
-        where: { key: CHAT_TASKS_CONFIG_KEY },
-        update: { value: JSON.stringify(tasks) },
-        create: { key: CHAT_TASKS_CONFIG_KEY, value: JSON.stringify(tasks) },
-      });
-    } else {
-      const dedup = deduplicateTasks(tasks, conversations);
-      tasks = dedup.tasks;
-      if (dedup.changed) {
-        await fastify.prisma.crm.crmConfig.upsert({
-          where: { key: CHAT_TASKS_CONFIG_KEY },
-          update: { value: JSON.stringify(tasks) },
-          create: { key: CHAT_TASKS_CONFIG_KEY, value: JSON.stringify(tasks) },
-        });
-      }
-      if (dedup.convChanged) {
+    if (relationalConvCount === 0) {
+      if (!conversations) {
+        conversations = buildDefaultConversations();
         await fastify.prisma.crm.crmConfig.upsert({
           where: { key: CHAT_CONVERSATIONS_CONFIG_KEY },
           update: { value: JSON.stringify(conversations) },
           create: { key: CHAT_CONVERSATIONS_CONFIG_KEY, value: JSON.stringify(conversations) },
         });
       }
+
+      if (!tasks) {
+        tasks = buildDefaultTasks();
+        await fastify.prisma.crm.crmConfig.upsert({
+          where: { key: CHAT_TASKS_CONFIG_KEY },
+          update: { value: JSON.stringify(tasks) },
+          create: { key: CHAT_TASKS_CONFIG_KEY, value: JSON.stringify(tasks) },
+        });
+      } else {
+        const dedup = deduplicateTasks(tasks, conversations);
+        tasks = dedup.tasks;
+        if (dedup.changed) {
+          await fastify.prisma.crm.crmConfig.upsert({
+            where: { key: CHAT_TASKS_CONFIG_KEY },
+            update: { value: JSON.stringify(tasks) },
+            create: { key: CHAT_TASKS_CONFIG_KEY, value: JSON.stringify(tasks) },
+          });
+        }
+        if (dedup.convChanged) {
+          await fastify.prisma.crm.crmConfig.upsert({
+            where: { key: CHAT_CONVERSATIONS_CONFIG_KEY },
+            update: { value: JSON.stringify(conversations) },
+            create: { key: CHAT_CONVERSATIONS_CONFIG_KEY, value: JSON.stringify(conversations) },
+          });
+        }
+      }
+    } else {
+      conversations = [];
+      tasks = [];
     }
 
     if (!accessConfig) {

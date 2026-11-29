@@ -200,3 +200,17 @@ export default fp(async (fastify: FastifyInstance) => {
     await redisAdapter.close();
   });
 });
+
+/** Safe wrapper for routes/services that may execute under minimal Fastify test mocks without `fastify.cache`. */
+export async function cachedOrCompute<T>(
+  fastify: { cache?: MemoryCache } | undefined,
+  key: string,
+  ttlMs: number,
+  compute: () => Promise<T>,
+  options?: GetOrComputeOptions
+): Promise<T> {
+  if (fastify?.cache?.getOrCompute) {
+    return fastify.cache.getOrCompute(key, ttlMs, compute, options);
+  }
+  return compute();
+}

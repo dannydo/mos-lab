@@ -125,8 +125,9 @@ export async function registerCustomerLocaStatsRoutes(fastify: FastifyInstance) 
         `),
         ComboRecognitionService.getNewLoCaCustomerIds(fastify, dateFrom, dateTo),
         fastify.prisma.legacy.$queryRawUnsafe<Array<{ user_id: number }>>(`
-          SELECT DISTINCT user_id FROM \`order_service\` 
-          WHERE service_group = 'product' OR user_service_type = 'product'
+          SELECT user_id FROM \`order_service\` WHERE service_group = 'product'
+          UNION
+          SELECT user_id FROM \`order_service\` WHERE user_service_type = 'product'
         `),
       ]);
 

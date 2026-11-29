@@ -11,6 +11,7 @@ import {
   TIP_SYSTEM_CONFIG,
 } from '@mos-lab/shared';
 import { TeamService } from '../../teams/team.service.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 import { getPreviousReportPeriod } from '../services/report-period-comparison.js';
 import {
   buildExcludeTrainingCvlOrderSql,
@@ -24,6 +25,35 @@ async function getActiveCcIds(fastify: FastifyInstance): Promise<number[]> {
 }
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
+const LAST_TIP_RECONCILE_AT = new WeakMap<FastifyInstance, number>();
+const TIP_RECONCILE_COOLDOWN_MS = 60_000;
+
+function resolveMappedStoreId(storeId?: string): number | null {
+  if (!storeId || storeId === 'ALL') return null;
+  const normalized = storeId.trim().toLowerCase();
+  if (/^\d+$/.test(normalized)) return Number(normalized);
+  if (normalized.includes('đề thám') || normalized.includes('de tham') || normalized === 'dt') return 6;
+  if (normalized.includes('estella') || normalized === 'es') return 16;
+  if (normalized.includes('phan xích long') || normalized.includes('phan xich long') || normalized === 'pxl') return 2;
+  return null;
+}
+
+function triggerTrainingTipReconcileAsync(
+  fastify: FastifyInstance,
+  activeTrainingPairs: CvlTrainingMentorshipPair[]
+): void {
+  if (activeTrainingPairs.length === 0) return;
+  const now = Date.now();
+  const lastAt = LAST_TIP_RECONCILE_AT.get(fastify) || 0;
+  if (now - lastAt < TIP_RECONCILE_COOLDOWN_MS) return;
+  LAST_TIP_RECONCILE_AT.set(fastify, now);
+  void CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
+    createFastifyLegacyTipExecutor(fastify),
+    activeTrainingPairs
+  ).catch((err) => {
+    fastify.log?.warn?.({ err }, '[cc-tip] Async training CVL tip reconcile failed');
+  });
+}
 
 function normalizeDatePart(value: string | undefined, fallback: string): string {
   const datePart = value?.includes('T') ? value.split('T')[0] : value;
@@ -69,10 +99,16 @@ async function getCcTipSummaryForPeriod(
 ) {
   const activeCcStr = options.activeCcIds.join(',') || '0';
   let storeFilterClause = '';
-  const storeQueryParams: string[] = [];
+  const storeQueryParams: (string | number)[] = [];
   if (options.storeId && options.storeId !== 'ALL') {
-    storeFilterClause = 'AND csl.client_store_name LIKE ?';
-    storeQueryParams.push(`%${options.storeId}%`);
+    const mappedId = resolveMappedStoreId(options.storeId);
+    if (mappedId !== null) {
+      storeFilterClause = 'AND o.client_store_id = ?';
+      storeQueryParams.push(mappedId);
+    } else {
+      storeFilterClause = 'AND csl.client_store_name LIKE ?';
+      storeQueryParams.push(`%${options.storeId}%`);
+    }
   }
 
   const activeTrainingPairs = await CvlTrainingMentorshipService.getActivePairsForRange(
@@ -80,10 +116,7 @@ async function getCcTipSummaryForPeriod(
     options.dateFrom.slice(0, 10),
     options.endAt.slice(0, 10)
   );
-  await CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
-    createFastifyLegacyTipExecutor(fastify),
-    activeTrainingPairs
-  );
+  triggerTrainingTipReconcileAsync(fastify, activeTrainingPairs);
   const filteredOrdersCte = buildActualCheckinOrdersCte(activeTrainingPairs);
   const dateQueryParams = actualCheckinQueryParams(options.dateFrom, options.endAt);
 
@@ -154,39 +187,49 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
     );
     const endPart = normalizeDatePart(dateTo, new Date().toLocaleDateString('en-CA'));
 
+    const cacheKey = `kpi:cc-tip:leaderboard:${startPart}:${endPart}:${storeId || 'ALL'}:${comparisonMode || 'none'}`;
+
     try {
-      const activeCcIds = (await getActiveCcIds(fastify)) || [37790, 34295, 46092, 51659, 48026, 48997];
-      const activeCcStr = activeCcIds.join(',');
-      const comparisonWindow = comparisonMode ? getPreviousReportPeriod(startPart, endPart, comparisonMode) : null;
-      const comparisonPromise = comparisonWindow
-        ? getCcTipSummaryForPeriod(fastify, {
-            activeCcIds,
-            dateFrom: comparisonWindow.dateFrom,
-            endAt: comparisonWindow.endAt,
-            storeId,
-          })
-        : null;
-
-      let storeFilterClause = '';
-      const storeQueryParams: string[] = [];
-      if (storeId && storeId !== 'ALL') {
-        storeFilterClause = 'AND csl.client_store_name LIKE ?';
-        storeQueryParams.push(`%${storeId}%`);
-      }
-
-      const activeTrainingPairs = await CvlTrainingMentorshipService.getActivePairsForRange(
+      const response = await cachedOrCompute<CcTipLeaderboardResponse>(
         fastify,
-        startPart,
-        endPart
-      );
-      await CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
-        createFastifyLegacyTipExecutor(fastify),
-        activeTrainingPairs
-      );
-      const filteredOrdersCte = buildActualCheckinOrdersCte(activeTrainingPairs);
-      const dateQueryParams = actualCheckinQueryParams(startPart, endPart);
+        cacheKey,
+        30_000,
+        async () => {
+          const activeCcIds = (await getActiveCcIds(fastify)) || [37790, 34295, 46092, 51659, 48026, 48997];
+          const activeCcStr = activeCcIds.join(',');
+          const comparisonWindow = comparisonMode ? getPreviousReportPeriod(startPart, endPart, comparisonMode) : null;
+          const comparisonPromise = comparisonWindow
+            ? getCcTipSummaryForPeriod(fastify, {
+                activeCcIds,
+                dateFrom: comparisonWindow.dateFrom,
+                endAt: comparisonWindow.endAt,
+                storeId,
+              })
+            : null;
 
-      const summarySql = `
+          let storeFilterClause = '';
+          const storeQueryParams: (string | number)[] = [];
+          if (storeId && storeId !== 'ALL') {
+            const mappedId = resolveMappedStoreId(storeId);
+            if (mappedId !== null) {
+              storeFilterClause = 'AND o.client_store_id = ?';
+              storeQueryParams.push(mappedId);
+            } else {
+              storeFilterClause = 'AND csl.client_store_name LIKE ?';
+              storeQueryParams.push(`%${storeId}%`);
+            }
+          }
+
+          const activeTrainingPairs = await CvlTrainingMentorshipService.getActivePairsForRange(
+            fastify,
+            startPart,
+            endPart
+          );
+          triggerTrainingTipReconcileAsync(fastify, activeTrainingPairs);
+          const filteredOrdersCte = buildActualCheckinOrdersCte(activeTrainingPairs);
+          const dateQueryParams = actualCheckinQueryParams(startPart, endPart);
+
+          const summarySql = `
         ${filteredOrdersCte}
         SELECT 
           COUNT(DISTINCT fo.orderId) as totalVisits,
@@ -208,7 +251,7 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
           ${storeFilterClause}
       `;
 
-      const rawSql = `
+          const rawSql = `
         ${filteredOrdersCte}
         SELECT 
           cc.user_id as staffId,
@@ -241,67 +284,70 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
         ORDER BY totalCcTipBonus DESC
       `;
 
-      const [summaryRows, dbRows] = await Promise.all([
-        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(summarySql, ...dateQueryParams, ...storeQueryParams),
-        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql, ...dateQueryParams, ...storeQueryParams),
-      ]);
+          const [summaryRows, dbRows] = await Promise.all([
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(summarySql, ...dateQueryParams, ...storeQueryParams),
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql, ...dateQueryParams, ...storeQueryParams),
+          ]);
 
-      const summaryRow = summaryRows[0] || {};
-      const grandTotalVisits = Number(summaryRow.totalVisits || 0);
-      const grandTippedVisits = Number(summaryRow.totalTippedVisits || 0);
-      const grandTotalCustomerTip = Math.round(Number(summaryRow.totalCustomerTip || 0));
+          const summaryRow = summaryRows[0] || {};
+          const grandTotalVisits = Number(summaryRow.totalVisits || 0);
+          const grandTippedVisits = Number(summaryRow.totalTippedVisits || 0);
+          const grandTotalCustomerTip = Math.round(Number(summaryRow.totalCustomerTip || 0));
 
-      let grandTotalCcTipBonus = 0;
+          let grandTotalCcTipBonus = 0;
 
-      const leaderboard: CcTipLeaderboardEntry[] = dbRows.map((r, index) => {
-        const totalVisits = Number(r.totalVisits || 0);
-        const tippedVisits = Number(r.tippedVisits || 0);
-        const tipRatePercent = totalVisits > 0 ? Math.min(100, Math.round((tippedVisits / totalVisits) * 100)) : 0;
-        const totalCcTipBonus = Math.round(Number(r.totalCcTipBonus || 0));
-        const totalCustomerTipAmount = Math.round(Number(r.totalCustomerTipAmount || 0));
+          const leaderboard: CcTipLeaderboardEntry[] = dbRows.map((r, index) => {
+            const totalVisits = Number(r.totalVisits || 0);
+            const tippedVisits = Number(r.tippedVisits || 0);
+            const tipRatePercent = totalVisits > 0 ? Math.min(100, Math.round((tippedVisits / totalVisits) * 100)) : 0;
+            const totalCcTipBonus = Math.round(Number(r.totalCcTipBonus || 0));
+            const totalCustomerTipAmount = Math.round(Number(r.totalCustomerTipAmount || 0));
 
-        grandTotalCcTipBonus += totalCcTipBonus;
+            grandTotalCcTipBonus += totalCcTipBonus;
 
-        return {
-          rank: index + 1,
-          consultantId: Number(r.staffId),
-          displayName: String(r.displayName || ''),
-          avatar: String(r.avatar || '') || null,
-          store: String(r.store || 'PXL'),
-          totalVisits,
-          tippedVisits,
-          tipRatePercent,
-          totalCustomerTipAmount,
-          totalCcTipBonus,
-          targetCompletionRate: tipRatePercent,
-        };
-      });
+            return {
+              rank: index + 1,
+              consultantId: Number(r.staffId),
+              displayName: String(r.displayName || ''),
+              avatar: String(r.avatar || '') || null,
+              store: String(r.store || 'PXL'),
+              totalVisits,
+              tippedVisits,
+              tipRatePercent,
+              totalCustomerTipAmount,
+              totalCcTipBonus,
+              targetCompletionRate: tipRatePercent,
+            };
+          });
 
-      const response: CcTipLeaderboardResponse = {
-        leaderboard,
-        summary: {
-          totalCcTipBonus: grandTotalCcTipBonus,
-          totalCustomerTip: grandTotalCustomerTip,
-          avgTipRatePercent:
-            grandTotalVisits > 0 ? Math.min(100, Math.round((grandTippedVisits / grandTotalVisits) * 100)) : 0,
-          totalTippedVisits: grandTippedVisits,
-          totalVisits: grandTotalVisits,
-          comparison:
-            comparisonWindow && comparisonMode && comparisonPromise
-              ? await comparisonPromise
-                  .then((comparison) => ({
-                    mode: comparisonMode,
-                    dateFrom: comparisonWindow.dateFrom,
-                    dateTo: comparisonWindow.dateTo,
-                    ...comparison,
-                  }))
-                  .catch((error: unknown) => {
-                    fastify.log.warn(error, 'Unable to load CC Tip comparison period');
-                    return undefined;
-                  })
-              : undefined,
+          return {
+            leaderboard,
+            summary: {
+              totalCcTipBonus: grandTotalCcTipBonus,
+              totalCustomerTip: grandTotalCustomerTip,
+              avgTipRatePercent:
+                grandTotalVisits > 0 ? Math.min(100, Math.round((grandTippedVisits / grandTotalVisits) * 100)) : 0,
+              totalTippedVisits: grandTippedVisits,
+              totalVisits: grandTotalVisits,
+              comparison:
+                comparisonWindow && comparisonMode && comparisonPromise
+                  ? await comparisonPromise
+                      .then((comparison) => ({
+                        mode: comparisonMode,
+                        dateFrom: comparisonWindow.dateFrom,
+                        dateTo: comparisonWindow.dateTo,
+                        ...comparison,
+                      }))
+                      .catch((error: unknown) => {
+                        fastify.log.warn(error, 'Unable to load CC Tip comparison period');
+                        return undefined;
+                      })
+                  : undefined,
+            },
+          };
         },
-      };
+        { swrMs: 60_000 }
+      );
 
       return reply.send(response);
     } catch (err) {
@@ -337,45 +383,53 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
 
     const startPart = startStr.includes('T') ? startStr.split('T')[0] : startStr;
     const endPart = endStr.includes('T') ? endStr.split('T')[0] : endStr;
+    const cacheKey = `kpi:cc-tip:records:${startPart}:${endPart}:${storeId || 'ALL'}:${consultantId || 'ALL'}:${tipFilter}:${page}:${limit}`;
 
     try {
-      const [activeCcIdsRaw, activeTrainingPairs] = await Promise.all([
-        getActiveCcIds(fastify),
-        CvlTrainingMentorshipService.getActivePairsForRange(fastify, startPart, endPart),
-      ]);
-      await CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
-        createFastifyLegacyTipExecutor(fastify),
-        activeTrainingPairs
-      );
-      const activeCcIds = activeCcIdsRaw || [37790, 34295, 46092, 51659, 48026, 48997];
-      const activeCcStr = activeCcIds.join(',');
+      const response = await cachedOrCompute<CcTipResponse>(
+        fastify,
+        cacheKey,
+        30_000,
+        async () => {
+          const [activeCcIdsRaw, activeTrainingPairs] = await Promise.all([
+            getActiveCcIds(fastify),
+            CvlTrainingMentorshipService.getActivePairsForRange(fastify, startPart, endPart),
+          ]);
+          triggerTrainingTipReconcileAsync(fastify, activeTrainingPairs);
+          const activeCcIds = activeCcIdsRaw || [37790, 34295, 46092, 51659, 48026, 48997];
+          const activeCcStr = activeCcIds.join(',');
 
-      let whereCond = `ro.date BETWEEN '${startPart}' AND '${endPart}' AND o.order_state = 'Completed'`;
-      whereCond += buildExcludeTrainingCvlOrderSql(activeTrainingPairs, 'o.id', 'ro.date');
+          let whereCond = `ro.date BETWEEN '${startPart}' AND '${endPart}' AND o.order_state = 'Completed'`;
+          whereCond += buildExcludeTrainingCvlOrderSql(activeTrainingPairs, 'o.id', 'ro.date');
 
-      if (consultantId && consultantId !== 'ALL') {
-        const numId = Number(consultantId);
-        if (!isNaN(numId)) {
-          whereCond += ` AND (os.check_in_staff_id = ${numId} OR os.check_out_staff_id = ${numId})`;
-        } else {
-          whereCond += ` AND (checkin_p.full_name LIKE '%${consultantId}%' OR checkout_p.full_name LIKE '%${consultantId}%')`;
-        }
-      } else {
-        whereCond += ` AND (os.check_in_staff_id IN (${activeCcStr}) OR os.check_out_staff_id IN (${activeCcStr}))`;
-      }
+          if (consultantId && consultantId !== 'ALL') {
+            const numId = Number(consultantId);
+            if (!isNaN(numId)) {
+              whereCond += ` AND (os.check_in_staff_id = ${numId} OR os.check_out_staff_id = ${numId})`;
+            } else {
+              whereCond += ` AND (checkin_p.full_name LIKE '%${consultantId}%' OR checkout_p.full_name LIKE '%${consultantId}%')`;
+            }
+          } else {
+            whereCond += ` AND (os.check_in_staff_id IN (${activeCcStr}) OR os.check_out_staff_id IN (${activeCcStr}))`;
+          }
 
-      if (storeId && storeId !== 'ALL') {
-        whereCond += ` AND csl.client_store_name LIKE '%${storeId}%'`;
-      }
+          if (storeId && storeId !== 'ALL') {
+            const mappedId = resolveMappedStoreId(storeId);
+            if (mappedId !== null) {
+              whereCond += ` AND o.client_store_id = ${mappedId}`;
+            } else {
+              whereCond += ` AND csl.client_store_name LIKE '%${storeId}%'`;
+            }
+          }
 
-      let tipJoinClause = '';
-      if (consultantId && consultantId !== 'ALL' && !isNaN(Number(consultantId))) {
-        tipJoinClause = `AND st.user_id = ${Number(consultantId)}`;
-      } else {
-        tipJoinClause = `AND st.user_id = COALESCE(NULLIF(os.check_out_staff_id, 0), os.check_in_staff_id)`;
-      }
+          let tipJoinClause = '';
+          if (consultantId && consultantId !== 'ALL' && !isNaN(Number(consultantId))) {
+            tipJoinClause = `AND st.user_id = ${Number(consultantId)}`;
+          } else {
+            tipJoinClause = `AND st.user_id = COALESCE(NULLIF(os.check_out_staff_id, 0), os.check_in_staff_id)`;
+          }
 
-      const rawSql = `
+          const rawSql = `
         SELECT 
           o.id as orderId,
           os.id as serviceId,
@@ -406,87 +460,90 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
         ORDER BY ro.actual_booking_date_start DESC, os.id DESC
       `;
 
-      const dbRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql);
+          const dbRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql);
 
-      const allRecords: CcTipRecord[] = dbRows.map((row) => {
-        const ccTipAmount = Math.round(Number(row.ccTipAmount || 0));
-        const totalCustomerTip = Math.round(Number(row.totalCustomerTip || 0));
-        let tipStatus: 'Tipped' | 'Small Change' | 'No Tip' = 'No Tip';
-        if (totalCustomerTip >= TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT) {
-          tipStatus = 'Tipped';
-        } else if (totalCustomerTip > 0) {
-          tipStatus = 'Small Change';
-        }
-        return {
-          orderId: Number(row.orderId),
-          serviceId: Number(row.serviceId),
-          checkinTime: String(row.checkinTime || ''),
-          clientName: String(row.clientName || ''),
-          store: String(row.store || 'PXL'),
-          serviceName: String(row.serviceName || ''),
-          ccInName: String(row.ccInName || ''),
-          ccOutName: String(row.ccOutName || ''),
-          ccInAvatar: row.ccInAvatar ? String(row.ccInAvatar) : null,
-          ccOutAvatar: row.ccOutAvatar ? String(row.ccOutAvatar) : null,
-          consultantName: String(row.consultantName || ''),
-          totalCustomerTip,
-          ccTipAmount,
-          ccTipPercentage: Number(row.ccTipPercentage || 0),
-          tipStatus,
-        };
-      });
-
-      let filteredRecords = allRecords;
-      if (tipFilter === 'TIPPED') {
-        filteredRecords = allRecords.filter((r) => r.tipStatus === 'Tipped');
-      } else if (tipFilter === 'SMALL_CHANGE') {
-        filteredRecords = allRecords.filter((r) => r.tipStatus === 'Small Change');
-      } else if (tipFilter === 'NO_TIP') {
-        filteredRecords = allRecords.filter((r) => r.tipStatus === 'No Tip');
-      }
-
-      // Group by orderId to sum the unique tip amounts per order and count unique visits
-      const uniqueOrderTipsMap = new Map<number, { customerTip: number; ccTip: number; isTipped: boolean }>();
-      allRecords.forEach((r) => {
-        if (!uniqueOrderTipsMap.has(r.orderId)) {
-          uniqueOrderTipsMap.set(r.orderId, {
-            customerTip: r.totalCustomerTip,
-            ccTip: r.ccTipAmount,
-            isTipped: r.tipStatus === 'Tipped',
+          const allRecords: CcTipRecord[] = dbRows.map((row) => {
+            const ccTipAmount = Math.round(Number(row.ccTipAmount || 0));
+            const totalCustomerTip = Math.round(Number(row.totalCustomerTip || 0));
+            let tipStatus: 'Tipped' | 'Small Change' | 'No Tip' = 'No Tip';
+            if (totalCustomerTip >= TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT) {
+              tipStatus = 'Tipped';
+            } else if (totalCustomerTip > 0) {
+              tipStatus = 'Small Change';
+            }
+            return {
+              orderId: Number(row.orderId),
+              serviceId: Number(row.serviceId),
+              checkinTime: String(row.checkinTime || ''),
+              clientName: String(row.clientName || ''),
+              store: String(row.store || 'PXL'),
+              serviceName: String(row.serviceName || ''),
+              ccInName: String(row.ccInName || ''),
+              ccOutName: String(row.ccOutName || ''),
+              ccInAvatar: row.ccInAvatar ? String(row.ccInAvatar) : null,
+              ccOutAvatar: row.ccOutAvatar ? String(row.ccOutAvatar) : null,
+              consultantName: String(row.consultantName || ''),
+              totalCustomerTip,
+              ccTipAmount,
+              ccTipPercentage: Number(row.ccTipPercentage || 0),
+              tipStatus,
+            };
           });
-        }
-      });
 
-      const totalVisits = uniqueOrderTipsMap.size;
-      let tippedVisits = 0;
-      let totalCcTipBonus = 0;
-      let totalCustomerTip = 0;
+          let filteredRecords = allRecords;
+          if (tipFilter === 'TIPPED') {
+            filteredRecords = allRecords.filter((r) => r.tipStatus === 'Tipped');
+          } else if (tipFilter === 'SMALL_CHANGE') {
+            filteredRecords = allRecords.filter((r) => r.tipStatus === 'Small Change');
+          } else if (tipFilter === 'NO_TIP') {
+            filteredRecords = allRecords.filter((r) => r.tipStatus === 'No Tip');
+          }
 
-      uniqueOrderTipsMap.forEach((val) => {
-        if (val.isTipped) {
-          tippedVisits += 1;
-        }
-        totalCcTipBonus += val.ccTip;
-        totalCustomerTip += val.customerTip;
-      });
+          // Group by orderId to sum the unique tip amounts per order and count unique visits
+          const uniqueOrderTipsMap = new Map<number, { customerTip: number; ccTip: number; isTipped: boolean }>();
+          allRecords.forEach((r) => {
+            if (!uniqueOrderTipsMap.has(r.orderId)) {
+              uniqueOrderTipsMap.set(r.orderId, {
+                customerTip: r.totalCustomerTip,
+                ccTip: r.ccTipAmount,
+                isTipped: r.tipStatus === 'Tipped',
+              });
+            }
+          });
 
-      const nonTippedVisits = totalVisits - tippedVisits;
-      const tipRatePercent = totalVisits > 0 ? Math.min(100, Math.round((tippedVisits / totalVisits) * 100)) : 0;
+          const totalVisits = uniqueOrderTipsMap.size;
+          let tippedVisits = 0;
+          let totalCcTipBonus = 0;
+          let totalCustomerTip = 0;
 
-      const paginatedData = filteredRecords.slice((page - 1) * limit, page * limit);
+          uniqueOrderTipsMap.forEach((val) => {
+            if (val.isTipped) {
+              tippedVisits += 1;
+            }
+            totalCcTipBonus += val.ccTip;
+            totalCustomerTip += val.customerTip;
+          });
 
-      const response: CcTipResponse = {
-        data: paginatedData,
-        total: filteredRecords.length,
-        summary: {
-          totalVisits,
-          tippedVisits,
-          nonTippedVisits,
-          tipRatePercent,
-          totalCustomerTip,
-          totalCcTipBonus,
+          const nonTippedVisits = totalVisits - tippedVisits;
+          const tipRatePercent = totalVisits > 0 ? Math.min(100, Math.round((tippedVisits / totalVisits) * 100)) : 0;
+
+          const paginatedData = filteredRecords.slice((page - 1) * limit, page * limit);
+
+          return {
+            data: paginatedData,
+            total: filteredRecords.length,
+            summary: {
+              totalVisits,
+              tippedVisits,
+              nonTippedVisits,
+              tipRatePercent,
+              totalCustomerTip,
+              totalCcTipBonus,
+            },
+          };
         },
-      };
+        { swrMs: 60_000 }
+      );
 
       return reply.send(response);
     } catch (err) {

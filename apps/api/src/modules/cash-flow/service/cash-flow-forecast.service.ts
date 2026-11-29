@@ -23,53 +23,51 @@ export async function getCashFlowForecast(
   const startDateTime = new Date(`${startDateStr}T00:00:00.000Z`);
   const endDateTime = new Date(`${endDateStr}T23:59:59.999Z`);
 
-  // 1. Lấy danh sách tài khoản tiền
-  const accounts = await fastify.prisma.crm.crmCashAccount.findMany({
-    where: {
-      isActive: true,
-      ...(params.storeId ? { storeId: params.storeId } : {}),
-      ...(params.accountId ? { id: params.accountId } : {}),
-    },
-    orderBy: { id: 'asc' },
-  });
+  // 1-3. Run independent account, cash-flow entry, and Wings Lashes revenue queries in parallel
+  const [accounts, entries, bonusRes] = await Promise.all([
+    fastify.prisma.crm.crmCashAccount.findMany({
+      where: {
+        isActive: true,
+        ...(params.storeId ? { storeId: params.storeId } : {}),
+        ...(params.accountId ? { id: params.accountId } : {}),
+      },
+      orderBy: { id: 'asc' },
+    }),
+    fastify.prisma.crm.crmCashFlowEntry.findMany({
+      where: {
+        expectedDate: {
+          gte: startDateTime,
+          lte: endDateTime,
+        },
+        status: { not: 'CANCELLED' },
+        ...(params.storeId ? { storeId: params.storeId } : {}),
+        ...(params.accountId ? { accountId: params.accountId } : {}),
+      },
+      orderBy: [{ expectedDate: 'asc' }, { priority: 'desc' }],
+    }),
+    CcKpiService.getCcDailySalesBonus(fastify, {
+      dateFrom: startDateStr,
+      dateTo: endDateStr,
+      storeId: params.storeId ? String(params.storeId) : 'ALL',
+    }).catch(() => null),
+  ]);
 
   const totalCurrentBalance = accounts.reduce((sum, a) => sum + a.currentBalance, 0);
   const totalSafetyThreshold = accounts.reduce((sum, a) => sum + a.minSafetyThreshold, 0);
-
-  // 2. Lấy các bản ghi thu chi trong khoảng thời gian
-  const entries = await fastify.prisma.crm.crmCashFlowEntry.findMany({
-    where: {
-      expectedDate: {
-        gte: startDateTime,
-        lte: endDateTime,
-      },
-      status: { not: 'CANCELLED' },
-      ...(params.storeId ? { storeId: params.storeId } : {}),
-      ...(params.accountId ? { accountId: params.accountId } : {}),
-    },
-    orderBy: [{ expectedDate: 'asc' }, { priority: 'desc' }],
-  });
 
   // 3. Đồng bộ live doanh thu Wings Lashes từ MOS (tham chiếu CC Leaderboard)
   let wingsLashesAchieved = 0;
   let wingsLashesTotalProjected = 0;
   let wingsLashesProjectedAdditional = 0;
 
-  try {
-    const bonusRes = await CcKpiService.getCcDailySalesBonus(fastify, {
-      dateFrom: startDateStr,
-      dateTo: endDateStr,
-      storeId: params.storeId ? String(params.storeId) : 'ALL',
-    });
-    if (bonusRes?.summary) {
-      wingsLashesAchieved = Math.round(bonusRes.summary.totalSales || 0);
-      wingsLashesTotalProjected = Math.round(bonusRes.summary.projectedTotalSales || wingsLashesAchieved);
-      wingsLashesProjectedAdditional = Math.max(0, wingsLashesTotalProjected - wingsLashesAchieved);
-    }
-  } catch {
-    // Fallback direct legacy orders query
+  if (bonusRes?.summary) {
+    wingsLashesAchieved = Math.round(bonusRes.summary.totalSales || 0);
+    wingsLashesTotalProjected = Math.round(bonusRes.summary.projectedTotalSales || wingsLashesAchieved);
+    wingsLashesProjectedAdditional = Math.max(0, wingsLashesTotalProjected - wingsLashesAchieved);
+  } else {
+    // Fallback direct legacy orders aggregate
     try {
-      const legacyOrders = await fastify.prisma.legacy.order.findMany({
+      const legacyAgg = await fastify.prisma.legacy.order.aggregate({
         where: {
           order_state: 'Completed',
           booking_date_only: {
@@ -78,11 +76,11 @@ export async function getCashFlowForecast(
           },
           ...(params.storeId ? { client_store_id: params.storeId } : {}),
         },
-        select: {
+        _sum: {
           total_price: true,
         },
       });
-      wingsLashesAchieved = legacyOrders.reduce((sum, o) => sum + (o.total_price || 0), 0);
+      wingsLashesAchieved = Number(legacyAgg._sum.total_price || 0);
       wingsLashesTotalProjected = wingsLashesAchieved;
       wingsLashesProjectedAdditional = 0;
     } catch {
@@ -148,16 +146,24 @@ export async function getCashFlowForecast(
   const dailyProjectedLashes =
     remainingDaysCount > 0 ? Math.round(wingsLashesProjectedAdditional / remainingDaysCount) : 0;
 
+  const entriesByDate = new Map<string, typeof entries>();
+  for (const e of entries) {
+    const entryDate = new Date(e.expectedDate).toISOString().slice(0, 10);
+    let bucket = entriesByDate.get(entryDate);
+    if (!bucket) {
+      bucket = [];
+      entriesByDate.set(entryDate, bucket);
+    }
+    bucket.push(e);
+  }
+
   const currentDateCursor = new Date(startDateTime);
   while (currentDateCursor <= endDateTime) {
     const dateStr = currentDateCursor.toISOString().slice(0, 10);
     const dayOfWeek = dayNames[currentDateCursor.getUTCDay()];
 
-    // Tìm các entries của ngày hôm đó
-    const dayEntries = entries.filter((e) => {
-      const entryDate = new Date(e.expectedDate).toISOString().slice(0, 10);
-      return entryDate === dateStr;
-    });
+    // Tìm các entries của ngày hôm đó (O(1) lookup)
+    const dayEntries = entriesByDate.get(dateStr) || [];
 
     const dayInflows = dayEntries.filter((e) => e.flowType === 'INFLOW');
     const dayOutflows = dayEntries.filter((e) => e.flowType === 'OUTFLOW');

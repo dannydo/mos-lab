@@ -99,10 +99,12 @@ export async function fetchLiveOrderSnapshots(
   params: { storeId: number; targetDate: string; limit: number }
 ): Promise<{ orders: RawIosOrderSnapshot[]; customerContext: IosCustomerEnrichmentContext }> {
   const { storeId, targetDate, limit } = params;
-  const storeCondition = storeId > 0 ? 'AND o.client_store_id = ?' : '';
+  const storeConditionBare = storeId > 0 ? 'AND client_store_id = ?' : '';
   const queryParams: (number | string)[] = [];
   if (storeId > 0) queryParams.push(storeId);
-  queryParams.push(`${targetDate} 00:00:00`, `${targetDate} 23:59:59`, targetDate, limit);
+  queryParams.push(`${targetDate} 00:00:00`, `${targetDate} 23:59:59`);
+  if (storeId > 0) queryParams.push(storeId);
+  queryParams.push(targetDate, limit);
 
   const [orderRows] = await pool.query<mysql.RowDataPacket[]>(
     `SELECT
@@ -133,14 +135,18 @@ export async function fetchLiveOrderSnapshots(
        direct_uc.phone_number AS direct_contact_phone,
        order_booker_up.full_name AS order_booker_name,
        order_booker_up.avatar AS order_booker_avatar
-     FROM \`order\` o
+     FROM (
+       SELECT id FROM \`order\`
+       WHERE 1=1 ${storeConditionBare} AND booking_date_start >= ? AND booking_date_start <= ?
+       UNION
+       SELECT id FROM \`order\`
+       WHERE 1=1 ${storeConditionBare} AND booking_date_only = ?
+     ) matched_orders
+     INNER JOIN \`order\` o ON o.id = matched_orders.id
      LEFT JOIN user u ON u.id = o.user_id
      LEFT JOIN user_profile up ON up.user_id = o.user_id
      LEFT JOIN user_contact direct_uc ON direct_uc.id = o.user_contact_id
      LEFT JOIN user_profile order_booker_up ON order_booker_up.user_id = o.created_staff_id
-     WHERE 1=1
-       ${storeCondition}
-       AND ((o.booking_date_start >= ? AND o.booking_date_start <= ?) OR o.booking_date_only = ?)
      ORDER BY o.booking_date_start ASC, o.id ASC
      LIMIT ?`,
     queryParams

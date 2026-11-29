@@ -60,6 +60,7 @@ import notificationRoutes from './modules/notifications/routes.js';
 import { iosRoutes } from './modules/ios/routes.js';
 import { wingsGardenRoutes } from './modules/wings-garden/routes.js';
 import { inventoryRoutes } from './modules/inventory/routes.js';
+import { dashboardShellRoutes } from './modules/dashboard-shell/routes.js';
 import { closeInventoryPool } from './modules/inventory/services/inventory-db.js';
 import { startInventoryCronScheduler } from './modules/inventory/services/inventory-jobs-runner.service.js';
 import { registerStandaloneBackgroundWorkers } from './workers/register-background-workers.js';
@@ -396,6 +397,7 @@ const start = async () => {
     await server.register(iosRoutes, { prefix: '/api' });
     await server.register(wingsGardenRoutes, { prefix: '/api' });
     await server.register(inventoryRoutes, { prefix: '/api' });
+    await server.register(dashboardShellRoutes, { prefix: '/api' });
 
     server.addHook('onClose', async () => {
       await closeInventoryPool();

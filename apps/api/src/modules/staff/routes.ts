@@ -12,6 +12,12 @@ import { registerStaffUpdateRoutes } from './staff-routes-modules/staff-update.r
 export { getManagedStaffIdsForManager, maskStaffSensitiveData };
 
 export async function staffRoutes(fastify: FastifyInstance) {
+  fastify.addHook('onResponse', async (request, reply) => {
+    if (request.method !== 'GET' && reply.statusCode < 400) {
+      fastify.cache?.invalidatePattern('^staff:list:');
+    }
+  });
+
   registerStaffReadRoutes(fastify);
   registerStaffCreateDeleteRoutes(fastify);
   registerStaffUpdateRoutes(fastify);

@@ -119,13 +119,14 @@ export async function loadOrMigrateRelationalChatData(
       };
     }
 
-    // Load from relational tables and merge with in-memory / legacy state so no data is ever lost
-    const [dbConvs, dbMessages, dbTasks, dbPrefs] = await Promise.all([
+    // Load bounded recent messages (latest 5,000 rows) + full conversations/tasks/prefs
+    const [dbConvs, dbMessagesDesc, dbTasks, dbPrefs] = await Promise.all([
       crm.crmChatConversation.findMany({ orderBy: { updatedAt: 'desc' } }),
-      crm.crmChatMessage.findMany({ orderBy: { createdAt: 'asc' } }),
+      crm.crmChatMessage.findMany({ orderBy: { createdAt: 'desc' }, take: 5000 }),
       crm.crmChatTask.findMany({ orderBy: { createdAt: 'desc' } }),
       crm.crmChatUserPref.findMany(),
     ]);
+    const dbMessages = Array.isArray(dbMessagesDesc) ? [...dbMessagesDesc].reverse() : [];
 
     if (dbConvs.length === 0) {
       return {

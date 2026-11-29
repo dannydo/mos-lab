@@ -3,6 +3,7 @@ import { requireAuth } from '../../../middlewares/auth.js';
 import { CcStaffOption, SafeAny } from '@mos-lab/shared';
 import { CcKpiService } from '../services/cc-kpi.service.js';
 import { TeamService } from '../../teams/team.service.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 
 async function getActiveCcIds(fastify: FastifyInstance): Promise<number[]> {
   return await TeamService.getActiveStaffIdsWithFallback(fastify, 'CC', 'ACTIVE_CC_STAFF_CONFIG');
@@ -138,7 +139,14 @@ export async function registerCcRoutes(fastify: FastifyInstance) {
     };
 
     try {
-      const result = await CcKpiService.getCcLeaderboard(fastify, query);
+      const cacheKey = `kpi:cc-leaderboard:${query.dateFrom || ''}:${query.dateTo || ''}:${query.storeId || 'ALL'}`;
+      const result = await cachedOrCompute(
+        fastify,
+        cacheKey,
+        30_000,
+        () => CcKpiService.getCcLeaderboard(fastify, query),
+        { swrMs: 60_000 }
+      );
       return reply.send({ leaderboard: result.data });
     } catch (err) {
       fastify.log.error(err as Error, 'Error fetching CC Leaderboard');
