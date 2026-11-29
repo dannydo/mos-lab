@@ -206,6 +206,12 @@ describe('IosCashFloatBanner & IosCashFloatSheet (CASH-001)', () => {
     expect(await screen.findByText(/WINGS NOPQUY CVL55 2911/i)).toBeInTheDocument();
     expect(screen.getByText(/Đúng STK nhận/i)).toBeInTheDocument();
     expect(screen.getByAltText(/VietQR WINGS NOPQUY CVL55 2911/i)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: /Tải ảnh QR về máy/i })).toBeInTheDocument();
+
+    const zoomBtn = screen.getByRole('button', { name: /Phóng to QR/i });
+    fireEvent.click(zoomBtn);
+    expect(await screen.findByAltText(/VietQR Fullscreen WINGS NOPQUY CVL55 2911/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText(/Đóng phóng to QR/i));
 
     // Switch to Tab 2: Sao kê nguồn tiền
     fireEvent.click(screen.getByRole('tab', { name: /Sao kê nguồn tiền/i }));

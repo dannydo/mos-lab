@@ -11,7 +11,7 @@ import type {
 } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { compressLashImage } from '../../utils/imageCompressor';
-import { Check, Copy, QrCode, RefreshCw, Upload, Wallet, X } from 'lucide-react';
+import { Check, Copy, Download, Maximize2, QrCode, RefreshCw, Upload, Wallet, X } from 'lucide-react';
 import { IosCashFloatLedgerTab } from './IosCashFloatLedgerTab';
 import { IosCashFloatHistoryTab } from './IosCashFloatHistoryTab';
 
@@ -43,6 +43,7 @@ export function IosCashFloatSheet({
   const [ledgers, setLedgers] = useState<StaffCashLedgerItemDto[]>([]);
   const [shiftSummary, setShiftSummary] = useState<StaffCashShiftSummaryDto | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [qrFullscreenOpen, setQrFullscreenOpen] = useState(false);
 
   const loadWallet = useCallback(async (targetPeriod: StaffCashLedgerPeriod) => {
     setLoading(true);
@@ -143,6 +144,48 @@ export function IosCashFloatSheet({
     } catch {
       setErrorMsg('Không thể tải file CSV sao kê.');
     }
+  };
+
+  const handleDownloadQrImage = async (url: string, referenceCode: string) => {
+    const filename = `vietqr-${referenceCode.replace(/\s+/g, '-')}.png`;
+    try {
+      const blob = await new Promise<Blob | null>((resolve) => {
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.onload = () => {
+          const canvas = document.createElement('canvas');
+          canvas.width = img.naturalWidth || 600;
+          canvas.height = img.naturalHeight || 600;
+          const ctx = canvas.getContext('2d');
+          if (!ctx) return resolve(null);
+          ctx.drawImage(img, 0, 0);
+          canvas.toBlob((b) => resolve(b), 'image/png');
+        };
+        img.onerror = () => resolve(null);
+        img.src = url;
+      });
+      if (blob) {
+        const objUrl = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        link.href = objUrl;
+        link.download = filename;
+        document.body.appendChild(link);
+        link.click();
+        link.remove();
+        setTimeout(() => URL.revokeObjectURL(objUrl), 1500);
+        return;
+      }
+    } catch {
+      // Fallback below
+    }
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    link.target = '_blank';
+    link.rel = 'noopener noreferrer';
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
   };
 
   const cardCls = isDark
@@ -278,13 +321,34 @@ export function IosCashFloatSheet({
                     </span>
                   </div>
 
-                  <div className="flex flex-col sm:flex-row gap-3 items-center">
-                    <img
-                      src={activeSweep.vietQrUrl}
-                      alt={`VietQR ${activeSweep.referenceCode}`}
-                      className="w-36 h-36 rounded-xl border border-slate-200 bg-white object-contain shrink-0"
-                    />
-                    <div className="flex-1 w-full space-y-1.5 text-xs">
+                  <div className="flex flex-col items-center gap-3">
+                    <div className="p-2.5 rounded-2xl border border-slate-200 bg-white shadow-sm">
+                      <img
+                        src={activeSweep.vietQrUrl}
+                        alt={`VietQR ${activeSweep.referenceCode}`}
+                        className="w-64 h-64 sm:w-72 sm:h-72 object-contain"
+                      />
+                    </div>
+                    <div className="w-full grid grid-cols-2 gap-2">
+                      <button
+                        type="button"
+                        data-testid="ios-qr-fullscreen-btn"
+                        onClick={() => setQrFullscreenOpen(true)}
+                        className="py-2 px-3 rounded-xl border border-[var(--mos-surface-border)] bg-black/5 dark:bg-white/10 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Maximize2 className="w-3.5 h-3.5" />
+                        <span>Phóng to QR</span>
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => void handleDownloadQrImage(activeSweep.vietQrUrl, activeSweep.referenceCode)}
+                        className="py-2 px-3 rounded-xl border border-[var(--mos-surface-border)] bg-black/5 dark:bg-white/10 text-xs font-bold flex items-center justify-center gap-1.5 cursor-pointer"
+                      >
+                        <Download className="w-3.5 h-3.5" />
+                        <span>Tải ảnh QR về máy</span>
+                      </button>
+                    </div>
+                    <div className="w-full rounded-xl border border-[var(--mos-surface-border)] p-3 space-y-1.5 text-xs">
                       <div>
                         <span className="opacity-70">Ngân hàng:</span>{' '}
                         <strong>{activeSweep.targetBankCode || 'VCB'}</strong> ·{' '}
@@ -379,6 +443,51 @@ export function IosCashFloatSheet({
           {activeTab === 'history' && <IosCashFloatHistoryTab sweeps={sweeps} />}
         </div>
       </div>
+
+      {qrFullscreenOpen && activeSweep && (
+        <div
+          data-testid="ios-qr-lightbox"
+          className="fixed inset-0 z-[60] bg-black/90 flex flex-col items-center justify-center p-4 gap-4"
+        >
+          <div className="w-full max-w-sm bg-white text-slate-900 rounded-3xl p-4 space-y-3 text-center shadow-2xl">
+            <div className="flex items-center justify-between">
+              <span className="text-xs font-bold">Quét mã VietQR nộp quỹ</span>
+              <button
+                type="button"
+                onClick={() => setQrFullscreenOpen(false)}
+                className="p-1.5 rounded-full bg-slate-100 text-slate-700 cursor-pointer"
+                aria-label="Đóng phóng to QR"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+            <img
+              src={activeSweep.vietQrUrl}
+              alt={`VietQR Fullscreen ${activeSweep.referenceCode}`}
+              className="w-full max-w-[340px] aspect-square object-contain mx-auto"
+            />
+            <div className="space-y-1 text-xs">
+              <div className="text-base font-extrabold text-amber-600 tabular-nums">
+                {activeSweep.requiredAmount.toLocaleString('vi-VN')}đ
+              </div>
+              <div>
+                <code>{activeSweep.referenceCode}</code>
+              </div>
+              <div className="opacity-70">
+                {activeSweep.targetBankCode || 'VCB'} · {activeSweep.targetAccountNumber}
+              </div>
+            </div>
+            <button
+              type="button"
+              onClick={() => void handleDownloadQrImage(activeSweep.vietQrUrl, activeSweep.referenceCode)}
+              className="w-full py-2.5 rounded-xl bg-amber-500 text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer"
+            >
+              <Download className="w-4 h-4" />
+              <span>Tải ảnh QR về máy</span>
+            </button>
+          </div>
+        </div>
+      )}
     </div>
   );
 }

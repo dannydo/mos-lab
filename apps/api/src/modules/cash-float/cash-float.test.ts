@@ -493,3 +493,23 @@ test('Store Change Safe 1M & webhook secret verification via Fastify routes', as
   assert.ok(csv.startsWith('\uFEFFColA,ColB'));
   assert.ok(csv.includes('"Hello, World",500000'));
 });
+
+test('FM manages branch cash float & sweeps (200), blocked from system settings (403); CC blocked from admin routes (403)', async () => {
+  const { app: fmApp } = createInMemoryCashFloatApp({ id: 20, role: 'fm', displayName: 'Quản Lý FM' });
+  await fmApp.register(cashFloatRoutes, { prefix: '/api' });
+
+  const fmOverview = await fmApp.inject({ method: 'GET', url: '/api/cash-float/admin/overview' });
+  assert.equal(fmOverview.statusCode, 200);
+  assert.equal(fmOverview.json().scope.isAdmin, false);
+
+  const fmSafes = await fmApp.inject({ method: 'GET', url: '/api/cash-float/admin/store-safes' });
+  assert.equal(fmSafes.statusCode, 200);
+
+  const fmSettings = await fmApp.inject({ method: 'GET', url: '/api/cash-float/admin/settings' });
+  assert.equal(fmSettings.statusCode, 403);
+
+  const { app: ccApp } = createInMemoryCashFloatApp({ id: 31, role: 'cc', displayName: 'Diễm Hương' });
+  await ccApp.register(cashFloatRoutes, { prefix: '/api' });
+  const ccOverview = await ccApp.inject({ method: 'GET', url: '/api/cash-float/admin/overview' });
+  assert.equal(ccOverview.statusCode, 403);
+});

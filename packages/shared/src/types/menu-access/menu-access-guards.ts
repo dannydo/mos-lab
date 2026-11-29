@@ -2,6 +2,7 @@ import {
   UNIVERSAL_LANDING_ROUTE,
   canAccessFmSimulator,
   canAccessIosConsultationApp,
+  canManageBranchCashFloat,
   getPreferredLandingRoute,
   isAdminOrSuperAdminRole,
   isCvRole,
@@ -38,6 +39,9 @@ export function isCvAllowedPath(
   }
   if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
     return userRole || teamCodes?.length ? canAccessIosConsultationApp(userRole, teamCodes) : false;
+  }
+  if (cleanPath === '/dashboard/finance/cash-float' || cleanPath.startsWith('/dashboard/finance/cash-float/')) {
+    return canManageBranchCashFloat(userRole);
   }
   if (
     cleanPath === '/dashboard/fm-simulator' ||
@@ -83,6 +87,9 @@ export function isNonAdminAllowedDashboardPath(
   }
   if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
     return canAccessIosConsultationApp(userRole, teamCodes);
+  }
+  if (cleanPath === '/dashboard/finance/cash-float' || cleanPath.startsWith('/dashboard/finance/cash-float/')) {
+    return canManageBranchCashFloat(userRole);
   }
   if (
     cleanPath === '/dashboard/fm-simulator' ||
@@ -246,11 +253,15 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
-  // 2.6. Staff Personal Cash Float self-service & webhook endpoints
+  // 2.6. Staff Personal Cash Float endpoints (system config & scheduler remain strictly Admin-only)
+  if (clean.startsWith('/cash-float/admin/settings') || clean.startsWith('/cash-float/admin/scheduler')) {
+    return ['__ADMIN_ONLY_DEFAULT__'];
+  }
   if (
     clean.startsWith('/cash-float/my') ||
     clean.startsWith('/cash-float/proof') ||
-    clean.startsWith('/cash-float/webhooks')
+    clean.startsWith('/cash-float/webhooks') ||
+    clean.startsWith('/cash-float/admin')
   ) {
     return ['__SESSION_ALLOWED__'];
   }

@@ -188,7 +188,7 @@ export async function notifyApproversProofUploaded(
     (async () => {
       try {
         const approvers = await fastify.prisma.crm.crmStaff.findMany({
-          where: { isActive: true, role: { in: ['super_admin', 'admin'] } },
+          where: { isActive: true, role: { in: ['super_admin', 'admin', 'fm', 'floor_manager'] } },
           select: { id: true },
         });
         for (const admin of approvers) {

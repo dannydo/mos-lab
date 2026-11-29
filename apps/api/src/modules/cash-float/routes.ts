@@ -4,13 +4,17 @@ import path from 'node:path';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   canAccessIosConsultationApp,
-  isAdminOrSuperAdminRole,
   type BankTransferWebhookPayload,
   type StaffCashFloatOverviewDto,
   type StaffCashFloatSettingsDto,
   type StaffCashLedgerPeriod,
 } from '@mos-lab/shared';
 import { requireAuth, requireRole, type JwtUserPayload } from '../../middlewares/auth.js';
+import {
+  assertStoreScopeAllowed,
+  createRequireCashFloatManagerHook,
+  getRequestManagerScope,
+} from './cash-float-access.helper.js';
 import { listCashFloatChatSpaces } from './cash-float-chat-notify.service.js';
 import {
   ensureStoreChangeSafeAccounts,
@@ -227,18 +231,28 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // ── 3. Admin / Finance Management Endpoints (Zero-Trust Admin-Only) ──────
+  // ── 3. Branch Management (FM own store + Admin) & System Config (Admin-Only) ─
+  const requireManagerScope = createRequireCashFloatManagerHook(fastify);
+  const managerAccess = [requireAuth, requireManagerScope];
   const adminOnly = [requireAuth, requireRole('admin')];
 
-  fastify.get('/cash-float/admin/overview', { preHandler: adminOnly }, async () => {
+  fastify.get('/cash-float/admin/overview', { preHandler: managerAccess }, async (request) => {
+    const scope = getRequestManagerScope(request);
+    const storeFilter = scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : undefined;
     const [wallets, openSweeps, safes] = await Promise.all([
-      fastify.prisma.crm.crmStaffCashWallet.findMany(),
+      fastify.prisma.crm.crmStaffCashWallet.findMany({ where: storeFilter }),
       fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
-        where: { status: { in: ['PENDING', 'AI_VERIFIED', 'NEEDS_REVIEW', 'REJECTED', 'OVERDUE'] } },
+        where: {
+          status: { in: ['PENDING', 'AI_VERIFIED', 'NEEDS_REVIEW', 'REJECTED', 'OVERDUE'] },
+          ...(storeFilter || {}),
+        },
       }),
       ensureStoreChangeSafeAccounts(fastify),
     ]);
 
+    const scopedSafes = scope.restrictedStoreId
+      ? safes.filter((s) => !s.storeId || Number(s.storeId) === scope.restrictedStoreId)
+      : safes;
     const activeWallets = wallets.filter((w) => w.status === 'ACTIVE');
     const overview: StaffCashFloatOverviewDto = {
       totalIssuedFloatVnd: activeWallets.reduce((s, w) => s + w.baseFloatAmount, 0),
@@ -249,15 +263,19 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
       openSweepCount: openSweeps.length,
       aiVerifiedQueueCount: openSweeps.filter((s) => s.status === 'AI_VERIFIED').length,
       overdueSweepCount: openSweeps.filter((s) => s.status === 'OVERDUE').length,
-      storeSafesCount: safes.length,
-      totalStoreSafeBalanceVnd: safes.reduce((s, a) => s + Number(a.currentBalance || 0), 0),
+      storeSafesCount: scopedSafes.length,
+      totalStoreSafeBalanceVnd: scopedSafes.reduce((s, a) => s + Number(a.currentBalance || 0), 0),
     };
-    return { success: true, overview };
+    return { success: true, overview, scope };
   });
 
-  fastify.get('/cash-float/admin/wallets', { preHandler: adminOnly }, async () => {
+  fastify.get('/cash-float/admin/wallets', { preHandler: managerAccess }, async (request) => {
+    const scope = getRequestManagerScope(request);
     const [wallets, eligibleStaff] = await Promise.all([
-      fastify.prisma.crm.crmStaffCashWallet.findMany({ orderBy: [{ status: 'asc' }, { id: 'desc' }] }),
+      fastify.prisma.crm.crmStaffCashWallet.findMany({
+        where: scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : undefined,
+        orderBy: [{ status: 'asc' }, { id: 'desc' }],
+      }),
       fastify.prisma.crm.crmStaff.findMany({
         where: {
           isActive: true,
@@ -274,8 +292,17 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     };
   });
 
-  fastify.get('/cash-float/admin/wallets/:id/ledger', { preHandler: adminOnly }, async (request) => {
+  fastify.get('/cash-float/admin/wallets/:id/ledger', { preHandler: managerAccess }, async (request, reply) => {
+    const scope = getRequestManagerScope(request);
     const { id } = request.params as { id: string };
+    const walletRow = await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { id: Number(id) } });
+    if (walletRow) {
+      try {
+        assertStoreScopeAllowed(scope, walletRow.storeId);
+      } catch (err) {
+        return handleRouteError(reply, err);
+      }
+    }
     const ledgers = await fastify.prisma.crm.crmStaffCashLedger.findMany({
       where: { walletId: Number(id) },
       orderBy: { id: 'desc' },
@@ -284,28 +311,32 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     return { success: true, ledgers: ledgers.map(mapLedgerRow) };
   });
 
-  fastify.post('/cash-float/admin/wallets/issue', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.post('/cash-float/admin/wallets/issue', { preHandler: managerAccess }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    if (!isAdminOrSuperAdminRole(user.role)) {
-      return reply.status(403).send({ success: false, error: 'Forbidden' });
-    }
+    const scope = getRequestManagerScope(request);
     const body = request.body as { staffId: number; storeId?: number; baseFloatAmount?: number; notes?: string };
     try {
-      const wallet = await issueStaffCashWallet(fastify, body, {
-        id: user.id,
-        displayName: user.displayName || user.username,
-      });
+      const targetStoreId = !scope.isAdmin && scope.restrictedStoreId ? scope.restrictedStoreId : body.storeId;
+      assertStoreScopeAllowed(scope, targetStoreId);
+      const wallet = await issueStaffCashWallet(
+        fastify,
+        { ...body, storeId: targetStoreId },
+        { id: user.id, displayName: user.displayName || user.username }
+      );
       return { success: true, wallet };
     } catch (err) {
       return handleRouteError(reply, err);
     }
   });
 
-  fastify.post('/cash-float/admin/wallets/:id/audit-adjust', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.post('/cash-float/admin/wallets/:id/audit-adjust', { preHandler: managerAccess }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
+    const scope = getRequestManagerScope(request);
     const { id } = request.params as { id: string };
     const body = request.body as { deltaAmount: number; note: string };
     try {
+      const existing = await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { id: Number(id) } });
+      if (existing) assertStoreScopeAllowed(scope, existing.storeId);
       const wallet = await recordWalletAuditAdjustment(fastify, Number(id), body, {
         id: user.id,
         displayName: user.displayName || user.username,
@@ -316,11 +347,14 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/cash-float/admin/wallets/:id/close', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.post('/cash-float/admin/wallets/:id/close', { preHandler: managerAccess }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
+    const scope = getRequestManagerScope(request);
     const { id } = request.params as { id: string };
     const body = (request.body || {}) as { returnedAmount?: number; note?: string };
     try {
+      const existing = await fastify.prisma.crm.crmStaffCashWallet.findUnique({ where: { id: Number(id) } });
+      if (existing) assertStoreScopeAllowed(scope, existing.storeId);
       const wallet = await closeAndReturnStaffWallet(fastify, Number(id), body, {
         id: user.id,
         displayName: user.displayName || user.username,
@@ -331,22 +365,29 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/cash-float/admin/sweeps', { preHandler: adminOnly }, async (request) => {
+  fastify.get('/cash-float/admin/sweeps', { preHandler: managerAccess }, async (request) => {
+    const scope = getRequestManagerScope(request);
     const query = request.query as { status?: string };
     const statusFilter = String(query?.status || '').trim();
     const sweeps = await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
-      where: statusFilter && statusFilter !== 'ALL' ? { status: statusFilter } : undefined,
+      where: {
+        ...(statusFilter && statusFilter !== 'ALL' ? { status: statusFilter } : {}),
+        ...(scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : {}),
+      },
       orderBy: [{ createdAt: 'desc' }],
       take: 100,
     });
     return { success: true, sweeps: sweeps.map(mapSweepRow) };
   });
 
-  fastify.post('/cash-float/admin/sweeps/:id/approve', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.post('/cash-float/admin/sweeps/:id/approve', { preHandler: managerAccess }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
+    const scope = getRequestManagerScope(request);
     const { id } = request.params as { id: string };
     const body = (request.body || {}) as { submittedAmount?: number };
     try {
+      const existing = await fastify.prisma.crm.crmStaffCashSweepRequest.findUnique({ where: { id: Number(id) } });
+      if (existing) assertStoreScopeAllowed(scope, existing.storeId);
       const sweep = await settleSweepRequest(fastify, {
         sweepId: Number(id),
         mode: 'APPROVED',
@@ -359,16 +400,18 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.post('/cash-float/admin/sweeps/batch-approve', { preHandler: adminOnly }, async (request) => {
+  fastify.post('/cash-float/admin/sweeps/batch-approve', { preHandler: managerAccess }, async (request) => {
     const user = request.user as JwtUserPayload;
+    const scope = getRequestManagerScope(request);
     const body = (request.body || {}) as { sweepIds?: number[] };
+    const storeFilter = scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : {};
     const targetSweeps =
       Array.isArray(body.sweepIds) && body.sweepIds.length > 0
         ? await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
-            where: { id: { in: body.sweepIds.map(Number) }, status: 'AI_VERIFIED' },
+            where: { id: { in: body.sweepIds.map(Number) }, status: 'AI_VERIFIED', ...storeFilter },
           })
         : await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
-            where: { status: 'AI_VERIFIED' },
+            where: { status: 'AI_VERIFIED', ...storeFilter },
           });
 
     const settled = [];
@@ -384,11 +427,14 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     return { success: true, approvedCount: settled.length, sweeps: settled };
   });
 
-  fastify.post('/cash-float/admin/sweeps/:id/reject', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.post('/cash-float/admin/sweeps/:id/reject', { preHandler: managerAccess }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
+    const scope = getRequestManagerScope(request);
     const { id } = request.params as { id: string };
     const body = (request.body || {}) as { reason: string };
     try {
+      const existing = await fastify.prisma.crm.crmStaffCashSweepRequest.findUnique({ where: { id: Number(id) } });
+      if (existing) assertStoreScopeAllowed(scope, existing.storeId);
       const sweep = await rejectSweepRequest(fastify, Number(id), body.reason, {
         id: user.id,
         displayName: user.displayName || user.username,
@@ -399,7 +445,8 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/cash-float/admin/sweeps/export.csv', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.get('/cash-float/admin/sweeps/export.csv', { preHandler: managerAccess }, async (request, reply) => {
+    const scope = getRequestManagerScope(request);
     const monthParam = String((request.query as { month?: string })?.month || '').trim();
     let dateRangeFilter: { gte: Date; lt: Date } | undefined;
     if (/^\d{4}-\d{2}$/.test(monthParam)) {
@@ -410,7 +457,10 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
       };
     }
     const sweeps = await fastify.prisma.crm.crmStaffCashSweepRequest.findMany({
-      where: dateRangeFilter ? { createdAt: dateRangeFilter } : undefined,
+      where: {
+        ...(dateRangeFilter ? { createdAt: dateRangeFilter } : {}),
+        ...(scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : {}),
+      },
       orderBy: [{ createdAt: 'desc' }],
       take: 1000,
     });
@@ -466,15 +516,22 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     return { success: true, settings };
   });
 
-  fastify.get('/cash-float/admin/store-safes', { preHandler: adminOnly }, async () => {
+  fastify.get('/cash-float/admin/store-safes', { preHandler: managerAccess }, async (request) => {
+    const scope = getRequestManagerScope(request);
     const safes = await ensureStoreChangeSafeAccounts(fastify);
-    return { success: true, safes };
+    const filtered = scope.restrictedStoreId
+      ? safes.filter((s) => !s.storeId || Number(s.storeId) === scope.restrictedStoreId)
+      : safes;
+    return { success: true, safes: filtered };
   });
 
-  fastify.put('/cash-float/admin/store-safes/:accountId', { preHandler: adminOnly }, async (request, reply) => {
+  fastify.put('/cash-float/admin/store-safes/:accountId', { preHandler: managerAccess }, async (request, reply) => {
+    const scope = getRequestManagerScope(request);
     const { accountId } = request.params as { accountId: string };
     const body = (request.body || {}) as { currentBalance: number; notes?: string };
     try {
+      const existing = await fastify.prisma.crm.crmCashAccount.findUnique({ where: { id: Number(accountId) } });
+      if (existing) assertStoreScopeAllowed(scope, existing.storeId);
       const safe = await updateStoreChangeSafeBalance(fastify, Number(accountId), body);
       return { success: true, safe };
     } catch (err) {
@@ -482,11 +539,12 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.get('/cash-float/admin/pos-audit', { preHandler: adminOnly }, async (request) => {
+  fastify.get('/cash-float/admin/pos-audit', { preHandler: managerAccess }, async (request) => {
+    const scope = getRequestManagerScope(request);
     const query = request.query as { date?: string; storeId?: string };
     const items = await listPosSlipAuditItems(fastify, {
       date: query?.date,
-      storeId: query?.storeId ? Number(query.storeId) : undefined,
+      storeId: scope.restrictedStoreId ?? (query?.storeId ? Number(query.storeId) : undefined),
     });
     return { success: true, items };
   });

@@ -9,8 +9,10 @@ import { useIosSessionAuth } from './state/useIosSessionAuth';
 import { useIosFontScale } from './state/useIosFontScale';
 import { IosTabBar } from './components/ui-kit/IosTabBar';
 import { CvFeather1Badge } from './components/ui-kit/CvFeatherLabels';
+import { IosCashFloatSheet } from './components/cash-float/IosCashFloatSheet';
 import { SimulationReceiptReplayBar } from './components/screens/checkout/SimulationReceiptReplayBar';
 import { IosAppGlobalOverlays } from './components/IosAppGlobalOverlays';
+import { useTheme } from '../../context/ThemeContext';
 import {
   Screen02CheckInProfile,
   Screen03ConsultationMatrix,
@@ -36,8 +38,10 @@ import './ios-typography.css';
 import { Screen01IncomingBookings } from './components/screens/Screen01IncomingBookings';
 
 function IosAppInner() {
+  const { themeMode } = useTheme();
   const [authorized, setAuthorized] = useState<boolean>(false);
   const [isProfileSheetOpen, setIsProfileSheetOpen] = useState<boolean>(false);
+  const [isCashFloatSheetOpen, setIsCashFloatSheetOpen] = useState<boolean>(false);
   const searchParams = useSearchParams();
   const stepStr = searchParams.get('step');
   const roleParam = searchParams.get('role')?.toUpperCase() as IosUserRole | undefined;
@@ -463,6 +467,10 @@ function IosAppInner() {
       state.currentStep === IOS_STEPS.CV_RECEIVE);
 
   const handleTabChange = (tab: string) => {
+    if (tab === 'cash-float') {
+      setIsCashFloatSheetOpen(true);
+      return;
+    }
     state.setActiveTab(tab);
     if (tab === 'more') {
       setIsProfileSheetOpen(true);
@@ -523,12 +531,22 @@ function IosAppInner() {
               badgeCounts={{
                 booking: state.counts.incoming,
                 task: state.counts.servicing || 1,
+                cashFloat:
+                  state.actorCashFloat?.needsSweepSoon || state.actorCashFloat?.status === 'PENDING_ACCEPTANCE' ? 1 : 0,
                 staff: 0,
                 dispense: 0,
               }}
             />
           )}
         </IosAppGlobalOverlays>
+
+        <IosCashFloatSheet
+          isOpen={isCashFloatSheetOpen}
+          isDark={themeMode === 'dark'}
+          initialSummary={state.actorCashFloat}
+          onClose={() => setIsCashFloatSheetOpen(false)}
+          onUpdated={() => void state.refreshDb()}
+        />
       </div>
     </div>
   );

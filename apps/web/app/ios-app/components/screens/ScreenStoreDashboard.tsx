@@ -6,7 +6,8 @@ import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { CvFeather1Badge } from '../ui-kit/CvFeatherLabels';
 import { BookingItem } from '../../state/mockData';
 import { IosBranchConfig } from '../../state/useIosAppState';
-import { Users, Clock, DollarSign, Store, ChevronRight, Activity, ArrowUpRight } from 'lucide-react';
+import Link from 'next/link';
+import { Users, Clock, DollarSign, Store, ChevronRight, Activity, ArrowUpRight, Wallet } from 'lucide-react';
 
 interface ScreenStoreDashboardProps {
   bookings?: BookingItem[];
@@ -173,7 +174,9 @@ export function ScreenStoreDashboard({
               <p className="text-xs text-[var(--mos-text-muted)] truncate">{branchHeader.address}</p>
             </div>
           </div>
-          <span className={`px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 shrink-0 ml-2 ${isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'}`}>
+          <span
+            className={`px-2.5 py-1 rounded-full text-[11px] font-semibold flex items-center gap-1 shrink-0 ml-2 ${isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'}`}
+          >
             <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
             Đang mở
           </span>
@@ -315,6 +318,24 @@ export function ScreenStoreDashboard({
             ))}
           </div>
         </div>
+
+        <Link
+          href="/dashboard/finance/cash-float"
+          className={`flex items-center justify-between p-3.5 rounded-2xl border shadow-xs transition ${
+            isDark
+              ? 'bg-neutral-900 border-neutral-800 text-neutral-100 hover:bg-neutral-800'
+              : 'bg-white border-[#E5E5EA] text-[#1C1C1E] hover:bg-slate-50'
+          }`}
+        >
+          <div className="flex items-center gap-2.5">
+            <Wallet className="w-5 h-5 text-amber-500" />
+            <div>
+              <div className="text-xs font-bold">Quản lý Quỹ Tiền Mặt &amp; Két 1M Chi nhánh</div>
+              <div className="text-[11px] opacity-70">Duyệt nộp quỹ, kiểm kê ví nhân sự &amp; két tổng</div>
+            </div>
+          </div>
+          <ChevronRight className="w-4 h-4 opacity-60" />
+        </Link>
       </div>
     </div>
   );

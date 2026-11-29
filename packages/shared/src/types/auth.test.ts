@@ -6,6 +6,7 @@ import {
   isTelesalesRole,
   canAccessIosConsultationApp,
   canDirectlySettleCounterPayment,
+  canManageBranchCashFloat,
   canSwitchIosBranch,
   canViewCustomerTipHistory,
   resolveAssignedSalonStoreId,
@@ -184,7 +185,13 @@ describe('Auth Role Invariants & Routing Tests', () => {
   it('should enforce Zero-Trust Admin-Only default on unregistered APIs and paths', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/brand-new-unregistered-feature'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/my/wallet'), ['__SESSION_ALLOWED__']);
-    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/overview'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/overview'), ['__SESSION_ALLOWED__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/settings'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/scheduler/run'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.equal(canManageBranchCashFloat('fm'), true);
+    assert.equal(canManageBranchCashFloat('admin'), true);
+    assert.equal(canManageBranchCashFloat('cc'), false);
+    assert.equal(canManageBranchCashFloat('cvl'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cv'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvl'), true);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvll'), true);
@@ -192,6 +199,7 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cvl'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cv'), false);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'telesales'), false);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/finance/cash-float', { dashboard: true }, 'fm'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/finance/cash-float', { dashboard: true }, 'cc'), false);
     assert.equal(
       isNonAdminAllowedDashboardPath('/dashboard/brand-new-unregistered-page', { dashboard: true }, 'cc'),

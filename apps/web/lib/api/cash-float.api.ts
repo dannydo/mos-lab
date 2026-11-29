@@ -78,7 +78,11 @@ export const cashFloatApi = {
       return res.data;
     },
 
-    async getAdminOverview(): Promise<{ success: boolean; overview: StaffCashFloatOverviewDto }> {
+    async getAdminOverview(): Promise<{
+      success: boolean;
+      overview: StaffCashFloatOverviewDto;
+      scope?: { isAdmin: boolean; restrictedStoreId: number | null };
+    }> {
       const res = await api.get('/cash-float/admin/overview');
       return res.data;
     },

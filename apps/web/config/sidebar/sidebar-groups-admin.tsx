@@ -24,7 +24,7 @@ import {
   WalletCards,
   Warehouse,
 } from 'lucide-react';
-import type { SafeAny } from '@mos-lab/shared';
+import { isFmRole, type SafeAny } from '@mos-lab/shared';
 import { AppIcon } from '../../components/ui/AppIcon';
 import type { SidebarGroupConfig, SidebarItemConfig } from './sidebar-types';
 
@@ -267,9 +267,11 @@ export function buildAdminAndReportSidebarGroups(params: {
       icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
       path: '/dashboard/finance/cash-flow',
     });
+  }
+  if (isAdmin || isFmRole(normalizedRole)) {
     financeItems.push({
       key: 'finance-cash-float',
-      label: 'Quỹ tiền mặt & Nộp quỹ',
+      label: isAdmin ? 'Quỹ tiền mặt & Nộp quỹ' : 'Quỹ Tiền Mặt CN',
       icon: <AppIcon icon={WalletCards} size="sm" className="text-amber-500" />,
       path: '/dashboard/finance/cash-float',
     });

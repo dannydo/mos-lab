@@ -228,6 +228,23 @@ export function canViewCustomerTipHistory(role?: string | null): boolean {
   return lower === 'fm' || lower === 'cho';
 }
 
+/** Checks if a staff role is Floor Manager (`fm` / `floor_manager`). */
+export function isFmRole(role?: string | null): boolean {
+  const lower = String(role || '')
+    .trim()
+    .toLowerCase();
+  return lower === 'fm' || lower === 'floor_manager';
+}
+
+/**
+ * Branch Cash Float & Sweep management guard (`CASH-001` v1.2):
+ * Allowed for Admin / Super Admin (global) and Floor Manager (`fm` / `floor_manager`, scoped to own branch).
+ * Strictly denied for CC, CVL, CVLL, CV, Telesales.
+ */
+export function canManageBranchCashFloat(role?: string | null): boolean {
+  return isAdminOrSuperAdminRole(role) || isFmRole(role);
+}
+
 export type LockedIosOperationalRole = 'CVL' | 'CVLL' | 'CC' | 'CV' | 'STORE' | 'INVENTORY';
 
 /**

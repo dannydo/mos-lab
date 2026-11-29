@@ -21,6 +21,7 @@ import HeaderRoleQuickSwitch from './HeaderRoleQuickSwitch';
 import MosAppLauncher from './MosAppLauncher';
 import UserProfileDropdown from './UserProfileDropdown';
 import { HeaderNotificationCenter } from '../notification-center/HeaderNotificationCenter';
+import { HeaderCashFloatPill } from './HeaderCashFloatPill';
 import { HeaderActionIndicator } from '../ui/HeaderActionIndicator';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { ChatDeepLinkWatcher, type MosChatNavOptions } from './useDashboardChatShell';
@@ -402,6 +403,8 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
             }}
           />
         </Suspense>
+
+        <HeaderCashFloatPill user={user} />
 
         <HeaderNotificationCenter
           themeMode={themeMode}

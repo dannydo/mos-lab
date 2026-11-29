@@ -28,25 +28,30 @@ export default function StaffCashFloatDashboardPage() {
   const [bankAccounts, setBankAccounts] = useState<CashAccount[]>([]);
   const [safes, setSafes] = useState<CashAccount[]>([]);
   const [chatSpaces, setChatSpaces] = useState<Array<{ id: string; name: string }>>([]);
+  const [isAdminScope, setIsAdminScope] = useState(true);
 
   const loadAll = useCallback(async () => {
     setLoading(true);
     try {
-      const [ovRes, wRes, swRes, stRes, sfRes] = await Promise.all([
+      const [ovRes, wRes, swRes, sfRes] = await Promise.all([
         apiClient.cashFloat.getAdminOverview(),
         apiClient.cashFloat.listWallets(),
         apiClient.cashFloat.listSweeps(statusFilter),
-        apiClient.cashFloat.getSettings(),
         apiClient.cashFloat.listStoreSafes(),
       ]);
+      const adminScope = ovRes.scope?.isAdmin !== false;
+      setIsAdminScope(adminScope);
       setOverview(ovRes.overview);
       setWallets(wRes.wallets || []);
       setEligibleStaff(wRes.eligibleStaff || []);
       setSweeps(swRes.sweeps || []);
-      setSettings(stRes.settings);
-      setBankAccounts(stRes.bankAccounts || []);
-      setChatSpaces(stRes.chatSpaces || []);
       setSafes(sfRes.safes || []);
+      if (adminScope) {
+        const stRes = await apiClient.cashFloat.getSettings();
+        setSettings(stRes.settings);
+        setBankAccounts(stRes.bankAccounts || []);
+        setChatSpaces(stRes.chatSpaces || []);
+      }
     } catch {
       message.error('Không thể tải dữ liệu Quỹ Tiền Mặt & Nộp Quỹ.');
     } finally {
@@ -144,6 +149,7 @@ export default function StaffCashFloatDashboardPage() {
                   bankAccounts={bankAccounts}
                   safes={safes}
                   chatSpaces={chatSpaces}
+                  canEditSystemSettings={isAdminScope}
                   onRefresh={() => void loadAll()}
                 />
               ),

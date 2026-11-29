@@ -118,12 +118,17 @@ export function IosTabBar({
             </button>
 
             <button
-              onClick={() => onTabChange('more')}
-              className="flex-1 flex flex-col items-center justify-center py-1 transition-colors cursor-pointer"
-              style={tabStyle('more')}
+              type="button"
+              data-testid="ios-tab-cash-float"
+              onClick={() => onTabChange('cash-float')}
+              className="flex-1 flex flex-col items-center justify-center py-1 transition-colors relative cursor-pointer"
+              style={tabStyle('cash-float')}
             >
-              <MoreHorizontal className="w-5 h-5 mb-0.5 stroke-[2.5]" />
-              <span className="text-[10px] font-medium leading-none">Vai Trò</span>
+              <div className="relative">
+                <Banknote className="w-5 h-5 mb-0.5 stroke-[2.2]" />
+                {renderBadge(badgeCounts.cashFloat)}
+              </div>
+              <span className="text-[10px] font-bold leading-none">Ví Quỹ</span>
             </button>
           </>
         )}
@@ -181,12 +186,17 @@ export function IosTabBar({
             </button>
 
             <button
-              onClick={() => onTabChange('more')}
-              className="flex-1 flex flex-col items-center justify-center py-1 transition-colors cursor-pointer"
-              style={tabStyle('more')}
+              type="button"
+              data-testid="ios-tab-cash-float"
+              onClick={() => onTabChange('cash-float')}
+              className="flex-1 flex flex-col items-center justify-center py-1 transition-colors relative cursor-pointer"
+              style={tabStyle('cash-float')}
             >
-              <MoreHorizontal className="w-5 h-5 mb-0.5 stroke-[2.5]" />
-              <span className="text-[10px] font-medium leading-none">More</span>
+              <div className="relative">
+                <Banknote className="w-5 h-5 mb-0.5 stroke-[2.2]" />
+                {renderBadge(badgeCounts.cashFloat)}
+              </div>
+              <span className="text-[10px] font-bold leading-none">Ví Quỹ</span>
             </button>
           </>
         )}

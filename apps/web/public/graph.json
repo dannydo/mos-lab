@@ -7774,7 +7774,7 @@
         "path": "/api/cash-float/my/wallet",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 65
+        "line": 69
       }
     },
     {
@@ -7788,7 +7788,7 @@
         "path": "/api/cash-float/my/export.csv",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 109
+        "line": 112
       }
     },
     {
@@ -7802,7 +7802,7 @@
         "path": "/api/cash-float/my/accept",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 147
+        "line": 159
       }
     },
     {
@@ -7816,7 +7816,7 @@
         "path": "/api/cash-float/my/sweeps",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 160
+        "line": 172
       }
     },
     {
@@ -7830,7 +7830,7 @@
         "path": "/api/cash-float/my/sweeps/:id/proof",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 177
+        "line": 189
       }
     },
     {
@@ -7844,7 +7844,7 @@
         "path": "/api/cash-float/proof/:filename",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 194
+        "line": 206
       }
     },
     {
@@ -7858,7 +7858,7 @@
         "path": "/api/cash-float/webhooks/bank-transfer",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 210
+        "line": 222
       }
     },
     {
@@ -7872,7 +7872,7 @@
         "path": "/api/cash-float/admin/overview",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 225
+        "line": 239
       }
     },
     {
@@ -7886,7 +7886,7 @@
         "path": "/api/cash-float/admin/wallets",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 250
+        "line": 272
       }
     },
     {
@@ -7900,7 +7900,7 @@
         "path": "/api/cash-float/admin/wallets/:id/ledger",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 269
+        "line": 295
       }
     },
     {
@@ -7914,7 +7914,7 @@
         "path": "/api/cash-float/admin/wallets/issue",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 279
+        "line": 314
       }
     },
     {
@@ -7928,7 +7928,7 @@
         "path": "/api/cash-float/admin/wallets/:id/audit-adjust",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 296
+        "line": 332
       }
     },
     {
@@ -7942,7 +7942,7 @@
         "path": "/api/cash-float/admin/wallets/:id/close",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 311
+        "line": 350
       }
     },
     {
@@ -7956,7 +7956,7 @@
         "path": "/api/cash-float/admin/sweeps",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 326
+        "line": 368
       }
     },
     {
@@ -7970,7 +7970,7 @@
         "path": "/api/cash-float/admin/sweeps/:id/approve",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 337
+        "line": 383
       }
     },
     {
@@ -7984,7 +7984,7 @@
         "path": "/api/cash-float/admin/sweeps/batch-approve",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 354
+        "line": 403
       }
     },
     {
@@ -7998,7 +7998,7 @@
         "path": "/api/cash-float/admin/sweeps/:id/reject",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 379
+        "line": 430
       }
     },
     {
@@ -8012,7 +8012,7 @@
         "path": "/api/cash-float/admin/sweeps/export.csv",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 394
+        "line": 448
       }
     },
     {
@@ -8026,7 +8026,7 @@
         "path": "/api/cash-float/admin/settings",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 431
+        "line": 501
       }
     },
     {
@@ -8040,7 +8040,7 @@
         "path": "/api/cash-float/admin/settings",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 443
+        "line": 513
       }
     },
     {
@@ -8054,7 +8054,7 @@
         "path": "/api/cash-float/admin/store-safes",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 449
+        "line": 519
       }
     },
     {
@@ -8068,7 +8068,7 @@
         "path": "/api/cash-float/admin/store-safes/:accountId",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 454
+        "line": 528
       }
     },
     {
@@ -8082,7 +8082,7 @@
         "path": "/api/cash-float/admin/pos-audit",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 465
+        "line": 542
       }
     },
     {
@@ -8096,7 +8096,7 @@
         "path": "/api/cash-float/admin/scheduler/run",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 474
+        "line": 552
       }
     },
     {
@@ -15453,8 +15453,8 @@
           "cashFloat.getAdminOverview",
           "cashFloat.listWallets",
           "cashFloat.listSweeps",
-          "cashFloat.getSettings",
-          "cashFloat.listStoreSafes"
+          "cashFloat.listStoreSafes",
+          "cashFloat.getSettings"
         ]
       }
     },
@@ -39873,6 +39873,18 @@
       }
     },
     {
+      "id": "uicomp:HeaderCashFloatPill",
+      "type": "UIComponent",
+      "label": "<HeaderCashFloatPill />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/HeaderCashFloatPill.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "HeaderCashFloatPill",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:HeaderLeftToolbar",
       "type": "UIComponent",
       "label": "<HeaderLeftToolbar />",
@@ -49783,6 +49795,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/cash-float/cash-float-access.helper.ts",
+      "type": "File",
+      "label": "cash-float-access.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cash-float/cash-float-access.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3061,
+        "lineCount": 87,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/cash-float/cash-float-chat-notify.service.ts",
       "type": "File",
       "label": "cash-float-chat-notify.service.ts",
@@ -49790,8 +49815,8 @@
       "filePath": "apps/api/src/modules/cash-float/cash-float-chat-notify.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7817,
-        "lineCount": 228,
+        "sizeBytes": 7822,
+        "lineCount": 224,
         "ext": ".ts"
       }
     },
@@ -49816,8 +49841,8 @@
       "filePath": "apps/api/src/modules/cash-float/cash-float-mappers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6122,
-        "lineCount": 191,
+        "sizeBytes": 6116,
+        "lineCount": 188,
         "ext": ".ts"
       }
     },
@@ -49894,8 +49919,8 @@
       "filePath": "apps/api/src/modules/cash-float/cash-float.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19843,
-        "lineCount": 496,
+        "sizeBytes": 20952,
+        "lineCount": 516,
         "ext": ".ts"
       }
     },
@@ -49907,8 +49932,8 @@
       "filePath": "apps/api/src/modules/cash-float/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20572,
-        "lineCount": 490,
+        "sizeBytes": 24011,
+        "lineCount": 568,
         "ext": ".ts"
       }
     },
@@ -54249,8 +54274,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-post-checkout-adjustment.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25821,
-        "lineCount": 642,
+        "sizeBytes": 24308,
+        "lineCount": 637,
         "ext": ".ts"
       }
     },
@@ -54275,8 +54300,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-post-checkout-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15903,
-        "lineCount": 381,
+        "sizeBytes": 19593,
+        "lineCount": 458,
         "ext": ".ts"
       }
     },
@@ -68250,8 +68275,8 @@
       "filePath": "apps/web/app/dashboard/finance/cash-float/components/StoreSafeAndSettingsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9581,
-        "lineCount": 255,
+        "sizeBytes": 10114,
+        "lineCount": 261,
         "ext": ".tsx"
       }
     },
@@ -68276,8 +68301,8 @@
       "filePath": "apps/web/app/dashboard/finance/cash-float/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6473,
-        "lineCount": 162,
+        "sizeBytes": 6729,
+        "lineCount": 168,
         "ext": ".tsx"
       }
     },
@@ -68380,8 +68405,8 @@
       "filePath": "apps/web/app/dashboard/finance/cash-flow/components/InflowTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14007,
-        "lineCount": 355,
+        "sizeBytes": 14043,
+        "lineCount": 351,
         "ext": ".tsx"
       }
     },
@@ -70291,8 +70316,8 @@
       "filePath": "apps/web/app/dashboard/my-cash-float/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13050,
-        "lineCount": 339,
+        "sizeBytes": 13240,
+        "lineCount": 353,
         "ext": ".tsx"
       }
     },
@@ -75673,8 +75698,8 @@
       "filePath": "apps/web/app/ios-app/components/cash-float/IosCashFloatHistoryTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4955,
-        "lineCount": 129,
+        "sizeBytes": 4969,
+        "lineCount": 127,
         "ext": ".tsx"
       }
     },
@@ -75686,8 +75711,8 @@
       "filePath": "apps/web/app/ios-app/components/cash-float/IosCashFloatLedgerTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5863,
-        "lineCount": 139,
+        "sizeBytes": 5866,
+        "lineCount": 138,
         "ext": ".tsx"
       }
     },
@@ -75699,8 +75724,8 @@
       "filePath": "apps/web/app/ios-app/components/cash-float/IosCashFloatSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16776,
-        "lineCount": 387,
+        "sizeBytes": 21616,
+        "lineCount": 494,
         "ext": ".tsx"
       }
     },
@@ -75712,8 +75737,8 @@
       "filePath": "apps/web/app/ios-app/components/cash-float/__tests__/IosCashFloat.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7609,
-        "lineCount": 220,
+        "sizeBytes": 7988,
+        "lineCount": 226,
         "ext": ".tsx"
       }
     },
@@ -76219,8 +76244,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ScreenStoreDashboard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13653,
-        "lineCount": 322,
+        "sizeBytes": 14543,
+        "lineCount": 341,
         "ext": ".tsx"
       }
     },
@@ -78208,8 +78233,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/IosTabBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13257,
-        "lineCount": 329,
+        "sizeBytes": 13673,
+        "lineCount": 339,
         "ext": ".tsx"
       }
     },
@@ -78442,8 +78467,8 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21865,
-        "lineCount": 554,
+        "sizeBytes": 22631,
+        "lineCount": 572,
         "ext": ".tsx"
       }
     },
@@ -79573,8 +79598,8 @@
       "filePath": "apps/web/lib/api/cash-float.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7178,
-        "lineCount": 209,
+        "sizeBytes": 7265,
+        "lineCount": 213,
         "ext": ".ts"
       }
     },
@@ -81094,8 +81119,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14039,
-        "lineCount": 284,
+        "sizeBytes": 14619,
+        "lineCount": 289,
         "ext": ".ts"
       }
     },
@@ -81107,8 +81132,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15105,
-        "lineCount": 447,
+        "sizeBytes": 15731,
+        "lineCount": 464,
         "ext": ".ts"
       }
     },
@@ -81926,8 +81951,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15097,
-        "lineCount": 428,
+        "sizeBytes": 15680,
+        "lineCount": 439,
         "ext": ".ts"
       }
     },
@@ -106048,6 +106073,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:HeaderCashFloatPill:ws:apps/web",
+      "source": "uicomp:HeaderCashFloatPill",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:HeaderCashFloatPill:token:color:primary",
+      "source": "uicomp:HeaderCashFloatPill",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:HeaderLeftToolbar:ws:apps/web",
       "source": "uicomp:HeaderLeftToolbar",
       "target": "ws:apps/web",
@@ -115304,6 +115343,13 @@
     {
       "id": "edge:file:apps/api/src/modules/career/cv-plus-rewards.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/career/cv-plus-rewards.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cash-float/cash-float-access.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cash-float/cash-float-access.helper.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -127526,6 +127572,13 @@
     {
       "id": "edge:file:apps/api/src/modules/career/career-service/career-staff-list.service.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/career/career-service/career-staff-list.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cash-float/cash-float-access.helper.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/cash-float/cash-float-access.helper.ts",
       "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
@@ -141280,8 +141333,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6424,
-    "totalEdges": 8372,
+    "totalNodes": 6426,
+    "totalEdges": 8376,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -141289,16 +141342,16 @@
       "Component": 88,
       "SharedType": 1713,
       "DesignToken": 12,
-      "UIComponent": 836,
-      "File": 2756
+      "UIComponent": 837,
+      "File": 2757
     },
     "edgeTypeCounts": {
       "EXPORTS": 1911,
       "HANDLES_ROUTE": 830,
-      "RENDERS": 924,
-      "USES_TOKEN": 838,
-      "IMPORTS": 1704,
-      "QUERIES_MODEL": 633,
+      "RENDERS": 925,
+      "USES_TOKEN": 839,
+      "IMPORTS": 1705,
+      "QUERIES_MODEL": 634,
       "API_CALL": 1532
     },
     "fastifyRouteCount": 830,
