@@ -31,10 +31,11 @@ export const useCustomerFilterState = (
   const scopeParam = searchParams?.get('assignedStaffId');
   const tabParam = searchParams?.get('tab');
   const batchIdParam = searchParams?.get('batchId');
+  const searchParam = searchParams?.get('search');
 
   const [activeTab, setActiveTab] = useState<string>(() => readInitialActiveTab(tabParam));
   const [selectedBatchId, setSelectedBatchId] = useState<number | undefined>(() => parseInitialBatchId(batchIdParam));
-  const [searchQuery, setSearchQuery] = useState('');
+  const [searchQuery, setSearchQuery] = useState(() => searchParam ?? '');
   const debouncedSearchQuery = useDebounce(searchQuery, 300);
   const [showTrash, setShowTrash] = useState(false);
   const [sortField, setSortField] = useState('id_desc');
@@ -87,6 +88,16 @@ export const useCustomerFilterState = (
 
   const prevScopeRef = useRef<string | null | undefined>(scopeParam);
   const prevUserRoleRef = useRef<string | undefined>(currentUser?.role);
+  const prevSearchParamRef = useRef<string | null | undefined>(searchParam);
+
+  useEffect(() => {
+    if (prevSearchParamRef.current !== searchParam) {
+      prevSearchParamRef.current = searchParam;
+      if (searchParam !== null && searchParam !== undefined) {
+        setSearchQuery(searchParam);
+      }
+    }
+  }, [searchParam]);
 
   // Keep assignedStaffId in sync with searchParams scopeParam & currentUser role changes
   useEffect(() => {

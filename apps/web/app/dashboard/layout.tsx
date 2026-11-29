@@ -28,6 +28,7 @@ import {
 const TelesalesDashboardModal = dynamic(() => import('../../components/TelesalesDashboardModal'), { ssr: false });
 const DailyCallsDrawer = dynamic(() => import('../../components/DailyCallsDrawer'), { ssr: false });
 const QuickSearchModal = dynamic(() => import('../../components/layout/QuickSearchModal'), { ssr: false });
+const CustomerDetailDrawer = dynamic(() => import('../../components/CustomerDetailDrawer'), { ssr: false });
 const PendingAllocationModal = dynamic(
   () => import('../../components/allocation/PendingAllocationModal').then((m) => m.PendingAllocationModal),
   { ssr: false }
@@ -105,6 +106,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const [isCvDrawerOpen, setIsCvDrawerOpen] = useState(false);
   const [isBookingWizardOpen, setIsBookingWizardOpen] = useState(false);
   const [isQuickSearchOpen, setIsQuickSearchOpen] = useState(false);
+  const [quickSearchCustomerId, setQuickSearchCustomerId] = useState<number | null>(null);
+  const [isQuickSearchCustomerDetailOpen, setIsQuickSearchCustomerDetailOpen] = useState(false);
   const [cvDrawerDate, setCvDrawerDate] = useState(() => dayjs());
 
   const {
@@ -127,6 +130,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   const hasOpenedPendingAllocation = useHasEverOpened(isPendingAllocationOpen);
   const hasOpenedBookingWizard = useHasEverOpened(isBookingWizardOpen);
   const hasOpenedQuickSearch = useHasEverOpened(isQuickSearchOpen);
+  const hasOpenedQuickSearchCustomerDetail = useHasEverOpened(isQuickSearchCustomerDetailOpen);
   const hasOpenedCvDrawer = useHasEverOpened(isCvDrawerOpen);
   const hasMountedAvatarPrompt = useHasEverOpened(shouldMountAvatarPrompt(user));
 
@@ -299,7 +303,22 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
           )}
 
           {hasOpenedQuickSearch && (
-            <QuickSearchModal open={isQuickSearchOpen} onClose={() => setIsQuickSearchOpen(false)} />
+            <QuickSearchModal
+              open={isQuickSearchOpen}
+              onClose={() => setIsQuickSearchOpen(false)}
+              onOpenCustomerDetail={(customer) => {
+                setQuickSearchCustomerId(customer.id);
+                setIsQuickSearchCustomerDetailOpen(true);
+              }}
+            />
+          )}
+
+          {hasOpenedQuickSearchCustomerDetail && (
+            <CustomerDetailDrawer
+              open={isQuickSearchCustomerDetailOpen}
+              customerId={quickSearchCustomerId}
+              onClose={() => setIsQuickSearchCustomerDetailOpen(false)}
+            />
           )}
         </Layout>
         <DashboardOmiCallOverlays />
