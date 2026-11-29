@@ -16,6 +16,7 @@ import { formatChatPreviewWithStickers } from '../mos-chat-stickers';
 import { MosChatSidebar } from './MosChatSidebar';
 
 export interface MosChatDesktopSidebarPaneProps {
+  standalone?: boolean;
   isDark: boolean;
   token: GlobalToken;
   surfaceBg: string;
@@ -37,6 +38,7 @@ export interface MosChatDesktopSidebarPaneProps {
 }
 
 export const MosChatDesktopSidebarPane: React.FC<MosChatDesktopSidebarPaneProps> = ({
+  standalone = false,
   isDark,
   token,
   surfaceBg,
@@ -57,6 +59,7 @@ export const MosChatDesktopSidebarPane: React.FC<MosChatDesktopSidebarPaneProps>
   uiAdapters,
 }) => (
   <MosChatSidebar
+    standalone={standalone}
     isMobile={layout.isMobile}
     mobileActiveView={layout.mobileActiveView}
     setMobileActiveView={layout.setMobileActiveView}

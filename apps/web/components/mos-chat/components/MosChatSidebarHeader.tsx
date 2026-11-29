@@ -15,6 +15,7 @@ import type { MosChatActiveSubtab } from '../types/mos-chat-types';
 import MosAppLauncher from '../../layout/MosAppLauncher';
 
 export interface MosChatSidebarHeaderProps {
+  standalone?: boolean;
   isMobile: boolean;
   setMobileActiveView: (v: 'inbox' | 'conversation' | 'thread') => void;
   presence: MosChatPresenceStatus;
@@ -44,6 +45,7 @@ export interface MosChatSidebarHeaderProps {
 }
 
 export const MosChatSidebarHeader: React.FC<MosChatSidebarHeaderProps> = ({
+  standalone = false,
   isMobile,
   setMobileActiveView,
   presence,
@@ -88,7 +90,7 @@ export const MosChatSidebarHeader: React.FC<MosChatSidebarHeaderProps> = ({
             userRole={currentUser?.role}
             teamCodes={currentUser?.teamCodes}
             displayName={currentUser?.displayName}
-            onAfterNavigate={() => onClose?.()}
+            onAfterNavigate={standalone ? undefined : () => onClose?.()}
             shape="rounded"
           />
           <Tooltip title="Đổi trạng thái: Đang hoạt động / Không làm phiền (Tắt chuông)">

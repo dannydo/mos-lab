@@ -29,6 +29,7 @@ export interface MosChatSidebarSection {
 }
 
 export interface MosChatSidebarProps {
+  standalone?: boolean;
   isMobile: boolean;
   mobileActiveView: 'inbox' | 'conversation' | 'thread';
   setMobileActiveView: (v: 'inbox' | 'conversation' | 'thread') => void;
@@ -124,6 +125,7 @@ export interface MosChatSidebarProps {
 
 export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
   ({
+    standalone = false,
     isMobile,
     mobileActiveView,
     setMobileActiveView,
@@ -213,6 +215,7 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
         }}
       >
         <MosChatSidebarHeader
+          standalone={standalone}
           isMobile={isMobile}
           setMobileActiveView={setMobileActiveView}
           presence={presence}

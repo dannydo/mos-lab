@@ -65,7 +65,7 @@ export function BugReportSurface() {
   React.useEffect(() => {
     setAuthenticated(Boolean(safeStorage.getItem('mos_token')));
     try {
-      const user = JSON.parse(safeStorage.getItem('mos_user') || '{}') as { role?: string };
+      const user = (JSON.parse(safeStorage.getItem('mos_user') || '{}') || {}) as { role?: string };
       setIsCvAccount(isCvRole(user.role));
       setCanViewInbox(isAdminOrSuperAdminRole(user.role));
     } catch {
@@ -134,7 +134,7 @@ export function BugReportSurface() {
       previousFocusRef.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
       setSelectedReportKey(
         key ||
-          myBugs.data.find((item) => item.clarification.status === 'WAITING_REPORTER' || item.canReview)?.key ||
+          myBugs.data.find((item) => item?.clarification?.status === 'WAITING_REPORTER' || item?.canReview)?.key ||
           myBugs.data[0]?.key ||
           null
       );
@@ -187,7 +187,7 @@ export function BugReportSurface() {
       }
       if (detail?.preferHistoryIfPending && (myBugs.actionRequiredCount || myBugs.unreadCount)) {
         showHistory(
-          myBugs.data.find((item) => item.clarification.status === 'WAITING_REPORTER' || item.canReview)?.key ||
+          myBugs.data.find((item) => item?.clarification?.status === 'WAITING_REPORTER' || item?.canReview)?.key ||
             myBugs.notifications.find((item) => !item.readAt)?.reportKey
         );
         return;

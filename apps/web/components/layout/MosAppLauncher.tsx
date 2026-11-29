@@ -14,6 +14,7 @@ import {
   subscribeBugReportBadgeSummary,
 } from '../../lib/bug-diagnostics';
 import { openMosBible } from '../../lib/mos-bible-launcher';
+import { safeStorage } from '../../lib/safe-storage';
 import { useTheme } from '../../context/ThemeContext';
 import {
   buildEcosystemNavModel,
@@ -56,7 +57,7 @@ function readStoredUserSnapshot(): {
 } | null {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = window.localStorage.getItem('mos_user');
+    const raw = safeStorage.getItem('mos_user');
     if (!raw) return null;
     const parsed = JSON.parse(raw);
     return parsed && typeof parsed === 'object' ? parsed : null;
@@ -137,7 +138,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
 
   useEffect(() => {
     if (menuVisibilityProp || isAdminOrSuperAdminRole(effectiveRole) || typeof window === 'undefined') return;
-    if (!window.localStorage.getItem('mos_token')) return;
+    if (!safeStorage.getItem('mos_token')) return;
     if (typeof apiClient?.menuAccess?.getSidebarVisibility !== 'function') return;
     let cancelled = false;
     void Promise.resolve(apiClient.menuAccess.getSidebarVisibility())
@@ -153,7 +154,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   }, [menuVisibilityProp, effectiveRole]);
 
   const effectiveMenuVisibility = menuVisibilityProp ?? fetchedVisibility;
-  const savedAdminRole = typeof window !== 'undefined' ? window.localStorage.getItem('mos_ios_selected_role') : null;
+  const savedAdminRole = typeof window !== 'undefined' ? safeStorage.getItem('mos_ios_selected_role') : null;
 
   const navModel = useMemo(
     () =>
@@ -245,13 +246,11 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   const handleSuiteClick = (suite: EcosystemSuiteItem) => {
     if (suite.action === 'open-bible') {
       setOpen(false);
-      onAfterNavigate?.();
       openMosBible();
       return;
     }
     if (suite.action === 'open-feedback') {
       setOpen(false);
-      onAfterNavigate?.();
       openBugReport(undefined, { preferHistoryIfPending: true });
       return;
     }
