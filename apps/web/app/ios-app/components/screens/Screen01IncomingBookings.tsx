@@ -20,7 +20,7 @@ import { ComboWalletDetailModal } from '../ui-kit/ComboWalletDetailModal';
 import { SegmentCounts } from './incoming/incomingBookingHelpers';
 import { IncomingBookingCard } from './incoming/IncomingBookingCard';
 import { IncomingBookingsModals } from './incoming/IncomingBookingsModals';
-import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar, Settings, FlaskConical } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import MosAppLauncher from '../../../../components/layout/MosAppLauncher';
 
@@ -94,6 +94,11 @@ export function Screen01IncomingBookings({
   // Modal chọn chi nhánh cho Admin
   const [isBranchSheetOpen, setIsBranchSheetOpen] = useState(false);
   const [isCashFloatOpen, setIsCashFloatOpen] = useState(false);
+  const [avatarLoadError, setAvatarLoadError] = useState(false);
+
+  useEffect(() => {
+    setAvatarLoadError(false);
+  }, [actor?.avatar]);
 
   // Invariant (UI-010): Chỉ Admin thực sự (và không ở vai trò CV/CVL/CVLL) mới được đổi chi nhánh
   const canSwitchBranch = canSwitchIosBranch({ isAdmin, iosRole: role });
@@ -242,49 +247,99 @@ export function Screen01IncomingBookings({
           </div>
         </div>
 
-        {/* Right: Chuyển ngày < Hôm nay > mượt mà */}
-        <div
-          className="flex items-center gap-0.5 px-1 py-0.5 rounded-full border shadow-inner"
-          style={{
-            backgroundColor: 'var(--mos-surface-muted)',
-            borderColor: 'var(--mos-surface-border)',
-          }}
-        >
-          <button
-            onClick={() => onDateOffsetChange?.(dateOffset - 1)}
-            className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--mos-text-muted)' }}
-            title="Xem ngày trước"
+        {/* Right: Chuyển ngày < Hôm nay > + Nút mở Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng */}
+        <div className="flex items-center gap-1.5 shrink-0">
+          <div
+            className="flex items-center gap-0.5 px-1 py-0.5 rounded-full border shadow-inner"
+            style={{
+              backgroundColor: 'var(--mos-surface-muted)',
+              borderColor: 'var(--mos-surface-border)',
+            }}
           >
-            <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
-          </button>
-
-          <button
-            onClick={() => onDateOffsetChange?.(0)}
-            className="px-2 py-0.5 flex items-center gap-1.5 cursor-pointer active:opacity-75"
-            title={dateOffset !== 0 ? 'Bấm để về lại Hôm nay' : undefined}
-          >
-            <span
-              className="text-[12px] font-black leading-tight"
-              style={{ color: dateOffset === 0 ? 'var(--mos-accent)' : 'var(--mos-text)' }}
-            >
-              {dateLabel}
-            </span>
-            <span
-              className="text-[10px] font-semibold tabular-nums leading-none"
+            <button
+              onClick={() => onDateOffsetChange?.(dateOffset - 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
               style={{ color: 'var(--mos-text-muted)' }}
+              title="Xem ngày trước"
             >
-              {subDateLabel}
-            </span>
-          </button>
+              <ChevronLeft className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+
+            <button
+              onClick={() => onDateOffsetChange?.(0)}
+              className="px-1.5 sm:px-2 py-0.5 flex items-center gap-1 cursor-pointer active:opacity-75"
+              title={dateOffset !== 0 ? 'Bấm để về lại Hôm nay' : undefined}
+            >
+              <span
+                className="text-[12px] font-black leading-tight"
+                style={{ color: dateOffset === 0 ? 'var(--mos-accent)' : 'var(--mos-text)' }}
+              >
+                {dateLabel}
+              </span>
+              <span
+                className="text-[10px] font-semibold tabular-nums leading-none"
+                style={{ color: 'var(--mos-text-muted)' }}
+              >
+                {subDateLabel}
+              </span>
+            </button>
+
+            <button
+              onClick={() => onDateOffsetChange?.(dateOffset + 1)}
+              className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
+              style={{ color: 'var(--mos-text-muted)' }}
+              title="Xem ngày kế tiếp"
+            >
+              <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            </button>
+          </div>
 
           <button
-            onClick={() => onDateOffsetChange?.(dateOffset + 1)}
-            className="w-6 h-6 rounded-full flex items-center justify-center active:scale-90 transition-transform cursor-pointer"
-            style={{ color: 'var(--mos-text-muted)' }}
-            title="Xem ngày kế tiếp"
+            type="button"
+            data-testid="ios-open-profile-settings-btn"
+            onClick={() => onOpenProfileMenu?.()}
+            className={`relative w-8 h-8 rounded-full border flex items-center justify-center active:scale-95 transition-all cursor-pointer shrink-0 ${
+              isSimulationMode ? 'ring-2 ring-amber-400/35' : ''
+            }`}
+            style={{
+              backgroundColor: 'var(--mos-surface-muted)',
+              borderColor: isSimulationMode ? '#FFB400' : 'var(--mos-surface-border)',
+              color: 'var(--mos-accent)',
+            }}
+            title={
+              isSimulationMode
+                ? 'Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng (Đang bật)'
+                : 'Hồ sơ, Cài đặt cá nhân & Chế độ mô phỏng'
+            }
+            aria-label="Mở hồ sơ, cài đặt cá nhân và chế độ mô phỏng"
           >
-            <ChevronRight className="w-3.5 h-3.5 stroke-[2.5]" />
+            <div className="w-full h-full rounded-full overflow-hidden flex items-center justify-center text-[11px] font-black">
+              {actor?.avatar && !avatarLoadError ? (
+                <img
+                  src={actor.avatar}
+                  alt={actorName}
+                  className="w-full h-full object-cover"
+                  onError={() => setAvatarLoadError(true)}
+                />
+              ) : (
+                <span>{(actorName || 'W').trim().charAt(0).toUpperCase()}</span>
+              )}
+            </div>
+            <span
+              className={`absolute -bottom-0.5 -right-0.5 w-3.5 h-3.5 rounded-full flex items-center justify-center border shadow-xs ${
+                isSimulationMode
+                  ? 'bg-amber-400 text-black border-amber-500'
+                  : isDark
+                    ? 'bg-neutral-900 text-amber-400 border-neutral-700'
+                    : 'bg-white text-amber-600 border-slate-200'
+              }`}
+            >
+              {isSimulationMode ? (
+                <FlaskConical className="w-2 h-2 stroke-[2.5]" />
+              ) : (
+                <Settings className="w-2 h-2 stroke-[2.5]" />
+              )}
+            </span>
           </button>
         </div>
       </div>

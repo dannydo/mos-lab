@@ -167,6 +167,11 @@ function IosAppInner() {
           }
           availableBranches={state.availableBranches}
           isAdmin={state.isAdmin}
+          isSimulationMode={state.isSimulationMode}
+          onOpenPersonalSettings={() => {
+            state.setIsSettingsOpen(false);
+            setIsProfileSheetOpen(true);
+          }}
           onRoleChange={(r) => {
             state.setRole(r);
             state.setIsSettingsOpen(false);
