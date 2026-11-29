@@ -335,11 +335,15 @@ export async function iosRoutes(fastify: FastifyInstance) {
         return reply.status(401).send({ success: false, error: 'Unauthorized' });
       }
       const params = (request.params || {}) as { customerId?: string };
-      const query = (request.query || {}) as { bookingId?: string; sim?: string };
+      const query = (request.query || {}) as { bookingId?: string; sim?: string; role?: string };
       const customerId = Number(params.customerId || 0);
       const bookingId = query.bookingId ? Number(query.bookingId) : undefined;
       const sim = query.sim === '1' || query.sim === 'true';
-      const result = await getIosCustomerHistory(authUser, customerId, { bookingId, sim });
+      const result = await getIosCustomerHistory(authUser, customerId, {
+        bookingId,
+        sim,
+        requestedRole: query.role,
+      });
       return reply.status(result.statusCode).send(result.payload);
     } catch (error: SafeAny) {
       fastify.log.error(error, 'Error fetching /api/ios/customers/:customerId/history');

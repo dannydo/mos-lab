@@ -4,7 +4,6 @@ import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { AlertCircle, Cake, Calendar, CreditCard, History, RefreshCw, X } from 'lucide-react';
 import {
-  canViewCustomerTipHistory,
   getCustomerBirthdayThisMonthStatus,
   type IosBookingItem,
   type IosCustomerHistoryResponse,
@@ -16,6 +15,10 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { CustomerLashPortfolioTab } from './customer-history/CustomerLashPortfolioTab';
 import { CustomerHistoryDiamondCard, CustomerHistoryVisitCard } from './customer-history/CustomerHistoryCards';
 import { CustomerNotesTab } from './customer-history/CustomerNotesTab';
+import {
+  readIosSessionRoleState,
+  resolveIosCustomerTipVisibility,
+} from './customer-history/iosCustomerTipVisibility';
 import { LashPhotoCompareLightbox, LashPhotoComparePayload } from './customer-history/LashPhotoCompareLightbox';
 import { PostCheckoutCvlNoteModal } from '../screens/post-checkout/PostCheckoutCvlNoteModal';
 
@@ -93,11 +96,13 @@ export const CustomerHistoryAndSpendingSheet: React.FC<CustomerHistoryAndSpendin
       setIsLoading(true);
       setErrorMsg(null);
       try {
+        const { simulatedIosRole } = readIosSessionRoleState();
         const res = await apiClient.ios.getCustomerHistory(
           booking.customerId,
           {
             bookingId: booking.id > 0 ? booking.id : undefined,
             sim: Boolean(isSimulationMode || booking.isSimulationBooking),
+            ...(simulatedIosRole ? { role: simulatedIosRole } : {}),
           },
           { signal }
         );
@@ -239,16 +244,7 @@ export const CustomerHistoryAndSpendingSheet: React.FC<CustomerHistoryAndSpendin
   const customerNotes = data?.notes || booking.cvlNotes || [];
   const birthdayStatus = getCustomerBirthdayThisMonthStatus(data?.customerDateOfBirth ?? booking.customerDateOfBirth);
   const effectiveTab: IosCustomerHistoryTab = customerFacingMode ? 'LASH_PHOTOS' : activeTab;
-  const storedUserRole = (() => {
-    if (typeof window === 'undefined') return null;
-    try {
-      const raw = window.localStorage.getItem('mos_user');
-      return raw ? (JSON.parse(raw)?.role as string | undefined) : null;
-    } catch {
-      return null;
-    }
-  })();
-  const canViewTipHistory = Boolean(data?.canViewTipHistory ?? canViewCustomerTipHistory(storedUserRole));
+  const canViewTipHistory = resolveIosCustomerTipVisibility(data?.canViewTipHistory);
 
   const getTabCount = (key: IosCustomerHistoryTab) => {
     if (key === 'LASH_PHOTOS') return visits.length || (booking.lashHistory?.length ?? 0);

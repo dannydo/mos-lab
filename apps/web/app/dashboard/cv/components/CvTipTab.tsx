@@ -41,6 +41,7 @@ export default function CvTipTab({
     forecast,
     pageSize,
     currentPage,
+    canViewCustomerTip,
     handleSelectCv,
     handleTipFilterChange,
     handleSearchChange,
@@ -80,6 +81,7 @@ export default function CvTipTab({
     selectedStore,
     selectedCvName,
     parentSelectedConsultant,
+    canViewCustomerTip,
   });
 
   return (
@@ -140,6 +142,7 @@ export default function CvTipTab({
             dateRange={dateRange}
             selectedStore={selectedStore}
             onOpenCustomerHistory={openCustomerHistory}
+            canViewCustomerTip={canViewCustomerTip}
           />
         </>
       ) : (
@@ -179,6 +182,7 @@ export default function CvTipTab({
             onRefresh={fetchData}
             onPageChange={handlePageChange}
             onOpenCustomerHistory={openCustomerHistory}
+            canViewCustomerTip={canViewCustomerTip}
           />
         </>
       )}
@@ -201,6 +205,7 @@ export default function CvTipTab({
         onCustomerHistoryFilterChange={setCustomerHistoryFilter}
         onCloseCustomerHistory={closeCustomerHistory}
         onOpenCustomerHistory={openCustomerHistory}
+        canViewCustomerTip={canViewCustomerTip}
       />
     </div>
   );

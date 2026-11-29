@@ -1,5 +1,12 @@
 import { FastifyInstance } from 'fastify';
-import { CvTipRecord, CvTipResponse, SafeAny, TIP_SYSTEM_CONFIG, TipFilterType } from '@mos-lab/shared';
+import {
+  canViewCustomerTipHistory,
+  CvTipRecord,
+  CvTipResponse,
+  SafeAny,
+  TIP_SYSTEM_CONFIG,
+  TipFilterType,
+} from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import {
   buildCvTipStaffMatchSql,
@@ -200,28 +207,33 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           : Promise.resolve<SafeAny[]>([]),
       ]);
 
-      const clientIds = Array.from(
-        new Set(
-          dbRows
-            .map((row) => Number(row.clientId || 0))
-            .filter((clientId) => Number.isInteger(clientId) && clientId > 0)
-        )
-      );
-      const customerHistoryRows = clientIds.length
-        ? await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-            `
-              SELECT
-                history_o.user_id as clientId,
-                COUNT(DISTINCT history_o.id) as clientTotalVisits,
-                COUNT(DISTINCT CASE WHEN history_tip.tip_amount > 0 AND (CASE WHEN history_tip.tip_percentage > 0 THEN history_tip.tip_amount / (history_tip.tip_percentage / 100) ELSE history_tip.tip_amount END) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN history_o.id END) as clientTippedVisits
-              FROM \`order\` history_o
-              LEFT JOIN staff_tip history_tip ON history_tip.order_id = history_o.id
-              WHERE history_o.user_id IN (${clientIds.join(',')})
-                AND history_o.order_state = 'Completed'
-              GROUP BY history_o.user_id
-            `
+      const allowCustomerTipHistory = canViewCustomerTipHistory(request.user?.role);
+
+      const clientIds = allowCustomerTipHistory
+        ? Array.from(
+            new Set(
+              dbRows
+                .map((row) => Number(row.clientId || 0))
+                .filter((clientId) => Number.isInteger(clientId) && clientId > 0)
+            )
           )
         : [];
+      const customerHistoryRows =
+        allowCustomerTipHistory && clientIds.length
+          ? await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+              `
+                SELECT
+                  history_o.user_id as clientId,
+                  COUNT(DISTINCT history_o.id) as clientTotalVisits,
+                  COUNT(DISTINCT CASE WHEN history_tip.tip_amount > 0 AND (CASE WHEN history_tip.tip_percentage > 0 THEN history_tip.tip_amount / (history_tip.tip_percentage / 100) ELSE history_tip.tip_amount END) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN history_o.id END) as clientTippedVisits
+                FROM \`order\` history_o
+                LEFT JOIN staff_tip history_tip ON history_tip.order_id = history_o.id
+                WHERE history_o.user_id IN (${clientIds.join(',')})
+                  AND history_o.order_state = 'Completed'
+                GROUP BY history_o.user_id
+              `
+            )
+          : [];
       const customerHistoryByClientId = new Map(
         customerHistoryRows.map((row) => [
           Number(row.clientId),
@@ -236,7 +248,9 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
         const cvTipAmount = Math.round(Number(row.cvTipAmount || 0));
         const totalCustomerTip = Math.round(Number(row.totalCustomerTip || 0));
         const tipStatus = resolveTipStatus(totalCustomerTip);
-        const customerHistory = customerHistoryByClientId.get(Number(row.clientId || 0));
+        const customerHistory = allowCustomerTipHistory
+          ? customerHistoryByClientId.get(Number(row.clientId || 0))
+          : undefined;
         return {
           orderId: Number(row.orderId),
           serviceId: Number(row.serviceId),
@@ -251,8 +265,12 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           cvTipAmount,
           cvTipPercentage: Number(row.cvTipPercentage || 70),
           tipStatus,
-          clientTippedVisits: customerHistory?.clientTippedVisits || 0,
-          clientTotalVisits: customerHistory?.clientTotalVisits || 0,
+          ...(allowCustomerTipHistory
+            ? {
+                clientTippedVisits: customerHistory?.clientTippedVisits || 0,
+                clientTotalVisits: customerHistory?.clientTotalVisits || 0,
+              }
+            : {}),
         };
       });
 
@@ -273,6 +291,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
       const response: CvTipResponse = {
         data,
         total: Number(countRows[0]?.total || 0),
+        canViewCustomerTipHistory: allowCustomerTipHistory,
         summary,
       };
 

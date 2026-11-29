@@ -25,6 +25,7 @@ export interface CvTipHistoryModalsProps {
   onCustomerHistoryFilterChange: (filter: TipFilterType) => void;
   onCloseCustomerHistory: () => void;
   onOpenCustomerHistory: (record: CvTipRecord) => void;
+  canViewCustomerTip?: boolean;
 }
 
 export function CvTipHistoryModals({
@@ -45,10 +46,11 @@ export function CvTipHistoryModals({
   onCustomerHistoryFilterChange,
   onCloseCustomerHistory,
   onOpenCustomerHistory,
+  canViewCustomerTip = false,
 }: CvTipHistoryModalsProps) {
   const tipHistoryColumns = useMemo(
-    () => buildCvTipHistoryModalColumns({ onOpenCustomerHistory }),
-    [onOpenCustomerHistory]
+    () => buildCvTipHistoryModalColumns({ onOpenCustomerHistory, canViewCustomerTip }),
+    [canViewCustomerTip, onOpenCustomerHistory]
   );
 
   const customerHistoryColumns = useMemo(() => buildCvTipCustomerHistoryColumns(), []);
@@ -93,36 +95,38 @@ export function CvTipHistoryModals({
         </div>
       </AdaptiveModal>
 
-      <AdaptiveModal
-        open={customerHistoryOpen}
-        title={`Lịch sử ghé tiệm — ${customerHistoryName}`}
-        onCancel={onCloseCustomerHistory}
-        footer={null}
-        intent="data"
-        width={isMobile ? undefined : 1120}
-      >
-        <div className="pt-3">
-          <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
-            <Segmented
-              options={customerHistoryOptions}
-              value={customerHistoryFilter}
-              onChange={(value) => onCustomerHistoryFilterChange(value as TipFilterType)}
+      {canViewCustomerTip && (
+        <AdaptiveModal
+          open={customerHistoryOpen}
+          title={`Lịch sử ghé tiệm — ${customerHistoryName}`}
+          onCancel={onCloseCustomerHistory}
+          footer={null}
+          intent="data"
+          width={isMobile ? undefined : 1120}
+        >
+          <div className="pt-3">
+            <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+              <Segmented
+                options={customerHistoryOptions}
+                value={customerHistoryFilter}
+                onChange={(value) => onCustomerHistoryFilterChange(value as TipFilterType)}
+              />
+              <span className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
+                {visibleCustomerHistoryRecords.length} lượt ghé
+              </span>
+            </div>
+            <DataTable<CvTipCustomerVisit>
+              dataSource={visibleCustomerHistoryRecords}
+              columns={customerHistoryColumns}
+              rowKey="orderId"
+              loading={customerHistoryLoading}
+              pagination={{ pageSize: 20, showSizeChanger: true, pageSizeOptions: ['20', '50', '100'] }}
+              size="small"
+              scroll={{ x: 980, y: isMobile ? 440 : 480 }}
             />
-            <span className="tabular-nums text-xs text-slate-500 dark:text-slate-400">
-              {visibleCustomerHistoryRecords.length} lượt ghé
-            </span>
           </div>
-          <DataTable<CvTipCustomerVisit>
-            dataSource={visibleCustomerHistoryRecords}
-            columns={customerHistoryColumns}
-            rowKey="orderId"
-            loading={customerHistoryLoading}
-            pagination={{ pageSize: 20, showSizeChanger: true, pageSizeOptions: ['20', '50', '100'] }}
-            size="small"
-            scroll={{ x: 980, y: isMobile ? 440 : 480 }}
-          />
-        </div>
-      </AdaptiveModal>
+        </AdaptiveModal>
+      )}
     </>
   );
 }

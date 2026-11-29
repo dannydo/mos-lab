@@ -87,6 +87,7 @@ export interface CvTipRecord {
 export interface CvTipResponse {
   data: CvTipRecord[];
   total: number;
+  canViewCustomerTipHistory?: boolean;
   summary: {
     totalVisits: number;
     tippedVisits: number;

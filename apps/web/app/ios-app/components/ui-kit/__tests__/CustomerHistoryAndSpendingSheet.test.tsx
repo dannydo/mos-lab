@@ -458,4 +458,29 @@ describe('CustomerHistoryAndSpendingSheet (MOS-FEAT-235)', () => {
     });
     window.localStorage.removeItem('mos_user');
   });
+
+  it('respects Admin Role Switch (CVL) by passing role param and hiding customer tip history [MOS-FEAT-267]', async () => {
+    window.localStorage.setItem('mos_user', JSON.stringify({ id: 6, role: 'admin' }));
+    window.localStorage.setItem('mos_ios_selected_role', 'CVL');
+    vi.mocked(apiClient.ios.getCustomerHistory).mockResolvedValueOnce({
+      ...MOCK_HISTORY_RESPONSE,
+      canViewTipHistory: false,
+    });
+
+    render(<CustomerHistoryAndSpendingSheet isOpen={true} initialTab="PAYMENTS" onClose={vi.fn()} booking={SAMPLE_BOOKING} />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('history-row-PAYMENTS-8002')).toBeDefined();
+    });
+
+    expect(apiClient.ios.getCustomerHistory).toHaveBeenCalledWith(
+      33732,
+      expect.objectContaining({ role: 'CVL' }),
+      expect.anything()
+    );
+    expect(screen.queryByText(/Tip: \+50\.000/)).toBeNull();
+
+    window.localStorage.removeItem('mos_user');
+    window.localStorage.removeItem('mos_ios_selected_role');
+  });
 });

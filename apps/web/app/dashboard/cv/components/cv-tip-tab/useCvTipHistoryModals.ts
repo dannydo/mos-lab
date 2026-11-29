@@ -11,6 +11,7 @@ interface UseCvTipHistoryModalsParams {
   selectedStore: string;
   selectedCvName: string | null;
   parentSelectedConsultant?: string;
+  canViewCustomerTip?: boolean;
 }
 
 export function useCvTipHistoryModals({
@@ -18,6 +19,7 @@ export function useCvTipHistoryModals({
   selectedStore,
   selectedCvName,
   parentSelectedConsultant,
+  canViewCustomerTip = false,
 }: UseCvTipHistoryModalsParams) {
   const [tipHistoryOpen, setTipHistoryOpen] = useState(false);
   const [tipHistoryLoading, setTipHistoryLoading] = useState(false);
@@ -61,24 +63,27 @@ export function useCvTipHistoryModals({
     setTipHistoryOpen(false);
   }, []);
 
-  const openCustomerHistory = useCallback(async (record: CvTipRecord) => {
-    if (!record.clientId) return;
+  const openCustomerHistory = useCallback(
+    async (record: CvTipRecord) => {
+      if (!canViewCustomerTip || !record.clientId) return;
 
-    setCustomerHistoryName(record.clientName || 'Khách hàng');
-    setCustomerHistoryOpen(true);
-    setCustomerHistoryFilter('ALL');
-    setCustomerHistoryLoading(true);
+      setCustomerHistoryName(record.clientName || 'Khách hàng');
+      setCustomerHistoryOpen(true);
+      setCustomerHistoryFilter('ALL');
+      setCustomerHistoryLoading(true);
 
-    try {
-      const response = await apiClient.kpi.getCvTipCustomerHistory({ clientId: record.clientId });
-      setCustomerHistoryRecords(response.data || []);
-    } catch (error) {
-      console.error('Error fetching CV tip customer history:', error);
-      setCustomerHistoryRecords([]);
-    } finally {
-      setCustomerHistoryLoading(false);
-    }
-  }, []);
+      try {
+        const response = await apiClient.kpi.getCvTipCustomerHistory({ clientId: record.clientId });
+        setCustomerHistoryRecords(response.data || []);
+      } catch (error) {
+        console.error('Error fetching CV tip customer history:', error);
+        setCustomerHistoryRecords([]);
+      } finally {
+        setCustomerHistoryLoading(false);
+      }
+    },
+    [canViewCustomerTip]
+  );
 
   const closeCustomerHistory = useCallback(() => {
     setCustomerHistoryOpen(false);

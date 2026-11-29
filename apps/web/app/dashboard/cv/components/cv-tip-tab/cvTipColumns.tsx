@@ -190,10 +190,12 @@ export function buildCvTipLeaderboardColumns({
 
 interface BuildCvTipRecordColumnsParams {
   onOpenCustomerHistory: (record: CvTipRecord) => void;
+  canViewCustomerTip?: boolean;
 }
 
 export function buildCvTipRecordColumns({
   onOpenCustomerHistory,
+  canViewCustomerTip = false,
 }: BuildCvTipRecordColumnsParams): ColumnsType<CvTipRecord> {
   return [
     {
@@ -243,7 +245,7 @@ export function buildCvTipRecordColumns({
               · {formatStoreCode(record.store)}
             </span>
           </div>
-          {record.clientId > 0 && (
+          {canViewCustomerTip && record.clientId > 0 && (
             <button
               type="button"
               onClick={() => onOpenCustomerHistory(record)}
@@ -330,9 +332,10 @@ export function buildCvTipRecordColumns({
 
 export function buildCvTipHistoryModalColumns({
   onOpenCustomerHistory,
+  canViewCustomerTip = false,
 }: BuildCvTipRecordColumnsParams): ColumnsType<CvTipRecord> {
   return [
-    ...buildCvTipRecordColumns({ onOpenCustomerHistory }),
+    ...buildCvTipRecordColumns({ onOpenCustomerHistory, canViewCustomerTip }),
     {
       title: 'Trạng thái tip',
       dataIndex: 'tipStatus',

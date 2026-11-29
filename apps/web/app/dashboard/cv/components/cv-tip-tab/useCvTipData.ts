@@ -2,7 +2,13 @@
 
 import { useCallback, useDeferredValue, useEffect, useMemo, useState } from 'react';
 import dayjs from 'dayjs';
-import type { CvTipLeaderboardEntry, CvTipRecord, ReportComparisonMode, TipFilterType } from '@mos-lab/shared';
+import {
+  canViewCustomerTipHistory,
+  type CvTipLeaderboardEntry,
+  type CvTipRecord,
+  type ReportComparisonMode,
+  type TipFilterType,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { usePreviousReportPeriod } from '~/hooks/usePreviousReportPeriod';
 import { useCcMobilePortrait } from '~/app/dashboard/cc/components/useCcMobilePortrait';
@@ -46,6 +52,21 @@ export function useCvTipData({
 
   const [summary, setSummary] = useState<CvTipSummary>(EMPTY_CV_TIP_SUMMARY);
   const [previousSummary, setPreviousSummary] = useState<CvTipSummary | null>(null);
+  const [canViewCustomerTip, setCanViewCustomerTip] = useState(false);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    try {
+      const raw =
+        window.localStorage.getItem('mos_user') ||
+        window.localStorage.getItem('user') ||
+        window.localStorage.getItem('crm_user');
+      const role = raw ? (JSON.parse(raw)?.role as string | undefined) : undefined;
+      setCanViewCustomerTip(canViewCustomerTipHistory(role));
+    } catch {
+      setCanViewCustomerTip(false);
+    }
+  }, []);
 
   const [pageSize, setPageSize] = useState<number>(readSavedCvTipPageSize);
   const [currentPage, setCurrentPage] = useState<number>(readSavedCvTipPage);
@@ -107,6 +128,9 @@ export function useCvTipData({
       if (recRes) {
         setRecords(recRes.data || []);
         setTotalRecords(recRes.total || 0);
+        if (typeof recRes.canViewCustomerTipHistory === 'boolean') {
+          setCanViewCustomerTip(recRes.canViewCustomerTipHistory);
+        }
       }
     } catch (err) {
       console.error('Error fetching CV Tip data:', err);
@@ -176,6 +200,7 @@ export function useCvTipData({
     forecast,
     pageSize,
     currentPage,
+    canViewCustomerTip,
     handleSelectCv,
     handleTipFilterChange,
     handleSearchChange,
