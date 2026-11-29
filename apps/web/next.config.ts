@@ -60,8 +60,12 @@ const nextConfig: NextConfig = {
       '@mos-lab/shared': '../../packages/shared/dist/index.js',
     },
   },
+  typescript: {
+    ignoreBuildErrors: process.env.MOS_WEB_SKIP_NEXT_TYPECHECK === '1',
+  },
   experimental: {
     optimizePackageImports: ['lucide-react', 'antd', '@ant-design/icons', 'dayjs'],
+    webpackMemoryOptimizations: true,
   },
   webpack: (config, { dev }) => {
     config.resolve = config.resolve || {};

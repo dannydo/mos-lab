@@ -79,22 +79,44 @@ function buildNextEnv() {
   };
 }
 
-function runNextBuild() {
+function runChild(executable, args, env) {
   return new Promise((resolve, reject) => {
-    const executable = process.platform === 'win32' ? 'next.cmd' : 'next';
-    // The isolated Inbox worker runs many short-lived builds in worktrees. On
-    // this host, Next's Turbopack compiler can remain in its compile phase
-    // after a successful artifact has otherwise been produced. Keep the
-    // production default untouched, but allow that worker to opt into the
-    // stable Webpack compiler for a deterministic quality gate.
-    const compilerArgs = process.env.MOS_NEXT_BUILD_COMPILER === 'turbopack' ? [] : ['--webpack'];
-    const child = spawn(executable, ['build', ...compilerArgs], { env: buildNextEnv(), stdio: 'inherit' });
+    const child = spawn(executable, args, { env, stdio: 'inherit' });
     child.once('error', reject);
     child.once('exit', (code, signal) => {
       if (code === 0) resolve();
-      else reject(new Error(`next build exited with ${signal ? `signal ${signal}` : `code ${code ?? 'unknown'}`}`));
+      else
+        reject(
+          new Error(
+            `${executable} ${args.join(' ')} exited with ${signal ? `signal ${signal}` : `code ${code ?? 'unknown'}`}`
+          )
+        );
     });
   });
+}
+
+async function runNextBuild() {
+  const nextExecutable = process.platform === 'win32' ? 'next.cmd' : 'next';
+  const tscExecutable = process.platform === 'win32' ? 'tsc.cmd' : 'tsc';
+  const env = buildNextEnv();
+  // The isolated Inbox worker runs many short-lived builds in worktrees. On
+  // this host, Next's Turbopack compiler can remain in its compile phase
+  // after a successful artifact has otherwise been produced. Keep the
+  // production default untouched, but allow that worker to opt into the
+  // stable Webpack compiler for a deterministic quality gate.
+  const compilerArgs = process.env.MOS_NEXT_BUILD_COMPILER === 'turbopack' ? [] : ['--webpack'];
+
+  if (process.env.VERCEL === '1') {
+    await runChild(nextExecutable, ['typegen'], env);
+    await runChild(tscExecutable, ['--noEmit'], env);
+    await runChild(nextExecutable, ['build', ...compilerArgs], {
+      ...env,
+      MOS_WEB_SKIP_NEXT_TYPECHECK: '1',
+    });
+    return;
+  }
+
+  await runChild(nextExecutable, ['build', ...compilerArgs], env);
 }
 
 const lock = await acquireBuildLock();
