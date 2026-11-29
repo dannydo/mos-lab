@@ -11,6 +11,7 @@ import {
   buildExcludeOtherMenteeTrainingOrderSql,
   buildIsMenteeTrainingWindowSql,
   CvlTrainingMentorshipService,
+  formatLegacyDateTimeString,
 } from '../../kpi/services/cvl-training-mentorship.service.js';
 import { computeCvlConsultShareFactor, type CvRewardCalculationMode } from './career-helpers.js';
 
@@ -191,7 +192,7 @@ export async function queryCvlDebtCollectionDetails(
         COALESCE(ud.debt_amount, 0) AS orig_debt_amount,
         MAX(COALESCE(op.debt_amount, 0)) AS max_op_debt_amount,
         MAX(COALESCE(op.discount_amount, 0)) AS max_op_discount_amount,
-        ${dateAnchorExpr} AS collected_at,
+        DATE_FORMAT(${dateAnchorExpr}, '%Y-%m-%d %H:%i:%s') AS collected_at,
         o.order_key AS order_code,
         os.assigned_staff_id,
         os.check_in_staff_id,
@@ -269,7 +270,7 @@ export async function queryCvlDebtCollectionDetails(
     );
     if (collectedAmount <= 0 || collectedAmount < minCollected) continue;
 
-    const collectedAtStr = String(first.collected_at || '');
+    const collectedAtStr = formatLegacyDateTimeString(first.collected_at);
     const payOrderId = Number(first.pay_order_id || 0);
     const origOrderId = Number(first.orig_order_id || 0);
     const isInMenteeTrainingWindow =

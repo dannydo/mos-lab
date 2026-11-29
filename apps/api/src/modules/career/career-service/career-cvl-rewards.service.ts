@@ -5,6 +5,7 @@ import {
   buildExcludeOtherMenteeTrainingOrderSql,
   buildIsMenteeTrainingWindowSql,
   CvlTrainingMentorshipService,
+  formatLegacyDateTimeString,
 } from '../../kpi/services/cvl-training-mentorship.service.js';
 import { getCareerConfig } from './career-config.service.js';
 import {
@@ -261,7 +262,7 @@ export async function calculateCvPlusRewardsForStaff(
         osc.total_price,
         COALESCE(ud_agg.unpaid_debt_amount, 0) AS unpaid_debt_amount,
         o.id as order_code,
-        o.booking_date_start,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i:%s') as booking_date_start,
         os.assigned_staff_id,
         os.check_in_staff_id,
         os.check_out_staff_id,
@@ -308,7 +309,7 @@ export async function calculateCvPlusRewardsForStaff(
   const comboDetails: CvPlusComboDetail[] = [];
   for (const [orderId, group] of combosByOrderId.entries()) {
     const first = group[0];
-    const orderDateStr = String(first.booking_date_start || '');
+    const orderDateStr = formatLegacyDateTimeString(first.booking_date_start);
     const isInMenteeTrainingWindow =
       mode === 'ACTUAL_PAYROLL' &&
       Number(first.assigned_staff_id || 0) === safeLegacyStaffId &&
@@ -383,7 +384,7 @@ export async function calculateCvPlusRewardsForStaff(
   if (notComboLiveOrders > 0) {
     selfComboRate = comboSoldCount / notComboLiveOrders;
     const minComboTarget = cvReq.minSelfComboRate ?? 0.2;
-    isTargetHit = selfComboRate >= minComboTarget;
+    isTargetHit = selfComboRate + 1e-9 >= minComboTarget;
   } else {
     // Khi không có khách Not Combo Live nào (notComboLiveOrders = 0):
     if (comboSoldCount > 0) {
@@ -462,7 +463,7 @@ export async function calculateCvPlusRewardsForStaff(
           op.order_id,
           op.total_price,
           op.quantity,
-          o.booking_date_start,
+          DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i:%s') as booking_date_start,
           os.assigned_staff_id,
           os.check_in_staff_id,
           os.check_out_staff_id,
@@ -493,7 +494,7 @@ export async function calculateCvPlusRewardsForStaff(
           CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
             menteeTrainingPairs,
             pr.assigned_staff_id,
-            String(pr.booking_date_start || '')
+            formatLegacyDateTimeString(pr.booking_date_start)
           )
         );
       const { shareFactor } = computeCvlConsultShareFactor({

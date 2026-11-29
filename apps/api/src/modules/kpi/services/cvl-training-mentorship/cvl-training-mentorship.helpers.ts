@@ -11,6 +11,44 @@ export { validateStrictOneToOneMentorshipPairs };
 const VALID_OUTCOMES = new Set<CvlTrainingMentorshipOutcome>(['ACTIVE', 'GRADUATED', 'EXTENDED', 'RETURNED_TO_CV']);
 
 export const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * Chuẩn hóa `orderDate` (có thể là MySQL DATETIME `Date` object từ Prisma `$queryRawUnsafe`,
+ * chuỗi `'YYYY-MM-DD HH:mm:ss'`, ISO string, hoặc `Date.toString()`) về `'YYYY-MM-DD'`.
+ * Lưu ý: MySQL `DATETIME` lưu giờ VN và được Prisma decode thành UTC components trên `Date`,
+ * nên dùng `.toISOString().slice(0, 10)` để giữ nguyên ngày lịch gốc trong DB.
+ */
+export function extractLegacyOrderDateYmd(orderDate: string | Date | null | undefined): string {
+  if (!orderDate) return '';
+  if (orderDate instanceof Date) {
+    return Number.isNaN(orderDate.getTime()) ? '' : orderDate.toISOString().slice(0, 10);
+  }
+  const raw = String(orderDate).trim();
+  if (!raw) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    const ymd = raw.slice(0, 10);
+    return ISO_DATE_RE.test(ymd) ? ymd : '';
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? '' : parsed.toISOString().slice(0, 10);
+}
+
+/**
+ * Chuẩn hóa giá trị datetime trả về từ MySQL (`Date` hoặc string) sang `'YYYY-MM-DD HH:mm:ss'`.
+ */
+export function formatLegacyDateTimeString(value: string | Date | null | undefined): string {
+  if (!value) return '';
+  if (value instanceof Date) {
+    return Number.isNaN(value.getTime()) ? '' : value.toISOString().slice(0, 19).replace('T', ' ');
+  }
+  const raw = String(value).trim();
+  if (!raw) return '';
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw;
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? raw : parsed.toISOString().slice(0, 19).replace('T', ' ');
+}
 export const CACHE_TTL_MS = 30_000;
 export const RECONCILE_COOLDOWN_MS = 60_000;
 

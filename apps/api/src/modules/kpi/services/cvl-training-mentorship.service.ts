@@ -8,6 +8,7 @@ import {
 } from '@mos-lab/shared';
 import {
   clearMentorshipCaches,
+  formatLegacyDateTimeString,
   normalizeCvlTrainingMentorshipConfig,
   sanitizeCvlTrainingMentorshipPair,
 } from './cvl-training-mentorship/cvl-training-mentorship.helpers.js';
@@ -42,6 +43,7 @@ export {
   buildIsMenteeTrainingWindowSql,
   createFastifyLegacyTipExecutor,
   createMysqlPoolTipExecutor,
+  formatLegacyDateTimeString,
   normalizeCvlTrainingMentorshipConfig,
   sanitizeCvlTrainingMentorshipPair,
 };
@@ -125,7 +127,7 @@ export class CvlTrainingMentorshipService {
   static findMatchingTrainingPairForOrder(
     pairs: CvlTrainingMentorshipPair[],
     assignedStaffId: number | undefined | null,
-    orderDate: string
+    orderDate: string | Date | null | undefined
   ): CvlTrainingMentorshipPair | null {
     return findMatchingTrainingPairForOrderImpl(pairs, assignedStaffId, orderDate);
   }

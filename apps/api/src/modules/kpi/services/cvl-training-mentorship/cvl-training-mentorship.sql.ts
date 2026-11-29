@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { CvlTrainingMentorshipPair, SafeAny, intersectDateRanges } from '@mos-lab/shared';
-import { ISO_DATE_RE } from './cvl-training-mentorship.helpers.js';
+import { ISO_DATE_RE, extractLegacyOrderDateYmd } from './cvl-training-mentorship.helpers.js';
 
 /**
  * Xây dựng mệnh đề SQL loại trừ mọi đơn hàng thuộc về Mentee CVL đang trong kỳ Training.
@@ -111,11 +111,11 @@ export function buildCvTipStaffMatchSql(
 export function findMatchingTrainingPairForOrderImpl(
   pairs: CvlTrainingMentorshipPair[],
   assignedStaffId: number | undefined | null,
-  orderDate: string
+  orderDate: string | Date | null | undefined
 ): CvlTrainingMentorshipPair | null {
   const staffId = Number(assignedStaffId || 0);
   if (!staffId) return null;
-  const d = String(orderDate || '').slice(0, 10);
+  const d = extractLegacyOrderDateYmd(orderDate);
   if (!ISO_DATE_RE.test(d)) return null;
   return (
     pairs.find((p) => p.isActive && p.menteeLegacyStaffId === staffId && d >= p.startDate && d <= p.endDate) || null

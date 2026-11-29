@@ -14,6 +14,8 @@ import {
   isLegacyPhantomDebtPayment,
 } from './career-service/career-cvl-debt-rewards.helper.js';
 import { computeCvlConsultShareFactor } from './career-service/career-helpers.js';
+import { calculateCvPlusRewardsForStaff } from './career-service/career-cvl-rewards.service.js';
+import { CvlTrainingMentorshipService } from '../kpi/services/cvl-training-mentorship.service.js';
 
 test('CVL calculateComboBonus simplified formula (min 500K, 500K-<2M = 50K, +50K per next 1M) & multi-combo aggregation', () => {
   // 0. Below 500K minimum collected limit -> 0đ
@@ -354,4 +356,174 @@ test('computeCvlConsultShareFactor applies 50/50 IN/OUT split for Official CVL a
     }),
     { shareFactor: 1, consultRole: 'TRAINING' }
   );
+});
+
+test('MOS-BUG-271: calculateCvPlusRewardsForStaff credits 100% TRAINING combos/serums/debts when MySQL returns Date objects', async () => {
+  CvlTrainingMentorshipService.clearCache();
+
+  const mentorshipConfig = {
+    pairs: [
+      {
+        id: 'dt-2026-11-thao-ly',
+        menteeLegacyStaffId: 46272,
+        menteeDisplayName: 'Thảo Ly',
+        mentorLegacyStaffId: 37790,
+        mentorDisplayName: 'Diễm Hương',
+        storeCode: 'DT',
+        startDate: '2026-11-01',
+        endDate: '2026-11-30',
+        fixedAllowanceVnd: 1_000_000,
+        menteeBonusShareRate: 0.5,
+        minComboRateThreshold: 0.2,
+        isActive: true,
+      },
+    ],
+  };
+
+  const fakeFastify = {
+    log: {
+      warn() {},
+      error() {},
+      info() {},
+    },
+    prisma: {
+      crm: {
+        crmConfig: {
+          async findUnique({ where }: { where: { key: string } }) {
+            if (where.key === 'CVL_TRAINING_MENTORSHIP_CONFIG') {
+              return { value: JSON.stringify(mentorshipConfig) };
+            }
+            return null;
+          },
+        },
+        crmStaff: {
+          async findFirst() {
+            return { id: 55, legacyStaffId: 46272, displayName: 'Thảo Ly', phone: null, role: 'cv_plus' };
+          },
+        },
+        crmCareerProgression: {
+          async findUnique() {
+            return { currentRole: 'CV_PLUS' };
+          },
+        },
+      },
+      legacy: {
+        async $queryRawUnsafe(sql: string) {
+          if (sql.includes('FROM user_profile up')) {
+            return [{ full_name: 'Thảo Ly', client_store_id: 6, phone_number: null }];
+          }
+          // Completed orders assigned to Thảo Ly (4 orders, 0 with pre-existing combo_live -> 4 notComboLiveOrders)
+          if (sql.includes('SELECT os.id as order_service_id')) {
+            return [
+              { order_service_id: 1, order_id: 990001, client_id: 11, booking_date_start: new Date('2026-11-01T13:30:00Z') },
+              { order_service_id: 2, order_id: 990002, client_id: 12, booking_date_start: new Date('2026-11-06T09:00:00Z') },
+              { order_service_id: 3, order_id: 990003, client_id: 13, booking_date_start: new Date('2026-11-15T14:00:00Z') },
+              { order_service_id: 4, order_id: 990004, client_id: 14, booking_date_start: new Date('2026-11-20T16:00:00Z') },
+            ];
+          }
+          // ComboRecognitionService batch checks
+          if (sql.includes('hasLiveComboAtBooking')) {
+            return [
+              { orderId: 990001, hasLiveComboAtBooking: 0 },
+              { orderId: 990002, hasLiveComboAtBooking: 0 },
+              { orderId: 990003, hasLiveComboAtBooking: 0 },
+              { orderId: 990004, hasLiveComboAtBooking: 0 },
+            ];
+          }
+          // Combos sold on Thảo Ly's orders where CC (37790) did both IN and OUT, with Date object returned
+          if (sql.includes('FROM order_service_combo osc')) {
+            return [
+              {
+                id: 32104,
+                order_id: 990001,
+                total_price: 2_948_400,
+                unpaid_debt_amount: 0,
+                order_code: 990001,
+                booking_date_start: new Date('2026-11-01T13:30:00.000Z'),
+                assigned_staff_id: 46272,
+                check_in_staff_id: 37790,
+                check_out_staff_id: 37790,
+                client_name: 'Khách A',
+                combo_name: 'Flawless Mink 390',
+              },
+            ];
+          }
+          // Debt collection by CC on Thảo Ly's order with Date object returned
+          if (sql.includes('FROM `user_debt_payment` udp')) {
+            return [
+              {
+                udp_id: 5607,
+                user_debt_id: 901,
+                pay_order_id: 990002,
+                orig_order_id: 900,
+                paid_amount: 2_200_000,
+                is_completed: 1,
+                orig_debt_amount: 2_200_000,
+                max_op_debt_amount: 0,
+                max_op_discount_amount: 0,
+                collected_at: new Date('2026-11-06T09:00:00.000Z'),
+                order_code: '990002',
+                assigned_staff_id: 46272,
+                check_in_staff_id: 37790,
+                check_out_staff_id: 37790,
+                udp_created_staff_id: 37790,
+                customer_name: 'Khách B',
+                combo_name: 'Classic 440',
+              },
+            ];
+          }
+          // Serum sold on Thảo Ly's order where CC did both IN and OUT, with Date object returned
+          if (sql.includes('FROM order_product op')) {
+            return [
+              {
+                id: 5497,
+                order_id: 990003,
+                total_price: 1_100_000,
+                quantity: 1,
+                booking_date_start: new Date('2026-11-15T14:00:00.000Z'),
+                assigned_staff_id: 46272,
+                check_in_staff_id: 37790,
+                check_out_staff_id: 37790,
+                product_name: 'Dưỡng mi Yeppeum',
+              },
+            ];
+          }
+          if (sql.includes('FROM staff_tip st') && sql.includes('st.user_id = ?')) {
+            return [{ tip_amount: 90_000, tip_percentage: 90 }];
+          }
+          if (sql.includes('SUM(st.tip_amount) AS transferred_tip')) {
+            return [];
+          }
+          if (sql.includes('COUNT(DISTINCT DATE(o.booking_date_start)) as work_days')) {
+            return [{ work_days: 4 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as Parameters<typeof calculateCvPlusRewardsForStaff>[0];
+
+  try {
+    const snap = await calculateCvPlusRewardsForStaff(
+      fakeFastify,
+      46272,
+      { startStr: '2026-11-01 00:00:00', endStr: '2026-11-30 23:59:59' },
+      false,
+      { mode: 'ACTUAL_PAYROLL' }
+    );
+
+    assert.equal(snap.notComboLiveOrders, 4);
+    assert.equal(snap.comboSoldCount, 1);
+    assert.equal(snap.selfComboRate, 0.25); // 1 / 4 = 25% >= 20%
+    assert.equal(snap.isTargetHit, true);
+    assert.equal(snap.comboBonusTotal, 100_000); // 2.9484M -> 100K
+    assert.equal(snap.debtCollectionBonusTotal, 100_000); // 2.2M -> 100K
+    assert.equal(snap.productBonusTotal, 100_000); // 1.1M serum -> 100K
+    assert.equal(snap.comboDetails[0]?.consultRole, 'TRAINING');
+    assert.equal(snap.comboDetails[0]?.orderDate, '2026-11-01 13:30:00');
+    assert.equal(snap.debtCollectionDetails?.[0]?.consultRole, 'TRAINING');
+    assert.equal(snap.debtCollectionDetails?.[0]?.orderDate, '2026-11-06 09:00:00');
+  } finally {
+    CvlTrainingMentorshipService.clearCache();
+  }
 });

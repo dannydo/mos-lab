@@ -104,6 +104,31 @@ test('findMatchingTrainingPairForOrder matches exact inclusive date boundaries a
     ),
     null
   );
+
+  // MySQL DATETIME returned by Prisma $queryRawUnsafe as JS Date or coerced Date.toString()
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, new Date('2026-11-20T19:00:00.000Z'))
+      ?.mentorLegacyStaffId,
+    37790
+  );
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
+      pairs,
+      13783,
+      'Fri Nov 27 2026 17:00:00 GMT+0000 (Coordinated Universal Time)'
+    )?.mentorLegacyStaffId,
+    34295
+  );
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, '2026-11-25 12:00:00')
+      ?.mentorLegacyStaffId,
+    37790
+  );
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, new Date('2026-12-01T09:00:00.000Z')),
+    null
+  );
+  assert.equal(CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, null), null);
 });
 
 test('calculateActorTipBreakdown awards 90% tip to Mentee CVL and 0% to CC on training CVL orders', () => {
