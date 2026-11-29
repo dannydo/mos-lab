@@ -5,6 +5,8 @@ import {
   IosCheckoutStaffOption,
   IosPaymentBreakdown,
   IosPaymentMethod,
+  IosPostCheckoutAdjustmentEntry,
+  IosPostCheckoutPendingDraft,
   IosPostCheckoutSnapshot,
   isCcRole,
   isIosSyntheticSimBookingId,
@@ -345,6 +347,81 @@ export function buildSnapshot(params: {
   };
 
   return { snapshot, billing: financials.billing, resolvedPromos };
+}
+
+export function buildAppliedPostCheckoutOverride(params: {
+  bookingId: number;
+  nowIso: string;
+  isApproveAction: boolean;
+  pendingDraft?: IosPostCheckoutPendingDraft | null;
+  existingHistory: IosPostCheckoutAdjustmentEntry[];
+  reason?: string;
+  actorStaffId: number;
+  actorStaffName: string;
+  actorStaffTier: string;
+  previousCheckOutStaffId: number;
+  previousCheckOutStaffName: string;
+  targetCheckOutStaffId: number;
+  targetCheckOutStaffName: string;
+  targetCheckOutStaffTier: string;
+  previousPaidTotal: number;
+  beforeSnapshot: IosPostCheckoutSnapshot;
+  afterSnapshot: IosPostCheckoutSnapshot;
+  delta: {
+    effectiveMode: IosPostCheckoutAdjustmentEntry['paymentMode'];
+    newGrandTotal: number;
+    deltaAmount: number;
+    amountToCollectNow: number;
+    deltaPaymentMethod: IosPaymentMethod;
+    deltaPaymentBreakdown: IosPaymentBreakdown;
+  };
+  nextOverrideForSettlement: BookingOverrideRecord;
+  settlement: { orderState?: string; settlementStatus?: SafeAny; bankTransferRef?: string; settledAt?: string };
+}): { adjustmentId: string; finalOverride: BookingOverrideRecord } {
+  const { isApproveAction, pendingDraft, delta, nextOverrideForSettlement, settlement } = params;
+  const adjustmentId = isApproveAction && pendingDraft ? pendingDraft.draftId : `adj-${params.bookingId}-${Date.now()}`;
+  const appliedEntry: IosPostCheckoutAdjustmentEntry = {
+    adjustmentId,
+    createdAt: isApproveAction && pendingDraft ? pendingDraft.requestedAt : params.nowIso,
+    resolvedAt: params.nowIso,
+    status: 'APPLIED',
+    paymentMode: delta.effectiveMode,
+    ...(params.reason ? { reason: params.reason } : {}),
+    requestedByStaffId: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffId : params.actorStaffId,
+    requestedByStaffName: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffName : params.actorStaffName,
+    requestedByStaffTier: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffTier : params.actorStaffTier,
+    ...(isApproveAction ? { approvedByStaffId: params.actorStaffId, approvedByStaffName: params.actorStaffName } : {}),
+    previousCheckOutStaffId: params.previousCheckOutStaffId,
+    previousCheckOutStaffName: params.previousCheckOutStaffName,
+    newCheckOutStaffId: params.targetCheckOutStaffId,
+    newCheckOutStaffName: params.targetCheckOutStaffName,
+    newCheckOutStaffTier: params.targetCheckOutStaffTier,
+    checkOutStaffReplaced: params.targetCheckOutStaffId !== params.previousCheckOutStaffId,
+    previousPaidTotal: params.previousPaidTotal,
+    newGrandTotal: delta.newGrandTotal,
+    deltaAmount: delta.deltaAmount,
+    collectedAmount: delta.amountToCollectNow,
+    deltaPaymentMethod: delta.deltaPaymentMethod,
+    deltaPaymentBreakdown: delta.deltaPaymentBreakdown,
+    beforeSnapshot: isApproveAction && pendingDraft ? pendingDraft.beforeSnapshot : params.beforeSnapshot,
+    afterSnapshot: params.afterSnapshot,
+  };
+  const finalHistory =
+    isApproveAction && pendingDraft
+      ? params.existingHistory.map((item) => (item.adjustmentId === pendingDraft.draftId ? appliedEntry : item))
+      : [...params.existingHistory, appliedEntry];
+  const finalOverride: BookingOverrideRecord = {
+    ...nextOverrideForSettlement,
+    orderState: settlement.orderState,
+    postCheckoutAdjustments: finalHistory,
+    billing: {
+      ...nextOverrideForSettlement.billing,
+      settlementStatus: settlement.settlementStatus,
+      ...(settlement.bankTransferRef ? { bankTransferRef: settlement.bankTransferRef } : {}),
+      legacySyncedAt: settlement.settledAt,
+    },
+  };
+  return { adjustmentId, finalOverride };
 }
 
 export async function applyPostCheckoutSettlementEffects(params: {

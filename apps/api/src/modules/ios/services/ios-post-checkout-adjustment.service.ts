@@ -18,6 +18,7 @@ import { BookingOverrideRecord, createOverrideRepository } from './ios-overrides
 import { reconcileAndSettlePostCheckoutOrderWithLegacyPhp } from './ios-post-checkout-bridge.service.js';
 import {
   applyPostCheckoutSettlementEffects,
+  buildAppliedPostCheckoutOverride,
   buildSnapshot,
   fetchLiveBaselineIfNeeded,
   listIosCheckoutEligibleStaff,
@@ -578,50 +579,28 @@ export async function executePostCheckoutAdjustmentAction(params: {
         }
       );
 
-  const adjustmentId = isApproveAction && pendingDraft ? pendingDraft.draftId : `adj-${bookingId}-${Date.now()}`;
-  const appliedEntry: IosPostCheckoutAdjustmentEntry = {
-    adjustmentId,
-    createdAt: isApproveAction && pendingDraft ? pendingDraft.requestedAt : nowIso,
-    resolvedAt: nowIso,
-    status: 'APPLIED',
-    paymentMode: delta.effectiveMode,
-    ...(reason ? { reason } : {}),
-    requestedByStaffId: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffId : actorStaffId,
-    requestedByStaffName: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffName : actorStaffName,
-    requestedByStaffTier: isApproveAction && pendingDraft ? pendingDraft.requestedByStaffTier : actorStaffTier,
-    ...(isApproveAction ? { approvedByStaffId: actorStaffId, approvedByStaffName: actorStaffName } : {}),
+  const { adjustmentId, finalOverride } = buildAppliedPostCheckoutOverride({
+    bookingId,
+    nowIso,
+    isApproveAction,
+    pendingDraft,
+    existingHistory,
+    reason,
+    actorStaffId,
+    actorStaffName,
+    actorStaffTier,
     previousCheckOutStaffId,
     previousCheckOutStaffName,
-    newCheckOutStaffId: targetCheckOutStaffId,
-    newCheckOutStaffName: targetCheckOutStaffName,
-    newCheckOutStaffTier: targetCheckOutStaffTier,
-    checkOutStaffReplaced: targetCheckOutStaffId !== previousCheckOutStaffId,
+    targetCheckOutStaffId,
+    targetCheckOutStaffName,
+    targetCheckOutStaffTier,
     previousPaidTotal,
-    newGrandTotal: delta.newGrandTotal,
-    deltaAmount: delta.deltaAmount,
-    collectedAmount: delta.amountToCollectNow,
-    deltaPaymentMethod: delta.deltaPaymentMethod,
-    deltaPaymentBreakdown: delta.deltaPaymentBreakdown,
-    beforeSnapshot: isApproveAction && pendingDraft ? pendingDraft.beforeSnapshot : beforeSnapshot,
+    beforeSnapshot,
     afterSnapshot,
-  };
-
-  const finalHistory =
-    isApproveAction && pendingDraft
-      ? existingHistory.map((item) => (item.adjustmentId === pendingDraft.draftId ? appliedEntry : item))
-      : [...existingHistory, appliedEntry];
-
-  const finalOverride: BookingOverrideRecord = {
-    ...nextOverrideForSettlement,
-    orderState: settlement.orderState,
-    postCheckoutAdjustments: finalHistory,
-    billing: {
-      ...nextOverrideForSettlement.billing,
-      settlementStatus: settlement.settlementStatus,
-      ...(settlement.bankTransferRef ? { bankTransferRef: settlement.bankTransferRef } : {}),
-      legacySyncedAt: settlement.settledAt,
-    },
-  };
+    delta,
+    nextOverrideForSettlement,
+    settlement,
+  });
 
   await repo.saveBookingOverride(bookingId, finalOverride);
   if (!isSimulationMode) {
