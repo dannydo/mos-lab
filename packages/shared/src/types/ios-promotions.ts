@@ -346,3 +346,56 @@ export function calculateIosItemizedPromotionDiscounts(
     primaryPromotion,
   };
 }
+
+export interface IosPromotionVatImpactSummary {
+  /** Pre-VAT discount deducted from pre-tax subtotal */
+  preTaxDiscount: number;
+  /** VAT amount before applying promotion */
+  vatBeforeDiscount: number;
+  /** VAT amount after applying promotion */
+  vatAfterDiscount: number;
+  /** VAT tax saved because VAT is computed after deducting preTaxDiscount */
+  vatSaved: number;
+  /** Total bill reduction including VAT (= preTaxDiscount + vatSaved) */
+  totalReductionWithVat: number;
+}
+
+/**
+ * Summarizes the pre-VAT discount, VAT savings, and total VAT-inclusive reduction
+ * for display clarity (e.g., 550,000đ VAT-inclusive voucher -> 509,259đ pre-VAT + 40,741đ VAT = 550,000đ).
+ */
+export function summarizeIosPromotionVatImpact(input: {
+  subtotal: number;
+  promotionDiscountAmount: number;
+  vatRate?: number;
+  vatAmountAfterDiscount?: number;
+}): IosPromotionVatImpactSummary {
+  const vatRate = Math.max(0, Number(input.vatRate ?? 0.08));
+  const safeSubtotal = Math.max(0, Math.round(Number(input.subtotal) || 0));
+  const preTaxDiscount = Math.min(safeSubtotal, Math.max(0, Math.round(Number(input.promotionDiscountAmount) || 0)));
+  const vatBeforeDiscount = Math.round(safeSubtotal * vatRate);
+  const vatAfterDiscount =
+    input.vatAmountAfterDiscount !== undefined
+      ? Math.max(0, Math.round(Number(input.vatAmountAfterDiscount) || 0))
+      : Math.round(Math.max(0, safeSubtotal - preTaxDiscount) * vatRate);
+  const vatSaved = preTaxDiscount > 0 ? Math.max(0, vatBeforeDiscount - vatAfterDiscount) : 0;
+
+  return {
+    preTaxDiscount,
+    vatBeforeDiscount,
+    vatAfterDiscount,
+    vatSaved,
+    totalReductionWithVat: preTaxDiscount + vatSaved,
+  };
+}
+
+/** Sums VAT-inclusive face values of active fixed-amount promotions (discountAmount > 0). */
+export function sumFixedAmountPromotionFaceValues(
+  entries: Array<{ promotion?: Pick<IosPromotionOption, 'discountAmount'> | null; appliedDiscount?: number }>
+): number {
+  return entries.reduce((sum, entry) => {
+    const face = Math.max(0, Math.round(Number(entry.promotion?.discountAmount) || 0));
+    const applied = entry.appliedDiscount === undefined ? 1 : Math.max(0, Number(entry.appliedDiscount) || 0);
+    return face > 0 && applied > 0 ? sum + face : sum;
+  }, 0);
+}

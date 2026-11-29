@@ -1,7 +1,11 @@
 import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
-import type { IosPromotionOption } from '@mos-lab/shared';
+import {
+  sumFixedAmountPromotionFaceValues,
+  summarizeIosPromotionVatImpact,
+  type IosPromotionOption,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { Screen12CheckoutBilling } from '../Screen12CheckoutBilling';
 import { Screen14ThermalReceiptDone } from '../Screen14ThermalReceiptDone';
@@ -341,5 +345,108 @@ describe('CheckoutPromotionFlow — Screen12 & Screen14 Promotion Integration', 
     });
     const decoded = new TextDecoder().decode(bytes);
     expect(decoded).toContain('Khuyen mai (Giam 20% Dich Vu Mi): -176.000d');
+  });
+
+  it('displays clear pre-VAT vs VAT-inclusive breakdown for fixed 550K voucher in picker, checkout receipt, and thermal receipt (MOS-BUG-270)', async () => {
+    const promo550k: IosPromotionOption = {
+      promotionId: 707,
+      promotionKey: 'VOUCHER-550K',
+      promotionType: 'normal',
+      promotionApply: 'all',
+      serviceGroup: null,
+      name: '[550K] DỪA ĐỦ XÀI',
+      shortName: '[550K] DỪA ĐỦ XÀI',
+      discountPercentage: 0,
+      discountAmount: 550000,
+      exactlyAmount: 0,
+      isOldUserDisabled: false,
+      isApprovalRequired: false,
+      isPublic: true,
+      isSystem: false,
+      isCreditAllowed: true,
+      dateExpired: null,
+      position: 4,
+    };
+
+    const mathSummary = summarizeIosPromotionVatImpact({
+      subtotal: 5340000,
+      promotionDiscountAmount: 509259,
+      vatRate: 0.08,
+      vatAmountAfterDiscount: 386459,
+    });
+    expect(mathSummary.vatSaved).toBe(40741);
+    expect(mathSummary.totalReductionWithVat).toBe(550000);
+    expect(sumFixedAmountPromotionFaceValues([{ promotion: promo550k, appliedDiscount: 509259 }])).toBe(550000);
+
+    vi.spyOn(apiClient.ios, 'getPromotions').mockResolvedValue({
+      success: true,
+      canViewGlobalPromotions: true,
+      count: 1,
+      promotions: [promo550k],
+    });
+
+    const booking550k = makeBooking({
+      servicePrice: 4240000,
+      diamondBalance: 295,
+      cartProducts: [
+        {
+          productId: 901,
+          productName: 'Cây dưỡng mi Yeppeum 6ml',
+          price: 1100000,
+          quantity: 1,
+          appliedPromotion: promo550k,
+        },
+      ],
+      billing: {
+        paymentMethod: 'VIETQR',
+        subtotal: 5340000,
+        serviceTotal: 4240000,
+        productTotal: 1100000,
+        promotionId: promo550k.promotionId,
+        promotionName: promo550k.name,
+        promotionDiscountAmount: 509259,
+        vatRate: 0.08,
+        vatAmount: 386459,
+        tipAmount: 0,
+        tipCvShare: 0,
+        tipCcShare: 0,
+        diamondUsed: 295,
+        diamondDiscountAmount: 295000,
+        grandTotal: 4922200,
+      },
+    });
+
+    render(<Screen12CheckoutBilling booking={booking550k} onBack={vi.fn()} onChoosePayment={vi.fn()} />);
+
+    expect(await screen.findByText(/Tạm tính dịch vụ & SP \(chưa VAT\):/)).toBeInTheDocument();
+    expect(screen.getByTestId('promo-badge-product-0')).toHaveTextContent('-509.259đ');
+    expect(screen.getByTestId('promo-vat-note-product-0')).toHaveTextContent(
+      'Mã 550.000đ gồm VAT → trừ -509.259đ trước VAT + giảm 40.741đ VAT (= -550.000đ)'
+    );
+
+    const receiptRow = screen.getByTestId('receipt-promotion-row');
+    expect(receiptRow).toHaveTextContent('-509.259đ');
+    expect(receiptRow).toHaveTextContent('(trước VAT)');
+    expect(screen.getByTestId('receipt-promotion-vat-breakdown')).toHaveTextContent(
+      'Mã giảm 550.000đ (gồm VAT) · Trừ trước VAT -509.259đ + giảm 40.741đ VAT → Tổng giảm -550.000đ'
+    );
+    expect(screen.getByText(/Đã giảm -550\.000đ KM \(gồm VAT\) · 295/)).toBeInTheDocument();
+
+    // Open product promotion picker and verify VAT explanation banner + VAT-inclusive total savings
+    fireEvent.click(screen.getByTestId('change-promo-product-0'));
+    expect(await screen.findByTestId('promo-vat-explanation-banner')).toHaveTextContent('550.000đ ÷ 1,08 = 509.259đ');
+    const option = await screen.findByTestId('promotion-option-707');
+    expect(option).toHaveTextContent('-550.000đ (gồm VAT)');
+    expect(option).toHaveTextContent('-509.259đ');
+    expect(option).toHaveTextContent('Trừ trước VAT');
+    expect(screen.getByTestId('promotion-option-vat-total-707')).toHaveTextContent('Gồm VAT: -550.000đ');
+
+    render(<Screen14ThermalReceiptDone booking={booking550k} onFinishOrder={vi.fn()} />);
+    const thermalRow = screen.getByTestId('thermal-receipt-promotion-row');
+    expect(thermalRow).toHaveTextContent('-509.259 đ');
+    expect(thermalRow).toHaveTextContent('(trước VAT)');
+    expect(screen.getByTestId('thermal-receipt-promotion-vat-breakdown')).toHaveTextContent(
+      'Mã 550.000 đ (gồm VAT) · Trừ trước VAT -509.259 đ + giảm 40.741 đ VAT = -550.000 đ'
+    );
   });
 });

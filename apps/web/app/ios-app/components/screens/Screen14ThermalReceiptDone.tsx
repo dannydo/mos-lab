@@ -8,6 +8,8 @@ import {
   isDoneBookingPendingPostCheckoutAdjustment,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
+  sumFixedAmountPromotionFaceValues,
+  summarizeIosPromotionVatImpact,
 } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { ChevronLeft, Heart, Gem } from 'lucide-react';
@@ -143,6 +145,22 @@ export function Screen14ThermalReceiptDone({
   const promotionDiscountAmount = booking?.billing?.promotionDiscountAmount ?? 0;
   const subtotalAfterDiscount = Math.max(0, subtotal - promotionDiscountAmount);
   const vatAmount = booking?.billing?.vatAmount ?? Math.round(subtotalAfterDiscount * vatRate);
+  const promoVatImpact = summarizeIosPromotionVatImpact({
+    subtotal,
+    promotionDiscountAmount,
+    vatRate,
+    vatAmountAfterDiscount: vatAmount,
+  });
+  const fixedVoucherFaceTotal = sumFixedAmountPromotionFaceValues([
+    {
+      promotion: booking?.servicePromotion ?? (!cartProducts.some((p) => p.appliedPromotion) ? booking?.appliedPromotion : null),
+      appliedDiscount: promotionDiscountAmount,
+    },
+    ...cartProducts.map((p) => ({
+      promotion: p.appliedPromotion,
+      appliedDiscount: promotionDiscountAmount,
+    })),
+  ]);
   const grandTotal =
     booking?.billing?.grandTotal !== undefined
       ? booking.billing.grandTotal
@@ -364,12 +382,29 @@ export function Screen14ThermalReceiptDone({
           {promotionDiscountAmount > 0 && (
             <div
               data-testid="thermal-receipt-promotion-row"
-              className={`flex justify-between items-center ${isDark ? 'text-emerald-300 bg-emerald-950/40 border-emerald-800' : 'text-emerald-800 bg-emerald-50 border-emerald-200'} font-bold px-2 py-1 rounded-lg border`}
+              className={`${isDark ? 'text-emerald-300 bg-emerald-950/40 border-emerald-800' : 'text-emerald-800 bg-emerald-50 border-emerald-200'} px-2 py-1.5 rounded-lg border space-y-0.5`}
             >
-              <span className="truncate mr-2">🏷️ Khuyến mãi ({promotionName || 'Ưu đãi'})</span>
-              <span className="tabular-nums font-black shrink-0">
-                -{promotionDiscountAmount.toLocaleString('vi-VN')} đ
-              </span>
+              <div className="flex justify-between items-center font-bold gap-2">
+                <span className="truncate">🏷️ Khuyến mãi ({promotionName || 'Ưu đãi'})</span>
+                <span className="tabular-nums font-black shrink-0">
+                  -{promotionDiscountAmount.toLocaleString('vi-VN')} đ
+                  {promoVatImpact.vatSaved > 0 && (
+                    <span className="text-[10px] font-semibold opacity-80 ml-1">(trước VAT)</span>
+                  )}
+                </span>
+              </div>
+              {promoVatImpact.vatSaved > 0 && (
+                <div
+                  data-testid="thermal-receipt-promotion-vat-breakdown"
+                  className={`text-[10px] font-medium tabular-nums leading-snug ${
+                    isDark ? 'text-emerald-200/85' : 'text-emerald-900/80'
+                  }`}
+                >
+                  {fixedVoucherFaceTotal > 0
+                    ? `Mã ${fixedVoucherFaceTotal.toLocaleString('vi-VN')} đ (gồm VAT) · Trừ trước VAT -${promotionDiscountAmount.toLocaleString('vi-VN')} đ + giảm ${promoVatImpact.vatSaved.toLocaleString('vi-VN')} đ VAT = -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')} đ`
+                    : `Trừ trước VAT · Giảm thêm ${promoVatImpact.vatSaved.toLocaleString('vi-VN')} đ VAT → Tổng giảm -${promoVatImpact.totalReductionWithVat.toLocaleString('vi-VN')} đ`}
+                </div>
+              )}
             </div>
           )}
 

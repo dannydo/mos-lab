@@ -531,6 +531,7 @@ export function useCheckoutBillingState({
     handleOpenItemPromotionPicker,
     handleClearItemPromotion,
     promoBreakdown,
+    fallbackOrderPromo,
     appliedPromotionDisplayName,
     handleScannedProduct,
     handleRemoveScannedUnit,

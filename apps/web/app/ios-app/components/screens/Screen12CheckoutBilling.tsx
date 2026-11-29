@@ -151,6 +151,7 @@ export function Screen12CheckoutBilling({
     handleOpenItemPromotionPicker,
     handleClearItemPromotion,
     promoBreakdown,
+    fallbackOrderPromo,
     appliedPromotionDisplayName,
     handleScannedProduct,
     handleRemoveScannedUnit,
@@ -277,10 +278,12 @@ export function Screen12CheckoutBilling({
           underComboBonus={isCheckoutStaffCc ? 0 : dualComboBonus.underBonus}
           isCheckoutStaffCc={isCheckoutStaffCc}
           subtotal={subtotal}
+          vatRate={vatRate}
           vatAmount={vatAmount}
           appliedPromotionName={appliedPromotionDisplayName}
           promotionDiscountAmount={promotionDiscountAmount}
           servicePromotion={servicePromo}
+          fallbackOrderPromo={fallbackOrderPromo}
           serviceDiscountAmount={promoBreakdown.serviceDiscount}
           productDiscounts={promoBreakdown.productDiscounts}
           onOpenItemPromotionPicker={handleOpenItemPromotionPicker}
