@@ -1,10 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useCallback, useRef } from 'react';
-import { Modal, Input, Spin, Tag, Empty, Button, Space, Typography } from 'antd';
+import { Avatar, Modal, Input, Spin, Tag, Empty, Button, Space, Typography } from 'antd';
 import { Search, Phone, User, Calendar, ExternalLink } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { apiClient } from '../../lib/api-client';
+import { resolveCustomerAvatarUrl } from '../../lib/customer-avatar';
 import { useOmiCall } from '../../context/OmiCallContext';
 import { useTheme } from '../../context/ThemeContext';
 import { Customer, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
@@ -79,17 +80,18 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
   const handleCall = (customer: Customer, e: React.MouseEvent) => {
     e.stopPropagation();
     if (!customer.phone) return;
-    makeCall(customer.phone, customer.name || 'Khách hàng', customer.id);
+    const avatarSrc = resolveCustomerAvatarUrl(customer.avatar, customer.id);
+    makeCall(customer.phone, customer.name || 'Khách hàng', customer.id, avatarSrc);
     onClose();
   };
 
   const handleSelectCustomer = (customer: Customer) => {
+    onClose();
     if (onOpenCustomerDetail) {
       onOpenCustomerDetail(customer);
     } else {
       router.push(`/dashboard/customers?search=${encodeURIComponent(customer.phone || customer.name || '')}`);
     }
-    onClose();
   };
 
   const handleViewAll = () => {
@@ -101,6 +103,10 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
 
   useEffect(() => {
     if (!open) {
+      if (searchTimeoutRef.current) {
+        clearTimeout(searchTimeoutRef.current);
+        searchTimeoutRef.current = null;
+      }
       setQuery('');
       setResults([]);
       setLoading(false);
@@ -147,44 +153,63 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
             </div>
           ) : results.length > 0 ? (
             <div className="space-y-2">
-              {results.map((c) => (
-                <div
-                  key={c.id}
-                  onClick={() => handleSelectCustomer(c)}
-                  className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-amber-400 cursor-pointer transition-all flex items-center justify-between gap-3 active:scale-[0.98]"
-                >
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-sm truncate">{c.name || 'Khách chưa có tên'}</span>
-                      {c.bucket && (
-                        <Tag color="cyan" className="text-[10px] px-1 py-0 leading-none">
-                          {c.bucket}
-                        </Tag>
-                      )}
-                    </div>
-                    <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums flex items-center gap-1">
-                      <span>{isMaskedRole ? maskPhoneNumber(c.phone) : c.phone || 'Chưa có SĐT'}</span>
-                      {!isMaskedRole && c.phone && !c.phone.includes('*') && (
-                        <CopyPhoneButton phone={c.phone} size="xs" />
-                      )}
-                    </div>
-                  </div>
+              {results.map((c) => {
+                const avatarSrc = resolveCustomerAvatarUrl(c.avatar, c.id);
+                return (
+                  <div
+                    key={c.id}
+                    onClick={() => handleSelectCustomer(c)}
+                    className="p-3 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-900/60 hover:border-amber-400 cursor-pointer transition-all flex items-center justify-between gap-3 active:scale-[0.98]"
+                  >
+                    <button
+                      type="button"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        handleSelectCustomer(c);
+                      }}
+                      className="min-w-0 flex-1 flex items-center gap-3 text-left bg-transparent border-0 p-0 cursor-pointer"
+                    >
+                      <Avatar
+                        size={38}
+                        src={avatarSrc}
+                        alt={c.name ? `Avatar ${c.name}` : 'Avatar khách hàng'}
+                        icon={<User className="w-4 h-4" />}
+                        className="shrink-0 border border-slate-200 dark:border-slate-700 bg-amber-500/15 text-amber-600 dark:text-amber-400"
+                      />
+                      <div className="min-w-0 flex-1">
+                        <div className="flex items-center gap-1.5">
+                          <span className="font-semibold text-sm truncate">{c.name || 'Khách chưa có tên'}</span>
+                          {c.bucket && (
+                            <Tag color="cyan" className="text-[10px] px-1 py-0 leading-none">
+                              {c.bucket}
+                            </Tag>
+                          )}
+                        </div>
+                        <div className="text-xs text-slate-500 dark:text-slate-400 mt-0.5 tabular-nums flex items-center gap-1">
+                          <span>{isMaskedRole ? maskPhoneNumber(c.phone) : c.phone || 'Chưa có SĐT'}</span>
+                          {!isMaskedRole && c.phone && !c.phone.includes('*') && (
+                            <CopyPhoneButton phone={c.phone} size="xs" as="span" />
+                          )}
+                        </div>
+                      </div>
+                    </button>
 
-                  <div className="flex items-center gap-1">
-                    {c.phone && !isMaskedRole && !c.phone.includes('*') && (
-                      <Button
-                        type="primary"
-                        size="small"
-                        icon={<Phone className="w-3.5 h-3.5" />}
-                        className="bg-emerald-600 hover:bg-emerald-500 rounded-lg h-8 px-2.5 text-xs flex items-center gap-1"
-                        onClick={(e) => handleCall(c, e)}
-                      >
-                        Gọi
-                      </Button>
-                    )}
+                    <div className="flex items-center gap-1 shrink-0">
+                      {c.phone && !isMaskedRole && !c.phone.includes('*') && (
+                        <Button
+                          type="primary"
+                          size="small"
+                          icon={<Phone className="w-3.5 h-3.5" />}
+                          className="bg-emerald-600 hover:bg-emerald-500 rounded-lg h-8 px-2.5 text-xs flex items-center gap-1"
+                          onClick={(e) => handleCall(c, e)}
+                        >
+                          Gọi
+                        </Button>
+                      )}
+                    </div>
                   </div>
-                </div>
-              ))}
+                );
+              })}
 
               {results.length >= 6 && (
                 <Button block type="link" onClick={handleViewAll} className="text-amber-500 text-xs text-center pt-2">

@@ -6,6 +6,7 @@ import { Avatar, Button, Popconfirm, Space, Tooltip } from 'antd';
 import { ExternalLink, FilePenLine, Mic, Pencil, Phone, Trash2, Undo2, User } from 'lucide-react';
 import { maskPhoneNumber } from '@mos-lab/shared';
 import { CopyPhoneButton, StatusTag } from '~/components/ui';
+import { resolveCustomerAvatarUrl } from '~/lib/customer-avatar';
 import CalendarPlusIcon from '../icons/CalendarPlusIcon';
 
 export interface CustomerDetailHeaderProps {
@@ -49,6 +50,7 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
 }) => {
   const isDark = themeMode === 'dark';
   const mutedTextClass = isDark ? 'text-slate-300' : 'text-slate-600';
+  const avatarSrc = resolveCustomerAvatarUrl(customer.avatar, customer.id);
 
   return (
     <div className="customer-detail-header flex w-full items-center justify-between pr-3">
@@ -79,8 +81,8 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
             isDark ? 'border-slate-600 bg-slate-700' : 'border-white bg-amber-500'
           }`}
           size={40}
-          src={customer.avatar || undefined}
-          icon={!customer.avatar && <User className="h-5 w-5" />}
+          src={avatarSrc}
+          icon={<User className="h-5 w-5" />}
         />
 
         <div className="customer-detail-identity-copy">
