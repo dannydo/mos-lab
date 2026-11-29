@@ -24,7 +24,11 @@ export interface CustomerHistoryQueryOptions {
   bookingId?: number;
   sim?: boolean;
   now?: Date;
+  /** Simulated Role Switch role from `/ios-app` (only allowed to downgrade an Admin preview, never escalate). */
+  requestedRole?: string;
 }
+
+const IOS_DOWNGRADED_TIP_PREVIEW_ROLES = new Set(['CV', 'CVL', 'CVLL', 'CC']);
 
 export interface CustomerHistoryServiceDeps {
   getPool?: () => mysql.Pool;
@@ -60,7 +64,11 @@ export async function getIosCustomerHistory(
   const isAdmin = authUser.careerTier === 'ADMIN' || isAdminOrSuperAdminRole(authUser.role || '');
   const isCvlStrict = authUser.careerTier === 'CVL' && !isAdmin;
   const canViewPhone = !isCvlStrict && canViewUnmaskedCustomerPhone(authUser.careerTier || authUser.role);
-  const canViewTipHistory = canViewCustomerTipHistory(authUser.role);
+  const normalizedRequestedRole = String(options?.requestedRole || '')
+    .trim()
+    .toUpperCase();
+  const isAdminPreviewingOperationalRole = isAdmin && IOS_DOWNGRADED_TIP_PREVIEW_ROLES.has(normalizedRequestedRole);
+  const canViewTipHistory = canViewCustomerTipHistory(authUser.role) && !isAdminPreviewingOperationalRole;
   const now = options?.now || new Date();
   const pool = (deps?.getPool || getLegacyPool)();
 

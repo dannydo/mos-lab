@@ -25,6 +25,7 @@ export interface CvTipDetailTableCardProps {
   onRefresh: () => void;
   onPageChange: (nextPage: number, nextPageSize: number) => void;
   onOpenCustomerHistory: (record: CvTipRecord) => void;
+  canViewCustomerTip?: boolean;
 }
 
 export function CvTipDetailTableCard({
@@ -44,8 +45,12 @@ export function CvTipDetailTableCard({
   onRefresh,
   onPageChange,
   onOpenCustomerHistory,
+  canViewCustomerTip = false,
 }: CvTipDetailTableCardProps) {
-  const columns = useMemo(() => buildCvTipRecordColumns({ onOpenCustomerHistory }), [onOpenCustomerHistory]);
+  const columns = useMemo(
+    () => buildCvTipRecordColumns({ onOpenCustomerHistory, canViewCustomerTip }),
+    [canViewCustomerTip, onOpenCustomerHistory]
+  );
 
   return (
     <SectionCard

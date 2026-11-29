@@ -252,7 +252,7 @@ export const iosApi = {
 
     async getCustomerHistory(
       customerId: number,
-      params?: { bookingId?: number; sim?: boolean },
+      params?: { bookingId?: number; sim?: boolean; role?: string },
       options?: ApiRequestOptions
     ): Promise<IosCustomerHistoryResponse> {
       const res = await api.get<IosCustomerHistoryResponse>(`/ios/customers/${customerId}/history`, {

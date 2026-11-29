@@ -495,3 +495,56 @@ test('MOS-FEAT-267: redacts customer tip history for CVL, CVLL, and CC while all
     );
   }
 });
+
+test('Admin Role Switch to CVL/CVLL/CC downgrades tip history visibility while non-admin cannot escalate via requestedRole [MOS-FEAT-267]', async () => {
+  const adminActor: IosAuthContext = {
+    id: 6,
+    legacyStaffId: 6,
+    role: 'admin',
+    careerTier: 'ADMIN',
+  };
+  const cvlActor: IosAuthContext = {
+    id: 22,
+    legacyStaffId: 13783,
+    role: 'cvl',
+    careerTier: 'CVL',
+  };
+
+  for (const previewRole of ['CVL', 'CVLL', 'CC']) {
+    const previewRes = await getIosCustomerHistory(
+      adminActor,
+      33732,
+      { bookingId: 9001, requestedRole: previewRole, now: new Date('2026-11-16T07:00:00.000Z') },
+      { getPool: () => createMockPool(SAMPLE_MOCK_DB) }
+    );
+    assert.equal(previewRes.statusCode, 200);
+    assert.equal(previewRes.payload.canViewTipHistory, false);
+    assert.equal(
+      previewRes.payload.payments.every((v) => v.tipAmount === 0),
+      true
+    );
+  }
+
+  const storePreviewRes = await getIosCustomerHistory(
+    adminActor,
+    33732,
+    { bookingId: 9001, requestedRole: 'STORE', now: new Date('2026-11-16T07:00:00.000Z') },
+    { getPool: () => createMockPool(SAMPLE_MOCK_DB) }
+  );
+  assert.equal(storePreviewRes.statusCode, 200);
+  assert.equal(storePreviewRes.payload.canViewTipHistory, true);
+  assert.equal(storePreviewRes.payload.payments.find((v) => v.orderId === 8001)?.tipAmount, 50000);
+
+  const cvlEscalationAttempt = await getIosCustomerHistory(
+    cvlActor,
+    33732,
+    { bookingId: 9001, requestedRole: 'STORE', now: new Date('2026-11-16T07:00:00.000Z') },
+    { getPool: () => createMockPool(SAMPLE_MOCK_DB) }
+  );
+  assert.equal(cvlEscalationAttempt.statusCode, 200);
+  assert.equal(cvlEscalationAttempt.payload.canViewTipHistory, false);
+  assert.equal(
+    cvlEscalationAttempt.payload.payments.every((v) => v.tipAmount === 0),
+    true
+  );
+});

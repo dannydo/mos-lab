@@ -18,6 +18,7 @@ interface CvTipMobileDetailSheetProps {
   dateRange?: [Dayjs, Dayjs];
   selectedStore: string;
   onOpenCustomerHistory: (rec: CvTipRecord) => void;
+  canViewCustomerTip?: boolean;
 }
 
 type MobileTipFilter = 'ALL' | 'Tipped' | 'Small Change' | 'No Tip';
@@ -37,6 +38,7 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
   dateRange,
   selectedStore,
   onOpenCustomerHistory,
+  canViewCustomerTip = false,
 }) => {
   const [statusFilter, setStatusFilter] = useState<MobileTipFilter>('ALL');
   const [loading, setLoading] = useState(false);
@@ -178,13 +180,8 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
                   rec.tipStatus === 'Tipped' ? 'success' : rec.tipStatus === 'Small Change' ? 'gold' : 'default';
                 const statusLabel =
                   rec.tipStatus === 'Tipped' ? 'Tip' : rec.tipStatus === 'Small Change' ? 'Tiền lẻ' : 'Không Tip';
-                return (
-                  <button
-                    key={`${rec.orderId}-${rec.serviceId}-${rec.checkinTime}`}
-                    type="button"
-                    onClick={() => onOpenCustomerHistory(rec)}
-                    className="w-full text-left rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 bg-white border border-slate-200/80 dark:bg-white/[0.04] dark:border-white/[0.08] cursor-pointer active:scale-[0.99] transition-transform"
-                  >
+                const rowBody = (
+                  <>
                     <div className="min-w-0 flex-1">
                       <div className="flex items-center gap-1.5">
                         <span className="text-[13px] font-semibold text-slate-900 dark:text-slate-100 truncate">
@@ -208,6 +205,26 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
                         KH {formatCompactVND(rec.totalCustomerTip || 0)}
                       </div>
                     </div>
+                  </>
+                );
+                if (!canViewCustomerTip) {
+                  return (
+                    <div
+                      key={`${rec.orderId}-${rec.serviceId}-${rec.checkinTime}`}
+                      className="w-full text-left rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 bg-white border border-slate-200/80 dark:bg-white/[0.04] dark:border-white/[0.08]"
+                    >
+                      {rowBody}
+                    </div>
+                  );
+                }
+                return (
+                  <button
+                    key={`${rec.orderId}-${rec.serviceId}-${rec.checkinTime}`}
+                    type="button"
+                    onClick={() => onOpenCustomerHistory(rec)}
+                    className="w-full text-left rounded-xl px-3 py-2.5 flex items-center justify-between gap-2 bg-white border border-slate-200/80 dark:bg-white/[0.04] dark:border-white/[0.08] cursor-pointer active:scale-[0.99] transition-transform"
+                  >
+                    {rowBody}
                   </button>
                 );
               })}

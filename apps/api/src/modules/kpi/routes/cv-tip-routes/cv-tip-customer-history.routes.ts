@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { CvTipCustomerHistoryResponse, CvTipCustomerVisit, SafeAny } from '@mos-lab/shared';
+import { canViewCustomerTipHistory, CvTipCustomerHistoryResponse, CvTipCustomerVisit, SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { resolveTipStatus } from './cv-tip.helpers.js';
 
@@ -7,6 +7,13 @@ export function registerCvTipCustomerHistoryRoutes(fastify: FastifyInstance) {
   // GET /api/kpi/cv-tip/customer-history?clientId=123
   // A customer visit is one completed order. Each row keeps all lash sets and staff who handled that visit.
   fastify.get('/kpi/cv-tip/customer-history', { preHandler: [requireAuth] }, async (request, reply) => {
+    if (!canViewCustomerTipHistory(request.user?.role)) {
+      return reply.status(403).send({
+        error: 'Forbidden',
+        message: 'Chỉ FM, CHO hoặc Admin mới được xem lịch sử tip quá khứ của khách hàng.',
+      });
+    }
+
     const { clientId, limit = 1000 } = request.query as { clientId?: string | number; limit?: number };
     const normalizedClientId = Number(clientId);
 
