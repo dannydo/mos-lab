@@ -188,6 +188,23 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     window.removeEventListener('open-mos-bible', bibleSpy);
   });
 
+  it('routes Admin iOS-App launcher click to consultation role even if mos_ios_selected_role is INVENTORY', () => {
+    window.localStorage.setItem('mos_ios_selected_role', 'INVENTORY');
+
+    const { rerender } = render(<MosAppLauncher currentApp="general" userRole="admin" displayName="Nguyễn Quang Khải" />);
+
+    fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+    fireEvent.click(screen.getByTestId('mos-app-launcher-panel').querySelector('[data-launcher-app="ios"]')!);
+    expect(mockPush).toHaveBeenCalledWith('/ios-app?role=CVL');
+
+    mockPush.mockClear();
+    window.localStorage.setItem('mos_ios_selected_role', 'CC');
+    rerender(<MosAppLauncher currentApp="general" userRole="super_admin" displayName="Danny Do" />);
+    fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+    fireEvent.click(screen.getByTestId('mos-app-launcher-panel').querySelector('[data-launcher-app="ios"]')!);
+    expect(mockPush).toHaveBeenCalledWith('/ios-app?role=CC');
+  });
+
   it('hides mOS General, Mission, Lab, Wings Garden, mOS Kho, and Feedback for CVL while showing Báo cáo CV (/dashboard/cv)', () => {
     render(
       <MosAppLauncher

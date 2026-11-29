@@ -273,6 +273,49 @@ describe('iOS State, SDK Integration & Live/Demo Mode Contract', () => {
     });
     expect(result.current.role).toBe('CVLL');
     expect(window.localStorage.getItem('mos_ios_selected_role')).toBe('CVLL');
+
+    // Selecting INVENTORY (mOS Kho QR) must NOT overwrite mos_ios_selected_role
+    act(() => {
+      result.current.setRole('INVENTORY');
+    });
+    expect(result.current.role).toBe('INVENTORY');
+    expect(window.localStorage.getItem('mos_ios_selected_role')).toBe('CVLL');
+  });
+
+  it('ignores stale INVENTORY in mos_ios_selected_role and honors explicit CVL query param', async () => {
+    window.localStorage.setItem(
+      'mos_user',
+      JSON.stringify({
+        id: 6,
+        role: 'admin',
+        displayName: 'Nguyễn Quang Khải',
+        legacyStaffId: 45103,
+      })
+    );
+    window.localStorage.setItem('mos_ios_selected_role', 'INVENTORY');
+
+    vi.spyOn(apiClient.ios, 'getBookings').mockResolvedValue({
+      success: true,
+      bookings: [],
+      counts: { incoming: 0, servicing: 0, done: 0, cancel: 0 },
+    } as any);
+
+    const { result, rerender } = renderHook(
+      ({ initialRole, explicit }: { initialRole: 'CVL' | 'INVENTORY'; explicit: boolean }) =>
+        useIosAppState(1, true, initialRole, undefined, false, false, explicit),
+      { initialProps: { initialRole: 'CVL', explicit: false } }
+    );
+
+    await waitFor(() => {
+      expect(result.current.role).toBe('CVL');
+    });
+    expect(window.localStorage.getItem('mos_ios_selected_role')).toBeNull();
+
+    window.localStorage.setItem('mos_ios_selected_role', 'CC');
+    rerender({ initialRole: 'CVL', explicit: true });
+    await waitFor(() => {
+      expect(result.current.role).toBe('CVL');
+    });
   });
 
   it('refreshes stale mos_user via apiClient.auth.me when mos_token exists on mount', async () => {

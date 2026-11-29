@@ -126,7 +126,7 @@ export function buildRoleQuickLinks(params: {
         key: 'consult',
         label: 'Tư vấn & Checkout KH',
         shortLabel: 'Tư vấn KH',
-        href: '/ios-app',
+        href: `/ios-app?role=${consultRoleParam}`,
         icon: Smartphone,
         accent: true,
       },

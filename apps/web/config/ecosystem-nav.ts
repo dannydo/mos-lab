@@ -348,7 +348,7 @@ export function buildEcosystemNavModel(params: {
   const hasVisibilityMap = Boolean(menuVisibility && Object.keys(menuVisibility).length > 0);
 
   const generalHref = resolveGeneralLandingHref(userRole, menuVisibility);
-  const iosHref = roleGroup === 'ADMIN_MANAGER' ? '/ios-app' : `/ios-app?role=${consultRoleParam}`;
+  const iosHref = `/ios-app?role=${consultRoleParam}`;
 
   const hasOperationalGeneralMenu = OPERATIONAL_GENERAL_MENU_KEYS.some((k) => menuVisibility?.[k] === true);
   const canSeeGeneral = isAdmin || (hasVisibilityMap ? hasOperationalGeneralMenu : !isCv);

@@ -55,10 +55,20 @@ function IosAppInner() {
   const isSimModeParam = searchParams.get('sim') === '1' || searchParams.get('sim') === 'true';
   const initialStep = stepStr ? parseInt(stepStr, 10) : IOS_STEPS.INCOMING;
   const initialBookingId = bookingIdStr ? parseInt(bookingIdStr, 10) : undefined;
-  const initialRole: IosUserRole =
-    roleParam && ['CVL', 'CVLL', 'CC', 'CV', 'STORE', 'INVENTORY'].includes(roleParam) ? roleParam : 'CVL';
+  const hasExplicitRoleParam = Boolean(
+    roleParam && ['CVL', 'CVLL', 'CC', 'CV', 'STORE', 'INVENTORY'].includes(roleParam)
+  );
+  const initialRole: IosUserRole = hasExplicitRoleParam && roleParam ? roleParam : 'CVL';
 
-  const state = useIosAppState(initialStep, authorized, initialRole, initialBookingId, isDemoMode, isSimModeParam);
+  const state = useIosAppState(
+    initialStep,
+    authorized,
+    initialRole,
+    initialBookingId,
+    isDemoMode,
+    isSimModeParam,
+    hasExplicitRoleParam
+  );
   useIosFontScale(state.actor?.staffId);
   useIosSessionAuth(roleParam, state.setRole, setAuthorized);
 
