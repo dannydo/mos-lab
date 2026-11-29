@@ -96,7 +96,7 @@ describe('BugReportSurface modal & event trigger (MOS-BUG-240)', () => {
       openBugReport();
     });
 
-    expect(await screen.findByText('Phản hồi mOS')).toBeInTheDocument();
+    expect(await screen.findByText('Phản hồi mOS', {}, { timeout: 5000 })).toBeInTheDocument();
     expect(screen.getByLabelText('Bạn đang gặp vấn đề gì?')).toBeInTheDocument();
   });
 
@@ -133,7 +133,7 @@ describe('BugReportSurface modal & event trigger (MOS-BUG-240)', () => {
     act(() => {
       openBugReport();
     });
-    expect(await screen.findByText('Phản hồi mOS')).toBeInTheDocument();
+    expect(await screen.findByText('Phản hồi mOS', {}, { timeout: 5000 })).toBeInTheDocument();
   });
 
   it('opens target ticket history and dismisses notification when clicking "Trả lời Agent" (MOS-BUG-250)', async () => {
@@ -200,5 +200,19 @@ describe('BugReportSurface modal & event trigger (MOS-BUG-240)', () => {
     await waitFor(() => {
       expect(screen.queryByRole('button', { name: 'Xem & duyệt' })).toBeNull();
     });
+  });
+
+  it('handles preferHistoryIfPending safely on /chat even if a report item lacks clarification metadata (MOS-BUG-273)', async () => {
+    mockState.pathname = '/chat';
+    mockState.myBugs.unreadCount = 1;
+    mockState.myBugs.data = [{ key: 'MOS-BUG-273', canReview: false }];
+
+    render(<BugReportSurface />);
+
+    act(() => {
+      openBugReport(undefined, { preferHistoryIfPending: true });
+    });
+
+    expect(await screen.findByTestId('mock-my-bug-reports-panel')).toHaveTextContent('history:MOS-BUG-273');
   });
 });

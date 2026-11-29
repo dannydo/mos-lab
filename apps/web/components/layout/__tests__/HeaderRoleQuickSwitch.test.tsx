@@ -3,7 +3,8 @@ import { describe, it, expect, vi, beforeEach, afterEach } from 'vitest';
 import { act, render, screen, fireEvent } from '@testing-library/react';
 import HeaderRoleQuickSwitch from '../HeaderRoleQuickSwitch';
 import MosAppLauncher from '../MosAppLauncher';
-import { setBugReportBadgeSummary } from '../../../lib/bug-diagnostics';
+import { OPEN_BUG_REPORT_EVENT, setBugReportBadgeSummary } from '../../../lib/bug-diagnostics';
+import { OPEN_MOS_BIBLE_EVENT } from '../../../lib/mos-bible-launcher';
 
 const mockPush = vi.fn();
 
@@ -444,5 +445,54 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     );
     expect(missionBtn.textContent).toContain('4');
     expect(feedbackBtn.textContent).not.toContain('4');
+  });
+
+  it('opens Báo lỗi & Góp ý and Kinh Thánh mOS without triggering onAfterNavigate or mos-chat:close (MOS-BUG-273)', () => {
+    const onAfterNavigate = vi.fn();
+    const bugListener = vi.fn();
+    const bibleListener = vi.fn();
+    const chatCloseListener = vi.fn();
+    window.addEventListener(OPEN_BUG_REPORT_EVENT, bugListener);
+    window.addEventListener(OPEN_MOS_BIBLE_EVENT, bibleListener);
+    window.addEventListener('mos-chat:close', chatCloseListener);
+
+    try {
+      render(
+        <MosAppLauncher
+          currentApp="chat"
+          userRole="admin"
+          displayName="Nguyễn Quang Khải"
+          menuVisibility={{ 'mos-bible': true }}
+          onAfterNavigate={onAfterNavigate}
+        />
+      );
+
+      fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+      const panel = screen.getByTestId('mos-app-launcher-panel');
+      const feedbackBtn = panel.querySelector('[data-launcher-footer="feedback"]')!;
+      expect(feedbackBtn).not.toBeNull();
+      fireEvent.click(feedbackBtn);
+
+      expect(bugListener).toHaveBeenCalledTimes(1);
+      expect(onAfterNavigate).not.toHaveBeenCalled();
+      expect(chatCloseListener).not.toHaveBeenCalled();
+      expect(mockPush).not.toHaveBeenCalled();
+
+      // Reopen launcher and verify Kinh Thánh mOS also stays on current route
+      fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+      const reopenedPanel = screen.getByTestId('mos-app-launcher-panel');
+      const bibleBtn = reopenedPanel.querySelector('[data-launcher-suite="bible"]')!;
+      expect(bibleBtn).not.toBeNull();
+      fireEvent.click(bibleBtn);
+
+      expect(bibleListener).toHaveBeenCalledTimes(1);
+      expect(onAfterNavigate).not.toHaveBeenCalled();
+      expect(chatCloseListener).not.toHaveBeenCalled();
+      expect(mockPush).not.toHaveBeenCalled();
+    } finally {
+      window.removeEventListener(OPEN_BUG_REPORT_EVENT, bugListener);
+      window.removeEventListener(OPEN_MOS_BIBLE_EVENT, bibleListener);
+      window.removeEventListener('mos-chat:close', chatCloseListener);
+    }
   });
 });

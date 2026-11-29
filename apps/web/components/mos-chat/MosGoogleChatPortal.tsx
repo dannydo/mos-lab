@@ -296,6 +296,7 @@ export const MosGoogleChatPortal: React.FC<MosGoogleChatPortalProps> = ({
         ) : (
           <>
             <MosChatDesktopSidebarPane
+              standalone={standalone}
               isDark={isDark}
               token={token}
               surfaceBg={surfaceBg}
