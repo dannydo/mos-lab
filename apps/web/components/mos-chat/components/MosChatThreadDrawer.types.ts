@@ -123,7 +123,11 @@ export interface MosChatThreadDrawerProps {
   aiElapsedSec: number;
   renderStagedAttachmentsStrip: (attachments: SafeAny[], scope: SafeAny) => React.ReactNode;
   renderMentionAutocompleteDropdown: (scope: SafeAny) => React.ReactNode;
-  renderAppleNotesFormatToolbar: (scope: SafeAny, variant?: SafeAny) => React.ReactNode;
+  renderAppleNotesFormatToolbar: (
+    scope: SafeAny,
+    variant?: SafeAny,
+    overrides?: { isPreview?: boolean; onTogglePreview?: () => void; onClose?: () => void }
+  ) => React.ReactNode;
   checkForMentionTrigger: (text: string, cursorPos: number, scope: SafeAny) => void;
   handleMentionKeyDown: (e: React.KeyboardEvent<HTMLTextAreaElement>, scope: SafeAny) => boolean;
   handleApplyFormat: (formatType: SafeAny, scope: SafeAny, extraValue?: string) => void;

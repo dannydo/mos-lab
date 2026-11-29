@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Popover, Tooltip, theme } from 'antd';
-import { Bug, Check, ChevronDown, Cpu } from 'lucide-react';
+import { Bot, Bug, Check, ChevronDown, Cpu } from 'lucide-react';
 import { DEFAULT_MAI_CHAT_MODEL_ID, DEFAULT_MAI_DEBUG_MODEL_ID, type AgModelOption } from '@mos-lab/shared';
 import { useMaiDebugSettings } from '../shared/hooks/useMaiDebugSettings';
 
@@ -11,7 +11,10 @@ export interface MaiDebugControlPillProps {
   isDark: boolean;
   isAiPrivateConv?: boolean;
   compact?: boolean;
+  unified?: boolean;
+  showMaiButton?: boolean;
   onEnsureMaiMention?: () => void;
+  onInsertMaiMention?: () => void;
 }
 
 interface ModelFamilyGroup {
@@ -26,12 +29,16 @@ export const MaiDebugControlPill: React.FC<MaiDebugControlPillProps> = ({
   isDark,
   isAiPrivateConv = false,
   compact = false,
+  unified = false,
+  showMaiButton,
   onEnsureMaiMention,
+  onInsertMaiMention,
 }) => {
   const { token } = theme.useToken();
   const [modelPopoverOpen, setModelPopoverOpen] = useState(false);
   const { debugMode, setDebugMode, modelId, effectiveModelId, setModelId, models, activeModel, bridgeOnline } =
     useMaiDebugSettings(isStrictDannySuperAdmin);
+  const shouldShowMaiButton = showMaiButton ?? Boolean(unified && !isAiPrivateConv);
 
   const familyGroups = useMemo<ModelFamilyGroup[]>(() => {
     const groups = new Map<string, ModelFamilyGroup>();
@@ -171,25 +178,128 @@ export const MaiDebugControlPill: React.FC<MaiDebugControlPillProps> = ({
         ))}
       </div>
 
-      <div className="text-[10px] leading-snug pt-1" style={{ color: token.colorTextTertiary }}>
+      <div
+        className="flex items-center justify-between gap-2 rounded-lg px-2 py-1.5 border"
+        style={{
+          background: debugMode
+            ? isDark
+              ? 'rgba(16, 185, 129, 0.12)'
+              : 'rgba(16, 185, 129, 0.08)'
+            : isDark
+              ? 'rgba(255, 255, 255, 0.03)'
+              : 'rgba(15, 23, 42, 0.025)',
+          borderColor: debugMode ? 'rgba(16, 185, 129, 0.35)' : token.colorBorderSecondary,
+        }}
+      >
+        <div className="flex items-center gap-1.5 min-w-0">
+          <Bug size={13} className={debugMode ? 'text-emerald-400 shrink-0' : 'opacity-70 shrink-0'} />
+          <span className="text-[11px] font-semibold truncate">
+            {debugMode ? 'AG Debug: ĐANG BẬT' : 'AG Debug: Tắt'}
+          </span>
+        </div>
+        <button
+          type="button"
+          onClick={handleToggleDebug}
+          className={`px-2 py-0.5 rounded text-[10.5px] font-bold cursor-pointer transition-colors shrink-0 ${
+            debugMode
+              ? 'bg-emerald-500/20 text-emerald-400 hover:bg-emerald-500/30'
+              : isDark
+                ? 'bg-white/10 text-slate-200 hover:bg-white/15'
+                : 'bg-slate-200/80 text-slate-700 hover:bg-slate-300/80'
+          }`}
+        >
+          {debugMode ? 'Tắt Debug' : 'Bật Debug'}
+        </button>
+      </div>
+
+      <div className="text-[10px] leading-snug pt-0.5" style={{ color: token.colorTextTertiary }}>
         Mặc định Chat nhanh: <span className="font-semibold">{DEFAULT_MAI_CHAT_MODEL_ID}</span> · Mặc định Debug:{' '}
         <span className="font-semibold">{DEFAULT_MAI_DEBUG_MODEL_ID}</span>
       </div>
     </div>
   );
 
+  const debugTooltipTitle = debugMode
+    ? 'AG Debug: ĐANG BẬT (Win AG — @MAI được đọc code, chạy test & kiểm tra flow) — Nhấp để tắt'
+    : 'Bật AG Debug để cùng @MAI kiểm tra code, test flow ngay trong phòng chat này (Chỉ Super Admin)';
+
+  if (unified) {
+    const hoverClass = 'hover:bg-black/[0.06] dark:hover:bg-white/[0.08] active:scale-95 transition-all cursor-pointer';
+    const hasCustomOrDebugModel = Boolean(modelId || debugMode);
+    return (
+      <div data-testid="mai-superadmin-debug-controls" className="inline-flex items-center gap-0.5 shrink-0">
+        {shouldShowMaiButton && (
+          <Tooltip title="Gọi @MAI phân tích & trả lời">
+            <button
+              type="button"
+              aria-label={compact ? 'Gọi @MAI trong luồng' : 'Gọi @MAI trong nhóm'}
+              onClick={onInsertMaiMention || onEnsureMaiMention}
+              className={`w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 hover:text-purple-400 ${hoverClass}`}
+              style={{ color: token.colorTextSecondary }}
+            >
+              <Bot size={15} />
+            </button>
+          </Tooltip>
+        )}
+
+        <Tooltip title={debugTooltipTitle}>
+          <button
+            type="button"
+            data-testid="mai-debug-toggle-btn"
+            aria-pressed={debugMode}
+            aria-label="Bật tắt chế độ AG Debug cho @MAI"
+            onClick={handleToggleDebug}
+            className={`relative w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 ${hoverClass}`}
+            style={{
+              background: debugMode ? (isDark ? 'rgba(16, 185, 129, 0.16)' : 'rgba(16, 185, 129, 0.14)') : undefined,
+              color: debugMode ? (isDark ? '#6ee7b7' : '#047857') : token.colorTextSecondary,
+            }}
+          >
+            <Bug size={15} />
+            {debugMode && <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 absolute top-1 right-1" />}
+          </button>
+        </Tooltip>
+
+        <Tooltip title={modelPopoverOpen ? undefined : `Model @MAI: ${activeModel.label}`}>
+          <Popover
+            trigger="click"
+            placement="topLeft"
+            zIndex={1080}
+            open={modelPopoverOpen}
+            onOpenChange={setModelPopoverOpen}
+            content={popoverContent}
+          >
+            <button
+              type="button"
+              data-testid="mai-model-picker-btn"
+              aria-label="Chọn model Antigravity cho @MAI"
+              className={`relative w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 ${hoverClass}`}
+              style={{
+                background: hasCustomOrDebugModel
+                  ? isDark
+                    ? 'rgba(168, 85, 247, 0.16)'
+                    : 'rgba(147, 51, 234, 0.12)'
+                  : undefined,
+                color: hasCustomOrDebugModel ? (isDark ? '#d8b4fe' : '#7e22ce') : token.colorTextSecondary,
+              }}
+            >
+              <Cpu size={15} />
+              {hasCustomOrDebugModel && (
+                <span className="w-1.5 h-1.5 rounded-full bg-purple-400 absolute top-1 right-1" />
+              )}
+            </button>
+          </Popover>
+        </Tooltip>
+      </div>
+    );
+  }
+
   return (
     <div
       data-testid="mai-superadmin-debug-controls"
       className={`inline-flex items-center gap-1 ${compact ? 'flex-wrap' : ''}`}
     >
-      <Tooltip
-        title={
-          debugMode
-            ? 'Đang bật chế độ AG Debug (MAI được đọc code, chạy test & kiểm tra flow trên máy Win AG) — Chỉ Super Admin'
-            : 'Bật chế độ AG Debug để cùng @MAI kiểm tra code, test flow ngay trong phòng chat này (Chỉ Super Admin)'
-        }
-      >
+      <Tooltip title={debugTooltipTitle}>
         <button
           type="button"
           data-testid="mai-debug-toggle-btn"

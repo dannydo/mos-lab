@@ -241,7 +241,7 @@ describe('MosChatComposer Customer Card Staging', () => {
     expect(handleRemove).toHaveBeenCalledWith(null);
   });
 
-  it('triggers handleOpenCustomerPicker when clicking attach button', () => {
+  it('triggers handleOpenCustomerPicker when clicking attach button', async () => {
     const handleOpenPicker = vi.fn();
 
     render(
@@ -253,7 +253,8 @@ describe('MosChatComposer Customer Card Staging', () => {
       />
     );
 
-    const attachBtn = screen.getByLabelText('Đính kèm thẻ Khách hàng');
+    fireEvent.click(screen.getByRole('button', { name: 'Thêm tiện ích soạn thảo' }));
+    const attachBtn = await screen.findByLabelText('Đính kèm thẻ Khách hàng');
     fireEvent.click(attachBtn);
     expect(handleOpenPicker).toHaveBeenCalled();
   });

@@ -61,7 +61,7 @@ export function usePortalMentionAutocomplete({
   lastCompositionEndMsRef,
   getAvatarInitials,
 }: UsePortalMentionAutocompleteParams) {
-  const [formatBarOpenMain, setFormatBarOpenMain] = useState(true);
+  const [formatBarOpenMain, setFormatBarOpenMain] = useState(false);
   const [formatBarOpenThread, setFormatBarOpenThread] = useState(false);
 
   const [richEditorModalState, setRichEditorModalState] = useState<{
@@ -159,7 +159,11 @@ export function usePortalMentionAutocomplete({
   );
 
   const renderAppleNotesFormatToolbar = useCallback(
-    (scope: 'main' | 'thread', variant: 'inline' | 'floating' = 'floating') => {
+    (
+      scope: 'main' | 'thread',
+      variant: 'inline' | 'floating' = 'floating',
+      overrides?: { isPreview?: boolean; onTogglePreview?: () => void; onClose?: () => void }
+    ) => {
       const isMain = scope === 'main';
       return (
         <MosChatFormatToolbar
@@ -169,14 +173,24 @@ export function usePortalMentionAutocomplete({
           token={token}
           currentText={isMain ? composerTextRef.current : threadTextRef.current}
           cursorPos={isMain ? composerCursorPosRef.current : threadCursorPosRef.current}
-          isPreview={isMain ? isPreviewModeMain : isPreviewModeThread}
+          isPreview={overrides?.isPreview ?? (isMain ? isPreviewModeMain : isPreviewModeThread)}
           togglePreview={() => {
-            if (isMain) setIsPreviewModeMain((prev) => !prev);
-            else setIsPreviewModeThread((prev) => !prev);
+            if (overrides?.onTogglePreview) {
+              overrides.onTogglePreview();
+            } else if (isMain) {
+              setIsPreviewModeMain((prev) => !prev);
+            } else {
+              setIsPreviewModeThread((prev) => !prev);
+            }
           }}
           closeToolbar={() => {
-            if (isMain) setFormatBarOpenMain(false);
-            else setFormatBarOpenThread(false);
+            if (overrides?.onClose) {
+              overrides.onClose();
+            } else if (isMain) {
+              setFormatBarOpenMain(false);
+            } else {
+              setFormatBarOpenThread(false);
+            }
           }}
           colorPopoverScope={colorPopoverScope}
           setColorPopoverScope={setColorPopoverScope}

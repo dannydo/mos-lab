@@ -263,19 +263,20 @@ describe('MosChatDesktopThreadReply - Reply feature in desktop sub-thread (MOS-B
     expect(setThreadInput).toHaveBeenCalledWith('• Ý 1\n• ');
   });
 
-  it('renders quick newline button (CornerDownLeft) and Enter/Shift+Enter hint in subthread', () => {
-    const setThreadInput = vi.fn();
-    render(<MosChatThreadDrawer {...defaultProps} threadInput="Đoạn văn" setThreadInput={setThreadInput} />);
+  it('keeps compact Apple-style icon-only thread toolbar without redundant newline button and supports Shift+Enter newline', () => {
+    const handleSmartListEnterKey = vi.fn().mockReturnValue({ handled: false, nextText: '', nextCursor: 0 });
+    render(<MosChatThreadDrawer {...defaultProps} handleSmartListEnterKey={handleSmartListEnterKey} />);
 
-    // Quick newline button
-    const newlineBtn = screen.getByRole('button', { name: 'Xuống dòng trong luồng' });
-    expect(newlineBtn).toBeInTheDocument();
+    // Compact bar omits redundant CornerDownLeft button & verbose Enter/Shift+Enter hint span
+    expect(screen.queryByRole('button', { name: 'Xuống dòng trong luồng' })).toBeNull();
+    expect(screen.queryByText('Enter gửi · Shift+Enter xuống dòng')).toBeNull();
+    expect(screen.getByRole('button', { name: 'Gửi vào luồng' })).toBeInTheDocument();
 
-    fireEvent.click(newlineBtn);
-    expect(setThreadInput).toHaveBeenCalledWith('Đoạn văn\n');
-
-    // Shortcut hint
-    expect(screen.getByText('Enter gửi · Shift+Enter xuống dòng')).toBeInTheDocument();
+    // Shift+Enter still delegates cleanly without submitting
+    const textarea = screen.getByPlaceholderText(/Trả lời vào luồng/) as HTMLTextAreaElement;
+    fireEvent.keyDown(textarea, { key: 'Enter', shiftKey: true });
+    expect(handleSmartListEnterKey).toHaveBeenCalled();
+    expect(defaultProps.handleSendThreadReply).not.toHaveBeenCalled();
   });
 
   it('keeps own thread reply bubble content left-aligned (text-left) while aligning bubble to the right via flex-row-reverse (MOS-BUG-155)', () => {
@@ -314,7 +315,7 @@ describe('MosChatDesktopThreadReply - Reply feature in desktop sub-thread (MOS-B
     expect(bubble.className).not.toContain('text-right');
   });
 
-  it('renders exactly one format toolbar by default, without duplicate toolbars', () => {
+  it('collapses format toolbar by default in subthread and toggles cleanly via [Aa]', () => {
     render(
       <MosChatThreadDrawer
         {...defaultProps}
@@ -322,8 +323,12 @@ describe('MosChatDesktopThreadReply - Reply feature in desktop sub-thread (MOS-B
       />
     );
 
-    const toolbars = screen.getAllByTestId('apple-notes-toolbar-mock');
-    expect(toolbars).toHaveLength(1);
+    expect(screen.queryByTestId('apple-notes-toolbar-mock')).toBeNull();
+    const aaBtn = screen.getByRole('button', { name: 'Định dạng chữ Apple Notes trong luồng' });
+    fireEvent.click(aaBtn);
+    expect(screen.getAllByTestId('apple-notes-toolbar-mock')).toHaveLength(1);
+    fireEvent.click(aaBtn);
+    expect(screen.queryByTestId('apple-notes-toolbar-mock')).toBeNull();
   });
 
   it('opens reply overflow menu to handle separating thread reply (MOS-BUG-188)', async () => {

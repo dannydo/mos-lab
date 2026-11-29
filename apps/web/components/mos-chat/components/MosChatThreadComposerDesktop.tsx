@@ -1,27 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Tooltip, Popover } from 'antd';
-import {
-  Activity,
-  AlarmClockPlus,
-  AtSign,
-  Bot,
-  CornerDownLeft,
-  Eye,
-  FilePenLine,
-  Film,
-  HardDrive,
-  ImagePlus,
-  Paperclip,
-  SendHorizontal,
-  SmilePlus,
-  UserRoundPlus,
-  Zap,
-} from 'lucide-react';
+import { Eye } from 'lucide-react';
 import type { MosChatConversation, MosChatCustomerCard, MosChatMessage, SafeAny } from '@mos-lab/shared';
-import { MaiDebugControlPill } from './MaiDebugControlPill';
 import { syncTextareaHeightSmart } from './MosChatComposer';
+import { MosChatComposerToolbar } from './MosChatComposerToolbar';
 
 export interface MosChatThreadComposerDesktopProps {
   activeThreadMessage: MosChatMessage;
@@ -72,7 +55,11 @@ export interface MosChatThreadComposerDesktopProps {
   setTriggerWorkflowModalOpen?: (open: boolean) => void;
   setInitialWorkflowCode?: (code: string) => void;
   setRichEditorModalState: (state: SafeAny) => void;
-  renderAppleNotesFormatToolbar: (scope: SafeAny, variant?: SafeAny) => React.ReactNode;
+  renderAppleNotesFormatToolbar: (
+    scope: SafeAny,
+    variant?: SafeAny,
+    overrides?: { isPreview?: boolean; onTogglePreview?: () => void; onClose?: () => void }
+  ) => React.ReactNode;
   renderComposerEmojiPickerContent: (scope?: SafeAny) => React.ReactNode;
   renderRichTextMessage: (
     text?: string,
@@ -97,7 +84,6 @@ export const MosChatThreadComposerDesktop: React.FC<MosChatThreadComposerDesktop
   AI_COPILOT_CONV_ID,
   isDark,
   token,
-  surfaceRaised,
   draggingRootMsgId,
   isDraggingOverThread,
   setIsDraggingOverThread,
@@ -145,9 +131,34 @@ export const MosChatThreadComposerDesktop: React.FC<MosChatThreadComposerDesktop
   isComposingRef,
   lastCompositionEndMsRef,
 }) => {
+  const handleInsertMention = () => {
+    applyThreadTextUpdate((prev) => {
+      const next = `${prev}${prev.endsWith(' ') || !prev ? '' : ' '}@`;
+      setTimeout(() => {
+        threadInputRef.current?.focus();
+        const len = next.length;
+        threadInputRef.current?.setSelectionRange(len, len);
+        checkForMentionTrigger(next, len, 'thread');
+      }, 20);
+      return next;
+    });
+  };
+
+  const handleInsertMaiMention = () => {
+    applyThreadTextUpdate((prev) => (/(?:^|\s)@\s*mai\b/i.test(prev) ? prev : `@MAI ${prev}`));
+    setTimeout(() => {
+      threadInputRef.current?.focus();
+    }, 20);
+  };
+
   return (
     <div>
-      {formatBarOpenThread && renderAppleNotesFormatToolbar('thread', 'inline')}
+      {formatBarOpenThread &&
+        renderAppleNotesFormatToolbar('thread', 'inline', {
+          isPreview: isPreviewModeThread,
+          onTogglePreview: () => setIsPreviewModeThread((prev) => !prev),
+          onClose: () => setFormatBarOpenThread(false),
+        })}
 
       {isPreviewModeThread ? (
         <div
@@ -269,7 +280,7 @@ export const MosChatThreadComposerDesktop: React.FC<MosChatThreadComposerDesktop
               handleThreadSubmit();
             }
           }}
-          placeholder="Trả lời vào luồng... (gõ @MAI để gọi mOS AI, @ để nhắc tên, Shift+Enter xuống dòng)"
+          placeholder="Trả lời vào luồng..."
           className="w-full bg-transparent border-0 outline-none focus:outline-none focus-visible:outline-none text-[13px] resize-none leading-relaxed px-0.5 py-1 min-h-[36px]"
           style={{
             color: token.colorText,
@@ -280,338 +291,50 @@ export const MosChatThreadComposerDesktop: React.FC<MosChatThreadComposerDesktop
         />
       )}
 
-      {/* Bottom row: Tools on Left, Send on Right */}
-      <div
-        className="flex items-center justify-between gap-1.5 pt-1 mt-0.5 border-t"
-        style={{ borderColor: isDark ? 'rgba(255, 255, 255, 0.06)' : 'rgba(0, 0, 0, 0.05)' }}
-      >
-        <div className="flex items-center gap-0.5 flex-wrap">
-          <Tooltip title="Thanh định dạng gọn gõ nhanh (B, I, U, Màu chữ, Danh sách •)">
-            <button
-              type="button"
-              aria-label="Định dạng chữ Apple Notes trong luồng"
-              onClick={() => setFormatBarOpenThread((prev) => !prev)}
-              className="w-7 h-7 rounded-lg inline-flex flex-col items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all"
-              style={{
-                background: formatBarOpenThread ? 'rgba(236, 72, 153, 0.18)' : 'transparent',
-                color: formatBarOpenThread ? '#f472b6' : token.colorTextSecondary,
-                border: formatBarOpenThread ? '1px solid rgba(236, 72, 153, 0.35)' : 'none',
-              }}
-            >
-              <span className="font-serif font-bold text-[11.5px] leading-none tracking-tight">Aa</span>
-              <span
-                className="w-3 h-[2px] rounded-full mt-0.5"
-                style={{ background: formatBarOpenThread ? '#f472b6' : 'currentColor', opacity: 0.75 }}
-              />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Mở Bản gọn (Type nhanh) cho luồng phản hồi">
-            <button
-              type="button"
-              aria-label="Mở trình soạn thảo Bản gọn trong luồng"
-              onClick={() => {
-                setRichEditorModalState({
-                  open: true,
-                  scope: 'thread',
-                  title: 'Soạn thảo phản hồi (CKEditor)',
-                  initialMode: 'compact',
-                });
-              }}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-pink-500/15 active:scale-95 transition-all text-pink-400"
-            >
-              <Zap size={13} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Mở rộng trình soạn thảo CKEditor cho luồng phản hồi">
-            <button
-              type="button"
-              aria-label="Mở trình soạn thảo phong phú CKEditor trong luồng"
-              onClick={() => {
-                setRichEditorModalState({
-                  open: true,
-                  scope: 'thread',
-                  title: 'Soạn thảo phản hồi (CKEditor)',
-                  initialMode: 'split',
-                });
-              }}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-amber-500/15 active:scale-95 transition-all text-amber-500"
-            >
-              <FilePenLine size={14} />
-            </button>
-          </Tooltip>
-
-          <Tooltip
-            title={
-              openStickerPopoverKey === 'composer:thread' ? undefined : 'Gửi Sticker động / Meme / Emoji vào luồng'
-            }
-          >
-            <Popover
-              trigger="click"
-              placement="topRight"
-              zIndex={1500}
-              destroyOnHidden
-              open={openStickerPopoverKey === 'composer:thread'}
-              onOpenChange={(vis) => setOpenStickerPopoverKey(vis ? 'composer:thread' : null)}
-              content={renderComposerEmojiPickerContent('thread')}
-            >
-              <button
-                type="button"
-                aria-label="Gửi Sticker động hoặc Emoji vào luồng"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  const key = 'composer:thread';
-                  setOpenStickerPopoverKey(openStickerPopoverKey === key ? null : key);
-                }}
-                className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-                style={{ color: token.colorTextSecondary }}
-              >
-                <SmilePlus size={15} />
-              </button>
-            </Popover>
-          </Tooltip>
-
-          <Tooltip title="Đính kèm tệp tin (PDF, Excel, Word...)">
-            <button
-              type="button"
-              aria-label="Đính kèm tệp tin vào luồng"
-              onClick={() => triggerFilePicker('thread')}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-              style={{ color: token.colorTextSecondary }}
-            >
-              <Paperclip size={15} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Tải hình vào luồng">
-            <button
-              type="button"
-              aria-label="Tải hình vào luồng"
-              onClick={() => triggerFilePicker('thread')}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-              style={{ color: token.colorTextSecondary }}
-            >
-              <ImagePlus size={15} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Đính kèm video vào luồng (MP4, MOV, WebM, M4V tối đa 100MB)">
-            <button
-              type="button"
-              aria-label="Đính kèm video vào luồng"
-              onClick={() => triggerFilePicker('thread')}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform text-amber-500 hover:text-amber-400"
-            >
-              <Film size={15} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Đính kèm hình từ link Google Drive vào luồng">
-            <button
-              type="button"
-              aria-label="Đính kèm hình từ link Google Drive vào luồng"
-              onClick={() => {
-                if (uploadTargetRef) uploadTargetRef.current = { scope: 'thread' };
-                setDriveLinkModalOpen?.(true);
-              }}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-              style={{ color: token.colorTextSecondary }}
-            >
-              <HardDrive size={15} />
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Đính kèm thẻ Khách hàng / Booking mOS vào luồng">
-            <button
-              type="button"
-              aria-label="Đính kèm thẻ Khách hàng vào luồng"
-              onClick={() => handleOpenCustomerPicker?.('thread')}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-              style={{ color: stagedCustomerCard ? '#d4a84b' : token.colorTextSecondary }}
-            >
-              <UserRoundPlus size={15} />
-            </button>
-          </Tooltip>
-
-          {canUseAiCopilot && (
-            <Tooltip title="Gọi @MAI để mOS AI phân tích & tư vấn trực tiếp vào luồng này">
-              <button
-                type="button"
-                aria-label="Gọi @MAI trong luồng"
-                onClick={() => {
-                  applyThreadTextUpdate((prev) => (/(?:^|\s)@\s*mai\b/i.test(prev) ? prev : `@MAI ${prev}`));
-                  setTimeout(() => {
-                    threadInputRef.current?.focus();
-                  }, 20);
-                }}
-                className="h-7 px-2 rounded-lg inline-flex items-center justify-center gap-1 shrink-0 cursor-pointer hover:bg-purple-500/20 active:scale-95 transition-all text-purple-400 hover:text-purple-300 text-[11px] font-black"
-              >
-                <Bot size={14} />
-                <span>@MAI</span>
-              </button>
-            </Tooltip>
-          )}
-
-          <Tooltip title="Nhắc tên đồng nghiệp (@)">
-            <button
-              type="button"
-              aria-label="Nhắc tên đồng nghiệp trong luồng"
-              onClick={() => {
-                applyThreadTextUpdate((prev) => {
-                  const next = `${prev}${prev.endsWith(' ') || !prev ? '' : ' '}@`;
-                  setTimeout(() => {
-                    threadInputRef.current?.focus();
-                    const len = next.length;
-                    threadInputRef.current?.setSelectionRange(len, len);
-                    checkForMentionTrigger(next, len, 'thread');
-                  }, 20);
-                  return next;
-                });
-              }}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-all"
-              style={{ color: token.colorTextSecondary }}
-            >
-              <AtSign size={15} />
-            </button>
-          </Tooltip>
-
-          <Tooltip
-            title={
-              isUrgent
-                ? 'Đang bật chế độ khẩn cấp (Buzz) trong luồng: Nhấp để tắt'
-                : 'Bật chế độ khẩn cấp (Buzz) trong luồng: Gửi và phát âm thanh cảnh báo @MAI'
-            }
-          >
-            <button
-              type="button"
-              aria-label="Chế độ khẩn cấp trong luồng"
-              onClick={() => setIsUrgent((prev) => !prev)}
-              className={`h-7 px-2 rounded-lg inline-flex items-center gap-1 text-[11px] font-extrabold cursor-pointer transition-all ${
-                isUrgent
-                  ? 'bg-amber-500 text-slate-950 shadow-sm ring-1 ring-amber-400 font-black'
-                  : 'hover:bg-amber-500/15 text-amber-500/80 border border-amber-500/30'
-              }`}
-            >
-              <Zap size={13} className={isUrgent ? 'animate-bounce' : ''} />
-              <span>Khẩn cấp</span>
-            </button>
-          </Tooltip>
-
-          <Tooltip title="Giao Task & Cài nhắc hẹn mới từ tin nhắn luồng">
-            <button
-              type="button"
-              aria-label="Giao Task & Cài nhắc hẹn mới từ tin nhắn luồng"
-              onClick={() => openTaskModalFromMessage?.(activeThreadMessage)}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 hover:bg-amber-500/15 cursor-pointer transition-colors"
-              style={{ color: '#d4a84b' }}
-            >
-              <AlarmClockPlus size={15} />
-            </button>
-          </Tooltip>
-
-          {isStrictDannySuperAdmin && activeConversation?.id !== AI_COPILOT_CONV_ID && (
-            <Tooltip title="⚡ Khởi tạo Quy trình Sống (/tam-ung, /kiem-kho, /tao-quy-trinh) — Chỉ dành cho Super Admin">
-              <button
-                type="button"
-                aria-label="Khởi tạo Quy trình Sống trong luồng"
-                onClick={() => {
-                  if (setInitialWorkflowCode) setInitialWorkflowCode('WF_CASH_ADVANCE');
-                  setTriggerWorkflowModalOpen?.(true);
-                }}
-                className="h-7 px-2 rounded-lg inline-flex items-center gap-1 text-[11px] font-extrabold hover:bg-blue-500/15 cursor-pointer transition-colors"
-                style={{
-                  color: '#60a5fa',
-                  border: '1px solid rgba(59, 130, 246, 0.35)',
-                }}
-              >
-                <Activity size={13} />
-                <span>⚡ Quy trình</span>
-              </button>
-            </Tooltip>
-          )}
-
-          <MaiDebugControlPill
-            isStrictDannySuperAdmin={isStrictDannySuperAdmin}
-            isDark={isDark}
-            isAiPrivateConv={activeConversation?.id === AI_COPILOT_CONV_ID}
-            compact
-            onEnsureMaiMention={() => {
-              applyThreadTextUpdate((prev) => (/(?:^|\s)@\s*mai\b/i.test(prev) ? prev : `@MAI ${prev}`));
-              setTimeout(() => {
-                threadInputRef.current?.focus();
-              }, 20);
-            }}
-          />
-
-          <Tooltip title="Xuống dòng (Shift+Enter)">
-            <button
-              type="button"
-              aria-label="Xuống dòng trong luồng"
-              onClick={() => {
-                const el = threadInputRef.current;
-                if (!el) return;
-                const currentVal = effectiveThreadTextRef.current || el.value || '';
-                const isFocused = typeof document !== 'undefined' && document.activeElement === el;
-                const start = isFocused ? (el.selectionStart ?? currentVal.length) : currentVal.length;
-                const end = isFocused ? (el.selectionEnd ?? currentVal.length) : currentVal.length;
-                const smart = handleSmartListEnterKey(currentVal, start, end);
-                if (smart?.handled) {
-                  applyThreadTextUpdate(smart.nextText);
-                  setThreadCursorPos(smart.nextCursor);
-                  setTimeout(() => {
-                    el.focus();
-                    el.setSelectionRange(smart.nextCursor, smart.nextCursor);
-                  }, 0);
-                } else {
-                  const next = currentVal.substring(0, start) + '\n' + currentVal.substring(end);
-                  applyThreadTextUpdate(next);
-                  setThreadCursorPos(start + 1);
-                  setTimeout(() => {
-                    el.focus();
-                    el.setSelectionRange(start + 1, start + 1);
-                  }, 0);
-                }
-              }}
-              className="w-7 h-7 rounded-lg inline-flex items-center justify-center shrink-0 cursor-pointer hover:bg-black/5 dark:hover:bg-white/10 active:scale-95 transition-transform"
-              style={{ color: token.colorTextSecondary }}
-            >
-              <CornerDownLeft size={14} />
-            </button>
-          </Tooltip>
-        </div>
-
-        <div className="flex items-center gap-1.5 shrink-0">
-          <span className="text-[11px] select-none hidden sm:inline" style={{ color: token.colorTextQuaternary }}>
-            Enter gửi · Shift+Enter xuống dòng
-          </span>
-          <Tooltip title={hasPendingUpload ? 'Video đang được tải lên...' : 'Gửi vào luồng (Enter)'}>
-            <button
-              type="button"
-              aria-label="Gửi vào luồng"
-              onClick={() => void handleThreadSubmit()}
-              disabled={
-                (!localThreadHasText && threadAttachments.length === 0 && !stagedCustomerCard) || hasPendingUpload
+      <MosChatComposerToolbar
+        scope="thread"
+        isDark={isDark}
+        token={token}
+        canUseAiCopilot={canUseAiCopilot}
+        isStrictDannySuperAdmin={isStrictDannySuperAdmin}
+        isAiPrivateConv={activeConversation?.id === AI_COPILOT_CONV_ID}
+        formatBarOpen={formatBarOpenThread}
+        onToggleFormatBar={() => setFormatBarOpenThread((prev) => !prev)}
+        openStickerPopoverKey={openStickerPopoverKey}
+        setOpenStickerPopoverKey={setOpenStickerPopoverKey}
+        renderEmojiPickerContent={() => renderComposerEmojiPickerContent('thread')}
+        onTriggerFilePicker={() => triggerFilePicker('thread')}
+        onInsertMention={handleInsertMention}
+        onInsertMaiMention={handleInsertMaiMention}
+        isUrgent={isUrgent}
+        onToggleUrgent={() => setIsUrgent((prev) => !prev)}
+        hasStagedCustomerCard={Boolean(stagedCustomerCard)}
+        onOpenDriveLink={() => {
+          if (uploadTargetRef) uploadTargetRef.current = { scope: 'thread' };
+          setDriveLinkModalOpen?.(true);
+        }}
+        onOpenCustomerPicker={handleOpenCustomerPicker ? () => handleOpenCustomerPicker('thread') : undefined}
+        onOpenRichEditor={(initialMode) => {
+          setRichEditorModalState({
+            open: true,
+            scope: 'thread',
+            title: 'Soạn thảo phản hồi (CKEditor)',
+            initialMode,
+          });
+        }}
+        onOpenTaskModal={openTaskModalFromMessage ? () => openTaskModalFromMessage(activeThreadMessage) : undefined}
+        onTriggerWorkflow={
+          setTriggerWorkflowModalOpen
+            ? () => {
+                if (setInitialWorkflowCode) setInitialWorkflowCode('WF_CASH_ADVANCE');
+                setTriggerWorkflowModalOpen(true);
               }
-              className="w-7 h-7 rounded-full inline-flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all shadow-sm disabled:opacity-40 disabled:cursor-not-allowed"
-              style={{
-                background:
-                  (localThreadHasText || threadAttachments.length > 0 || stagedCustomerCard) && !hasPendingUpload
-                    ? '#d4a84b'
-                    : isDark
-                      ? 'rgba(255, 255, 255, 0.08)'
-                      : 'rgba(0, 0, 0, 0.06)',
-                color:
-                  (localThreadHasText || threadAttachments.length > 0 || stagedCustomerCard) && !hasPendingUpload
-                    ? '#000'
-                    : token.colorTextQuaternary,
-              }}
-            >
-              <SendHorizontal size={14} />
-            </button>
-          </Tooltip>
-        </div>
-      </div>
+            : undefined
+        }
+        canSend={Boolean(localThreadHasText || threadAttachments.length > 0 || stagedCustomerCard)}
+        hasPendingUpload={hasPendingUpload}
+        onSend={() => void handleThreadSubmit()}
+      />
     </div>
   );
 };

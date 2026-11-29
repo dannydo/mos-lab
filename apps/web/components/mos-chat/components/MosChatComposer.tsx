@@ -111,7 +111,11 @@ export interface MosChatComposerProps {
   handleApplyFormat: (format: SafeAny, scope: 'main') => void;
 
   renderMentionAutocompleteDropdown: (scope: 'main') => React.ReactNode;
-  renderAppleNotesFormatToolbar: (scope: 'main', mode?: 'inline') => React.ReactNode;
+  renderAppleNotesFormatToolbar: (
+    scope: 'main',
+    mode?: 'inline',
+    overrides?: { isPreview?: boolean; onTogglePreview?: () => void; onClose?: () => void }
+  ) => React.ReactNode;
   renderComposerEmojiPickerContent: (scope: 'main') => React.ReactNode;
   renderRichTextMessage: (text: string, isBubble: boolean) => React.ReactNode;
 
@@ -185,7 +189,7 @@ export const MosChatComposer: React.FC<MosChatComposerProps> = React.memo(
     const { token } = theme.useToken();
 
     const [mobileActionOpen, setMobileActionOpen] = useState<boolean>(false);
-    const [formatBarOpenMain, setFormatBarOpenMain] = useState<boolean>(true);
+    const [formatBarOpenMain, setFormatBarOpenMain] = useState<boolean>(false);
     const [isPreviewModeMain, setIsPreviewModeMain] = useState<boolean>(false);
     const [openStickerPopoverKey, setOpenStickerPopoverKey] = useState<string | null>(null);
     const [localHasText, setLocalHasText] = useState<boolean>(() =>

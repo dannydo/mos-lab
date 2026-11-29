@@ -66,14 +66,14 @@ export const MosChatFormatToolbar: React.FC<MosChatFormatToolbarProps> = ({
 }) => {
   const activeFormats = detectActiveFormatsAtCursor(currentText, cursorPos);
 
+  const isInline = variant === 'inline';
+
   const getInlineBtnClass = (isActive?: boolean) =>
-    `min-w-[28px] h-[28px] px-1.5 rounded-lg flex items-center justify-center text-[13px] shrink-0 active:scale-95 transition-all cursor-pointer ${
+    `${isInline ? 'min-w-[26px] h-[26px] px-1' : 'min-w-[28px] h-[28px] px-1.5'} rounded-lg flex items-center justify-center text-[13px] shrink-0 active:scale-95 transition-all cursor-pointer ${
       isActive
         ? 'bg-pink-500/20 text-pink-400 border border-pink-500/40 font-bold shadow-xs'
         : 'hover:bg-black/5 dark:hover:bg-white/10'
     }`;
-
-  const isInline = variant === 'inline';
 
   return (
     <div
@@ -163,7 +163,7 @@ export const MosChatFormatToolbar: React.FC<MosChatFormatToolbarProps> = ({
           aria-label="Màu chữ"
           onMouseDown={(e) => e.preventDefault()}
           title="Màu chữ nổi bật (A)"
-          className="min-w-[28px] h-[28px] px-1.5 rounded-lg flex flex-col items-center justify-center shrink-0 active:scale-95 transition-all hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer"
+          className={`${isInline ? 'min-w-[26px] h-[26px] px-1' : 'min-w-[28px] h-[28px] px-1.5'} rounded-lg flex flex-col items-center justify-center shrink-0 active:scale-95 transition-all hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer`}
           style={{ color: token.colorText }}
         >
           <span className="font-bold text-[12px] leading-none">A</span>
@@ -217,7 +217,7 @@ export const MosChatFormatToolbar: React.FC<MosChatFormatToolbarProps> = ({
         onClick={() => handleApplyFormat('todo', scope)}
         title="Việc cần làm (- [ ] Việc)"
         className={getInlineBtnClass(activeFormats.todo)}
-        style={{ color: activeFormats.todo ? undefined : '#f59e0b' }}
+        style={{ color: activeFormats.todo ? undefined : token.colorText }}
       >
         <ListTodo size={15} />
       </button>
@@ -274,47 +274,67 @@ export const MosChatFormatToolbar: React.FC<MosChatFormatToolbarProps> = ({
         <SquareCode size={14} />
       </button>
 
-      <div className="ml-auto flex items-center gap-1 pl-1 shrink-0">
-        <button
-          type="button"
-          onClick={togglePreview}
-          title={isPreview ? 'Quay lại chế độ soạn thảo' : 'Xem trước trực quan (WYSIWYG Preview)'}
-          className={`h-[26px] px-2 rounded-lg flex items-center gap-1 text-[10.5px] font-bold shrink-0 active:scale-95 transition-all cursor-pointer ${
-            isPreview
-              ? 'bg-emerald-500 text-slate-950 shadow-sm'
-              : 'text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/30'
-          }`}
-        >
-          <Eye size={12} />
-          <span className="hidden sm:inline">{isPreview ? 'Đang xem' : 'Xem trước'}</span>
-        </button>
+      <div className="ml-auto flex items-center gap-0.5 pl-1 shrink-0">
+        <Tooltip title={isPreview ? 'Quay lại chế độ soạn thảo' : 'Xem trước trực quan (WYSIWYG Preview)'}>
+          <button
+            type="button"
+            aria-label={isPreview ? 'Quay lại chế độ soạn thảo' : 'Xem trước trực quan'}
+            onClick={togglePreview}
+            className={`${
+              isInline
+                ? `w-[26px] h-[26px] rounded-full justify-center ${
+                    isPreview ? 'bg-emerald-500/20 text-emerald-400' : 'hover:bg-black/5 dark:hover:bg-white/10'
+                  }`
+                : `h-[26px] px-2 gap-1 rounded-lg ${
+                    isPreview
+                      ? 'bg-emerald-500 text-slate-950 shadow-sm'
+                      : 'text-emerald-400 hover:bg-emerald-500/10 border border-emerald-500/30'
+                  }`
+            } flex items-center text-[10.5px] font-bold shrink-0 active:scale-95 transition-all cursor-pointer`}
+            style={isInline && !isPreview ? { color: token.colorTextSecondary } : undefined}
+          >
+            <Eye size={12} />
+            {!isInline && <span className="hidden sm:inline">{isPreview ? 'Đang xem' : 'Xem trước'}</span>}
+          </button>
+        </Tooltip>
 
-        <button
-          type="button"
-          onClick={() => {
-            setRichEditorModalState({
-              open: true,
-              scope,
-              title: scope === 'main' ? 'Soạn thảo phong phú (CKEditor)' : 'Soạn thảo phản hồi (CKEditor)',
-              initialMode: 'compact',
-            });
-          }}
-          title="Mở cửa sổ Bản gọn (Type nhanh) — nhấn Enter tự xuống dòng •"
-          className="h-[26px] px-2 rounded-lg flex items-center gap-1 text-[10.5px] font-bold shrink-0 active:scale-95 transition-all cursor-pointer text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30"
-        >
-          <Zap size={12} />
-          <span className="hidden sm:inline">Bản gọn</span>
-        </button>
+        <Tooltip title="Mở cửa sổ Bản gọn (Type nhanh) — nhấn Enter tự xuống dòng •">
+          <button
+            type="button"
+            aria-label="Mở cửa sổ Bản gọn"
+            onClick={() => {
+              setRichEditorModalState({
+                open: true,
+                scope,
+                title: scope === 'main' ? 'Soạn thảo phong phú (CKEditor)' : 'Soạn thảo phản hồi (CKEditor)',
+                initialMode: 'compact',
+              });
+            }}
+            className={`${
+              isInline
+                ? 'w-[26px] h-[26px] rounded-full justify-center hover:bg-black/5 dark:hover:bg-white/10'
+                : 'h-[26px] px-2 gap-1 rounded-lg text-amber-400 bg-amber-500/10 hover:bg-amber-500/20 border border-amber-500/30'
+            } flex items-center text-[10.5px] font-bold shrink-0 active:scale-95 transition-all cursor-pointer`}
+            style={isInline ? { color: token.colorTextSecondary } : undefined}
+          >
+            <Zap size={12} />
+            {!isInline && <span className="hidden sm:inline">Bản gọn</span>}
+          </button>
+        </Tooltip>
 
-        <button
-          type="button"
-          onClick={closeToolbar}
-          title="Đóng thanh định dạng"
-          className="w-[26px] h-[26px] rounded-lg flex items-center justify-center text-[12px] shrink-0 active:scale-95 transition-all hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer opacity-70 hover:opacity-100"
-          style={{ color: token.colorTextSecondary }}
-        >
-          <X size={13} />
-        </button>
+        <Tooltip title="Đóng thanh định dạng">
+          <button
+            type="button"
+            aria-label="Đóng thanh định dạng"
+            onClick={closeToolbar}
+            className={`w-[26px] h-[26px] ${
+              isInline ? 'rounded-full' : 'rounded-lg'
+            } flex items-center justify-center text-[12px] shrink-0 active:scale-95 transition-all hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer opacity-70 hover:opacity-100`}
+            style={{ color: token.colorTextSecondary }}
+          >
+            <X size={13} />
+          </button>
+        </Tooltip>
       </div>
     </div>
   );

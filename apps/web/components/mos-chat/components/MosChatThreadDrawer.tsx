@@ -65,7 +65,7 @@ export const MosChatThreadDrawer: React.FC<MosChatThreadDrawerProps> = React.mem
       staffDirectory = [],
     } = props;
 
-    const [formatBarOpenThread, setFormatBarOpenThread] = useState<boolean>(true);
+    const [formatBarOpenThread, setFormatBarOpenThread] = useState<boolean>(false);
     const [isPreviewModeThread, setIsPreviewModeThread] = useState<boolean>(false);
     const [openMoreReplyId, setOpenMoreReplyId] = useState<string | null>(null);
     const [replyingToReply, setReplyingToReply] = useState<{ id: string; senderName: string; text: string } | null>(

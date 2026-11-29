@@ -104,4 +104,40 @@ describe('MaiDebugControlPill & Super Admin AG Debug settings', () => {
       modelId: 'claude-opus-5-5-medium',
     });
   });
+
+  it('renders unified Apple-style icon-only mode with zero text labels on @MAI, AG Debug, and model picker', async () => {
+    const onInsertMaiMention = vi.fn();
+
+    render(
+      <MaiDebugControlPill
+        unified
+        isStrictDannySuperAdmin={true}
+        isDark={true}
+        isAiPrivateConv={false}
+        onInsertMaiMention={onInsertMaiMention}
+      />
+    );
+
+    const maiBtn = screen.getByRole('button', { name: 'Gọi @MAI trong nhóm' });
+    expect(maiBtn.textContent?.trim()).toBe('');
+    fireEvent.click(maiBtn);
+    expect(onInsertMaiMention).toHaveBeenCalledTimes(1);
+
+    const debugBtn = screen.getByTestId('mai-debug-toggle-btn');
+    expect(debugBtn.textContent?.trim()).toBe('');
+    expect(debugBtn.getAttribute('aria-pressed')).toBe('false');
+    fireEvent.click(debugBtn);
+    expect(debugBtn.getAttribute('aria-pressed')).toBe('true');
+    expect(window.localStorage.getItem(MAI_DEBUG_MODE_STORAGE_KEY)).toBe('true');
+
+    const modelBtn = screen.getByTestId('mai-model-picker-btn');
+    expect(modelBtn.textContent?.trim()).toBe('');
+    fireEvent.click(modelBtn);
+    await waitFor(() => {
+      expect(screen.getByTestId('mai-model-picker-popover')).toBeTruthy();
+    });
+
+    fireEvent.click(screen.getByTestId('mai-model-option-claude-opus-5-5-medium'));
+    expect(window.localStorage.getItem(MAI_MODEL_ID_STORAGE_KEY)).toBe('claude-opus-5-5-medium');
+  });
 });

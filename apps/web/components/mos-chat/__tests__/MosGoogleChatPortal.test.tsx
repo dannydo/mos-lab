@@ -378,18 +378,19 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
     expect(textarea).toBeTruthy();
     expect(textarea.className).toContain('w-full');
 
-    // Verify desktop action toolbar items are present
-    expect(screen.getByRole('button', { name: /Định dạng chữ Apple Notes/i })).toBeTruthy();
+    // Verify desktop primary toolbar items are present on the single compact row
+    expect(screen.getByRole('button', { name: /Thêm tiện ích soạn thảo/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Đính kèm tệp, ảnh hoặc video/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Chèn biểu tượng cảm xúc Wings/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Tải hình từ ổ đĩa hoặc Google Drive/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Đính kèm hình từ link Google Drive/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Đính kèm thẻ Khách hàng/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Nhắc tên đồng nghiệp/i })).toBeTruthy();
-    expect(screen.getByRole('button', { name: /Giao Task & Cài nhắc hẹn mới/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Định dạng chữ Apple Notes/i })).toBeTruthy();
     expect(screen.getByRole('button', { name: /Gửi tin nhắn/i })).toBeTruthy();
 
-    // Verify hint text for Enter to send
-    expect(screen.getByText(/Enter gửi · Shift\+Enter xuống dòng/i)).toBeTruthy();
+    // Open [+] utilities popover to verify secondary tools (Drive, Customer Card, Task)
+    fireEvent.click(screen.getByRole('button', { name: /Thêm tiện ích soạn thảo/i }));
+    expect(await screen.findByRole('button', { name: /Đính kèm hình từ link Google Drive/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Đính kèm thẻ Khách hàng/i })).toBeTruthy();
+    expect(screen.getByRole('button', { name: /Giao Task & Cài nhắc hẹn mới/i })).toBeTruthy();
 
     // Verify typing into textarea
     fireEvent.change(textarea, { target: { value: 'Chào Danny, khung chat đã rộng rãi rồi nhé!' } });
@@ -397,6 +398,29 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
   });
 
   it('strictly shows [⚡ Quy trình] workflow builder button ONLY to Super Admin Danny and hides it for regular staff', async () => {
+    const mockSpaceBootstrap = {
+      unchanged: false,
+      version: 1,
+      conversations: [
+        {
+          id: 'space-cc',
+          type: 'space' as const,
+          name: 'tư-vấn-cc',
+          memberCount: 5,
+          unreadCount: 0,
+          updatedAt: new Date().toISOString(),
+          messages: [],
+        },
+      ],
+      tasks: [],
+      staffDirectory: [{ id: 1, displayName: 'Danny', role: 'super_admin' }],
+      accessConfig: { allowAllStaff: true, allowedGroupKeys: [], allowedStaffIds: [] },
+      canAccessChat: true,
+    };
+    (apiClient.chat.bootstrap as any)
+      .mockResolvedValueOnce(mockSpaceBootstrap)
+      .mockResolvedValueOnce(mockSpaceBootstrap);
+
     const { unmount } = render(
       <MosGoogleChatPortal
         open={true}
@@ -406,6 +430,8 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
       />
     );
 
+    const staffMoreBtn = await screen.findByRole('button', { name: /Thêm tiện ích soạn thảo/i });
+    fireEvent.click(staffMoreBtn);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Giao Task & Cài nhắc hẹn mới/i })).toBeTruthy();
     });
@@ -421,6 +447,8 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
       />
     );
 
+    const adminMoreBtn = await screen.findByRole('button', { name: /Thêm tiện ích soạn thảo/i });
+    fireEvent.click(adminMoreBtn);
     await waitFor(() => {
       expect(screen.getByRole('button', { name: /Khởi tạo Quy trình Sống/i })).toBeTruthy();
     });
@@ -1096,12 +1124,12 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
     });
     fireEvent.click(screen.getByText('General Discussion'));
 
-    // Verify CKEditor button is rendered
-    const ckEditorBtn = await screen.findByRole('button', { name: /Mở trình soạn thảo phong phú CKEditor/i });
-    expect(ckEditorBtn).toBeTruthy();
+    // Inline format toolbar is collapsed by default; toggle [Aa] to open it
+    expect(screen.queryByTestId('chat-format-toolbar-main')).toBeNull();
+    const formatToggleBtn = await screen.findByRole('button', { name: /Định dạng chữ Apple Notes/i });
+    fireEvent.click(formatToggleBtn);
 
-    // Verify inline compact format toolbar is rendered inside the composer
-    const inlineToolbar = screen.getByTestId('chat-format-toolbar-main');
+    const inlineToolbar = await screen.findByTestId('chat-format-toolbar-main');
     expect(inlineToolbar).toBeTruthy();
 
     // Click bullet list button on the inline compact toolbar -> inserts "• " directly without placeholder text
@@ -1110,7 +1138,10 @@ describe('MosGoogleChatPortal Task & Inbox Navigation', () => {
     const mainTextarea = screen.getByPlaceholderText(/Nhắn tin/i) as HTMLTextAreaElement;
     expect(mainTextarea.value).toBe('• ');
 
-    // Click CKEditor button
+    // Open [+] utilities popover and click CKEditor button
+    fireEvent.click(screen.getByRole('button', { name: /Thêm tiện ích soạn thảo/i }));
+    const ckEditorBtn = await screen.findByRole('button', { name: /Mở trình soạn thảo phong phú CKEditor/i });
+    expect(ckEditorBtn).toBeTruthy();
     fireEvent.click(ckEditorBtn);
 
     // Verify Modal opens with CKEditor title & modes (including Bản gọn)

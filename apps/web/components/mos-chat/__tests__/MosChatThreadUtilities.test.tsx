@@ -153,37 +153,43 @@ describe('MosChatThreadUtilities - Utilities parity between main chat and thread
     ...overrides,
   });
 
-  it('renders all utilities on desktop thread composer: Drive, Customer Card, Task, Urgent Buzz, Workflow', () => {
+  it('renders all utilities on desktop thread composer: Urgent Buzz on bar and Drive, Customer Card, Task, Workflow inside [+] popover', async () => {
     const props = createDefaultProps();
     render(<MosChatThreadDrawer {...props} />);
 
-    // Drive attachment button
-    const driveBtn = screen.getByRole('button', { name: 'Đính kèm hình từ link Google Drive vào luồng' });
-    expect(driveBtn).toBeInTheDocument();
-    fireEvent.click(driveBtn);
-    expect(props.setDriveLinkModalOpen).toHaveBeenCalledWith(true);
-    expect(props.uploadTargetRef.current.scope).toBe('thread');
-
-    // Customer Card picker button
-    const customerCardBtn = screen.getByRole('button', { name: 'Đính kèm thẻ Khách hàng vào luồng' });
-    expect(customerCardBtn).toBeInTheDocument();
-    fireEvent.click(customerCardBtn);
-    expect(props.handleOpenCustomerPicker).toHaveBeenCalledWith('thread');
-
-    // Task creation button
-    const taskBtn = screen.getByRole('button', { name: 'Giao Task & Cài nhắc hẹn mới từ tin nhắn luồng' });
-    expect(taskBtn).toBeInTheDocument();
-    fireEvent.click(taskBtn);
-    expect(props.openTaskModalFromMessage).toHaveBeenCalledWith(mockActiveMessage);
-
-    // Urgent mode toggle button
+    // Urgent mode toggle button lives directly on the compact toolbar
     const urgentBtn = screen.getByRole('button', { name: 'Chế độ khẩn cấp trong luồng' });
     expect(urgentBtn).toBeInTheDocument();
     fireEvent.click(urgentBtn);
     expect(props.setIsUrgentSendThread).toHaveBeenCalled();
 
-    // Workflow trigger button for super admin
-    const workflowBtn = screen.getByRole('button', { name: 'Khởi tạo Quy trình Sống trong luồng' });
+    const moreBtn = screen.getByRole('button', { name: 'Thêm tiện ích luồng' });
+
+    // Drive attachment button inside [+] popover
+    fireEvent.click(moreBtn);
+    const driveBtn = await screen.findByRole('button', { name: 'Đính kèm hình từ link Google Drive vào luồng' });
+    expect(driveBtn).toBeInTheDocument();
+    fireEvent.click(driveBtn);
+    expect(props.setDriveLinkModalOpen).toHaveBeenCalledWith(true);
+    expect(props.uploadTargetRef.current.scope).toBe('thread');
+
+    // Customer Card picker button inside [+] popover
+    fireEvent.click(moreBtn);
+    const customerCardBtn = await screen.findByRole('button', { name: 'Đính kèm thẻ Khách hàng vào luồng' });
+    expect(customerCardBtn).toBeInTheDocument();
+    fireEvent.click(customerCardBtn);
+    expect(props.handleOpenCustomerPicker).toHaveBeenCalledWith('thread');
+
+    // Task creation button inside [+] popover
+    fireEvent.click(moreBtn);
+    const taskBtn = await screen.findByRole('button', { name: 'Giao Task & Cài nhắc hẹn mới từ tin nhắn luồng' });
+    expect(taskBtn).toBeInTheDocument();
+    fireEvent.click(taskBtn);
+    expect(props.openTaskModalFromMessage).toHaveBeenCalledWith(mockActiveMessage);
+
+    // Workflow trigger button for super admin inside [+] popover
+    fireEvent.click(moreBtn);
+    const workflowBtn = await screen.findByRole('button', { name: 'Khởi tạo Quy trình Sống trong luồng' });
     expect(workflowBtn).toBeInTheDocument();
     fireEvent.click(workflowBtn);
     expect(props.setInitialWorkflowCode).toHaveBeenCalledWith('WF_CASH_ADVANCE');

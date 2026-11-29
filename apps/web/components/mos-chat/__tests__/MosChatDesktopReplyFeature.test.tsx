@@ -231,14 +231,11 @@ describe('mOS Chat Desktop Reply to Message (MOS-BUG-214)', () => {
       ...mockMessage,
       id: 'msg-media-1',
       text: '',
-      attachments: [{ id: 'att-1', name: 'img.jpg', sizeBytes: 1024, url: 'https://example.com/img.jpg', mimeType: 'image/jpeg' }],
+      attachments: [
+        { id: 'att-1', name: 'img.jpg', sizeBytes: 1024, url: 'https://example.com/img.jpg', mimeType: 'image/jpeg' },
+      ],
     };
-    render(
-      <MosChatComposer
-        {...(defaultComposerProps as MosChatComposerProps)}
-        replyingToMessage={mediaMessage}
-      />
-    );
+    render(<MosChatComposer {...(defaultComposerProps as MosChatComposerProps)} replyingToMessage={mediaMessage} />);
 
     expect(screen.getByText('Trả lời Nguyễn Quang Khải:')).toBeInTheDocument();
     expect(screen.getByText('[1 hình ảnh]')).toBeInTheDocument();
@@ -274,7 +271,7 @@ describe('mOS Chat Desktop Reply to Message (MOS-BUG-214)', () => {
       />
     );
 
-    const textarea = screen.getByPlaceholderText(/Nhắn tin, gõ @MAI/);
+    const textarea = screen.getByPlaceholderText(/Nhắn tin/);
     fireEvent.keyDown(textarea, { key: 'Escape' });
 
     expect(setReplyingToMessage).toHaveBeenCalledWith(null);

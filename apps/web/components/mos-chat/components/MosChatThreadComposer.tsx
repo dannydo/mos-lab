@@ -66,7 +66,11 @@ export interface MosChatThreadComposerProps {
   setTriggerWorkflowModalOpen?: (open: boolean) => void;
   setInitialWorkflowCode?: (code: string) => void;
   setRichEditorModalState: (state: SafeAny) => void;
-  renderAppleNotesFormatToolbar: (scope: SafeAny, variant?: SafeAny) => React.ReactNode;
+  renderAppleNotesFormatToolbar: (
+    scope: SafeAny,
+    variant?: SafeAny,
+    overrides?: { isPreview?: boolean; onTogglePreview?: () => void; onClose?: () => void }
+  ) => React.ReactNode;
   renderComposerEmojiPickerContent: (scope?: SafeAny) => React.ReactNode;
   renderRichTextMessage: (
     text?: string,
@@ -333,6 +337,7 @@ export const MosChatThreadComposer: React.FC<MosChatThreadComposerProps> = (prop
             localThreadHasText={localThreadHasText}
             setLocalThreadHasText={setLocalThreadHasText}
             threadAttachments={threadAttachments}
+            hasPendingUpload={pendingUploads.some((p) => p.scope === 'thread' && p.phase !== 'error')}
             stagedCustomerCard={stagedCustomerCard}
             replyingToReply={replyingToReply}
             setReplyingToReply={setReplyingToReply}
