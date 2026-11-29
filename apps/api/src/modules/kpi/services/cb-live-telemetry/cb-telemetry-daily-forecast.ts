@@ -20,6 +20,17 @@ export interface CbDailyAndForecastResult {
   isCurrentMonth: boolean;
 }
 
+export function extractSqlDateKey(dayVal: unknown): string {
+  if (dayVal instanceof Date) {
+    return Number.isNaN(dayVal.getTime()) ? '' : dayVal.toISOString().slice(0, 10);
+  }
+  const raw = String(dayVal ?? '').trim();
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  return '';
+}
+
 export async function buildCbDailyAndForecast(
   fastify: FastifyInstance,
   params: CbDailyAndForecastParams
@@ -37,9 +48,11 @@ export async function buildCbDailyAndForecast(
   } = params;
 
   // 5. PHÂN TÍCH THEO NGÀY (DAILY BREAKDOWN & RUN-RATE CUMULATIVE)
+  // Note: Use DATE_FORMAT(..., '%Y-%m-%d') instead of DATE(...) because Prisma maps MySQL DATE
+  // to JS Date objects whose String(d).slice(0, 10) yields 'Thu Oct 01' instead of 'YYYY-MM-DD'.
   const dailyAttributionRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE(o.booking_date_start) AS day_val,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         CASE 
           WHEN COALESCE(o.combo_sale_required, 0) <> 0 THEN 'VONG_XANH'
           WHEN EXISTS (
@@ -58,12 +71,12 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE(o.booking_date_start), source_group
+      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d'), source_group
     `);
 
   const dailyComboTotalRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE(o.booking_date_start) AS day_val,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_net
       FROM \`order\` o
       JOIN \`order_service_combo\` osc ON osc.order_id = o.id
@@ -71,12 +84,12 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE(o.booking_date_start)
+      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
     `);
 
   const dailyProductRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE(o.booking_date_start) AS day_val,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS product_net
       FROM \`order\` o
       JOIN \`order_product\` op ON op.order_id = o.id
@@ -84,12 +97,12 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE(o.booking_date_start)
+      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
     `);
 
   const dailyGreenDoneRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE(o.booking_date_start) AS day_val,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS green_count
       FROM \`order\` o
       WHERE o.order_state = 'Completed'
@@ -97,12 +110,12 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE(o.booking_date_start)
+      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
     `);
 
   const dailyUsageDoneRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE(o.booking_date_start) AS day_val,
+        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS usage_count
       FROM \`order\` o
       JOIN \`order_service\` os ON os.order_id = o.id
@@ -112,26 +125,38 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE(o.booking_date_start)
+      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
     `);
 
   const comboMap = new Map<string, number>();
-  for (const r of dailyComboTotalRaw)
-    comboMap.set(String(r.day_val).slice(0, 10), Math.round(Number(r.combo_net || 0)));
+  for (const r of dailyComboTotalRaw) {
+    const key = extractSqlDateKey(r.day_val);
+    if (key) comboMap.set(key, Math.round(Number(r.combo_net || 0)));
+  }
 
   const prodMap = new Map<string, number>();
-  for (const r of dailyProductRaw) prodMap.set(String(r.day_val).slice(0, 10), Math.round(Number(r.product_net || 0)));
+  for (const r of dailyProductRaw) {
+    const key = extractSqlDateKey(r.day_val);
+    if (key) prodMap.set(key, Math.round(Number(r.product_net || 0)));
+  }
 
   const greenDoneMap = new Map<string, number>();
-  for (const r of dailyGreenDoneRaw) greenDoneMap.set(String(r.day_val).slice(0, 10), Number(r.green_count || 0));
+  for (const r of dailyGreenDoneRaw) {
+    const key = extractSqlDateKey(r.day_val);
+    if (key) greenDoneMap.set(key, Number(r.green_count || 0));
+  }
 
   const usageDoneMap = new Map<string, number>();
-  for (const r of dailyUsageDoneRaw) usageDoneMap.set(String(r.day_val).slice(0, 10), Number(r.usage_count || 0));
+  for (const r of dailyUsageDoneRaw) {
+    const key = extractSqlDateKey(r.day_val);
+    if (key) usageDoneMap.set(key, Number(r.usage_count || 0));
+  }
 
   const greenOrdersMap = new Map<string, number>();
   const usageOrdersMap = new Map<string, number>();
   for (const r of dailyAttributionRaw) {
-    const dKey = String(r.day_val).slice(0, 10);
+    const dKey = extractSqlDateKey(r.day_val);
+    if (!dKey) continue;
     if (r.source_group === 'VONG_XANH') greenOrdersMap.set(dKey, Number(r.combo_order_count || 0));
     if (r.source_group === 'DUNG_GOI_NGOAI_VX') usageOrdersMap.set(dKey, Number(r.combo_order_count || 0));
   }
