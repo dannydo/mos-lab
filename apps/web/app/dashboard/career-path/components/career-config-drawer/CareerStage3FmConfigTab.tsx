@@ -355,7 +355,7 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
             onChange={(val) => updateFm({ mapsWormLate24hPenalty: val })}
           />
           <CareerConfigVndInputField
-            label="FAL trễ 24–48h:"
+            label="Ca FAL trễ 24–48h:"
             value={fmFloorFarm.falWormLate24hPenalty}
             step={50_000}
             min={0}
@@ -363,7 +363,7 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
             onChange={(val) => updateFm({ falWormLate24hPenalty: val })}
           />
           <CareerConfigVndInputField
-            label="FAL trễ > 48h:"
+            label="Ca FAL trễ > 48h:"
             value={fmFloorFarm.falWormLate48hPenalty}
             step={50_000}
             min={0}
@@ -438,21 +438,21 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
 
         <div className="grid grid-cols-3 gap-2">
           <CareerConfigVndInputField
-            label="Tua/FAL 1★:"
+            label="Tua/HI 1★:"
             value={fmFloorFarm.ops1StarBonus}
             step={50_000}
             min={0}
             onChange={(val) => updateFm({ ops1StarBonus: val })}
           />
           <CareerConfigVndInputField
-            label="Tua/FAL 2★:"
+            label="Tua/HI 2★:"
             value={fmFloorFarm.ops2StarBonus}
             step={50_000}
             min={0}
             onChange={(val) => updateFm({ ops2StarBonus: val })}
           />
           <CareerConfigVndInputField
-            label="Tua/FAL 3★:"
+            label="Tua/HI 3★:"
             value={fmFloorFarm.ops3StarBonus}
             step={50_000}
             min={0}

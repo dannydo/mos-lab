@@ -37,7 +37,11 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
         fastify,
         user
       );
-      const isManagementViewer = ['fm', 'cho'].includes(String(user.role || '').trim().toLowerCase());
+      const isManagementViewer = ['fm', 'cho'].includes(
+        String(user.role || '')
+          .trim()
+          .toLowerCase()
+      );
       if (!canRescheduleAnyCustomer && !isManagementViewer) {
         if (CustomerAccessService.isTelesales(user)) {
           if (!(await ensureTelesalesCustomerAccess(request, reply, customerId))) {
@@ -132,7 +136,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
              AND NOT EXISTS (
                SELECT 1 FROM order_service os_w
                WHERE os_w.order_id = o.id
-                 AND os_w.service_type IN ('Fix', 'Log', 'Adjust')
+                 AND os_w.service_type IN ('Fix', 'Adjust', 'Log')
              )
            ORDER BY COALESCE(ro.actual_booking_date_start, o.booking_date_start) DESC`,
           customerId

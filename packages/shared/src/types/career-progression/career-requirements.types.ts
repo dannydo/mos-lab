@@ -263,9 +263,9 @@ export interface ChoToBossRequirements {
 }
 
 export interface CareerRewardRates {
-  /** Số chuối vàng thưởng cho CV hỗ trợ ca Adjust ngắn <= 25p */
+  /** Số chuối vàng thưởng cho CV hỗ trợ ca FAL ngắn (Fix / Adjust / Log đã duyệt) ≤ 25p */
   bananaPerFALShort: number;
-  /** Số chuối vàng thưởng cho CC hỗ trợ ca Adjust ngắn <= 25p */
+  /** Số chuối vàng thưởng cho CC hỗ trợ ca FAL ngắn (Fix / Adjust / Log đã duyệt) ≤ 25p */
   bananaPerFALCcShort: number;
   /** Mức tiền thưởng mỗi Level CC (đồng/level) */
   ccBonusRatePerLevel: number;

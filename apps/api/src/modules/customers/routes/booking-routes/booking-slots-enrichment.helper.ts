@@ -85,7 +85,7 @@ export const enrichSlotOrderBookings = async (
        AND NOT EXISTS (
          SELECT 1 FROM order_service os_w
          WHERE os_w.order_id = o.id
-           AND os_w.service_type IN ('Fix', 'Log', 'Adjust')
+           AND os_w.service_type IN ('Fix', 'Adjust', 'Log')
        )
      ORDER BY o.booking_date_start DESC`,
     dateStartStr

@@ -6,7 +6,7 @@ import { registerCustomerDetailRoutes } from './customer-detail.routes.js';
 import { TeamService } from '../../teams/team.service.js';
 import { SafeAny } from '@mos-lab/shared';
 
-test('MOS-BUG-123 & CARE-001: Lash cycle excludes Fix, Log, Adjust warranty orders from booking slots', async (t) => {
+test('MOS-BUG-123 & CARE-001: Lash cycle excludes Fix, Adjust, Log warranty orders from booking slots', async (t) => {
   const app = Fastify();
 
   app.decorateRequest('user', null as SafeAny);
@@ -92,12 +92,12 @@ test('MOS-BUG-123 & CARE-001: Lash cycle excludes Fix, Log, Adjust warranty orde
       }
 
       // Previous completed bookings query:
-      // Notice: the query must contain the NOT EXISTS clause excluding Fix/Log/Adjust!
+      // Notice: the query must contain the NOT EXISTS clause excluding Fix/Adjust/Log!
       if (sql.includes("AND o.order_state = 'Completed'") && sql.includes('AND o.booking_date_start < ?')) {
         // Assert that SQL contains warranty exclusion
         assert.ok(
-          sql.includes("os_w.service_type IN ('Fix', 'Log', 'Adjust')"),
-          'Query for previous bookings MUST exclude Fix, Log, Adjust warranty orders'
+          sql.includes("os_w.service_type IN ('Fix', 'Adjust', 'Log')"),
+          'Query for previous bookings MUST exclude Fix, Adjust, Log warranty orders'
         );
         // Previous regular order on 2026-09-25 (Order 335000).
         // (A warranty order 336856 on 2026-10-02 was excluded by the SQL!)

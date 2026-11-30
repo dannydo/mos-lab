@@ -503,13 +503,13 @@ export class TicketService {
     let falComment = `✅ Trưởng bộ phận ${subtask.department} (${staffName}) đã soi mi tại Shop & nộp Giải Pháp Nội Bộ:\n- Kết quả soi mi: ${dto.inspectionResultNote || 'N/A'}\n- Hành động: ${dto.actionPlan}${dto.resolutionNote ? `\n- Ghi chú: ${dto.resolutionNote}` : ''}`;
     if (dto.warrantyType) {
       if (dto.warrantyType === 'LOG_FREE') {
-        falComment += `\n📋 Tùy chọn bảo hành: LOG (Tháo mi / Kiểm tra mi 0đ). CV tháo mi được tính điểm Banana. Không phạt CV hay CC cũ.`;
+        falComment += `\n📋 Tùy chọn bảo hành: LOG (Khách đổi ý · 0đ). Giữ nguyên quyền lợi CV/CC ca gốc; thưởng ca mới chờ Admin/Manager/CHO duyệt giải trình (chưa duyệt = 0đ/0 điểm).`;
       } else if (dto.warrantyType === 'FIX_25M_FREE') {
-        falComment += `\n🛠️ Tùy chọn bảo hành: FIX (Sửa mi <=25p 0đ). CV mới được Banana nếu <=25p. Gắn thu hồi thưởng (_punishBonus) CV cũ.`;
+        falComment += `\n🛠️ Tùy chọn bảo hành: FIX (Lỗi kỹ thuật CV · 0đ). Thu hồi thưởng (_punishBonus) CV gốc (giữ CC gốc). Ca mới ≤25p: CV +15 Chuối, CC +5 Chuối (tua đầu); >25p: chạy như ca Normal (tua cuối).`;
       } else if (dto.warrantyType === 'ADJUST_FREE') {
-        falComment += `\n📐 Tùy chọn bảo hành: ADJUST (Chỉnh dáng mi 0đ). Gắn thu hồi thưởng (_punishBonus) CC cũ. KHÔNG phạt CV.`;
+        falComment += `\n📐 Tùy chọn bảo hành: ADJUST (Lỗi tư vấn CC · 0đ). Thu hồi thưởng (_punishBonus) CC gốc (KHÔNG phạt CV gốc). Ca mới ≤25p: CV +15 Chuối, CC +5 Chuối (tua đầu); >25p: chạy như ca Normal (tua cuối).`;
       } else if (dto.warrantyType === 'REPLACE_FULL_FREE') {
-        falComment += `\n🔄 Tùy chọn bảo hành: REPLACE (Nối lại bộ mới 100% 0đ). Gắn thu hồi thưởng (_punishBonus) CV cũ.`;
+        falComment += `\n🔄 Tùy chọn bảo hành: REPLACE (Nối lại bộ mới 100% · 0đ). Thu hồi thưởng (_punishBonus) CV gốc; CV mới tính thưởng Full theo bộ mi mới.`;
       }
     }
 

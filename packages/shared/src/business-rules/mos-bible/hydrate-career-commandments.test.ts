@@ -62,7 +62,7 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.equal(cv004.effectiveFrom, '2026-11-26');
   });
 
-  it('hydrates FM-001 with default 3-tier FM Floor Farm rules and 1-3★ pillar caps', () => {
+  it('hydrates FM-001 with default 3-tier FM 8-Pillar / 24★ rules and canonical FAL (Fix · Adjust · Log)', () => {
     const hydrated = hydrateMosBibleCommandmentsWithCareerConfig(
       MOS_BIBLE_COMMANDMENTS,
       DEFAULT_CAREER_PROGRESSION_CONFIG
@@ -70,6 +70,9 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     const fm001 = hydrated.find((c) => c.id === 'FM-001');
     assert.ok(fm001, 'FM-001 commandment must exist');
     assert.equal(LIVE_CAREER_BIBLE_IDS.has('FM-001'), true);
+    assert.match(fm001.summary, /8 Trụ Cột Sao \(24★/);
+    assert.match(fm001.summary, /5\.050\.000đ/);
+    assert.match(fm001.summary, /FAL \(Fix · Adjust · Log\)/);
     assert.match(fm001.summary, /8\.000\.000đ/);
     assert.match(fm001.summary, /9\.000\.000đ/);
     assert.match(fm001.summary, /10\.000\.000đ/);
@@ -77,13 +80,14 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.match(fm001.summary, /≤ 1 sâu/);
     assert.match(fm001.summary, /0\.5%/);
     assert.match(fm001.summary, /6 ca tư vấn/);
-    assert.match(fm001.commandments[1], /1\.5×/);
-    assert.match(fm001.commandments[1], /> 12 CV/);
-    assert.match(fm001.commandments[1], /13 CV/);
-    assert.match(fm001.commandments[3], /≤ 3%/);
-    assert.match(fm001.commandments[3], /≤ 2%/);
-    assert.match(fm001.commandments[3], /≤ 1%/);
-    assert.match(fm001.commandments[6], /-200\.000đ\/con/);
+    assert.match(fm001.commandments[1], /≥ 13 CV/);
+    assert.match(fm001.commandments[3], /Trụ 2 · Kiểm Soát FAL \(Fix · Adjust · Log\)/);
+    assert.match(fm001.commandments[3], /\+350\.000đ/);
+    assert.match(fm001.commandments[3], /\+700\.000đ/);
+    assert.match(fm001.commandments[3], /\+1\.000\.000đ/);
+    assert.match(fm001.commandments[7], /-200\.000đ\/con/);
+    assert.match(fm001.commandments[7], /-200\.000đ\/ca/);
+    assert.doesNotMatch(JSON.stringify(fm001), /sâu FAL nội bộ|Angry/i);
     assert.match(fm001.commandments[8], /≥ 50% CVL\/CVLL/);
   });
 
@@ -98,6 +102,7 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
         gmaps3StarBonus: 1_500_000,
         falMaxRate3Star: 0.004,
         mapsWormLate24hPenalty: 250_000,
+        falWormLate24hPenalty: 250_000,
         gmapsAllowButterflyRedemption: false,
         consultTipToFunFund: false,
         holidayAutopilotMinCvlRatio: 0.6,
@@ -110,11 +115,12 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.ok(fm001);
     assert.match(fm001.summary, /8\.500\.000đ/);
     assert.match(fm001.summary, /10\.500\.000đ/);
-    assert.match(fm001.summary, /3\.800\.000đ/);
+    assert.match(fm001.summary, /5\.350\.000đ/);
     assert.match(fm001.summary, /0\.4%/);
     assert.match(fm001.commandments[2], /đang tắt Sâu Hóa Bướm/);
-    assert.match(fm001.commandments[5], /cấu hình lương hiện hành/);
-    assert.match(fm001.commandments[6], /-250\.000đ\/con/);
+    assert.match(fm001.commandments[6], /cấu hình lương hiện hành/);
+    assert.match(fm001.commandments[7], /-250\.000đ\/con/);
+    assert.match(fm001.commandments[7], /-250\.000đ\/ca/);
     assert.match(fm001.commandments[8], /≥ 60% CVL\/CVLL/);
     assert.equal(fm001.effectiveFrom, '2026-11-27');
   });

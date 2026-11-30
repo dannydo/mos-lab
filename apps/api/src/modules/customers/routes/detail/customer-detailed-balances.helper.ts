@@ -100,7 +100,7 @@ export async function fetchCustomerProfileAndBalances(
     customerId
   );
 
-  // Completed service orders (excluding Fix, Log, Adjust warranty orders) for visit cycle & frequency
+  // Completed service orders (excluding Fix, Adjust, Log warranty orders) for visit cycle & frequency
   const completedServiceOrders = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
     `SELECT o.id, o.order_key as orderKey, COALESCE(ro.actual_booking_date_start, o.booking_date_start) as bookingDate, o.total_price as totalPrice
      FROM \`order\` o
@@ -109,7 +109,7 @@ export async function fetchCustomerProfileAndBalances(
        AND NOT EXISTS (
          SELECT 1 FROM order_service os_w
          WHERE os_w.order_id = o.id
-           AND os_w.service_type IN ('Fix', 'Log', 'Adjust')
+           AND os_w.service_type IN ('Fix', 'Adjust', 'Log')
        )
      ORDER BY COALESCE(ro.actual_booking_date_start, o.booking_date_start) DESC`,
     customerId
