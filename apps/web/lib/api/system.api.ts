@@ -6,6 +6,7 @@ import type {
   ExperienceJournalListQuery,
   ExperienceJournalListResponse,
   FalLogExplanationRecord,
+  ImpersonationTargetItem,
   LoginRequest,
   LoginResponse,
   MenuAccessConfigurationResponse,
@@ -218,13 +219,28 @@ export const systemApi = {
       const payload = await dedupeApiGet<{ user?: Staff } & Staff>('/auth/me', undefined, 10_000);
       return payload?.user || payload;
     },
-    impersonate: async (userId: number): Promise<LoginResponse> => {
-      const response = await api.post('/auth/impersonate', { userId });
+    getImpersonationTargets: async (authTokenOverride?: string): Promise<{ targets: ImpersonationTargetItem[] }> => {
+      const response = await api.get(
+        '/auth/impersonate/targets',
+        authTokenOverride ? { headers: { Authorization: `Bearer ${authTokenOverride}` } } : undefined
+      );
+      return response.data;
+    },
+    impersonate: async (userId: number, authTokenOverride?: string): Promise<LoginResponse> => {
+      const response = await api.post(
+        '/auth/impersonate',
+        { userId },
+        authTokenOverride ? { headers: { Authorization: `Bearer ${authTokenOverride}` } } : undefined
+      );
       invalidateApiGetCache(['/auth/me', '/menu-access/sidebar', '/user-preferences/pinned-links', '/notifications']);
       return response.data;
     },
-    endImpersonation: async (auditId: number): Promise<{ success: boolean }> => {
-      const response = await api.post('/auth/impersonate/exit', { auditId });
+    endImpersonation: async (auditId: number, authTokenOverride?: string): Promise<{ success: boolean }> => {
+      const response = await api.post(
+        '/auth/impersonate/exit',
+        { auditId },
+        authTokenOverride ? { headers: { Authorization: `Bearer ${authTokenOverride}` } } : undefined
+      );
       invalidateApiGetCache(['/auth/me', '/menu-access/sidebar', '/user-preferences/pinned-links', '/notifications']);
       return response.data;
     },

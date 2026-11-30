@@ -29,8 +29,12 @@ async function startWorker() {
 
   workerApp.log.warn('mos-lab standalone background worker is running.');
 
+  // Keep the Node.js event loop alive even when individual cron/worker timers call .unref().
+  const keepAliveTimer = setInterval(() => {}, 60 * 60 * 1000);
+
   const shutdown = async (signal: string) => {
     workerApp.log.warn({ signal }, 'Shutting down mos-lab background worker...');
+    clearInterval(keepAliveTimer);
     try {
       await workerApp.close();
     } finally {

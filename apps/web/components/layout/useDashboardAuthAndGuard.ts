@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState } from 'react';
-import { message } from 'antd';
 import { useRouter } from 'next/navigation';
 import {
   getDefaultRouteForRole,
@@ -13,6 +12,12 @@ import {
   type SafeAny,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
+import {
+  clearImpersonationStorage,
+  exitImpersonation,
+  getImpersonationStateSnapshot,
+  setImpersonationRedirectNotice,
+} from '../../lib/impersonation';
 
 function clearDashboardSessionStorage() {
   localStorage.removeItem('mos_token');
@@ -21,11 +26,12 @@ function clearDashboardSessionStorage() {
   clearImpersonationStorage();
 }
 
-function clearImpersonationStorage() {
-  localStorage.removeItem('mos_original_token');
-  localStorage.removeItem('mos_original_user');
-  localStorage.removeItem('mos_original_omicall_auto_init');
-  localStorage.removeItem('mos_impersonation_audit_id');
+function notifyImpersonationRedirect(displayName?: string) {
+  if (getImpersonationStateSnapshot().isImpersonating) {
+    setImpersonationRedirectNotice(
+      `${displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
+    );
+  }
 }
 
 export function useDashboardAuthAndGuard(pathname: string) {
@@ -34,7 +40,7 @@ export function useDashboardAuthAndGuard(pathname: string) {
   const [loading, setLoading] = useState(true);
   const [isImpersonating, setIsImpersonating] = useState(false);
   const [routeVisibility, setRouteVisibility] = useState<Record<string, boolean>>({});
-  const hasSyncedProfileRef = useRef(false);
+  const syncedTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     const tokenStr = localStorage.getItem('mos_token');
@@ -84,12 +90,15 @@ export function useDashboardAuthAndGuard(pathname: string) {
       setLoading(false);
 
       if (isCvRole(parsed.role) && !isCvAllowedPath(pathname)) {
-        router.replace('/dashboard/cv');
+        if (pathname !== '/dashboard/cv') {
+          notifyImpersonationRedirect(parsed.displayName);
+          router.replace('/dashboard/cv');
+        }
         return;
       }
 
-      if (!hasSyncedProfileRef.current) {
-        hasSyncedProfileRef.current = true;
+      if (syncedTokenRef.current !== tokenStr) {
+        syncedTokenRef.current = tokenStr;
         apiClient.auth
           .me()
           .then((freshUser: SafeAny) => {
@@ -99,7 +108,9 @@ export function useDashboardAuthAndGuard(pathname: string) {
             }
           })
           .catch((err) => {
-            hasSyncedProfileRef.current = false;
+            if (syncedTokenRef.current === tokenStr) {
+              syncedTokenRef.current = null;
+            }
             console.error('Failed to sync profile in background:', err);
           });
       }
@@ -132,11 +143,18 @@ export function useDashboardAuthAndGuard(pathname: string) {
   useEffect(() => {
     if (!user) return;
     if (!isAdminOrSuperAdminRole(user.role) && pathname.startsWith('/dashboard/pnl-simulator')) {
-      router.replace(getDefaultRouteForRole(user.role));
+      const target = getDefaultRouteForRole(user.role);
+      if (target && target !== pathname) {
+        notifyImpersonationRedirect(user.displayName);
+        router.replace(target);
+      }
       return;
     }
     if (isCvRole(user.role) && !isCvAllowedPath(pathname, routeVisibility, user.role, user.teamCodes)) {
-      router.replace('/dashboard/cv');
+      if (pathname !== '/dashboard/cv') {
+        notifyImpersonationRedirect(user.displayName);
+        router.replace('/dashboard/cv');
+      }
       return;
     }
     if (
@@ -149,6 +167,7 @@ export function useDashboardAuthAndGuard(pathname: string) {
           (def) => routeVisibility[def.key] === true && def.path.startsWith('/')
         )?.path.split('?')[0] || getDefaultRouteForRole(user.role);
       if (firstAllowedPath && firstAllowedPath !== pathname) {
+        notifyImpersonationRedirect(user.displayName);
         router.replace(firstAllowedPath);
       }
     }
@@ -166,27 +185,7 @@ export function useDashboardAuthAndGuard(pathname: string) {
   }, []);
 
   const handleExitImpersonation = useCallback(async () => {
-    const origToken = localStorage.getItem('mos_original_token');
-    const origUser = localStorage.getItem('mos_original_user');
-    if (origToken && origUser) {
-      const auditId = Number(localStorage.getItem('mos_impersonation_audit_id'));
-      const originalOmicallAutoInit = localStorage.getItem('mos_original_omicall_auto_init');
-      localStorage.setItem('mos_token', origToken);
-      localStorage.setItem('mos_user', origUser);
-      if (originalOmicallAutoInit !== null) {
-        localStorage.setItem('mos_omicall_auto_init', originalOmicallAutoInit);
-      } else {
-        localStorage.removeItem('mos_omicall_auto_init');
-      }
-      clearImpersonationStorage();
-      if (Number.isInteger(auditId) && auditId > 0) {
-        await apiClient.auth.endImpersonation(auditId).catch((err) => {
-          console.error('Failed to record impersonation exit:', err);
-        });
-      }
-      message.success('Đã quay lại tài khoản Admin');
-      window.location.href = '/dashboard/staff';
-    }
+    await exitImpersonation({ stayAtCurrentUrl: true });
   }, []);
 
   const hasAuthenticatedUser = !loading && Boolean(user?.id);

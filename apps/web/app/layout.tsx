@@ -34,6 +34,7 @@ import { ThemeProvider } from '../context/ThemeContext';
 import { ErrorBoundary } from '../components/ErrorBoundary';
 import { BugReportSurfacePortal } from '../components/bug-reports/BugReportSurfacePortal';
 import { MosBibleSurfacePortal } from '../components/mos-bible/MosBibleSurfacePortal';
+import { ImpersonationViewportFrame } from '../components/layout/ImpersonationViewportFrame';
 import { FrontendTelemetryProvider } from '../components/telemetry/FrontendTelemetryProvider';
 
 export default function RootLayout({
@@ -61,6 +62,7 @@ export default function RootLayout({
             <ErrorBoundary>{children}</ErrorBoundary>
             <BugReportSurfacePortal />
             <MosBibleSurfacePortal />
+            <ImpersonationViewportFrame />
           </ThemeProvider>
         </AntdRegistry>
       </body>
