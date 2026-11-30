@@ -30,6 +30,9 @@ import {
   effectiveBugReportAgentProgress,
   formatDate,
   formatElapsed,
+  getAgentProgressBadgeMeta,
+  getBugStatusBadgeMeta,
+  getClarificationBadgeMeta,
   initials,
   NextActionTag,
   PriorityTag,
@@ -109,6 +112,38 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
 
   const context = detail?.context;
   const isDeferred = detail ? isDeferredBugReport(detail) : false;
+  const effectiveProgress = detail ? effectiveBugReportAgentProgress(detail) : null;
+  const statusBadgeMeta =
+    detail && effectiveProgress
+      ? getBugStatusBadgeMeta({
+          status: detail.status,
+          triageNote: detail.triageNote,
+          reporterName: detail.reporter.displayName,
+          agentProgress: effectiveProgress.stage,
+        })
+      : null;
+  const clarificationBadgeMeta =
+    detail && detail.clarification.status !== 'READY'
+      ? getClarificationBadgeMeta({
+          status: detail.clarification.status,
+          reporterName: detail.reporter.displayName,
+        })
+      : null;
+  const agentProgressBadgeMeta =
+    detail && effectiveProgress
+      ? getAgentProgressBadgeMeta({
+          progress: effectiveProgress,
+          reporterName: detail.reporter.displayName,
+        })
+      : null;
+  const showDistinctClarification = Boolean(
+    clarificationBadgeMeta && clarificationBadgeMeta.label !== statusBadgeMeta?.label
+  );
+  const showDistinctAgentProgress = Boolean(
+    agentProgressBadgeMeta &&
+    agentProgressBadgeMeta.label !== statusBadgeMeta?.label &&
+    agentProgressBadgeMeta.label !== clarificationBadgeMeta?.label
+  );
   const activeExecutionOwner: 'AG_WIN' | 'AUTO' | 'AG_MAC' =
     detail && executionOwnerOverride?.reportId === detail.id ? executionOwnerOverride.owner : 'AG_WIN';
   const activeModelTier: InboxImplementationModelTier =
@@ -282,15 +317,16 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
                     status={detail.status}
                     triageNote={detail.triageNote}
                     reporterName={detail.reporter.displayName}
-                    agentProgress={effectiveBugReportAgentProgress(detail).stage}
+                    agentProgress={effectiveProgress?.stage}
                   />
                   <RequestTypeTag requestType={detail.requestType} />
                   <PriorityTag priority={detail.priority} />
-                  <ClarificationTag status={detail.clarification.status} reporterName={detail.reporter.displayName} />
-                  <AgentProgressTag
-                    progress={effectiveBugReportAgentProgress(detail)}
-                    reporterName={detail.reporter.displayName}
-                  />
+                  {showDistinctClarification && (
+                    <ClarificationTag status={detail.clarification.status} reporterName={detail.reporter.displayName} />
+                  )}
+                  {showDistinctAgentProgress && effectiveProgress && (
+                    <AgentProgressTag progress={effectiveProgress} reporterName={detail.reporter.displayName} />
+                  )}
                   <Text type="secondary" className="tabular-nums">
                     Đã báo {formatElapsed(detail.createdAt)}
                   </Text>
@@ -312,9 +348,6 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
                   <RichTextViewer content={detail.businessContext} compact />
                 </div>
               )}
-              <Text type="secondary">
-                Báo bởi {detail.reporter.displayName} · {detail.reporter.role}
-              </Text>
             </section>
 
             <SectionCard title="Bàn giao tiếp theo">
