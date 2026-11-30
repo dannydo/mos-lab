@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { canViewCustomerTipHistory, CvTipCustomerHistoryResponse, CvTipCustomerVisit, SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
-import { resolveTipStatus } from './cv-tip.helpers.js';
+import { buildOrderCustomerTipSubquery, resolveTipStatus } from './cv-tip.helpers.js';
 
 export function registerCvTipCustomerHistoryRoutes(fastify: FastifyInstance) {
   // GET /api/kpi/cv-tip/customer-history?clientId=123
@@ -36,7 +36,7 @@ export function registerCvTipCustomerHistoryRoutes(fastify: FastifyInstance) {
           COALESCE(GROUP_CONCAT(DISTINCT cc_in_p.full_name ORDER BY cc_in_p.full_name SEPARATOR ' · '), '') as ccInName,
           COALESCE(GROUP_CONCAT(DISTINCT cc_out_p.full_name ORDER BY cc_out_p.full_name SEPARATOR ' · '), '') as ccOutName,
           COALESCE(booker_p.full_name, '') as bookerName,
-          COALESCE(tip.totalCustomerTip, 0) as totalCustomerTip
+          COALESCE(tip.customer_tip_100, 0) as totalCustomerTip
         FROM \`order\` o
         LEFT JOIN report_order ro ON ro.order_id = o.id
         LEFT JOIN client_store_language csl ON csl.client_store_id = o.client_store_id AND csl.language_id = 1
@@ -49,15 +49,14 @@ export function registerCvTipCustomerHistoryRoutes(fastify: FastifyInstance) {
         LEFT JOIN user_profile cc_in_p ON cc_in_p.user_id = os.check_in_staff_id
         LEFT JOIN user_profile cc_out_p ON cc_out_p.user_id = os.check_out_staff_id
         LEFT JOIN (
-          SELECT
-            order_id,
-            MAX(CASE WHEN tip_percentage > 0 THEN tip_amount / (tip_percentage / 100) ELSE tip_amount END) as totalCustomerTip
-          FROM staff_tip
-          GROUP BY order_id
+          ${buildOrderCustomerTipSubquery(
+            'JOIN `order` ho_tip ON ho_tip.id = st_svc.order_id',
+            `WHERE ho_tip.user_id = ${normalizedClientId} AND ho_tip.order_state = 'Completed'`
+          )}
         ) tip ON tip.order_id = o.id
         WHERE o.user_id = ${normalizedClientId}
           AND o.order_state = 'Completed'
-        GROUP BY o.id, o.user_id, ro.actual_booking_date_start, o.booking_date_start, client_p.full_name, csl.client_store_name, booker_p.full_name, tip.totalCustomerTip
+        GROUP BY o.id, o.user_id, ro.actual_booking_date_start, o.booking_date_start, client_p.full_name, csl.client_store_name, booker_p.full_name, tip.customer_tip_100
         ORDER BY COALESCE(ro.actual_booking_date_start, o.booking_date_start) DESC, o.id DESC
         LIMIT ${boundedLimit}
       `;
