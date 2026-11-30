@@ -10,6 +10,7 @@ import {
 } from '@mos-lab/shared';
 import { GoogleIdentityError, verifyGoogleCredential } from './google-identity.service.js';
 import { evaluateImpersonationPolicy } from './impersonation-policy.js';
+import { listImpersonationTargets } from './impersonation-targets.service.js';
 import { TeamService } from '../teams/team.service.js';
 
 const IMPERSONATION_SESSION_MINUTES = 30;
@@ -456,6 +457,32 @@ export async function authRoutes(fastify: FastifyInstance) {
     }
   );
 
+  // GET /api/auth/impersonate/targets
+  fastify.get('/auth/impersonate/targets', { preHandler: [requireAuth] }, async (request, reply) => {
+    const currentUser = request.user as JwtUserPayload;
+    if (currentUser.impersonatorId) {
+      return reply
+        .status(403)
+        .send({ error: 'Forbidden', message: 'Hãy dùng phiên quản trị gốc để lấy danh sách nhân viên giả lập.' });
+    }
+    try {
+      const actorStaff = await fastify.prisma.crm.crmStaff.findUnique({ where: { id: currentUser.id } });
+      if (!actorStaff || !actorStaff.isActive || !isAdminOrSuperAdminRole(actorStaff.role)) {
+        return reply
+          .status(403)
+          .send({
+            error: 'Forbidden',
+            message: 'Quyền truy cập bị từ chối. Chỉ Admin mới có thể thực hiện chức năng này.',
+          });
+      }
+      const targets = await listImpersonationTargets(fastify, actorStaff);
+      return { targets };
+    } catch (error: SafeAny) {
+      fastify.log.error(error as Error, 'List impersonation targets error:');
+      return reply.status(500).send({ error: 'Internal Server Error', message: 'Không thể tải danh sách nhân viên' });
+    }
+  });
+
   // POST /api/auth/impersonate
   fastify.post(
     '/auth/impersonate',
@@ -549,6 +576,8 @@ export async function authRoutes(fastify: FastifyInstance) {
         return {
           token,
           ...authPayload,
+          // Force OmiCall auto-init off while impersonating so debug sessions never hijack target staff SIP calls.
+          resolvedOmicallAutoInit: false,
           impersonation: {
             auditId: audit.id,
             expiresAt: expiresAt.toISOString(),

@@ -1,12 +1,24 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
+import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
 import { LayoutGrid } from 'lucide-react';
-import { isAdminOrSuperAdminRole, isCvRole, normalizeCvFeatherRole } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  isCvRole,
+  normalizeCvFeatherRole,
+  type ImpersonationTargetItem,
+} from '@mos-lab/shared';
 import { apiClient, resolveMediaUrl } from '../../lib/api-client';
+import {
+  exitImpersonation,
+  getImpersonationServerSnapshot,
+  getImpersonationStateSnapshot,
+  startOrSwitchImpersonation,
+  subscribeImpersonationState,
+} from '../../lib/impersonation';
 import {
   getBugReportBadgeServerSnapshot,
   getBugReportBadgeSummary,
@@ -84,11 +96,22 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   const [internalProfileOpen, setInternalProfileOpen] = useState(false);
   const [fetchedVisibility, setFetchedVisibility] = useState<Record<string, boolean> | null>(null);
   const [panelPos, setPanelPos] = useState<React.CSSProperties>({});
+  const [pickerMode, setPickerMode] = useState(false);
+  const [impersonationTargets, setImpersonationTargets] = useState<ImpersonationTargetItem[] | null>(null);
+  const [loadingTargets, setLoadingTargets] = useState(false);
+  const [targetsError, setTargetsError] = useState<string | null>(null);
+  const [switchingTargetId, setSwitchingTargetId] = useState<number | null>(null);
+  const [exitingImpersonation, setExitingImpersonation] = useState(false);
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
   const { themeMode = 'dark' } = useTheme();
   const isDark = themeMode === 'dark';
+  const impersonation = React.useSyncExternalStore(
+    subscribeImpersonationState,
+    getImpersonationStateSnapshot,
+    getImpersonationServerSnapshot
+  );
 
   let pathname = '';
   try {
@@ -302,6 +325,64 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     return isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-50 text-amber-600';
   };
 
+  const canOpenImpersonatePicker = isAdminOrSuperAdminRole(effectiveRole) || impersonation.isImpersonating;
+  const originalDisplayName =
+    impersonation.originalUser?.displayName || impersonation.originalUser?.username || 'Admin';
+
+  useEffect(() => {
+    if (!open) {
+      setPickerMode(false);
+    }
+  }, [open]);
+
+  const loadImpersonationTargets = useCallback(async () => {
+    setLoadingTargets(true);
+    setTargetsError(null);
+    try {
+      const tokenOverride = impersonation.isImpersonating ? (impersonation.originalToken ?? undefined) : undefined;
+      const res = await apiClient.auth.getImpersonationTargets(tokenOverride);
+      setImpersonationTargets(Array.isArray(res?.targets) ? res.targets : []);
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message ||
+        'Không thể tải danh sách nhân viên.';
+      setTargetsError(msg);
+    } finally {
+      setLoadingTargets(false);
+    }
+  }, [impersonation.isImpersonating, impersonation.originalToken]);
+
+  const handleOpenImpersonatePicker = useCallback(() => {
+    setPickerMode(true);
+    if (impersonationTargets === null && !loadingTargets) {
+      void loadImpersonationTargets();
+    }
+  }, [impersonationTargets, loadingTargets, loadImpersonationTargets]);
+
+  const handleSelectImpersonateTarget = useCallback(async (target: ImpersonationTargetItem) => {
+    setSwitchingTargetId(target.id);
+    setTargetsError(null);
+    try {
+      await startOrSwitchImpersonation(target.id, { stayAtCurrentUrl: true });
+    } catch (err: unknown) {
+      const msg =
+        (err as { response?: { data?: { message?: string } }; message?: string })?.response?.data?.message ||
+        (err as { message?: string })?.message ||
+        'Đăng nhập giả lập thất bại.';
+      setTargetsError(msg);
+      setSwitchingTargetId(null);
+    }
+  }, []);
+
+  const handleExitImpersonation = useCallback(async () => {
+    setExitingImpersonation(true);
+    try {
+      await exitImpersonation({ stayAtCurrentUrl: true });
+    } finally {
+      setExitingImpersonation(false);
+    }
+  }, []);
+
   const shapeClass = shape === 'circle' ? 'w-8 h-8 rounded-full' : 'w-8 h-8 rounded-xl';
   const coreColsClass =
     navModel.coreApps.length >= 3 ? 'grid-cols-3' : navModel.coreApps.length === 2 ? 'grid-cols-2' : 'grid-cols-1';
@@ -337,6 +418,20 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
       }}
       onNavigate={navigateTo}
       onSuiteClick={handleSuiteClick}
+      isImpersonating={impersonation.isImpersonating}
+      originalDisplayName={originalDisplayName}
+      canOpenImpersonatePicker={canOpenImpersonatePicker}
+      pickerMode={pickerMode}
+      impersonationTargets={impersonationTargets ?? []}
+      loadingTargets={loadingTargets}
+      targetsError={targetsError}
+      switchingTargetId={switchingTargetId}
+      exitingImpersonation={exitingImpersonation}
+      onOpenImpersonatePicker={handleOpenImpersonatePicker}
+      onCloseImpersonatePicker={() => setPickerMode(false)}
+      onRetryLoadTargets={() => void loadImpersonationTargets()}
+      onSelectImpersonateTarget={(target) => void handleSelectImpersonateTarget(target)}
+      onExitImpersonation={() => void handleExitImpersonation()}
     />
   ) : null;
 
@@ -349,9 +444,11 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
         aria-label="Mở bộ chuyển nhanh Hệ sinh thái mOS"
         aria-expanded={open}
         title={
-          totalOutsideBadgeCount > 0
-            ? `Chuyển nhanh Hệ sinh thái mOS (${totalOutsideBadgeCount} thông báo mới)`
-            : 'Chuyển nhanh Hệ sinh thái mOS'
+          impersonation.isImpersonating
+            ? `Đang xem dưới quyền ${effectiveDisplayName} — Bấm để quay về ${originalDisplayName}`
+            : totalOutsideBadgeCount > 0
+              ? `Chuyển nhanh Hệ sinh thái mOS (${totalOutsideBadgeCount} thông báo mới)`
+              : 'Chuyển nhanh Hệ sinh thái mOS'
         }
         onClick={() => setOpen((prev) => !prev)}
         className={`${shapeClass} relative border flex items-center justify-center transition-all active:scale-95 cursor-pointer ${
@@ -360,9 +457,16 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
             : isDark
               ? 'bg-amber-500/12 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
               : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
-        }`}
+        } ${impersonation.isImpersonating ? 'border-red-500 ring-1 ring-red-500/50' : ''}`}
       >
         <LayoutGrid className="w-4 h-4 stroke-[2.2]" />
+        {impersonation.isImpersonating && !open && totalOutsideBadgeCount === 0 && (
+          <span
+            data-testid="mos-launcher-impersonating-dot"
+            className="absolute -top-0.5 -right-0.5 w-2.5 h-2.5 rounded-full bg-red-500 border border-[var(--mos-surface,#0e131f)]"
+            aria-hidden="true"
+          />
+        )}
         {totalOutsideBadgeCount > 0 && !open && (
           <span
             className="absolute -top-1 -right-1 min-w-[15px] h-[15px] px-1 rounded-full bg-rose-500 text-white text-[9px] font-extrabold leading-none flex items-center justify-center border border-[var(--mos-surface,#0e131f)] tabular-nums"
