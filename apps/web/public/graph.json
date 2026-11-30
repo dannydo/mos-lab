@@ -6010,7 +6010,7 @@
         "path": "/api/auth/impersonate",
         "module": "auth",
         "handler": "preHandler",
-        "line": 487
+        "line": 485
       }
     },
     {
@@ -6024,7 +6024,7 @@
         "path": "/api/auth/impersonate/exit",
         "module": "auth",
         "handler": "preHandler",
-        "line": 597
+        "line": 595
       }
     },
     {
@@ -11932,7 +11932,7 @@
         "path": "/api/kpi/bk/tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 40
+        "line": 38
       }
     },
     {
@@ -11946,7 +11946,7 @@
         "path": "/api/kpi/bk/tip/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 204
+        "line": 215
       }
     },
     {
@@ -12058,7 +12058,7 @@
         "path": "/api/kpi/cc-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 176
+        "line": 212
       }
     },
     {
@@ -12072,7 +12072,7 @@
         "path": "/api/kpi/cc-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 362
+        "line": 394
       }
     },
     {
@@ -12142,7 +12142,7 @@
         "path": "/api/kpi/cs-tip",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 81
+        "line": 82
       }
     },
     {
@@ -12282,7 +12282,7 @@
         "path": "/api/kpi/cv-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 19
+        "line": 20
       }
     },
     {
@@ -12296,7 +12296,7 @@
         "path": "/api/kpi/cv-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 30
+        "line": 31
       }
     },
     {
@@ -24393,6 +24393,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BranchStats",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CbRevenueComparison",
+      "type": "SharedType",
+      "label": "CbRevenueComparison",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cb-telemetry.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CbRevenueComparison",
         "package": "@mos-lab/shared"
       }
     },
@@ -48611,8 +48623,8 @@
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22163,
-        "lineCount": 643,
+        "sizeBytes": 22135,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -49820,8 +49832,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16969,
-        "lineCount": 449,
+        "sizeBytes": 17797,
+        "lineCount": 471,
         "ext": ".ts"
       }
     },
@@ -49859,8 +49871,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression-metrics.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23025,
-        "lineCount": 593,
+        "sizeBytes": 22671,
+        "lineCount": 586,
         "ext": ".ts"
       }
     },
@@ -49872,7 +49884,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9558,
+        "sizeBytes": 9593,
         "lineCount": 253,
         "ext": ".ts"
       }
@@ -49885,8 +49897,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-staff-list-queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15419,
-        "lineCount": 386,
+        "sizeBytes": 16193,
+        "lineCount": 409,
         "ext": ".ts"
       }
     },
@@ -49898,7 +49910,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-staff-list.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12339,
+        "sizeBytes": 12393,
         "lineCount": 319,
         "ext": ".ts"
       }
@@ -49937,8 +49949,8 @@
       "filePath": "apps/api/src/modules/career/career.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5046,
-        "lineCount": 137,
+        "sizeBytes": 10892,
+        "lineCount": 298,
         "ext": ".ts"
       }
     },
@@ -51471,7 +51483,7 @@
       "filePath": "apps/api/src/modules/cs/services/ticket.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21479,
+        "sizeBytes": 21792,
         "lineCount": 547,
         "ext": ".ts"
       }
@@ -52381,8 +52393,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19421,
-        "lineCount": 436,
+        "sizeBytes": 19459,
+        "lineCount": 440,
         "ext": ".ts"
       }
     },
@@ -54916,8 +54928,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13676,
-        "lineCount": 322,
+        "sizeBytes": 14679,
+        "lineCount": 344,
         "ext": ".ts"
       }
     },
@@ -55065,6 +55077,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "type": "File",
+      "label": "cc-tip.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5380,
+        "lineCount": 163,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "type": "File",
       "label": "cc-tip.routes.ts",
@@ -55072,8 +55097,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23851,
-        "lineCount": 557,
+        "sizeBytes": 25843,
+        "lineCount": 617,
         "ext": ".ts"
       }
     },
@@ -55098,8 +55123,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5118,
-        "lineCount": 153,
+        "sizeBytes": 5434,
+        "lineCount": 161,
         "ext": ".ts"
       }
     },
@@ -55111,8 +55136,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17786,
-        "lineCount": 416,
+        "sizeBytes": 16899,
+        "lineCount": 397,
         "ext": ".ts"
       }
     },
@@ -55332,8 +55357,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-customer-history.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5254,
-        "lineCount": 105,
+        "sizeBytes": 5284,
+        "lineCount": 104,
         "ext": ".ts"
       }
     },
@@ -55345,8 +55370,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-leaderboard.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6915,
-        "lineCount": 169,
+        "sizeBytes": 6713,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -55358,8 +55383,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12092,
-        "lineCount": 307,
+        "sizeBytes": 12839,
+        "lineCount": 329,
         "ext": ".ts"
       }
     },
@@ -55371,8 +55396,21 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5065,
-        "lineCount": 149,
+        "sizeBytes": 6660,
+        "lineCount": 185,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.test.ts",
+      "type": "File",
+      "label": "cv-tip.helpers.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1717,
+        "lineCount": 31,
         "ext": ".ts"
       }
     },
@@ -55384,8 +55422,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4122,
-        "lineCount": 116,
+        "sizeBytes": 4804,
+        "lineCount": 140,
         "ext": ".ts"
       }
     },
@@ -55917,8 +55955,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9824,
-        "lineCount": 236,
+        "sizeBytes": 11589,
+        "lineCount": 278,
         "ext": ".ts"
       }
     },
@@ -55930,8 +55968,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15258,
-        "lineCount": 388,
+        "sizeBytes": 18714,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -55969,8 +56007,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12574,
-        "lineCount": 320,
+        "sizeBytes": 12689,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -56021,8 +56059,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15923,
-        "lineCount": 441,
+        "sizeBytes": 16032,
+        "lineCount": 443,
         "ext": ".ts"
       }
     },
@@ -56034,8 +56072,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6035,
-        "lineCount": 181,
+        "sizeBytes": 6085,
+        "lineCount": 183,
         "ext": ".ts"
       }
     },
@@ -59986,8 +60024,8 @@
       "filePath": "apps/api/src/scripts/lib/apply-legacy-indexes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3515,
-        "lineCount": 108,
+        "sizeBytes": 3535,
+        "lineCount": 110,
         "ext": ".ts"
       }
     },
@@ -64068,8 +64106,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15025,
-        "lineCount": 429,
+        "sizeBytes": 16047,
+        "lineCount": 459,
         "ext": ".tsx"
       }
     },
@@ -64094,8 +64132,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27902,
-        "lineCount": 613,
+        "sizeBytes": 29136,
+        "lineCount": 643,
         "ext": ".tsx"
       }
     },
@@ -64107,8 +64145,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20985,
-        "lineCount": 492,
+        "sizeBytes": 22180,
+        "lineCount": 525,
         "ext": ".tsx"
       }
     },
@@ -64120,8 +64158,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16790,
-        "lineCount": 382,
+        "sizeBytes": 19612,
+        "lineCount": 437,
         "ext": ".tsx"
       }
     },
@@ -64542,6 +64580,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "type": "File",
+      "label": "CareerPathHiConsistency.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6388,
+        "lineCount": 200,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "type": "File",
+      "label": "CareerPathTipCustomersNeeded.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7842,
+        "lineCount": 246,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx",
       "type": "File",
       "label": "branch-filter.test.tsx",
@@ -64640,8 +64704,8 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path.constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23712,
-        "lineCount": 443,
+        "sizeBytes": 24017,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -64796,7 +64860,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/career-config-drawer/CareerStage3FmConfigTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23962,
+        "sizeBytes": 23965,
         "lineCount": 592,
         "ext": ".tsx"
       }
@@ -64861,8 +64925,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationCultureAndQaGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14689,
-        "lineCount": 318,
+        "sizeBytes": 15526,
+        "lineCount": 330,
         "ext": ".tsx"
       }
     },
@@ -64887,7 +64951,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationHourlyProductivityWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12547,
+        "sizeBytes": 12603,
         "lineCount": 231,
         "ext": ".tsx"
       }
@@ -64913,8 +64977,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationMobileQuestBadges.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5954,
-        "lineCount": 155,
+        "sizeBytes": 6435,
+        "lineCount": 170,
         "ext": ".tsx"
       }
     },
@@ -64926,8 +64990,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationPerformanceGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13671,
-        "lineCount": 291,
+        "sizeBytes": 15249,
+        "lineCount": 320,
         "ext": ".tsx"
       }
     },
@@ -65004,8 +65068,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationWhatIfSliders.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18229,
-        "lineCount": 424,
+        "sizeBytes": 18495,
+        "lineCount": 431,
         "ext": ".tsx"
       }
     },
@@ -65017,8 +65081,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/simulationTypesAndHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19883,
-        "lineCount": 533,
+        "sizeBytes": 24312,
+        "lineCount": 646,
         "ext": ".ts"
       }
     },
@@ -65056,8 +65120,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerGridView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12730,
-        "lineCount": 266,
+        "sizeBytes": 12972,
+        "lineCount": 271,
         "ext": ".tsx"
       }
     },
@@ -65082,8 +65146,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerSelectedFooter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11073,
-        "lineCount": 263,
+        "sizeBytes": 11217,
+        "lineCount": 274,
         "ext": ".tsx"
       }
     },
@@ -65108,8 +65172,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21341,
-        "lineCount": 511,
+        "sizeBytes": 21597,
+        "lineCount": 515,
         "ext": ".tsx"
       }
     },
@@ -65121,8 +65185,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerMetrics.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8014,
-        "lineCount": 204,
+        "sizeBytes": 8409,
+        "lineCount": 214,
         "ext": ".ts"
       }
     },
@@ -65134,7 +65198,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerSelectorTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1631,
+        "sizeBytes": 1640,
         "lineCount": 54,
         "ext": ".ts"
       }
@@ -65511,8 +65575,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/CbLiveTelemetryWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5632,
-        "lineCount": 172,
+        "sizeBytes": 5676,
+        "lineCount": 173,
         "ext": ".tsx"
       }
     },
@@ -65654,8 +65718,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbTopRevenueCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6422,
-        "lineCount": 127,
+        "sizeBytes": 9776,
+        "lineCount": 210,
         "ext": ".tsx"
       }
     },
@@ -65758,8 +65822,21 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcDiamondTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10747,
-        "lineCount": 267,
+        "sizeBytes": 11422,
+        "lineCount": 281,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cc/components/CcForecastSubtext.tsx",
+      "type": "File",
+      "label": "CcForecastSubtext.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cc/components/CcForecastSubtext.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2958,
+        "lineCount": 84,
         "ext": ".tsx"
       }
     },
@@ -65810,8 +65887,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcMobileWalletStrip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1684,
-        "lineCount": 51,
+        "sizeBytes": 3041,
+        "lineCount": 81,
         "ext": ".tsx"
       }
     },
@@ -65823,8 +65900,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcPeriodComparison.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 70,
-        "lineCount": 2,
+        "sizeBytes": 351,
+        "lineCount": 11,
         "ext": ".tsx"
       }
     },
@@ -65836,8 +65913,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcThuNhapTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9481,
-        "lineCount": 239,
+        "sizeBytes": 10641,
+        "lineCount": 264,
         "ext": ".tsx"
       }
     },
@@ -65862,8 +65939,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcThuongTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10338,
-        "lineCount": 275,
+        "sizeBytes": 10415,
+        "lineCount": 277,
         "ext": ".tsx"
       }
     },
@@ -65888,8 +65965,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcTipTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5390,
-        "lineCount": 159,
+        "sizeBytes": 6443,
+        "lineCount": 183,
         "ext": ".tsx"
       }
     },
@@ -65916,6 +65993,19 @@
       "metadata": {
         "sizeBytes": 8644,
         "lineCount": 252,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cc/components/__tests__/CcPeriodComparisonAndForecast.test.tsx",
+      "type": "File",
+      "label": "CcPeriodComparisonAndForecast.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cc/components/__tests__/CcPeriodComparisonAndForecast.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7649,
+        "lineCount": 228,
         "ext": ".tsx"
       }
     },
@@ -65966,8 +66056,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-diamond-tab/CcDiamondSummaryCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6091,
-        "lineCount": 162,
+        "sizeBytes": 4433,
+        "lineCount": 109,
         "ext": ".tsx"
       }
     },
@@ -65992,8 +66082,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-diamond-tab/cc-diamond-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3504,
-        "lineCount": 98,
+        "sizeBytes": 2841,
+        "lineCount": 82,
         "ext": ".ts"
       }
     },
@@ -66005,8 +66095,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-diamond-tab/useCcDiamondData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5027,
-        "lineCount": 165,
+        "sizeBytes": 5065,
+        "lineCount": 166,
         "ext": ".ts"
       }
     },
@@ -66057,8 +66147,21 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-leaderboard/cc-leaderboard-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2968,
-        "lineCount": 88,
+        "sizeBytes": 2374,
+        "lineCount": 75,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cc/components/cc-period-utils.ts",
+      "type": "File",
+      "label": "cc-period-utils.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cc/components/cc-period-utils.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2132,
+        "lineCount": 59,
         "ext": ".ts"
       }
     },
@@ -66083,8 +66186,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thu-nhap-tab/CcIncomeForecastSubtext.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2052,
-        "lineCount": 63,
+        "sizeBytes": 791,
+        "lineCount": 37,
         "ext": ".tsx"
       }
     },
@@ -66148,8 +66251,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thu-nhap-tab/cc-thu-nhap-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16074,
-        "lineCount": 472,
+        "sizeBytes": 15259,
+        "lineCount": 450,
         "ext": ".ts"
       }
     },
@@ -66187,8 +66290,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thu-nhap-tab/useCcPaystubData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8555,
-        "lineCount": 260,
+        "sizeBytes": 8593,
+        "lineCount": 261,
         "ext": ".ts"
       }
     },
@@ -66200,8 +66303,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/CcThuongKpiCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9141,
-        "lineCount": 245,
+        "sizeBytes": 7606,
+        "lineCount": 208,
         "ext": ".tsx"
       }
     },
@@ -66213,8 +66316,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/CcThuongLeaderboardCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24181,
-        "lineCount": 543,
+        "sizeBytes": 24343,
+        "lineCount": 547,
         "ext": ".tsx"
       }
     },
@@ -66239,8 +66342,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/CcThuongMobileSummaryStrip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3562,
-        "lineCount": 87,
+        "sizeBytes": 5306,
+        "lineCount": 122,
         "ext": ".tsx"
       }
     },
@@ -66317,8 +66420,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-tip-tab/CcTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7380,
-        "lineCount": 161,
+        "sizeBytes": 7336,
+        "lineCount": 160,
         "ext": ".tsx"
       }
     },
@@ -66330,8 +66433,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-tip-tab/CcTipSummaryCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5876,
-        "lineCount": 155,
+        "sizeBytes": 4179,
+        "lineCount": 107,
         "ext": ".tsx"
       }
     },
@@ -66343,8 +66446,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-tip-tab/cc-tip-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3591,
-        "lineCount": 116,
+        "sizeBytes": 3140,
+        "lineCount": 100,
         "ext": ".ts"
       }
     },
@@ -66382,8 +66485,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-tip-tab/useCcTipData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4975,
-        "lineCount": 169,
+        "sizeBytes": 5057,
+        "lineCount": 173,
         "ext": ".ts"
       }
     },
@@ -66421,8 +66524,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-xoay-tab/CcXoaySummaryCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6122,
-        "lineCount": 168,
+        "sizeBytes": 4288,
+        "lineCount": 111,
         "ext": ".tsx"
       }
     },
@@ -66447,8 +66550,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-xoay-tab/cc-xoay-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6369,
-        "lineCount": 199,
+        "sizeBytes": 5763,
+        "lineCount": 179,
         "ext": ".ts"
       }
     },
@@ -66473,8 +66576,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-xoay-tab/useCcXoayState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2299,
-        "lineCount": 75,
+        "sizeBytes": 2337,
+        "lineCount": 76,
         "ext": ".ts"
       }
     },
@@ -66499,8 +66602,8 @@
       "filePath": "apps/web/app/dashboard/cc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22124,
-        "lineCount": 612,
+        "sizeBytes": 24077,
+        "lineCount": 611,
         "ext": ".tsx"
       }
     },
@@ -66681,8 +66784,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/WorkflowTrainingTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22189,
-        "lineCount": 469,
+        "sizeBytes": 22833,
+        "lineCount": 472,
         "ext": ".tsx"
       }
     },
@@ -66785,8 +66888,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/ticket-detail-drawer/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1941,
-        "lineCount": 57,
+        "sizeBytes": 2285,
+        "lineCount": 60,
         "ext": ".ts"
       }
     },
@@ -68072,8 +68175,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10341,
-        "lineCount": 238,
+        "sizeBytes": 10394,
+        "lineCount": 237,
         "ext": ".tsx"
       }
     },
@@ -68397,7 +68500,7 @@
       "filePath": "apps/web/app/dashboard/diagrams/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9470,
+        "sizeBytes": 9641,
         "lineCount": 203,
         "ext": ".tsx"
       }
@@ -76860,7 +76963,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/CheckInModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24347,
+        "sizeBytes": 24371,
         "lineCount": 494,
         "ext": ".tsx"
       }
@@ -77471,7 +77574,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/constraints/pricingAndCvPoints.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16677,
+        "sizeBytes": 16732,
         "lineCount": 461,
         "ext": ".ts"
       }
@@ -80734,8 +80837,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 37411,
-        "lineCount": 441,
+        "sizeBytes": 37451,
+        "lineCount": 444,
         "ext": ".ts"
       }
     },
@@ -80747,7 +80850,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/fm-and-management.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6738,
+        "sizeBytes": 6761,
         "lineCount": 61,
         "ext": ".ts"
       }
@@ -80773,8 +80876,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/hydrate-career-commandments.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5343,
-        "lineCount": 122,
+        "sizeBytes": 5801,
+        "lineCount": 128,
         "ext": ".ts"
       }
     },
@@ -80786,8 +80889,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/hydrate-career-commandments.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 24323,
-        "lineCount": 242,
+        "sizeBytes": 23148,
+        "lineCount": 233,
         "ext": ".ts"
       }
     },
@@ -80799,7 +80902,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/people-catalog-and-store.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 32317,
+        "sizeBytes": 32388,
         "lineCount": 464,
         "ext": ".ts"
       }
@@ -81748,7 +81851,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-defaults.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16101,
+        "sizeBytes": 16141,
         "lineCount": 353,
         "ext": ".ts"
       }
@@ -81761,7 +81864,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-requirements.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18784,
+        "sizeBytes": 18848,
         "lineCount": 388,
         "ext": ".ts"
       }
@@ -81774,7 +81877,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-status.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9898,
+        "sizeBytes": 9912,
         "lineCount": 332,
         "ext": ".ts"
       }
@@ -81839,8 +81942,8 @@
       "filePath": "packages/shared/src/types/cb-telemetry.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4071,
-        "lineCount": 144,
+        "sizeBytes": 4463,
+        "lineCount": 157,
         "ext": ".ts"
       }
     },
@@ -81943,7 +82046,7 @@
       "filePath": "packages/shared/src/types/customer/customer-booking-missed.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8086,
+        "sizeBytes": 8092,
         "lineCount": 282,
         "ext": ".ts"
       }
@@ -95706,6 +95809,13 @@
     {
       "id": "edge:type:@mos-lab/shared:BranchStats:ws:packages/shared",
       "source": "type:@mos-lab/shared:BranchStats",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CbRevenueComparison:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CbRevenueComparison",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -118181,6 +118291,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "target": "ws:packages/shared",
@@ -121464,6 +121581,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx",
       "target": "ws:packages/shared",
@@ -122117,6 +122248,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/cc/components/cc-leaderboard/cc-leaderboard-utils.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/cc/components/cc-leaderboard/cc-leaderboard-utils.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cc/components/cc-period-utils.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cc/components/cc-period-utils.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -142101,31 +142239,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6462,
-    "totalEdges": 8420,
+    "totalNodes": 6470,
+    "totalEdges": 8425,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
       "FastifyRoute": 832,
       "Component": 88,
-      "SharedType": 1715,
+      "SharedType": 1716,
       "DesignToken": 12,
       "UIComponent": 845,
-      "File": 2781
+      "File": 2788
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1913,
+      "EXPORTS": 1914,
       "HANDLES_ROUTE": 832,
       "RENDERS": 933,
       "USES_TOKEN": 847,
-      "IMPORTS": 1717,
+      "IMPORTS": 1721,
       "QUERIES_MODEL": 641,
       "API_CALL": 1537
     },
     "fastifyRouteCount": 832,
     "prismaModelCount": 186,
     "nextPageCount": 88,
-    "sharedTypeCount": 1715
+    "sharedTypeCount": 1716
   },
   "routes": [
     {

@@ -9,6 +9,7 @@ import {
   buildDailyBonusSummary,
   summarizeCcLedgerXoayForPaystub,
   CASH_TIP_CURRENCY_ID,
+  CASH_TIP_CURRENCY_IDS,
   FAL_RULE_VALUES,
   FAL_RULE_VALUES_SQL,
   FAL_TRACKING_KEY_SQL_CASES,
@@ -107,10 +108,11 @@ test('caps CC Xoay payroll income at 150% of the same-month Daily Bonus', () => 
   });
 });
 
-test('includes only Cash tips in CC income queries', () => {
+test('includes Cash tips (tip_currency_id 1 and 2) in CC income queries', () => {
   assert.equal(CASH_TIP_CURRENCY_ID, 2);
-  assert.equal(buildCashTipCurrencyPredicate(), 'st.tip_currency_id = 2');
-  assert.equal(buildCashTipCurrencyPredicate('tip'), 'tip.tip_currency_id = 2');
+  assert.deepEqual(CASH_TIP_CURRENCY_IDS, [1, 2]);
+  assert.equal(buildCashTipCurrencyPredicate(), 'st.tip_currency_id IN (1, 2)');
+  assert.equal(buildCashTipCurrencyPredicate('tip'), 'tip.tip_currency_id IN (1, 2)');
   assert.throws(() => buildCashTipCurrencyPredicate('st; DROP TABLE staff_tip'), /Invalid SQL table alias/);
 });
 

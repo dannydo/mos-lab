@@ -26,66 +26,28 @@ import { formatCompactVND } from '~/lib/format-utils';
 import CcLeaderboardCard from './components/CcLeaderboardCard';
 import { CcMobileShellHeader } from './components/CcMobileShellHeader';
 import { CcMobileWalletStrip } from './components/CcMobileWalletStrip';
+import { computeCcElapsedRatioPercent } from './components/CcPeriodComparison';
+import { aggregateConsultants, computeProjectedBonus } from './components/cc-xoay-tab/cc-xoay-utils';
 import { CcXoayMobileDetailSheet } from './components/cc-leaderboard/CcXoayMobileDetailSheet';
 import { useCcMobilePortrait } from './components/useCcMobilePortrait';
 import { IconButton, ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
 
-const CcXoayTab = dynamic(() => import('./components/CcXoayTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcThuongTab = dynamic(() => import('./components/CcThuongTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcGameTab = dynamic(() => import('./components/CcGameTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcTipTab = dynamic(() => import('./components/CcTipTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcDiamondTab = dynamic(() => import('./components/CcDiamondTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcThuNhapTab = dynamic(() => import('./components/CcThuNhapTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
+const renderTabSpin = () => (
+  <div className="p-8 text-center">
+    <Spin />
+  </div>
+);
+
+const CcXoayTab = dynamic(() => import('./components/CcXoayTab'), { ssr: false, loading: renderTabSpin });
+const CcThuongTab = dynamic(() => import('./components/CcThuongTab'), { ssr: false, loading: renderTabSpin });
+const CcGameTab = dynamic(() => import('./components/CcGameTab'), { ssr: false, loading: renderTabSpin });
+const CcTipTab = dynamic(() => import('./components/CcTipTab'), { ssr: false, loading: renderTabSpin });
+const CcDiamondTab = dynamic(() => import('./components/CcDiamondTab'), { ssr: false, loading: renderTabSpin });
+const CcThuNhapTab = dynamic(() => import('./components/CcThuNhapTab'), { ssr: false, loading: renderTabSpin });
 const CcThuongConfigModal = dynamic(() => import('./components/CcThuongConfigModal'), { ssr: false });
 const CbLiveTelemetryWidget = dynamic(() => import('../cb/components/CbLiveTelemetryWidget'), {
   ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
+  loading: renderTabSpin,
 });
 
 dayjs.extend(isoWeek);
@@ -377,35 +339,74 @@ export default function CcDashboardPage() {
       children:
         activeTab === 'xoay' ? (
           <div className={`flex flex-col cc-xoay-tab-stack ${responsiveTier === 'mobile' ? 'gap-2.5' : 'gap-4'}`}>
-            {showMobilePortrait && (
-              <CcMobileWalletStrip
-                testId="cc-xoay-mobile-summary"
-                ariaLabel="Tóm tắt thưởng CC Xoay"
-                items={[
-                  {
-                    key: 'checkins',
-                    label: 'Lượt phục vụ',
-                    value: (xoaySummary?.totalCheckins || 0).toLocaleString('vi-VN'),
-                    valueClassName: 'text-sky-600 dark:text-sky-400',
-                    subtext: `${leaderboardData.length} CC`,
-                  },
-                  {
-                    key: 'points',
-                    label: '∑ Điểm Xoay',
-                    value: (xoaySummary?.totalPoints || 0).toLocaleString('vi-VN'),
-                    valueClassName: 'text-emerald-600 dark:text-emerald-400',
-                    subtext: 'Điểm tích lũy',
-                  },
-                  {
-                    key: 'bonus',
-                    label: '∑ Thưởng Xoay',
-                    value: formatCompactVND(xoaySummary?.totalBonus || 0),
-                    valueClassName: 'text-amber-600 dark:text-amber-400',
-                    subtext: 'Theo level CC',
-                  },
-                ]}
-              />
-            )}
+            {showMobilePortrait &&
+              (() => {
+                const xoayElapsedPercent = computeCcElapsedRatioPercent(dateRange, viewMode);
+                const xoayIsPast = xoayElapsedPercent >= 100;
+                const xoayRatio = (xoayElapsedPercent || 100) / 100;
+                const projCheckins = Math.round((xoaySummary?.totalCheckins || 0) / (xoayRatio || 1));
+                const projPoints = Math.round((xoaySummary?.totalPoints || 0) / (xoayRatio || 1));
+                const projBonus = computeProjectedBonus(
+                  viewMode === 'month',
+                  aggregateConsultants(xoayData),
+                  xoayRatio,
+                  xoaySummary?.totalBonus
+                );
+                const cmp = xoaySummary?.comparison;
+
+                return (
+                  <CcMobileWalletStrip
+                    testId="cc-xoay-mobile-summary"
+                    ariaLabel="Tóm tắt thưởng CC Xoay"
+                    items={[
+                      {
+                        key: 'checkins',
+                        label: 'Lượt phục vụ',
+                        value: (xoaySummary?.totalCheckins || 0).toLocaleString('vi-VN'),
+                        valueClassName: 'text-sky-600 dark:text-sky-400',
+                        subtext: !xoayIsPast
+                          ? `🔮 ~${projCheckins.toLocaleString('vi-VN')} lượt`
+                          : `${leaderboardData.length} CC`,
+                        comparison: cmp
+                          ? {
+                              currentValue: xoaySummary?.totalCheckins || 0,
+                              previousValue: cmp.totalCheckins || 0,
+                              formatter: (v) => v.toLocaleString('vi-VN'),
+                            }
+                          : undefined,
+                      },
+                      {
+                        key: 'points',
+                        label: '∑ Điểm Xoay',
+                        value: (xoaySummary?.totalPoints || 0).toLocaleString('vi-VN'),
+                        valueClassName: 'text-emerald-600 dark:text-emerald-400',
+                        subtext: !xoayIsPast ? `🔮 ~${projPoints.toLocaleString('vi-VN')} pts` : 'Điểm tích lũy',
+                        comparison: cmp
+                          ? {
+                              currentValue: xoaySummary?.totalPoints || 0,
+                              previousValue: cmp.totalPoints || 0,
+                              formatter: (v) => v.toLocaleString('vi-VN'),
+                            }
+                          : undefined,
+                      },
+                      {
+                        key: 'bonus',
+                        label: '∑ Thưởng Xoay',
+                        value: formatCompactVND(xoaySummary?.totalBonus || 0),
+                        valueClassName: 'text-amber-600 dark:text-amber-400',
+                        subtext: !xoayIsPast ? `🔮 ~${formatCompactVND(projBonus)}` : 'Theo level CC',
+                        comparison: cmp
+                          ? {
+                              currentValue: xoaySummary?.totalBonus || 0,
+                              previousValue: cmp.totalBonus || 0,
+                              formatter: formatCompactVND,
+                            }
+                          : undefined,
+                      },
+                    ]}
+                  />
+                );
+              })()}
             <CcLeaderboardCard
               leaderboard={leaderboardData}
               loading={loading}

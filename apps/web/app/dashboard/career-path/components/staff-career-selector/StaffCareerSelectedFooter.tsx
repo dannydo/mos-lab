@@ -6,7 +6,13 @@ import { ArrowDownCircle, Sparkles } from 'lucide-react';
 import type { CareerRole, CareerStaffSummary } from '@mos-lab/shared';
 import { WingRoleLabel } from '../IslandGameIcon';
 import { StaffRoleBadge } from './StaffCareerRoleControls';
-import { getBananaBalance, getQaAuditsCount, getStaffComboPercent, getStaffTipPercent } from './staffCareerMetrics';
+import {
+  formatHiPercent,
+  getBananaBalance,
+  getQaAuditsCount,
+  getStaffComboPercent,
+  getStaffTipPercent,
+} from './staffCareerMetrics';
 
 interface StaffCareerSelectedFooterProps {
   selectedStaff: CareerStaffSummary;
@@ -58,7 +64,12 @@ export const StaffCareerSelectedFooter: React.FC<StaffCareerSelectedFooterProps>
       </span>
       <span className="text-slate-400">·</span>
       <span className="tabular-nums text-slate-600 dark:text-slate-300">
-        HI: <strong>{Math.round((selectedStaff.happinessIndex || 0.75) * 100)}%</strong>
+        HI:{' '}
+        <strong>
+          {formatHiPercent(selectedStaff.happinessIndex) !== null
+            ? `${formatHiPercent(selectedStaff.happinessIndex)}%`
+            : '—'}
+        </strong>
       </span>
       <span className="text-slate-400">·</span>
       <span className="tabular-nums text-slate-600 dark:text-slate-300">

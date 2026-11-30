@@ -18,6 +18,7 @@ import {
   CV_TIP_MAX_PAGE_SIZE,
   actualCheckinQueryParams,
   buildActualCheckinOrdersCte,
+  buildOrderCustomerTipSubquery,
   buildStaffTipSubquery,
   emptyCvTipSummary,
   getActiveCvIds,
@@ -77,7 +78,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           whereConditions.push('os.assigned_staff_id = ?');
           whereQueryParams.push(numId);
         } else {
-          whereConditions.push('tech_p.full_name LIKE ?');
+          whereConditions.push(`os.assigned_staff_id IN (${activeCvStr}) AND tech_p.full_name LIKE ?`);
           whereQueryParams.push(`%${consultantId}%`);
         }
       } else {
@@ -142,27 +143,30 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
         ${filteredOrdersCte}
         SELECT 
           o.id as orderId,
-          os.id as serviceId,
+          MIN(os.id) as serviceId,
           DATE_FORMAT(fo.checkinTime, '%Y-%m-%d %H:%i:%s') as checkinTime,
-          o.user_id as clientId,
-          COALESCE(client_p.full_name, '') as clientName,
-          COALESCE(csl.client_store_name, '') as store,
-          COALESCE(sl.service_name, s.service_key) as serviceName,
-          COALESCE(tech_p.full_name, '') as techName,
-          COALESCE(tech_p.avatar, '') as avatar,
-          COALESCE(st.customer_tip_100, 0) as totalCustomerTip,
-          COALESCE(st.tip_amount, 0) as cvTipAmount,
-          COALESCE(st.tip_percentage, 70) as cvTipPercentage
+          MAX(o.user_id) as clientId,
+          COALESCE(MAX(client_p.full_name), '') as clientName,
+          COALESCE(MAX(csl.client_store_name), '') as store,
+          COALESCE(
+            GROUP_CONCAT(DISTINCT COALESCE(sl.service_name, s.service_key) ORDER BY os.id ASC SEPARATOR ' + '),
+            ''
+          ) as serviceName,
+          COALESCE(MAX(tech_p.full_name), '') as techName,
+          COALESCE(MAX(tech_p.avatar), '') as avatar,
+          COALESCE(MAX(st.customer_tip_100), 0) as totalCustomerTip,
+          COALESCE(MAX(st.tip_amount), 0) as cvTipAmount,
+          COALESCE(MAX(st.tip_percentage), 70) as cvTipPercentage
         ${recordsFromSql}
         ${filteredWhereClause}
-        GROUP BY os.id, fo.checkinTime
-        ORDER BY fo.checkinTime DESC, os.id DESC
+        GROUP BY o.id, os.assigned_staff_id, fo.checkinTime
+        ORDER BY fo.checkinTime DESC, o.id DESC
         LIMIT ? OFFSET ?
       `;
 
       const countSql = `
         ${filteredOrdersCte}
-        SELECT COUNT(DISTINCT os.id) as total
+        SELECT COUNT(DISTINCT CONCAT(o.id, ':', os.assigned_staff_id)) as total
         ${recordsFromSql}
         ${filteredWhereClause}
       `;
@@ -173,17 +177,30 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           SELECT DISTINCT o.id AS orderId, fo.checkinTime, os.assigned_staff_id
           ${recordsFromSql}
           ${baseWhereClause}
-        ), order_tip_summary AS (
+        ), service_tip_summary AS (
           SELECT
             scoped.orderId,
-            MAX(CASE WHEN (CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN 1 ELSE 0 END) AS isTipped,
-            MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customerTip,
-            SUM(COALESCE(st.tip_amount, 0)) AS cvTipBonus
+            COALESCE(st.order_service_id, 0) AS svcId,
+            MAX(
+              CASE
+                WHEN st.tip_percentage > 0 THEN ROUND(st.tip_amount * 100 / st.tip_percentage)
+                ELSE COALESCE(st.tip_amount, 0)
+              END
+            ) AS svcCustomerTip,
+            SUM(COALESCE(st.tip_amount, 0)) AS svcCvTipBonus
           FROM scoped_orders scoped
           LEFT JOIN staff_tip st
             ON st.order_id = scoped.orderId
            AND ${summaryTipMatchSql}
-          GROUP BY scoped.orderId
+          GROUP BY scoped.orderId, COALESCE(st.order_service_id, 0)
+        ), order_tip_summary AS (
+          SELECT
+            orderId,
+            CASE WHEN SUM(svcCustomerTip) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN 1 ELSE 0 END AS isTipped,
+            SUM(svcCustomerTip) AS customerTip,
+            SUM(svcCvTipBonus) AS cvTipBonus
+          FROM service_tip_summary
+          GROUP BY orderId
         )
         SELECT
           COUNT(*) AS totalVisits,
@@ -225,9 +242,14 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
                 SELECT
                   history_o.user_id as clientId,
                   COUNT(DISTINCT history_o.id) as clientTotalVisits,
-                  COUNT(DISTINCT CASE WHEN history_tip.tip_amount > 0 AND (CASE WHEN history_tip.tip_percentage > 0 THEN history_tip.tip_amount / (history_tip.tip_percentage / 100) ELSE history_tip.tip_amount END) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN history_o.id END) as clientTippedVisits
+                  COUNT(DISTINCT CASE WHEN COALESCE(history_tip.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN history_o.id END) as clientTippedVisits
                 FROM \`order\` history_o
-                LEFT JOIN staff_tip history_tip ON history_tip.order_id = history_o.id
+                LEFT JOIN (
+                  ${buildOrderCustomerTipSubquery(
+                    'JOIN `order` ho_tip ON ho_tip.id = st_svc.order_id',
+                    `WHERE ho_tip.user_id IN (${clientIds.join(',')}) AND ho_tip.order_state = 'Completed'`
+                  )}
+                ) history_tip ON history_tip.order_id = history_o.id
                 WHERE history_o.user_id IN (${clientIds.join(',')})
                   AND history_o.order_state = 'Completed'
                 GROUP BY history_o.user_id

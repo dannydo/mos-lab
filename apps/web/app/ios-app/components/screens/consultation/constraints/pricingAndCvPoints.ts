@@ -91,7 +91,7 @@ export function getCvXoayLashPoints(materialIdOrCode?: string, countStr?: string
  * 4. Điểm Loại Ca Làm (OrderServiceType) chuẩn Báo cáo CV Xoay:
  * - Retain (Dặm): 0 pts
  * - Normal (Nối Mới): +7 pts
- * - Fix / Adjust (Sửa mi FAL): +15 pts
+ * - Fix / Adjust / Log đã duyệt ≤ 25p (FAL): +15 Chuối (trên 25p tính như ca Normal)
  */
 export function getCvXoayTypePoints(serviceType?: string, isAlwaysFullSet?: boolean): number {
   const st = String(serviceType || '').toLowerCase();

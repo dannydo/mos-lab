@@ -36,14 +36,14 @@ export const useCustomerInsights = (
           const balances = data.comboBalances || [];
           setComboBalances(balances);
 
-          // Find last completed service booking date for cycle calculation (excluding Fix, Log, Adjust warranty orders)
+          // Find last completed service booking date for cycle calculation (excluding FAL: Fix, Adjust, Log warranty orders)
           let lastCompletedDate: string | null = null;
           const completedBooking = (bookings as SafeAny[]).find((b: SafeAny) => {
             const isCompleted = b.orderState === 'ServiceCompleted' || b.orderState === 'Completed';
             if (!isCompleted) return false;
             if (b.isWarranty) return false;
             const sTypes: string[] = b.serviceTypes || [];
-            if (sTypes.length > 0 && sTypes.every((t) => ['Fix', 'Log', 'Adjust'].includes(t))) {
+            if (sTypes.length > 0 && sTypes.every((t) => ['Fix', 'Adjust', 'Log'].includes(t))) {
               return false;
             }
             return true;
@@ -99,7 +99,7 @@ export const useCustomerInsights = (
             const isCompleted = b.orderState === 'ServiceCompleted' || b.orderState === 'Completed';
             const isWarranty =
               b.isWarranty ||
-              (b.serviceTypes?.length > 0 && b.serviceTypes.every((t: string) => ['Fix', 'Log', 'Adjust'].includes(t)));
+              (b.serviceTypes?.length > 0 && b.serviceTypes.every((t: string) => ['Fix', 'Adjust', 'Log'].includes(t)));
             if (isCompleted && !isWarranty && b.services && b.services.length > 0) {
               lastSrvs = b.services;
               break;

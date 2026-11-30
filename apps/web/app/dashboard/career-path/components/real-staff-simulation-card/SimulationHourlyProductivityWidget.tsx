@@ -29,7 +29,7 @@ export const SimulationHourlyProductivityWidget: React.FC<SimulationHourlyProduc
   const fixPct = Number(((metrics.fixRate || 0) * 100).toFixed(1));
   const comboPct = Number(((metrics.selfComboRate || 0) * 100).toFixed(1));
   const isZeroFix = fixPct === 0;
-  const isCsatPassed = hiPercent >= 70;
+  const isCsatPassed = hiPercent !== null && hiPercent >= 70;
   const periodLabelText =
     status.period === 'last_month'
       ? 'Tháng trước'
@@ -216,7 +216,7 @@ export const SimulationHourlyProductivityWidget: React.FC<SimulationHourlyProduc
                   isCsatPassed ? 'text-emerald-700 dark:text-emerald-300' : 'text-amber-700 dark:text-amber-300'
                 }`}
               >
-                CSAT {hiPercent}%
+                CSAT {hiPercent !== null ? `${hiPercent}%` : '—'}
               </div>
               <div className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums">
                 LoCa Combo: <strong>{comboPct}%</strong> (Mục tiêu ≥ {minSelfComboPercent}%)

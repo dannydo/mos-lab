@@ -1,14 +1,6 @@
 import dayjs from 'dayjs';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import {
-  CcXoayRecord,
-  CcXoayReportResponse,
-  calculateFractionToday,
-  calculateWheelBonusCap,
-  removeVietnameseTones,
-} from '@mos-lab/shared';
-
-dayjs.extend(isoWeek);
+import { CcXoayRecord, CcXoayReportResponse, calculateWheelBonusCap, removeVietnameseTones } from '@mos-lab/shared';
+import { computeCcElapsedRatioPercent } from '../cc-period-utils';
 
 export type CcXoayComparisonMode = 'month' | 'week' | 'day';
 
@@ -78,21 +70,7 @@ export function computeCcXoayElapsedRatioPercent(
   dateRange?: [dayjs.Dayjs, dayjs.Dayjs],
   comparisonMode: CcXoayComparisonMode = 'month'
 ): number {
-  const now = dayjs();
-  const currentHour = now.hour();
-  const fractionToday = calculateFractionToday(currentHour);
-
-  const start = dateRange?.[0] ? dayjs(dateRange[0]) : dayjs().startOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-  const end = dateRange?.[1] ? dayjs(dateRange[1]) : dayjs().endOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-
-  if (now.isBefore(start, 'day')) return 0.1;
-  if (now.isAfter(end, 'day')) return 100;
-
-  const totalDays = end.diff(start, 'day') + 1;
-  const daysPassed = now.diff(start, 'day');
-  const elapsedDays = daysPassed + fractionToday;
-  const r = Math.min(1.0, Math.max(0.001, elapsedDays / totalDays));
-  return Math.round(r * 1000) / 10;
+  return computeCcElapsedRatioPercent(dateRange, comparisonMode);
 }
 
 export function aggregateConsultants(data: CcXoayRecord[]): ConsultantAggregate[] {
@@ -116,7 +94,9 @@ export function computeProjectedBonus(
   ratio: number,
   summaryTotalBonus?: number
 ): number {
-  if (!isMonthMode) return 0;
+  if (!isMonthMode) {
+    return Math.round((summaryTotalBonus || 0) / (ratio || 1));
+  }
   if (consultantAggregates.length > 0) {
     return consultantAggregates.reduce(
       (acc, r) => acc + calculateProjectedCcXoay(r.checkins, r.bonus, ratio, r.dailyBonus),

@@ -1,5 +1,6 @@
-import dayjs, { Dayjs } from 'dayjs';
-import { CcLeaderboardEntry, calculateFractionToday, calculateWheelBonusCap } from '@mos-lab/shared';
+import { Dayjs } from 'dayjs';
+import { CcLeaderboardEntry, calculateWheelBonusCap } from '@mos-lab/shared';
+import { computeCcElapsedRatioPercent } from '../cc-period-utils';
 
 export const fmtVnd = (v: number) => Math.round(v).toLocaleString('vi-VN');
 
@@ -39,21 +40,7 @@ export function computeElapsedRatioPercent(
   dateRange?: [Dayjs, Dayjs],
   comparisonMode: 'month' | 'week' | 'day' = 'month'
 ): number {
-  const now = dayjs();
-  const currentHour = now.hour();
-  const fractionToday = calculateFractionToday(currentHour);
-
-  const start = dateRange?.[0] ? dayjs(dateRange[0]) : dayjs().startOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-  const end = dateRange?.[1] ? dayjs(dateRange[1]) : dayjs().endOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-
-  if (now.isBefore(start, 'day')) return 0.1;
-  if (now.isAfter(end, 'day')) return 100;
-
-  const totalDays = end.diff(start, 'day') + 1;
-  const daysPassed = now.diff(start, 'day');
-  const elapsedDays = daysPassed + fractionToday;
-  const r = Math.min(1.0, Math.max(0.001, elapsedDays / totalDays));
-  return Math.round(r * 1000) / 10;
+  return computeCcElapsedRatioPercent(dateRange, comparisonMode);
 }
 
 export function computeMaxBarValue(leaderboard: CcLeaderboardEntry[]): number {

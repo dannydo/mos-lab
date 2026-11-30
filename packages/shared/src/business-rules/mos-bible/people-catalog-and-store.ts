@@ -152,7 +152,7 @@ export const MOS_BIBLE_PEOPLE_CATALOG_AND_STORE_COMMANDMENTS: readonly MosBibleC
       'Không nhầm lẫn giữa Kiểu/Dòng mi (Classic, Volume, Ivylight...), Loại thao tác (Nối mới, Dặm, Tháo) và Nhóm danh mục sản phẩm dịch vụ.',
     commandments: [
       'Tầng 1 - Dòng Mi / Dáng Mi (lashStyle): Quy định kỹ thuật và phong cách sợi mi (Classic, Mink, Volume 3D-5D, Ultralight, Hyperlight, Flawless, Ivylight 3L-5L, Under Mink...). Định nghĩa chuẩn tại @mos-lab/shared LASH_STYLES.',
-      'Tầng 2 - Loại Dịch Vụ (serviceType): Quy định tính chất thao tác gồm Normal (Nối mi mới), Retain (Dặm mi), Fix (Bảo hành sửa lỗi), Adjust (Chỉnh sửa kỹ thuật) và Removal (Tháo mi).',
+      'Tầng 2 - Loại Dịch Vụ (serviceType): Quy định tính chất thao tác gồm Normal (Nối mi mới), Retain (Dặm mi), Fix (Bảo hành lỗi kỹ thuật CV), Adjust (Chỉnh sửa do lỗi tư vấn CC), Log (Khách đổi ý cần duyệt giải trình) và Removal (Tháo mi).',
       'Tầng 3 - Nhóm Dịch Vụ (serviceGroup): Quy định ngành hàng vận hành gồm LashesTop (Mi trên), LashesUnder (Mi dưới), Lashes, Sauna, Hair và Khác.',
       'Khi phân tích dịch vụ, LashBenchmarkService tách riêng { lashStyle, lashCount } từ mã và tên dịch vụ; không dùng chuỗi tự do để so khớp.',
       'Giá gợi ý của gói Combo tính theo số lượt mua nhân giá bán lẻ niêm yết của dịch vụ gốc; các lượt tặng (bonusNormalCount, bonusRetainCount) có giá quy ước 0đ.',

@@ -11,6 +11,7 @@ import {
   TIP_SYSTEM_CONFIG,
 } from '@mos-lab/shared';
 import { buildComboLiveAtBookingSql } from '../../customers/services/combo-recognition.service.js';
+import { buildOrderCustomerTipSubquery } from './cv-tip-routes/cv-tip.helpers.js';
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -101,6 +102,10 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
     const comboLiveSql = buildComboLiveAtBookingSql('o');
     const filteredOrdersWithLiveCte = buildActualCheckinOrdersWithLiveCte(comboLiveSql);
     const dateQueryParams = actualCheckinQueryParams(dateFrom, dateTo);
+    const csOrderTipSubquery = buildOrderCustomerTipSubquery(
+      'JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id',
+      'WHERE st_svc.tip_amount > 0'
+    );
 
     let storeFilterClause = '';
     const storeQueryParams: string[] = [];
@@ -114,27 +119,21 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
       ${filteredOrdersWithLiveCte}
       SELECT
         COUNT(DISTINCT owl.orderId) AS totalVisits,
-        COUNT(DISTINCT CASE WHEN COALESCE(st.customer_tip, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS totalTippedVisits,
-        COALESCE(SUM(st.customer_tip), 0) AS totalCustomerTip,
+        COUNT(DISTINCT CASE WHEN COALESCE(st.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS totalTippedVisits,
+        COALESCE(SUM(st.customer_tip_100), 0) AS totalCustomerTip,
 
         COUNT(DISTINCT CASE WHEN owl.is_combo_live = 1 THEN owl.orderId END) AS locaVisits,
-        COUNT(DISTINCT CASE WHEN owl.is_combo_live = 1 AND COALESCE(st.customer_tip, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS locaTippedVisits,
-        COALESCE(SUM(CASE WHEN owl.is_combo_live = 1 THEN st.customer_tip ELSE 0 END), 0) AS locaCustomerTip,
+        COUNT(DISTINCT CASE WHEN owl.is_combo_live = 1 AND COALESCE(st.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS locaTippedVisits,
+        COALESCE(SUM(CASE WHEN owl.is_combo_live = 1 THEN st.customer_tip_100 ELSE 0 END), 0) AS locaCustomerTip,
 
         COUNT(DISTINCT CASE WHEN owl.is_combo_live = 0 THEN owl.orderId END) AS singleVisits,
-        COUNT(DISTINCT CASE WHEN owl.is_combo_live = 0 AND COALESCE(st.customer_tip, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS singleTippedVisits,
-        COALESCE(SUM(CASE WHEN owl.is_combo_live = 0 THEN st.customer_tip ELSE 0 END), 0) AS singleCustomerTip
+        COUNT(DISTINCT CASE WHEN owl.is_combo_live = 0 AND COALESCE(st.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS singleTippedVisits,
+        COALESCE(SUM(CASE WHEN owl.is_combo_live = 0 THEN st.customer_tip_100 ELSE 0 END), 0) AS singleCustomerTip
       FROM orders_with_live owl
       LEFT JOIN client_store_language csl ON owl.client_store_id = csl.client_store_id AND csl.language_id = 1
       LEFT JOIN client_store cs ON cs.id = owl.client_store_id
       LEFT JOIN (
-        SELECT
-          st.order_id,
-          MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customer_tip
-        FROM staff_tip st
-        JOIN filtered_orders tip_orders ON tip_orders.orderId = st.order_id
-        WHERE st.tip_amount > 0
-        GROUP BY st.order_id
+        ${csOrderTipSubquery}
       ) st ON st.order_id = owl.orderId
       WHERE 1 = 1
         ${storeFilterClause}
@@ -147,25 +146,19 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
         COALESCE(cs.client_store_key, 'DT') AS storeKey,
         COALESCE(csl.client_store_name, 'Đề Thám') AS storeName,
         COUNT(DISTINCT owl.orderId) AS totalVisits,
-        COUNT(DISTINCT CASE WHEN COALESCE(st.customer_tip, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS totalTippedVisits,
-        COALESCE(SUM(st.customer_tip), 0) AS totalCustomerTip,
+        COUNT(DISTINCT CASE WHEN COALESCE(st.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN owl.orderId END) AS totalTippedVisits,
+        COALESCE(SUM(st.customer_tip_100), 0) AS totalCustomerTip,
 
         COUNT(DISTINCT CASE WHEN owl.is_combo_live = 1 THEN owl.orderId END) AS locaVisits,
-        COALESCE(SUM(CASE WHEN owl.is_combo_live = 1 THEN st.customer_tip ELSE 0 END), 0) AS locaCustomerTip,
+        COALESCE(SUM(CASE WHEN owl.is_combo_live = 1 THEN st.customer_tip_100 ELSE 0 END), 0) AS locaCustomerTip,
 
         COUNT(DISTINCT CASE WHEN owl.is_combo_live = 0 THEN owl.orderId END) AS singleVisits,
-        COALESCE(SUM(CASE WHEN owl.is_combo_live = 0 THEN st.customer_tip ELSE 0 END), 0) AS singleCustomerTip
+        COALESCE(SUM(CASE WHEN owl.is_combo_live = 0 THEN st.customer_tip_100 ELSE 0 END), 0) AS singleCustomerTip
       FROM orders_with_live owl
       LEFT JOIN client_store_language csl ON owl.client_store_id = csl.client_store_id AND csl.language_id = 1
       LEFT JOIN client_store cs ON cs.id = owl.client_store_id
       LEFT JOIN (
-        SELECT
-          st.order_id,
-          MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customer_tip
-        FROM staff_tip st
-        JOIN filtered_orders tip_orders ON tip_orders.orderId = st.order_id
-        WHERE st.tip_amount > 0
-        GROUP BY st.order_id
+        ${csOrderTipSubquery}
       ) st ON st.order_id = owl.orderId
       WHERE 1 = 1
         ${storeFilterClause}
@@ -184,11 +177,11 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
     }
 
     if (tipFilter === 'TIPPED') {
-      recordFilterClause += ` AND COALESCE(st.customer_tip, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT}`;
+      recordFilterClause += ` AND COALESCE(st.customer_tip_100, 0) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT}`;
     } else if (tipFilter === 'SMALL_CHANGE') {
-      recordFilterClause += ` AND COALESCE(st.customer_tip, 0) > 0 AND COALESCE(st.customer_tip, 0) < ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT}`;
+      recordFilterClause += ` AND COALESCE(st.customer_tip_100, 0) > 0 AND COALESCE(st.customer_tip_100, 0) < ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT}`;
     } else if (tipFilter === 'NO_TIP') {
-      recordFilterClause += ' AND COALESCE(st.customer_tip, 0) = 0';
+      recordFilterClause += ' AND COALESCE(st.customer_tip_100, 0) = 0';
     }
 
     if (search) {
@@ -214,13 +207,7 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
       LEFT JOIN client_store cs ON cs.id = owl.client_store_id
       LEFT JOIN \`user_profile\` up ON up.user_id = owl.user_id
       LEFT JOIN (
-        SELECT
-          st.order_id,
-          MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customer_tip
-        FROM staff_tip st
-        JOIN filtered_orders tip_orders ON tip_orders.orderId = st.order_id
-        WHERE st.tip_amount > 0
-        GROUP BY st.order_id
+        ${csOrderTipSubquery}
       ) st ON st.order_id = owl.orderId
       WHERE 1 = 1
         ${storeFilterClause}
@@ -238,7 +225,7 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
         COALESCE(csl.client_store_name, 'Đề Thám') AS storeName,
         COALESCE(cs.client_store_key, 'DT') AS storeKey,
         owl.is_combo_live AS isLoCa,
-        COALESCE(st.customer_tip, 0) AS totalCustomerTip,
+        COALESCE(st.customer_tip_100, 0) AS totalCustomerTip,
         staff_info.tech_name AS technicianName,
         staff_info.cc_name AS ccName
       FROM orders_with_live owl
@@ -246,13 +233,7 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
       LEFT JOIN client_store cs ON cs.id = owl.client_store_id
       LEFT JOIN \`user_profile\` up ON up.user_id = owl.user_id
       LEFT JOIN (
-        SELECT
-          st.order_id,
-          MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customer_tip
-        FROM staff_tip st
-        JOIN filtered_orders tip_orders ON tip_orders.orderId = st.order_id
-        WHERE st.tip_amount > 0
-        GROUP BY st.order_id
+        ${csOrderTipSubquery}
       ) st ON st.order_id = owl.orderId
       LEFT JOIN (
         SELECT

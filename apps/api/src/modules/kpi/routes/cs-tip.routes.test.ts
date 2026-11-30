@@ -23,6 +23,7 @@ test('registerCsTipRoutes registers GET /kpi/cs-tip route correctly', async () =
 
 test('CS Tip 3% bonus calculation and response formatting', async () => {
   let routeHandler: (request: SafeAny, reply: SafeAny) => Promise<SafeAny> = async () => {};
+  const capturedSql: string[] = [];
 
   const mockFastify = {
     get: (_path: string, _opts: SafeAny, handler: SafeAny) => {
@@ -31,6 +32,7 @@ test('CS Tip 3% bonus calculation and response formatting', async () => {
     prisma: {
       legacy: {
         $queryRawUnsafe: async (sql: string) => {
+          capturedSql.push(sql);
           if (sql.includes('GROUP BY cs.client_store_key')) {
             // Store breakdown query
             return [
@@ -149,4 +151,10 @@ test('CS Tip 3% bonus calculation and response formatting', async () => {
   assert.equal(sentPayload.records[0].customerType, 'LoCa');
   assert.equal(sentPayload.records[0].totalCustomerTip, 100000);
   assert.equal(sentPayload.records[0].csTipBonus, 3000); // 3% of 100,000 = 3,000
+
+  assert.equal(capturedSql.length, 4);
+  for (const sql of capturedSql) {
+    assert.match(sql, /GROUP BY st_svc\.order_id, COALESCE\(st_svc\.order_service_id, 0\)/);
+    assert.match(sql, /SUM\(svc\.svc_customer_tip\) AS customer_tip_100/);
+  }
 });

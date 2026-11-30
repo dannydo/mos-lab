@@ -1,12 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Card, Col, Row, Tooltip } from 'antd';
+import { Card, Col, Row } from 'antd';
 import { DollarSign, Gift } from 'lucide-react';
 import type { CcTipLeaderboardResponse } from '@mos-lab/shared';
 import { AppIcon } from '~/components/ui';
 import { formatCompactVND } from '~/lib/format-utils';
-import CcPeriodComparison from '../CcPeriodComparison';
+import CcPeriodComparison, { CcForecastSubtext } from '../CcPeriodComparison';
 
 interface CcTipSummaryCardsProps {
   summary: CcTipLeaderboardResponse['summary'];
@@ -18,64 +18,16 @@ interface CcTipSummaryCardsProps {
   elapsedRatioPercent: number;
 }
 
-interface CcTipForecastSubtextProps {
-  projectedValue: number;
-  isDayMode: boolean;
-  isPastPeriod: boolean;
-  periodNoun: string;
-  elapsedRatioPercent: number;
-}
-
-function CcTipForecastSubtext({
-  projectedValue,
-  isDayMode,
-  isPastPeriod,
-  periodNoun,
-  elapsedRatioPercent,
-}: CcTipForecastSubtextProps) {
-  if (isDayMode || !projectedValue) return null;
-
-  if (isPastPeriod) {
-    return (
-      <Tooltip title={`Dữ liệu ${periodNoun} đã chốt (100% thời gian)`}>
-        <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-2 flex items-center justify-between border-t border-slate-700/20 pt-1.5 cursor-help opacity-70">
-          <span>Thực tế chốt {periodNoun}:</span>
-          <span className="tabular-nums font-medium text-slate-600 dark:text-slate-400 whitespace-nowrap">
-            {formatCompactVND(projectedValue)}
-          </span>
-        </div>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <Tooltip
-      title={`Đã trôi qua ${elapsedRatioPercent.toFixed(1)}% thời gian ${periodNoun} (Ca 09:00 - 21:00 + 2h buffer checkout)`}
-    >
-      <div className="text-xs font-medium text-slate-500 dark:text-slate-400 mt-2 flex items-center justify-between border-t border-slate-700/30 pt-1.5 cursor-help">
-        <span className="shrink-0 flex items-center gap-1 text-slate-500 dark:text-slate-400">
-          <span role="img" aria-label={`Dự kiến cuối ${periodNoun}`} className="text-sm leading-none">
-            🔮
-          </span>
-          <span>Dự kiến:</span>
-        </span>
-        <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-          ~{formatCompactVND(projectedValue)}
-        </span>
-      </div>
-    </Tooltip>
-  );
-}
-
 export function CcTipSummaryCards({
   summary,
   projectedTotalCcTipBonus,
   projectedTotalCustomerTip,
-  isDayMode,
   isPastPeriod,
   periodNoun,
   elapsedRatioPercent,
 }: CcTipSummaryCardsProps) {
+  const hasComparison = Boolean(summary.comparison);
+
   return (
     <Row gutter={[16, 16]} className="cc-tip-summary-row">
       <Col xs={24} sm={12}>
@@ -104,9 +56,9 @@ export function CcTipSummaryCards({
                 formatter={formatCompactVND}
               />
             </div>
-            <CcTipForecastSubtext
+            <CcForecastSubtext
               projectedValue={projectedTotalCcTipBonus}
-              isDayMode={isDayMode}
+              hasComparison={hasComparison}
               isPastPeriod={isPastPeriod}
               periodNoun={periodNoun}
               elapsedRatioPercent={elapsedRatioPercent}
@@ -139,9 +91,9 @@ export function CcTipSummaryCards({
                 formatter={formatCompactVND}
               />
             </div>
-            <CcTipForecastSubtext
+            <CcForecastSubtext
               projectedValue={projectedTotalCustomerTip}
-              isDayMode={isDayMode}
+              hasComparison={hasComparison}
               isPastPeriod={isPastPeriod}
               periodNoun={periodNoun}
               elapsedRatioPercent={elapsedRatioPercent}

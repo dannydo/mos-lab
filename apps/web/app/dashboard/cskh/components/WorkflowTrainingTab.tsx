@@ -54,10 +54,10 @@ flowchart TD
     CheckAllSubtasks -->|Đã hoàn tất| MasterResolve[7. CSKH Gọi Lại Chốt Với Khách\\nĐóng Master Ticket]
     MasterResolve --> MidnightCron[8. CRONJOB NỬA ĐÊM 02:00 AM ICT\\nOrderRegenerationService.php Quét Đơn POS]
     MidnightCron --> FALCalc{Tự Động Tính\\nFAL Rules?}
-    FALCalc -->|Dịch vụ FIX <=25p| PunishCV[Trừ Thưởng CV Cũ + Cộng Banana CV Mới]
-    FALCalc -->|Dịch vụ ADJUST| PunishCC[Trừ Thưởng CC Cũ + Không Trừ CV]
-    FALCalc -->|Dịch vụ LOG| AwardLog[Cộng Banana CV Tháo Mi + Không Trừ Cũ]
-    FALCalc -->|Dịch vụ REPLACE| PunishCVReplace[Trừ Thưởng CV Cũ]
+    FALCalc -->|FIX: Lỗi kỹ thuật CV| PunishCV[Thu hồi CV gốc · Ca mới <=25p +15 Chuối tua đầu / >25p Normal]
+    FALCalc -->|ADJUST: Lỗi tư vấn CC| PunishCC[Thu hồi CC gốc · Giữ CV gốc · Ca mới <=25p +15 Chuối CV / +5 CC]
+    FALCalc -->|LOG: Khách đổi ý| AwardLog[Giữ nguyên ca gốc · Chờ Admin/QL duyệt giải trình mới tính thưởng]
+    FALCalc -->|REPLACE: Nối mới 100%| PunishCVReplace[Thu hồi CV gốc · CV mới hưởng thưởng Full bộ mới]
 `;
 
 export default function WorkflowTrainingTab() {
@@ -173,28 +173,30 @@ export default function WorkflowTrainingTab() {
     {
       key: '1',
       icon: '🛠️',
-      type: 'FIX (Sửa Mi)',
-      desc: 'Sửa lỗi cộm, cay, dính keo rải rác',
-      banana: 'Có Banana khi <= 25p ( >25p: Không có Banana, chỉ tính lương giờ)',
-      punish: 'Phạt thu hồi thưởng CV ca cũ',
+      type: 'FIX (Lỗi Kỹ Thuật CV)',
+      desc: 'Bảo hành sửa mi do lỗi kỹ thuật (cộm, cay, dính keo, rụng sớm)',
+      banana:
+        '≤ 25p: CV +15 Chuối, CC +5 Chuối (tua đầu). > 25p: chạy như ca Normal ở tua cuối (không cộng chồng Chuối FAL).',
+      punish: 'Thu hồi 100% điểm/thưởng CV ca gốc (CC ca gốc giữ nguyên)',
       color: 'volcano',
     },
     {
       key: '2',
       icon: '📐',
-      type: 'ADJUST (Chỉnh Dáng)',
-      desc: 'Thay đổi độ cong, chiều dài hoặc dáng mi theo ý khách',
-      banana: 'Có Banana khi <= 25p ( >25p: Không có Banana, chỉ tính lương giờ)',
-      punish: 'Phạt thu hồi thưởng CC tư vấn cũ (KHÔNG phạt CV)',
+      type: 'ADJUST (Lỗi Tư Vấn CC)',
+      desc: 'Chỉnh độ cong, độ dài hoặc dáng mi do CC ca gốc tư vấn chưa chuẩn',
+      banana: '≤ 25p: CV +15 Chuối, CC +5 Chuối (tua đầu). > 25p: chạy như ca Normal ở tua cuối.',
+      punish: 'Thu hồi 100% điểm/thưởng CC ca gốc (CV ca gốc giữ nguyên)',
       color: 'orange',
     },
     {
       key: '3',
       icon: '📋',
-      type: 'LOG (Tháo Mi / Kiểm Tra)',
-      desc: 'Tháo mi cũ hỏng, kiểm tra mắt hoặc tư vấn kỹ thuật',
-      banana: 'Luôn có Banana (bất kể thời lượng ngắn/dài)',
-      punish: 'Không phạt bất kỳ ai (0đ phạt)',
+      type: 'LOG (Khách Đổi Ý)',
+      desc: 'Khách đổi ý (tháo mi, kiểm tra, chỉnh theo ý mới) — không phải lỗi CV/CC',
+      banana:
+        'Chờ Admin/Manager/CHO duyệt giải trình: duyệt xong ≤ 25p (+15 Chuối CV / +5 Chuối CC, tua đầu), > 25p (Normal, tua cuối). Chưa duyệt = 0đ/0 điểm.',
+      punish: 'Không phạt ca gốc (CV & CC giữ nguyên 100%)',
       color: 'blue',
     },
     {
@@ -203,7 +205,7 @@ export default function WorkflowTrainingTab() {
       type: 'REPLACE (Nối Mới 100%)',
       desc: 'Tháo toàn bộ mi cũ và nối lại bộ mi mới hoàn toàn 0đ',
       banana: 'Tính thưởng Full theo bộ mi mới',
-      punish: 'Phạt thu hồi thưởng CV ca cũ',
+      punish: 'Thu hồi 100% điểm/thưởng CV ca gốc theo quy tắc kỹ thuật',
       color: 'red',
     },
   ];
@@ -386,12 +388,13 @@ export default function WorkflowTrainingTab() {
                 💅 Chuyên Viên (CV Mới &amp; CV Cũ):
               </span>
               <div>
-                • <strong>CV Mới làm FIX / ADJUST &gt; 25p</strong>: KHÔNG được cộng điểm Banana thưởng khắc phục nhanh
-                (coi như ca xử lý bình thường). Vẫn được tính Lương Giờ làm việc.
+                • <strong>CV Mới làm FIX / ADJUST &gt; 25p</strong>: Xử lý như ca <strong>Normal ở tua cuối</strong>{' '}
+                (không cộng chồng 15 Chuối FAL). Ca <strong>LOG</strong> chờ Admin/Manager/CHO duyệt giải trình mới chốt
+                thưởng (chưa duyệt = 0đ/0 điểm).
               </div>
               <div>
-                • <strong>CV Mới làm REPLACE</strong>: Tháo làm lại bộ mới 100% $\rightarrow$ Được tính tiền thưởng full
-                theo bộ mi mới.
+                • <strong>CV Mới làm REPLACE</strong>: Tháo làm lại bộ mới 100% → Được tính tiền thưởng full theo bộ mi
+                mới.
               </div>
               <div>
                 • <strong>CV Cũ ca lỗi (FIX / REPLACE)</strong>: Vẫn BỊ PHẠT thu hồi tiền thưởng ca cũ{' '}

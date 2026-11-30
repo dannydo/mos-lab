@@ -233,7 +233,7 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
 
         const bServiceTypes = serviceTypesByOrderId.get(Number(b.id)) || [];
         const isWarranty =
-          bServiceTypes.length > 0 && bServiceTypes.every((st) => ['Fix', 'Log', 'Adjust'].includes(st));
+          bServiceTypes.length > 0 && bServiceTypes.every((st) => ['Fix', 'Adjust', 'Log'].includes(st));
         const isDone = b.orderState === 'Completed' || b.orderState === 'ServiceCompleted';
         const ccNoteEntry = isDone ? ccNoteByOrderId.get(Number(b.id)) : undefined;
 

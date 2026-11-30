@@ -286,6 +286,36 @@ export function computeHourlyProductivity(input: {
   };
 }
 
+/**
+ * Tổng hợp tiền tip 100% của khách theo từng đơn (hỗ trợ đơn nhiều dịch vụ):
+ * tính MAX theo (order_id, order_service_id) trước rồi SUM theo order_id.
+ */
+export function buildOrderCustomerTipSummarySql(periodStartSql: string, periodEndSql: string): string {
+  return `
+            SELECT
+              svc.order_id,
+              SUM(svc.svc_customer_tip) AS customer_tip
+            FROM (
+              SELECT
+                st_svc.order_id,
+                COALESCE(st_svc.order_service_id, 0) AS svc_id,
+                MAX(
+                  CASE
+                    WHEN st_svc.tip_percentage > 0 THEN ROUND(st_svc.tip_amount * 100 / st_svc.tip_percentage)
+                    ELSE st_svc.tip_amount
+                  END
+                ) AS svc_customer_tip
+              FROM staff_tip st_svc
+              JOIN \`order\` o_tip ON o_tip.id = st_svc.order_id
+              WHERE o_tip.order_state = 'Completed'
+                AND o_tip.booking_date_start >= ${periodStartSql}
+                AND o_tip.booking_date_start < ${periodEndSql}
+              GROUP BY st_svc.order_id, COALESCE(st_svc.order_service_id, 0)
+            ) svc
+            GROUP BY svc.order_id
+          `;
+}
+
 export function buildShopTipStatsSql(periodStartSql: string, periodEndSql: string): string {
   return `
           SELECT 
@@ -295,15 +325,7 @@ export function buildShopTipStatsSql(periodStartSql: string, periodEndSql: strin
             COALESCE(SUM(tip_summary.customer_tip), 0) as branch_total_tip
           FROM \`order\` o
           LEFT JOIN (
-            SELECT 
-              st.order_id,
-              MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) as customer_tip
-            FROM staff_tip st
-            JOIN \`order\` o_tip ON o_tip.id = st.order_id
-            WHERE o_tip.order_state = 'Completed'
-              AND o_tip.booking_date_start >= ${periodStartSql}
-              AND o_tip.booking_date_start < ${periodEndSql}
-            GROUP BY st.order_id
+            ${buildOrderCustomerTipSummarySql(periodStartSql, periodEndSql)}
           ) tip_summary ON tip_summary.order_id = o.id
           WHERE o.order_state = 'Completed'
             AND o.booking_date_start >= ${periodStartSql}

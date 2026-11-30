@@ -25,27 +25,30 @@ export const TECHNICAL_ISSUE_TAG_LABELS: Record<string, string> = {
 };
 
 export const WARRANTY_TYPE_SUMMARY_LABELS: Record<string, string> = {
-  LOG_FREE: '📋 Log (Tháo mi / Kiểm tra mi 0đ)',
-  FIX_25M_FREE: '🛠️ Fix (Sửa mi <=25p 0đ)',
-  ADJUST_FREE: '📐 Adjust (Chỉnh dáng 0đ - Phạt CC)',
-  REPLACE_FULL_FREE: '🔄 Replace (Nối mới 100% 0đ)',
+  LOG_FREE: '📋 Log (Khách đổi ý · 0đ — chờ duyệt giải trình)',
+  FIX_25M_FREE: '🛠️ Fix (Lỗi kỹ thuật CV · 0đ)',
+  ADJUST_FREE: '📐 Adjust (Lỗi tư vấn CC · 0đ — thu hồi CC gốc)',
+  REPLACE_FULL_FREE: '🔄 Replace (Nối lại bộ mới 100% · 0đ)',
 };
 
 export const WARRANTY_TYPE_SELECT_OPTIONS = [
   {
-    label: '🛠️ FIX (Sửa mi <= 25p 0đ) — Phạt CV cũ, CV mới có Banana <=25p',
+    label:
+      '🛠️ FIX (Lỗi kỹ thuật CV · 0đ) — Thu hồi CV gốc; ca mới ≤25p (+15 Chuối CV / +5 CC, tua đầu), >25p (Normal, tua cuối)',
     value: 'FIX_25M_FREE',
   },
   {
-    label: '📐 ADJUST (Chỉnh dáng 0đ) — Phạt CC cũ, KHÔNG phạt CV',
+    label:
+      '📐 ADJUST (Lỗi tư vấn CC · 0đ) — Thu hồi CC gốc (giữ CV gốc); ca mới ≤25p (+15 Chuối CV / +5 CC, tua đầu), >25p (Normal)',
     value: 'ADJUST_FREE',
   },
   {
-    label: '📋 LOG (Tháo mi / Kiểm tra mi 0đ) — CV mới có Banana, KHÔNG phạt ca cũ',
+    label:
+      '📋 LOG (Khách đổi ý · 0đ) — Giữ nguyên ca gốc; ca mới chờ Admin/Manager/CHO duyệt giải trình mới tính thưởng',
     value: 'LOG_FREE',
   },
   {
-    label: '🔄 REPLACE (Nối lại bộ mới 100% 0đ) — Phạt CV cũ',
+    label: '🔄 REPLACE (Nối lại bộ mới 100% · 0đ) — Thu hồi CV gốc; CV mới hưởng thưởng Full bộ mới',
     value: 'REPLACE_FULL_FREE',
   },
 ];

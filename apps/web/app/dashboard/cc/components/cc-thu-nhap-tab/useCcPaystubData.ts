@@ -17,6 +17,7 @@ import {
   filterCcPaystubData,
   getComparisonPeriod,
 } from './cc-thu-nhap-utils';
+import { getCcPeriodNoun } from '../cc-period-utils';
 
 interface UseCcPaystubDataParams {
   dateRange?: [dayjs.Dayjs, dayjs.Dayjs];
@@ -55,7 +56,7 @@ export function useCcPaystubData({ dateRange, selectedStore, comparisonMode }: U
 
   const isDayMode = comparisonMode === 'day';
   const isMonthMode = comparisonMode === 'month';
-  const periodNoun = comparisonMode === 'week' ? 'tuần' : 'tháng';
+  const periodNoun = getCcPeriodNoun(comparisonMode);
 
   const elapsedRatioPercent = useMemo(
     () => computeCcIncomeElapsedRatioPercent(dateRange, comparisonMode),

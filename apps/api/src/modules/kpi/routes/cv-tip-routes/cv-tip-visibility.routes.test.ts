@@ -93,7 +93,7 @@ test('GET /kpi/cv-tip/records redacts clientTippedVisits/clientTotalVisits and e
       queriedCustomerHistory = true;
       return [{ clientId: 33732, clientTotalVisits: 5, clientTippedVisits: 3 }];
     }
-    if (sql.includes('COUNT(DISTINCT os.id)')) {
+    if (sql.includes('COUNT(DISTINCT CONCAT(o.id')) {
       return [{ total: 1 }];
     }
     return [
@@ -145,4 +145,40 @@ test('GET /kpi/cv-tip/records redacts clientTippedVisits/clientTotalVisits and e
   assert.equal(queriedCustomerHistory, true);
   assert.equal(fmReply.body.data[0].clientTippedVisits, 3);
   assert.equal(fmReply.body.data[0].clientTotalVisits, 5);
+});
+
+test('GET /kpi/cv-tip/records deduplicates multi-service orders per visit and guards name filters by activeCvStr', async (t) => {
+  t.mock.method(CvlTrainingMentorshipService, 'getActivePairsForRange', async () => []);
+  t.mock.method(CvlTrainingMentorshipService, 'reconcileTrainingCvlStaffTips', async () => {});
+
+  const capturedSql: string[] = [];
+  const routes = registerRouteHarness((sql) => {
+    capturedSql.push(sql);
+    if (sql.includes('COUNT(DISTINCT CONCAT(o.id')) {
+      return [{ total: 1 }];
+    }
+    return [];
+  });
+
+  const handler = routes.get('/kpi/cv-tip/records');
+  assert.ok(handler, 'expected /kpi/cv-tip/records handler');
+
+  const reply = createMockReply();
+  await handler(
+    {
+      user: { id: 1, role: 'admin' },
+      query: { dateFrom: '2026-11-01', dateTo: '2026-11-30', consultantId: 'Cẩm Tiên', includeSummary: 'false' },
+    },
+    reply
+  );
+
+  assert.equal(reply.statusCode, 200);
+  const rawQuery = capturedSql.find((s) => s.includes('ORDER BY fo.checkinTime DESC'));
+  const countQuery = capturedSql.find((s) => s.includes('COUNT(DISTINCT CONCAT(o.id'));
+  assert.ok(rawQuery, 'expected records query');
+  assert.ok(countQuery, 'expected deduplicated count query');
+  assert.match(rawQuery, /GROUP BY o\.id, os\.assigned_staff_id, fo\.checkinTime/);
+  assert.match(rawQuery, /GROUP_CONCAT\(DISTINCT COALESCE\(sl\.service_name, s\.service_key\)/);
+  assert.match(rawQuery, /os\.assigned_staff_id IN \([^)]+\) AND tech_p\.full_name LIKE \?/);
+  assert.match(countQuery, /COUNT\(DISTINCT CONCAT\(o\.id, ':', os\.assigned_staff_id\)\)/);
 });

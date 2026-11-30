@@ -39,12 +39,14 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
     minHappinessIndex,
     staffTipRatePercent,
     targetTipRatePercent,
+    simTipCustomersNeeded,
     requiredQaAudits,
     totalQaAudits,
     isQaPassed,
     bananaCount,
     isBananaPassed,
-    happinessIndex,
+    hiPercent,
+    hiGapPercent,
     isHiPassed,
     isFixPassed,
     isSimOrdersPassed,
@@ -82,7 +84,11 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       iconBoxClass: isSimTipPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400',
       icon: <HandCoins className="w-5 h-5" />,
       valueText: `${staffTipRatePercent}%`,
-      subText: isSimTipPassed ? `✓ Tip +${Math.round(minTipRatioAboveShop * 100)}%` : `Cần ${targetTipRatePercent}%`,
+      subText: isSimTipPassed
+        ? `✓ Tip +${Math.round(minTipRatioAboveShop * 100)}%`
+        : simTipCustomersNeeded !== null && simTipCustomersNeeded > 0
+          ? `+${simTipCustomersNeeded} khách tip`
+          : `Cần ${targetTipRatePercent}%`,
     },
     {
       testId: 'badge-quest-qa',
@@ -106,10 +112,19 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       testId: 'badge-quest-hi',
       topic: 'HI',
       isPassed: isHiPassed,
-      iconBoxClass: isHiPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400',
+      iconBoxClass: isHiPassed
+        ? 'bg-emerald-500/20 text-emerald-400'
+        : hiPercent === null
+          ? 'bg-slate-800 text-slate-400'
+          : 'bg-rose-500/20 text-rose-400',
       icon: <Heart className="w-5 h-5 fill-current/20" />,
-      valueText: `${Math.round((happinessIndex || 0) * 100)}%`,
-      subText: isHiPassed ? `✓ HI ≥ ${Math.round(minHappinessIndex * 100)}%` : 'Thiếu HI',
+      valueText: hiPercent !== null ? `${hiPercent}%` : '—',
+      subText: isHiPassed
+        ? `✓ HI ≥ ${Number((minHappinessIndex * 100).toFixed(1))}%`
+        : hiGapPercent !== null
+          ? `Thiếu ${hiGapPercent}%`
+          : 'Chưa có HI',
+      unpassedContainerClass: hiPercent === null ? 'bg-slate-900/90 border-slate-800 text-slate-300' : undefined,
     },
   ];
 

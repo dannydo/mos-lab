@@ -231,26 +231,30 @@ export const CcThuongLeaderboardCard: React.FC<CcThuongLeaderboardCardProps> = (
       key: 'productSalesCount',
       width: 170,
       align: 'right',
-      render: (val: number, record: DailySalesBonusLeaderboardEntry) => (
-        <Tooltip
-          title={`Đã bán ${val} Sản phẩm (${Math.round(record.actualProductSales || 0).toLocaleString('vi-VN')} đ). Doanh thu Single thực tế: ${Math.round(record.actualSingleSales ?? record.singleSales ?? 0).toLocaleString('vi-VN')} đ`}
-        >
-          <div className="w-full text-right">
-            <div className="tabular-nums font-semibold text-purple-600 dark:text-purple-400 text-xs">{val} SP</div>
-            <div className="tabular-nums text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
-              Single: {Math.round(record.actualSingleSales ?? record.singleSales ?? 0).toLocaleString('vi-VN')} đ
-            </div>
-            {!isPastPeriod && !isDayMode && ratio > 0 && ratio < 1 && (
-              <div
-                className="tabular-nums text-[10px] text-slate-400 font-medium mt-0.5"
-                title={`Dự kiến cả ${periodNoun}`}
-              >
-                🔮 ~{Math.round(val / ratio)} SP
+      render: (val: number, record: DailySalesBonusLeaderboardEntry) => {
+        const singleVal = record.actualSingleSales ?? record.singleSales ?? 0;
+        const productVal = record.actualProductSales || 0;
+        return (
+          <Tooltip
+            title={`Đã bán ${val} Sản phẩm (${Math.round(productVal).toLocaleString('vi-VN')} đ). Doanh thu Single thực tế: ${Math.round(singleVal).toLocaleString('vi-VN')} đ`}
+          >
+            <div className="w-full text-right">
+              <div className="tabular-nums font-semibold text-purple-600 dark:text-purple-400 text-xs">{val} SP</div>
+              <div className="tabular-nums text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">
+                Single: {Math.round(singleVal).toLocaleString('vi-VN')} đ
               </div>
-            )}
-          </div>
-        </Tooltip>
-      ),
+              {!isPastPeriod && !isDayMode && ratio > 0 && ratio < 1 && (
+                <div
+                  className="tabular-nums text-[10px] text-slate-400 font-medium mt-0.5"
+                  title={`Dự kiến cả ${periodNoun}`}
+                >
+                  🔮 ~{Math.round(val / ratio)} SP · ~{Math.round(singleVal / ratio).toLocaleString('vi-VN')} đ
+                </div>
+              )}
+            </div>
+          </Tooltip>
+        );
+      },
     },
     {
       title: 'Tổng Doanh Số Tính Thưởng',

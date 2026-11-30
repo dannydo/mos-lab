@@ -18,7 +18,7 @@ export const BookingCycleBadge: React.FC<BookingCycleBadgeProps> = ({ cycleInfo,
 
   if (cycleInfo.isWarranty) {
     return (
-      <Tooltip title="Đơn bảo hành kỹ thuật (Fix/Log/Adjust) - Không tính vào chu kỳ làm mi chuẩn theo Điều răn CARE-001">
+      <Tooltip title="Đơn bảo hành kỹ thuật FAL (Fix/Adjust/Log) - Không tính vào chu kỳ làm mi chuẩn theo Điều răn CARE-001">
         <span
           className={`inline-flex items-center gap-1 rounded border px-1.5 py-0.5 text-[11px] font-semibold tabular-nums leading-tight ${
             isDark ? 'border-blue-400/30 bg-blue-500/15 text-blue-400' : 'border-blue-200 bg-blue-50 text-blue-600'

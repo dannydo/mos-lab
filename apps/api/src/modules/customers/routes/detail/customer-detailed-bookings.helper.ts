@@ -256,7 +256,7 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
         : null);
 
     const bServiceTypes = serviceTypesByOrderId.get(Number(b.id)) || [];
-    const isWarranty = bServiceTypes.length > 0 && bServiceTypes.every((st) => ['Fix', 'Log', 'Adjust'].includes(st));
+    const isWarranty = bServiceTypes.length > 0 && bServiceTypes.every((st) => ['Fix', 'Adjust', 'Log'].includes(st));
 
     return {
       id: b.id,

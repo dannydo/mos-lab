@@ -104,6 +104,30 @@ export function buildStaffTipSubquery(tipMatchSql: string, staffFilterSql = ''):
   `;
 }
 
+export function buildOrderCustomerTipSubquery(joinClause = '', whereClause = ''): string {
+  return `
+    SELECT
+      svc.order_id,
+      SUM(svc.svc_customer_tip) AS customer_tip_100
+    FROM (
+      SELECT
+        st_svc.order_id,
+        COALESCE(st_svc.order_service_id, 0) AS svc_id,
+        MAX(
+          CASE
+            WHEN st_svc.tip_percentage > 0 THEN ROUND(st_svc.tip_amount * 100 / st_svc.tip_percentage)
+            ELSE st_svc.tip_amount
+          END
+        ) AS svc_customer_tip
+      FROM staff_tip st_svc
+      ${joinClause}
+      ${whereClause}
+      GROUP BY st_svc.order_id, COALESCE(st_svc.order_service_id, 0)
+    ) svc
+    GROUP BY svc.order_id
+  `;
+}
+
 export function resolveTipStatus(totalCustomerTip: number): 'Tipped' | 'Small Change' | 'No Tip' {
   if (totalCustomerTip >= TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT) {
     return 'Tipped';

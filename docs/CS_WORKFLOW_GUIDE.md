@@ -58,10 +58,10 @@ flowchart TD
 
     MidnightCron --> FALCalc{Tự Động Tính\nFAL Rules?}
 
-    FALCalc -->|Dịch vụ FIX <=25p| PunishCV[Trừ Thưởng CV Cũ + Cộng Banana CV Mới]
-    FALCalc -->|Dịch vụ ADJUST| PunishCC[Trừ Thưởng CC Cũ + Không Trừ CV]
-    FALCalc -->|Dịch vụ LOG| AwardLog[Cộng Banana CV Tháo Mi + Không Trừ Cũ]
-    FALCalc -->|Dịch vụ REPLACE| PunishCVReplace[Trừ Thưởng CV Cũ]
+    FALCalc -->|FIX: Lỗi kỹ thuật CV| PunishCV[Thu hồi CV gốc · Ca mới <=25p +15 Chuối tua đầu / >25p Normal]
+    FALCalc -->|ADJUST: Lỗi tư vấn CC| PunishCC[Thu hồi CC gốc · Giữ CV gốc · Ca mới <=25p +15 Chuối CV / +5 CC]
+    FALCalc -->|LOG: Khách đổi ý| AwardLog[Giữ nguyên ca gốc · Chờ Admin/QL duyệt giải trình mới tính thưởng]
+    FALCalc -->|REPLACE: Nối mới 100%| PunishCVReplace[Thu hồi CV gốc · CV mới hưởng thưởng Full bộ mới]
 
     PunishCV --> AuditDone[Lưu Sổ Sách Kế Toán & Leaderboard Thưởng]
     PunishCC --> AuditDone
@@ -126,11 +126,11 @@ flowchart TD
 
 ### **Bước 8: Tự Động Tính Thưởng/Phạt FAL Nửa Đêm (02:00 AM ICT)**
 
-- Khi đơn hàng dịch vụ bảo hành được tạo trên ứng dụng POS tại Tiệm, Cronjob nửa đêm (`regenerate-order-batch.php`) quét đơn hàng và áp dụng tự động Quy tắc FAL:
-  - 🛠️ **FIX (Sửa mi $\le 25$p 0đ)**: Trừ thưởng (`_punishBonus`) CV cũ. CV mới được cộng Banana nếu sửa $\le 25$ phút.
-  - 📐 **ADJUST (Chỉnh dáng 0đ)**: Trừ thưởng (`_punishBonus`) CC tư vấn cũ. **KHÔNG phạt CV**.
-  - 📋 **LOG (Tháo mi / Kiểm tra mi 0đ)**: Cộng Banana CV tháo mi. **Không phạt bất kỳ ai**.
-  - 🔄 **REPLACE (Nối lại bộ mới 100% 0đ)**: Trừ thưởng (`_punishBonus`) CV cũ.
+- Khi đơn hàng dịch vụ bảo hành được tạo trên ứng dụng POS tại Tiệm, Cronjob nửa đêm (`regenerate-order-batch.php`) quét đơn hàng và áp dụng tự động Quy tắc FAL (`FAL-001`):
+  - 🛠️ **FIX (Lỗi kỹ thuật CV · 0đ)**: Thu hồi 100% thưởng (`_punishBonus`) CV ca gốc (CC ca gốc giữ nguyên). Ca mới dương $\le 25$ phút: CV +15 Chuối, CC +5 Chuối (tua đầu); $> 25$ phút: chạy như ca Normal (tua cuối).
+  - 📐 **ADJUST (Lỗi tư vấn CC · 0đ)**: Thu hồi 100% thưởng (`_punishBonus`) CC ca gốc (CV ca gốc giữ nguyên). Ca mới dương $\le 25$ phút: CV +15 Chuối, CC +5 Chuối (tua đầu); $> 25$ phút: chạy như ca Normal (tua cuối).
+  - 📋 **LOG (Khách đổi ý · 0đ)**: Ca gốc giữ nguyên 100%. Thưởng ca mới bắt buộc chờ **Admin / Manager / CHO duyệt giải trình** (chưa duyệt = 0đ/0 điểm); duyệt xong mới áp mốc $\le 25$ phút / $> 25$ phút.
+  - 🔄 **REPLACE (Nối lại bộ mới 100% · 0đ)**: Thu hồi thưởng (`_punishBonus`) CV ca gốc; CV mới tính thưởng Full theo bộ mi mới.
 
 ---
 

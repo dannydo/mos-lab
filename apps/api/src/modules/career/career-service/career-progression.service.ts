@@ -155,7 +155,7 @@ export async function getStaffProgression(
   const isOrdersPassed = metrics.ordersCount >= minOrders;
   const isFixPassed = metrics.fixRate <= maxFixRate;
   const isTipPassed = metrics.staffTipRate >= targetTipRate || metrics.tipRatioAboveShop >= minTipRatioAboveShop;
-  const isHiPassed = metrics.happinessIndex >= minHappinessIndex;
+  const isHiPassed = metrics.happinessIndex !== null && metrics.happinessIndex >= minHappinessIndex;
   const isBananaPassed = metrics.bananaCount >= minBananaCount;
 
   const foundationCompleted =

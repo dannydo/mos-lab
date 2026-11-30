@@ -1,10 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Card, Col, Row, Tooltip } from 'antd';
+import { Card, Col, Row } from 'antd';
 import type { CcXoayReportResponse } from '@mos-lab/shared';
 import { formatCompactVND } from '~/lib/format-utils';
-import CcPeriodComparison from '../CcPeriodComparison';
+import CcPeriodComparison, { CcForecastSubtext } from '../CcPeriodComparison';
 
 interface CcXoaySummaryCardsProps {
   summary?: CcXoayReportResponse['summary'];
@@ -18,67 +18,11 @@ interface CcXoaySummaryCardsProps {
   elapsedRatioPercent: number;
 }
 
-interface CcXoayForecastSubtextProps {
-  projectedValue: number;
-  unit?: string;
-  isDayMode: boolean;
-  isPastPeriod: boolean;
-  periodNoun: string;
-  elapsedRatioPercent: number;
-}
-
-function CcXoayForecastSubtext({
-  projectedValue,
-  unit = '',
-  isDayMode,
-  isPastPeriod,
-  periodNoun,
-  elapsedRatioPercent,
-}: CcXoayForecastSubtextProps) {
-  if (isDayMode || !projectedValue) return null;
-
-  const formattedValue =
-    unit === 'đ' ? formatCompactVND(projectedValue) : `${projectedValue.toLocaleString('vi-VN')} ${unit}`.trim();
-
-  if (isPastPeriod) {
-    return (
-      <Tooltip title={`Dữ liệu ${periodNoun} đã chốt (100% thời gian)`}>
-        <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mt-2 flex items-center justify-between border-t border-slate-200 dark:border-slate-700/20 pt-1.5 cursor-help opacity-75">
-          <span>Thực tế chốt {periodNoun}:</span>
-          <span className="tabular-nums font-medium text-slate-700 dark:text-slate-400 whitespace-nowrap">
-            {formattedValue}
-          </span>
-        </div>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <Tooltip
-      title={`Đã trôi qua ${elapsedRatioPercent.toFixed(1)}% thời gian ${periodNoun} (Ca 09:00 - 21:00 + 2h buffer checkout)`}
-    >
-      <div className="text-xs font-medium text-slate-600 dark:text-slate-400 mt-2 flex items-center justify-between border-t border-slate-200 dark:border-slate-700/30 pt-1.5 cursor-help">
-        <span className="shrink-0 flex items-center gap-1 text-slate-600 dark:text-slate-400">
-          <span role="img" aria-label={`Dự kiến cuối ${periodNoun}`} className="text-sm leading-none">
-            🔮
-          </span>
-          <span>Dự kiến:</span>
-        </span>
-        <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-          ~{formattedValue}
-        </span>
-      </div>
-    </Tooltip>
-  );
-}
-
 export function CcXoaySummaryCards({
   summary,
   projectedCheckins,
   projectedPoints,
   projectedBonus,
-  isMonthMode,
-  isDayMode,
   isPastPeriod,
   periodNoun,
   elapsedRatioPercent,
@@ -86,6 +30,7 @@ export function CcXoaySummaryCards({
   const totalCheckins = summary?.totalCheckins || 0;
   const totalPoints = summary?.totalPoints || 0;
   const totalBonus = summary?.totalBonus || 0;
+  const hasComparison = Boolean(summary?.comparison);
 
   return (
     <Row gutter={[12, 12]} className="cc-xoay-summary-row">
@@ -104,10 +49,10 @@ export function CcXoaySummaryCards({
             previousValue={summary?.comparison?.totalCheckins || 0}
             formatter={(value) => `${value.toLocaleString('vi-VN')} lượt`}
           />
-          <CcXoayForecastSubtext
+          <CcForecastSubtext
             projectedValue={projectedCheckins}
-            unit="lượt"
-            isDayMode={isDayMode}
+            formatter={(value) => `${value.toLocaleString('vi-VN')} lượt`}
+            hasComparison={hasComparison}
             isPastPeriod={isPastPeriod}
             periodNoun={periodNoun}
             elapsedRatioPercent={elapsedRatioPercent}
@@ -127,10 +72,10 @@ export function CcXoaySummaryCards({
             previousValue={summary?.comparison?.totalPoints || 0}
             formatter={(value) => value.toLocaleString('vi-VN')}
           />
-          <CcXoayForecastSubtext
+          <CcForecastSubtext
             projectedValue={projectedPoints}
-            unit="pts"
-            isDayMode={isDayMode}
+            formatter={(value) => `${value.toLocaleString('vi-VN')} pts`}
+            hasComparison={hasComparison}
             isPastPeriod={isPastPeriod}
             periodNoun={periodNoun}
             elapsedRatioPercent={elapsedRatioPercent}
@@ -150,16 +95,14 @@ export function CcXoaySummaryCards({
             previousValue={summary?.comparison?.totalBonus || 0}
             formatter={formatCompactVND}
           />
-          {isMonthMode ? (
-            <CcXoayForecastSubtext
-              projectedValue={projectedBonus}
-              unit="đ"
-              isDayMode={isDayMode}
-              isPastPeriod={isPastPeriod}
-              periodNoun={periodNoun}
-              elapsedRatioPercent={elapsedRatioPercent}
-            />
-          ) : null}
+          <CcForecastSubtext
+            projectedValue={projectedBonus}
+            formatter={formatCompactVND}
+            hasComparison={hasComparison}
+            isPastPeriod={isPastPeriod}
+            periodNoun={periodNoun}
+            elapsedRatioPercent={elapsedRatioPercent}
+          />
         </Card>
       </Col>
     </Row>

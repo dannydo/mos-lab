@@ -160,17 +160,18 @@ export function summarizeCcLedgerXoayForPaystub(
 }
 
 /**
- * Cash is the only tip currency that belongs in CC income and payroll views.
- * Other tip currencies remain visible in their own operational reporting but
- * must never be converted into VND income.
+ * Cash tips in legacy `staff_tip` may carry `tip_currency_id = 2` (VND) or
+ * `tip_currency_id = 1` (legacy POS default normalized to VND by StaffTip::normalizeCashCurrencyId).
+ * Both IDs represent Cash tips in VND income and CC payroll views.
  */
 export const CASH_TIP_CURRENCY_ID = 2;
+export const CASH_TIP_CURRENCY_IDS = [1, 2] as const;
 
 export function buildCashTipCurrencyPredicate(tableAlias = 'st'): string {
   if (!/^[A-Za-z_][A-Za-z0-9_]*$/.test(tableAlias)) {
     throw new Error('Invalid SQL table alias');
   }
-  return `${tableAlias}.tip_currency_id = ${CASH_TIP_CURRENCY_ID}`;
+  return `${tableAlias}.tip_currency_id IN (${CASH_TIP_CURRENCY_IDS.join(', ')})`;
 }
 
 const CC_DAILY_BONUS_TIER_RATES = [

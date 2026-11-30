@@ -60,10 +60,10 @@ flowchart TD
     CheckAllSubtasks -->|Đã hoàn tất| MasterResolve[7. CSKH Gọi Lại Chốt Với Khách\\nĐóng Master Ticket]
     MasterResolve --> MidnightCron[8. CRONJOB NỬA ĐÊM 02:00 AM ICT\\nOrderRegenerationService.php Quét Đơn POS]
     MidnightCron --> FALCalc{Tự Động Tính\\nFAL Rules?}
-    FALCalc -->|Dịch vụ FIX <=25p| PunishCV[Trừ Thưởng CV Cũ + Cộng Banana CV Mới]
-    FALCalc -->|Dịch vụ ADJUST| PunishCC[Trừ Thưởng CC Cũ + Không Trừ CV]
-    FALCalc -->|Dịch vụ LOG| AwardLog[Cộng Banana CV Tháo Mi + Không Trừ Cũ]
-    FALCalc -->|Dịch vụ REPLACE| PunishCVReplace[Trừ Thưởng CV Cũ]
+    FALCalc -->|FIX: Lỗi kỹ thuật CV| PunishCV[Thu hồi CV gốc · Ca mới <=25p +15 Chuối tua đầu / >25p Normal]
+    FALCalc -->|ADJUST: Lỗi tư vấn CC| PunishCC[Thu hồi CC gốc · Giữ CV gốc · Ca mới <=25p +15 Chuối CV / +5 CC]
+    FALCalc -->|LOG: Khách đổi ý| AwardLog[Giữ nguyên ca gốc · Chờ Admin/QL duyệt giải trình mới tính thưởng]
+    FALCalc -->|REPLACE: Nối mới 100%| PunishCVReplace[Thu hồi CV gốc · CV mới hưởng thưởng Full bộ mới]
 `,
   },
   {

@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { BkTipLeaderboardEntry, BkTipRecord, SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { getBkSalaryConfig, computeBkOrderCheckins } from '../../services/bk-salary.service.js';
+import { buildOrderCustomerTipSubquery } from '../cv-tip-routes/cv-tip.helpers.js';
 import {
   buildBkOrderDateWindowCondition,
   buildBkStoreFilter,
@@ -12,9 +13,6 @@ import {
 
 const tipLeaderboardSwrState = createBkSwrCacheState();
 const tipDetailsSwrState = createBkSwrCacheState();
-
-const CUSTOMER_TIP_100_EXPR =
-  'MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END)';
 
 function buildComboOrderIdSet(
   comboSoldOrderRows: SafeAny[],
@@ -69,6 +67,15 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
         cacheTtlMs: 600_000,
         logTag: '[BkTipLeaderboard]',
         compute: async () => {
+          const bkOrderTipSubquery = buildOrderCustomerTipSubquery(
+            'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
+            `WHERE st_svc.tip_amount > 0
+              AND o_tip.order_state = 'Completed'
+              AND o_tip.created_staff_id IN (${bkIdsStr})
+              AND o_tip.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
+              AND o_tip.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY`
+          );
+
           const sql = `
             SELECT 
               up.user_id as bookerId,
@@ -84,9 +91,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
               SELECT 
                 o.id,
                 o.created_staff_id,
-                ${CUSTOMER_TIP_100_EXPR} as customer_tip_100
+                MAX(ord_tip.customer_tip_100) as customer_tip_100
               FROM \`order\` o
-              JOIN staff_tip st ON st.order_id = o.id AND st.tip_amount > 0
+              JOIN (
+                ${bkOrderTipSubquery}
+              ) ord_tip ON ord_tip.order_id = o.id
               LEFT JOIN report_order ro ON o.id = ro.order_id
               WHERE o.order_state = 'Completed'
                 AND o.created_staff_id IN (${bkIdsStr})
@@ -105,9 +114,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
             SELECT 
               o.id as orderId,
               o.created_staff_id as bookerId,
-              ${CUSTOMER_TIP_100_EXPR} as customer_tip_100
+              MAX(ord_tip.customer_tip_100) as customer_tip_100
             FROM \`order\` o
-            JOIN staff_tip st ON st.order_id = o.id AND st.tip_amount > 0
+            JOIN (
+              ${bkOrderTipSubquery}
+            ) ord_tip ON ord_tip.order_id = o.id
             LEFT JOIN report_order ro ON o.id = ro.order_id
             WHERE o.order_state = 'Completed'
               AND o.created_staff_id IN (${bkIdsStr})
@@ -231,6 +242,15 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
         cacheTtlMs: 600_000,
         logTag: '[BkTipDetails]',
         compute: async () => {
+          const bkDetailsTipSubquery = buildOrderCustomerTipSubquery(
+            'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
+            `WHERE st_svc.tip_amount > 0
+              AND o_tip.order_state = 'Completed'
+              AND o_tip.created_staff_id IN (${targetBkIds.join(',')})
+              AND o_tip.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
+              AND o_tip.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY`
+          );
+
           const sql = `
             SELECT 
               o.id as orderId,
@@ -240,9 +260,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
               UPPER(COALESCE(cs.client_store_key, 'PXL')) as store,
               COALESCE(up_b.full_name, 'Booker') as bookerName,
               up_b.avatar as bookerAvatar,
-              COALESCE(${CUSTOMER_TIP_100_EXPR}, 0) as totalCustomerTip
+              COALESCE(MAX(ord_tip.customer_tip_100), 0) as totalCustomerTip
             FROM \`order\` o
-            JOIN staff_tip st ON st.order_id = o.id AND st.tip_amount > 0
+            JOIN (
+              ${bkDetailsTipSubquery}
+            ) ord_tip ON ord_tip.order_id = o.id
             LEFT JOIN report_order ro ON o.id = ro.order_id
             LEFT JOIN \`user_profile\` up_c ON up_c.user_id = o.user_id
             LEFT JOIN \`user_profile\` up_b ON up_b.user_id = o.created_staff_id

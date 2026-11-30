@@ -34,7 +34,7 @@ export interface StaffCareerSelectorProps {
   config?: CareerProgressionConfig;
 }
 
-export type MetricStatus = 'passed' | 'near' | 'failed';
+export type MetricStatus = 'passed' | 'near' | 'failed' | 'none';
 
 export interface CareerThresholdConfig {
   minOrdersConfig: number;

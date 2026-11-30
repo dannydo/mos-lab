@@ -142,7 +142,7 @@ export const DEFAULT_FM_FLOOR_FARM_CONFIG: FmFloorFarmConfig = {
   facMinScore2Star: 95,
   facMinScore3Star: 98,
 
-  // Pillar 4: Tua · Giờ Công · FAL & Tư Vấn
+  // Pillar 4 & 7: Tua/HI, Giờ Công & Kiểm Soát FAL (Fix · Adjust · Log)
   ops1StarBonus: 300_000,
   ops2StarBonus: 600_000,
   ops3StarBonus: 800_000,
@@ -162,12 +162,12 @@ export const DEFAULT_FM_FLOOR_FARM_CONFIG: FmFloorFarmConfig = {
   requireAllFalThroughFm: true,
   falSlaHours: 24,
 
-  // Daily Quests, Shield, Worm Penalties, Wheel & Holiday Autopilot
+  // Daily Quests, Shield, SLA Penalties (Maps & FAL), Wheel & Holiday Autopilot
   dailyQuestBonusTotal: 110_000,
   minShieldHpForChest: 80,
   missedQuestHpPenalty: 10,
   mapsWormLate24hPenalty: 200_000,
-  falWormLate24hPenalty: 100_000,
+  falWormLate24hPenalty: 200_000,
   falWormLate48hPenalty: 300_000,
   wheelMinPrize: 500_000,
   wheelMaxPrize: 1_500_000,

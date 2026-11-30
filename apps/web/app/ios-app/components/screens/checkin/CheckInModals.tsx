@@ -403,8 +403,8 @@ export function CheckInModals({
                 <div className="flex items-start justify-between gap-2 pt-1 border-t border-[var(--mos-surface-border)]">
                   <span className="font-bold text-[var(--mos-text)] shrink-0">3. Loại ca (Type):</span>
                   <span className="text-right text-[var(--mos-text-muted)] font-medium">
-                    Dặm (Retain) <strong>+0</strong> · Nối Mới (Normal) <strong>+7</strong> · Sửa mi (FAL){' '}
-                    <strong>+15</strong>
+                    Dặm (Retain) <strong>+0</strong> · Nối Mới (Normal) <strong>+7</strong> · FAL ≤25p (Fix/Adjust/Log
+                    duyệt) <strong>+15 Chuối</strong>
                   </span>
                 </div>
                 <div className="flex items-start justify-between gap-2 pt-1 border-t border-[var(--mos-surface-border)]">

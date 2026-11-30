@@ -4,6 +4,7 @@ import { CvlTrainingMentorshipService } from './cvl-training-mentorship.service.
 import { getCcDailySalesBonus, getCcDailySalesBonusCanonical } from './cc-kpi/cc-kpi-daily-sales.service.js';
 import {
   CASH_TIP_CURRENCY_ID,
+  CASH_TIP_CURRENCY_IDS,
   CcKpiFilters,
   DailySalesBonusSummaryInput,
   FAL_RULE_VALUES,
@@ -35,6 +36,7 @@ export {
   FAL_RULE_VALUES_SQL,
   FAL_TRACKING_KEY_SQL_CASES,
   CASH_TIP_CURRENCY_ID,
+  CASH_TIP_CURRENCY_IDS,
   buildGreenVisitEligibilitySql,
   resolveFalRule,
   parseDateRange,

@@ -1,11 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Card, Col, Row, Tooltip } from 'antd';
+import { Card, Col, Row } from 'antd';
 import { Crown, DollarSign, Users } from 'lucide-react';
 import type { CcDiamondEntry, CcDiamondResponse } from '@mos-lab/shared';
 import { AppIcon } from '~/components/ui';
-import CcPeriodComparison from '../CcPeriodComparison';
+import CcPeriodComparison, { CcForecastSubtext } from '../CcPeriodComparison';
 import { formatDiamondCurrency } from './cc-diamond-utils';
 
 interface CcDiamondSummaryCardsProps {
@@ -21,58 +21,6 @@ interface CcDiamondSummaryCardsProps {
   elapsedRatioPercent: number;
 }
 
-interface DiamondForecastSubtextProps {
-  projectedValue: number;
-  unit: 'khách' | 'đ';
-  isDayMode: boolean;
-  isPastPeriod: boolean;
-  periodNoun: string;
-  elapsedRatioPercent: number;
-}
-
-function DiamondForecastSubtext({
-  projectedValue,
-  unit,
-  isDayMode,
-  isPastPeriod,
-  periodNoun,
-  elapsedRatioPercent,
-}: DiamondForecastSubtextProps) {
-  if (isDayMode || !projectedValue) return null;
-
-  const formattedValue =
-    unit === 'đ' ? formatDiamondCurrency(projectedValue) : `${projectedValue.toLocaleString('vi-VN')} ${unit}`;
-
-  if (isPastPeriod) {
-    return (
-      <Tooltip title={`Dữ liệu ${periodNoun} đã chốt (100% thời gian)`}>
-        <div className="text-xs font-medium text-slate-500 mt-2 flex items-center justify-between border-t border-slate-700/20 pt-1.5 cursor-help opacity-70">
-          <span>Thực tế chốt {periodNoun}:</span>
-          <span className="tabular-nums font-medium text-slate-400 whitespace-nowrap">{formattedValue}</span>
-        </div>
-      </Tooltip>
-    );
-  }
-
-  return (
-    <Tooltip
-      title={`Đã trôi qua ${elapsedRatioPercent.toFixed(1)}% thời gian ${periodNoun} (Ca 09:00 - 21:00 + 2h buffer checkout)`}
-    >
-      <div className="text-xs font-medium text-slate-400 mt-2 flex items-center justify-between border-t border-slate-700/30 pt-1.5 cursor-help">
-        <span className="shrink-0 flex items-center gap-1">
-          <span role="img" aria-label={`Dự kiến cuối ${periodNoun}`}>
-            🔮
-          </span>
-          <span>Dự kiến:</span>
-        </span>
-        <span className="tabular-nums font-semibold text-emerald-700 dark:text-emerald-400 whitespace-nowrap">
-          ~{formattedValue}
-        </span>
-      </div>
-    </Tooltip>
-  );
-}
-
 export function CcDiamondSummaryCards({
   comparison,
   totalReferrals,
@@ -80,7 +28,6 @@ export function CcDiamondSummaryCards({
   topCc,
   projectedReferrals,
   projectedBonus,
-  isDayMode,
   isPastPeriod,
   periodNoun,
   elapsedRatioPercent,
@@ -103,10 +50,10 @@ export function CcDiamondSummaryCards({
             previousValue={comparison?.totalReferralGuests || 0}
             formatter={(value) => `${value.toLocaleString('vi-VN')} khách`}
           />
-          <DiamondForecastSubtext
+          <CcForecastSubtext
             projectedValue={projectedReferrals}
-            unit="khách"
-            isDayMode={isDayMode}
+            formatter={(value) => `${value.toLocaleString('vi-VN')} khách`}
+            hasComparison={Boolean(comparison)}
             isPastPeriod={isPastPeriod}
             periodNoun={periodNoun}
             elapsedRatioPercent={elapsedRatioPercent}
@@ -129,10 +76,10 @@ export function CcDiamondSummaryCards({
             previousValue={comparison?.totalDiamondBonus || 0}
             formatter={formatDiamondCurrency}
           />
-          <DiamondForecastSubtext
+          <CcForecastSubtext
             projectedValue={projectedBonus}
-            unit="đ"
-            isDayMode={isDayMode}
+            formatter={formatDiamondCurrency}
+            hasComparison={Boolean(comparison)}
             isPastPeriod={isPastPeriod}
             periodNoun={periodNoun}
             elapsedRatioPercent={elapsedRatioPercent}

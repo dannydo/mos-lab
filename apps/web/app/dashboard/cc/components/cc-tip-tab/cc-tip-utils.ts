@@ -1,11 +1,6 @@
 import dayjs from 'dayjs';
-import {
-  CcTipLeaderboardResponse,
-  CcTipRecord,
-  TipFilterType,
-  calculateFractionToday,
-  removeVietnameseTones,
-} from '@mos-lab/shared';
+import { CcTipLeaderboardResponse, CcTipRecord, TipFilterType, removeVietnameseTones } from '@mos-lab/shared';
+import { computeCcElapsedRatioPercent } from '../cc-period-utils';
 
 export type TipComparisonMode = 'month' | 'week' | 'day';
 
@@ -32,22 +27,11 @@ export const DEFAULT_TIP_SUMMARY: CcTipLeaderboardResponse['summary'] = {
   totalVisits: 0,
 };
 
-export function computeTipElapsedRatioPercent(dateRange?: [dayjs.Dayjs, dayjs.Dayjs]): number {
-  const now = dayjs();
-  const currentHour = now.hour();
-  const fractionToday = calculateFractionToday(currentHour);
-
-  const start = dateRange ? dateRange[0] : dayjs().startOf('month');
-  const end = dateRange ? dateRange[1] : dayjs().endOf('month');
-
-  if (now.isBefore(start, 'day')) return 0.1;
-  if (now.isAfter(end, 'day')) return 100;
-
-  const totalDays = end.diff(start, 'day') + 1;
-  const daysPassed = now.diff(start, 'day');
-  const elapsedDays = daysPassed + fractionToday;
-  const ratio = Math.min(1.0, Math.max(0.001, elapsedDays / totalDays));
-  return Math.round(ratio * 1000) / 10;
+export function computeTipElapsedRatioPercent(
+  dateRange?: [dayjs.Dayjs, dayjs.Dayjs],
+  comparisonMode: TipComparisonMode = 'month'
+): number {
+  return computeCcElapsedRatioPercent(dateRange, comparisonMode);
 }
 
 export function projectTipMetric(value: number, ratio: number): number {

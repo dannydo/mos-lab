@@ -9,6 +9,7 @@ import {
 import {
   actualCheckinQueryParams,
   buildActualCheckinOrdersCte,
+  buildOrderCustomerTipSubquery,
   buildStaffTipSubquery,
   getActiveCvIds,
   resolveTipDateRange,
@@ -67,13 +68,7 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
         JOIN \`order\` o ON o.id = fo.orderId
         JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
         LEFT JOIN (
-          SELECT 
-            st.order_id,
-            MAX(st.tip_amount) as tip_amount,
-            MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE 0 END) as customer_tip_100
-          FROM staff_tip st
-          JOIN filtered_orders tip_orders ON tip_orders.orderId = st.order_id
-          GROUP BY st.order_id
+          ${buildOrderCustomerTipSubquery('JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id')}
         ) st ON st.order_id = o.id
         WHERE 1 = 1
           ${storeFilterClause}

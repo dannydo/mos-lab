@@ -117,6 +117,74 @@ export function calculateProjectedCvXoayBonus(monthlyOrders: number, avgPoints =
   return Math.round(projected);
 }
 
+export interface TipCustomersNeededResult {
+  additionalCustomersNeeded: number;
+  projectedTippedCount: number;
+  projectedTotalOrders: number;
+  projectedTipRatePercent: number;
+}
+
+/**
+ * Tính số khách liên tiếp cần có tip (≥ 20.000đ) để nâng tỷ lệ tip đạt chuẩn (làm tròn 3 chữ số thập phân ≥ targetTipRate).
+ */
+export function computeAdditionalTippedCustomersNeeded(params: {
+  tippedOrdersCount: number;
+  totalOrdersCount: number;
+  targetTipRate: number;
+  isAlreadyPassed?: boolean;
+}): TipCustomersNeededResult | null {
+  const { tippedOrdersCount, totalOrdersCount, targetTipRate, isAlreadyPassed } = params;
+  const currentTotal = Math.max(0, Math.round(totalOrdersCount));
+  const currentTipped = Math.max(0, Math.min(currentTotal, Math.round(tippedOrdersCount)));
+
+  if (isAlreadyPassed || targetTipRate <= 0) {
+    return {
+      additionalCustomersNeeded: 0,
+      projectedTippedCount: currentTipped,
+      projectedTotalOrders: currentTotal,
+      projectedTipRatePercent: currentTotal > 0 ? Number(((currentTipped / currentTotal) * 100).toFixed(1)) : 0,
+    };
+  }
+
+  if (targetTipRate >= 1) {
+    return null;
+  }
+
+  if (currentTotal === 0) {
+    return {
+      additionalCustomersNeeded: 1,
+      projectedTippedCount: 1,
+      projectedTotalOrders: 1,
+      projectedTipRatePercent: 100,
+    };
+  }
+
+  let needed = Math.max(0, Math.ceil((targetTipRate * currentTotal - currentTipped) / (1 - targetTipRate)));
+
+  while (
+    needed > 1 &&
+    Number(((currentTipped + needed - 1) / (currentTotal + needed - 1)).toFixed(3)) >= targetTipRate
+  ) {
+    needed--;
+  }
+  while (needed < 10000 && Number(((currentTipped + needed) / (currentTotal + needed)).toFixed(3)) < targetTipRate) {
+    needed++;
+  }
+  if (!isAlreadyPassed && needed === 0) {
+    needed = 1;
+  }
+
+  const projectedTippedCount = currentTipped + needed;
+  const projectedTotalOrders = currentTotal + needed;
+
+  return {
+    additionalCustomersNeeded: needed,
+    projectedTippedCount,
+    projectedTotalOrders,
+    projectedTipRatePercent: Number(((projectedTippedCount / projectedTotalOrders) * 100).toFixed(1)),
+  };
+}
+
 export interface QuestMetricsSummary {
   targetOrders: number;
   targetMaxFix: number;
@@ -134,6 +202,13 @@ export interface QuestMetricsSummary {
   staffTipRatePercent: number;
   shopTipRatePercent: number;
   targetTipRatePercent: number;
+  periodOrdersCount: number;
+  actualTippedOrdersCount: number;
+  tipCustomersNeeded: number | null;
+  projectedTippedOrdersCount: number;
+  projectedPeriodOrdersCount: number;
+  projectedTipRatePercent: number;
+  simTipCustomersNeeded: number | null;
   isOrdersPassed: boolean;
   ordersGap: number;
   isFixPassed: boolean;
@@ -145,9 +220,10 @@ export interface QuestMetricsSummary {
   isQaPassed: boolean;
   hasFailedQa: boolean;
   qaProgressPercent: number;
-  happinessIndex: number;
+  happinessIndex: number | null;
   isHiPassed: boolean;
-  hiPercent: number;
+  hiPercent: number | null;
+  hiGapPercent: number | null;
   hiProgressPercent: number;
   bananaCount: number;
   isBananaPassed: boolean;
@@ -204,6 +280,21 @@ export function computeQuestMetricsSummary(params: {
   const isTipPassed = staffTipRate >= targetTipRate || (metrics.tipRatioAboveShop || 0) >= minTipRatioAboveShop;
   const tipGapPercent = Math.max(0, Number((targetTipRatePercent - staffTipRatePercent).toFixed(1)));
   const tipExcessPercent = Math.max(0, Number((staffTipRatePercent - targetTipRatePercent).toFixed(1)));
+  const periodOrdersCount = typeof metrics.periodOrders === 'number' ? metrics.periodOrders : metrics.ordersCount || 0;
+  const actualTippedOrdersCount =
+    typeof metrics.tippedOrdersCount === 'number'
+      ? metrics.tippedOrdersCount
+      : Math.round(periodOrdersCount * (staffTipRate || 0));
+  const actualTipNeededResult = computeAdditionalTippedCustomersNeeded({
+    tippedOrdersCount: actualTippedOrdersCount,
+    totalOrdersCount: periodOrdersCount,
+    targetTipRate,
+    isAlreadyPassed: isTipPassed,
+  });
+  const tipCustomersNeeded = actualTipNeededResult?.additionalCustomersNeeded ?? null;
+  const projectedTippedOrdersCount = actualTipNeededResult?.projectedTippedCount ?? actualTippedOrdersCount;
+  const projectedPeriodOrdersCount = actualTipNeededResult?.projectedTotalOrders ?? periodOrdersCount;
+  const projectedTipRatePercent = actualTipNeededResult?.projectedTipRatePercent ?? targetTipRatePercent;
 
   // 4. QA/QC tối thiểu 4 lần trong tháng hoàn tất gần nhất (1 lần/tuần)
   const qaAudit = metrics.qaAudit;
@@ -222,10 +313,15 @@ export function computeQuestMetricsSummary(params: {
         : Math.min(100, Math.round((totalQaAudits / (requiredQaAudits || 4)) * 100));
 
   // 5. HI (Happiness Index)
-  const happinessIndex = metrics.happinessIndex ?? 0;
-  const isHiPassed = happinessIndex >= minHappinessIndex;
-  const hiPercent = Math.round(happinessIndex * 100);
-  const hiProgressPercent = Math.min(100, Math.round((happinessIndex / minHappinessIndex) * 100));
+  const happinessIndex = typeof metrics.happinessIndex === 'number' ? metrics.happinessIndex : null;
+  const minHiPct = Number((minHappinessIndex * 100).toFixed(1));
+  const hiPercent = happinessIndex !== null ? Number((happinessIndex * 100).toFixed(1)) : null;
+  const isHiPassed = hiPercent !== null && hiPercent >= minHiPct;
+  const hiGapPercent = hiPercent !== null && !isHiPassed ? Number((minHiPct - hiPercent).toFixed(1)) : null;
+  const hiProgressPercent =
+    happinessIndex !== null && minHappinessIndex > 0
+      ? Math.min(100, Math.round((happinessIndex / minHappinessIndex) * 100))
+      : 0;
 
   // 6. Chuối Yêu Thương
   const bananaCount = metrics.bananaCount ?? 0;
@@ -233,13 +329,8 @@ export function computeQuestMetricsSummary(params: {
   const bananaProgressPercent = Math.min(100, Math.round((bananaCount / minBananaCount) * 100));
 
   // Gamified Quest XP Progress (Tổng 6 ải hoàn thành thực tế)
-  const passedQuestsCount =
-    Number(isOrdersPassed) +
-    Number(isFixPassed) +
-    Number(isTipPassed) +
-    Number(isQaPassed) +
-    Number(isHiPassed) +
-    Number(isBananaPassed);
+  const questFlags = [isOrdersPassed, isFixPassed, isTipPassed, isQaPassed, isHiPassed, isBananaPassed];
+  const passedQuestsCount = questFlags.filter(Boolean).length;
   const xpPercent = Math.round((passedQuestsCount / 6) * 100);
   const isMasterTech = isOrdersPassed && isFixPassed && isTipPassed && isQaPassed && !status.qualifiedQuests.allPassed;
 
@@ -248,6 +339,20 @@ export function computeQuestMetricsSummary(params: {
   const isSimTipPassed =
     sliderTipRate / 100 >= targetTipRate ||
     (targetTipRate > 0 && sliderTipRate / 100 >= shopTipRate * (1 + minTipRatioAboveShop));
+  let simTipCustomersNeeded: number | null = 0;
+  if (!isSimTipPassed) {
+    if (Math.abs(sliderTipRate - staffTipRatePercent) <= 0.1) {
+      simTipCustomersNeeded = tipCustomersNeeded;
+    } else {
+      simTipCustomersNeeded =
+        computeAdditionalTippedCustomersNeeded({
+          tippedOrdersCount: Math.round((sliderTipRate / 100) * periodOrdersCount),
+          totalOrdersCount: periodOrdersCount,
+          targetTipRate,
+          isAlreadyPassed: false,
+        })?.additionalCustomersNeeded ?? null;
+    }
+  }
 
   const safetyShieldPercent = Math.max(0, Math.min(100, Math.round((1 - (metrics.fixRate || 0)) * 100)));
 
@@ -268,6 +373,13 @@ export function computeQuestMetricsSummary(params: {
     staffTipRatePercent,
     shopTipRatePercent,
     targetTipRatePercent,
+    periodOrdersCount,
+    actualTippedOrdersCount,
+    tipCustomersNeeded,
+    projectedTippedOrdersCount,
+    projectedPeriodOrdersCount,
+    projectedTipRatePercent,
+    simTipCustomersNeeded,
     isOrdersPassed,
     ordersGap,
     isFixPassed,
@@ -282,6 +394,7 @@ export function computeQuestMetricsSummary(params: {
     happinessIndex,
     isHiPassed,
     hiPercent,
+    hiGapPercent,
     hiProgressPercent,
     bananaCount,
     isBananaPassed,

@@ -1,8 +1,6 @@
 import dayjs from 'dayjs';
-import isoWeek from 'dayjs/plugin/isoWeek';
-import { CcDiamondEntry, calculateFractionToday, removeVietnameseTones } from '@mos-lab/shared';
-
-dayjs.extend(isoWeek);
+import { CcDiamondEntry, removeVietnameseTones } from '@mos-lab/shared';
+import { computeCcElapsedRatioPercent } from '../cc-period-utils';
 
 export type DiamondComparisonMode = 'month' | 'week' | 'day';
 
@@ -48,21 +46,7 @@ export function computeDiamondElapsedRatioPercent(
   dateRange?: [dayjs.Dayjs, dayjs.Dayjs],
   comparisonMode: DiamondComparisonMode = 'month'
 ): number {
-  const now = dayjs();
-  const currentHour = now.hour();
-  const fractionToday = calculateFractionToday(currentHour);
-
-  const start = dateRange?.[0] ? dayjs(dateRange[0]) : dayjs().startOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-  const end = dateRange?.[1] ? dayjs(dateRange[1]) : dayjs().endOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-
-  if (now.isBefore(start, 'day')) return 0.1;
-  if (now.isAfter(end, 'day')) return 100;
-
-  const totalDays = end.diff(start, 'day') + 1;
-  const daysPassed = now.diff(start, 'day');
-  const elapsedDays = daysPassed + fractionToday;
-  const ratio = Math.min(1.0, Math.max(0.001, elapsedDays / totalDays));
-  return Math.round(ratio * 1000) / 10;
+  return computeCcElapsedRatioPercent(dateRange, comparisonMode);
 }
 
 export function scopeDiamondRecordsByConsultant(

@@ -64,6 +64,11 @@ export function getBananaBalance(staff: CareerStaffSummary): number {
   return typeof staff.bananaBalance === 'number' ? staff.bananaBalance : 0;
 }
 
+export function formatHiPercent(hi: number | null | undefined): number | null {
+  if (typeof hi !== 'number' || Number.isNaN(hi)) return null;
+  return Number((hi * 100).toFixed(1));
+}
+
 export function getStatusBadgeClass(status: MetricStatus): string {
   switch (status) {
     case 'passed':
@@ -72,6 +77,8 @@ export function getStatusBadgeClass(status: MetricStatus): string {
       return 'bg-amber-500/10 text-amber-600 dark:text-amber-400 border-amber-500/25';
     case 'failed':
       return 'bg-rose-500/10 text-rose-600 dark:text-rose-400 border-rose-500/25';
+    case 'none':
+      return 'bg-slate-500/10 text-slate-500 dark:text-slate-400 border-slate-500/25';
   }
 }
 
@@ -83,6 +90,8 @@ export function getStatusLabel(status: MetricStatus): string {
       return '⚡ Gần đạt';
     case 'failed':
       return '✕ Chưa đạt';
+    case 'none':
+      return '— Chưa có dữ liệu';
   }
 }
 
@@ -139,9 +148,10 @@ export function getQaStatus(staff: CareerStaffSummary, targetAudits: number): Me
   return 'failed';
 }
 
-export function getHiStatus(hi: number, targetHi: number): MetricStatus {
-  const hiPct = Math.round((hi || 0.75) * 100);
-  const targetHiPct = Math.round(targetHi * 100);
+export function getHiStatus(hi: number | null | undefined, targetHi: number): MetricStatus {
+  const hiPct = formatHiPercent(hi);
+  if (hiPct === null) return 'none';
+  const targetHiPct = Number((targetHi * 100).toFixed(1));
   if (hiPct >= targetHiPct) return 'passed';
   if (hiPct >= targetHiPct - 5) return 'near';
   return 'failed';
@@ -189,7 +199,7 @@ export function getStaffOverallStatus(staff: CareerStaffSummary, config?: Career
   const sFix = getFixStatus(staff.fixRate || 0, targetFix);
   const sTip = getTipStatus(staff, targetTip);
   const sQa = getQaStatus(staff, targetQa);
-  const sHi = getHiStatus(staff.happinessIndex || 0.75, targetHi);
+  const sHi = getHiStatus(staff.happinessIndex, targetHi);
   const sBanana = getBananaCountStatus(staff.bananaCount || 0, targetBanana);
   const sBalance = getBananaBalanceStatus(getBananaBalance(staff));
 

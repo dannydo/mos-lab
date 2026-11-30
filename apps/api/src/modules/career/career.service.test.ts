@@ -6,6 +6,7 @@ import {
   resolveCareerBranchFilterStoreId,
 } from '@mos-lab/shared';
 import { CareerProgressionService, computeHourlyProductivity } from './career.service.js';
+import { qaShopService } from '../qa-shop/qa-shop.service.js';
 
 test('CareerProgressionService: fallback to DEFAULT_CAREER_PROGRESSION_CONFIG when DB is empty', async () => {
   const mockFastify: any = {
@@ -133,4 +134,164 @@ test('Career branch filter helpers resolve DE_THAM (6) and ESTELLA (16) accurate
   assert.equal(matchesCareerBranchFilter(dtStaff, 'ESTELLA'), false);
   assert.equal(matchesCareerBranchFilter(epStaff, 'ESTELLA'), true);
   assert.equal(matchesCareerBranchFilter(epStaff, 'DE_THAM'), false);
+});
+
+function buildMockCareerFastify(options: {
+  periodHiRows: Array<{ user_id?: number; happy_count: number; total_evaluations: number }>;
+  allTimeHiRows: Array<{ user_id?: number; happy_count: number; total_evaluations: number }>;
+}) {
+  const customConfig = {
+    ...DEFAULT_CAREER_PROGRESSION_CONFIG,
+    cvToCc: { ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCc, minQaAudits: 0, minHappinessIndex: 0.7 },
+    cvToCvPlus: { ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus, minQaAudits: 0, minHappinessIndex: 0.7 },
+  };
+  const staffRows = [
+    {
+      id: 62,
+      legacyStaffId: 45515,
+      username: 'huatuyetngoc99@gmail.com',
+      displayName: 'Tuyết Ngọc',
+      role: 'lt',
+      avatarUrl: null,
+      isActive: true,
+      careerProgression: null,
+    },
+    {
+      id: 63,
+      legacyStaffId: 45516,
+      username: 'newstaff@gmail.com',
+      displayName: 'Nhân Viên Mới',
+      role: 'lt',
+      avatarUrl: null,
+      isActive: true,
+      careerProgression: null,
+    },
+  ];
+
+  return {
+    log: { warn: () => {}, error: () => {} },
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async () => ({ key: 'CAREER_PROGRESSION_RULES', value: JSON.stringify(customConfig) }),
+        },
+        crmStaff: {
+          findUnique: async ({ where }: any) => staffRows.find((s) => s.id === where.id) || null,
+          findMany: async () => staffRows,
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('FROM report_staff_relationship')) {
+            return sql.includes('date >= DATE(') ? options.periodHiRows : options.allTimeHiRows;
+          }
+          if (sql.includes('COUNT(CASE WHEN o.booking_date_start')) {
+            return [
+              {
+                total_orders: 350,
+                period_orders: 100,
+                total_orders_90d: 350,
+                total_orders_period: 100,
+                fix_count_period: 0,
+                assigned_staff_id: 45515,
+              },
+            ];
+          }
+          if (sql.includes('FROM staff_tip st')) {
+            return [
+              {
+                user_id: 45515,
+                period_tip: 2_000_000,
+                total_tip: 2_000_000,
+                valid_tip_orders_period: 60,
+                valid_tip_orders: 60,
+              },
+            ];
+          }
+          if (sql.includes('FROM staff_give_away g')) {
+            return [{ user_id: 45515, checkin_banana_count: 25, banana_count: 25 }];
+          }
+          if (sql.includes('client_store_id')) {
+            return [
+              {
+                assigned_staff_id: 45515,
+                client_store_id: 16,
+                store_order_count: 100,
+                total_orders: 500,
+                valid_tip_orders: 200,
+                total_tip: 8_000_000,
+              },
+            ];
+          }
+          return [];
+        },
+      },
+    },
+  } as any;
+}
+
+test('getStaffProgression evaluates HI 0.696 as NOT passed, 0.7 as passed, and missing HI as null', async () => {
+  const origGetStaffAudits = qaShopService.getStaffAudits.bind(qaShopService);
+  const recentAuditDate = new Date(Date.now() - 5 * 24 * 60 * 60 * 1000).toISOString();
+  qaShopService.getStaffAudits = (id: number) =>
+    id === 62
+      ? (Array.from({ length: 4 }, (_, i) => ({
+          id: `mock-qa-${i}`,
+          auditDate: recentAuditDate,
+          createdAt: recentAuditDate,
+          auditEvaluationResult: 'PASSED',
+        })) as any)
+      : [];
+  try {
+    const sub70Fastify = buildMockCareerFastify({
+      periodHiRows: [{ happy_count: 696, total_evaluations: 1000 }],
+      allTimeHiRows: [],
+    });
+    const sub70 = await CareerProgressionService.getStaffProgression(sub70Fastify, 62, true);
+    assert.equal(sub70.metrics.happinessIndex, 0.696);
+    assert.equal(sub70.qualifiedQuests.foundationCompleted, false);
+
+    const exact70Fastify = buildMockCareerFastify({
+      periodHiRows: [{ happy_count: 700, total_evaluations: 1000 }],
+      allTimeHiRows: [],
+    });
+    const exact70 = await CareerProgressionService.getStaffProgression(exact70Fastify, 62, true);
+    assert.equal(exact70.metrics.happinessIndex, 0.7);
+    assert.equal(exact70.qualifiedQuests.foundationCompleted, true);
+
+    const noHiFastify = buildMockCareerFastify({
+      periodHiRows: [],
+      allTimeHiRows: [],
+    });
+    const noHi = await CareerProgressionService.getStaffProgression(noHiFastify, 62, true);
+    assert.equal(noHi.metrics.happinessIndex, null);
+    assert.equal(noHi.qualifiedQuests.foundationCompleted, false);
+  } finally {
+    qaShopService.getStaffAudits = origGetStaffAudits;
+    CareerProgressionService.invalidateCache();
+  }
+});
+
+test('listStaff falls back to all-time HI when period has no evaluations and returns null when all-time is empty', async () => {
+  try {
+    const fastify = buildMockCareerFastify({
+      periodHiRows: [{ user_id: 45515, happy_count: 696, total_evaluations: 1000 }],
+      allTimeHiRows: [{ user_id: 45516, happy_count: 82, total_evaluations: 100 }],
+    });
+    const listWithFallback = await CareerProgressionService.listStaff(fastify);
+    const ngoc = listWithFallback.find((s) => s.id === 62);
+    const newStaff = listWithFallback.find((s) => s.id === 63);
+    assert.equal(ngoc?.happinessIndex, 0.696);
+    assert.equal(newStaff?.happinessIndex, 0.82);
+
+    const emptyAllTimeFastify = buildMockCareerFastify({
+      periodHiRows: [],
+      allTimeHiRows: [],
+    });
+    const listNoHi = await CareerProgressionService.listStaff(emptyAllTimeFastify);
+    assert.equal(listNoHi.find((s) => s.id === 62)?.happinessIndex, null);
+    assert.equal(listNoHi.find((s) => s.id === 63)?.happinessIndex, null);
+  } finally {
+    CareerProgressionService.invalidateCache();
+  }
 });

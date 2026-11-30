@@ -9,18 +9,18 @@ export const FM_PILLAR_GUIDES = {
     illustration: 'pillar-maps',
     howItWorks: [
       'Định mức review theo quy mô CV chính thức: 1★ = 2% · 2★ = 3% · 3★ = 4% lượng khách (làm tròn theo CV chính thức).',
-      'Tiền thưởng Trụ Maps: 1★ = +250K · 2★ = +400K · 3★ = +600K.',
+      'Tiền thưởng Trụ Maps: 1★ = +400K · 2★ = +800K · 3★ = +1.20M.',
       'Net Sâu = max(0, Sâu − Bướm): 0 sâu giữ trần 3★ · 1 sâu còn 2★ · 2 sâu còn 1★ · ≥3 sâu tụt 0★ (khi 0 sâu & có Bướm được +1★).',
     ],
     formula: 'Đạt 3★ khi Net Sâu = 0 VÀ số Review 5★ ≥ mốc 4% theo số CV chính thức',
     example: {
       title: 'Với 14 CV chính thức và 0 Sâu Maps',
       lines: [
-        '• Mốc 1★ (2%): cần ≥ 28 review (+250K).',
-        '• Mốc 2★ (3%): cần ≥ 42 review (+400K).',
-        '• Mốc 3★ (4%): cần ≥ 56 review (+600K).',
+        '• Mốc 1★ (2%): cần ≥ 28 review (+400K).',
+        '• Mốc 2★ (3%): cần ≥ 42 review (+800K).',
+        '• Mốc 3★ (4%): cần ≥ 56 review (+1.20M).',
       ],
-      result: 'Đạt 56 review 5★ & 0 Sâu Maps → nhận trọn +600K.',
+      result: 'Đạt 56 review 5★ & 0 Sâu Maps → nhận trọn +1.20M.',
     },
     philosophy:
       'Review 5★ là nguồn khách tự nhiên (organic) giá 0đ bền vững nhất cho chuỗi. Chặn thưởng bằng "Sâu Maps" để không ai bất chấp xin review giả mà bỏ mặc khách buồn.',
@@ -28,19 +28,20 @@ export const FM_PILLAR_GUIDES = {
   'pillar-fal': {
     id: 'pillar-fal',
     badge: 'Trụ 2 / 8 · Tỷ Lệ Lỗi Dịch Vụ',
-    title: 'Kiểm Soát FAL (Fix · Angry · Late)',
+    title: 'Kiểm Soát FAL (Fix · Adjust · Log)',
     summary:
-      'Kiểm soát tỷ lệ ca bảo hành (Fix), khách không hài lòng (Angry), và xử lý trễ (Late) — giữ chuẩn chất lượng đồng đều kể cả khi shop đông CV.',
+      'Kiểm soát tỷ lệ 3 nhóm ca bảo hành & điều chỉnh: Fix (lỗi kỹ thuật CV), Adjust (lỗi tư vấn CC) và Log (khách đổi ý) — giữ chuẩn chất lượng đồng đều kể cả khi shop đông CV.',
     illustration: 'pillar-fal',
     howItWorks: [
-      'Chỉ số đo theo % FAL trên tổng lượt phục vụ trong tháng: ≤ 1.5% đạt 1★ (+400K), ≤ 1.0% đạt 2★ (+700K), ≤ 0.6% đạt 3★ (+1.00M).',
-      'Thang nới công bằng theo quy mô: khi shop có ≥ 13 CV chính thức, định mức cho phép được cộng thêm +1 ca Fix giúp FM không sợ tuyển thêm CV trẻ làm tăng xác suất bảo hành.',
+      'FAL gồm 3 nhóm: Fix (lỗi kỹ thuật CV — bảo hành sửa mi), Adjust (lỗi tư vấn CC — chỉnh dáng/thông số), và Log (khách đổi ý — cần duyệt giải trình).',
+      'Chỉ số đo theo % FAL = (Fix + Adjust + Log) ÷ Tổng lượt phục vụ trong tháng: ≤ 1.5% đạt 1★ (+350K), ≤ 1.0% đạt 2★ (+700K), ≤ 0.5% đạt 3★ (+1.00M).',
+      'Riêng ở Weekly Quest tuần (Trần FAL tuần), shop có ≥ 13 CV chính thức được nới công bằng từ ≤ 1F·1A·1L lên ≤ 2F·1A·1L (+1 ca Fix) để FM yên tâm tuyển thêm CV mới.',
     ],
-    formula: 'FAL ≤ 1.5% (1★: 400K) · ≤ 1.0% (2★: 700K) · ≤ 0.6% (3★: 1.00M)',
+    formula: 'FAL = (Fix + Adjust + Log) ÷ Tổng lượt · ≤ 1.5% (1★: 350K) · ≤ 1.0% (2★: 700K) · ≤ 0.5% (3★: 1.00M)',
     example: {
       title: 'Shop đạt tỷ lệ FAL 0.8% trong tháng',
-      lines: ['• 0.8% vượt ngưỡng ≤ 1.0% (2★) nhưng chưa chạm ≤ 0.6% (3★).', '• Được tính mức 2★ (+700K).'],
-      result: 'Nhận +700K Trụ FAL; giảm thêm 0.2% sẽ lên đỉnh 3★ (+1.00M).',
+      lines: ['• 0.8% đạt ngưỡng ≤ 1.0% (2★) nhưng chưa chạm ≤ 0.5% (3★).', '• Được tính mức 2★ (+700K).'],
+      result: 'Nhận +700K Trụ FAL; giảm thêm 0.3% xuống ≤ 0.5% sẽ lên đỉnh 3★ (+1.00M).',
     },
     philosophy:
       'Đây là trụ có trọng số tiền cao nhất (lên tới 1.00M) vì giữ chân khách quay lại rẻ hơn gấp 5 lần đi tìm khách mới.',
@@ -52,12 +53,12 @@ export const FM_PILLAR_GUIDES = {
     summary: 'Xây dựng tỷ lệ CV Tự Chủ & Tự Chủ Cấp Cao đủ cứng để vận hành ca độc lập và mở khóa Tự Lái Lễ Tết.',
     illustration: 'pillar-autonomy',
     howItWorks: [
-      '1★ (+200K): Tỷ lệ Tự lái ≥ 30%.',
-      '2★ (+400K): Tỷ lệ Tự lái ≥ 50% VÀ có ít nhất 1 CVLL, đồng thời phải họp đủ 3/3 buổi với CEO & HR/tuần.',
-      '3★ (+700K): Tỷ lệ Tự lái ≥ 60% VÀ có ít nhất 2 CVLL (gấp đôi định mức 2★) + đủ 3/3 buổi CEO & HR.',
+      '1★ (+200K): Tỷ lệ Tự lái 40%–49% VÀ có ít nhất 1 CVLL.',
+      '2★ (+400K): Tỷ lệ Tự lái 50%–59% VÀ có ít nhất 1 CVLL, đồng thời phải họp đủ 3/3 buổi với CEO & HR/tuần.',
+      '3★ (+600K): Tỷ lệ Tự lái 60% (trần 60%) VÀ có ít nhất 2 CVLL + đủ 3/3 buổi CEO & HR.',
       'Đạt từ 2★ trở lên tự động mở khóa trạng thái "Tự lái Lễ Tết" cho toàn chi nhánh.',
     ],
-    formula: '2★ ⇔ (Tự lái ≥ 50%) & (CVLL ≥ 1) & (CEO/HR 3/3) | 3★ ⇔ (≥ 60%) & (CVLL ≥ 2)',
+    formula: '2★ ⇔ (Tự lái ≥ 50%) & (CVLL ≥ 1) & (CEO/HR 3/3) | 3★ ⇔ (60%) & (CVLL ≥ 2)',
     example: {
       title: 'Shop đạt 55% Tự lái, có 2 CVLL nhưng tuần chỉ họp 2/3 buổi CEO/HR',
       lines: [
@@ -100,7 +101,7 @@ export const FM_PILLAR_GUIDES = {
       'Chấm điểm audit 5 giác quan theo thang 100 điểm:',
       '• 90–94 điểm: đạt 1★ (+150K).',
       '• 95–97 điểm: đạt 2★ (+300K).',
-      '• 98–100 điểm: đạt 3★ (+500K).',
+      '• 98–100 điểm: đạt 3★ (+450K).',
     ],
     formula: '90đ+ (1★) · 95đ+ (2★) · 98đ+ (3★)',
     example: {
@@ -119,9 +120,9 @@ export const FM_PILLAR_GUIDES = {
     illustration: 'star-budget-pool',
     howItWorks: [
       '4 tiêu chí cốt lõi gồm: Đồng phục · Mi nối · Son · Tóc gọn.',
-      'Đạt 2/4 tiêu chí: 1★ (+150K) · Đạt 3/4 tiêu chí: 2★ (+300K) · Đạt đủ 4/4 tiêu chí: 3★ (+500K).',
+      'Đạt 2/4 tiêu chí: 1★ (+150K) · Đạt 3/4 tiêu chí: 2★ (+300K) · Đạt đủ 4/4 tiêu chí: 3★ (+450K).',
     ],
-    formula: '2/4 tiêu chí (1★: 150K) · 3/4 (2★: 300K) · 4/4 (3★: 500K)',
+    formula: '2/4 tiêu chí (1★: 150K) · 3/4 (2★: 300K) · 4/4 (3★: 450K)',
     example: {
       title: 'Cả ca đều đạt Đồng phục, Mi nối, Tóc gọn nhưng có người quên tô Son',
       lines: ['• Đạt 3/4 tiêu chí (Đồng phục + Mi nối + Tóc gọn).'],
@@ -136,16 +137,16 @@ export const FM_PILLAR_GUIDES = {
     title: 'Tua · Giờ Công & 6 Ca TV',
     summary:
       'Đo độ công bằng chia tua làm dịch vụ (Chỉ số công bằng HI), kỷ luật giờ công và hoàn thành tối thiểu ca tư vấn.',
-    illustration: 'pillar-fal',
+    illustration: 'pillar-turn',
     howItWorks: [
-      'Chỉ số HI ≥ 70% + 6 ca TV: 1★ (+150K).',
-      'Chỉ số HI ≥ 80% + 6 ca TV: 2★ (+300K).',
-      'Chỉ số HI ≥ 90% + 6 ca TV: 3★ (+500K).',
+      'Chỉ số HI ≥ 75% + 6 ca TV/tuần: 1★ (+150K).',
+      'Chỉ số HI ≥ 85% + 6 ca TV/tuần: 2★ (+300K).',
+      'Chỉ số HI ≥ 92% + 6 ca TV/tuần: 3★ (+450K).',
     ],
-    formula: 'HI ≥ 70% (1★) · ≥ 80% (2★) · ≥ 90% (3★)',
+    formula: 'HI ≥ 75% (1★: 150K) · ≥ 85% (2★: 300K) · ≥ 92% (3★: 450K)',
     example: {
       title: 'Đội đạt HI = 88% trong tháng',
-      lines: ['• Vượt 80% (2★) nhưng chưa chạm 90% (3★).'],
+      lines: ['• Vượt 85% (2★) nhưng chưa chạm 92% (3★).'],
       result: 'Trụ Tua đạt 2★ (+300K).',
     },
     philosophy: 'Chia tua minh bạch, không thiên vị mới giữ được sự đoàn kết dài lâu trong nghề dịch vụ.',

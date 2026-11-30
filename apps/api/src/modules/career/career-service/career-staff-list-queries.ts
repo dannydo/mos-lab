@@ -4,6 +4,7 @@ import { ComboRecognitionService } from '../../customers/services/combo-recognit
 import {
   BranchTipStatsSummary,
   buildBranchTipStatsSummary,
+  buildOrderCustomerTipSummarySql,
   buildShopTipStatsSql,
   CareerPeriodDates,
 } from './career-helpers.js';
@@ -103,15 +104,7 @@ export async function fetchBulkStaffCareerMetrics(
           FROM staff_tip st
           JOIN \`order\` o ON o.id = st.order_id
           LEFT JOIN (
-            SELECT 
-              st2.order_id,
-              MAX(CASE WHEN st2.tip_percentage > 0 THEN st2.tip_amount / (st2.tip_percentage / 100) ELSE st2.tip_amount END) as customer_tip
-            FROM staff_tip st2
-            JOIN \`order\` o_tip ON o_tip.id = st2.order_id
-            WHERE o_tip.order_state = 'Completed'
-              AND o_tip.booking_date_start >= ${periodConfig.periodStartSql}
-              AND o_tip.booking_date_start < ${periodConfig.periodEndSql}
-            GROUP BY st2.order_id
+            ${buildOrderCustomerTipSummarySql(periodConfig.periodStartSql, periodConfig.periodEndSql)}
           ) tip_summary ON tip_summary.order_id = o.id
           WHERE o.order_state = 'Completed'
             AND o.booking_date_start >= ${periodConfig.periodStartSql}
@@ -356,9 +349,39 @@ export async function fetchBulkStaffCareerMetrics(
         if (r.user_id) {
           const total = Number(r.total_evaluations) || 0;
           const happy = Number(r.happy_count) || 0;
-          hiMap[Number(r.user_id)] = total > 0 ? Number((happy / total).toFixed(3)) : 0.75;
+          if (total > 0) {
+            hiMap[Number(r.user_id)] = Number((happy / total).toFixed(3));
+          }
         }
       });
+    }
+
+    const missingHiLegacyIds = legacyIds.filter((id) => hiMap[id] === undefined);
+    if (missingHiLegacyIds.length > 0) {
+      try {
+        const allTimeHiRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT 
+            user_id,
+            COALESCE(SUM(relationship_happy_count), 0) as happy_count,
+            COALESCE(SUM(relationship_happy_count + relationship_neutral_count + relationship_unhappy_count), 0) as total_evaluations
+          FROM report_staff_relationship
+          WHERE user_id IN (${missingHiLegacyIds.join(',')})
+          GROUP BY user_id
+        `);
+        if (Array.isArray(allTimeHiRows)) {
+          allTimeHiRows.forEach((r: SafeAny) => {
+            if (r.user_id) {
+              const total = Number(r.total_evaluations) || 0;
+              const happy = Number(r.happy_count) || 0;
+              if (total > 0) {
+                hiMap[Number(r.user_id)] = Number((happy / total).toFixed(3));
+              }
+            }
+          });
+        }
+      } catch {
+        // Safe fallback: leave missing entries undefined so caller maps them to null
+      }
     }
 
     branchSummary = buildBranchTipStatsSummary(shopTipRows);

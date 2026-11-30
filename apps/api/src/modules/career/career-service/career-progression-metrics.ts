@@ -4,6 +4,7 @@ import { ComboRecognitionService } from '../../customers/services/combo-recognit
 import {
   BranchTipStats,
   buildBranchTipStatsSummary,
+  buildOrderCustomerTipSummarySql,
   buildShopTipStatsSql,
   CareerPeriodDates,
   computeHourlyProductivity,
@@ -27,7 +28,7 @@ export interface StaffProgressionLegacyMetrics {
   staffBranch: BranchTipStats;
   selfComboCount: number;
   selfComboRate: number;
-  happinessIndex: number;
+  happinessIndex: number | null;
   happyCount: number;
   totalHi: number;
   bananaCount: number;
@@ -107,7 +108,7 @@ export async function fetchStaffProgressionLegacyMetrics(
   };
   let selfComboCount = 0;
   let selfComboRate = 0;
-  let happinessIndex = 0.7;
+  let happinessIndex: number | null = null;
   let happyCount = 0;
   let totalHi = 0;
   let bananaCount = 0;
@@ -200,15 +201,7 @@ export async function fetchStaffProgressionLegacyMetrics(
           FROM staff_tip st
           JOIN \`order\` o ON o.id = st.order_id
           LEFT JOIN (
-            SELECT 
-              st2.order_id,
-              MAX(CASE WHEN st2.tip_percentage > 0 THEN st2.tip_amount / (st2.tip_percentage / 100) ELSE st2.tip_amount END) as customer_tip
-            FROM staff_tip st2
-            JOIN \`order\` o_tip ON o_tip.id = st2.order_id
-            WHERE o_tip.order_state = 'Completed'
-              AND o_tip.booking_date_start >= ${periodConfig.periodStartSql}
-              AND o_tip.booking_date_start < ${periodConfig.periodEndSql}
-            GROUP BY st2.order_id
+            ${buildOrderCustomerTipSummarySql(periodConfig.periodStartSql, periodConfig.periodEndSql)}
           ) tip_summary ON tip_summary.order_id = o.id
           WHERE st.user_id = ?
             AND o.order_state = 'Completed'

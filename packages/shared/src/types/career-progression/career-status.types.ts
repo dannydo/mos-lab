@@ -36,7 +36,7 @@ export interface CareerStaffSummary {
   staffTipRate?: number;
   shopTipRate?: number;
   selfComboRate: number;
-  happinessIndex: number;
+  happinessIndex: number | null;
   bananaCount?: number;
   bananaBalance?: number;
   isBananaPassed?: boolean;
@@ -95,7 +95,7 @@ export interface StaffCareerStatus {
     periodOrders?: number;
     targetTipRate?: number;
     tippedOrdersCount?: number;
-    happinessIndex: number;
+    happinessIndex: number | null;
     happyCount?: number;
     totalHi?: number;
     bananaCount?: number;
