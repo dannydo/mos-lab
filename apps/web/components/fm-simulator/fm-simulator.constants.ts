@@ -107,7 +107,7 @@ export const PILLAR_SPECS: readonly PillarMeta[] = [
     rewards: [0, 350_000, 700_000, 1_000_000],
     maxSliderVnd: 1_500_000,
     targets: ['≤ 1.5%', '≤ 1.0%', '≤ 0.5%'],
-    hint: 'Fix · Adj · Log chuẩn SOP trước 48h',
+    hint: 'Fix · Adjust · Log chuẩn SOP trước 48h',
   },
   {
     key: 'autonomy',

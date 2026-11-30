@@ -6010,7 +6010,7 @@
         "path": "/api/auth/impersonate",
         "module": "auth",
         "handler": "preHandler",
-        "line": 484
+        "line": 487
       }
     },
     {
@@ -6024,7 +6024,7 @@
         "path": "/api/auth/impersonate/exit",
         "module": "auth",
         "handler": "preHandler",
-        "line": 594
+        "line": 597
       }
     },
     {
@@ -48547,8 +48547,8 @@
       "filePath": "apps/api/src/modules/auth/impersonation-routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6943,
-        "lineCount": 257,
+        "sizeBytes": 6933,
+        "lineCount": 256,
         "ext": ".ts"
       }
     },
@@ -48573,8 +48573,8 @@
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22136,
-        "lineCount": 640,
+        "sizeBytes": 22163,
+        "lineCount": 643,
         "ext": ".ts"
       }
     },
@@ -66578,8 +66578,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/WorkflowTrainingTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22189,
-        "lineCount": 469,
+        "sizeBytes": 22646,
+        "lineCount": 470,
         "ext": ".tsx"
       }
     },
@@ -73598,8 +73598,8 @@
       "filePath": "apps/web/app/dashboard/staff/hooks/useStaffData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18367,
-        "lineCount": 543,
+        "sizeBytes": 18375,
+        "lineCount": 544,
         "ext": ".ts"
       }
     },
@@ -79630,8 +79630,8 @@
       "filePath": "apps/web/lib/__tests__/impersonation.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6954,
-        "lineCount": 159,
+        "sizeBytes": 6990,
+        "lineCount": 165,
         "ext": ".ts"
       }
     },
@@ -80566,7 +80566,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 37411,
+        "sizeBytes": 37428,
         "lineCount": 441,
         "ext": ".ts"
       }
@@ -80579,7 +80579,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/fm-and-management.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6738,
+        "sizeBytes": 6761,
         "lineCount": 61,
         "ext": ".ts"
       }
@@ -80631,7 +80631,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/people-catalog-and-store.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 32317,
+        "sizeBytes": 32388,
         "lineCount": 464,
         "ext": ".ts"
       }
@@ -81775,7 +81775,7 @@
       "filePath": "packages/shared/src/types/customer/customer-booking-missed.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8086,
+        "sizeBytes": 8092,
         "lineCount": 282,
         "ext": ".ts"
       }

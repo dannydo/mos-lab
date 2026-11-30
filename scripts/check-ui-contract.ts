@@ -315,6 +315,25 @@ for (const file of iosApiFiles) {
   }
 }
 
+// ============================================================================
+// Canonical FAL (Fix · Adjust · Log) Terminology Guardrail
+// ============================================================================
+const sharedSrcDir = join(workspaceRoot, 'packages/shared/src');
+const sharedFiles = existsSync(sharedSrcDir) ? walk(sharedSrcDir).filter((file) => /\.(ts|tsx)$/.test(file)) : [];
+const hallucinatedFalPattern = /Fix\s*[·/,&+-]\s*Angry|Angry\s*[·/,&+-]\s*Late|\bFAL\b[^\n]{0,45}\b(Angry|Late)\b/i;
+
+for (const file of [...sourceFiles, ...sharedFiles]) {
+  const displayPath = relative(workspaceRoot, file);
+  const isTestFile = displayPath.includes('/__tests__/') || /\.test\.(ts|tsx)$/.test(displayPath);
+  if (isTestFile) continue;
+  const source = readFileSync(file, 'utf8');
+  if (hallucinatedFalPattern.test(source)) {
+    violations.push(
+      `${displayPath}: contains hallucinated FAL expansion ("Angry"/"Late"). FAL ALWAYS means "Fix · Adjust · Log" (never "Fix · Angry · Late").`
+    );
+  }
+}
+
 if (violations.length > 0) {
   console.error('UI contract check failed:\n' + violations.map((violation) => `- ${violation}`).join('\n'));
   process.exit(1);

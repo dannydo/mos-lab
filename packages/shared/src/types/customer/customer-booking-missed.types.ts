@@ -39,7 +39,7 @@ export interface Appointment {
   serviceName?: string;
   /** One legacy segment status per booked service, in display order. */
   serviceStatuses?: BookingServiceStatus[];
-  /** Whether this appointment is a technical warranty order (Fix - Log - Adjust), excluded from regular lash cycle counting */
+  /** Whether this appointment is a technical warranty order FAL (Fix · Adjust · Log), excluded from regular lash cycle counting */
   isWarranty?: boolean;
   serviceTypes?: string[];
   /** Rule #21 source-of-truth combo state reconstructed at order creation time. */

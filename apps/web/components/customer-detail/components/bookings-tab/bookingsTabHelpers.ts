@@ -1,7 +1,7 @@
 import type { BookingCycleInfo, BookingPromoInfo } from './types';
 
 const DAY_PREFIXES = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'] as const;
-const WARRANTY_SERVICE_TYPES = new Set(['Fix', 'Log', 'Adjust']);
+const WARRANTY_SERVICE_TYPES = new Set(['Fix', 'Adjust', 'Log']);
 const NOTE_PROXIMITY_MS = 12 * 60 * 60 * 1000;
 
 export function parseBookingPromoInfo(rawBookingNote?: string | null, promotionName?: string | null): BookingPromoInfo {

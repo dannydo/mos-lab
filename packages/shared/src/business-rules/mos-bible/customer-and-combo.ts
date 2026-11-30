@@ -213,14 +213,14 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
     summary: 'Khách lẻ có tối đa 21 ngày để dặm; khách có Combo có tối đa 25 ngày.',
     commandments: [
       'Mốc tính từ lần làm mi gần nhất theo actual check-in, fallback booking start.',
-      'Chu kỳ làm mi / dặm mi tính từ lần làm mới hoặc dặm gần nhất, tuyệt đối không tính từ ngày bảo hành kỹ thuật (Fix - Log - Adjust). Các đơn bảo hành không đặt lại mốc chu kỳ.',
+      'Chu kỳ làm mi / dặm mi tính từ lần làm mới hoặc dặm gần nhất, tuyệt đối không tính từ ngày bảo hành kỹ thuật FAL (Fix · Adjust · Log). Các đơn bảo hành không đặt lại mốc chu kỳ.',
       'Khách lẻ quá 21 ngày phải tư vấn nối mới.',
       'Khách Combo quá 25 ngày không dùng lượt dặm trong gói và phải dùng lượt nối mới.',
       'Chạm 24h của LoCa chỉ gồm khách ghé hôm qua, không gồm hôm nay.',
     ],
     rationale:
-      'Chu kỳ dặm bảo vệ chất lượng bộ mi và giúp các mốc chăm sóc nói cùng một ngôn ngữ. Bảo hành (Fix/Log/Adjust) là dịch vụ hỗ trợ kỹ thuật, không làm mới bộ mi nên không được dùng làm mốc chu kỳ.',
-    tags: ['dặm mi', '21 ngày', '25 ngày', 'LoCa', 'Chạm 24h', 'bảo hành', 'Fix', 'Log', 'Adjust'],
+      'Chu kỳ dặm bảo vệ chất lượng bộ mi và giúp các mốc chăm sóc nói cùng một ngôn ngữ. Bảo hành FAL (Fix/Adjust/Log) là dịch vụ hỗ trợ kỹ thuật, không làm mới bộ mi nên không được dùng làm mốc chu kỳ.',
+    tags: ['dặm mi', '21 ngày', '25 ngày', 'LoCa', 'Chạm 24h', 'bảo hành', 'FAL', 'Fix', 'Adjust', 'Log'],
     routeScopes: ['/dashboard/loca', '/dashboard/nyc', '/dashboard/customers', '/dashboard/appointments'],
     status: 'ACTIVE',
     version: '1.1.0',
@@ -425,7 +425,10 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
     effectiveFrom: '2026-11-29',
     sources: [
       { label: 'mOS Mission MOS-FEAT-267', reference: 'mOS Inbox · MOS-FEAT-267' },
-      { label: 'Guard quyền xem quá khứ tip', reference: 'packages/shared/src/types/auth.ts · canViewCustomerTipHistory' },
+      {
+        label: 'Guard quyền xem quá khứ tip',
+        reference: 'packages/shared/src/types/auth.ts · canViewCustomerTipHistory',
+      },
       { label: 'API lịch sử KH iOS', reference: 'apps/api/src/modules/ios/services/ios-customer-history.service.ts' },
       {
         label: 'API chi tiết KH CRM',

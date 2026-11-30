@@ -111,7 +111,7 @@ export function FmGuideIllustration({ kind }: { readonly kind: FmGuideIllustrati
       <div className="flex flex-wrap items-center justify-center gap-2">
         <StepChip label="Ca tư vấn" value="+80K / ca" tone="violet" />
         <ArrowRight className="h-4 w-4 text-neutral-400" />
-        <StepChip label="Weekly Quest" value="+250K / quest" tone="amber" />
+        <StepChip label="Weekly Quest" value="+400K / quest" tone="amber" />
         <ArrowRight className="h-4 w-4 text-neutral-400" />
         <div className="flex items-center gap-1.5 rounded-xl border border-emerald-500/30 bg-emerald-500/10 px-3 py-2 text-emerald-700 dark:text-emerald-300">
           <Wallet className="h-4 w-4" />
@@ -237,9 +237,9 @@ export function FmGuideIllustration({ kind }: { readonly kind: FmGuideIllustrati
     return (
       <div className="space-y-2">
         <div className="grid grid-cols-3 gap-2">
-          <StepChip label="1★ (2%)" value="+250K" tone="neutral" />
-          <StepChip label="2★ (3%)" value="+400K" tone="blue" />
-          <StepChip label="3★ (4%)" value="+600K" tone="emerald" />
+          <StepChip label="1★ (2%)" value="+400K" tone="neutral" />
+          <StepChip label="2★ (3%)" value="+800K" tone="blue" />
+          <StepChip label="3★ (4%)" value="+1.20M" tone="emerald" />
         </div>
         <div className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/10 px-3 py-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
           <Bug className="h-3.5 w-3.5" />
@@ -253,13 +253,13 @@ export function FmGuideIllustration({ kind }: { readonly kind: FmGuideIllustrati
     return (
       <div className="space-y-2">
         <div className="grid grid-cols-3 gap-2">
-          <StepChip label="1★ (≤ 1.5%)" value="+400K" tone="neutral" />
+          <StepChip label="1★ (≤ 1.5%)" value="+350K" tone="neutral" />
           <StepChip label="2★ (≤ 1.0%)" value="+700K" tone="blue" />
-          <StepChip label="3★ (≤ 0.6%)" value="+1.00M" tone="emerald" />
+          <StepChip label="3★ (≤ 0.5%)" value="+1.00M" tone="emerald" />
         </div>
         <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-300">
           <Sparkles className="h-3.5 w-3.5 text-amber-500" />
-          <span>Shop ≥ 13 CV chính thức được nới thêm +1 ca Fix công bằng</span>
+          <span>Fix (lỗi kỹ thuật CV) · Adjust (lỗi tư vấn CC) · Log (khách đổi ý)</span>
         </div>
       </div>
     );
@@ -269,13 +269,29 @@ export function FmGuideIllustration({ kind }: { readonly kind: FmGuideIllustrati
     return (
       <div className="space-y-2">
         <div className="grid grid-cols-3 gap-2">
-          <StepChip label="1★ · ≥30%" value="+200K" tone="neutral" />
-          <StepChip label="2★ · ≥50% & 1 CVLL" value="+400K" tone="emerald" />
-          <StepChip label="3★ · ≥60% & 2 CVLL" value="+700K" tone="amber" />
+          <StepChip label="1★ · 40–49% & 1 CVLL" value="+200K" tone="neutral" />
+          <StepChip label="2★ · 50–59% & 1 CVLL" value="+400K" tone="emerald" />
+          <StepChip label="3★ · 60% & 2 CVLL" value="+600K" tone="amber" />
         </div>
         <div className="flex flex-wrap items-center justify-center gap-2 text-[11px] text-neutral-600 dark:text-neutral-300">
           <Crown className="h-3.5 w-3.5 text-amber-500" />
           <span>Bắt buộc họp CEO &amp; HR 3/3 buổi/tuần · ≥2★ mở khóa Tự lái Lễ Tết</span>
+        </div>
+      </div>
+    );
+  }
+
+  if (kind === 'pillar-turn') {
+    return (
+      <div className="space-y-2">
+        <div className="grid grid-cols-3 gap-2">
+          <StepChip label="1★ (HI ≥ 75%)" value="+150K" tone="neutral" />
+          <StepChip label="2★ (HI ≥ 85%)" value="+300K" tone="blue" />
+          <StepChip label="3★ (HI ≥ 92%)" value="+450K" tone="emerald" />
+        </div>
+        <div className="flex items-center justify-center gap-1.5 text-[11px] text-neutral-600 dark:text-neutral-300">
+          <Award className="h-3.5 w-3.5 text-cyan-500" />
+          <span>Chia tua công bằng (HI) + đủ 6 ca tư vấn/tuần</span>
         </div>
       </div>
     );

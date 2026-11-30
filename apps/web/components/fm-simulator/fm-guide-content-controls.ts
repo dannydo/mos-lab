@@ -12,6 +12,7 @@ export type FmGuideIllustrationKey =
   | 'pillar-maps'
   | 'pillar-fal'
   | 'pillar-autonomy'
+  | 'pillar-turn'
   | 'pillar-bonding';
 
 export interface FmGuideEntry {
@@ -117,7 +118,7 @@ export const FM_CONTROL_GUIDES = {
     illustration: 'shop-fund-rollover',
     howItWorks: [
       'Mỗi ca khách tư vấn thành công đóng góp +80K (Fun Fund) vào Quỹ Shop.',
-      'Mỗi Weekly Quest đạt chuẩn trong tháng (do HR & CEO thiết kế như nối 2 bộ Undermink, tặng chuối đủ 100%, giữ FAL ≤ 1F-1A-1L) cộng thêm tiền thưởng vào Quỹ Shop.',
+      'Mỗi Weekly Quest đạt chuẩn trong tháng (do HR & CEO thiết kế như nối 2 bộ Undermink, tặng chuối đủ 100%, giữ FAL (Fix · Adjust · Log) ≤ 1F·1A·1L; shop ≥ 13 CV được nới ≤ 2F·1A·1L) cộng thêm tiền thưởng vào Quỹ Shop.',
       'Tiền Quỹ Shop KHÔNG chảy vào túi riêng FM mà thuộc sở hữu tập thể chi nhánh, được cộng dồn (rollover) sang tháng sau nếu dùng chưa hết.',
     ],
     formula: 'Quỹ Shop tháng = (Ca tư vấn × 80K) + (Số Weekly Quest đạt × Thưởng/Quest)',
@@ -125,10 +126,10 @@ export const FM_CONTROL_GUIDES = {
       title: 'Ví dụ Quỹ Shop Đề Thám trong 1 tháng',
       lines: [
         '• Team tư vấn được 6 ca bổ sung: 6 × 80K = 480K.',
-        '• Hoàn thành 4 Weekly Quest (250K/quest): 4 × 250K = 1.00M.',
+        '• Hoàn thành 4 Weekly Quest (400K/quest): 4 × 400K = 1.60M.',
         '• Tiền được đổ về SHOP_FUND_DT để FM book kèo đi ăn cuối tháng cho cả shop.',
       ],
-      result: 'Tổng nạp Quỹ Shop trong tháng = 1.48M (cộng dồn nếu tháng trước còn dư)',
+      result: 'Tổng nạp Quỹ Shop trong tháng = 2.08M (cộng dồn nếu tháng trước còn dư)',
     },
     philosophy:
       'Tiền tiệc lấy trực tiếp từ thành quả Weekly Quest giúp cả team coi việc giữ kỷ luật là đi kiếm "ngân sách ăn chơi chung" thay vì bị FM ép KPI.',
@@ -456,18 +457,18 @@ export const FM_CONTROL_GUIDES = {
     badge: 'Nhiệm Vụ Tuần · HR & CEO',
     title: 'Weekly Quest Đạt Trong Tháng',
     summary:
-      'Số nhiệm vụ tuần do HR & CEO đặt ra (ví dụ: 2 bộ Undermink/CV, 100% tặng chuối không ai đi trễ, ≤1F-1A-1L) mà cả team hoàn thành.',
+      'Số nhiệm vụ tuần do HR & CEO đặt ra (ví dụ: 2 bộ Undermink/CV, 100% tặng chuối không ai đi trễ, FAL (Fix · Adjust · Log) ≤ 1F·1A·1L; ≥ 13 CV: ≤ 2F·1A·1L) mà cả team hoàn thành.',
     illustration: 'shop-fund-rollover',
     howItWorks: [
-      'Mỗi Weekly Quest đạt chuẩn nhận mức thưởng quy định (mặc định 250K/quest) đổ thẳng vào Quỹ Shop.',
+      'Mỗi Weekly Quest đạt chuẩn nhận mức thưởng quy định (mặc định 400K/quest) đổ thẳng vào Quỹ Shop.',
       'Mỗi tháng có 4 tuần × nhiều quest linh hoạt theo mục tiêu chiến dịch (tối đa mô phỏng 16 quest/tháng).',
       'Tiền thưởng cộng dồn cùng Fun Fund để chi cho Tiệc Tháng.',
     ],
     formula: 'Quỹ Quest tháng = Số Weekly Quest đạt × Thưởng mỗi Quest',
     example: {
-      title: 'Team hoàn thành 6 Weekly Quest (250K/quest)',
-      lines: ['• 6 quest × 250K = 1.50M đổ vào Quỹ Shop.'],
-      result: 'Cả shop có thêm 1.50M ngân sách liên hoan tháng mà không cần xin duyệt chi lại.',
+      title: 'Team hoàn thành 6 Weekly Quest (400K/quest)',
+      lines: ['• 6 quest × 400K = 2.40M đổ vào Quỹ Shop.'],
+      result: 'Cả shop có thêm 2.40M ngân sách liên hoan tháng mà không cần xin duyệt chi lại.',
     },
     philosophy:
       'Biến các chỉ tiêu khó (bán dịch vụ mới, văn hóa tặng chuối đúng giờ, chống lỗi FAL) thành trò chơi đồng đội có phần thưởng chung ngay cuối tuần.',
@@ -480,22 +481,22 @@ export const FM_CONTROL_GUIDES = {
       'Phần trăm nhân sự tại sàn đã đạt trình độ Tự chủ (CVL / CVLL) có thể tự đón khách, tư vấn, giữ chất lượng mà không cần FM kè kè.',
     illustration: 'pillar-autonomy',
     howItWorks: [
-      'Từ 30%–49%: đạt nền 1★ Tự lái.',
-      'Từ 50%–59% + có ít nhất 1 CVLL: đạt 2★ và mở khóa quyền Tự lái Lễ Tết.',
-      'Từ 60%+ + có ít nhất 2 CVLL (gấp đôi định mức 2★): đạt đỉnh 3★ và tạo nền vững cho mô hình 1 FM Vệ tinh.',
+      'Từ 40%–49% + có ít nhất 1 CVLL: đạt nền 1★ Tự lái (+200K).',
+      'Từ 50%–59% + có ít nhất 1 CVLL: đạt 2★ (+400K) và mở khóa quyền Tự lái Lễ Tết.',
+      'Từ 60% (trần 60%) + có ít nhất 2 CVLL: đạt đỉnh 3★ (+600K) và tạo nền vững cho mô hình 1 FM Vệ tinh.',
     ],
     formula: 'Tự lái đạt chuẩn 2★ (≥50% & ≥1 CVLL) ⇒ Mở khóa Tự lái Lễ Tết',
     example: {
       title: 'Shop 16 CV có 8 CVL và 2 CVLL',
       lines: [
-        '• Tỷ lệ tự lái = (8 + 2) / 16 = 62.5% (≥ 60%).',
+        '• Tỷ lệ tự lái = (8 + 2) / 16 = 62.5% (khóa trần 60%).',
         '• Có 2 CVLL (đạt chuẩn 3★).',
         '• Shop đủ sức gánh lịch Lễ Tết và có ứng viên CVLL làm Keyholder.',
       ],
-      result: 'Đạt 3★ Tự lái (+700K) và mở khóa Tự lái Lễ Tết.',
+      result: 'Đạt 3★ Tự lái (+600K) và mở khóa Tự lái Lễ Tết.',
     },
     philosophy:
-      'Đoanh nghiệp muốn nhân 100 cửa hàng không thể phụ thuộc hoàn toàn vào 1 người quản lý trực 24/7 — đội ngũ tự chủ tại sàn là chìa khóa mở rộng.',
+      'Doanh nghiệp muốn nhân 100 cửa hàng không thể phụ thuộc hoàn toàn vào 1 người quản lý trực 24/7 — đội ngũ tự chủ tại sàn là chìa khóa mở rộng.',
   },
   'ctrl-cvll-keyholders': {
     id: 'ctrl-cvll-keyholders',
