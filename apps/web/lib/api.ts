@@ -118,7 +118,11 @@ api.interceptors.response.use(
       if (typeof window !== 'undefined') {
         const originalToken = safeStorage.getItem('mos_original_token');
         const originalUser = safeStorage.getItem('mos_original_user');
-        if (originalToken && originalUser) {
+        const requestHeaders = error.config?.headers as Record<string, unknown> | undefined;
+        const reqAuth = String(requestHeaders?.Authorization ?? requestHeaders?.authorization ?? '');
+        const isOriginalTokenRequest = Boolean(originalToken && reqAuth === `Bearer ${originalToken}`);
+
+        if (originalToken && originalUser && !isOriginalTokenRequest) {
           const originalOmicallAutoInit = safeStorage.getItem('mos_original_omicall_auto_init');
           safeStorage.setItem('mos_token', originalToken);
           safeStorage.setItem('mos_user', originalUser);
@@ -131,8 +135,9 @@ api.interceptors.response.use(
           safeStorage.removeItem('mos_original_user');
           safeStorage.removeItem('mos_original_omicall_auto_init');
           safeStorage.removeItem('mos_impersonation_audit_id');
+          window.dispatchEvent(new CustomEvent('mos-impersonation:changed'));
           if (!window.location.pathname.startsWith('/login')) {
-            window.location.href = '/dashboard/staff';
+            window.location.reload();
           }
           return Promise.reject(error);
         }

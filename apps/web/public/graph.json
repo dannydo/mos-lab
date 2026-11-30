@@ -5940,7 +5940,7 @@
         "path": "/api/auth/dev-directory",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 101
+        "line": 102
       }
     },
     {
@@ -5954,7 +5954,7 @@
         "path": "/api/auth/login",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 138
+        "line": 139
       }
     },
     {
@@ -5968,7 +5968,7 @@
         "path": "/api/auth/google",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 254
+        "line": 255
       }
     },
     {
@@ -5982,7 +5982,21 @@
         "path": "/api/auth/me",
         "module": "auth",
         "handler": "preHandler",
-        "line": 423
+        "line": 424
+      }
+    },
+    {
+      "id": "route:GET:/api/auth/impersonate/targets",
+      "type": "FastifyRoute",
+      "label": "GET /api/auth/impersonate/targets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/auth/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/auth/impersonate/targets",
+        "module": "auth",
+        "handler": "inlineHandler",
+        "line": 461
       }
     },
     {
@@ -5996,7 +6010,7 @@
         "path": "/api/auth/impersonate",
         "module": "auth",
         "handler": "preHandler",
-        "line": 460
+        "line": 484
       }
     },
     {
@@ -6010,7 +6024,7 @@
         "path": "/api/auth/impersonate/exit",
         "module": "auth",
         "handler": "preHandler",
-        "line": 568
+        "line": 594
       }
     },
     {
@@ -10182,7 +10196,7 @@
         "path": "/api/customers/:id/notes",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 62
+        "line": 69
       }
     },
     {
@@ -10196,7 +10210,7 @@
         "path": "/api/customers/:id/notes/:noteId/unpin",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 149
       }
     },
     {
@@ -10210,7 +10224,7 @@
         "path": "/api/customers/:id/notes/:noteId/pin",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 177
+        "line": 184
       }
     },
     {
@@ -10224,7 +10238,7 @@
         "path": "/api/customers/:id/notes",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 255
+        "line": 262
       }
     },
     {
@@ -10686,7 +10700,7 @@
         "path": "/api/fal/cases",
         "module": "fal",
         "handler": "inlineHandler",
-        "line": 328
+        "line": 332
       }
     },
     {
@@ -10700,7 +10714,7 @@
         "path": "/api/fal/logs/:orderServiceId/explanation",
         "module": "fal",
         "handler": "inlineHandler",
-        "line": 425
+        "line": 429
       }
     },
     {
@@ -10714,7 +10728,7 @@
         "path": "/api/fal/logs/:orderServiceId/approval",
         "module": "fal",
         "handler": "preHandler",
-        "line": 467
+        "line": 471
       }
     },
     {
@@ -11428,7 +11442,7 @@
         "path": "/api/ios/customers/:customerId/notes",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 354
+        "line": 358
       }
     },
     {
@@ -11442,7 +11456,7 @@
         "path": "/api/ios/combo-balances/expiry",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 374
+        "line": 378
       }
     },
     {
@@ -11456,7 +11470,7 @@
         "path": "/api/ios/products/scan",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 392
+        "line": 396
       }
     },
     {
@@ -11470,7 +11484,7 @@
         "path": "/api/ios/print-receipt",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 418
+        "line": 422
       }
     },
     {
@@ -11484,7 +11498,7 @@
         "path": "/api/ios/referrer/lookup",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 455
+        "line": 459
       }
     },
     {
@@ -12268,7 +12282,7 @@
         "path": "/api/kpi/cv-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 30
       }
     },
     {
@@ -19625,6 +19639,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "LoginResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ImpersonationTargetItem",
+      "type": "SharedType",
+      "label": "ImpersonationTargetItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/auth.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ImpersonationTargetItem",
         "package": "@mos-lab/shared"
       }
     },
@@ -30537,6 +30563,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:IosPromotionVatImpactSummary",
+      "type": "SharedType",
+      "label": "IosPromotionVatImpactSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-promotions.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "IosPromotionVatImpactSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:StaffKPI",
       "type": "SharedType",
       "label": "StaffKPI",
@@ -39033,6 +39071,18 @@
       }
     },
     {
+      "id": "uicomp:NotesTab.test",
+      "type": "UIComponent",
+      "label": "<NotesTab.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customer-detail/components/__tests__/NotesTab.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "NotesTab.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:BookingCard",
       "type": "UIComponent",
       "label": "<BookingCard />",
@@ -39909,6 +39959,18 @@
       }
     },
     {
+      "id": "uicomp:ImpersonationViewportFrame",
+      "type": "UIComponent",
+      "label": "<ImpersonationViewportFrame />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/ImpersonationViewportFrame.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "ImpersonationViewportFrame",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosAppLauncher",
       "type": "UIComponent",
       "label": "<MosAppLauncher />",
@@ -39917,6 +39979,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MosAppLauncher",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosAppLauncherImpersonateView",
+      "type": "UIComponent",
+      "label": "<MosAppLauncherImpersonateView />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/MosAppLauncherImpersonateView.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosAppLauncherImpersonateView",
         "isPrimitive": false
       }
     },
@@ -39989,6 +40063,30 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "HeaderRoleQuickSwitch.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosAppLauncherImpersonation.test",
+      "type": "UIComponent",
+      "label": "<MosAppLauncherImpersonation.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/__tests__/MosAppLauncherImpersonation.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosAppLauncherImpersonation.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:QuickSearchModal.test",
+      "type": "UIComponent",
+      "label": "<QuickSearchModal.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/__tests__/QuickSearchModal.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "QuickSearchModal.test",
         "isPrimitive": false
       }
     },
@@ -40949,6 +41047,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MosChatSearchBug212.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatSidebarHeaderLauncher.test",
+      "type": "UIComponent",
+      "label": "<MosChatSidebarHeaderLauncher.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/__tests__/MosChatSidebarHeaderLauncher.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatSidebarHeaderLauncher.test",
         "isPrimitive": false
       }
     },
@@ -48430,6 +48540,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/auth/impersonation-routes.test.ts",
+      "type": "File",
+      "label": "impersonation-routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/auth/impersonation-routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6943,
+        "lineCount": 257,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/auth/impersonation-targets.service.ts",
+      "type": "File",
+      "label": "impersonation-targets.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/auth/impersonation-targets.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3627,
+        "lineCount": 110,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/auth/routes.ts",
       "type": "File",
       "label": "routes.ts",
@@ -48437,8 +48573,8 @@
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20711,
-        "lineCount": 614,
+        "sizeBytes": 22136,
+        "lineCount": 640,
         "ext": ".ts"
       }
     },
@@ -49607,8 +49743,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-debt-rewards.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13074,
-        "lineCount": 336,
+        "sizeBytes": 13152,
+        "lineCount": 337,
         "ext": ".ts"
       }
     },
@@ -49620,8 +49756,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-rewards.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21828,
-        "lineCount": 570,
+        "sizeBytes": 22005,
+        "lineCount": 571,
         "ext": ".ts"
       }
     },
@@ -49789,8 +49925,8 @@
       "filePath": "apps/api/src/modules/career/cv-plus-rewards.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13281,
-        "lineCount": 358,
+        "sizeBytes": 20031,
+        "lineCount": 530,
         "ext": ".ts"
       }
     },
@@ -49802,8 +49938,8 @@
       "filePath": "apps/api/src/modules/cash-float/cash-float-access.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3061,
-        "lineCount": 87,
+        "sizeBytes": 3077,
+        "lineCount": 85,
         "ext": ".ts"
       }
     },
@@ -51810,6 +51946,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
+      "type": "File",
+      "label": "customer-notes.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/customer-notes.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9078,
+        "lineCount": 277,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
       "type": "File",
       "label": "customer-notes.routes.ts",
@@ -51817,8 +51966,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18215,
-        "lineCount": 452,
+        "sizeBytes": 13731,
+        "lineCount": 322,
         "ext": ".ts"
       }
     },
@@ -51830,8 +51979,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7196,
-        "lineCount": 219,
+        "sizeBytes": 10757,
+        "lineCount": 334,
         "ext": ".ts"
       }
     },
@@ -52194,8 +52343,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17973,
-        "lineCount": 403,
+        "sizeBytes": 19421,
+        "lineCount": 436,
         "ext": ".ts"
       }
     },
@@ -52792,8 +52941,8 @@
       "filePath": "apps/api/src/modules/fal/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24513,
-        "lineCount": 508,
+        "sizeBytes": 24903,
+        "lineCount": 512,
         "ext": ".ts"
       }
     },
@@ -53630,6 +53779,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/__tests__/ios-package-sale-log.test.ts",
+      "type": "File",
+      "label": "ios-package-sale-log.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/ios-package-sale-log.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7368,
+        "lineCount": 207,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/__tests__/ios-prebooked-promo-combo.test.ts",
       "type": "File",
       "label": "ios-prebooked-promo-combo.test.ts",
@@ -53676,8 +53838,8 @@
       "filePath": "apps/api/src/modules/ios/ios-customer-history.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16353,
-        "lineCount": 498,
+        "sizeBytes": 18182,
+        "lineCount": 551,
         "ext": ".ts"
       }
     },
@@ -53806,8 +53968,8 @@
       "filePath": "apps/api/src/modules/ios/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22660,
-        "lineCount": 517,
+        "sizeBytes": 22733,
+        "lineCount": 521,
         "ext": ".ts"
       }
     },
@@ -53845,8 +54007,8 @@
       "filePath": "apps/api/src/modules/ios/services/formatters/booking-attributes.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8260,
-        "lineCount": 224,
+        "sizeBytes": 8591,
+        "lineCount": 235,
         "ext": ".ts"
       }
     },
@@ -53858,8 +54020,8 @@
       "filePath": "apps/api/src/modules/ios/services/formatters/booking-financials.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12400,
-        "lineCount": 301,
+        "sizeBytes": 12689,
+        "lineCount": 312,
         "ext": ".ts"
       }
     },
@@ -53936,8 +54098,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6832,
-        "lineCount": 183,
+        "sizeBytes": 8730,
+        "lineCount": 235,
         "ext": ".ts"
       }
     },
@@ -53949,8 +54111,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19762,
-        "lineCount": 515,
+        "sizeBytes": 21152,
+        "lineCount": 517,
         "ext": ".ts"
       }
     },
@@ -53975,8 +54137,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 28477,
-        "lineCount": 649,
+        "sizeBytes": 19234,
+        "lineCount": 452,
         "ext": ".ts"
       }
     },
@@ -54079,8 +54241,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-history.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16036,
-        "lineCount": 439,
+        "sizeBytes": 16513,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -54105,8 +54267,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-cv-points.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13052,
-        "lineCount": 372,
+        "sizeBytes": 13221,
+        "lineCount": 375,
         "ext": ".ts"
       }
     },
@@ -54120,6 +54282,19 @@
       "metadata": {
         "sizeBytes": 9420,
         "lineCount": 262,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts",
+      "type": "File",
+      "label": "ios-demo-bookings-mapper.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11245,
+        "lineCount": 242,
         "ext": ".ts"
       }
     },
@@ -54144,8 +54319,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-bridge.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20092,
-        "lineCount": 519,
+        "sizeBytes": 20151,
+        "lineCount": 520,
         "ext": ".ts"
       }
     },
@@ -54157,8 +54332,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-catalog.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21275,
-        "lineCount": 579,
+        "sizeBytes": 21941,
+        "lineCount": 595,
         "ext": ".ts"
       }
     },
@@ -54170,8 +54345,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-payload.mapper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19861,
-        "lineCount": 502,
+        "sizeBytes": 21155,
+        "lineCount": 544,
         "ext": ".ts"
       }
     },
@@ -54209,8 +54384,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-step-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20747,
-        "lineCount": 570,
+        "sizeBytes": 20806,
+        "lineCount": 571,
         "ext": ".ts"
       }
     },
@@ -54235,8 +54410,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-wallet-reconciler.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16519,
-        "lineCount": 428,
+        "sizeBytes": 16808,
+        "lineCount": 433,
         "ext": ".ts"
       }
     },
@@ -55093,8 +55268,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-customer-history.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4973,
-        "lineCount": 98,
+        "sizeBytes": 5254,
+        "lineCount": 105,
         "ext": ".ts"
       }
     },
@@ -55119,8 +55294,21 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11613,
-        "lineCount": 288,
+        "sizeBytes": 12092,
+        "lineCount": 307,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts",
+      "type": "File",
+      "label": "cv-tip-visibility.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5065,
+        "lineCount": 149,
         "ext": ".ts"
       }
     },
@@ -55652,8 +55840,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-daily-forecast.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10457,
-        "lineCount": 260,
+        "sizeBytes": 11325,
+        "lineCount": 285,
         "ext": ".ts"
       }
     },
@@ -55665,8 +55853,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4951,
-        "lineCount": 117,
+        "sizeBytes": 9824,
+        "lineCount": 236,
         "ext": ".ts"
       }
     },
@@ -55847,8 +56035,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship/cvl-training-mentorship.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4969,
-        "lineCount": 132,
+        "sizeBytes": 6560,
+        "lineCount": 170,
         "ext": ".ts"
       }
     },
@@ -55873,7 +56061,7 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship/cvl-training-mentorship.sql.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7328,
+        "sizeBytes": 7381,
         "lineCount": 195,
         "ext": ".ts"
       }
@@ -55886,8 +56074,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17210,
-        "lineCount": 531,
+        "sizeBytes": 18122,
+        "lineCount": 556,
         "ext": ".ts"
       }
     },
@@ -55899,8 +56087,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5856,
-        "lineCount": 161,
+        "sizeBytes": 5942,
+        "lineCount": 163,
         "ext": ".ts"
       }
     },
@@ -67183,8 +67371,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useCustomerFilterState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15431,
-        "lineCount": 482,
+        "sizeBytes": 15838,
+        "lineCount": 493,
         "ext": ".ts"
       }
     },
@@ -67378,8 +67566,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/CvTipTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6931,
-        "lineCount": 208,
+        "sizeBytes": 7131,
+        "lineCount": 213,
         "ext": ".tsx"
       }
     },
@@ -67406,6 +67594,19 @@
       "metadata": {
         "sizeBytes": 12929,
         "lineCount": 408,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cv/components/__tests__/CvTipCustomerHistoryVisibility.test.tsx",
+      "type": "File",
+      "label": "CvTipCustomerHistoryVisibility.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cv/components/__tests__/CvTipCustomerHistoryVisibility.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6032,
+        "lineCount": 203,
         "ext": ".tsx"
       }
     },
@@ -67729,8 +67930,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipDetailTableCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3731,
-        "lineCount": 112,
+        "sizeBytes": 3845,
+        "lineCount": 117,
         "ext": ".tsx"
       }
     },
@@ -67742,8 +67943,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipHistoryModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4508,
-        "lineCount": 129,
+        "sizeBytes": 4710,
+        "lineCount": 133,
         "ext": ".tsx"
       }
     },
@@ -67768,8 +67969,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9661,
-        "lineCount": 221,
+        "sizeBytes": 10341,
+        "lineCount": 238,
         "ext": ".tsx"
       }
     },
@@ -67794,8 +67995,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/cvTipColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15785,
-        "lineCount": 430,
+        "sizeBytes": 15919,
+        "lineCount": 433,
         "ext": ".tsx"
       }
     },
@@ -67820,8 +68021,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/useCvTipData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5530,
-        "lineCount": 187,
+        "sizeBytes": 6279,
+        "lineCount": 212,
         "ext": ".ts"
       }
     },
@@ -67833,8 +68034,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/useCvTipHistoryModals.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3952,
-        "lineCount": 117,
+        "sizeBytes": 4097,
+        "lineCount": 122,
         "ext": ".ts"
       }
     },
@@ -68275,8 +68476,8 @@
       "filePath": "apps/web/app/dashboard/finance/cash-float/components/StoreSafeAndSettingsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10114,
-        "lineCount": 261,
+        "sizeBytes": 10185,
+        "lineCount": 265,
         "ext": ".tsx"
       }
     },
@@ -69809,8 +70010,8 @@
       "filePath": "apps/web/app/dashboard/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13624,
-        "lineCount": 336,
+        "sizeBytes": 14527,
+        "lineCount": 355,
         "ext": ".tsx"
       }
     },
@@ -73397,8 +73598,8 @@
       "filePath": "apps/web/app/dashboard/staff/hooks/useStaffData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19888,
-        "lineCount": 578,
+        "sizeBytes": 18367,
+        "lineCount": 543,
         "ext": ".ts"
       }
     },
@@ -75672,8 +75873,8 @@
       "filePath": "apps/web/app/ios-app/components/IosAppGlobalOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7041,
-        "lineCount": 182,
+        "sizeBytes": 7096,
+        "lineCount": 183,
         "ext": ".tsx"
       }
     },
@@ -75815,8 +76016,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21826,
-        "lineCount": 493,
+        "sizeBytes": 26258,
+        "lineCount": 595,
         "ext": ".tsx"
       }
     },
@@ -75984,8 +76185,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen01IncomingBookings.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23502,
-        "lineCount": 564,
+        "sizeBytes": 25680,
+        "lineCount": 607,
         "ext": ".tsx"
       }
     },
@@ -76140,8 +76341,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen11ProductUpsell.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14579,
-        "lineCount": 378,
+        "sizeBytes": 15848,
+        "lineCount": 402,
         "ext": ".tsx"
       }
     },
@@ -76153,8 +76354,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen12CheckoutBilling.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15371,
-        "lineCount": 424,
+        "sizeBytes": 15473,
+        "lineCount": 427,
         "ext": ".tsx"
       }
     },
@@ -76179,8 +76380,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22777,
-        "lineCount": 529,
+        "sizeBytes": 24791,
+        "lineCount": 569,
         "ext": ".tsx"
       }
     },
@@ -76231,8 +76432,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ScreenSettingsRoleSwitch.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13280,
-        "lineCount": 336,
+        "sizeBytes": 15618,
+        "lineCount": 384,
         "ext": ".tsx"
       }
     },
@@ -76244,8 +76445,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ScreenStoreDashboard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14543,
-        "lineCount": 341,
+        "sizeBytes": 14566,
+        "lineCount": 343,
         "ext": ".tsx"
       }
     },
@@ -76283,8 +76484,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/CheckoutPromotionFlow.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11870,
-        "lineCount": 346,
+        "sizeBytes": 16178,
+        "lineCount": 453,
         "ext": ".tsx"
       }
     },
@@ -76389,6 +76590,19 @@
       "metadata": {
         "sizeBytes": 18517,
         "lineCount": 515,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/__tests__/PackageSaleLogFlow.test.tsx",
+      "type": "File",
+      "label": "PackageSaleLogFlow.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/__tests__/PackageSaleLogFlow.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6444,
+        "lineCount": 192,
         "ext": ".tsx"
       }
     },
@@ -76686,8 +76900,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutPromotionPickerModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14820,
-        "lineCount": 354,
+        "sizeBytes": 17800,
+        "lineCount": 405,
         "ext": ".tsx"
       }
     },
@@ -76699,8 +76913,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutReceiptSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22599,
-        "lineCount": 524,
+        "sizeBytes": 23526,
+        "lineCount": 549,
         "ext": ".tsx"
       }
     },
@@ -76764,8 +76978,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptComboExpiryLine.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15504,
-        "lineCount": 388,
+        "sizeBytes": 16038,
+        "lineCount": 401,
         "ext": ".tsx"
       }
     },
@@ -76777,8 +76991,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptComboItemsSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20221,
-        "lineCount": 423,
+        "sizeBytes": 20478,
+        "lineCount": 425,
         "ext": ".tsx"
       }
     },
@@ -76790,8 +77004,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptItemPromotionBadge.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3341,
-        "lineCount": 100,
+        "sizeBytes": 4539,
+        "lineCount": 125,
         "ext": ".tsx"
       }
     },
@@ -76816,8 +77030,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptTotalsSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9999,
-        "lineCount": 233,
+        "sizeBytes": 12009,
+        "lineCount": 263,
         "ext": ".tsx"
       }
     },
@@ -76868,8 +77082,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19822,
-        "lineCount": 566,
+        "sizeBytes": 20160,
+        "lineCount": 576,
         "ext": ".ts"
       }
     },
@@ -77076,8 +77290,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/comboExpiryConsultHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18602,
-        "lineCount": 465,
+        "sizeBytes": 19149,
+        "lineCount": 486,
         "ext": ".ts"
       }
     },
@@ -77303,6 +77517,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/screens/incoming/IncomingHeaderProfileButton.tsx",
+      "type": "File",
+      "label": "IncomingHeaderProfileButton.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/incoming/IncomingHeaderProfileButton.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2754,
+        "lineCount": 82,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/screens/incoming/PendingCounterSettlementBanner.tsx",
       "type": "File",
       "label": "PendingCounterSettlementBanner.tsx",
@@ -77375,8 +77602,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/incomingBookingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17753,
-        "lineCount": 505,
+        "sizeBytes": 17909,
+        "lineCount": 509,
         "ext": ".ts"
       }
     },
@@ -77713,8 +77940,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellComboWalletAccountingCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24999,
-        "lineCount": 466,
+        "sizeBytes": 26310,
+        "lineCount": 490,
         "ext": ".tsx"
       }
     },
@@ -77739,8 +77966,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellMainComboSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21753,
-        "lineCount": 455,
+        "sizeBytes": 21925,
+        "lineCount": 458,
         "ext": ".tsx"
       }
     },
@@ -77791,8 +78018,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellUnderComboAndSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20156,
-        "lineCount": 445,
+        "sizeBytes": 20569,
+        "lineCount": 453,
         "ext": ".tsx"
       }
     },
@@ -77804,8 +78031,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/upsellAccountingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5821,
-        "lineCount": 158,
+        "sizeBytes": 6093,
+        "lineCount": 162,
         "ext": ".ts"
       }
     },
@@ -77817,8 +78044,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/upsellCheckoutHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19595,
-        "lineCount": 468,
+        "sizeBytes": 19784,
+        "lineCount": 471,
         "ext": ".ts"
       }
     },
@@ -77830,8 +78057,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/useUpsellComboExpiry.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5858,
-        "lineCount": 168,
+        "sizeBytes": 6183,
+        "lineCount": 177,
         "ext": ".ts"
       }
     },
@@ -77843,8 +78070,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/useUpsellScreenState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17330,
-        "lineCount": 478,
+        "sizeBytes": 17815,
+        "lineCount": 486,
         "ext": ".ts"
       }
     },
@@ -78025,8 +78252,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CustomerHistoryAndSpendingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26001,
-        "lineCount": 641,
+        "sizeBytes": 25934,
+        "lineCount": 637,
         "ext": ".tsx"
       }
     },
@@ -78311,8 +78538,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/__tests__/CustomerHistoryAndSpendingSheet.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15948,
-        "lineCount": 462,
+        "sizeBytes": 16947,
+        "lineCount": 487,
         "ext": ".tsx"
       }
     },
@@ -78350,8 +78577,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/__tests__/IosProfileMenuSheet.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13186,
-        "lineCount": 343,
+        "sizeBytes": 15705,
+        "lineCount": 419,
         "ext": ".tsx"
       }
     },
@@ -78460,6 +78687,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/ui-kit/customer-history/iosCustomerTipVisibility.ts",
+      "type": "File",
+      "label": "iosCustomerTipVisibility.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/ui-kit/customer-history/iosCustomerTipVisibility.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1720,
+        "lineCount": 38,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/page.tsx",
       "type": "File",
       "label": "page.tsx",
@@ -78467,8 +78707,8 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22631,
-        "lineCount": 572,
+        "sizeBytes": 23473,
+        "lineCount": 605,
         "ext": ".tsx"
       }
     },
@@ -78493,8 +78733,8 @@
       "filePath": "apps/web/app/ios-app/state/__tests__/ios-sdk-contract.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16423,
-        "lineCount": 433,
+        "sizeBytes": 17927,
+        "lineCount": 476,
         "ext": ".ts"
       }
     },
@@ -78584,8 +78824,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingMath.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23892,
-        "lineCount": 637,
+        "sizeBytes": 24135,
+        "lineCount": 643,
         "ext": ".ts"
       }
     },
@@ -78599,6 +78839,19 @@
       "metadata": {
         "sizeBytes": 16901,
         "lineCount": 387,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/iosRolePersistence.ts",
+      "type": "File",
+      "label": "iosRolePersistence.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/iosRolePersistence.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 899,
+        "lineCount": 26,
         "ext": ".ts"
       }
     },
@@ -78688,8 +78941,8 @@
       "filePath": "apps/web/app/ios-app/state/useCheckoutComboSelection.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17163,
-        "lineCount": 492,
+        "sizeBytes": 17469,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -78740,8 +78993,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosAppState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21023,
-        "lineCount": 645,
+        "sizeBytes": 20901,
+        "lineCount": 643,
         "ext": ".ts"
       }
     },
@@ -78831,8 +79084,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSessionAuth.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3214,
-        "lineCount": 86,
+        "sizeBytes": 3704,
+        "lineCount": 93,
         "ext": ".ts"
       }
     },
@@ -78844,8 +79097,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSimulationMode.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16333,
-        "lineCount": 483,
+        "sizeBytes": 16840,
+        "lineCount": 496,
         "ext": ".ts"
       }
     },
@@ -78870,8 +79123,8 @@
       "filePath": "apps/web/app/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5036,
-        "lineCount": 70,
+        "sizeBytes": 5173,
+        "lineCount": 72,
         "ext": ".tsx"
       }
     },
@@ -79370,6 +79623,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/__tests__/impersonation.test.ts",
+      "type": "File",
+      "label": "impersonation.test.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/__tests__/impersonation.test.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6954,
+        "lineCount": 159,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/__tests__/resolve-landing-route.test.ts",
       "type": "File",
       "label": "resolve-landing-route.test.ts",
@@ -79650,7 +79916,7 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20332,
+        "sizeBytes": 20357,
         "lineCount": 525,
         "ext": ".ts"
       }
@@ -79754,7 +80020,7 @@
       "filePath": "apps/web/lib/api/ios.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9620,
+        "sizeBytes": 9635,
         "lineCount": 310,
         "ext": ".ts"
       }
@@ -79858,8 +80124,8 @@
       "filePath": "apps/web/lib/api/system.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15086,
-        "lineCount": 380,
+        "sizeBytes": 15762,
+        "lineCount": 396,
         "ext": ".ts"
       }
     },
@@ -79936,8 +80202,8 @@
       "filePath": "apps/web/lib/api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5763,
-        "lineCount": 159,
+        "sizeBytes": 6151,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -80059,6 +80325,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/customer-avatar.ts",
+      "type": "File",
+      "label": "customer-avatar.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/customer-avatar.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1421,
+        "lineCount": 42,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/date-utils.test.ts",
       "type": "File",
       "label": "date-utils.test.ts",
@@ -80133,6 +80412,19 @@
       "metadata": {
         "sizeBytes": 2098,
         "lineCount": 48,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/impersonation.ts",
+      "type": "File",
+      "label": "impersonation.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/impersonation.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9282,
+        "lineCount": 277,
         "ext": ".ts"
       }
     },
@@ -80274,8 +80566,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 36090,
-        "lineCount": 434,
+        "sizeBytes": 37411,
+        "lineCount": 441,
         "ext": ".ts"
       }
     },
@@ -80391,8 +80683,8 @@
       "filePath": "packages/shared/src/catalog/combo-expiry/combo-expiry-date-wallet.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8585,
-        "lineCount": 269,
+        "sizeBytes": 8718,
+        "lineCount": 273,
         "ext": ".ts"
       }
     },
@@ -80404,8 +80696,8 @@
       "filePath": "packages/shared/src/catalog/combo-expiry/combo-purchase-expiry.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11899,
-        "lineCount": 251,
+        "sizeBytes": 14295,
+        "lineCount": 308,
         "ext": ".ts"
       }
     },
@@ -81132,8 +81424,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15731,
-        "lineCount": 464,
+        "sizeBytes": 15991,
+        "lineCount": 476,
         "ext": ".ts"
       }
     },
@@ -81561,8 +81853,8 @@
       "filePath": "packages/shared/src/types/cv.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11011,
-        "lineCount": 439,
+        "sizeBytes": 11050,
+        "lineCount": 440,
         "ext": ".ts"
       }
     },
@@ -81821,8 +82113,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13717,
-        "lineCount": 494,
+        "sizeBytes": 13787,
+        "lineCount": 496,
         "ext": ".ts"
       }
     },
@@ -81860,8 +82152,8 @@
       "filePath": "packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14728,
-        "lineCount": 382,
+        "sizeBytes": 15489,
+        "lineCount": 402,
         "ext": ".ts"
       }
     },
@@ -81912,8 +82204,8 @@
       "filePath": "packages/shared/src/types/ios-promotions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 12851,
-        "lineCount": 349,
+        "sizeBytes": 15109,
+        "lineCount": 402,
         "ext": ".ts"
       }
     },
@@ -85299,6 +85591,13 @@
     {
       "id": "edge:route:GET:/api/auth/me:ws:apps/api",
       "source": "route:GET:/api/auth/me",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/auth/impersonate/targets:ws:apps/api",
+      "source": "route:GET:/api/auth/impersonate/targets",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -92472,6 +92771,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:ImpersonationTargetItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ImpersonationTargetItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:AuthState:ws:packages/shared",
       "source": "type:@mos-lab/shared:AuthState",
       "target": "ws:packages/shared",
@@ -98835,6 +99141,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:IosPromotionVatImpactSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:IosPromotionVatImpactSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:StaffKPI:ws:packages/shared",
       "source": "type:@mos-lab/shared:StaffKPI",
       "target": "ws:packages/shared",
@@ -105093,6 +105406,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:NotesTab.test:ws:apps/web",
+      "source": "uicomp:NotesTab.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:NotesTab.test:token:color:primary",
+      "source": "uicomp:NotesTab.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:BookingCard:ws:apps/web",
       "source": "uicomp:BookingCard",
       "target": "ws:apps/web",
@@ -106115,6 +106442,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:ImpersonationViewportFrame:ws:apps/web",
+      "source": "uicomp:ImpersonationViewportFrame",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:ImpersonationViewportFrame:token:color:primary",
+      "source": "uicomp:ImpersonationViewportFrame",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MosAppLauncher:ws:apps/web",
       "source": "uicomp:MosAppLauncher",
       "target": "ws:apps/web",
@@ -106124,6 +106465,20 @@
     {
       "id": "edge:uicomp:MosAppLauncher:token:color:primary",
       "source": "uicomp:MosAppLauncher",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosAppLauncherImpersonateView:ws:apps/web",
+      "source": "uicomp:MosAppLauncherImpersonateView",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosAppLauncherImpersonateView:token:color:primary",
+      "source": "uicomp:MosAppLauncherImpersonateView",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -106208,6 +106563,34 @@
     {
       "id": "edge:uicomp:HeaderRoleQuickSwitch.test:token:color:primary",
       "source": "uicomp:HeaderRoleQuickSwitch.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosAppLauncherImpersonation.test:ws:apps/web",
+      "source": "uicomp:MosAppLauncherImpersonation.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosAppLauncherImpersonation.test:token:color:primary",
+      "source": "uicomp:MosAppLauncherImpersonation.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:QuickSearchModal.test:ws:apps/web",
+      "source": "uicomp:QuickSearchModal.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:QuickSearchModal.test:token:color:primary",
+      "source": "uicomp:QuickSearchModal.test",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -107328,6 +107711,20 @@
     {
       "id": "edge:uicomp:MosChatSearchBug212.test:token:color:primary",
       "source": "uicomp:MosChatSearchBug212.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatSidebarHeaderLauncher.test:ws:apps/web",
+      "source": "uicomp:MosChatSidebarHeaderLauncher.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatSidebarHeaderLauncher.test:token:color:primary",
+      "source": "uicomp:MosChatSidebarHeaderLauncher.test",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -114788,6 +115185,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/auth/impersonation-targets.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/auth/impersonation-targets.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/auth/routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/auth/routes.ts",
       "target": "ws:packages/shared",
@@ -116223,6 +116627,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
       "target": "ws:packages/shared",
@@ -116979,6 +117390,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/__tests__/ios-package-sale-log.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/__tests__/ios-package-sale-log.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/__tests__/ios-prebooked-promo-combo.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/__tests__/ios-prebooked-promo-combo.test.ts",
       "target": "ws:packages/shared",
@@ -117203,6 +117621,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-legacy-attributes.mapper.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-legacy-attributes.mapper.ts",
       "target": "ws:packages/shared",
@@ -117254,6 +117679,13 @@
     {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-legacy-transport.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-legacy-transport.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-legacy-wallet-reconciler.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-legacy-wallet-reconciler.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -117667,6 +118099,13 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -121956,6 +122395,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/cv/components/__tests__/CvTipCustomerHistoryVisibility.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cv/components/__tests__/CvTipCustomerHistoryVisibility.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/cv/components/cv-speed/CvSpeedDetailModal.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/cv/components/cv-speed/CvSpeedDetailModal.tsx",
       "target": "ws:packages/shared",
@@ -125239,6 +125685,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/screens/incoming/incomingBookingHelpers.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/screens/incoming/incomingBookingHelpers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/screens/inventory/InventoryAssignStaffModal.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/screens/inventory/InventoryAssignStaffModal.tsx",
       "target": "ws:packages/shared",
@@ -125605,6 +126058,13 @@
     {
       "id": "edge:file:apps/web/app/ios-app/components/ui-kit/customer-history/LashPhotoCompareLightbox.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/ui-kit/customer-history/LashPhotoCompareLightbox.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/ui-kit/customer-history/iosCustomerTipVisibility.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/ui-kit/customer-history/iosCustomerTipVisibility.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -126144,6 +126604,13 @@
     {
       "id": "edge:file:apps/web/lib/image-utils.ts:ws:packages/shared",
       "source": "file:apps/web/lib/image-utils.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/impersonation.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/impersonation.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -126798,6 +127265,13 @@
       "target": "prisma:legacy:user",
       "type": "QUERIES_MODEL",
       "label": "READS_LEGACY_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/auth/impersonation-targets.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/auth/impersonation-targets.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
     },
     {
       "id": "edge:file:apps/api/src/modules/auth/routes.ts:prisma:crm:CrmStaff",
@@ -128375,23 +128849,37 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
-      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.routes.ts:prisma:crm:CrmStaff",
-      "source": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.helper.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
       "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
     {
-      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.routes.ts:prisma:crm:CrmLocaTouchpoint",
-      "source": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.helper.ts:prisma:crm:CrmCallLog",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
+      "target": "prisma:crm:CrmCallLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.helper.ts:prisma:crm:CrmLocaTouchpoint",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
       "target": "prisma:crm:CrmLocaTouchpoint",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
     {
-      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.routes.ts:prisma:crm:CrmCampaignTouchpointLog",
-      "source": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.helper.ts:prisma:crm:CrmCampaignTouchpointLog",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.helper.ts",
       "target": "prisma:crm:CrmCampaignTouchpointLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.routes.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/customers/routes/customer-notes.routes.ts",
+      "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -128609,6 +129097,20 @@
       "id": "edge:file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts:prisma:crm:CrmAllocationLedgerEvent",
       "source": "file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "target": "prisma:crm:CrmAllocationLedgerEvent",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts:prisma:crm:CrmLocaTouchpoint",
+      "source": "file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
+      "target": "prisma:crm:CrmLocaTouchpoint",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts:prisma:crm:CrmCampaignTouchpointLog",
+      "source": "file:apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
+      "target": "prisma:crm:CrmCampaignTouchpointLog",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -130905,6 +131407,13 @@
       "id": "edge:page:/chat:route:GET:/api/auth/me",
       "source": "page:/chat",
       "target": "route:GET:/api/auth/me",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/auth/impersonate/targets",
+      "source": "page:/chat",
+      "target": "route:GET:/api/auth/impersonate/targets",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -134307,6 +134816,13 @@
       "id": "edge:page:/dashboard/architecture:route:GET:/api/auth/me",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/auth/me",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/auth/impersonate/targets",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/auth/impersonate/targets",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -138721,6 +139237,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/auth/impersonate/targets",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/auth/impersonate/targets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/auth/impersonate",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/auth/impersonate",
@@ -140184,6 +140707,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/auth/impersonate/targets",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/auth/impersonate/targets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:POST:/api/auth/impersonate",
       "source": "page:/wings-garden",
       "target": "route:POST:/api/auth/impersonate",
@@ -141333,31 +141863,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6426,
-    "totalEdges": 8376,
+    "totalNodes": 6449,
+    "totalEdges": 8410,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
-      "FastifyRoute": 830,
+      "FastifyRoute": 831,
       "Component": 88,
-      "SharedType": 1713,
+      "SharedType": 1715,
       "DesignToken": 12,
-      "UIComponent": 837,
-      "File": 2757
+      "UIComponent": 843,
+      "File": 2771
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1911,
-      "HANDLES_ROUTE": 830,
-      "RENDERS": 925,
-      "USES_TOKEN": 839,
-      "IMPORTS": 1705,
-      "QUERIES_MODEL": 634,
-      "API_CALL": 1532
+      "EXPORTS": 1913,
+      "HANDLES_ROUTE": 831,
+      "RENDERS": 931,
+      "USES_TOKEN": 845,
+      "IMPORTS": 1715,
+      "QUERIES_MODEL": 639,
+      "API_CALL": 1536
     },
-    "fastifyRouteCount": 830,
+    "fastifyRouteCount": 831,
     "prismaModelCount": 186,
     "nextPageCount": 88,
-    "sharedTypeCount": 1713
+    "sharedTypeCount": 1715
   },
   "routes": [
     {
@@ -142660,6 +143190,13 @@
       "path": "/api/auth/me",
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "handler": "preHandler",
+      "moduleName": "auth"
+    },
+    {
+      "method": "GET",
+      "path": "/api/auth/impersonate/targets",
+      "filePath": "apps/api/src/modules/auth/routes.ts",
+      "handler": "inlineHandler",
       "moduleName": "auth"
     },
     {

@@ -444,6 +444,18 @@ export interface LoginResponse {
   };
 }
 
+export interface ImpersonationTargetItem {
+  id: number;
+  username: string;
+  displayName: string;
+  role: string;
+  email?: string | null;
+  staffCode?: string | null;
+  avatarUrl?: string | null;
+  storeCode?: string | null;
+  storeName?: string | null;
+}
+
 export interface AuthState {
   token: string | null;
   user: Staff | null;

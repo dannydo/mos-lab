@@ -8,6 +8,7 @@ import {
   resolveLockedIosRoleForUser,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
+import { getImpersonationStateSnapshot, setImpersonationRedirectNotice } from '../../../lib/impersonation';
 import { readPersistedAdminIosRole } from './iosRolePersistence';
 import type { IosUserRole } from './useIosAppState';
 
@@ -63,10 +64,20 @@ export function useIosSessionAuth(
             applyAuthorizedUser(freshUser);
             return;
           }
+          if (getImpersonationStateSnapshot().isImpersonating) {
+            setImpersonationRedirectNotice(
+              `${freshUser?.displayName || parsed?.displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
+            );
+          }
           window.location.replace(isCvRole(freshRole) ? '/dashboard/cv' : '/dashboard');
         })
         .catch(() => {
           if (!cancelled) {
+            if (getImpersonationStateSnapshot().isImpersonating) {
+              setImpersonationRedirectNotice(
+                `${parsed?.displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
+              );
+            }
             window.location.replace(isCvRole(userRole) ? '/dashboard/cv' : '/dashboard');
           }
         });
