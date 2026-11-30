@@ -233,3 +233,45 @@ test('Dashboard $CB daily breakdown aggregates November 2026 rows using DATE_FOR
   const dailyTotalSales = result.daily.reduce((sum, d) => sum + d.totalSalesNet, 0);
   assert.equal(dailyTotalSales, result.revenue.totalSalesNet);
 });
+
+test('Dashboard $CB Live Telemetry attaches previous-month comparison and per-card projected metrics (MOS-FEAT-279)', async () => {
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async () => null,
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('prev_combo_sales_net')) {
+            return [{ prev_combo_sales_net: 400_000_000 }];
+          }
+          if (sql.includes('prev_product_sales_net')) {
+            return [{ prev_product_sales_net: 10_000_000 }];
+          }
+          if (sql.includes('combo_sales_net')) {
+            return [{ combo_sales_net: 300_000_000, combo_order_count: 60, combo_item_count: 60 }];
+          }
+          if (sql.includes('product_sales_net')) {
+            return [{ product_sales_net: 12_000_000, product_order_count: 10, product_item_count: 10 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const result = await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-10' });
+
+  assert.equal(result.revenue.comparison?.mode, 'month');
+  assert.equal(result.revenue.comparison?.dateFrom, '2026-09-01');
+  assert.equal(result.revenue.comparison?.dateTo, '2026-09-30');
+  assert.equal(result.revenue.comparison?.comboSalesNet, 400_000_000);
+  assert.equal(result.revenue.comparison?.productSalesNet, 10_000_000);
+  assert.equal(result.revenue.comparison?.totalSalesNet, 410_000_000);
+  assert.equal(result.revenue.projectedComboSalesNet, 300_000_000);
+  assert.equal(result.revenue.projectedProductSalesNet, 12_000_000);
+  assert.equal(result.revenue.projectedTotalSalesNet, 312_000_000);
+  assert.equal(result.revenue.elapsedRatioPercent, 100);
+});

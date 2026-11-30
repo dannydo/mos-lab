@@ -92,6 +92,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         revenue={data.revenue}
         targets={targets}
         isConfigured={isConfigured}
+        periodState={data.meta.periodState}
         onOpenDrilldown={handleOpenDrilldown}
       />
 

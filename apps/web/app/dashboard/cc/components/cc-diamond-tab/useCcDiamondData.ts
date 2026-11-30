@@ -13,6 +13,7 @@ import {
   scopeDiamondRecordsByConsultant,
   summarizeDiamondRecords,
 } from './cc-diamond-utils';
+import { getCcPeriodNoun } from '../cc-period-utils';
 
 interface UseCcDiamondDataParams {
   dateRange?: [dayjs.Dayjs, dayjs.Dayjs];
@@ -106,7 +107,7 @@ export function useCcDiamondData({
   );
 
   const isDayMode = comparisonMode === 'day';
-  const periodNoun = comparisonMode === 'week' ? 'tuần' : 'tháng';
+  const periodNoun = getCcPeriodNoun(comparisonMode);
 
   const elapsedRatioPercent = useMemo(
     () => computeDiamondElapsedRatioPercent(dateRange, comparisonMode),

@@ -7,10 +7,10 @@ import {
   CcTipRecord,
   ReportPeriodComparison,
   TipFilterType,
-  calculateFractionToday,
   removeVietnameseTones,
 } from '@mos-lab/shared';
 import type { CcIncomeSummary } from '~/components/cc-thu-nhap/CcIncomeSummaryCards';
+import { computeCcElapsedRatioPercent } from '../cc-period-utils';
 
 dayjs.extend(isoWeek);
 
@@ -138,21 +138,7 @@ export function computeCcIncomeElapsedRatioPercent(
   dateRange: [dayjs.Dayjs, dayjs.Dayjs] | undefined,
   comparisonMode: CcIncomeComparisonMode
 ): number {
-  const now = dayjs();
-  const currentHour = now.hour();
-  const fractionToday = calculateFractionToday(currentHour);
-
-  const start = dateRange?.[0] ? dayjs(dateRange[0]) : dayjs().startOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-  const end = dateRange?.[1] ? dayjs(dateRange[1]) : dayjs().endOf(comparisonMode === 'week' ? 'isoWeek' : 'month');
-
-  if (now.isBefore(start, 'day')) return 0.1;
-  if (now.isAfter(end, 'day')) return 100;
-
-  const totalDays = end.diff(start, 'day') + 1;
-  const daysPassed = now.diff(start, 'day');
-  const elapsedDays = daysPassed + fractionToday;
-  const ratio = Math.min(1.0, Math.max(0.001, elapsedDays / totalDays));
-  return Math.round(ratio * 1000) / 10;
+  return computeCcElapsedRatioPercent(dateRange, comparisonMode);
 }
 
 /**
@@ -286,30 +272,22 @@ export function buildProjectedCcSummary(
     ? paystubData.length > 0
       ? paystubData.reduce((acc, r) => acc + (buildProjectedCcRecord(r, options).projectedCcXoayBonus || 0), 0)
       : calculateProjectedCcXoay(0, summary.totalCcXoayBonus || 0, ratio)
-    : 0;
+    : Math.round((summary.totalCcXoayBonus || 0) / (ratio || 1));
   const projectedComboProductBonus = Math.round((summary.totalComboProductBonus || 0) / (ratio || 1));
   const projectedCcTipBonus = Math.round((summary.totalCcTipBonus || 0) / (ratio || 1));
   const projectedMinigameBonus = Math.round((summary.totalMinigameBonus || 0) / (ratio || 1));
   const holidayAddition = summary.totalHolidayPayrollAddition || summary.totalHolidayPremiumPay || 0;
   const trainingTotal = summary.totalTrainingMentorshipBonus || 0;
 
-  const projectedTotalIncome = isMonthMode
-    ? projectedHourlyWage +
-      projectedCcXoayBonus +
-      projectedComboProductBonus +
-      projectedCcTipBonus +
-      projectedMinigameBonus +
-      (summary.totalDiamondBonus || 0) +
-      holidayAddition +
-      trainingTotal
-    : projectedHourlyWage +
-      (summary.totalCcXoayBonus || 0) +
-      projectedComboProductBonus +
-      projectedCcTipBonus +
-      projectedMinigameBonus +
-      (summary.totalDiamondBonus || 0) +
-      holidayAddition +
-      trainingTotal;
+  const projectedTotalIncome =
+    projectedHourlyWage +
+    projectedCcXoayBonus +
+    projectedComboProductBonus +
+    projectedCcTipBonus +
+    projectedMinigameBonus +
+    (summary.totalDiamondBonus || 0) +
+    holidayAddition +
+    trainingTotal;
 
   return {
     projectedHourlyWage,

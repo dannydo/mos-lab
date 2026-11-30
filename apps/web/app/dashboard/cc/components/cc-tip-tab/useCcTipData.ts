@@ -12,6 +12,7 @@ import {
   filterCcTipRecords,
   projectTipMetric,
 } from './cc-tip-utils';
+import { getCcPeriodNoun } from '../cc-period-utils';
 
 interface UseCcTipDataParams {
   dateRange?: [dayjs.Dayjs, dayjs.Dayjs];
@@ -46,10 +47,13 @@ export function useCcTipData({
     }
   }, [selectedConsultant]);
 
-  const elapsedRatioPercent = useMemo(() => computeTipElapsedRatioPercent(dateRange), [dateRange]);
+  const elapsedRatioPercent = useMemo(
+    () => computeTipElapsedRatioPercent(dateRange, comparisonMode),
+    [dateRange, comparisonMode]
+  );
   const isPastPeriod = elapsedRatioPercent >= 100;
   const isDayMode = comparisonMode === 'day';
-  const periodNoun = comparisonMode === 'week' ? 'tuần' : 'tháng';
+  const periodNoun = getCcPeriodNoun(comparisonMode);
   const ratio = (elapsedRatioPercent || 100) / 100;
 
   const projectedTotalCcTipBonus = useMemo(

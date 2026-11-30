@@ -12,6 +12,7 @@ import {
   computeProjectedBonus,
   filterCcXoayData,
 } from './cc-xoay-utils';
+import { getCcPeriodNoun } from '../cc-period-utils';
 
 interface UseCcXoayStateParams {
   data: CcXoayRecord[];
@@ -30,7 +31,7 @@ export function useCcXoayState({ data, summary, dateRange, comparisonMode = 'mon
 
   const isMonthMode = comparisonMode === 'month';
   const isDayMode = comparisonMode === 'day';
-  const periodNoun = comparisonMode === 'week' ? 'tuần' : 'tháng';
+  const periodNoun = getCcPeriodNoun(comparisonMode);
 
   const elapsedRatioPercent = useMemo(
     () => computeCcXoayElapsedRatioPercent(dateRange, comparisonMode),

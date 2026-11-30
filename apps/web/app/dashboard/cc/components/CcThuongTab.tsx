@@ -111,6 +111,8 @@ export default function CcThuongTab({
           projectedCcBonus={projectedCcBonus}
           isPastPeriod={isPastPeriod}
           isDayMode={isDayMode}
+          includeVat={includeVat}
+          comparison={summary?.comparison}
         />
       ) : (
         <CcThuongKpiCards

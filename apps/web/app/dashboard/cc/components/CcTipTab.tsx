@@ -60,7 +60,10 @@ export default function CcTipTab({
   });
 
   const combinedLoading = Boolean(loading || parentLoading);
-  const showForecast = !isDayMode && !isPastPeriod;
+  const prevTipRatePercent =
+    summary.comparison && summary.comparison.totalVisits > 0
+      ? Math.round((summary.comparison.totalTippedVisits / summary.comparison.totalVisits) * 100)
+      : 0;
 
   const mobileConsultantRecords = useMemo(() => {
     if (!mobileDetailConsultant) return [];
@@ -85,20 +88,41 @@ export default function CcTipTab({
               value: `${summary.avgTipRatePercent || 0}%`,
               valueClassName: 'text-cyan-600 dark:text-cyan-400',
               subtext: `${summary.totalTippedVisits || 0}/${summary.totalVisits || 0} lượt`,
+              comparison: summary.comparison
+                ? {
+                    currentValue: summary.avgTipRatePercent || 0,
+                    previousValue: prevTipRatePercent,
+                    formatter: (val) => `${val}%`,
+                  }
+                : undefined,
             },
             {
               key: 'customerTip',
               label: 'Tip KH',
               value: formatCompactVND(summary.totalCustomerTip || 0),
               valueClassName: 'text-amber-600 dark:text-amber-400',
-              subtext: showForecast ? `~${formatCompactVND(projectedTotalCustomerTip)}` : 'Khách tip',
+              subtext: !isPastPeriod ? `🔮 ~${formatCompactVND(projectedTotalCustomerTip)}` : 'Khách tip',
+              comparison: summary.comparison
+                ? {
+                    currentValue: summary.totalCustomerTip || 0,
+                    previousValue: summary.comparison.totalCustomerTip || 0,
+                    formatter: formatCompactVND,
+                  }
+                : undefined,
             },
             {
               key: 'ccBonus',
               label: '∑ Thưởng CC',
               value: formatCompactVND(summary.totalCcTipBonus || 0),
               valueClassName: 'text-emerald-600 dark:text-emerald-400',
-              subtext: showForecast ? `~${formatCompactVND(projectedTotalCcTipBonus)}` : 'Tip Bonus',
+              subtext: !isPastPeriod ? `🔮 ~${formatCompactVND(projectedTotalCcTipBonus)}` : 'Tip Bonus',
+              comparison: summary.comparison
+                ? {
+                    currentValue: summary.totalCcTipBonus || 0,
+                    previousValue: summary.comparison.totalCcTipBonus || 0,
+                    formatter: formatCompactVND,
+                  }
+                : undefined,
             },
           ]}
         />

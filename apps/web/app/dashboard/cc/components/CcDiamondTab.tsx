@@ -91,7 +91,14 @@ export default function CcDiamondTab({
                 label: 'KH Kim Cương',
                 value: `${totalReferrals.toLocaleString('vi-VN')} KH`,
                 valueClassName: 'text-cyan-600 dark:text-cyan-400',
-                subtext: showForecast ? `~${projectedReferrals} KH` : 'Khách mới',
+                subtext: !isPastPeriod ? `🔮 ~${projectedReferrals} KH` : 'Khách mới',
+                comparison: diamondData?.comparison
+                  ? {
+                      currentValue: totalReferrals,
+                      previousValue: diamondData.comparison.totalReferralGuests || 0,
+                      formatter: (value) => `${value.toLocaleString('vi-VN')} KH`,
+                    }
+                  : undefined,
               },
               {
                 key: 'qualified',
@@ -105,7 +112,14 @@ export default function CcDiamondTab({
                 label: '∑ Thưởng KC',
                 value: formatCompactVND(totalBonus || 0),
                 valueClassName: 'text-emerald-600 dark:text-emerald-400',
-                subtext: showForecast ? `~${formatCompactVND(projectedBonus)}` : 'Kim Cương',
+                subtext: !isPastPeriod ? `🔮 ~${formatCompactVND(projectedBonus)}` : 'Kim Cương',
+                comparison: diamondData?.comparison
+                  ? {
+                      currentValue: totalBonus || 0,
+                      previousValue: diamondData.comparison.totalDiamondBonus || 0,
+                      formatter: formatCompactVND,
+                    }
+                  : undefined,
               },
             ]}
           />

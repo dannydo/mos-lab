@@ -5,6 +5,7 @@ import type { LucideIcon } from 'lucide-react';
 import dayjs from 'dayjs';
 import { formatCompactVND } from '~/lib/format-utils';
 import { AppIcon } from '~/components/ui';
+import { CcForecastSubtext, computeCcComparisonTrend, getCcComparisonModeLabel } from '../CcPeriodComparison';
 import type { CcThuongSummary } from './useCcThuongData';
 
 type ComparisonMetric = 'totalComboSales' | 'totalProductSales' | 'totalSingleSales' | 'totalSales' | 'totalCcBonus';
@@ -82,25 +83,21 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
           : comparison[metric];
       previousValue = Math.round(rawPreviousValue * (includeVat ? 1.08 : 1));
     }
-    const difference = Math.round(currentValue - previousValue);
-    const trend = difference > 0 ? 'positive' : difference < 0 ? 'negative' : 'neutral';
-    const percentage =
-      previousValue === 0
-        ? currentValue === 0
-          ? '0%'
-          : 'Mới'
-        : `${difference > 0 ? '+' : ''}${((difference / previousValue) * 100).toFixed(1)}%`;
-    const modeLabel =
-      comparison.mode === 'month' ? 'tháng trước' : comparison.mode === 'week' ? 'tuần trước' : 'ngày trước';
+    const { trend, percentage } = computeCcComparisonTrend(currentValue, previousValue);
+    const modeLabel = getCcComparisonModeLabel(comparison.mode);
     const trendClass =
-      trend === 'positive' ? 'text-emerald-400' : trend === 'negative' ? 'text-rose-400' : 'text-slate-400';
+      trend === 'positive'
+        ? 'text-emerald-600 dark:text-emerald-400'
+        : trend === 'negative'
+          ? 'text-rose-600 dark:text-rose-400'
+          : 'text-slate-500 dark:text-slate-400';
 
     return (
       <Tooltip
         title={`So với cùng kỳ ${modeLabel} (${dayjs(comparison.dateFrom).format('DD/MM')} – ${dayjs(comparison.dateTo).format('DD/MM/YYYY')}): ${Math.round(previousValue).toLocaleString('vi-VN')} đ`}
       >
         <div
-          className={`${subtextSizeClass} mt-2 flex items-center justify-between gap-2 border-t border-slate-700/30 pt-1.5 cursor-help`}
+          className={`${subtextSizeClass} mt-2 flex items-center justify-between gap-2 border-t border-slate-300/60 dark:border-slate-700/30 pt-1.5 cursor-help`}
         >
           <span className={`tabular-nums inline-flex items-center gap-1 font-semibold whitespace-nowrap ${trendClass}`}>
             {trend === 'positive' ? (
@@ -112,47 +109,6 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
           </span>
           <span className="tabular-nums text-slate-600 dark:text-slate-400 whitespace-nowrap">
             Kỳ trước: {formatCompactVND(previousValue)}
-          </span>
-        </div>
-      </Tooltip>
-    );
-  };
-
-  const renderForecastSubtext = (projectedVal: number, hasComparison = false) => {
-    if (isPastPeriod) {
-      return (
-        <Tooltip title={`Dữ liệu ${periodNoun} đã chốt (100% thời gian)`}>
-          <div
-            className={`${subtextSizeClass} font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between cursor-help opacity-70 ${
-              hasComparison ? 'mt-1' : 'mt-2 border-t border-slate-700/20 pt-1.5'
-            }`}
-          >
-            <span>Thực tế chốt {periodNoun}:</span>
-            <span className="tabular-nums font-medium text-slate-700 dark:text-slate-400 whitespace-nowrap">
-              {formatCompactVND(projectedVal)}
-            </span>
-          </div>
-        </Tooltip>
-      );
-    }
-
-    return (
-      <Tooltip
-        title={`Đã trôi qua ${elapsedRatioPercent.toFixed(1)}% thời gian ${periodNoun} (Ca 09:00 - 21:00 + 2h buffer checkout)`}
-      >
-        <div
-          className={`${subtextSizeClass} font-medium text-slate-600 dark:text-slate-400 flex items-center justify-between cursor-help ${
-            hasComparison ? 'mt-1' : 'mt-2 border-t border-slate-700/30 pt-1.5'
-          }`}
-        >
-          <span className="shrink-0 flex items-center gap-1">
-            <span role="img" aria-label="Dự kiến cuối kỳ">
-              🔮
-            </span>
-            <span>Dự kiến:</span>
-          </span>
-          <span className="tabular-nums font-semibold text-emerald-600 dark:text-emerald-400 whitespace-nowrap">
-            ~{formatCompactVND(projectedVal)}
           </span>
         </div>
       </Tooltip>
@@ -236,7 +192,14 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
             </div>
           </div>
           {renderComparisonSubtext(card.value, card.metric)}
-          {renderForecastSubtext(card.projected, Boolean(summary?.comparison))}
+          <CcForecastSubtext
+            projectedValue={card.projected}
+            isPastPeriod={isPastPeriod}
+            periodNoun={periodNoun}
+            elapsedRatioPercent={elapsedRatioPercent}
+            hasComparison={Boolean(summary?.comparison)}
+            isMobile={isMobile}
+          />
         </Card>
       ))}
     </div>

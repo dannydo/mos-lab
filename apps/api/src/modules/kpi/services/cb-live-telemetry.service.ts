@@ -4,10 +4,13 @@ import {
   CbAttributionTelemetry,
   CbDrilldownItem,
   CbLiveTelemetryResponse,
+  CbRevenueComparison,
   CbTargetConfig,
   CbTelemetryQueryParams,
   SafeAny,
+  calculateFractionToday,
 } from '@mos-lab/shared';
+import { getPreviousReportPeriod } from './report-period-comparison.js';
 import {
   getIctNow,
   formatIctYm,
@@ -308,7 +311,7 @@ export class CbLiveTelemetryService {
       totalSalesNet,
     });
 
-    // % Đạt các thẻ chính
+    // % Đạt các thẻ chính + Run-rate Dự kiến + So sánh cùng kỳ tháng trước
     const comboAttainmentPercent =
       targets.comboSalesTarget > 0 ? Number(((comboSalesNet / targets.comboSalesTarget) * 100).toFixed(1)) : 0;
     const productAttainmentPercent =
@@ -316,6 +319,72 @@ export class CbLiveTelemetryService {
     const totalAttainmentPercent =
       targets.totalSalesTarget > 0 ? Number(((totalSalesNet / targets.totalSalesTarget) * 100).toFixed(1)) : 0;
     const shortfallOrSurplus = targets.configured ? totalSalesNet - targets.totalSalesTarget : 0;
+
+    const fractionToday = calculateFractionToday(nowIct.getUTCHours());
+    const periodStartDay = startStr.slice(0, 10);
+    const periodEndDay = endStr.slice(0, 10);
+    const sDate = new Date(`${periodStartDay}T00:00:00.000Z`);
+    const eDate = new Date(`${periodEndDay}T00:00:00.000Z`);
+    const todayUtc = new Date(`${nowIct.toISOString().slice(0, 10)}T00:00:00.000Z`);
+    const periodTotalDays = Math.max(1, Math.round((eDate.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24)) + 1);
+    const elapsedRatio =
+      periodState === 'future'
+        ? 0.001
+        : periodState === 'closed'
+          ? 1.0
+          : Math.min(
+              1.0,
+              Math.max(
+                0.001,
+                (Math.max(0, Math.round((todayUtc.getTime() - sDate.getTime()) / (1000 * 60 * 60 * 24))) +
+                  fractionToday) /
+                  periodTotalDays
+              )
+            );
+    const elapsedRatioPercent = Math.round(elapsedRatio * 1000) / 10;
+    const projectedComboSalesNet = Math.round(comboSalesNet / elapsedRatio);
+    const projectedProductSalesNet = Math.round(productSalesNet / elapsedRatio);
+    const projectedTotalSalesNet = Math.round(totalSalesNet / elapsedRatio);
+
+    let comparison: CbRevenueComparison | undefined;
+    const comparisonWindow =
+      periodState !== 'future' ? getPreviousReportPeriod(periodStartDay, periodEndDay, 'month') : null;
+    if (comparisonWindow) {
+      const prevStart = `${comparisonWindow.dateFrom} 00:00:00`;
+      const prevEnd = comparisonWindow.endAt;
+      const [prevComboRaw, prevProductRaw] = await Promise.all([
+        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT
+            COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS prev_combo_sales_net
+          FROM \`order\` o
+          JOIN \`order_service_combo\` osc ON osc.order_id = o.id
+          WHERE o.order_state = 'Completed'
+            AND o.booking_date_start >= '${prevStart}'
+            AND o.booking_date_start <= '${prevEnd}'
+            ${storeFilterSql}
+        `),
+        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT
+            COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS prev_product_sales_net
+          FROM \`order\` o
+          JOIN \`order_product\` op ON op.order_id = o.id
+          WHERE o.order_state = 'Completed'
+            AND o.booking_date_start >= '${prevStart}'
+            AND o.booking_date_start <= '${prevEnd}'
+            ${storeFilterSql}
+        `),
+      ]);
+      const prevComboNet = Math.round(Number(prevComboRaw?.[0]?.prev_combo_sales_net || 0));
+      const prevProductNet = Math.round(Number(prevProductRaw?.[0]?.prev_product_sales_net || 0));
+      comparison = {
+        mode: 'month',
+        dateFrom: comparisonWindow.dateFrom,
+        dateTo: comparisonWindow.dateTo,
+        comboSalesNet: prevComboNet,
+        productSalesNet: prevProductNet,
+        totalSalesNet: prevComboNet + prevProductNet,
+      };
+    }
 
     return {
       targets,
@@ -332,6 +401,11 @@ export class CbLiveTelemetryService {
         productAttainmentPercent,
         totalAttainmentPercent,
         shortfallOrSurplus,
+        projectedComboSalesNet,
+        projectedProductSalesNet,
+        projectedTotalSalesNet,
+        elapsedRatioPercent,
+        comparison,
       },
       greenFunnel: {
         greenVisitsCount,

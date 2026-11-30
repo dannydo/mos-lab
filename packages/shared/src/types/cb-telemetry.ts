@@ -1,3 +1,11 @@
+import type { ReportPeriodComparison } from './report-period.js';
+
+export interface CbRevenueComparison extends ReportPeriodComparison {
+  comboSalesNet: number;
+  productSalesNet: number;
+  totalSalesNet: number;
+}
+
 export interface CbRevenueTelemetry {
   comboSalesNet: number;
   productSalesNet: number;
@@ -11,6 +19,11 @@ export interface CbRevenueTelemetry {
   productAttainmentPercent?: number;
   totalAttainmentPercent?: number;
   shortfallOrSurplus?: number;
+  projectedComboSalesNet?: number;
+  projectedProductSalesNet?: number;
+  projectedTotalSalesNet?: number;
+  elapsedRatioPercent?: number;
+  comparison?: CbRevenueComparison;
 }
 
 export interface CbGreenFunnelTelemetry {

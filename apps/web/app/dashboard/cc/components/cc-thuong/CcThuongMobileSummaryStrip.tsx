@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import type { DailySalesBonusLeaderboardEntry } from '@mos-lab/shared';
+import type { DailySalesBonusLeaderboardEntry, DailySalesBonusPeriodComparison } from '@mos-lab/shared';
 import { formatCompactVND } from '~/lib/format-utils';
+import { computeCcComparisonTrend } from '../CcPeriodComparison';
 
 interface CcThuongMobileSummaryStripProps {
   leaderboardData: DailySalesBonusLeaderboardEntry[];
@@ -12,12 +13,39 @@ interface CcThuongMobileSummaryStripProps {
   projectedCcBonus: number;
   isPastPeriod: boolean;
   isDayMode: boolean;
+  includeVat?: boolean;
+  comparison?: DailySalesBonusPeriodComparison;
 }
 
 const formatCount = (value: number) =>
   Number(value || 0).toLocaleString('vi-VN', {
     maximumFractionDigits: 1,
   });
+
+function getPreviousTotalSales(comparison: DailySalesBonusPeriodComparison, includeVat: boolean): number {
+  if (comparison.actualTotalGross !== undefined) {
+    return Math.round(includeVat ? comparison.actualTotalGross || 0 : comparison.actualTotalNet || 0);
+  }
+  const raw = comparison.totalComboSales + comparison.totalProductSales + comparison.totalSingleSales;
+  return Math.round(raw * (includeVat ? 1.08 : 1));
+}
+
+function renderMobileComparisonLine(currentValue: number, previousValue: number) {
+  const { trend, percentage } = computeCcComparisonTrend(currentValue, previousValue);
+  const trendColor =
+    trend === 'positive'
+      ? 'text-emerald-600 dark:text-emerald-400'
+      : trend === 'negative'
+        ? 'text-rose-600 dark:text-rose-400'
+        : 'text-slate-500 dark:text-slate-400';
+
+  return (
+    <div className="text-[9.5px] leading-tight tabular-nums truncate mt-0.5">
+      <span className={`font-semibold ${trendColor}`}>{percentage}</span>{' '}
+      <span className="text-slate-500 dark:text-slate-400">· KT {formatCompactVND(previousValue)}</span>
+    </div>
+  );
+}
 
 export const CcThuongMobileSummaryStrip: React.FC<CcThuongMobileSummaryStripProps> = ({
   leaderboardData,
@@ -27,10 +55,15 @@ export const CcThuongMobileSummaryStrip: React.FC<CcThuongMobileSummaryStripProp
   projectedCcBonus,
   isPastPeriod,
   isDayMode,
+  includeVat = true,
+  comparison,
 }) => {
   const totalCombos = leaderboardData.reduce((sum, item) => sum + (item.comboSalesCount || 0), 0);
   const totalGreenVisits = leaderboardData.reduce((sum, item) => sum + (item.greenVisits || 0), 0);
   const teamComboRate = totalGreenVisits > 0 ? Math.min(100, Math.round((totalCombos / totalGreenVisits) * 100)) : 0;
+
+  const prevTotalSales = comparison ? getPreviousTotalSales(comparison, includeVat) : null;
+  const prevTotalBonus = comparison ? Math.round(comparison.totalCcBonus || 0) : null;
 
   return (
     <section
@@ -59,12 +92,13 @@ export const CcThuongMobileSummaryStrip: React.FC<CcThuongMobileSummaryStripProp
             {formatCompactVND(totalSales || 0)}
           </div>
           {!isPastPeriod && !isDayMode ? (
-            <div className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
-              ~{formatCompactVND(projectedTotalSales || 0)}
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium tabular-nums truncate">
+              🔮 ~{formatCompactVND(projectedTotalSales || 0)}
             </div>
           ) : (
             <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Tổng kỳ</div>
           )}
+          {prevTotalSales !== null ? renderMobileComparisonLine(totalSales || 0, prevTotalSales) : null}
         </div>
 
         <div className="pl-2.5 min-w-0">
@@ -73,12 +107,13 @@ export const CcThuongMobileSummaryStrip: React.FC<CcThuongMobileSummaryStripProp
             {formatCompactVND(totalCcBonus || 0)}
           </div>
           {!isPastPeriod && !isDayMode ? (
-            <div className="text-[10px] text-slate-500 dark:text-slate-400 tabular-nums truncate">
-              ~{formatCompactVND(projectedCcBonus || 0)}
+            <div className="text-[10px] text-emerald-600 dark:text-emerald-400 font-medium tabular-nums truncate">
+              🔮 ~{formatCompactVND(projectedCcBonus || 0)}
             </div>
           ) : (
             <div className="text-[10px] text-slate-500 dark:text-slate-400 truncate">Daily Bonus</div>
           )}
+          {prevTotalBonus !== null ? renderMobileComparisonLine(totalCcBonus || 0, prevTotalBonus) : null}
         </div>
       </div>
     </section>

@@ -63,7 +63,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<ClockCircleOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedHourlyWage)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -71,6 +70,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.totalHourlyWage || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedHourlyWage)}
         </Card>
       </Col>
       <Col xs={12} sm={8} lg={4}>
@@ -91,7 +91,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<ThunderboltOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedCcXoayBonus)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -99,6 +98,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.totalCcXoayBonus || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedCcXoayBonus)}
         </Card>
       </Col>
       <Col xs={12} sm={8} lg={4}>
@@ -119,7 +119,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<GiftOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedComboProductBonus)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -127,6 +126,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.totalComboProductBonus || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedComboProductBonus)}
         </Card>
       </Col>
       <Col xs={12} sm={8} lg={4}>
@@ -147,7 +147,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<DollarOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedCcTipBonus)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -155,6 +154,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.totalCcTipBonus || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedCcTipBonus)}
         </Card>
       </Col>
       <Col xs={12} sm={8} lg={4}>
@@ -175,7 +175,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<TrophyOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedMinigameBonus)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -183,6 +182,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.totalMinigameBonus || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedMinigameBonus)}
         </Card>
       </Col>
       <Col xs={12} sm={8} lg={4}>
@@ -204,7 +204,6 @@ export default function CcIncomeSummaryCards({
             }}
             prefix={<WalletOutlined />}
           />
-          {renderForecastSubtext(projectedSummary.projectedTotalIncome)}
           <CcPeriodComparison
             compact
             comparison={summary.comparison}
@@ -212,6 +211,7 @@ export default function CcIncomeSummaryCards({
             previousValue={summary.comparison?.grandTotalIncome || 0}
             formatter={formatCompactVND}
           />
+          {renderForecastSubtext(projectedSummary.projectedTotalIncome)}
         </Card>
       </Col>
     </Row>

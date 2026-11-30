@@ -66,24 +66,29 @@ export default function CcThuNhapTab({ dateRange, selectedStore, comparisonMode 
   });
 
   const renderForecastSubtext = useCallback(
-    (projectedVal: number) => {
-      if (isDayMode || !projectedVal) return null;
-      return (
-        <CcIncomeForecastSubtext
-          projectedVal={projectedVal}
-          isDayMode={isDayMode}
-          isPastPeriod={isPastPeriod}
-          periodNoun={periodNoun}
-          elapsedRatioPercent={elapsedRatioPercent}
-          isMobile={isMobile}
-        />
-      );
-    },
-    [isDayMode, isPastPeriod, periodNoun, elapsedRatioPercent, isMobile]
+    (projectedVal: number) => (
+      <CcIncomeForecastSubtext
+        projectedVal={projectedVal}
+        isDayMode={isDayMode}
+        isPastPeriod={isPastPeriod}
+        periodNoun={periodNoun}
+        elapsedRatioPercent={elapsedRatioPercent}
+        isMobile={isMobile}
+        hasComparison={Boolean(summary.comparison)}
+      />
+    ),
+    [isDayMode, isPastPeriod, periodNoun, elapsedRatioPercent, isMobile, summary.comparison]
   );
 
   const showForecast = !isDayMode && !isPastPeriod;
   const totalBonusSummary = Math.max(0, (summary.grandTotalIncome || 0) - (summary.totalHourlyWage || 0));
+  const projectedTotalBonus = Math.max(
+    0,
+    (projectedSummary?.projectedTotalIncome || 0) - (projectedSummary?.projectedHourlyWage || 0)
+  );
+  const previousTotalBonus = summary.comparison
+    ? Math.max(0, (summary.comparison.grandTotalIncome || 0) - (summary.comparison.totalHourlyWage || 0))
+    : 0;
   const totalComboCount = filteredData.reduce((sum, item) => sum + (item.comboCount || 0), 0);
   const totalGreenVisits = filteredData.reduce((sum, item) => sum + (item.greenVisits || 0), 0);
   const teamComboRate =
@@ -101,20 +106,32 @@ export default function CcThuNhapTab({ dateRange, selectedStore, comparisonMode 
               label: '∑ Thực lãnh',
               value: formatCompactVND(summary.grandTotalIncome || 0),
               valueClassName: 'text-amber-600 dark:text-amber-400',
-              subtext:
-                showForecast && (projectedSummary?.projectedTotalIncome || 0) > 0
-                  ? `~${formatCompactVND(projectedSummary.projectedTotalIncome)}`
-                  : 'Thu nhập đội',
+              subtext: !isPastPeriod
+                ? `🔮 ~${formatCompactVND(projectedSummary?.projectedTotalIncome || 0)}`
+                : 'Thu nhập đội',
+              comparison: summary.comparison
+                ? {
+                    currentValue: summary.grandTotalIncome || 0,
+                    previousValue: summary.comparison.grandTotalIncome || 0,
+                    formatter: formatCompactVND,
+                  }
+                : undefined,
             },
             {
               key: 'wage',
               label: 'Lương giờ',
               value: formatCompactVND(summary.totalHourlyWage || 0),
               valueClassName: 'text-sky-600 dark:text-sky-400',
-              subtext:
-                showForecast && (projectedSummary?.projectedHourlyWage || 0) > 0
-                  ? `~${formatCompactVND(projectedSummary.projectedHourlyWage)}`
-                  : 'Giờ công',
+              subtext: !isPastPeriod
+                ? `🔮 ~${formatCompactVND(projectedSummary?.projectedHourlyWage || 0)}`
+                : 'Giờ công',
+              comparison: summary.comparison
+                ? {
+                    currentValue: summary.totalHourlyWage || 0,
+                    previousValue: summary.comparison.totalHourlyWage || 0,
+                    formatter: formatCompactVND,
+                  }
+                : undefined,
             },
             {
               key: 'bonus',
@@ -122,6 +139,14 @@ export default function CcThuNhapTab({ dateRange, selectedStore, comparisonMode 
               value: formatCompactVND(totalBonusSummary),
               valueClassName: 'text-emerald-600 dark:text-emerald-400',
               subtext: teamComboRate !== null ? `% Combo đội: ${teamComboRate}%` : 'Tip · Xoay · Combo',
+              forecastSubtext: !isPastPeriod ? `🔮 ~${formatCompactVND(projectedTotalBonus)}` : undefined,
+              comparison: summary.comparison
+                ? {
+                    currentValue: totalBonusSummary,
+                    previousValue: previousTotalBonus,
+                    formatter: formatCompactVND,
+                  }
+                : undefined,
             },
           ]}
         />
