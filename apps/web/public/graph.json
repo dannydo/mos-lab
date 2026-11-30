@@ -52343,8 +52343,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19421,
-        "lineCount": 436,
+        "sizeBytes": 19459,
+        "lineCount": 440,
         "ext": ".ts"
       }
     },
@@ -64439,6 +64439,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "type": "File",
+      "label": "CareerPathTipCustomersNeeded.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7842,
+        "lineCount": 246,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx",
       "type": "File",
       "label": "branch-filter.test.tsx",
@@ -64810,8 +64823,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationMobileQuestBadges.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5954,
-        "lineCount": 155,
+        "sizeBytes": 6120,
+        "lineCount": 160,
         "ext": ".tsx"
       }
     },
@@ -64823,8 +64836,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationPerformanceGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13671,
-        "lineCount": 291,
+        "sizeBytes": 15249,
+        "lineCount": 320,
         "ext": ".tsx"
       }
     },
@@ -64901,8 +64914,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationWhatIfSliders.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18229,
-        "lineCount": 424,
+        "sizeBytes": 18495,
+        "lineCount": 431,
         "ext": ".tsx"
       }
     },
@@ -64914,8 +64927,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/simulationTypesAndHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19883,
-        "lineCount": 533,
+        "sizeBytes": 23926,
+        "lineCount": 644,
         "ext": ".ts"
       }
     },
@@ -66682,8 +66695,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/ticket-detail-drawer/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2267,
-        "lineCount": 57,
+        "sizeBytes": 2285,
+        "lineCount": 60,
         "ext": ".ts"
       }
     },
@@ -76757,7 +76770,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/CheckInModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24376,
+        "sizeBytes": 24371,
         "lineCount": 494,
         "ext": ".tsx"
       }
@@ -121254,6 +121267,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/career-path/__tests__/branch-filter.test.tsx",
       "target": "ws:packages/shared",
@@ -141863,8 +141883,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6449,
-    "totalEdges": 8410,
+    "totalNodes": 6450,
+    "totalEdges": 8411,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -141873,14 +141893,14 @@
       "SharedType": 1715,
       "DesignToken": 12,
       "UIComponent": 843,
-      "File": 2771
+      "File": 2772
     },
     "edgeTypeCounts": {
       "EXPORTS": 1913,
       "HANDLES_ROUTE": 831,
       "RENDERS": 931,
       "USES_TOKEN": 845,
-      "IMPORTS": 1715,
+      "IMPORTS": 1716,
       "QUERIES_MODEL": 639,
       "API_CALL": 1536
     },

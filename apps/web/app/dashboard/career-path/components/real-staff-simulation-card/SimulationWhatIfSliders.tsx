@@ -71,6 +71,7 @@ export const SimulationWhatIfSliders: React.FC<SimulationWhatIfSlidersProps> = (
     minSelfComboPercent,
     staffTipRatePercent,
     targetTipRatePercent,
+    simTipCustomersNeeded,
     isSimOrdersPassed,
     isSimTipPassed,
   } = questMetrics;
@@ -412,7 +413,13 @@ export const SimulationWhatIfSliders: React.FC<SimulationWhatIfSlidersProps> = (
               className={`inline-flex items-center gap-1.5 ${isSimTipPassed ? 'text-indigo-400' : 'text-amber-400'}`}
             >
               <span className={`w-1.5 h-1.5 rounded-full ${isSimTipPassed ? 'bg-indigo-400' : 'bg-amber-400'}`} />
-              <span>{isSimTipPassed ? '✓ Đạt chuẩn Ải 3' : '⚡ Chưa đạt mốc chi nhánh'}</span>
+              <span>
+                {isSimTipPassed
+                  ? '✓ Đạt chuẩn Ải 3'
+                  : simTipCustomersNeeded !== null && simTipCustomersNeeded > 0
+                    ? `⚡ Cần thêm ${simTipCustomersNeeded} khách tip liên tiếp`
+                    : '⚡ Chưa đạt mốc chi nhánh'}
+              </span>
             </span>
             <span className="text-slate-400 font-normal text-[9.5px]">Bảo lưu 90% Tip</span>
           </div>

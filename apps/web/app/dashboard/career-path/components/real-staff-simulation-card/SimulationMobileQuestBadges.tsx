@@ -39,6 +39,7 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
     minHappinessIndex,
     staffTipRatePercent,
     targetTipRatePercent,
+    simTipCustomersNeeded,
     requiredQaAudits,
     totalQaAudits,
     isQaPassed,
@@ -82,7 +83,11 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       iconBoxClass: isSimTipPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400',
       icon: <HandCoins className="w-5 h-5" />,
       valueText: `${staffTipRatePercent}%`,
-      subText: isSimTipPassed ? `✓ Tip +${Math.round(minTipRatioAboveShop * 100)}%` : `Cần ${targetTipRatePercent}%`,
+      subText: isSimTipPassed
+        ? `✓ Tip +${Math.round(minTipRatioAboveShop * 100)}%`
+        : simTipCustomersNeeded !== null && simTipCustomersNeeded > 0
+          ? `+${simTipCustomersNeeded} khách tip`
+          : `Cần ${targetTipRatePercent}%`,
     },
     {
       testId: 'badge-quest-qa',

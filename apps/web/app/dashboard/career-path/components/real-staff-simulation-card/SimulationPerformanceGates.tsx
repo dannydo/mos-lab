@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { AlertCircle, Bug, CheckCircle2, Eye, HandCoins, XCircle } from 'lucide-react';
+import { AlertCircle, Bug, CheckCircle2, Eye, HandCoins, Target, XCircle } from 'lucide-react';
 import type { StaffCareerStatus } from '@mos-lab/shared';
 import { SimulationQuestGateCard } from './SimulationQuestGateCard';
 import { type GateFilter, type QuestMetricsSummary, formatVnd } from './simulationTypesAndHelpers';
@@ -33,13 +33,19 @@ export const SimulationPerformanceGates: React.FC<SimulationPerformanceGatesProp
     targetOrders,
     targetMaxFix,
     minTipRatioAboveShop,
-    staffTipRate,
     branchName,
     branchShortName,
     shopBonusPercent,
     staffTipRatePercent,
     shopTipRatePercent,
     targetTipRatePercent,
+    periodOrdersCount,
+    actualTippedOrdersCount,
+    tipCustomersNeeded,
+    projectedTippedOrdersCount,
+    projectedPeriodOrdersCount,
+    projectedTipRatePercent,
+    simTipCustomersNeeded,
     ordersGap,
     isFixPassed,
     isTipPassed,
@@ -228,7 +234,9 @@ export const SimulationPerformanceGates: React.FC<SimulationPerformanceGatesProp
           collapsedHint={
             isSimTipPassed
               ? `✓ Đạt chuẩn (Dự phóng: ${sliderTipRate.toFixed(1)}%)`
-              : `⚡ Chưa đạt mốc (Dự phóng: ${sliderTipRate.toFixed(1)}% · Chuẩn: ≥${targetTipRatePercent}%)`
+              : simTipCustomersNeeded !== null && simTipCustomersNeeded > 0
+                ? `⚡ Cần thêm ${simTipCustomersNeeded} khách tip liên tiếp (Dự phóng: ${sliderTipRate.toFixed(1)}% · Chuẩn: ≥${targetTipRatePercent}%)`
+                : `⚡ Chưa đạt mốc (Dự phóng: ${sliderTipRate.toFixed(1)}% · Chuẩn: ≥${targetTipRatePercent}%)`
           }
           expandedContent={
             <>
@@ -261,8 +269,7 @@ export const SimulationPerformanceGates: React.FC<SimulationPerformanceGatesProp
                 <div>
                   <div className="text-slate-400">Ca nhận tip</div>
                   <div className="text-white font-bold text-xs tabular-nums mt-0.5">
-                    {metrics.tippedOrdersCount || Math.round((metrics.ordersCount || 0) * (staffTipRate || 0))}/
-                    {metrics.ordersCount || 0} ca
+                    {actualTippedOrdersCount}/{periodOrdersCount} ca
                   </div>
                 </div>
                 <div>
@@ -272,6 +279,28 @@ export const SimulationPerformanceGates: React.FC<SimulationPerformanceGatesProp
                   </div>
                 </div>
               </div>
+
+              {!isTipPassed && tipCustomersNeeded !== null && tipCustomersNeeded > 0 && (
+                <div
+                  data-testid="tip-customers-needed-banner"
+                  className="p-2.5 rounded-xl bg-amber-500/15 border border-amber-500/40 flex flex-wrap items-center justify-between gap-2 text-[11px]"
+                >
+                  <div className="flex items-center gap-1.5 text-amber-100">
+                    <Target className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                    <span>
+                      Cần thêm{' '}
+                      <strong className="text-amber-300 font-black tabular-nums">
+                        {tipCustomersNeeded} khách tip liên tiếp
+                      </strong>{' '}
+                      (≥20k)
+                    </span>
+                  </div>
+                  <span className="text-[10px] font-bold text-amber-200/90 bg-slate-900/60 px-2 py-0.5 rounded-lg border border-amber-500/30 tabular-nums">
+                    {actualTippedOrdersCount}/{periodOrdersCount} → {projectedTippedOrdersCount}/
+                    {projectedPeriodOrdersCount} ca ({projectedTipRatePercent}%)
+                  </span>
+                </div>
+              )}
 
               <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium">
                 <span>
