@@ -66,6 +66,10 @@ export async function ensureLegacyIndexesSafely(
         console.log(`Index already present after concurrent DDL: ${index.name}`);
         continue;
       }
+      if (msg.includes("doesn't exist") || msg.includes('Code: `1146`') || msg.includes('1146')) {
+        console.warn(`Skipping index ${index.name}: table ${index.table} does not exist in current schema.`);
+        continue;
+      }
       if (msg.includes('ALGORITHM=INPLACE is not supported') || msg.includes('LOCK=NONE is not supported')) {
         console.warn(`Online INPLACE/LOCK=NONE unsupported for ${index.name}, retrying standard DDL...`);
         await client.$executeRawUnsafe(fallbackDdl);

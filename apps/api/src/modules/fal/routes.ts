@@ -1,6 +1,7 @@
 import { FalReadModel } from '@mos-lab/shared';
 import { FastifyInstance } from 'fastify';
 import { requireAuth, requireRole } from '../../middlewares/auth.js';
+import { cachedOrCompute } from '../../plugins/cache.js';
 import { getFalReadModelMap, toLogExplanationRecord } from './fal.service.js';
 
 type CurrentUser = { id: number; role: string };
@@ -83,30 +84,62 @@ function canExplainLog(role: string) {
   return ['admin', 'manager', 'oc', 'cc'].includes(role);
 }
 
-function dateRangeCondition(options: FalListOptions) {
+function resolveDateRangeBounds(options: FalListOptions): { dateFrom: string; dateTo: string } | null {
   const dateFrom = options.dateFrom && /^\d{4}-\d{2}-\d{2}$/.test(options.dateFrom) ? options.dateFrom : null;
   const dateTo = options.dateTo && /^\d{4}-\d{2}-\d{2}$/.test(options.dateTo) ? options.dateTo : null;
-  return dateFrom && dateTo
-    ? `AND DATE(COALESCE(ro.actual_booking_date_start, o.booking_date_start)) BETWEEN '${dateFrom}' AND '${dateTo}'`
-    : '';
+  return dateFrom && dateTo ? { dateFrom, dateTo } : null;
+}
+
+function buildEligibleOrdersCte(bounds: { dateFrom: string; dateTo: string }): string {
+  const startDt = `${bounds.dateFrom} 00:00:00`;
+  const endDt = `${bounds.dateTo} 23:59:59`;
+  return `
+    WITH eligible_orders AS (
+      SELECT o.id, o.user_id, o.client_store_id, o.created_staff_id, ro.actual_booking_date_start AS checkin_dt
+      FROM report_order ro
+      INNER JOIN \`order\` o ON o.id = ro.order_id
+      WHERE o.order_state = 'Completed'
+        AND ro.actual_booking_date_start >= '${startDt}'
+        AND ro.actual_booking_date_start <= '${endDt}'
+      UNION ALL
+      SELECT o.id, o.user_id, o.client_store_id, o.created_staff_id, o.booking_date_start AS checkin_dt
+      FROM \`order\` o
+      LEFT JOIN report_order ro ON ro.order_id = o.id
+      WHERE o.order_state = 'Completed'
+        AND ro.actual_booking_date_start IS NULL
+        AND o.booking_date_start >= '${startDt}'
+        AND o.booking_date_start <= '${endDt}'
+    )
+  `;
 }
 
 async function findLegacyFalRows(fastify: FastifyInstance, options: FalListOptions) {
   const orderServiceCondition = options.orderServiceId ? `AND os.id = ${Number(options.orderServiceId)}` : '';
   const ruleCondition =
     options.rule && ['Fix', 'Adjust', 'Log'].includes(options.rule) ? `AND falRule = '${options.rule}'` : '';
-  const selectedDateCondition = dateRangeCondition(options);
+  const bounds = resolveDateRangeBounds(options);
+  const cteSql = bounds ? buildEligibleOrdersCte(bounds) : '';
+  const fromOrdersJoin = bounds
+    ? `FROM eligible_orders o
+      JOIN order_service os ON os.order_id = o.id`
+    : `FROM order_service os
+      JOIN \`order\` o ON o.id = os.order_id AND o.order_state = 'Completed'
+      LEFT JOIN report_order ro ON ro.order_id = o.id`;
+  const checkinExpr = bounds
+    ? `DATE_FORMAT(o.checkin_dt, '%Y-%m-%d %H:%i:%s')`
+    : `DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start), '%Y-%m-%d %H:%i:%s')`;
   const page = Math.max(1, Number(options.page) || 1);
   const limit = Math.min(500, Math.max(1, Number(options.limit) || 100));
   const offset = (page - 1) * limit;
   const rows = await fastify.prisma.legacy.$queryRawUnsafe<LegacyFalRow[]>(`
+    ${cteSql}
     SELECT * FROM (
       SELECT
         os.id AS orderServiceId,
         o.id AS orderId,
         o.user_id AS clientId,
         o.client_store_id AS clientStoreId,
-        DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start), '%Y-%m-%d %H:%i:%s') AS checkin,
+        ${checkinExpr} AS checkin,
         COALESCE(client_p.full_name, '') AS clientName,
         NULLIF(client_p.avatar, '') AS clientAvatar,
         COALESCE(csl.client_store_name, '') AS store,
@@ -171,9 +204,7 @@ async function findLegacyFalRows(fastify: FastifyInstance, options: FalListOptio
           WHEN s.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN s.service_type
           ELSE ''
         END AS falRule
-      FROM order_service os
-      JOIN \`order\` o ON o.id = os.order_id AND o.order_state = 'Completed'
-      LEFT JOIN report_order ro ON ro.order_id = o.id
+      ${fromOrdersJoin}
       LEFT JOIN report_order_service ros ON ros.order_service_id = os.id
       LEFT JOIN order_service_progress progress_start ON progress_start.order_service_id = os.id AND progress_start.service_state = 'ServiceStart'
       LEFT JOIN order_service_progress progress_cleaned ON progress_cleaned.order_service_id = os.id AND progress_cleaned.service_state = 'ServiceCleaned'
@@ -199,7 +230,7 @@ async function findLegacyFalRows(fastify: FastifyInstance, options: FalListOptio
       LEFT JOIN user_profile origin_cc_out_p ON origin_cc_out_p.user_id = origin_os.check_out_staff_id
       LEFT JOIN user_profile origin_booker_p ON origin_booker_p.user_id = origin_o.created_staff_id
       LEFT JOIN fal_rotation_priority frp ON frp.order_service_id = os.id
-      WHERE 1 = 1 ${orderServiceCondition} ${selectedDateCondition}
+      WHERE 1 = 1 ${orderServiceCondition}
     ) fal_cases
     WHERE falRule IN ('Fix', 'Adjust', 'Log') ${ruleCondition}
     ORDER BY checkin DESC, orderServiceId DESC
@@ -300,8 +331,16 @@ async function getStaffLedgerByOrderService(fastify: FastifyInstance, orderServi
 async function countLegacyFalRows(fastify: FastifyInstance, options: FalListOptions) {
   const { rule } = options;
   const ruleCondition = rule && ['Fix', 'Adjust', 'Log'].includes(rule) ? `AND falRule = '${rule}'` : '';
-  const selectedDateCondition = dateRangeCondition(options);
+  const bounds = resolveDateRangeBounds(options);
+  const cteSql = bounds ? buildEligibleOrdersCte(bounds) : '';
+  const fromOrdersJoin = bounds
+    ? `FROM eligible_orders o
+      JOIN order_service os ON os.order_id = o.id`
+    : `FROM order_service os
+      JOIN \`order\` o ON o.id = os.order_id AND o.order_state = 'Completed'
+      LEFT JOIN report_order ro ON ro.order_id = o.id`;
   const [result] = await fastify.prisma.legacy.$queryRawUnsafe<Array<{ total: bigint | number }>>(`
+    ${cteSql}
     SELECT COUNT(*) AS total FROM (
       SELECT CASE
         WHEN parent_fix.id IS NOT NULL THEN 'Fix'
@@ -313,15 +352,12 @@ async function countLegacyFalRows(fastify: FastifyInstance, options: FalListOpti
         WHEN s.service_type IN ('Fix', 'Adjust', 'Log', 'Replace') THEN s.service_type
         ELSE ''
       END AS falRule
-      FROM order_service os
-      JOIN \`order\` o ON o.id = os.order_id AND o.order_state = 'Completed'
-      LEFT JOIN report_order ro ON ro.order_id = o.id
+      ${fromOrdersJoin}
       LEFT JOIN report_order_service ros ON ros.order_service_id = os.id
       LEFT JOIN order_service parent_fix ON parent_fix.next_fix_order_service_id = os.id
       LEFT JOIN order_service parent_adjust ON parent_adjust.next_adjust_order_service_id = os.id
       LEFT JOIN order_service parent_log ON parent_log.next_log_order_service_id = os.id
       LEFT JOIN service s ON s.id = os.service_id
-      WHERE 1 = 1 ${selectedDateCondition}
     ) fal_cases
     WHERE falRule IN ('Fix', 'Adjust', 'Log') ${ruleCondition}
   `);
@@ -333,97 +369,108 @@ export async function falRoutes(fastify: FastifyInstance) {
     const query = request.query as { rule?: string; dateFrom?: string; dateTo?: string; page?: string; limit?: string };
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(500, Math.max(1, Number(query.limit) || 100));
-    const [rows, total] = await Promise.all([
-      findLegacyFalRows(fastify, { rule: query.rule, dateFrom: query.dateFrom, dateTo: query.dateTo, page, limit }),
-      countLegacyFalRows(fastify, { rule: query.rule, dateFrom: query.dateFrom, dateTo: query.dateTo }),
-    ]);
-    const models = await getFalReadModelMap(
+    const cacheKey = `fal:cases:${query.rule || 'all'}:${query.dateFrom || ''}:${query.dateTo || ''}:${page}:${limit}`;
+    return cachedOrCompute(
       fastify,
-      rows.map((row) => ({
-        ...row,
-        effectiveServiceType: row.falRule,
-        originOrderServiceId: row.originOrderServiceId,
-        rotationPriority:
-          row.rotationPriorityStatus &&
-          row.rotationPriorityCompletedAt &&
-          row.cvId &&
-          row.rotationPriorityTotalMinutes != null
-            ? {
-                status: row.rotationPriorityStatus,
-                technicianStaffId: Number(row.cvId),
-                clientStoreId: Number(row.clientStoreId),
-                completedAt: row.rotationPriorityCompletedAt,
-                totalMinutes: Number(row.rotationPriorityTotalMinutes),
-                queueId: row.rotationPriorityQueueId == null ? null : Number(row.rotationPriorityQueueId),
-                consumedOrderId:
-                  row.rotationPriorityConsumedOrderId == null ? null : Number(row.rotationPriorityConsumedOrderId),
-                consumedAt: row.rotationPriorityConsumedAt,
-                expiredAt: row.rotationPriorityExpiredAt,
-              }
-            : null,
-      }))
+      cacheKey,
+      30_000,
+      async () => {
+        const [rows, total] = await Promise.all([
+          findLegacyFalRows(fastify, { rule: query.rule, dateFrom: query.dateFrom, dateTo: query.dateTo, page, limit }),
+          countLegacyFalRows(fastify, { rule: query.rule, dateFrom: query.dateFrom, dateTo: query.dateTo }),
+        ]);
+        const models = await getFalReadModelMap(
+          fastify,
+          rows.map((row) => ({
+            ...row,
+            effectiveServiceType: row.falRule,
+            originOrderServiceId: row.originOrderServiceId,
+            rotationPriority:
+              row.rotationPriorityStatus &&
+              row.rotationPriorityCompletedAt &&
+              row.cvId &&
+              row.rotationPriorityTotalMinutes != null
+                ? {
+                    status: row.rotationPriorityStatus,
+                    technicianStaffId: Number(row.cvId),
+                    clientStoreId: Number(row.clientStoreId),
+                    completedAt: row.rotationPriorityCompletedAt,
+                    totalMinutes: Number(row.rotationPriorityTotalMinutes),
+                    queueId: row.rotationPriorityQueueId == null ? null : Number(row.rotationPriorityQueueId),
+                    consumedOrderId:
+                      row.rotationPriorityConsumedOrderId == null ? null : Number(row.rotationPriorityConsumedOrderId),
+                    consumedAt: row.rotationPriorityConsumedAt,
+                    expiredAt: row.rotationPriorityExpiredAt,
+                  }
+                : null,
+          }))
+        );
+        const logIds = rows
+          .filter((row) => models.get(Number(row.orderServiceId))?.rule === 'Log')
+          .map((row) => BigInt(row.orderServiceId));
+        const [explanations, ledgerByOrderService] = await Promise.all([
+          logIds.length
+            ? fastify.prisma.crm.crmFalLogExplanation.findMany({ where: { orderServiceId: { in: logIds } } })
+            : Promise.resolve([]),
+          getStaffLedgerByOrderService(
+            fastify,
+            rows.flatMap((row) => [Number(row.orderServiceId), Number(row.originOrderServiceId || 0)])
+          ),
+        ]);
+        const explanationMap = new Map(
+          explanations.map((item) => [Number(item.orderServiceId), toLogExplanationRecord(item)])
+        );
+        return {
+          data: rows.map((row) => ({
+            ...row,
+            fal: models.get(Number(row.orderServiceId)) as FalReadModel | null,
+            logExplanation: explanationMap.get(Number(row.orderServiceId)) || null,
+            trace: {
+              origin: row.originOrderServiceId
+                ? {
+                    orderServiceId: Number(row.originOrderServiceId),
+                    checkin: row.originCheckin,
+                    serviceName: row.originServiceName,
+                    cvName: row.originCvName,
+                    cvAvatar: row.originCvAvatar,
+                    bookerId: row.originBookerId,
+                    bookerName: row.originBookerName,
+                    bookerAvatar: row.originBookerAvatar,
+                    ccInName: row.originCcInName,
+                    ccOutName: row.originCcOutName,
+                    ccInAvatar: row.originCcInAvatar,
+                    ccOutAvatar: row.originCcOutAvatar,
+                    cvId: row.originCvId,
+                    ccInId: row.originCcInId,
+                    ccOutId: row.originCcOutId,
+                    ledger: ledgerByOrderService.get(Number(row.originOrderServiceId)) || [],
+                  }
+                : null,
+              remediation: {
+                orderServiceId: Number(row.orderServiceId),
+                checkin: row.checkin,
+                serviceName: row.serviceName,
+                cvName: row.cvName,
+                cvAvatar: row.cvAvatar,
+                bookerId: row.bookerId,
+                bookerName: row.bookerName,
+                bookerAvatar: row.bookerAvatar,
+                ccInName: row.ccInName,
+                ccOutName: row.ccOutName,
+                cvId: row.cvId,
+                ccInId: row.ccInId,
+                ccOutId: row.ccOutId,
+                ledger: ledgerByOrderService.get(Number(row.orderServiceId)) || [],
+              },
+            },
+          })),
+          total,
+          page,
+          limit,
+        };
+      },
+      { swrMs: 60_000 }
     );
-    const logIds = rows
-      .filter((row) => models.get(Number(row.orderServiceId))?.rule === 'Log')
-      .map((row) => BigInt(row.orderServiceId));
-    const explanations = logIds.length
-      ? await fastify.prisma.crm.crmFalLogExplanation.findMany({ where: { orderServiceId: { in: logIds } } })
-      : [];
-    const explanationMap = new Map(
-      explanations.map((item) => [Number(item.orderServiceId), toLogExplanationRecord(item)])
-    );
-    const ledgerByOrderService = await getStaffLedgerByOrderService(
-      fastify,
-      rows.flatMap((row) => [Number(row.orderServiceId), Number(row.originOrderServiceId || 0)])
-    );
-    return {
-      data: rows.map((row) => ({
-        ...row,
-        fal: models.get(Number(row.orderServiceId)) as FalReadModel | null,
-        logExplanation: explanationMap.get(Number(row.orderServiceId)) || null,
-        trace: {
-          origin: row.originOrderServiceId
-            ? {
-                orderServiceId: Number(row.originOrderServiceId),
-                checkin: row.originCheckin,
-                serviceName: row.originServiceName,
-                cvName: row.originCvName,
-                cvAvatar: row.originCvAvatar,
-                bookerId: row.originBookerId,
-                bookerName: row.originBookerName,
-                bookerAvatar: row.originBookerAvatar,
-                ccInName: row.originCcInName,
-                ccOutName: row.originCcOutName,
-                ccInAvatar: row.originCcInAvatar,
-                ccOutAvatar: row.originCcOutAvatar,
-                cvId: row.originCvId,
-                ccInId: row.originCcInId,
-                ccOutId: row.originCcOutId,
-                ledger: ledgerByOrderService.get(Number(row.originOrderServiceId)) || [],
-              }
-            : null,
-          remediation: {
-            orderServiceId: Number(row.orderServiceId),
-            checkin: row.checkin,
-            serviceName: row.serviceName,
-            cvName: row.cvName,
-            cvAvatar: row.cvAvatar,
-            bookerId: row.bookerId,
-            bookerName: row.bookerName,
-            bookerAvatar: row.bookerAvatar,
-            ccInName: row.ccInName,
-            ccOutName: row.ccOutName,
-            cvId: row.cvId,
-            ccInId: row.ccInId,
-            ccOutId: row.ccOutId,
-            ledger: ledgerByOrderService.get(Number(row.orderServiceId)) || [],
-          },
-        },
-      })),
-      total,
-      page,
-      limit,
-    };
   });
 
   fastify.post('/fal/logs/:orderServiceId/explanation', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -465,6 +512,7 @@ export async function falRoutes(fastify: FastifyInstance) {
       });
       return saved;
     });
+    fastify.cache?.invalidatePattern('^fal:cases:');
     return { success: true, data: toLogExplanationRecord(record) };
   });
 
@@ -505,6 +553,7 @@ export async function falRoutes(fastify: FastifyInstance) {
         });
         return saved;
       });
+      fastify.cache?.invalidatePattern('^fal:cases:');
       return { success: true, data: toLogExplanationRecord(record) };
     }
   );

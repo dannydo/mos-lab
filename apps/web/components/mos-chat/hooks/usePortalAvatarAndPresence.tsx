@@ -303,6 +303,8 @@ export function usePortalAvatarAndPresence({
             src={resolvedImgUrl}
             alt={name || username || 'User avatar'}
             referrerPolicy="no-referrer"
+            loading="lazy"
+            decoding="async"
             className={`w-full h-full object-cover ${roundedClass} block`}
             onError={() => setBrokenAvatarUrls((prev) => ({ ...prev, [resolvedImgUrl]: true }))}
           />

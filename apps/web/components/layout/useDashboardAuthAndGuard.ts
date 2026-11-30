@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   getDefaultRouteForRole,
@@ -40,6 +40,7 @@ export function useDashboardAuthAndGuard(pathname: string) {
   const [loading, setLoading] = useState(true);
   const [isImpersonating, setIsImpersonating] = useState(false);
   const [routeVisibility, setRouteVisibility] = useState<Record<string, boolean>>({});
+  const syncedTokenRef = useRef<string | null>(null);
 
   useEffect(() => {
     const tokenStr = localStorage.getItem('mos_token');
@@ -96,17 +97,23 @@ export function useDashboardAuthAndGuard(pathname: string) {
         return;
       }
 
-      apiClient.auth
-        .me()
-        .then((freshUser: SafeAny) => {
-          if (freshUser?.id) {
-            localStorage.setItem('mos_user', JSON.stringify(freshUser));
-            setUser(freshUser);
-          }
-        })
-        .catch((err) => {
-          console.error('Failed to sync profile in background:', err);
-        });
+      if (syncedTokenRef.current !== tokenStr) {
+        syncedTokenRef.current = tokenStr;
+        apiClient.auth
+          .me()
+          .then((freshUser: SafeAny) => {
+            if (freshUser?.id) {
+              localStorage.setItem('mos_user', JSON.stringify(freshUser));
+              setUser(freshUser);
+            }
+          })
+          .catch((err) => {
+            if (syncedTokenRef.current === tokenStr) {
+              syncedTokenRef.current = null;
+            }
+            console.error('Failed to sync profile in background:', err);
+          });
+      }
     } catch (err) {
       console.error('Failed to parse stored user JSON:', err);
       clearDashboardSessionStorage();

@@ -12,12 +12,7 @@ import { ActiveActorProfile } from '../../../state/useIosAppState';
 import { ComboSessionBadge } from '../../ui-kit/ComboSessionBadge';
 import { ComboExpiryStatusBadge } from '../../ui-kit/ComboExpiryStatusBadge';
 import { parseDaysSinceLastVisit, resolveCustomerTypeMeta } from '../LashMaterialConstraintMatrix';
-import {
-  formatLashSpecLine,
-  formatArrivalCountdownInMins,
-  getBookingCompletionInfo,
-  getDoneBookingSummary,
-} from './incomingBookingHelpers';
+import { formatLashSpecLine, getDoneBookingSummary } from './incomingBookingHelpers';
 import { IncomingCardAvatarCluster } from './card/IncomingCardAvatarCluster';
 import { IncomingCardRightColumn } from './card/IncomingCardRightColumn';
 import { Info, Lock, Camera, PenLine, Cake } from 'lucide-react';
@@ -29,7 +24,7 @@ export interface IncomingBookingCardProps {
   bookingSegment: 'INCOMING' | 'SERVICING' | 'DONE' | 'CANCEL';
   activeServicingBooking?: BookingItem | null;
   dateOffset: number;
-  now: Date;
+  now?: Date;
   isCvll: boolean;
   canMultiCheckIn?: boolean;
   isAdmin: boolean;
@@ -43,13 +38,13 @@ export interface IncomingBookingCardProps {
   onOpenWalletModal?: (b: BookingItem) => void;
 }
 
-export function IncomingBookingCard({
+export const IncomingBookingCard = React.memo(function IncomingBookingCard({
   booking: b,
   idx,
   bookingSegment,
   activeServicingBooking,
   dateOffset,
-  now,
+  now: nowProp,
   isCvll,
   canMultiCheckIn = false,
   isAdmin,
@@ -64,6 +59,7 @@ export function IncomingBookingCard({
 }: IncomingBookingCardProps) {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
+  const refDate = nowProp ?? new Date();
   const isComboLive = Boolean(b.comboLiveStatus?.isComboLive);
   const isComboExpired = Boolean(b.comboLiveStatus?.isExpired);
   const remainingSessions = b.comboLiveStatus?.remainingSessions ?? 0;
@@ -73,14 +69,12 @@ export function IncomingBookingCard({
   const visits = b.customerVisits || 1;
   const typeMeta = resolveCustomerTypeMeta(b, themeMode);
   const lastVisitDateStr = b.lastVisitDate || b.lashHistory?.[0]?.date;
-  const viewRefDate = new Date(now.getFullYear(), now.getMonth(), now.getDate() + dateOffset, 12, 0, 0);
+  const viewRefDate = new Date(refDate.getFullYear(), refDate.getMonth(), refDate.getDate() + dateOffset, 12, 0, 0);
   const viewRefDateStr = `${String(viewRefDate.getDate()).padStart(2, '0')}/${String(viewRefDate.getMonth() + 1).padStart(2, '0')}/${viewRefDate.getFullYear()}`;
   const daysSinceLastVisit = parseDaysSinceLastVisit(lastVisitDateStr, viewRefDateStr);
   const daysText = visits > 1 && daysSinceLastVisit !== null ? ` · ${daysSinceLastVisit}N` : '';
   const isServicingActive = b.status === 'SERVICING' || bookingSegment === 'SERVICING';
-  const birthdayStatus = getCustomerBirthdayThisMonthStatus(b.customerDateOfBirth, now);
-  const countdown = formatArrivalCountdownInMins(b.time12h || b.timeSlot, dateOffset, now, isDark);
-  const completionInfo = getBookingCompletionInfo(b, now, isDark);
+  const birthdayStatus = getCustomerBirthdayThisMonthStatus(b.customerDateOfBirth, refDate);
   const isDone = bookingSegment === 'DONE' || b.status === 'DONE';
   const doneSummary = isDone ? getDoneBookingSummary(b) : null;
   const isPendingPostAdj = isDone && isDoneBookingPendingPostCheckoutAdjustment(b);
@@ -393,6 +387,8 @@ export function IncomingBookingCard({
       <IncomingCardRightColumn
         booking={b}
         bookingSegment={bookingSegment}
+        dateOffset={dateOffset}
+        nowOverride={nowProp}
         isDark={isDark}
         isAdmin={isAdmin}
         isDone={isDone}
@@ -401,10 +397,8 @@ export function IncomingBookingCard({
         cleanCustomerName={cleanCustomerName}
         doneSummary={doneSummary}
         servicingSubStatus={servicingSubStatus}
-        completionInfo={completionInfo}
-        countdown={countdown}
         onOpenRevertModal={onOpenRevertModal}
       />
     </div>
   );
-}
+});

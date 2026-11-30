@@ -204,7 +204,7 @@ function getElementDescriptor(element: HTMLElement | null): string {
 
   // Find meaningful text or label
   const ariaLabel = element.getAttribute('aria-label') || element.getAttribute('title');
-  const innerText = (element.innerText || element.textContent || '').trim().slice(0, 40);
+  const innerText = (element.textContent || '').trim().slice(0, 40);
   const name = element.getAttribute('name') || element.getAttribute('id');
   const role = element.getAttribute('role');
 
@@ -220,10 +220,7 @@ export function isChunkLoadError(error: unknown): boolean {
   const errObj = error as { name?: string; message?: string; reason?: unknown };
   const name = String(errObj.name || (errObj.reason && (errObj.reason as { name?: string }).name) || '');
   const message = String(
-    errObj.message ||
-      (errObj.reason && (errObj.reason as { message?: string }).message) ||
-      errObj.reason ||
-      error
+    errObj.message || (errObj.reason && (errObj.reason as { message?: string }).message) || errObj.reason || error
   );
   const combined = `${name} ${message}`;
   return (
@@ -278,10 +275,14 @@ function handleClick(event: MouseEvent): void {
 
   // Active micro-interaction tactile feedback (MOS-BUG-46)
   if (clickable && !clickable.hasAttribute('disabled') && !clickable.getAttribute('aria-disabled')) {
-    clickable.classList.remove('mos-active-tap');
-    // Force reflow to restart CSS pulse animation if clicked in rapid succession
-    void clickable.offsetWidth;
-    clickable.classList.add('mos-active-tap');
+    if (clickable.classList.contains('mos-active-tap')) {
+      clickable.classList.remove('mos-active-tap');
+      requestAnimationFrame(() => {
+        clickable.classList.add('mos-active-tap');
+      });
+    } else {
+      clickable.classList.add('mos-active-tap');
+    }
     setTimeout(() => {
       clickable.classList.remove('mos-active-tap');
     }, 350);
@@ -299,8 +300,9 @@ function handleClick(event: MouseEvent): void {
     ['text', 'search', 'password', 'email', 'number', 'tel', 'url'].includes(target.type);
   const isTextArea = target instanceof HTMLTextAreaElement || target.isContentEditable;
   const isStepperHandler =
-    Boolean(target.closest('.ant-input-number-handler, .ant-input-number-handler-up, .ant-input-number-handler-down')) ||
-    /decrease|increase|stepper/i.test(descriptor);
+    Boolean(
+      target.closest('.ant-input-number-handler, .ant-input-number-handler-up, .ant-input-number-handler-down')
+    ) || /decrease|increase|stepper/i.test(descriptor);
 
   if (isTextInput || isTextArea || isStepperHandler) {
     lastClickTarget = descriptor;

@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../../middlewares/auth.js';
+import { cachedOrCompute } from '../../../../plugins/cache.js';
 import { SafeAny, isCvRole } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
@@ -48,16 +49,10 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
       });
     }
 
-    const hasGlobalRescheduleAccess = await BookingReschedulePermissionService.hasGlobalRescheduleAccess(
-      fastify,
-      adminUser
-    );
-    const dbVersion = await getStatsDbVersion(fastify);
-    const cacheKey = `cust_stats:${adminUser?.id || 0}:${adminUser?.role || ''}:${dbVersion}:global-schedule-${hasGlobalRescheduleAccess}:${JSON.stringify(request.query)}`;
-    const cachedStats = fastify.cache.get(cacheKey);
-    if (cachedStats) {
-      return cachedStats;
-    }
+    const [hasGlobalRescheduleAccess, dbVersion] = await Promise.all([
+      BookingReschedulePermissionService.hasGlobalRescheduleAccess(fastify, adminUser),
+      getStatsDbVersion(fastify),
+    ]);
 
     const effectiveAssignedStaffId = CustomerAccessService.isTelesales(adminUser)
       ? 'me'
@@ -65,85 +60,104 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
         ? assignedStaffId
         : resolveEffectiveAssignedStaffId(adminUser, bucket, assignedStaffId);
 
+    const isPersonalScope = effectiveAssignedStaffId === 'me';
+    const sortedQueryKey = Object.keys(query)
+      .filter(
+        (k) => (query as Record<string, unknown>)[k] !== undefined && (query as Record<string, unknown>)[k] !== ''
+      )
+      .sort()
+      .map((k) => `${k}=${String((query as Record<string, unknown>)[k])}`)
+      .join('&');
+    const actorCacheSegment = isPersonalScope
+      ? `staff-${adminUser?.id || 0}`
+      : hasGlobalRescheduleAccess
+        ? 'global'
+        : adminUser?.role || '';
+    const cacheKey = `cust_stats:${actorCacheSegment}:${dbVersion}:sched-${hasGlobalRescheduleAccess}:${sortedQueryKey}`;
+
     try {
-      // Determine what joins and select fields we need in the inner query to optimize performance
-      const needSpent =
-        (totalSpentMin !== undefined && totalSpentMin !== '') || (totalSpentMax !== undefined && totalSpentMax !== '');
-
-      const needVisits =
-        (totalVisitsMin !== undefined && totalVisitsMin !== '') ||
-        (totalVisitsMax !== undefined && totalVisitsMax !== '');
-
-      const selectedServiceIds = parseServiceFilterIds(serviceIds);
-      const needServiceUsage =
-        selectedServiceIds.length > 0 ||
-        (serviceVisitCountMin !== undefined && serviceVisitCountMin !== '') ||
-        (serviceVisitCountMax !== undefined && serviceVisitCountMax !== '');
-
-      const needPromo =
-        (promoUsed !== undefined && promoUsed !== 'all') ||
-        (promoCountMin !== undefined && promoCountMin !== '') ||
-        (promoCountMax !== undefined && promoCountMax !== '');
-
-      const needReferrals =
-        (referralUsed !== undefined && referralUsed !== 'all') ||
-        (referralCountMin !== undefined && referralCountMin !== '') ||
-        (referralCountMax !== undefined && referralCountMax !== '');
-
-      const needOrderCounts = needSpent || needVisits;
-
-      if (
-        isDefaultCustomerStatsView({
-          query,
-          effectiveAssignedStaffId,
-          needSpent,
-          needVisits,
-          needServiceUsage,
-          needPromo,
-          needReferrals,
-        })
-      ) {
-        const stats = await computeDefaultViewStats(fastify, trash);
-        fastify.cache.set(cacheKey, stats, 120000);
-        return stats;
-      }
-
-      const scope = await resolveCustomerStatsScope({
+      return await cachedOrCompute(
         fastify,
-        adminUser,
-        query,
-        effectiveAssignedStaffId,
-        needOrderCounts,
-      });
+        cacheKey,
+        60_000,
+        async () => {
+          // Determine what joins and select fields we need in the inner query to optimize performance
+          const needSpent =
+            (totalSpentMin !== undefined && totalSpentMin !== '') ||
+            (totalSpentMax !== undefined && totalSpentMax !== '');
 
-      if (scope.isEmpty) {
-        return createEmptyCustomerStats();
-      }
+          const needVisits =
+            (totalVisitsMin !== undefined && totalVisitsMin !== '') ||
+            (totalVisitsMax !== undefined && totalVisitsMax !== '');
 
-      const matchingRows = await queryMatchingCustomerIds({
-        fastify,
-        query,
-        allowedUserIds: scope.allowedUserIds,
-        excludedUserIds: scope.excludedUserIds,
-        selectedServiceIds,
-        needServiceUsage,
-        needPromo,
-        needReferrals,
-        getNewLocaUserIds,
-      });
+          const selectedServiceIds = parseServiceFilterIds(serviceIds);
+          const needServiceUsage =
+            selectedServiceIds.length > 0 ||
+            (serviceVisitCountMin !== undefined && serviceVisitCountMin !== '') ||
+            (serviceVisitCountMax !== undefined && serviceVisitCountMax !== '');
 
-      const stats = aggregateCustomerBucketStats({
-        matchingRows,
-        elsaSet: scope.elsaSet,
-        liveUsbMap: scope.liveUsbMap,
-        anyUsbSet: scope.anyUsbSet,
-        bucket,
-        hsd30,
-        lsd1,
-      });
+          const needPromo =
+            (promoUsed !== undefined && promoUsed !== 'all') ||
+            (promoCountMin !== undefined && promoCountMin !== '') ||
+            (promoCountMax !== undefined && promoCountMax !== '');
 
-      fastify.cache.set(cacheKey, stats, 120000);
-      return stats;
+          const needReferrals =
+            (referralUsed !== undefined && referralUsed !== 'all') ||
+            (referralCountMin !== undefined && referralCountMin !== '') ||
+            (referralCountMax !== undefined && referralCountMax !== '');
+
+          const needOrderCounts = needSpent || needVisits;
+
+          if (
+            isDefaultCustomerStatsView({
+              query,
+              effectiveAssignedStaffId,
+              needSpent,
+              needVisits,
+              needServiceUsage,
+              needPromo,
+              needReferrals,
+            })
+          ) {
+            return computeDefaultViewStats(fastify, trash);
+          }
+
+          const scope = await resolveCustomerStatsScope({
+            fastify,
+            adminUser,
+            query,
+            effectiveAssignedStaffId,
+            needOrderCounts,
+          });
+
+          if (scope.isEmpty) {
+            return createEmptyCustomerStats();
+          }
+
+          const matchingRows = await queryMatchingCustomerIds({
+            fastify,
+            query,
+            allowedUserIds: scope.allowedUserIds,
+            excludedUserIds: scope.excludedUserIds,
+            selectedServiceIds,
+            needServiceUsage,
+            needPromo,
+            needReferrals,
+            getNewLocaUserIds,
+          });
+
+          return aggregateCustomerBucketStats({
+            matchingRows,
+            elsaSet: scope.elsaSet,
+            liveUsbMap: scope.liveUsbMap,
+            anyUsbSet: scope.anyUsbSet,
+            bucket,
+            hsd30,
+            lsd1,
+          });
+        },
+        { swrMs: 120_000 }
+      );
     } catch (error: SafeAny) {
       fastify.log.error(error as Error, 'Get customers stats error:');
       return reply.status(500).send({

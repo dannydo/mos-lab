@@ -101,7 +101,6 @@ export function usePortalAiAndAccessControl({
   const lastProcessedAiSessionNavRef = useRef<string | null>(null);
 
   const [aiThinkingActive, setAiThinkingActive] = useState<boolean>(false);
-  const [aiElapsedSec, setAiElapsedSec] = useState<number>(0);
   const [expandedThinkingIds, setExpandedThinkingIds] = useState<Record<string, boolean>>({});
   const [appliedActionIds, setAppliedActionIds] = useState<Record<string, boolean>>({});
   const [speakingMsgId, setSpeakingMsgId] = useState<string | null>(null);
@@ -321,17 +320,7 @@ export function usePortalAiAndAccessControl({
     }
   }, [aiPersonalStorageKey]);
 
-  // 1-second timer while AI is thinking
-  useEffect(() => {
-    if (!aiThinkingActive) {
-      setAiElapsedSec(0);
-      return;
-    }
-    const interval = setInterval(() => {
-      setAiElapsedSec((s) => s + 1);
-    }, 1000);
-    return () => clearInterval(interval);
-  }, [aiThinkingActive]);
+  // Note: 1s AI thinking counter is isolated in <AiThinkingElapsed /> to avoid re-rendering the entire chat portal every second.
 
   const replaceBrowserUrl = useCallback(
     (nextUrl: string | null) => {
@@ -580,7 +569,7 @@ export function usePortalAiAndAccessControl({
     setAiMessages,
     aiThinkingActive,
     setAiThinkingActive,
-    aiElapsedSec,
+    aiElapsedSec: 0,
     expandedThinkingIds,
     setExpandedThinkingIds,
     appliedActionIds,

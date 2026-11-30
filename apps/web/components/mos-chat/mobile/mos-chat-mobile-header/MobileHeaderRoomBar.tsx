@@ -88,7 +88,7 @@ export const MobileHeaderRoomBar: React.FC<MobileHeaderRoomBarProps> = ({
   );
 
   return (
-    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/90 backdrop-blur-xl border-b border-[var(--mos-surface-border)] shadow-xs flex flex-col select-none">
+    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/96 backdrop-blur-sm border-b border-[var(--mos-surface-border)] shadow-xs flex flex-col select-none">
       <div className="px-3 pt-[max(env(safe-area-inset-top),10px)] pb-2 min-h-[44px] flex items-center justify-between gap-2">
         {/* Left: Back button + Compact Room Identity */}
         <div className="flex items-center gap-1.5 flex-1 min-w-0">

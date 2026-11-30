@@ -126,6 +126,7 @@ export const MobileMessageAttachments: React.FC<MobileMessageAttachmentsProps> =
                 alt="Đính kèm"
                 className="max-h-60 w-full object-cover rounded-xl"
                 loading="lazy"
+                decoding="async"
               />
             </div>
           ) : (
@@ -152,6 +153,7 @@ export const MobileMessageAttachments: React.FC<MobileMessageAttachmentsProps> =
                       alt={att.name || `Hình ${idx + 1}`}
                       className="w-full h-full object-cover"
                       loading="lazy"
+                      decoding="async"
                     />
                     {isFourthInMany && (
                       <div className="absolute inset-0 bg-slate-950/60 backdrop-blur-[2px] flex items-center justify-center text-white font-bold text-base tabular-nums">

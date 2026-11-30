@@ -4,6 +4,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { SafeAny } from '@mos-lab/shared';
 import { shouldEnablePrismaQueryEvents } from './prisma.js';
+import { requireAuth, requireRole } from '../middlewares/auth.js';
 
 export interface SlowQueryRecord {
   type: 'PRISMA_QUERY' | 'SLOW_API';
@@ -145,8 +146,18 @@ const slowQueryLoggerPlugin: FastifyPluginAsync<SlowQueryLoggerOptions> = fp(
       });
     }
 
+    const requireAdminInProd = async (
+      request: Parameters<typeof requireAuth>[0],
+      reply: Parameters<typeof requireAuth>[1]
+    ) => {
+      if (process.env.NODE_ENV !== 'production') return;
+      await requireAuth(request, reply);
+      if (reply.sent) return;
+      await requireRole(['admin'])(request, reply);
+    };
+
     // Endpoints to manage benchmark logs
-    fastify.get('/api/benchmark/slow-queries', async () => {
+    fastify.get('/api/benchmark/slow-queries', { preHandler: [requireAdminInProd] }, async () => {
       await flushPendingLogs();
       try {
         const content = await fs.promises.readFile(logFilePath, 'utf-8');
@@ -179,7 +190,7 @@ const slowQueryLoggerPlugin: FastifyPluginAsync<SlowQueryLoggerOptions> = fp(
       }
     });
 
-    fastify.delete('/api/benchmark/slow-queries', async () => {
+    fastify.delete('/api/benchmark/slow-queries', { preHandler: [requireAdminInProd] }, async () => {
       pendingLines = [];
       await flushPendingLogs();
       try {

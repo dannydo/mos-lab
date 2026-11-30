@@ -1,5 +1,6 @@
 'use client';
 
+import '../../telesale-target.css';
 import React from 'react';
 import { Popover, Tooltip } from 'antd';
 import { ClipboardList, Maximize2, Settings, Sparkles, Tv, Volume2, VolumeX } from 'lucide-react';

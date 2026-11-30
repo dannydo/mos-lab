@@ -1,20 +1,33 @@
 import fp from 'fastify-plugin';
 import { FastifyInstance } from 'fastify';
+import { OptionalRedisCache } from './cache-redis.js';
 
 interface CacheEntry<T> {
   data: T;
   expiresAt: number;
+  staleUntil: number;
+}
+
+export interface GetOrComputeOptions {
+  /** Additional window (ms) after `ttlMs` during which stale data is served while refreshing in background. */
+  swrMs?: number;
 }
 
 export class MemoryCache {
   private store = new Map<string, CacheEntry<unknown>>();
+  private inFlight = new Map<string, Promise<unknown>>();
+  private lastExpiredSweepAt = 0;
+  private redisAdapter: OptionalRedisCache | null = null;
 
   /**
-   * The cache is used for filter-specific dashboard reads, so its key space can
-   * grow continuously during a long-lived process. Keep it bounded and use the
-   * Map insertion order as a small LRU queue.
+   * Bounded in-memory LRU cache with singleflight request coalescing,
+   * optional Stale-While-Revalidate (SWR), and optional L2 Redis backing.
    */
-  constructor(private readonly maxEntries: number = 500) {}
+  constructor(private readonly maxEntries: number = 2000) {}
+
+  attachRedis(adapter: OptionalRedisCache): void {
+    this.redisAdapter = adapter;
+  }
 
   get size(): number {
     return this.store.size;
@@ -23,8 +36,11 @@ export class MemoryCache {
   get<T>(key: string): T | null {
     const entry = this.store.get(key);
     if (!entry) return null;
-    if (Date.now() > entry.expiresAt) {
-      this.store.delete(key);
+    const now = Date.now();
+    if (now > entry.expiresAt) {
+      if (now > entry.staleUntil) {
+        this.store.delete(key);
+      }
       return null;
     }
 
@@ -34,25 +50,117 @@ export class MemoryCache {
     return entry.data as T;
   }
 
-  set<T>(key: string, data: T, ttlMs: number = 15000): void {
+  set<T>(key: string, data: T, ttlMs: number = 15000, swrMs: number = 0): void {
     if (ttlMs <= 0 || this.maxEntries <= 0) return;
 
-    this.deleteExpired();
-    this.store.delete(key);
-    this.store.set(key, {
+    const now = Date.now();
+    // Avoid O(N) full-map scans on every write; sweep expired entries only near capacity.
+    if (this.store.size >= Math.floor(this.maxEntries * 0.9) && now - this.lastExpiredSweepAt > 60_000) {
+      this.deleteExpired(now);
+      this.lastExpiredSweepAt = now;
+    }
+
+    const safeSwrMs = Math.max(0, swrMs);
+    const entry: CacheEntry<T> = {
       data,
-      expiresAt: Date.now() + ttlMs,
-    });
+      expiresAt: now + ttlMs,
+      staleUntil: now + ttlMs + safeSwrMs,
+    };
+
+    this.store.delete(key);
+    this.store.set(key, entry);
 
     while (this.store.size > this.maxEntries) {
       const oldestKey = this.store.keys().next().value;
       if (oldestKey === undefined) break;
       this.store.delete(oldestKey);
     }
+
+    if (this.redisAdapter?.isActive) {
+      void this.redisAdapter.setEnvelope(key, entry, ttlMs + safeSwrMs);
+    }
+  }
+
+  /**
+   * Returns a fresh cached value, serves stale data while refreshing in background
+   * when within `swrMs`, or coalesces concurrent misses via singleflight.
+   */
+  async getOrCompute<T>(
+    key: string,
+    ttlMs: number,
+    compute: () => Promise<T>,
+    options?: GetOrComputeOptions
+  ): Promise<T> {
+    const swrMs = Math.max(0, options?.swrMs ?? 0);
+    const now = Date.now();
+    const l1 = this.store.get(key);
+
+    if (l1) {
+      if (now <= l1.expiresAt) {
+        this.store.delete(key);
+        this.store.set(key, l1);
+        return l1.data as T;
+      }
+      if (now <= l1.staleUntil) {
+        this.triggerBackgroundRefresh(key, ttlMs, swrMs, compute);
+        return l1.data as T;
+      }
+      this.store.delete(key);
+    }
+
+    if (this.redisAdapter?.isActive) {
+      const l2 = await this.redisAdapter.getEnvelope<T>(key);
+      if (l2) {
+        if (now <= l2.expiresAt) {
+          this.store.set(key, l2);
+          return l2.data;
+        }
+        if (now <= l2.staleUntil) {
+          this.store.set(key, l2);
+          this.triggerBackgroundRefresh(key, ttlMs, swrMs, compute);
+          return l2.data;
+        }
+      }
+    }
+
+    return this.runSingleflight(key, ttlMs, swrMs, compute);
+  }
+
+  private triggerBackgroundRefresh<T>(key: string, ttlMs: number, swrMs: number, compute: () => Promise<T>): void {
+    if (this.inFlight.has(key)) return;
+    void this.runSingleflight(key, ttlMs, swrMs, compute).catch(() => undefined);
+  }
+
+  private runSingleflight<T>(key: string, ttlMs: number, swrMs: number, compute: () => Promise<T>): Promise<T> {
+    const existing = this.inFlight.get(key);
+    if (existing) {
+      return existing as Promise<T>;
+    }
+
+    let promise!: Promise<T>;
+    promise = (async () => {
+      try {
+        const result = await compute();
+        if (ttlMs > 0) {
+          this.set(key, result, ttlMs, swrMs);
+        }
+        return result;
+      } finally {
+        if (this.inFlight.get(key) === promise) {
+          this.inFlight.delete(key);
+        }
+      }
+    })();
+
+    this.inFlight.set(key, promise);
+    return promise;
   }
 
   clear(): void {
     this.store.clear();
+    if (this.redisAdapter?.isActive) {
+      void this.redisAdapter.clear();
+    }
   }
 
   invalidatePattern(pattern: string | RegExp): void {
@@ -64,11 +172,14 @@ export class MemoryCache {
         this.store.delete(key);
       }
     }
+    if (this.redisAdapter?.isActive) {
+      void this.redisAdapter.invalidatePattern(regex);
+    }
   }
 
   private deleteExpired(now: number = Date.now()): void {
     for (const [key, entry] of this.store) {
-      if (now > entry.expiresAt) this.store.delete(key);
+      if (now > entry.staleUntil) this.store.delete(key);
     }
   }
 }
@@ -82,5 +193,24 @@ declare module 'fastify' {
 }
 
 export default fp(async (fastify: FastifyInstance) => {
+  const redisAdapter = new OptionalRedisCache(process.env.REDIS_URL, fastify.log);
+  memoryCache.attachRedis(redisAdapter);
   fastify.decorate('cache', memoryCache);
+  fastify.addHook('onClose', async () => {
+    await redisAdapter.close();
+  });
 });
+
+/** Safe wrapper for routes/services that may execute under minimal Fastify test mocks without `fastify.cache`. */
+export async function cachedOrCompute<T>(
+  fastify: { cache?: MemoryCache } | undefined,
+  key: string,
+  ttlMs: number,
+  compute: () => Promise<T>,
+  options?: GetOrComputeOptions
+): Promise<T> {
+  if (fastify?.cache?.getOrCompute) {
+    return fastify.cache.getOrCompute(key, ttlMs, compute, options);
+  }
+  return compute();
+}

@@ -468,12 +468,10 @@ export async function authRoutes(fastify: FastifyInstance) {
     try {
       const actorStaff = await fastify.prisma.crm.crmStaff.findUnique({ where: { id: currentUser.id } });
       if (!actorStaff || !actorStaff.isActive || !isAdminOrSuperAdminRole(actorStaff.role)) {
-        return reply
-          .status(403)
-          .send({
-            error: 'Forbidden',
-            message: 'Quyền truy cập bị từ chối. Chỉ Admin mới có thể thực hiện chức năng này.',
-          });
+        return reply.status(403).send({
+          error: 'Forbidden',
+          message: 'Quyền truy cập bị từ chối. Chỉ Admin mới có thể thực hiện chức năng này.',
+        });
       }
       const targets = await listImpersonationTargets(fastify, actorStaff);
       return { targets };

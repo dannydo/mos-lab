@@ -125,7 +125,7 @@ export const stopRingback = () => {
   }
 };
 
-export function useAudioManager(callState: string) {
+export function useAudioManager(callState: string, shouldEnumerate = true) {
   const [audioInputDevices, setAudioInputDevices] = useState<MediaDeviceInfo[]>([]);
   const [audioOutputDevices, setAudioOutputDevices] = useState<MediaDeviceInfo[]>([]);
   const [selectedAudioInputId, setSelectedAudioInputIdState] = useState('');
@@ -213,6 +213,7 @@ export function useAudioManager(callState: string) {
     globalAudioDevices.selectedOutputId = storedOutputId;
     setSelectedAudioInputIdState(storedInputId);
     setSelectedAudioOutputIdState(storedOutputId);
+    if (!shouldEnumerate) return;
     void refreshAudioDevices();
 
     const handleDeviceChange = () => void refreshAudioDevices();
@@ -220,7 +221,7 @@ export function useAudioManager(callState: string) {
     return () => {
       navigator.mediaDevices?.removeEventListener?.('devicechange', handleDeviceChange);
     };
-  }, [refreshAudioDevices]);
+  }, [refreshAudioDevices, shouldEnumerate]);
 
   return {
     audioInputDevices,

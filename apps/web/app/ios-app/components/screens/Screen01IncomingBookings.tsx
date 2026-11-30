@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState, useMemo, useEffect } from 'react';
+import React, { useState, useMemo, useCallback } from 'react';
 import type { ActorCashFloatSummaryDto, IosBookingListResponse, IosCustomerHistoryTab } from '@mos-lab/shared';
 import { canDirectlySettleCounterPayment, canSwitchIosBranch } from '@mos-lab/shared';
 import { PendingCounterSettlementBanner } from './incoming/PendingCounterSettlementBanner';
@@ -130,13 +130,23 @@ export function Screen01IncomingBookings({
     [bookings, walletModalBookingId]
   );
 
-  // Đồng hồ thực tế đếm ngược thời gian khách đến (in mins)
-  const [now, setNow] = useState(() => new Date());
-  useEffect(() => {
-    const timer = setInterval(() => {
-      setNow(new Date());
-    }, 10000);
-    return () => clearInterval(timer);
+  const handleOpenLockedModal = useCallback(
+    (attemptedCustomerName: string) => setLockedCustomerModal({ isOpen: true, attemptedCustomerName }),
+    []
+  );
+  const handleOpenCustomerDetail = useCallback((bookingItem: BookingItem) => {
+    setSelectedDetailTab('LASH_PHOTOS');
+    setSelectedCustomerDetail(bookingItem);
+  }, []);
+  const handleOpenCustomerNotes = useCallback((bookingItem: BookingItem) => {
+    setSelectedDetailTab('NOTES');
+    setSelectedCustomerDetail(bookingItem);
+  }, []);
+  const handleOpenWalletModal = useCallback((bookingItem: BookingItem) => {
+    setWalletModalBookingId(bookingItem.id);
+  }, []);
+  const handleOpenRevertModal = useCallback((bookingId: number, customerName: string) => {
+    setRevertConfirmModal({ isOpen: true, bookingId, customerName });
   }, []);
 
   // 1. Quản lý ngày xem lịch hẹn (Hôm qua < Hôm nay > Ngày mai)
@@ -528,28 +538,17 @@ export function Screen01IncomingBookings({
               bookingSegment={bookingSegment}
               activeServicingBooking={activeServicingBooking}
               dateOffset={dateOffset}
-              now={now}
               isCvll={isCvll}
               canMultiCheckIn={canMultiCheckIn}
               isAdmin={isAdmin}
               actor={actor}
               onSelectBooking={onSelectBooking}
               onResumeServicing={onResumeServicing}
-              onOpenLockedModal={(attemptedCustomerName) =>
-                setLockedCustomerModal({ isOpen: true, attemptedCustomerName })
-              }
-              onOpenCustomerDetail={(bookingItem) => {
-                setSelectedDetailTab('LASH_PHOTOS');
-                setSelectedCustomerDetail(bookingItem);
-              }}
-              onOpenCustomerNotes={(bookingItem) => {
-                setSelectedDetailTab('NOTES');
-                setSelectedCustomerDetail(bookingItem);
-              }}
-              onOpenWalletModal={(bookingItem) => setWalletModalBookingId(bookingItem.id)}
-              onOpenRevertModal={(bookingId, customerName) =>
-                setRevertConfirmModal({ isOpen: true, bookingId, customerName })
-              }
+              onOpenLockedModal={handleOpenLockedModal}
+              onOpenCustomerDetail={handleOpenCustomerDetail}
+              onOpenCustomerNotes={handleOpenCustomerNotes}
+              onOpenWalletModal={handleOpenWalletModal}
+              onOpenRevertModal={handleOpenRevertModal}
             />
           ))
         )}

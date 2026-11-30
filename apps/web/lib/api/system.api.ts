@@ -119,7 +119,7 @@ export const systemApi = {
       return dedupeApiGet<UiExperienceResolveResponse>(
         '/ui-experiences/resolve',
         params as unknown as Record<string, unknown>,
-        15_000
+        120_000
       );
     },
     recordEvent: async (payload: UiExperienceEventRequest): Promise<UiExperienceEventResponse> => {

@@ -1,6 +1,7 @@
 'use client';
 
 import '../../suppress-warnings';
+import '../../../components/cc-thu-nhap/cc-and-diamond.css';
 import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useRouter } from 'next/navigation';
 import { Typography, Card, theme, Tabs, Spin, message, Dropdown, Space } from 'antd';
@@ -31,62 +32,22 @@ import { CcXoayMobileDetailSheet } from './components/cc-leaderboard/CcXoayMobil
 import { useCcMobilePortrait } from './components/useCcMobilePortrait';
 import { IconButton, ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
 
-const CcXoayTab = dynamic(() => import('./components/CcXoayTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcThuongTab = dynamic(() => import('./components/CcThuongTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcGameTab = dynamic(() => import('./components/CcGameTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcTipTab = dynamic(() => import('./components/CcTipTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcDiamondTab = dynamic(() => import('./components/CcDiamondTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
-const CcThuNhapTab = dynamic(() => import('./components/CcThuNhapTab'), {
-  ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
-});
+const renderTabSpin = () => (
+  <div className="p-8 text-center">
+    <Spin />
+  </div>
+);
+
+const CcXoayTab = dynamic(() => import('./components/CcXoayTab'), { ssr: false, loading: renderTabSpin });
+const CcThuongTab = dynamic(() => import('./components/CcThuongTab'), { ssr: false, loading: renderTabSpin });
+const CcGameTab = dynamic(() => import('./components/CcGameTab'), { ssr: false, loading: renderTabSpin });
+const CcTipTab = dynamic(() => import('./components/CcTipTab'), { ssr: false, loading: renderTabSpin });
+const CcDiamondTab = dynamic(() => import('./components/CcDiamondTab'), { ssr: false, loading: renderTabSpin });
+const CcThuNhapTab = dynamic(() => import('./components/CcThuNhapTab'), { ssr: false, loading: renderTabSpin });
 const CcThuongConfigModal = dynamic(() => import('./components/CcThuongConfigModal'), { ssr: false });
 const CbLiveTelemetryWidget = dynamic(() => import('../cb/components/CbLiveTelemetryWidget'), {
   ssr: false,
-  loading: () => (
-    <div className="p-8 text-center">
-      <Spin />
-    </div>
-  ),
+  loading: renderTabSpin,
 });
 
 dayjs.extend(isoWeek);
@@ -403,7 +364,9 @@ export default function CcDashboardPage() {
                         label: 'Lượt phục vụ',
                         value: (xoaySummary?.totalCheckins || 0).toLocaleString('vi-VN'),
                         valueClassName: 'text-sky-600 dark:text-sky-400',
-                        subtext: !xoayIsPast ? `🔮 ~${projCheckins.toLocaleString('vi-VN')} lượt` : `${leaderboardData.length} CC`,
+                        subtext: !xoayIsPast
+                          ? `🔮 ~${projCheckins.toLocaleString('vi-VN')} lượt`
+                          : `${leaderboardData.length} CC`,
                         comparison: cmp
                           ? {
                               currentValue: xoaySummary?.totalCheckins || 0,

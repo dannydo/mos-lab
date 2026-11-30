@@ -11,12 +11,14 @@ import { getLegacyPool } from './db-pools.js';
 import { IosAuthContext } from './ios-auth.service.js';
 import { BookingOverrideRecord, defaultIosOverrideRepo } from './ios-overrides.service.js';
 import { fetchLiveOrderSnapshots } from './ios-bookings-sql.service.js';
-import { settleIosOrderWithLegacyPhp } from './ios-legacy-bridge.service.js';
+import {
+  enqueueIosBackgroundSettlements,
+  type PendingLegacySettlementJob,
+} from './ios-settlement-reconciler.service.js';
 import { reconcileLiveBookingOverridesWithLegacy } from './ios-legacy-state-reconciler.service.js';
 import {
   buildDemoStaffMonthlyStats,
   fetchLiveStaffMonthlyStats,
-  invalidateStaffStatsCache,
   resolveYearMonthFromDate,
 } from './ios-staff-stats.service.js';
 import {
@@ -101,28 +103,26 @@ export async function queryIosBookingsList(
   const defaultLimit = scope === 'STORE_ALL' ? 200 : 100;
   const limit = Math.min(Math.max(Number(query.limit) || defaultLimit, 1), 250);
 
-  const simCtx = isSimulationMode
-    ? await resolveSimulationContextActor(
-        fastify,
-        authUser,
-        query.menteeStaffId ? Number(query.menteeStaffId) : undefined,
-        targetDate
-      )
-    : null;
+  const { yearNum, monthNum } = resolveYearMonthFromDate(targetDate);
+  const monthFirstDay = `${yearNum}-${String(monthNum).padStart(2, '0')}-01`;
+  const monthLastDay = new Date(Date.UTC(yearNum, monthNum, 0)).toISOString().slice(0, 10);
+  const [simCtx, activeTrainingPairs] = await Promise.all([
+    isSimulationMode
+      ? resolveSimulationContextActor(
+          fastify,
+          authUser,
+          query.menteeStaffId ? Number(query.menteeStaffId) : undefined,
+          targetDate
+        )
+      : Promise.resolve(null),
+    CvlTrainingMentorshipService.getActivePairsForRange(fastify, monthFirstDay, monthLastDay),
+  ]);
   const simEffectiveRole = simCtx?.isReadOnlyMentorView ? 'CVL' : effectiveRole;
   const simScope = simCtx?.isReadOnlyMentorView ? 'MY_CUSTOMERS' : scope;
   const simActiveStaffId = simCtx ? simCtx.targetStaffId : activeStaffId;
   const simCanViewFullPhone = simCtx?.isReadOnlyMentorView
     ? false
     : canViewUnmaskedCustomerPhone(simEffectiveRole) && (!isAdmin || simEffectiveRole !== 'CVL');
-  const { yearNum, monthNum } = resolveYearMonthFromDate(targetDate);
-  const monthFirstDay = `${yearNum}-${String(monthNum).padStart(2, '0')}-01`;
-  const monthLastDay = new Date(Date.UTC(yearNum, monthNum, 0)).toISOString().slice(0, 10);
-  const activeTrainingPairs = await CvlTrainingMentorshipService.getActivePairsForRange(
-    fastify,
-    monthFirstDay,
-    monthLastDay
-  );
   const activeMenteePair = activeTrainingPairs.find(
     (p) =>
       p.isActive &&
@@ -236,7 +236,7 @@ export async function queryIosBookingsList(
   const activeRepo =
     isSimulationMode && simCtx ? getSimulationOverrideRepository(simCtx.targetStaffId) : defaultIosOverrideRepo;
 
-  let [{ orders, customerContext }, staffStats] = await Promise.all([
+  const [{ orders, customerContext }, staffStats, actorCashFloat] = await Promise.all([
     fetchLiveOrderSnapshots(pool, { storeId, targetDate, limit }),
     fetchLiveStaffMonthlyStats(
       pool,
@@ -245,6 +245,12 @@ export async function queryIosBookingsList(
       (meta, msg) => fastify.log.warn(meta, msg),
       activeTrainingPairs
     ),
+    !isSimulationMode && fastify.prisma?.crm
+      ? getActorCashFloatSummary(fastify.prisma.crm, {
+          staffId: authUser.id,
+          legacyStaffId: simActiveStaffId,
+        }).catch(() => null)
+      : Promise.resolve(null),
   ]);
 
   const liveOrderIds = orders.map((o) => o.id);
@@ -271,10 +277,9 @@ export async function queryIosBookingsList(
   const promoIds = collectPromotionIdsFromSources(orders, overrides);
   const promotionsById = await fetchPromotionsByIds(pool, promoIds);
 
-  // Tự động đồng bộ 2 chiều (chữa kẹt DEFERRED + đồng bộ hoàn tác từ App iOS cũ) & hạch toán bù DONE — TUYỆT ĐỐI BỎ QUA trong Simulation Mode
-  let reconciledAny = false;
+  // Tự động đồng bộ 2 chiều (chữa kẹt DEFERRED + đồng bộ hoàn tác từ App iOS cũ) & xếp hàng hạch toán bù DONE bất đồng bộ — TUYỆT ĐỐI BỎ QUA trong Simulation Mode
   if (!isSimulationMode) {
-    reconciledAny = await reconcileLiveBookingOverridesWithLegacy({
+    await reconcileLiveBookingOverridesWithLegacy({
       orders,
       overrides,
       repo: defaultIosOverrideRepo,
@@ -283,6 +288,7 @@ export async function queryIosBookingsList(
       todayVn,
     });
 
+    const pendingSettlements: PendingLegacySettlementJob[] = [];
     for (const row of orders) {
       const orderId = Number(row.id);
       const ovr = overrides[String(orderId)];
@@ -298,60 +304,13 @@ export async function queryIosBookingsList(
         continue;
       }
 
-      await defaultIosOverrideRepo.withBookingLock(orderId, async () => {
-        const freshOvr: BookingOverrideRecord = (await defaultIosOverrideRepo.loadBookingOverride(orderId)) || ovr;
-        const assignedStaffId = Number(freshOvr.assignedStaffId || freshOvr.checkOutStaffId || activeStaffId);
-        const checkInStaffId = Number(freshOvr.checkInStaffId || assignedStaffId || activeStaffId);
-        const checkOutStaffId = Number(freshOvr.checkOutStaffId || assignedStaffId || activeStaffId);
-
-        const settlement = await settleIosOrderWithLegacyPhp(
-          {
-            bookingId: orderId,
-            mergedOverride: freshOvr,
-            checkInStaffId,
-            assignedStaffId,
-            checkOutStaffId,
-          },
-          {
-            loadSettlementReceipt: (id) => defaultIosOverrideRepo.loadSettlementReceipt(id),
-            saveSettlementReceipt: (id, receipt) => defaultIosOverrideRepo.saveSettlementReceipt(id, receipt),
-          }
-        );
-
-        if (
-          settlement.settlementStatus === 'SETTLED_COMPLETED' ||
-          settlement.settlementStatus === 'PENDING_COUNTER_SETTLEMENT'
-        ) {
-          const updatedOvr: BookingOverrideRecord = {
-            ...freshOvr,
-            orderState: settlement.orderState,
-            billing: {
-              ...(freshOvr.billing || {}),
-              settlementStatus: settlement.settlementStatus,
-              ...(settlement.bankTransferRef ? { bankTransferRef: settlement.bankTransferRef } : {}),
-              legacySyncedAt: settlement.settledAt,
-            },
-          };
-          await defaultIosOverrideRepo.saveBookingOverride(orderId, updatedOvr);
-          overrides[String(orderId)] = updatedOvr;
-          reconciledAny = true;
-          invalidateStaffStatsCache([activeStaffId, assignedStaffId, checkInStaffId, checkOutStaffId]);
-        }
+      pendingSettlements.push({
+        orderId,
+        fallbackOverride: ovr,
+        activeStaffId,
       });
     }
-  }
-
-  if (!isSimulationMode && reconciledAny) {
-    [{ orders, customerContext }, staffStats] = await Promise.all([
-      fetchLiveOrderSnapshots(pool, { storeId, targetDate, limit }),
-      fetchLiveStaffMonthlyStats(
-        pool,
-        simActiveStaffId,
-        targetDate,
-        (meta, msg) => fastify.log.warn(meta, msg),
-        activeTrainingPairs
-      ),
-    ]);
+    enqueueIosBackgroundSettlements(fastify, pendingSettlements);
   }
 
   const baseMappedBookings = mapLiveOrdersToBookings({
@@ -407,18 +366,6 @@ export async function queryIosBookingsList(
     ...b,
     cvSelfSpeedHistory: speedProfilesMap.get(Number(b.assignedStaffId) || simActiveStaffId),
   }));
-
-  let actorCashFloat = null;
-  if (!isSimulationMode && fastify.prisma?.crm) {
-    try {
-      actorCashFloat = await getActorCashFloatSummary(fastify.prisma.crm, {
-        staffId: authUser.id,
-        legacyStaffId: simActiveStaffId,
-      });
-    } catch {
-      actorCashFloat = null;
-    }
-  }
 
   return {
     success: true,

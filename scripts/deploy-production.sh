@@ -54,6 +54,9 @@ pnpm --filter @mos-lab/api legacy:indexes:phase5
 pnpm --filter @mos-lab/api legacy:indexes:phase6
 pnpm --filter @mos-lab/api legacy:indexes:phase7
 pnpm --filter @mos-lab/api legacy:indexes:phase8
+pnpm --filter @mos-lab/api legacy:indexes:phase9
+pnpm --filter @mos-lab/api legacy:indexes:phase10
+pnpm --filter @mos-lab/api legacy:indexes:customers
 
 echo '[VPS] Planning production data migrations...'
 pnpm --filter @mos-lab/api data-migrations:plan -- --commit="${DEPLOY_COMMIT}"
@@ -86,10 +89,10 @@ if [[ "${POST_HUB_HISTORY_IMPORT_REQUIRED:-false}" == 'true' || -n "${POST_HUB_H
     --apply
 fi
 
-echo '[VPS] Restarting Backend API via PM2...'
+echo '[VPS] Restarting Backend API & Worker via PM2...'
 DEPLOYED_AT="$(TZ=Asia/Ho_Chi_Minh date -Iseconds)"
 DEPLOYED_AT="${DEPLOYED_AT}" DEPLOY_COMMIT="${DEPLOY_COMMIT}" \
-  pm2 startOrRestart ecosystem.config.cjs --only mos-lab-api --update-env
+  pm2 startOrRestart ecosystem.config.cjs --only mos-lab-api,mos-lab-worker --update-env
 echo "[VPS] Release marker updated: ${DEPLOYED_AT}"
 echo "${DEPLOY_COMMIT}" > /tmp/last-deployed-commit
 

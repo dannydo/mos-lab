@@ -9,8 +9,7 @@ const BugReportSurface = dynamic(() => import('./BugReportSurface').then((m) => 
 
 export function BugReportSurfacePortal() {
   const pathname = usePathname() || '';
-  const shouldMount =
-    pathname.startsWith('/dashboard') || pathname.startsWith('/chat') || pathname.startsWith('/ios-app');
+  const shouldMount = pathname.startsWith('/dashboard') || pathname.startsWith('/chat');
   if (!shouldMount) return null;
   return (
     <ErrorBoundary fallback={null}>

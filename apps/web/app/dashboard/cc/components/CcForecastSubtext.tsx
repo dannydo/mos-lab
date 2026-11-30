@@ -51,9 +51,7 @@ export function CcForecastSubtext({
           }`}
         >
           <span className="truncate">Thực tế chốt {periodNoun}:</span>
-          <span className={`tabular-nums font-medium ${closedValClass} whitespace-nowrap`}>
-            {formattedValue}
-          </span>
+          <span className={`tabular-nums font-medium ${closedValClass} whitespace-nowrap`}>{formattedValue}</span>
         </div>
       </Tooltip>
     );
@@ -74,9 +72,7 @@ export function CcForecastSubtext({
           </span>
           <span>Dự kiến:</span>
         </span>
-        <span className={`tabular-nums font-semibold ${activeValClass} whitespace-nowrap`}>
-          ~{formattedValue}
-        </span>
+        <span className={`tabular-nums font-semibold ${activeValClass} whitespace-nowrap`}>~{formattedValue}</span>
       </div>
     </Tooltip>
   );

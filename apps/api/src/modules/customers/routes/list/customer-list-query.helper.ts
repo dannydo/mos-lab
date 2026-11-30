@@ -359,8 +359,9 @@ export async function buildCustomerListSql({
   }
   if (hasProduct === 'true') {
     innerWhereClauses.push(`u.id IN (
-      SELECT DISTINCT user_id FROM order_service 
-      WHERE service_group = 'product' OR user_service_type = 'product'
+      SELECT user_id FROM order_service WHERE service_group = 'product'
+      UNION
+      SELECT user_id FROM order_service WHERE user_service_type = 'product'
     )`);
   }
   if (hasCallback === 'true') {

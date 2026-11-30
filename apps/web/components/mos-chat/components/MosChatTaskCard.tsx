@@ -36,12 +36,30 @@ import { formatCountdown, getTaskDeadlineInfo } from '../utils/chat-helpers';
 import { MosChatTaskInlineChecklist } from './MosChatTaskInlineChecklist';
 import { MosChatTaskNegotiationBanner } from './MosChatTaskNegotiationBanner';
 
+const countdownSubscribers = new Set<() => void>();
+let sharedCountdownNow = Date.now();
+let sharedCountdownTimer: ReturnType<typeof setInterval> | null = null;
+
+function subscribeTaskCountdown(listener: () => void): () => void {
+  countdownSubscribers.add(listener);
+  if (!sharedCountdownTimer && typeof window !== 'undefined') {
+    sharedCountdownTimer = setInterval(() => {
+      sharedCountdownNow = Date.now();
+      countdownSubscribers.forEach((cb) => cb());
+    }, 1000);
+  }
+  return () => {
+    countdownSubscribers.delete(listener);
+    if (countdownSubscribers.size === 0 && sharedCountdownTimer) {
+      clearInterval(sharedCountdownTimer);
+      sharedCountdownTimer = null;
+    }
+  };
+}
+
 export const LiveTaskCountdownBadge: React.FC<{ remindAt: string }> = React.memo(({ remindAt }) => {
-  const [now, setNow] = useState(() => Date.now());
-  useEffect(() => {
-    const timer = setInterval(() => setNow(Date.now()), 1000);
-    return () => clearInterval(timer);
-  }, []);
+  const [now, setNow] = useState(() => sharedCountdownNow);
+  useEffect(() => subscribeTaskCountdown(() => setNow(sharedCountdownNow)), []);
 
   return <span>{formatCountdown(remindAt, now)}</span>;
 });

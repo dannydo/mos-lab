@@ -54,7 +54,7 @@ export const MobileHeaderInboxBar: React.FC<MobileHeaderInboxBarProps> = ({
   onClose,
 }) => {
   return (
-    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/90 backdrop-blur-xl border-b border-[var(--mos-surface-border)] shadow-xs flex flex-col select-none">
+    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/96 backdrop-blur-sm border-b border-[var(--mos-surface-border)] shadow-xs flex flex-col select-none">
       <div className="px-3 pt-[max(env(safe-area-inset-top),8px)] pb-2 min-h-[44px] flex items-center justify-between gap-2">
         {/* Left: [9-Dot App Launcher] + [⋯] Utility & Navigation Menu */}
         <div className="min-w-[76px] flex items-center justify-start gap-1.5 relative shrink-0">

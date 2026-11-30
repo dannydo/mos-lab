@@ -170,10 +170,47 @@ export class CustomerVisitProjectionService {
   /** Coalesces duplicate rebuilds per customer; a newer request supersedes an in-flight lease. */
   static async enqueue(fastify: FastifyInstance, rawIds: readonly number[], reason: string): Promise<number> {
     const ids = uniquePositiveIds(rawIds);
+    if (ids.length === 0) return 0;
     const safeReason = reason.slice(0, 80) || 'UNKNOWN';
     const now = new Date();
-    // MySQL's emulated Prisma upsert can race on a composite unique key. Create
-    // first and coalesce a duplicate into an update, preserving one durable job.
+    const crm = fastify.prisma.crm as unknown as {
+      $executeRawUnsafe?: (query: string, ...values: unknown[]) => Promise<unknown>;
+      crmProjectionJob?: {
+        create: typeof fastify.prisma.crm.crmProjectionJob.create;
+        update: typeof fastify.prisma.crm.crmProjectionJob.update;
+      };
+    };
+
+    if (typeof crm.$executeRawUnsafe === 'function') {
+      const CHUNK_SIZE = 200;
+      const nowIso = now.toISOString();
+      for (let i = 0; i < ids.length; i += CHUNK_SIZE) {
+        const chunk = ids.slice(i, i + CHUNK_SIZE);
+        const placeholders = chunk.map(() => `(?, ?, ?, ?, 'PENDING', ?, NOW(), NOW())`).join(', ');
+        const params: unknown[] = [];
+        for (const id of chunk) {
+          params.push(CUSTOMER_VISIT_PROJECTION_KEY, String(id), `${nowIso}:${id}`, safeReason, now);
+        }
+        await crm.$executeRawUnsafe(
+          `INSERT INTO crm_projection_jobs
+            (projection_key, entity_key, source_revision, reason, status, available_at, created_at, updated_at)
+           VALUES ${placeholders}
+           ON DUPLICATE KEY UPDATE
+             source_revision = VALUES(source_revision),
+             reason = VALUES(reason),
+             status = 'PENDING',
+             available_at = VALUES(available_at),
+             leased_by = NULL,
+             lease_expires_at = NULL,
+             last_error = NULL,
+             updated_at = NOW()`,
+          ...params
+        );
+      }
+      return ids.length;
+    }
+
+    // Fallback for lightweight unit-test mocks without $executeRawUnsafe
     for (const id of ids) {
       const entityKey = String(id);
       const sourceRevision = `${now.toISOString()}:${id}`;

@@ -37,6 +37,7 @@ export interface OmiCallContextType {
   isTabMuted: boolean;
   callState: CallState;
   callDuration: number;
+  getCallDuration?: () => number;
   currentCall: CurrentCall | null;
   makeCall: (
     phone: string,

@@ -96,26 +96,26 @@ export function startProjectionWorker(fastify: FastifyInstance): void {
   // CC daily facts use their own opt-in flag. The first build is deliberately
   // separate from read enablement; missing or stale coverage always falls back
   // to canonical Legacy SQL.
-  const ccKpiInitial = setTimeout(async () => {
+  let ccKpiRunning = false;
+  const runCcKpi = async (backfill: boolean) => {
+    if (ccKpiRunning) return;
+    ccKpiRunning = true;
     try {
-      const processed = await rebuildCcKpiProjection(
-        fastify,
-        enabled(process.env.CC_KPI_DAILY_PROJECTION_INITIAL_BACKFILL)
-      );
+      const processed = await rebuildCcKpiProjection(fastify, backfill);
       if (processed > 0) fastify.log.info({ processed }, 'CC KPI daily projection worker cycle complete');
     } catch (error) {
       fastify.log.error({ error }, 'CC KPI daily projection worker cycle failed');
+    } finally {
+      ccKpiRunning = false;
     }
-  }, 45_000);
+  };
+
+  const ccKpiInitial = setTimeout(
+    () => void runCcKpi(enabled(process.env.CC_KPI_DAILY_PROJECTION_INITIAL_BACKFILL)),
+    45_000
+  );
   ccKpiInitial.unref();
-  const ccKpiPoll = setInterval(async () => {
-    try {
-      const processed = await rebuildCcKpiProjection(fastify, false);
-      if (processed > 0) fastify.log.info({ processed }, 'CC KPI daily projection worker cycle complete');
-    } catch (error) {
-      fastify.log.error({ error }, 'CC KPI daily projection worker cycle failed');
-    }
-  }, CC_KPI_REBUILD_INTERVAL_MS);
+  const ccKpiPoll = setInterval(() => void runCcKpi(false), CC_KPI_REBUILD_INTERVAL_MS);
   ccKpiPoll.unref();
   fastify.addHook('onClose', async () => {
     clearTimeout(firstRun);

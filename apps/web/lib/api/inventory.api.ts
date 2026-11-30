@@ -1,5 +1,5 @@
 import api, { resolveMediaUrl } from '../api';
-import type { ApiRequestOptions } from './base';
+import { invalidateApiGetCache, swrApiGet, type ApiRequestOptions } from './base';
 import { inventoryJobsApi } from './inventory-jobs.api';
 import { inventoryOrdersApi } from './inventory-orders.api';
 import type {
@@ -40,13 +40,11 @@ export const inventoryApi = {
       params?: { previewRole?: InventoryRolePreviewKey; previewStoreId?: number | null },
       options?: ApiRequestOptions
     ): Promise<InventoryPermissionsResponse> {
-      const res = await api.get<InventoryPermissionsResponse>('/inventory/me/permissions', {
-        params,
-        signal: options?.signal,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet<InventoryPermissionsResponse>('/inventory/me/permissions', params, {
+        ...options,
+        ttlMs: 30_000,
+        swrMs: 60_000,
       });
-      return res.data;
     },
 
     async getWarehouses(
@@ -60,26 +58,22 @@ export const inventoryApi = {
       },
       options?: ApiRequestOptions
     ): Promise<{ success: boolean; warehouses: InventoryWarehouseDto[] }> {
-      const res = await api.get<{ success: boolean; warehouses: InventoryWarehouseDto[] }>('/inventory/warehouses', {
-        params,
-        signal: options?.signal,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet<{ success: boolean; warehouses: InventoryWarehouseDto[] }>('/inventory/warehouses', params, {
+        ...options,
+        ttlMs: 30_000,
+        swrMs: 60_000,
       });
-      return res.data;
     },
 
     async getOnboardStaff(
       params?: { keyword?: string; previewRole?: InventoryRolePreviewKey; previewStoreId?: number | null },
       options?: ApiRequestOptions
     ): Promise<{ success: boolean; staff: InventoryStaffOptionDto[] }> {
-      const res = await api.get<{ success: boolean; staff: InventoryStaffOptionDto[] }>('/inventory/staff/onboard', {
-        params,
-        signal: options?.signal,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet<{ success: boolean; staff: InventoryStaffOptionDto[] }>('/inventory/staff/onboard', params, {
+        ...options,
+        ttlMs: 30_000,
+        swrMs: 60_000,
       });
-      return res.data;
     },
 
     async scanCode(payload: InventoryScanRequest, options?: ApiRequestOptions): Promise<InventoryScanResponse> {
@@ -392,6 +386,7 @@ export const inventoryApi = {
         priority: options?.priority,
         timeout: options?.timeout,
       });
+      invalidateApiGetCache(['/inventory/catalog/', '/inventory/warehouses']);
       return res.data;
     },
 
@@ -405,13 +400,11 @@ export const inventoryApi = {
       },
       options?: ApiRequestOptions
     ): Promise<InventoryCatalogBrandsResponse> {
-      const res = await api.get<InventoryCatalogBrandsResponse>('/inventory/catalog/brands', {
-        params,
-        signal: options?.signal,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet<InventoryCatalogBrandsResponse>('/inventory/catalog/brands', params, {
+        ...options,
+        ttlMs: 30_000,
+        swrMs: 60_000,
       });
-      return res.data;
     },
 
     async saveCatalogBrand(
@@ -427,6 +420,7 @@ export const inventoryApi = {
           timeout: options?.timeout,
         }
       );
+      invalidateApiGetCache(['/inventory/catalog/brands']);
       return res.data;
     },
 
@@ -443,6 +437,7 @@ export const inventoryApi = {
           timeout: options?.timeout,
         }
       );
+      invalidateApiGetCache(['/inventory/warehouses', '/inventory/stores']);
       return res.data;
     },
 
@@ -450,13 +445,11 @@ export const inventoryApi = {
       params?: { previewRole?: InventoryRolePreviewKey; previewStoreId?: number | null },
       options?: ApiRequestOptions
     ): Promise<{ success: boolean; stores: InventoryStoreOptionDto[] }> {
-      const res = await api.get<{ success: boolean; stores: InventoryStoreOptionDto[] }>('/inventory/stores', {
-        params,
-        signal: options?.signal,
-        priority: options?.priority,
-        timeout: options?.timeout,
+      return swrApiGet<{ success: boolean; stores: InventoryStoreOptionDto[] }>('/inventory/stores', params, {
+        ...options,
+        ttlMs: 45_000,
+        swrMs: 120_000,
       });
-      return res.data;
     },
 
     ...inventoryOrdersApi,

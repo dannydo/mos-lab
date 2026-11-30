@@ -11,15 +11,13 @@ import {
   type MenuAccessSidebarResponse,
 } from '@mos-lab/shared';
 import {
-  DEFAULT_OPEN_SET,
-  getActorScopes,
   getCachedActorScopes,
   getCachedRestrictedPolicies,
   policyMatchesActorScopes,
-  policySnapshot,
   resolveMenuVisibility,
   SECURITY_BLOCK_PREFIX,
   securityBlockThrottle,
+  trimSecurityBlockThrottle,
   type MenuAccessActor,
 } from './menu-access-core.js';
 
@@ -202,6 +200,7 @@ export async function recordMenuSecurityBlock(
     const now = Date.now();
     const lastLogged = securityBlockThrottle.get(throttleKey) || 0;
     if (now - lastLogged < 30_000) return;
+    trimSecurityBlockThrottle(now);
     securityBlockThrottle.set(throttleKey, now);
 
     await fastify.prisma.crm.crmMenuAccessAudit.create({
@@ -231,32 +230,13 @@ export async function getMenuSidebarVisibility(
   fastify: FastifyInstance,
   actor: MenuAccessActor
 ): Promise<MenuAccessSidebarResponse> {
-  const [policies, allPolicies] = await Promise.all([
-    fastify.prisma.crm.crmMenuAccessPolicy.findMany({
-      where: { isRestricted: true },
-      include: { rules: true },
-    }),
-    fastify.prisma.crm.crmMenuAccessPolicy.findMany({
-      select: { menuKey: true },
-    }),
+  const isAdmin = isAdminOrSuperAdminRole(actor.role);
+  const [snapshots, scopes] = await Promise.all([
+    getCachedRestrictedPolicies(fastify),
+    getCachedActorScopes(fastify, actor),
   ]);
-  const snapshots = policies.map(policySnapshot);
-  const configuredKeys = new Set(allPolicies.map((p) => p.menuKey));
-  // Default Invariant: Any menu in MENU_ACCESS_DEFINITIONS without an explicit DB policy
-  // defaults to restricted with empty rules (hidden from non-admins), except DEFAULT_OPEN_MENU_KEYS.
-  for (const def of MENU_ACCESS_DEFINITIONS) {
-    if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
-      snapshots.push({
-        menuKey: def.key,
-        isRestricted: true,
-        rules: [],
-      });
-    }
-  }
   const menuPolicies = snapshots.filter((policy) => isManagedMenuAccessKey(policy.menuKey));
   const categoryPolicies = snapshots.filter((policy) => isManagedMenuAccessCategoryPolicyKey(policy.menuKey));
-  const isAdmin = isAdminOrSuperAdminRole(actor.role);
-  const scopes = await getActorScopes(fastify, actor);
   const visibility = resolveMenuVisibility(menuPolicies, categoryPolicies, scopes, isAdmin);
   const categoryVisibility = Object.fromEntries(
     MENU_ACCESS_CATEGORY_DEFINITIONS.map((category) => {

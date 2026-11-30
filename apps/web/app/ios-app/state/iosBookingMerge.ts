@@ -1,6 +1,6 @@
 'use client';
 
-import { resolveActiveBookingComboWallets } from '@mos-lab/shared';
+import { resolveActiveBookingComboWallets, type IosBookingListResponse } from '@mos-lab/shared';
 import { BookingItem } from './mockData';
 import {
   getLocalProgressSnapshot,
@@ -383,4 +383,25 @@ export function mergeServerBookingsWithLocalState(
       : [];
 
   return [...mergedIncoming, ...preservedServicing];
+}
+
+export function buildBookingsResponseSignature(data: IosBookingListResponse): string {
+  const bookingsPart = (data.bookings || [])
+    .map((b: any) =>
+      [
+        b.id,
+        b.status,
+        b.progress?.savedAt || '',
+        b.progress?.updatedAt || '',
+        b.progress?.currentStep || '',
+        b.billing?.completedAt || '',
+        b.assignedStaffId || '',
+        b.checkInStaffId || '',
+        b.comboLiveStatus?.remainingSessions ?? '',
+        b.totalPrice ?? '',
+        b.customerNote || '',
+      ].join(':')
+    )
+    .join('|');
+  return `${data.storeId ?? ''}:${data.totalStoreCount ?? ''}:${Boolean(data.staffStats)}:${data.actorCashFloat ? JSON.stringify(data.actorCashFloat) : ''}:${bookingsPart}`;
 }

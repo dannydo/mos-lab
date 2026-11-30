@@ -1,17 +1,16 @@
 'use client';
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { Copy, Check, Eye, Code2 } from 'lucide-react';
 import { Tooltip, message as antdMessage } from 'antd';
-import katex from 'katex';
-import 'katex/dist/katex.min.css';
+import { getLoadedKatex, loadKatex } from '../ui/rich-text/loadKatex';
 
 export interface MosChatMathBlockProps {
   math: string;
   isDark?: boolean;
 }
 
-export { isMathValid } from '../ui/rich-text/KatexMath';
+export { isMathValid } from '../ui/rich-text/loadKatex';
 
 /**
  * Component hiển thị khối công thức toán học chuyên dụng trong Bong bóng Chat (MAI Copilot & Spaces).
@@ -20,6 +19,7 @@ export { isMathValid } from '../ui/rich-text/KatexMath';
 export const MosChatMathBlock: React.FC<MosChatMathBlockProps> = ({ math, isDark = false }) => {
   const [viewMode, setViewMode] = useState<'rendered' | 'latex'>('rendered');
   const [copied, setCopied] = useState<boolean>(false);
+  const [katexMod, setKatexMod] = useState(() => getLoadedKatex());
 
   const cleanMath = useMemo(() => {
     let text = String(math || '').trim();
@@ -29,10 +29,21 @@ export const MosChatMathBlock: React.FC<MosChatMathBlockProps> = ({ math, isDark
     return text;
   }, [math]);
 
+  useEffect(() => {
+    if (katexMod || !cleanMath) return;
+    let active = true;
+    void loadKatex().then((mod) => {
+      if (active && mod) setKatexMod(() => mod);
+    });
+    return () => {
+      active = false;
+    };
+  }, [cleanMath, katexMod]);
+
   const renderedHtml = useMemo(() => {
-    if (!cleanMath) return null;
+    if (!cleanMath || !katexMod) return null;
     try {
-      return katex.renderToString(cleanMath, {
+      return katexMod.renderToString(cleanMath, {
         displayMode: true,
         throwOnError: false,
         strict: 'ignore',
@@ -41,7 +52,7 @@ export const MosChatMathBlock: React.FC<MosChatMathBlockProps> = ({ math, isDark
     } catch {
       return null;
     }
-  }, [cleanMath]);
+  }, [cleanMath, katexMod]);
 
   const handleCopy = (e: React.MouseEvent) => {
     e.stopPropagation();
@@ -153,6 +164,8 @@ export const MosChatMathBlock: React.FC<MosChatMathBlockProps> = ({ math, isDark
  * Hiển thị công thức toán học nội dòng (Inline Math $...$)
  */
 export const MosChatMathInline: React.FC<{ math: string }> = ({ math }) => {
+  const [katexMod, setKatexMod] = useState(() => getLoadedKatex());
+
   const cleanMath = useMemo(() => {
     let text = String(math || '').trim();
     if (text.startsWith('$') && text.endsWith('$') && text.length > 1) {
@@ -161,10 +174,21 @@ export const MosChatMathInline: React.FC<{ math: string }> = ({ math }) => {
     return text;
   }, [math]);
 
+  useEffect(() => {
+    if (katexMod || !cleanMath) return;
+    let active = true;
+    void loadKatex().then((mod) => {
+      if (active && mod) setKatexMod(() => mod);
+    });
+    return () => {
+      active = false;
+    };
+  }, [cleanMath, katexMod]);
+
   const html = useMemo(() => {
-    if (!cleanMath) return null;
+    if (!cleanMath || !katexMod) return null;
     try {
-      return katex.renderToString(cleanMath, {
+      return katexMod.renderToString(cleanMath, {
         displayMode: false,
         throwOnError: false,
         strict: 'ignore',
@@ -173,7 +197,7 @@ export const MosChatMathInline: React.FC<{ math: string }> = ({ math }) => {
     } catch {
       return null;
     }
-  }, [cleanMath]);
+  }, [cleanMath, katexMod]);
 
   if (!html) {
     return <span className="font-mono text-[0.9em]">${cleanMath}$</span>;

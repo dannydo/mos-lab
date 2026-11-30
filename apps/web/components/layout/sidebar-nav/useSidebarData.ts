@@ -27,7 +27,7 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       return;
     }
     apiClient.campaigns
-      .list({ pageSize: 100 })
+      .list({ pageSize: 200 })
       .then((res: SafeAny) => {
         const list = Array.isArray(res) ? res : res?.items || res?.data || [];
         setActiveCampaigns(list);
@@ -100,11 +100,23 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       fetchMenuVisibility();
     };
 
-    window.addEventListener('storage', handleToggle);
+    const handleStorage = (event: StorageEvent) => {
+      if (
+        event.key &&
+        !event.key.startsWith('mos_sidebar_') &&
+        !event.key.startsWith('mos_campaign_') &&
+        event.key !== 'mos_token'
+      ) {
+        return;
+      }
+      handleToggle();
+    };
+
+    window.addEventListener('storage', handleStorage);
     window.addEventListener('mos_sidebar_toggle', handleToggle);
     window.addEventListener('academy-campaign-sidebar-updated', fetchAcademySidebarCampaigns);
     return () => {
-      window.removeEventListener('storage', handleToggle);
+      window.removeEventListener('storage', handleStorage);
       window.removeEventListener('mos_sidebar_toggle', handleToggle);
       window.removeEventListener('academy-campaign-sidebar-updated', fetchAcademySidebarCampaigns);
     };

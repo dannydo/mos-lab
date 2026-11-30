@@ -202,6 +202,8 @@ export const MosChatMessageAttachments: React.FC<MosChatMessageAttachmentsProps>
                   <img
                     src={fullUrl}
                     alt={att.name || 'Hình đính kèm'}
+                    loading="lazy"
+                    decoding="async"
                     style={{
                       maxHeight: compact ? 120 : 200,
                       maxWidth: compact ? 180 : 280,

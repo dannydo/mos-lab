@@ -29,6 +29,21 @@ declare module '@fastify/jwt' {
 }
 
 const throttleCache = new Map<number, number>();
+const MAX_THROTTLE_CACHE_ENTRIES = 500;
+
+function recordLastActiveThrottle(userId: number, now: number): void {
+  if (throttleCache.size >= MAX_THROTTLE_CACHE_ENTRIES) {
+    for (const [id, ts] of throttleCache) {
+      if (now - ts > 300_000) throttleCache.delete(id);
+    }
+    while (throttleCache.size >= MAX_THROTTLE_CACHE_ENTRIES) {
+      const oldest = throttleCache.keys().next().value;
+      if (oldest === undefined) break;
+      throttleCache.delete(oldest);
+    }
+  }
+  throttleCache.set(userId, now);
+}
 
 export async function requireAuth(request: FastifyRequest, reply: FastifyReply) {
   try {
@@ -57,7 +72,7 @@ export async function requireAuth(request: FastifyRequest, reply: FastifyReply) 
       const lastUpdated = throttleCache.get(user.id) || 0;
       if (now - lastUpdated > 60000) {
         // 60 seconds throttle
-        throttleCache.set(user.id, now);
+        recordLastActiveThrottle(user.id, now);
 
         /**
          * DATABASE SCHEMA REFERENCE:

@@ -1,0 +1,67 @@
+/* Allocation history uses the mOS semantic token pipeline so table hierarchy
+   remains legible in both light and dark themes. */
+.allocation-history-table-card .ant-card-body {
+  background: var(--mos-surface-raised);
+}
+
+.allocation-history-table .ant-table-container {
+  border: 1px solid var(--mos-surface-border);
+  border-radius: var(--mos-radius);
+  overflow: hidden;
+}
+
+.allocation-history-table .ant-table-thead > tr > th {
+  background: var(--mos-surface-muted);
+  border-block-end-color: var(--mos-surface-border-strong);
+  color: var(--mos-text);
+  font-weight: 700;
+}
+
+.allocation-history-table .ant-table-tbody > tr > td {
+  border-block-end-color: var(--mos-surface-border);
+  color: var(--mos-text);
+}
+
+.allocation-history-table .ant-table-tbody > tr:hover > td {
+  background: color-mix(in srgb, var(--mos-accent) 8%, var(--mos-surface-raised)) !important;
+}
+
+.allocation-history-code,
+.allocation-history-primary,
+.allocation-history-total,
+.allocation-history-action {
+  color: var(--mos-text);
+  font-weight: 600;
+}
+
+.allocation-history-code,
+.allocation-history-action {
+  color: var(--mos-accent);
+}
+
+.allocation-history-meta,
+.allocation-history-muted {
+  color: var(--mos-text-muted);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 1.4;
+}
+
+.allocation-history-countdown {
+  align-items: center;
+  background: color-mix(in srgb, var(--mos-success) 12%, var(--mos-surface-raised));
+  border: 1px solid var(--mos-success);
+  border-radius: var(--mos-radius);
+  color: var(--mos-text);
+  display: inline-flex;
+  font-size: 12px;
+  font-weight: 700;
+  gap: 5px;
+  line-height: 1;
+  padding: 4px 6px;
+}
+
+.allocation-history-countdown .anticon {
+  color: var(--mos-text-muted);
+  font-size: 14px;
+}

@@ -18,7 +18,7 @@ export const MobileHeaderThreadBar: React.FC<MobileHeaderThreadBarProps> = ({
   onOpenTaskModal,
 }) => {
   return (
-    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/90 backdrop-blur-xl border-b border-[var(--mos-surface-border)] px-3 pt-[max(env(safe-area-inset-top),10px)] pb-2 min-h-[44px] flex items-center justify-between shadow-xs select-none">
+    <header className="sticky top-0 z-40 bg-[var(--mos-surface)]/96 backdrop-blur-sm border-b border-[var(--mos-surface-border)] px-3 pt-[max(env(safe-area-inset-top),10px)] pb-2 min-h-[44px] flex items-center justify-between shadow-xs select-none">
       <button
         type="button"
         onClick={onBackToRoom}

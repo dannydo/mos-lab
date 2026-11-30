@@ -40,8 +40,16 @@ export type ActorScopes = {
 };
 
 // Short-lived in-memory caches for 0ms API-level enforcement
+const MAX_CACHED_ACTOR_SCOPES = 500;
+const MAX_SECURITY_BLOCK_THROTTLE = 1000;
+type ActiveTeamRow = { id: number; parentTeamId: number | null; departmentId: number | null };
+
 let cachedPolicies: { snapshots: PolicySnapshot[]; expiresAt: number } | null = null;
+let policiesInFlight: Promise<PolicySnapshot[]> | null = null;
+let cachedActiveTeams: { teams: ActiveTeamRow[]; expiresAt: number } | null = null;
+let activeTeamsInFlight: Promise<ActiveTeamRow[]> | null = null;
 const cachedActorScopes = new Map<string, { scopes: ActorScopes; expiresAt: number }>();
+const actorScopesInFlight = new Map<string, Promise<ActorScopes>>();
 export const securityBlockThrottle = new Map<string, number>();
 
 export class MenuAccessError extends Error {
@@ -56,7 +64,11 @@ export class MenuAccessError extends Error {
 
 export function invalidateRuntimeCache(): void {
   cachedPolicies = null;
+  policiesInFlight = null;
+  cachedActiveTeams = null;
+  activeTeamsInFlight = null;
   cachedActorScopes.clear();
+  actorScopesInFlight.clear();
 }
 
 export function isMenuAccessSuperAdmin(actor: MenuAccessActor): boolean {
@@ -181,34 +193,63 @@ export async function getCachedRestrictedPolicies(fastify: FastifyInstance): Pro
   if (cachedPolicies && cachedPolicies.expiresAt > now) {
     return cachedPolicies.snapshots;
   }
+  if (policiesInFlight) {
+    return policiesInFlight;
+  }
   const crm = (fastify.prisma as { crm?: { crmMenuAccessPolicy?: { findMany?: unknown } } })?.crm;
   if (typeof crm?.crmMenuAccessPolicy?.findMany !== 'function') {
     return [];
   }
-  const [policies, allPolicies] = await Promise.all([
-    fastify.prisma.crm.crmMenuAccessPolicy.findMany({
-      where: { isRestricted: true },
+
+  policiesInFlight = (async () => {
+    const allPolicies = await fastify.prisma.crm.crmMenuAccessPolicy.findMany({
       include: { rules: true },
-    }),
-    fastify.prisma.crm.crmMenuAccessPolicy.findMany({
-      select: { menuKey: true },
-    }),
-  ]);
-  const snapshots = policies.map(policySnapshot);
-  const configuredKeys = new Set(allPolicies.map((p) => p.menuKey));
-  // Default Invariant: Any menu in MENU_ACCESS_DEFINITIONS without an explicit DB policy
-  // defaults to restricted with empty rules (hidden from non-admins), except DEFAULT_OPEN_MENU_KEYS.
-  for (const def of MENU_ACCESS_DEFINITIONS) {
-    if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
-      snapshots.push({
-        menuKey: def.key,
-        isRestricted: true,
-        rules: [],
-      });
+    });
+    const snapshots = allPolicies.filter((p) => p.isRestricted).map(policySnapshot);
+    const configuredKeys = new Set(allPolicies.map((p) => p.menuKey));
+    // Default Invariant: Any menu in MENU_ACCESS_DEFINITIONS without an explicit DB policy
+    // defaults to restricted with empty rules (hidden from non-admins), except DEFAULT_OPEN_MENU_KEYS.
+    for (const def of MENU_ACCESS_DEFINITIONS) {
+      if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
+        snapshots.push({
+          menuKey: def.key,
+          isRestricted: true,
+          rules: [],
+        });
+      }
     }
+    cachedPolicies = { snapshots, expiresAt: Date.now() + 10_000 };
+    return snapshots;
+  })().finally(() => {
+    policiesInFlight = null;
+  });
+
+  return policiesInFlight;
+}
+
+async function getCachedActiveTeams(fastify: FastifyInstance): Promise<ActiveTeamRow[]> {
+  const now = Date.now();
+  if (cachedActiveTeams && cachedActiveTeams.expiresAt > now) {
+    return cachedActiveTeams.teams;
   }
-  cachedPolicies = { snapshots, expiresAt: now + 10_000 };
-  return snapshots;
+  if (activeTeamsInFlight) {
+    return activeTeamsInFlight;
+  }
+
+  activeTeamsInFlight = fastify.prisma.crm.crmTeam
+    .findMany({
+      where: { isActive: true },
+      select: { id: true, parentTeamId: true, departmentId: true },
+    })
+    .then((teams) => {
+      cachedActiveTeams = { teams, expiresAt: Date.now() + 30_000 };
+      return teams;
+    })
+    .finally(() => {
+      activeTeamsInFlight = null;
+    });
+
+  return activeTeamsInFlight;
 }
 
 export async function getActorScopes(fastify: FastifyInstance, actor: MenuAccessActor): Promise<ActorScopes> {
@@ -253,10 +294,7 @@ export async function getActorScopes(fastify: FastifyInstance, actor: MenuAccess
     : { crmStaffId: actor.id, isActive: true };
   const [memberships, teams] = await Promise.all([
     fastify.prisma.crm.crmTeamMember.findMany({ where: memberWhere, select: { teamId: true } }),
-    fastify.prisma.crm.crmTeam.findMany({
-      where: { isActive: true },
-      select: { id: true, parentTeamId: true, departmentId: true },
-    }),
+    getCachedActiveTeams(fastify),
   ]);
 
   const teamById = new Map(teams.map((team) => [team.id, team]));
@@ -288,9 +326,38 @@ export async function getCachedActorScopes(fastify: FastifyInstance, actor: Menu
   if (hit && hit.expiresAt > now) {
     return hit.scopes;
   }
-  const scopes = await getActorScopes(fastify, actor);
-  cachedActorScopes.set(cacheKey, { scopes, expiresAt: now + 15_000 });
-  return scopes;
+  const existingInFlight = actorScopesInFlight.get(cacheKey);
+  if (existingInFlight) {
+    return existingInFlight;
+  }
+
+  const promise = getActorScopes(fastify, actor)
+    .then((scopes) => {
+      if (cachedActorScopes.size >= MAX_CACHED_ACTOR_SCOPES) {
+        const oldestKey = cachedActorScopes.keys().next().value;
+        if (oldestKey !== undefined) cachedActorScopes.delete(oldestKey);
+      }
+      cachedActorScopes.set(cacheKey, { scopes, expiresAt: Date.now() + 15_000 });
+      return scopes;
+    })
+    .finally(() => {
+      actorScopesInFlight.delete(cacheKey);
+    });
+
+  actorScopesInFlight.set(cacheKey, promise);
+  return promise;
+}
+
+export function trimSecurityBlockThrottle(now: number): void {
+  if (securityBlockThrottle.size <= MAX_SECURITY_BLOCK_THROTTLE) return;
+  for (const [k, ts] of securityBlockThrottle) {
+    if (now - ts >= 30_000) securityBlockThrottle.delete(k);
+  }
+  while (securityBlockThrottle.size > MAX_SECURITY_BLOCK_THROTTLE) {
+    const oldestKey = securityBlockThrottle.keys().next().value;
+    if (oldestKey === undefined) break;
+    securityBlockThrottle.delete(oldestKey);
+  }
 }
 
 export function buildSubjectLabelMap(

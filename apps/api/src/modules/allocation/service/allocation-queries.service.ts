@@ -12,6 +12,40 @@ import { Prisma } from '../../../generated/crm-client/index.js';
 import { checkAndExpireBatches } from './allocation-batch-lifecycle.service.js';
 import { mapAllocationBatchToDto } from './allocation-helpers.js';
 
+const expireThrottleByFastify = new WeakMap<FastifyInstance, { lastRunAt: number; inFlight: Promise<void> | null }>();
+const EXPIRE_CHECK_COOLDOWN_MS = 60_000;
+
+async function runExpireCheckForRead(
+  fastify: FastifyInstance,
+  checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void>
+): Promise<void> {
+  if (checkAndExpireBatchesFn !== checkAndExpireBatches) {
+    await checkAndExpireBatchesFn(fastify);
+    return;
+  }
+  const now = Date.now();
+  let state = expireThrottleByFastify.get(fastify);
+  if (!state) {
+    state = { lastRunAt: 0, inFlight: null };
+    expireThrottleByFastify.set(fastify, state);
+  }
+  if (state.inFlight) {
+    await state.inFlight;
+    return;
+  }
+  if (now - state.lastRunAt < EXPIRE_CHECK_COOLDOWN_MS) {
+    return;
+  }
+  state.inFlight = checkAndExpireBatchesFn(fastify)
+    .then(() => {
+      state!.lastRunAt = Date.now();
+    })
+    .finally(() => {
+      state!.inFlight = null;
+    });
+  await state.inFlight;
+}
+
 /**
  * Retrieves pending allocation batches for a specific Booker.
  */
@@ -20,7 +54,7 @@ export async function getPendingBatchesForBooker(
   bookerId: number,
   checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void> = checkAndExpireBatches
 ): Promise<CustomerAllocationBatch[]> {
-  await checkAndExpireBatchesFn(fastify);
+  await runExpireCheckForRead(fastify, checkAndExpireBatchesFn);
 
   const now = new Date();
   const batches = await fastify.prisma.crm.crmAllocationBatch.findMany({
@@ -51,7 +85,7 @@ export async function getMyBatchesForBooker(
   userRole?: string,
   checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void> = checkAndExpireBatches
 ): Promise<BookerAllocationBatchSummary[]> {
-  await checkAndExpireBatchesFn(fastify);
+  await runExpireCheckForRead(fastify, checkAndExpireBatchesFn);
 
   const isManagerOrAdmin = userRole === 'admin' || userRole === 'manager';
   const batches = await fastify.prisma.crm.crmAllocationBatch.findMany({
@@ -70,44 +104,79 @@ export async function getMyBatchesForBooker(
 
   if (batches.length === 0) return [];
 
-  const batchSummaries: BookerAllocationBatchSummary[] = [];
+  const activeBatches = batches
+    .map((batch) => ({
+      batch,
+      activeItems: batch.items.filter((i) => i.status !== 'RECALLED'),
+    }))
+    .filter((entry) => entry.activeItems.length > 0);
 
-  for (const batch of batches) {
-    // Strictly filter to active (non-recalled) batch items
-    const activeItems = batch.items.filter((i) => i.status !== 'RECALLED');
-    if (activeItems.length === 0) {
-      // Skip batches where all items were revoked, recalled, or undone
-      continue;
+  if (activeBatches.length === 0) return [];
+
+  const allRawCustomerIds = Array.from(
+    new Set(activeBatches.flatMap((entry) => entry.activeItems.map((i) => i.customerId)))
+  );
+  const existingUsers =
+    allRawCustomerIds.length > 0
+      ? await fastify.prisma.legacy.user.findMany({
+          where: { id: { in: allRawCustomerIds } },
+          select: { id: true },
+        })
+      : [];
+  const existingUserSet = new Set(existingUsers.map((u) => u.id));
+
+  const validBatches = activeBatches
+    .map((entry) => ({
+      batch: entry.batch,
+      validActiveItems: entry.activeItems.filter((i) => existingUserSet.has(i.customerId)),
+    }))
+    .filter((entry) => entry.validActiveItems.length > 0);
+
+  if (validBatches.length === 0) return [];
+
+  const allValidCustomerIds = Array.from(
+    new Set(validBatches.flatMap((entry) => entry.validActiveItems.map((i) => i.customerId)))
+  );
+  const earliestBatchStart = validBatches.reduce((earliest, entry) => {
+    const start = entry.batch.acceptedAt || entry.batch.createdAt;
+    return start < earliest ? start : earliest;
+  }, validBatches[0].batch.acceptedAt || validBatches[0].batch.createdAt);
+
+  const callLogs =
+    allValidCustomerIds.length > 0
+      ? await fastify.prisma.crm.crmCallLog.findMany({
+          where: {
+            legacyUserId: { in: allValidCustomerIds },
+            createdAt: { gte: earliestBatchStart },
+          },
+          select: { legacyUserId: true, createdAt: true },
+        })
+      : [];
+
+  const callTimestampsByCustomer = new Map<number, number[]>();
+  for (const log of callLogs) {
+    let list = callTimestampsByCustomer.get(log.legacyUserId);
+    if (!list) {
+      list = [];
+      callTimestampsByCustomer.set(log.legacyUserId, list);
     }
+    list.push(log.createdAt.getTime());
+  }
 
-    const rawCustomerIds = activeItems.map((i) => i.customerId);
-    const existingUsers = await fastify.prisma.legacy.user.findMany({
-      where: { id: { in: rawCustomerIds } },
-      select: { id: true },
-    });
-    const existingUserSet = new Set(existingUsers.map((u) => u.id));
-    const validActiveItems = activeItems.filter((i) => existingUserSet.has(i.customerId));
-
-    if (validActiveItems.length === 0) {
-      continue;
-    }
-
-    const customerIds = validActiveItems.map((i) => i.customerId);
+  return validBatches.map(({ batch, validActiveItems }) => {
+    const batchStartMs = (batch.acceptedAt || batch.createdAt).getTime();
     let calledCount = 0;
-
-    if (customerIds.length > 0) {
-      const calledRaw = await fastify.prisma.crm.crmCallLog.findMany({
-        where: {
-          legacyUserId: { in: customerIds },
-          createdAt: { gte: batch.acceptedAt || batch.createdAt },
-        },
-        select: { legacyUserId: true },
-        distinct: ['legacyUserId'],
-      });
-      calledCount = calledRaw.length;
+    const seenCustomers = new Set<number>();
+    for (const item of validActiveItems) {
+      if (seenCustomers.has(item.customerId)) continue;
+      seenCustomers.add(item.customerId);
+      const timestamps = callTimestampsByCustomer.get(item.customerId);
+      if (timestamps?.some((ts) => ts >= batchStartMs)) {
+        calledCount += 1;
+      }
     }
 
-    batchSummaries.push({
+    return {
       id: batch.id,
       batchCode: batch.batchCode,
       campaignId: batch.campaignId || null,
@@ -123,10 +192,8 @@ export async function getMyBatchesForBooker(
       acceptedAt: batch.acceptedAt ? batch.acceptedAt.toISOString() : null,
       expiresAt: batch.expiresAt.toISOString(),
       retentionExpiresAt: batch.retentionExpiresAt ? batch.retentionExpiresAt.toISOString() : null,
-    });
-  }
-
-  return batchSummaries;
+    };
+  });
 }
 
 /**
@@ -138,7 +205,7 @@ export async function getBatchDetails(
   user?: { id: number; role: string },
   checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void> = checkAndExpireBatches
 ): Promise<{ batch: CustomerAllocationBatch; items: CustomerAllocationItem[] }> {
-  await checkAndExpireBatchesFn(fastify);
+  await runExpireCheckForRead(fastify, checkAndExpireBatchesFn);
 
   const batch = await fastify.prisma.crm.crmAllocationBatch.findUnique({
     where: { id: batchId },
@@ -187,7 +254,7 @@ export async function get30DayHistory(
   user: { id: number; role: string },
   checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void> = checkAndExpireBatches
 ): Promise<{ items: CustomerAllocationBatch[]; total: number }> {
-  await checkAndExpireBatchesFn(fastify);
+  await runExpireCheckForRead(fastify, checkAndExpireBatchesFn);
 
   const { page = 1, limit = 20, status, bookerId, search } = params;
   const skip = (page - 1) * limit;
@@ -244,7 +311,7 @@ export async function getAuditStats(
   params: AllocationAuditQueryParams,
   checkAndExpireBatchesFn: (f: FastifyInstance) => Promise<void> = checkAndExpireBatches
 ): Promise<AllocationAuditStatsResponse> {
-  await checkAndExpireBatchesFn(fastify);
+  await runExpireCheckForRead(fastify, checkAndExpireBatchesFn);
 
   const { dateFrom, dateTo, bookerId } = params;
 

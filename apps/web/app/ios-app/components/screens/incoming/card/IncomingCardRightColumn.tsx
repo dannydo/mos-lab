@@ -3,18 +3,14 @@
 import React from 'react';
 import { Heart, Package, RotateCcw } from 'lucide-react';
 import type { BookingItem, resolveServicingSubStatus } from '../../../../state/mockData';
-import {
-  formatPendingCounterMethodShort,
-  formatShortMoney,
-  formatTime24h,
-  getBookingCompletionInfo,
-  getDoneBookingSummary,
-  type formatArrivalCountdownInMins,
-} from '../incomingBookingHelpers';
+import { formatPendingCounterMethodShort, formatShortMoney, getDoneBookingSummary } from '../incomingBookingHelpers';
+import { ArrivalCountdownCell, ServicingCompletionCell } from './ArrivalCountdown';
 
 export interface IncomingCardRightColumnProps {
   booking: BookingItem;
   bookingSegment: 'INCOMING' | 'SERVICING' | 'DONE' | 'CANCEL';
+  dateOffset: number;
+  nowOverride?: Date;
   isDark: boolean;
   isAdmin: boolean;
   isDone: boolean;
@@ -23,14 +19,14 @@ export interface IncomingCardRightColumnProps {
   cleanCustomerName: string;
   doneSummary: ReturnType<typeof getDoneBookingSummary> | null;
   servicingSubStatus: ReturnType<typeof resolveServicingSubStatus>;
-  completionInfo: ReturnType<typeof getBookingCompletionInfo>;
-  countdown: ReturnType<typeof formatArrivalCountdownInMins>;
   onOpenRevertModal: (bookingId: number, customerName: string) => void;
 }
 
-export function IncomingCardRightColumn({
+export const IncomingCardRightColumn = React.memo(function IncomingCardRightColumn({
   booking: b,
   bookingSegment,
+  dateOffset,
+  nowOverride,
   isDark,
   isAdmin,
   isDone,
@@ -39,8 +35,6 @@ export function IncomingCardRightColumn({
   cleanCustomerName,
   doneSummary,
   servicingSubStatus,
-  completionInfo,
-  countdown,
   onOpenRevertModal,
 }: IncomingCardRightColumnProps) {
   if (isDone && doneSummary) {
@@ -198,38 +192,15 @@ export function IncomingCardRightColumn({
           </span>
 
           {/* TẦNG 2: THỜI GIAN DỰ KIẾN XONG + ĐẾM NGƯỢC */}
-          <div className="mt-1 flex flex-col items-end leading-tight">
-            <span className="text-[12.5px] font-black tabular-nums leading-tight text-[var(--mos-accent)]">
-              Xong {completionInfo.completionTimeStr}
-            </span>
-            <span
-              className={`mt-0.5 text-[10.5px] tabular-nums tracking-tight leading-none ${completionInfo.colorClass}`}
-            >
-              {completionInfo.shortCountdownText}
-            </span>
-          </div>
+          <ServicingCompletionCell booking={b} isDark={isDark} nowOverride={nowOverride} />
         </>
       ) : (
-        <>
-          {/* TẦNG 1: GIỜ HẸN 24H */}
-          <span className="text-[14px] font-black tabular-nums leading-tight text-[var(--mos-accent)]">
-            {formatTime24h(b.time12h || b.timeSlot)}
-          </span>
-
-          {/* TẦNG 2: ĐẾM NGƯỢC GIỜ ĐẾN */}
-          <div
-            className={`mt-1 text-[11.5px] font-extrabold tabular-nums tracking-tight leading-tight ${countdown.colorClass}`}
-            title={
-              countdown.diffMins !== null
-                ? countdown.diffMins >= 0
-                  ? `Khách sẽ đến trong ${countdown.diffMins} phút`
-                  : `Khách trễ ${Math.abs(countdown.diffMins)} phút`
-                : undefined
-            }
-          >
-            {countdown.text}
-          </div>
-        </>
+        <ArrivalCountdownCell
+          timeStr={b.time12h || b.timeSlot}
+          dateOffset={dateOffset}
+          isDark={isDark}
+          nowOverride={nowOverride}
+        />
       )}
 
       {/* Nút Admin: Hoàn tác đưa khách hàng về Chờ đón (chỉ hiện khi Admin đang ở tab SERVICING) */}
@@ -253,4 +224,4 @@ export function IncomingCardRightColumn({
       )}
     </div>
   );
-}
+});

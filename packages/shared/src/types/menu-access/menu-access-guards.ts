@@ -222,6 +222,7 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     clean === '/health' ||
     clean.startsWith('/health/') ||
     clean === '/release' ||
+    clean === '/dashboard/shell-summary' ||
     clean.startsWith('/auth/') ||
     clean === '/auth' ||
     clean === '/menu-access/sidebar' ||

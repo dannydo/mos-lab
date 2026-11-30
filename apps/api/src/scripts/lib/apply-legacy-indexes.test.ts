@@ -82,3 +82,28 @@ test('ensureLegacyIndexesSafely does not fail if ANALYZE TABLE hits lock timeout
     analyzedTables: [],
   });
 });
+
+test('ensureLegacyIndexesSafely skips missing tables gracefully on MySQL 1146 error', async () => {
+  const client: LegacyIndexQueryClient = {
+    async $queryRawUnsafe() {
+      return [] as never;
+    },
+    async $executeRawUnsafe(sql: string) {
+      if (sql.includes('item_insert_tracker')) {
+        throw new Error(
+          "Raw query failed. Code: `1146`. Message: `Table 'management.item_insert_tracker' doesn't exist`"
+        );
+      }
+      return 0;
+    },
+  };
+
+  const res = await ensureLegacyIndexesSafely(client, [
+    { name: 'idx_iit_date_created', table: 'item_insert_tracker', columns: ['date_created'] },
+  ]);
+  assert.deepEqual(res, {
+    createdIndexes: [],
+    modifiedTables: [],
+    analyzedTables: [],
+  });
+});

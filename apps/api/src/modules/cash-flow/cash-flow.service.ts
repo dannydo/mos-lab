@@ -31,7 +31,17 @@ export class CashFlowService {
     storeId?: number;
     accountId?: number;
   }): Promise<CashFlowForecastResponse> {
+    const cacheKey = `cash-flow:forecast:${params.startDate || ''}:${params.endDate || ''}:${params.storeId ?? 'all'}:${params.accountId ?? 'all'}`;
+    if (this.fastify.cache?.getOrCompute) {
+      return this.fastify.cache.getOrCompute(cacheKey, 30_000, () => getCashFlowForecast(this.fastify, params), {
+        swrMs: 60_000,
+      });
+    }
     return getCashFlowForecast(this.fastify, params);
+  }
+
+  private invalidateForecastCache(): void {
+    this.fastify.cache?.invalidatePattern('^cash-flow:forecast:');
   }
 
   /**
@@ -44,26 +54,34 @@ export class CashFlowService {
   /**
    * Tạo khoản thu / chi mới (Có VAT & Mức độ ưu tiên)
    */
-  createEntry(data: CreateCashFlowEntryInput, staff: { id: number; displayName: string }): Promise<CashFlowEntry> {
-    return createCashFlowEntry(this.fastify, data, staff);
+  async createEntry(
+    data: CreateCashFlowEntryInput,
+    staff: { id: number; displayName: string }
+  ): Promise<CashFlowEntry> {
+    const res = await createCashFlowEntry(this.fastify, data, staff);
+    this.invalidateForecastCache();
+    return res;
   }
 
   /**
    * Cập nhật khoản thu / chi
    */
-  updateEntry(
+  async updateEntry(
     id: number,
     data: UpdateCashFlowEntryInput,
     staff: { id: number; displayName: string }
   ): Promise<CashFlowEntry> {
-    return updateCashFlowEntry(this.fastify, id, data, staff);
+    const res = await updateCashFlowEntry(this.fastify, id, data, staff);
+    this.invalidateForecastCache();
+    return res;
   }
 
   /**
    * Xóa / Hủy khoản thu chi
    */
-  deleteEntry(id: number, staff: { id: number; displayName: string }): Promise<void> {
-    return deleteCashFlowEntry(this.fastify, id, staff);
+  async deleteEntry(id: number, staff: { id: number; displayName: string }): Promise<void> {
+    await deleteCashFlowEntry(this.fastify, id, staff);
+    this.invalidateForecastCache();
   }
 
   /**
@@ -76,7 +94,7 @@ export class CashFlowService {
   /**
    * Cập nhật số dư hoặc ngưỡng an toàn tài khoản
    */
-  updateAccount(
+  async updateAccount(
     id: number,
     data: {
       initialBalance?: number;
@@ -85,14 +103,18 @@ export class CashFlowService {
       notes?: string;
     }
   ): Promise<CashAccount> {
-    return updateCashAccount(this.fastify, id, data);
+    const res = await updateCashAccount(this.fastify, id, data);
+    this.invalidateForecastCache();
+    return res;
   }
 
   /**
    * Cập nhật số dư hàng loạt cho nhiều tài khoản quỹ
    */
-  batchUpdateBalances(items: CashAccountBalanceAdjustment[]): Promise<CashAccount[]> {
-    return batchUpdateCashAccountBalances(this.fastify, items);
+  async batchUpdateBalances(items: CashAccountBalanceAdjustment[]): Promise<CashAccount[]> {
+    const res = await batchUpdateCashAccountBalances(this.fastify, items);
+    this.invalidateForecastCache();
+    return res;
   }
 
   /**

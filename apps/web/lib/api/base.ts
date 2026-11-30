@@ -1,5 +1,6 @@
 import axios from 'axios';
 import api, { resolveApiBaseUrl, resolveMediaUrl } from '../api';
+import { invalidateSwrApiGetCache } from './swr-cache';
 
 export interface ApiRequestOptions {
   signal?: AbortSignal;
@@ -96,6 +97,7 @@ export function invalidateApiGetCache(urlPrefixes: readonly string[]): void {
       inFlightOnlyRequests.delete(cacheKey);
     }
   }
+  invalidateSwrApiGetCache(urlPrefixes);
 }
 
 export function invalidateAcademySalesReadCache(): void {
@@ -205,4 +207,5 @@ export async function pollWithAbort<T>(
 }
 
 export { api, resolveApiBaseUrl, resolveMediaUrl };
+export { swrApiGet, type SwrApiGetOptions } from './swr-cache';
 export default api;

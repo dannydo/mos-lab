@@ -32,6 +32,30 @@ export function getInventoryDbMeta(): InventoryDbMeta {
   }
 }
 
+const INVENTORY_POOL_CONNECT_TIMEOUT_MS = 10_000;
+const INVENTORY_POOL_QUEUE_LIMIT = 50;
+
+function resolveInventoryStatementTimeoutSec(
+  raw: string | undefined = process.env.MOS_DB_STATEMENT_TIMEOUT_SEC
+): number {
+  if (raw === undefined || raw.trim() === '') return 30;
+  const parsed = Number(raw);
+  if (!Number.isFinite(parsed) || parsed < 0) return 30;
+  return Math.floor(parsed);
+}
+
+function applyInventoryStatementTimeout(pool: Pool): void {
+  const seconds = resolveInventoryStatementTimeoutSec();
+  if (seconds <= 0) return;
+  const corePool = (pool as unknown as { pool?: { on?: (event: string, cb: (conn: unknown) => void) => void } }).pool;
+  corePool?.on?.('connection', (conn) => {
+    (conn as { query?: (sql: string, cb: () => void) => void }).query?.(
+      `SET SESSION max_statement_time=${seconds}`,
+      () => undefined
+    );
+  });
+}
+
 export function getInventoryPool(): Pool {
   const url = resolveInventoryDatabaseUrl();
   if (inventoryPool && cachedPoolUrl === url) {
@@ -47,10 +71,15 @@ export function getInventoryPool(): Pool {
     uri: url,
     waitForConnections: true,
     connectionLimit: 10,
+    queueLimit: INVENTORY_POOL_QUEUE_LIMIT,
+    connectTimeout: INVENTORY_POOL_CONNECT_TIMEOUT_MS,
+    enableKeepAlive: true,
+    keepAliveInitialDelay: 10_000,
     timezone: '+07:00',
     dateStrings: true,
     multipleStatements: false,
   });
+  applyInventoryStatementTimeout(inventoryPool);
 
   return inventoryPool;
 }

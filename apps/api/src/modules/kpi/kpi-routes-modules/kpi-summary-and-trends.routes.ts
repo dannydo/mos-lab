@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { isAdminOrSuperAdminRole, type SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../middlewares/auth.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 import { calculateBookerSalaryStats } from '../services/salary-calculator.js';
 import {
   calculateConsultantSalaryStats,
@@ -30,143 +31,146 @@ export function registerKpiSummaryAndTrendsRoutes(fastify: FastifyInstance) {
     }
 
     const { startStr, endStr, start, end } = parseDateRange(startDate, endDate, 7);
-    const cacheKey = `kpi:summary:${user.role}:${targetStaffId ?? 'all'}:${role || 'all'}:${startStr}:${endStr}`;
-    const cachedSummary = fastify.cache?.get(cacheKey);
-    if (cachedSummary) return cachedSummary;
+    const cacheKey = `kpi:summary:${targetStaffId ?? 'all'}:${role || 'all'}:${startStr}:${endStr}`;
 
     try {
-      if (role === 'oc' || role === 'consultant') {
-        const salaries = await calculateConsultantSalaryStats(fastify, start, end, targetStaffId);
-        const salary = targetStaffId !== undefined ? salaries[targetStaffId] : null;
+      return await cachedOrCompute(
+        fastify,
+        cacheKey,
+        30_000,
+        async () => {
+          if (role === 'oc' || role === 'consultant') {
+            const salaries = await calculateConsultantSalaryStats(fastify, start, end, targetStaffId);
+            const salary = targetStaffId !== undefined ? salaries[targetStaffId] : null;
 
-        let totalCheckin = 0;
-        let totalEarnings = 0;
+            let totalCheckin = 0;
+            let totalEarnings = 0;
 
-        if (salary) {
-          totalCheckin = salary.checkins;
-          totalEarnings = salary.totalSalary;
-        } else {
+            if (salary) {
+              totalCheckin = salary.checkins;
+              totalEarnings = salary.totalSalary;
+            } else {
+              Object.values(salaries).forEach((s) => {
+                totalCheckin += s.checkins;
+                totalEarnings += s.totalSalary;
+              });
+            }
+
+            return {
+              startDate: startStr,
+              endDate: endStr,
+              totalPlanned: 0,
+              totalCalled: 0,
+              totalAnswered: 0,
+              totalHappy: 0,
+              totalBooked: 0,
+              totalCheckin,
+              totalEarnings,
+              salary,
+            };
+          }
+
+          const [salaries, { staffIds, legacyUserIds }] = await Promise.all([
+            calculateBookerSalaryStats(fastify, start, end, targetStaffId),
+            resolveTelesalesKpiScope(fastify, targetStaffId),
+          ]);
+          const salary = targetStaffId !== undefined ? salaries[targetStaffId] : null;
+          let totalCalled = 0;
+          let totalAnswered = 0;
+          let totalHappy = 0;
+
+          const [crmGroups, omicallGroups, totalBooked] = await Promise.all([
+            staffIds.length > 0
+              ? fastify.prisma.crm.crmCallLog.groupBy({
+                  by: ['callResult', 'outcome'],
+                  where: {
+                    staffId: { in: staffIds },
+                    createdAt: { gte: start, lte: end },
+                  },
+                  _count: { _all: true },
+                })
+              : Promise.resolve([]),
+            staffIds.length > 0
+              ? fastify.prisma.crm.crmOmicallLog.groupBy({
+                  by: ['status', 'happyCallStatus'],
+                  where: {
+                    staffId: { in: staffIds },
+                    createdAt: { gte: start, lte: end },
+                    direction: 'outbound',
+                  },
+                  _count: { _all: true },
+                })
+              : Promise.resolve([]),
+            legacyUserIds.length > 0
+              ? fastify.prisma.legacy.order.count({
+                  where: {
+                    created_staff_id: { in: legacyUserIds },
+                    date_created: { gte: start, lte: end },
+                    order_state: { not: 'Cancelled' },
+                  },
+                })
+              : Promise.resolve(0),
+          ]);
+
+          if (staffIds.length > 0) {
+            let crmCalled = 0;
+            let crmAnswered = 0;
+            let crmHappy = 0;
+            for (const g of crmGroups) {
+              const cnt = Number(g._count._all || 0);
+              crmCalled += cnt;
+              const res = String(g.callResult || '').toUpperCase();
+              if (res === 'ANSWERED' || res === 'ANSWER' || res === 'CONNECTED') {
+                crmAnswered += cnt;
+              }
+              const out = String(g.outcome || '').toUpperCase();
+              if (out === 'HAPPY' || out === 'HAPPY_CALL' || out === 'APPROVED') {
+                crmHappy += cnt;
+              }
+            }
+
+            let omiCalled = 0;
+            let omiAnswered = 0;
+            let omiHappy = 0;
+            for (const g of omicallGroups) {
+              const cnt = Number(g._count._all || 0);
+              omiCalled += cnt;
+              if (String(g.status || '').toUpperCase() === 'ANSWER') {
+                omiAnswered += cnt;
+              }
+              if (String(g.happyCallStatus || '').toUpperCase() === 'APPROVED') {
+                omiHappy += cnt;
+              }
+            }
+
+            totalCalled = Math.max(crmCalled, omiCalled);
+            totalAnswered = Math.max(crmAnswered, omiAnswered);
+            totalHappy = Math.max(crmHappy, omiHappy);
+          }
+
+          let totalCheckin = 0;
+          let totalEarnings = 0;
+
           Object.values(salaries).forEach((s) => {
-            totalCheckin += s.checkins;
+            totalCheckin += s.doneCount;
             totalEarnings += s.totalSalary;
           });
-        }
 
-        const ocSummary = {
-          startDate: startStr,
-          endDate: endStr,
-          totalPlanned: 0,
-          totalCalled: 0,
-          totalAnswered: 0,
-          totalBooked: 0,
-          totalCheckin,
-          totalEarnings,
-          salary,
-        };
-        fastify.cache?.set(cacheKey, ocSummary, 30_000);
-        return ocSummary;
-      }
-
-      const [salaries, { staffIds, legacyUserIds }] = await Promise.all([
-        calculateBookerSalaryStats(fastify, start, end, targetStaffId),
-        resolveTelesalesKpiScope(fastify, targetStaffId),
-      ]);
-      const salary = targetStaffId !== undefined ? salaries[targetStaffId] : null;
-      let totalCalled = 0;
-      let totalAnswered = 0;
-      let totalHappy = 0;
-
-      const [crmLogs, omicallLogs, totalBooked] = await Promise.all([
-        staffIds.length > 0
-          ? fastify.prisma.crm.crmCallLog.findMany({
-              where: {
-                staffId: { in: staffIds },
-                createdAt: { gte: start, lte: end },
-              },
-              select: {
-                callResult: true,
-                outcome: true,
-              },
-            })
-          : Promise.resolve([]),
-        staffIds.length > 0
-          ? fastify.prisma.crm.crmOmicallLog.findMany({
-              where: {
-                staffId: { in: staffIds },
-                createdAt: { gte: start, lte: end },
-                direction: 'outbound',
-              },
-              select: {
-                status: true,
-                happyCallStatus: true,
-              },
-            })
-          : Promise.resolve([]),
-        legacyUserIds.length > 0
-          ? fastify.prisma.legacy.order.count({
-              where: {
-                created_staff_id: { in: legacyUserIds },
-                date_created: { gte: start, lte: end },
-                order_state: { not: 'Cancelled' },
-              },
-            })
-          : Promise.resolve(0),
-      ]);
-
-      if (staffIds.length > 0) {
-        const crmCalled = crmLogs.length;
-        let crmAnswered = 0;
-        let crmHappy = 0;
-        crmLogs.forEach((c: SafeAny) => {
-          const res = String(c.callResult || '').toUpperCase();
-          if (res === 'ANSWERED' || res === 'ANSWER' || res === 'CONNECTED') {
-            crmAnswered++;
-          }
-          const out = String(c.outcome || '').toUpperCase();
-          if (out === 'HAPPY' || out === 'HAPPY_CALL' || out === 'APPROVED') {
-            crmHappy++;
-          }
-        });
-
-        const omiCalled = omicallLogs.length;
-        let omiAnswered = 0;
-        let omiHappy = 0;
-        omicallLogs.forEach((c: SafeAny) => {
-          if (String(c.status).toUpperCase() === 'ANSWER') {
-            omiAnswered++;
-          }
-          if (String(c.happyCallStatus).toUpperCase() === 'APPROVED') {
-            omiHappy++;
-          }
-        });
-
-        totalCalled = Math.max(crmCalled, omiCalled);
-        totalAnswered = Math.max(crmAnswered, omiAnswered);
-        totalHappy = Math.max(crmHappy, omiHappy);
-      }
-
-      let totalCheckin = 0;
-      let totalEarnings = 0;
-
-      Object.values(salaries).forEach((s) => {
-        totalCheckin += s.doneCount;
-        totalEarnings += s.totalSalary;
-      });
-
-      const summary = {
-        startDate: startStr,
-        endDate: endStr,
-        totalPlanned: totalBooked,
-        totalCalled,
-        totalAnswered,
-        totalHappy,
-        totalBooked,
-        totalCheckin,
-        totalEarnings: salary ? salary.totalSalary : totalEarnings,
-        salary,
-      };
-      fastify.cache?.set(cacheKey, summary, 30_000);
-      return summary;
+          return {
+            startDate: startStr,
+            endDate: endStr,
+            totalPlanned: totalBooked,
+            totalCalled,
+            totalAnswered,
+            totalHappy,
+            totalBooked,
+            totalCheckin,
+            totalEarnings: salary ? salary.totalSalary : totalEarnings,
+            salary,
+          };
+        },
+        { swrMs: 60_000 }
+      );
     } catch (err: SafeAny) {
       fastify.log.error(err as SafeAny, 'Summary KPI error');
       return reply.status(500).send({
@@ -212,86 +216,113 @@ export function registerKpiSummaryAndTrendsRoutes(fastify: FastifyInstance) {
         targetStaffId = user.id;
       }
 
-      const { start, end } = parseDateRange(startDate, endDate, 7);
+      const { startStr, endStr, start, end } = parseDateRange(startDate, endDate, 7);
+      const cacheKey = `kpi:trends:${targetStaffId ?? 'all'}:${role || 'all'}:${startStr}:${endStr}`;
 
       try {
-        const breakdown = {
-          BOOKED: 0,
-          CALL_BACK: 0,
-          NO_ANSWER: 0,
-          BUSY: 0,
-          WRONG_NUMBER: 0,
-          OTHERS: 0,
-        };
+        return await cachedOrCompute(
+          fastify,
+          cacheKey,
+          30_000,
+          async () => {
+            const breakdown = {
+              BOOKED: 0,
+              CALL_BACK: 0,
+              NO_ANSWER: 0,
+              BUSY: 0,
+              WRONG_NUMBER: 0,
+              OTHERS: 0,
+            };
 
-        const dailyTrendsMap = new Map<string, { date: string; planned: number; called: number }>();
-        const current = new Date(start);
-        while (current <= end) {
-          const dStr = toKpiDayKey(current);
-          dailyTrendsMap.set(dStr, { date: dStr, planned: 0, called: 0 });
-          current.setDate(current.getDate() + 1);
-        }
+            const dailyTrendsMap = new Map<string, { date: string; planned: number; called: number }>();
+            const current = new Date(start);
+            while (current <= end) {
+              const dStr = toKpiDayKey(current);
+              dailyTrendsMap.set(dStr, { date: dStr, planned: 0, called: 0 });
+              current.setDate(current.getDate() + 1);
+            }
 
-        // Client Consultants do not use the outbound-call / Booker pipeline.
-        if (role !== 'oc' && role !== 'consultant') {
-          const { staffIds, legacyUserIds } = await resolveTelesalesKpiScope(fastify, targetStaffId);
-          if (staffIds.length > 0) {
-            const [crmLogs, omicallLogs] = await Promise.all([
-              fastify.prisma.crm.crmCallLog.findMany({
-                where: { staffId: { in: staffIds }, createdAt: { gte: start, lte: end } },
-                select: { createdAt: true, callResult: true, outcome: true },
-              }),
-              fastify.prisma.crm.crmOmicallLog.findMany({
-                where: { staffId: { in: staffIds }, createdAt: { gte: start, lte: end }, direction: 'outbound' },
-                select: { createdAt: true },
-              }),
-            ]);
+            // Client Consultants do not use the outbound-call / Booker pipeline.
+            if (role !== 'oc' && role !== 'consultant') {
+              const { staffIds, legacyUserIds } = await resolveTelesalesKpiScope(fastify, targetStaffId);
+              const staffIdList = staffIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0);
+              const legacyIdList = legacyUserIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0);
 
-            const crmCalledByDay = new Map<string, number>();
-            const omicallCalledByDay = new Map<string, number>();
-            crmLogs.forEach((log) => {
-              const date = toKpiDayKey(log.createdAt);
-              crmCalledByDay.set(date, (crmCalledByDay.get(date) || 0) + 1);
-              if (log.callResult === 'NO_ANSWER') breakdown.NO_ANSWER++;
-              else if (log.callResult === 'BUSY') breakdown.BUSY++;
-              else if (log.callResult === 'WRONG_NUMBER') breakdown.WRONG_NUMBER++;
-              else if (log.outcome === 'BOOKED') breakdown.BOOKED++;
-              else if (log.outcome === 'CALL_BACK') breakdown.CALL_BACK++;
-              else breakdown.OTHERS++;
-            });
-            omicallLogs.forEach((log) => {
-              const date = toKpiDayKey(log.createdAt);
-              omicallCalledByDay.set(date, (omicallCalledByDay.get(date) || 0) + 1);
-            });
+              const [crmRows, omiRows, bookedRows] = await Promise.all([
+                staffIdList.length > 0
+                  ? fastify.prisma.crm.$queryRawUnsafe<
+                      Array<{ dayKey: string; callResult: string | null; outcome: string | null; cnt: bigint | number }>
+                    >(
+                      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS dayKey, call_result AS callResult, outcome, COUNT(*) AS cnt
+                       FROM crm_call_logs
+                       WHERE staff_id IN (${staffIdList.join(',')})
+                         AND created_at >= ? AND created_at <= ?
+                       GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d'), call_result, outcome`,
+                      start,
+                      end
+                    )
+                  : Promise.resolve([]),
+                staffIdList.length > 0
+                  ? fastify.prisma.crm.$queryRawUnsafe<Array<{ dayKey: string; cnt: bigint | number }>>(
+                      `SELECT DATE_FORMAT(created_at, '%Y-%m-%d') AS dayKey, COUNT(*) AS cnt
+                       FROM crm_omicall_logs
+                       WHERE staff_id IN (${staffIdList.join(',')})
+                         AND created_at >= ? AND created_at <= ?
+                         AND direction = 'outbound'
+                       GROUP BY DATE_FORMAT(created_at, '%Y-%m-%d')`,
+                      start,
+                      end
+                    )
+                  : Promise.resolve([]),
+                legacyIdList.length > 0
+                  ? fastify.prisma.legacy.$queryRawUnsafe<Array<{ dayKey: string; cnt: bigint | number }>>(
+                      `SELECT DATE_FORMAT(date_created, '%Y-%m-%d') AS dayKey, COUNT(*) AS cnt
+                       FROM \`order\`
+                       WHERE created_staff_id IN (${legacyIdList.join(',')})
+                         AND date_created >= ? AND date_created <= ?
+                         AND order_state != 'Cancelled'
+                       GROUP BY DATE_FORMAT(date_created, '%Y-%m-%d')`,
+                      start,
+                      end
+                    )
+                  : Promise.resolve([]),
+              ]);
 
-            dailyTrendsMap.forEach((trend, date) => {
-              trend.called = Math.max(crmCalledByDay.get(date) || 0, omicallCalledByDay.get(date) || 0);
-            });
-          }
+              if (staffIdList.length > 0) {
+                const crmCalledByDay = new Map<string, number>();
+                const omicallCalledByDay = new Map<string, number>();
+                for (const row of crmRows) {
+                  const cnt = Number(row.cnt || 0);
+                  crmCalledByDay.set(row.dayKey, (crmCalledByDay.get(row.dayKey) || 0) + cnt);
+                  if (row.callResult === 'NO_ANSWER') breakdown.NO_ANSWER += cnt;
+                  else if (row.callResult === 'BUSY') breakdown.BUSY += cnt;
+                  else if (row.callResult === 'WRONG_NUMBER') breakdown.WRONG_NUMBER += cnt;
+                  else if (row.outcome === 'BOOKED') breakdown.BOOKED += cnt;
+                  else if (row.outcome === 'CALL_BACK') breakdown.CALL_BACK += cnt;
+                  else breakdown.OTHERS += cnt;
+                }
+                for (const row of omiRows) {
+                  omicallCalledByDay.set(row.dayKey, Number(row.cnt || 0));
+                }
 
-          if (legacyUserIds.length > 0) {
-            const bookedOrders = await fastify.prisma.legacy.order.findMany({
-              where: {
-                created_staff_id: { in: legacyUserIds },
-                date_created: { gte: start, lte: end },
-                order_state: { not: 'Cancelled' },
-              },
-              select: { date_created: true },
-            });
-            bookedOrders.forEach((order) => {
-              const date = toKpiDayKey(order.date_created);
-              const trend = dailyTrendsMap.get(date);
-              if (trend) trend.planned += 1;
-            });
-          }
-        }
+                dailyTrendsMap.forEach((trend, date) => {
+                  trend.called = Math.max(crmCalledByDay.get(date) || 0, omicallCalledByDay.get(date) || 0);
+                });
+              }
 
-        const dailyTrends = Array.from(dailyTrendsMap.values());
+              for (const row of bookedRows) {
+                const trend = dailyTrendsMap.get(row.dayKey);
+                if (trend) trend.planned += Number(row.cnt || 0);
+              }
+            }
 
-        return {
-          breakdown,
-          dailyTrends,
-        };
+            return {
+              breakdown,
+              dailyTrends: Array.from(dailyTrendsMap.values()),
+            };
+          },
+          { swrMs: 60_000 }
+        );
       } catch (err: SafeAny) {
         fastify.log.error(err as SafeAny, 'KPI trends error');
         return reply.status(500).send({

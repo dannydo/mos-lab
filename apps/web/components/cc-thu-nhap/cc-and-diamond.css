@@ -1,0 +1,875 @@
+@media (max-width: 767px) {
+  .cv-tip-stat-grid .ant-card-body {
+    padding: 12px !important;
+  }
+
+  .cv-tip-stat-grid .ant-statistic-title {
+    font-size: 10px;
+    line-height: 1.3;
+  }
+
+  .cv-tip-stat-grid .ant-statistic-content {
+    font-size: 20px !important;
+    line-height: 1.2;
+  }
+
+  .cv-tip-stat-grid .ant-statistic-content-prefix {
+    margin-inline-end: 4px;
+  }
+
+  /* CV income is a quick paystub scan on a phone. Two compact figures per
+     row preserve the information hierarchy without making the user scroll
+     past five full-width cards. */
+  .cv-income-stat-grid .ant-card-body {
+    padding: 12px !important;
+  }
+
+  .cv-income-stat-grid .ant-statistic-title {
+    font-size: 10px;
+    line-height: 1.3;
+    min-height: 26px;
+  }
+
+  .cv-income-stat-grid .ant-statistic-content {
+    font-size: 19px !important;
+    line-height: 1.2;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cv-income-stat-grid .ant-statistic-content-prefix {
+    font-size: 15px;
+    margin-inline-end: 4px;
+  }
+}
+
+/* A rotated iPhone 12 has enough inline space for the compact tablet surface.
+   Keep the summary in one row and reserve phone-style stacking for portrait. */
+@media (min-width: 768px) and (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  .cv-income-tab {
+    gap: 12px !important;
+  }
+
+  .cv-income-stat-grid .ant-card-body {
+    padding: 10px !important;
+  }
+
+  .cv-income-stat-grid .ant-statistic-title {
+    font-size: 11px;
+    line-height: 1.25;
+    min-height: 28px;
+  }
+
+  .cv-income-stat-grid .ant-statistic-content {
+    font-size: 19px !important;
+    line-height: 1.2;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .cv-income-stat-grid .ant-statistic-content-prefix {
+    font-size: 15px;
+    margin-inline-end: 3px;
+  }
+}
+
+/* The speed matrix is a data-entry surface. On a phone, remove the two
+   inherited card gutters so the style/time controls and profile grid use the
+   available width without reducing tap targets. */
+@media (max-width: 767px) {
+  /* The tab shell already supplies the page gutter. Reclaim its inner padding
+     for this dense configuration surface instead of stacking three gutters. */
+  .dashboard-main-tabs-card .cv-speed-tab {
+    margin-inline: -8px;
+  }
+
+  .cv-speed-matrix-card > .ant-card-head {
+    min-height: 0;
+    padding-inline: 12px !important;
+  }
+
+  .cv-speed-matrix-card > .ant-card-head .ant-card-head-title {
+    padding-block: 12px !important;
+  }
+
+  .cv-speed-matrix-card > .ant-card-body {
+    padding: 8px !important;
+  }
+
+  .cv-speed-matrix-heading > span {
+    flex: 1 1 100%;
+    font-size: 14px;
+    min-width: 0;
+    white-space: normal;
+  }
+
+  .cv-speed-matrix-controls {
+    display: grid !important;
+    gap: 8px !important;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    width: 100%;
+  }
+
+  .cv-speed-matrix-controls > .ant-space-item {
+    min-width: 0;
+    width: 100%;
+  }
+
+  .cv-speed-matrix-controls .ant-input-affix-wrapper,
+  .cv-speed-matrix-controls .ant-select,
+  .cv-speed-matrix-controls .ant-btn {
+    min-width: 0 !important;
+    width: 100% !important;
+  }
+
+  .cv-speed-matrix-mobile-hint {
+    color: var(--ant-color-text-secondary);
+    font-size: 11px;
+    line-height: 1.4;
+    padding: 0 0 8px;
+  }
+
+  .cv-speed-matrix-mobile-list {
+    gap: 8px;
+  }
+
+  .cv-speed-matrix-mobile-list .responsive-mobile-record-card {
+    border-radius: 10px;
+    padding: 10px;
+  }
+}
+
+.cc-in-out-cell {
+  /* Keep hand-off staff readable while preserving table density. */
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+
+.cc-in-out-row {
+  align-items: center;
+  display: flex;
+  gap: 6px;
+  line-height: 20px;
+  min-width: 0;
+  white-space: nowrap;
+}
+
+.cc-in-out-row-out {
+  margin-top: -5px;
+}
+
+.cc-in-out-avatar-out {
+  box-shadow: 0 0 0 2px var(--ant-color-bg-container);
+  z-index: 1;
+}
+
+.tip-detail-toolbar {
+  align-items: center;
+  border-bottom: 1px solid var(--ant-color-border-secondary);
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-width: 0;
+  padding: 10px 12px;
+}
+
+.tip-detail-toolbar-actions {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.tip-detail-filter {
+  height: var(--mos-control-height);
+  min-height: var(--mos-control-height);
+}
+
+.tip-detail-search {
+  width: 220px;
+}
+
+.tip-detail-toolbar .ant-input-affix-wrapper,
+.tip-detail-toolbar .ant-btn {
+  height: var(--mos-control-height);
+  min-height: var(--mos-control-height);
+}
+
+.tip-detail-toolbar-icon {
+  align-items: center;
+  display: inline-flex;
+  height: var(--mos-control-height);
+  justify-content: center;
+  min-width: var(--mos-control-height);
+  padding: 0 !important;
+  width: var(--mos-control-height);
+}
+
+.tip-detail-toolbar .ant-btn.tip-detail-toolbar-icon {
+  min-width: var(--mos-control-height);
+  width: var(--mos-control-height);
+}
+
+.tip-detail-count {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+/* Daily Calls is rendered in both the Calls page and its global drawer. Keep
+   the filter controls on the same density contract as every other toolbar:
+   desktop follows the user's profile, while phone targets remain 44 px. */
+.daily-calls-toolbar .ant-btn,
+.daily-calls-toolbar .ant-picker,
+.daily-calls-toolbar .ant-radio-button-wrapper,
+.daily-calls-toolbar .ant-select-selector {
+  height: var(--mos-control-height) !important;
+  min-height: var(--mos-control-height);
+}
+
+.daily-calls-toolbar .ant-space-compact > .ant-btn,
+.daily-calls-toolbar-actions .ant-btn {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  min-width: var(--mos-control-height);
+  padding-inline: 0;
+  width: var(--mos-control-height);
+}
+
+.daily-calls-toolbar .ant-btn-icon,
+.daily-calls-toolbar .ant-picker-suffix {
+  align-items: center;
+  display: inline-flex;
+  justify-content: center;
+  line-height: 1;
+}
+
+.daily-calls-toolbar .ant-radio-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+}
+
+.daily-calls-toolbar .ant-radio-button-wrapper,
+.daily-calls-toolbar .ant-select-selector {
+  align-items: center;
+  display: inline-flex;
+}
+
+.daily-calls-toolbar .ant-select-single .ant-select-selector .ant-select-selection-item,
+.daily-calls-toolbar .ant-select-single .ant-select-selector .ant-select-selection-placeholder {
+  line-height: calc(var(--mos-control-height) - 2px) !important;
+}
+
+@media (max-width: 767px) {
+  .tip-detail-toolbar {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .tip-detail-toolbar-actions {
+    width: 100%;
+  }
+
+  .daily-calls-toolbar-controls {
+    column-gap: 8px !important;
+    row-gap: 8px !important;
+  }
+
+  .tip-detail-search {
+    flex: 1 1 auto;
+    width: auto;
+  }
+}
+
+.diamond-program-panel {
+  /* Compact programme context, separated from the data-table controls. */
+  border-bottom: 1px solid var(--mos-surface-border);
+  padding: 8px 12px;
+}
+
+.diamond-program-heading {
+  align-items: center;
+  display: flex;
+  gap: 12px;
+  justify-content: space-between;
+  min-width: 0;
+}
+
+.diamond-program-icon {
+  align-items: center;
+  background: color-mix(in srgb, var(--ant-color-warning) 14%, transparent);
+  border: 1px solid color-mix(in srgb, var(--ant-color-warning) 32%, transparent);
+  border-radius: 8px;
+  color: var(--ant-color-warning);
+  display: inline-flex;
+  flex: 0 0 auto;
+  font-size: 15px;
+  height: 32px;
+  justify-content: center;
+  width: 32px;
+}
+
+.diamond-program-threshold {
+  font-size: 11px;
+  font-weight: 600;
+  line-height: 20px;
+}
+
+.diamond-program-description {
+  color: var(--ant-color-text-secondary);
+  font-size: 12px;
+  line-height: 18px;
+  margin: 2px 0 0;
+}
+
+.diamond-tier-grid {
+  display: grid;
+  flex: 0 1 564px;
+  gap: 6px;
+  grid-template-columns: repeat(6, minmax(68px, 1fr));
+  min-width: 0;
+}
+
+.diamond-tier {
+  background: var(--ant-color-fill-quaternary);
+  border: 1px solid var(--ant-color-border-secondary);
+  border-radius: 8px;
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  padding: 5px 7px;
+  text-align: center;
+  white-space: nowrap;
+}
+
+.diamond-tier > span {
+  color: var(--ant-color-text-secondary);
+  font-size: 10px;
+  line-height: 14px;
+}
+
+.diamond-tier > strong {
+  color: var(--ant-color-info);
+  font-size: 11px;
+  line-height: 16px;
+}
+
+.diamond-tier-featured {
+  background: color-mix(in srgb, var(--ant-color-info) 12%, transparent);
+  border-color: color-mix(in srgb, var(--ant-color-info) 45%, transparent);
+}
+
+.diamond-tier-featured > strong {
+  color: var(--ant-color-info);
+}
+
+.diamond-table-toolbar {
+  align-items: center;
+  border-top: 1px solid var(--mos-surface-border);
+  display: flex;
+  gap: 8px;
+  justify-content: flex-end;
+  margin-top: 8px;
+  padding-top: 8px;
+}
+
+.diamond-table-toolbar .diamond-table-search {
+  flex: 0 1 240px;
+  max-width: calc(100% - var(--mos-control-height) - 8px);
+  width: 240px !important;
+}
+
+.diamond-table-toolbar .ant-input-affix-wrapper,
+.diamond-table-toolbar .ant-btn {
+  height: var(--mos-control-height);
+  min-height: var(--mos-control-height);
+}
+
+@media (max-width: 1023px) {
+  .diamond-program-heading {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  .diamond-tier-grid {
+    flex-basis: auto;
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px) {
+  .diamond-tier-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  .diamond-table-toolbar {
+    justify-content: stretch;
+  }
+
+  .diamond-table-toolbar .diamond-table-search {
+    flex: 1 1 auto;
+    max-width: none;
+    width: auto !important;
+  }
+}
+
+/* Daily Bonus revenue KPIs are an admin/management signal. On phones, CCs
+   need their ranking and daily bonus details first, so this secondary strip
+   is deliberately withheld rather than compressed into a noisy grid. */
+.cc-daily-bonus-stat-grid {
+  display: grid;
+  gap: 8px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.cc-daily-bonus-stat-grid > .ant-card {
+  min-width: 0;
+}
+
+/* CC Tip's top figures are financial context for management. Keep the two
+   money metrics in one desktop/tablet row and let mobile focus on people. */
+.cc-tip-summary-row {
+  width: 100%;
+}
+
+/* Kim Cương's programme context is useful before the staff list on larger
+   screens, but redundant for a CC on a phone. */
+.cc-diamond-summary-row {
+  width: 100%;
+}
+
+.cc-income-summary-row {
+  width: 100%;
+}
+
+/* CC reporting toolbar keeps VAT context distinct from time navigation. */
+.cc-page-toolbar .responsive-toolbar-actions > .ant-space {
+  align-items: center;
+  gap: 10px !important;
+}
+
+.cc-toolbar-filter-cluster {
+  align-items: center;
+  background: var(--mos-surface-muted);
+  border: 0;
+  border-radius: var(--mos-control-radius);
+  box-shadow:
+    inset 0 0 0 1px var(--mos-surface-border),
+    inset 0 1px 0 var(--mos-surface-raised);
+  box-sizing: border-box;
+  display: inline-flex;
+  gap: 6px;
+  height: var(--mos-control-height);
+  min-height: var(--mos-control-height);
+  padding: 0 5px;
+}
+
+.cc-toolbar-vat-toggle {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  gap: 6px;
+  height: var(--mos-control-height);
+  min-height: var(--mos-control-height);
+  padding: 0 1px 0 3px;
+}
+
+@media (max-width: 1040px) and (min-width: 768px) {
+  .cc-page-toolbar .responsive-toolbar-layout {
+    align-items: stretch;
+    flex-direction: column;
+  }
+
+  .cc-page-toolbar .responsive-toolbar-actions > .ant-space {
+    justify-content: space-between;
+    width: 100%;
+  }
+}
+
+@media (max-width: 767px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  /* Icon buttons use a 44px target with a 20px Lucide glyph. Picker labels
+     deliberately retain their 16px embedded icon so text remains primary. */
+  .report-period-navigator {
+    --report-period-disclosure-icon-size: var(--mos-disclosure-icon-size);
+    --report-period-icon-size: var(--mos-action-icon-size);
+  }
+
+  /* The mode selector already communicates date context. On a phone, remove
+     the redundant calendar glyph so the compact date remains fully readable. */
+  .report-period-navigator-picker-icon {
+    display: none;
+  }
+
+  .report-period-navigator-label {
+    gap: 4px;
+  }
+
+  .report-period-navigator-control .report-period-navigator-mobile-mode {
+    order: 1;
+  }
+
+  .report-period-navigator-control .report-period-navigator-date {
+    flex: 1 1 100%;
+    order: 2;
+  }
+
+  .cc-toolbar-filter-cluster {
+    align-items: stretch;
+    background: transparent;
+    border: 0;
+    box-shadow: none;
+    display: grid;
+    gap: 10px;
+    height: auto;
+    padding: 0;
+  }
+
+  .cc-toolbar-vat-toggle {
+    border: 1px solid var(--mos-surface-border);
+    border-radius: var(--mos-control-radius);
+    min-height: 44px;
+    padding-inline: 12px;
+  }
+
+  .cc-page .dashboard-main-tabs-card .ant-tabs-tab,
+  .cc-page .dashboard-main-tabs-card .ant-tabs-tab .ant-tabs-tab-btn {
+    align-items: center;
+    box-sizing: border-box;
+    display: inline-flex;
+    height: var(--mos-control-height) !important;
+    min-height: var(--mos-control-height);
+  }
+
+  .cc-tip-summary-row {
+    display: none !important;
+  }
+
+  .cc-diamond-summary-row {
+    display: none !important;
+  }
+
+  .cc-income-summary-row {
+    display: none !important;
+  }
+
+  /* This programme card is intentionally always open on phones: the rates
+     must be visible before a CC inspects their position in the list. */
+  .diamond-program-panel-expanded {
+    max-height: none !important;
+    overflow: visible !important;
+  }
+}
+
+@media (max-width: 767px) {
+  .cc-daily-bonus-stat-grid {
+    display: none !important;
+  }
+
+  .cc-daily-bonus-stat-grid > .ant-card .ant-card-body {
+    padding: 12px;
+  }
+
+  .cc-daily-bonus-stat-grid .ant-statistic-title {
+    font-size: 11px;
+    line-height: 1.3;
+    min-height: 29px;
+  }
+
+  .cc-daily-bonus-stat-grid .ant-statistic-content {
+    font-size: 20px;
+    line-height: 1.2;
+  }
+
+  .cc-daily-bonus-stat-grid .ant-statistic-content-prefix {
+    font-size: 16px;
+    margin-inline-end: 4px;
+  }
+
+  .cc-daily-bonus-stat-grid .text-xs {
+    font-size: 10px;
+    line-height: 1.35;
+  }
+}
+
+@media (min-width: 640px) {
+  .cc-daily-bonus-stat-grid {
+    gap: 12px;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cc-daily-bonus-stat-grid {
+    grid-template-columns: repeat(5, minmax(0, 1fr));
+  }
+}
+
+/* CC Xoay is a monitoring surface: on phones and short landscape tablets,
+   remove compounded container gutters while preserving its readable rows. */
+@media (max-width: 767px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  .cc-page {
+    margin: -4px;
+    --mos-section-gap: 8px;
+    --mos-surface-padding: 10px;
+    --mos-toolbar-padding: 10px;
+  }
+
+  .cc-xoay-tab-stack {
+    gap: 8px !important;
+  }
+
+  .cc-xoay-leaderboard-card .ant-card-head {
+    min-height: 44px !important;
+    padding-inline: 10px !important;
+  }
+
+  .cc-xoay-leaderboard-card .ant-card-head-title {
+    padding-block: 10px !important;
+  }
+
+  .cc-xoay-mobile-list-shell {
+    padding: 6px !important;
+  }
+
+  .cc-xoay-mobile-record-list {
+    gap: 6px;
+  }
+
+  .cc-xoay-mobile-record-list .responsive-mobile-record-card {
+    padding: 8px;
+    border-radius: 8px;
+  }
+}
+
+/* The CC work-log report is a data inspection overlay. Its header, summary,
+   scroll region and close action remain stable while the date rows change. */
+.cc-worklog-modal .ant-modal-content {
+  display: flex;
+  flex-direction: column;
+  height: min(760px, calc(100dvh - 60px));
+  max-height: calc(100dvh - 32px);
+  overflow: hidden;
+}
+
+.cc-worklog-modal .ant-modal-header {
+  flex: 0 0 auto;
+  margin-bottom: 0;
+}
+
+.cc-worklog-modal .ant-modal-body {
+  display: flex;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: hidden;
+  padding: 12px var(--mos-surface-padding) 0;
+}
+
+.cc-worklog-modal-title {
+  align-items: center;
+  display: grid;
+  gap: 10px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  min-width: 0;
+}
+
+.cc-worklog-modal-title-main,
+.cc-worklog-modal-size-controls {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  min-width: 0;
+}
+
+.cc-worklog-modal-title-main > .anticon {
+  flex: 0 0 auto;
+}
+
+.cc-worklog-modal-title-text {
+  color: var(--ant-color-text);
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 1.35;
+  min-width: 0;
+}
+
+.cc-worklog-modal-title-main > .ant-tag {
+  flex: 0 0 auto;
+  margin-inline-end: 0;
+}
+
+.cc-worklog-modal-size-controls {
+  flex-wrap: nowrap;
+}
+
+.cc-worklog-modal-content {
+  display: flex;
+  flex: 1 1 auto;
+  flex-direction: column;
+  gap: 12px;
+  min-height: 0;
+  min-width: 0;
+  position: relative;
+}
+
+.cc-worklog-modal-summary {
+  flex: 0 0 auto;
+  margin: 0 !important;
+}
+
+.cc-worklog-modal-summary .ant-card {
+  height: 100%;
+}
+
+.cc-worklog-modal-summary .ant-card-body {
+  padding: 12px;
+}
+
+.cc-worklog-modal-table {
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+
+.cc-worklog-modal-table > .responsive-data-region {
+  min-height: 100%;
+}
+
+.cc-worklog-modal-footer {
+  align-items: center;
+  flex: 0 0 auto;
+  justify-content: space-between;
+  margin-bottom: 0;
+  position: static;
+}
+
+.cc-worklog-modal-resize-handle {
+  align-items: center;
+  bottom: 0;
+  cursor: col-resize;
+  display: flex;
+  justify-content: center;
+  position: absolute;
+  right: calc(var(--mos-surface-padding) * -1);
+  top: 0;
+  transition: background var(--mos-motion-duration) ease;
+  width: 10px;
+  z-index: 2;
+}
+
+.cc-worklog-modal-resize-handle:hover,
+.cc-worklog-modal-resize-handle.is-resizing {
+  background: color-mix(in srgb, var(--ant-color-primary) 16%, transparent);
+}
+
+.cc-worklog-modal-resize-handle > div {
+  background: var(--ant-color-border-secondary);
+  border-radius: 999px;
+  height: 32px;
+  width: 3px;
+}
+
+@media (max-width: 767px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
+  .cc-worklog-modal .ant-modal-header {
+    padding: 14px 48px 10px var(--mos-page-gutter) !important;
+  }
+
+  .cc-worklog-modal .ant-modal-title {
+    min-width: 0;
+  }
+
+  .cc-worklog-modal .ant-modal-body {
+    padding: 10px var(--mos-page-gutter) 0 !important;
+  }
+
+  .cc-worklog-modal-title {
+    display: block;
+  }
+
+  .cc-worklog-modal-title-main {
+    align-items: flex-start;
+    gap: 6px;
+  }
+
+  .cc-worklog-modal-title-text {
+    font-size: 15px;
+  }
+
+  .cc-worklog-modal-size-controls,
+  .cc-worklog-modal-resize-handle,
+  .cc-worklog-modal-resize-hint {
+    display: none;
+  }
+
+  .cc-worklog-modal-content {
+    gap: 10px;
+  }
+
+  .cc-worklog-modal-summary .ant-card-body {
+    padding: 10px;
+  }
+
+  .cc-worklog-modal-summary .ant-statistic-title {
+    font-size: 11px;
+    line-height: 1.3;
+    min-height: 29px;
+  }
+
+  .cc-worklog-modal-summary .ant-statistic-content {
+    font-size: 16px;
+    line-height: 1.25;
+  }
+
+  .cc-worklog-modal-summary .ant-statistic-content-prefix,
+  .cc-worklog-modal-summary .ant-statistic-content-suffix {
+    font-size: 12px;
+  }
+
+  .cc-worklog-mobile-card {
+    display: grid;
+    gap: 8px;
+  }
+
+  .cc-worklog-mobile-card-head,
+  .cc-worklog-mobile-card-meta {
+    align-items: center;
+    display: flex;
+    gap: 8px;
+    justify-content: space-between;
+  }
+
+  .cc-worklog-mobile-card-times {
+    display: grid;
+    gap: 8px;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .cc-worklog-mobile-card-times .ant-tag {
+    align-items: center;
+    display: inline-flex;
+    justify-content: center;
+    min-height: 28px;
+    white-space: nowrap;
+  }
+
+  .cc-worklog-mobile-card-meta {
+    color: var(--ant-color-text-secondary);
+    font-size: 12px;
+  }
+
+  .cc-worklog-modal-footer {
+    margin-inline: calc(var(--mos-page-gutter) * -1);
+    padding: 10px var(--mos-page-gutter) calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .cc-worklog-modal-footer .ant-btn {
+    min-height: var(--mos-control-height);
+    width: 100%;
+  }
+}
