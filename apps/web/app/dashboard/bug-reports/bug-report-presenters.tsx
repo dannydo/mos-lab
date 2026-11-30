@@ -265,7 +265,7 @@ function reporterActorLabel(reporterName?: string | null): string {
   return shortBugReportReporterName(reporterName) || NEXT_ACTOR_LABELS.REPORTER;
 }
 
-export function BugStatusTag({
+export function getBugStatusBadgeMeta({
   status,
   reporterName,
   agentProgress,
@@ -275,7 +275,7 @@ export function BugStatusTag({
   reporterName?: string | null;
   agentProgress?: BugReportAgentProgressStage;
   triageNote?: string | null;
-}) {
+}): { status: Parameters<typeof StatusTag>[0]['status']; label: string } {
   const deferred = isDeferredBugReport({ status, triageNote });
   const label = deferred
     ? 'Tạm hoãn'
@@ -305,7 +305,17 @@ export function BugStatusTag({
           : agentProgress === 'IMPLEMENTING' || agentProgress === 'VERIFYING' || agentProgress === 'QUEUED_FOR_FIX'
             ? 'processing'
             : STATUS_TONES[status];
-  return <StatusTag status={tone} label={label} />;
+  return { status: tone, label };
+}
+
+export function BugStatusTag(props: {
+  status: BugReportStatus;
+  reporterName?: string | null;
+  agentProgress?: BugReportAgentProgressStage;
+  triageNote?: string | null;
+}) {
+  const meta = getBugStatusBadgeMeta(props);
+  return <StatusTag status={meta.status} label={meta.label} />;
 }
 
 export function RequestTypeTag({ requestType }: { requestType: BugReportRequestType }) {
@@ -325,6 +335,19 @@ export function PriorityTag({ priority }: { priority: BugPriority | null }) {
   );
 }
 
+export function getClarificationBadgeMeta({
+  status,
+  reporterName,
+}: {
+  status: BugReportClarificationStatus;
+  reporterName?: string | null;
+}): { status: Parameters<typeof StatusTag>[0]['status']; label: string } {
+  return {
+    status: CLARIFICATION_TONES[status],
+    label: status === 'WAITING_REPORTER' ? reporterWaitingLabel(reporterName) : CLARIFICATION_LABELS[status],
+  };
+}
+
 export function ClarificationTag({
   status,
   showReady = false,
@@ -335,21 +358,17 @@ export function ClarificationTag({
   reporterName?: string | null;
 }) {
   if (status === 'READY' && !showReady) return null;
-  return (
-    <StatusTag
-      status={CLARIFICATION_TONES[status]}
-      label={status === 'WAITING_REPORTER' ? reporterWaitingLabel(reporterName) : CLARIFICATION_LABELS[status]}
-    />
-  );
+  const meta = getClarificationBadgeMeta({ status, reporterName });
+  return <StatusTag status={meta.status} label={meta.label} />;
 }
 
-export function AgentProgressTag({
+export function getAgentProgressBadgeMeta({
   progress,
   reporterName,
 }: {
   progress: BugReportAgentProgress;
   reporterName?: string | null;
-}) {
+}): { status: Parameters<typeof StatusTag>[0]['status']; label: string } {
   const reporterLabel = reporterActorLabel(reporterName);
   const label =
     progress.stage === 'WAITING_REPORTER'
@@ -359,7 +378,18 @@ export function AgentProgressTag({
         : progress.stage === 'REOPENED_BY_REPORTER'
           ? `Agent tái phân tích yêu cầu từ ${reporterLabel}`
           : AGENT_PROGRESS_LABELS[progress.stage];
-  return <StatusTag status={AGENT_PROGRESS_TONES[progress.stage]} label={label} />;
+  return { status: AGENT_PROGRESS_TONES[progress.stage], label };
+}
+
+export function AgentProgressTag({
+  progress,
+  reporterName,
+}: {
+  progress: BugReportAgentProgress;
+  reporterName?: string | null;
+}) {
+  const meta = getAgentProgressBadgeMeta({ progress, reporterName });
+  return <StatusTag status={meta.status} label={meta.label} />;
 }
 
 export const NEXT_ACTOR_LABELS: Record<BugReportNextActor, string> = {

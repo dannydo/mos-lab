@@ -5214,29 +5214,55 @@ body {
     grid-template-columns: repeat(2, minmax(0, 1fr));
     gap: 8px;
   }
+}
 
-  .bug-report-detail-drawer .ant-drawer-header {
-    display: block !important;
-  }
+/* mOS Inbox detail drawer pairs long ticket titles with a multi-action workflow
+   toolbar. Keep title + [✕] on row 1 and give actions a full-width row 2 across
+   every viewport so narrow flex shrinking never crushes the title vertically. */
+.ant-drawer .bug-report-detail-drawer .ant-drawer-header {
+  display: grid !important;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: start !important;
+  column-gap: 12px;
+  row-gap: 12px;
+}
 
-  .bug-report-detail-drawer .ant-drawer-header-title {
-    display: flex;
-    min-width: 0;
-    width: 100%;
-  }
+.ant-drawer .bug-report-detail-drawer .ant-drawer-header-title {
+  grid-column: 1;
+  grid-row: 1;
+  display: flex !important;
+  align-items: center !important;
+  min-height: 36px;
+  min-width: 0 !important;
+  width: 100%;
+}
 
-  .bug-report-detail-drawer .ant-drawer-title {
-    display: -webkit-box;
-    min-width: 0;
-    overflow: hidden;
-    -webkit-box-orient: vertical;
-    -webkit-line-clamp: 2;
-  }
+.ant-drawer .bug-report-detail-drawer .ant-drawer-title {
+  display: -webkit-box;
+  min-width: 0;
+  width: 100%;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+  line-height: 1.45;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  line-clamp: 2;
+}
 
-  .bug-report-detail-drawer .ant-drawer-extra {
-    margin: 10px 0 0 !important;
-    width: 100%;
-  }
+.ant-drawer .bug-report-detail-drawer .ant-drawer-close.ant-drawer-close-end {
+  grid-column: 2;
+  grid-row: 1;
+  align-self: start;
+  margin-inline-start: 0 !important;
+  margin-inline-end: 0 !important;
+}
+
+.ant-drawer .bug-report-detail-drawer .ant-drawer-extra {
+  grid-column: 1 / -1;
+  grid-row: 2;
+  min-width: 0;
+  width: 100%;
+  margin: 0 !important;
 }
 
 .responsive-stat-card .responsive-stat-value {
@@ -8288,6 +8314,7 @@ button:not(:disabled):not(.ant-btn-loading):active,
 .ant-drawer .ant-drawer-title {
   order: 1 !important;
   flex: 1 1 auto !important;
+  min-width: 0 !important;
   margin: 0 !important;
 }
 

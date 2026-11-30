@@ -609,4 +609,34 @@ describe('BugReportDetailDrawer behavior', () => {
       })
     );
   });
+
+  it('deduplicates overlapping status and agent-progress badges and groups header actions into a toolbar', async () => {
+    const detail = makeDetail({
+      requestType: 'FEATURE',
+      status: 'IN_PROGRESS',
+      priority: 'P1',
+      agentProgress: { stage: 'AWAITING_DANNY_COMMIT_REVIEW', note: null, updatedAt: capturedAt },
+      implementation: makeImplementation({
+        status: 'AWAITING_COMMIT_REVIEW',
+        reviewCandidate: {
+          jobId: 'ae32a70f-8490-4247-aa4f-2f0e45bcdc40',
+          sourceVersion: 'v1:source',
+          planVersion: 'v1:plan',
+        },
+      }),
+    });
+    render(<BugReportDetailDrawer {...propsFor(detail)} />);
+
+    const badges = await screen.findAllByText('Chờ Danny duyệt commit');
+    expect(badges).toHaveLength(1);
+
+    const toolbar = screen.getByRole('toolbar', { name: 'Thao tác ticket' });
+    expect(toolbar).toBeInTheDocument();
+    expect(screen.getByRole('group', { name: 'Hành động quy trình' })).toContainElement(
+      screen.getByRole('button', { name: 'Duyệt commit' })
+    );
+    expect(screen.getByRole('group', { name: 'Tác vụ bổ sung' })).toContainElement(
+      screen.getByRole('button', { name: 'Chia sẻ vào mOS Chat' })
+    );
+  });
 });

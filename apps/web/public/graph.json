@@ -55008,8 +55008,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5347,
-        "lineCount": 155,
+        "sizeBytes": 5380,
+        "lineCount": 163,
         "ext": ".ts"
       }
     },
@@ -63991,8 +63991,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15025,
-        "lineCount": 429,
+        "sizeBytes": 16047,
+        "lineCount": 459,
         "ext": ".tsx"
       }
     },
@@ -64017,8 +64017,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27902,
-        "lineCount": 613,
+        "sizeBytes": 29136,
+        "lineCount": 643,
         "ext": ".tsx"
       }
     },
@@ -64030,8 +64030,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20985,
-        "lineCount": 492,
+        "sizeBytes": 22180,
+        "lineCount": 525,
         "ext": ".tsx"
       }
     },
@@ -64043,8 +64043,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16790,
-        "lineCount": 382,
+        "sizeBytes": 19651,
+        "lineCount": 441,
         "ext": ".tsx"
       }
     },
