@@ -45,7 +45,7 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
   const [records, setRecords] = useState<CvTipRecord[]>([]);
 
   useEffect(() => {
-    if (!open || !entry?.displayName) return;
+    if (!open || (!entry?.technicianId && !entry?.displayName)) return;
     let cancelled = false;
     setStatusFilter('ALL');
     setLoading(true);
@@ -58,10 +58,10 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
         dateFrom,
         dateTo,
         storeId: selectedStore,
-        consultantId: entry.displayName,
+        consultantId: entry.technicianId ? String(entry.technicianId) : entry.displayName,
         tipFilter: 'ALL',
         page: 1,
-        limit: 100,
+        limit: 500,
         includeSummary: false,
       })
       .then((res) => {
@@ -83,11 +83,10 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
     return () => {
       cancelled = true;
     };
-  }, [open, entry?.displayName, dateRange, selectedStore]);
+  }, [open, entry?.technicianId, entry?.displayName, dateRange, selectedStore]);
 
   const visibleRecords = useMemo(() => {
-    const filtered = statusFilter === 'ALL' ? records : records.filter((r) => r.tipStatus === statusFilter);
-    return filtered.slice(0, 60);
+    return statusFilter === 'ALL' ? records : records.filter((r) => r.tipStatus === statusFilter);
   }, [records, statusFilter]);
 
   const tipRate = entry?.tipRatePercent || 0;

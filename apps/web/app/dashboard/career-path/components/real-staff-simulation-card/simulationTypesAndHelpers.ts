@@ -317,8 +317,7 @@ export function computeQuestMetricsSummary(params: {
   const minHiPct = Number((minHappinessIndex * 100).toFixed(1));
   const hiPercent = happinessIndex !== null ? Number((happinessIndex * 100).toFixed(1)) : null;
   const isHiPassed = hiPercent !== null && hiPercent >= minHiPct;
-  const hiGapPercent =
-    hiPercent !== null && !isHiPassed ? Number(Math.max(0.1, minHiPct - hiPercent).toFixed(1)) : null;
+  const hiGapPercent = hiPercent !== null && !isHiPassed ? Number((minHiPct - hiPercent).toFixed(1)) : null;
   const hiProgressPercent =
     happinessIndex !== null && minHappinessIndex > 0
       ? Math.min(100, Math.round((happinessIndex / minHappinessIndex) * 100))
@@ -330,13 +329,8 @@ export function computeQuestMetricsSummary(params: {
   const bananaProgressPercent = Math.min(100, Math.round((bananaCount / minBananaCount) * 100));
 
   // Gamified Quest XP Progress (Tổng 6 ải hoàn thành thực tế)
-  const passedQuestsCount =
-    Number(isOrdersPassed) +
-    Number(isFixPassed) +
-    Number(isTipPassed) +
-    Number(isQaPassed) +
-    Number(isHiPassed) +
-    Number(isBananaPassed);
+  const questFlags = [isOrdersPassed, isFixPassed, isTipPassed, isQaPassed, isHiPassed, isBananaPassed];
+  const passedQuestsCount = questFlags.filter(Boolean).length;
   const xpPercent = Math.round((passedQuestsCount / 6) * 100);
   const isMasterTech = isOrdersPassed && isFixPassed && isTipPassed && isQaPassed && !status.qualifiedQuests.allPassed;
 

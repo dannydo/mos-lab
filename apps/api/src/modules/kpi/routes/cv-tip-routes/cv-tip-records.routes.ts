@@ -78,7 +78,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           whereConditions.push('os.assigned_staff_id = ?');
           whereQueryParams.push(numId);
         } else {
-          whereConditions.push('tech_p.full_name LIKE ?');
+          whereConditions.push(`os.assigned_staff_id IN (${activeCvStr}) AND tech_p.full_name LIKE ?`);
           whereQueryParams.push(`%${consultantId}%`);
         }
       } else {
@@ -143,27 +143,30 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
         ${filteredOrdersCte}
         SELECT 
           o.id as orderId,
-          os.id as serviceId,
+          MIN(os.id) as serviceId,
           DATE_FORMAT(fo.checkinTime, '%Y-%m-%d %H:%i:%s') as checkinTime,
-          o.user_id as clientId,
-          COALESCE(client_p.full_name, '') as clientName,
-          COALESCE(csl.client_store_name, '') as store,
-          COALESCE(sl.service_name, s.service_key) as serviceName,
-          COALESCE(tech_p.full_name, '') as techName,
-          COALESCE(tech_p.avatar, '') as avatar,
-          COALESCE(st.customer_tip_100, 0) as totalCustomerTip,
-          COALESCE(st.tip_amount, 0) as cvTipAmount,
-          COALESCE(st.tip_percentage, 70) as cvTipPercentage
+          MAX(o.user_id) as clientId,
+          COALESCE(MAX(client_p.full_name), '') as clientName,
+          COALESCE(MAX(csl.client_store_name), '') as store,
+          COALESCE(
+            GROUP_CONCAT(DISTINCT COALESCE(sl.service_name, s.service_key) ORDER BY os.id ASC SEPARATOR ' + '),
+            ''
+          ) as serviceName,
+          COALESCE(MAX(tech_p.full_name), '') as techName,
+          COALESCE(MAX(tech_p.avatar), '') as avatar,
+          COALESCE(MAX(st.customer_tip_100), 0) as totalCustomerTip,
+          COALESCE(MAX(st.tip_amount), 0) as cvTipAmount,
+          COALESCE(MAX(st.tip_percentage), 70) as cvTipPercentage
         ${recordsFromSql}
         ${filteredWhereClause}
-        GROUP BY os.id, fo.checkinTime
-        ORDER BY fo.checkinTime DESC, os.id DESC
+        GROUP BY o.id, os.assigned_staff_id, fo.checkinTime
+        ORDER BY fo.checkinTime DESC, o.id DESC
         LIMIT ? OFFSET ?
       `;
 
       const countSql = `
         ${filteredOrdersCte}
-        SELECT COUNT(DISTINCT os.id) as total
+        SELECT COUNT(DISTINCT CONCAT(o.id, ':', os.assigned_staff_id)) as total
         ${recordsFromSql}
         ${filteredWhereClause}
       `;

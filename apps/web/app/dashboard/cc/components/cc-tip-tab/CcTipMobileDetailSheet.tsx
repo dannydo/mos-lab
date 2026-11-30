@@ -32,8 +32,7 @@ export const CcTipMobileDetailSheet: React.FC<CcTipMobileDetailSheetProps> = ({
   const [statusFilter, setStatusFilter] = useState<MobileTipFilter>('ALL');
 
   const visibleRecords = useMemo(() => {
-    const filtered = statusFilter === 'ALL' ? records : records.filter((r) => r.tipStatus === statusFilter);
-    return filtered.slice(0, 60);
+    return statusFilter === 'ALL' ? records : records.filter((r) => r.tipStatus === statusFilter);
   }, [records, statusFilter]);
 
   const tipRate = consultant?.tipRatePercent || 0;

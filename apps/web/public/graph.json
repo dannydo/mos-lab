@@ -11918,7 +11918,7 @@
         "path": "/api/kpi/bk/tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 40
+        "line": 38
       }
     },
     {
@@ -11932,7 +11932,7 @@
         "path": "/api/kpi/bk/tip/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 204
+        "line": 215
       }
     },
     {
@@ -12044,7 +12044,7 @@
         "path": "/api/kpi/cc-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 138
+        "line": 179
       }
     },
     {
@@ -12058,7 +12058,7 @@
         "path": "/api/kpi/cc-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 305
+        "line": 348
       }
     },
     {
@@ -12128,7 +12128,7 @@
         "path": "/api/kpi/cs-tip",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 81
+        "line": 82
       }
     },
     {
@@ -49899,8 +49899,8 @@
       "filePath": "apps/api/src/modules/career/career.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10486,
-        "lineCount": 272,
+        "sizeBytes": 10892,
+        "lineCount": 298,
         "ext": ".ts"
       }
     },
@@ -54852,8 +54852,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13676,
-        "lineCount": 322,
+        "sizeBytes": 14679,
+        "lineCount": 344,
         "ext": ".ts"
       }
     },
@@ -55001,6 +55001,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "type": "File",
+      "label": "cc-tip.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5347,
+        "lineCount": 155,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "type": "File",
       "label": "cc-tip.routes.ts",
@@ -55008,8 +55021,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20412,
-        "lineCount": 489,
+        "sizeBytes": 22665,
+        "lineCount": 559,
         "ext": ".ts"
       }
     },
@@ -55034,8 +55047,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5118,
-        "lineCount": 153,
+        "sizeBytes": 5434,
+        "lineCount": 161,
         "ext": ".ts"
       }
     },
@@ -55047,8 +55060,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17786,
-        "lineCount": 416,
+        "sizeBytes": 16899,
+        "lineCount": 397,
         "ext": ".ts"
       }
     },
@@ -55294,8 +55307,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12587,
-        "lineCount": 326,
+        "sizeBytes": 12839,
+        "lineCount": 329,
         "ext": ".ts"
       }
     },
@@ -55307,8 +55320,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-visibility.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5065,
-        "lineCount": 149,
+        "sizeBytes": 6660,
+        "lineCount": 185,
         "ext": ".ts"
       }
     },
@@ -64797,8 +64810,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationCultureAndQaGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15435,
-        "lineCount": 326,
+        "sizeBytes": 15526,
+        "lineCount": 330,
         "ext": ".tsx"
       }
     },
@@ -64953,8 +64966,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/simulationTypesAndHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24332,
-        "lineCount": 649,
+        "sizeBytes": 24312,
+        "lineCount": 646,
         "ext": ".ts"
       }
     },
@@ -65018,8 +65031,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerSelectedFooter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11149,
-        "lineCount": 263,
+        "sizeBytes": 11217,
+        "lineCount": 274,
         "ext": ".tsx"
       }
     },
@@ -66253,8 +66266,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-tip-tab/CcTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7380,
-        "lineCount": 161,
+        "sizeBytes": 7336,
+        "lineCount": 160,
         "ext": ".tsx"
       }
     },
@@ -68008,8 +68021,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10341,
-        "lineCount": 238,
+        "sizeBytes": 10394,
+        "lineCount": 237,
         "ext": ".tsx"
       }
     },
@@ -118010,6 +118023,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "target": "ws:packages/shared",
@@ -141916,8 +141936,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6452,
-    "totalEdges": 8412,
+    "totalNodes": 6453,
+    "totalEdges": 8413,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -141926,14 +141946,14 @@
       "SharedType": 1715,
       "DesignToken": 12,
       "UIComponent": 843,
-      "File": 2774
+      "File": 2775
     },
     "edgeTypeCounts": {
       "EXPORTS": 1913,
       "HANDLES_ROUTE": 831,
       "RENDERS": 931,
       "USES_TOKEN": 845,
-      "IMPORTS": 1717,
+      "IMPORTS": 1718,
       "QUERIES_MODEL": 639,
       "API_CALL": 1536
     },

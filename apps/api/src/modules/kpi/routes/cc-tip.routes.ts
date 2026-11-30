@@ -64,6 +64,47 @@ function actualCheckinQueryParams(startPart: string, endPart: string): string[] 
   return [start, end, start, end];
 }
 
+function buildCcStaffTipSubquery(userFilterSql: string): string {
+  return `
+    SELECT
+      svc.order_id,
+      svc.user_id,
+      SUM(svc.svc_tip_amount) AS tip_amount,
+      SUM(svc.svc_customer_tip) AS customer_tip_100,
+      ROUND(SUM(svc.svc_tip_amount) * 100 / NULLIF(SUM(svc.svc_customer_tip), 0)) AS tip_percentage
+    FROM (
+      SELECT
+        st_raw.order_id,
+        st_raw.user_id,
+        COALESCE(st_raw.order_service_id, 0) AS order_service_id,
+        SUM(st_raw.tip_amount) AS svc_tip_amount,
+        MAX(
+          CASE
+            WHEN st_raw.tip_percentage > 0 THEN ROUND(st_raw.tip_amount * 100 / st_raw.tip_percentage)
+            ELSE st_raw.tip_amount
+          END
+        ) AS svc_customer_tip
+      FROM staff_tip st_raw
+      JOIN filtered_orders tip_orders ON tip_orders.orderId = st_raw.order_id
+      WHERE ${userFilterSql}
+      GROUP BY st_raw.order_id, st_raw.user_id, COALESCE(st_raw.order_service_id, 0)
+    ) svc
+    GROUP BY svc.order_id, svc.user_id
+  `;
+}
+
+function buildCcOrderBonusSubquery(userFilterSql: string): string {
+  return `
+    SELECT
+      st_raw.order_id,
+      SUM(st_raw.tip_amount) AS tip_amount
+    FROM staff_tip st_raw
+    JOIN filtered_orders tip_orders ON tip_orders.orderId = st_raw.order_id
+    WHERE ${userFilterSql}
+    GROUP BY st_raw.order_id
+  `;
+}
+
 async function getCcTipSummaryForPeriod(
   fastify: FastifyInstance,
   options: { activeCcIds: number[]; dateFrom: string; endAt: string; storeId?: string }
@@ -205,9 +246,9 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
           up.avatar as avatar,
           UPPER(COALESCE(cs.client_store_key, 'PXL')) as store,
           COUNT(DISTINCT cc.order_id) as totalVisits,
-          COUNT(DISTINCT CASE WHEN st.id IS NOT NULL AND (CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN cc.order_id END) as tippedVisits,
+          COUNT(DISTINCT CASE WHEN st.order_id IS NOT NULL AND st.customer_tip_100 >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN cc.order_id END) as tippedVisits,
           COALESCE(SUM(st.tip_amount), 0) as totalCcTipBonus,
-          COALESCE(SUM(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE 0 END), 0) as totalCustomerTipAmount
+          COALESCE(SUM(st.customer_tip_100), 0) as totalCustomerTipAmount
         FROM (
           SELECT DISTINCT os.check_in_staff_id as user_id, os.order_id 
           FROM filtered_orders fo
@@ -223,7 +264,9 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
         LEFT JOIN client_store cs ON cs.id = up.client_store_id
         JOIN \`order\` o ON o.id = cc.order_id
         JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
-        LEFT JOIN staff_tip st ON st.order_id = o.id AND st.user_id = cc.user_id
+        LEFT JOIN (
+          ${buildCcStaffTipSubquery(`st_raw.user_id IN (${activeCcStr})`)}
+        ) st ON st.order_id = o.id AND st.user_id = cc.user_id
         WHERE 1 = 1
           ${storeFilterClause}
         GROUP BY cc.user_id, up.full_name, up.avatar, store
@@ -321,11 +364,11 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
       limit?: number;
     };
 
-    const startStr = dateFrom || new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA');
-    const endStr = dateTo || new Date().toLocaleDateString('en-CA');
-
-    const startPart = startStr.includes('T') ? startStr.split('T')[0] : startStr;
-    const endPart = endStr.includes('T') ? endStr.split('T')[0] : endStr;
+    const startPart = normalizeDatePart(
+      dateFrom,
+      new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toLocaleDateString('en-CA')
+    );
+    const endPart = normalizeDatePart(dateTo, new Date().toLocaleDateString('en-CA'));
 
     try {
       const [activeCcIdsRaw, activeTrainingPairs] = await Promise.all([
@@ -339,63 +382,90 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
       const activeCcIds = activeCcIdsRaw || [37790, 34295, 46092, 51659, 48026, 48997];
       const activeCcStr = activeCcIds.join(',');
 
-      let whereCond = `ro.date BETWEEN '${startPart}' AND '${endPart}' AND o.order_state = 'Completed'`;
-      whereCond += buildExcludeTrainingCvlOrderSql(activeTrainingPairs, 'o.id', 'ro.date');
+      const whereConditions: string[] = [];
+      const whereParams: Array<string | number> = [];
+      let ccTipUserFilter = `st_raw.user_id IN (${activeCcStr})`;
+      const ccTipParams: Array<string | number> = [];
 
       if (consultantId && consultantId !== 'ALL') {
         const numId = Number(consultantId);
         if (!isNaN(numId)) {
-          whereCond += ` AND (os.check_in_staff_id = ${numId} OR os.check_out_staff_id = ${numId})`;
+          whereConditions.push('(os.check_in_staff_id = ? OR os.check_out_staff_id = ?)');
+          whereParams.push(numId, numId);
+          ccTipUserFilter = 'st_raw.user_id = ?';
+          ccTipParams.push(numId);
         } else {
-          whereCond += ` AND (checkin_p.full_name LIKE '%${consultantId}%' OR checkout_p.full_name LIKE '%${consultantId}%')`;
+          const namePattern = `%${consultantId}%`;
+          whereConditions.push(
+            `((os.check_in_staff_id IN (${activeCcStr}) AND checkin_p.full_name LIKE ?) OR (os.check_out_staff_id IN (${activeCcStr}) AND checkout_p.full_name LIKE ?))`
+          );
+          whereParams.push(namePattern, namePattern);
+          ccTipUserFilter = `st_raw.user_id IN (${activeCcStr}) AND EXISTS (SELECT 1 FROM user_profile st_up WHERE st_up.user_id = st_raw.user_id AND st_up.full_name LIKE ?)`;
+          ccTipParams.push(namePattern);
         }
       } else {
-        whereCond += ` AND (os.check_in_staff_id IN (${activeCcStr}) OR os.check_out_staff_id IN (${activeCcStr}))`;
+        whereConditions.push(`(os.check_in_staff_id IN (${activeCcStr}) OR os.check_out_staff_id IN (${activeCcStr}))`);
       }
 
       if (storeId && storeId !== 'ALL') {
-        whereCond += ` AND csl.client_store_name LIKE '%${storeId}%'`;
+        whereConditions.push('csl.client_store_name LIKE ?');
+        whereParams.push(`%${storeId}%`);
       }
 
-      let tipJoinClause = '';
-      if (consultantId && consultantId !== 'ALL' && !isNaN(Number(consultantId))) {
-        tipJoinClause = `AND st.user_id = ${Number(consultantId)}`;
-      } else {
-        tipJoinClause = `AND st.user_id = COALESCE(NULLIF(os.check_out_staff_id, 0), os.check_in_staff_id)`;
-      }
+      const filteredOrdersCte = buildActualCheckinOrdersCte(activeTrainingPairs);
+      const dateQueryParams = actualCheckinQueryParams(startPart, endPart);
+      const ordTipSubquery = buildOrderCustomerTipSubquery(
+        'JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id'
+      );
+      const ccTipSubquery = buildCcOrderBonusSubquery(ccTipUserFilter);
+      const whereClause = whereConditions.length > 0 ? `WHERE ${whereConditions.join(' AND ')}` : '';
 
       const rawSql = `
+        ${filteredOrdersCte}
         SELECT 
           o.id as orderId,
-          os.id as serviceId,
-          DATE_FORMAT(ro.actual_booking_date_start, '%Y-%m-%d %H:%i:%s') as checkinTime,
-          COALESCE(client_p.full_name, '') as clientName,
-          COALESCE(csl.client_store_name, '') as store,
-          COALESCE(sl.service_name, s.service_key) as serviceName,
-          COALESCE(checkin_p.full_name, '') as ccInName,
-          COALESCE(checkout_p.full_name, '') as ccOutName,
-          COALESCE(NULLIF(checkin_p.avatar, ''), NULLIF(checkin_p.avatar_internal, '')) as ccInAvatar,
-          COALESCE(NULLIF(checkout_p.avatar, ''), NULLIF(checkout_p.avatar_internal, '')) as ccOutAvatar,
-          COALESCE(checkin_p.full_name, checkout_p.full_name, '') as consultantName,
-          COALESCE(st.tip_amount, 0) as ccTipAmount,
-          COALESCE(st.tip_percentage, 0) as ccTipPercentage,
-          COALESCE(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE 0 END, 0) as totalCustomerTip
-        FROM \`order\` o
+          MIN(os.id) as serviceId,
+          DATE_FORMAT(fo.checkinTime, '%Y-%m-%d %H:%i:%s') as checkinTime,
+          COALESCE(MAX(client_p.full_name), '') as clientName,
+          COALESCE(MAX(csl.client_store_name), '') as store,
+          COALESCE(
+            GROUP_CONCAT(DISTINCT COALESCE(sl.service_name, s.service_key) ORDER BY os.id ASC SEPARATOR ' + '),
+            ''
+          ) as serviceName,
+          COALESCE(MAX(checkin_p.full_name), '') as ccInName,
+          COALESCE(MAX(checkout_p.full_name), '') as ccOutName,
+          MAX(COALESCE(NULLIF(checkin_p.avatar, ''), NULLIF(checkin_p.avatar_internal, ''))) as ccInAvatar,
+          MAX(COALESCE(NULLIF(checkout_p.avatar, ''), NULLIF(checkout_p.avatar_internal, ''))) as ccOutAvatar,
+          COALESCE(MAX(checkin_p.full_name), MAX(checkout_p.full_name), '') as consultantName,
+          COALESCE(MAX(cc_tip.tip_amount), 0) as ccTipAmount,
+          COALESCE(ROUND(MAX(cc_tip.tip_amount) * 100 / NULLIF(MAX(ord_tip.customer_tip_100), 0)), 0) as ccTipPercentage,
+          COALESCE(MAX(ord_tip.customer_tip_100), 0) as totalCustomerTip
+        FROM filtered_orders fo
+        JOIN \`order\` o ON o.id = fo.orderId
         JOIN order_service os ON os.order_id = o.id
-        JOIN report_order ro ON o.id = ro.order_id
         JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
         JOIN service s ON os.service_id = s.id
         LEFT JOIN service_language sl ON s.id = sl.service_id AND sl.language_id = 1
         LEFT JOIN user_profile client_p ON o.user_id = client_p.user_id
         LEFT JOIN user_profile checkin_p ON os.check_in_staff_id = checkin_p.user_id
         LEFT JOIN user_profile checkout_p ON os.check_out_staff_id = checkout_p.user_id
-        LEFT JOIN staff_tip st ON st.order_id = o.id ${tipJoinClause}
-        WHERE ${whereCond}
-        GROUP BY os.id, ro.actual_booking_date_start
-        ORDER BY ro.actual_booking_date_start DESC, os.id DESC
+        LEFT JOIN (
+          ${ordTipSubquery}
+        ) ord_tip ON ord_tip.order_id = o.id
+        LEFT JOIN (
+          ${ccTipSubquery}
+        ) cc_tip ON cc_tip.order_id = o.id
+        ${whereClause}
+        GROUP BY o.id, fo.checkinTime
+        ORDER BY fo.checkinTime DESC, o.id DESC
       `;
 
-      const dbRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql);
+      const dbRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+        rawSql,
+        ...dateQueryParams,
+        ...ccTipParams,
+        ...whereParams
+      );
 
       const allRecords: CcTipRecord[] = dbRows.map((row) => {
         const ccTipAmount = Math.round(Number(row.ccTipAmount || 0));
