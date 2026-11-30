@@ -64030,7 +64030,7 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22184,
+        "sizeBytes": 22180,
         "lineCount": 525,
         "ext": ".tsx"
       }
@@ -64043,8 +64043,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19596,
-        "lineCount": 437,
+        "sizeBytes": 19651,
+        "lineCount": 441,
         "ext": ".tsx"
       }
     },

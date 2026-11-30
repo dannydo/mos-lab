@@ -141,9 +141,9 @@ export function BugReportDetailHeaderActions({
   }
 
   return (
-    <div role="toolbar" aria-label="Thao tác ticket" className="flex w-full flex-wrap items-center gap-2">
+    <div role="toolbar" aria-label="Thao tác ticket" className="flex w-full min-w-0 flex-wrap items-center gap-2">
       {hasWorkflowActions && (
-        <div role="group" aria-label="Hành động quy trình" className="flex flex-wrap items-center gap-2">
+        <div role="group" aria-label="Hành động quy trình" className="flex min-w-0 flex-wrap items-center gap-2">
           {showReopenDeferred && (
             <Popconfirm
               classNames={{ root: styles.confirmationPopup }}
@@ -398,7 +398,7 @@ export function BugReportDetailHeaderActions({
       )}
 
       {hasUtilityActions && (
-        <div role="group" aria-label="Tác vụ bổ sung" className="flex flex-wrap items-center gap-2 sm:ml-auto">
+        <div role="group" aria-label="Tác vụ bổ sung" className="flex min-w-0 flex-wrap items-center gap-2 sm:ml-auto">
           {showRetryClarification && (
             <Popconfirm
               classNames={{ root: styles.confirmationPopup }}

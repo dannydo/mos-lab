@@ -5219,7 +5219,7 @@ body {
 /* mOS Inbox detail drawer pairs long ticket titles with a multi-action workflow
    toolbar. Keep title + [✕] on row 1 and give actions a full-width row 2 across
    every viewport so narrow flex shrinking never crushes the title vertically. */
-.ant-drawer.bug-report-detail-drawer .ant-drawer-header {
+.ant-drawer .bug-report-detail-drawer .ant-drawer-header {
   display: grid !important;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: start !important;
@@ -5227,16 +5227,17 @@ body {
   row-gap: 12px;
 }
 
-.ant-drawer.bug-report-detail-drawer .ant-drawer-header-title {
+.ant-drawer .bug-report-detail-drawer .ant-drawer-header-title {
   grid-column: 1;
   grid-row: 1;
   display: flex !important;
-  align-items: flex-start !important;
+  align-items: center !important;
+  min-height: 36px;
   min-width: 0 !important;
   width: 100%;
 }
 
-.ant-drawer.bug-report-detail-drawer .ant-drawer-title {
+.ant-drawer .bug-report-detail-drawer .ant-drawer-title {
   display: -webkit-box;
   min-width: 0;
   width: 100%;
@@ -5248,7 +5249,7 @@ body {
   line-clamp: 2;
 }
 
-.ant-drawer.bug-report-detail-drawer .ant-drawer-close.ant-drawer-close-end {
+.ant-drawer .bug-report-detail-drawer .ant-drawer-close.ant-drawer-close-end {
   grid-column: 2;
   grid-row: 1;
   align-self: start;
@@ -5256,7 +5257,7 @@ body {
   margin-inline-end: 0 !important;
 }
 
-.ant-drawer.bug-report-detail-drawer .ant-drawer-extra {
+.ant-drawer .bug-report-detail-drawer .ant-drawer-extra {
   grid-column: 1 / -1;
   grid-row: 2;
   min-width: 0;
