@@ -11,6 +11,7 @@ import type {
 } from '@mos-lab/shared';
 import { StaffRoleDropdown } from './StaffCareerRoleControls';
 import {
+  formatHiPercent,
   getBananaBalance,
   getBananaBalanceStatus,
   getBananaCountStatus,
@@ -70,7 +71,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
           const tipPct = getStaffTipPercent(staff);
           const fixPct = Number(((staff.fixRate || 0) * 100).toFixed(1));
           const audits = getQaAuditsCount(staff);
-          const hiPct = Math.round((staff.happinessIndex || 0.75) * 100);
+          const hiPct = formatHiPercent(staff.happinessIndex);
           const balance = getBananaBalance(staff);
 
           const req = getStaffBenchmarkReq(staff, config);
@@ -80,7 +81,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
           const targetTipRatio = req?.minTipRatioAboveShop ?? minTipRatioAboveShop;
           const targetQaAudits = req?.minQaAudits ?? minQaAuditsConfig;
           const targetHi = req?.minHappinessIndex ?? minHiConfig;
-          const targetHiPct = Math.round(targetHi * 100);
+          const targetHiPct = Number((targetHi * 100).toFixed(1));
           const targetBanana = req?.minBananaCount ?? minBananaConfig;
           const targetCombo = req?.minSelfComboRate ?? minComboConfig;
           const targetComboPct = Number((targetCombo * 100).toFixed(1));
@@ -93,7 +94,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
           const sFix = getFixStatus(staff.fixRate || 0, targetFix);
           const sTip = getTipStatus(staff, targetTipRatio);
           const sQa = getQaStatus(staff, targetQaAudits);
-          const sHi = getHiStatus(staff.happinessIndex || 0.75, targetHi);
+          const sHi = getHiStatus(staff.happinessIndex, targetHi);
           const sBanana = getBananaCountStatus(staff.bananaCount || 0, targetBanana);
           const sCombo = getComboStatus(staff, targetCombo);
 
@@ -209,10 +210,14 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                   className={`flex items-center justify-center gap-1 px-1.5 py-0.5 rounded-full border tabular-nums font-bold ${getStatusBadgeClass(
                     sHi
                   )}`}
-                  title={`Chỉ số Hạnh Phúc HI: ${hiPct}% (chuẩn ≥ ${targetHiPct}%) · ${getStatusLabel(sHi)}`}
+                  title={
+                    hiPct !== null
+                      ? `Chỉ số Hạnh Phúc HI: ${hiPct}% (chuẩn ≥ ${targetHiPct}%) · ${getStatusLabel(sHi)}`
+                      : `Chỉ số Hạnh Phúc HI: Chưa có lượt thả tim đánh giá (chuẩn ≥ ${targetHiPct}%)`
+                  }
                 >
                   <Heart className="w-2.5 h-2.5" />
-                  <span>{hiPct}%</span>
+                  <span>{hiPct !== null ? `${hiPct}%` : '—'}</span>
                 </div>
                 <button
                   type="button"

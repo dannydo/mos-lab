@@ -195,7 +195,7 @@ function mapStaffToCareerListItem(
     branchTipRate: staffBranch.tipRate,
     branchAvgTip: staffBranch.avgTip,
     selfComboRate,
-    happinessIndex: metrics.hiMap[legacyId] ?? 0.75, // HI trong kỳ được chọn
+    happinessIndex: metrics.hiMap[legacyId] ?? null, // HI trong kỳ được chọn (fallback all-time, null nếu chưa có đánh giá)
     bananaCount: metrics.bananasMap[legacyId] ?? 0, // Chuối nhận trong kỳ được chọn
     bananaBalance: legacyId ? (metrics.bananaBalancesMap[legacyId] ?? 0) : 0,
     isBananaPassed:

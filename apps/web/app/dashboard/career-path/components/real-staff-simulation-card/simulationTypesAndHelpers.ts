@@ -220,9 +220,10 @@ export interface QuestMetricsSummary {
   isQaPassed: boolean;
   hasFailedQa: boolean;
   qaProgressPercent: number;
-  happinessIndex: number;
+  happinessIndex: number | null;
   isHiPassed: boolean;
-  hiPercent: number;
+  hiPercent: number | null;
+  hiGapPercent: number | null;
   hiProgressPercent: number;
   bananaCount: number;
   isBananaPassed: boolean;
@@ -312,10 +313,16 @@ export function computeQuestMetricsSummary(params: {
         : Math.min(100, Math.round((totalQaAudits / (requiredQaAudits || 4)) * 100));
 
   // 5. HI (Happiness Index)
-  const happinessIndex = metrics.happinessIndex ?? 0;
-  const isHiPassed = happinessIndex >= minHappinessIndex;
-  const hiPercent = Math.round(happinessIndex * 100);
-  const hiProgressPercent = Math.min(100, Math.round((happinessIndex / minHappinessIndex) * 100));
+  const happinessIndex = typeof metrics.happinessIndex === 'number' ? metrics.happinessIndex : null;
+  const minHiPct = Number((minHappinessIndex * 100).toFixed(1));
+  const hiPercent = happinessIndex !== null ? Number((happinessIndex * 100).toFixed(1)) : null;
+  const isHiPassed = hiPercent !== null && hiPercent >= minHiPct;
+  const hiGapPercent =
+    hiPercent !== null && !isHiPassed ? Number(Math.max(0.1, minHiPct - hiPercent).toFixed(1)) : null;
+  const hiProgressPercent =
+    happinessIndex !== null && minHappinessIndex > 0
+      ? Math.min(100, Math.round((happinessIndex / minHappinessIndex) * 100))
+      : 0;
 
   // 6. Chuối Yêu Thương
   const bananaCount = metrics.bananaCount ?? 0;
@@ -393,6 +400,7 @@ export function computeQuestMetricsSummary(params: {
     happinessIndex,
     isHiPassed,
     hiPercent,
+    hiGapPercent,
     hiProgressPercent,
     bananaCount,
     isBananaPassed,

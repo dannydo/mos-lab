@@ -28,7 +28,7 @@ export interface StaffProgressionLegacyMetrics {
   staffBranch: BranchTipStats;
   selfComboCount: number;
   selfComboRate: number;
-  happinessIndex: number;
+  happinessIndex: number | null;
   happyCount: number;
   totalHi: number;
   bananaCount: number;
@@ -108,7 +108,7 @@ export async function fetchStaffProgressionLegacyMetrics(
   };
   let selfComboCount = 0;
   let selfComboRate = 0;
-  let happinessIndex = 0.7;
+  let happinessIndex: number | null = null;
   let happyCount = 0;
   let totalHi = 0;
   let bananaCount = 0;

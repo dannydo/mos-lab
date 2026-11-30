@@ -226,7 +226,7 @@ export class StaffCareerContextService {
             locaRate = Math.round((prog.metrics?.selfComboRate || 0) * 1000) / 10;
             tipRate = Math.round((prog.metrics?.staffTipRate || 0) * 1000) / 10;
             totalTip = prog.metrics?.totalTip || 0;
-            avgCsat = Math.round((prog.metrics?.happinessIndex || 0) * 1000) / 10;
+            avgCsat = Math.round((prog.metrics?.happinessIndex ?? 0) * 1000) / 10;
             fixRate = Math.round((prog.metrics?.fixRate || 0) * 1000) / 10;
             fixCount = prog.metrics?.fixCount || 0;
             branchName = prog.metrics?.branchName

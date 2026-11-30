@@ -12044,7 +12044,7 @@
         "path": "/api/kpi/cc-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 143
+        "line": 138
       }
     },
     {
@@ -12058,7 +12058,7 @@
         "path": "/api/kpi/cc-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 316
+        "line": 305
       }
     },
     {
@@ -12268,7 +12268,7 @@
         "path": "/api/kpi/cv-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 19
+        "line": 20
       }
     },
     {
@@ -12282,7 +12282,7 @@
         "path": "/api/kpi/cv-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 30
+        "line": 31
       }
     },
     {
@@ -49782,8 +49782,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16969,
-        "lineCount": 449,
+        "sizeBytes": 17797,
+        "lineCount": 471,
         "ext": ".ts"
       }
     },
@@ -49821,8 +49821,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression-metrics.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23025,
-        "lineCount": 593,
+        "sizeBytes": 22671,
+        "lineCount": 586,
         "ext": ".ts"
       }
     },
@@ -49834,7 +49834,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9558,
+        "sizeBytes": 9593,
         "lineCount": 253,
         "ext": ".ts"
       }
@@ -49847,8 +49847,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-staff-list-queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15419,
-        "lineCount": 386,
+        "sizeBytes": 16193,
+        "lineCount": 409,
         "ext": ".ts"
       }
     },
@@ -49860,7 +49860,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-staff-list.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12339,
+        "sizeBytes": 12393,
         "lineCount": 319,
         "ext": ".ts"
       }
@@ -49899,8 +49899,8 @@
       "filePath": "apps/api/src/modules/career/career.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5046,
-        "lineCount": 137,
+        "sizeBytes": 10486,
+        "lineCount": 272,
         "ext": ".ts"
       }
     },
@@ -55008,8 +55008,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20787,
-        "lineCount": 500,
+        "sizeBytes": 20412,
+        "lineCount": 489,
         "ext": ".ts"
       }
     },
@@ -55268,8 +55268,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-customer-history.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5254,
-        "lineCount": 105,
+        "sizeBytes": 5284,
+        "lineCount": 104,
         "ext": ".ts"
       }
     },
@@ -55281,8 +55281,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-leaderboard.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6915,
-        "lineCount": 169,
+        "sizeBytes": 6713,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -55294,8 +55294,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12092,
-        "lineCount": 307,
+        "sizeBytes": 12587,
+        "lineCount": 326,
         "ext": ".ts"
       }
     },
@@ -55313,6 +55313,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.test.ts",
+      "type": "File",
+      "label": "cv-tip.helpers.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1717,
+        "lineCount": 31,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.ts",
       "type": "File",
       "label": "cv-tip.helpers.ts",
@@ -55320,8 +55333,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4122,
-        "lineCount": 116,
+        "sizeBytes": 4804,
+        "lineCount": 140,
         "ext": ".ts"
       }
     },
@@ -55905,8 +55918,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12574,
-        "lineCount": 320,
+        "sizeBytes": 12689,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -55957,8 +55970,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15923,
-        "lineCount": 441,
+        "sizeBytes": 16032,
+        "lineCount": 443,
         "ext": ".ts"
       }
     },
@@ -55970,8 +55983,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6035,
-        "lineCount": 181,
+        "sizeBytes": 6085,
+        "lineCount": 183,
         "ext": ".ts"
       }
     },
@@ -64439,6 +64452,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "type": "File",
+      "label": "CareerPathHiConsistency.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6388,
+        "lineCount": 200,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
       "type": "File",
       "label": "CareerPathTipCustomersNeeded.test.tsx",
@@ -64550,8 +64576,8 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path.constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23712,
-        "lineCount": 443,
+        "sizeBytes": 24017,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -64771,8 +64797,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationCultureAndQaGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14689,
-        "lineCount": 318,
+        "sizeBytes": 15435,
+        "lineCount": 326,
         "ext": ".tsx"
       }
     },
@@ -64797,7 +64823,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationHourlyProductivityWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12547,
+        "sizeBytes": 12603,
         "lineCount": 231,
         "ext": ".tsx"
       }
@@ -64823,8 +64849,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationMobileQuestBadges.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6120,
-        "lineCount": 160,
+        "sizeBytes": 6435,
+        "lineCount": 170,
         "ext": ".tsx"
       }
     },
@@ -64927,8 +64953,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/simulationTypesAndHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23926,
-        "lineCount": 644,
+        "sizeBytes": 24332,
+        "lineCount": 649,
         "ext": ".ts"
       }
     },
@@ -64966,8 +64992,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerGridView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12730,
-        "lineCount": 266,
+        "sizeBytes": 12972,
+        "lineCount": 271,
         "ext": ".tsx"
       }
     },
@@ -64992,7 +65018,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerSelectedFooter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11073,
+        "sizeBytes": 11149,
         "lineCount": 263,
         "ext": ".tsx"
       }
@@ -65018,8 +65044,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21341,
-        "lineCount": 511,
+        "sizeBytes": 21597,
+        "lineCount": 515,
         "ext": ".tsx"
       }
     },
@@ -65031,8 +65057,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerMetrics.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8014,
-        "lineCount": 204,
+        "sizeBytes": 8409,
+        "lineCount": 214,
         "ext": ".ts"
       }
     },
@@ -65044,7 +65070,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerSelectorTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1631,
+        "sizeBytes": 1640,
         "lineCount": 54,
         "ext": ".ts"
       }
@@ -81619,7 +81645,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-status.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9898,
+        "sizeBytes": 9912,
         "lineCount": 332,
         "ext": ".ts"
       }
@@ -121267,6 +121293,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathHiConsistency.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathTipCustomersNeeded.test.tsx",
       "target": "ws:packages/shared",
@@ -141883,8 +141916,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6450,
-    "totalEdges": 8411,
+    "totalNodes": 6452,
+    "totalEdges": 8412,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -141893,14 +141926,14 @@
       "SharedType": 1715,
       "DesignToken": 12,
       "UIComponent": 843,
-      "File": 2772
+      "File": 2774
     },
     "edgeTypeCounts": {
       "EXPORTS": 1913,
       "HANDLES_ROUTE": 831,
       "RENDERS": 931,
       "USES_TOKEN": 845,
-      "IMPORTS": 1716,
+      "IMPORTS": 1717,
       "QUERIES_MODEL": 639,
       "API_CALL": 1536
     },

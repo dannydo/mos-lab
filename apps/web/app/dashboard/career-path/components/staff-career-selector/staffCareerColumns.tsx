@@ -13,6 +13,7 @@ import type {
 } from '@mos-lab/shared';
 import { StaffRoleDropdown } from './StaffCareerRoleControls';
 import {
+  formatHiPercent,
   getBananaCountStatus,
   getComboStatus,
   getFixStatus,
@@ -296,23 +297,26 @@ export function buildStaffCareerColumns({
       dataIndex: 'happinessIndex',
       width: 62,
       align: 'center',
-      sorter: (a, b) => (a.happinessIndex || 0) - (b.happinessIndex || 0),
-      render: (happinessIndex: number, staff: CareerStaffSummary) => {
+      sorter: (a, b) => (a.happinessIndex ?? -1) - (b.happinessIndex ?? -1),
+      render: (happinessIndex: number | null | undefined, staff: CareerStaffSummary) => {
         const req = getStaffBenchmarkReq(staff, config);
         const targetHi = req?.minHappinessIndex ?? minHiConfig;
-        const targetHiPct = Math.round(targetHi * 100);
-        const hiPct = Math.round((happinessIndex || 0.75) * 100);
-        const status = getHiStatus(happinessIndex || 0.75, targetHi);
+        const targetHiPct = Number((targetHi * 100).toFixed(1));
+        const hiPct = formatHiPercent(happinessIndex);
+        const status = getHiStatus(happinessIndex, targetHi);
+        const hiLabel = hiPct !== null ? `${hiPct}%` : '—';
+        const tooltip =
+          hiPct !== null
+            ? `Chỉ số Hạnh Phúc HI trong ${currentPeriodLabel.toLowerCase()}: ${hiPct}% (chuẩn ≥ ${targetHiPct}%) · ${getStatusLabel(status)}`
+            : `Chỉ số Hạnh Phúc HI: Chưa có lượt thả tim đánh giá (chuẩn ≥ ${targetHiPct}%)`;
         return (
-          <Tooltip
-            title={`Chỉ số Hạnh Phúc HI trong ${currentPeriodLabel.toLowerCase()}: ${hiPct}% (chuẩn ≥ ${targetHiPct}%) · ${getStatusLabel(status)}`}
-          >
+          <Tooltip title={tooltip}>
             <span
               className={`inline-flex items-center justify-center px-2 py-0.5 rounded-full text-xs font-bold tabular-nums border ${getStatusBadgeClass(
                 status
               )}`}
             >
-              {hiPct}%
+              {hiLabel}
             </span>
           </Tooltip>
         );

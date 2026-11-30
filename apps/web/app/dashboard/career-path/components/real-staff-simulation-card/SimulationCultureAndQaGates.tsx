@@ -38,6 +38,7 @@ export const SimulationCultureAndQaGates: React.FC<SimulationCultureAndQaGatesPr
     qaProgressPercent,
     isHiPassed,
     hiPercent,
+    hiGapPercent,
     hiProgressPercent,
     bananaCount,
     isBananaPassed,
@@ -45,6 +46,7 @@ export const SimulationCultureAndQaGates: React.FC<SimulationCultureAndQaGatesPr
   } = questMetrics;
 
   const qaAudit = metrics.qaAudit;
+  const minHiPct = Number((minHappinessConfig * 100).toFixed(1));
 
   return (
     <>
@@ -167,11 +169,15 @@ export const SimulationCultureAndQaGates: React.FC<SimulationCultureAndQaGatesPr
               }`}
             />
           }
-          title={`5. Chỉ số HI > ${(minHappinessConfig * 100).toFixed(0)}%`}
+          title={`5. Chỉ số HI ≥ ${minHiPct}%`}
           statusPill={
             isHiPassed ? (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 flex items-center gap-1">
                 <CheckCircle2 className="w-3 h-3" /> TIN YÊU
+              </span>
+            ) : hiPercent === null ? (
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-slate-500/20 text-slate-300 border border-slate-500/30 flex items-center gap-1">
+                <AlertCircle className="w-3 h-3" /> CHƯA CÓ HI
               </span>
             ) : (
               <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/30 flex items-center gap-1">
@@ -181,19 +187,19 @@ export const SimulationCultureAndQaGates: React.FC<SimulationCultureAndQaGatesPr
           }
           metricDisplay={
             <div className="text-base sm:text-lg font-black text-white tabular-nums">
-              {hiPercent}%{' '}
-              <span className="text-xs font-normal text-slate-400">
-                (chuẩn &gt; {(minHappinessConfig * 100).toFixed(0)}%)
-              </span>
+              {hiPercent !== null ? `${hiPercent}%` : '—'}{' '}
+              <span className="text-xs font-normal text-slate-400">(chuẩn ≥ {minHiPct}%)</span>
             </div>
           }
           percent={hiProgressPercent}
-          percentClassName={isHiPassed ? 'text-emerald-400' : 'text-pink-400'}
+          percentClassName={isHiPassed ? 'text-emerald-400' : hiPercent === null ? 'text-slate-400' : 'text-pink-400'}
           progressStatus={isHiPassed ? 'success' : 'normal'}
           collapsedHint={
-            metrics.totalHi
-              ? `Thả tim: ${metrics.happyCount ?? 0}/${metrics.totalHi} (${hiPercent}%)`
-              : `Chỉ số: ${hiPercent}%`
+            hiPercent === null
+              ? 'Chưa có lượt thả tim đánh giá HI'
+              : metrics.totalHi
+                ? `Thả tim: ${metrics.happyCount ?? 0}/${metrics.totalHi} (${hiPercent}%${hiGapPercent !== null ? ` · thiếu ${hiGapPercent}%` : ''})`
+                : `Chỉ số: ${hiPercent}%${hiGapPercent !== null ? ` · thiếu ${hiGapPercent}%` : ''}`
           }
           expandedContent={
             <>
@@ -201,17 +207,23 @@ export const SimulationCultureAndQaGates: React.FC<SimulationCultureAndQaGatesPr
                 <div>
                   <div className="text-slate-400">Teamwork Check-in/out</div>
                   <div className="font-bold text-xs mt-0.5">
-                    <span className={isHiPassed ? 'text-emerald-400' : 'text-amber-400'}>
-                      {isHiPassed ? '✓ Rất gắn kết' : 'Cần tương trợ'}
+                    <span
+                      className={
+                        isHiPassed ? 'text-emerald-400' : hiPercent === null ? 'text-slate-400' : 'text-amber-400'
+                      }
+                    >
+                      {isHiPassed ? '✓ Rất gắn kết' : hiPercent === null ? 'Chưa có dữ liệu' : 'Cần tương trợ'}
                     </span>
                   </div>
                 </div>
                 <div>
                   <div className="text-slate-400">Đồng đội thả tim</div>
                   <div className="text-pink-400 font-bold text-xs mt-0.5 tabular-nums">
-                    {metrics.totalHi
-                      ? `${metrics.happyCount ?? 0}/${metrics.totalHi} (${hiPercent}%)`
-                      : `${hiPercent}%`}
+                    {hiPercent === null
+                      ? '—'
+                      : metrics.totalHi
+                        ? `${metrics.happyCount ?? 0}/${metrics.totalHi} (${hiPercent}%)`
+                        : `${hiPercent}%`}
                   </div>
                 </div>
               </div>

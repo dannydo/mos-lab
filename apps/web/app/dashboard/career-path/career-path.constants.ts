@@ -296,9 +296,10 @@ export function computeHudMetrics(
   const isQaPassed =
     requiredQaAudits === 0 || Boolean(m.qaAudit?.isPassed ?? (totalQaAudits >= requiredQaAudits && !hasFailedQa));
 
-  const happinessIndex = m.happinessIndex ?? 0;
-  const isHiPassed = happinessIndex >= minHappinessIndex;
-  const hiPercent = Math.round(happinessIndex * 100);
+  const happinessIndex = typeof m.happinessIndex === 'number' ? m.happinessIndex : null;
+  const minHiPct = Number((minHappinessIndex * 100).toFixed(1));
+  const hiPercent = happinessIndex !== null ? Number((happinessIndex * 100).toFixed(1)) : null;
+  const isHiPassed = hiPercent !== null && hiPercent >= minHiPct;
 
   const bananaCount = m.bananaCount ?? 0;
   const isBananaPassed = bananaCount >= minBananaCount;
@@ -340,10 +341,13 @@ export function computeHudMetrics(
     {
       id: 5,
       name: 'Teamwork HI',
-      value: `${hiPercent}%`,
+      value: hiPercent !== null ? `${hiPercent}%` : '—',
       iconType: 'heart',
       isPassed: isHiPassed,
-      tooltip: `Chỉ số HI Thả tim: ${hiPercent}% (chuẩn > ${Math.round(minHappinessIndex * 100)}%) · ${isHiPassed ? '✓ Tin yêu' : '⚡ Cần gắn kết'} (Bấm để xem)`,
+      tooltip:
+        hiPercent !== null
+          ? `Chỉ số HI Thả tim: ${hiPercent}% (chuẩn ≥ ${minHiPct}%) · ${isHiPassed ? '✓ Tin yêu' : '⚡ Cần gắn kết'} (Bấm để xem)`
+          : `Chỉ số HI Thả tim: Chưa có dữ liệu (chuẩn ≥ ${minHiPct}%) (Bấm để xem)`,
     },
     {
       id: 6,

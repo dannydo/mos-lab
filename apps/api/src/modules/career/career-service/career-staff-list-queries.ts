@@ -349,9 +349,39 @@ export async function fetchBulkStaffCareerMetrics(
         if (r.user_id) {
           const total = Number(r.total_evaluations) || 0;
           const happy = Number(r.happy_count) || 0;
-          hiMap[Number(r.user_id)] = total > 0 ? Number((happy / total).toFixed(3)) : 0.75;
+          if (total > 0) {
+            hiMap[Number(r.user_id)] = Number((happy / total).toFixed(3));
+          }
         }
       });
+    }
+
+    const missingHiLegacyIds = legacyIds.filter((id) => hiMap[id] === undefined);
+    if (missingHiLegacyIds.length > 0) {
+      try {
+        const allTimeHiRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT 
+            user_id,
+            COALESCE(SUM(relationship_happy_count), 0) as happy_count,
+            COALESCE(SUM(relationship_happy_count + relationship_neutral_count + relationship_unhappy_count), 0) as total_evaluations
+          FROM report_staff_relationship
+          WHERE user_id IN (${missingHiLegacyIds.join(',')})
+          GROUP BY user_id
+        `);
+        if (Array.isArray(allTimeHiRows)) {
+          allTimeHiRows.forEach((r: SafeAny) => {
+            if (r.user_id) {
+              const total = Number(r.total_evaluations) || 0;
+              const happy = Number(r.happy_count) || 0;
+              if (total > 0) {
+                hiMap[Number(r.user_id)] = Number((happy / total).toFixed(3));
+              }
+            }
+          });
+        }
+      } catch {
+        // Safe fallback: leave missing entries undefined so caller maps them to null
+      }
     }
 
     branchSummary = buildBranchTipStatsSummary(shopTipRows);
