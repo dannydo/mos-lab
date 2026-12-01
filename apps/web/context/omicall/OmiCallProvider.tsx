@@ -1,12 +1,7 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import {
-  isAdminOrSuperAdminRole,
-  isCanonicalSuperAdminIdentity,
-  isTelesalesRole,
-  type OmiCallOutboundHotlineMode,
-} from '@mos-lab/shared';
+import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
 import { message } from 'antd';
 import { OmiCallDurationProvider, useOmiCallDuration } from './OmiCallDurationContext';
 import {
@@ -18,6 +13,7 @@ import {
   readFloatingLauncherVisibility,
   readLastRotatedHotline,
   readSelectedHotline,
+  resolveOmiCallUserAccess,
   saveSelectedHotline,
 } from './omicallStorage';
 import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
@@ -52,16 +48,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const isAdmin = Boolean(
-    currentUser &&
-    (isAdminOrSuperAdminRole(currentUser.role) ||
-      isCanonicalSuperAdminIdentity({ username: currentUser.username, email: currentUser.email }))
-  );
-  const isGrowthMember = Boolean(
-    currentUser && (currentUser.isGrowthMember === true || isTelesalesRole(currentUser.role))
-  );
-  // Strict per-staff gate: non-admin staff MUST be explicitly enabled by Admin (`canAccessOmiCall === true`)
-  const canAccessOmiCall = isAdmin || Boolean(currentUser && currentUser.canAccessOmiCall === true);
+  const { isAdmin, isGrowthMember, omicallEnabled, isSimulationOnly, canAccessOmiCall } =
+    resolveOmiCallUserAccess(currentUser);
 
   const [adminOmiCallEnabled, setAdminOmiCallEnabledState] = useState<boolean>(() => {
     return readAdminOmiCallEnabled();
@@ -88,15 +76,12 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     }
     return null;
   });
-  const [isSimulated, setIsSimulatedState] = useState(false);
+  const [adminSimulated, setAdminSimulatedState] = useState(false);
+  const isSimulated = isSimulationOnly || (isAdmin && adminSimulated);
   const setIsSimulated = useCallback(
     (next: boolean | ((prev: boolean) => boolean)) => {
-      setIsSimulatedState((prev) => {
-        const resolved = typeof next === 'function' ? next(prev) : next;
-        // Only Admin / Super Admin may toggle Simulation Mode manually
-        if (!isAdmin && resolved) return false;
-        return resolved;
-      });
+      if (!isAdmin) return;
+      setAdminSimulatedState((prev) => (typeof next === 'function' ? next(prev) : next));
     },
     [isAdmin]
   );
@@ -131,7 +116,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const simulatedTimerRef = useRef<SafeAny>(null);
   const [omicallReady, setOmicallReadyState] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall) return false;
+      if (!canAccessOmiCall || isSimulationOnly) return false;
       if (isAdmin && !readAdminOmiCallEnabled()) return false;
       return localStorage.getItem('mos_omicall_auto_init') === 'true';
     }
@@ -144,7 +129,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   });
   const [shouldInit, setShouldInit] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall) return false;
+      if (!canAccessOmiCall || isSimulationOnly) return false;
       if (isAdmin && !readAdminOmiCallEnabled()) return false;
       const t = localStorage.getItem('mos_token');
       const r = localStorage.getItem('mos_omicall_auto_init') === 'true';
@@ -158,6 +143,14 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     if (!canAccessOmiCall) {
       setAdminOmiCallEnabledState(false);
       setFloatingLauncherVisibleState(false);
+      setOmicallReadyState(false);
+      setShouldInit(false);
+      return;
+    }
+
+    if (isSimulationOnly) {
+      setAdminOmiCallEnabledState(false);
+      setFloatingLauncherVisibleState(readFloatingLauncherVisibility());
       setOmicallReadyState(false);
       setShouldInit(false);
       return;
@@ -179,7 +172,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     setOmicallReadyState(autoInit);
     setShouldInit(Boolean(localStorage.getItem('mos_token') && autoInit));
     setSelectedHotlineState(readSelectedHotline());
-  }, [currentUser?.id, canAccessOmiCall, isAdmin]);
+  }, [currentUser?.id, canAccessOmiCall, isAdmin, isSimulationOnly]);
   const [lastRegisterEvent, setLastRegisterEvent] = useState<SafeAny>(null);
 
   // Global CallLogModal states
@@ -242,9 +235,9 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   }, []);
 
   const reconnectSip = useCallback(() => {
-    if (!canAccessOmiCall) return;
+    if (!canAccessOmiCall || isSimulationOnly) return;
     setLastCallError(null);
-    setIsSimulatedState(false);
+    setAdminSimulatedState(false);
     setIsRegistered(false);
     isRegisteredRef.current = false;
     setOmicallReadyState(true);
@@ -253,12 +246,12 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('mos_omicall_auto_init', 'true');
     }
     setReconnectTrigger((n) => n + 1);
-  }, [canAccessOmiCall]);
+  }, [canAccessOmiCall, isSimulationOnly]);
 
   // Set ready status helper
   const setOmicallReady = useCallback(
     (ready: boolean) => {
-      if (!canAccessOmiCall) return;
+      if (!canAccessOmiCall || isSimulationOnly) return;
       if (isAdmin && ready && !adminOmiCallEnabled) {
         setAdminOmiCallEnabledState(true);
         if (typeof window !== 'undefined') {
@@ -289,7 +282,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
         }
       }
     },
-    [adminOmiCallEnabled, canAccessOmiCall, isAdmin]
+    [adminOmiCallEnabled, canAccessOmiCall, isAdmin, isSimulationOnly]
   );
 
   const setFloatingLauncherVisible = useCallback(
@@ -325,8 +318,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   // Multi-Tab Sync State
   const [isTabMuted] = useState(false);
 
-  // Defer device enumeration until user has OmiCall access and widget/call is activated
-  const shouldEnumerateAudio = canAccessOmiCall && (omicallReady || callState !== 'idle');
+  // Defer device enumeration until user has real OmiCall access and widget/call is activated
+  const shouldEnumerateAudio = canAccessOmiCall && !isSimulationOnly && (omicallReady || callState !== 'idle');
 
   // Use the extracted Audio Manager hook
   const {
@@ -425,7 +418,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     script.onerror = () => {
       console.error('[OmiCallContext] Failed to load OmiCall SDK script.');
       setSdkErrors(true);
-      setIsSimulatedState(false);
+      setAdminSimulatedState(false);
       setIsRegistered(false);
       setLastRegisterEvent({ status: 'failed', message: 'Không tải được OmiCall WebSDK (core.min.js)' });
     };
@@ -469,6 +462,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const { makeCall, executeCall, cancelConfirm, answerCall, rejectCall, hangUp, toggleMute, toggleHold } =
     useOmiCallActions({
       canAccessOmiCall,
+      isSimulationOnly,
       isAdmin,
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
@@ -543,6 +537,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       canAccessOmiCall,
       isGrowthMember,
       isAdmin,
+      omicallEnabled,
+      isSimulationOnly,
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
       lastRegisterEvent,
@@ -589,10 +585,12 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       isRegistered,
       isSdkReady,
       isSimulated,
+      isSimulationOnly,
       isTabMuted,
       lastCallError,
       lastRegisterEvent,
       makeCall,
+      omicallEnabled,
       omicallReady,
       openCallLogModal,
       outboundHotlineMode,

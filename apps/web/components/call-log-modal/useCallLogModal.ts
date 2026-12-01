@@ -54,6 +54,8 @@ export function useCallLogModal({
     callDuration: settledCallDuration,
     getCallDuration,
     resolvedLog: rawResolvedLog,
+    isSimulated,
+    isSimulationOnly,
   } = useOmiCall();
   const callDuration = settledCallDuration > 0 ? settledCallDuration : (getCallDuration?.() ?? 0);
 
@@ -319,6 +321,8 @@ export function useCallLogModal({
     customerName,
     callDuration,
     resolvedLog,
+    isSimulated,
+    isSimulationOnly,
     canReviewQa,
     callResult,
     outcome,

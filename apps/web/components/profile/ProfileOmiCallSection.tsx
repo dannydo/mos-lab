@@ -9,16 +9,25 @@ function getCallStatusInfo({
   isRegistered,
   omicallReady,
   callState,
+  isSimulationOnly,
 }: {
   isRegistered: boolean;
   omicallReady: boolean;
   callState: string;
+  isSimulationOnly: boolean;
 }) {
   if (callState === 'connected') {
     return {
-      text: 'Đang trong cuộc gọi',
+      text: isSimulationOnly ? 'Đang ghi nhận gọi ĐT ngoài' : 'Đang trong cuộc gọi',
       dotClass: 'bg-rose-500 animate-pulse',
       iconClass: 'bg-rose-500/15 text-rose-500',
+    };
+  }
+  if (isSimulationOnly) {
+    return {
+      text: 'Chế độ Gọi ĐT ngoài (Mô phỏng)',
+      dotClass: 'bg-sky-500',
+      iconClass: 'bg-sky-500/15 text-sky-500',
     };
   }
   if (callState === 'incoming') {
@@ -68,14 +77,14 @@ export const ProfileOmiCallSection: React.FC<ProfileOmiCallSectionProps> = ({ is
     floatingLauncherVisible,
     setFloatingLauncherVisible,
     canAccessOmiCall,
-    isGrowthMember,
+    isSimulationOnly,
     isAdmin,
     adminOmiCallEnabled,
     setAdminOmiCallEnabled,
   } = useOmiCall();
 
   if (!canAccessOmiCall) return null;
-  const callStatus = getCallStatusInfo({ isRegistered, omicallReady, callState });
+  const callStatus = getCallStatusInfo({ isRegistered, omicallReady, callState, isSimulationOnly });
 
   return (
     <div
@@ -131,7 +140,7 @@ export const ProfileOmiCallSection: React.FC<ProfileOmiCallSectionProps> = ({ is
               </div>
               <div className="min-w-0">
                 <div className={`text-xs font-bold leading-tight ${isDark ? 'text-white' : 'text-neutral-900'}`}>
-                  Nhận cuộc gọi tổng đài
+                  {isSimulationOnly ? 'Gọi ĐT ngoài (Mô phỏng)' : 'Nhận cuộc gọi tổng đài'}
                 </div>
                 <div className="mt-0.5 flex items-center gap-1.5 text-[10.5px] text-neutral-400 truncate">
                   <span className={`inline-block w-1.5 h-1.5 rounded-full shrink-0 ${callStatus.dotClass}`} />
@@ -139,12 +148,14 @@ export const ProfileOmiCallSection: React.FC<ProfileOmiCallSectionProps> = ({ is
                 </div>
               </div>
             </div>
-            <Switch
-              size="small"
-              checked={omicallReady}
-              aria-label="Bật nhận cuộc gọi tổng đài OmiCall"
-              onChange={(checked) => setOmicallReady(checked)}
-            />
+            {!isSimulationOnly && (
+              <Switch
+                size="small"
+                checked={omicallReady}
+                aria-label="Bật nhận cuộc gọi tổng đài OmiCall"
+                onChange={(checked) => setOmicallReady(checked)}
+              />
+            )}
           </div>
 
           <div className="flex items-center justify-between gap-2 px-1 py-1">

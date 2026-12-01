@@ -43,6 +43,7 @@ export default function OmiCallWidget() {
     setCallState,
     setCurrentCall,
     isSimulated,
+    isSimulationOnly,
     setIsSimulated,
     audioInputDevices,
     audioOutputDevices,
@@ -62,6 +63,7 @@ export default function OmiCallWidget() {
     canAccessOmiCall,
     isAdmin,
     adminOmiCallEnabled,
+    isCallLogModalOpen,
   } = useOmiCall();
   const liveCallDuration = useOmiCallDuration();
   const callDuration = callState === 'connected' ? liveCallDuration : settledCallDuration;
@@ -71,7 +73,7 @@ export default function OmiCallWidget() {
   const isMobileTier = responsiveTier === 'mobile';
 
   // Position & sizing hook
-  const positionHook = useWidgetPosition();
+  const positionHook = useWidgetPosition(isSimulationOnly);
   const {
     widgetMinimized,
     setWidgetMinimized,
@@ -107,6 +109,12 @@ export default function OmiCallWidget() {
     return null;
   }
   if (isAdmin && !adminOmiCallEnabled && callState === 'idle') {
+    return null;
+  }
+  if (isSimulationOnly && callState === 'idle' && !floatingLauncherVisible) {
+    return null;
+  }
+  if (isCallLogModalOpen && callState === 'wrapup') {
     return null;
   }
 
@@ -289,6 +297,7 @@ export default function OmiCallWidget() {
         isRegistered={isRegistered}
         isTabMuted={isTabMuted}
         isSimulated={isSimulated}
+        isSimulationOnly={isSimulationOnly}
         themeMode={themeMode}
         onMinimize={() => setWidgetMinimized(true)}
         onDragStart={(e) => handleDragStart(e, false)}
@@ -307,6 +316,7 @@ export default function OmiCallWidget() {
             isAdmin={isAdmin}
             isRegistered={isRegistered}
             isSimulated={isSimulated}
+            isSimulationOnly={isSimulationOnly}
             setIsSimulated={setIsSimulated}
             availableHotlines={availableHotlines}
             selectedHotline={selectedHotline}
@@ -327,20 +337,21 @@ export default function OmiCallWidget() {
         {!isTabMuted && callState === 'idle' && (
           <WidgetIdle
             isSimulated={isSimulated}
+            isSimulationOnly={isSimulationOnly}
             sipConfig={sipConfig}
             descColor={descColor}
             subBg={subBg}
             borderColor={borderColor}
             lastRegisterEvent={lastRegisterEvent}
           >
-            {renderAudioDeviceControls()}
+            {!isSimulationOnly && renderAudioDeviceControls()}
           </WidgetIdle>
         )}
 
         {/* RINGING OUTGOING STATE */}
         {!isTabMuted && callState === 'ringing' && (
           <CallRinging currentCall={currentCall} isSimulated={isSimulated} descColor={descColor} hangUp={hangUp}>
-            {renderAudioDeviceControls()}
+            {!isSimulationOnly && renderAudioDeviceControls()}
           </CallRinging>
         )}
 
@@ -357,6 +368,7 @@ export default function OmiCallWidget() {
             currentCall={currentCall}
             callDuration={callDuration}
             isSimulated={isSimulated}
+            isSimulationOnly={isSimulationOnly}
             simulationReason={lastRegisterEvent?.message}
             isMuted={isMuted}
             isHeld={isHeld}
@@ -370,7 +382,7 @@ export default function OmiCallWidget() {
             getProgressBarColor={getProgressBarColor}
             formatDuration={formatDuration}
           >
-            {renderAudioDeviceControls()}
+            {!isSimulationOnly && renderAudioDeviceControls()}
           </CallConnected>
         )}
 

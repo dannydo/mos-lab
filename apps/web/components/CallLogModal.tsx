@@ -25,6 +25,7 @@ export default function CallLogModal(props: CallLogModalProps) {
     customerName,
     callDuration,
     resolvedLog,
+    isSimulated,
     canReviewQa,
     callResult,
     outcome,
@@ -49,7 +50,7 @@ export default function CallLogModal(props: CallLogModalProps) {
         <div className={`flex items-center gap-2 text-lg font-bold ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
           <AppIcon icon={Phone} size={18} />
           <span>
-            Ghi Nhận Cuộc Gói: <span className={isDark ? 'text-zinc-100' : 'text-zinc-900'}>{customerName}</span>
+            Ghi Nhận Cuộc Gọi: <span className={isDark ? 'text-zinc-100' : 'text-zinc-900'}>{customerName}</span>
           </span>
         </div>
       }
@@ -62,7 +63,17 @@ export default function CallLogModal(props: CallLogModalProps) {
 
       <QuickActionsPanel isDark={isDark} loading={loading} onQuickAction={handleQuickAction} />
 
-      {activeCall && callDuration > 0 && (
+      {activeCall && isSimulated && (
+        <div
+          className={`mb-3 rounded-xl border px-3 py-2 text-xs ${
+            isDark ? 'border-sky-500/25 bg-sky-500/10 text-sky-300' : 'border-sky-200 bg-sky-50 text-sky-700'
+          }`}
+        >
+          Gọi ĐT ngoài (Mô phỏng) — Không có ghi âm OmiCall. Chọn kết quả &amp; ghi chú để lưu vào lịch sử cuộc gọi.
+        </div>
+      )}
+
+      {activeCall && callDuration > 0 && !isSimulated && (
         <CallAiAnalysisPanel
           callDuration={callDuration}
           resolvedLog={resolvedLog}

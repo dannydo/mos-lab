@@ -31,42 +31,8 @@ export function useOmiCallWrapupPolling({
     }
 
     if (isSimulated) {
-      setResolvedLog({
-        id: 0,
-        customerName: currentName,
-        legacyUserId: currentLegacyUserId,
-        callUuid: currentCallUuid || 'simulated-' + Date.now(),
-        analysisStatus: 'PROCESSING',
-      });
-
-      const simTimer = setTimeout(() => {
-        setResolvedLog({
-          id: 0,
-          customerName: currentName,
-          legacyUserId: currentLegacyUserId,
-          callUuid: currentCallUuid || 'simulated-' + Date.now(),
-          analysisStatus: 'DONE',
-          happyCallStatus: 'APPROVED',
-          happyCallReason: 'auto_laughter_30s',
-          callType: 'CSKH',
-          qaTags: ['CSKH', 'Xuất sắc'],
-          customerSatisfactionScore: 5,
-          customerSentiment: 'HAPPY',
-          satisfactionAnalysis:
-            'Khách hàng rất hài lòng với thái độ tư vấn nhẹ nhàng và thông tin rõ ràng của nhân viên.',
-          laughCount: 3,
-          laughCountAgent: 2,
-          laughCountCustomer: 1,
-          laughTimestamps: [
-            { start: 4, end: 6, speaker: 'agent', confidence: 0.95 },
-            { start: 12, end: 15, speaker: 'customer', confidence: 0.98 },
-            { start: 22, end: 24, speaker: 'agent', confidence: 0.93 },
-          ],
-          recordingUrl: 'https://github.com/rafaelreis-hotmart/Audio-Sample-files/raw/master/sample.wav',
-        });
-      }, 2500);
-
-      return () => clearTimeout(simTimer);
+      setResolvedLog(null);
+      return;
     }
 
     let cancelled = false;

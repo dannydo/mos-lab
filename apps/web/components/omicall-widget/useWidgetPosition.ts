@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
 import { getViewportSize } from '../../hooks/useResponsiveTier';
 
-export const useWidgetPosition = () => {
-  const [widgetMinimized, setWidgetMinimizedState] = useState(false);
+export const useWidgetPosition = (defaultMinimized = false) => {
+  const [widgetMinimized, setWidgetMinimizedState] = useState(defaultMinimized);
   const [position, setPosition] = useState<{ x: number; y: number } | null>(null);
   const [size, setSize] = useState<{ width: number; height: number }>({ width: 384, height: 320 });
   const [isDragging, setIsDragging] = useState(false);
@@ -159,6 +159,8 @@ export const useWidgetPosition = () => {
       const savedMin = localStorage.getItem('omi_widget_minimized');
       if (savedMin !== null) {
         setWidgetMinimizedState(savedMin === 'true');
+      } else {
+        setWidgetMinimizedState(defaultMinimized);
       }
 
       const savedPos = localStorage.getItem('omi_widget_pos');
@@ -186,7 +188,7 @@ export const useWidgetPosition = () => {
         } catch (e) {}
       }
     }
-  }, []);
+  }, [defaultMinimized]);
 
   return {
     widgetMinimized,

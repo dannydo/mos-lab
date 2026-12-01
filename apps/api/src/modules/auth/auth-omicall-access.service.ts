@@ -44,8 +44,8 @@ export async function resolveGrowthAndOmiCallAccess(
   }
 
   const omicallEnabled = Boolean(omicallConfig?.isEnabled && omicallConfig?.extension && omicallConfig?.sipPassword);
-  // Strict gate: Admin/Super Admin always have opt-in access; non-admin staff MUST be explicitly enabled by Admin
-  const canAccessOmiCall = isAdmin || omicallEnabled;
+  // Growth staff can always use Simulation (External Phone) mode even when real OmiCall SIP is disabled
+  const canAccessOmiCall = isAdmin || omicallEnabled || isGrowthMember;
   const omicallHotlineMode = omicallConfig?.outboundHotlineMode || 'ROTATE';
 
   return { isGrowthMember, canAccessOmiCall, isAdmin, omicallEnabled, omicallHotlineMode };
@@ -54,12 +54,9 @@ export async function resolveGrowthAndOmiCallAccess(
 /**
  * Resolves whether OmiCall WebRTC should auto-initialize upon login for this staff member.
  */
-export async function resolveOmicallAutoInit(
-  fastify: FastifyInstance,
-  staffMember: SafeAny
-): Promise<boolean> {
+export async function resolveOmicallAutoInit(fastify: FastifyInstance, staffMember: SafeAny): Promise<boolean> {
   const access = await resolveGrowthAndOmiCallAccess(fastify, staffMember);
-  if (!access.canAccessOmiCall) return false;
+  if (!access.isAdmin && !access.omicallEnabled) return false;
 
   // Admin is off by default unless explicitly configured true on their staff record
   if (access.isAdmin && staffMember.omicallAutoInit !== true) {

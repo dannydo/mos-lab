@@ -403,7 +403,7 @@
         "dbSource": "crm",
         "modelName": "CrmOmicallConfig",
         "tableName": "crm_omicall_config",
-        "fieldCount": 5,
+        "fieldCount": 7,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -5940,7 +5940,7 @@
         "path": "/api/auth/dev-directory",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 102
+        "line": 72
       }
     },
     {
@@ -5954,7 +5954,7 @@
         "path": "/api/auth/login",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 139
+        "line": 109
       }
     },
     {
@@ -5968,7 +5968,7 @@
         "path": "/api/auth/google",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 255
+        "line": 225
       }
     },
     {
@@ -5982,7 +5982,7 @@
         "path": "/api/auth/me",
         "module": "auth",
         "handler": "preHandler",
-        "line": 424
+        "line": 394
       }
     },
     {
@@ -5996,7 +5996,7 @@
         "path": "/api/auth/impersonate/targets",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 461
+        "line": 431
       }
     },
     {
@@ -6010,7 +6010,7 @@
         "path": "/api/auth/impersonate",
         "module": "auth",
         "handler": "preHandler",
-        "line": 485
+        "line": 455
       }
     },
     {
@@ -6024,7 +6024,7 @@
         "path": "/api/auth/impersonate/exit",
         "module": "auth",
         "handler": "preHandler",
-        "line": 595
+        "line": 565
       }
     },
     {
@@ -12800,7 +12800,7 @@
         "path": "/api/omicall/config",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 10
+        "line": 111
       }
     },
     {
@@ -12814,7 +12814,21 @@
         "path": "/api/omicall/config",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 48
+        "line": 213
+      }
+    },
+    {
+      "id": "route:PATCH:/api/omicall/config/:staffId/access",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/omicall/config/:staffId/access",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/omicall/config/:staffId/access",
+        "module": "omicall",
+        "handler": "preHandler",
+        "line": 314
       }
     },
     {
@@ -12828,7 +12842,7 @@
         "path": "/api/omicall/sip-config",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 96
+        "line": 371
       }
     },
     {
@@ -12842,7 +12856,7 @@
         "path": "/api/omicall/config/:staffId",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 169
+        "line": 410
       }
     },
     {
@@ -12856,7 +12870,7 @@
         "path": "/api/omicall/diagnostic",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 194
+        "line": 435
       }
     },
     {
@@ -33061,6 +33075,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:OmiCallOutboundHotlineMode",
+      "type": "SharedType",
+      "label": "OmiCallOutboundHotlineMode",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/omicall.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OmiCallOutboundHotlineMode",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:OmiCallDiagnosticResult",
       "type": "SharedType",
       "label": "OmiCallDiagnosticResult",
@@ -45205,6 +45231,18 @@
       }
     },
     {
+      "id": "uicomp:WidgetDialpad",
+      "type": "UIComponent",
+      "label": "<WidgetDialpad />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/omicall-widget/components/WidgetDialpad.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "WidgetDialpad",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:WidgetHeader",
       "type": "UIComponent",
       "label": "<WidgetHeader />",
@@ -47113,8 +47151,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15051381,
-        "lineCount": 332088,
+        "sizeBytes": 15053642,
+        "lineCount": 332143,
         "ext": ".ts"
       }
     },
@@ -48549,6 +48587,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/auth/auth-omicall-access.service.ts",
+      "type": "File",
+      "label": "auth-omicall-access.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/auth/auth-omicall-access.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3157,
+        "lineCount": 78,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/auth/dev-mock-login.test.ts",
       "type": "File",
       "label": "dev-mock-login.test.ts",
@@ -48647,8 +48698,8 @@
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22135,
-        "lineCount": 641,
+        "sizeBytes": 20744,
+        "lineCount": 611,
         "ext": ".ts"
       }
     },
@@ -52807,8 +52858,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7673,
-        "lineCount": 208,
+        "sizeBytes": 7695,
+        "lineCount": 212,
         "ext": ".ts"
       }
     },
@@ -52846,8 +52897,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-service-filter-catalog.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7739,
-        "lineCount": 233,
+        "sizeBytes": 7751,
+        "lineCount": 236,
         "ext": ".ts"
       }
     },
@@ -52859,8 +52910,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-service-filter-catalog.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16685,
-        "lineCount": 460,
+        "sizeBytes": 16700,
+        "lineCount": 464,
         "ext": ".ts"
       }
     },
@@ -56863,8 +56914,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-access.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1271,
-        "lineCount": 32,
+        "sizeBytes": 3831,
+        "lineCount": 82,
         "ext": ".ts"
       }
     },
@@ -56980,8 +57031,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8488,
-        "lineCount": 222,
+        "sizeBytes": 18972,
+        "lineCount": 488,
         "ext": ".ts"
       }
     },
@@ -67380,8 +67431,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerComboAndServiceSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16554,
-        "lineCount": 421,
+        "sizeBytes": 16520,
+        "lineCount": 419,
         "ext": ".tsx"
       }
     },
@@ -67419,8 +67470,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerLifecycleAndSpendSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7388,
-        "lineCount": 201,
+        "sizeBytes": 7342,
+        "lineCount": 197,
         "ext": ".tsx"
       }
     },
@@ -67588,8 +67639,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/filters/ActiveFilterTags.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13490,
-        "lineCount": 387,
+        "sizeBytes": 13470,
+        "lineCount": 384,
         "ext": ".tsx"
       }
     },
@@ -67653,8 +67704,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9828,
-        "lineCount": 247,
+        "sizeBytes": 9840,
+        "lineCount": 249,
         "ext": ".ts"
       }
     },
@@ -67692,8 +67743,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useCustomerFilterState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19057,
-        "lineCount": 568,
+        "sizeBytes": 19102,
+        "lineCount": 571,
         "ext": ".ts"
       }
     },
@@ -67705,7 +67756,7 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useDebouncedNumericFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1785,
+        "sizeBytes": 1731,
         "lineCount": 57,
         "ext": ".ts"
       }
@@ -67783,8 +67834,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerList.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14991,
-        "lineCount": 390,
+        "sizeBytes": 15002,
+        "lineCount": 393,
         "ext": ".ts"
       }
     },
@@ -71306,8 +71357,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2085,
-        "lineCount": 62,
+        "sizeBytes": 3104,
+        "lineCount": 85,
         "ext": ".tsx"
       }
     },
@@ -71319,8 +71370,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigsTabContent.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1204,
-        "lineCount": 36,
+        "sizeBytes": 4236,
+        "lineCount": 100,
         "ext": ".tsx"
       }
     },
@@ -71371,8 +71422,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14709,
-        "lineCount": 435,
+        "sizeBytes": 17605,
+        "lineCount": 499,
         "ext": ".tsx"
       }
     },
@@ -71384,8 +71435,21 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallPageTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8003,
-        "lineCount": 253,
+        "sizeBytes": 8106,
+        "lineCount": 255,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallConfigsAdmin.ts",
+      "type": "File",
+      "label": "useOmicallConfigsAdmin.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallConfigsAdmin.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6918,
+        "lineCount": 195,
         "ext": ".ts"
       }
     },
@@ -71397,8 +71461,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallLogsPage.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19438,
-        "lineCount": 606,
+        "sizeBytes": 15889,
+        "lineCount": 504,
         "ext": ".ts"
       }
     },
@@ -71410,8 +71474,8 @@
       "filePath": "apps/web/app/dashboard/omicall/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9789,
-        "lineCount": 287,
+        "sizeBytes": 10068,
+        "lineCount": 293,
         "ext": ".tsx"
       }
     },
@@ -80523,8 +80587,8 @@
       "filePath": "apps/web/lib/api/telecom.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7401,
-        "lineCount": 192,
+        "sizeBytes": 7886,
+        "lineCount": 205,
         "ext": ".ts"
       }
     },
@@ -82772,8 +82836,8 @@
       "filePath": "packages/shared/src/types/omicall.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 845,
-        "lineCount": 36,
+        "sizeBytes": 1300,
+        "lineCount": 48,
         "ext": ".ts"
       }
     },
@@ -89406,6 +89470,13 @@
     {
       "id": "edge:route:POST:/api/omicall/config:ws:apps/api",
       "source": "route:POST:/api/omicall/config",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/omicall/config/:staffId/access:ws:apps/api",
+      "source": "route:PATCH:/api/omicall/config/:staffId/access",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -100991,6 +101062,13 @@
     {
       "id": "edge:type:@mos-lab/shared:MarkNotificationReadRequest:ws:packages/shared",
       "source": "type:@mos-lab/shared:MarkNotificationReadRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:OmiCallOutboundHotlineMode:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OmiCallOutboundHotlineMode",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -112931,6 +113009,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:WidgetDialpad:ws:apps/web",
+      "source": "uicomp:WidgetDialpad",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:WidgetDialpad:token:color:primary",
+      "source": "uicomp:WidgetDialpad",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:WidgetHeader:ws:apps/web",
       "source": "uicomp:WidgetHeader",
       "target": "ws:apps/web",
@@ -115621,6 +115713,13 @@
     {
       "id": "edge:file:apps/api/src/modules/allocation/service/allocation-queries.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/allocation/service/allocation-queries.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/auth/auth-omicall-access.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/auth/auth-omicall-access.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -124257,6 +124356,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigsTabContent.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigsTabContent.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallLogsFiltersToolbar.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/OmicallLogsFiltersToolbar.tsx",
       "target": "ws:packages/shared",
@@ -124264,8 +124377,22 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/omicallPageTypes.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/omicallPageTypes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallConfigsAdmin.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallConfigsAdmin.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -127792,6 +127919,20 @@
       "label": "READS_LEGACY_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/auth/auth-omicall-access.service.ts:prisma:crm:CrmRole",
+      "source": "file:apps/api/src/modules/auth/auth-omicall-access.service.ts",
+      "target": "prisma:crm:CrmRole",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/auth/auth-omicall-access.service.ts:prisma:crm:CrmOmicallConfig",
+      "source": "file:apps/api/src/modules/auth/auth-omicall-access.service.ts",
+      "target": "prisma:crm:CrmOmicallConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/auth/impersonation-targets.service.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/auth/impersonation-targets.service.ts",
       "target": "prisma:crm:CrmStaff",
@@ -127809,13 +127950,6 @@
       "id": "edge:file:apps/api/src/modules/auth/routes.ts:prisma:crm:CrmImpersonationAudit",
       "source": "file:apps/api/src/modules/auth/routes.ts",
       "target": "prisma:crm:CrmImpersonationAudit",
-      "type": "QUERIES_MODEL",
-      "label": "MUTATES_CRM_MODEL"
-    },
-    {
-      "id": "edge:file:apps/api/src/modules/auth/routes.ts:prisma:crm:CrmRole",
-      "source": "file:apps/api/src/modules/auth/routes.ts",
-      "target": "prisma:crm:CrmRole",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -130875,6 +131009,20 @@
       "id": "edge:file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts:prisma:crm:CrmOmicallConfig",
       "source": "file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
       "target": "prisma:crm:CrmOmicallConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts:prisma:crm:CrmTeam",
+      "source": "file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
+      "target": "prisma:crm:CrmTeam",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts:prisma:crm:CrmTeamMember",
+      "source": "file:apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
+      "target": "prisma:crm:CrmTeamMember",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -142409,31 +142557,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6480,
-    "totalEdges": 8431,
+    "totalNodes": 6485,
+    "totalEdges": 8443,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
-      "FastifyRoute": 832,
+      "FastifyRoute": 833,
       "Component": 88,
-      "SharedType": 1718,
+      "SharedType": 1719,
       "DesignToken": 12,
-      "UIComponent": 845,
-      "File": 2796
+      "UIComponent": 846,
+      "File": 2798
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1916,
-      "HANDLES_ROUTE": 832,
-      "RENDERS": 933,
-      "USES_TOKEN": 847,
-      "IMPORTS": 1725,
-      "QUERIES_MODEL": 641,
+      "EXPORTS": 1917,
+      "HANDLES_ROUTE": 833,
+      "RENDERS": 934,
+      "USES_TOKEN": 848,
+      "IMPORTS": 1730,
+      "QUERIES_MODEL": 644,
       "API_CALL": 1537
     },
-    "fastifyRouteCount": 832,
+    "fastifyRouteCount": 833,
     "prismaModelCount": 186,
     "nextPageCount": 88,
-    "sharedTypeCount": 1718
+    "sharedTypeCount": 1719
   },
   "routes": [
     {
@@ -147155,6 +147303,13 @@
       "moduleName": "omicall"
     },
     {
+      "method": "PATCH",
+      "path": "/api/omicall/config/:staffId/access",
+      "filePath": "apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
+      "handler": "preHandler",
+      "moduleName": "omicall"
+    },
+    {
       "method": "GET",
       "path": "/api/omicall/sip-config",
       "filePath": "apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
@@ -148446,7 +148601,7 @@
       "dbSource": "crm",
       "modelName": "CrmOmicallConfig",
       "tableName": "crm_omicall_config",
-      "fieldCount": 5,
+      "fieldCount": 7,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

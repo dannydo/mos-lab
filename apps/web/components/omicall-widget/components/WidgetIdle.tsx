@@ -8,6 +8,7 @@ import WidgetDialpad from './WidgetDialpad';
 
 interface WidgetIdleProps {
   isSimulated: boolean;
+  isSimulationOnly?: boolean;
   sipConfig: SafeAny;
   descColor: string;
   subBg: string;
@@ -18,6 +19,7 @@ interface WidgetIdleProps {
 
 export const WidgetIdle: React.FC<WidgetIdleProps> = ({
   isSimulated,
+  isSimulationOnly = false,
   sipConfig,
   descColor,
   borderColor,
@@ -60,6 +62,22 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
     (lastRegisterEvent?.status === 'failed' ||
       lastRegisterEvent?.status === 'timeout' ||
       lastRegisterEvent?.status === 'disconnect');
+
+  if (isSimulationOnly) {
+    return (
+      <div className="p-4 text-center space-y-3 flex flex-col justify-center h-full">
+        <div className="p-3.5 rounded-xl border border-sky-500/25 bg-sky-500/10 text-left space-y-1.5">
+          <div className="flex items-center gap-2 text-xs font-bold text-sky-600 dark:text-sky-400">
+            <span className="h-2 w-2 rounded-full bg-sky-500 shrink-0" />
+            <span>Chế độ Gọi ĐT ngoài (Mô phỏng)</span>
+          </div>
+          <p className="text-[11px] leading-relaxed mb-0" style={{ color: descColor }}>
+            Bấm nút Gọi ở danh sách khách hàng để hiện SĐT, gọi bằng điện thoại thường và ghi nhận kết quả.
+          </p>
+        </div>
+      </div>
+    );
+  }
 
   return (
     <div className="p-4 text-center space-y-3.5 flex flex-col justify-between h-full relative">

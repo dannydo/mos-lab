@@ -8,6 +8,7 @@ interface CallConnectedProps {
   currentCall: SafeAny;
   callDuration: number;
   isSimulated: boolean;
+  isSimulationOnly?: boolean;
   simulationReason?: string | null;
   isMuted: boolean;
   isHeld: boolean;
@@ -27,6 +28,7 @@ export const CallConnected: React.FC<CallConnectedProps> = ({
   currentCall,
   callDuration,
   isSimulated,
+  isSimulationOnly = false,
   simulationReason,
   isMuted,
   isHeld,
@@ -42,20 +44,20 @@ export const CallConnected: React.FC<CallConnectedProps> = ({
   formatDuration,
 }) => {
   return (
-    <div className="p-6 space-y-5 relative overflow-hidden h-full flex flex-col justify-between">
+    <div className="p-3.5 space-y-2.5 relative min-h-full flex flex-col justify-between">
       <div className="text-center">
         <div
-          className="text-3xl font-bold font-mono tracking-tight tabular-nums"
+          className="text-3xl font-bold font-mono tracking-tight tabular-nums leading-none"
           style={{ fontVariantNumeric: 'tabular-nums' }}
         >
           {formatDuration(callDuration)}
         </div>
-        <p className="text-[10px] uppercase tracking-wider mt-1" style={{ color: descColor }}>
+        <p className="text-[10px] uppercase tracking-wider mt-1 mb-0" style={{ color: descColor }}>
           Thời gian đàm thoại
         </p>
       </div>
 
-      <div className="p-3 border rounded-xl" style={{ borderColor: borderColor, background: subBg }}>
+      <div className="p-2.5 border rounded-xl" style={{ borderColor: borderColor, background: subBg }}>
         <div className="flex items-center justify-between gap-2 text-xs font-semibold">
           <span className="truncate">{currentCall?.name}</span>
           <div className="flex items-center gap-1 font-mono tabular-nums text-zinc-500 shrink-0">
@@ -84,11 +86,16 @@ export const CallConnected: React.FC<CallConnectedProps> = ({
         )}
         {isSimulated ? (
           <div
-            className="text-[10px] flex items-center gap-1.5 border-t mt-2 pt-2 text-amber-500"
+            className={`text-[10px] flex items-center gap-1.5 border-t mt-2 pt-2 ${
+              isSimulationOnly ? 'text-sky-600 dark:text-sky-400' : 'text-amber-500'
+            }`}
             style={{ borderColor: borderColor }}
           >
-            <span className="font-bold">⚠️ CUỘC GỌI MÔ PHỎNG</span>
-            <span>{simulationReason || 'Chế độ mô phỏng (không phát sinh cước)'}</span>
+            <span className="font-bold">
+              {isSimulationOnly
+                ? 'Gọi ĐT ngoài (Mô phỏng) — Không có ghi âm OmiCall'
+                : simulationReason || 'Chế độ Mô phỏng (Admin) — Không phát sinh cước'}
+            </span>
           </div>
         ) : (
           <div
@@ -128,27 +135,31 @@ export const CallConnected: React.FC<CallConnectedProps> = ({
       </div>
 
       {/* Controls toolbar */}
-      <div className="flex justify-center gap-4 pt-2">
-        <Button
-          shape="circle"
-          icon={<AudioMutedOutlined />}
-          onClick={toggleMute}
-          style={{
-            background: isMuted ? '#f59e0b' : '',
-            color: isMuted ? 'black' : '',
-          }}
-        />
-        <Button
-          shape="circle"
-          icon={<PauseOutlined />}
-          onClick={toggleHold}
-          style={{
-            background: isHeld ? '#f59e0b' : '',
-            color: isHeld ? 'black' : '',
-          }}
-        />
+      <div className="flex justify-center gap-4 pt-1">
+        {!isSimulationOnly && (
+          <>
+            <Button
+              shape="circle"
+              icon={<AudioMutedOutlined />}
+              onClick={toggleMute}
+              style={{
+                background: isMuted ? '#f59e0b' : '',
+                color: isMuted ? 'black' : '',
+              }}
+            />
+            <Button
+              shape="circle"
+              icon={<PauseOutlined />}
+              onClick={toggleHold}
+              style={{
+                background: isHeld ? '#f59e0b' : '',
+                color: isHeld ? 'black' : '',
+              }}
+            />
+          </>
+        )}
         <Button danger type="primary" shape="round" onClick={hangUp} className="px-6 font-bold">
-          Gác máy
+          {isSimulationOnly ? 'Kết thúc & Ghi chú' : 'Gác máy'}
         </Button>
       </div>
     </div>

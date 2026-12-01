@@ -164,6 +164,7 @@ describe('OmiCall SIP listener attachment & queued outbound closure fixes', () =
 
     const actions = useOmiCallActions({
       canAccessOmiCall: true,
+      isSimulationOnly: false,
       isAdmin: true,
       adminOmiCallEnabled: true,
       setAdminOmiCallEnabled: vi.fn(),
@@ -247,6 +248,7 @@ describe('OmiCall SIP listener attachment & queued outbound closure fixes', () =
 
     const actions = useOmiCallActions({
       canAccessOmiCall: true,
+      isSimulationOnly: false,
       isAdmin: false,
       adminOmiCallEnabled: false,
       setAdminOmiCallEnabled: vi.fn(),

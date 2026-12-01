@@ -7,6 +7,7 @@ interface WidgetHeaderProps {
   isRegistered: boolean;
   isTabMuted: boolean;
   isSimulated: boolean;
+  isSimulationOnly?: boolean;
   themeMode: string;
   onMinimize: () => void;
   onDragStart: (e: React.MouseEvent) => void;
@@ -17,6 +18,7 @@ export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
   callState,
   isTabMuted,
   isSimulated,
+  isSimulationOnly = false,
   themeMode,
   onMinimize,
   onDragStart,
@@ -38,14 +40,26 @@ export const WidgetHeader: React.FC<WidgetHeaderProps> = ({
           className={`h-2 w-2 rounded-full transition-all duration-300 ${
             callState !== 'idle'
               ? 'bg-red-500 animate-pulse shadow-[0_0_8px_rgba(239,68,68,0.7)]'
-              : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]'
+              : isSimulationOnly
+                ? 'bg-sky-500 shadow-[0_0_8px_rgba(14,165,233,0.6)]'
+                : 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.7)]'
           }`}
         />
-        <span className="text-[11px] font-bold uppercase tracking-wider text-amber-500 font-sans">
-          {isTabMuted ? 'OmiCall (Tab khác)' : 'OmiCall WebRTC'}
+        <span
+          className={`text-[11px] font-bold uppercase tracking-wider font-sans ${
+            isSimulationOnly ? 'text-sky-600 dark:text-sky-400' : 'text-amber-500'
+          }`}
+        >
+          {isTabMuted ? 'OmiCall (Tab khác)' : isSimulationOnly ? 'Gọi ĐT ngoài' : 'OmiCall WebRTC'}
         </span>
         {isSimulated && (
-          <span className="text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full leading-none bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-500 dark:text-amber-400 border border-amber-500/30 tracking-wider">
+          <span
+            className={`text-[8px] font-extrabold uppercase px-2 py-0.5 rounded-full leading-none tracking-wider border ${
+              isSimulationOnly
+                ? 'bg-sky-500/15 text-sky-600 dark:text-sky-400 border-sky-500/30'
+                : 'bg-gradient-to-r from-amber-500/20 to-orange-500/20 text-amber-500 dark:text-amber-400 border-amber-500/30'
+            }`}
+          >
             MÔ PHỎNG
           </span>
         )}

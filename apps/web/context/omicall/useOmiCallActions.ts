@@ -22,6 +22,7 @@ import {
 
 interface UseOmiCallActionsParams {
   canAccessOmiCall: boolean;
+  isSimulationOnly: boolean;
   isAdmin: boolean;
   adminOmiCallEnabled: boolean;
   setAdminOmiCallEnabled: (enabled: boolean) => void;
@@ -58,6 +59,7 @@ interface UseOmiCallActionsParams {
 
 export function useOmiCallActions({
   canAccessOmiCall,
+  isSimulationOnly,
   isAdmin,
   adminOmiCallEnabled,
   setAdminOmiCallEnabled,
@@ -118,7 +120,9 @@ export function useOmiCallActions({
     setLastCallError?.(null);
 
     setCallState('confirming');
-    setOmicallReadyState(true);
+    if (!isSimulationOnly) {
+      setOmicallReadyState(true);
+    }
     setCurrentCall({
       phone: cleanPhone,
       name: name || 'Khách hàng',
@@ -126,8 +130,11 @@ export function useOmiCallActions({
       legacyUserId: customerId,
       avatar: avatar || null,
       planId: planId || null,
+      callUuid: null,
     });
-    setShouldInit(true);
+    if (!isSimulationOnly) {
+      setShouldInit(true);
+    }
   };
 
   const executeCall = async () => {
@@ -136,39 +143,11 @@ export function useOmiCallActions({
     const { phone: cleanPhone, name, legacyUserId: customerId, avatar, planId } = activeCallTarget;
     setLastCallError?.(null);
 
-    if (isSimulated && isAdmin) {
-      console.log(`[OmiCallContext] Simulating outbound call to ${cleanPhone}...`);
-      try {
-        setCallState('ringing');
-        playRingback();
-
-        if (simulatedTimerRef.current) clearTimeout(simulatedTimerRef.current);
-        simulatedTimerRef.current = setTimeout(() => {
-          stopRingback();
-          try {
-            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
-            if (AudioContextClass) {
-              const connectCtx = new AudioContextClass();
-              const osc = connectCtx.createOscillator();
-              const gain = connectCtx.createGain();
-              osc.connect(gain);
-              gain.connect(connectCtx.destination);
-              osc.type = 'sine';
-              osc.frequency.setValueAtTime(600, connectCtx.currentTime);
-              gain.gain.setValueAtTime(0.08, connectCtx.currentTime);
-              osc.start(connectCtx.currentTime);
-              osc.stop(connectCtx.currentTime + 0.15);
-            }
-          } catch (_e) {}
-
-          setCallState('connected');
-          console.log('[OmiCallContext] Simulated call connected.');
-        }, 2500);
-      } catch (err) {
-        console.error('[OmiCallContext] Simulated makeCall failed:', err);
-        setCallState('idle');
-        setCurrentCall(null);
-      }
+    if (isSimulated && (isSimulationOnly || isAdmin)) {
+      if (simulatedTimerRef.current) clearTimeout(simulatedTimerRef.current);
+      stopRingback();
+      setCurrentCall((prev) => (prev ? { ...prev, callUuid: null } : prev));
+      setCallState('connected');
       return;
     }
 

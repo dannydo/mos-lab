@@ -1,4 +1,24 @@
+import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isTelesalesRole } from '@mos-lab/shared';
 import { OmiCallContextType } from './types';
+
+export function resolveOmiCallUserAccess(currentUser: SafeAny) {
+  const isAdmin = Boolean(
+    currentUser &&
+    (isAdminOrSuperAdminRole(currentUser.role) ||
+      isCanonicalSuperAdminIdentity({ username: currentUser.username, email: currentUser.email }))
+  );
+  const isGrowthMember = Boolean(
+    currentUser && (currentUser.isGrowthMember === true || isTelesalesRole(currentUser.role))
+  );
+  const omicallEnabled = Boolean(
+    currentUser &&
+    (currentUser.omicallEnabled === true ||
+      (currentUser.omicallEnabled === undefined && currentUser.canAccessOmiCall === true))
+  );
+  const isSimulationOnly = !isAdmin && isGrowthMember && !omicallEnabled;
+  const canAccessOmiCall = isAdmin || omicallEnabled || isSimulationOnly;
+  return { isAdmin, isGrowthMember, omicallEnabled, isSimulationOnly, canAccessOmiCall };
+}
 
 export const FLOATING_LAUNCHER_VISIBILITY_KEY = 'mos_omicall_floating_launcher_visible';
 
@@ -136,6 +156,8 @@ export const defaultOmiCallFallback: OmiCallContextType = {
   canAccessOmiCall: false,
   isGrowthMember: false,
   isAdmin: false,
+  omicallEnabled: false,
+  isSimulationOnly: false,
   adminOmiCallEnabled: false,
   setAdminOmiCallEnabled: () => {},
   resolvedLog: null,

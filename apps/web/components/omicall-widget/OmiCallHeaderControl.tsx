@@ -11,11 +11,13 @@ function getCallStatus({
   isRegistered,
   omicallReady,
   callState,
-}: Pick<ReturnType<typeof useOmiCall>, 'isRegistered' | 'omicallReady' | 'callState'>) {
-  if (callState === 'connected') return 'Đang trong cuộc gọi';
+  isSimulationOnly,
+}: Pick<ReturnType<typeof useOmiCall>, 'isRegistered' | 'omicallReady' | 'callState' | 'isSimulationOnly'>) {
+  if (callState === 'connected') return isSimulationOnly ? 'Đang ghi nhận gọi ĐT ngoài' : 'Đang trong cuộc gọi';
   if (callState === 'incoming') return 'Có cuộc gọi đến';
   if (callState === 'ringing') return 'Đang đổ chuông';
-  if (callState === 'confirming') return 'Sẵn sàng gọi ra';
+  if (callState === 'confirming') return isSimulationOnly ? 'Sẵn sàng gọi ĐT ngoài' : 'Sẵn sàng gọi ra';
+  if (isSimulationOnly) return 'Chế độ Gọi ĐT ngoài (Mô phỏng)';
   if (isRegistered) return 'Sẵn sàng nhận cuộc gọi';
   if (omicallReady) return 'Đang kết nối tổng đài';
   return 'Chưa bật nhận cuộc gọi';
@@ -37,22 +39,22 @@ export default function OmiCallProfileControl() {
     floatingLauncherVisible,
     setFloatingLauncherVisible,
     canAccessOmiCall,
-    isAdmin,
-    adminOmiCallEnabled,
-    setAdminOmiCallEnabled,
+    isSimulationOnly,
   } = useOmiCall();
 
   if (!canAccessOmiCall) {
     return null;
   }
 
-  const status = getCallStatus({ isRegistered, omicallReady, callState });
+  const status = getCallStatus({ isRegistered, omicallReady, callState, isSimulationOnly });
   const statusColor =
     callState === 'incoming' || callState === 'ringing' || callState === 'connected'
       ? token.colorError
-      : isRegistered
-        ? token.colorSuccess
-        : token.colorWarning;
+      : isSimulationOnly
+        ? token.colorInfo
+        : isRegistered
+          ? token.colorSuccess
+          : token.colorWarning;
 
   return (
     <section
@@ -93,15 +95,17 @@ export default function OmiCallProfileControl() {
         />
       </div>
 
-      <Button
-        block
-        type={omicallReady ? 'default' : 'primary'}
-        danger={omicallReady}
-        icon={<AppIcon icon={Radio} />}
-        onClick={() => setOmicallReady(!omicallReady)}
-      >
-        {omicallReady ? 'Tắt nhận cuộc gọi' : 'Bật nhận cuộc gọi'}
-      </Button>
+      {!isSimulationOnly && (
+        <Button
+          block
+          type={omicallReady ? 'default' : 'primary'}
+          danger={omicallReady}
+          icon={<AppIcon icon={Radio} />}
+          onClick={() => setOmicallReady(!omicallReady)}
+        >
+          {omicallReady ? 'Tắt nhận cuộc gọi' : 'Bật nhận cuộc gọi'}
+        </Button>
+      )}
     </section>
   );
 }

@@ -55,19 +55,57 @@ describe('OmiCallProvider role access & state sync', () => {
     expect(result.current.canAccessOmiCall).toBe(true);
   });
 
-  it('denies OmiCall access to telesales/booker by default until explicitly enabled by Admin (canAccessOmiCall=true)', () => {
+  it('grants simulation-only access to disabled telesales/booker (no SIP init) and real access once Admin enables them', async () => {
     window.localStorage.setItem(
       'mos_user',
-      JSON.stringify({ id: 18, username: 'dn2016438@gmail.com', role: 'telesales', isGrowthMember: true })
+      JSON.stringify({
+        id: 18,
+        username: 'dn2016438@gmail.com',
+        role: 'telesales',
+        isGrowthMember: true,
+        canAccessOmiCall: true,
+        omicallEnabled: false,
+      })
     );
 
     const { result } = renderHook(() => useOmiCall(), { wrapper });
 
     expect(result.current.isAdmin).toBe(false);
     expect(result.current.isGrowthMember).toBe(true);
-    expect(result.current.canAccessOmiCall).toBe(false);
-    expect(result.current.floatingLauncherVisible).toBe(false);
+    expect(result.current.canAccessOmiCall).toBe(true);
+    expect(result.current.omicallEnabled).toBe(false);
+    expect(result.current.isSimulationOnly).toBe(true);
+    expect(result.current.isSimulated).toBe(true);
+    expect(result.current.omicallReady).toBe(false);
+    expect(result.current.floatingLauncherVisible).toBe(true);
 
+    // Full simulated external phone call lifecycle: confirming -> immediately connected -> wrapup + CallLogModal
+    await act(async () => {
+      await result.current.makeCall('0901234567', 'Khách Test', 12345);
+    });
+    expect(result.current.callState).toBe('confirming');
+    expect(result.current.omicallReady).toBe(false);
+
+    await act(async () => {
+      await result.current.executeCall();
+    });
+    expect(result.current.callState).toBe('connected');
+    expect(result.current.currentCall?.callUuid).toBeNull();
+
+    act(() => {
+      result.current.hangUp();
+    });
+    expect(result.current.callState).toBe('wrapup');
+    expect(result.current.isCallLogModalOpen).toBe(true);
+    expect(result.current.callLogCustomerInfo?.legacyUserId).toBe(12345);
+
+    act(() => {
+      result.current.closeCallLogModal();
+    });
+    expect(result.current.callState).toBe('idle');
+    expect(result.current.isCallLogModalOpen).toBe(false);
+
+    // Switch to an Admin-enabled booker account -> switches cleanly from simulation-only to real OmiCall
     act(() => {
       window.localStorage.setItem(
         'mos_user',
@@ -77,6 +115,7 @@ describe('OmiCallProvider role access & state sync', () => {
           role: 'booker',
           isGrowthMember: true,
           canAccessOmiCall: true,
+          omicallEnabled: true,
           omicallHotlineMode: '0968900390',
         })
       );
@@ -86,6 +125,9 @@ describe('OmiCallProvider role access & state sync', () => {
     expect(result.current.isAdmin).toBe(false);
     expect(result.current.isGrowthMember).toBe(true);
     expect(result.current.canAccessOmiCall).toBe(true);
+    expect(result.current.omicallEnabled).toBe(true);
+    expect(result.current.isSimulationOnly).toBe(false);
+    expect(result.current.isSimulated).toBe(false);
     expect(result.current.floatingLauncherVisible).toBe(true);
   });
 
@@ -97,6 +139,9 @@ describe('OmiCallProvider role access & state sync', () => {
     expect(result.current.isAdmin).toBe(false);
     expect(result.current.isGrowthMember).toBe(false);
     expect(result.current.canAccessOmiCall).toBe(false);
+    expect(result.current.omicallEnabled).toBe(false);
+    expect(result.current.isSimulationOnly).toBe(false);
+    expect(result.current.isSimulated).toBe(false);
     expect(result.current.floatingLauncherVisible).toBe(false);
   });
 });

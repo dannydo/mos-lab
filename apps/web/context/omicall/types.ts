@@ -98,6 +98,8 @@ export interface OmiCallContextType {
   canAccessOmiCall: boolean;
   isGrowthMember: boolean;
   isAdmin: boolean;
+  omicallEnabled: boolean;
+  isSimulationOnly: boolean;
   adminOmiCallEnabled: boolean;
   setAdminOmiCallEnabled: (enabled: boolean) => void;
 

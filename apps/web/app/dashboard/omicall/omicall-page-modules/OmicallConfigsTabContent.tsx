@@ -20,22 +20,24 @@ export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: O
   const bkTelesalesConfigs = useMemo(() => configs.filter((c) => c.isBkTelesales), [configs]);
   const otherConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales), [configs]);
   const enabledBkCount = useMemo(() => bkTelesalesConfigs.filter((c) => c.isEnabled).length, [bkTelesalesConfigs]);
+  const simulatedBkCount = Math.max(0, bkTelesalesConfigs.length - enabledBkCount);
 
   return (
     <div className="space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface-raised,var(--mos-surface))] px-4 py-3">
         <div className="space-y-1">
-          <div className="flex items-center gap-2 font-semibold text-sm text-[var(--mos-text-primary)]">
+          <div className="flex flex-wrap items-center gap-2 font-semibold text-sm text-[var(--mos-text-primary)]">
             <AppIcon icon={PhoneCall} size={16} className="text-emerald-500" />
             <span>Cấp quyền gọi OmiCall cho đội ngũ BK Telesales</span>
             <StatusTag
               status={enabledBkCount > 0 ? 'success' : 'default'}
-              label={`Đã bật: ${enabledBkCount} / ${bkTelesalesConfigs.length} bạn`}
+              label={`OmiCall thật: ${enabledBkCount}/${bkTelesalesConfigs.length}`}
             />
+            <StatusTag status="processing" label={`Mô phỏng (ĐT ngoài): ${simulatedBkCount}`} />
           </div>
           <Paragraph className="!mb-0 text-xs text-[var(--mos-text-secondary)]">
-            Mặc định tắt hoàn toàn với Telesales cho đến khi Admin gán máy lẻ riêng 1-1 và gạt BẬT. Cuộc gọi đi tự động
-            dùng 2 đầu số Viettel gọi đa nhà mạng.
+            Nhân sự chưa bật OmiCall thật sẽ tự chạy ở chế độ Mô phỏng (gọi điện thoại thường, hoàn tất call và ghi
+            notes không sợ khóa số). Nhân sự được Admin gạt BẬT dùng 2 đầu số Viettel Team Call 1 &amp; 2.
           </Paragraph>
         </div>
 

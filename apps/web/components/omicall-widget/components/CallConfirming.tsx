@@ -21,6 +21,7 @@ interface CallConfirmingProps {
   isAdmin?: boolean;
   isRegistered: boolean;
   isSimulated: boolean;
+  isSimulationOnly?: boolean;
   setIsSimulated?: (simulated: boolean) => void;
   availableHotlines?: OmiCallHotline[];
   selectedHotline?: string;
@@ -41,6 +42,7 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
   isAdmin = false,
   isRegistered,
   isSimulated,
+  isSimulationOnly = false,
   setIsSimulated,
   availableHotlines = [],
   selectedHotline = 'ROTATE',
@@ -109,14 +111,16 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
 
       <div>
         <p className="text-[10px] uppercase tracking-widest font-bold font-sans" style={{ color: descColor }}>
-          Xác nhận cuộc gọi đi
+          {isSimulationOnly ? 'Xác nhận gọi ĐT ngoài' : 'Xác nhận cuộc gọi đi'}
         </p>
         <h4 className="text-base font-extrabold mt-0.5 mb-0" style={{ color: textColor }}>
           {currentCall?.name}
         </h4>
         <div
-          className="flex items-center justify-center gap-1.5 text-sm font-semibold font-mono tabular-nums mt-0.5"
-          style={{ color: descColor }}
+          className={`flex items-center justify-center gap-1.5 font-mono tabular-nums mt-0.5 ${
+            isSimulationOnly ? 'text-base font-bold' : 'text-sm font-semibold'
+          }`}
+          style={{ color: isSimulationOnly ? textColor : descColor }}
         >
           <span>{currentCall?.phone}</span>
           {currentCall?.phone && <CopyPhoneButton phone={currentCall.phone} size="xs" />}
@@ -192,9 +196,15 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
       >
         {isRegistered || isSimulated ? (
           <>
-            <CheckCircleOutlined className="text-emerald-500" />
-            <span className="font-semibold text-emerald-500">
-              {isSimulated ? 'Chế độ Mô phỏng (Sẵn sàng)' : 'Tổng đài SIP đã kết nối'}
+            <CheckCircleOutlined className={isSimulationOnly ? 'text-sky-500' : 'text-emerald-500'} />
+            <span
+              className={`font-semibold ${isSimulationOnly ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-500'}`}
+            >
+              {isSimulationOnly
+                ? 'Gọi ĐT ngoài (Mô phỏng) — Không qua tổng đài'
+                : isSimulated
+                  ? 'Chế độ Mô phỏng (Sẵn sàng)'
+                  : 'Tổng đài SIP đã kết nối'}
             </span>
           </>
         ) : hasRegisterFailure ? (
@@ -237,7 +247,7 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
             }}
             className="px-8 font-bold shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95 transition-all duration-300"
           >
-            Gọi ngay
+            {isSimulationOnly ? 'Bắt đầu gọi (ĐT ngoài)' : 'Gọi ngay'}
           </Button>
         )}
         <Button

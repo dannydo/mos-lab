@@ -357,28 +357,37 @@ export function buildOmicallConfigsColumns({
 }: BuildOmicallConfigsColumnsOptions): ColumnsType<OmicallConfigRow> {
   return [
     {
-      title: 'Bật gọi OmiCall',
+      title: 'Chế độ gọi',
       key: 'isEnabled',
-      width: 130,
+      width: 210,
       render: (_: unknown, record: OmicallConfigRow) => (
-        <Tooltip
-          title={
-            record.extension && record.hasSipPassword
-              ? record.isEnabled
-                ? 'Nhấn để tắt quyền gọi OmiCall của nhân sự này'
-                : 'Nhấn để bật quyền gọi OmiCall cho nhân sự này'
-              : 'Cần gán máy lẻ & mật khẩu SIP trước khi bật'
-          }
-        >
-          <Switch
-            size="small"
-            checked={Boolean(record.isEnabled)}
-            loading={togglingStaffId === record.staffId}
-            checkedChildren="Bật"
-            unCheckedChildren="Tắt"
-            onChange={(checked) => onToggleStaffAccess(record, checked)}
-          />
-        </Tooltip>
+        <div className="flex items-center gap-2">
+          <Tooltip
+            title={
+              record.extension && record.hasSipPassword
+                ? record.isEnabled
+                  ? 'Nhấn để chuyển sang Mô phỏng (ĐT ngoài)'
+                  : 'Nhấn để bật gọi OmiCall thật cho nhân sự này'
+                : 'Cần gán máy lẻ & mật khẩu SIP trước khi bật OmiCall thật'
+            }
+          >
+            <Switch
+              size="small"
+              checked={Boolean(record.isEnabled)}
+              loading={togglingStaffId === record.staffId}
+              checkedChildren="Bật"
+              unCheckedChildren="Tắt"
+              onChange={(checked) => onToggleStaffAccess(record, checked)}
+            />
+          </Tooltip>
+          {record.isEnabled ? (
+            <StatusTag status="success" label="OmiCall thật" />
+          ) : record.isBkTelesales ? (
+            <StatusTag status="processing" label="Mô phỏng (ĐT ngoài)" />
+          ) : (
+            <StatusTag status="default" label="Tắt" />
+          )}
+        </div>
       ),
     },
     {
