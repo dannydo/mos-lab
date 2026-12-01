@@ -11,6 +11,23 @@ import {
 import { CcMentorPayoutService } from '../../services/cc-mentor-payout.service.js';
 import { CvPaystubRawSources, getExtendedWeekBounds } from './cv-paystub.helpers.js';
 
+const LAST_CV_PAYSTUB_TIP_RECONCILE_AT = new WeakMap<FastifyInstance, number>();
+const CV_PAYSTUB_TIP_RECONCILE_COOLDOWN_MS = 60_000;
+
+function triggerCvPaystubTipReconcileAsync(fastify: FastifyInstance, activeTrainingPairs: SafeAny[]): void {
+  if (activeTrainingPairs.length === 0) return;
+  const now = Date.now();
+  const lastAt = LAST_CV_PAYSTUB_TIP_RECONCILE_AT.get(fastify) || 0;
+  if (now - lastAt < CV_PAYSTUB_TIP_RECONCILE_COOLDOWN_MS) return;
+  LAST_CV_PAYSTUB_TIP_RECONCILE_AT.set(fastify, now);
+  void CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
+    createFastifyLegacyTipExecutor(fastify),
+    activeTrainingPairs
+  ).catch((err) => {
+    fastify.log?.warn?.({ err }, '[cv-paystub] Async training CVL tip reconcile failed');
+  });
+}
+
 export async function fetchActiveCvStaffProfiles(
   fastify: FastifyInstance,
   storeId?: string
@@ -278,10 +295,7 @@ export async function fetchCvPaystubSources(
     }),
   ]);
 
-  await CvlTrainingMentorshipService.reconcileTrainingCvlStaffTips(
-    createFastifyLegacyTipExecutor(fastify),
-    activeTrainingPairs
-  );
+  triggerCvPaystubTipReconcileAsync(fastify, activeTrainingPairs);
 
   const [transferredTrainingTipMap, mentorBreakdownsByStaff] = await Promise.all([
     CvlTrainingMentorshipService.queryTransferredCcTipsByMentee(fastify, activeTrainingPairs, startPart, endPart),

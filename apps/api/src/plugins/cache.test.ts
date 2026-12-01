@@ -75,3 +75,31 @@ test('OptionalRedisCache degrades gracefully when REDIS_URL is unset or unreacha
   await disabled.setEnvelope('k', { data: 1, expiresAt: 1, staleUntil: 1 }, 1000);
   await disabled.close();
 });
+
+test('getAsync returns L1 hits and hydrates L1 from active L2 Redis adapter on miss', async () => {
+  const cache = new MemoryCache();
+  cache.set('l1:key', { ok: true }, 5000);
+  assert.deepEqual(await cache.getAsync('l1:key'), { ok: true });
+
+  const now = Date.now();
+  const mockAdapter = {
+    isActive: true,
+    async getEnvelope<T>(key: string) {
+      if (key !== 'l2:key') return null;
+      return {
+        data: { source: 'redis' } as unknown as T,
+        expiresAt: now + 5000,
+        staleUntil: now + 10000,
+      };
+    },
+    async setEnvelope() {},
+    async clear() {},
+    async invalidatePattern() {},
+    async close() {},
+  } as unknown as OptionalRedisCache;
+
+  cache.attachRedis(mockAdapter);
+  assert.deepEqual(await cache.getAsync('l2:key'), { source: 'redis' });
+  assert.deepEqual(cache.get('l2:key'), { source: 'redis' });
+  assert.equal(await cache.getAsync('l2:missing'), null);
+});

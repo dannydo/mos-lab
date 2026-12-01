@@ -76,38 +76,15 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
               AND o_tip.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY`
           );
 
-          const sql = `
+          const profilesSql = `
             SELECT 
               up.user_id as bookerId,
               up.full_name as displayName,
               up.avatar as avatar,
-              UPPER(COALESCE(cs.client_store_key, 'PXL')) as store,
-              COUNT(DISTINCT o.id) as totalBookingsCount,
-              COUNT(DISTINCT CASE WHEN o.customer_tip_100 > 0 THEN o.id END) as tippedBookingsCount,
-              COALESCE(SUM(o.customer_tip_100), 0) as totalCustomerTip
+              UPPER(COALESCE(cs.client_store_key, 'PXL')) as store
             FROM \`user_profile\` up
             LEFT JOIN \`client_store\` cs ON cs.id = up.client_store_id
-            LEFT JOIN (
-              SELECT 
-                o.id,
-                o.created_staff_id,
-                MAX(ord_tip.customer_tip_100) as customer_tip_100
-              FROM \`order\` o
-              JOIN (
-                ${bkOrderTipSubquery}
-              ) ord_tip ON ord_tip.order_id = o.id
-              LEFT JOIN report_order ro ON o.id = ro.order_id
-              WHERE o.order_state = 'Completed'
-                AND o.created_staff_id IN (${bkIdsStr})
-                AND o.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
-                AND o.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY
-                AND ${dateWindowCondition}
-                ${storeFilter}
-              GROUP BY o.id, o.created_staff_id
-            ) o ON o.created_staff_id = up.user_id
             WHERE up.user_id IN (${bkIdsStr})
-            GROUP BY up.user_id, up.full_name, up.avatar, cs.client_store_key
-            ORDER BY totalCustomerTip DESC
           `;
 
           const tippedOrdersSql = `
@@ -130,7 +107,7 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
           `;
 
           const [rows, tippedOrders, { orderCheckinMap }] = await Promise.all([
-            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql),
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(profilesSql),
             fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(tippedOrdersSql),
             computeBkOrderCheckins(fastify, startPart, endPart, activeBkIds, storeFilter),
           ]);
@@ -139,6 +116,8 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
           const comboSoldOrderRows = await queryComboSoldOrderRows(fastify, tippedOrderIds);
           const comboOrderIdSet = buildComboOrderIdSet(comboSoldOrderRows, orderCheckinMap);
 
+          const totalBookingsByBooker = new Map<number, number>();
+          const tippedBookingsByBooker = new Map<number, number>();
           const singleTipByBooker = new Map<number, number>();
           const comboTipByBooker = new Map<number, number>();
 
@@ -146,6 +125,10 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
             const bId = Number(to.bookerId);
             const oId = Number(to.orderId);
             const tip = Number(to.customer_tip_100 || 0);
+            totalBookingsByBooker.set(bId, (totalBookingsByBooker.get(bId) || 0) + 1);
+            if (tip > 0) {
+              tippedBookingsByBooker.set(bId, (tippedBookingsByBooker.get(bId) || 0) + 1);
+            }
             if (comboOrderIdSet.has(oId)) {
               comboTipByBooker.set(bId, (comboTipByBooker.get(bId) || 0) + tip);
             } else {
@@ -153,7 +136,6 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
             }
           });
 
-          let rank = 1;
           let grandTotalBookings = 0;
           let grandTippedBookings = 0;
           let grandTotalSingleCustomerTip = 0;
@@ -161,36 +143,39 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
           let grandTotalCustomerTip = 0;
           let grandTotalBkTipBonus = 0;
 
-          const leaderboard: BkTipLeaderboardEntry[] = rows.map((r) => {
-            const bookerId = Number(r.bookerId);
-            const totalBookingsCount = Number(r.totalBookingsCount || 0);
-            const tippedBookingsCount = Number(r.tippedBookingsCount || 0);
-            const singleCustomerTip = Math.round(singleTipByBooker.get(bookerId) || 0);
-            const comboCustomerTip = Math.round(comboTipByBooker.get(bookerId) || 0);
-            const totalCustomerTip = singleCustomerTip + comboCustomerTip;
-            const totalBkTipBonus = Math.round((totalCustomerTip * (config.tipsPercent || 7)) / 100);
+          const leaderboard: BkTipLeaderboardEntry[] = rows
+            .map((r) => {
+              const bookerId = Number(r.bookerId);
+              const totalBookingsCount = totalBookingsByBooker.get(bookerId) || 0;
+              const tippedBookingsCount = tippedBookingsByBooker.get(bookerId) || 0;
+              const singleCustomerTip = Math.round(singleTipByBooker.get(bookerId) || 0);
+              const comboCustomerTip = Math.round(comboTipByBooker.get(bookerId) || 0);
+              const totalCustomerTip = singleCustomerTip + comboCustomerTip;
+              const totalBkTipBonus = Math.round((totalCustomerTip * (config.tipsPercent || 7)) / 100);
 
-            grandTotalBookings += totalBookingsCount;
-            grandTippedBookings += tippedBookingsCount;
-            grandTotalSingleCustomerTip += singleCustomerTip;
-            grandTotalComboCustomerTip += comboCustomerTip;
-            grandTotalCustomerTip += totalCustomerTip;
-            grandTotalBkTipBonus += totalBkTipBonus;
+              grandTotalBookings += totalBookingsCount;
+              grandTippedBookings += tippedBookingsCount;
+              grandTotalSingleCustomerTip += singleCustomerTip;
+              grandTotalComboCustomerTip += comboCustomerTip;
+              grandTotalCustomerTip += totalCustomerTip;
+              grandTotalBkTipBonus += totalBkTipBonus;
 
-            return {
-              rank: rank++,
-              bookerId,
-              displayName: String(r.displayName || `BK #${r.bookerId}`),
-              avatar: r.avatar ? String(r.avatar) : null,
-              store: String(r.store || 'PXL'),
-              totalBookingsCount,
-              tippedBookingsCount,
-              singleCustomerTip,
-              comboCustomerTip,
-              totalCustomerTip,
-              totalBkTipBonus,
-            };
-          });
+              return {
+                rank: 0,
+                bookerId,
+                displayName: String(r.displayName || `BK #${r.bookerId}`),
+                avatar: r.avatar ? String(r.avatar) : null,
+                store: String(r.store || 'PXL'),
+                totalBookingsCount,
+                tippedBookingsCount,
+                singleCustomerTip,
+                comboCustomerTip,
+                totalCustomerTip,
+                totalBkTipBonus,
+              };
+            })
+            .sort((a, b) => b.totalCustomerTip - a.totalCustomerTip)
+            .map((entry, idx) => ({ ...entry, rank: idx + 1 }));
 
           return {
             leaderboard,
@@ -278,12 +263,12 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
             LIMIT 500
           `;
 
-          const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql);
-          const orderIds = rows.map((r) => Number(r.orderId));
-          const [comboSoldOrderRows, { orderCheckinMap }] = await Promise.all([
-            queryComboSoldOrderRows(fastify, orderIds),
+          const [rows, { orderCheckinMap }] = await Promise.all([
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql),
             computeBkOrderCheckins(fastify, startPart, endPart, targetBkIds, storeFilter),
           ]);
+          const orderIds = rows.map((r) => Number(r.orderId));
+          const comboSoldOrderRows = await queryComboSoldOrderRows(fastify, orderIds);
           const comboOrderIdSet = buildComboOrderIdSet(comboSoldOrderRows, orderCheckinMap);
 
           let totalCustomerTipSum = 0;

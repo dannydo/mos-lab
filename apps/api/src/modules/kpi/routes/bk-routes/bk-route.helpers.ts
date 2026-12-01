@@ -56,7 +56,7 @@ export async function resolveWithBkSwrCache<T>(options: {
 }): Promise<T> {
   const { fastify, cacheKey, state, freshTtlMs, staleMaxAgeMs, cacheTtlMs, logTag, compute } = options;
   const now = Date.now();
-  const cached = fastify.cache?.get<T>(cacheKey);
+  const cached = fastify.cache?.getAsync ? await fastify.cache.getAsync<T>(cacheKey) : fastify.cache?.get<T>(cacheKey);
 
   const runAndPersist = async (): Promise<T> => {
     let shouldCache = true;

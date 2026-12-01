@@ -50,6 +50,23 @@ export class MemoryCache {
     return entry.data as T;
   }
 
+  /** Reads from L1 MemoryCache and falls back to L2 Redis when active, hydrating L1 on hit. */
+  async getAsync<T>(key: string): Promise<T | null> {
+    const l1 = this.get<T>(key);
+    if (l1 !== null) return l1;
+
+    if (!this.redisAdapter?.isActive) return null;
+    const l2 = await this.redisAdapter.getEnvelope<T>(key);
+    if (!l2) return null;
+
+    const now = Date.now();
+    if (now > l2.staleUntil) return null;
+
+    this.store.delete(key);
+    this.store.set(key, l2);
+    return l2.data;
+  }
+
   set<T>(key: string, data: T, ttlMs: number = 15000, swrMs: number = 0): void {
     if (ttlMs <= 0 || this.maxEntries <= 0) return;
 
