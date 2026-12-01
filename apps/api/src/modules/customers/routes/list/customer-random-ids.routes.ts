@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
+import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 import {
@@ -417,6 +418,20 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
       const foreignFilterSql = getForeignSqlFilter(isForeign);
       if (foreignFilterSql) {
         innerWhereClauses.push(foreignFilterSql);
+      }
+
+      const comboFilterRes = await resolveComboBalanceFilter(fastify, request.query as SafeAny, null, null);
+      if (comboFilterRes.isEmpty) {
+        return { ids: [], batchId: `rand_${Date.now()}` };
+      }
+      if (comboFilterRes.allowedUserIds !== null) {
+        if (comboFilterRes.allowedUserIds.length === 0) {
+          return { ids: [], batchId: `rand_${Date.now()}` };
+        }
+        innerWhereClauses.push(`u.id IN (${comboFilterRes.allowedUserIds.join(',')})`);
+      }
+      if (comboFilterRes.excludedUserIds !== null && comboFilterRes.excludedUserIds.length > 0) {
+        innerWhereClauses.push(`u.id NOT IN (${comboFilterRes.excludedUserIds.join(',')})`);
       }
 
       const birthdayAgeSql = buildBirthdayAgeWhereClauses({ dobMonth, birthdayPreset, ageMin, ageMax });

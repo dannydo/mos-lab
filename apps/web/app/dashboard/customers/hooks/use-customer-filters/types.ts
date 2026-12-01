@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { Staff } from '@mos-lab/shared';
+import type { CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
 
 export type CustomerFilterOptionsRef = React.MutableRefObject<SafeAny>;
 export type CustomerFilterTriState = 'yes' | 'no' | 'all';
@@ -21,6 +21,12 @@ export interface CustomerFilterCriteria {
   serviceCategories: string[];
   serviceVisitCountMin: number | undefined;
   serviceVisitCountMax: number | undefined;
+  comboCategories: string[];
+  comboPackageKeys: string[];
+  comboStatus: CustomerComboFilterStatus;
+  comboRemainingMin: number | undefined;
+  comboRemainingMax: number | undefined;
+  comboExpiringDaysMax: number | undefined;
   promoUsed: CustomerFilterTriState;
   promoCountMin: number | undefined;
   promoCountMax: number | undefined;
@@ -58,6 +64,9 @@ export interface CustomerFilterSummaryInput {
   totalSpentMax: number | undefined;
   serviceIds: number[];
   serviceCategories: string[];
+  comboCategories: string[];
+  comboPackageKeys: string[];
+  comboStatus: CustomerComboFilterStatus;
   retainedOnly: boolean;
 }
 
@@ -76,6 +85,12 @@ export interface CustomerFilterParamsInput {
   serviceCategories: string[];
   serviceVisitCountMin: number | undefined;
   serviceVisitCountMax: number | undefined;
+  comboCategories: string[];
+  comboPackageKeys: string[];
+  comboStatus: CustomerComboFilterStatus;
+  comboRemainingMin: number | undefined;
+  comboRemainingMax: number | undefined;
+  comboExpiringDaysMax: number | undefined;
   promoUsed: CustomerFilterTriState;
   promoCountMin: number | undefined;
   promoCountMax: number | undefined;
@@ -115,6 +130,12 @@ export interface CustomerFilterParams {
   serviceCategories: string | undefined;
   serviceVisitCountMin: number | undefined;
   serviceVisitCountMax: number | undefined;
+  comboCategories: string | undefined;
+  comboPackageKeys: string | undefined;
+  comboStatus: CustomerComboFilterStatus | undefined;
+  comboRemainingMin: number | undefined;
+  comboRemainingMax: number | undefined;
+  comboExpiringDaysMax: number | undefined;
   promoUsed: CustomerFilterTriState;
   promoCountMin: number | undefined;
   promoCountMax: number | undefined;
@@ -171,6 +192,18 @@ export interface CustomerFilterStateCore {
   setServiceVisitCountMin: React.Dispatch<React.SetStateAction<number | undefined>>;
   serviceVisitCountMax: number | undefined;
   setServiceVisitCountMax: React.Dispatch<React.SetStateAction<number | undefined>>;
+  comboCategories: string[];
+  setComboCategories: React.Dispatch<React.SetStateAction<string[]>>;
+  comboPackageKeys: string[];
+  setComboPackageKeys: React.Dispatch<React.SetStateAction<string[]>>;
+  comboStatus: CustomerComboFilterStatus;
+  setComboStatus: React.Dispatch<React.SetStateAction<CustomerComboFilterStatus>>;
+  comboRemainingMin: number | undefined;
+  setComboRemainingMin: React.Dispatch<React.SetStateAction<number | undefined>>;
+  comboRemainingMax: number | undefined;
+  setComboRemainingMax: React.Dispatch<React.SetStateAction<number | undefined>>;
+  comboExpiringDaysMax: number | undefined;
+  setComboExpiringDaysMax: React.Dispatch<React.SetStateAction<number | undefined>>;
   promoUsed: CustomerFilterTriState;
   setPromoUsed: React.Dispatch<React.SetStateAction<CustomerFilterTriState>>;
   promoCountMin: number | undefined;

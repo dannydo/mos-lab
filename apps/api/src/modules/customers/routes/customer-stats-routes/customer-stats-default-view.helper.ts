@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { hasActiveComboFilter } from '../../services/customer-combo-filter.service.js';
 import { CustomerStatsQuery, CustomerStatsResult } from './customer-stats.types.js';
 
 export interface DefaultViewCheckInput {
@@ -54,6 +55,7 @@ export function isDefaultCustomerStatsView({
     !needSpent &&
     !needVisits &&
     !needServiceUsage &&
+    !hasActiveComboFilter(query) &&
     !needPromo &&
     !needReferrals &&
     (dobMonth === undefined || dobMonth === '' || dobMonth === 'ALL') &&

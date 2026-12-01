@@ -16,6 +16,12 @@ export interface CustomerListQuery {
   serviceIds?: string;
   serviceVisitCountMin?: string;
   serviceVisitCountMax?: string;
+  comboServiceIds?: string;
+  comboPriceIds?: string;
+  comboStatus?: string;
+  comboRemainingMin?: string;
+  comboRemainingMax?: string;
+  comboExpiringDaysMax?: string;
   promoUsed?: 'yes' | 'no' | 'all';
   promoCountMin?: string;
   promoCountMax?: string;

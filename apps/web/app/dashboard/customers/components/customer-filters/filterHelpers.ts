@@ -1,3 +1,4 @@
+import type { CustomerComboFilterStatus } from '@mos-lab/shared';
 import type { CustomerFiltersProps } from './types';
 
 export function buildCustomerFilterParams(props: {
@@ -11,6 +12,12 @@ export function buildCustomerFilterParams(props: {
   serviceCategories: string[];
   serviceVisitCountMin: number | undefined;
   serviceVisitCountMax: number | undefined;
+  comboCategories: string[];
+  comboPackageKeys: string[];
+  comboStatus: CustomerComboFilterStatus;
+  comboRemainingMin: number | undefined;
+  comboRemainingMax: number | undefined;
+  comboExpiringDaysMax: number | undefined;
   promoUsed: 'yes' | 'no' | 'all';
   promoCountMin: number | undefined;
   promoCountMax: number | undefined;
@@ -43,6 +50,20 @@ export function buildCustomerFilterParams(props: {
     serviceCategories: props.serviceCategories.length > 0 ? props.serviceCategories.join(',') : undefined,
     serviceVisitCountMin: props.serviceVisitCountMin,
     serviceVisitCountMax: props.serviceVisitCountMax,
+    comboCategories: props.comboCategories.length > 0 ? props.comboCategories.join(',') : undefined,
+    comboPackageKeys: props.comboPackageKeys.length > 0 ? props.comboPackageKeys.join(',') : undefined,
+    comboStatus:
+      props.comboCategories.length > 0 ||
+      props.comboPackageKeys.length > 0 ||
+      props.comboRemainingMin !== undefined ||
+      props.comboRemainingMax !== undefined ||
+      props.comboExpiringDaysMax !== undefined ||
+      props.comboStatus !== 'ALL_OWNED'
+        ? props.comboStatus
+        : undefined,
+    comboRemainingMin: props.comboRemainingMin,
+    comboRemainingMax: props.comboRemainingMax,
+    comboExpiringDaysMax: props.comboExpiringDaysMax,
     promoUsed: props.promoUsed,
     promoCountMin: props.promoCountMin,
     promoCountMax: props.promoCountMax,
@@ -77,6 +98,12 @@ export function countActiveCustomerFilters(props: {
   serviceCategories: string[];
   serviceVisitCountMin: number | undefined;
   serviceVisitCountMax: number | undefined;
+  comboCategories: string[];
+  comboPackageKeys: string[];
+  comboStatus: CustomerComboFilterStatus;
+  comboRemainingMin: number | undefined;
+  comboRemainingMax: number | undefined;
+  comboExpiringDaysMax: number | undefined;
   promoUsed: 'yes' | 'no' | 'all';
   promoCountMin: number | undefined;
   promoCountMax: number | undefined;
@@ -107,6 +134,16 @@ export function countActiveCustomerFilters(props: {
     props.serviceCategories.length > 0 ||
     props.serviceVisitCountMin !== undefined ||
     props.serviceVisitCountMax !== undefined
+  ) {
+    count++;
+  }
+  if (
+    props.comboCategories.length > 0 ||
+    props.comboPackageKeys.length > 0 ||
+    props.comboStatus !== 'ALL_OWNED' ||
+    props.comboRemainingMin !== undefined ||
+    props.comboRemainingMax !== undefined ||
+    props.comboExpiringDaysMax !== undefined
   ) {
     count++;
   }
@@ -143,6 +180,12 @@ export type ClearSingleFilterHandlers = Pick<
   | 'setServiceCategories'
   | 'setServiceVisitCountMin'
   | 'setServiceVisitCountMax'
+  | 'setComboCategories'
+  | 'setComboPackageKeys'
+  | 'setComboStatus'
+  | 'setComboRemainingMin'
+  | 'setComboRemainingMax'
+  | 'setComboExpiringDaysMax'
   | 'setPromoUsed'
   | 'setPromoCountMin'
   | 'setPromoCountMax'
@@ -211,6 +254,24 @@ export function clearSingleCustomerFilter(key: string, handlers: ClearSingleFilt
       break;
     case 'serviceVisitCountMax':
       handlers.setServiceVisitCountMax(undefined);
+      break;
+    case 'comboCategories':
+      handlers.setComboCategories([]);
+      break;
+    case 'comboPackageKeys':
+      handlers.setComboPackageKeys([]);
+      break;
+    case 'comboStatus':
+      handlers.setComboStatus('ALL_OWNED');
+      break;
+    case 'comboRemainingMin':
+      handlers.setComboRemainingMin(undefined);
+      break;
+    case 'comboRemainingMax':
+      handlers.setComboRemainingMax(undefined);
+      break;
+    case 'comboExpiringDaysMax':
+      handlers.setComboExpiringDaysMax(undefined);
       break;
     case 'promoUsed':
       handlers.setPromoUsed('all');

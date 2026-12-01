@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
 import { resolveOrderCountsFilter } from '../helpers.js';
 import { CustomerStatsLiveUsbInfo, CustomerStatsQuery, CustomerStatsUser } from './customer-stats.types.js';
 
@@ -196,6 +197,13 @@ export async function resolveCustomerStatsScope({
     allowedUserIds = orderCountsRes.allowedUserIds;
     excludedUserIds = orderCountsRes.excludedUserIds;
   }
+
+  const comboFilterRes = await resolveComboBalanceFilter(fastify, query, allowedUserIds, excludedUserIds);
+  if (comboFilterRes.isEmpty) {
+    return { isEmpty: true };
+  }
+  allowedUserIds = comboFilterRes.allowedUserIds;
+  excludedUserIds = comboFilterRes.excludedUserIds;
 
   if (allowedUserIds !== null && excludedUserIds !== null && excludedUserIds.length > 0) {
     const exSet = new Set(excludedUserIds);

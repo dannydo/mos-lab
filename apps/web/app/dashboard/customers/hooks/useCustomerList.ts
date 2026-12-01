@@ -90,6 +90,15 @@ export const useCustomerList = (
         params.serviceVisitCountMin = filterParams.serviceVisitCountMin.toString();
       if (filterParams.serviceVisitCountMax !== undefined)
         params.serviceVisitCountMax = filterParams.serviceVisitCountMax.toString();
+      if (filterParams.comboServiceIds) params.comboServiceIds = filterParams.comboServiceIds;
+      if (filterParams.comboPriceIds) params.comboPriceIds = filterParams.comboPriceIds;
+      if (filterParams.comboStatus) params.comboStatus = filterParams.comboStatus;
+      if (filterParams.comboRemainingMin !== undefined)
+        params.comboRemainingMin = filterParams.comboRemainingMin.toString();
+      if (filterParams.comboRemainingMax !== undefined)
+        params.comboRemainingMax = filterParams.comboRemainingMax.toString();
+      if (filterParams.comboExpiringDaysMax !== undefined)
+        params.comboExpiringDaysMax = filterParams.comboExpiringDaysMax.toString();
 
       if (filterParams.promoUsed && filterParams.promoUsed !== 'all') params.promoUsed = filterParams.promoUsed;
       if (filterParams.promoCountMin !== undefined) params.promoCountMin = filterParams.promoCountMin.toString();
@@ -105,10 +114,8 @@ export const useCustomerList = (
       if (filterParams.assignedStaffId && filterParams.assignedStaffId !== 'all') {
         params.assignedStaffId = filterParams.assignedStaffId;
       }
-      if (filterParams.assignedDaysMin !== undefined)
-        params.assignedDaysMin = filterParams.assignedDaysMin.toString();
-      if (filterParams.assignedDaysMax !== undefined)
-        params.assignedDaysMax = filterParams.assignedDaysMax.toString();
+      if (filterParams.assignedDaysMin !== undefined) params.assignedDaysMin = filterParams.assignedDaysMin.toString();
+      if (filterParams.assignedDaysMax !== undefined) params.assignedDaysMax = filterParams.assignedDaysMax.toString();
       if (filterParams.retainedOnly) {
         params.retainedOnly = filterParams.retainedOnly;
       }
@@ -130,10 +137,8 @@ export const useCustomerList = (
       if (filterParams.callStatuses && filterParams.callStatuses.trim() !== '') {
         params.callStatuses = filterParams.callStatuses;
       }
-      if (filterParams.lastCallDaysMin !== undefined)
-        params.lastCallDaysMin = filterParams.lastCallDaysMin.toString();
-      if (filterParams.lastCallDaysMax !== undefined)
-        params.lastCallDaysMax = filterParams.lastCallDaysMax.toString();
+      if (filterParams.lastCallDaysMin !== undefined) params.lastCallDaysMin = filterParams.lastCallDaysMin.toString();
+      if (filterParams.lastCallDaysMax !== undefined) params.lastCallDaysMax = filterParams.lastCallDaysMax.toString();
       if (filterParams.campaignId !== undefined) {
         params.campaignId = filterParams.campaignId.toString();
         if (filterParams.campaignFilterMode) {
@@ -277,7 +282,14 @@ export const useCustomerList = (
         }
       }
     },
-    [buildSharedCustomerFilterParams, currentUser?.role, filterParams.activeTab, filterParams.sortField, randomSelectedIds, optionsRef]
+    [
+      buildSharedCustomerFilterParams,
+      currentUser?.role,
+      filterParams.activeTab,
+      filterParams.sortField,
+      randomSelectedIds,
+      optionsRef,
+    ]
   );
 
   const prevFilterRef = useRef(filterParams);

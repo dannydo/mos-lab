@@ -147,3 +147,30 @@ test('GET /customers/random-ids forwards isForeign, birthday/age, and call log f
   assert.match(randQuery.sql, /DATEDIFF\(NOW\(\), ccl_latest\.created_at\) >= \?/);
   assert.deepEqual(randQuery.params, [8, 20, 40, 'NO_ANSWER', 3, 10]);
 });
+
+test('GET /customers and GET /customers/random-ids apply Combo balance filters including NOT_OWNED', async () => {
+  const { app, legacyQueries } = createCustomerFilterTestApp();
+  await registerCustomerListRoutes(app);
+
+  const listRes = await app.inject({
+    method: 'GET',
+    url: '/customers?comboServiceIds=31,127&comboStatus=LIVE&comboRemainingMin=1&page=1&limit=20',
+  });
+  assert.equal(listRes.statusCode, 200);
+  const usbListQuery = legacyQueries.find((q) => /FROM user_service_balance usb/i.test(q.sql));
+  assert.ok(usbListQuery, 'Expected user_service_balance prefilter query for /customers');
+  assert.match(usbListQuery.sql, /usb\.service_id IN \(31,127\)/);
+  assert.doesNotMatch(usbListQuery.sql, /LashesUnder/);
+
+  legacyQueries.length = 0;
+
+  const randRes = await app.inject({
+    method: 'GET',
+    url: '/customers/random-ids?comboServiceIds=31&comboStatus=NOT_OWNED&limit=5',
+  });
+  assert.equal(randRes.statusCode, 200);
+  const randQuery = legacyQueries.find((q) => /ORDER BY RAND\(\)/i.test(q.sql));
+  assert.ok(randQuery, 'Expected ORDER BY RAND() query for /customers/random-ids');
+  const usbRandQuery = legacyQueries.find((q) => /FROM user_service_balance usb/i.test(q.sql));
+  assert.ok(usbRandQuery, 'Expected user_service_balance query for /customers/random-ids');
+});

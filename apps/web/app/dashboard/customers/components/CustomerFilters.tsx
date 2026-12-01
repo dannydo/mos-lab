@@ -35,8 +35,15 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     serviceCategories,
     serviceVisitCountMin,
     serviceVisitCountMax,
+    comboCategories,
+    comboPackageKeys,
+    comboStatus,
+    comboRemainingMin,
+    comboRemainingMax,
+    comboExpiringDaysMax,
     serviceFilterOptions,
     serviceFilterCategories,
+    comboPackageOptions = [],
     promoUsed,
     promoCountMin,
     promoCountMax,
@@ -85,6 +92,12 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     serviceCategories,
     serviceVisitCountMin,
     serviceVisitCountMax,
+    comboCategories,
+    comboPackageKeys,
+    comboStatus,
+    comboRemainingMin,
+    comboRemainingMax,
+    comboExpiringDaysMax,
     promoUsed,
     promoCountMin,
     promoCountMax,
@@ -124,6 +137,12 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         serviceCategories,
         serviceVisitCountMin,
         serviceVisitCountMax,
+        comboCategories,
+        comboPackageKeys,
+        comboStatus,
+        comboRemainingMin,
+        comboRemainingMax,
+        comboExpiringDaysMax,
         promoUsed,
         promoCountMin,
         promoCountMax,
@@ -156,6 +175,12 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
       serviceCategories,
       serviceVisitCountMin,
       serviceVisitCountMax,
+      comboCategories,
+      comboPackageKeys,
+      comboStatus,
+      comboRemainingMin,
+      comboRemainingMax,
+      comboExpiringDaysMax,
       promoUsed,
       promoCountMin,
       promoCountMax,
@@ -197,6 +222,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         staffList={staffList}
         serviceFilterOptions={serviceFilterOptions}
         serviceFilterCategories={serviceFilterCategories}
+        comboPackageOptions={comboPackageOptions}
         campaignList={campaignList}
       />
 
@@ -205,12 +231,15 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         callStatuses={callStatuses}
         campaignFilterMode={campaignFilterMode}
         campaignList={campaignList}
+        comboPackageOptions={comboPackageOptions}
         isCompactTier={isCompactTier}
         isManagerOrAdmin={isManagerOrAdmin}
         drawerWidth={drawerWidth}
         isResizing={isResizing}
         onResizeMouseDown={handleMouseDown}
         activeFilterCount={activeFilterCount}
+        filterParams={filterParams}
+        onClearFilter={onClearFilter}
       />
 
       <SaveFilterModal

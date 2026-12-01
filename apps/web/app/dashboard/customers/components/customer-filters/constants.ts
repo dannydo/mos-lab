@@ -1,9 +1,81 @@
+import type { CustomerComboFilterStatus } from '@mos-lab/shared';
+
 export const FILTER_DRAWER_WIDTH_STORAGE_KEY = 'mos_filter_drawer_width';
-export const DEFAULT_FILTER_DRAWER_WIDTH = 580;
-export const MIN_FILTER_DRAWER_WIDTH = 400;
+export const DEFAULT_FILTER_DRAWER_WIDTH = 620;
+export const MIN_FILTER_DRAWER_WIDTH = 420;
 export const MAX_FILTER_DRAWER_WIDTH = 1200;
 export const MAX_DRAG_DRAWER_WIDTH = 1150;
 export const DRAWER_VIEWPORT_MARGIN = 60;
+
+export const COMBO_STATUS_OPTIONS: ReadonlyArray<{
+  value: CustomerComboFilterStatus;
+  label: string;
+  shortLabel: string;
+  hint: string;
+}> = [
+  {
+    value: 'ALL_OWNED',
+    label: 'Đã từng mua (Tất cả)',
+    shortLabel: 'Đã từng mua',
+    hint: 'Tất cả khách đã từng sở hữu gói Combo đã chọn (kể cả còn lượt hay đã hết)',
+  },
+  {
+    value: 'LIVE',
+    label: 'Đang còn lượt · Còn hạn',
+    shortLabel: 'Đang còn lượt',
+    hint: 'Khách đang có số lượt > 0 và chưa hết hạn của đúng dòng/gói Combo này',
+  },
+  {
+    value: 'EXPIRED',
+    label: 'Đã hết lượt · Hết hạn',
+    shortLabel: 'Đã hết lượt/hạn',
+    hint: 'Khách đã từng mua Combo này nhưng hiện không còn lượt hợp lệ nào',
+  },
+  {
+    value: 'NOT_OWNED',
+    label: 'Chưa từng mua (Loại trừ)',
+    shortLabel: 'Chưa từng mua',
+    hint: 'Loại trừ khách đã từng mua Combo này — lý tưởng để lọc tệp upsell chéo (VD: chưa từng mua Under Mink)',
+  },
+];
+
+export const LAST_VISIT_PRESETS: ReadonlyArray<{
+  key: string;
+  label: string;
+  min: number | undefined;
+  max: number | undefined;
+}> = [
+  { key: '0-30', label: '≤ 30 ngày', min: 0, max: 30 },
+  { key: '30-60', label: '30–60 ngày', min: 30, max: 60 },
+  { key: '61-90', label: '61–90 ngày', min: 61, max: 90 },
+  { key: 'gt-90', label: '> 90 ngày', min: 91, max: undefined },
+  { key: 'gt-180', label: '> 180 ngày', min: 181, max: undefined },
+];
+
+export const TOTAL_SPENT_PRESETS: ReadonlyArray<{
+  key: string;
+  label: string;
+  min: number | undefined;
+  max: number | undefined;
+}> = [
+  { key: '5m', label: '≥ 5 triệu', min: 5_000_000, max: undefined },
+  { key: '10m', label: '≥ 10 triệu', min: 10_000_000, max: undefined },
+  { key: '20m', label: '≥ 20 triệu', min: 20_000_000, max: undefined },
+  { key: '50m', label: '≥ 50 triệu', min: 50_000_000, max: undefined },
+];
+
+export const TOTAL_VISITS_PRESETS: ReadonlyArray<{
+  key: string;
+  label: string;
+  min: number | undefined;
+  max: number | undefined;
+}> = [
+  { key: '1', label: '1 lần', min: 1, max: 1 },
+  { key: '2-4', label: '2–4 lần', min: 2, max: 4 },
+  { key: 'gte-3', label: '≥ 3 lần', min: 3, max: undefined },
+  { key: 'gte-5', label: '≥ 5 lần', min: 5, max: undefined },
+  { key: 'gte-10', label: '≥ 10 lần', min: 10, max: undefined },
+];
 
 export const DOB_MONTH_OPTIONS = [
   { label: 'Tháng 1', value: '1' },

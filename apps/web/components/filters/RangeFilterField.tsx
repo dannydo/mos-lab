@@ -15,7 +15,7 @@ interface RangeFilterFieldProps {
   formatter?: (val: SafeAny) => string;
   parser?: (val: SafeAny) => SafeAny;
   disabled?: boolean;
-  themeMode: string;
+  themeMode?: string;
 }
 
 export const RangeFilterField: React.FC<RangeFilterFieldProps> = ({
@@ -32,17 +32,17 @@ export const RangeFilterField: React.FC<RangeFilterFieldProps> = ({
   formatter,
   parser,
   disabled = false,
-  themeMode,
 }) => {
-  const labelStyle = { fontSize: '12px', color: themeMode === 'dark' ? '#aaa' : '#555' };
-
   return (
-    <Row gutter={12}>
+    <Row gutter={10}>
       <Col span={12}>
-        <Form.Item label={<span style={labelStyle}>{minLabel}</span>}>
+        <Form.Item
+          label={<span className="text-xs font-medium text-slate-600 dark:text-slate-300">{minLabel}</span>}
+          className="mb-0"
+        >
           <InputNumber
             aria-label={typeof minLabel === 'string' ? minLabel : 'Giá trị tối thiểu'}
-            style={{ width: '100%', borderRadius: '6px' }}
+            className="w-full rounded-lg tabular-nums"
             controls={false}
             min={min}
             max={max}
@@ -56,10 +56,13 @@ export const RangeFilterField: React.FC<RangeFilterFieldProps> = ({
         </Form.Item>
       </Col>
       <Col span={12}>
-        <Form.Item label={<span style={labelStyle}>{maxLabel}</span>}>
+        <Form.Item
+          label={<span className="text-xs font-medium text-slate-600 dark:text-slate-300">{maxLabel}</span>}
+          className="mb-0"
+        >
           <InputNumber
             aria-label={typeof maxLabel === 'string' ? maxLabel : 'Giá trị tối đa'}
-            style={{ width: '100%', borderRadius: '6px' }}
+            className="w-full rounded-lg tabular-nums"
             controls={false}
             min={min}
             max={max}

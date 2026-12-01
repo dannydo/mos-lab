@@ -1,4 +1,9 @@
-import type { CustomerServiceFilterCategory, CustomerServiceFilterOption } from '@mos-lab/shared';
+import type {
+  CustomerComboFilterStatus,
+  CustomerComboPackageOption,
+  CustomerServiceFilterCategory,
+  CustomerServiceFilterOption,
+} from '@mos-lab/shared';
 
 export interface CustomerFiltersProps {
   themeMode: string;
@@ -10,6 +15,8 @@ export interface CustomerFiltersProps {
   handleDeleteFilter: (id: string, name: string) => Promise<void>;
   filterDrawerVisible: boolean;
   setFilterDrawerVisible: (visible: boolean) => void;
+  totalCustomers?: number;
+  customersLoading?: boolean;
   daysSinceLastVisitMin: number | undefined;
   setDaysSinceLastVisitMin: (val: number | undefined) => void;
   daysSinceLastVisitMax: number | undefined;
@@ -30,8 +37,21 @@ export interface CustomerFiltersProps {
   setServiceVisitCountMin: (val: number | undefined) => void;
   serviceVisitCountMax: number | undefined;
   setServiceVisitCountMax: (val: number | undefined) => void;
+  comboCategories: string[];
+  setComboCategories: (val: string[]) => void;
+  comboPackageKeys: string[];
+  setComboPackageKeys: (val: string[]) => void;
+  comboStatus: CustomerComboFilterStatus;
+  setComboStatus: (val: CustomerComboFilterStatus) => void;
+  comboRemainingMin: number | undefined;
+  setComboRemainingMin: (val: number | undefined) => void;
+  comboRemainingMax: number | undefined;
+  setComboRemainingMax: (val: number | undefined) => void;
+  comboExpiringDaysMax: number | undefined;
+  setComboExpiringDaysMax: (val: number | undefined) => void;
   serviceFilterOptions: CustomerServiceFilterOption[];
   serviceFilterCategories: CustomerServiceFilterCategory[];
+  comboPackageOptions?: CustomerComboPackageOption[];
   serviceFilterOptionsLoading: boolean;
   promoUsed: 'yes' | 'no' | 'all';
   setPromoUsed: (val: 'yes' | 'no' | 'all') => void;
