@@ -4,7 +4,7 @@ import { SafeAny } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { buildSearchCondition } from '../helpers.js';
 import { CampaignStatsResult, DEFAULT_NYC_TOUCHPOINTS_CONFIG } from './customer-stats.types.js';
-import { buildTouchpointSelects, resolveSimpleStaffScope } from './customer-stats-helpers.js';
+import { buildTouchpointSelects, extractTouchpointCounts, resolveSimpleStaffScope } from './customer-stats-helpers.js';
 
 function createEmptyNycStats(): CampaignStatsResult {
   return {
@@ -93,7 +93,7 @@ async function computeNycStats(
     }
   });
 
-  const tpSelects = buildTouchpointSelects(allTouchpoints);
+  const { sql: tpSelects, aliasEntries: tpAliasEntries } = buildTouchpointSelects(allTouchpoints);
 
   const batchSql = `
     SELECT
@@ -127,10 +127,7 @@ async function computeNycStats(
     NYC_365plus: Number(row.count_NYC_365plus || 0),
   };
 
-  const touchpoints: Record<string, number> = {};
-  allTouchpoints.forEach((tp: SafeAny) => {
-    touchpoints[tp.key] = Number(row[`tp_${tp.key}`] || 0);
-  });
+  const touchpoints: Record<string, number> = extractTouchpointCounts(row, tpAliasEntries);
 
   return { tabs, touchpoints };
 }
