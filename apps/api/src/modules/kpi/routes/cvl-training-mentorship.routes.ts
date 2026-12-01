@@ -1,7 +1,13 @@
 import { FastifyInstance } from 'fastify';
 import { CvlTrainingMentorshipConfig, isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { requireAuth } from '../../../middlewares/auth.js';
+import { CareerProgressionService } from '../../career/career.service.js';
 import { CvlTrainingMentorshipService } from '../services/cvl-training-mentorship.service.js';
+
+function invalidateMentorshipCaches(fastify: FastifyInstance): void {
+  fastify.cache?.invalidatePattern('^kpi:(cv-paystub|cc-paystub|cc-xoay|cc-tip|cc-leaderboard|cv-xoay):');
+  CareerProgressionService.invalidateCache();
+}
 
 export async function registerCvlTrainingMentorshipRoutes(fastify: FastifyInstance) {
   fastify.get('/kpi/cvl-training-mentorship/config', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -42,7 +48,7 @@ export async function registerCvlTrainingMentorshipRoutes(fastify: FastifyInstan
     try {
       const updatedBy = request.user?.displayName || request.user?.username || 'admin';
       const saved = await CvlTrainingMentorshipService.saveConfig(fastify, body, updatedBy);
-      fastify.cache?.invalidatePattern('^kpi:(cv-paystub|cc-xoay):');
+      invalidateMentorshipCaches(fastify);
       const full = await CvlTrainingMentorshipService.getConfigWithStaffOptions(fastify);
       return {
         ...full,
@@ -81,6 +87,7 @@ export async function registerCvlTrainingMentorshipRoutes(fastify: FastifyInstan
           newEndDate?: string;
           mentorLegacyStaffId?: number;
           mentorDisplayName?: string;
+          mentorRoleGroup?: 'CC' | 'CVL' | 'CVLL';
           note?: string;
         }
       | undefined;
@@ -106,11 +113,12 @@ export async function registerCvlTrainingMentorshipRoutes(fastify: FastifyInstan
           newEndDate: body.newEndDate,
           mentorLegacyStaffId: body.mentorLegacyStaffId,
           mentorDisplayName: body.mentorDisplayName,
+          mentorRoleGroup: body.mentorRoleGroup,
           note: body.note,
         },
         actor
       );
-      fastify.cache?.invalidatePattern('^kpi:(cv-paystub|cc-xoay):');
+      invalidateMentorshipCaches(fastify);
       const full = await CvlTrainingMentorshipService.getConfigWithStaffOptions(fastify);
       return {
         ...full,

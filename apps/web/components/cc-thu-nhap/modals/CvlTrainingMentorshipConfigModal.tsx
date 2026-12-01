@@ -1,14 +1,19 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { Alert, Button, message } from 'antd';
-import { GraduationCap, Plus, ShieldCheck } from 'lucide-react';
+import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import { Alert, Button, Input, Segmented, Select, message } from 'antd';
+import { GraduationCap, Plus, Search, ShieldCheck } from 'lucide-react';
 import type {
   CvlMenteeLifecycleSummary,
   CvlTrainingMentorshipPair,
   CvlTrainingMentorshipStaffOption,
 } from '@mos-lab/shared';
-import { DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG, validateStrictOneToOneMentorshipPairs } from '@mos-lab/shared';
+import {
+  DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG,
+  isDateRangeOverlapping,
+  removeVietnameseTones,
+  validateStrictOneToOneMentorshipPairs,
+} from '@mos-lab/shared';
 import { AdaptiveModal, AdaptiveOverlayFooter } from '~/components/ui';
 import { CvFeather1Badge } from '~/app/ios-app/components/ui-kit/CvFeatherLabels';
 import { apiClient } from '~/lib/api-client';
@@ -20,12 +25,40 @@ export interface CvlTrainingMentorshipConfigModalProps {
   onSaved?: () => void;
 }
 
+type ModalPairTab = 'ACTIVE' | 'HISTORY';
+
+const BRANCH_FILTER_OPTIONS = [
+  { value: 'ALL', label: 'Tất cả CN' },
+  { value: 'DT', label: 'Đề Thám (DT)' },
+  { value: 'EP', label: 'Estella Place (EP)' },
+];
+
 function getLocalTodayYmd(): string {
-  const now = new Date();
-  const y = now.getFullYear();
-  const m = String(now.getMonth() + 1).padStart(2, '0');
-  const d = String(now.getDate()).padStart(2, '0');
-  return `${y}-${m}-${d}`;
+  try {
+    return new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Ho_Chi_Minh',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).format(new Date());
+  } catch {
+    const now = new Date();
+    const y = now.getFullYear();
+    const m = String(now.getMonth() + 1).padStart(2, '0');
+    const d = String(now.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  }
+}
+
+function isResolvedPair(pair: CvlTrainingMentorshipPair): boolean {
+  return pair.outcome === 'GRADUATED' || pair.outcome === 'EXTENDED' || pair.outcome === 'RETURNED_TO_CV';
+}
+
+function activePairSortRank(pair: CvlTrainingMentorshipPair, todayYmd: string): number {
+  if (!pair.isActive) return 3;
+  if (todayYmd > pair.endDate) return 0; // Pending graduation first
+  if (todayYmd >= pair.startDate) return 1; // Currently active training
+  return 2; // Upcoming
 }
 
 export default function CvlTrainingMentorshipConfigModal({
@@ -45,6 +78,9 @@ export default function CvlTrainingMentorshipConfigModal({
     {}
   );
   const [updatedMeta, setUpdatedMeta] = useState<{ updatedAt?: string; updatedBy?: string }>({});
+  const [activeTab, setActiveTab] = useState<ModalPairTab>('ACTIVE');
+  const [branchFilter, setBranchFilter] = useState<string>('ALL');
+  const [searchQuery, setSearchQuery] = useState('');
 
   const applyResponse = useCallback((res: Awaited<ReturnType<typeof apiClient.kpi.getCvlTrainingMentorshipConfig>>) => {
     const nextPairs = res.config?.pairs || DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs;
@@ -84,24 +120,47 @@ export default function CvlTrainingMentorshipConfigModal({
     setPairs((prev) => prev.map((item, idx) => (idx === index ? { ...item, ...patch } : item)));
   };
 
+  const todayYmd = getLocalTodayYmd();
+
   const handleAddPair = () => {
-    const now = new Date();
-    const ym = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
-    const lastDay = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
-    const firstMentor = ccMentors[0];
-    const firstMentee = cvlMentees[0];
+    const [yStr, mStr] = todayYmd.split('-');
+    const yearNum = Number(yStr) || new Date().getFullYear();
+    const monthNum = Number(mStr) || new Date().getMonth() + 1;
+    const ym = `${yearNum}-${String(monthNum).padStart(2, '0')}`;
+    const lastDay = new Date(Date.UTC(yearNum, monthNum, 0)).getUTCDate();
+    const monthStart = `${ym}-01`;
+    const monthEnd = `${ym}-${String(lastDay).padStart(2, '0')}`;
+
+    const overlappingActive = pairs.filter(
+      (p) => p.isActive && !isResolvedPair(p) && isDateRangeOverlapping(p.startDate, p.endDate, monthStart, monthEnd)
+    );
+    const busyMentorIds = new Set(overlappingActive.map((p) => p.mentorLegacyStaffId));
+    const busyMenteeIds = new Set(overlappingActive.map((p) => p.menteeLegacyStaffId));
+
+    const firstMentor = ccMentors.find((m) => !busyMentorIds.has(m.legacyStaffId)) || ccMentors[0];
+    const firstMentee =
+      cvlMentees.find((m) => {
+        if (busyMenteeIds.has(m.legacyStaffId)) return false;
+        if (firstMentor && m.legacyStaffId === firstMentor.legacyStaffId) return false;
+        const lifecycle = menteeLifecycleByStaffId[m.legacyStaffId];
+        return !lifecycle || lifecycle.status === 'CV';
+      }) ||
+      cvlMentees.find(
+        (m) => !busyMenteeIds.has(m.legacyStaffId) && (!firstMentor || m.legacyStaffId !== firstMentor.legacyStaffId)
+      ) ||
+      cvlMentees[0];
 
     const newPair: CvlTrainingMentorshipPair = {
       id: `pair-${Date.now()}`,
-      mentorLegacyStaffId: firstMentor?.legacyStaffId || 37790,
-      mentorDisplayName: firstMentor?.displayName || 'Diễm Hương',
+      mentorLegacyStaffId: firstMentor?.legacyStaffId || 46092,
+      mentorDisplayName: firstMentor?.displayName || 'Quang Khải CC',
       mentorRoleGroup:
         firstMentor?.roleGroup === 'CVL' || firstMentor?.roleGroup === 'CVLL' ? firstMentor.roleGroup : 'CC',
-      menteeLegacyStaffId: firstMentee?.legacyStaffId || 46272,
-      menteeDisplayName: firstMentee?.displayName || 'Thảo Ly',
-      storeCode: firstMentor?.storeCode || 'DT',
-      startDate: `${ym}-01`,
-      endDate: `${ym}-${String(lastDay).padStart(2, '0')}`,
+      menteeLegacyStaffId: firstMentee?.legacyStaffId || 47510,
+      menteeDisplayName: firstMentee?.displayName || 'HânEmBé',
+      storeCode: firstMentee?.storeCode || firstMentor?.storeCode || 'EP',
+      startDate: monthStart,
+      endDate: monthEnd,
       fixedAllowanceVnd: 1_000_000,
       menteeBonusShareRate: 0.5,
       minComboRateThreshold: 0.2,
@@ -110,6 +169,9 @@ export default function CvlTrainingMentorshipConfigModal({
       note: `Kỳ Training CVL ${ym}`,
     };
     setValidationError(null);
+    setActiveTab('ACTIVE');
+    setBranchFilter('ALL');
+    setSearchQuery('');
     setPairs((prev) => [...prev, newPair]);
   };
 
@@ -192,7 +254,40 @@ export default function CvlTrainingMentorshipConfigModal({
     }
   };
 
-  const todayYmd = getLocalTodayYmd();
+  const { activeCount, historyCount, visibleEntries } = useMemo(() => {
+    const indexed = pairs.map((pair, originalIndex) => ({ pair, originalIndex }));
+    const activeItems = indexed.filter((item) => !isResolvedPair(item.pair));
+    const historyItems = indexed.filter((item) => isResolvedPair(item.pair));
+
+    const sourceList = activeTab === 'ACTIVE' ? activeItems : historyItems;
+    const normalizedSearch = removeVietnameseTones(searchQuery.trim());
+
+    const filtered = sourceList.filter(({ pair }) => {
+      if (branchFilter !== 'ALL' && pair.storeCode !== branchFilter) return false;
+      if (!normalizedSearch) return true;
+      const haystack = removeVietnameseTones(
+        `${pair.mentorDisplayName} ${pair.menteeDisplayName} ${pair.storeCode} ${pair.note || ''}`
+      );
+      return haystack.includes(normalizedSearch);
+    });
+
+    const sorted = [...filtered].sort((a, b) => {
+      if (activeTab === 'ACTIVE') {
+        const rankDiff = activePairSortRank(a.pair, todayYmd) - activePairSortRank(b.pair, todayYmd);
+        if (rankDiff !== 0) return rankDiff;
+        return b.pair.startDate.localeCompare(a.pair.startDate);
+      }
+      const endDiff = b.pair.endDate.localeCompare(a.pair.endDate);
+      if (endDiff !== 0) return endDiff;
+      return String(b.pair.resolvedAt || '').localeCompare(String(a.pair.resolvedAt || ''));
+    });
+
+    return {
+      activeCount: activeItems.length,
+      historyCount: historyItems.length,
+      visibleEntries: sorted,
+    };
+  }, [pairs, activeTab, branchFilter, searchQuery, todayYmd]);
 
   return (
     <AdaptiveModal
@@ -211,7 +306,7 @@ export default function CvlTrainingMentorshipConfigModal({
               <CvFeather1Badge className="text-xs text-amber-500" />
             </div>
             <div className="text-xs font-normal text-slate-500 dark:text-slate-400">
-              Điều răn CC-006 v1.2.0 &amp; CV-002 v2.12.0 · 1 Mentor kèm tối đa 1 Mentee trong cùng kỳ
+              Điều răn CC-006 v1.3.0 &amp; CV-002 v2.12.0 · 1 Mentor kèm tối đa 1 Mentee trong cùng kỳ
             </div>
           </div>
         </div>
@@ -270,21 +365,76 @@ export default function CvlTrainingMentorshipConfigModal({
 
         {validationError && <Alert type="error" showIcon message={validationError} />}
 
+        <div className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-slate-200 bg-slate-50/70 p-2 dark:border-slate-800 dark:bg-slate-900/50">
+          <Segmented<ModalPairTab>
+            size="small"
+            value={activeTab}
+            onChange={(val) => setActiveTab(val)}
+            options={[
+              {
+                value: 'ACTIVE',
+                label: (
+                  <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+                    <span>Đang hoạt động &amp; Chờ chốt</span>
+                    <span className="rounded-full bg-amber-500/20 px-1.5 py-0.2 text-[10px] font-bold text-amber-600 dark:text-amber-300">
+                      {activeCount}
+                    </span>
+                  </span>
+                ),
+              },
+              {
+                value: 'HISTORY',
+                label: (
+                  <span className="inline-flex items-center gap-1.5 font-medium tabular-nums">
+                    <span>Lịch sử đã chốt</span>
+                    <span className="rounded-full bg-slate-500/20 px-1.5 py-0.2 text-[10px] font-bold text-slate-600 dark:text-slate-300">
+                      {historyCount}
+                    </span>
+                  </span>
+                ),
+              },
+            ]}
+          />
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Select
+              size="small"
+              className="w-36"
+              value={branchFilter}
+              onChange={(val) => setBranchFilter(val)}
+              options={BRANCH_FILTER_OPTIONS}
+            />
+            <Input
+              size="small"
+              allowClear
+              className="w-44"
+              prefix={<Search className="h-3.5 w-3.5 text-slate-400" />}
+              placeholder="Tìm Mentor / Mentee..."
+              value={searchQuery}
+              onChange={(e) => setSearchQuery(e.target.value)}
+            />
+          </div>
+        </div>
+
         {loading ? (
           <div className="rounded-xl border border-slate-200 p-8 text-center text-sm text-slate-500 dark:border-slate-800 dark:text-slate-400">
             Đang tải cấu hình cặp đào tạo...
           </div>
-        ) : pairs.length === 0 ? (
+        ) : visibleEntries.length === 0 ? (
           <div className="rounded-xl border border-dashed border-slate-300 p-8 text-center text-sm text-slate-500 dark:border-slate-700 dark:text-slate-400">
-            Chưa có cặp đào tạo nào. Nhấn &ldquo;Thêm cặp Mentor – Mentee&rdquo; để cấu hình.
+            {pairs.length === 0
+              ? 'Chưa có cặp đào tạo nào. Nhấn “Thêm cặp Mentor – Mentee” để cấu hình.'
+              : activeTab === 'ACTIVE'
+                ? 'Không có cặp đào tạo đang chạy phù hợp bộ lọc. Nhấn “Thêm cặp Mentor – Mentee” để mở đợt mới.'
+                : 'Chưa có cặp đào tạo nào được chốt vào lịch sử phù hợp bộ lọc.'}
           </div>
         ) : (
           <div className="space-y-3">
-            {pairs.map((pair, idx) => (
+            {visibleEntries.map(({ pair, originalIndex }) => (
               <CvlTrainingMentorshipPairCard
-                key={pair.id || idx}
+                key={pair.id || originalIndex}
                 pair={pair}
-                index={idx}
+                index={originalIndex}
                 isSavedPair={savedPairIds.has(pair.id)}
                 resolvingPairId={resolvingPairId}
                 todayYmd={todayYmd}

@@ -1241,3 +1241,54 @@ test('MOS-BUG-258: mapLiveOrdersToBookings normalizes customer_dob and ignores l
   assert.equal(mapped[2].customerDateOfBirth, null);
   assert.equal(mapped[3].customerDateOfBirth, null);
 });
+
+test('Training Mentee with base lt role gains /ios-app access via isTrainingMentee flag', async () => {
+  assert.equal(canAccessIosConsultationApp('lt', [], false), false);
+  assert.equal(canAccessIosConsultationApp('lt', [], true), true);
+
+  const { createIosDualModeBooking } = await import('./services/ios-booking-create.service.js');
+  const { getIosCustomerHistory } = await import('./services/ios-customer-history.service.js');
+  const { resolveSimulationContextActor } = await import('./services/ios-simulation.service.js');
+
+  const menteeAuth = {
+    id: 35,
+    legacyStaffId: 47510,
+    clientStoreId: 16,
+    username: 'hanembe',
+    displayName: 'HânEmBé',
+    role: 'lt',
+    teamCodes: [],
+    careerTier: 'CVL' as const,
+    isTrainingMentee: true,
+    trainingMentorName: 'Quang Khải CC',
+  };
+
+  // Simulation actor resolution succeeds for active Training Mentee with role: 'lt'
+  const simCtx = await resolveSimulationContextActor({} as FastifyInstance, menteeAuth);
+  assert.equal(simCtx.actorStaffId, 47510);
+  assert.equal(simCtx.isReadOnlyMentorView, false);
+
+  // Blocked if role='lt' and NOT training mentee (careerTier undefined, isTrainingMentee false)
+  const regularLtAuth = {
+    id: 99,
+    legacyStaffId: 99999,
+    clientStoreId: 16,
+    username: 'regular_lt',
+    displayName: 'Regular CV',
+    role: 'lt',
+    teamCodes: [],
+    isTrainingMentee: false,
+  };
+  const createBlocked = await createIosDualModeBooking({} as FastifyInstance, regularLtAuth, {
+    customerMode: 'NEW',
+    customerName: 'Test',
+    date: '2026-12-01',
+    timeSlot: '10:00',
+    serviceId: 1,
+    simulationMode: true,
+  });
+  assert.equal(createBlocked.statusCode, 403);
+
+  const historyBlocked = await getIosCustomerHistory(regularLtAuth, 1);
+  assert.equal(historyBlocked.statusCode, 403);
+});

@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import { Button, Input, InputNumber, Popconfirm, Select, Switch } from 'antd';
-import { ArrowRight, CalendarDays, CheckCircle2, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
+import { ArrowRight, CalendarDays, CheckCircle2, Lock, RefreshCw, RotateCcw, Trash2 } from 'lucide-react';
 import type {
   CvlMenteeLifecycleSummary,
   CvlTrainingMentorshipPair,
@@ -19,6 +19,7 @@ export interface ResolveMentorshipOutcomePayload {
   newEndDate?: string;
   mentorLegacyStaffId?: number;
   mentorDisplayName?: string;
+  mentorRoleGroup?: 'CC' | 'CVL' | 'CVLL';
   note?: string;
 }
 
@@ -94,9 +95,11 @@ export function CvlTrainingMentorshipPairCard({
   const [extendOpen, setExtendOpen] = useState(false);
   const [extStart, setExtStart] = useState(defaultExt.start);
   const [extEnd, setExtEnd] = useState(defaultExt.end);
+  const [extMentorId, setExtMentorId] = useState<number>(pair.mentorLegacyStaffId);
 
   const badge = getPairBadgeMeta(pair, todayYmd);
   const isResolved = pair.outcome === 'GRADUATED' || pair.outcome === 'EXTENDED' || pair.outcome === 'RETURNED_TO_CV';
+  const isHistoryLocked = isSavedPair && isResolved;
   const isResolving = resolvingPairId === pair.id;
   const mentorRolePrefix = pair.mentorRoleGroup || 'CC';
 
@@ -127,16 +130,37 @@ export function CvlTrainingMentorshipPairCard({
           </span>
         </div>
         <div className="flex items-center gap-2">
-          <Switch size="small" checked={pair.isActive} onChange={(checked) => onUpdate(index, { isActive: checked })} />
-          <Button
-            size="small"
-            danger
-            type="text"
-            aria-label={`Xóa cặp đào tạo ${pair.mentorDisplayName} và ${pair.menteeDisplayName}`}
-            onClick={() => onRemove(index)}
-          >
-            <Trash2 className="h-3.5 w-3.5" />
-          </Button>
+          {isHistoryLocked ? (
+            <span className="inline-flex items-center gap-1 rounded-md border border-slate-300/80 bg-slate-200/70 px-2 py-0.5 text-[11px] font-medium text-slate-600 dark:border-slate-700 dark:bg-slate-800 dark:text-slate-300">
+              <Lock className="h-3 w-3" />
+              <span>Đã chốt lịch sử · bảo toàn bảng lương</span>
+            </span>
+          ) : (
+            <>
+              <Switch
+                size="small"
+                checked={pair.isActive}
+                onChange={(checked) => onUpdate(index, { isActive: checked })}
+              />
+              <Popconfirm
+                title={`Xóa cặp đào tạo ${pair.mentorDisplayName} → ${pair.menteeDisplayName}?`}
+                description="Thao tác này gỡ cặp khỏi cấu hình khi bạn bấm Lưu."
+                okText="Xóa"
+                okButtonProps={{ danger: true }}
+                cancelText="Huỷ"
+                onConfirm={() => onRemove(index)}
+              >
+                <Button
+                  size="small"
+                  danger
+                  type="text"
+                  aria-label={`Xóa cặp đào tạo ${pair.mentorDisplayName} và ${pair.menteeDisplayName}`}
+                >
+                  <Trash2 className="h-3.5 w-3.5" />
+                </Button>
+              </Popconfirm>
+            </>
+          )}
         </div>
       </div>
 
@@ -149,6 +173,7 @@ export function CvlTrainingMentorshipPairCard({
             className="w-full"
             size="small"
             showSearch
+            disabled={isHistoryLocked}
             optionFilterProp="label"
             value={pair.mentorLegacyStaffId}
             options={ccMentors.map((opt) => ({
@@ -161,7 +186,6 @@ export function CvlTrainingMentorshipPairCard({
                 mentorLegacyStaffId: val,
                 mentorDisplayName: found?.displayName || `Mentor #${val}`,
                 mentorRoleGroup: found?.roleGroup === 'CVL' || found?.roleGroup === 'CVLL' ? found.roleGroup : 'CC',
-                storeCode: found?.storeCode || pair.storeCode,
               });
             }}
           />
@@ -175,6 +199,7 @@ export function CvlTrainingMentorshipPairCard({
             className="w-full"
             size="small"
             showSearch
+            disabled={isHistoryLocked}
             optionFilterProp="label"
             value={pair.menteeLegacyStaffId}
             options={cvlMentees.map((opt) => {
@@ -189,6 +214,7 @@ export function CvlTrainingMentorshipPairCard({
               onUpdate(index, {
                 menteeLegacyStaffId: val,
                 menteeDisplayName: found?.displayName || `CVL #${val}`,
+                storeCode: found?.storeCode || pair.storeCode,
               });
             }}
           />
@@ -201,6 +227,7 @@ export function CvlTrainingMentorshipPairCard({
           <Input
             size="small"
             type="date"
+            disabled={isHistoryLocked}
             className="tabular-nums"
             value={pair.startDate}
             onChange={(e) => onUpdate(index, { startDate: e.target.value })}
@@ -214,6 +241,7 @@ export function CvlTrainingMentorshipPairCard({
           <Input
             size="small"
             type="date"
+            disabled={isHistoryLocked}
             className="tabular-nums"
             value={pair.endDate}
             onChange={(e) => onUpdate(index, { endDate: e.target.value })}
@@ -225,6 +253,7 @@ export function CvlTrainingMentorshipPairCard({
           <Select
             className="w-full"
             size="small"
+            disabled={isHistoryLocked}
             value={pair.storeCode}
             options={STORE_OPTIONS}
             onChange={(val) => onUpdate(index, { storeCode: val })}
@@ -237,6 +266,7 @@ export function CvlTrainingMentorshipPairCard({
           </label>
           <InputNumber
             size="small"
+            disabled={isHistoryLocked}
             className="w-full tabular-nums"
             min={0}
             step={100000}
@@ -251,6 +281,7 @@ export function CvlTrainingMentorshipPairCard({
           </label>
           <InputNumber
             size="small"
+            disabled={isHistoryLocked}
             className="w-full tabular-nums"
             min={0}
             max={100}
@@ -266,6 +297,7 @@ export function CvlTrainingMentorshipPairCard({
           </label>
           <InputNumber
             size="small"
+            disabled={isHistoryLocked}
             className="w-full tabular-nums"
             min={0}
             max={100}
@@ -303,6 +335,7 @@ export function CvlTrainingMentorshipPairCard({
               onClick={() => {
                 setExtStart(defaultExt.start);
                 setExtEnd(defaultExt.end);
+                setExtMentorId(pair.mentorLegacyStaffId);
                 setExtendOpen((prev) => !prev);
               }}
             >
@@ -333,6 +366,23 @@ export function CvlTrainingMentorshipPairCard({
 
       {isSavedPair && !isResolved && extendOpen && (
         <div className="mt-2.5 flex flex-wrap items-end gap-2 rounded-lg border border-sky-500/30 bg-sky-500/10 p-2.5 text-xs">
+          <div className="min-w-[200px]">
+            <label className="mb-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
+              Mentor kỳ mới
+            </label>
+            <Select
+              size="small"
+              className="w-full"
+              showSearch
+              optionFilterProp="label"
+              value={extMentorId}
+              options={ccMentors.map((opt) => ({
+                value: opt.legacyStaffId,
+                label: `[${opt.roleGroup}] ${opt.displayName} (${opt.storeCode})`,
+              }))}
+              onChange={(val) => setExtMentorId(val)}
+            />
+          </div>
           <div>
             <label className="mb-1 block text-[10px] font-semibold text-slate-600 dark:text-slate-300">
               Từ ngày kỳ mới
@@ -362,13 +412,21 @@ export function CvlTrainingMentorshipPairCard({
             type="primary"
             loading={isResolving}
             onClick={async () => {
+              const selectedMentor = ccMentors.find((m) => m.legacyStaffId === extMentorId);
+              const roleGroup: 'CC' | 'CVL' | 'CVLL' =
+                selectedMentor?.roleGroup === 'CVL' || selectedMentor?.roleGroup === 'CVLL'
+                  ? selectedMentor.roleGroup
+                  : selectedMentor
+                    ? 'CC'
+                    : pair.mentorRoleGroup || 'CC';
               await onResolveOutcome({
                 pairId: pair.id,
                 action: 'EXTEND',
                 newStartDate: extStart,
                 newEndDate: extEnd,
-                mentorLegacyStaffId: pair.mentorLegacyStaffId,
-                mentorDisplayName: pair.mentorDisplayName,
+                mentorLegacyStaffId: extMentorId || pair.mentorLegacyStaffId,
+                mentorDisplayName: selectedMentor?.displayName || pair.mentorDisplayName,
+                mentorRoleGroup: roleGroup,
               });
               setExtendOpen(false);
             }}

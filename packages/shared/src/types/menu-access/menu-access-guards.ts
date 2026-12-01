@@ -12,13 +12,14 @@ import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 /**
  * Strict allowlist of frontend paths accessible to CV accounts by default.
  * Only Báo Cáo CV (/dashboard/cv), Career Path (/dashboard/career-path), and mOS Chat (/dashboard/chat, /chat) are allowed.
- * `/ios-app` is allowed ONLY for CV🪶 (CVL) and 🪶CV🪶 (CVLL), never for standard CV ('cv', 'technician', 'lt', 'ktv').
+ * `/ios-app` is allowed ONLY for CV🪶 (CVL), 🪶CV🪶 (CVLL), or CV in an active CVL Training Mentorship window (`isTrainingMentee`), never for standard CV ('cv', 'technician', 'lt', 'ktv') outside training.
  */
 export function isCvAllowedPath(
   pathname?: string | null,
   menuVisibility?: Record<string, boolean>,
   userRole?: string | null,
-  teamCodes?: readonly string[] | null
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
 ): boolean {
   if (!pathname) return false;
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
@@ -35,10 +36,14 @@ export function isCvAllowedPath(
     return true;
   }
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
-    return userRole || teamCodes?.length ? canAccessIosConsultationApp(userRole, teamCodes) : false;
+    return userRole || teamCodes?.length || isTrainingMentee
+      ? canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee)
+      : false;
   }
   if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
-    return userRole || teamCodes?.length ? canAccessIosConsultationApp(userRole, teamCodes) : false;
+    return userRole || teamCodes?.length || isTrainingMentee
+      ? canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee)
+      : false;
   }
   if (cleanPath === '/dashboard/finance/cash-float' || cleanPath.startsWith('/dashboard/finance/cash-float/')) {
     return canManageBranchCashFloat(userRole);
@@ -76,17 +81,18 @@ export function isNonAdminAllowedDashboardPath(
   pathname?: string | null,
   menuVisibility?: Record<string, boolean>,
   userRole?: string | null,
-  teamCodes?: readonly string[] | null
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
 ): boolean {
   if (!pathname) return false;
   if (isAdminOrSuperAdminRole(userRole)) return true;
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
-    return canAccessIosConsultationApp(userRole, teamCodes);
+    return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   }
   if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {
-    return canAccessIosConsultationApp(userRole, teamCodes);
+    return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   }
   if (cleanPath === '/dashboard/finance/cash-float' || cleanPath.startsWith('/dashboard/finance/cash-float/')) {
     return canManageBranchCashFloat(userRole);
@@ -100,7 +106,7 @@ export function isNonAdminAllowedDashboardPath(
     return canAccessFmSimulator(userRole, teamCodes);
   }
   if (isCvRole(userRole)) {
-    return isCvAllowedPath(cleanPath, menuVisibility, userRole, teamCodes);
+    return isCvAllowedPath(cleanPath, menuVisibility, userRole, teamCodes, isTrainingMentee);
   }
   if (
     cleanPath === '/dashboard/chat' ||

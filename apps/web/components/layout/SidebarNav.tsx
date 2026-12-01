@@ -35,6 +35,7 @@ function SidebarNavComponent({
   token: _token,
   userRole,
   teamCodes,
+  isTrainingMentee,
   userId,
   userIdentity,
   unreadChatCount = 0,
@@ -82,12 +83,13 @@ function SidebarNavComponent({
       buildEcosystemNavModel({
         userRole,
         teamCodes,
+        isTrainingMentee,
         unreadChatCount,
         missionBadgeCount: bugInboxApprovalCount,
         savedAdminRole,
         menuVisibility,
       }),
-    [userRole, teamCodes, unreadChatCount, bugInboxApprovalCount, savedAdminRole, menuVisibility]
+    [userRole, teamCodes, isTrainingMentee, unreadChatCount, bugInboxApprovalCount, savedAdminRole, menuVisibility]
   );
 
   const handleNavigateInternal = useCallback(

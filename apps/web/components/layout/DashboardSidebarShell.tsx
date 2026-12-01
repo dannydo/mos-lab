@@ -63,6 +63,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
             token={token}
             userRole={user?.role}
             teamCodes={user?.teamCodes}
+            isTrainingMentee={Boolean(user?.isTrainingMentee)}
             userId={user?.id}
             userIdentity={{ username: user?.username, email: user?.email }}
             unreadChatCount={mosChatUnreadCount}

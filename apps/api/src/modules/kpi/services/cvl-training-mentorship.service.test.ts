@@ -22,13 +22,23 @@ import {
   saveMentorshipConfig,
 } from './cvl-training-mentorship/cvl-training-mentorship.config.js';
 
-test('DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG contains Nov 2026 DT pairs for Thảo Ly & Khanh Cao', () => {
+test('DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG contains graduated Nov 2026 DT pairs and active Dec 2026 EP pairs', () => {
   const normalized = normalizeCvlTrainingMentorshipConfig(null);
-  assert.equal(normalized.pairs.length, 2);
+  assert.equal(normalized.pairs.length, 4);
   assert.equal(normalized.pairs[0]?.menteeLegacyStaffId, 46272);
   assert.equal(normalized.pairs[0]?.mentorLegacyStaffId, 37790);
+  assert.equal(normalized.pairs[0]?.outcome, 'GRADUATED');
   assert.equal(normalized.pairs[1]?.menteeLegacyStaffId, 13783);
   assert.equal(normalized.pairs[1]?.mentorLegacyStaffId, 34295);
+  assert.equal(normalized.pairs[1]?.outcome, 'GRADUATED');
+  assert.equal(normalized.pairs[2]?.menteeLegacyStaffId, 47510);
+  assert.equal(normalized.pairs[2]?.mentorLegacyStaffId, 46092);
+  assert.equal(normalized.pairs[2]?.storeCode, 'EP');
+  assert.equal(normalized.pairs[2]?.outcome, 'ACTIVE');
+  assert.equal(normalized.pairs[3]?.menteeLegacyStaffId, 45515);
+  assert.equal(normalized.pairs[3]?.mentorLegacyStaffId, 48026);
+  assert.equal(normalized.pairs[3]?.storeCode, 'EP');
+  assert.equal(normalized.pairs[3]?.outcome, 'ACTIVE');
 });
 
 test('sanitizeCvlTrainingMentorshipPair rejects invalid dates and normalizes valid pairs', () => {
@@ -552,4 +562,38 @@ test('resolveMentorshipOutcomeImpl transitions pair & CRM progression across GRA
   assert.equal(staffRoles.at(-1), 'cv');
 
   CvlTrainingMentorshipService.clearCache();
+});
+
+test('Dec 2026 Estella orders match Quang Khải CC & Yến Vy while graduated DT CVL orders no longer match Nov training window', () => {
+  const pairs = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs;
+
+  // Dec 2026 Estella active training mentees
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 47510, '2026-12-01')?.mentorLegacyStaffId,
+    46092
+  );
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 45515, '2026-12-31')?.mentorLegacyStaffId,
+    48026
+  );
+
+  // Nov 2026 DT historical orders still match for Nov payroll preservation
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, '2026-11-15')?.mentorLegacyStaffId,
+    37790
+  );
+  assert.equal(
+    CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 13783, '2026-11-30')?.mentorLegacyStaffId,
+    34295
+  );
+
+  // Dec 2026 DT orders no longer match (graduated -> official 50/50 IN/OUT split)
+  assert.equal(CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 46272, '2026-12-01'), null);
+  assert.equal(CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(pairs, 13783, '2026-12-01'), null);
+
+  // CC exclusion SQL for Dec 2026 includes Nov+Dec window predicates so Dec EP orders are excluded while Dec DT orders are NOT
+  const decExcludeSql = buildExcludeTrainingCvlOrderSql(pairs, 'o.id', 'ro.date');
+  assert.match(decExcludeSql, /47510/);
+  assert.match(decExcludeSql, /45515/);
+  assert.match(decExcludeSql, /2026-12-01.*2026-12-31/);
 });

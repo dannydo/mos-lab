@@ -47,7 +47,7 @@ export async function getIosCustomerHistory(
   options?: CustomerHistoryQueryOptions,
   deps?: CustomerHistoryServiceDeps
 ): Promise<CustomerHistoryServiceResult> {
-  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes)) {
+  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes, authUser.isTrainingMentee)) {
     return {
       statusCode: 403,
       payload: buildEmptyCustomerHistoryResponse(customerId, 'Tài khoản không có quyền truy cập hồ sơ iOS (UI-010).'),
@@ -207,11 +207,12 @@ export async function getIosCustomerHistory(
   const orderIds = orderRows.map((r) => Number(r.order_id)).filter((id) => Number.isFinite(id) && id > 0);
   const inPlaceholders = orderIds.map(() => '?').join(',');
 
-  const [paymentResult, serviceResult, comboResult, productResult, diamondTxnResult, orderCcNoteResult] = await Promise.all([
-    orderIds.length > 0
-      ? pool
-          .query<mysql.RowDataPacket[]>(
-            `SELECT
+  const [paymentResult, serviceResult, comboResult, productResult, diamondTxnResult, orderCcNoteResult] =
+    await Promise.all([
+      orderIds.length > 0
+        ? pool
+            .query<mysql.RowDataPacket[]>(
+              `SELECT
                order_id,
                COALESCE(paid_cash_amount, 0) AS paid_cash_amount,
                COALESCE(paid_credit_card_amount, 0) AS paid_credit_card_amount,
@@ -223,14 +224,14 @@ export async function getIosCustomerHistory(
                COALESCE(tip_amount, 0) AS tip_amount
              FROM order_payment
              WHERE order_id IN (${inPlaceholders})`,
-            orderIds
-          )
-          .catch(() => emptyQuery)
-      : emptyQuery,
-    orderIds.length > 0
-      ? pool
-          .query<mysql.RowDataPacket[]>(
-            `SELECT
+              orderIds
+            )
+            .catch(() => emptyQuery)
+        : emptyQuery,
+      orderIds.length > 0
+        ? pool
+            .query<mysql.RowDataPacket[]>(
+              `SELECT
                os.id AS os_id,
                os.order_id,
                os.service_id,
@@ -257,14 +258,14 @@ export async function getIosCustomerHistory(
              LEFT JOIN user_profile s_out ON s_out.user_id = os.check_out_staff_id
              WHERE os.order_id IN (${inPlaceholders})
              ORDER BY os.id ASC`,
-            orderIds
-          )
-          .catch(() => emptyQuery)
-      : emptyQuery,
-    orderIds.length > 0
-      ? pool
-          .query<mysql.RowDataPacket[]>(
-            `SELECT
+              orderIds
+            )
+            .catch(() => emptyQuery)
+        : emptyQuery,
+      orderIds.length > 0
+        ? pool
+            .query<mysql.RowDataPacket[]>(
+              `SELECT
                osc.order_id,
                osc.service_id,
                osc.total_price,
@@ -273,14 +274,14 @@ export async function getIosCustomerHistory(
              FROM order_service_combo osc
              LEFT JOIN service_language sl ON sl.service_id = osc.service_id AND sl.language_id = 1
              WHERE osc.order_id IN (${inPlaceholders})`,
-            orderIds
-          )
-          .catch(() => emptyQuery)
-      : emptyQuery,
-    orderIds.length > 0
-      ? pool
-          .query<mysql.RowDataPacket[]>(
-            `SELECT
+              orderIds
+            )
+            .catch(() => emptyQuery)
+        : emptyQuery,
+      orderIds.length > 0
+        ? pool
+            .query<mysql.RowDataPacket[]>(
+              `SELECT
                op.order_id,
                op.product_id,
                op.total_price,
@@ -289,13 +290,13 @@ export async function getIosCustomerHistory(
              FROM order_product op
              LEFT JOIN product_language pl ON pl.product_id = op.product_id AND pl.language_id = 1
              WHERE op.order_id IN (${inPlaceholders})`,
-            orderIds
-          )
-          .catch(() => emptyQuery)
-      : emptyQuery,
-    pool
-      .query<mysql.RowDataPacket[]>(
-        `SELECT
+              orderIds
+            )
+            .catch(() => emptyQuery)
+        : emptyQuery,
+      pool
+        .query<mysql.RowDataPacket[]>(
+          `SELECT
            ubt.id,
            ubt.amount,
            ubt.balance,
@@ -307,13 +308,13 @@ export async function getIosCustomerHistory(
          WHERE ubt.user_id = ? AND ubt.currency_id = 3
          ORDER BY ubt.date_created DESC, ubt.id DESC
          LIMIT 150`,
-        [customerId]
-      )
-      .catch(() => emptyQuery),
-    orderIds.length > 0
-      ? pool
-          .query<mysql.RowDataPacket[]>(
-            `SELECT
+          [customerId]
+        )
+        .catch(() => emptyQuery),
+      orderIds.length > 0
+        ? pool
+            .query<mysql.RowDataPacket[]>(
+              `SELECT
                un.order_id,
                un.note,
                un.date_created,
@@ -323,11 +324,11 @@ export async function getIosCustomerHistory(
              WHERE un.order_id IN (${inPlaceholders})
                AND un.note_field_key = 'order_note'
              ORDER BY un.date_created DESC, un.id DESC`,
-            orderIds
-          )
-          .catch(() => emptyQuery)
-      : emptyQuery,
-  ]);
+              orderIds
+            )
+            .catch(() => emptyQuery)
+        : emptyQuery,
+    ]);
 
   const serviceOrderIds = new Set(serviceResult[0].map((s) => Number(s.order_id || 0)));
   const missingServiceOrderIds = orderIds.filter((id) => !serviceOrderIds.has(id));

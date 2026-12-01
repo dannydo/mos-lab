@@ -18,8 +18,12 @@ import { canAccessIosConsultationApp } from '@mos-lab/shared';
 export type { QuickSwitchRoleGroup };
 export { resolveQuickSwitchRoleGroup };
 
-export function canAccessConsultationApp(role?: string | null, teamCodes?: readonly string[] | null): boolean {
-  return canAccessIosConsultationApp(role, teamCodes);
+export function canAccessConsultationApp(
+  role?: string | null,
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
+): boolean {
+  return canAccessIosConsultationApp(role, teamCodes, isTrainingMentee);
 }
 
 export interface QuickSwitchItem {
@@ -35,6 +39,7 @@ export interface QuickSwitchItem {
 export interface HeaderRoleQuickSwitchProps {
   userRole?: string | null;
   teamCodes?: readonly string[] | null;
+  isTrainingMentee?: boolean;
   unreadChatCount?: number;
   menuVisibility?: Record<string, boolean> | null;
   onOpenChat?: () => void;
@@ -51,6 +56,7 @@ export interface HeaderRoleQuickSwitchProps {
 export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
   userRole,
   teamCodes,
+  isTrainingMentee,
   unreadChatCount = 0,
   menuVisibility,
   onOpenChat,
@@ -91,11 +97,12 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
       buildEcosystemNavModel({
         userRole,
         teamCodes,
+        isTrainingMentee,
         unreadChatCount,
         savedAdminRole,
         menuVisibility,
       }),
-    [userRole, teamCodes, unreadChatCount, savedAdminRole, menuVisibility]
+    [userRole, teamCodes, isTrainingMentee, unreadChatCount, savedAdminRole, menuVisibility]
   );
 
   const { roleGroup, canAccessIos: showConsultIcon, consultRoleParam, quickLinks: items } = navModel;

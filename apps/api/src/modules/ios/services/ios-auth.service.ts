@@ -71,13 +71,21 @@ export async function resolveIosAuth(
     const activeMenteePair =
       numericLegacyId > 0
         ? todayTrainingPairs.find(
-            (p) => p.isActive && p.outcome !== 'RETURNED_TO_CV' && p.menteeLegacyStaffId === numericLegacyId
+            (p) =>
+              p.isActive &&
+              p.outcome !== 'RETURNED_TO_CV' &&
+              p.outcome !== 'GRADUATED' &&
+              p.menteeLegacyStaffId === numericLegacyId
           )
         : undefined;
     const activeMentorPairs =
       numericLegacyId > 0
         ? todayTrainingPairs.filter(
-            (p) => p.isActive && p.outcome !== 'RETURNED_TO_CV' && p.mentorLegacyStaffId === numericLegacyId
+            (p) =>
+              p.isActive &&
+              p.outcome !== 'RETURNED_TO_CV' &&
+              p.outcome !== 'GRADUATED' &&
+              p.mentorLegacyStaffId === numericLegacyId
           )
         : [];
 

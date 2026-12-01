@@ -204,6 +204,16 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(canManageBranchCashFloat('admin'), true);
     assert.equal(canManageBranchCashFloat('cc'), false);
     assert.equal(canManageBranchCashFloat('cvl'), false);
+    // Standard CV / LT without training mentorship stays blocked, while active Training Mentee gets /ios-app & cash float
+    assert.equal(canAccessIosConsultationApp('lt', [], false), false);
+    assert.equal(canAccessIosConsultationApp('lt', [], true), true);
+    assert.equal(resolveLockedIosRoleForUser('lt', undefined, [], true), 'CVL');
+    assert.equal(isCvAllowedPath('/ios-app', undefined, 'lt', [], false), false);
+    assert.equal(isCvAllowedPath('/ios-app', undefined, 'lt', [], true), true);
+    assert.equal(isCvAllowedPath('/dashboard/my-cash-float', undefined, 'lt', [], false), false);
+    assert.equal(isCvAllowedPath('/dashboard/my-cash-float', undefined, 'lt', [], true), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/ios-app', { cv: true }, 'lt', [], true), true);
+
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cv'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvl'), true);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvll'), true);

@@ -226,6 +226,7 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           currentApp="general"
           userRole={user?.role}
           teamCodes={user?.teamCodes}
+          isTrainingMentee={Boolean(user?.isTrainingMentee)}
           displayName={user?.displayName}
           unreadChatCount={mosChatUnreadCount}
           menuVisibility={routeVisibility}
@@ -247,6 +248,7 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           <HeaderRoleQuickSwitch
             userRole={user?.role}
             teamCodes={user?.teamCodes}
+            isTrainingMentee={Boolean(user?.isTrainingMentee)}
             unreadChatCount={mosChatUnreadCount}
             menuVisibility={routeVisibility}
           />

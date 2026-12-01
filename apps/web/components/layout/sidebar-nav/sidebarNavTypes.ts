@@ -9,6 +9,7 @@ export interface SidebarNavProps {
   token: SafeAny;
   userRole?: string;
   teamCodes?: readonly string[] | null;
+  isTrainingMentee?: boolean;
   userId?: number | string;
   userIdentity?: { username?: string | null; email?: string | null };
   unreadChatCount?: number;

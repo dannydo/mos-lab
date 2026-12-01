@@ -41,7 +41,7 @@ export async function createIosDualModeBooking(
   input: IosCreateBookingRequest,
   baseStore?: CrmConfigStoreAdapter
 ): Promise<{ statusCode: number; payload: IosCreateBookingResponse }> {
-  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes)) {
+  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes, authUser.isTrainingMentee)) {
     return {
       statusCode: 403,
       payload: {
@@ -83,7 +83,9 @@ export async function createIosDualModeBooking(
     ? String(input.serviceName || 'Lịch Log Bán Gói (Không làm mi)')
     : String(input.serviceName || matchedService.serviceName || 'Classic 1D');
   const finalServicePrice = isPackageSaleLog ? 0 : Number(input.servicePrice ?? matchedService.price ?? 550000);
-  const finalServiceDuration = isPackageSaleLog ? 15 : Number(input.serviceDuration || matchedService.durationMinute || 75);
+  const finalServiceDuration = isPackageSaleLog
+    ? 15
+    : Number(input.serviceDuration || matchedService.durationMinute || 75);
 
   // Enforce UI-010: CVL may only create bookings assigned to themselves
   const effectiveAssignedStaffId = isCvl
@@ -197,8 +199,7 @@ export async function createIosDualModeBooking(
       originalBookedServicePrice: finalServicePrice,
       bookerName: actorStaffName,
       assignedStaffId: isPackageSaleLog ? effectiveAssignedStaffId || actorStaffId : effectiveAssignedStaffId,
-      assignedStaffName:
-        isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName,
+      assignedStaffName: isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName,
       assignedStaffTier: isCvl ? 'CVL' : authUser.careerTier || 'CC',
       ...(isPackageSaleLog
         ? {
@@ -212,7 +213,8 @@ export async function createIosDualModeBooking(
         : {
             isUnassignedQueue: !effectiveAssignedStaffId,
             isBookedInAdvance: effectiveAssignedStaffId > 0,
-            bookingAccessTag: effectiveAssignedStaffId > 0 ? ('MY_BOOKED_CUSTOMER' as const) : ('NEXT_QUEUE_CUSTOMER' as const),
+            bookingAccessTag:
+              effectiveAssignedStaffId > 0 ? ('MY_BOOKED_CUSTOMER' as const) : ('NEXT_QUEUE_CUSTOMER' as const),
             status: 'INCOMING' as const,
             orderState: 'Confirmed',
           }),
@@ -338,8 +340,7 @@ export async function createIosDualModeBooking(
       isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName;
     const techIdOrNull = liveAssignedStaffId > 0 ? liveAssignedStaffId : null;
     const finalNote =
-      String(input.bookingNote || '').trim() ||
-      (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : '');
+      String(input.bookingNote || '').trim() || (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : '');
 
     await fastify.prisma.legacy.$executeRawUnsafe(
       `INSERT INTO \`order\` (
@@ -445,9 +446,23 @@ export async function createIosDualModeBooking(
         serviceName: finalServiceName,
         servicePrice: finalServicePrice,
         serviceType: resolvedServiceType,
-        ...(isPackageSaleLog ? { isPackageSaleOnly: true, status: 'SERVICING', orderState: 'Check-in', checkInStaffId: actorStaffId, checkInStaffName: actorStaffName, checkInStaffTier: authUser.careerTier || 'CVL', assignedStaffId: liveAssignedStaffId, assignedStaffName: liveAssignedStaffName, progress: { currentStep: 12 } } : {}),
+        ...(isPackageSaleLog
+          ? {
+              isPackageSaleOnly: true,
+              status: 'SERVICING',
+              orderState: 'Check-in',
+              checkInStaffId: actorStaffId,
+              checkInStaffName: actorStaffName,
+              checkInStaffTier: authUser.careerTier || 'CVL',
+              assignedStaffId: liveAssignedStaffId,
+              assignedStaffName: liveAssignedStaffName,
+              progress: { currentStep: 12 },
+            }
+          : {}),
         serviceDuration: finalServiceDuration,
-        ...(input.attributes ? { attributes: { ...(liveNl || {}), ...input.attributes } as IosBookingItem['attributes'] } : {}),
+        ...(input.attributes
+          ? { attributes: { ...(liveNl || {}), ...input.attributes } as IosBookingItem['attributes'] }
+          : {}),
       });
     }
 
@@ -458,7 +473,12 @@ export async function createIosDualModeBooking(
       actorStaffName,
       reasonCategory: 'IOS_BOOKING_CREATE',
       reasonNote: isPackageSaleLog ? 'Tạo lịch Log bán gói (không làm mi) từ /ios-app' : 'Tạo lịch hẹn từ /ios-app',
-      newData: { source: 'ios-app', customerMode: input.customerMode, serviceId: finalServiceId, serviceType: resolvedServiceType },
+      newData: {
+        source: 'ios-app',
+        customerMode: input.customerMode,
+        serviceId: finalServiceId,
+        serviceType: resolvedServiceType,
+      },
     });
 
     return {
