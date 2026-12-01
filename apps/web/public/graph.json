@@ -5940,7 +5940,7 @@
         "path": "/api/auth/dev-directory",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 72
+        "line": 105
       }
     },
     {
@@ -5954,7 +5954,7 @@
         "path": "/api/auth/login",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 109
+        "line": 142
       }
     },
     {
@@ -5968,7 +5968,7 @@
         "path": "/api/auth/google",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 225
+        "line": 258
       }
     },
     {
@@ -5982,7 +5982,7 @@
         "path": "/api/auth/me",
         "module": "auth",
         "handler": "preHandler",
-        "line": 394
+        "line": 427
       }
     },
     {
@@ -5996,7 +5996,7 @@
         "path": "/api/auth/impersonate/targets",
         "module": "auth",
         "handler": "inlineHandler",
-        "line": 431
+        "line": 464
       }
     },
     {
@@ -6010,7 +6010,7 @@
         "path": "/api/auth/impersonate",
         "module": "auth",
         "handler": "preHandler",
-        "line": 455
+        "line": 488
       }
     },
     {
@@ -6024,7 +6024,7 @@
         "path": "/api/auth/impersonate/exit",
         "module": "auth",
         "handler": "preHandler",
-        "line": 565
+        "line": 598
       }
     },
     {
@@ -7788,7 +7788,7 @@
         "path": "/api/cash-float/my/wallet",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 69
+        "line": 116
       }
     },
     {
@@ -7802,7 +7802,7 @@
         "path": "/api/cash-float/my/export.csv",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 112
+        "line": 159
       }
     },
     {
@@ -7816,7 +7816,7 @@
         "path": "/api/cash-float/my/accept",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 159
+        "line": 206
       }
     },
     {
@@ -7830,7 +7830,7 @@
         "path": "/api/cash-float/my/sweeps",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 172
+        "line": 219
       }
     },
     {
@@ -7844,7 +7844,7 @@
         "path": "/api/cash-float/my/sweeps/:id/proof",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 189
+        "line": 236
       }
     },
     {
@@ -7858,7 +7858,7 @@
         "path": "/api/cash-float/proof/:filename",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 206
+        "line": 253
       }
     },
     {
@@ -7872,7 +7872,7 @@
         "path": "/api/cash-float/webhooks/bank-transfer",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 222
+        "line": 269
       }
     },
     {
@@ -7886,7 +7886,7 @@
         "path": "/api/cash-float/admin/overview",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 239
+        "line": 286
       }
     },
     {
@@ -7900,7 +7900,7 @@
         "path": "/api/cash-float/admin/wallets",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 272
+        "line": 319
       }
     },
     {
@@ -7914,7 +7914,7 @@
         "path": "/api/cash-float/admin/wallets/:id/ledger",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 295
+        "line": 346
       }
     },
     {
@@ -7928,7 +7928,7 @@
         "path": "/api/cash-float/admin/wallets/issue",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 314
+        "line": 365
       }
     },
     {
@@ -7942,7 +7942,7 @@
         "path": "/api/cash-float/admin/wallets/:id/audit-adjust",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 332
+        "line": 383
       }
     },
     {
@@ -7956,7 +7956,7 @@
         "path": "/api/cash-float/admin/wallets/:id/close",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 350
+        "line": 401
       }
     },
     {
@@ -7970,7 +7970,7 @@
         "path": "/api/cash-float/admin/sweeps",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 368
+        "line": 419
       }
     },
     {
@@ -7984,7 +7984,7 @@
         "path": "/api/cash-float/admin/sweeps/:id/approve",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 383
+        "line": 434
       }
     },
     {
@@ -7998,7 +7998,7 @@
         "path": "/api/cash-float/admin/sweeps/batch-approve",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 403
+        "line": 454
       }
     },
     {
@@ -8012,7 +8012,7 @@
         "path": "/api/cash-float/admin/sweeps/:id/reject",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 430
+        "line": 481
       }
     },
     {
@@ -8026,7 +8026,7 @@
         "path": "/api/cash-float/admin/sweeps/export.csv",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 448
+        "line": 499
       }
     },
     {
@@ -8040,7 +8040,7 @@
         "path": "/api/cash-float/admin/settings",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 501
+        "line": 552
       }
     },
     {
@@ -8054,7 +8054,7 @@
         "path": "/api/cash-float/admin/settings",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 513
+        "line": 564
       }
     },
     {
@@ -8068,7 +8068,7 @@
         "path": "/api/cash-float/admin/store-safes",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 519
+        "line": 570
       }
     },
     {
@@ -8082,7 +8082,7 @@
         "path": "/api/cash-float/admin/store-safes/:accountId",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 528
+        "line": 579
       }
     },
     {
@@ -8096,7 +8096,7 @@
         "path": "/api/cash-float/admin/pos-audit",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 542
+        "line": 593
       }
     },
     {
@@ -8110,7 +8110,7 @@
         "path": "/api/cash-float/admin/scheduler/run",
         "module": "cash-float",
         "handler": "inlineHandler",
-        "line": 552
+        "line": 603
       }
     },
     {
@@ -9692,7 +9692,7 @@
         "path": "/api/customers/assign",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 10
+        "line": 80
       }
     },
     {
@@ -9706,7 +9706,7 @@
         "path": "/api/customers/revoke/preview",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 94
+        "line": 170
       }
     },
     {
@@ -9720,7 +9720,7 @@
         "path": "/api/customers/revoke",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 185
+        "line": 261
       }
     },
     {
@@ -9734,7 +9734,7 @@
         "path": "/api/customers/unassign",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 350
+        "line": 426
       }
     },
     {
@@ -9790,7 +9790,7 @@
         "path": "/api/customers/:id/assignment-timeline",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 373
+        "line": 369
       }
     },
     {
@@ -9818,7 +9818,7 @@
         "path": "/api/customers/booker-retain-quota",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 89
+        "line": 91
       }
     },
     {
@@ -12352,7 +12352,7 @@
         "path": "/api/kpi/cvl-training-mentorship/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 7
+        "line": 13
       }
     },
     {
@@ -12366,7 +12366,7 @@
         "path": "/api/kpi/cvl-training-mentorship/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 26
+        "line": 32
       }
     },
     {
@@ -12380,7 +12380,7 @@
         "path": "/api/kpi/cvl-training-mentorship/resolve",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 68
+        "line": 74
       }
     },
     {
@@ -48490,8 +48490,8 @@
       "filePath": "apps/api/src/modules/allocation/allocation-ledger.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5693,
-        "lineCount": 133,
+        "sizeBytes": 12257,
+        "lineCount": 313,
         "ext": ".ts"
       }
     },
@@ -48503,8 +48503,8 @@
       "filePath": "apps/api/src/modules/allocation/allocation-ledger.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5045,
-        "lineCount": 135,
+        "sizeBytes": 14264,
+        "lineCount": 388,
         "ext": ".ts"
       }
     },
@@ -48555,8 +48555,8 @@
       "filePath": "apps/api/src/modules/allocation/service/allocation-batch-lifecycle.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20316,
-        "lineCount": 592,
+        "sizeBytes": 22616,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -48594,8 +48594,8 @@
       "filePath": "apps/api/src/modules/auth/auth-omicall-access.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3157,
-        "lineCount": 78,
+        "sizeBytes": 3151,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -48698,8 +48698,8 @@
       "filePath": "apps/api/src/modules/auth/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20744,
-        "lineCount": 611,
+        "sizeBytes": 22074,
+        "lineCount": 644,
         "ext": ".ts"
       }
     },
@@ -49608,8 +49608,8 @@
       "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4003,
-        "lineCount": 132,
+        "sizeBytes": 4006,
+        "lineCount": 133,
         "ext": ".ts"
       }
     },
@@ -50193,8 +50193,8 @@
       "filePath": "apps/api/src/modules/cash-float/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24011,
-        "lineCount": 568,
+        "sizeBytes": 25945,
+        "lineCount": 619,
         "ext": ".ts"
       }
     },
@@ -51642,6 +51642,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "type": "File",
+      "label": "assign-revoke.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12247,
+        "lineCount": 322,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "type": "File",
       "label": "assign-revoke.routes.ts",
@@ -51649,8 +51662,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15267,
-        "lineCount": 406,
+        "sizeBytes": 17910,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -51662,8 +51675,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/assignment-history-timeline.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17095,
-        "lineCount": 451,
+        "sizeBytes": 16960,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -51675,8 +51688,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/retain-quota.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4415,
-        "lineCount": 115,
+        "sizeBytes": 4522,
+        "lineCount": 117,
         "ext": ".ts"
       }
     },
@@ -52026,8 +52039,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list-filters.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6643,
-        "lineCount": 177,
+        "sizeBytes": 6691,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -52611,8 +52624,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21962,
-        "lineCount": 511,
+        "sizeBytes": 22029,
+        "lineCount": 512,
         "ext": ".ts"
       }
     },
@@ -54132,8 +54145,8 @@
       "filePath": "apps/api/src/modules/ios/routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 43081,
-        "lineCount": 1244,
+        "sizeBytes": 44896,
+        "lineCount": 1295,
         "ext": ".ts"
       }
     },
@@ -54262,8 +54275,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-auth.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4264,
-        "lineCount": 135,
+        "sizeBytes": 4434,
+        "lineCount": 143,
         "ext": ".ts"
       }
     },
@@ -54275,7 +54288,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8730,
+        "sizeBytes": 8757,
         "lineCount": 235,
         "ext": ".ts"
       }
@@ -54288,7 +54301,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21152,
+        "sizeBytes": 21179,
         "lineCount": 517,
         "ext": ".ts"
       }
@@ -54418,7 +54431,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-history.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16513,
+        "sizeBytes": 16540,
         "lineCount": 447,
         "ext": ".ts"
       }
@@ -54431,7 +54444,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18335,
+        "sizeBytes": 18362,
         "lineCount": 503,
         "ext": ".ts"
       }
@@ -54821,7 +54834,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-simulation.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15006,
+        "sizeBytes": 15060,
         "lineCount": 416,
         "ext": ".ts"
       }
@@ -55588,8 +55601,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cvl-training-mentorship.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5363,
-        "lineCount": 136,
+        "sizeBytes": 5710,
+        "lineCount": 144,
         "ext": ".ts"
       }
     },
@@ -56251,8 +56264,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship/cvl-training-mentorship.config.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14843,
-        "lineCount": 433,
+        "sizeBytes": 14968,
+        "lineCount": 435,
         "ext": ".ts"
       }
     },
@@ -56303,8 +56316,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18122,
-        "lineCount": 556,
+        "sizeBytes": 20310,
+        "lineCount": 600,
         "ext": ".ts"
       }
     },
@@ -56914,8 +56927,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-access.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3831,
-        "lineCount": 82,
+        "sizeBytes": 3845,
+        "lineCount": 86,
         "ext": ".ts"
       }
     },
@@ -58331,8 +58344,8 @@
       "filePath": "apps/api/src/modules/staff/staff-routes-modules/staff-merge.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6792,
-        "lineCount": 178,
+        "sizeBytes": 6894,
+        "lineCount": 180,
         "ext": ".ts"
       }
     },
@@ -60010,6 +60023,19 @@
       "metadata": {
         "sizeBytes": 2591,
         "lineCount": 77,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts",
+      "type": "File",
+      "label": "20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7231,
+        "lineCount": 201,
         "ext": ".ts"
       }
     },
@@ -79495,8 +79521,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSessionAuth.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3704,
-        "lineCount": 93,
+        "sizeBytes": 3974,
+        "lineCount": 96,
         "ext": ".ts"
       }
     },
@@ -80457,8 +80483,8 @@
       "filePath": "apps/web/lib/api/kpi.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24314,
-        "lineCount": 609,
+        "sizeBytes": 24361,
+        "lineCount": 610,
         "ext": ".ts"
       }
     },
@@ -81107,8 +81133,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/rewards-and-payroll.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 60315,
-        "lineCount": 628,
+        "sizeBytes": 60949,
+        "lineCount": 634,
         "ext": ".ts"
       }
     },
@@ -81874,8 +81900,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14619,
-        "lineCount": 289,
+        "sizeBytes": 15418,
+        "lineCount": 299,
         "ext": ".ts"
       }
     },
@@ -81887,8 +81913,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15991,
-        "lineCount": 476,
+        "sizeBytes": 16495,
+        "lineCount": 490,
         "ext": ".ts"
       }
     },
@@ -82329,8 +82355,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5478,
-        "lineCount": 163,
+        "sizeBytes": 7036,
+        "lineCount": 213,
         "ext": ".ts"
       }
     },
@@ -82342,8 +82368,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11836,
-        "lineCount": 332,
+        "sizeBytes": 13276,
+        "lineCount": 374,
         "ext": ".ts"
       }
     },
@@ -82706,8 +82732,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15724,
-        "lineCount": 440,
+        "sizeBytes": 16024,
+        "lineCount": 446,
         "ext": ".ts"
       }
     },
@@ -116999,6 +117025,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "target": "ws:packages/shared",
@@ -120088,6 +120121,13 @@
     {
       "id": "edge:file:apps/api/src/scripts/compare-api-with-prod.ts:ws:packages/shared",
       "source": "file:apps/api/src/scripts/compare-api-with-prod.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts:ws:packages/shared",
+      "source": "file:apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -142557,8 +142597,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6485,
-    "totalEdges": 8443,
+    "totalNodes": 6487,
+    "totalEdges": 8445,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -142567,14 +142607,14 @@
       "SharedType": 1719,
       "DesignToken": 12,
       "UIComponent": 846,
-      "File": 2798
+      "File": 2800
     },
     "edgeTypeCounts": {
       "EXPORTS": 1917,
       "HANDLES_ROUTE": 833,
       "RENDERS": 934,
       "USES_TOKEN": 848,
-      "IMPORTS": 1730,
+      "IMPORTS": 1732,
       "QUERIES_MODEL": 644,
       "API_CALL": 1537
     },

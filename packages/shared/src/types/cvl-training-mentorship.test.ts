@@ -130,7 +130,13 @@ describe('CVL Training Mentorship Shared Rules & Zero-Trust Access', () => {
   });
 
   it('resolves CVL training lifecycle status accurately', () => {
-    const novPair = { ...defaultPair, menteeLegacyStaffId: 13783, startDate: '2026-11-01', endDate: '2026-11-30' };
+    const novPair = {
+      ...defaultPair,
+      outcome: undefined,
+      menteeLegacyStaffId: 13783,
+      startDate: '2026-11-01',
+      endDate: '2026-11-30',
+    };
     assert.equal(
       resolveCvlTrainingLifecycleStatus({
         legacyStaffId: 13783,
@@ -158,5 +164,49 @@ describe('CVL Training Mentorship Shared Rules & Zero-Trust Access', () => {
       }).status,
       'OFFICIAL'
     );
+  });
+
+  it('includes graduated Nov 2026 DT pairs and active Dec 2026 EP pairs in default config without 1-on-1 conflicts', () => {
+    assert.equal(DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs.length, 4);
+    assert.equal(validateStrictOneToOneMentorshipPairs(DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs).valid, true);
+
+    const { pairs } = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG;
+    assert.equal(
+      resolveCvlTrainingLifecycleStatus({
+        legacyStaffId: 46272,
+        currentRole: 'CV_PLUS',
+        pairs,
+        todayYmd: '2026-12-01',
+      }).status,
+      'OFFICIAL'
+    );
+    assert.equal(
+      resolveCvlTrainingLifecycleStatus({
+        legacyStaffId: 13783,
+        currentRole: 'CV_PLUS',
+        pairs,
+        todayYmd: '2026-12-01',
+      }).status,
+      'OFFICIAL'
+    );
+    const hanLifecycle = resolveCvlTrainingLifecycleStatus({
+      legacyStaffId: 47510,
+      currentRole: 'CV',
+      pairs,
+      todayYmd: '2026-12-01',
+    });
+    assert.equal(hanLifecycle.status, 'TRAINING');
+    assert.equal(hanLifecycle.activePair?.mentorLegacyStaffId, 46092);
+    assert.equal(hanLifecycle.activePair?.storeCode, 'EP');
+
+    const ngocLifecycle = resolveCvlTrainingLifecycleStatus({
+      legacyStaffId: 45515,
+      currentRole: 'CV',
+      pairs,
+      todayYmd: '2026-12-01',
+    });
+    assert.equal(ngocLifecycle.status, 'TRAINING');
+    assert.equal(ngocLifecycle.activePair?.mentorLegacyStaffId, 48026);
+    assert.equal(ngocLifecycle.activePair?.storeCode, 'EP');
   });
 });

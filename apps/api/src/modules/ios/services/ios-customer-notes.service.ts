@@ -316,7 +316,9 @@ export async function createIosCustomerNote(
   payload: IosCreateCustomerNotePayload,
   deps?: CustomerNotesServiceDeps
 ): Promise<CreateCustomerNoteResult> {
-  if (!canAccessIosConsultationApp(authUser.careerTier || authUser.role, authUser.teamCodes)) {
+  if (
+    !canAccessIosConsultationApp(authUser.careerTier || authUser.role, authUser.teamCodes, authUser.isTrainingMentee)
+  ) {
     return {
       statusCode: 403,
       payload: { success: false, error: 'Tài khoản không có quyền truy cập /ios-app (UI-010).' },
@@ -434,10 +436,9 @@ export async function createIosCustomerNote(
 
     let validStaffId: number | null = null;
     if (authUser.legacyStaffId && Number(authUser.legacyStaffId) > 0) {
-      const [staffCheck] = await conn.query<mysql.RowDataPacket[]>(
-        'SELECT id FROM `user` WHERE id = ? LIMIT 1',
-        [Number(authUser.legacyStaffId)]
-      );
+      const [staffCheck] = await conn.query<mysql.RowDataPacket[]>('SELECT id FROM `user` WHERE id = ? LIMIT 1', [
+        Number(authUser.legacyStaffId),
+      ]);
       if (staffCheck.length > 0) {
         validStaffId = Number(staffCheck[0].id);
       }

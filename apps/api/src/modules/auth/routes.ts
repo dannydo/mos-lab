@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import bcrypt from 'bcrypt';
 import { requireAuth, JwtUserPayload } from '../../middlewares/auth.js';
 import {
+  getVietnamDateYmd,
   isAdminOrSuperAdminRole,
   isCanonicalSuperAdminIdentity,
   isSuperAdminRole,
@@ -13,11 +14,11 @@ import { evaluateImpersonationPolicy } from './impersonation-policy.js';
 import { listImpersonationTargets } from './impersonation-targets.service.js';
 import { resolveGrowthAndOmiCallAccess, resolveOmicallAutoInit } from './auth-omicall-access.service.js';
 import { TeamService } from '../teams/team.service.js';
+import { CvlTrainingMentorshipService } from '../kpi/services/cvl-training-mentorship.service.js';
 
 const IMPERSONATION_SESSION_MINUTES = 30;
 
 export async function authRoutes(fastify: FastifyInstance) {
-
   const resolveLegacyClientStoreId = async (legacyStaffId?: number | null): Promise<number | null> => {
     if (!legacyStaffId) return null;
     try {
@@ -33,11 +34,40 @@ export async function authRoutes(fastify: FastifyInstance) {
     }
   };
 
+  const resolveActiveTrainingMenteeInfo = async (
+    legacyStaffId?: number | null
+  ): Promise<{ isTrainingMentee: boolean; trainingMentorName: string | null }> => {
+    const numericLegacyId = Number(legacyStaffId || 0);
+    if (!Number.isInteger(numericLegacyId) || numericLegacyId <= 0) {
+      return { isTrainingMentee: false, trainingMentorName: null };
+    }
+    try {
+      const todayVn = getVietnamDateYmd();
+      const todayPairs = await CvlTrainingMentorshipService.getActivePairsForRange(fastify, todayVn, todayVn).catch(
+        () => []
+      );
+      const matched = todayPairs.find(
+        (p) =>
+          p.isActive &&
+          p.outcome !== 'RETURNED_TO_CV' &&
+          p.outcome !== 'GRADUATED' &&
+          p.menteeLegacyStaffId === numericLegacyId
+      );
+      return {
+        isTrainingMentee: Boolean(matched),
+        trainingMentorName: matched?.mentorDisplayName ?? null,
+      };
+    } catch {
+      return { isTrainingMentee: false, trainingMentorName: null };
+    }
+  };
+
   const buildAuthUser = async (staffMember: SafeAny, includeTimestamps = true) => {
-    const [access, teamCodes, clientStoreId] = await Promise.all([
+    const [access, teamCodes, clientStoreId, trainingInfo] = await Promise.all([
       resolveGrowthAndOmiCallAccess(fastify, staffMember),
       TeamService.getActiveTeamCodesForStaff(fastify, staffMember.id, staffMember.legacyStaffId),
       resolveLegacyClientStoreId(staffMember.legacyStaffId),
+      resolveActiveTrainingMenteeInfo(staffMember.legacyStaffId),
     ]);
     return {
       user: {
@@ -55,6 +85,8 @@ export async function authRoutes(fastify: FastifyInstance) {
         omicallEnabled: access.omicallEnabled,
         omicallHotlineMode: access.omicallHotlineMode,
         teamCodes,
+        isTrainingMentee: trainingInfo.isTrainingMentee,
+        trainingMentorName: trainingInfo.trainingMentorName,
         createdAt: staffMember.createdAt.toISOString(),
         ...(includeTimestamps
           ? {

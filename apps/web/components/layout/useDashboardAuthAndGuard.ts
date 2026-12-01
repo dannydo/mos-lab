@@ -89,7 +89,10 @@ export function useDashboardAuthAndGuard(pathname: string) {
       setIsImpersonating(hasOriginal);
       setLoading(false);
 
-      if (isCvRole(parsed.role) && !isCvAllowedPath(pathname)) {
+      if (
+        isCvRole(parsed.role) &&
+        !isCvAllowedPath(pathname, undefined, parsed.role, parsed.teamCodes, Boolean(parsed.isTrainingMentee))
+      ) {
         if (pathname !== '/dashboard/cv') {
           notifyImpersonationRedirect(parsed.displayName);
           router.replace('/dashboard/cv');
@@ -150,7 +153,10 @@ export function useDashboardAuthAndGuard(pathname: string) {
       }
       return;
     }
-    if (isCvRole(user.role) && !isCvAllowedPath(pathname, routeVisibility, user.role, user.teamCodes)) {
+    if (
+      isCvRole(user.role) &&
+      !isCvAllowedPath(pathname, routeVisibility, user.role, user.teamCodes, Boolean(user.isTrainingMentee))
+    ) {
       if (pathname !== '/dashboard/cv') {
         notifyImpersonationRedirect(user.displayName);
         router.replace('/dashboard/cv');
@@ -160,7 +166,13 @@ export function useDashboardAuthAndGuard(pathname: string) {
     if (
       !isAdminOrSuperAdminRole(user.role) &&
       Object.keys(routeVisibility).length > 0 &&
-      !isNonAdminAllowedDashboardPath(pathname, routeVisibility, user.role, user.teamCodes)
+      !isNonAdminAllowedDashboardPath(
+        pathname,
+        routeVisibility,
+        user.role,
+        user.teamCodes,
+        Boolean(user.isTrainingMentee)
+      )
     ) {
       const firstAllowedPath =
         MENU_ACCESS_DEFINITIONS.find(

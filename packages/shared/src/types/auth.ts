@@ -185,10 +185,16 @@ export function hasCcTeamMembership(teamCodes?: readonly string[] | null): boole
 /**
  * Strict access guard for `/ios-app` (Tư vấn & Checkout KH):
  * Invariant: Only Admin / Super Admin, CV🪶 (CVL), 🪶CV🪶 (CVLL), CC role,
- * OR active members of the CC team (`crm_team_members` -> `CC`) are allowed.
- * Standard CV ('cv', 'technician', 'lt', 'ktv') and all other roles without CC team membership are strictly blocked.
+ * active members of the CC team (`crm_team_members` -> `CC`),
+ * OR CV currently in an active CVL Training Mentorship window (`isTrainingMentee === true`) are allowed.
+ * Standard CV ('cv', 'technician', 'lt', 'ktv') without CC team membership or active Training mentorship are strictly blocked.
  */
-export function canAccessIosConsultationApp(role?: string | null, teamCodes?: readonly string[] | null): boolean {
+export function canAccessIosConsultationApp(
+  role?: string | null,
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
+): boolean {
+  if (isTrainingMentee === true) return true;
   if (hasCcTeamMembership(teamCodes)) return true;
   const raw = String(role || '').trim();
   if (!raw) return false;
@@ -256,7 +262,8 @@ export type LockedIosOperationalRole = 'CVL' | 'CVLL' | 'CC' | 'CV' | 'STORE' | 
 export function resolveLockedIosRoleForUser(
   userRole?: string | null,
   requestedRoleParam?: string | null,
-  teamCodes?: readonly string[] | null
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
 ): LockedIosOperationalRole {
   const raw = String(userRole || '').trim();
   const validRequested = String(requestedRoleParam || '')
@@ -281,6 +288,9 @@ export function resolveLockedIosRoleForUser(
   }
   if (isCcRole(raw) || hasCcTeamMembership(teamCodes)) {
     return 'CC';
+  }
+  if (isTrainingMentee === true) {
+    return 'CVL';
   }
   return 'CVL';
 }
@@ -396,6 +406,10 @@ export interface Staff {
   canAccessOmiCall?: boolean;
   /** Active CRM team codes (e.g. ['CC'], ['CV']) resolved from crm_team_members */
   teamCodes?: string[] | null;
+  /** True when the staff member is currently an active Mentee in CVL Training Mentorship (CC-006) */
+  isTrainingMentee?: boolean;
+  /** Display name of the active CVL Training Mentor, if any */
+  trainingMentorName?: string | null;
 }
 
 export interface SendOnboardingEmailRequest {

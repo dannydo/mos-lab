@@ -48,6 +48,7 @@ export interface MosAppLauncherProps {
   currentApp: EcosystemAppKey;
   userRole?: string | null;
   teamCodes?: readonly string[] | null;
+  isTrainingMentee?: boolean;
   displayName?: string | null;
   unreadChatCount?: number;
   missionBadgeCount?: number;
@@ -63,6 +64,7 @@ export interface MosAppLauncherProps {
 function readStoredUserSnapshot(): {
   role?: string;
   teamCodes?: string[];
+  isTrainingMentee?: boolean;
   displayName?: string;
   avatarUrl?: string | null;
   avatar?: string | null;
@@ -82,6 +84,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   currentApp,
   userRole,
   teamCodes,
+  isTrainingMentee: isTrainingMenteeProp,
   displayName,
   unreadChatCount = 0,
   missionBadgeCount,
@@ -130,9 +133,10 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   }
 
   const currentSearch = typeof window !== 'undefined' ? window.location.search : '';
-  const stored = useMemo(() => readStoredUserSnapshot(), [userRole, teamCodes]);
+  const stored = useMemo(() => readStoredUserSnapshot(), [userRole, teamCodes, isTrainingMenteeProp]);
   const effectiveRole = userRole ?? stored?.role ?? '';
   const effectiveTeamCodes = teamCodes ?? stored?.teamCodes ?? undefined;
+  const effectiveIsTrainingMentee = isTrainingMenteeProp ?? Boolean(stored?.isTrainingMentee);
   const effectiveDisplayName = displayName ?? stored?.displayName ?? 'Nhân sự Wings';
   const rawAvatar = stored?.avatarUrl || stored?.avatar;
   const resolvedAvatar = rawAvatar
@@ -184,6 +188,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
       buildEcosystemNavModel({
         userRole: effectiveRole,
         teamCodes: effectiveTeamCodes,
+        isTrainingMentee: effectiveIsTrainingMentee,
         unreadChatCount,
         missionBadgeCount: effectiveMissionBadge,
         bugAttentionCount,
@@ -193,6 +198,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     [
       effectiveRole,
       effectiveTeamCodes,
+      effectiveIsTrainingMentee,
       unreadChatCount,
       effectiveMissionBadge,
       bugAttentionCount,

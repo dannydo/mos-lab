@@ -20,8 +20,9 @@ interface HeaderCashFloatPillProps {
 export const HeaderCashFloatPill: React.FC<HeaderCashFloatPillProps> = ({ user }) => {
   const role = String(user?.role || '').trim();
   const teamCodes = Array.isArray(user?.teamCodes) ? user.teamCodes : undefined;
+  const isTrainingMentee = Boolean(user?.isTrainingMentee);
   const canManage = canManageBranchCashFloat(role);
-  const canSelfFloat = !canManage && canAccessIosConsultationApp(role, teamCodes);
+  const canSelfFloat = !canManage && canAccessIosConsultationApp(role, teamCodes, isTrainingMentee);
 
   const [overview, setOverview] = useState<StaffCashFloatOverviewDto | null>(null);
   const [mySummary, setMySummary] = useState<ActorCashFloatSummaryDto | null>(null);

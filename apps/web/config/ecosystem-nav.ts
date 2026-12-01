@@ -135,7 +135,8 @@ export function isInventoryPathname(pathname: string, search?: string): boolean 
  */
 export function resolveQuickSwitchRoleGroup(
   role?: string | null,
-  teamCodes?: readonly string[] | null
+  teamCodes?: readonly string[] | null,
+  isTrainingMentee?: boolean
 ): QuickSwitchRoleGroup {
   const raw = String(role || '').trim();
   const lower = raw.toLowerCase();
@@ -161,6 +162,10 @@ export function resolveQuickSwitchRoleGroup(
     return 'CC';
   }
 
+  if (isTrainingMentee === true) {
+    return 'CV_FEATHER';
+  }
+
   if (isCvRole(raw)) {
     return 'CV_STANDARD';
   }
@@ -171,9 +176,10 @@ export function resolveQuickSwitchRoleGroup(
 export function resolveConsultRoleParam(
   role?: string | null,
   teamCodes?: readonly string[] | null,
-  savedAdminRole?: string | null
+  savedAdminRole?: string | null,
+  isTrainingMentee?: boolean
 ): 'CVL' | 'CVLL' | 'CC' {
-  const roleGroup = resolveQuickSwitchRoleGroup(role, teamCodes);
+  const roleGroup = resolveQuickSwitchRoleGroup(role, teamCodes, isTrainingMentee);
   const featherTier = normalizeCvFeatherRole(String(role || ''));
   if (roleGroup === 'CC') return 'CC';
   if (featherTier === 'CVLL') return 'CVLL';
@@ -315,6 +321,7 @@ function resolveReportsSuite(params: {
 export function buildEcosystemNavModel(params: {
   userRole?: string | null;
   teamCodes?: readonly string[] | null;
+  isTrainingMentee?: boolean;
   unreadChatCount?: number;
   missionBadgeCount?: number;
   bugAttentionCount?: number;
@@ -333,16 +340,17 @@ export function buildEcosystemNavModel(params: {
   const {
     userRole,
     teamCodes,
+    isTrainingMentee = false,
     unreadChatCount = 0,
     missionBadgeCount = 0,
     bugAttentionCount = 0,
     savedAdminRole,
     menuVisibility,
   } = params;
-  const roleGroup = resolveQuickSwitchRoleGroup(userRole, teamCodes);
-  const canAccessIos = canAccessIosConsultationApp(userRole, teamCodes);
+  const roleGroup = resolveQuickSwitchRoleGroup(userRole, teamCodes, isTrainingMentee);
+  const canAccessIos = canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   const isCcTeamMember = hasCcTeamMembership(teamCodes);
-  const consultRoleParam = resolveConsultRoleParam(userRole, teamCodes, savedAdminRole);
+  const consultRoleParam = resolveConsultRoleParam(userRole, teamCodes, savedAdminRole, isTrainingMentee);
   const isCv = isCvRole(userRole);
   const isAdmin = isAdminOrSuperAdminRole(userRole);
   const hasVisibilityMap = Boolean(menuVisibility && Object.keys(menuVisibility).length > 0);

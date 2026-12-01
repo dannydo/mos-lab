@@ -192,7 +192,9 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
   it('routes Admin iOS-App launcher click to consultation role even if mos_ios_selected_role is INVENTORY', () => {
     window.localStorage.setItem('mos_ios_selected_role', 'INVENTORY');
 
-    const { rerender } = render(<MosAppLauncher currentApp="general" userRole="admin" displayName="Nguyễn Quang Khải" />);
+    const { rerender } = render(
+      <MosAppLauncher currentApp="general" userRole="admin" displayName="Nguyễn Quang Khải" />
+    );
 
     fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
     fireEvent.click(screen.getByTestId('mos-app-launcher-panel').querySelector('[data-launcher-app="ios"]')!);
@@ -511,5 +513,16 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
       window.removeEventListener(OPEN_MOS_BIBLE_EVENT, bibleListener);
       window.removeEventListener('mos-chat:close', chatCloseListener);
     }
+  });
+
+  it('grants /ios-app?role=CVL quick-switch & launcher entry to a base lt staff during active Training Mentorship', () => {
+    const { rerender } = render(<HeaderRoleQuickSwitch userRole="lt" isTrainingMentee={false} variant="header-icon" />);
+    expect(document.querySelector('[data-header-action="customer-consultation"]')).toBeNull();
+
+    rerender(<HeaderRoleQuickSwitch userRole="lt" isTrainingMentee={true} variant="header-icon" />);
+    const consultIconBtn = document.querySelector('[data-header-action="customer-consultation"]')!;
+    expect(consultIconBtn).not.toBeNull();
+    fireEvent.click(consultIconBtn);
+    expect(mockPush).toHaveBeenCalledWith('/ios-app?role=CVL');
   });
 });

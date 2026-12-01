@@ -192,6 +192,7 @@ export const kpiApi = {
       newEndDate?: string;
       mentorLegacyStaffId?: number;
       mentorDisplayName?: string;
+      mentorRoleGroup?: 'CC' | 'CVL' | 'CVLL';
       note?: string;
     }): Promise<CvlTrainingMentorshipConfigResponse> => {
       const response = await api.post('/kpi/cvl-training-mentorship/resolve', payload);

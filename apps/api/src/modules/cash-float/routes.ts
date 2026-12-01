@@ -4,12 +4,15 @@ import path from 'node:path';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
   canAccessIosConsultationApp,
+  getVietnamDateYmd,
   type BankTransferWebhookPayload,
   type StaffCashFloatOverviewDto,
   type StaffCashFloatSettingsDto,
   type StaffCashLedgerPeriod,
 } from '@mos-lab/shared';
 import { requireAuth, requireRole, type JwtUserPayload } from '../../middlewares/auth.js';
+import { CvlTrainingMentorshipService } from '../kpi/services/cvl-training-mentorship.service.js';
+import { TeamService } from '../teams/team.service.js';
 import {
   assertStoreScopeAllowed,
   createRequireCashFloatManagerHook,
@@ -64,11 +67,55 @@ function handleRouteError(reply: FastifyReply, err: unknown) {
   return reply.status(statusCode).send({ success: false, error: message });
 }
 
+async function getTodayActiveTrainingMenteeLegacyIds(fastify: FastifyInstance): Promise<number[]> {
+  try {
+    const todayVn = getVietnamDateYmd();
+    const pairs = await CvlTrainingMentorshipService.getActivePairsForRange(fastify, todayVn, todayVn).catch(() => []);
+    return Array.from(
+      new Set(
+        pairs
+          .filter((p) => p.isActive && p.outcome !== 'RETURNED_TO_CV' && p.outcome !== 'GRADUATED')
+          .map((p) => Number(p.menteeLegacyStaffId))
+          .filter((id) => Number.isInteger(id) && id > 0)
+      )
+    );
+  } catch {
+    return [];
+  }
+}
+
+async function canActorAccessSelfCashFloat(fastify: FastifyInstance, user: JwtUserPayload): Promise<boolean> {
+  if (canAccessIosConsultationApp(user.role)) {
+    return true;
+  }
+  const staff = await fastify.prisma.crm.crmStaff
+    .findUnique({
+      where: { id: user.id },
+      select: { legacyStaffId: true, role: true },
+    })
+    .catch(() => null);
+  const effectiveRole = staff?.role || user.role;
+  const teamCodes = await TeamService.getActiveTeamCodesForStaff(fastify, user.id, staff?.legacyStaffId).catch(
+    () => []
+  );
+  if (canAccessIosConsultationApp(effectiveRole, teamCodes)) {
+    return true;
+  }
+  const numericLegacyId = Number(staff?.legacyStaffId || 0);
+  if (numericLegacyId > 0) {
+    const activeMenteeIds = await getTodayActiveTrainingMenteeLegacyIds(fastify);
+    if (activeMenteeIds.includes(numericLegacyId)) {
+      return true;
+    }
+  }
+  return false;
+}
+
 export async function cashFloatRoutes(fastify: FastifyInstance) {
   // ── 1. Self-service endpoints for CC / CVL / CVLL on /ios-app ───────────
   fastify.get('/cash-float/my/wallet', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    if (!canAccessIosConsultationApp(user.role)) {
+    if (!(await canActorAccessSelfCashFloat(fastify, user))) {
       return reply.status(403).send({ success: false, error: 'Chỉ CC / CVL / CVLL / Admin được xem Ví Quỹ.' });
     }
     const rawPeriod = String((request.query as { period?: string })?.period || 'since_sweep');
@@ -111,7 +158,7 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
 
   fastify.get('/cash-float/my/export.csv', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    if (!canAccessIosConsultationApp(user.role)) {
+    if (!(await canActorAccessSelfCashFloat(fastify, user))) {
       return reply.status(403).send({ success: false, error: 'Chỉ CC / CVL / CVLL / Admin được xuất sao kê quỹ.' });
     }
     const rawPeriod = String((request.query as { period?: string })?.period || 'month');
@@ -158,7 +205,7 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
 
   fastify.post('/cash-float/my/accept', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    if (!canAccessIosConsultationApp(user.role)) {
+    if (!(await canActorAccessSelfCashFloat(fastify, user))) {
       return reply.status(403).send({ success: false, error: 'Không có quyền xác nhận ví quỹ.' });
     }
     try {
@@ -171,7 +218,7 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
 
   fastify.post('/cash-float/my/sweeps', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    if (!canAccessIosConsultationApp(user.role)) {
+    if (!(await canActorAccessSelfCashFloat(fastify, user))) {
       return reply.status(403).send({ success: false, error: 'Không có quyền tạo lệnh nộp quỹ.' });
     }
     try {
@@ -271,6 +318,7 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
 
   fastify.get('/cash-float/admin/wallets', { preHandler: managerAccess }, async (request) => {
     const scope = getRequestManagerScope(request);
+    const activeMenteeLegacyIds = await getTodayActiveTrainingMenteeLegacyIds(fastify);
     const [wallets, eligibleStaff] = await Promise.all([
       fastify.prisma.crm.crmStaffCashWallet.findMany({
         where: scope.restrictedStoreId ? { storeId: scope.restrictedStoreId } : undefined,
@@ -279,7 +327,10 @@ export async function cashFloatRoutes(fastify: FastifyInstance) {
       fastify.prisma.crm.crmStaff.findMany({
         where: {
           isActive: true,
-          role: { in: ['cc', 'cv_plus', 'cv_plus_plus', 'consultant', 'admin', 'super_admin'] },
+          OR: [
+            { role: { in: ['cc', 'cv_plus', 'cv_plus_plus', 'consultant', 'admin', 'super_admin'] } },
+            ...(activeMenteeLegacyIds.length > 0 ? [{ legacyStaffId: { in: activeMenteeLegacyIds } }] : []),
+          ],
         },
         select: { id: true, displayName: true, role: true, legacyStaffId: true, staffCode: true },
         orderBy: { displayName: 'asc' },

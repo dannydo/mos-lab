@@ -292,6 +292,7 @@ export interface ResolveMentorshipOutcomeInput {
   newEndDate?: string;
   mentorLegacyStaffId?: number;
   mentorDisplayName?: string;
+  mentorRoleGroup?: 'CC' | 'CVL' | 'CVLL';
   note?: string;
 }
 
@@ -419,6 +420,7 @@ export async function resolveMentorshipOutcomeImpl(
     id: `pair-${target.menteeLegacyStaffId}-${newStart}-${Date.now()}`,
     mentorLegacyStaffId: input.mentorLegacyStaffId || target.mentorLegacyStaffId,
     mentorDisplayName: input.mentorDisplayName || target.mentorDisplayName,
+    ...(input.mentorRoleGroup ? { mentorRoleGroup: input.mentorRoleGroup } : {}),
     startDate: newStart,
     endDate: newEnd,
     isActive: true,

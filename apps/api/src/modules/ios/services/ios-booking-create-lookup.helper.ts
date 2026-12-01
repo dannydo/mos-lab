@@ -85,7 +85,7 @@ export async function lookupIosCustomersForBooking(
   authUser: IosAuthContext,
   queryText: string
 ): Promise<IosCustomerLookupCandidate[]> {
-  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes)) {
+  if (!canAccessIosConsultationApp(authUser.role, authUser.teamCodes, authUser.isTrainingMentee)) {
     return [];
   }
   const q = String(queryText || '').trim();
