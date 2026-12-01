@@ -1,5 +1,11 @@
 import type { FastifyInstance } from 'fastify';
-import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isSuperAdminRole } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  isCanonicalSuperAdminIdentity,
+  isCskhRole,
+  isSuperAdminRole,
+  isTelesalesRole,
+} from '@mos-lab/shared';
 import { TeamService } from '../teams/team.service.js';
 
 export interface GrowthAndOmiCallAccess {
@@ -21,10 +27,9 @@ export async function resolveGrowthAndOmiCallAccess(
     isSuperAdminRole(staffMember.role) ||
     isCanonicalSuperAdminIdentity({ username: staffMember.username, email: staffMember.email });
   const isAdmin = isAdminOrSuperAdminRole(staffMember.role) || isSuperAdmin;
-  const normalizedRole = String(staffMember.role || '').toLowerCase();
-  const isTelesalesRole = normalizedRole === 'telesales' || normalizedRole === 'booker';
+  const isTelesalesOrCskhRole = isTelesalesRole(staffMember.role) || isCskhRole(staffMember.role);
   const isGrowthTeamMember = await TeamService.isActiveCrmStaffMemberInDepartment(fastify, 'GROWTH', staffMember.id);
-  const isGrowthMember = isTelesalesRole || isGrowthTeamMember;
+  const isGrowthMember = isTelesalesOrCskhRole || isGrowthTeamMember;
 
   let omicallConfig: {
     isEnabled: boolean;

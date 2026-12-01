@@ -1,4 +1,4 @@
-import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isTelesalesRole } from '@mos-lab/shared';
+import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isCskhRole, isTelesalesRole } from '@mos-lab/shared';
 import { OmiCallContextType } from './types';
 
 export function resolveOmiCallUserAccess(currentUser: SafeAny) {
@@ -7,8 +7,14 @@ export function resolveOmiCallUserAccess(currentUser: SafeAny) {
     (isAdminOrSuperAdminRole(currentUser.role) ||
       isCanonicalSuperAdminIdentity({ username: currentUser.username, email: currentUser.email }))
   );
+  const teamCodes = Array.isArray(currentUser?.teamCodes) ? currentUser.teamCodes : [];
   const isGrowthMember = Boolean(
-    currentUser && (currentUser.isGrowthMember === true || isTelesalesRole(currentUser.role))
+    currentUser &&
+    (currentUser.isGrowthMember === true ||
+      isTelesalesRole(currentUser.role) ||
+      isCskhRole(currentUser.role) ||
+      teamCodes.includes('BK_CS') ||
+      teamCodes.includes('BK_CONTROL'))
   );
   const omicallEnabled = Boolean(
     currentUser &&

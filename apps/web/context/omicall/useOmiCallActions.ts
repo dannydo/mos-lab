@@ -100,7 +100,7 @@ export function useOmiCallActions({
     options?: MakeCallOptions
   ) => {
     if (!canAccessOmiCall) {
-      message.warning('Chỉ bộ phận Growth & Booking mới có quyền thực hiện cuộc gọi tổng đài.');
+      message.warning('Chỉ bộ phận Growth, Booking & CSKH mới có quyền thực hiện cuộc gọi tổng đài.');
       return;
     }
     if (isAdmin && !adminOmiCallEnabled) {

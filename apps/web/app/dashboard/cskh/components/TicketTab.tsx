@@ -8,8 +8,16 @@ import dynamic from 'next/dynamic';
 import TicketDetailDrawer from './TicketDetailDrawer';
 import CreateTicketModal from './CreateTicketModal';
 import DepartmentHandlerModal from './DepartmentHandlerModal';
-import { SettingOutlined, SearchOutlined, PlusOutlined, AlertOutlined, UserOutlined } from '@ant-design/icons';
+import {
+  SettingOutlined,
+  SearchOutlined,
+  PlusOutlined,
+  AlertOutlined,
+  UserOutlined,
+  PhoneOutlined,
+} from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { useOmiCall } from '../../../../context/OmiCallContext';
 import { useTheme } from '../../../../context/ThemeContext';
 import { apiClient } from '../../../../lib/api-client';
 
@@ -22,6 +30,8 @@ interface TicketTabProps {
 
 export default function TicketTab({ dateFrom, dateTo }: TicketTabProps) {
   const { themeMode } = useTheme();
+  const { makeCall, canAccessOmiCall, isAdmin, adminOmiCallEnabled } = useOmiCall();
+  const canMakeCall = canAccessOmiCall && (!isAdmin || adminOmiCallEnabled);
   const { token } = theme.useToken();
   const [loading, setLoading] = useState(false);
   const [data, setData] = useState<any[]>([]);
@@ -191,7 +201,27 @@ export default function TicketTab({ dateFrom, dateTo }: TicketTabProps) {
             </div>
             {record.customerPhone && (
               <div className="text-xs text-slate-400 tabular-nums flex items-center gap-1">
-                <span>{record.customerPhone}</span>
+                {canMakeCall ? (
+                  <Tooltip title="Gọi khách hàng (OmiCall / ĐT ngoài)">
+                    <span
+                      className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline cursor-pointer font-medium"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void makeCall(
+                          record.customerPhone,
+                          text || 'Khách hàng',
+                          record.customerId || undefined,
+                          record.customerAvatar || undefined
+                        );
+                      }}
+                    >
+                      <PhoneOutlined />
+                      <span>{record.customerPhone}</span>
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <span>{record.customerPhone}</span>
+                )}
                 <CopyPhoneButton phone={record.customerPhone} size="xs" />
               </div>
             )}

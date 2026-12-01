@@ -1,10 +1,11 @@
 'use client';
 
 import React from 'react';
-import { Avatar, Select, Typography } from 'antd';
+import { Avatar, Button, Select, Tooltip, Typography } from 'antd';
 import dayjs from 'dayjs';
-import { User } from 'lucide-react';
+import { Phone, User } from 'lucide-react';
 import { AppIcon, CopyPhoneButton, StatusTag } from '~/components/ui';
+import { useOmiCall } from '~/context/OmiCallContext';
 import { normalizeTicketSearchText } from './helpers';
 import type { TicketDetailRecord, TicketStaffMember } from './types';
 
@@ -23,8 +24,20 @@ export function TicketCustomerCard({
   changingAssignee,
   onAssigneeChange,
 }: TicketCustomerCardProps) {
+  const { makeCall, canAccessOmiCall, isAdmin, adminOmiCallEnabled } = useOmiCall();
+  const canMakeCall = canAccessOmiCall && (!isAdmin || adminOmiCallEnabled);
   const phone = activeTicket.customerPhone || activeTicket.phone || '';
   const slaDate = activeTicket.slaDueDate || activeTicket.slaTime;
+
+  const handleCallCustomer = () => {
+    if (!phone) return;
+    void makeCall(
+      phone,
+      activeTicket.customerName || 'Khách hàng',
+      activeTicket.customerId || activeTicket.legacyUserId || undefined,
+      activeTicket.customerAvatar || undefined
+    );
+  };
 
   return (
     <>
@@ -35,9 +48,32 @@ export function TicketCustomerCard({
             <div className="font-semibold text-lg text-slate-900 dark:text-slate-100">
               {activeTicket.customerName || 'Khách hàng'}
             </div>
-            <div className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-1 tabular-nums">
-              <span>{phone || '-'}</span>
+            <div className="text-sm text-slate-500 dark:text-slate-400 flex items-center gap-2 tabular-nums">
+              {phone && canMakeCall ? (
+                <Tooltip title="Gọi khách hàng (OmiCall / ĐT ngoài)">
+                  <span
+                    className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline cursor-pointer font-medium"
+                    onClick={handleCallCustomer}
+                  >
+                    <AppIcon icon={Phone} size={13} />
+                    <span>{phone}</span>
+                  </span>
+                </Tooltip>
+              ) : (
+                <span>{phone || '-'}</span>
+              )}
               {phone && <CopyPhoneButton phone={phone} size="xs" />}
+              {phone && canMakeCall && (
+                <Button
+                  type="primary"
+                  size="small"
+                  icon={<AppIcon icon={Phone} size={12} />}
+                  onClick={handleCallCustomer}
+                  className="bg-emerald-600 hover:bg-emerald-500 border-0 text-xs"
+                >
+                  Gọi
+                </Button>
+              )}
             </div>
           </div>
         </div>

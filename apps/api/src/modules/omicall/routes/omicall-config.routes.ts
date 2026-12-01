@@ -2,7 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import {
   isAdminOrSuperAdminRole,
   isCanonicalSuperAdminIdentity,
+  isCskhRole,
   isSuperAdminRole,
+  isTelesalesRole,
   OMICALL_TEAM_CALL_HOTLINES,
   type OmiCallOutboundHotlineMode,
 } from '@mos-lab/shared';
@@ -36,16 +38,15 @@ async function resolveSipConfigForUser(
   const isSuperAdmin =
     isSuperAdminRole(user.role) || isCanonicalSuperAdminIdentity({ username: user.username, email: user.email });
   const isAdmin = isAdminOrSuperAdminRole(user.role) || isSuperAdmin;
-  const normalizedRole = String(user.role || '').toLowerCase();
-  const isGrowth =
-    normalizedRole === 'telesales' ||
-    normalizedRole === 'booker' ||
+  const isEligibleCallingTeam =
+    isTelesalesRole(user.role) ||
+    isCskhRole(user.role) ||
     (await TeamService.isActiveCrmStaffMemberInDepartment(fastify, 'GROWTH', user.id));
 
-  if (!isAdmin && !isGrowth) {
+  if (!isAdmin && !isEligibleCallingTeam) {
     return {
       kind: 'forbidden',
-      message: 'Tài khoản không thuộc bộ phận Growth & Booking để truy cập OmiCall',
+      message: 'Tài khoản không thuộc bộ phận Growth, Booking hoặc CSKH để truy cập OmiCall',
     };
   }
 
@@ -167,9 +168,8 @@ export function registerOmicallConfigRoutes(fastify: FastifyInstance): void {
       const merged = staff.map((s) => {
         const config = configMap.get(s.id);
         const teamCodes = teamCodesByStaffId.get(s.id) || [];
-        const normalizedRole = String(s.role || '').toLowerCase();
-        const isBkTelesales =
-          teamCodes.includes('BK_TELESALES') || normalizedRole === 'telesales' || normalizedRole === 'booker';
+        const isBkTelesales = teamCodes.includes('BK_TELESALES') || isTelesalesRole(s.role);
+        const isCskhTeam = teamCodes.includes('BK_CS') || teamCodes.includes('BK_CONTROL') || isCskhRole(s.role);
         const ext = config?.extension?.trim() || null;
         const holders = ext ? extensionHolders.get(ext) || [] : [];
         const duplicateExtensionStaffNames = holders.filter((h) => h.staffId !== s.id).map((h) => h.displayName);
@@ -186,14 +186,16 @@ export function registerOmicallConfigRoutes(fastify: FastifyInstance): void {
           isEnabled: Boolean(config?.isEnabled),
           outboundHotlineMode: normalizeHotlineMode(config?.outboundHotlineMode),
           isBkTelesales,
+          isCskhTeam,
           teamCodes,
           duplicateExtensionStaffNames,
         };
       });
 
-      // Sort: BK Telesales first, then enabled staff, then alphabetical displayName
+      // Sort: BK Telesales first, then CSKH, then enabled staff, then alphabetical displayName
       merged.sort((a, b) => {
         if (a.isBkTelesales !== b.isBkTelesales) return a.isBkTelesales ? -1 : 1;
+        if (a.isCskhTeam !== b.isCskhTeam) return a.isCskhTeam ? -1 : 1;
         if (a.isEnabled !== b.isEnabled) return a.isEnabled ? -1 : 1;
         return (staffById.get(a.staffId)?.displayName || '').localeCompare(
           staffById.get(b.staffId)?.displayName || '',

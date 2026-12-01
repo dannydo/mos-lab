@@ -4,6 +4,7 @@ import {
   isCvRole,
   getDefaultRouteForRole,
   isTelesalesRole,
+  isCskhRole,
   canAccessIosConsultationApp,
   canDirectlySettleCounterPayment,
   canManageBranchCashFloat,
@@ -52,6 +53,17 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isTelesalesRole('BOOKER'), true);
     assert.equal(isTelesalesRole('cv'), false);
     assert.equal(isTelesalesRole('admin'), false);
+  });
+
+  it('should correctly identify CSKH roles (cs, cskh, coca, control)', () => {
+    assert.equal(isCskhRole('cs'), true);
+    assert.equal(isCskhRole('cskh'), true);
+    assert.equal(isCskhRole('coca'), true);
+    assert.equal(isCskhRole('control'), true);
+    assert.equal(isCskhRole(' CSKH '), true);
+    assert.equal(isCskhRole('telesales'), false);
+    assert.equal(isCskhRole('cv'), false);
+    assert.equal(isCskhRole(null), false);
   });
 
   it('should resolve menu keys accurately for /nyc and /saved-filters API paths', () => {

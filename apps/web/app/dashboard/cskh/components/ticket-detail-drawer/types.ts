@@ -54,6 +54,9 @@ export interface TicketDetailRecord {
   id?: number | null;
   ticketCode?: string;
   code?: string;
+  customerId?: number | null;
+  legacyUserId?: number | null;
+  customerAvatar?: string | null;
   customerName?: string;
   customerPhone?: string;
   phone?: string;

@@ -3,6 +3,7 @@ import test from 'node:test';
 import {
   isAdminOrSuperAdminRole,
   isCanonicalSuperAdminIdentity,
+  isCskhRole,
   isSuperAdminRole,
   isTelesalesRole,
 } from '@mos-lab/shared';
@@ -32,13 +33,18 @@ function createMockFastify(options: { isGrowthTeam?: boolean; omicallConfig?: Sa
 }
 
 test('OmiCall role and identity access permissions', () => {
-  // Telesales & Booker belong to Growth role by definition
+  // Telesales & Booker and CSKH roles
   assert.equal(isTelesalesRole('telesales'), true);
   assert.equal(isTelesalesRole('booker'), true);
   assert.equal(isTelesalesRole('cv'), false);
   assert.equal(isTelesalesRole('cc'), false);
   assert.equal(isTelesalesRole('cs'), false);
   assert.equal(isTelesalesRole('hr'), false);
+  assert.equal(isCskhRole('cs'), true);
+  assert.equal(isCskhRole('cskh'), true);
+  assert.equal(isCskhRole('coca'), true);
+  assert.equal(isCskhRole('control'), true);
+  assert.equal(isCskhRole('cv'), false);
 
   // Admin and Super Admin
   assert.equal(isAdminOrSuperAdminRole('admin'), true);
@@ -82,4 +88,18 @@ test('resolveGrowthAndOmiCallAccess & resolveOmicallAutoInit distinguish simulat
   assert.equal(cvAccess.canAccessOmiCall, false);
   assert.equal(cvAccess.omicallEnabled, false);
   assert.equal(await resolveOmicallAutoInit(cvFastify, cvStaff), false);
+
+  const disabledCskh = { id: 48, username: 'coca_sim', role: 'coca', omicallAutoInit: null };
+  const csSimAccess = await resolveGrowthAndOmiCallAccess(simFastify, disabledCskh);
+  assert.equal(csSimAccess.isGrowthMember, true);
+  assert.equal(csSimAccess.canAccessOmiCall, true);
+  assert.equal(csSimAccess.omicallEnabled, false);
+  assert.equal(await resolveOmicallAutoInit(simFastify, disabledCskh), false);
+
+  const enabledCskh = { id: 49, username: 'cs_real', role: 'cs', omicallAutoInit: null };
+  const csRealAccess = await resolveGrowthAndOmiCallAccess(realFastify, enabledCskh);
+  assert.equal(csRealAccess.isGrowthMember, true);
+  assert.equal(csRealAccess.canAccessOmiCall, true);
+  assert.equal(csRealAccess.omicallEnabled, true);
+  assert.equal(await resolveOmicallAutoInit(realFastify, enabledCskh), true);
 });

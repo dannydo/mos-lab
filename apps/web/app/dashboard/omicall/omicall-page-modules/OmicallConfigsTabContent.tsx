@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { Collapse, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { PhoneCall, Users } from 'lucide-react';
+import { Headphones, PhoneCall, Users } from 'lucide-react';
 import { OMICALL_TEAM_CALL_HOTLINES } from '@mos-lab/shared';
 import { AppIcon, DataTable, StatusTag } from '~/components/ui';
 import type { OmicallConfigRow } from './omicallPageTypes';
@@ -18,9 +18,14 @@ export interface OmicallConfigsTabContentProps {
 
 export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: OmicallConfigsTabContentProps) {
   const bkTelesalesConfigs = useMemo(() => configs.filter((c) => c.isBkTelesales), [configs]);
-  const otherConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales), [configs]);
-  const enabledBkCount = useMemo(() => bkTelesalesConfigs.filter((c) => c.isEnabled).length, [bkTelesalesConfigs]);
-  const simulatedBkCount = Math.max(0, bkTelesalesConfigs.length - enabledBkCount);
+  const cskhConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales && c.isCskhTeam), [configs]);
+  const otherConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales && !c.isCskhTeam), [configs]);
+  const eligibleCount = bkTelesalesConfigs.length + cskhConfigs.length;
+  const enabledEligibleCount = useMemo(
+    () => bkTelesalesConfigs.filter((c) => c.isEnabled).length + cskhConfigs.filter((c) => c.isEnabled).length,
+    [bkTelesalesConfigs, cskhConfigs]
+  );
+  const simulatedEligibleCount = Math.max(0, eligibleCount - enabledEligibleCount);
 
   return (
     <div className="space-y-6">
@@ -28,16 +33,17 @@ export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: O
         <div className="space-y-1">
           <div className="flex flex-wrap items-center gap-2 font-semibold text-sm text-[var(--mos-text-primary)]">
             <AppIcon icon={PhoneCall} size={16} className="text-emerald-500" />
-            <span>Cấp quyền gọi OmiCall cho đội ngũ BK Telesales</span>
+            <span>Cấp quyền gọi OmiCall cho đội ngũ BK Telesales &amp; CSKH</span>
             <StatusTag
-              status={enabledBkCount > 0 ? 'success' : 'default'}
-              label={`OmiCall thật: ${enabledBkCount}/${bkTelesalesConfigs.length}`}
+              status={enabledEligibleCount > 0 ? 'success' : 'default'}
+              label={`OmiCall thật: ${enabledEligibleCount}/${eligibleCount}`}
             />
-            <StatusTag status="processing" label={`Mô phỏng (ĐT ngoài): ${simulatedBkCount}`} />
+            <StatusTag status="processing" label={`Mô phỏng (ĐT ngoài): ${simulatedEligibleCount}`} />
           </div>
           <Paragraph className="!mb-0 text-xs text-[var(--mos-text-secondary)]">
-            Nhân sự chưa bật OmiCall thật sẽ tự chạy ở chế độ Mô phỏng (gọi điện thoại thường, hoàn tất call và ghi
-            notes không sợ khóa số). Nhân sự được Admin gạt BẬT dùng 2 đầu số Viettel Team Call 1 &amp; 2.
+            Nhân sự BK Telesales &amp; CSKH chưa bật OmiCall thật sẽ tự chạy ở chế độ Mô phỏng (gọi điện thoại thường,
+            hoàn tất call và ghi notes không sợ khóa số). Nhân sự được Admin gạt BẬT dùng 2 đầu số Viettel Team Call 1
+            &amp; 2.
           </Paragraph>
         </div>
 
@@ -64,6 +70,22 @@ export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: O
         <DataTable<OmicallConfigRow>
           columns={columns}
           dataSource={bkTelesalesConfigs}
+          loading={loadingConfigs}
+          rowKey="staffId"
+          pagination={false}
+        />
+      </div>
+
+      <div>
+        <div className="mb-3 flex items-center gap-2">
+          <AppIcon icon={Headphones} size={16} className="text-sky-500" />
+          <Text strong className="text-sm">
+            Nhóm CSKH — BK_CS / Control / CoCa ({cskhConfigs.length} nhân sự)
+          </Text>
+        </div>
+        <DataTable<OmicallConfigRow>
+          columns={columns}
+          dataSource={cskhConfigs}
           loading={loadingConfigs}
           rowKey="staffId"
           pagination={false}

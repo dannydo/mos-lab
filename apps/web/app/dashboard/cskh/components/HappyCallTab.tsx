@@ -15,6 +15,7 @@ import {
 } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import dynamic from 'next/dynamic';
+import { useOmiCall } from '../../../../context/OmiCallContext';
 import { useTheme } from '../../../../context/ThemeContext';
 import { apiClient } from '../../../../lib/api-client';
 import SurveyModal from './SurveyModal';
@@ -30,6 +31,8 @@ interface HappyCallTabProps {
 
 export default function HappyCallTab({ dateFrom, dateTo }: HappyCallTabProps) {
   const { themeMode } = useTheme();
+  const { makeCall, canAccessOmiCall, isAdmin, adminOmiCallEnabled } = useOmiCall();
+  const canMakeCall = canAccessOmiCall && (!isAdmin || adminOmiCallEnabled);
   const { token } = theme.useToken();
   const [loading, setLoading] = useState(false);
   const [generating, setGenerating] = useState(false);
@@ -178,7 +181,27 @@ export default function HappyCallTab({ dateFrom, dateTo }: HappyCallTabProps) {
                 {name}
               </div>
               <div className="text-xs text-slate-400 tabular-nums flex items-center gap-1">
-                <span>{record.customerPhone || record.phone || '-'}</span>
+                {(record.customerPhone || record.phone) && canMakeCall ? (
+                  <Tooltip title="Gọi khách hàng (OmiCall / ĐT ngoài)">
+                    <span
+                      className="inline-flex items-center gap-1 text-amber-700 dark:text-amber-400 hover:underline cursor-pointer font-medium"
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        void makeCall(
+                          record.customerPhone || record.phone,
+                          name,
+                          record.customerId || undefined,
+                          avatarUrl || undefined
+                        );
+                      }}
+                    >
+                      <PhoneOutlined />
+                      <span>{record.customerPhone || record.phone}</span>
+                    </span>
+                  </Tooltip>
+                ) : (
+                  <span>{record.customerPhone || record.phone || '-'}</span>
+                )}
                 <CopyPhoneButton phone={record.customerPhone || record.phone} size="xs" />
               </div>
             </div>
@@ -249,51 +272,72 @@ export default function HappyCallTab({ dateFrom, dateTo }: HappyCallTabProps) {
     {
       title: 'Hành động',
       key: 'action',
-      render: (_: any, record: any) => (
-        <Space size="small">
-          <Tooltip title="Đã gọi - Không nghe máy">
-            <Button
-              type="text"
-              size="small"
-              icon={<PhoneOutlined className="text-amber-500" />}
-              onClick={() => handleUpdateStatus(record.id, 'NO_ANSWER')}
-            />
-          </Tooltip>
+      render: (_: any, record: any) => {
+        const callPhone = record.customerPhone || record.phone;
+        return (
+          <Space size="small">
+            {callPhone && canMakeCall && (
+              <Tooltip title="Gọi khách hàng (OmiCall / ĐT ngoài)">
+                <Button
+                  type="text"
+                  size="small"
+                  icon={<PhoneOutlined className="text-emerald-600 dark:text-emerald-400" />}
+                  onClick={() =>
+                    void makeCall(
+                      callPhone,
+                      record.customerName || 'Khách hàng',
+                      record.customerId || undefined,
+                      record.customerAvatar || record.avatar || undefined
+                    )
+                  }
+                />
+              </Tooltip>
+            )}
 
-          <Tooltip title="Nhập kết quả khảo sát">
-            <Button
-              type="primary"
-              size="small"
-              icon={<FormOutlined />}
-              onClick={() => {
-                setSelectedTaskId(record.id);
-                setSurveyModalOpen(true);
-              }}
-            >
-              Khảo sát
-            </Button>
-          </Tooltip>
+            <Tooltip title="Đã gọi - Không nghe máy">
+              <Button
+                type="text"
+                size="small"
+                icon={<PhoneOutlined className="text-amber-500" />}
+                onClick={() => handleUpdateStatus(record.id, 'NO_ANSWER')}
+              />
+            </Tooltip>
 
-          <Tooltip title="Đánh dấu đã nhắn tin">
-            <Button
-              type="text"
-              size="small"
-              icon={<MessageOutlined className="text-cyan-500" />}
-              onClick={() => handleUpdateStatus(record.id, 'MESSAGED')}
-            />
-          </Tooltip>
+            <Tooltip title="Nhập kết quả khảo sát">
+              <Button
+                type="primary"
+                size="small"
+                icon={<FormOutlined />}
+                onClick={() => {
+                  setSelectedTaskId(record.id);
+                  setSurveyModalOpen(true);
+                }}
+              >
+                Khảo sát
+              </Button>
+            </Tooltip>
 
-          <Tooltip title="Không liên lạc được">
-            <Button
-              type="text"
-              size="small"
-              danger
-              icon={<DisconnectOutlined />}
-              onClick={() => handleUpdateStatus(record.id, 'UNREACHABLE')}
-            />
-          </Tooltip>
-        </Space>
-      ),
+            <Tooltip title="Đánh dấu đã nhắn tin">
+              <Button
+                type="text"
+                size="small"
+                icon={<MessageOutlined className="text-cyan-500" />}
+                onClick={() => handleUpdateStatus(record.id, 'MESSAGED')}
+              />
+            </Tooltip>
+
+            <Tooltip title="Không liên lạc được">
+              <Button
+                type="text"
+                size="small"
+                danger
+                icon={<DisconnectOutlined />}
+                onClick={() => handleUpdateStatus(record.id, 'UNREACHABLE')}
+              />
+            </Tooltip>
+          </Space>
+        );
+      },
     },
   ];
 

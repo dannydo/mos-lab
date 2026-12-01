@@ -131,6 +131,68 @@ describe('OmiCallProvider role access & state sync', () => {
     expect(result.current.floatingLauncherVisible).toBe(true);
   });
 
+  it('grants simulation-only access to disabled CSKH staff (coca/BK_CS) and real access once Admin enables them', () => {
+    window.localStorage.setItem(
+      'mos_user',
+      JSON.stringify({
+        id: 48,
+        username: 'coca_user',
+        role: 'coca',
+        teamCodes: ['BK_CS'],
+        omicallEnabled: false,
+      })
+    );
+
+    const { result } = renderHook(() => useOmiCall(), { wrapper });
+
+    expect(result.current.isAdmin).toBe(false);
+    expect(result.current.isGrowthMember).toBe(true);
+    expect(result.current.canAccessOmiCall).toBe(true);
+    expect(result.current.omicallEnabled).toBe(false);
+    expect(result.current.isSimulationOnly).toBe(true);
+    expect(result.current.isSimulated).toBe(true);
+    expect(result.current.omicallReady).toBe(false);
+
+    // Also matches by BK_CONTROL team code even when role is generic staff
+    act(() => {
+      window.localStorage.setItem(
+        'mos_user',
+        JSON.stringify({
+          id: 49,
+          username: 'control_user',
+          role: 'staff',
+          teamCodes: ['BK_CONTROL'],
+          omicallEnabled: false,
+        })
+      );
+      window.dispatchEvent(new Event('mos_user_updated'));
+    });
+
+    expect(result.current.isGrowthMember).toBe(true);
+    expect(result.current.canAccessOmiCall).toBe(true);
+    expect(result.current.isSimulationOnly).toBe(true);
+
+    act(() => {
+      window.localStorage.setItem(
+        'mos_user',
+        JSON.stringify({
+          id: 48,
+          username: 'coca_user',
+          role: 'coca',
+          teamCodes: ['BK_CS'],
+          canAccessOmiCall: true,
+          omicallEnabled: true,
+        })
+      );
+      window.dispatchEvent(new Event('mos_user_updated'));
+    });
+
+    expect(result.current.canAccessOmiCall).toBe(true);
+    expect(result.current.omicallEnabled).toBe(true);
+    expect(result.current.isSimulationOnly).toBe(false);
+    expect(result.current.isSimulated).toBe(false);
+  });
+
   it('denies OmiCall access to non-admin, non-growth roles such as cv', () => {
     window.localStorage.setItem('mos_user', JSON.stringify({ id: 99, username: 'cv_user', role: 'cv' }));
 

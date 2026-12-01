@@ -9692,7 +9692,7 @@
         "path": "/api/customers/assign",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 10
+        "line": 80
       }
     },
     {
@@ -9706,7 +9706,7 @@
         "path": "/api/customers/revoke/preview",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 94
+        "line": 170
       }
     },
     {
@@ -9720,7 +9720,7 @@
         "path": "/api/customers/revoke",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 185
+        "line": 261
       }
     },
     {
@@ -9734,7 +9734,7 @@
         "path": "/api/customers/unassign",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 350
+        "line": 426
       }
     },
     {
@@ -9790,7 +9790,7 @@
         "path": "/api/customers/:id/assignment-timeline",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 373
+        "line": 369
       }
     },
     {
@@ -9818,7 +9818,7 @@
         "path": "/api/customers/booker-retain-quota",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 89
+        "line": 91
       }
     },
     {
@@ -12800,7 +12800,7 @@
         "path": "/api/omicall/config",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 111
+        "line": 112
       }
     },
     {
@@ -12814,7 +12814,7 @@
         "path": "/api/omicall/config",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 213
+        "line": 216
       }
     },
     {
@@ -12828,7 +12828,7 @@
         "path": "/api/omicall/config/:staffId/access",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 314
+        "line": 317
       }
     },
     {
@@ -12842,7 +12842,7 @@
         "path": "/api/omicall/sip-config",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 371
+        "line": 374
       }
     },
     {
@@ -12856,7 +12856,7 @@
         "path": "/api/omicall/config/:staffId",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 410
+        "line": 413
       }
     },
     {
@@ -12870,7 +12870,7 @@
         "path": "/api/omicall/diagnostic",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 435
+        "line": 438
       }
     },
     {
@@ -48490,8 +48490,8 @@
       "filePath": "apps/api/src/modules/allocation/allocation-ledger.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5693,
-        "lineCount": 133,
+        "sizeBytes": 12257,
+        "lineCount": 313,
         "ext": ".ts"
       }
     },
@@ -48503,8 +48503,8 @@
       "filePath": "apps/api/src/modules/allocation/allocation-ledger.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5045,
-        "lineCount": 135,
+        "sizeBytes": 14264,
+        "lineCount": 388,
         "ext": ".ts"
       }
     },
@@ -48555,8 +48555,8 @@
       "filePath": "apps/api/src/modules/allocation/service/allocation-batch-lifecycle.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20316,
-        "lineCount": 592,
+        "sizeBytes": 22616,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -48594,8 +48594,8 @@
       "filePath": "apps/api/src/modules/auth/auth-omicall-access.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3157,
-        "lineCount": 78,
+        "sizeBytes": 3136,
+        "lineCount": 80,
         "ext": ".ts"
       }
     },
@@ -49608,8 +49608,8 @@
       "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4003,
-        "lineCount": 132,
+        "sizeBytes": 4006,
+        "lineCount": 133,
         "ext": ".ts"
       }
     },
@@ -51642,6 +51642,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "type": "File",
+      "label": "assign-revoke.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12247,
+        "lineCount": 322,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "type": "File",
       "label": "assign-revoke.routes.ts",
@@ -51649,8 +51662,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15267,
-        "lineCount": 406,
+        "sizeBytes": 17910,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -51662,8 +51675,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/assignment-history-timeline.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17095,
-        "lineCount": 451,
+        "sizeBytes": 16960,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -51675,8 +51688,8 @@
       "filePath": "apps/api/src/modules/customers/routes/allocation/retain-quota.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4415,
-        "lineCount": 115,
+        "sizeBytes": 4522,
+        "lineCount": 117,
         "ext": ".ts"
       }
     },
@@ -52026,8 +52039,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list-filters.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6643,
-        "lineCount": 177,
+        "sizeBytes": 6691,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -52611,8 +52624,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21962,
-        "lineCount": 511,
+        "sizeBytes": 22029,
+        "lineCount": 512,
         "ext": ".ts"
       }
     },
@@ -56914,8 +56927,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-access.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3831,
-        "lineCount": 82,
+        "sizeBytes": 4870,
+        "lineCount": 106,
         "ext": ".ts"
       }
     },
@@ -57031,8 +57044,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-config.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18972,
-        "lineCount": 488,
+        "sizeBytes": 19083,
+        "lineCount": 491,
         "ext": ".ts"
       }
     },
@@ -58331,8 +58344,8 @@
       "filePath": "apps/api/src/modules/staff/staff-routes-modules/staff-merge.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6792,
-        "lineCount": 178,
+        "sizeBytes": 6894,
+        "lineCount": 180,
         "ext": ".ts"
       }
     },
@@ -66846,8 +66859,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/HappyCallTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12900,
-        "lineCount": 390,
+        "sizeBytes": 14924,
+        "lineCount": 434,
         "ext": ".tsx"
       }
     },
@@ -66898,8 +66911,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/TicketTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12973,
-        "lineCount": 385,
+        "sizeBytes": 14121,
+        "lineCount": 415,
         "ext": ".tsx"
       }
     },
@@ -66976,8 +66989,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/ticket-detail-drawer/TicketCustomerCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3931,
-        "lineCount": 98,
+        "sizeBytes": 5391,
+        "lineCount": 134,
         "ext": ".tsx"
       }
     },
@@ -67041,8 +67054,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/ticket-detail-drawer/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2597,
-        "lineCount": 108,
+        "sizeBytes": 2693,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -71370,8 +71383,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigsTabContent.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4236,
-        "lineCount": 100,
+        "sizeBytes": 5093,
+        "lineCount": 122,
         "ext": ".tsx"
       }
     },
@@ -71422,8 +71435,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17605,
-        "lineCount": 499,
+        "sizeBytes": 17708,
+        "lineCount": 500,
         "ext": ".tsx"
       }
     },
@@ -81874,8 +81887,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14619,
-        "lineCount": 289,
+        "sizeBytes": 15078,
+        "lineCount": 301,
         "ext": ".ts"
       }
     },
@@ -81887,8 +81900,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15991,
-        "lineCount": 476,
+        "sizeBytes": 16265,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -82836,8 +82849,8 @@
       "filePath": "packages/shared/src/types/omicall.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1300,
-        "lineCount": 48,
+        "sizeBytes": 1324,
+        "lineCount": 49,
         "ext": ".ts"
       }
     },
@@ -116999,6 +117012,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
       "target": "ws:packages/shared",
@@ -142557,8 +142577,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6485,
-    "totalEdges": 8443,
+    "totalNodes": 6486,
+    "totalEdges": 8444,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -142567,14 +142587,14 @@
       "SharedType": 1719,
       "DesignToken": 12,
       "UIComponent": 846,
-      "File": 2798
+      "File": 2799
     },
     "edgeTypeCounts": {
       "EXPORTS": 1917,
       "HANDLES_ROUTE": 833,
       "RENDERS": 934,
       "USES_TOKEN": 848,
-      "IMPORTS": 1730,
+      "IMPORTS": 1731,
       "QUERIES_MODEL": 644,
       "API_CALL": 1537
     },

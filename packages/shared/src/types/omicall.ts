@@ -24,6 +24,7 @@ export interface OmiCallConfigPayload {
   isEnabled: boolean;
   outboundHotlineMode: OmiCallOutboundHotlineMode;
   isBkTelesales: boolean;
+  isCskhTeam?: boolean;
   teamCodes: string[];
   duplicateExtensionStaffNames?: string[];
 }

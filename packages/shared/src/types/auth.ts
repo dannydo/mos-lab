@@ -89,6 +89,15 @@ export function isTelesalesRole(role?: string | null): boolean {
   return normalizedRole === 'telesales' || normalizedRole === 'booker';
 }
 
+export const CSKH_TEAM_CODES = ['BK_CS', 'BK_CONTROL'] as const;
+
+export function isCskhRole(role?: string | null): boolean {
+  const normalizedRole = String(role || '')
+    .trim()
+    .toLowerCase();
+  return ['cs', 'cskh', 'coca', 'control'].includes(normalizedRole);
+}
+
 /**
  * LoCa is an operational customer-care workspace. Telesales can work only
  * with the customer scope enforced by the API; configuration remains guarded

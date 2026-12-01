@@ -382,7 +382,7 @@ export function buildOmicallConfigsColumns({
           </Tooltip>
           {record.isEnabled ? (
             <StatusTag status="success" label="OmiCall thật" />
-          ) : record.isBkTelesales ? (
+          ) : record.isBkTelesales || record.isCskhTeam ? (
             <StatusTag status="processing" label="Mô phỏng (ĐT ngoài)" />
           ) : (
             <StatusTag status="default" label="Tắt" />
@@ -399,6 +399,7 @@ export function buildOmicallConfigsColumns({
           <div className="font-bold flex items-center gap-1.5 flex-wrap">
             <span>{val}</span>
             {record.isBkTelesales && <StatusTag status="warning" label="BK Telesales" />}
+            {record.isCskhTeam && <StatusTag status="processing" label="CSKH" />}
           </div>
           <Text type="secondary" className="text-xs">
             {record.username}
