@@ -199,6 +199,8 @@ export interface CustomerWeeklyProgress {
   planId?: number | null;
 }
 
+export type CustomerComboFilterStatus = 'ALL_OWNED' | 'LIVE' | 'EXPIRED' | 'NOT_OWNED';
+
 export interface ListCustomersParams {
   bucket?: BucketType | 'ALL' | 'NOT_COMBO_LIVE' | 'NEW_LOCA';
   search?: string;
@@ -217,6 +219,18 @@ export interface ListCustomersParams {
   /** Number of completed orders containing a selected service. */
   serviceVisitCountMin?: number | string;
   serviceVisitCountMax?: number | string;
+  /** Comma-separated legacy service IDs for Combo balance filtering. */
+  comboServiceIds?: string;
+  /** Comma-separated legacy service_price IDs for Combo package filtering. */
+  comboPriceIds?: string;
+  /** Combo ownership mode: ALL_OWNED | LIVE | EXPIRED | NOT_OWNED. */
+  comboStatus?: CustomerComboFilterStatus | string;
+  /** Minimum remaining turns across matching live combo balances. */
+  comboRemainingMin?: number | string;
+  /** Maximum remaining turns across matching live combo balances. */
+  comboRemainingMax?: number | string;
+  /** Maximum days until expiry for matching live combo balances. */
+  comboExpiringDaysMax?: number | string;
   promoUsed?: 'yes' | 'no' | 'all';
   promoCountMin?: number | string;
   promoCountMax?: number | string;
@@ -253,7 +267,7 @@ export interface ListCustomersParams {
   campaignFilterMode?: 'ALL' | 'IN' | 'NOT_IN' | 'all' | 'in' | 'not_in';
 }
 
-/** An active catalog service available for customer segmentation. */
+/** An active or historical catalog service available for customer segmentation. */
 export interface CustomerServiceFilterOption {
   id: number;
   name: string;
@@ -261,20 +275,39 @@ export interface CustomerServiceFilterOption {
   serviceGroup: string | null;
   /** Active VND single-service price, when the catalog exposes one. */
   singlePrice: number | null;
+  /** True when the service is disabled in catalog (retained for historical customer segmentation). */
+  isDisabled?: boolean;
 }
 
 export interface CustomerServiceFilterCategory {
   /** Stable key persisted by saved customer filters. */
   key: string;
   label: string;
-  /** Active legacy catalog IDs resolved from the database for this family. */
+  /** Concise label for quick-chip UI controls. */
+  shortLabel?: string;
+  /** Legacy catalog IDs resolved from the database for this family. */
   serviceIds: number[];
+}
+
+export interface CustomerComboPackageOption {
+  key: string;
+  label: string;
+  packageKey: string;
+  serviceId: number;
+  serviceName: string;
+  categoryKey: string | null;
+  price: number | null;
+  totalTurns: number | null;
+  isDisabled: boolean;
+  servicePriceIds: number[];
 }
 
 export interface CustomerServiceFilterOptionsResponse {
   services: CustomerServiceFilterOption[];
-  /** Only families that actually exist in the active catalog are returned. */
+  /** Only families that actually exist in the catalog are returned. */
   categories: CustomerServiceFilterCategory[];
+  /** Deduplicated Combo packages available for Combo segmentation. */
+  comboPackages?: CustomerComboPackageOption[];
 }
 
 export interface ListCustomersResponse {

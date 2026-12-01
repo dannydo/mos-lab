@@ -114,7 +114,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
   });
 
   const { filterParams: rawFilterParams } = filtersHook;
-  const { serviceFilterOptions, serviceFilterCategories, serviceFilterOptionsLoading } =
+  const { serviceFilterOptions, serviceFilterCategories, comboPackageOptions, serviceFilterOptionsLoading } =
     useCustomerServiceFilterOptions();
 
   // A saved category is a UI key. Resolve it to the exact active catalog IDs
@@ -123,7 +123,10 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
   // service-filter-options loading never aborts and re-fires initial list/stats requests.
   const prevFilterParamsRef = useRef<{
     key: string;
-    value: Omit<typeof rawFilterParams, 'serviceCategories'>;
+    value: Omit<typeof rawFilterParams, 'serviceCategories' | 'comboCategories' | 'comboPackageKeys'> & {
+      comboServiceIds: string | undefined;
+      comboPriceIds: string | undefined;
+    };
   } | null>(null);
   const filterParams = useMemo(() => {
     const directServiceIds = String(rawFilterParams.serviceIds || '')
@@ -141,11 +144,49 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
             .flatMap((category) => category.serviceIds)
         : [];
     const serviceIds = Array.from(new Set([...directServiceIds, ...categoryServiceIds]));
-    const { serviceCategories: _serviceCategories, ...requestParams } = rawFilterParams;
+
+    const selectedComboCategoryKeys = String(rawFilterParams.comboCategories || '')
+      .split(',')
+      .map((key) => key.trim())
+      .filter(Boolean);
+    const comboServiceIds =
+      selectedComboCategoryKeys.length > 0
+        ? Array.from(
+            new Set(
+              serviceFilterCategories
+                .filter((category) => selectedComboCategoryKeys.includes(category.key))
+                .flatMap((category) => category.serviceIds)
+            )
+          )
+        : [];
+
+    const selectedComboPackageKeys = String(rawFilterParams.comboPackageKeys || '')
+      .split(',')
+      .map((key) => key.trim().toLowerCase())
+      .filter(Boolean);
+    const comboPriceIds =
+      selectedComboPackageKeys.length > 0
+        ? Array.from(
+            new Set(
+              comboPackageOptions
+                .filter((pkg) => selectedComboPackageKeys.includes(pkg.key.toLowerCase()))
+                .flatMap((pkg) => pkg.servicePriceIds)
+            )
+          )
+        : [];
+
+    const {
+      serviceCategories: _serviceCategories,
+      comboCategories: _comboCategories,
+      comboPackageKeys: _comboPackageKeys,
+      ...requestParams
+    } = rawFilterParams;
 
     const nextParams = {
       ...requestParams,
       serviceIds: serviceIds.length > 0 ? serviceIds.join(',') : undefined,
+      comboServiceIds: comboServiceIds.length > 0 ? comboServiceIds.join(',') : undefined,
+      comboPriceIds: comboPriceIds.length > 0 ? comboPriceIds.join(',') : undefined,
     };
     const nextKey = JSON.stringify(nextParams);
     if (prevFilterParamsRef.current?.key === nextKey) {
@@ -153,7 +194,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     }
     prevFilterParamsRef.current = { key: nextKey, value: nextParams };
     return nextParams;
-  }, [rawFilterParams, serviceFilterCategories]);
+  }, [rawFilterParams, serviceFilterCategories, comboPackageOptions]);
 
   // Customer List hook
   const listHook = useCustomerList(filterParams, activeRandomIds, optionsRef, currentUser);
@@ -300,6 +341,12 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     filtersHook.serviceCategories.length > 0 ||
     filterParams.serviceVisitCountMin !== undefined ||
     filterParams.serviceVisitCountMax !== undefined ||
+    filtersHook.comboCategories.length > 0 ||
+    filtersHook.comboPackageKeys.length > 0 ||
+    filtersHook.comboStatus !== 'ALL_OWNED' ||
+    filtersHook.comboRemainingMin !== undefined ||
+    filtersHook.comboRemainingMax !== undefined ||
+    filtersHook.comboExpiringDaysMax !== undefined ||
     filterParams.promoUsed !== 'all' ||
     filterParams.promoCountMin !== undefined ||
     filterParams.promoCountMax !== undefined ||
@@ -351,8 +398,15 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     serviceCategories: filtersHook.serviceCategories,
     serviceVisitCountMin: filtersHook.serviceVisitCountMin,
     serviceVisitCountMax: filtersHook.serviceVisitCountMax,
+    comboCategories: filtersHook.comboCategories,
+    comboPackageKeys: filtersHook.comboPackageKeys,
+    comboStatus: filtersHook.comboStatus,
+    comboRemainingMin: filtersHook.comboRemainingMin,
+    comboRemainingMax: filtersHook.comboRemainingMax,
+    comboExpiringDaysMax: filtersHook.comboExpiringDaysMax,
     serviceFilterOptions,
     serviceFilterCategories,
+    comboPackageOptions,
     serviceFilterOptionsLoading,
     promoUsed: filtersHook.promoUsed,
     promoCountMin: filtersHook.promoCountMin,
@@ -436,6 +490,12 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     setServiceCategories: filtersHook.setServiceCategories,
     setServiceVisitCountMin: filtersHook.setServiceVisitCountMin,
     setServiceVisitCountMax: filtersHook.setServiceVisitCountMax,
+    setComboCategories: filtersHook.setComboCategories,
+    setComboPackageKeys: filtersHook.setComboPackageKeys,
+    setComboStatus: filtersHook.setComboStatus,
+    setComboRemainingMin: filtersHook.setComboRemainingMin,
+    setComboRemainingMax: filtersHook.setComboRemainingMax,
+    setComboExpiringDaysMax: filtersHook.setComboExpiringDaysMax,
     setPromoUsed: filtersHook.setPromoUsed,
     setPromoCountMin: filtersHook.setPromoCountMin,
     setPromoCountMax: filtersHook.setPromoCountMax,

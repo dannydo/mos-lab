@@ -91,4 +91,57 @@ describe('ActiveFilterTags Campaign Filter', () => {
       expect(onClearFilter).toHaveBeenCalledWith('isForeign');
     }
   });
+
+  it('renders Combo category, package, status, and remaining turns tags and clears them individually', () => {
+    const onClearFilter = vi.fn();
+    render(
+      <ActiveFilterTags
+        hasActiveFilters={true}
+        filterParams={{
+          comboStatus: 'NOT_OWNED',
+          comboCategories: 'under-mink,ultralight',
+          comboPackageKeys: '127:4+1-flawless-under-mink',
+          comboRemainingMin: 1,
+          comboExpiringDaysMax: 30,
+        }}
+        serviceFilterCategories={[
+          { key: 'under-mink', shortLabel: 'Under Mink', label: 'Under Mink (tất cả biến thể)', serviceIds: [31, 127] },
+          { key: 'ultralight', shortLabel: 'UltraLight', label: 'UltraLight (tất cả biến thể)', serviceIds: [66, 67] },
+        ]}
+        comboPackageOptions={[
+          {
+            key: '127:4+1-flawless-under-mink',
+            label: 'Flawless Under Mink 390 — 4+1',
+            packageKey: '4+1-flawless-under-mink',
+            serviceId: 127,
+            serviceName: 'Flawless Under Mink 390',
+            categoryKey: 'under-mink',
+            price: 1560000,
+            totalTurns: 5,
+            isDisabled: false,
+            servicePriceIds: [1001],
+          },
+        ]}
+        onClearFilter={onClearFilter}
+      />
+    );
+
+    const statusTag = screen.getByText(/Combo: Chưa từng mua \(Loại trừ\)/i);
+    const catTag = screen.getByText(/Dòng Combo: Under Mink, UltraLight/i);
+    const pkgTag = screen.getByText(/Gói Combo: Flawless Under Mink 390 — 4\+1/i);
+    const remTag = screen.getByText(/Combo còn >= 1 lượt/i);
+    const expTag = screen.getByText(/HSD Combo <= 30 ngày/i);
+
+    expect(statusTag).toBeDefined();
+    expect(catTag).toBeDefined();
+    expect(pkgTag).toBeDefined();
+    expect(remTag).toBeDefined();
+    expect(expTag).toBeDefined();
+
+    fireEvent.click(statusTag.closest('.ant-tag')?.querySelector('.ant-tag-close-icon') as HTMLElement);
+    expect(onClearFilter).toHaveBeenCalledWith('comboStatus');
+
+    fireEvent.click(catTag.closest('.ant-tag')?.querySelector('.ant-tag-close-icon') as HTMLElement);
+    expect(onClearFilter).toHaveBeenCalledWith('comboCategories');
+  });
 });

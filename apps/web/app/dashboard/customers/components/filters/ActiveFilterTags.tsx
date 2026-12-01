@@ -1,9 +1,16 @@
 import React from 'react';
 import { Space, Tag, Typography, theme } from 'antd';
-import { CustomerServiceFilterCategory } from '@mos-lab/shared';
+import { CustomerComboPackageOption, CustomerServiceFilterCategory } from '@mos-lab/shared';
 import { formatVND } from '~/lib/format-utils';
 
 const { Text } = Typography;
+
+const COMBO_STATUS_TAG_LABELS: Record<string, { label: string; color: string }> = {
+  ALL_OWNED: { label: 'Đã từng mua', color: 'gold' },
+  LIVE: { label: 'Đang còn lượt', color: 'green' },
+  EXPIRED: { label: 'Đã hết lượt/hạn', color: 'volcano' },
+  NOT_OWNED: { label: 'Chưa từng mua (Loại trừ)', color: 'red' },
+};
 
 interface ActiveFilterTagsProps {
   filterParams: SafeAny;
@@ -12,6 +19,7 @@ interface ActiveFilterTagsProps {
   staffList?: SafeAny[];
   serviceFilterOptions?: Array<{ id: number; name: string }>;
   serviceFilterCategories?: CustomerServiceFilterCategory[];
+  comboPackageOptions?: CustomerComboPackageOption[];
   campaignList?: SafeAny[];
   /** Keeps filter context compact when it belongs in a one-line toolbar. */
   inline?: boolean;
@@ -24,6 +32,7 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
   staffList = [],
   serviceFilterOptions = [],
   serviceFilterCategories = [],
+  comboPackageOptions = [],
   campaignList = [],
   inline = false,
 }) => {
@@ -39,6 +48,12 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     serviceCategories,
     serviceVisitCountMin,
     serviceVisitCountMax,
+    comboCategories,
+    comboPackageKeys,
+    comboStatus,
+    comboRemainingMin,
+    comboRemainingMax,
+    comboExpiringDaysMax,
     promoUsed,
     promoCountMin,
     promoCountMax,
@@ -71,7 +86,13 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     (callStatuses && callStatuses.length > 0) ||
     lastCallDaysMin !== undefined ||
     lastCallDaysMax !== undefined ||
-    campaignId !== undefined;
+    campaignId !== undefined ||
+    Boolean(comboCategories) ||
+    Boolean(comboPackageKeys) ||
+    (comboStatus !== undefined && comboStatus !== 'ALL_OWNED') ||
+    comboRemainingMin !== undefined ||
+    comboRemainingMax !== undefined ||
+    comboExpiringDaysMax !== undefined;
 
   if (!isAnyActive) return null;
 
@@ -85,7 +106,19 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     .split(',')
     .map((key) => key.trim())
     .filter(Boolean)
-    .map((key) => serviceFilterCategories.find((category) => category.key === key)?.label || key);
+    .map((key) => serviceFilterCategories.find((category) => category.key === key)?.shortLabel || key);
+
+  const selectedComboCategoryNames = String(comboCategories || '')
+    .split(',')
+    .map((key) => key.trim())
+    .filter(Boolean)
+    .map((key) => serviceFilterCategories.find((category) => category.key === key)?.shortLabel || key);
+
+  const selectedComboPackageNames = String(comboPackageKeys || '')
+    .split(',')
+    .map((key) => key.trim().toLowerCase())
+    .filter(Boolean)
+    .map((key) => comboPackageOptions.find((pkg) => pkg.key.toLowerCase() === key)?.label || key);
 
   const renderAssignedTag = () => {
     if (!assignedStaffId || assignedStaffId === 'all') return null;
@@ -192,6 +225,47 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
         {selectedServiceCategoryNames.length > 0 && (
           <Tag color="geekblue" closable onClose={() => onClearFilter('serviceCategories')}>
             Thể loại: {selectedServiceCategoryNames.join(', ')}
+          </Tag>
+        )}
+
+        {comboStatus && comboStatus !== 'ALL_OWNED' && (
+          <Tag
+            color={COMBO_STATUS_TAG_LABELS[comboStatus]?.color || 'gold'}
+            closable
+            onClose={() => onClearFilter('comboStatus')}
+          >
+            Combo: {COMBO_STATUS_TAG_LABELS[comboStatus]?.label || comboStatus}
+          </Tag>
+        )}
+
+        {selectedComboCategoryNames.length > 0 && (
+          <Tag color="gold" closable onClose={() => onClearFilter('comboCategories')}>
+            Dòng Combo: {selectedComboCategoryNames.join(', ')}
+          </Tag>
+        )}
+
+        {selectedComboPackageNames.length > 0 && (
+          <Tag color="amber" closable onClose={() => onClearFilter('comboPackageKeys')}>
+            Gói Combo: {selectedComboPackageNames.slice(0, 2).join(', ')}
+            {selectedComboPackageNames.length > 2 ? ` +${selectedComboPackageNames.length - 2}` : ''}
+          </Tag>
+        )}
+
+        {comboRemainingMin !== undefined && (
+          <Tag color="green" className="tabular-nums" closable onClose={() => onClearFilter('comboRemainingMin')}>
+            Combo còn &gt;= {comboRemainingMin} lượt
+          </Tag>
+        )}
+
+        {comboRemainingMax !== undefined && (
+          <Tag color="green" className="tabular-nums" closable onClose={() => onClearFilter('comboRemainingMax')}>
+            Combo còn &lt;= {comboRemainingMax} lượt
+          </Tag>
+        )}
+
+        {comboExpiringDaysMax !== undefined && (
+          <Tag color="orange" className="tabular-nums" closable onClose={() => onClearFilter('comboExpiringDaysMax')}>
+            HSD Combo &lt;= {comboExpiringDaysMax} ngày
           </Tag>
         )}
 

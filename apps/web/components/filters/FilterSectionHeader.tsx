@@ -3,29 +3,24 @@ import React from 'react';
 interface FilterSectionHeaderProps {
   icon: React.ReactNode;
   title: string;
-  themeMode: string;
+  subtitle?: string;
+  extra?: React.ReactNode;
+  themeMode?: string;
 }
 
-export const FilterSectionHeader: React.FC<FilterSectionHeaderProps> = ({ icon, title, themeMode }) => {
+export const FilterSectionHeader: React.FC<FilterSectionHeaderProps> = ({ icon, title, subtitle, extra }) => {
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', marginBottom: '14px' }}>
-      <span
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          width: '26px',
-          height: '26px',
-          borderRadius: '6px',
-          background: 'rgba(212, 168, 75, 0.08)',
-          color: '#D4A84B',
-        }}
-      >
-        {icon}
-      </span>
-      <span style={{ fontWeight: 600, fontSize: '14px', color: themeMode === 'dark' ? '#fff' : '#1f1f1f' }}>
-        {title}
-      </span>
+    <div className="mb-3 flex items-center justify-between gap-2">
+      <div className="flex min-w-0 items-center gap-2">
+        <span className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[var(--mos-accent-soft)] text-[var(--mos-accent)]">
+          {icon}
+        </span>
+        <div className="min-w-0">
+          <div className="truncate text-[13.5px] font-semibold text-slate-900 dark:text-slate-100">{title}</div>
+          {subtitle && <div className="truncate text-[11px] text-slate-500 dark:text-slate-400">{subtitle}</div>}
+        </div>
+      </div>
+      {extra && <div className="shrink-0">{extra}</div>}
     </div>
   );
 };

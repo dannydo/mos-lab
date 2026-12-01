@@ -3,7 +3,11 @@
 import React from 'react';
 import { Badge, Button, Tooltip } from 'antd';
 import { Crosshair, Eraser, Filter, Save } from 'lucide-react';
-import type { CustomerServiceFilterCategory, CustomerServiceFilterOption } from '@mos-lab/shared';
+import type {
+  CustomerComboPackageOption,
+  CustomerServiceFilterCategory,
+  CustomerServiceFilterOption,
+} from '@mos-lab/shared';
 import { AppIcon } from '~/components/ui';
 import ActiveFilterTags from '../filters/ActiveFilterTags';
 import SavedFilterDropdown from '../filters/SavedFilterDropdown';
@@ -25,6 +29,7 @@ export interface CustomerFilterToolbarProps {
   staffList: SafeAny[];
   serviceFilterOptions: CustomerServiceFilterOption[];
   serviceFilterCategories: CustomerServiceFilterCategory[];
+  comboPackageOptions?: CustomerComboPackageOption[];
   campaignList: SafeAny[];
 }
 
@@ -44,6 +49,7 @@ export const CustomerFilterToolbar: React.FC<CustomerFilterToolbarProps> = ({
   staffList,
   serviceFilterOptions,
   serviceFilterCategories,
+  comboPackageOptions,
   campaignList,
 }) => {
   return (
@@ -112,6 +118,7 @@ export const CustomerFilterToolbar: React.FC<CustomerFilterToolbarProps> = ({
         staffList={staffList}
         serviceFilterOptions={serviceFilterOptions}
         serviceFilterCategories={serviceFilterCategories}
+        comboPackageOptions={comboPackageOptions}
         campaignList={campaignList}
       />
     </div>

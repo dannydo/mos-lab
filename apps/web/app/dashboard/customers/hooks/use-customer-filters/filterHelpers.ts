@@ -26,6 +26,19 @@ export const toServiceCategories = (value: unknown): string[] => {
   );
 };
 
+/** Normalizes mixed array/CSV combo package keys into trimmed lowercase strings. */
+export const toComboPackageKeys = (value: unknown): string[] => {
+  const rawValues = Array.isArray(value) ? value : typeof value === 'string' ? value.split(',') : [];
+  return Array.from(
+    new Set(
+      rawValues
+        .map(String)
+        .map((item) => item.trim().toLowerCase())
+        .filter(Boolean)
+    )
+  );
+};
+
 /** Resolves default assigned staff scope based on user role. */
 export const getDefaultAssignedStaffId = (role?: string | null): string => (role === 'telesales' ? 'me' : 'all');
 
@@ -53,6 +66,12 @@ export const buildCurrentFilterCriteria = (input: CustomerFilterCriteria): Custo
   serviceCategories: input.serviceCategories,
   serviceVisitCountMin: input.serviceVisitCountMin,
   serviceVisitCountMax: input.serviceVisitCountMax,
+  comboCategories: input.comboCategories,
+  comboPackageKeys: input.comboPackageKeys,
+  comboStatus: input.comboStatus,
+  comboRemainingMin: input.comboRemainingMin,
+  comboRemainingMax: input.comboRemainingMax,
+  comboExpiringDaysMax: input.comboExpiringDaysMax,
   promoUsed: input.promoUsed,
   promoCountMin: input.promoCountMin,
   promoCountMax: input.promoCountMax,
@@ -90,6 +109,12 @@ export const buildSavedFilterCriteria = (
   serviceCategories: input.serviceCategories,
   serviceVisitCountMin: input.serviceVisitCountMin,
   serviceVisitCountMax: input.serviceVisitCountMax,
+  comboCategories: input.comboCategories,
+  comboPackageKeys: input.comboPackageKeys,
+  comboStatus: input.comboStatus,
+  comboRemainingMin: input.comboRemainingMin,
+  comboRemainingMax: input.comboRemainingMax,
+  comboExpiringDaysMax: input.comboExpiringDaysMax,
   promoUsed: input.promoUsed,
   promoCountMin: input.promoCountMin,
   promoCountMax: input.promoCountMax,
@@ -157,45 +182,67 @@ export const buildCustomerFilterSummary = (
     parts.push(`Dịch vụ: ${input.serviceIds.length + input.serviceCategories.length} lựa chọn`);
   }
 
+  if (input.comboCategories.length > 0 || input.comboPackageKeys.length > 0 || input.comboStatus !== 'ALL_OWNED') {
+    parts.push(
+      `Combo: ${input.comboCategories.length + input.comboPackageKeys.length || 'Tất cả'} (${input.comboStatus})`
+    );
+  }
+
   return parts.join(' | ');
 };
 
 /** Maps raw filter state into the structured API query parameter object. */
-export const buildCustomerFilterParams = (input: CustomerFilterParamsInput): CustomerFilterParams => ({
-  activeTab: input.activeTab,
-  searchQuery: input.debouncedSearchQuery,
-  showTrash: input.showTrash,
-  sortField: input.sortField,
-  daysSinceLastVisitMin: input.daysSinceLastVisitMin,
-  daysSinceLastVisitMax: input.daysSinceLastVisitMax,
-  totalSpentMin: input.totalSpentMin,
-  totalSpentMax: input.totalSpentMax,
-  totalVisitsMin: input.totalVisitsMin,
-  totalVisitsMax: input.totalVisitsMax,
-  serviceIds: input.serviceIds.length > 0 ? input.serviceIds.join(',') : undefined,
-  serviceCategories: input.serviceCategories.length > 0 ? input.serviceCategories.join(',') : undefined,
-  serviceVisitCountMin: input.serviceVisitCountMin,
-  serviceVisitCountMax: input.serviceVisitCountMax,
-  promoUsed: input.promoUsed,
-  promoCountMin: input.promoCountMin,
-  promoCountMax: input.promoCountMax,
-  referralUsed: input.referralUsed,
-  referralCountMin: input.referralCountMin,
-  referralCountMax: input.referralCountMax,
-  assignedStaffId: input.assignedStaffId,
-  assignedDaysMin: input.assignedDaysMin,
-  assignedDaysMax: input.assignedDaysMax,
-  retainedOnly: input.retainedOnly ? 'true' : undefined,
-  allocationBatchId: input.activeTab === 'ALLOCATION' ? input.selectedBatchId : undefined,
-  ids: input.filterCustomerIds,
-  dobMonth: input.dobMonth,
-  birthdayPreset: input.birthdayPreset,
-  ageMin: input.ageMin,
-  ageMax: input.ageMax,
-  callStatuses: input.callStatuses.length > 0 ? input.callStatuses.join(',') : undefined,
-  lastCallDaysMin: input.lastCallDaysMin,
-  lastCallDaysMax: input.lastCallDaysMax,
-  isForeign: input.isForeignFilter !== 'all' ? input.isForeignFilter : undefined,
-  campaignId: input.campaignId ? input.campaignId.toString() : undefined,
-  campaignFilterMode: input.campaignId && input.campaignFilterMode !== 'ALL' ? input.campaignFilterMode : undefined,
-});
+export const buildCustomerFilterParams = (input: CustomerFilterParamsInput): CustomerFilterParams => {
+  const hasComboCriteria =
+    input.comboCategories.length > 0 ||
+    input.comboPackageKeys.length > 0 ||
+    input.comboRemainingMin !== undefined ||
+    input.comboRemainingMax !== undefined ||
+    input.comboExpiringDaysMax !== undefined ||
+    input.comboStatus !== 'ALL_OWNED';
+
+  return {
+    activeTab: input.activeTab,
+    searchQuery: input.debouncedSearchQuery,
+    showTrash: input.showTrash,
+    sortField: input.sortField,
+    daysSinceLastVisitMin: input.daysSinceLastVisitMin,
+    daysSinceLastVisitMax: input.daysSinceLastVisitMax,
+    totalSpentMin: input.totalSpentMin,
+    totalSpentMax: input.totalSpentMax,
+    totalVisitsMin: input.totalVisitsMin,
+    totalVisitsMax: input.totalVisitsMax,
+    serviceIds: input.serviceIds.length > 0 ? input.serviceIds.join(',') : undefined,
+    serviceCategories: input.serviceCategories.length > 0 ? input.serviceCategories.join(',') : undefined,
+    serviceVisitCountMin: input.serviceVisitCountMin,
+    serviceVisitCountMax: input.serviceVisitCountMax,
+    comboCategories: input.comboCategories.length > 0 ? input.comboCategories.join(',') : undefined,
+    comboPackageKeys: input.comboPackageKeys.length > 0 ? input.comboPackageKeys.join(',') : undefined,
+    comboStatus: hasComboCriteria ? input.comboStatus : undefined,
+    comboRemainingMin: input.comboRemainingMin,
+    comboRemainingMax: input.comboRemainingMax,
+    comboExpiringDaysMax: input.comboExpiringDaysMax,
+    promoUsed: input.promoUsed,
+    promoCountMin: input.promoCountMin,
+    promoCountMax: input.promoCountMax,
+    referralUsed: input.referralUsed,
+    referralCountMin: input.referralCountMin,
+    referralCountMax: input.referralCountMax,
+    assignedStaffId: input.assignedStaffId,
+    assignedDaysMin: input.assignedDaysMin,
+    assignedDaysMax: input.assignedDaysMax,
+    retainedOnly: input.retainedOnly ? 'true' : undefined,
+    allocationBatchId: input.activeTab === 'ALLOCATION' ? input.selectedBatchId : undefined,
+    ids: input.filterCustomerIds,
+    dobMonth: input.dobMonth,
+    birthdayPreset: input.birthdayPreset,
+    ageMin: input.ageMin,
+    ageMax: input.ageMax,
+    callStatuses: input.callStatuses.length > 0 ? input.callStatuses.join(',') : undefined,
+    lastCallDaysMin: input.lastCallDaysMin,
+    lastCallDaysMax: input.lastCallDaysMax,
+    isForeign: input.isForeignFilter !== 'all' ? input.isForeignFilter : undefined,
+    campaignId: input.campaignId ? input.campaignId.toString() : undefined,
+    campaignFilterMode: input.campaignId && input.campaignFilterMode !== 'ALL' ? input.campaignFilterMode : undefined,
+  };
+};

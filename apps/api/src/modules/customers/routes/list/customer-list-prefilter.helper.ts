@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
 import { resolveOrderCountsFilter, subtractExcludedUserIds } from '../helpers.js';
 import { CustomerListQuery, EmptyCustomerListResponse, emptyCustomerListResponse } from './customer-list.types.js';
 
@@ -218,6 +219,16 @@ export async function resolveCustomerListScope({
     if (allowedUserIds !== null && allowedUserIds.length === 0) {
       return empty();
     }
+  }
+
+  const comboFilterRes = await resolveComboBalanceFilter(fastify, query, allowedUserIds, excludedUserIds);
+  if (comboFilterRes.isEmpty) {
+    return empty();
+  }
+  allowedUserIds = subtractExcludedUserIds(comboFilterRes.allowedUserIds, comboFilterRes.excludedUserIds);
+  excludedUserIds = comboFilterRes.excludedUserIds;
+  if (allowedUserIds !== null && allowedUserIds.length === 0) {
+    return empty();
   }
 
   if (bucket === 'NEW_LOCA') {

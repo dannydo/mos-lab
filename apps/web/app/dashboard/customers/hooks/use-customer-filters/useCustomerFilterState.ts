@@ -1,15 +1,17 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import type { Staff } from '@mos-lab/shared';
+import type { CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
 import { useDebounce } from '../../../../../hooks/useDebounce';
 import {
   buildCurrentFilterCriteria,
   buildCustomerFilterParams,
   buildCustomerFilterSummary,
   getDefaultAssignedStaffId,
+  toComboPackageKeys,
   toServiceCategories,
   toServiceIds,
 } from './filterHelpers';
+import { useDebouncedNumericFilters } from './useDebouncedNumericFilters';
 import type {
   CustomerBirthdayPreset,
   CustomerCampaignFilterMode,
@@ -51,6 +53,14 @@ export const useCustomerFilterState = (
   const [serviceCategories, setServiceCategories] = useState<string[]>([]);
   const [serviceVisitCountMin, setServiceVisitCountMin] = useState<number | undefined>(undefined);
   const [serviceVisitCountMax, setServiceVisitCountMax] = useState<number | undefined>(undefined);
+
+  // Combo ownership & balance filters state
+  const [comboCategories, setComboCategories] = useState<string[]>([]);
+  const [comboPackageKeys, setComboPackageKeys] = useState<string[]>([]);
+  const [comboStatus, setComboStatus] = useState<CustomerComboFilterStatus>('ALL_OWNED');
+  const [comboRemainingMin, setComboRemainingMin] = useState<number | undefined>(undefined);
+  const [comboRemainingMax, setComboRemainingMax] = useState<number | undefined>(undefined);
+  const [comboExpiringDaysMax, setComboExpiringDaysMax] = useState<number | undefined>(undefined);
 
   const [promoUsed, setPromoUsed] = useState<CustomerFilterTriState>('all');
   const [promoCountMin, setPromoCountMin] = useState<number | undefined>(undefined);
@@ -139,6 +149,19 @@ export const useCustomerFilterState = (
     setServiceCategories(toServiceCategories(criteria.serviceCategories));
     setServiceVisitCountMin(criteria.serviceVisitCountMin);
     setServiceVisitCountMax(criteria.serviceVisitCountMax);
+    setComboCategories(toServiceCategories(criteria.comboCategories));
+    setComboPackageKeys(toComboPackageKeys(criteria.comboPackageKeys));
+    setComboStatus(
+      criteria.comboStatus === 'LIVE' ||
+        criteria.comboStatus === 'EXPIRED' ||
+        criteria.comboStatus === 'NOT_OWNED' ||
+        criteria.comboStatus === 'ALL_OWNED'
+        ? criteria.comboStatus
+        : 'ALL_OWNED'
+    );
+    setComboRemainingMin(criteria.comboRemainingMin);
+    setComboRemainingMax(criteria.comboRemainingMax);
+    setComboExpiringDaysMax(criteria.comboExpiringDaysMax);
     setPromoUsed(criteria.promoUsed || 'all');
     setPromoCountMin(criteria.promoCountMin);
     setPromoCountMax(criteria.promoCountMax);
@@ -157,7 +180,10 @@ export const useCustomerFilterState = (
       Array.isArray(criteria.callStatuses)
         ? criteria.callStatuses
         : typeof criteria.callStatuses === 'string' && criteria.callStatuses.trim() !== ''
-          ? criteria.callStatuses.split(',').map((s: string) => s.trim()).filter(Boolean)
+          ? criteria.callStatuses
+              .split(',')
+              .map((s: string) => s.trim())
+              .filter(Boolean)
           : []
     );
     setLastCallDaysMin(criteria.lastCallDaysMin);
@@ -188,6 +214,12 @@ export const useCustomerFilterState = (
         serviceCategories,
         serviceVisitCountMin,
         serviceVisitCountMax,
+        comboCategories,
+        comboPackageKeys,
+        comboStatus,
+        comboRemainingMin,
+        comboRemainingMax,
+        comboExpiringDaysMax,
         promoUsed,
         promoCountMin,
         promoCountMax,
@@ -222,6 +254,12 @@ export const useCustomerFilterState = (
       serviceCategories,
       serviceVisitCountMin,
       serviceVisitCountMax,
+      comboCategories,
+      comboPackageKeys,
+      comboStatus,
+      comboRemainingMin,
+      comboRemainingMax,
+      comboExpiringDaysMax,
       promoUsed,
       promoCountMin,
       promoCountMax,
@@ -259,6 +297,9 @@ export const useCustomerFilterState = (
           totalSpentMax,
           serviceIds,
           serviceCategories,
+          comboCategories,
+          comboPackageKeys,
+          comboStatus,
           retainedOnly,
         },
         sourceType,
@@ -275,6 +316,9 @@ export const useCustomerFilterState = (
       totalSpentMax,
       serviceIds,
       serviceCategories,
+      comboCategories,
+      comboPackageKeys,
+      comboStatus,
       retainedOnly,
     ]
   );
@@ -299,6 +343,12 @@ export const useCustomerFilterState = (
     setServiceCategories([]);
     setServiceVisitCountMin(undefined);
     setServiceVisitCountMax(undefined);
+    setComboCategories([]);
+    setComboPackageKeys([]);
+    setComboStatus('ALL_OWNED');
+    setComboRemainingMin(undefined);
+    setComboRemainingMax(undefined);
+    setComboExpiringDaysMax(undefined);
     setPromoUsed('all');
     setPromoCountMin(undefined);
     setPromoCountMax(undefined);
@@ -327,6 +377,29 @@ export const useCustomerFilterState = (
     optionsRef.current?.onInfo?.('Đã xóa tất cả bộ lọc');
   }, [currentUser, onFiltersReset, optionsRef]);
 
+  const debouncedNumeric = useDebouncedNumericFilters({
+    daysSinceLastVisitMin,
+    daysSinceLastVisitMax,
+    totalSpentMin,
+    totalSpentMax,
+    totalVisitsMin,
+    totalVisitsMax,
+    serviceVisitCountMin,
+    serviceVisitCountMax,
+    comboRemainingMin,
+    comboRemainingMax,
+    promoCountMin,
+    promoCountMax,
+    referralCountMin,
+    referralCountMax,
+    assignedDaysMin,
+    assignedDaysMax,
+    ageMin,
+    ageMax,
+    lastCallDaysMin,
+    lastCallDaysMax,
+  });
+
   // Compute structured filters object for easy mapping to API params
   const filterParams = useMemo(
     () =>
@@ -335,35 +408,41 @@ export const useCustomerFilterState = (
         debouncedSearchQuery,
         showTrash,
         sortField,
-        daysSinceLastVisitMin,
-        daysSinceLastVisitMax,
-        totalSpentMin,
-        totalSpentMax,
-        totalVisitsMin,
-        totalVisitsMax,
+        daysSinceLastVisitMin: debouncedNumeric.daysSinceLastVisitMin,
+        daysSinceLastVisitMax: debouncedNumeric.daysSinceLastVisitMax,
+        totalSpentMin: debouncedNumeric.totalSpentMin,
+        totalSpentMax: debouncedNumeric.totalSpentMax,
+        totalVisitsMin: debouncedNumeric.totalVisitsMin,
+        totalVisitsMax: debouncedNumeric.totalVisitsMax,
         serviceIds,
         serviceCategories,
-        serviceVisitCountMin,
-        serviceVisitCountMax,
+        serviceVisitCountMin: debouncedNumeric.serviceVisitCountMin,
+        serviceVisitCountMax: debouncedNumeric.serviceVisitCountMax,
+        comboCategories,
+        comboPackageKeys,
+        comboStatus,
+        comboRemainingMin: debouncedNumeric.comboRemainingMin,
+        comboRemainingMax: debouncedNumeric.comboRemainingMax,
+        comboExpiringDaysMax,
         promoUsed,
-        promoCountMin,
-        promoCountMax,
+        promoCountMin: debouncedNumeric.promoCountMin,
+        promoCountMax: debouncedNumeric.promoCountMax,
         referralUsed,
-        referralCountMin,
-        referralCountMax,
+        referralCountMin: debouncedNumeric.referralCountMin,
+        referralCountMax: debouncedNumeric.referralCountMax,
         assignedStaffId,
-        assignedDaysMin,
-        assignedDaysMax,
+        assignedDaysMin: debouncedNumeric.assignedDaysMin,
+        assignedDaysMax: debouncedNumeric.assignedDaysMax,
         retainedOnly,
         selectedBatchId,
         filterCustomerIds,
         dobMonth,
         birthdayPreset,
-        ageMin,
-        ageMax,
+        ageMin: debouncedNumeric.ageMin,
+        ageMax: debouncedNumeric.ageMax,
         callStatuses,
-        lastCallDaysMin,
-        lastCallDaysMax,
+        lastCallDaysMin: debouncedNumeric.lastCallDaysMin,
+        lastCallDaysMax: debouncedNumeric.lastCallDaysMax,
         isForeignFilter,
         campaignId,
         campaignFilterMode,
@@ -373,35 +452,22 @@ export const useCustomerFilterState = (
       debouncedSearchQuery,
       showTrash,
       sortField,
-      daysSinceLastVisitMin,
-      daysSinceLastVisitMax,
-      totalSpentMin,
-      totalSpentMax,
-      totalVisitsMin,
-      totalVisitsMax,
+      debouncedNumeric,
       serviceIds,
       serviceCategories,
-      serviceVisitCountMin,
-      serviceVisitCountMax,
+      comboCategories,
+      comboPackageKeys,
+      comboStatus,
+      comboExpiringDaysMax,
       promoUsed,
-      promoCountMin,
-      promoCountMax,
       referralUsed,
-      referralCountMin,
-      referralCountMax,
       assignedStaffId,
-      assignedDaysMin,
-      assignedDaysMax,
       retainedOnly,
       selectedBatchId,
       filterCustomerIds,
       dobMonth,
       birthdayPreset,
-      ageMin,
-      ageMax,
       callStatuses,
-      lastCallDaysMin,
-      lastCallDaysMax,
       isForeignFilter,
       campaignId,
       campaignFilterMode,
@@ -440,6 +506,18 @@ export const useCustomerFilterState = (
     setServiceVisitCountMin,
     serviceVisitCountMax,
     setServiceVisitCountMax,
+    comboCategories,
+    setComboCategories,
+    comboPackageKeys,
+    setComboPackageKeys,
+    comboStatus,
+    setComboStatus,
+    comboRemainingMin,
+    setComboRemainingMin,
+    comboRemainingMax,
+    setComboRemainingMax,
+    comboExpiringDaysMax,
+    setComboExpiringDaysMax,
     promoUsed,
     setPromoUsed,
     promoCountMin,

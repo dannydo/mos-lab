@@ -124,6 +124,7 @@ export const getFixedFinalPriceServiceOptions = (
   services
     .filter(
       (service) =>
+        !service.isDisabled &&
         service.serviceType === 'Normal' &&
         ['Lashes', 'LashesTop', 'LashesUnder'].includes(service.serviceGroup || '') &&
         Number(service.singlePrice || 0) > 0

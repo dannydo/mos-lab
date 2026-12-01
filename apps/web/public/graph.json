@@ -10266,7 +10266,7 @@
         "path": "/api/customers/nyc-stats",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 145
+        "line": 142
       }
     },
     {
@@ -10602,7 +10602,7 @@
         "path": "/api/customers/random-ids",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 18
+        "line": 19
       }
     },
     {
@@ -25837,6 +25837,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:CustomerComboFilterStatus",
+      "type": "SharedType",
+      "label": "CustomerComboFilterStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerComboFilterStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:ListCustomersParams",
       "type": "SharedType",
       "label": "ListCustomersParams",
@@ -25869,6 +25881,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "CustomerServiceFilterCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerComboPackageOption",
+      "type": "SharedType",
+      "label": "CustomerComboPackageOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerComboPackageOption",
         "package": "@mos-lab/shared"
       }
     },
@@ -51951,8 +51975,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list-filters.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5336,
-        "lineCount": 150,
+        "sizeBytes": 6643,
+        "lineCount": 177,
         "ext": ".ts"
       }
     },
@@ -52081,8 +52105,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-loca-stats.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10629,
-        "lineCount": 237,
+        "sizeBytes": 10856,
+        "lineCount": 241,
         "ext": ".ts"
       }
     },
@@ -52094,8 +52118,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-nyc-stats.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8449,
-        "lineCount": 230,
+        "sizeBytes": 8445,
+        "lineCount": 227,
         "ext": ".ts"
       }
     },
@@ -52107,8 +52131,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-default-view.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4979,
-        "lineCount": 150,
+        "sizeBytes": 5103,
+        "lineCount": 152,
         "ext": ".ts"
       }
     },
@@ -52126,6 +52150,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-helpers.test.ts",
+      "type": "File",
+      "label": "customer-stats-helpers.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-helpers.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3228,
+        "lineCount": 80,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-helpers.ts",
       "type": "File",
       "label": "customer-stats-helpers.ts",
@@ -52133,8 +52170,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3564,
-        "lineCount": 104,
+        "sizeBytes": 4969,
+        "lineCount": 151,
         "ext": ".ts"
       }
     },
@@ -52159,8 +52196,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-scope.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10720,
-        "lineCount": 311,
+        "sizeBytes": 11089,
+        "lineCount": 319,
         "ext": ".ts"
       }
     },
@@ -52172,8 +52209,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3713,
-        "lineCount": 138,
+        "sizeBytes": 3884,
+        "lineCount": 144,
         "ext": ".ts"
       }
     },
@@ -52484,8 +52521,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-prefilter.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14545,
-        "lineCount": 425,
+        "sizeBytes": 15049,
+        "lineCount": 436,
         "ext": ".ts"
       }
     },
@@ -52510,8 +52547,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1838,
-        "lineCount": 74,
+        "sizeBytes": 2009,
+        "lineCount": 80,
         "ext": ".ts"
       }
     },
@@ -52523,8 +52560,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21180,
-        "lineCount": 496,
+        "sizeBytes": 21962,
+        "lineCount": 511,
         "ext": ".ts"
       }
     },
@@ -52750,6 +52787,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/services/customer-combo-filter.service.test.ts",
+      "type": "File",
+      "label": "customer-combo-filter.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-combo-filter.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3486,
+        "lineCount": 96,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
+      "type": "File",
+      "label": "customer-combo-filter.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7673,
+        "lineCount": 208,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/services/customer-creation.service.test.ts",
       "type": "File",
       "label": "customer-creation.service.test.ts",
@@ -52783,8 +52846,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-service-filter-catalog.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4502,
-        "lineCount": 145,
+        "sizeBytes": 7739,
+        "lineCount": 233,
         "ext": ".ts"
       }
     },
@@ -52796,8 +52859,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-service-filter-catalog.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9003,
-        "lineCount": 242,
+        "sizeBytes": 16685,
+        "lineCount": 460,
         "ext": ".ts"
       }
     },
@@ -54915,8 +54978,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-route.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3688,
-        "lineCount": 115,
+        "sizeBytes": 3680,
+        "lineCount": 113,
         "ext": ".ts"
       }
     },
@@ -54928,8 +54991,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6090,
-        "lineCount": 178,
+        "sizeBytes": 6098,
+        "lineCount": 180,
         "ext": ".ts"
       }
     },
@@ -67018,8 +67081,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerFilters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5884,
-        "lineCount": 228,
+        "sizeBytes": 6652,
+        "lineCount": 257,
         "ext": ".tsx"
       }
     },
@@ -67109,8 +67172,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/__tests__/ActiveFilterTags.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2904,
-        "lineCount": 95,
+        "sizeBytes": 5084,
+        "lineCount": 148,
         "ext": ".tsx"
       }
     },
@@ -67310,15 +67373,15 @@
       }
     },
     {
-      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerCallAndCampaignSections.tsx",
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerComboAndServiceSection.tsx",
       "type": "File",
-      "label": "CustomerCallAndCampaignSections.tsx",
+      "label": "CustomerComboAndServiceSection.tsx",
       "category": "Source File",
-      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerCallAndCampaignSections.tsx",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerComboAndServiceSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5893,
-        "lineCount": 170,
+        "sizeBytes": 16554,
+        "lineCount": 421,
         "ext": ".tsx"
       }
     },
@@ -67330,8 +67393,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerFilterDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9494,
-        "lineCount": 229,
+        "sizeBytes": 20629,
+        "lineCount": 461,
         "ext": ".tsx"
       }
     },
@@ -67343,34 +67406,73 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerFilterToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4425,
-        "lineCount": 120,
+        "sizeBytes": 4587,
+        "lineCount": 127,
         "ext": ".tsx"
       }
     },
     {
-      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerPersonalAndLifecycleSections.tsx",
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerLifecycleAndSpendSection.tsx",
       "type": "File",
-      "label": "CustomerPersonalAndLifecycleSections.tsx",
+      "label": "CustomerLifecycleAndSpendSection.tsx",
       "category": "Source File",
-      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerPersonalAndLifecycleSections.tsx",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerLifecycleAndSpendSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11970,
-        "lineCount": 358,
+        "sizeBytes": 7388,
+        "lineCount": 201,
         "ext": ".tsx"
       }
     },
     {
-      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerServiceAndAllocationSections.tsx",
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerPersonalAndPromoSection.tsx",
       "type": "File",
-      "label": "CustomerServiceAndAllocationSections.tsx",
+      "label": "CustomerPersonalAndPromoSection.tsx",
       "category": "Source File",
-      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerServiceAndAllocationSections.tsx",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerPersonalAndPromoSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11080,
-        "lineCount": 310,
+        "sizeBytes": 9777,
+        "lineCount": 285,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx",
+      "type": "File",
+      "label": "CustomerTelesalesAndCampaignSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9558,
+        "lineCount": 255,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/FilterCollapsibleSection.tsx",
+      "type": "File",
+      "label": "FilterCollapsibleSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/FilterCollapsibleSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3674,
+        "lineCount": 97,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/customer-filters/FilterQuickChips.tsx",
+      "type": "File",
+      "label": "FilterQuickChips.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-filters/FilterQuickChips.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2075,
+        "lineCount": 61,
         "ext": ".tsx"
       }
     },
@@ -67382,8 +67484,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3883,
-        "lineCount": 101,
+        "sizeBytes": 6392,
+        "lineCount": 173,
         "ext": ".ts"
       }
     },
@@ -67395,8 +67497,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9719,
-        "lineCount": 280,
+        "sizeBytes": 11894,
+        "lineCount": 341,
         "ext": ".ts"
       }
     },
@@ -67408,8 +67510,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3839,
-        "lineCount": 87,
+        "sizeBytes": 4576,
+        "lineCount": 107,
         "ext": ".ts"
       }
     },
@@ -67486,8 +67588,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/filters/ActiveFilterTags.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10469,
-        "lineCount": 310,
+        "sizeBytes": 13490,
+        "lineCount": 387,
         "ext": ".tsx"
       }
     },
@@ -67551,8 +67653,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7842,
-        "lineCount": 202,
+        "sizeBytes": 9828,
+        "lineCount": 247,
         "ext": ".ts"
       }
     },
@@ -67564,8 +67666,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9652,
-        "lineCount": 229,
+        "sizeBytes": 11193,
+        "lineCount": 262,
         "ext": ".ts"
       }
     },
@@ -67590,8 +67692,21 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useCustomerFilterState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15838,
-        "lineCount": 493,
+        "sizeBytes": 19057,
+        "lineCount": 568,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/hooks/use-customer-filters/useDebouncedNumericFilters.ts",
+      "type": "File",
+      "label": "useDebouncedNumericFilters.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useDebouncedNumericFilters.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1785,
+        "lineCount": 57,
         "ext": ".ts"
       }
     },
@@ -67603,8 +67718,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useSavedCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7943,
-        "lineCount": 270,
+        "sizeBytes": 8351,
+        "lineCount": 288,
         "ext": ".ts"
       }
     },
@@ -67642,8 +67757,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20488,
-        "lineCount": 509,
+        "sizeBytes": 22926,
+        "lineCount": 569,
         "ext": ".ts"
       }
     },
@@ -67655,8 +67770,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6018,
-        "lineCount": 141,
+        "sizeBytes": 6678,
+        "lineCount": 153,
         "ext": ".ts"
       }
     },
@@ -67668,8 +67783,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerList.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14313,
-        "lineCount": 381,
+        "sizeBytes": 14991,
+        "lineCount": 390,
         "ext": ".ts"
       }
     },
@@ -67681,8 +67796,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerServiceFilterOptions.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1434,
-        "lineCount": 40,
+        "sizeBytes": 1740,
+        "lineCount": 52,
         "ext": ".ts"
       }
     },
@@ -67694,8 +67809,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useRandomSelector.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5168,
-        "lineCount": 110,
+        "sizeBytes": 5540,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -67707,8 +67822,8 @@
       "filePath": "apps/web/app/dashboard/customers/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24046,
-        "lineCount": 648,
+        "sizeBytes": 19847,
+        "lineCount": 572,
         "ext": ".tsx"
       }
     },
@@ -80564,8 +80679,8 @@
       "filePath": "apps/web/lib/campaign-fixed-price.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5686,
-        "lineCount": 155,
+        "sizeBytes": 5717,
+        "lineCount": 156,
         "ext": ".ts"
       }
     },
@@ -82072,8 +82187,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10017,
-        "lineCount": 386,
+        "sizeBytes": 11366,
+        "lineCount": 419,
         "ext": ".ts"
       }
     },
@@ -96667,6 +96782,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:CustomerComboFilterStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerComboFilterStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:ListCustomersParams:ws:packages/shared",
       "source": "type:@mos-lab/shared:ListCustomersParams",
       "target": "ws:packages/shared",
@@ -96683,6 +96805,13 @@
     {
       "id": "edge:type:@mos-lab/shared:CustomerServiceFilterCategory:ws:packages/shared",
       "source": "type:@mos-lab/shared:CustomerServiceFilterCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerComboPackageOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerComboPackageOption",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -117275,6 +117404,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-combo-filter.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/services/customer-creation.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/customer-creation.service.ts",
       "target": "ws:packages/shared",
@@ -122602,8 +122738,8 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
-      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/CustomerCallAndCampaignSections.tsx:ws:packages/shared",
-      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerCallAndCampaignSections.tsx",
+      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/CustomerComboAndServiceSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerComboAndServiceSection.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -122616,8 +122752,22 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
-      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/CustomerServiceAndAllocationSections.tsx:ws:packages/shared",
-      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerServiceAndAllocationSections.tsx",
+      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/constants.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/constants.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-filters/filterHelpers.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/customer-filters/filterHelpers.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -142259,31 +142409,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6471,
-    "totalEdges": 8426,
+    "totalNodes": 6480,
+    "totalEdges": 8431,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
       "FastifyRoute": 832,
       "Component": 88,
-      "SharedType": 1716,
+      "SharedType": 1718,
       "DesignToken": 12,
       "UIComponent": 845,
-      "File": 2789
+      "File": 2796
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1914,
+      "EXPORTS": 1916,
       "HANDLES_ROUTE": 832,
       "RENDERS": 933,
       "USES_TOKEN": 847,
-      "IMPORTS": 1722,
+      "IMPORTS": 1725,
       "QUERIES_MODEL": 641,
       "API_CALL": 1537
     },
     "fastifyRouteCount": 832,
     "prismaModelCount": 186,
     "nextPageCount": 88,
-    "sharedTypeCount": 1716
+    "sharedTypeCount": 1718
   },
   "routes": [
     {
