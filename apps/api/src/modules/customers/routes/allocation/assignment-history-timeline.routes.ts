@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { canManageCustomerAllocation, SafeAny } from '@mos-lab/shared';
-import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
+import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 import { createRouteHelpers } from '../helpers.js';
 
 export function registerCustomerAssignmentHistoryRoutes(fastify: FastifyInstance) {
@@ -334,15 +334,11 @@ export function registerCustomerAssignmentHistoryRoutes(fastify: FastifyInstance
       }
 
       await fastify.prisma.crm.$transaction(async (tx) => {
-        for (const record of assignmentsToRevert) {
-          const existing = await tx.crmCustomerAssignment.findUnique({
-            where: { legacyUserId: record.legacyUserId },
-          });
-
-          await AllocationLedgerService.setOwner(tx, {
+        await AllocationLedgerService.setOwnerMany(
+          tx,
+          assignmentsToRevert.map((record) => ({
             customerId: record.legacyUserId,
             eventType: 'UNDO_REVERSED',
-            previousStaffId: existing?.staffId ?? null,
             nextStaffId: record.prevStaffId,
             actorStaffId: adminUser.id,
             reason: cleanReason,
@@ -351,10 +347,10 @@ export function registerCustomerAssignmentHistoryRoutes(fastify: FastifyInstance
             batchId,
             correlationId: String(record.id),
             deleteWhenPool: true,
-          });
-        }
+          }))
+        );
         // Undo is an appended reversal event; historic rows must not be rewritten.
-      });
+      }, ALLOCATION_BULK_TX_OPTIONS);
 
       return {
         success: true,

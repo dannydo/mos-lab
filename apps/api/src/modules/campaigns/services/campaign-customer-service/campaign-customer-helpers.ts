@@ -112,8 +112,9 @@ export async function returnAssignedCustomersToPool(
     occurredAt: Date;
   }
 ): Promise<void> {
-  for (const assignment of assignments) {
-    await AllocationLedgerService.setOwner(tx, {
+  await AllocationLedgerService.setOwnerMany(
+    tx,
+    assignments.map((assignment) => ({
       customerId: assignment.legacyUserId,
       eventType: 'CAMPAIGN_RETURNED_TO_POOL',
       previousStaffId: assignment.staffId,
@@ -126,6 +127,6 @@ export async function returnAssignedCustomersToPool(
       correlationId: opts.correlationId,
       deleteWhenPool: true,
       occurredAt: opts.occurredAt,
-    });
-  }
+    }))
+  );
 }

@@ -6,7 +6,12 @@ import {
   RecallAllocationBatchDto,
 } from '@mos-lab/shared';
 import { Prisma } from '../../../generated/crm-client/index.js';
-import { AllocationLedgerService } from '../allocation-ledger.service.js';
+import {
+  ALLOCATION_BULK_TX_OPTIONS,
+  AllocationLedgerService,
+  BULK_CHUNK_SIZE,
+  chunkArray,
+} from '../allocation-ledger.service.js';
 import { mapAllocationBatchToDto } from './allocation-helpers.js';
 
 /**
@@ -46,9 +51,10 @@ export async function checkAndExpireBatches(fastify: FastifyInstance): Promise<v
         data: { status: 'EXPIRED' },
       });
 
-      // Record history log
-      for (const item of batch.items) {
-        await AllocationLedgerService.append(tx, {
+      // Record history log in bulk
+      await AllocationLedgerService.appendMany(
+        tx,
+        batch.items.map((item) => ({
           customerId: item.customerId,
           eventType: 'EXPIRED',
           actorStaffId: batch.assignerId,
@@ -57,19 +63,20 @@ export async function checkAndExpireBatches(fastify: FastifyInstance): Promise<v
           actionContext: 'ALLOCATION_BATCH_EXPIRY',
           batchId: batch.batchCode,
           occurredAt: now,
-        });
-        await tx.crmAssignmentHistory.create({
-          data: {
-            batchId: batch.batchCode,
-            legacyUserId: item.customerId,
-            newStaffId: null,
-            assignedBy: batch.assignerId,
-            actionType: 'EXPIRE',
-            reason: 'Tự động hết hạn 24h chờ xác nhận (Auto Expired 24h)',
-          },
-        });
+        }))
+      );
+      const historyRows = batch.items.map((item) => ({
+        batchId: batch.batchCode,
+        legacyUserId: item.customerId,
+        newStaffId: null,
+        assignedBy: batch.assignerId,
+        actionType: 'EXPIRE',
+        reason: 'Tự động hết hạn 24h chờ xác nhận (Auto Expired 24h)',
+      }));
+      for (const chunk of chunkArray(historyRows, BULK_CHUNK_SIZE)) {
+        await tx.crmAssignmentHistory.createMany({ data: chunk });
       }
-    });
+    }, ALLOCATION_BULK_TX_OPTIONS);
   }
 }
 
@@ -134,42 +141,49 @@ export async function createAllocationBatch(
     // If re-allocating customers currently in PENDING_ACCEPT status, recall old pending items so new allocation succeeds
     if (pendingItemsRaw.length > 0) {
       const pendingItemIds = pendingItemsRaw.map((i) => Number(i.id));
-      await tx.crmAllocationBatchItem.updateMany({
-        where: { id: { in: pendingItemIds } },
-        data: { status: 'RECALLED' },
-      });
+      for (const chunk of chunkArray(pendingItemIds, BULK_CHUNK_SIZE)) {
+        await tx.crmAllocationBatchItem.updateMany({
+          where: { id: { in: chunk } },
+          data: { status: 'RECALLED' },
+        });
+      }
       const affectedBatchIds = Array.from(new Set(pendingItemsRaw.map((i) => Number(i.batch_id))));
       const recalledBatches = await tx.crmAllocationBatch.findMany({
         where: { id: { in: affectedBatchIds } },
         select: { id: true, batchCode: true, bookerId: true, campaignId: true },
       });
       const recalledBatchById = new Map(recalledBatches.map((batch) => [batch.id, batch]));
-      for (const item of pendingItemsRaw) {
-        const recalledBatch = recalledBatchById.get(Number(item.batch_id));
-        await AllocationLedgerService.append(tx, {
-          customerId: Number(item.customer_id),
-          eventType: 'RECALLED',
-          previousStaffId: recalledBatch?.bookerId ?? null,
-          nextStaffId: null,
-          actorStaffId: assignerId,
-          reason: 'Thu hồi đề nghị phân bổ đang chờ để tạo đề nghị mới',
-          sourceType: 'MANUAL',
-          actionContext: 'PENDING_BATCH_REPLACED',
-          batchId: recalledBatch?.batchCode ?? String(item.batch_id),
-          campaignId: recalledBatch?.campaignId ?? null,
-          occurredAt: now,
+      await AllocationLedgerService.appendMany(
+        tx,
+        pendingItemsRaw.map((item) => {
+          const recalledBatch = recalledBatchById.get(Number(item.batch_id));
+          return {
+            customerId: Number(item.customer_id),
+            eventType: 'RECALLED',
+            previousStaffId: recalledBatch?.bookerId ?? null,
+            nextStaffId: null,
+            actorStaffId: assignerId,
+            reason: 'Thu hồi đề nghị phân bổ đang chờ để tạo đề nghị mới',
+            sourceType: 'MANUAL',
+            actionContext: 'PENDING_BATCH_REPLACED',
+            batchId: recalledBatch?.batchCode ?? String(item.batch_id),
+            campaignId: recalledBatch?.campaignId ?? null,
+            occurredAt: now,
+          };
+        })
+      );
+      const stillPending = await tx.crmAllocationBatchItem.findMany({
+        where: { batchId: { in: affectedBatchIds }, status: 'PENDING_ACCEPT' },
+        select: { batchId: true },
+        distinct: ['batchId'],
+      });
+      const stillPendingSet = new Set(stillPending.map((row) => row.batchId));
+      const emptyBatchIds = affectedBatchIds.filter((id) => !stillPendingSet.has(id));
+      if (emptyBatchIds.length > 0) {
+        await tx.crmAllocationBatch.updateMany({
+          where: { id: { in: emptyBatchIds }, status: 'PENDING_ACCEPT' },
+          data: { status: 'RECALLED', recalledAt: now },
         });
-      }
-      for (const pBatchId of affectedBatchIds) {
-        const remainingPendingCount = await tx.crmAllocationBatchItem.count({
-          where: { batchId: pBatchId, status: 'PENDING_ACCEPT' },
-        });
-        if (remainingPendingCount === 0) {
-          await tx.crmAllocationBatch.update({
-            where: { id: pBatchId },
-            data: { status: 'RECALLED', recalledAt: now },
-          });
-        }
       }
     }
 
@@ -199,19 +213,25 @@ export async function createAllocationBatch(
       };
     });
 
-    await tx.crmAllocationBatchItem.createMany({
-      data: itemData,
-    });
+    for (const chunk of chunkArray(itemData, BULK_CHUNK_SIZE)) {
+      await tx.crmAllocationBatchItem.createMany({
+        data: chunk,
+      });
+    }
 
-    const currentAssignments = await tx.crmCustomerAssignment.findMany({
-      where: { legacyUserId: { in: uniqueCustomerIds } },
-      select: { legacyUserId: true, staffId: true },
-    });
-    const currentOwnerByCustomer = new Map(
-      currentAssignments.map((assignment) => [assignment.legacyUserId, assignment.staffId])
-    );
-    for (const customerId of uniqueCustomerIds) {
-      await AllocationLedgerService.append(tx, {
+    const currentOwnerByCustomer = new Map<number, number | null>();
+    for (const chunk of chunkArray(uniqueCustomerIds, BULK_CHUNK_SIZE)) {
+      const currentAssignments = await tx.crmCustomerAssignment.findMany({
+        where: { legacyUserId: { in: chunk } },
+        select: { legacyUserId: true, staffId: true },
+      });
+      for (const assignment of currentAssignments) {
+        currentOwnerByCustomer.set(assignment.legacyUserId, assignment.staffId);
+      }
+    }
+    await AllocationLedgerService.appendMany(
+      tx,
+      uniqueCustomerIds.map((customerId) => ({
         customerId,
         eventType: 'OFFERED',
         previousStaffId: currentOwnerByCustomer.get(customerId) ?? null,
@@ -225,8 +245,8 @@ export async function createAllocationBatch(
         correlationId: dto.parentBatchId || null,
         metadata: { expiresAt: expiresAt.toISOString() },
         occurredAt: now,
-      });
-    }
+      }))
+    );
 
     // Write representative history records so batch appears in AssignmentHistoryDrawer
     const historyData = uniqueCustomerIds.map((cId) => ({
@@ -242,9 +262,11 @@ export async function createAllocationBatch(
       actionType: dto.sourceType === 'RANDOM' ? 'RANDOM_SELECT' : 'ASSIGN',
     }));
 
-    await tx.crmAssignmentHistory.createMany({
-      data: historyData,
-    });
+    for (const chunk of chunkArray(historyData, BULK_CHUNK_SIZE)) {
+      await tx.crmAssignmentHistory.createMany({
+        data: chunk,
+      });
+    }
 
     return tx.crmAllocationBatch.findUnique({
       where: { id: batch.id },
@@ -255,7 +277,7 @@ export async function createAllocationBatch(
         items: true,
       },
     });
-  });
+  }, ALLOCATION_BULK_TX_OPTIONS);
 
   if (!createdBatch) {
     throw new Error('Tạo đợt phân bổ thất bại');
@@ -301,8 +323,9 @@ export async function acceptAllocationBatch(
       if (!expiringBatch || expiringBatch.status !== 'PENDING_ACCEPT') return;
       await tx.crmAllocationBatch.update({ where: { id: batchId }, data: { status: 'EXPIRED' } });
       await tx.crmAllocationBatchItem.updateMany({ where: { batchId }, data: { status: 'EXPIRED' } });
-      for (const item of expiringBatch.items) {
-        await AllocationLedgerService.append(tx, {
+      await AllocationLedgerService.appendMany(
+        tx,
+        expiringBatch.items.map((item) => ({
           customerId: item.customerId,
           eventType: 'EXPIRED',
           actorKind: 'SYSTEM',
@@ -312,9 +335,9 @@ export async function acceptAllocationBatch(
           batchId: expiringBatch.batchCode,
           campaignId: expiringBatch.campaignId,
           occurredAt: now,
-        });
-      }
-    });
+        }))
+      );
+    }, ALLOCATION_BULK_TX_OPTIONS);
     throw new Error('Đợt phân bổ đã vượt quá 24h xác nhận');
   }
 
@@ -356,37 +379,51 @@ export async function acceptAllocationBatch(
       data: { status: 'ACCEPTED' },
     });
 
-    // R2: Exact +N Customer assignment & Audit logging
-    for (const item of batch.items) {
-      const existingAssignment = await tx.crmCustomerAssignment.findUnique({
-        where: { legacyUserId: item.customerId },
+    // R2: Exact +N Customer assignment & Audit logging in bulk
+    const customerIds = batch.items.map((item) => item.customerId);
+    const existingStaffMap = new Map<number, number | null>();
+    for (const chunk of chunkArray(customerIds, BULK_CHUNK_SIZE)) {
+      const existingAssignments = await tx.crmCustomerAssignment.findMany({
+        where: { legacyUserId: { in: chunk } },
+        select: { legacyUserId: true, staffId: true },
       });
-      await AllocationLedgerService.setOwner(tx, {
-        customerId: item.customerId,
-        eventType: existingAssignment?.staffId && existingAssignment.staffId !== bookerId ? 'TRANSFERRED' : 'ACCEPTED',
-        previousStaffId: existingAssignment?.staffId ?? null,
-        nextStaffId: bookerId,
-        actorStaffId: bookerId,
-        reason: batch.sourceFilterSummary || 'Booker đã chấp nhận đợt phân bổ data',
-        sourceType: 'ALLOCATION',
-        actionContext: 'ALLOCATION_BATCH_ACCEPTED',
-        batchId: batch.batchCode,
-        campaignId: batch.campaignId,
-        occurredAt: txNow,
-      });
+      for (const assignment of existingAssignments) {
+        existingStaffMap.set(assignment.legacyUserId, assignment.staffId);
+      }
+    }
 
-      await tx.crmAssignmentHistory.create({
-        data: {
+    await AllocationLedgerService.setOwnerMany(
+      tx,
+      batch.items.map((item) => {
+        const previousStaffId = existingStaffMap.get(item.customerId) ?? null;
+        return {
+          customerId: item.customerId,
+          eventType: previousStaffId && previousStaffId !== bookerId ? 'TRANSFERRED' : 'ACCEPTED',
+          previousStaffId,
+          nextStaffId: bookerId,
+          actorStaffId: bookerId,
+          reason: batch.sourceFilterSummary || 'Booker đã chấp nhận đợt phân bổ data',
+          sourceType: 'ALLOCATION',
+          actionContext: 'ALLOCATION_BATCH_ACCEPTED',
           batchId: batch.batchCode,
-          legacyUserId: item.customerId,
-          newStaffId: bookerId,
-          assignedBy: batch.assignerId,
-          assignedAt: txNow,
-          expiresAt: null,
-          actionType: 'ACCEPT_ALLOCATION',
-          reason: 'Booker đã chấp nhận đợt phân bổ data',
-        },
-      });
+          campaignId: batch.campaignId,
+          occurredAt: txNow,
+        };
+      })
+    );
+
+    const acceptHistoryRows = batch.items.map((item) => ({
+      batchId: batch.batchCode,
+      legacyUserId: item.customerId,
+      newStaffId: bookerId,
+      assignedBy: batch.assignerId,
+      assignedAt: txNow,
+      expiresAt: null,
+      actionType: 'ACCEPT_ALLOCATION',
+      reason: 'Booker đã chấp nhận đợt phân bổ data',
+    }));
+    for (const chunk of chunkArray(acceptHistoryRows, BULK_CHUNK_SIZE)) {
+      await tx.crmAssignmentHistory.createMany({ data: chunk });
     }
 
     return {
@@ -394,7 +431,7 @@ export async function acceptAllocationBatch(
       message: `Đã chấp nhận thành công ${batch.totalCount} khách hàng vào danh sách quản lý`,
       count: batch.totalCount,
     };
-  });
+  }, ALLOCATION_BULK_TX_OPTIONS);
 }
 
 /**
@@ -463,9 +500,10 @@ export async function declineAllocationBatch(
       data: { status: 'DECLINED' },
     });
 
-    // Audit history records
-    for (const item of batch.items) {
-      await AllocationLedgerService.append(tx, {
+    // Audit history records in bulk
+    await AllocationLedgerService.appendMany(
+      tx,
+      batch.items.map((item) => ({
         customerId: item.customerId,
         eventType: 'DECLINED',
         previousStaffId: null,
@@ -477,25 +515,26 @@ export async function declineAllocationBatch(
         batchId: batch.batchCode,
         campaignId: batch.campaignId,
         occurredAt: now,
-      });
-      await tx.crmAssignmentHistory.create({
-        data: {
-          batchId: batch.batchCode,
-          legacyUserId: item.customerId,
-          newStaffId: null,
-          assignedBy: batch.assignerId,
-          assignedAt: now,
-          actionType: 'DECLINE_ALLOCATION',
-          reason: `Booker từ chối: ${fullReason}`,
-        },
-      });
+      }))
+    );
+    const declineHistoryRows = batch.items.map((item) => ({
+      batchId: batch.batchCode,
+      legacyUserId: item.customerId,
+      newStaffId: null,
+      assignedBy: batch.assignerId,
+      assignedAt: now,
+      actionType: 'DECLINE_ALLOCATION',
+      reason: `Booker từ chối: ${fullReason}`,
+    }));
+    for (const chunk of chunkArray(declineHistoryRows, BULK_CHUNK_SIZE)) {
+      await tx.crmAssignmentHistory.createMany({ data: chunk });
     }
 
     return {
       success: true,
       message: 'Đã từ chối đợt phân bổ và hoàn trả data về pool chung',
     };
-  });
+  }, ALLOCATION_BULK_TX_OPTIONS);
 }
 
 /**
@@ -529,15 +568,25 @@ export async function recallAllocationBatch(
 
     const now = new Date();
 
-    // If accepted, revoke assignments
+    // If accepted, revoke assignments in bulk
     if (batch.status === 'ACCEPTED') {
-      for (const item of batch.items) {
-        const assignment = await tx.crmCustomerAssignment.findUnique({
-          where: { legacyUserId: item.customerId },
+      const customerIds = batch.items.map((item) => item.customerId);
+      const staffMap = new Map<number, number | null>();
+      for (const chunk of chunkArray(customerIds, BULK_CHUNK_SIZE)) {
+        const assignments = await tx.crmCustomerAssignment.findMany({
+          where: { legacyUserId: { in: chunk } },
+          select: { legacyUserId: true, staffId: true },
         });
+        for (const assignment of assignments) {
+          staffMap.set(assignment.legacyUserId, assignment.staffId);
+        }
+      }
 
-        if (assignment && assignment.staffId === batch.bookerId) {
-          await AllocationLedgerService.setOwner(tx, {
+      const itemsOwnedByBooker = batch.items.filter((item) => staffMap.get(item.customerId) === batch.bookerId);
+      if (itemsOwnedByBooker.length > 0) {
+        await AllocationLedgerService.setOwnerMany(
+          tx,
+          itemsOwnedByBooker.map((item) => ({
             customerId: item.customerId,
             eventType: 'RECALLED',
             previousStaffId: batch.bookerId,
@@ -550,20 +599,20 @@ export async function recallAllocationBatch(
             campaignId: batch.campaignId,
             deleteWhenPool: true,
             occurredAt: now,
-          });
-
-          await tx.crmAssignmentHistory.create({
-            data: {
-              batchId: batch.batchCode,
-              legacyUserId: item.customerId,
-              prevStaffId: batch.bookerId,
-              newStaffId: null,
-              assignedBy: adminId,
-              assignedAt: now,
-              actionType: 'RECALL_ALLOCATION',
-              reason: `Quản lý thu hồi đợt phân bổ: ${reason}`,
-            },
-          });
+          }))
+        );
+        const recallHistoryRows = itemsOwnedByBooker.map((item) => ({
+          batchId: batch.batchCode,
+          legacyUserId: item.customerId,
+          prevStaffId: batch.bookerId,
+          newStaffId: null,
+          assignedBy: adminId,
+          assignedAt: now,
+          actionType: 'RECALL_ALLOCATION',
+          reason: `Quản lý thu hồi đợt phân bổ: ${reason}`,
+        }));
+        for (const chunk of chunkArray(recallHistoryRows, BULK_CHUNK_SIZE)) {
+          await tx.crmAssignmentHistory.createMany({ data: chunk });
         }
       }
     }
@@ -587,5 +636,5 @@ export async function recallAllocationBatch(
       message: `Đã thu hồi thành công đợt phân bổ ${batch.batchCode} (${batch.totalCount} KH)`,
       count: batch.totalCount,
     };
-  });
+  }, ALLOCATION_BULK_TX_OPTIONS);
 }

@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../../middlewares/auth.js';
-import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
+import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 
 async function resolveBookerRetainQuotaLimit(fastify: FastifyInstance, userId: number): Promise<number> {
   const configRecord = await fastify.prisma.crm.crmConfig.findUnique({
@@ -59,9 +59,11 @@ export function registerCustomerRetainQuotaRoutes(fastify: FastifyInstance) {
       await fastify.prisma.crm.$transaction(async (tx) => {
         const assignments = await tx.crmCustomerAssignment.findMany({
           where: { legacyUserId: { in: customerIds }, ...(user.role !== 'admin' ? { staffId: user.id } : {}) },
+          select: { legacyUserId: true },
         });
-        for (const assignment of assignments) {
-          await AllocationLedgerService.changeRetention(tx, {
+        await AllocationLedgerService.changeRetentionMany(
+          tx,
+          assignments.map((assignment) => ({
             customerId: assignment.legacyUserId,
             actorStaffId: user.id,
             reason: isRetained ? 'Booker đánh dấu giữ data' : 'Booker bỏ trạng thái giữ data',
@@ -69,9 +71,9 @@ export function registerCustomerRetainQuotaRoutes(fastify: FastifyInstance) {
             actionContext: 'CUSTOMER_RETENTION_TOGGLED',
             occurredAt: now,
             isRetained,
-          });
-        }
-      });
+          }))
+        );
+      }, ALLOCATION_BULK_TX_OPTIONS);
 
       return reply.send({
         success: true,

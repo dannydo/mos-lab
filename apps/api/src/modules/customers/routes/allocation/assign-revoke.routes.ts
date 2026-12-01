@@ -1,8 +1,78 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { canManageCustomerAllocation } from '@mos-lab/shared';
+import { Prisma } from '../../../../generated/crm-client/index.js';
 import { AllocationService } from '../../../allocation/allocation.service.js';
-import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
+import {
+  ALLOCATION_BULK_TX_OPTIONS,
+  AllocationLedgerService,
+  BULK_CHUNK_SIZE,
+  chunkArray,
+} from '../../../allocation/allocation-ledger.service.js';
+
+async function createAssignmentHistoryMany(
+  tx: Prisma.TransactionClient,
+  rows: Prisma.CrmAssignmentHistoryCreateManyInput[]
+): Promise<void> {
+  for (const chunk of chunkArray(rows, BULK_CHUNK_SIZE)) {
+    await tx.crmAssignmentHistory.createMany({ data: chunk });
+  }
+}
+
+async function fetchAssignmentStaffMap(
+  tx: Prisma.TransactionClient,
+  customerIds: number[]
+): Promise<Map<number, number | null>> {
+  const existingMap = new Map<number, number | null>();
+  for (const chunk of chunkArray(customerIds, BULK_CHUNK_SIZE)) {
+    const rows = await tx.crmCustomerAssignment.findMany({
+      where: { legacyUserId: { in: chunk } },
+      select: { legacyUserId: true, staffId: true },
+    });
+    for (const row of rows) {
+      existingMap.set(row.legacyUserId, row.staffId);
+    }
+  }
+  return existingMap;
+}
+
+async function recallActiveBatchItems(
+  tx: Prisma.TransactionClient,
+  toRevokeUserIds: number[],
+  currentBatchItems: Array<{ customerId: number; batchId: number; batch: { status: string } }>,
+  now: Date
+): Promise<void> {
+  for (const chunk of chunkArray(toRevokeUserIds, BULK_CHUNK_SIZE)) {
+    await tx.crmAllocationBatchItem.updateMany({
+      where: { customerId: { in: chunk }, status: { in: ['PENDING_ACCEPT', 'ACCEPTED'] } },
+      data: { status: 'RECALLED' },
+    });
+  }
+
+  const toRevokeSet = new Set(toRevokeUserIds);
+  const pendingBatchIds = Array.from(
+    new Set(
+      currentBatchItems
+        .filter((item) => toRevokeSet.has(item.customerId) && item.batch?.status === 'PENDING_ACCEPT')
+        .map((item) => item.batchId)
+    )
+  );
+  if (pendingBatchIds.length === 0) return;
+
+  const stillPending = await tx.crmAllocationBatchItem.findMany({
+    where: { batchId: { in: pendingBatchIds }, status: 'PENDING_ACCEPT' },
+    select: { batchId: true },
+    distinct: ['batchId'],
+  });
+  const stillPendingSet = new Set(stillPending.map((row) => row.batchId));
+  const emptyPendingBatchIds = pendingBatchIds.filter((id) => !stillPendingSet.has(id));
+  if (emptyPendingBatchIds.length > 0) {
+    await tx.crmAllocationBatch.updateMany({
+      where: { id: { in: emptyPendingBatchIds }, status: 'PENDING_ACCEPT' },
+      data: { status: 'RECALLED', recalledAt: now },
+    });
+  }
+}
 
 export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
   // POST /api/customers/assign
@@ -35,54 +105,60 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
 
     try {
       const now = new Date();
+      const uniqueCustomerIds = Array.from(new Set(customerIds));
 
       // 3. Generate a unique batch ID
       const batchId = `alloc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const summaryText = parentBatchId
         ? `${sourceFilterSummary || 'Phân bổ Booker'} (Nguồn: ${parentBatchId})`
         : sourceFilterSummary || null;
+      const reason = parentBatchId
+        ? `Nguồn ngẫu nhiên: ${parentBatchId}`
+        : sourceFilterSummary || 'Quản lý phân bổ trực tiếp';
 
-      // 4. Ownership and immutable evidence share one transaction.
+      // 4. Ownership and immutable evidence share one bulk transaction.
       await fastify.prisma.crm.$transaction(async (tx) => {
-        for (const cid of customerIds) {
-          const previous = await tx.crmCustomerAssignment.findUnique({ where: { legacyUserId: cid } });
-          const eventType = previous?.staffId && previous.staffId !== staffId ? 'TRANSFERRED' : 'ACCEPTED';
-          const reason = parentBatchId
-            ? `Nguồn ngẫu nhiên: ${parentBatchId}`
-            : sourceFilterSummary || 'Quản lý phân bổ trực tiếp';
-          await AllocationLedgerService.setOwner(tx, {
-            customerId: cid,
-            nextStaffId: staffId,
-            actorStaffId: adminUser.id,
-            eventType,
-            previousStaffId: previous?.staffId ?? null,
-            reason,
-            sourceType: sourceType || 'MANUAL',
-            actionContext: 'CUSTOMER_DIRECT_ASSIGN',
-            batchId,
-            correlationId: parentBatchId || null,
-            occurredAt: now,
-          });
-          await tx.crmAssignmentHistory.create({
-            data: {
-              batchId,
-              legacyUserId: cid,
-              prevStaffId: previous?.staffId ?? null,
-              newStaffId: staffId,
-              assignedBy: adminUser.id,
-              assignedAt: now,
-              expiresAt: null,
-              sourceType: sourceType || 'MANUAL',
-              sourceFilterSummary: summaryText,
-              sourceFilterJson: sourceFilterJson || null,
-              actionType: 'ASSIGN',
+        const existingMap = await fetchAssignmentStaffMap(tx, uniqueCustomerIds);
+        await AllocationLedgerService.setOwnerMany(
+          tx,
+          uniqueCustomerIds.map((cid) => {
+            const prevStaffId = existingMap.get(cid) ?? null;
+            const eventType = prevStaffId && prevStaffId !== staffId ? 'TRANSFERRED' : 'ACCEPTED';
+            return {
+              customerId: cid,
+              nextStaffId: staffId,
+              actorStaffId: adminUser.id,
+              eventType,
+              previousStaffId: prevStaffId,
               reason,
-            },
-          });
-        }
-      });
+              sourceType: sourceType || 'MANUAL',
+              actionContext: 'CUSTOMER_DIRECT_ASSIGN',
+              batchId,
+              correlationId: parentBatchId || null,
+              occurredAt: now,
+            };
+          })
+        );
+        await createAssignmentHistoryMany(
+          tx,
+          uniqueCustomerIds.map((cid) => ({
+            batchId,
+            legacyUserId: cid,
+            prevStaffId: existingMap.get(cid) ?? null,
+            newStaffId: staffId,
+            assignedBy: adminUser.id,
+            assignedAt: now,
+            expiresAt: null,
+            sourceType: sourceType || 'MANUAL',
+            sourceFilterSummary: summaryText,
+            sourceFilterJson: sourceFilterJson || null,
+            actionType: 'ASSIGN',
+            reason,
+          }))
+        );
+      }, ALLOCATION_BULK_TX_OPTIONS);
 
-      return { success: true, count: customerIds.length, batchId };
+      return { success: true, count: uniqueCustomerIds.length, batchId };
     } catch (error: unknown) {
       fastify.log.error({ err: error }, 'Assign customers error');
       return reply.status(500).send({ error: 'Internal Server Error', message: 'Failed to assign customers' });
@@ -264,14 +340,13 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
 
       if (targetStaffId) {
         // A transfer remains pending until the new Booker accepts.
+        const toRevokeSet = new Set(toRevokeUserIds);
+        const matchingBatchItems = currentBatchItems.filter((item) => toRevokeSet.has(item.customerId));
         await fastify.prisma.crm.$transaction(async (tx) => {
-          await tx.crmAllocationBatchItem.updateMany({
-            where: { customerId: { in: toRevokeUserIds }, status: { in: ['PENDING_ACCEPT', 'ACCEPTED'] } },
-            data: { status: 'RECALLED' },
-          });
-          for (const item of currentBatchItems) {
-            if (!toRevokeUserIds.includes(item.customerId)) continue;
-            await AllocationLedgerService.append(tx, {
+          await recallActiveBatchItems(tx, toRevokeUserIds, currentBatchItems, now);
+          await AllocationLedgerService.appendMany(
+            tx,
+            matchingBatchItems.map((item) => ({
               customerId: item.customerId,
               eventType: 'RECALLED',
               previousStaffId: item.batch.bookerId,
@@ -284,9 +359,9 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
               campaignId: item.batch.campaignId,
               correlationId: batchId,
               occurredAt: now,
-            });
-          }
-        });
+            }))
+          );
+        }, ALLOCATION_BULK_TX_OPTIONS);
         await AllocationService.createBatch(fastify, adminUser.id, {
           bookerId: targetStaffId,
           customerIds: toRevokeUserIds,
@@ -297,40 +372,41 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
         });
       } else {
         // Revoke back to pool
+        const revokeReason = parentBatchId ? `${cleanReason} (Nguồn: ${parentBatchId})` : cleanReason;
         await fastify.prisma.crm.$transaction(async (tx) => {
-          for (const cid of toRevokeUserIds) {
-            const existing = await tx.crmCustomerAssignment.findUnique({ where: { legacyUserId: cid } });
-            await AllocationLedgerService.setOwner(tx, {
+          await recallActiveBatchItems(tx, toRevokeUserIds, currentBatchItems, now);
+          await AllocationLedgerService.setOwnerMany(
+            tx,
+            toRevokeUserIds.map((cid) => ({
               customerId: cid,
               eventType: 'RETURNED_TO_POOL',
-              previousStaffId: assignmentMap.get(cid) ?? existing?.staffId ?? null,
+              previousStaffId: assignmentMap.get(cid) ?? null,
               nextStaffId: null,
               actorStaffId: adminUser.id,
-              reason: parentBatchId ? `${cleanReason} (Nguồn: ${parentBatchId})` : cleanReason,
+              reason: revokeReason,
               sourceType: 'MANUAL',
               actionContext: 'CUSTOMER_REVOKE_TO_POOL',
               batchId,
               correlationId: parentBatchId || null,
               deleteWhenPool: true,
               occurredAt: now,
-            });
-
-            await tx.crmAssignmentHistory.create({
-              data: {
-                batchId,
-                legacyUserId: cid,
-                prevStaffId: assignmentMap.get(cid) ?? null,
-                newStaffId: null,
-                assignedBy: adminUser.id,
-                assignedAt: now,
-                actionType: 'REVOKE',
-                reason: parentBatchId ? `${cleanReason} (Nguồn: ${parentBatchId})` : cleanReason,
-              },
-            });
-          }
-
+            }))
+          );
+          await createAssignmentHistoryMany(
+            tx,
+            toRevokeUserIds.map((cid) => ({
+              batchId,
+              legacyUserId: cid,
+              prevStaffId: assignmentMap.get(cid) ?? null,
+              newStaffId: null,
+              assignedBy: adminUser.id,
+              assignedAt: now,
+              actionType: 'REVOKE',
+              reason: revokeReason,
+            }))
+          );
           // Historic compatibility rows are intentionally never altered.
-        });
+        }, ALLOCATION_BULK_TX_OPTIONS);
       }
 
       return {
@@ -364,14 +440,16 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
     try {
       const batchId = `alloc_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`;
       const now = new Date();
+      const uniqueCustomerIds = Array.from(new Set(customerIds));
 
       await fastify.prisma.crm.$transaction(async (tx) => {
-        for (const cid of customerIds) {
-          const existing = await tx.crmCustomerAssignment.findUnique({ where: { legacyUserId: cid } });
-          await AllocationLedgerService.setOwner(tx, {
+        const existingMap = await fetchAssignmentStaffMap(tx, uniqueCustomerIds);
+        await AllocationLedgerService.setOwnerMany(
+          tx,
+          uniqueCustomerIds.map((cid) => ({
             customerId: cid,
             eventType: 'RETURNED_TO_POOL',
-            previousStaffId: existing?.staffId ?? null,
+            previousStaffId: existingMap.get(cid) ?? null,
             nextStaffId: null,
             actorStaffId: adminUser.id,
             reason,
@@ -380,23 +458,24 @@ export function registerCustomerAssignRevokeRoutes(fastify: FastifyInstance) {
             batchId,
             deleteWhenPool: true,
             occurredAt: now,
-          });
-          await tx.crmAssignmentHistory.create({
-            data: {
-              batchId,
-              legacyUserId: cid,
-              prevStaffId: existing?.staffId ?? null,
-              newStaffId: null,
-              assignedBy: adminUser.id,
-              assignedAt: now,
-              actionType: 'REVOKE',
-              reason,
-            },
-          });
-        }
-      });
+          }))
+        );
+        await createAssignmentHistoryMany(
+          tx,
+          uniqueCustomerIds.map((cid) => ({
+            batchId,
+            legacyUserId: cid,
+            prevStaffId: existingMap.get(cid) ?? null,
+            newStaffId: null,
+            assignedBy: adminUser.id,
+            assignedAt: now,
+            actionType: 'REVOKE',
+            reason,
+          }))
+        );
+      }, ALLOCATION_BULK_TX_OPTIONS);
 
-      return { success: true, count: customerIds.length, batchId };
+      return { success: true, count: uniqueCustomerIds.length, batchId };
     } catch (error: unknown) {
       fastify.log.error({ err: error }, 'Unassign customers error');
       return reply.status(500).send({ error: 'Internal Server Error', message: 'Failed to unassign customers' });

@@ -44,6 +44,7 @@ function createCustomerFilterTestApp() {
       },
       crmAllocationLedgerEvent: {
         create: async () => ({ id: 1 }),
+        createMany: async () => ({ count: 0 }),
       },
       crmAssignmentHistory: {
         createMany: async () => ({ count: 0 }),

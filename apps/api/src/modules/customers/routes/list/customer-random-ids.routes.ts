@@ -4,7 +4,7 @@ import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
-import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
+import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 import {
   buildBirthdayAgeWhereClauses,
   buildCallLogWhereClauses,
@@ -468,8 +468,9 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
       if (ids.length > 0 && actingUser?.id) {
         const selectedAt = new Date();
         await fastify.prisma.crm.$transaction(async (tx) => {
-          for (const customerId of ids) {
-            await AllocationLedgerService.append(tx, {
+          await AllocationLedgerService.appendMany(
+            tx,
+            ids.map((customerId) => ({
               customerId,
               eventType: 'RANDOM_SELECTED',
               actorStaffId: actingUser.id,
@@ -479,8 +480,8 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
               batchId,
               metadata: { filters: request.query },
               occurredAt: selectedAt,
-            });
-          }
+            }))
+          );
           await tx.crmAssignmentHistory.createMany({
             data: ids.map((cid) => ({
               batchId,
@@ -495,7 +496,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
               actionType: 'RANDOM_SELECT',
             })),
           });
-        });
+        }, ALLOCATION_BULK_TX_OPTIONS);
       }
 
       return { ids, batchId, count: ids.length, filterSummary: sourceFilterSummary };

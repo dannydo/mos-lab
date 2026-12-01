@@ -1,7 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { requireAuth, requireRole } from '../../../middlewares/auth.js';
-import { AllocationLedgerService } from '../../allocation/allocation-ledger.service.js';
+import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../allocation/allocation-ledger.service.js';
 import { mayManageSuperAdmin } from './staff-access.helpers.js';
 
 export function registerStaffMergeRoutes(fastify: FastifyInstance) {
@@ -62,11 +62,13 @@ export function registerStaffMergeRoutes(fastify: FastifyInstance) {
 
       // Execute merge inside Prisma transaction
       await fastify.prisma.crm.$transaction(async (tx) => {
+        const mergedAt = new Date();
         for (const srcId of filteredSources) {
           const sourceStaff = sourceStaffs.find((staff) => staff.id === srcId);
           const assignments = await tx.crmCustomerAssignment.findMany({ where: { staffId: srcId } });
-          for (const assignment of assignments) {
-            await AllocationLedgerService.setOwner(tx, {
+          await AllocationLedgerService.setOwnerMany(
+            tx,
+            assignments.map((assignment) => ({
               customerId: assignment.legacyUserId,
               eventType: 'STAFF_MERGED',
               previousStaffId: srcId,
@@ -78,9 +80,9 @@ export function registerStaffMergeRoutes(fastify: FastifyInstance) {
               sourceType: 'STAFF',
               actionContext: 'STAFF_MERGE',
               correlationId: `staff-merge-${srcId}-to-${targetStaffId}`,
-              occurredAt: new Date(),
-            });
-          }
+              occurredAt: mergedAt,
+            }))
+          );
 
           // 2. Reassign Call Logs
           await tx.crmCallLog.updateMany({
@@ -160,7 +162,7 @@ export function registerStaffMergeRoutes(fastify: FastifyInstance) {
             data: hrUpdates,
           });
         }
-      });
+      }, ALLOCATION_BULK_TX_OPTIONS);
 
       return {
         success: true,

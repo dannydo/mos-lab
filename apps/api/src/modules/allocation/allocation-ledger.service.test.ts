@@ -2,38 +2,93 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { AllocationLedgerService, type AllocationLedgerEventInput } from './allocation-ledger.service.js';
 
-type Assignment = { legacyUserId: number; staffId: number | null; isRetained: boolean };
+type Assignment = {
+  legacyUserId: number;
+  staffId: number | null;
+  isRetained: boolean;
+  retainedAt?: Date | null;
+};
 type LoosePayload = {
-  where: { legacyUserId: number };
-  update?: { staffId?: number | null; isRetained?: boolean };
+  where: { legacyUserId: number | { in: number[] } };
+  update?: { staffId?: number | null; isRetained?: boolean; retainedAt?: Date | null };
   create?: { staffId?: number | null; isRetained?: boolean };
   data?: Record<string, unknown>;
 };
 
+function resolveWhereIds(legacyUserId: number | { in: number[] }): number[] {
+  return typeof legacyUserId === 'number' ? [legacyUserId] : legacyUserId.in;
+}
+
 function createTransaction(initial: Assignment[], failLedger = false) {
   const assignments = new Map(initial.map((assignment) => [assignment.legacyUserId, { ...assignment }]));
   const events: AllocationLedgerEventInput[] = [];
+  const counts = {
+    queries: 0,
+    ledgerCreateMany: 0,
+    assignmentUpdateMany: 0,
+    assignmentDeleteMany: 0,
+    assignmentCreateMany: 0,
+  };
   const tx = {
     crmCustomerAssignment: {
-      findUnique: async ({ where }: { where: { legacyUserId: number } }) => assignments.get(where.legacyUserId) || null,
-      deleteMany: async ({ where }: { where: { legacyUserId: number } }) => {
-        assignments.delete(where.legacyUserId);
+      findUnique: async ({ where }: { where: { legacyUserId: number } }) => {
+        counts.queries += 1;
+        return assignments.get(where.legacyUserId) || null;
+      },
+      findMany: async ({ where }: { where: { legacyUserId: { in: number[] } } }) => {
+        counts.queries += 1;
+        return where.legacyUserId.in.map((id) => assignments.get(id)).filter((row): row is Assignment => Boolean(row));
+      },
+      deleteMany: async ({ where }: { where: { legacyUserId: number | { in: number[] } } }) => {
+        counts.queries += 1;
+        counts.assignmentDeleteMany += 1;
+        for (const id of resolveWhereIds(where.legacyUserId)) {
+          assignments.delete(id);
+        }
       },
       upsert: async ({ where, update, create }: LoosePayload) => {
-        const prior = assignments.get(where.legacyUserId);
-        assignments.set(where.legacyUserId, {
-          legacyUserId: where.legacyUserId,
+        counts.queries += 1;
+        const id = where.legacyUserId as number;
+        const prior = assignments.get(id);
+        assignments.set(id, {
+          legacyUserId: id,
           staffId: prior ? (update?.staffId ?? null) : (create?.staffId ?? null),
           isRetained: prior ? (update?.isRetained ?? prior.isRetained) : (create?.isRetained ?? false),
         });
       },
       update: async ({ where, data }: LoosePayload) => {
-        const prior = assignments.get(where.legacyUserId);
-        if (prior) assignments.set(where.legacyUserId, { ...prior, ...data });
+        counts.queries += 1;
+        const id = where.legacyUserId as number;
+        const prior = assignments.get(id);
+        if (prior) assignments.set(id, { ...prior, ...data });
+      },
+      updateMany: async ({ where, data }: LoosePayload) => {
+        counts.queries += 1;
+        counts.assignmentUpdateMany += 1;
+        for (const id of resolveWhereIds(where.legacyUserId)) {
+          const prior = assignments.get(id);
+          if (prior) assignments.set(id, { ...prior, ...data });
+        }
+      },
+      createMany: async ({
+        data,
+      }: {
+        data: Array<{ legacyUserId: number; staffId: number | null; isRetained?: boolean }>;
+      }) => {
+        counts.queries += 1;
+        counts.assignmentCreateMany += 1;
+        for (const row of data) {
+          assignments.set(row.legacyUserId, {
+            legacyUserId: row.legacyUserId,
+            staffId: row.staffId,
+            isRetained: row.isRetained ?? false,
+          });
+        }
       },
     },
     crmAllocationLedgerEvent: {
       create: async ({ data }: { data: Record<string, unknown> }) => {
+        counts.queries += 1;
         if (failLedger) throw new Error('ledger write failed');
         events.push({
           customerId: data.legacyUserId as number,
@@ -44,9 +99,24 @@ function createTransaction(initial: Assignment[], failLedger = false) {
           actionContext: data.actionContext as string | null,
         });
       },
+      createMany: async ({ data }: { data: Array<Record<string, unknown>> }) => {
+        counts.queries += 1;
+        counts.ledgerCreateMany += 1;
+        if (failLedger) throw new Error('ledger bulk write failed');
+        for (const row of data) {
+          events.push({
+            customerId: row.legacyUserId as number,
+            eventType: row.eventType as AllocationLedgerEventInput['eventType'],
+            previousStaffId: row.previousStaffId as number | null,
+            nextStaffId: row.nextStaffId as number | null,
+            reason: row.reason as string | null,
+            actionContext: row.actionContext as string | null,
+          });
+        }
+      },
     },
   };
-  return { tx, assignments, events };
+  return { tx, assignments, events, counts };
 }
 
 test('records each formerly uncovered ownership path as an immutable ledger event', async () => {
@@ -129,4 +199,114 @@ test('owner-changing events reject missing reasons', async () => {
     }),
     /requires a reason/
   );
+});
+
+test('setOwnerMany handles 600 mixed customers in O(chunks) queries', async () => {
+  const initial: Assignment[] = [];
+  // 1..200: non-retained assigned -> will be deleted when revoked to pool
+  // 201..400: retained assigned -> will remain with staffId: null and isRetained: true
+  // 401..600: unassigned/new -> will be created and assigned to staff 22
+  for (let cid = 1; cid <= 200; cid++) {
+    initial.push({ legacyUserId: cid, staffId: 11, isRetained: false });
+  }
+  for (let cid = 201; cid <= 400; cid++) {
+    initial.push({ legacyUserId: cid, staffId: 11, isRetained: true });
+  }
+
+  const { tx, assignments, events, counts } = createTransaction(initial);
+  const inputs = [
+    ...Array.from({ length: 400 }, (_, i) => ({
+      customerId: i + 1,
+      eventType: 'RETURNED_TO_POOL' as const,
+      nextStaffId: null,
+      actorStaffId: 1,
+      reason: 'Thu hồi hàng loạt',
+      deleteWhenPool: true,
+    })),
+    ...Array.from({ length: 200 }, (_, i) => ({
+      customerId: 401 + i,
+      eventType: 'ACCEPTED' as const,
+      nextStaffId: 22,
+      actorStaffId: 1,
+      reason: 'Phân bổ mới',
+    })),
+  ];
+
+  await AllocationLedgerService.setOwnerMany(tx as never, inputs);
+
+  assert.equal(events.length, 600);
+  assert.ok(counts.queries <= 15, `expected <= 15 queries, got ${counts.queries}`);
+  assert.equal(assignments.get(1), undefined);
+  assert.equal(assignments.get(200), undefined);
+  assert.deepEqual(assignments.get(201), {
+    legacyUserId: 201,
+    staffId: null,
+    isRetained: true,
+    expiresAt: null,
+    assignedDurationDays: null,
+    assignedBy: 1,
+    assignedAt: assignments.get(201)?.['assignedAt' as keyof Assignment],
+  });
+  assert.equal(assignments.get(401)?.staffId, 22);
+  assert.equal(assignments.get(600)?.staffId, 22);
+});
+
+test('setOwnerMany validates reasons before performing any DB write', async () => {
+  const { tx, assignments, events, counts } = createTransaction([{ legacyUserId: 10, staffId: 11, isRetained: false }]);
+  await assert.rejects(
+    AllocationLedgerService.setOwnerMany(tx as never, [
+      {
+        customerId: 10,
+        eventType: 'RETURNED_TO_POOL',
+        nextStaffId: null,
+        actorStaffId: 1,
+        deleteWhenPool: true,
+      },
+    ]),
+    /requires a reason/
+  );
+  assert.equal(events.length, 0);
+  assert.equal(assignments.get(10)?.staffId, 11);
+  assert.equal(counts.assignmentDeleteMany, 0);
+  assert.equal(counts.assignmentUpdateMany, 0);
+  assert.equal(counts.assignmentCreateMany, 0);
+  assert.equal(counts.ledgerCreateMany, 0);
+});
+
+test('appendMany chunks 600 events into 2 createMany calls', async () => {
+  const { tx, events, counts } = createTransaction([]);
+  const inputs: AllocationLedgerEventInput[] = Array.from({ length: 600 }, (_, i) => ({
+    customerId: i + 1,
+    eventType: 'RANDOM_SELECTED',
+    actorStaffId: 1,
+    reason: 'Bulk selection',
+  }));
+
+  await AllocationLedgerService.appendMany(tx as never, inputs);
+
+  assert.equal(events.length, 600);
+  assert.equal(counts.ledgerCreateMany, 2);
+});
+
+test('changeRetentionMany updates retained rows and appends ledger events in bulk', async () => {
+  const now = new Date('2026-12-01T00:00:00.000Z');
+  const initial: Assignment[] = [
+    { legacyUserId: 1, staffId: 11, isRetained: false },
+    { legacyUserId: 2, staffId: 11, isRetained: false },
+    { legacyUserId: 3, staffId: null, isRetained: false },
+  ];
+  const { tx, assignments, events, counts } = createTransaction(initial);
+
+  await AllocationLedgerService.changeRetentionMany(tx as never, [
+    { customerId: 1, actorStaffId: 11, isRetained: true, reason: 'Giữ data', occurredAt: now },
+    { customerId: 2, actorStaffId: 11, isRetained: true, reason: 'Giữ data', occurredAt: now },
+    { customerId: 3, actorStaffId: 11, isRetained: true, reason: 'Giữ data', occurredAt: now },
+  ]);
+
+  assert.equal(assignments.get(1)?.isRetained, true);
+  assert.equal(assignments.get(2)?.isRetained, true);
+  assert.equal(assignments.get(3)?.isRetained, false);
+  assert.equal(events.length, 2);
+  assert.equal(counts.assignmentUpdateMany, 1);
+  assert.equal(counts.ledgerCreateMany, 1);
 });
