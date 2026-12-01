@@ -11946,7 +11946,7 @@
         "path": "/api/kpi/bk/tip/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 215
+        "line": 200
       }
     },
     {
@@ -12212,7 +12212,7 @@
         "path": "/api/kpi/cv-paystub",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 10
+        "line": 11
       }
     },
     {
@@ -54915,8 +54915,21 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-route.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3610,
-        "lineCount": 113,
+        "sizeBytes": 3688,
+        "lineCount": 115,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts",
+      "type": "File",
+      "label": "bk-tip.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6090,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -54928,8 +54941,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14679,
-        "lineCount": 344,
+        "sizeBytes": 14064,
+        "lineCount": 329,
         "ext": ".ts"
       }
     },
@@ -55097,8 +55110,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25843,
-        "lineCount": 617,
+        "sizeBytes": 25871,
+        "lineCount": 619,
         "ext": ".ts"
       }
     },
@@ -55188,8 +55201,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub-main.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2559,
-        "lineCount": 61,
+        "sizeBytes": 2562,
+        "lineCount": 60,
         "ext": ".ts"
       }
     },
@@ -55240,8 +55253,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13207,
-        "lineCount": 317,
+        "sizeBytes": 13896,
+        "lineCount": 331,
         "ext": ".ts"
       }
     },
@@ -58802,8 +58815,8 @@
       "filePath": "apps/api/src/plugins/cache.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2693,
-        "lineCount": 78,
+        "sizeBytes": 3612,
+        "lineCount": 106,
         "ext": ".ts"
       }
     },
@@ -58815,8 +58828,8 @@
       "filePath": "apps/api/src/plugins/cache.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6164,
-        "lineCount": 217,
+        "sizeBytes": 6671,
+        "lineCount": 234,
         "ext": ".ts"
       }
     },
@@ -65835,8 +65848,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcForecastSubtext.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2958,
-        "lineCount": 84,
+        "sizeBytes": 2914,
+        "lineCount": 80,
         "ext": ".tsx"
       }
     },
@@ -66602,8 +66615,8 @@
       "filePath": "apps/web/app/dashboard/cc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24077,
-        "lineCount": 611,
+        "sizeBytes": 24129,
+        "lineCount": 613,
         "ext": ".tsx"
       }
     },
@@ -118228,6 +118241,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "target": "ws:packages/shared",
@@ -142239,8 +142259,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6470,
-    "totalEdges": 8425,
+    "totalNodes": 6471,
+    "totalEdges": 8426,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 186,
@@ -142249,14 +142269,14 @@
       "SharedType": 1716,
       "DesignToken": 12,
       "UIComponent": 845,
-      "File": 2788
+      "File": 2789
     },
     "edgeTypeCounts": {
       "EXPORTS": 1914,
       "HANDLES_ROUTE": 832,
       "RENDERS": 933,
       "USES_TOKEN": 847,
-      "IMPORTS": 1721,
+      "IMPORTS": 1722,
       "QUERIES_MODEL": 641,
       "API_CALL": 1537
     },
