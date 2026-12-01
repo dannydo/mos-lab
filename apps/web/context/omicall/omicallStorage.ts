@@ -45,6 +45,48 @@ export function readAdminOmiCallEnabled(): boolean {
   return localStorage.getItem(getAdminOmiCallEnabledKey()) === 'true';
 }
 
+export function getSelectedHotlineKey(): string {
+  if (typeof window === 'undefined') return 'mos_omicall_selected_hotline';
+  try {
+    const currentUser = getCurrentStoredUser();
+    const identity = currentUser?.id ?? currentUser?.username;
+    return identity ? `mos_omicall_selected_hotline:${identity}` : 'mos_omicall_selected_hotline';
+  } catch {
+    return 'mos_omicall_selected_hotline';
+  }
+}
+
+export function readSelectedHotline(): string {
+  if (typeof window === 'undefined') return 'ROTATE';
+  return localStorage.getItem(getSelectedHotlineKey()) || 'ROTATE';
+}
+
+export function saveSelectedHotline(hotline: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(getSelectedHotlineKey(), hotline || 'ROTATE');
+}
+
+export function getLastRotatedHotlineKey(): string {
+  if (typeof window === 'undefined') return 'mos_omicall_last_rotated_hotline';
+  try {
+    const currentUser = getCurrentStoredUser();
+    const identity = currentUser?.id ?? currentUser?.username;
+    return identity ? `mos_omicall_last_rotated_hotline:${identity}` : 'mos_omicall_last_rotated_hotline';
+  } catch {
+    return 'mos_omicall_last_rotated_hotline';
+  }
+}
+
+export function readLastRotatedHotline(): string | null {
+  if (typeof window === 'undefined') return null;
+  return localStorage.getItem(getLastRotatedHotlineKey());
+}
+
+export function saveLastRotatedHotline(hotline: string): void {
+  if (typeof window === 'undefined') return;
+  localStorage.setItem(getLastRotatedHotlineKey(), hotline);
+}
+
 export const defaultOmiCallFallback: OmiCallContextType = {
   sdkLoaded: false,
   isSdkReady: false,
@@ -80,6 +122,13 @@ export const defaultOmiCallFallback: OmiCallContextType = {
   setOmicallReady: () => {},
   floatingLauncherVisible: false,
   setFloatingLauncherVisible: () => {},
+  availableHotlines: [],
+  selectedHotline: 'ROTATE',
+  outboundHotlineMode: 'ROTATE',
+  setSelectedHotline: () => {},
+  lastCallError: null,
+  clearLastCallError: () => {},
+  reconnectSip: () => {},
   isCallLogModalOpen: false,
   callLogCustomerInfo: null,
   openCallLogModal: () => {},

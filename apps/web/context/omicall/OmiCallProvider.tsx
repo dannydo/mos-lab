@@ -1,8 +1,14 @@
 'use client';
 
 import React, { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react';
-import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isTelesalesRole } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  isCanonicalSuperAdminIdentity,
+  isTelesalesRole,
+  type OmiCallOutboundHotlineMode,
+} from '@mos-lab/shared';
 import { message } from 'antd';
+import { OmiCallDurationProvider, useOmiCallDuration } from './OmiCallDurationContext';
 import {
   defaultOmiCallFallback,
   getAdminOmiCallEnabledKey,
@@ -10,7 +16,11 @@ import {
   getFloatingLauncherVisibilityKey,
   readAdminOmiCallEnabled,
   readFloatingLauncherVisibility,
+  readLastRotatedHotline,
+  readSelectedHotline,
+  saveSelectedHotline,
 } from './omicallStorage';
+import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
 import { CallState, CurrentCall, OmiCallContextType } from './types';
 import { useAudioManager } from './useAudioManager';
 import { useOmiCallActions } from './useOmiCallActions';
@@ -25,45 +35,6 @@ import {
 } from './useSipConnection';
 
 const OmiCallContext = createContext<OmiCallContextType | undefined>(undefined);
-const OmiCallDurationContext = createContext<number>(0);
-
-function OmiCallDurationProvider({
-  callState,
-  onCommitDuration,
-  durationRef,
-  children,
-}: {
-  callState: CallState;
-  onCommitDuration: (durationSec: number) => void;
-  durationRef: React.MutableRefObject<number>;
-  children: React.ReactNode;
-}) {
-  const [liveDuration, setLiveDuration] = useState(0);
-
-  useEffect(() => {
-    if (callState === 'connected') {
-      const timer = setInterval(() => {
-        setLiveDuration((prev) => {
-          const next = prev + 1;
-          durationRef.current = next;
-          return next;
-        });
-      }, 1000);
-      return () => clearInterval(timer);
-    }
-
-    if (callState === 'idle') {
-      durationRef.current = 0;
-      setLiveDuration(0);
-      onCommitDuration(0);
-    } else if (durationRef.current > 0) {
-      onCommitDuration(durationRef.current);
-    }
-    return undefined;
-  }, [callState, durationRef, onCommitDuration]);
-
-  return <OmiCallDurationContext.Provider value={liveDuration}>{children}</OmiCallDurationContext.Provider>;
-}
 
 export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const [currentUser, setCurrentUser] = useState<SafeAny>(() => getCurrentStoredUser());
@@ -89,7 +60,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const isGrowthMember = Boolean(
     currentUser && (currentUser.isGrowthMember === true || isTelesalesRole(currentUser.role))
   );
-  const canAccessOmiCall = isAdmin || isGrowthMember;
+  // Strict per-staff gate: non-admin staff MUST be explicitly enabled by Admin (`canAccessOmiCall === true`)
+  const canAccessOmiCall = isAdmin || Boolean(currentUser && currentUser.canAccessOmiCall === true);
 
   const [adminOmiCallEnabled, setAdminOmiCallEnabledState] = useState<boolean>(() => {
     return readAdminOmiCallEnabled();
@@ -116,7 +88,46 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     }
     return null;
   });
-  const [isSimulated, setIsSimulated] = useState(false);
+  const [isSimulated, setIsSimulatedState] = useState(false);
+  const setIsSimulated = useCallback(
+    (next: boolean | ((prev: boolean) => boolean)) => {
+      setIsSimulatedState((prev) => {
+        const resolved = typeof next === 'function' ? next(prev) : next;
+        // Only Admin / Super Admin may toggle Simulation Mode manually
+        if (!isAdmin && resolved) return false;
+        return resolved;
+      });
+    },
+    [isAdmin]
+  );
+  const [availableHotlines, setAvailableHotlines] = useState<OmiCallHotline[]>([]);
+  const [outboundHotlineMode, setOutboundHotlineMode] = useState<OmiCallOutboundHotlineMode>(() => {
+    const mode = currentUser?.omicallHotlineMode;
+    return mode === '0967525290' || mode === '0968900390' || mode === 'AUTO' || mode === 'ROTATE' ? mode : 'ROTATE';
+  });
+  const outboundHotlineModeRef = useRef<OmiCallOutboundHotlineMode>(outboundHotlineMode);
+  useEffect(() => {
+    outboundHotlineModeRef.current = outboundHotlineMode;
+  }, [outboundHotlineMode]);
+  const [selectedHotline, setSelectedHotlineState] = useState<string>(() => readSelectedHotline());
+  const selectedHotlineRef = useRef<string>(selectedHotline);
+  useEffect(() => {
+    selectedHotlineRef.current = isAdmin ? selectedHotline : outboundHotlineMode;
+  }, [isAdmin, selectedHotline, outboundHotlineMode]);
+  const lastRotatedHotlineRef = useRef<string | null>(readLastRotatedHotline());
+  const setSelectedHotline = useCallback(
+    (hotline: string) => {
+      if (!isAdmin) return;
+      const next = hotline || 'ROTATE';
+      selectedHotlineRef.current = next;
+      setSelectedHotlineState(next);
+      saveSelectedHotline(next);
+    },
+    [isAdmin]
+  );
+  const [lastCallError, setLastCallError] = useState<OmiCallErrorInfo | null>(null);
+  const clearLastCallError = useCallback(() => setLastCallError(null), []);
+  const [reconnectTrigger, setReconnectTrigger] = useState(0);
   const simulatedTimerRef = useRef<SafeAny>(null);
   const [omicallReady, setOmicallReadyState] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
@@ -167,6 +178,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     setFloatingLauncherVisibleState(readFloatingLauncherVisibility());
     setOmicallReadyState(autoInit);
     setShouldInit(Boolean(localStorage.getItem('mos_token') && autoInit));
+    setSelectedHotlineState(readSelectedHotline());
   }, [currentUser?.id, canAccessOmiCall, isAdmin]);
   const [lastRegisterEvent, setLastRegisterEvent] = useState<SafeAny>(null);
 
@@ -228,6 +240,20 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setShouldInit(false);
     }
   }, []);
+
+  const reconnectSip = useCallback(() => {
+    if (!canAccessOmiCall) return;
+    setLastCallError(null);
+    setIsSimulatedState(false);
+    setIsRegistered(false);
+    isRegisteredRef.current = false;
+    setOmicallReadyState(true);
+    setShouldInit(true);
+    if (typeof window !== 'undefined') {
+      localStorage.setItem('mos_omicall_auto_init', 'true');
+    }
+    setReconnectTrigger((n) => n + 1);
+  }, [canAccessOmiCall]);
 
   // Set ready status helper
   const setOmicallReady = useCallback(
@@ -397,10 +423,11 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       }
     };
     script.onerror = () => {
-      console.error('[OmiCallContext] Failed to load OmiCall SDK script. Enabling simulation mode.');
+      console.error('[OmiCallContext] Failed to load OmiCall SDK script.');
       setSdkErrors(true);
-      setIsSimulated(true);
-      setIsRegistered(true);
+      setIsSimulatedState(false);
+      setIsRegistered(false);
+      setLastRegisterEvent({ status: 'failed', message: 'Không tải được OmiCall WebSDK (core.min.js)' });
     };
     document.body.appendChild(script);
   }, [initOmiCallSdk, shouldInit]);
@@ -416,6 +443,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   useOmiCallSipRegistration({
     token,
     shouldInit,
+    reconnectTrigger,
+    isAdmin,
     isSdkReadyRef,
     isRegisteredRef,
     sipConfigRef,
@@ -427,6 +456,9 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     setSipConfig,
     setIsRegistered,
     setIsSimulated,
+    setAvailableHotlines,
+    setOutboundHotlineMode,
+    setLastCallError,
     setLastRegisterEvent,
     setCallState,
     setCurrentCall,
@@ -446,6 +478,9 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       isRegisteredRef,
       sipConfig,
       sipConfigRef,
+      selectedHotlineRef,
+      outboundHotlineModeRef,
+      lastRotatedHotlineRef,
       currentCall,
       isHeld,
       isSdkReadyRef,
@@ -459,11 +494,14 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setCallState,
       setCurrentCall,
       setIsSimulated,
+      setLastCallError,
       setIsMuted,
       setIsHeld,
       setCallLogCustomerInfo,
       setIsCallLogModalOpen,
     });
+
+  const effectiveSelectedHotline = isAdmin ? selectedHotline : outboundHotlineMode;
 
   const contextValue = useMemo<OmiCallContextType>(
     () => ({
@@ -508,6 +546,13 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
       lastRegisterEvent,
+      availableHotlines,
+      selectedHotline: effectiveSelectedHotline,
+      outboundHotlineMode,
+      setSelectedHotline,
+      lastCallError,
+      clearLastCallError,
+      reconnectSip,
       isCallLogModalOpen,
       callLogCustomerInfo,
       openCallLogModal,
@@ -522,13 +567,16 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       answerCall,
       audioInputDevices,
       audioOutputDevices,
+      availableHotlines,
       callDuration,
       callLogCustomerInfo,
       callState,
       canAccessOmiCall,
       cancelConfirm,
+      clearLastCallError,
       closeCallLogModal,
       currentCall,
+      effectiveSelectedHotline,
       executeCall,
       floatingLauncherVisible,
       getCallDuration,
@@ -542,10 +590,13 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       isSdkReady,
       isSimulated,
       isTabMuted,
+      lastCallError,
       lastRegisterEvent,
       makeCall,
       omicallReady,
       openCallLogModal,
+      outboundHotlineMode,
+      reconnectSip,
       refreshAudioDevices,
       rejectCall,
       resolvedLog,
@@ -555,9 +606,11 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       selectedAudioOutputId,
       setAdminOmiCallEnabled,
       setFloatingLauncherVisible,
+      setIsSimulated,
       setOmicallReady,
       setSelectedAudioInputId,
       setSelectedAudioOutputId,
+      setSelectedHotline,
       sipConfig,
       submittingWrapup,
       toggleHold,
@@ -580,6 +633,4 @@ export function useOmiCall() {
   return context ?? defaultOmiCallFallback;
 }
 
-export function useOmiCallDuration() {
-  return useContext(OmiCallDurationContext);
-}
+export { useOmiCallDuration };

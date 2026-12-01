@@ -1,12 +1,14 @@
 'use client';
 
-import React from 'react';
-import { Typography } from 'antd';
+import React, { useMemo } from 'react';
+import { Collapse, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { DataTable } from '~/components/ui';
+import { PhoneCall, Users } from 'lucide-react';
+import { OMICALL_TEAM_CALL_HOTLINES } from '@mos-lab/shared';
+import { AppIcon, DataTable, StatusTag } from '~/components/ui';
 import type { OmicallConfigRow } from './omicallPageTypes';
 
-const { Paragraph } = Typography;
+const { Paragraph, Text } = Typography;
 
 export interface OmicallConfigsTabContentProps {
   columns: ColumnsType<OmicallConfigRow>;
@@ -15,21 +17,81 @@ export interface OmicallConfigsTabContentProps {
 }
 
 export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: OmicallConfigsTabContentProps) {
-  return (
-    <div>
-      <Paragraph className="mb-5 text-[var(--mos-text-secondary)]">
-        Mỗi Telesales / Booker cần được gán chính xác mã số máy lẻ (Extension) tương ứng trên hệ thống tổng đài OmiCall.
-        Webhook OmiCall gửi dữ liệu cuộc gọi về hệ thống sẽ dựa trên mã máy lẻ này để gán KPI cuộc gọi và bản ghi AI
-        phân tích chính xác cho từng nhân viên.
-      </Paragraph>
+  const bkTelesalesConfigs = useMemo(() => configs.filter((c) => c.isBkTelesales), [configs]);
+  const otherConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales), [configs]);
+  const enabledBkCount = useMemo(() => bkTelesalesConfigs.filter((c) => c.isEnabled).length, [bkTelesalesConfigs]);
 
-      <DataTable<OmicallConfigRow>
-        columns={columns}
-        dataSource={configs}
-        loading={loadingConfigs}
-        rowKey="staffId"
-        pagination={false}
-      />
+  return (
+    <div className="space-y-6">
+      <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface-raised,var(--mos-surface))] px-4 py-3">
+        <div className="space-y-1">
+          <div className="flex items-center gap-2 font-semibold text-sm text-[var(--mos-text-primary)]">
+            <AppIcon icon={PhoneCall} size={16} className="text-emerald-500" />
+            <span>Cấp quyền gọi OmiCall cho đội ngũ BK Telesales</span>
+            <StatusTag
+              status={enabledBkCount > 0 ? 'success' : 'default'}
+              label={`Đã bật: ${enabledBkCount} / ${bkTelesalesConfigs.length} bạn`}
+            />
+          </div>
+          <Paragraph className="!mb-0 text-xs text-[var(--mos-text-secondary)]">
+            Mặc định tắt hoàn toàn với Telesales cho đến khi Admin gán máy lẻ riêng 1-1 và gạt BẬT. Cuộc gọi đi tự động
+            dùng 2 đầu số Viettel gọi đa nhà mạng.
+          </Paragraph>
+        </div>
+
+        <div className="flex flex-wrap items-center gap-2">
+          {OMICALL_TEAM_CALL_HOTLINES.map((hotline) => (
+            <div
+              key={hotline.number}
+              className="rounded-lg border border-emerald-500/25 bg-emerald-500/10 px-2.5 py-1 text-xs"
+            >
+              <span className="font-semibold text-emerald-600 dark:text-emerald-400">{hotline.label}: </span>
+              <span className="font-mono font-bold tabular-nums text-[var(--mos-text-primary)]">{hotline.number}</span>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      <div>
+        <div className="mb-3 flex items-center gap-2">
+          <AppIcon icon={Users} size={16} className="text-[var(--color-primary)]" />
+          <Text strong className="text-sm">
+            Nhóm BK Telesales ({bkTelesalesConfigs.length} nhân sự)
+          </Text>
+        </div>
+        <DataTable<OmicallConfigRow>
+          columns={columns}
+          dataSource={bkTelesalesConfigs}
+          loading={loadingConfigs}
+          rowKey="staffId"
+          pagination={false}
+        />
+      </div>
+
+      {otherConfigs.length > 0 && (
+        <Collapse
+          ghost
+          items={[
+            {
+              key: 'other-staff',
+              label: (
+                <Text strong className="text-sm text-[var(--mos-text-secondary)]">
+                  Nhân sự khác — Admin / Quản lý / Bộ phận khác ({otherConfigs.length} người)
+                </Text>
+              ),
+              children: (
+                <DataTable<OmicallConfigRow>
+                  columns={columns}
+                  dataSource={otherConfigs}
+                  loading={loadingConfigs}
+                  rowKey="staffId"
+                  pagination={{ pageSize: 15, showSizeChanger: false }}
+                />
+              ),
+            },
+          ]}
+        />
+      )}
     </div>
   );
 }

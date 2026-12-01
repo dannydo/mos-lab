@@ -1,7 +1,10 @@
 import { Dispatch, MutableRefObject, SetStateAction } from 'react';
+import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
 import { message, notification } from 'antd';
 import { apiClient } from '../../lib/api-client';
 import { cleanupOmiCallMediaBridge } from './mediaBridge';
+import { normalizeVietnamPhone, pickNextTeamCallHotline, type OmiCallErrorInfo } from './omicallRoutingUtils';
+import { saveLastRotatedHotline } from './omicallStorage';
 import { CallState, CurrentCall, type MakeCallOptions } from './types';
 import { playRingback, stopRingback, stopRingtone } from './useAudioManager';
 import {
@@ -28,6 +31,9 @@ interface UseOmiCallActionsParams {
   isRegisteredRef: MutableRefObject<boolean>;
   sipConfig: SafeAny;
   sipConfigRef: MutableRefObject<SafeAny>;
+  selectedHotlineRef?: MutableRefObject<string>;
+  outboundHotlineModeRef?: MutableRefObject<OmiCallOutboundHotlineMode>;
+  lastRotatedHotlineRef?: MutableRefObject<string | null>;
   currentCall: CurrentCall | null;
   isHeld: boolean;
   isSdkReadyRef: MutableRefObject<boolean>;
@@ -41,6 +47,7 @@ interface UseOmiCallActionsParams {
   setCallState: Dispatch<SetStateAction<CallState>>;
   setCurrentCall: Dispatch<SetStateAction<CurrentCall | null>>;
   setIsSimulated: Dispatch<SetStateAction<boolean>>;
+  setLastCallError?: Dispatch<SetStateAction<OmiCallErrorInfo | null>>;
   setIsMuted: Dispatch<SetStateAction<boolean>>;
   setIsHeld: Dispatch<SetStateAction<boolean>>;
   setCallLogCustomerInfo: Dispatch<
@@ -60,6 +67,9 @@ export function useOmiCallActions({
   isRegisteredRef,
   sipConfig,
   sipConfigRef,
+  selectedHotlineRef,
+  outboundHotlineModeRef,
+  lastRotatedHotlineRef,
   currentCall,
   isHeld,
   isSdkReadyRef,
@@ -73,6 +83,7 @@ export function useOmiCallActions({
   setCallState,
   setCurrentCall,
   setIsSimulated,
+  setLastCallError,
   setIsMuted,
   setIsHeld,
   setCallLogCustomerInfo,
@@ -103,7 +114,8 @@ export function useOmiCallActions({
       return;
     }
 
-    const cleanPhone = phone.replace(/[^0-9]/g, '');
+    const cleanPhone = normalizeVietnamPhone(phone);
+    setLastCallError?.(null);
 
     setCallState('confirming');
     setOmicallReadyState(true);
@@ -121,9 +133,10 @@ export function useOmiCallActions({
   const executeCall = async () => {
     const activeCallTarget = currentCallRef.current || currentCall;
     if (!activeCallTarget) return;
-    const { phone: cleanPhone, name, legacyUserId: customerId, avatar } = activeCallTarget;
+    const { phone: cleanPhone, name, legacyUserId: customerId, avatar, planId } = activeCallTarget;
+    setLastCallError?.(null);
 
-    if (isSimulated) {
+    if (isSimulated && isAdmin) {
       console.log(`[OmiCallContext] Simulating outbound call to ${cleanPhone}...`);
       try {
         setCallState('ringing');
@@ -211,24 +224,44 @@ export function useOmiCallActions({
       }
 
       const activeSipConfig = sipConfigRef.current || sipConfig;
-      const hotlineNumber = activeSipConfig?.phoneNumber || '02866810755';
+      const resolvedExt = activeSipConfig?.sipUser || activeSipConfig?.extension || undefined;
+      const configuredMode = outboundHotlineModeRef?.current || activeSipConfig?.outboundHotlineMode || 'ROTATE';
+      const effectiveMode = isAdmin ? selectedHotlineRef?.current || configuredMode || 'ROTATE' : configuredMode;
+
+      let explicitHotline: string | null = null;
+      if (effectiveMode === 'ROTATE' || effectiveMode === '0967525290' || effectiveMode === '0968900390') {
+        const picked = pickNextTeamCallHotline(effectiveMode, lastRotatedHotlineRef?.current);
+        explicitHotline = picked.number;
+        if (effectiveMode === 'ROTATE') {
+          if (lastRotatedHotlineRef) lastRotatedHotlineRef.current = picked.number;
+          saveLastRotatedHotline(picked.number);
+        }
+      } else if (effectiveMode && effectiveMode !== 'AUTO') {
+        explicitHotline = effectiveMode;
+      }
+
       void apiClient.omicall
         ?.recordCallIntent?.({
           phone: cleanPhone,
-          extension: activeSipConfig?.extension || undefined,
+          extension: resolvedExt,
         })
         ?.catch?.(() => {});
-      const omicallCall = await window.OMICallSDK.makeCall(cleanPhone, {
-        sipNumber: { number: hotlineNumber },
+
+      const callOptions: Record<string, unknown> = {
         userData: JSON.stringify({
           customerName: name || 'Khách hàng',
         }),
-      });
+      };
+      if (explicitHotline) {
+        callOptions.sipNumber = { number: explicitHotline };
+      }
+
+      const omicallCall = await window.OMICallSDK.makeCall(cleanPhone, callOptions);
       if (omicallCall?.uuid) {
         void apiClient.omicall
           ?.recordCallIntent?.({
             phone: cleanPhone,
-            extension: activeSipConfig?.extension || undefined,
+            extension: resolvedExt,
             callUuid: omicallCall.uuid,
           })
           ?.catch?.(() => {});
@@ -236,23 +269,22 @@ export function useOmiCallActions({
 
       if (!omicallCall) {
         preparedMicrophonePatch?.release();
-        console.warn(
-          '[OmiCallContext] OmiCall SDK did not create an outbound call. Falling back to Simulation Mode...'
-        );
-        notification.warning({
-          message: 'Tổng đài OmiCall (SIP 480 / Bị ngắt)',
-          description:
-            'Tổng đài OmiCall chưa tạo được cuộc gọi thoại (lỗi cước tài khoản OmiCall hoặc Trunk Viettel). Hệ thống tự động chuyển sang Chế độ Mô phỏng (Simulation Mode) để test!',
-          duration: 5,
+        const failInfo: OmiCallErrorInfo = {
+          code: 'MAKE_CALL_FAILED',
+          phone: cleanPhone,
+          message:
+            'Tổng đài OmiCall không khởi tạo được cuộc gọi đi. Vui lòng kiểm tra trạng thái kết nối SIP, cước hoặc đầu số nhà mạng.',
+          at: Date.now(),
+        };
+        console.warn('[OmiCallContext] OmiCall SDK did not create an outbound call.');
+        setLastCallError?.(failInfo);
+        notification.error({
+          message: 'Không thực hiện được cuộc gọi OmiCall',
+          description: failInfo.message,
+          duration: 6,
         });
-        setIsSimulated(true);
-        setCallState('ringing');
-        playRingback();
-        if (simulatedTimerRef.current) clearTimeout(simulatedTimerRef.current);
-        simulatedTimerRef.current = setTimeout(() => {
-          stopRingback();
-          setCallState('connected');
-        }, 2500);
+        setCallState('idle');
+        setCurrentCall(null);
         return;
       }
 
@@ -272,12 +304,21 @@ export function useOmiCallActions({
         sdkUid: getOmiCallSdkUid(omicallCall),
         legacyUserId: customerId,
         avatar: avatar || null,
+        planId: planId || null,
+        routedHotline: omicallCall?.sipNumber?.number || explicitHotline || null,
       });
       playRingback();
     } catch (err) {
       preparedMicrophonePatch?.release();
+      const errMsg = (err as SafeAny)?.message || 'Không thể khởi tạo cuộc gọi đi';
       console.error('[OmiCallContext] makeCall failed:', err);
-      message.error('Lỗi khi thực hiện cuộc gọi: ' + (err as SafeAny).message);
+      setLastCallError?.({
+        code: 'MAKE_CALL_EXCEPTION',
+        phone: cleanPhone,
+        message: errMsg,
+        at: Date.now(),
+      });
+      message.error('Lỗi khi thực hiện cuộc gọi: ' + errMsg);
       setCallState('idle');
       setCurrentCall(null);
     }

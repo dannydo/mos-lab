@@ -2,22 +2,21 @@
 
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
-import { Form, message } from 'antd';
+import { message } from 'antd';
 import { isAdminOrSuperAdminRole, type UserRole } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import {
   createDefaultOmicallDateRange,
   EMPTY_OMICALL_SUMMARY,
   type OmicallBranchSummary,
-  type OmicallConfigRow,
   type OmicallDailySummary,
   type OmicallDateMode,
-  type OmicallExtensionFormValues,
   type OmicallLogRow,
   type OmicallLogsApiResponse,
   type OmicallStaffSummary,
   type OmicallStoredUser,
 } from './omicallPageTypes';
+import { useOmicallConfigsAdmin } from './useOmicallConfigsAdmin';
 
 interface ApiErrorPayload {
   response?: {
@@ -81,26 +80,20 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
   const [reanalyzingLogId, setReanalyzingLogId] = useState<number | null>(null);
   const [syncingLogs, setSyncingLogs] = useState(false);
 
-  const [configs, setConfigs] = useState<OmicallConfigRow[]>([]);
-  const [loadingConfigs, setLoadingConfigs] = useState(false);
-  const [configModalOpen, setConfigModalOpen] = useState(false);
-  const [configForm] = Form.useForm<OmicallExtensionFormValues>();
-  const [selectedStaffForConfig, setSelectedStaffForConfig] = useState<OmicallConfigRow | null>(null);
-  const [submittingConfig, setSubmittingConfig] = useState(false);
-
   const [qaDrawerOpen, setQaDrawerOpen] = useState(Boolean(initialLogId));
   const [selectedLogId, setSelectedLogId] = useState<number | null>(initialLogId);
 
+  const configsAdmin = useOmicallConfigsAdmin(isAdmin);
+  const { fetchConfigs } = configsAdmin;
+
   const logsRequestIdRef = useRef(0);
   const staffRequestIdRef = useRef(0);
-  const configsRequestIdRef = useRef(0);
   const reanalyzeRefreshTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   useEffect(
     () => () => {
       logsRequestIdRef.current += 1;
       staffRequestIdRef.current += 1;
-      configsRequestIdRef.current += 1;
       if (reanalyzeRefreshTimerRef.current) clearTimeout(reanalyzeRefreshTimerRef.current);
     },
     []
@@ -223,27 +216,6 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     staffFilter,
     canReviewQa,
   ]);
-
-  const fetchConfigs = useCallback(async () => {
-    if (!isAdmin) return;
-    const requestId = ++configsRequestIdRef.current;
-    setLoadingConfigs(true);
-    try {
-      const data = (await apiClient.omicall.getConfigs()) as OmicallConfigRow[];
-      if (requestId === configsRequestIdRef.current) {
-        setConfigs(data || []);
-      }
-    } catch (err) {
-      if (requestId !== configsRequestIdRef.current) return;
-
-      console.error('[OmicallLogsPage] Failed to fetch extensions configurations:', err);
-      message.error('Không thể tải cấu hình máy lẻ extension');
-    } finally {
-      if (requestId === configsRequestIdRef.current) {
-        setLoadingConfigs(false);
-      }
-    }
-  }, [isAdmin]);
 
   useEffect(() => {
     if (currentUser) {
@@ -456,71 +428,6 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     setQaDrawerOpen(false);
   }, []);
 
-  const handleOpenConfigModal = useCallback(
-    (staff: OmicallConfigRow) => {
-      setSelectedStaffForConfig(staff);
-      configForm.setFieldsValue({
-        extension: staff.extension || '',
-        sipPassword: '',
-        phoneNumber: staff.phoneNumber || '',
-      });
-      setConfigModalOpen(true);
-    },
-    [configForm]
-  );
-
-  const closeConfigModal = useCallback(() => {
-    setConfigModalOpen(false);
-  }, []);
-
-  const handleSaveConfig = useCallback(async () => {
-    if (!selectedStaffForConfig) return;
-    try {
-      const values = await configForm.validateFields();
-      setSubmittingConfig(true);
-
-      const payload: {
-        staffId: number;
-        extension: string;
-        phoneNumber: string | null;
-        sipPassword?: string;
-      } = {
-        staffId: selectedStaffForConfig.staffId,
-        extension: values.extension.trim(),
-        phoneNumber: values.phoneNumber ? values.phoneNumber.trim() : null,
-      };
-
-      if (values.sipPassword && values.sipPassword.trim()) {
-        payload.sipPassword = values.sipPassword.trim();
-      }
-
-      await apiClient.omicall.saveConfig(payload as unknown as Parameters<typeof apiClient.omicall.saveConfig>[0]);
-
-      message.success(`Đã cập nhật máy lẻ cho ${selectedStaffForConfig.displayName}`);
-      setConfigModalOpen(false);
-      fetchConfigs();
-    } catch (err) {
-      console.error('[OmicallLogsPage] Failed to save extension config:', err);
-      message.error((err as ApiErrorPayload)?.response?.data?.message || 'Lưu cấu hình máy lẻ thất bại');
-    } finally {
-      setSubmittingConfig(false);
-    }
-  }, [configForm, fetchConfigs, selectedStaffForConfig]);
-
-  const handleDeleteConfig = useCallback(
-    async (staffId: number, displayName: string) => {
-      try {
-        await apiClient.omicall.deleteConfig(staffId);
-        message.success(`Đã xóa cấu hình máy lẻ của ${displayName}`);
-        fetchConfigs();
-      } catch (err) {
-        console.error('[OmicallLogsPage] Failed to delete extension config:', err);
-        message.error((err as ApiErrorPayload)?.response?.data?.message || 'Xóa cấu hình máy lẻ thất bại');
-      }
-    },
-    [fetchConfigs]
-  );
-
   return {
     isAdmin,
     canReviewQa,
@@ -578,12 +485,6 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     playingLogId,
     reanalyzingLogId,
     syncingLogs,
-    configs,
-    loadingConfigs,
-    configModalOpen,
-    configForm,
-    selectedStaffForConfig,
-    submittingConfig,
     qaDrawerOpen,
     selectedLogId,
     fetchLogs,
@@ -597,9 +498,6 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     handleCopyUuid,
     openQADrawer,
     closeQADrawer,
-    handleOpenConfigModal,
-    closeConfigModal,
-    handleSaveConfig,
-    handleDeleteConfig,
+    ...configsAdmin,
   };
 }

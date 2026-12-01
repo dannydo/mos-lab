@@ -315,7 +315,13 @@ describe('MosChatDesktopHeader universal OmiCall dialer popover', () => {
   it('renders OmiCall dialer for telesales/growth users (canAccessOmiCall=true, isAdmin=false) without staff phone management', async () => {
     mockOmiCallState.canAccessOmiCall = true;
     mockOmiCallState.isAdmin = false;
-    const telesalesUser = { id: 18, username: 'dn2016438@gmail.com', role: 'telesales', isGrowthMember: true };
+    const telesalesUser = {
+      id: 18,
+      username: 'dn2016438@gmail.com',
+      role: 'telesales',
+      isGrowthMember: true,
+      canAccessOmiCall: true,
+    };
     const sanitizedDirectory = staffDirectory.map(({ phone: _p, phones: _ps, ...rest }) => rest);
 
     render(

@@ -8,6 +8,10 @@ export const telecomApi = {
       const response = await api.get('/omicall/sip-config');
       return response.data;
     },
+    getDiagnostic: async (): Promise<unknown> => {
+      const response = await api.get('/omicall/diagnostic');
+      return response.data;
+    },
     getLatestLog: async (params: { phone: string; direction: string; callUuid?: string }): Promise<unknown> => {
       const response = await api.get('/omicall/logs/latest', { params });
       return response.data;
@@ -35,10 +39,19 @@ export const telecomApi = {
     saveConfig: async (data: {
       staffId: number;
       extension: string;
-      phoneNumber?: string;
+      phoneNumber?: string | null;
       sipPassword?: string;
+      isEnabled?: boolean;
+      outboundHotlineMode?: string;
     }): Promise<unknown> => {
       const response = await api.post('/omicall/config', data);
+      return response.data;
+    },
+    updateConfigAccess: async (
+      staffId: number,
+      data: { isEnabled?: boolean; outboundHotlineMode?: string }
+    ): Promise<unknown> => {
+      const response = await api.patch(`/omicall/config/${staffId}/access`, data);
       return response.data;
     },
     deleteConfig: async (staffId: number): Promise<{ success: boolean }> => {

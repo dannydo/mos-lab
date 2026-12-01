@@ -72,8 +72,10 @@
 
 ---
 
-## 8. Proactive OmiCall SIP & Gateway Diagnostics
+## 8. Proactive OmiCall SIP, Team Call 1 & 2 Rotation & Per-Staff Manual Opt-In
 
 - Whenever users report call setup failures (`00:00 KHÔNG BẮT MÁY`, immediate hangup, trunk errors), do NOT assume it is a UI-only bug.
-- Test SIP WebSocket `REGISTER` & `INVITE` directly against `wss://sig.omicrm.com` with CRM extension credentials (e.g., Ext `106` / realm `quangnguyen2`) to inspect `200 OK` vs `401/407` vs `480 Temporarily Unavailable` / `Q.850 cause 16` (depleted OmiCall balance / carrier trunk lock).
-- **Simulation Fallback**: All CRM OmiCall widgets MUST support toggling between `SIP Thực tế` and `Mô phỏng (Test)` and auto-fallback gracefully to Simulation Mode when carrier credit/SIP fails so Call Wrapup & AI Analysis QA are unblocked.
+- **Real Gateway Diagnostic (`GET /api/omicall/diagnostic`)**: Always probe real `https://sig.omicrm.com` gateway reachability and user SIP credential configuration (never stub hardcoded `480` or force Simulation Mode).
+- **2-Hotline Team Call Rotation (`0967525290` & `0968900390`)**: Outbound calls for BK Telesales and default Admin use `ROTATE` (alternating between **Team Call 1 `0967525290`** and **Team Call 2 `0968900390`**, both Viettel multi-carrier capable) or an Admin-pinned Team Call number. Filter out inbound-only `18008154`, and hide `02866810755` / manual hotline switching from non-admin Telesales.
+- **Strict Per-Staff Manual Opt-In & 1-to-1 Extension**: All non-admin BK Telesales default to `isEnabled = false` (`canAccessOmiCall: false`, `403` on `/api/omicall/sip-config`, Widget hidden). Admin manually assigns a dedicated 1-to-1 SIP extension (`409 Conflict` if duplicated) and toggles `isEnabled = true` per staff on `/dashboard/omicall`.
+- **No Silent Simulation Fallback**: Real SIP registration/call failures (`480`, `403`, `ALL_NUMBER_NOT_AVAILABLE`, timeout) MUST display the explicit SIP/carrier error and stop the call — NEVER silently flip into fake connected Simulation Mode. Simulation Mode is an Admin-only manual opt-in (except `mos_testing_bot === 'true'` in automated E2E tests).

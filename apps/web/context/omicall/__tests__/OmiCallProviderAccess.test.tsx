@@ -55,23 +55,30 @@ describe('OmiCallProvider role access & state sync', () => {
     expect(result.current.canAccessOmiCall).toBe(true);
   });
 
-  it('grants OmiCall access and visible floating launcher to telesales and booker roles', () => {
+  it('denies OmiCall access to telesales/booker by default until explicitly enabled by Admin (canAccessOmiCall=true)', () => {
     window.localStorage.setItem(
       'mos_user',
-      JSON.stringify({ id: 18, username: 'dn2016438@gmail.com', role: 'telesales' })
+      JSON.stringify({ id: 18, username: 'dn2016438@gmail.com', role: 'telesales', isGrowthMember: true })
     );
 
     const { result } = renderHook(() => useOmiCall(), { wrapper });
 
     expect(result.current.isAdmin).toBe(false);
     expect(result.current.isGrowthMember).toBe(true);
-    expect(result.current.canAccessOmiCall).toBe(true);
-    expect(result.current.floatingLauncherVisible).toBe(true);
+    expect(result.current.canAccessOmiCall).toBe(false);
+    expect(result.current.floatingLauncherVisible).toBe(false);
 
     act(() => {
       window.localStorage.setItem(
         'mos_user',
-        JSON.stringify({ id: 22, username: 'phuongpb04@gmail.com', role: 'booker' })
+        JSON.stringify({
+          id: 22,
+          username: 'phuongpb04@gmail.com',
+          role: 'booker',
+          isGrowthMember: true,
+          canAccessOmiCall: true,
+          omicallHotlineMode: '0968900390',
+        })
       );
       window.dispatchEvent(new Event('mos_user_updated'));
     });

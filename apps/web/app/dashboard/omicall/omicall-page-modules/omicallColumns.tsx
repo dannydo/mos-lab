@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { Button, Popconfirm, Space, Tooltip, Typography } from 'antd';
+import { Button, Popconfirm, Select, Space, Switch, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Copy, Eye, Loader2, Pencil, Smile, Sparkles, Trash2, Volume2 } from 'lucide-react';
+import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
+import { AlertTriangle, Copy, Eye, Loader2, Pencil, Smile, Sparkles, Trash2, Volume2 } from 'lucide-react';
 import { AppIcon, StatusTag } from '~/components/ui';
 import {
   formatCallUuidPreview,
@@ -334,22 +335,62 @@ export function buildOmicallLogsColumns({
 }
 
 interface BuildOmicallConfigsColumnsOptions {
+  togglingStaffId: number | null;
+  onToggleStaffAccess: (staff: OmicallConfigRow, nextEnabled: boolean) => void;
+  onChangeHotlineMode: (staff: OmicallConfigRow, mode: OmiCallOutboundHotlineMode) => void;
   onOpenConfigModal: (staff: OmicallConfigRow) => void;
   onDeleteConfig: (staffId: number, displayName: string) => void;
 }
 
+const HOTLINE_MODE_OPTIONS: Array<{ value: OmiCallOutboundHotlineMode; label: string }> = [
+  { value: 'ROTATE', label: 'Xoay vòng Team Call 1 & 2' },
+  { value: '0967525290', label: 'Team Call 1 (0967525290)' },
+  { value: '0968900390', label: 'Team Call 2 (0968900390)' },
+];
+
 export function buildOmicallConfigsColumns({
+  togglingStaffId,
+  onToggleStaffAccess,
+  onChangeHotlineMode,
   onOpenConfigModal,
   onDeleteConfig,
 }: BuildOmicallConfigsColumnsOptions): ColumnsType<OmicallConfigRow> {
   return [
+    {
+      title: 'Bật gọi OmiCall',
+      key: 'isEnabled',
+      width: 130,
+      render: (_: unknown, record: OmicallConfigRow) => (
+        <Tooltip
+          title={
+            record.extension && record.hasSipPassword
+              ? record.isEnabled
+                ? 'Nhấn để tắt quyền gọi OmiCall của nhân sự này'
+                : 'Nhấn để bật quyền gọi OmiCall cho nhân sự này'
+              : 'Cần gán máy lẻ & mật khẩu SIP trước khi bật'
+          }
+        >
+          <Switch
+            size="small"
+            checked={Boolean(record.isEnabled)}
+            loading={togglingStaffId === record.staffId}
+            checkedChildren="Bật"
+            unCheckedChildren="Tắt"
+            onChange={(checked) => onToggleStaffAccess(record, checked)}
+          />
+        </Tooltip>
+      ),
+    },
     {
       title: 'Nhân viên (CRM Staff)',
       dataIndex: 'displayName',
       key: 'displayName',
       render: (val: string, record: OmicallConfigRow) => (
         <div>
-          <div className="font-bold">{val}</div>
+          <div className="font-bold flex items-center gap-1.5 flex-wrap">
+            <span>{val}</span>
+            {record.isBkTelesales && <StatusTag status="warning" label="BK Telesales" />}
+          </div>
           <Text type="secondary" className="text-xs">
             {record.username}
           </Text>
@@ -368,39 +409,53 @@ export function buildOmicallConfigsColumns({
       ),
     },
     {
-      title: 'Số máy lẻ (OmiCall Extension)',
+      title: 'Máy lẻ (Extension)',
       dataIndex: 'extension',
       key: 'extension',
-      render: (val: string | null) =>
+      render: (val: string | null, record: OmicallConfigRow) =>
         val ? (
-          <StatusTag status="success" label={val} className="px-2 py-1 text-sm font-bold tabular-nums" />
+          <div className="flex items-center gap-1.5 flex-wrap">
+            <StatusTag status="success" label={val} className="px-2 py-0.5 text-sm font-bold tabular-nums" />
+            {record.duplicateExtensionStaffNames && record.duplicateExtensionStaffNames.length > 0 && (
+              <Tooltip title={`Đang trùng máy lẻ với: ${record.duplicateExtensionStaffNames.join(', ')}`}>
+                <span className="inline-flex items-center gap-1 text-[11px] font-medium text-amber-500">
+                  <AppIcon icon={AlertTriangle} size={13} />
+                  Trùng
+                </span>
+              </Tooltip>
+            )}
+          </div>
         ) : (
-          <StatusTag status="default" label="Chưa cấu hình" className="text-[var(--mos-text-secondary)]" />
+          <StatusTag status="default" label="Chưa gán" className="text-[var(--mos-text-secondary)]" />
         ),
     },
     {
-      title: 'Caller ID / Hotline',
-      dataIndex: 'phoneNumber',
-      key: 'phoneNumber',
-      render: (val: string | null) =>
-        val ? (
-          <span className="tabular-nums">{val}</span>
-        ) : (
-          <Text type="secondary" className="text-[13px] italic">
-            Không có
-          </Text>
-        ),
+      title: 'Đầu số gọi đi (Team Call)',
+      dataIndex: 'outboundHotlineMode',
+      key: 'outboundHotlineMode',
+      width: 235,
+      render: (val: OmiCallOutboundHotlineMode | undefined, record: OmicallConfigRow) => (
+        <Select<OmiCallOutboundHotlineMode>
+          size="small"
+          value={val || 'ROTATE'}
+          disabled={!record.extension || togglingStaffId === record.staffId}
+          options={HOTLINE_MODE_OPTIONS}
+          onChange={(mode) => onChangeHotlineMode(record, mode)}
+          className="w-full"
+          popupMatchSelectWidth={false}
+        />
+      ),
     },
     {
-      title: 'Mật khẩu SIP WebRTC',
+      title: 'Mật khẩu SIP',
       dataIndex: 'hasSipPassword',
       key: 'hasSipPassword',
       render: (val: boolean, record: OmicallConfigRow) =>
         record.extension ? (
           val ? (
-            <StatusTag status="processing" label="● Đã cấu hình" />
+            <StatusTag status="processing" label="● Đã lưu" />
           ) : (
-            <StatusTag status="warning" label="● Chưa cấu hình" />
+            <StatusTag status="warning" label="● Thiếu MK" />
           )
         ) : (
           <Text type="secondary">-</Text>
@@ -409,9 +464,9 @@ export function buildOmicallConfigsColumns({
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 220,
+      width: 190,
       render: (_: unknown, record: OmicallConfigRow) => (
-        <Space size="middle">
+        <Space size="small">
           <Button icon={<AppIcon icon={Pencil} size={14} />} size="small" onClick={() => onOpenConfigModal(record)}>
             Cấu hình
           </Button>
@@ -423,7 +478,7 @@ export function buildOmicallConfigsColumns({
               cancelText="Hủy"
             >
               <Button icon={<AppIcon icon={Trash2} size={14} />} size="small" danger>
-                Gỡ gán
+                Gỡ
               </Button>
             </Popconfirm>
           )}

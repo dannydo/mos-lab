@@ -74,7 +74,7 @@ export const ProfileOmiCallSection: React.FC<ProfileOmiCallSectionProps> = ({ is
     setAdminOmiCallEnabled,
   } = useOmiCall();
 
-  if (!isAdmin && !isGrowthMember) return null;
+  if (!canAccessOmiCall) return null;
   const callStatus = getCallStatusInfo({ isRegistered, omicallReady, callState });
 
   return (
@@ -122,7 +122,7 @@ export const ProfileOmiCallSection: React.FC<ProfileOmiCallSectionProps> = ({ is
         </div>
       )}
 
-      {!isAdmin && isGrowthMember && (
+      {!isAdmin && canAccessOmiCall && (
         <>
           <div className="flex items-center justify-between gap-2 px-1 py-1">
             <div className="flex items-center gap-2.5 min-w-0">

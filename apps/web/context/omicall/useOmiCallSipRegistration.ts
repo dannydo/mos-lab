@@ -1,7 +1,14 @@
 import { Dispatch, MutableRefObject, SetStateAction, useEffect } from 'react';
-import { message } from 'antd';
+import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
+import { message, notification } from 'antd';
 import { apiClient } from '../../lib/api-client';
 import { cleanupOmiCallMediaBridge } from './mediaBridge';
+import {
+  formatOmiCallRejectError,
+  normalizeOmiCallHotlines,
+  type OmiCallErrorInfo,
+  type OmiCallHotline,
+} from './omicallRoutingUtils';
 import { CallState, CurrentCall } from './types';
 import { playRingback, playRingtone, stopRingback, stopRingtone } from './useAudioManager';
 import {
@@ -17,6 +24,8 @@ import {
 interface UseOmiCallSipRegistrationParams {
   token: string | null;
   shouldInit: boolean;
+  reconnectTrigger?: number;
+  isAdmin?: boolean;
   isSdkReadyRef: MutableRefObject<boolean>;
   isRegisteredRef: MutableRefObject<boolean>;
   sipConfigRef: MutableRefObject<SafeAny>;
@@ -28,6 +37,9 @@ interface UseOmiCallSipRegistrationParams {
   setSipConfig: Dispatch<SetStateAction<SafeAny>>;
   setIsRegistered: Dispatch<SetStateAction<boolean>>;
   setIsSimulated: Dispatch<SetStateAction<boolean>>;
+  setAvailableHotlines?: Dispatch<SetStateAction<OmiCallHotline[]>>;
+  setOutboundHotlineMode?: Dispatch<SetStateAction<OmiCallOutboundHotlineMode>>;
+  setLastCallError?: Dispatch<SetStateAction<OmiCallErrorInfo | null>>;
   setLastRegisterEvent: Dispatch<SetStateAction<SafeAny>>;
   setCallState: Dispatch<SetStateAction<CallState>>;
   setCurrentCall: Dispatch<SetStateAction<CurrentCall | null>>;
@@ -40,6 +52,8 @@ interface UseOmiCallSipRegistrationParams {
 export function useOmiCallSipRegistration({
   token,
   shouldInit,
+  reconnectTrigger = 0,
+  isAdmin = false,
   isSdkReadyRef,
   isRegisteredRef,
   sipConfigRef,
@@ -51,6 +65,9 @@ export function useOmiCallSipRegistration({
   setSipConfig,
   setIsRegistered,
   setIsSimulated,
+  setAvailableHotlines,
+  setOutboundHotlineMode,
+  setLastCallError,
   setLastRegisterEvent,
   setCallState,
   setCurrentCall,
@@ -80,16 +97,33 @@ export function useOmiCallSipRegistration({
     let retryTimer: SafeAny = null;
     let localSipConfig: SafeAny = null;
 
+    const loadHotlines = () => {
+      const fallback = sipConfigRef.current?.phoneNumber || localSipConfig?.phoneNumber || null;
+      const sdk = window.OMICallSDK;
+      if (!sdk || typeof sdk.getSipNumbers !== 'function') {
+        setAvailableHotlines?.(normalizeOmiCallHotlines([], fallback, { isAdmin }));
+        return;
+      }
+      Promise.resolve(sdk.getSipNumbers())
+        .then((res) => {
+          if (active) setAvailableHotlines?.(normalizeOmiCallHotlines(res, fallback, { isAdmin }));
+        })
+        .catch(() => {
+          if (active) setAvailableHotlines?.(normalizeOmiCallHotlines([], fallback, { isAdmin }));
+        });
+    };
+
     const triggerAutoRetry = () => {
       if (!active || isRegisteredLocal) return;
       if (retryCount >= MAX_RETRIES) {
-        console.warn('[OmiCallContext] Max registration retries reached. Falling back to Simulation Mode.');
+        console.warn('[OmiCallContext] Max registration retries reached. SIP registration failed.');
         setLastRegisterEvent({
           status: 'failed',
-          message: 'Không thể đăng ký máy lẻ sau 3 lần thử (lỗi mạng hoặc mật khẩu sai)',
+          message: 'Không thể đăng ký máy lẻ sau 3 lần thử (lỗi mạng hoặc thông tin SIP)',
         });
-        setIsSimulated(true);
-        setIsRegistered(true);
+        setIsSimulated(false);
+        setIsRegistered(false);
+        isRegisteredRef.current = false;
         if (registrationTimeout) {
           clearTimeout(registrationTimeout);
           registrationTimeout = null;
@@ -138,6 +172,7 @@ export function useOmiCallSipRegistration({
         }
         setIsRegistered(true);
         setIsSimulated(false);
+        loadHotlines();
 
         // Drain queued outbound call if waiting for SDK connection
         if (pendingOutboundCallRef.current) {
@@ -178,6 +213,27 @@ export function useOmiCallSipRegistration({
       triggerIncomingNotification(phone);
     };
 
+    const mergeCallMeta = (data: SafeAny) => {
+      const routedHotline = data?.sipNumber?.number || data?.number || null;
+      const callUuid = data?.callUuid || data?.call_uuid || data?.uuid || null;
+      const sdkUid = getOmiCallSdkUid(data);
+      if (!routedHotline && !callUuid && !sdkUid) return;
+      setCurrentCall((prev) =>
+        prev
+          ? {
+              ...prev,
+              callUuid: callUuid || prev.callUuid,
+              sdkUid: sdkUid || prev.sdkUid,
+              routedHotline: routedHotline || prev.routedHotline,
+            }
+          : null
+      );
+    };
+
+    const handleSetSipNumber = (data: SafeAny) => {
+      mergeCallMeta(data);
+    };
+
     const handleRinging = (data: SafeAny) => {
       console.log('[OmiCallContext] ringing event:', data);
       scheduleOmiCallMediaBridgeSync(data);
@@ -186,17 +242,7 @@ export function useOmiCallSipRegistration({
       if (currentCallRef.current?.direction === 'outbound') {
         playRingback();
       }
-      if (data.callUuid || data.call_uuid || data.uuid || getOmiCallSdkUid(data)) {
-        setCurrentCall((prev) =>
-          prev
-            ? {
-                ...prev,
-                callUuid: data.callUuid || data.call_uuid || data.uuid || prev.callUuid,
-                sdkUid: getOmiCallSdkUid(data) || prev.sdkUid,
-              }
-            : null
-        );
-      }
+      mergeCallMeta(data);
     };
 
     const handleAccepted = (data: SafeAny) => {
@@ -208,17 +254,7 @@ export function useOmiCallSipRegistration({
       stopRingtone();
       stopRingback();
       clearIncomingNotification();
-      if (data.callUuid || data.call_uuid || data.uuid || getOmiCallSdkUid(data)) {
-        setCurrentCall((prev) =>
-          prev
-            ? {
-                ...prev,
-                callUuid: data.callUuid || data.call_uuid || data.uuid || prev.callUuid,
-                sdkUid: getOmiCallSdkUid(data) || prev.sdkUid,
-              }
-            : null
-        );
-      }
+      mergeCallMeta(data);
       setTimeout(auditActiveCallAudio, 1000);
       [3000, 8000].forEach((delay) => {
         setTimeout(
@@ -234,23 +270,37 @@ export function useOmiCallSipRegistration({
 
     const handleEnded = (data: SafeAny) => {
       console.log('[OmiCallContext] ended event:', data);
-      setCallState('wrapup');
       stopRingtone();
       stopRingback();
       clearIncomingNotification();
-      if (data.callUuid || data.call_uuid) {
-        setCurrentCall((prev) => (prev ? { ...prev, callUuid: data.callUuid || data.call_uuid } : null));
+      mergeCallMeta(data);
+
+      const activeCallDetail = currentCallRef.current;
+      const rejectErr = formatOmiCallRejectError(data?.rejectCode, data?.blockedProvider, activeCallDetail?.phone);
+      if (rejectErr) {
+        setLastCallError?.(rejectErr);
+        notification.error({
+          message: 'Cuộc gọi OmiCall không thành công',
+          description: rejectErr.message,
+          duration: 6,
+        });
       }
 
-      // Auto-open global CallLogModal only for customer calls (not internal staff calls)
-      const activeCallDetail = currentCallRef.current;
-      if (activeCallDetail?.legacyUserId) {
-        setCallLogCustomerInfo({
-          legacyUserId: activeCallDetail.legacyUserId,
-          customerName: activeCallDetail.name || 'Khách hàng',
-          planId: activeCallDetail.planId || null,
-        });
-        setIsCallLogModalOpen(true);
+      const wasRingingPreConnect = callStateRef.current === 'ringing';
+      if (rejectErr && wasRingingPreConnect) {
+        setCallState('idle');
+        setCurrentCall(null);
+      } else {
+        setCallState('wrapup');
+        // Auto-open global CallLogModal only for customer calls (not internal staff calls)
+        if (activeCallDetail?.legacyUserId) {
+          setCallLogCustomerInfo({
+            legacyUserId: activeCallDetail.legacyUserId,
+            customerName: activeCallDetail.name || 'Khách hàng',
+            planId: activeCallDetail.planId || null,
+          });
+          setIsCallLogModalOpen(true);
+        }
       }
 
       if (typeof cleanupOmiCallMediaBridge === 'function') {
@@ -266,11 +316,13 @@ export function useOmiCallSipRegistration({
         window.OMICallSDK.off?.('ringing', handleRinging);
         window.OMICallSDK.off?.('accepted', handleAccepted);
         window.OMICallSDK.off?.('ended', handleEnded);
+        window.OMICallSDK.off?.('set_sip_number', handleSetSipNumber);
         window.OMICallSDK.on('register', handleRegister);
         window.OMICallSDK.on('invite', handleInvite);
         window.OMICallSDK.on('ringing', handleRinging);
         window.OMICallSDK.on('accepted', handleAccepted);
         window.OMICallSDK.on('ended', handleEnded);
+        window.OMICallSDK.on('set_sip_number', handleSetSipNumber);
       } catch (e) {
         console.error('[OmiCallContext] Failed to attach listeners:', e);
       }
@@ -290,6 +342,9 @@ export function useOmiCallSipRegistration({
         sipConfigRef.current = config;
         setSipConfig(config);
         localSipConfig = config;
+        if (config?.outboundHotlineMode) {
+          setOutboundHotlineMode?.(config.outboundHotlineMode);
+        }
         setIsSimulated(false);
 
         if (!active) return;
@@ -340,14 +395,15 @@ export function useOmiCallSipRegistration({
           );
         }
 
-        // Set connection timeout first to avoid race conditions: if not connected in 30s, auto fallback to Simulation mode
+        // Set connection timeout: if not connected in 30s, report timeout cleanly (no silent simulation)
         registrationTimeout = setTimeout(() => {
           if (active && !isRegisteredLocal) {
-            console.warn('[OmiCallContext] SIP registration timed out after 30s. Falling back to Simulation Mode.');
+            console.warn('[OmiCallContext] SIP registration timed out after 30s.');
             setLastRegisterEvent({ status: 'timeout', message: 'Hết thời gian chờ phản hồi (30s) từ tổng đài' });
-            setIsSimulated(true);
-            setIsRegistered(true);
-            message.warning('Kết nối tổng đài OmiCall bị treo. Đã chuyển sang chế độ mô phỏng.');
+            setIsSimulated(false);
+            setIsRegistered(false);
+            isRegisteredRef.current = false;
+            message.error('Kết nối tổng đài OmiCall quá thời gian chờ (30s). Vui lòng thử kết nối lại.');
           }
         }, 30000);
 
@@ -363,6 +419,7 @@ export function useOmiCallSipRegistration({
           isRegisteredRef.current = true;
           setIsRegistered(true);
           setIsSimulated(false);
+          loadHotlines();
           if (registrationTimeout) {
             clearTimeout(registrationTimeout);
             registrationTimeout = null;
@@ -420,16 +477,19 @@ export function useOmiCallSipRegistration({
           }
         }
       } catch (err) {
-        if ((err as SafeAny)?.response?.status === 404) {
-          console.log(
-            '[OmiCallContext] OmiCall WebRTC is not configured for this account. Call Simulation Mode enabled.'
-          );
+        const isNotConfigured = (err as SafeAny)?.response?.status === 404;
+        const msg = isNotConfigured
+          ? 'Tài khoản chưa được cấu hình máy lẻ OmiCall'
+          : (err as Error).message || 'Lỗi cấu hình SIP';
+        if (isNotConfigured) {
+          console.log('[OmiCallContext] OmiCall WebRTC is not configured for this account.');
         } else {
-          console.error('[OmiCallContext] SIP config or init failure. Call Simulation Mode enabled:', err);
+          console.error('[OmiCallContext] SIP config or init failure:', err);
         }
-        setLastRegisterEvent({ status: 'failed', message: (err as Error).message || 'Lỗi cấu hình SIP' });
-        setIsSimulated(true);
-        setIsRegistered(true);
+        setLastRegisterEvent({ status: 'failed', message: msg });
+        setIsSimulated(false);
+        setIsRegistered(false);
+        isRegisteredRef.current = false;
       }
     };
 
@@ -437,7 +497,7 @@ export function useOmiCallSipRegistration({
       if (!active || initStarted) return;
       initStarted = true;
       // Execute immediately if user explicitly initiated an outbound call; otherwise wait for dashboard hydration
-      if (callStateRef.current !== 'idle') {
+      if (callStateRef.current !== 'idle' || reconnectTrigger > 0) {
         void initAndRegister();
         return;
       }
@@ -461,10 +521,12 @@ export function useOmiCallSipRegistration({
             initOmiCallSdk();
             runInitOnce();
           } else if (duration >= 4000) {
-            console.warn('[OmiCallContext] OmiCall SDK load timed out. Enabling Simulation Mode.');
+            console.warn('[OmiCallContext] OmiCall SDK load timed out.');
             clearInterval(checkInterval);
-            setIsSimulated(true);
-            setIsRegistered(true);
+            setLastRegisterEvent({ status: 'failed', message: 'Không tải được OmiCall WebSDK sau 4 giây' });
+            setIsSimulated(false);
+            setIsRegistered(false);
+            isRegisteredRef.current = false;
           }
         }, 100);
       }
@@ -496,6 +558,7 @@ export function useOmiCallSipRegistration({
           window.OMICallSDK.off('ringing', handleRinging);
           window.OMICallSDK.off('accepted', handleAccepted);
           window.OMICallSDK.off('ended', handleEnded);
+          window.OMICallSDK.off?.('set_sip_number', handleSetSipNumber);
         } catch (_e) {}
         if ((window as SafeAny).__omicall_initialized) {
           try {
@@ -506,5 +569,5 @@ export function useOmiCallSipRegistration({
         }
       }
     };
-  }, [token, shouldInit]);
+  }, [token, shouldInit, reconnectTrigger]);
 }

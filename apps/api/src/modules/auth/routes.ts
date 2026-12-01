@@ -11,44 +11,12 @@ import {
 import { GoogleIdentityError, verifyGoogleCredential } from './google-identity.service.js';
 import { evaluateImpersonationPolicy } from './impersonation-policy.js';
 import { listImpersonationTargets } from './impersonation-targets.service.js';
+import { resolveGrowthAndOmiCallAccess, resolveOmicallAutoInit } from './auth-omicall-access.service.js';
 import { TeamService } from '../teams/team.service.js';
 
 const IMPERSONATION_SESSION_MINUTES = 30;
 
 export async function authRoutes(fastify: FastifyInstance) {
-  // Helper to resolve whether a staff member belongs to Growth & Booking or has OmiCall access
-  const resolveGrowthAndOmiCallAccess = async (staffMember: SafeAny) => {
-    const isSuperAdmin =
-      isSuperAdminRole(staffMember.role) ||
-      isCanonicalSuperAdminIdentity({ username: staffMember.username, email: staffMember.email });
-    const isAdmin = isAdminOrSuperAdminRole(staffMember.role) || isSuperAdmin;
-    const normalizedRole = String(staffMember.role || '').toLowerCase();
-    const isTelesalesRole = normalizedRole === 'telesales' || normalizedRole === 'booker';
-    const isGrowthTeamMember = await TeamService.isActiveCrmStaffMemberInDepartment(fastify, 'GROWTH', staffMember.id);
-    const isGrowthMember = isTelesalesRole || isGrowthTeamMember;
-    const canAccessOmiCall = isAdmin || isGrowthMember;
-    return { isGrowthMember, canAccessOmiCall, isAdmin };
-  };
-
-  // Helper to resolve auto init based on staff & role
-  const resolveOmicallAutoInit = async (staffMember: SafeAny) => {
-    const access = await resolveGrowthAndOmiCallAccess(staffMember);
-    if (!access.canAccessOmiCall) return false;
-
-    // Admin is off by default unless explicitly configured true on their staff record
-    if (access.isAdmin && staffMember.omicallAutoInit !== true) {
-      return false;
-    }
-
-    if (staffMember.omicallAutoInit === true) return true;
-    if (staffMember.omicallAutoInit === false) return false;
-
-    // Inherit from role
-    const roleRecord = await fastify.prisma.crm.crmRole.findUnique({
-      where: { key: staffMember.role },
-    });
-    return !!roleRecord?.omicallAutoInit;
-  };
 
   const resolveLegacyClientStoreId = async (legacyStaffId?: number | null): Promise<number | null> => {
     if (!legacyStaffId) return null;
@@ -67,7 +35,7 @@ export async function authRoutes(fastify: FastifyInstance) {
 
   const buildAuthUser = async (staffMember: SafeAny, includeTimestamps = true) => {
     const [access, teamCodes, clientStoreId] = await Promise.all([
-      resolveGrowthAndOmiCallAccess(staffMember),
+      resolveGrowthAndOmiCallAccess(fastify, staffMember),
       TeamService.getActiveTeamCodesForStaff(fastify, staffMember.id, staffMember.legacyStaffId),
       resolveLegacyClientStoreId(staffMember.legacyStaffId),
     ]);
@@ -84,6 +52,8 @@ export async function authRoutes(fastify: FastifyInstance) {
         omicallAutoInit: staffMember.omicallAutoInit,
         isGrowthMember: access.isGrowthMember,
         canAccessOmiCall: access.canAccessOmiCall,
+        omicallEnabled: access.omicallEnabled,
+        omicallHotlineMode: access.omicallHotlineMode,
         teamCodes,
         createdAt: staffMember.createdAt.toISOString(),
         ...(includeTimestamps
@@ -93,7 +63,7 @@ export async function authRoutes(fastify: FastifyInstance) {
             }
           : {}),
       },
-      resolvedOmicallAutoInit: await resolveOmicallAutoInit(staffMember),
+      resolvedOmicallAutoInit: await resolveOmicallAutoInit(fastify, staffMember),
     };
   };
 

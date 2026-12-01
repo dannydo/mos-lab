@@ -92,6 +92,7 @@ function OmicallLogsPageContent() {
     configForm,
     selectedStaffForConfig,
     submittingConfig,
+    togglingStaffId,
     qaDrawerOpen,
     selectedLogId,
     fetchLogs,
@@ -109,6 +110,8 @@ function OmicallLogsPageContent() {
     closeConfigModal,
     handleSaveConfig,
     handleDeleteConfig,
+    handleToggleStaffAccess,
+    handleChangeHotlineMode,
   } = useOmicallLogsPage({
     initialLegacyUserId,
     initialCustomerName,
@@ -133,10 +136,13 @@ function OmicallLogsPageContent() {
   const configsColumns = useMemo(
     () =>
       buildOmicallConfigsColumns({
+        togglingStaffId,
+        onToggleStaffAccess: handleToggleStaffAccess,
+        onChangeHotlineMode: handleChangeHotlineMode,
         onOpenConfigModal: handleOpenConfigModal,
         onDeleteConfig: handleDeleteConfig,
       }),
-    [handleOpenConfigModal, handleDeleteConfig]
+    [togglingStaffId, handleToggleStaffAccess, handleChangeHotlineMode, handleOpenConfigModal, handleDeleteConfig]
   );
 
   return (

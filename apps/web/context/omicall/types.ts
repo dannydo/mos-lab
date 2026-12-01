@@ -1,3 +1,6 @@
+import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
+import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
+
 declare global {
   interface Window {
     OMICallSDK: SafeAny;
@@ -23,6 +26,9 @@ export interface CurrentCall {
   legacyUserId?: number | null;
   avatar?: string | null;
   planId?: number | null;
+  routedHotline?: string | null;
+  rejectCode?: string | null;
+  blockedProvider?: string | null;
 }
 
 export interface MakeCallOptions {
@@ -74,6 +80,13 @@ export interface OmiCallContextType {
   floatingLauncherVisible: boolean;
   setFloatingLauncherVisible: (visible: boolean) => void;
   lastRegisterEvent?: SafeAny;
+  availableHotlines: OmiCallHotline[];
+  selectedHotline: string;
+  outboundHotlineMode: OmiCallOutboundHotlineMode;
+  setSelectedHotline: (hotline: string) => void;
+  lastCallError: OmiCallErrorInfo | null;
+  clearLastCallError: () => void;
+  reconnectSip: () => void;
 
   // Global CallLogModal features
   isCallLogModalOpen: boolean;

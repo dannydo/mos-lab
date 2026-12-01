@@ -1,6 +1,7 @@
 import React from 'react';
-import { Button } from 'antd';
+import { Button, Tag } from 'antd';
 import { AudioMutedOutlined, PauseOutlined } from '@ant-design/icons';
+import { detectVietnamCarrier, resolveTeamCallHotlineLabel } from '../../../context/omicall/omicallRoutingUtils';
 import { CopyPhoneButton } from '../../ui';
 
 interface CallConnectedProps {
@@ -55,13 +56,32 @@ export const CallConnected: React.FC<CallConnectedProps> = ({
       </div>
 
       <div className="p-3 border rounded-xl" style={{ borderColor: borderColor, background: subBg }}>
-        <div className="flex items-center justify-between text-xs font-semibold">
-          <span>{currentCall?.name}</span>
-          <div className="flex items-center gap-1 font-mono text-zinc-500">
+        <div className="flex items-center justify-between gap-2 text-xs font-semibold">
+          <span className="truncate">{currentCall?.name}</span>
+          <div className="flex items-center gap-1 font-mono tabular-nums text-zinc-500 shrink-0">
             <span>{currentCall?.phone}</span>
             {currentCall?.phone && <CopyPhoneButton phone={currentCall.phone} size="xs" />}
+            {(() => {
+              const carrier = detectVietnamCarrier(currentCall?.phone || '');
+              return carrier.key !== 'other' ? (
+                <Tag color={carrier.color} className="!m-0 !text-[10px] !leading-4 !px-1.5 !rounded-full border-0">
+                  {carrier.label}
+                </Tag>
+              ) : null;
+            })()}
           </div>
         </div>
+        {currentCall?.routedHotline && !isSimulated && (
+          <div className="text-[10px] font-mono mt-1" style={{ color: descColor }}>
+            Đầu số gọi ra:{' '}
+            <span className="font-semibold text-emerald-500">
+              {(() => {
+                const lbl = resolveTeamCallHotlineLabel(currentCall.routedHotline);
+                return lbl ? `${lbl} (${currentCall.routedHotline})` : currentCall.routedHotline;
+              })()}
+            </span>
+          </div>
+        )}
         {isSimulated ? (
           <div
             className="text-[10px] flex items-center gap-1.5 border-t mt-2 pt-2 text-amber-500"

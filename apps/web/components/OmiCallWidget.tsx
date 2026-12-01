@@ -55,6 +55,10 @@ export default function OmiCallWidget() {
     setOmicallReady,
     floatingLauncherVisible,
     lastRegisterEvent,
+    availableHotlines,
+    selectedHotline,
+    setSelectedHotline,
+    reconnectSip,
     canAccessOmiCall,
     isAdmin,
     adminOmiCallEnabled,
@@ -132,8 +136,13 @@ export default function OmiCallWidget() {
   const descColor = isDark ? '#a1a1aa' : '#71717a';
   const subBg = isDark ? 'rgba(24, 24, 27, 0.6)' : 'rgba(244, 244, 245, 0.6)';
 
+  const hasRegisterFailure =
+    lastRegisterEvent?.status === 'failed' ||
+    lastRegisterEvent?.status === 'timeout' ||
+    lastRegisterEvent?.status === 'disconnect';
+
   // Standby or idle check
-  if (!isRegistered && callState === 'idle') {
+  if (!isRegistered && !isSimulated && callState === 'idle') {
     // The idle launcher is optional per user. Never suppress connection or active-call UI,
     // so an operator cannot lose access to a call already in progress.
     if (!omicallReady && !floatingLauncherVisible) {
@@ -174,36 +183,38 @@ export default function OmiCallWidget() {
       );
     }
 
-    // When omicallReady is true but not registered yet (connecting state)
-    return (
-      <div
-        className="omicall-launcher fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-full shadow-lg border p-1 pr-4 transition-all duration-300"
-        style={{
-          background: containerBg,
-          borderColor: borderColor,
-          color: textColor,
-        }}
-      >
-        <div className="relative flex items-center justify-center h-10 w-10 rounded-full bg-amber-500/10 text-amber-500">
-          <PhoneOutlined className="text-md animate-pulse" />
-          <span className="absolute inset-0 rounded-full border border-amber-500/40 animate-ping opacity-75" />
-        </div>
-        <div className="flex flex-col text-left">
-          <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-500">OmiCall</span>
-          <span className="text-[11px] font-medium" style={{ color: descColor }}>
-            Đang kết nối SIP...
-          </span>
-        </div>
-        {/* Toggle off */}
-        <button
-          onClick={() => setOmicallReady(false)}
-          className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-md hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
-          style={{ color: descColor }}
+    // When omicallReady is true and actively connecting (not failed yet), show compact pill
+    if (!hasRegisterFailure) {
+      return (
+        <div
+          className="omicall-launcher fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-full shadow-lg border p-1 pr-4 transition-all duration-300"
+          style={{
+            background: containerBg,
+            borderColor: borderColor,
+            color: textColor,
+          }}
         >
-          Tắt
-        </button>
-      </div>
-    );
+          <div className="relative flex items-center justify-center h-10 w-10 rounded-full bg-amber-500/10 text-amber-500">
+            <PhoneOutlined className="text-md animate-pulse" />
+            <span className="absolute inset-0 rounded-full border border-amber-500/40 animate-ping opacity-75" />
+          </div>
+          <div className="flex flex-col text-left">
+            <span className="text-[10px] uppercase tracking-wider font-semibold text-amber-500">OmiCall</span>
+            <span className="text-[11px] font-medium" style={{ color: descColor }}>
+              Đang kết nối SIP...
+            </span>
+          </div>
+          {/* Toggle off */}
+          <button
+            onClick={() => setOmicallReady(false)}
+            className="ml-2 text-xs font-semibold px-2 py-0.5 rounded-md hover:bg-red-500/10 hover:text-red-500 transition-colors cursor-pointer"
+            style={{ color: descColor }}
+          >
+            Tắt
+          </button>
+        </div>
+      );
+    }
   }
 
   const renderAudioDeviceControls = () => (
@@ -285,7 +296,7 @@ export default function OmiCallWidget() {
       />
 
       {/* CONTENT BODY */}
-      <div className="flex-1 overflow-y-auto min-h-0 flex flex-col justify-center">
+      <div className="flex-1 overflow-y-auto min-h-0 flex flex-col justify-start">
         {/* TAB MUTED */}
         {isTabMuted && callState !== 'wrapup' && <TabMuted descColor={descColor} subBg={subBg} />}
 
@@ -293,9 +304,15 @@ export default function OmiCallWidget() {
         {!isTabMuted && callState === 'confirming' && (
           <CallConfirming
             currentCall={currentCall}
+            isAdmin={isAdmin}
             isRegistered={isRegistered}
             isSimulated={isSimulated}
             setIsSimulated={setIsSimulated}
+            availableHotlines={availableHotlines}
+            selectedHotline={selectedHotline}
+            setSelectedHotline={setSelectedHotline}
+            lastRegisterEvent={lastRegisterEvent}
+            reconnectSip={reconnectSip}
             isDark={isDark}
             textColor={textColor}
             descColor={descColor}
@@ -313,6 +330,7 @@ export default function OmiCallWidget() {
             sipConfig={sipConfig}
             descColor={descColor}
             subBg={subBg}
+            borderColor={borderColor}
             lastRegisterEvent={lastRegisterEvent}
           >
             {renderAudioDeviceControls()}

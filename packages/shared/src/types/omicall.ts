@@ -1,3 +1,10 @@
+export const OMICALL_TEAM_CALL_HOTLINES = [
+  { number: '0967525290', label: 'Team Call 1', provider: 'Viettel' },
+  { number: '0968900390', label: 'Team Call 2', provider: 'Viettel' },
+] as const;
+
+export type OmiCallOutboundHotlineMode = 'ROTATE' | '0967525290' | '0968900390' | 'AUTO';
+
 export interface OmiCallDiagnosticResult {
   status: 'ok' | 'error' | 'simulation_fallback';
   code?: number;
@@ -14,6 +21,11 @@ export interface OmiCallConfigPayload {
   extension: string | null;
   phoneNumber: string | null;
   hasSipPassword: boolean;
+  isEnabled: boolean;
+  outboundHotlineMode: OmiCallOutboundHotlineMode;
+  isBkTelesales: boolean;
+  teamCodes: string[];
+  duplicateExtensionStaffNames?: string[];
 }
 
 export interface OmiCallLogPayload {
