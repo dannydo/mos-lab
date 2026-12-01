@@ -5,7 +5,7 @@ import { CustomerAccessService } from '../../services/customer-access.service.js
 import { ComboRecognitionService } from '../../services/combo-recognition.service.js';
 import { buildSearchCondition } from '../helpers.js';
 import { CampaignStatsResult, DEFAULT_LOCA_TOUCHPOINTS } from './customer-stats.types.js';
-import { buildTouchpointSelects, resolveSimpleStaffScope } from './customer-stats-helpers.js';
+import { buildTouchpointSelects, extractTouchpointCounts, resolveSimpleStaffScope } from './customer-stats-helpers.js';
 
 function createEmptyLocaStats(): CampaignStatsResult {
   return {
@@ -48,7 +48,9 @@ export async function registerCustomerLocaStatsRoutes(fastify: FastifyInstance) 
         typeof customTouchpoints === 'string' ? customTouchpoints : JSON.stringify(customTouchpoints || '');
       const cacheKey = `loca_stats:${effectiveScope}:${queryDateFrom}:${queryDateTo}:${querySearch}:${queryCustomTp}`;
       if (!isRefresh) {
-        const cachedStats = fastify.cache.get<CampaignStatsResult>(cacheKey);
+        const cachedStats = fastify.cache.getAsync
+          ? await fastify.cache.getAsync<CampaignStatsResult>(cacheKey)
+          : fastify.cache.get<CampaignStatsResult>(cacheKey);
         if (cachedStats) {
           return cachedStats;
         }
@@ -89,7 +91,8 @@ export async function registerCustomerLocaStatsRoutes(fastify: FastifyInstance) 
         where: { key: 'LOCA_TOUCHPOINTS_CONFIG' },
       });
       const defaultTouchpoints = [...DEFAULT_LOCA_TOUCHPOINTS];
-      const activeTouchpoints = config ? JSON.parse(config.value)?.LOCA_ALL || defaultTouchpoints : defaultTouchpoints;
+      const parsedConfig = config ? JSON.parse(config.value) : null;
+      const activeTouchpoints = Array.isArray(parsedConfig?.LOCA_ALL) ? [...parsedConfig.LOCA_ALL] : defaultTouchpoints;
 
       if (customTouchpoints) {
         try {
@@ -136,8 +139,11 @@ export async function registerCustomerLocaStatsRoutes(fastify: FastifyInstance) 
       const newLocaIdStr = newLocaUserIds.length > 0 ? newLocaUserIds.join(',') : '0';
       const productIdStr = productRows.length > 0 ? productRows.map((r) => r.user_id).join(',') : '0';
 
-      // Build dynamic SELECT for touchpoints
-      const tpSelects = buildTouchpointSelects(activeTouchpoints, 'is_combo_live = 1 AND ');
+      // Build dynamic SELECT for touchpoints using safe positional aliases
+      const { sql: tpSelects, aliasEntries: tpAliasEntries } = buildTouchpointSelects(
+        activeTouchpoints,
+        'is_combo_live = 1 AND '
+      );
 
       const usbFilterStr =
         allowedUserIds !== null && allowedUserIds.length > 0
@@ -217,10 +223,8 @@ export async function registerCustomerLocaStatsRoutes(fastify: FastifyInstance) 
 
       const touchpoints: Record<string, number> = {
         ALL: Number(row.count_LOCA_ALL || 0),
+        ...extractTouchpointCounts(row, tpAliasEntries),
       };
-      activeTouchpoints.forEach((tp: SafeAny) => {
-        touchpoints[tp.key] = Number(row[`tp_${tp.key}`] || 0);
-      });
 
       const stats = { tabs, touchpoints };
       fastify.cache.set(cacheKey, stats, 300_000); // 300 seconds TTL (5 minutes)

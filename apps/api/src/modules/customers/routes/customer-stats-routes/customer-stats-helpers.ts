@@ -83,21 +83,68 @@ export async function resolveSimpleStaffScope(
   };
 }
 
+export interface TouchpointSelectAlias {
+  key: string;
+  alias: string;
+}
+
+export interface BuiltTouchpointSelects {
+  sql: string;
+  aliasEntries: TouchpointSelectAlias[];
+}
+
 /**
- * Builds dynamic SUM(CASE ...) SELECT expressions for LoCa / NYC touchpoints.
+ * Builds dynamic SUM(CASE ...) SELECT expressions for LoCa / NYC touchpoints
+ * using positional SQL aliases (`tp_0`, `tp_1`, ...) so special characters in
+ * user-configured keys (e.g. `K.1-10`) never trigger SQL syntax errors or injection.
  */
 export function buildTouchpointSelects(
   touchpoints: readonly TouchpointConfigItem[] | SafeAny[],
   prefixPredicate = ''
-): string {
-  return touchpoints
-    .map((tp: SafeAny) => {
-      const min = tp.daysMin !== undefined ? Number(tp.daysMin) : 0;
-      const max = tp.daysMax !== undefined ? Number(tp.daysMax) : min;
-      if (min === max) {
-        return `SUM(CASE WHEN ${prefixPredicate}daysSinceLastVisit = ${min} THEN 1 ELSE 0 END) as tp_${tp.key}`;
-      }
-      return `SUM(CASE WHEN ${prefixPredicate}daysSinceLastVisit BETWEEN ${min} AND ${max} THEN 1 ELSE 0 END) as tp_${tp.key}`;
-    })
-    .join(',\n          ');
+): BuiltTouchpointSelects {
+  const expressions: string[] = [];
+  const aliasEntries: TouchpointSelectAlias[] = [];
+
+  for (const tp of touchpoints) {
+    const key = typeof tp?.key === 'string' ? tp.key.trim() : '';
+    if (!key) continue;
+
+    const rawMin = tp?.daysMin !== undefined && tp?.daysMin !== null && tp?.daysMin !== '' ? Number(tp.daysMin) : 0;
+    const rawMax =
+      tp?.daysMax !== undefined && tp?.daysMax !== null && tp?.daysMax !== '' ? Number(tp.daysMax) : rawMin;
+    if (!Number.isFinite(rawMin) || !Number.isFinite(rawMax)) continue;
+
+    const min = Math.trunc(rawMin);
+    const max = Math.trunc(rawMax);
+    const [lo, hi] = min <= max ? [min, max] : [max, min];
+    const alias = `tp_${aliasEntries.length}`;
+
+    if (lo === hi) {
+      expressions.push(`SUM(CASE WHEN ${prefixPredicate}daysSinceLastVisit = ${lo} THEN 1 ELSE 0 END) as \`${alias}\``);
+    } else {
+      expressions.push(
+        `SUM(CASE WHEN ${prefixPredicate}daysSinceLastVisit BETWEEN ${lo} AND ${hi} THEN 1 ELSE 0 END) as \`${alias}\``
+      );
+    }
+    aliasEntries.push({ key, alias });
+  }
+
+  return {
+    sql: expressions.join(',\n          '),
+    aliasEntries,
+  };
+}
+
+/**
+ * Maps positional SQL alias columns back to their configured touchpoint keys.
+ */
+export function extractTouchpointCounts(
+  row: Record<string, unknown>,
+  aliasEntries: readonly TouchpointSelectAlias[]
+): Record<string, number> {
+  const counts: Record<string, number> = {};
+  for (const entry of aliasEntries) {
+    counts[entry.key] = Number(row[entry.alias] || 0);
+  }
+  return counts;
 }
