@@ -263,6 +263,12 @@ export function resolveDisplayServiceName(booking?: {
   const s = String(booking?.serviceName || '').trim();
   const pkgKey = booking?.packageKey || booking?.comboLiveStatus?.packageKey;
   if (s && !s.toLowerCase().includes('any')) {
+    const isConcreteServiceSkuLabel =
+      !/^\s*(?:❖|combo\b|gói\b)/i.test(s) &&
+      (/\(\s*\d{2,3}\s*(?:sợi|fan|nhịp|trụ)\b/i.test(s) || /\+\s*mi\s*dưới/i.test(s));
+    if (isConcreteServiceSkuLabel) {
+      return cleanPriceSuffix(s);
+    }
     return cleanPriceSuffix(formatComboName(s, pkgKey));
   }
   if (booking?.comboLiveStatus?.isComboLive && booking.comboLiveStatus.comboName) {

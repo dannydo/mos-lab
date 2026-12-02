@@ -69,7 +69,7 @@ export function resolveServiceSpecsFromComboOrHistory(
   const s = rawText.toLowerCase();
 
   const mat = resolveMaterialSpec(rawText, catalog);
-  const priceMatch = s.match(/\b(390|440|550|660|770|880|990|1110|1220|1330|1440|1550|1770|2110)\b/);
+  const priceMatch = s.match(/\b(390|440|550|660|770|880|990|1110|1220|1330|1440|1550|1770|2110)k?\b/);
   const kPrice = priceMatch ? Number(priceMatch[1]) : undefined;
 
   let volume = mat.defaultVolume;
@@ -180,19 +180,32 @@ export function resolveServiceSpecsFromComboOrHistory(
       count = '120 fan';
     }
   } else if (mat.code === 'NEW_VOLUME') {
-    volume = '2D';
-    if (kPrice === 390) count = '50 fan';
-    else if (kPrice === 440) count = '60 fan';
-    else if (kPrice === 550) count = '80 fan';
-    else if (kPrice === 660) count = '100 fan';
-    else if (kPrice === 880) count = '120 fan';
-    else count = '80 fan';
+    const is3D = s.includes('3d') || s.includes('3 d');
+    volume = is3D ? '3D' : '2D';
+    const isLegacySkuRefill = /\b\d{3,4}(?:-refill|\s+refill)\b/i.test(s);
+    const isRefillPriceLabel = !isLegacySkuRefill && /\b(dặm|dam|retain|refill)\b/i.test(s);
+    const explicitVolumeCount = s.match(/\b(50|60|70|80|90|100|110|120|130)\s*fan\b/);
+    const refillMatch = s.match(/\b(250|280|340|470|530|590|680)k?\b/);
+    const refillCode = refillMatch ? Number(refillMatch[1]) : undefined;
+    if (explicitVolumeCount) count = `${explicitVolumeCount[1]} fan`;
+    else if (isRefillPriceLabel && kPrice === 390) count = is3D ? '70 fan' : '100 fan';
+    else if (kPrice === 390 || refillCode === 250) count = '50 fan';
+    else if (kPrice === 440 || refillCode === 280) count = '60 fan';
+    else if (kPrice === 550 || refillCode === 340) count = '80 fan';
+    else if (kPrice === 660) count = is3D ? '70 fan' : '100 fan';
+    else if (kPrice === 770 || refillCode === 470) count = is3D ? '90 fan' : '110 fan';
+    else if (kPrice === 880 || refillCode === 530) count = is3D ? '110 fan' : '120 fan';
+    else if (kPrice === 1110 || refillCode === 680) count = '130 fan';
+    else count = is3D ? '70 fan' : '80 fan';
   } else if (mat.code === 'NEW_CLASSIC') {
     volume = '1D';
+    const isLegacySkuRefill = /\b\d{3,4}(?:-refill|\s+refill)\b/i.test(s);
+    const isRefillPriceLabel = !isLegacySkuRefill && /\b(dặm|dam|retain|refill)\b/i.test(s);
     const explicitClassicCount = s.match(/\b(60|70|90|110|130)\s*sợi\b/);
     const refillMatch = s.match(/\b(250|280|340|530)k?\b/);
     const refillCode = refillMatch ? Number(refillMatch[1]) : undefined;
     if (explicitClassicCount) count = `${explicitClassicCount[1]} sợi`;
+    else if (isRefillPriceLabel && kPrice === 390) count = '110 sợi';
     else if (kPrice === 390 || refillCode === 250) count = '60 sợi';
     else if (kPrice === 440 || refillCode === 280) count = '70 sợi';
     else if (kPrice === 550 || refillCode === 340) count = '90 sợi';

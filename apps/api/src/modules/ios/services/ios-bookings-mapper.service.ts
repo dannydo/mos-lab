@@ -321,6 +321,7 @@ export function mapLiveOrdersToBookings(params: {
           actualSpecs,
           effectiveServiceName,
           serviceKey: r.service_key,
+          serviceType: resolvedServiceType,
           servicePrice,
           note,
           normalizeLashMaterialLabel,

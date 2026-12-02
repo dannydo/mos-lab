@@ -19,6 +19,7 @@ import {
   inferLegacyUpperServiceKeyCandidates,
   LegacyOrderCatalogSnapshot,
   resolveDiamondCreditUnits,
+  resolveLegacyOrderCatalogSnapshot,
   shouldAutoCompleteLegacyOrder,
 } from './services/ios-legacy-payload.mapper.js';
 import { createInMemoryConfigStore, createOverrideRepository } from './services/ios-overrides.service.js';
@@ -1108,4 +1109,99 @@ test('CASH-001: CVL with ACTIVE personal cash float wallet settles CASH/POS stra
     }),
   });
   assert.equal(inactiveCvlBuilt.shouldSettleCompletedImmediately, false);
+});
+
+test('MOS-BUG-282: Dặm Classic 1D 390K (110 sợi) resolves to new-classic-660-refill (id=93, 390K), never new-classic-390-refill (id=90, 250K)', async () => {
+  const withCount = inferLegacyUpperServiceKeyCandidates({
+    serviceName: 'Dặm Classic 1D 390K (110 sợi)',
+    servicePrice: 390000,
+    serviceType: 'Retain',
+    attributes: { material: 'Classic 1D', volume: '1D', count: '110 sợi' },
+  });
+  assert.equal(withCount.isRetain, true);
+  assert.equal(withCount.lineSlug, 'classic');
+  assert.equal(withCount.candidateKeys[0], 'new-classic-660-refill');
+  assert.equal(withCount.candidateKeys.includes('new-classic-390-refill'), false);
+
+  const withoutCount = inferLegacyUpperServiceKeyCandidates({
+    serviceName: 'Dặm Classic 1D 390K',
+    servicePrice: 390000,
+    serviceType: 'Retain',
+  });
+  assert.equal(withoutCount.candidateKeys[0], 'new-classic-660-refill');
+
+  const volumeRefill = inferLegacyUpperServiceKeyCandidates({
+    serviceName: 'Dặm Volume 2D 390K (100 fan)',
+    servicePrice: 390000,
+    serviceType: 'Retain',
+    attributes: { material: 'Volume', volume: '2D', count: '100 fan' },
+  });
+  assert.equal(volumeRefill.candidateKeys[0], 'new-volume-660-refill');
+
+  const legacyName = inferLegacyUpperServiceKeyCandidates({
+    serviceName: 'Classic 390 Refill',
+    servicePrice: 250000,
+    serviceType: 'Retain',
+  });
+  assert.equal(legacyName.candidateKeys[0], 'new-classic-390-refill');
+
+  const mockPool = {
+    query: async (sql: string) => {
+      if (sql.includes('FROM `order`')) {
+        return [
+          [
+            {
+              id: 340500,
+              user_id: 42648,
+              client_store_id: 16,
+              order_state: 'Confirmed',
+              promotion_id: null,
+              user_url_id: null,
+              bookingDateStart: '2026-12-02 10:00:00',
+            },
+          ],
+          [],
+        ];
+      }
+      if (sql.includes('FROM order_service')) {
+        return [[{ id: 400100, service_id: 1 }], []];
+      }
+      if (sql.includes('service_language')) {
+        return [[], []];
+      }
+      if (sql.includes('s.service_key IN')) {
+        return [
+          [
+            { id: 90, service_key: 'new-classic-390-refill', single_price: 250000 },
+            { id: 93, service_key: 'new-classic-660-refill', single_price: 390000 },
+          ],
+          [],
+        ];
+      }
+      if (sql.includes('FROM service')) {
+        return [[{ id: 93, serviceGroup: 'LashesTop', staffSurveySetId: 1, customerSurveySetId: 2 }], []];
+      }
+      if (sql.includes('FROM service_price')) {
+        return [
+          [
+            { id: 844, packageKey: 'single', service_price: 390000 },
+            { id: 1790, packageKey: 'balance', service_price: 0 },
+          ],
+          [],
+        ];
+      }
+      return [[], []];
+    },
+  } as unknown as mysql.Pool;
+
+  const catalog = await resolveLegacyOrderCatalogSnapshot(mockPool, {
+    orderId: 340500,
+    serviceName: 'Dặm Classic 1D 390K (110 sợi)',
+    servicePrice: 390000,
+    serviceType: 'Retain',
+    attributes: { material: 'Classic 1D', volume: '1D', count: '110 sợi' },
+  });
+
+  assert.equal(catalog.upperService.serviceId, 93);
+  assert.equal(catalog.upperService.singlePriceAmount, 390000);
 });
