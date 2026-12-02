@@ -359,27 +359,35 @@ export async function listBranchStaffCandidates(
   graceDays = 45
 ): Promise<FmMapsStaffCandidate[]> {
   try {
+    const safeStoreId = Number(storeId);
     const legacyUsers = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
       `
       SELECT
         up.user_id AS legacyStaffId,
+        up.client_store_id AS homeStoreId,
         COALESCE(up.full_name, CONCAT('NV #', up.user_id)) AS fullName,
         COALESCE(ugl.user_group_name, 'CV') AS groupName
       FROM user_profile up
       LEFT JOIN user_group_language ugl ON ugl.user_group_id = up.user_group_id AND ugl.language_id = 1
-      WHERE up.client_store_id = ${Number(storeId)}
+      WHERE up.client_store_id IN (6, 16)
         AND up.is_disabled = 0
         AND up.is_leaved = 0
         AND up.is_deleted = 0
         AND (
-          LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%thợ%'
+          up.user_group_id IN (4, 5, 12)
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%technician%'
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%consultant%'
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%chuyên viên%'
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%tư vấn%'
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%thợ%'
           OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%cv%'
           OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%fm%'
+          OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%manager%'
           OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%quản lý%'
           OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%cc%'
         )
-      ORDER BY up.full_name ASC
-      LIMIT 120
+      ORDER BY CASE WHEN up.client_store_id = ${safeStoreId} THEN 0 ELSE 1 END, up.full_name ASC
+      LIMIT 150
       `
     );
 
@@ -398,12 +406,16 @@ export async function listBranchStaffCandidates(
 
     return (legacyUsers || []).map((u) => {
       const lid = Number(u.legacyStaffId);
+      const homeStoreId = Number(u.homeStoreId);
       const crm = crmByLegacyId.get(lid);
       const startDate = startDates.get(lid) || null;
+      const baseRole = String(crm?.role || u.groupName || 'CV');
+      const branchTag = homeStoreId === 6 ? 'ĐT' : homeStoreId === 16 ? 'EP' : '';
+      const role = homeStoreId !== safeStoreId && branchTag ? `${baseRole} · ${branchTag}` : baseRole;
       return {
         legacyStaffId: lid,
         displayName: String(crm?.displayName || u.fullName || `NV #${lid}`),
-        role: String(crm?.role || u.groupName || 'CV'),
+        role,
         startDate,
         isRookie45Days: isCvRookieForMonth(startDate, monthKey, graceDays),
       };
