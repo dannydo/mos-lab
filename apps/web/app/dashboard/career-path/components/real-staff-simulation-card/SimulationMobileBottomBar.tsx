@@ -30,20 +30,20 @@ export const SimulationMobileBottomBar: React.FC<SimulationMobileBottomBarProps>
     <div className="md:hidden h-28 sm:h-32 w-full pointer-events-none" aria-hidden="true" />
 
     {/* MOBILE STICKY BOTTOM ACTION BAR (iOS Safari Safe Area) */}
-    <div className="md:hidden fixed bottom-0 left-0 right-0 z-40 bg-slate-950/95 backdrop-blur-md border-t border-slate-800/90 px-4 py-2.5 pb-[max(14px,env(safe-area-inset-bottom))] shadow-2xl flex items-center justify-between gap-3">
+    <div className="cp-sticky-bar md:hidden fixed bottom-0 left-0 right-0 z-40 px-4 py-2.5 pb-[max(14px,env(safe-area-inset-bottom))] shadow-2xl flex items-center justify-between gap-3">
       <div className="min-w-0">
-        <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wider truncate">
+        <div className="cp-text-muted text-[10px] font-bold uppercase tracking-wider truncate">
           {isComboTargetHit ? 'Thực nhận thêm' : 'Bảo lưu 90% Tip (<21%)'}
         </div>
         <div className="flex items-baseline gap-1">
           <span
             className={`text-base font-black font-mono tabular-nums ${
-              isComboTargetHit ? 'text-emerald-400' : 'text-amber-400'
+              isComboTargetHit ? 'text-emerald-700 dark:text-emerald-400' : 'text-amber-700 dark:text-amber-400'
             }`}
           >
             +{formatVnd(isComboTargetHit ? totalSimulatedGain : effectiveTipGain)}
           </span>
-          <span className="text-[10px] text-slate-400">/tháng</span>
+          <span className="cp-text-muted text-[10px]">/tháng</span>
         </div>
       </div>
 
@@ -59,7 +59,7 @@ export const SimulationMobileBottomBar: React.FC<SimulationMobileBottomBarProps>
               🎉 Duyệt Thăng Hạng
             </button>
           ) : (
-            <span className="text-[11px] font-semibold text-slate-400 bg-slate-800/80 px-2.5 py-1.5 rounded-xl border border-slate-700/50">
+            <span className="cp-well cp-text-muted text-[11px] font-semibold px-2.5 py-1.5 rounded-xl">
               Chờ Danny duyệt
             </span>
           )

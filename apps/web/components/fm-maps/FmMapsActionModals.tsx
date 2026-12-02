@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import { Search, X } from 'lucide-react';
+import { Check, Search, X } from 'lucide-react';
 import type {
   FmBranchCode,
   FmMapsClaimableOrderItem,
@@ -137,19 +137,19 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
     <div
       role="dialog"
       aria-modal="true"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="career-modal-scope fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
       <form
         onSubmit={handleSubmit}
-        className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-neutral-900"
+        className="cp-modal flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl"
       >
-        <div className="flex items-center justify-between border-b border-black/5 px-5 py-4 dark:border-white/10">
-          <h3 className="text-sm font-bold text-neutral-900 dark:text-white">{title}</h3>
+        <div className="cp-divider flex items-center justify-between border-b px-5 py-4">
+          <h3 className="cp-text text-sm font-bold">{title}</h3>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+            className="cp-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
@@ -164,22 +164,22 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
 
           {modal.type === 'claim' || modal.type === 'match_organic' || modal.type === 'dark_cloud' ? (
             <div className="space-y-1.5">
-              <label className="block font-semibold text-neutral-700 dark:text-neutral-200">
+              <label className="cp-text block font-semibold">
                 {modal.type === 'dark_cloud'
                   ? 'Tìm đơn hàng liên quan (tùy chọn)'
                   : 'Chọn đơn hàng Completed (trong 7 ngày)'}
               </label>
               <div className="relative">
-                <Search className="absolute left-3 top-2.5 h-3.5 w-3.5 text-neutral-400" />
+                <Search className="cp-text-muted absolute left-3 top-2.5 h-3.5 w-3.5" />
                 <input
                   type="text"
                   value={orderQuery}
                   onChange={(e) => setOrderQuery(e.target.value)}
                   placeholder="Tìm mã đơn hoặc tên khách..."
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white pl-8 pr-3 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl pl-8 pr-3 text-xs"
                 />
               </div>
-              <div className="max-h-36 divide-y divide-black/5 overflow-y-auto rounded-xl border border-black/10 dark:divide-white/10 dark:border-white/10">
+              <div className="cp-surface-flat cp-divider max-h-36 divide-y overflow-y-auto rounded-xl">
                 {orders.map((o) => {
                   const disabled = modal.type !== 'dark_cloud' && o.alreadyClaimed;
                   const active = selectedOrderId === o.orderId;
@@ -189,24 +189,27 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
                       type="button"
                       disabled={disabled}
                       onClick={() => setSelectedOrderId(active ? null : o.orderId)}
-                      className={`flex w-full items-center justify-between px-3 py-2 text-left text-[11px] ${
+                      className={`cp-divider flex w-full items-center justify-between px-3 py-2 text-left text-[11px] transition ${
                         active
-                          ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
+                          ? 'cp-accent-badge font-semibold'
                           : disabled
-                            ? 'opacity-45'
-                            : 'hover:bg-neutral-50 dark:hover:bg-neutral-800'
+                            ? 'cp-text-muted opacity-45'
+                            : 'cp-table-row cp-text'
                       }`}
                     >
-                      <span>
-                        <strong>#{o.orderId}</strong> · {o.customerName}
-                        {o.technicianName ? ` (CV: ${o.technicianName})` : ''}
+                      <span className="inline-flex items-center gap-1.5">
+                        {active ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
+                        <span>
+                          <strong>#{o.orderId}</strong> · {o.customerName}
+                          {o.technicianName ? ` (CV: ${o.technicianName})` : ''}
+                        </span>
                       </span>
-                      <span>{o.alreadyClaimed ? 'Đã claim' : o.completedAt.slice(0, 10)}</span>
+                      <span className="tabular-nums">{o.alreadyClaimed ? 'Đã claim' : o.completedAt.slice(0, 10)}</span>
                     </button>
                   );
                 })}
                 {orders.length === 0 ? (
-                  <div className="p-3 text-center text-[11px] text-neutral-400">Không có đơn Completed gần đây.</div>
+                  <div className="cp-text-muted p-3 text-center text-[11px]">Không có đơn Completed gần đây.</div>
                 ) : null}
               </div>
             </div>
@@ -215,28 +218,24 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
           {modal.type === 'claim' || modal.type === 'dark_cloud' ? (
             <>
               <div>
-                <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                  Tên tài khoản Google của khách
-                </label>
+                <label className="cp-text mb-1 block font-semibold">Tên tài khoản Google của khách</label>
                 <input
                   type="text"
                   required
                   value={reviewerName}
                   onChange={(e) => setReviewerName(e.target.value)}
                   placeholder="VD: Minh Thư Nguyễn"
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-3 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl px-3 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                  Nội dung review
-                </label>
+                <label className="cp-text mb-1 block font-semibold">Nội dung review</label>
                 <textarea
                   rows={2}
                   value={reviewText}
                   onChange={(e) => setReviewText(e.target.value)}
                   placeholder="Tóm tắt nội dung khách viết..."
-                  className="w-full rounded-xl border border-black/10 bg-white p-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input w-full rounded-xl p-2.5 text-xs"
                 />
               </div>
             </>
@@ -245,11 +244,11 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
           {modal.type === 'dark_cloud' ? (
             <div className="grid grid-cols-1 gap-2 sm:grid-cols-3">
               <div>
-                <label className="mb-1 block font-semibold">Số sao (1–3★)</label>
+                <label className="cp-text mb-1 block font-semibold">Số sao (1–3★)</label>
                 <select
                   value={rating}
                   onChange={(e) => setRating(Number(e.target.value) as 1 | 2 | 3)}
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl px-2 text-xs"
                 >
                   <option value={1}>1★ (Mây Đen nặng)</option>
                   <option value={2}>2★ (Mây Đen)</option>
@@ -257,11 +256,11 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-semibold">Lỗi gốc</label>
+                <label className="cp-text mb-1 block font-semibold">Lỗi gốc</label>
                 <select
                   value={rootCause}
                   onChange={(e) => setRootCause(e.target.value as FmMapsRootCause)}
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl px-2 text-xs"
                 >
                   <option value="TECH">Kỹ thuật CV</option>
                   <option value="CONSULTATION">Tư vấn FM/CC</option>
@@ -269,11 +268,11 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
                 </select>
               </div>
               <div>
-                <label className="mb-1 block font-semibold">Gán FM (tùy chọn)</label>
+                <label className="cp-text mb-1 block font-semibold">Gán FM (tùy chọn)</label>
                 <select
                   value={attributedFmStaffId}
                   onChange={(e) => setAttributedFmStaffId(e.target.value ? Number(e.target.value) : '')}
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl px-2 text-xs"
                 >
                   <option value="">Tự động theo đơn</option>
                   {rosterGroups.map((g) => (
@@ -289,29 +288,25 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
           {modal.type === 'resolve' ? (
             <>
               <div>
-                <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                  Minh chứng đã liên hệ chăm sóc khách
-                </label>
+                <label className="cp-text mb-1 block font-semibold">Minh chứng đã liên hệ chăm sóc khách</label>
                 <textarea
                   rows={3}
                   required
                   value={resolutionNote}
                   onChange={(e) => setResolutionNote(e.target.value)}
                   placeholder="Ghi rõ đã gọi/nhắn tin lúc mấy giờ, phương án khắc phục cho khách..."
-                  className="w-full rounded-xl border border-black/10 bg-white p-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input w-full rounded-xl p-2.5 text-xs"
                 />
               </div>
               <div>
-                <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                  Link reply công khai trên Google Maps
-                </label>
+                <label className="cp-text mb-1 block font-semibold">Link reply công khai trên Google Maps</label>
                 <input
                   type="url"
                   required
                   value={publicReplyUrl}
                   onChange={(e) => setPublicReplyUrl(e.target.value)}
                   placeholder="https://maps.google.com/..."
-                  className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-3 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-9 w-full rounded-xl px-3 text-xs"
                 />
               </div>
             </>
@@ -319,33 +314,31 @@ export function FmMapsActionModals({ modal, branch, rosterGroups, busy, onClose,
 
           {modal.type === 'spam' ? (
             <div>
-              <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                Lý do Miễn trừ Spam / Đối thủ (Bắt buộc)
-              </label>
+              <label className="cp-text mb-1 block font-semibold">Lý do Miễn trừ Spam / Đối thủ (Bắt buộc)</label>
               <textarea
                 rows={3}
                 required
                 value={spamReason}
                 onChange={(e) => setSpamReason(e.target.value)}
                 placeholder="VD: Tài khoản ảo 1 review, không có lịch sử đặt hẹn tại hệ thống..."
-                className="w-full rounded-xl border border-black/10 bg-white p-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                className="cp-input w-full rounded-xl p-2.5 text-xs"
               />
             </div>
           ) : null}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-black/5 px-5 py-3.5 dark:border-white/10">
+        <div className="cp-divider flex items-center justify-end gap-2 border-t px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-9 rounded-xl border border-black/10 px-4 text-xs font-semibold text-neutral-700 dark:border-white/10 dark:text-neutral-200"
+            className="cp-btn-secondary min-h-9 rounded-xl px-4 text-xs font-semibold"
           >
             Hủy
           </button>
           <button
             type="submit"
             disabled={submitting || busy}
-            className="min-h-9 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+            className="cp-btn-primary min-h-9 rounded-xl px-4 text-xs font-semibold disabled:opacity-50"
           >
             {submitting ? 'Đang xử lý...' : 'Xác nhận'}
           </button>

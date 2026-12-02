@@ -123,7 +123,7 @@ export const MobileStaffCareerSheet: React.FC<MobileStaffCareerSheetProps> = ({
   };
 
   return (
-    <div className="flex flex-col h-full -mx-4 -mt-3 text-slate-800 dark:text-slate-100">
+    <div className="career-modal-scope cp-text flex flex-col h-full -mx-4 -mt-3">
       <MobileStaffSheetControls
         searchQuery={searchQuery}
         onSearchChange={setSearchQuery}
@@ -142,8 +142,8 @@ export const MobileStaffCareerSheet: React.FC<MobileStaffCareerSheetProps> = ({
             <div className="w-12 h-12 mx-auto mb-2 rounded-2xl bg-rose-500/10 text-rose-500 flex items-center justify-center">
               <Search className="w-6 h-6" />
             </div>
-            <p className="text-xs font-bold text-slate-700 dark:text-slate-300 m-0">Không tìm thấy Chuyên Viên nào</p>
-            <p className="text-[11px] text-slate-400 m-0 mt-1">Thử tìm kiếm với từ khóa khác hoặc chuyển tab cấp bậc</p>
+            <p className="text-xs font-bold cp-text m-0">Không tìm thấy Chuyên Viên nào</p>
+            <p className="text-[11px] cp-text-muted m-0 mt-1">Thử tìm kiếm với từ khóa khác hoặc chuyển tab cấp bậc</p>
           </div>
         ) : (
           filteredStaff.map((staff) => (

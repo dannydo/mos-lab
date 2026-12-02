@@ -334,6 +334,42 @@ for (const file of [...sourceFiles, ...sharedFiles]) {
   }
 }
 
+// ============================================================================
+// Career Path Dark/Light Theme Parity Guardrail
+// Prevents regressions like unpaired hover:bg-neutral-100 or standalone dark-only surfaces.
+// ============================================================================
+const careerThemeRoots = [
+  join(webRoot, 'app/dashboard/career-path'),
+  join(webRoot, 'components/fm-maps'),
+  join(webRoot, 'components/fm-simulator'),
+];
+const careerThemeFiles = careerThemeRoots
+  .filter((dir) => existsSync(dir))
+  .flatMap((dir) => walk(dir))
+  .filter((file) => /\.tsx$/.test(file) && !file.includes('/__tests__/') && !/\.test\.tsx$/.test(file));
+
+const unpairedLightHoverPattern =
+  /hover:bg-(?:white|neutral-(?:50|100|200)|slate-(?:50|100|200)|gray-(?:50|100|200))\b/;
+const standaloneDarkSurfacePattern = /(?<![:\w-])bg-(?:slate|neutral|zinc|gray)-(?:800|900|950)\b/;
+
+for (const file of careerThemeFiles) {
+  const displayPath = relative(workspaceRoot, file);
+  const lines = readFileSync(file, 'utf8').split('\n');
+  lines.forEach((line, idx) => {
+    const lineNo = idx + 1;
+    if (unpairedLightHoverPattern.test(line) && !line.includes('dark:hover:bg-')) {
+      violations.push(
+        `${displayPath}:${lineNo}: unpaired light hover class without dark:hover:bg-*. Use .cp-pill/.cp-btn-secondary/.cp-tab or pair with dark:hover:bg-*.`
+      );
+    }
+    if (standaloneDarkSurfacePattern.test(line) && !line.includes('dark:bg-') && !line.includes('bg-gradient')) {
+      violations.push(
+        `${displayPath}:${lineNo}: standalone dark-only surface without Light mode pairing. Use .cp-surface/.cp-well/.cp-jackpot-card or pair with a light bg-*.`
+      );
+    }
+  });
+}
+
 if (violations.length > 0) {
   console.error('UI contract check failed:\n' + violations.map((violation) => `- ${violation}`).join('\n'));
   process.exit(1);

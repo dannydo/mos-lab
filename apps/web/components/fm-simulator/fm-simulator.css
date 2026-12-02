@@ -38,7 +38,7 @@
 }
 
 .fm-apple-range:focus-visible {
-  outline: 2px solid rgb(59 130 246 / 0.75);
+  outline: 2px solid var(--cp-accent, var(--mos-accent, rgb(59 130 246)));
   outline-offset: 2px;
   border-radius: 10px;
 }
@@ -46,11 +46,7 @@
 .fm-apple-range::-webkit-slider-runnable-track {
   height: var(--fm-slider-track);
   border-radius: 9999px;
-  background: rgb(229 229 234);
-}
-
-.dark-theme .fm-apple-range::-webkit-slider-runnable-track {
-  background: rgb(56 56 58);
+  background: var(--cp-border-strong, var(--mos-surface-border-strong, rgb(203 213 225)));
 }
 
 .fm-apple-range::-webkit-slider-thumb {
@@ -59,8 +55,8 @@
   width: var(--fm-slider-thumb);
   height: var(--fm-slider-thumb);
   border-radius: 9999px;
-  background: rgb(255 255 255);
-  border: 0.5px solid rgb(0 0 0 / 0.14);
+  background: var(--cp-surface-raised, #ffffff);
+  border: 1.5px solid var(--cp-accent, var(--mos-accent, rgb(59 130 246)));
   box-shadow:
     0 2px 6px rgb(0 0 0 / 0.18),
     0 0 1px rgb(0 0 0 / 0.12);
@@ -75,19 +71,15 @@
 .fm-apple-range::-moz-range-track {
   height: var(--fm-slider-track);
   border-radius: 9999px;
-  background: rgb(229 229 234);
-}
-
-.dark-theme .fm-apple-range::-moz-range-track {
-  background: rgb(56 56 58);
+  background: var(--cp-border-strong, var(--mos-surface-border-strong, rgb(203 213 225)));
 }
 
 .fm-apple-range::-moz-range-thumb {
   width: var(--fm-slider-thumb);
   height: var(--fm-slider-thumb);
   border-radius: 9999px;
-  background: rgb(255 255 255);
-  border: 0.5px solid rgb(0 0 0 / 0.14);
+  background: var(--cp-surface-raised, #ffffff);
+  border: 1.5px solid var(--cp-accent, var(--mos-accent, rgb(59 130 246)));
   box-shadow: 0 2px 6px rgb(0 0 0 / 0.18);
 }
 
@@ -100,11 +92,7 @@
   border-radius: 9999px;
   overflow: hidden;
   border: 0;
-  background-color: rgb(229 229 234 / 0.75);
-}
-
-.dark-theme .fm-apple-progress {
-  background-color: rgb(56 56 58 / 0.85);
+  background-color: var(--cp-border, var(--mos-surface-border, rgb(229 229 234 / 0.75)));
 }
 
 .fm-apple-progress::-webkit-progress-bar {
@@ -179,10 +167,6 @@
   right: 16px;
   bottom: 4px;
   height: 0;
-  border-bottom: 2px solid rgb(10 132 255);
+  border-bottom: 2px solid var(--cp-accent, var(--mos-accent, rgb(10 132 255)));
   border-radius: 9999px;
-}
-
-.dark-theme .fm-apple-tab[aria-selected='true']::after {
-  border-bottom-color: rgb(59 130 246);
 }

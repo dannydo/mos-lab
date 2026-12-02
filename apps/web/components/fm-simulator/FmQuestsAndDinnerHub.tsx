@@ -192,16 +192,16 @@ export function FmQuestsAndDinnerHub({
           ]}
         />
 
-        <div className="inline-flex items-center gap-1 rounded-full border border-black/5 bg-white/80 p-1 shadow-2xs dark:border-white/10 dark:bg-neutral-900/80">
+        <div className="cp-surface-flat inline-flex items-center gap-1 rounded-full p-1 shadow-2xs">
           <button
             type="button"
             aria-label="Tuần trước"
             onClick={() => setWeekKey((w) => shiftIsoWeek(w, -1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-full"
           >
             <ChevronLeft className="h-4 w-4" />
           </button>
-          <span className="inline-flex items-center gap-1.5 px-2 text-xs font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+          <span className="cp-text inline-flex items-center gap-1.5 px-2 text-xs font-semibold tabular-nums">
             <CalendarDays className="h-3.5 w-3.5 text-blue-500" />
             <span>
               {overview
@@ -213,7 +213,7 @@ export function FmQuestsAndDinnerHub({
             type="button"
             aria-label="Tuần sau"
             onClick={() => setWeekKey((w) => shiftIsoWeek(w, 1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-full"
           >
             <ChevronRight className="h-4 w-4" />
           </button>
@@ -282,10 +282,10 @@ export function FmQuestsAndDinnerHub({
           <div className="flex items-center gap-2">
             <Sparkles className="h-4 w-4 text-amber-500" />
             <div>
-              <div className="text-sm font-semibold text-neutral-900 dark:text-white">
+              <div className="cp-text text-sm font-semibold">
                 Weekly Quest Nạp Quỹ Shop ({activeQuests.length} nhiệm vụ đang bật)
               </div>
-              <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
+              <div className="cp-text-muted text-[11px]">
                 Thưởng 100% cộng thẳng vào{' '}
                 <Link
                   href="/dashboard/funds"
@@ -302,7 +302,7 @@ export function FmQuestsAndDinnerHub({
             <button
               type="button"
               onClick={() => setEditorOpen(true)}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-full bg-neutral-900 px-3.5 text-xs font-medium text-white transition hover:bg-neutral-700 dark:bg-white dark:text-neutral-900 dark:hover:bg-neutral-200"
+              className="cp-btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Chỉnh Weekly Quest (HR/CEO)</span>
@@ -311,16 +311,13 @@ export function FmQuestsAndDinnerHub({
         </div>
 
         {loading && !overview ? (
-          <div className="py-6 text-center text-xs text-neutral-400">Đang đồng bộ số liệu live từ cửa hàng...</div>
+          <div className="cp-text-muted py-6 text-center text-xs">Đang đồng bộ số liệu live từ cửa hàng...</div>
         ) : (
           <div className="space-y-2.5">
             {activeQuests.map((quest) => {
               const ev = overview?.evaluations.find((e) => e.questId === quest.id);
               return (
-                <div
-                  key={quest.id}
-                  className="rounded-2xl border border-black/5 bg-neutral-50/70 p-3.5 dark:border-white/10 dark:bg-neutral-800/50"
-                >
+                <div key={quest.id} className="cp-well rounded-2xl p-3.5">
                   <div className="flex flex-wrap items-start justify-between gap-2">
                     <div className="space-y-1">
                       <div className="flex flex-wrap items-center gap-2">
@@ -350,16 +347,16 @@ export function FmQuestsAndDinnerHub({
                             </>
                           )}
                         </span>
-                        <span className="text-xs font-semibold text-neutral-900 dark:text-white">{quest.title}</span>
+                        <span className="cp-text text-xs font-semibold">{quest.title}</span>
                       </div>
-                      <p className="text-xs text-neutral-500 dark:text-neutral-400">{quest.description}</p>
-                      <div className="text-xs font-medium text-neutral-700 dark:text-neutral-200">
+                      <p className="cp-text-muted text-xs">{quest.description}</p>
+                      <div className="cp-text text-xs font-medium">
                         Tiến độ live: {ev?.metricSummary || 'Chưa có dữ liệu'}
                       </div>
                     </div>
 
                     <div className="flex flex-col items-end gap-1.5">
-                      <span className="text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+                      <span className="text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
                         +{formatK(quest.rewardVnd)}
                       </span>
                       <div className="flex flex-wrap justify-end gap-1.5">
@@ -368,7 +365,7 @@ export function FmQuestsAndDinnerHub({
                             type="button"
                             disabled={busyAction === quest.id}
                             onClick={() => handleSubmitProofPrompt(quest.id)}
-                            className="inline-flex min-h-8 items-center rounded-lg border border-black/10 bg-white px-2.5 text-[11px] font-medium text-neutral-700 hover:bg-neutral-100 dark:border-white/10 dark:bg-neutral-900 dark:text-neutral-200"
+                            className="cp-btn-secondary inline-flex min-h-8 items-center rounded-lg px-2.5 text-[11px] font-medium"
                           >
                             Nộp minh chứng
                           </button>
@@ -379,7 +376,7 @@ export function FmQuestsAndDinnerHub({
                             type="button"
                             disabled={busyAction === quest.id}
                             onClick={() => handleSettleQuest(quest.id, !ev?.passed)}
-                            className="inline-flex min-h-8 items-center rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white hover:bg-emerald-700 disabled:opacity-50"
+                            className="inline-flex min-h-8 items-center rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white transition hover:bg-emerald-700 disabled:opacity-50"
                           >
                             {ev?.passed ? 'Chốt nạp Quỹ Shop' : 'Chốt ngoại lệ (+Quỹ)'}
                           </button>
@@ -390,20 +387,20 @@ export function FmQuestsAndDinnerHub({
 
                   {ev && ev.detailItems.length > 0 ? (
                     <details className="mt-2">
-                      <summary className="cursor-pointer text-[11px] font-medium text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200">
+                      <summary className="cp-text-muted cursor-pointer text-[11px] font-medium hover:underline">
                         Xem chi tiết ({ev.detailItems.length} mục)
                       </summary>
                       <div className="mt-2 grid grid-cols-1 gap-1.5 sm:grid-cols-2">
                         {ev.detailItems.map((item, i) => (
                           <div
                             key={`${quest.id}-${i}`}
-                            className="flex items-center justify-between rounded-xl bg-white px-3 py-1.5 text-xs dark:bg-neutral-900/70"
+                            className="cp-surface-raised flex items-center justify-between rounded-xl px-3 py-1.5 text-xs"
                           >
-                            <span className="truncate text-neutral-700 dark:text-neutral-200">{item.label}</span>
+                            <span className="cp-text truncate">{item.label}</span>
                             <span
                               className={`shrink-0 font-semibold tabular-nums ${
                                 item.passed
-                                  ? 'text-emerald-600 dark:text-emerald-400'
+                                  ? 'text-emerald-700 dark:text-emerald-400'
                                   : 'text-rose-600 dark:text-rose-400'
                               }`}
                             >
@@ -427,10 +424,10 @@ export function FmQuestsAndDinnerHub({
           <div className="flex items-center gap-2">
             <UtensilsCrossed className="h-4 w-4 text-amber-500" />
             <div>
-              <div className="text-sm font-semibold text-neutral-900 dark:text-white">
+              <div className="cp-text text-sm font-semibold">
                 Tiệc Tháng &amp; Check-in MXH ({overview?.monthKey || 'Tháng này'})
               </div>
-              <div className="text-[11px] text-neutral-400 dark:text-neutral-500">
+              <div className="cp-text-muted text-[11px]">
                 70% = 1★ (150K) · 80% = 2★ (300K) · 90% = 3★ (450K) · Chi trực tiếp từ Quỹ Shop
               </div>
             </div>
@@ -449,7 +446,7 @@ export function FmQuestsAndDinnerHub({
         </div>
 
         {!overview || overview.dinners.length === 0 ? (
-          <div className="rounded-2xl bg-neutral-100/80 px-4 py-5 text-center text-xs text-neutral-500 dark:bg-neutral-800/50 dark:text-neutral-400">
+          <div className="cp-well cp-text-muted rounded-2xl px-4 py-5 text-center text-xs">
             Chưa có bữa tiệc nào được ghi nhận trong tháng {overview?.monthKey || ''}. Tổ chức ít nhất 1 lần + ảnh
             check-in MXH để giữ Khiên Tuần &amp; mở Trụ #8.
           </div>
@@ -458,7 +455,7 @@ export function FmQuestsAndDinnerHub({
             {overview.dinners.map((dinner) => (
               <div
                 key={dinner.id}
-                className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-black/5 bg-neutral-50/70 p-3.5 dark:border-white/10 dark:bg-neutral-800/50"
+                className="cp-well flex flex-wrap items-center justify-between gap-3 rounded-2xl p-3.5"
               >
                 <div className="space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
@@ -477,10 +474,10 @@ export function FmQuestsAndDinnerHub({
                           ? 'Từ chối'
                           : `Chờ duyệt (${dinner.computedStar}★)`}
                     </span>
-                    <span className="text-xs font-semibold text-neutral-900 dark:text-white">{dinner.venueName}</span>
-                    <span className="text-[11px] tabular-nums text-neutral-400">{dinner.eventDate}</span>
+                    <span className="cp-text text-xs font-semibold">{dinner.venueName}</span>
+                    <span className="cp-text-muted text-[11px] tabular-nums">{dinner.eventDate}</span>
                   </div>
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-neutral-600 dark:text-neutral-300">
+                  <div className="cp-text-muted flex flex-wrap items-center gap-3 text-xs">
                     <span className="tabular-nums">
                       Tham gia: {dinner.attendeeCount}/{dinner.totalHeadcount} NV ({dinner.attendancePct}%)
                     </span>
@@ -505,7 +502,7 @@ export function FmQuestsAndDinnerHub({
                       type="button"
                       disabled={busyAction === dinner.id}
                       onClick={() => handleReviewDinner(dinner.id, 'REJECTED')}
-                      className="inline-flex min-h-8 items-center rounded-lg border border-rose-200 px-2.5 text-[11px] font-medium text-rose-600 hover:bg-rose-50 dark:border-rose-900/50 dark:text-rose-400"
+                      className="inline-flex min-h-8 items-center rounded-lg border border-rose-500/35 px-2.5 text-[11px] font-medium text-rose-700 transition hover:bg-rose-500/10 dark:text-rose-300"
                     >
                       Từ chối
                     </button>
@@ -513,7 +510,7 @@ export function FmQuestsAndDinnerHub({
                       type="button"
                       disabled={busyAction === dinner.id}
                       onClick={() => handleReviewDinner(dinner.id, 'APPROVED')}
-                      className="inline-flex min-h-8 items-center rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                      className="inline-flex min-h-8 items-center rounded-lg bg-emerald-600 px-3 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
                     >
                       Duyệt {dinner.deductFromShopFund && dinner.amountSpentVnd > 0 ? '& Trừ Quỹ' : ''}
                     </button>

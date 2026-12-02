@@ -57,14 +57,14 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
   onScrollRail,
   config,
 }) => (
-  <div className="w-full bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-rose-100/60 dark:border-slate-800/80 p-2.5 shadow-sm transition-all duration-200">
+  <div className="cp-surface w-full rounded-2xl p-2.5 transition-all duration-200">
     {/* Top Control Bar: Title, Count, Inline Role Chips, Period & 3-Way Mode Switcher */}
-    <div className="flex items-center justify-between gap-2.5 pb-2 mb-2 border-b border-slate-100 dark:border-slate-800/80 flex-wrap">
+    <div className="flex items-center justify-between gap-2.5 pb-2 mb-2 border-b cp-divider flex-wrap">
       <div className="flex items-center gap-2 flex-wrap">
         <div className="w-6 h-6 rounded-lg bg-pink-500/10 dark:bg-pink-500/20 text-pink-600 dark:text-pink-400 border border-pink-500/20 flex items-center justify-center shrink-0">
           <UserCheck className="w-3.5 h-3.5" />
         </div>
-        <h3 className="text-xs font-bold text-slate-800 dark:text-slate-100 m-0">Chuyên Viên</h3>
+        <h3 className="text-xs font-bold cp-text m-0">Chuyên Viên</h3>
         <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-500/30 tabular-nums">
           {filteredStaff.length} CV
         </span>
@@ -89,7 +89,7 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
     {/* ULTRA COMPACT AVATAR ONLY RAIL */}
     <div ref={scrollRailRef} className="flex items-center gap-3 overflow-x-auto py-1 px-1 no-scrollbar scroll-smooth">
       {filteredStaff.length === 0 ? (
-        <div className="py-2 px-3 text-xs text-slate-400">Không tìm thấy Chuyên Viên nào trong danh mục này</div>
+        <div className="py-2 px-3 text-xs cp-text-muted">Không tìm thấy Chuyên Viên nào trong danh mục này</div>
       ) : (
         filteredStaff.map((staff) => {
           const isSelected = staff.id === selectedStaffId;
@@ -124,8 +124,8 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
                 onClick={() => onSelectStaff(staff.id)}
                 className={`group relative flex flex-col items-center px-1.5 py-1 rounded-2xl transition-all duration-200 shrink-0 cursor-pointer select-none active:scale-95 ${
                   isSelected
-                    ? 'bg-rose-500/10 dark:bg-rose-500/20 shadow-xs'
-                    : 'hover:bg-slate-100/80 dark:hover:bg-slate-800/60 opacity-85 hover:opacity-100'
+                    ? 'bg-[var(--cp-accent-soft)] shadow-xs'
+                    : 'hover:bg-[var(--cp-surface-muted)] opacity-85 hover:opacity-100'
                 }`}
               >
                 <div className="relative">
@@ -133,7 +133,7 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
                     src={staff.avatarUrl || undefined}
                     className={`bg-gradient-to-tr from-rose-400 to-amber-300 text-white font-bold text-xs transition-all ${
                       isSelected
-                        ? 'ring-2 ring-pink-500 ring-offset-2 ring-offset-white dark:ring-offset-slate-900 shadow-md shadow-pink-500/30'
+                        ? 'ring-2 ring-[var(--cp-accent)] ring-offset-2 ring-offset-[var(--cp-surface)] shadow-md'
                         : overallStatus === 'passed'
                           ? 'border-2 border-emerald-500'
                           : overallStatus === 'near'
@@ -146,12 +146,12 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
                   </Avatar>
 
                   {isSelected ? (
-                    <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[9px] text-white font-black shadow-xs">
+                    <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 rounded-full border-2 border-[var(--cp-surface)] flex items-center justify-center text-[9px] text-white font-black shadow-xs">
                       ✓
                     </span>
                   ) : (
                     <span
-                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
+                      className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--cp-surface)] ${
                         overallStatus === 'passed'
                           ? 'bg-emerald-500'
                           : overallStatus === 'near'
@@ -164,8 +164,8 @@ export const StaffCareerUltraCompactRail: React.FC<StaffCareerUltraCompactRailPr
                 <span
                   className={`text-[10px] truncate max-w-[58px] text-center block mt-1 transition-colors ${
                     isSelected
-                      ? 'font-bold text-pink-600 dark:text-pink-400'
-                      : 'font-medium text-slate-600 dark:text-slate-400 group-hover:text-slate-900 dark:group-hover:text-white'
+                      ? 'font-bold cp-accent-text'
+                      : 'font-medium cp-text-muted group-hover:text-[var(--cp-text)]'
                   }`}
                 >
                   {staff.displayName}

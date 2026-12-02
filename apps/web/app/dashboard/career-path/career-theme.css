@@ -1,0 +1,298 @@
+/* ==========================================================================
+   Career Path Semantic Theme Layer (Full Light/Dark & Preset Parity)
+   Consumes --mos-* custom properties injected by ThemeContext.tsx so every
+   tab, modal, drawer, pill, and input adapts seamlessly across Default,
+   Ivory, Blush, Wings, Slate, Ocean, Emerald, and Custom themes.
+   ========================================================================== */
+
+.career-theme-scope,
+.career-modal-scope {
+  --cp-canvas: var(--mos-bg-layout, var(--background));
+  --cp-surface: var(--mos-surface, var(--mos-bg-container));
+  --cp-surface-raised: var(--mos-surface-raised, var(--mos-bg-elevated));
+  --cp-surface-muted: var(--mos-surface-muted, var(--mos-bg-layout));
+  --cp-surface-hover: color-mix(in oklab, var(--cp-surface-raised) 88%, var(--cp-text) 12%);
+  --cp-surface-muted-hover: color-mix(in oklab, var(--cp-surface-muted) 86%, var(--cp-text) 14%);
+  --cp-border: var(--mos-surface-border, var(--mos-border-color));
+  --cp-border-strong: var(--mos-surface-border-strong, var(--mos-border-secondary));
+  --cp-border-interactive: color-mix(in oklab, var(--cp-border-strong) 72%, var(--cp-text-muted) 28%);
+  --cp-text: var(--mos-text, var(--foreground));
+  --cp-text-muted: var(--mos-text-muted, var(--mos-text-secondary));
+  --cp-accent: var(--mos-accent, var(--color-primary, #d4a84b));
+  --cp-accent-contrast: var(--mos-accent-contrast, #ffffff);
+  --cp-accent-hover: color-mix(in oklab, var(--cp-accent) 88%, var(--cp-accent-contrast) 12%);
+  --cp-accent-soft: var(--mos-accent-soft, color-mix(in oklab, var(--cp-accent) 14%, transparent));
+  --cp-accent-border: var(--mos-accent-border, color-mix(in oklab, var(--cp-accent) 42%, transparent));
+  --cp-accent-ink: color-mix(in oklab, var(--cp-accent) 78%, var(--cp-text) 22%);
+  --cp-focus-ring: var(--mos-focus-ring, color-mix(in oklab, var(--cp-accent) 25%, transparent));
+  --cp-shadow: var(--mos-shadow, 0 10px 26px rgba(15, 23, 42, 0.08));
+
+  color: var(--cp-text);
+  accent-color: var(--cp-accent);
+  scrollbar-color: var(--cp-border-strong) transparent;
+}
+
+.cp-shell {
+  background-color: var(--cp-canvas);
+  color: var(--cp-text);
+}
+
+.cp-header {
+  background-color: color-mix(in oklab, var(--cp-surface) 90%, transparent);
+  border-bottom: 1px solid var(--cp-border);
+  backdrop-filter: blur(16px);
+}
+
+.cp-surface {
+  background-color: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+  box-shadow: var(--cp-shadow);
+}
+
+.cp-surface-flat {
+  background-color: var(--cp-surface);
+  border: 1px solid var(--cp-border);
+}
+
+.cp-surface-raised {
+  background-color: var(--cp-surface-raised);
+  border: 1px solid var(--cp-border-strong);
+}
+
+.cp-well {
+  background-color: var(--cp-surface-muted);
+  border: 1px solid var(--cp-border);
+}
+
+.cp-modal {
+  background-color: var(--cp-surface);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-strong);
+  box-shadow: var(--cp-shadow);
+}
+
+.cp-sticky-bar {
+  background-color: color-mix(in oklab, var(--cp-surface) 92%, transparent);
+  border-top: 1px solid var(--cp-border);
+  backdrop-filter: blur(16px);
+}
+
+.cp-divider {
+  border-color: var(--cp-border);
+}
+
+.cp-text {
+  color: var(--cp-text);
+}
+
+.cp-text-muted {
+  color: var(--cp-text-muted);
+}
+
+.cp-accent-text {
+  color: var(--cp-accent-ink);
+}
+
+.cp-accent-badge {
+  background-color: var(--cp-accent-soft);
+  border: 1px solid var(--cp-accent-border);
+  color: var(--cp-accent-ink);
+}
+
+.cp-jackpot-card {
+  background: linear-gradient(
+    135deg,
+    color-mix(in oklab, var(--cp-surface-raised) 90%, var(--cp-accent) 10%),
+    color-mix(in oklab, var(--cp-surface) 94%, var(--mos-success, #10b981) 6%)
+  );
+  border: 1.5px solid var(--cp-accent-border);
+  box-shadow: var(--cp-shadow);
+  color: var(--cp-text);
+}
+
+/* Buttons */
+.cp-btn-primary {
+  background-color: var(--cp-accent);
+  color: var(--cp-accent-contrast);
+  border: 1px solid color-mix(in oklab, var(--cp-accent) 85%, var(--cp-text) 15%);
+  transition:
+    background-color 140ms ease,
+    transform 120ms ease,
+    opacity 140ms ease;
+}
+
+.cp-btn-primary:not(:disabled):hover {
+  background-color: var(--cp-accent-hover);
+  color: var(--cp-accent-contrast);
+}
+
+.cp-btn-secondary {
+  background-color: var(--cp-surface-raised);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-interactive);
+  transition:
+    background-color 140ms ease,
+    border-color 140ms ease,
+    color 140ms ease;
+}
+
+.cp-btn-secondary:not(:disabled):hover {
+  background-color: var(--cp-surface-hover);
+  border-color: var(--cp-accent-border);
+  color: var(--cp-text);
+}
+
+.cp-btn-ghost {
+  background-color: transparent;
+  color: var(--cp-text-muted);
+  border: 1px solid transparent;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease;
+}
+
+.cp-btn-ghost:not(:disabled):hover {
+  background-color: var(--cp-surface-hover);
+  color: var(--cp-text);
+}
+
+/* Segmented Tabs & Sub-tabs */
+.cp-segmented {
+  background-color: var(--cp-surface-muted);
+  border: 1px solid var(--cp-border);
+}
+
+.cp-tab {
+  color: var(--cp-text-muted);
+  border: 1px solid transparent;
+  transition:
+    background-color 140ms ease,
+    color 140ms ease,
+    border-color 140ms ease;
+}
+
+.cp-tab:not(:disabled):hover {
+  background-color: var(--cp-surface-hover);
+  color: var(--cp-text);
+}
+
+.cp-tab[aria-selected='true'],
+.cp-tab[aria-pressed='true'],
+.cp-tab[data-active='true'] {
+  background-color: var(--cp-accent-soft);
+  border-color: var(--cp-accent-border);
+  color: var(--cp-accent-ink);
+  font-weight: 700;
+}
+
+.cp-tab[aria-selected='true']:hover,
+.cp-tab[aria-pressed='true']:hover,
+.cp-tab[data-active='true']:hover {
+  background-color: color-mix(in oklab, var(--cp-accent-soft) 80%, var(--cp-accent) 20%);
+  color: var(--cp-accent-ink);
+}
+
+/* Interactive Pills (e.g., CV Roster Chips, Filter Chips, Quick Presets) */
+.cp-pill {
+  background-color: var(--cp-surface-raised);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-interactive);
+  transition:
+    background-color 130ms ease,
+    border-color 130ms ease,
+    color 130ms ease;
+}
+
+.cp-pill:not(:disabled):hover {
+  background-color: var(--cp-surface-hover);
+  border-color: var(--cp-accent-border);
+  color: var(--cp-text);
+}
+
+.cp-pill[aria-pressed='true'],
+.cp-pill[data-selected='true'] {
+  background-color: var(--cp-accent-soft);
+  border: 1.5px solid var(--cp-accent-border);
+  color: var(--cp-accent-ink);
+  font-weight: 700;
+}
+
+.cp-pill[aria-pressed='true']:not(:disabled):hover,
+.cp-pill[data-selected='true']:not(:disabled):hover {
+  background-color: color-mix(in oklab, var(--cp-accent-soft) 78%, var(--cp-accent) 22%);
+  border-color: var(--cp-accent);
+  color: var(--cp-accent-ink);
+}
+
+/* Inputs, Selects & Textareas */
+.cp-input {
+  background-color: var(--cp-surface-raised);
+  color: var(--cp-text);
+  border: 1px solid var(--cp-border-interactive);
+  transition:
+    border-color 140ms ease,
+    box-shadow 140ms ease,
+    background-color 140ms ease;
+}
+
+.cp-input::placeholder {
+  color: var(--cp-text-muted);
+  opacity: 0.85;
+}
+
+.cp-input:focus-visible,
+.cp-btn-primary:focus-visible,
+.cp-btn-secondary:focus-visible,
+.cp-btn-ghost:focus-visible,
+.cp-tab:focus-visible,
+.cp-pill:focus-visible {
+  outline: 2px solid var(--cp-accent);
+  outline-offset: 2px;
+}
+
+select.cp-input option {
+  background-color: var(--cp-surface);
+  color: var(--cp-text);
+}
+
+/* Table surfaces for custom non-Antd tables inside Career Path */
+.cp-table-head {
+  background-color: var(--cp-surface-muted);
+  color: var(--cp-text-muted);
+  border-bottom: 1px solid var(--cp-border);
+}
+
+.cp-table-row {
+  border-bottom: 1px solid var(--cp-border);
+  transition: background-color 120ms ease;
+}
+
+.cp-table-row:hover {
+  background-color: var(--cp-surface-hover);
+}
+
+@media (forced-colors: active) {
+  .cp-surface,
+  .cp-surface-flat,
+  .cp-surface-raised,
+  .cp-well,
+  .cp-modal,
+  .cp-jackpot-card,
+  .cp-input,
+  .cp-btn-secondary,
+  .cp-pill {
+    border: 1px solid ButtonBorder;
+    background-color: Canvas;
+    color: CanvasText;
+  }
+
+  .cp-btn-primary,
+  .cp-tab[aria-selected='true'],
+  .cp-tab[aria-pressed='true'],
+  .cp-pill[aria-pressed='true'],
+  .cp-pill[data-selected='true'] {
+    background-color: Highlight;
+    color: HighlightText;
+    border: 1px solid HighlightText;
+  }
+}

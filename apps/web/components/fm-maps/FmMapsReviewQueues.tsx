@@ -92,18 +92,15 @@ export function FmMapsReviewQueues({
       <div className="flex flex-wrap items-center justify-between gap-2">
         <div
           role="tablist"
-          className="inline-flex flex-wrap items-center gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800"
+          aria-label="Hàng chờ xử lý Review Google Maps"
+          className="cp-segmented inline-flex flex-wrap items-center gap-1 rounded-xl p-1"
         >
           <button
             type="button"
             role="tab"
             aria-selected={tab === 'five_star'}
             onClick={() => setTab('five_star')}
-            className={`min-h-9 rounded-lg px-3 py-1 text-xs font-semibold transition ${
-              tab === 'five_star'
-                ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
-            }`}
+            className="cp-tab min-h-9 rounded-lg px-3 py-1 text-xs font-semibold"
           >
             Review 5★ ({filtered.fiveStar.length})
           </button>
@@ -112,11 +109,7 @@ export function FmMapsReviewQueues({
             role="tab"
             aria-selected={tab === 'organic'}
             onClick={() => setTab('organic')}
-            className={`min-h-9 rounded-lg px-3 py-1 text-xs font-semibold transition ${
-              tab === 'organic'
-                ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
-            }`}
+            className="cp-tab min-h-9 rounded-lg px-3 py-1 text-xs font-semibold"
           >
             Chờ ghép đơn 7N ({filtered.organic.length})
           </button>
@@ -125,11 +118,7 @@ export function FmMapsReviewQueues({
             role="tab"
             aria-selected={tab === 'dark_cloud'}
             onClick={() => setTab('dark_cloud')}
-            className={`min-h-9 rounded-lg px-3 py-1 text-xs font-semibold transition ${
-              tab === 'dark_cloud'
-                ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                : 'text-neutral-500 hover:text-neutral-800 dark:text-neutral-400 dark:hover:text-neutral-200'
-            }`}
+            className="cp-tab min-h-9 rounded-lg px-3 py-1 text-xs font-semibold"
           >
             Mây Đen &amp; Cầu Vồng ({filtered.darkCloud.length})
           </button>
@@ -140,7 +129,7 @@ export function FmMapsReviewQueues({
             aria-label="Lọc theo FM"
             value={fmFilter === 'all' ? 'all' : String(fmFilter)}
             onChange={(e) => setFmFilter(e.target.value === 'all' ? 'all' : Number(e.target.value))}
-            className="min-h-9 rounded-xl border border-black/10 bg-white px-3 text-xs font-medium text-neutral-700 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200"
+            className="cp-input min-h-9 rounded-xl px-3 text-xs font-medium"
           >
             <option value="all">Tất cả FM ({overview.rosterGroups.length})</option>
             {overview.rosterGroups.map((g) => (
@@ -153,11 +142,11 @@ export function FmMapsReviewQueues({
       </div>
 
       {activeItems.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-black/10 p-6 text-center text-xs text-neutral-500 dark:border-white/10 dark:text-neutral-400">
+        <div className="cp-well cp-text-muted rounded-xl border-dashed p-6 text-center text-xs">
           Chưa có bản ghi nào trong mục này cho tháng {overview.monthKey}.
         </div>
       ) : (
-        <div className="divide-y divide-black/5 dark:divide-white/10">
+        <div className="cp-divider divide-y">
           {activeItems.map((item) => {
             const isExpiredOrganic =
               item.status === 'UNMATCHED_ORGANIC' &&
@@ -165,7 +154,10 @@ export function FmMapsReviewQueues({
               Date.now() > Date.parse(item.organicExpiresAt);
 
             return (
-              <div key={item.id} className="flex flex-col gap-2.5 py-3 sm:flex-row sm:items-start sm:justify-between">
+              <div
+                key={item.id}
+                className="cp-divider flex flex-col gap-2.5 py-3 sm:flex-row sm:items-start sm:justify-between"
+              >
                 <div className="min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-1.5">
                     {item.kind === 'DARK_CLOUD' && !item.isRainbowRedeemed ? (
@@ -185,10 +177,10 @@ export function FmMapsReviewQueues({
                       </span>
                     )}
 
-                    <span className="text-xs font-bold text-neutral-900 dark:text-white">{item.reviewerName}</span>
+                    <span className="cp-text text-xs font-bold">{item.reviewerName}</span>
 
                     {item.orderId ? (
-                      <span className="rounded-md bg-neutral-100 px-1.5 py-0.5 text-[10px] font-semibold tabular-nums text-neutral-700 dark:bg-neutral-800 dark:text-neutral-300">
+                      <span className="cp-well cp-text rounded-md px-1.5 py-0.5 text-[10px] font-semibold tabular-nums">
                         Đơn #{item.orderId}
                         {item.customerName ? ` · ${item.customerName}` : ''}
                       </span>
@@ -221,18 +213,16 @@ export function FmMapsReviewQueues({
                     </span>
 
                     {item.attributedFmName ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-neutral-100 px-2 py-0.5 text-[10px] font-semibold text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+                      <span className="cp-well cp-text inline-flex items-center gap-1 rounded-full px-2 py-0.5 text-[10px] font-semibold">
                         <UserCheck className="h-3 w-3 text-blue-500" />
                         {item.attributedFmName} · {formatAttributionLabel(item.attributionReason)}
                       </span>
                     ) : null}
                   </div>
 
-                  {item.reviewText ? (
-                    <p className="text-xs text-neutral-600 dark:text-neutral-300">&ldquo;{item.reviewText}&rdquo;</p>
-                  ) : null}
+                  {item.reviewText ? <p className="cp-text-muted text-xs">&ldquo;{item.reviewText}&rdquo;</p> : null}
 
-                  <div className="flex flex-wrap items-center gap-3 text-[11px] text-neutral-500 dark:text-neutral-400 tabular-nums">
+                  <div className="cp-text-muted flex flex-wrap items-center gap-3 text-[11px] tabular-nums">
                     <span>Đăng: {formatDateTimeVn(item.reviewedAt)}</span>
                     <span>Nguồn: {item.source}</span>
                     {item.reviewExternalUrl ? (
@@ -251,7 +241,7 @@ export function FmMapsReviewQueues({
                         href={item.publicReplyUrl}
                         target="_blank"
                         rel="noreferrer"
-                        className="inline-flex items-center gap-1 font-medium text-emerald-600 hover:underline dark:text-emerald-400"
+                        className="inline-flex items-center gap-1 font-medium text-emerald-700 hover:underline dark:text-emerald-400"
                       >
                         <span>Link reply FM</span>
                         <ExternalLink className="h-3 w-3" />
@@ -281,14 +271,12 @@ export function FmMapsReviewQueues({
                         {item.slaPenaltyVnd > 0 ? ` · -${formatK(item.slaPenaltyVnd)}` : ''}
                         {item.slaShieldLost ? ' · -1 Khiên tuần' : ''}
                       </span>
-                      {item.resolutionNote ? (
-                        <span className="text-neutral-600 dark:text-neutral-300">Xử lý: {item.resolutionNote}</span>
-                      ) : null}
+                      {item.resolutionNote ? <span className="cp-text-muted">Xử lý: {item.resolutionNote}</span> : null}
                     </div>
                   ) : null}
 
                   {item.spamExemptReason ? (
-                    <div className="text-[11px] text-violet-600 dark:text-violet-300">
+                    <div className="text-[11px] text-violet-700 dark:text-violet-300">
                       Lý do miễn trừ ({item.spamExemptBy}): {item.spamExemptReason}
                     </div>
                   ) : null}
@@ -301,7 +289,7 @@ export function FmMapsReviewQueues({
                       <button
                         type="button"
                         onClick={() => onVerify(item, 'REVIEW_CLAIM', 'APPROVE')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Duyệt 5★</span>
@@ -309,7 +297,7 @@ export function FmMapsReviewQueues({
                       <button
                         type="button"
                         onClick={() => onVerify(item, 'REVIEW_CLAIM', 'REJECT')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400 dark:hover:bg-rose-950/40"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-500/10 dark:text-rose-300"
                       >
                         <XCircle className="h-3.5 w-3.5" />
                         <span>Từ chối</span>
@@ -321,7 +309,7 @@ export function FmMapsReviewQueues({
                     <button
                       type="button"
                       onClick={() => onMatchOrganic(item)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-blue-700"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-blue-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-blue-700"
                     >
                       <Link2 className="h-3.5 w-3.5" />
                       <span>Ghép đơn</span>
@@ -336,7 +324,7 @@ export function FmMapsReviewQueues({
                     <button
                       type="button"
                       onClick={() => onSubmitResolution(item)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-neutral-900 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
+                      className="cp-btn-primary inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-semibold"
                     >
                       <Clock className="h-3.5 w-3.5" />
                       <span>Nộp xử lý (Dừng SLA)</span>
@@ -350,7 +338,7 @@ export function FmMapsReviewQueues({
                       <button
                         type="button"
                         onClick={() => onVerify(item, 'DARK_CLOUD_RESOLUTION', 'APPROVE')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white hover:bg-emerald-700"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-emerald-600 px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-emerald-700"
                       >
                         <CheckCircle2 className="h-3.5 w-3.5" />
                         <span>Duyệt SLA</span>
@@ -358,7 +346,7 @@ export function FmMapsReviewQueues({
                       <button
                         type="button"
                         onClick={() => onVerify(item, 'DARK_CLOUD_RESOLUTION', 'REJECT')}
-                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-rose-500/30 px-2.5 py-1 text-[11px] font-semibold text-rose-600 hover:bg-rose-50 dark:text-rose-400"
+                        className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-rose-500/35 px-2.5 py-1 text-[11px] font-semibold text-rose-700 transition hover:bg-rose-500/10 dark:text-rose-300"
                       >
                         <span>Mở lại SLA</span>
                       </button>
@@ -372,7 +360,7 @@ export function FmMapsReviewQueues({
                     <button
                       type="button"
                       onClick={() => onRedeemRainbow(item)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-black hover:bg-amber-400"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-lg bg-amber-500 px-2.5 py-1 text-[11px] font-semibold text-neutral-950 transition hover:bg-amber-400"
                     >
                       <Sun className="h-3.5 w-3.5" />
                       <span>Cầu Vồng</span>
@@ -383,7 +371,7 @@ export function FmMapsReviewQueues({
                     <button
                       type="button"
                       onClick={() => onSpamExempt(item)}
-                      className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-violet-500/30 px-2.5 py-1 text-[11px] font-semibold text-violet-700 hover:bg-violet-50 dark:text-violet-300 dark:hover:bg-violet-950/40"
+                      className="inline-flex min-h-8 items-center gap-1 rounded-lg border border-violet-500/35 px-2.5 py-1 text-[11px] font-semibold text-violet-700 transition hover:bg-violet-500/10 dark:text-violet-300"
                     >
                       <ShieldOff className="h-3.5 w-3.5" />
                       <span>Miễn Spam</span>

@@ -12,9 +12,8 @@ export type SectionAccentTone = 'blue' | 'purple' | 'amber' | 'emerald';
 
 const CARD_TONE_CLASSES: Record<SectionCardTone, { container: string; headerBorder: string }> = {
   slate: {
-    container:
-      'p-4 rounded-2xl bg-slate-50/80 dark:bg-slate-900/60 border border-slate-200/80 dark:border-slate-800 space-y-3.5 shadow-xs',
-    headerBorder: 'border-slate-200/60 dark:border-slate-800',
+    container: 'p-4 rounded-2xl cp-well space-y-3.5 shadow-xs',
+    headerBorder: 'cp-divider',
   },
   purple: {
     container:
@@ -90,9 +89,7 @@ export function CareerConfigSectionCard({
           <div className={`w-6 h-6 rounded-lg flex items-center justify-center ${resolvedIconTone.iconBox}`}>
             {icon}
           </div>
-          <h3 className="text-xs font-black uppercase tracking-wider text-slate-800 dark:text-slate-100 m-0">
-            {title}
-          </h3>
+          <h3 className="text-xs font-black uppercase tracking-wider cp-text m-0">{title}</h3>
         </div>
         <span
           className={`inline-flex items-center justify-center gap-1 leading-none px-2 py-1 rounded-full text-[10px] font-bold border uppercase tracking-tight ${resolvedBadgeTone.badge}`}
@@ -123,7 +120,7 @@ interface CareerConfigSliderFieldProps {
 export function CareerConfigSliderField({
   label,
   labelDescription,
-  labelClassName = 'text-xs font-bold text-slate-800 dark:text-slate-200',
+  labelClassName = 'text-xs font-bold cp-text',
   preSliderNote,
   valueDisplay,
   valueClassName = 'font-mono font-black tabular-nums text-blue-600 dark:text-blue-400',
@@ -140,7 +137,7 @@ export function CareerConfigSliderField({
         {labelDescription ? (
           <div>
             {label}
-            <p className="text-[10px] text-slate-400 font-normal mt-0.5">{labelDescription}</p>
+            <p className="text-[10px] cp-text-muted font-normal mt-0.5">{labelDescription}</p>
           </div>
         ) : (
           <span>{label}</span>
@@ -180,12 +177,12 @@ export function CareerConfigVndInputField({
   return (
     <div className="space-y-1">
       {headerValue ? (
-        <div className="flex justify-between text-xs font-bold text-slate-800 dark:text-slate-200">
+        <div className="flex justify-between text-xs font-bold cp-text">
           <span>{label}</span>
           <span className={headerValueClassName}>{headerValue}</span>
         </div>
       ) : (
-        <label className="text-[11px] font-semibold text-slate-700 dark:text-slate-300">{label}</label>
+        <label className="text-[11px] font-semibold cp-text">{label}</label>
       )}
       <InputNumber
         className="w-full"
@@ -211,10 +208,10 @@ interface CareerConfigSwitchCardProps {
 
 export function CareerConfigSwitchCard({ title, description, checked, onChange }: CareerConfigSwitchCardProps) {
   return (
-    <div className="flex items-center justify-between p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/60 border border-slate-200/60 dark:border-slate-800">
+    <div className="cp-surface-flat flex items-center justify-between p-2.5 rounded-xl">
       <div>
-        <div className="text-xs font-bold text-slate-800 dark:text-slate-200">{title}</div>
-        <div className="text-[10px] text-slate-400">{description}</div>
+        <div className="text-xs font-bold cp-text">{title}</div>
+        <div className="text-[10px] cp-text-muted">{description}</div>
       </div>
       <Switch checked={checked} onChange={onChange} />
     </div>
@@ -293,9 +290,7 @@ export function CareerConfigDebtBonusBox({
   return (
     <div className="pt-2.5 border-t border-purple-200/60 dark:border-purple-800/50 space-y-2">
       <div className="flex items-center justify-between gap-2">
-        <span className="text-[11px] font-bold text-slate-700 dark:text-slate-200">
-          💳 Thưởng Thu Nợ Combo (Thực thu):
-        </span>
+        <span className="text-[11px] font-bold cp-text">💳 Thưởng Thu Nợ Combo (Thực thu):</span>
         <span className="text-[10px] font-semibold text-teal-600 dark:text-teal-400 tabular-nums">
           1.53M → +{sample153.toLocaleString('vi-VN')}đ · 4.16M → +{sample416.toLocaleString('vi-VN')}đ
         </span>
@@ -329,7 +324,7 @@ export function CareerConfigDebtBonusBox({
           />
         )}
       </div>
-      <p className="text-[10px] text-slate-500 dark:text-slate-400 m-0 leading-relaxed tabular-nums">
+      <p className="text-[10px] cp-text-muted m-0 leading-relaxed tabular-nums">
         * Tối thiểu thực thu {minCollected.toLocaleString('vi-VN')}đ mới tính thưởng. Bán gói mới có nợ chỉ thưởng trên
         thực thu (tránh trả trùng). Ca thu nợ không cộng vào tử số % chốt Combo.
       </p>

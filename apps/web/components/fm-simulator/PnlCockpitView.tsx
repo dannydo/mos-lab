@@ -142,7 +142,7 @@ export function PnlCockpitView({
             key={p.id}
             type="button"
             onClick={() => onApplyPreset(p.id)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/5 bg-white/80 px-3.5 text-xs font-medium text-neutral-700 shadow-xs backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-neutral-900/80 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="cp-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium shadow-xs"
           >
             {p.icon}
             <span>{p.label}</span>
@@ -299,10 +299,10 @@ export function PnlCockpitView({
           />
 
           {/* Self-contained FM Assumptions inside P&L */}
-          <div className="space-y-2.5 border-t border-black/5 pt-3 dark:border-white/10">
+          <div className="cp-divider space-y-2.5 border-t pt-3">
             <FmHubModePanel input={input} fm={fm} onChange={onChange} />
 
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+            <div className="cp-text-muted inline-flex items-center gap-1.5 text-xs font-medium">
               <Star className="h-3.5 w-3.5 text-amber-500" />
               <span>Giả định bậc FM &amp; mức Sao hạch toán</span>
               <FmInfoTrigger guideId="ctrl-fm-level" label="Giả định bậc FM & mức Sao" />
@@ -334,7 +334,7 @@ export function PnlCockpitView({
             />
           </div>
 
-          <div className="space-y-1 border-t border-black/5 pt-2 dark:border-white/10">
+          <div className="cp-divider space-y-1 border-t pt-2">
             <AppleToggleRow
               icon={<HeartHandshake className="h-3.5 w-3.5 text-blue-500" />}
               label="BHXH Doanh nghiệp"
@@ -369,66 +369,62 @@ export function PnlCockpitView({
         <div className={compact ? 'space-y-4' : 'col-span-7 space-y-4'}>
           <AppleSurface className="p-4 sm:p-5">
             <div className="mb-3 flex items-center justify-between gap-2">
-              <div className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+              <div className="cp-text-muted inline-flex items-center gap-1.5 text-xs font-medium">
                 <Layers className="h-3.5 w-3.5" />
                 <span>Cơ cấu đội ngũ &amp; thực nhận trung bình</span>
               </div>
-              <span className="text-xs font-medium tabular-nums text-neutral-500 dark:text-neutral-400">
+              <span className="cp-text-muted text-xs font-medium tabular-nums">
                 {input.cvs} Sàn · {fm.fmCount} FM · 1 CHO
               </span>
             </div>
 
             <div className={compact ? 'grid grid-cols-3 gap-2' : 'grid grid-cols-5 gap-2.5'}>
-              <div className="rounded-xl bg-neutral-100/80 p-3 dark:bg-neutral-800/70">
-                <div className="text-[11px] text-neutral-400 dark:text-neutral-500">CV · {pnl.team.nCv}</div>
-                <div className="mt-1 text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">
+              <div className="cp-well rounded-xl p-3">
+                <div className="cp-text-muted text-[11px]">CV · {pnl.team.nCv}</div>
+                <div className="cp-text mt-1 text-sm font-semibold tabular-nums">
                   {formatM(pnl.avgCvTakeHomeVnd, 1)}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-amber-50/80 p-3 dark:bg-amber-950/30">
+              <div className="rounded-xl border border-amber-500/20 bg-amber-50/80 p-3 dark:bg-amber-950/30">
                 <div className="flex items-center gap-1 text-[11px] text-amber-700 dark:text-amber-300">
                   <CvFeather1Badge featherClass="h-2.5 w-2.5 text-amber-500" />
                   <span>· {pnl.team.nCvl}</span>
                 </div>
-                <div className="mt-1 text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">
+                <div className="cp-text mt-1 text-sm font-semibold tabular-nums">
                   {formatM(pnl.avgCvlTakeHomeVnd, 1)}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-amber-100/70 p-3 dark:bg-amber-900/35">
+              <div className="rounded-xl border border-amber-500/25 bg-amber-100/70 p-3 dark:bg-amber-900/35">
                 <div className="flex items-center gap-1 text-[11px] text-amber-800 dark:text-amber-200">
                   <CvFeather2Badge featherClass="h-2.5 w-2.5 text-amber-500" />
                   <span>· {pnl.team.nCvll}</span>
                 </div>
-                <div className="mt-1 text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">
+                <div className="cp-text mt-1 text-sm font-semibold tabular-nums">
                   {formatM(pnl.avgCvllTakeHomeVnd, 1)}
                 </div>
               </div>
 
-              <div className="rounded-xl bg-blue-50/80 p-3 dark:bg-blue-950/30">
-                <div className="text-[11px] text-blue-600 dark:text-blue-400">FM · {fm.fmCount}</div>
-                <div className="mt-1 text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">
-                  {formatM(fm.fmIncomeOneVnd, 1)}
-                </div>
+              <div className="rounded-xl border border-blue-500/20 bg-blue-50/80 p-3 dark:bg-blue-950/30">
+                <div className="text-[11px] text-blue-700 dark:text-blue-400">FM · {fm.fmCount}</div>
+                <div className="cp-text mt-1 text-sm font-semibold tabular-nums">{formatM(fm.fmIncomeOneVnd, 1)}</div>
               </div>
 
-              <div className="rounded-xl bg-violet-50/80 p-3 dark:bg-violet-950/30">
-                <div className="text-[11px] text-violet-600 dark:text-violet-400">CHO · 1</div>
-                <div className="mt-1 text-sm font-semibold tabular-nums text-neutral-900 dark:text-white">
-                  {formatM(pnl.choTotalCashVnd, 1)}
-                </div>
+              <div className="rounded-xl border border-violet-500/20 bg-violet-50/80 p-3 dark:bg-violet-950/30">
+                <div className="text-[11px] text-violet-700 dark:text-violet-400">CHO · 1</div>
+                <div className="cp-text mt-1 text-sm font-semibold tabular-nums">{formatM(pnl.choTotalCashVnd, 1)}</div>
               </div>
             </div>
           </AppleSurface>
 
           <AppleSurface className="space-y-3.5 p-4 sm:p-5">
             <div className="flex items-center justify-between gap-2">
-              <span className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">
+              <span className="cp-text-muted inline-flex items-center gap-1.5 text-xs font-medium">
                 <Gift className="h-3.5 w-3.5" />
                 <span>Phân bổ quỹ lương &amp; bonus (Real-DB)</span>
               </span>
-              <span className="text-xs font-normal text-neutral-400 dark:text-neutral-500">Ngoài Tip khách</span>
+              <span className="cp-text-muted text-xs font-normal">Ngoài Tip khách</span>
             </div>
 
             <AppleProgressRow

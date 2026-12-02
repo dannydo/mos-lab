@@ -114,7 +114,7 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
       className={`group relative p-3 rounded-2xl transition-all duration-200 select-none cursor-pointer active:scale-[0.98] ${
         isSelected || isHighlighted
           ? 'border-2 border-emerald-500 bg-emerald-500/10 dark:bg-emerald-950/40 ring-2 ring-emerald-500/25 shadow-md shadow-emerald-500/15'
-          : 'border border-slate-200/90 dark:border-slate-800 bg-white/95 dark:bg-slate-900/90 hover:border-slate-300 dark:hover:border-slate-700 shadow-2xs'
+          : 'cp-surface-flat hover:border-[var(--cp-border-strong)] shadow-2xs'
       }`}
     >
       {/* Header: Avatar, Name, Role, Branch & Selected Status */}
@@ -139,12 +139,12 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
             </Avatar>
 
             {isSelected ? (
-              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 text-white rounded-full border-2 border-white dark:border-slate-900 flex items-center justify-center text-[9px] font-black shadow-xs">
+              <span className="absolute -bottom-1 -right-1 w-4 h-4 bg-emerald-500 text-white rounded-full border-2 border-[var(--cp-surface)] flex items-center justify-center text-[9px] font-black shadow-xs">
                 ✓
               </span>
             ) : (
               <span
-                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-white dark:border-slate-900 ${
+                className={`absolute -bottom-0.5 -right-0.5 w-2.5 h-2.5 rounded-full border-2 border-[var(--cp-surface)] ${
                   overallStatus === 'passed'
                     ? 'bg-emerald-500'
                     : overallStatus === 'near'
@@ -160,21 +160,19 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
             <div className="flex items-center gap-1.5 flex-wrap">
               <span
                 className={`text-xs truncate ${
-                  isSelected
-                    ? 'font-black text-emerald-700 dark:text-emerald-300'
-                    : 'font-extrabold text-slate-900 dark:text-white'
+                  isSelected ? 'font-black text-emerald-700 dark:text-emerald-300' : 'font-extrabold cp-text'
                 }`}
               >
                 {staff.displayName}
               </span>
               <MobileStaffRoleBadge role={staff.careerRole} />
             </div>
-            <div className="text-[10px] text-slate-400 dark:text-slate-400 truncate flex items-center gap-1 mt-0.5">
+            <div className="text-[10px] cp-text-muted truncate flex items-center gap-1 mt-0.5">
               <span>@{staff.username.split('@')[0]}</span>
               {staff.branchName && (
                 <>
                   <span>·</span>
-                  <span className="text-slate-500 dark:text-slate-300 font-medium">{staff.branchName}</span>
+                  <span className="cp-text-muted font-medium">{staff.branchName}</span>
                 </>
               )}
             </div>
@@ -189,7 +187,7 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
               <span>ĐANG CHỌN</span>
             </span>
           ) : (
-            <span className="text-[11px] font-bold text-slate-400 dark:text-slate-500 group-hover:text-rose-500 dark:group-hover:text-rose-400 transition-colors flex items-center gap-0.5">
+            <span className="text-[11px] font-bold cp-text-muted group-hover:text-[var(--cp-accent)] transition-colors flex items-center gap-0.5">
               <span>Chọn</span>
               <ChevronRight className="w-3.5 h-3.5" />
             </span>
@@ -198,7 +196,7 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
       </div>
 
       {/* 6-Metrics Mini Grid with Lucide Icons */}
-      <div className="grid grid-cols-6 gap-1 mt-2.5 pt-2 border-t border-slate-100 dark:border-slate-800/80 text-[10px] text-center font-bold tabular-nums">
+      <div className="grid grid-cols-6 gap-1 mt-2.5 pt-2 border-t cp-divider text-[10px] text-center font-bold tabular-nums">
         {/* 1. Bộ mi */}
         <div
           className={`rounded-lg py-1 border transition-all ${getMobileBadgeClass(sOrders)}`}
@@ -276,7 +274,7 @@ export const MobileStaffCareerCard: React.FC<MobileStaffCareerCardProps> = ({
 
       {/* Hourly Productivity Strip (SPH & Revenue/Hour) */}
       {(staff.actualWorkingHours ?? staff.productivity?.actualWorkingHours ?? 0) > 0 && (
-        <div className="mt-1.5 pt-1.5 border-t border-slate-100 dark:border-slate-800/70 flex items-center justify-between gap-2 text-[10px] tabular-nums">
+        <div className="mt-1.5 pt-1.5 border-t cp-divider flex items-center justify-between gap-2 text-[10px] tabular-nums">
           <span className="inline-flex items-center gap-1 text-sky-700 dark:text-sky-300 font-bold">
             <Gauge className="w-3 h-3 text-sky-500 shrink-0" />
             <span>SPH: {(staff.servicesPerHour ?? staff.productivity?.servicesPerHour ?? 0).toFixed(2)} lượt/h</span>

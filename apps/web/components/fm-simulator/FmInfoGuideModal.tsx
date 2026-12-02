@@ -46,7 +46,7 @@ export function FmInfoTrigger({ guideId, label }: { readonly guideId: FmGuideId;
         e.stopPropagation();
         ctx.openGuide(guideId);
       }}
-      className="inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full bg-neutral-200/80 text-neutral-500 transition hover:bg-blue-500/15 hover:text-blue-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-500 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-blue-500/20 dark:hover:text-blue-400"
+      className="cp-btn-secondary inline-flex h-4.5 w-4.5 shrink-0 items-center justify-center rounded-full"
     >
       <Info className="h-3 w-3" />
     </button>
@@ -78,11 +78,11 @@ export function FmInfoGuideModal({
       role="dialog"
       aria-modal="true"
       aria-labelledby="fm-guide-modal-title"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-sm sm:items-center sm:p-4"
+      className="career-modal-scope fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-3 backdrop-blur-sm sm:items-center sm:p-4"
       onClick={onClose}
     >
       <div
-        className="max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl border border-black/10 bg-white p-5 shadow-2xl dark:border-white/15 dark:bg-neutral-900 sm:p-6"
+        className="cp-modal max-h-[88vh] w-full max-w-2xl overflow-y-auto rounded-3xl p-5 sm:p-6"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header with top-right close icon */}
@@ -92,32 +92,29 @@ export function FmInfoGuideModal({
               <Sparkles className="h-3 w-3" />
               {entry.badge}
             </span>
-            <h2
-              id="fm-guide-modal-title"
-              className="mt-2 text-lg font-bold tracking-tight text-neutral-900 dark:text-white"
-            >
+            <h2 id="fm-guide-modal-title" className="cp-text mt-2 text-lg font-bold tracking-tight">
               {entry.title}
             </h2>
-            <p className="mt-1 text-xs leading-relaxed text-neutral-600 dark:text-neutral-300">{entry.summary}</p>
+            <p className="cp-text-muted mt-1 text-xs leading-relaxed">{entry.summary}</p>
           </div>
           <button
             type="button"
             aria-label="Đóng hướng dẫn"
             onClick={onClose}
-            className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-neutral-500 transition hover:bg-neutral-200 hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700 dark:hover:text-white"
+            className="cp-btn-secondary inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
         {/* Visual Illustration */}
-        <div className="mt-4 rounded-2xl border border-black/5 bg-neutral-100/80 p-3.5 dark:border-white/10 dark:bg-neutral-800/60">
+        <div className="cp-well mt-4 rounded-2xl p-3.5">
           <FmGuideIllustration kind={entry.illustration} />
         </div>
 
         {/* Formula & How it works */}
         <div className="mt-4 space-y-2.5">
-          <div className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-white">
+          <div className="cp-text inline-flex items-center gap-1.5 text-xs font-semibold">
             <Calculator className="h-3.5 w-3.5 text-blue-500" />
             <span>Quy tắc &amp; Cách tính chi tiết</span>
           </div>
@@ -128,7 +125,7 @@ export function FmInfoGuideModal({
             </div>
           ) : null}
 
-          <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+          <ul className="cp-text space-y-1.5 text-xs leading-relaxed">
             {entry.howItWorks.map((item) => (
               <li key={item} className="flex items-start gap-2">
                 <span className="mt-1.5 h-1.5 w-1.5 shrink-0 rounded-full bg-blue-500" />
@@ -141,7 +138,7 @@ export function FmInfoGuideModal({
         {/* Concrete Worked Example */}
         <div className="mt-4 rounded-2xl border border-emerald-500/20 bg-emerald-500/5 p-3.5">
           <div className="text-xs font-semibold text-emerald-700 dark:text-emerald-300">{entry.example.title}</div>
-          <div className="mt-1.5 space-y-1 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">
+          <div className="cp-text mt-1.5 space-y-1 text-xs leading-relaxed">
             {entry.example.lines.map((line) => (
               <div key={line} className="tabular-nums">
                 {line}
@@ -159,7 +156,7 @@ export function FmInfoGuideModal({
             <Lightbulb className="h-3.5 w-3.5" />
             <span>Triết lý Wings Lashes</span>
           </div>
-          <p className="mt-1 text-xs leading-relaxed text-neutral-700 dark:text-neutral-300">{entry.philosophy}</p>
+          <p className="cp-text mt-1 text-xs leading-relaxed">{entry.philosophy}</p>
         </div>
       </div>
     </div>

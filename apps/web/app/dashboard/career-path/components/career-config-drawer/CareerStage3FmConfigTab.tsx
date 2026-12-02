@@ -33,7 +33,7 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
-        <p className="text-xs text-slate-500 dark:text-slate-400 m-0">
+        <p className="text-xs cp-text-muted m-0">
           Điều chỉnh trực tiếp luật vận hành <strong>Ải 3: Floor Manager (FM 1–2–3 · Nông Trại Sàn)</strong>, nối thẳng
           từ <CvllBadge /> lên <strong>CHO (11M)</strong>.
         </p>
@@ -261,8 +261,8 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
         title="3. Google Maps (Chỉ 5★) &amp; Chế Tài Mây Đen"
         badge={`Max ${formatVnd(star3Total)}`}
       >
-        <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-purple-200/70 dark:border-purple-800/60 flex items-center justify-between text-[11px] tabular-nums">
-          <span className="font-bold text-slate-600 dark:text-slate-300">Tổng Quỹ 4 Trụ Sao:</span>
+        <div className="cp-surface-flat p-2.5 rounded-xl border border-purple-500/30 flex items-center justify-between text-[11px] tabular-nums">
+          <span className="font-bold cp-text">Tổng Quỹ 4 Trụ Sao:</span>
           <span className="font-mono font-black text-purple-600 dark:text-purple-400">
             1★ {formatVnd(star1Total)} · 2★ {formatVnd(star2Total)} · 3★ {formatVnd(star3Total)}
           </span>

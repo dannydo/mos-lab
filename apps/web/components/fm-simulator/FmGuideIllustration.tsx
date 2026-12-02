@@ -43,7 +43,7 @@ function StepChip({
             ? 'border-violet-500/25 bg-violet-500/10 text-violet-700 dark:text-violet-300'
             : tone === 'rose'
               ? 'border-rose-500/25 bg-rose-500/10 text-rose-700 dark:text-rose-300'
-              : 'border-black/10 bg-white/80 text-neutral-700 dark:border-white/10 dark:bg-neutral-800/80 dark:text-neutral-200';
+              : 'cp-surface-raised cp-text cp-divider';
 
   return (
     <div className={`rounded-xl border px-2.5 py-2 text-center ${toneClass}`}>

@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightLeft, ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
 import { useTheme } from '../../context/ThemeContext';
+import '../../app/dashboard/career-path/career-theme.css';
 import './fm-simulator.css';
 
 export interface StudioTabItem<T extends string> {
@@ -58,12 +59,8 @@ export function AppleSimulatorShell<T extends string>({
             aria-selected={selected}
             aria-controls={`sim-panel-${tab.id}`}
             onClick={() => onTabChange(tab.id)}
-            className={`fm-apple-tab inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-medium whitespace-nowrap transition ${
+            className={`fm-apple-tab cp-tab inline-flex shrink-0 items-center justify-center gap-1.5 rounded-xl px-3.5 text-xs font-medium whitespace-nowrap ${
               isPhoneFrame ? 'flex-1' : ''
-            } ${
-              selected
-                ? 'text-neutral-900 dark:text-white'
-                : 'text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-200'
             }`}
           >
             {tab.icon}
@@ -76,21 +73,19 @@ export function AppleSimulatorShell<T extends string>({
 
   if (standaloneMobile) {
     return (
-      <div className="fm-apple-sim fm-mobile-scroll min-h-dvh bg-neutral-100 pb-28 text-neutral-900 dark:bg-black dark:text-neutral-50">
-        <header className="sticky top-0 z-30 border-b border-black/5 bg-white/80 px-4 py-3 backdrop-blur-xl dark:border-white/10 dark:bg-neutral-950/80">
+      <div className="career-theme-scope fm-apple-sim fm-mobile-scroll cp-shell min-h-dvh pb-28">
+        <header className="cp-header sticky top-0 z-30 px-4 py-3">
           <div className="mx-auto flex max-w-[430px] items-center justify-between gap-2">
             <div className="min-w-0">
-              <h1 className="truncate text-base font-semibold tracking-tight text-neutral-900 dark:text-white">
-                {title}
-              </h1>
-              <p className="truncate text-[11px] font-normal text-neutral-400 dark:text-neutral-500">{subtitle}</p>
+              <h1 className="cp-text truncate text-base font-semibold tracking-tight">{title}</h1>
+              <p className="cp-text-muted truncate text-[11px] font-normal">{subtitle}</p>
             </div>
             <div className="flex shrink-0 items-center gap-1.5">
               <button
                 type="button"
                 aria-label="Đặt lại mặc định"
                 onClick={onReset}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                className="cp-btn-secondary inline-flex h-11 w-11 items-center justify-center rounded-full"
               >
                 <RotateCcw className="h-4 w-4" />
               </button>
@@ -98,7 +93,7 @@ export function AppleSimulatorShell<T extends string>({
                 type="button"
                 aria-label="Đổi giao diện Sáng / Tối"
                 onClick={toggleTheme}
-                className="inline-flex h-11 w-11 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300"
+                className="cp-btn-secondary inline-flex h-11 w-11 items-center justify-center rounded-full"
               >
                 {themeMode === 'dark' ? <Sun className="h-4 w-4 text-amber-400" /> : <Moon className="h-4 w-4" />}
               </button>
@@ -116,7 +111,7 @@ export function AppleSimulatorShell<T extends string>({
         </main>
 
         <nav aria-label="Điều hướng dưới" className="fm-safe-bottom fixed inset-x-0 bottom-0 z-40 px-4 pt-2">
-          <div className="mx-auto max-w-[400px] rounded-2xl border border-black/5 bg-white/85 px-2 py-1 shadow-lg backdrop-blur-2xl dark:border-white/10 dark:bg-neutral-900/90">
+          <div className="cp-surface mx-auto max-w-[400px] rounded-2xl px-2 py-1 shadow-lg backdrop-blur-2xl">
             {tabBarContent}
           </div>
         </nav>
@@ -125,27 +120,29 @@ export function AppleSimulatorShell<T extends string>({
   }
 
   return (
-    <div className={embedded ? 'fm-apple-sim w-full space-y-4' : 'fm-apple-sim mx-auto max-w-7xl space-y-5 p-3 sm:p-6'}>
-      <header className="flex flex-col justify-between gap-3 rounded-2xl border border-black/5 bg-white/85 px-5 py-4 shadow-xs backdrop-blur-xl sm:flex-row sm:items-center dark:border-white/10 dark:bg-neutral-900/80">
+    <div
+      className={
+        embedded
+          ? 'career-theme-scope fm-apple-sim w-full space-y-4'
+          : 'career-theme-scope fm-apple-sim cp-shell mx-auto max-w-7xl space-y-5 p-3 sm:p-6'
+      }
+    >
+      <header className="cp-surface flex flex-col justify-between gap-3 rounded-2xl px-5 py-4 backdrop-blur-xl sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-lg font-semibold tracking-tight text-neutral-900 dark:text-white">{title}</h1>
-          <p className="text-xs font-normal text-neutral-400 dark:text-neutral-500">{subtitle}</p>
+          <h1 className="cp-text text-lg font-semibold tracking-tight">{title}</h1>
+          <p className="cp-text-muted text-xs font-normal">{subtitle}</p>
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
           {tabBarContent}
 
-          <div className="inline-flex items-center gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
+          <div className="cp-segmented inline-flex items-center gap-1 rounded-xl p-1">
             <button
               type="button"
               aria-pressed={!previewPhone}
               aria-label="Chế độ Desktop"
               onClick={() => setPreviewPhone(false)}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition ${
-                !previewPhone
-                  ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-400 hover:text-neutral-700'
-              }`}
+              className="cp-tab inline-flex h-10 w-10 items-center justify-center rounded-lg"
             >
               <Monitor className="h-4 w-4" />
             </button>
@@ -154,11 +151,7 @@ export function AppleSimulatorShell<T extends string>({
               aria-pressed={previewPhone}
               aria-label="Xem trước iPhone 12 Pro"
               onClick={() => setPreviewPhone(true)}
-              className={`inline-flex h-10 w-10 items-center justify-center rounded-lg transition ${
-                previewPhone
-                  ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-400 hover:text-neutral-700'
-              }`}
+              className="cp-tab inline-flex h-10 w-10 items-center justify-center rounded-lg"
             >
               <Smartphone className="h-4 w-4" />
             </button>
@@ -167,7 +160,7 @@ export function AppleSimulatorShell<T extends string>({
           {!embedded && peerLink ? (
             <Link
               href={peerLink.href}
-              className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-black/5 bg-neutral-100/80 px-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-200/70 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+              className="cp-btn-secondary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium"
             >
               <ArrowRightLeft className="h-3.5 w-3.5" />
               <span>{peerLink.label}</span>
@@ -177,7 +170,7 @@ export function AppleSimulatorShell<T extends string>({
           <Link
             href={mobileHref}
             target="_blank"
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-xl border border-black/5 bg-neutral-100/80 px-3 text-xs font-medium text-neutral-700 transition hover:bg-neutral-200/70 dark:border-white/10 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
+            className="cp-btn-secondary inline-flex min-h-11 items-center gap-1.5 rounded-xl px-3 text-xs font-medium"
           >
             <ExternalLink className="h-3.5 w-3.5" />
             <span className="hidden sm:inline">iPhone View</span>
@@ -187,7 +180,7 @@ export function AppleSimulatorShell<T extends string>({
             type="button"
             aria-label="Đặt lại mặc định"
             onClick={onReset}
-            className="inline-flex h-11 w-11 items-center justify-center rounded-xl bg-neutral-100 text-neutral-500 transition hover:text-neutral-900 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:text-white"
+            className="cp-btn-secondary inline-flex h-11 w-11 items-center justify-center rounded-xl"
           >
             <RotateCcw className="h-4 w-4" />
           </button>
@@ -196,8 +189,8 @@ export function AppleSimulatorShell<T extends string>({
 
       {previewPhone ? (
         <div className="flex justify-center py-2">
-          <div className="w-[390px] max-w-full rounded-[44px] border-8 border-neutral-800 bg-neutral-100 p-3 shadow-2xl dark:border-neutral-700 dark:bg-black">
-            <div className="mx-auto mb-3 h-5 w-32 rounded-full bg-neutral-900 dark:bg-neutral-800" />
+          <div className="cp-shell w-[390px] max-w-full rounded-[44px] border-8 border-slate-700 p-3 shadow-2xl dark:border-slate-600">
+            <div className="mx-auto mb-3 h-5 w-32 rounded-full bg-slate-800 dark:bg-slate-600" />
             <div
               id={`sim-panel-${activeTab}`}
               role="tabpanel"

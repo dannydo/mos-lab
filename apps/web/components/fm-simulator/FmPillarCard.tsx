@@ -122,22 +122,22 @@ function AutonomyRowStepper({
     <div className="flex min-h-11 items-center justify-between gap-2 py-1">
       <div className="flex min-w-0 items-center gap-1.5">
         {icon}
-        <span className="text-xs font-medium text-neutral-700 dark:text-neutral-200">{label}</span>
-        <span className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">{hint}</span>
+        <span className="cp-text text-xs font-medium">{label}</span>
+        <span className="cp-text-muted text-[11px] font-normal">{hint}</span>
       </div>
-      <div className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-white/80 p-0.5 shadow-2xs dark:bg-neutral-900/70">
+      <div className="cp-segmented inline-flex shrink-0 items-center gap-1 rounded-lg p-0.5 shadow-2xs">
         <button
           type="button"
           aria-label={`Giảm ${label}`}
           disabled={value <= min}
           onClick={() => onChange(Math.max(min, value - 1))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-md disabled:opacity-30"
         >
           <Minus className="h-3 w-3" />
         </button>
         <span
           className={`min-w-9 text-center text-xs font-semibold tabular-nums ${
-            warn ? 'text-rose-600 dark:text-rose-400' : 'text-neutral-900 dark:text-white'
+            warn ? 'text-rose-600 dark:text-rose-400' : 'cp-text'
           }`}
         >
           {value}
@@ -148,7 +148,7 @@ function AutonomyRowStepper({
           aria-label={`Tăng ${label}`}
           disabled={value >= max}
           onClick={() => onChange(Math.min(max, value + 1))}
-          className="inline-flex h-8 w-8 items-center justify-center rounded-md text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-800"
+          className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-md disabled:opacity-30"
         >
           <Plus className="h-3 w-3" />
         </button>
@@ -217,20 +217,20 @@ export function FmPillarCard({
       <div className="space-y-2.5">
         <div className="flex items-start justify-between gap-2">
           <div className="flex items-center gap-2">
-            <span className="inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-neutral-100 dark:bg-neutral-800">
+            <span className="cp-well inline-flex h-8 w-8 shrink-0 items-center justify-center rounded-xl">
               {PILLAR_ICONS[pillar.key]}
             </span>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5">
-                <span className="text-xs font-semibold text-neutral-900 dark:text-white">{pillar.label}</span>
+                <span className="cp-text text-xs font-semibold">{pillar.label}</span>
                 <FmInfoTrigger guideId={`pillar-${pillar.key}` as FmGuideId} label={pillar.label} />
               </div>
-              <div className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
+              <div className="cp-text-muted text-[11px] font-normal">
                 {breakdown?.note ?? pillar.targets[Math.max(0, effective - 1)]}
               </div>
             </div>
           </div>
-          <span className="shrink-0 text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <span className="shrink-0 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
             {gross > 0 ? `+${formatK(gross)}` : '0đ'}
           </span>
         </div>
@@ -238,10 +238,10 @@ export function FmPillarCard({
         {metricValue !== null ? (
           <div className="space-y-0.5 pt-0.5">
             <div className="flex items-center justify-between gap-2 text-[11px]">
-              <span className="text-neutral-400 dark:text-neutral-500">
+              <span className="cp-text-muted">
                 {isAutonomy ? 'Tỷ lệ Tự lái' : isBonding ? 'Tỷ lệ tham gia tiệc' : metricSpec?.label}
               </span>
-              <span className="font-medium tabular-nums text-neutral-700 dark:text-neutral-200">
+              <span className="cp-text font-medium tabular-nums">
                 {isAutonomy || isBonding
                   ? `${metricValue}%`
                   : pillar.key === 'maps'
@@ -313,7 +313,7 @@ export function FmPillarCard({
             {GROOMING_STANDARDS.map((item) => (
               <span
                 key={item}
-                className="inline-flex items-center gap-1 rounded-lg bg-neutral-100/90 px-2.5 py-1.5 text-[11px] font-medium text-neutral-600 dark:bg-neutral-800/80 dark:text-neutral-300"
+                className="cp-well cp-text inline-flex items-center gap-1 rounded-lg px-2.5 py-1.5 text-[11px] font-medium"
               >
                 <Check className="h-3 w-3 text-pink-500" />
                 <span>{item}</span>
@@ -323,7 +323,7 @@ export function FmPillarCard({
         ) : null}
 
         {isAutonomy ? (
-          <div className="divide-y divide-black/5 rounded-xl bg-neutral-100/75 px-3 dark:divide-white/10 dark:bg-neutral-800/65">
+          <div className="cp-well cp-divider divide-y rounded-xl px-3">
             <AutonomyRowStepper
               icon={<Crown className="h-3.5 w-3.5 text-amber-500" />}
               label="CVLL"
@@ -349,7 +349,7 @@ export function FmPillarCard({
         ) : null}
       </div>
 
-      <div className="grid grid-cols-4 gap-1 rounded-xl bg-neutral-100/90 p-1 dark:bg-neutral-800/80">
+      <div className="cp-segmented grid grid-cols-4 gap-1 rounded-xl p-1">
         {([0, 1, 2, 3] as const).map((star) => {
           const active = effective === star;
           return (
@@ -358,11 +358,7 @@ export function FmPillarCard({
               type="button"
               aria-pressed={active}
               onClick={() => onSelectStar(pillar.key, star)}
-              className={`inline-flex min-h-11 items-center justify-center gap-0.5 rounded-lg text-xs font-medium tabular-nums transition ${
-                active
-                  ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-400 hover:text-neutral-700 dark:text-neutral-500 dark:hover:text-neutral-200'
-              }`}
+              className="cp-tab inline-flex min-h-11 items-center justify-center gap-0.5 rounded-lg text-xs font-medium tabular-nums"
             >
               {star === 0 ? (
                 <span>0★</span>

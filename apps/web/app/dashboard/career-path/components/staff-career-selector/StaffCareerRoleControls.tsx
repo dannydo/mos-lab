@@ -213,16 +213,15 @@ export const SelectorModeSwitcher: React.FC<{
   currentMode: CareerSelectorMode;
   onModeChange: (mode: CareerSelectorMode) => void;
 }> = ({ currentMode, onModeChange }) => (
-  <div className="flex items-center gap-0.5 bg-slate-100/90 dark:bg-slate-800/80 p-0.5 rounded-xl border border-slate-200/80 dark:border-slate-700/70 shrink-0">
+  <div className="cp-segmented flex items-center gap-0.5 p-0.5 rounded-xl shrink-0">
     <Tooltip title="Chế độ Siêu Gọn: Chỉ hiển thị avatar các bạn Chuyên Viên, tối đa diện tích màn hình">
       <button
         type="button"
         data-testid="mode-ultra-compact-btn"
+        aria-pressed={currentMode === 'ultra_compact'}
         onClick={() => onModeChange('ultra_compact')}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-          currentMode === 'ultra_compact'
-            ? 'bg-rose-500 text-white shadow-xs font-black'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/70'
+        className={`cp-tab flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          currentMode === 'ultra_compact' ? 'shadow-xs font-black' : ''
         }`}
       >
         <CircleUser className="w-3.5 h-3.5" />
@@ -234,11 +233,10 @@ export const SelectorModeSwitcher: React.FC<{
       <button
         type="button"
         data-testid="mode-cards-btn"
+        aria-pressed={currentMode === 'cards'}
         onClick={() => onModeChange('cards')}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-          currentMode === 'cards'
-            ? 'bg-rose-500 text-white shadow-xs font-black'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/70'
+        className={`cp-tab flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          currentMode === 'cards' ? 'shadow-xs font-black' : ''
         }`}
       >
         <CreditCard className="w-3.5 h-3.5" />
@@ -250,11 +248,10 @@ export const SelectorModeSwitcher: React.FC<{
       <button
         type="button"
         data-testid="mode-table-btn"
+        aria-pressed={currentMode === 'table'}
         onClick={() => onModeChange('table')}
-        className={`flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
-          currentMode === 'table'
-            ? 'bg-rose-500 text-white shadow-xs font-black'
-            : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/70'
+        className={`cp-tab flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer ${
+          currentMode === 'table' ? 'shadow-xs font-black' : ''
         }`}
       >
         <TableIcon className="w-3.5 h-3.5" />
@@ -289,11 +286,10 @@ export const RoleFilterChips: React.FC<{
           <Tooltip key={tab.key} title={tab.fullLabel}>
             <button
               type="button"
+              aria-pressed={isActive}
               onClick={() => onSelectFilter(tab.key)}
-              className={`rounded-lg font-semibold transition-all duration-150 shrink-0 whitespace-nowrap ${sizeClass} ${
-                isActive
-                  ? 'bg-rose-500 text-white shadow-xs font-bold'
-                  : 'bg-slate-100/90 dark:bg-slate-800/70 text-slate-600 dark:text-slate-300 hover:bg-slate-200/90 dark:hover:bg-slate-700/80'
+              className={`cp-pill rounded-lg font-semibold transition-all duration-150 shrink-0 whitespace-nowrap ${sizeClass} ${
+                isActive ? 'font-bold' : ''
               }`}
             >
               <WingRoleLabel text={tab.label} />
@@ -315,12 +311,12 @@ export const BranchFilterChips: React.FC<{
 
   return (
     <div
-      className="flex items-center gap-0.5 bg-slate-100/80 dark:bg-slate-800/60 p-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60 overflow-x-auto no-scrollbar shrink-0 max-w-full"
+      className="cp-segmented flex items-center gap-0.5 p-0.5 rounded-lg overflow-x-auto no-scrollbar shrink-0 max-w-full"
       role="group"
       aria-label="Lọc theo chi nhánh"
     >
-      <span className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold text-slate-500 dark:text-slate-400 shrink-0 select-none">
-        <MapPin className="w-3 h-3 text-rose-500 dark:text-rose-400" />
+      <span className="inline-flex items-center gap-1 px-1.5 text-[10px] font-semibold cp-text-muted shrink-0 select-none">
+        <MapPin className="w-3 h-3 cp-accent-text" />
         {!compact && <span className="hidden xl:inline">Chi nhánh:</span>}
       </span>
       {branchOptions.map((branch) => {
@@ -344,20 +340,14 @@ export const BranchFilterChips: React.FC<{
               data-testid={`branch-filter-${branch.key}`}
               aria-pressed={isActive}
               onClick={() => onSelectBranch(branch.key)}
-              className={`inline-flex items-center justify-center gap-1 rounded-md font-semibold transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap tabular-nums leading-none ${
+              className={`cp-tab inline-flex items-center justify-center gap-1 rounded-md font-semibold transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap tabular-nums leading-none ${
                 compact ? 'px-2 py-1 text-[10px]' : 'px-2.5 py-1 text-[11px]'
-              } ${
-                isActive
-                  ? 'bg-rose-500 text-white shadow-xs font-bold'
-                  : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/70'
-              }`}
+              } ${isActive ? 'shadow-xs font-bold' : ''}`}
             >
               <span>{label}</span>
               <span
                 className={`text-[9px] px-1 py-0.5 rounded-full font-mono leading-none ${
-                  isActive
-                    ? 'bg-white/20 text-white'
-                    : 'bg-slate-200/90 dark:bg-slate-700/80 text-slate-500 dark:text-slate-400'
+                  isActive ? 'bg-[var(--cp-accent)] text-[var(--cp-accent-contrast)]' : 'cp-well cp-text-muted'
                 }`}
               >
                 {branch.count}
@@ -378,7 +368,7 @@ export const PeriodFilterChips: React.FC<{
   <div
     className={`${
       hideOnMobile ? 'hidden sm:flex' : 'flex'
-    } items-center gap-0.5 bg-slate-100/80 dark:bg-slate-800/60 p-0.5 rounded-lg border border-slate-200/60 dark:border-slate-700/60 overflow-x-auto no-scrollbar shrink-0`}
+    } cp-segmented items-center gap-0.5 p-0.5 rounded-lg overflow-x-auto no-scrollbar shrink-0`}
   >
     {PERIOD_TABS.map((tab) => {
       const isActive = (period || 'last_30_days') === tab.key;
@@ -386,11 +376,10 @@ export const PeriodFilterChips: React.FC<{
         <Tooltip key={tab.key} title={tab.fullLabel}>
           <button
             type="button"
+            aria-pressed={isActive}
             onClick={() => onPeriodChange?.(tab.key)}
-            className={`px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap ${
-              isActive
-                ? 'bg-rose-500 text-white shadow-xs font-bold'
-                : 'text-slate-600 dark:text-slate-300 hover:bg-slate-200/80 dark:hover:bg-slate-700/70'
+            className={`cp-tab px-2 py-0.5 rounded-md text-[10px] font-semibold transition-all duration-150 cursor-pointer shrink-0 whitespace-nowrap ${
+              isActive ? 'shadow-xs font-bold' : ''
             }`}
           >
             {tab.label}
@@ -414,7 +403,7 @@ export const RailScrollButtons: React.FC<{
         <button
           type="button"
           onClick={() => onScroll('left')}
-          className={`${btnClass} border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs`}
+          className={`${btnClass} cp-btn-secondary flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs`}
         >
           <ChevronLeft className={iconClass} />
         </button>
@@ -423,7 +412,7 @@ export const RailScrollButtons: React.FC<{
         <button
           type="button"
           onClick={() => onScroll('right')}
-          className={`${btnClass} border border-slate-200 dark:border-slate-700 bg-slate-100 dark:bg-slate-800 hover:bg-slate-200 dark:hover:bg-slate-700 text-slate-600 dark:text-slate-300 flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs`}
+          className={`${btnClass} cp-btn-secondary flex items-center justify-center transition-all active:scale-95 cursor-pointer shadow-2xs`}
         >
           <ChevronRight className={iconClass} />
         </button>

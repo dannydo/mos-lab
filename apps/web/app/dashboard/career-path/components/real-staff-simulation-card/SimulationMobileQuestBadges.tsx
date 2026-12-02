@@ -59,29 +59,35 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       testId: 'badge-quest-orders',
       topic: 'ORDERS',
       isPassed: isSimOrdersPassed,
-      iconBoxClass: isSimOrdersPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-amber-400',
+      iconBoxClass: isSimOrdersPassed
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : 'cp-well text-amber-700 dark:text-amber-400',
       icon: <Eye className="w-5 h-5" />,
       valueText: `${localOrders}/${targetOrders}`,
       subText: isSimOrdersPassed ? `✓ ${targetOrders} Mi` : `Thiếu ${Math.max(0, targetOrders - localOrders)}`,
-      unpassedContainerClass: 'bg-slate-900/90 border-slate-800 text-slate-300',
+      unpassedContainerClass: 'cp-surface-flat',
     },
     {
       testId: 'badge-quest-fix',
       topic: 'FIX',
       isPassed: isFixPassed,
-      iconBoxClass: isFixPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-rose-500/20 text-rose-400',
+      iconBoxClass: isFixPassed
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : 'bg-rose-500/15 text-rose-700 dark:text-rose-400',
       icon: <Bug className="w-5 h-5" />,
       valueText: `${((metrics.fixRate || 0) * 100).toFixed(1)}%`,
       subText: isFixPassed
         ? `✓ Fix ≤ ${(targetMaxFix * 100).toFixed(1)}%`
         : `✕ Quá ${(targetMaxFix * 100).toFixed(1)}%`,
-      unpassedContainerClass: 'bg-rose-500/10 border-rose-500/40 text-rose-300',
+      unpassedContainerClass: 'bg-rose-500/10 border-rose-500/35 text-rose-700 dark:text-rose-300',
     },
     {
       testId: 'badge-quest-tip',
       topic: 'TIP_RATIO',
       isPassed: isSimTipPassed,
-      iconBoxClass: isSimTipPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400',
+      iconBoxClass: isSimTipPassed
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
       icon: <HandCoins className="w-5 h-5" />,
       valueText: `${staffTipRatePercent}%`,
       subText: isSimTipPassed
@@ -94,7 +100,9 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       testId: 'badge-quest-qa',
       topic: 'QA',
       isPassed: isQaPassed,
-      iconBoxClass: isQaPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-amber-500/20 text-amber-400',
+      iconBoxClass: isQaPassed
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : 'bg-amber-500/15 text-amber-700 dark:text-amber-400',
       icon: <ShieldCheck className="w-5 h-5" />,
       valueText: `${totalQaAudits}/${requiredQaAudits} bài`,
       subText: isQaPassed ? `✓ ${requiredQaAudits} Lần QA` : 'Thiếu bài',
@@ -103,7 +111,9 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       testId: 'badge-quest-banana',
       topic: 'BANANA',
       isPassed: isBananaPassed,
-      iconBoxClass: isBananaPassed ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-amber-400',
+      iconBoxClass: isBananaPassed
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
+        : 'cp-well text-amber-700 dark:text-amber-400',
       icon: <span className="text-xl">🍌</span>,
       valueText: `${bananaCount}/${minBananaCount}`,
       subText: isBananaPassed ? `✓ ${minBananaCount} Chuối` : `Thiếu ${Math.max(0, minBananaCount - bananaCount)}`,
@@ -113,10 +123,10 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
       topic: 'HI',
       isPassed: isHiPassed,
       iconBoxClass: isHiPassed
-        ? 'bg-emerald-500/20 text-emerald-400'
+        ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-400'
         : hiPercent === null
-          ? 'bg-slate-800 text-slate-400'
-          : 'bg-rose-500/20 text-rose-400',
+          ? 'cp-well cp-text-muted'
+          : 'bg-rose-500/15 text-rose-700 dark:text-rose-400',
       icon: <Heart className="w-5 h-5 fill-current/20" />,
       valueText: hiPercent !== null ? `${hiPercent}%` : '—',
       subText: isHiPassed
@@ -124,20 +134,20 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
         : hiGapPercent !== null
           ? `Thiếu ${hiGapPercent}%`
           : 'Chưa có HI',
-      unpassedContainerClass: hiPercent === null ? 'bg-slate-900/90 border-slate-800 text-slate-300' : undefined,
+      unpassedContainerClass: hiPercent === null ? 'cp-surface-flat' : undefined,
     },
   ];
 
   return (
     <div className="md:hidden space-y-2 my-3">
-      <div className="flex items-center justify-between text-[11px] font-bold text-slate-300">
-        <span className="flex items-center gap-1.5 text-slate-200">
+      <div className="cp-text flex items-center justify-between text-[11px] font-bold">
+        <span className="cp-text flex items-center gap-1.5">
           <span>🛡️ 6 Ải Thăng Cấp</span>
-          <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-bold border border-pink-500/25 tabular-nums">
+          <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-700 dark:text-pink-300 font-bold border border-pink-500/25 tabular-nums">
             {passedQuestsCount}/6 đạt
           </span>
         </span>
-        <span className="text-[10px] text-pink-400 font-medium">Chạm xem Kinh Thánh 📖</span>
+        <span className="text-[10px] text-pink-600 dark:text-pink-400 font-medium">Chạm xem Kinh Thánh 📖</span>
       </div>
 
       <div className="grid grid-cols-3 gap-2">
@@ -149,16 +159,17 @@ export const SimulationMobileQuestBadges: React.FC<SimulationMobileQuestBadgesPr
             onClick={() => onOpenBibleTopic?.(item.topic)}
             className={`p-2.5 rounded-2xl border flex flex-col items-center justify-center text-center transition-all active:scale-95 cursor-pointer relative ${
               item.isPassed
-                ? 'bg-emerald-500/10 border-emerald-500/40 text-emerald-300'
-                : item.unpassedContainerClass || 'bg-amber-500/10 border-amber-500/40 text-amber-300'
+                ? 'bg-emerald-500/10 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                : item.unpassedContainerClass ||
+                  'bg-amber-500/10 border-amber-500/35 text-amber-700 dark:text-amber-300'
             }`}
           >
             <div className={`w-10 h-10 rounded-2xl flex items-center justify-center mb-1 ${item.iconBoxClass}`}>
               {item.icon}
             </div>
-            <div className="text-[11px] font-black tabular-nums text-white">{item.valueText}</div>
-            <div className="text-[9px] font-bold text-slate-400 truncate max-w-full">{item.subText}</div>
-            <span className="absolute top-1.5 right-1.5 w-4 h-4 rounded-full bg-white/10 text-slate-400 flex items-center justify-center text-[9px] font-bold">
+            <div className="cp-text text-[11px] font-black tabular-nums">{item.valueText}</div>
+            <div className="cp-text-muted text-[9px] font-bold truncate max-w-full">{item.subText}</div>
+            <span className="cp-well cp-text-muted absolute top-1.5 right-1.5 w-4 h-4 rounded-full flex items-center justify-center text-[9px] font-bold">
               i
             </span>
           </button>

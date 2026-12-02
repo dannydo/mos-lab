@@ -51,9 +51,9 @@ export function FmHubModePanel({ input, fm, onChange }: FmHubModePanelProps) {
   ];
 
   return (
-    <div className="space-y-2.5 rounded-2xl border border-black/5 bg-neutral-100/75 px-3.5 py-3 dark:border-white/10 dark:bg-neutral-800/65">
+    <div className="cp-well space-y-2.5 rounded-2xl px-3.5 py-3">
       <div className="flex items-center justify-between gap-2">
-        <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-neutral-800 dark:text-neutral-100">
+        <span className="cp-text inline-flex items-center gap-1.5 text-xs font-semibold">
           {fm.fmCount === 2 ? (
             <Factory className="h-3.5 w-3.5 text-violet-500" />
           ) : (
@@ -85,11 +85,11 @@ export function FmHubModePanel({ input, fm, onChange }: FmHubModePanelProps) {
         className="w-full"
       />
 
-      <p className="text-[11px] leading-snug text-neutral-500 dark:text-neutral-400 tabular-nums">
+      <p className="cp-text-muted text-[11px] leading-snug tabular-nums">
         {fm.fmCount === 1 ? (
           <>
             Tiết kiệm P&amp;L:{' '}
-            <strong className="font-semibold text-emerald-600 dark:text-emerald-400">
+            <strong className="font-semibold text-emerald-700 dark:text-emerald-400">
               +{formatM(fm.singleVsHubMonthlySavingsVnd, 1)}/tháng
             </strong>{' '}
             so với 2 FM
@@ -101,7 +101,7 @@ export function FmHubModePanel({ input, fm, onChange }: FmHubModePanelProps) {
         ) : (
           <>
             Lò Đúc đào tạo quản lý:{' '}
-            <strong className="font-semibold text-violet-600 dark:text-violet-300">
+            <strong className="font-semibold text-violet-700 dark:text-violet-300">
               CAPEX ~{formatM(fm.secondFmQuarterlyBenchCostVnd, 0)} / 3 tháng
             </strong>{' '}
             để xuất xưởng 1 FM mới mở chuỗi.
@@ -109,13 +109,13 @@ export function FmHubModePanel({ input, fm, onChange }: FmHubModePanelProps) {
         )}
       </p>
 
-      <details className="group border-t border-black/5 pt-2 dark:border-white/10">
+      <details className="cp-divider group border-t pt-2">
         <summary className="flex min-h-7 cursor-pointer list-none items-center justify-between gap-2 text-[11px]">
-          <span className="inline-flex items-center gap-1.5 font-medium text-neutral-600 dark:text-neutral-300">
+          <span className="cp-text inline-flex items-center gap-1.5 font-medium">
             <ShieldCheck className="h-3.5 w-3.5 text-emerald-500" />
             <span>3 Tín Hiệu Kích Hoạt FM #2 (Pha 2)</span>
           </span>
-          <span className="inline-flex items-center gap-1 font-semibold tabular-nums text-neutral-500 dark:text-neutral-400">
+          <span className="cp-text-muted inline-flex items-center gap-1 font-semibold tabular-nums">
             <span>{fm.phase2Signals.activeCount}/3 đang bật</span>
             <ChevronDown className="h-3.5 w-3.5 transition-transform group-open:rotate-180" />
           </span>
@@ -128,7 +128,7 @@ export function FmHubModePanel({ input, fm, onChange }: FmHubModePanelProps) {
               className={`rounded-xl px-2.5 py-2 text-[11px] ${
                 sig.active
                   ? 'bg-emerald-50/90 text-emerald-800 dark:bg-emerald-950/35 dark:text-emerald-200'
-                  : 'bg-white/70 text-neutral-500 dark:bg-neutral-900/60 dark:text-neutral-400'
+                  : 'cp-surface-raised cp-text-muted'
               }`}
             >
               <div className="flex items-center justify-between gap-2 font-medium">

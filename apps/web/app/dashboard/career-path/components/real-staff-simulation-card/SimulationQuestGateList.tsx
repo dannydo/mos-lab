@@ -33,14 +33,14 @@ export const SimulationQuestGateList: React.FC<SimulationQuestGateListProps> = (
   onOpenBananaDrawer,
 }) => (
   <div className="relative z-10 space-y-2.5 mt-3">
-    <div className="flex items-center justify-between text-xs font-bold text-slate-300 pb-1">
+    <div className="cp-text flex items-center justify-between text-xs font-bold pb-1">
       <span className="flex items-center gap-1.5">
         <span>📋 TIẾN TRÌNH 6 ẢI THĂNG CẤP</span>
-        <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-300 font-bold border border-pink-500/25 tabular-nums">
+        <span className="text-[10px] px-2 py-0.5 rounded-full bg-pink-500/15 text-pink-700 dark:text-pink-300 font-bold border border-pink-500/25 tabular-nums">
           {questMetrics.passedQuestsCount}/6 ải đạt
         </span>
       </span>
-      <span className="text-[10px] text-pink-400 font-normal">
+      <span className="text-[10px] text-pink-600 dark:text-pink-400 font-normal">
         {isTargetCvPlusPlus ? (
           <span className="inline-flex items-center gap-1">
             <span>Đạt chuẩn</span>

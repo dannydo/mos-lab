@@ -127,7 +127,7 @@ export function FmGoogleMapsHub({
             aria-label="Chọn tháng"
             value={monthKey}
             onChange={(e) => setMonthKey(e.target.value)}
-            className="min-h-10 rounded-xl border border-black/10 bg-white px-3 text-xs font-semibold text-neutral-800 dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+            className="cp-input min-h-10 rounded-xl px-3 text-xs font-semibold"
           />
           {overview?.periodLock.status === 'LOCKED' ? (
             <span className="inline-flex items-center gap-1 rounded-full bg-amber-500/15 px-2.5 py-1 text-[11px] font-bold text-amber-700 dark:text-amber-300">
@@ -142,7 +142,7 @@ export function FmGoogleMapsHub({
             <button
               type="button"
               onClick={() => setActionModal({ type: 'claim' })}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white hover:bg-emerald-700"
+              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-emerald-600 px-3 text-xs font-semibold text-white transition hover:bg-emerald-700"
             >
               <Plus className="h-3.5 w-3.5" />
               <span>Ghi nhận 5★</span>
@@ -154,7 +154,7 @@ export function FmGoogleMapsHub({
               <button
                 type="button"
                 onClick={() => setActionModal({ type: 'dark_cloud' })}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white hover:bg-rose-700"
+                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-rose-600 px-3 text-xs font-semibold text-white transition hover:bg-rose-700"
               >
                 <CloudRain className="h-3.5 w-3.5" />
                 <span>Nhập Mây Đen (1–3★)</span>
@@ -163,7 +163,7 @@ export function FmGoogleMapsHub({
                 type="button"
                 disabled={busy}
                 onClick={handleSyncGbp}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-black/10 px-3 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/10 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                className="cp-btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
               >
                 <RefreshCw className={`h-3.5 w-3.5 ${busy ? 'animate-spin' : ''}`} />
                 <span>Đồng bộ GBP</span>
@@ -175,7 +175,7 @@ export function FmGoogleMapsHub({
             <button
               type="button"
               onClick={() => setIsConfigOpen(true)}
-              className="inline-flex min-h-9 items-center gap-1.5 rounded-xl bg-neutral-900 px-3 text-xs font-semibold text-white hover:bg-neutral-800 dark:bg-white dark:text-neutral-900"
+              className="cp-btn-primary inline-flex min-h-9 items-center gap-1.5 rounded-xl px-3 text-xs font-semibold"
             >
               <Settings2 className="h-3.5 w-3.5" />
               <span>Cấu hình &amp; Nhóm FM</span>
@@ -196,9 +196,7 @@ export function FmGoogleMapsHub({
       ) : null}
 
       {loading && !overview ? (
-        <AppleSurface className="p-8 text-center text-xs text-neutral-500">
-          Đang tải Module Google Maps FM...
-        </AppleSurface>
+        <AppleSurface className="cp-text-muted p-8 text-center text-xs">Đang tải Module Google Maps FM...</AppleSurface>
       ) : overview ? (
         <>
           <div className={compact ? 'grid grid-cols-2 gap-2.5' : 'grid grid-cols-4 gap-3'}>
