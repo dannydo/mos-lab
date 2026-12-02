@@ -5,6 +5,7 @@ import {
   calculateDualComboTierBonus,
   formatExpiryDateDdMmYyyy,
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   resolveActiveBookingComboWallets,
   type ComboPurchaseExpiryResult,
@@ -106,7 +107,7 @@ export function extractExistingUnderExpirySnapshot(
 }
 
 export function resolveDefaultUpperTodayUsageMode(booking?: BookingItem | null): ComboTodayUsageMode {
-  if (isPackageSaleOnlyBooking(booking)) {
+  if (isPackageSaleOnlyBooking(booking) || isRemovalOnlyBooking(booking)) {
     return 'RETAIL_OR_VOUCHER';
   }
   const savedMode = booking?.selectedCombo?.todayUsageMode;
@@ -310,13 +311,14 @@ export function buildSelectedComboObjectsFromPackages({
   );
 
   const isLogSale = isPackageSaleOnlyBooking(booking);
+  const isNoComboWaive = isLogSale || isRemovalOnlyBooking(booking);
   const selectedUpperExpiry = upperPkg
     ? computePackageExpiry({
         pkg: upperPkg,
         todayUsageMode: upperTodayUsageMode,
         todayServiceType,
         existingCombo: existingUpperExpirySnapshot,
-        isPackageSaleOnly: isLogSale,
+        isPackageSaleOnly: isNoComboWaive,
       })
     : null;
 
@@ -326,16 +328,16 @@ export function buildSelectedComboObjectsFromPackages({
         todayUsageMode: underTodayUsageMode,
         todayServiceType: underServiceType,
         existingCombo: existingUnderExpirySnapshot,
-        isPackageSaleOnly: isLogSale,
+        isPackageSaleOnly: isNoComboWaive,
       })
     : null;
 
   const shouldUseOldUpperComboToday = Boolean(
-    !isLogSale && isExistingComboLive && (!upperPkg || upperTodayUsageMode === 'USE_OLD_COMBO')
+    !isNoComboWaive && isExistingComboLive && (!upperPkg || upperTodayUsageMode === 'USE_OLD_COMBO')
   );
-  const shouldWaiveUpperToday = Boolean(!isLogSale && upperPkg && upperTodayUsageMode === 'USE_NEW_COMBO');
+  const shouldWaiveUpperToday = Boolean(!isNoComboWaive && upperPkg && upperTodayUsageMode === 'USE_NEW_COMBO');
   const shouldWaiveUnderToday = Boolean(
-    !isLogSale && underPkg && hasUnderServiceToday && !hasUnderMinkComboActive && underTodayUsageMode === 'USE_NEW_COMBO'
+    !isNoComboWaive && underPkg && hasUnderServiceToday && !hasUnderMinkComboActive && underTodayUsageMode === 'USE_NEW_COMBO'
   );
 
   let selectedCombo: BookingItem['selectedCombo'] = null;

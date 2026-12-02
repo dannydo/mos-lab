@@ -90,11 +90,14 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
 
   const [menteesList, setMenteesList] = useState<IosSimulationMenteeOption[]>([]);
   const [isCreateBookingOpen, setIsCreateBookingOpen] = useState<boolean>(false);
-  const [createBookingKind, setCreateBookingKind] = useState<'LASH_SERVICE' | 'PACKAGE_SALE_LOG'>('LASH_SERVICE');
-  const openCreateBookingModal = useCallback((kind: 'LASH_SERVICE' | 'PACKAGE_SALE_LOG' = 'LASH_SERVICE') => {
-    setCreateBookingKind(kind);
-    setIsCreateBookingOpen(true);
-  }, []);
+  const [createBookingKind, setCreateBookingKind] = useState<'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG'>('LASH_SERVICE');
+  const openCreateBookingModal = useCallback(
+    (kind: 'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG' = 'LASH_SERVICE') => {
+      setCreateBookingKind(kind);
+      setIsCreateBookingOpen(true);
+    },
+    []
+  );
   const [simActionError, setSimActionError] = useState<string | null>(null);
   const [isSimActionBusy, setIsSimActionBusy] = useState<boolean>(false);
   const { simPresetMode, selectSimPresetMode, simMaterialsChecklist, toggleSimMaterialCheck } = useIosSandboxPresets();

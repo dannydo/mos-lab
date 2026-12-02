@@ -13,12 +13,18 @@ import {
   FlaskConical,
   Loader2,
   Package,
+  Scissors,
 } from 'lucide-react';
-import type { IosBookingItem, IosBookingServiceCatalogItem, IosCustomerLookupCandidate } from '@mos-lab/shared';
+import type {
+  IosBookingItem,
+  IosBookingServiceCatalogItem,
+  IosCustomerLookupCandidate,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { useTheme } from '../../../../../context/ThemeContext';
+import { IosCreateBookingServiceSection } from './IosCreateBookingServiceSection';
 
-export type IosCreateBookingKind = 'LASH_SERVICE' | 'PACKAGE_SALE_LOG';
+export type IosCreateBookingKind = 'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG';
 
 function getCurrentVietnamTimeHm(): string {
   return new Intl.DateTimeFormat('en-GB', {
@@ -32,11 +38,12 @@ function getCurrentVietnamTimeHm(): string {
 const TIME_SLOT_PRESETS = ['09:30', '11:00', '13:30', '15:00', '17:00', '19:00'];
 
 const DEFAULT_BOOKING_SERVICES: IosBookingServiceCatalogItem[] = [
-  { serviceId: 101, serviceName: 'Classic 1D', serviceGroup: 'Lashes', price: 550000, durationMinute: 90 },
-  { serviceId: 102, serviceName: 'Flawless Mink 1D', serviceGroup: 'Lashes', price: 880000, durationMinute: 70 },
-  { serviceId: 103, serviceName: 'HyperLight 3X', serviceGroup: 'Lashes', price: 660000, durationMinute: 70 },
-  { serviceId: 104, serviceName: 'HyperLight 4X', serviceGroup: 'Lashes', price: 770000, durationMinute: 70 },
-  { serviceId: 105, serviceName: 'UltraLight 3D', serviceGroup: 'Lashes', price: 550000, durationMinute: 60 },
+  { serviceId: 8, serviceName: 'Tháo Mi (Removal)', serviceGroup: 'LashesTop', serviceType: 'Removal', price: 100000, durationMinute: 30 },
+  { serviceId: 101, serviceName: 'Classic 1D', serviceGroup: 'Lashes', serviceType: 'Normal', price: 550000, durationMinute: 90 },
+  { serviceId: 102, serviceName: 'Flawless Mink 1D', serviceGroup: 'Lashes', serviceType: 'Normal', price: 880000, durationMinute: 70 },
+  { serviceId: 103, serviceName: 'HyperLight 3X', serviceGroup: 'Lashes', serviceType: 'Normal', price: 660000, durationMinute: 70 },
+  { serviceId: 104, serviceName: 'HyperLight 4X', serviceGroup: 'Lashes', serviceType: 'Normal', price: 770000, durationMinute: 70 },
+  { serviceId: 105, serviceName: 'UltraLight 3D', serviceGroup: 'Lashes', serviceType: 'Normal', price: 550000, durationMinute: 60 },
 ];
 
 interface IosCreateBookingSheetProps {
@@ -77,6 +84,7 @@ export function IosCreateBookingSheet({
 
   const [services, setServices] = useState<IosBookingServiceCatalogItem[]>(DEFAULT_BOOKING_SERVICES);
   const [selectedService, setSelectedService] = useState<IosBookingServiceCatalogItem>(DEFAULT_BOOKING_SERVICES[0]);
+  const [serviceSearch, setServiceSearch] = useState('');
   const [dateStr, setDateStr] = useState(targetDate);
   const [timeSlot, setTimeSlot] = useState(initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00');
   const [bookingNote, setBookingNote] = useState('');
@@ -87,6 +95,7 @@ export function IosCreateBookingSheet({
   useEffect(() => {
     if (!isOpen) return;
     setBookingKind(initialBookingKind);
+    setServiceSearch('');
     setDateStr(targetDate);
     setTimeSlot(initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00');
     setErrorMsg(null);
@@ -107,7 +116,7 @@ export function IosCreateBookingSheet({
     return () => {
       cancelled = true;
     };
-  }, [isOpen, targetDate]);
+  }, [isOpen, targetDate, initialBookingKind]);
 
   useEffect(() => {
     if (!isOpen || customerMode !== 'EXISTING') return;
@@ -156,6 +165,16 @@ export function IosCreateBookingSheet({
     }
 
     const isPackageSaleLog = bookingKind === 'PACKAGE_SALE_LOG';
+    const isRemovalMode = bookingKind === 'REMOVAL';
+    const removalService =
+      services.find((s) => s.serviceType === 'Removal' || s.serviceId === 8 || /tháo|removal/i.test(s.serviceName)) ||
+      DEFAULT_BOOKING_SERVICES[0];
+    const resolvedIsRemoval =
+      isRemovalMode ||
+      (!isPackageSaleLog &&
+        (selectedService.serviceType === 'Removal' ||
+          selectedService.serviceId === 8 ||
+          /tháo|removal/i.test(selectedService.serviceName)));
     setIsSubmitting(true);
     try {
       const res = await apiClient.ios.createBooking({
@@ -167,12 +186,20 @@ export function IosCreateBookingSheet({
         existingCustomerId: customerMode === 'EXISTING' ? selectedCandidate?.customerId : undefined,
         customerName: customerMode === 'EXISTING' ? selectedCandidate?.fullName : newCustomerName.trim(),
         customerPhone: customerMode === 'NEW' ? newCustomerPhone.trim() || undefined : undefined,
-        serviceId: isPackageSaleLog ? 77 : selectedService.serviceId,
-        serviceName: isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : selectedService.serviceName,
-        serviceType: isPackageSaleLog ? 'Log' : undefined,
+        serviceId: isPackageSaleLog ? 77 : isRemovalMode ? removalService.serviceId : selectedService.serviceId,
+        serviceName: isPackageSaleLog
+          ? 'Lịch Log Bán Gói (Không làm mi)'
+          : isRemovalMode
+            ? removalService.serviceName
+            : selectedService.serviceName,
+        serviceType: isPackageSaleLog ? 'Log' : resolvedIsRemoval ? 'Removal' : (selectedService.serviceType as 'Normal' | 'Retain' | undefined),
         isPackageSaleOnly: isPackageSaleLog || undefined,
-        servicePrice: isPackageSaleLog ? 0 : selectedService.price,
-        serviceDuration: isPackageSaleLog ? 15 : selectedService.durationMinute,
+        servicePrice: isPackageSaleLog ? 0 : isRemovalMode ? removalService.price : selectedService.price,
+        serviceDuration: isPackageSaleLog
+          ? 15
+          : isRemovalMode
+            ? removalService.durationMinute
+            : selectedService.durationMinute,
         assignedStaffId: actorStaffId,
         bookingNote: bookingNote.trim() || undefined,
       });
@@ -242,14 +269,14 @@ export function IosCreateBookingSheet({
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 space-y-3.5">
           {/* Booking Kind Mode Switch */}
           <div
-            className={`grid grid-cols-2 gap-1 p-1 rounded-2xl border ${
+            className={`grid grid-cols-3 gap-1 p-1 rounded-2xl border ${
               isDark ? 'bg-neutral-900 border-neutral-800' : 'bg-neutral-100 border-neutral-200'
             }`}
           >
             <button
               type="button"
               onClick={() => setBookingKind('LASH_SERVICE')}
-              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`py-2 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                 bookingKind === 'LASH_SERVICE'
                   ? 'bg-[#FFB400] text-black shadow-xs'
                   : isDark
@@ -258,7 +285,21 @@ export function IosCreateBookingSheet({
               }`}
             >
               <Sparkles className="w-3.5 h-3.5 shrink-0" />
-              <span>Làm mi (+ Gói)</span>
+              <span className="truncate">Làm mi</span>
+            </button>
+            <button
+              type="button"
+              onClick={() => setBookingKind('REMOVAL')}
+              className={`py-2 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
+                bookingKind === 'REMOVAL'
+                  ? 'bg-rose-500 text-white shadow-xs'
+                  : isDark
+                    ? 'text-neutral-400 hover:text-white'
+                    : 'text-neutral-600 hover:text-black'
+              }`}
+            >
+              <Scissors className="w-3.5 h-3.5 shrink-0" />
+              <span className="truncate">Tháo Mi</span>
             </button>
             <button
               type="button"
@@ -266,7 +307,7 @@ export function IosCreateBookingSheet({
                 setBookingKind('PACKAGE_SALE_LOG');
                 setTimeSlot(getCurrentVietnamTimeHm());
               }}
-              className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+              className={`py-2 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                 bookingKind === 'PACKAGE_SALE_LOG'
                   ? 'bg-emerald-500 text-black shadow-xs'
                   : isDark
@@ -275,7 +316,7 @@ export function IosCreateBookingSheet({
               }`}
             >
               <Package className="w-3.5 h-3.5 shrink-0" />
-              <span>Bán gói (Không làm mi)</span>
+              <span className="truncate">Bán gói</span>
             </button>
           </div>
 
@@ -420,74 +461,15 @@ export function IosCreateBookingSheet({
             </div>
           )}
 
-          {/* Service Selection (hidden in Log package-sale mode) */}
-          {bookingKind === 'PACKAGE_SALE_LOG' ? (
-            <div
-              className={`rounded-2xl border p-3 space-y-1 ${
-                isDark
-                  ? 'bg-emerald-950/25 border-emerald-500/40 text-emerald-100'
-                  : 'bg-emerald-50 border-emerald-300 text-emerald-950'
-              }`}
-            >
-              <div className="flex items-center justify-between gap-2">
-                <span className="text-[12px] font-black flex items-center gap-1.5">
-                  <Package className="w-4 h-4 text-emerald-500 shrink-0" />
-                  Lịch Log Bán Gói · Không làm mi
-                </span>
-                <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 tabular-nums">
-                  0đ công mi
-                </span>
-              </div>
-              <p className="text-[11px] leading-relaxed opacity-85">
-                Tạo đơn <span className="font-bold">Log</span> (bỏ qua 7 chỉ số đo mi &amp; chụp ảnh), vào thẳng bước{' '}
-                <span className="font-bold">Chọn Combo / Dưỡng mi &amp; Thanh toán</span>. Không trừ buổi gói mới mua.
-              </p>
-            </div>
-          ) : (
-            <div className="space-y-1.5">
-              <label className="block text-[11px] font-extrabold uppercase tracking-wider opacity-70">
-                Dịch vụ nối mi dự kiến
-              </label>
-              <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 pr-0.5">
-                {services.slice(0, 24).map((svc) => {
-                  const active = selectedService.serviceId === svc.serviceId;
-                  const isUnderOnly =
-                    svc.serviceGroup === 'LashesUnder' || /chỉ\s*mi\s*dưới|mi\s*dưới/i.test(svc.serviceName);
-                  return (
-                    <button
-                      key={svc.serviceId}
-                      type="button"
-                      onClick={() => setSelectedService(svc)}
-                      className={`px-3 py-2 rounded-xl border text-left flex items-center justify-between gap-2 transition-all cursor-pointer ${
-                        active
-                          ? isDark
-                            ? 'bg-amber-950/40 border-amber-400 text-white'
-                            : 'bg-amber-50 border-amber-500 text-neutral-900'
-                          : isDark
-                            ? 'bg-neutral-900/60 border-neutral-800 text-neutral-200'
-                            : 'bg-neutral-50 border-neutral-200 text-neutral-800'
-                      }`}
-                    >
-                      <div className="min-w-0">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-[12px] font-bold truncate">{svc.serviceName}</span>
-                          {isUnderOnly && (
-                            <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-purple-500/15 text-purple-400 shrink-0">
-                              Mi Dưới
-                            </span>
-                          )}
-                        </div>
-                        <div className="text-[10px] opacity-70 tabular-nums">{svc.durationMinute} phút</div>
-                      </div>
-                      <span className="text-[12px] font-black text-amber-500 tabular-nums shrink-0">
-                        {svc.price.toLocaleString('vi-VN')}đ
-                      </span>
-                    </button>
-                  );
-                })}
-              </div>
-            </div>
-          )}
+          <IosCreateBookingServiceSection
+            isDark={isDark}
+            bookingKind={bookingKind}
+            services={services}
+            selectedService={selectedService}
+            onSelectService={setSelectedService}
+            serviceSearch={serviceSearch}
+            onChangeServiceSearch={setServiceSearch}
+          />
 
           {/* Date & Time Slot */}
           <div className="space-y-2">
@@ -581,9 +563,13 @@ export function IosCreateBookingSheet({
                   ? isSimulationMode
                     ? 'TẠO LỊCH LOG BÁN GÓI (MÔ PHỎNG) →'
                     : 'TẠO LỊCH LOG & CHỌN GÓI NGAY →'
-                  : isSimulationMode
-                    ? 'TẠO LỊCH MÔ PHỎNG NGAY →'
-                    : 'LƯU LỊCH HẸN THỰC TẾ →'}
+                  : bookingKind === 'REMOVAL'
+                    ? isSimulationMode
+                      ? 'TẠO LỊCH THÁO MI (MÔ PHỎNG) →'
+                      : 'ĐẶT LỊCH THÁO MI NGAY →'
+                    : isSimulationMode
+                      ? 'TẠO LỊCH MÔ PHỎNG NGAY →'
+                      : 'LƯU LỊCH HẸN THỰC TẾ →'}
               </span>
             )}
           </button>

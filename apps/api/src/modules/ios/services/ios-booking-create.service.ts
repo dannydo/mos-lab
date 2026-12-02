@@ -8,6 +8,7 @@ import {
   IosCreateBookingResponse,
   isAdminOrSuperAdminRole,
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   normalizeCustomerDateOfBirth,
   resolveAssignedSalonStoreId,
   SafeAny,
@@ -64,28 +65,32 @@ export async function createIosDualModeBooking(
   const storeId =
     isAdmin && Number.isFinite(requestedStoreId) && requestedStoreId > 0 ? requestedStoreId : assignedStoreId;
 
-  const isPackageSaleLog = isPackageSaleOnlyBooking({
-    serviceType: input.serviceType,
-    isPackageSaleOnly: input.isPackageSaleOnly,
-  });
+  const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType: input.serviceType, isPackageSaleOnly: input.isPackageSaleOnly });
   const catalog = await fetchIosBookingServiceCatalog(fastify);
+  const removalCatalog = catalog.find((s) => s.serviceType === 'Removal' || s.serviceId === 8) || FALLBACK_SERVICE_CATALOG[0];
+  const requestedRemoval = !isPackageSaleLog && isRemovalOnlyBooking(input);
   const preferredLogFallback = catalog.find((s) => s.serviceId === 77) || catalog[0] || FALLBACK_SERVICE_CATALOG[0];
-  const matchedService =
-    catalog.find((s) => Number(s.serviceId) === Number(input.serviceId)) ||
-    (isPackageSaleLog ? preferredLogFallback : catalog[0] || FALLBACK_SERVICE_CATALOG[0]);
+  const matchedService = requestedRemoval
+    ? removalCatalog
+    : catalog.find((s) => Number(s.serviceId) === Number(input.serviceId)) ||
+      (isPackageSaleLog ? preferredLogFallback : catalog[0] || FALLBACK_SERVICE_CATALOG[0]);
+  const isRemovalBooking = !isPackageSaleLog && (requestedRemoval || matchedService.serviceType === 'Removal' || matchedService.serviceId === 8);
 
   const finalServiceId = Number(
-    (isPackageSaleLog && Number(input.serviceId || 0) <= 1 ? preferredLogFallback.serviceId : input.serviceId) ||
+    (isPackageSaleLog && Number(input.serviceId || 0) <= 1 ? preferredLogFallback.serviceId : isRemovalBooking ? matchedService.serviceId : input.serviceId) ||
       matchedService.serviceId ||
       1
   );
   const finalServiceName = isPackageSaleLog
     ? String(input.serviceName || 'Lịch Log Bán Gói (Không làm mi)')
-    : String(input.serviceName || matchedService.serviceName || 'Classic 1D');
-  const finalServicePrice = isPackageSaleLog ? 0 : Number(input.servicePrice ?? matchedService.price ?? 550000);
-  const finalServiceDuration = isPackageSaleLog
-    ? 15
-    : Number(input.serviceDuration || matchedService.durationMinute || 75);
+    : String(input.serviceName || matchedService.serviceName || (isRemovalBooking ? 'Tháo Mi (Removal)' : 'Classic 1D'));
+  const finalServicePrice = isPackageSaleLog ? 0 : Number(input.servicePrice ?? matchedService.price ?? (isRemovalBooking ? 100000 : 550000));
+  const finalServiceDuration = isPackageSaleLog ? 15 : Number(input.serviceDuration || matchedService.durationMinute || (isRemovalBooking ? 30 : 75));
+  const resolvedBookingServiceType = isPackageSaleLog
+    ? 'Log'
+    : isRemovalBooking
+      ? 'Removal'
+      : input.serviceType || matchedService.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal');
 
   // Enforce UI-010: CVL may only create bookings assigned to themselves
   const effectiveAssignedStaffId = isCvl
@@ -191,7 +196,7 @@ export async function createIosDualModeBooking(
       timeSlot: `${timeHm} (${finalServiceDuration}m)`,
       time12h: to12hFormat(timeHm),
       serviceName: finalServiceName,
-      serviceType: isPackageSaleLog ? 'Log' : input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal'),
+      serviceType: resolvedBookingServiceType,
       ...(isPackageSaleLog ? { isPackageSaleOnly: true } : {}),
       servicePrice: finalServicePrice,
       serviceDuration: finalServiceDuration,
@@ -394,9 +399,7 @@ export async function createIosDualModeBooking(
       mysqlEnd
     );
 
-    const resolvedServiceType = isPackageSaleLog
-      ? 'Log'
-      : input.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal');
+    const resolvedServiceType = resolvedBookingServiceType;
     const resolvedServiceGroup = finalServiceId === 127 || finalServiceId === 128 ? 'LashesUnder' : serviceGroup;
 
     let logPriceId: number | null = null;
@@ -440,7 +443,7 @@ export async function createIosDualModeBooking(
     );
 
     const liveNl = await defaultIosOverrideRepo.loadCustomerNaturalLashProfile(finalCustomerId);
-    if (isPackageSaleLog || input.attributes) {
+    if (isPackageSaleLog || isRemovalBooking || input.attributes) {
       await defaultIosOverrideRepo.saveBookingOverride(orderId, {
         customerId: finalCustomerId,
         serviceName: finalServiceName,

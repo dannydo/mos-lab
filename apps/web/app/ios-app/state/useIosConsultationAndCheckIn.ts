@@ -269,6 +269,7 @@ export function useIosConsultationAndCheckIn({
             servicePrice: nextServicePrice,
             upgradePrice: nextUpgradePrice,
             serviceName: nextServiceName,
+            serviceType: skuPricing?.serviceType || b.serviceType,
             isComboLive: isClientComboLive,
             hasUnderMink: attributes.hasUnderMink,
             underMinkServiceType: attributes.underMinkServiceType,

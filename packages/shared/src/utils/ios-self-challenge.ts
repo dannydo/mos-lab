@@ -445,6 +445,19 @@ export function normalizeBookingTargetLashSet(booking: {
   const sTypeLower = String(booking.serviceType || attrs.serviceType || '').toLowerCase();
   const svcTextLower = String(booking.serviceName || booking.serviceKey || '').toLowerCase();
 
+  if (sTypeLower === 'removal' || /^(?:tháo\s*mi(?:\s*\(\s*removal\s*\))?|removal)$/i.test(svcTextLower.trim())) {
+    return {
+      materialKey: 'classic',
+      mode: 'Normal',
+      fanNum: 1,
+      countPerEye: 60,
+      isPureUnderLash: false,
+      hasUnderMink: false,
+      underMinkMode: 'Normal',
+      matchedSetLabel: 'Tháo Mi (Removal)',
+    };
+  }
+
   let mode: IosCvServiceMode = 'Normal';
   if (!isComboNewFullSet && sTypeLower !== 'normal' && sTypeLower !== 'new') {
     if (

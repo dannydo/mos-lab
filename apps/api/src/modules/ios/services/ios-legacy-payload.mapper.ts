@@ -5,6 +5,7 @@ import {
   IosPaymentMethod,
   IosPromotionOption,
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   resolveEffectiveServiceTotal,
   resolveNormalizedPaymentBreakdown,
   SafeAny,
@@ -163,7 +164,8 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   } = input;
 
   const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType, isPackageSaleOnly });
-  const upgradePrice = isPackageSaleLog ? 0 : rawUpgradePrice;
+  const isRemovalBooking = !isPackageSaleLog && isRemovalOnlyBooking({ serviceId: catalog.upperService.serviceId, serviceType, serviceName });
+  const upgradePrice = isPackageSaleLog || isRemovalBooking ? 0 : rawUpgradePrice;
   const isPureUnderLogComboOnly = Boolean(
     isPackageSaleLog &&
     !selectedCombo &&
@@ -190,6 +192,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
 
   const upperUsesBalancePackage =
     !isPackageSaleLog &&
+    !isRemovalBooking &&
     Boolean(
       comboRedemption?.redeemSession ||
       (isComboLive && !hasUpperComboPurchase) ||

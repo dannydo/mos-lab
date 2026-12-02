@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from 'react';
 import {
   getCustomerBirthdayThisMonthStatus,
   hasCompleteNaturalLashSet,
+  isRemovalOnlyBooking,
   resolveActiveBookingComboWallets,
 } from '@mos-lab/shared';
 import { BookingItem, KNOWN_STAFF_AVATARS, LashHistoryItem, resolveStaffAvatarUrl } from '../../../state/mockData';
@@ -51,7 +52,8 @@ export function useCheckInProfileState({ booking, actor, onCheckIn, onQuickCheck
   const requiresNaturalLashCheck = !hasCompleteNaturalLashSet(booking);
   const customerNote = booking?.customerNote || 'Không có ghi chú đặc biệt';
   const resolvedWallets = useMemo(() => resolveActiveBookingComboWallets(booking), [booking]);
-  const isComboLive = resolvedWallets.isRedeemingUpperToday;
+  const isRemovalOnly = isRemovalOnlyBooking(booking);
+  const isComboLive = !isRemovalOnly && resolvedWallets.isRedeemingUpperToday;
   const remainingSessions = resolvedWallets.effectiveComboLiveStatus.remainingSessions ?? 0;
 
   // CVL (Khanh Cao / Thảo Ly): Checkin by và Lashed by là 1 người tự chủ đón tiếp & làm mi cho khách

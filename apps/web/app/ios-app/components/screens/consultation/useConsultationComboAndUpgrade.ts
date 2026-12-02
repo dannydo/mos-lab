@@ -305,15 +305,18 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     [booking?.id]
   );
 
+  const isRemovalService = serviceType === 'Removal';
+
   const selectedUpperExpiry = useMemo(() => {
     if (!selectedNewComboPkg) return null;
     return computePackageExpiry({
       pkg: selectedNewComboPkg,
-      todayUsageMode: upperTodayUsageMode,
-      todayServiceType: serviceType,
+      todayUsageMode: isRemovalService ? 'RETAIL_OR_VOUCHER' : upperTodayUsageMode,
+      todayServiceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
       existingCombo: existingUpperExpirySnapshot,
+      isPackageSaleOnly: isRemovalService,
     });
-  }, [selectedNewComboPkg, upperTodayUsageMode, serviceType, existingUpperExpirySnapshot]);
+  }, [selectedNewComboPkg, upperTodayUsageMode, serviceType, existingUpperExpirySnapshot, isRemovalService]);
 
   const selectedUnderExpiry = useMemo(() => {
     if (!selectedUnderComboPkg) return null;
@@ -322,32 +325,36 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
       todayUsageMode: underTodayUsageMode,
       todayServiceType: underMinkServiceType,
       existingCombo: existingUnderExpirySnapshot,
+      isPackageSaleOnly: isRemovalService,
     });
-  }, [selectedUnderComboPkg, underTodayUsageMode, underMinkServiceType, existingUnderExpirySnapshot]);
+  }, [selectedUnderComboPkg, underTodayUsageMode, underMinkServiceType, existingUnderExpirySnapshot, isRemovalService]);
 
-  const selectedComboObject: NonNullable<BookingItem['selectedCombo']> | null = useMemo(
-    () =>
-      buildSelectedUpperComboObject({
-        selectedNewComboPkg,
-        selectedUnderComboPkg,
-        comboPurchaseTotal,
-        upperTodayUsageMode,
-        selectedUpperExpiry,
-        isComboLive,
-        upperServicePrice,
-        autoMatchedCategoryId,
-      }),
-    [
+  const selectedComboObject: NonNullable<BookingItem['selectedCombo']> | null = useMemo(() => {
+    const obj = buildSelectedUpperComboObject({
       selectedNewComboPkg,
       selectedUnderComboPkg,
       comboPurchaseTotal,
-      upperTodayUsageMode,
+      upperTodayUsageMode: isRemovalService ? 'RETAIL_OR_VOUCHER' : upperTodayUsageMode,
       selectedUpperExpiry,
-      isComboLive,
+      isComboLive: !isRemovalService && isComboLive,
       upperServicePrice,
       autoMatchedCategoryId,
-    ]
-  );
+    });
+    if (obj && isRemovalService) {
+      return { ...obj, todaySingleServiceWaived: false, todayUsageMode: 'RETAIL_OR_VOUCHER' };
+    }
+    return obj;
+  }, [
+    selectedNewComboPkg,
+    selectedUnderComboPkg,
+    comboPurchaseTotal,
+    upperTodayUsageMode,
+    selectedUpperExpiry,
+    isComboLive,
+    upperServicePrice,
+    autoMatchedCategoryId,
+    isRemovalService,
+  ]);
 
   const selectedUnderComboObject: NonNullable<BookingItem['selectedUnderCombo']> | null = useMemo(
     () =>
@@ -401,22 +408,26 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
   ]);
 
   const cleanServiceName = useMemo(() => {
+    if (serviceType === 'Removal') return 'Tháo Mi (Removal)';
     return livePricingAndCvPoints.skuName.replace(/\s*\d+[Kk]\b/g, '').trim();
-  }, [livePricingAndCvPoints.skuName]);
+  }, [livePricingAndCvPoints.skuName, serviceType]);
 
   const specsSummaryString = useMemo(
     () =>
-      buildConsultationSpecsSummary({
-        currentMaterialSpec,
-        selectedMaterial,
-        selectedVolume,
-        selectedStyle,
-        selectedCount,
-        selectedCurl,
-        selectedThickness,
-        selectedLengths,
-      }),
+      serviceType === 'Removal'
+        ? 'Tháo mi sạch · 30 phút · Không nối mới'
+        : buildConsultationSpecsSummary({
+            currentMaterialSpec,
+            selectedMaterial,
+            selectedVolume,
+            selectedStyle,
+            selectedCount,
+            selectedCurl,
+            selectedThickness,
+            selectedLengths,
+          }),
     [
+      serviceType,
       currentMaterialSpec,
       selectedMaterial,
       selectedVolume,
@@ -476,7 +487,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
       computeSingleUpgradeDiff({
         isComboLive,
         isSameAsComboService,
-        serviceType,
+        serviceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
         isAlwaysFullSet,
         hasComboNormalRemaining,
         hasComboRetainRemaining,
@@ -522,6 +533,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
   }, [selectedMaterial, selectedVolume, selectedCount, comboBaseRetainPrice]);
 
   const totalUpgradeAmount = useMemo(() => {
+    if (serviceType === 'Removal') return 0;
     if (!isComboLive) return singleUpgradeDiff;
     if (upgradeScope === 'ALL' && comboRemainingSessions > 1) {
       const totalNormalDiff = normalUpgradeDiff * comboNormalRemaining;
@@ -530,6 +542,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     }
     return singleUpgradeDiff;
   }, [
+    serviceType,
     isComboLive,
     upgradeScope,
     comboRemainingSessions,

@@ -193,7 +193,7 @@ export function useConsultationPricingAndSave({
       return;
     }
 
-    if (isComboLive && totalUpgradeAmount > 0 && !hasConfirmedUpgrade) {
+    if (isComboLive && serviceType !== 'Removal' && totalUpgradeAmount > 0 && !hasConfirmedUpgrade) {
       const basePrice = serviceType === 'Retain' ? comboBaseRetainPrice : comboBaseServicePrice;
       setPendingUpgradeConfirmation({
         comboName: formatComboName(comboName),
@@ -201,7 +201,7 @@ export function useConsultationPricingAndSave({
         targetName: livePricingAndCvPoints.skuName,
         targetPrice: livePricingAndCvPoints.skuPrice,
         targetSpecs: `${selectedCount} · ${selectedVolume}`,
-        serviceType,
+        serviceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
         upgradeScope,
         singleDiff: singleUpgradeDiff,
         normalDiff: normalUpgradeDiff,

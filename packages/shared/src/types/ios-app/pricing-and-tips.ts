@@ -186,6 +186,16 @@ export function isPackageSaleOnlyBooking(
   return String(booking.serviceType || '').trim().toLowerCase() === 'log';
 }
 
+export function isRemovalOnlyBooking(
+  booking?: { serviceId?: number | null; serviceType?: string | null; serviceName?: string | null } | null
+): boolean {
+  if (!booking) return false;
+  if (String(booking.serviceType || '').trim().toLowerCase() === 'removal') return true;
+  if (Number(booking.serviceId) === 8) return true;
+  const normalizedName = String(booking.serviceName || '').trim();
+  return /^(?:tháo\s*mi(?:\s*\(\s*removal\s*\))?|removal)$/i.test(normalizedName);
+}
+
 export function resolveEffectiveServiceTotal(params: {
   servicePrice?: number;
   upgradePrice?: number;
@@ -204,6 +214,9 @@ export function resolveEffectiveServiceTotal(params: {
     return 0;
   }
   const baseServicePrice = Math.max(0, Number(params.servicePrice ?? 0));
+  if (isRemovalOnlyBooking({ serviceType: params.serviceType, serviceName: params.serviceName })) {
+    return baseServicePrice > 0 ? baseServicePrice : 100_000;
+  }
   const upgradePrice = Math.max(0, Number(params.upgradePrice ?? 0));
   const { upperServicePrice, underServicePrice } = resolveServicePriceSplit({
     servicePrice: baseServicePrice,

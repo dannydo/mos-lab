@@ -9,6 +9,7 @@ import {
   getUnderLashComboPackages,
   getWingsComboCategory,
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   resolveActiveBookingComboWallets,
   resolveMatchedUnderComboFromSaved,
@@ -141,7 +142,8 @@ export function useUpsellScreenState({
   );
 
   const isPackageSaleLog = isPackageSaleOnlyBooking(booking);
-  const isExistingComboLive = !isPackageSaleLog && resolvedWallets.isRedeemingUpperToday;
+  const isRemovalOnly = isRemovalOnlyBooking(booking);
+  const isExistingComboLive = !isPackageSaleLog && !isRemovalOnly && resolvedWallets.isRedeemingUpperToday;
   const remainingSessions = effectiveUpperStatus.remainingSessions ?? 0;
 
   const hasPreselectedAnyCombo = Boolean(booking?.selectedCombo || booking?.selectedUnderCombo);

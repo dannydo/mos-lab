@@ -186,68 +186,72 @@ export function Screen03ConsultationMatrix({
               handleSubmit={pricing.handleSubmit}
             />
 
-            <LashMaterialAndDesignSteps
-              isDark={isDark}
-              isSuperAdmin={design.isSuperAdmin}
-              materialCatalog={design.materialCatalog}
-              selectedMaterial={design.selectedMaterial}
-              currentMaterialSpec={design.currentMaterialSpec}
-              selectedStyle={design.selectedStyle}
-              setSelectedStyle={design.setSelectedStyle}
-              setZoomDesignId={design.setZoomDesignId}
-              setIsCompareDesignsOpen={design.setIsCompareDesignsOpen}
-              setInfoModalKey={design.setInfoModalKey}
-              setIsConfiguratorOpen={design.setIsConfiguratorOpen}
-              handleSelectMaterial={design.handleSelectMaterial}
-            />
+            {design.serviceType !== 'Removal' && (
+              <>
+                <LashMaterialAndDesignSteps
+                  isDark={isDark}
+                  isSuperAdmin={design.isSuperAdmin}
+                  materialCatalog={design.materialCatalog}
+                  selectedMaterial={design.selectedMaterial}
+                  currentMaterialSpec={design.currentMaterialSpec}
+                  selectedStyle={design.selectedStyle}
+                  setSelectedStyle={design.setSelectedStyle}
+                  setZoomDesignId={design.setZoomDesignId}
+                  setIsCompareDesignsOpen={design.setIsCompareDesignsOpen}
+                  setInfoModalKey={design.setInfoModalKey}
+                  setIsConfiguratorOpen={design.setIsConfiguratorOpen}
+                  handleSelectMaterial={design.handleSelectMaterial}
+                />
 
-            <LashTechnicalSpecsStep
-              isDark={isDark}
-              currentMaterialSpec={design.currentMaterialSpec}
-              naturalLengthLabel={diagnostic.naturalLengthLabel}
-              naturalThicknessLabel={diagnostic.naturalThicknessLabel}
-              naturalCountLabel={diagnostic.naturalCountLabel}
-              naturalLengthSpec={diagnostic.naturalLengthSpec}
-              setActiveSubTab={diagnostic.setActiveSubTab}
-              setInfoModalKey={design.setInfoModalKey}
-              selectedCurl={design.selectedCurl}
-              setSelectedCurl={design.setSelectedCurl}
-              setZoomCurlId={design.setZoomCurlId}
-              setIsCurlZoomOpen={design.setIsCurlZoomOpen}
-              selectedThickness={design.selectedThickness}
-              setSelectedThickness={design.setSelectedThickness}
-              thicknessWarning={diagnostic.thicknessWarning}
-              selectedLengths={design.selectedLengths}
-              handleToggleLength={design.handleToggleLength}
-              lengthWarning={diagnostic.lengthWarning}
-            >
-              <LashVolumeColorAndUnderMinkSection
-                isDark={isDark}
-                currentMaterialSpec={design.currentMaterialSpec}
-                selectedVolume={design.selectedVolume}
-                setSelectedVolume={design.setSelectedVolume}
-                serviceType={design.serviceType}
-                selectedCount={design.selectedCount}
-                setSelectedCount={design.setSelectedCount}
-                selectedColors={design.selectedColors}
-                setSelectedColors={design.setSelectedColors}
-                hasUnderMink={design.hasUnderMink}
-                setHasUnderMink={design.setHasUnderMink}
-                underMinkCurl={design.underMinkCurl}
-                setUnderMinkCurl={design.setUnderMinkCurl}
-                underMinkLength={design.underMinkLength}
-                setUnderMinkLength={design.setUnderMinkLength}
-                underMinkCount={design.underMinkCount}
-                setUnderMinkCount={design.setUnderMinkCount}
-                underMinkServiceType={design.underMinkServiceType}
-                setUnderMinkServiceType={design.setUnderMinkServiceType}
-                hasUnderMinkCombo={design.hasUnderMinkCombo}
-                underComboNormalRemaining={design.underComboNormalRemaining}
-                underComboRetainRemaining={design.underComboRetainRemaining}
-                resolvedWallets={design.resolvedWallets}
-                onSelectComboWallet={onSelectComboWallet}
-              />
-            </LashTechnicalSpecsStep>
+                <LashTechnicalSpecsStep
+                  isDark={isDark}
+                  currentMaterialSpec={design.currentMaterialSpec}
+                  naturalLengthLabel={diagnostic.naturalLengthLabel}
+                  naturalThicknessLabel={diagnostic.naturalThicknessLabel}
+                  naturalCountLabel={diagnostic.naturalCountLabel}
+                  naturalLengthSpec={diagnostic.naturalLengthSpec}
+                  setActiveSubTab={diagnostic.setActiveSubTab}
+                  setInfoModalKey={design.setInfoModalKey}
+                  selectedCurl={design.selectedCurl}
+                  setSelectedCurl={design.setSelectedCurl}
+                  setZoomCurlId={design.setZoomCurlId}
+                  setIsCurlZoomOpen={design.setIsCurlZoomOpen}
+                  selectedThickness={design.selectedThickness}
+                  setSelectedThickness={design.setSelectedThickness}
+                  thicknessWarning={diagnostic.thicknessWarning}
+                  selectedLengths={design.selectedLengths}
+                  handleToggleLength={design.handleToggleLength}
+                  lengthWarning={diagnostic.lengthWarning}
+                >
+                  <LashVolumeColorAndUnderMinkSection
+                    isDark={isDark}
+                    currentMaterialSpec={design.currentMaterialSpec}
+                    selectedVolume={design.selectedVolume}
+                    setSelectedVolume={design.setSelectedVolume}
+                    serviceType={design.serviceType === 'Retain' ? 'Retain' : 'Normal'}
+                    selectedCount={design.selectedCount}
+                    setSelectedCount={design.setSelectedCount}
+                    selectedColors={design.selectedColors}
+                    setSelectedColors={design.setSelectedColors}
+                    hasUnderMink={design.hasUnderMink}
+                    setHasUnderMink={design.setHasUnderMink}
+                    underMinkCurl={design.underMinkCurl}
+                    setUnderMinkCurl={design.setUnderMinkCurl}
+                    underMinkLength={design.underMinkLength}
+                    setUnderMinkLength={design.setUnderMinkLength}
+                    underMinkCount={design.underMinkCount}
+                    setUnderMinkCount={design.setUnderMinkCount}
+                    underMinkServiceType={design.underMinkServiceType}
+                    setUnderMinkServiceType={design.setUnderMinkServiceType}
+                    hasUnderMinkCombo={design.hasUnderMinkCombo}
+                    underComboNormalRemaining={design.underComboNormalRemaining}
+                    underComboRetainRemaining={design.underComboRetainRemaining}
+                    resolvedWallets={design.resolvedWallets}
+                    onSelectComboWallet={onSelectComboWallet}
+                  />
+                </LashTechnicalSpecsStep>
+              </>
+            )}
           </div>
         )}
 
@@ -326,6 +330,7 @@ export function Screen03ConsultationMatrix({
           triggerMandatoryLashCheckGuard={diagnostic.triggerMandatoryLashCheckGuard}
           handleSubmit={pricing.handleSubmit}
           comboPurchaseTotal={pricing.comboPurchaseTotal}
+          serviceType={design.serviceType}
           bookingId={booking?.id}
           isSimulationMode={isSimulationMode}
           isReadOnlyMentorView={isReadOnlyMentorView}
@@ -339,6 +344,7 @@ export function Screen03ConsultationMatrix({
               servicePrice: pricing.livePricingAndCvPoints.skuPrice,
               upgradePrice: pricing.totalUpgradeAmount,
               serviceName: pricing.livePricingAndCvPoints.skuName,
+              serviceType: design.serviceType,
               attributes: {
                 ...(booking?.attributes || { style: design.selectedStyle, curl: design.selectedCurl, length: design.selectedLength, thickness: design.selectedThickness }),
                 hasUnderMink: design.hasUnderMink,
@@ -419,7 +425,7 @@ export function Screen03ConsultationMatrix({
         existingUnderExpirySnapshot={pricing.existingUnderExpirySnapshot}
         upperTodayUsageMode={pricing.upperTodayUsageMode}
         underTodayUsageMode={pricing.underTodayUsageMode}
-        todayServiceType={design.serviceType}
+        todayServiceType={design.serviceType === 'Retain' ? 'Retain' : 'Normal'}
         underServiceType={design.underMinkServiceType}
         handleSelectComboPackage={pricing.handleSelectComboPackage}
         setHasUnderMink={design.setHasUnderMink}

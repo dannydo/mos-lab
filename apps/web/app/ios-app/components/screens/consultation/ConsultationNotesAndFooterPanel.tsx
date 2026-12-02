@@ -38,6 +38,7 @@ interface ConsultationNotesAndFooterPanelProps {
   triggerMandatoryLashCheckGuard: () => void;
   handleSubmit: () => void;
   comboPurchaseTotal: number;
+  serviceType?: 'Normal' | 'Retain' | 'Removal';
   showStaffRewards?: boolean;
   bookingId?: number;
   isSimulationMode?: boolean;
@@ -77,6 +78,7 @@ export function ConsultationNotesAndFooterPanel({
   triggerMandatoryLashCheckGuard,
   handleSubmit,
   comboPurchaseTotal,
+  serviceType,
   showStaffRewards = false,
   bookingId,
   isSimulationMode = false,
@@ -374,7 +376,9 @@ export function ConsultationNotesAndFooterPanel({
                   ? `LƯU TƯ VẤN & MUA COMBO (+${comboPurchaseTotal.toLocaleString('vi-VN')} Đ)`
                   : actor?.tier === 'CVLL' && cvllAssignmentMode === 'ASSIGN_OTHER'
                     ? 'LƯU TƯ VẤN & CHỌN CHUYÊN VIÊN LÀM MI →'
-                    : 'LƯU TƯ VẤN & BẮT ĐẦU LÀM MI'}
+                    : serviceType === 'Removal'
+                      ? 'LƯU TƯ VẤN & BẮT ĐẦU THÁO MI'
+                      : 'LƯU TƯ VẤN & BẮT ĐẦU LÀM MI'}
               </button>
             )}
 

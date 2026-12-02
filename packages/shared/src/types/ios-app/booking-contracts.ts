@@ -390,6 +390,7 @@ export interface IosBookingServiceCatalogItem {
   serviceId: number;
   serviceName: string;
   serviceGroup: string;
+  serviceType?: string;
   price: number;
   durationMinute: number;
 }
@@ -414,7 +415,7 @@ export interface IosCreateBookingRequest {
   serviceName?: string;
   servicePrice?: number;
   serviceDuration?: number;
-  serviceType?: 'Normal' | 'Retain' | 'Log';
+  serviceType?: 'Normal' | 'Retain' | 'Removal' | 'Log';
   isPackageSaleOnly?: boolean;
   attributes?: Partial<IosBookingAttributes>;
   assignedStaffId?: number;
