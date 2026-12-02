@@ -128,6 +128,7 @@ export function checkWelcomeComboEligibility(input?: {
 export function matchComboCategoryAndVolumeFromBooking(input?: {
   serviceName?: string;
   servicePrice?: number;
+  serviceType?: string;
   material?: string;
   volume?: string;
   count?: string;
@@ -142,12 +143,29 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
   const explicitMaterialText = String(input?.material || '')
     .trim()
     .toLowerCase();
-  const combinedText = [explicitMaterialText, input?.serviceName || '', input?.comboName || '', input?.serviceKey || '']
+  const upperServiceName = String(input?.serviceName || '')
+    .split(/\+\s*(?:mi\s*dưới|(?:new\s+|retain\s+|dặm\s+)?(?:flawless\s+)?under\b)/i)[0]
+    .trim();
+  const combinedText = [explicitMaterialText, upperServiceName, input?.comboName || '', input?.serviceKey || '']
     .join(' ')
     .toLowerCase();
 
   const volText = String(input?.volume || '').toLowerCase();
-  const countNum = parseInt(String(input?.count || '').replace(/\D+/g, ''), 10) || 0;
+  const explicitCountFromName = upperServiceName.match(/\b(\d{2,3})\s*(?:sợi|fan|nhịp|trụ)\b/i);
+  const countNum =
+    parseInt(String(input?.count || '').replace(/\D+/g, ''), 10) ||
+    (explicitCountFromName ? parseInt(explicitCountFromName[1], 10) : 0) ||
+    0;
+
+  const isLegacySkuRefillKey = /\b\d{3,4}(?:-refill|\s+refill)\b/i.test(combinedText);
+  const isVietnameseRefillName =
+    !isLegacySkuRefillKey &&
+    !/^\s*(?:❖|combo\b)/i.test(upperServiceName) &&
+    (/\b(dặm|dam|retain)\b/i.test(upperServiceName) ||
+      (/\brefill\b/i.test(upperServiceName) && /\b\d{3,4}\s*k\b/i.test(upperServiceName)));
+  const isRetainPriceContext =
+    !isLegacySkuRefillKey &&
+    (isVietnameseRefillName || String(input?.serviceType || '').toLowerCase() === 'retain');
 
   const detectCategoryFromText = (text: string, allowVolFallback: boolean): WingsComboCategoryId | null => {
     if (!text || text.includes('any')) return null;
@@ -315,8 +333,49 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
     }
   }
 
-  // 2. Khớp theo mã số trong tên dịch vụ (e.g. "New Flawless Mink 770", "New Hyperlight 880")
-  const skuMatch = combinedText.match(/\b(390|440|550|660|770|880|990|1110|1220|1330|1440|1550|1770|2110)\b/);
+  const findUnitByExactPrice = (cat: WingsComboCategory, targetPrice: number, preferRefill: boolean) => {
+    const upperUnits = cat.unitPrices.filter((u) => !u.isUnderLash && typeof u.volume === 'number');
+    if (preferRefill) {
+      return upperUnits.find((u) => u.refillPrice === targetPrice) || upperUnits.find((u) => u.newPrice === targetPrice);
+    }
+    return upperUnits.find((u) => u.newPrice === targetPrice) || upperUnits.find((u) => u.refillPrice === targetPrice);
+  };
+
+  // 2. Khớp theo mã số trong tên dịch vụ (e.g. "New Flawless Mink 770", "New Hyperlight 880", hoặc "Dặm Classic 1D 390K")
+  const skuMatch = combinedText.match(/\b(390|440|550|660|770|880|990|1110|1220|1330|1440|1550|1770|2110)k?\b/);
+  const refillSkuMatch = isVietnameseRefillName
+    ? upperServiceName
+        .toLowerCase()
+        .match(/\b(250|280|340|390|470|530|590|680|740|810|860|960|1090|1290)\s*k?\b/)
+    : null;
+  if (refillSkuMatch) {
+    const refillPriceTarget = Number(refillSkuMatch[1]) * 1000;
+    const refillUnit = category.unitPrices.find(
+      (u) => !u.isUnderLash && typeof u.volume === 'number' && u.refillPrice === refillPriceTarget
+    );
+    if (refillUnit && typeof refillUnit.volume === 'number') {
+      return {
+        categoryId,
+        category,
+        volume: refillUnit.volume,
+        volumeMeta: getVolumeFiberMeta(categoryId, refillUnit.volume),
+      };
+    }
+    for (const sibId of siblingCategoryIds) {
+      const sibCat = getWingsComboCategory(sibId);
+      const sibRefillUnit = sibCat.unitPrices.find(
+        (u) => !u.isUnderLash && typeof u.volume === 'number' && u.refillPrice === refillPriceTarget
+      );
+      if (sibRefillUnit && typeof sibRefillUnit.volume === 'number') {
+        return {
+          categoryId: sibId,
+          category: sibCat,
+          volume: sibRefillUnit.volume,
+          volumeMeta: getVolumeFiberMeta(sibId, sibRefillUnit.volume),
+        };
+      }
+    }
+  }
   if (skuMatch) {
     const parsedSku = Number(skuMatch[1]);
     if (availableVolumes.includes(parsedSku)) {
@@ -341,12 +400,10 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
     }
   }
 
-  // 3. Khớp theo servicePrice (newPrice hoặc refillPrice)
+  // 3. Khớp theo servicePrice (ưu tiên refillPrice khi là ca Dặm, ưu tiên newPrice khi là ca Mới)
   const price = Number(input?.servicePrice) || 0;
   if (price > 0) {
-    const exactUnit = category.unitPrices.find(
-      (u) => !u.isUnderLash && (u.newPrice === price || u.refillPrice === price)
-    );
+    const exactUnit = findUnitByExactPrice(category, price, isRetainPriceContext);
     if (exactUnit && typeof exactUnit.volume === 'number') {
       return {
         categoryId,
@@ -357,9 +414,7 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
     }
     for (const sibId of siblingCategoryIds) {
       const sibCat = getWingsComboCategory(sibId);
-      const sibExact = sibCat.unitPrices.find(
-        (u) => !u.isUnderLash && (u.newPrice === price || u.refillPrice === price)
-      );
+      const sibExact = findUnitByExactPrice(sibCat, price, isRetainPriceContext);
       if (sibExact && typeof sibExact.volume === 'number') {
         return {
           categoryId: sibId,
@@ -369,12 +424,13 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
         };
       }
     }
-    // Tìm volume có newPrice gần nhất
+    // Tìm volume có giá gần nhất
     let closestVol = availableVolumes[0] || 770;
     let minDiff = Infinity;
     for (const u of category.unitPrices) {
       if (!u.isUnderLash && typeof u.volume === 'number') {
-        const diff = Math.abs(u.newPrice - price);
+        const refPrice = isRetainPriceContext ? u.refillPrice : u.newPrice;
+        const diff = Math.abs(refPrice - price);
         if (diff < minDiff) {
           minDiff = diff;
           closestVol = u.volume;

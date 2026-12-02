@@ -332,3 +332,34 @@ test('enrichCustomerComboMapsFromRows classifies Flawless Under Mink 390 (new-fl
   assert.equal(ctx.underMinkComboMap.get(12885)?.hasUnderCombo, true);
   assert.equal(ctx.underMinkComboMap.get(12885)?.remainingSessions, 3);
 });
+
+test('MOS-BUG-282: Dặm Classic 1D 390K (110 sợi) maps to 110 sợi (660 SKU), never 60 sợi (390 SKU)', () => {
+  const ctx = createEmptyCustomerEnrichmentContext();
+  const [mapped] = mapLiveOrdersToBookings({
+    orders: [
+      createBaseOrder({
+        id: 340501,
+        user_id: 42648,
+        service_name: 'Classic 660 Refill',
+        service_key: 'new-classic-660-refill',
+        service_type: 'Retain',
+        is_temporary: 0,
+        total_price: 390000,
+        os_service_price: 390000,
+        catalog_single_price: 390000,
+      }),
+    ],
+    customerContext: ctx,
+    overrides: {},
+    customerAvatarMap: {},
+    storeId: 16,
+    targetDate: '2026-12-02',
+    todayVn: '2026-12-02',
+    activeStaffId: 13783,
+    canViewFullPhone: true,
+  });
+
+  assert.equal(mapped.attributes?.material, 'Classic 1D');
+  assert.equal(mapped.attributes?.volume, '1D');
+  assert.equal(mapped.attributes?.count, '110 sợi');
+});

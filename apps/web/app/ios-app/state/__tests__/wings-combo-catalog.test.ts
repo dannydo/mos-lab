@@ -140,4 +140,34 @@ describe('Wings Combo Catalog Refactoring - Classic 1D, Volume 2D/3D, Mink 𝓜'
     expect(retainKept.typeConversionSurcharge).toBe(0);
     expect(retainKept.totalCustomerPayToday).toBe(0);
   });
+
+  it('matches Dặm Classic 1D 390K (110 sợi) and Dặm Classic 1D 390K to Classic_1D 660 (110 sợi), never 390 (60 sợi)', () => {
+    const withCountInName = matchComboCategoryAndVolumeFromBooking({
+      serviceName: 'Dặm Classic 1D 390K (110 sợi)',
+      servicePrice: 390000,
+      serviceType: 'Retain',
+    });
+    expect(withCountInName.categoryId).toBe('Classic_1D');
+    expect(withCountInName.volume).toBe(660);
+    expect(withCountInName.volumeMeta.countPerEye).toBe(110);
+
+    const withoutCountInName = matchComboCategoryAndVolumeFromBooking({
+      serviceName: 'Dặm Classic 1D 390K',
+      servicePrice: 390000,
+      serviceType: 'Retain',
+    });
+    expect(withoutCountInName.categoryId).toBe('Classic_1D');
+    expect(withoutCountInName.volume).toBe(660);
+
+    // Existing Classic 390 combo retains its 390 (60 sợi) identity
+    const existingClassic390Combo = matchComboCategoryAndVolumeFromBooking({
+      serviceName: '❖ Classic 390 4+1',
+      comboName: '❖ Classic 390 4+1',
+      serviceKey: 'new-classic-390',
+      serviceType: 'Retain',
+    });
+    expect(existingClassic390Combo.categoryId).toBe('Classic_1D');
+    expect(existingClassic390Combo.volume).toBe(390);
+    expect(existingClassic390Combo.volumeMeta.countPerEye).toBe(60);
+  });
 });

@@ -151,6 +151,7 @@ export function buildDefaultLiveOrderAttributes(params: {
   };
   effectiveServiceName: string;
   serviceKey?: string | null;
+  serviceType?: string | null;
   servicePrice: number;
   note?: string;
   normalizeLashMaterialLabel: (value?: string) => string | undefined;
@@ -163,6 +164,7 @@ export function buildDefaultLiveOrderAttributes(params: {
     actualSpecs,
     effectiveServiceName,
     serviceKey,
+    serviceType,
     servicePrice,
     note,
     normalizeLashMaterialLabel: normalizeMaterial,
@@ -174,6 +176,7 @@ export function buildDefaultLiveOrderAttributes(params: {
     count: actualSpecs?.count || (isRawOrderPlaceholder ? lastSpecs?.count : undefined),
     serviceName: effectiveServiceName,
     serviceKey: !isRawOrderPlaceholder ? serviceKey || undefined : lastSpecs?.serviceKey,
+    serviceType: serviceType || undefined,
     servicePrice: !isRawOrderPlaceholder ? servicePrice : undefined,
   });
   const catId = matchedSpec.categoryId;

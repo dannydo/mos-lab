@@ -1,5 +1,8 @@
 import mysql from 'mysql2/promise';
 import { IosCartProductItem, SafeAny } from '@mos-lab/shared';
+import { inferComboTotalSessions, inferLegacyUpperServiceKeyCandidates } from './ios-legacy-catalog-keys.helper.js';
+
+export { inferComboTotalSessions, inferLegacyUpperServiceKeyCandidates };
 
 export interface LegacyCatalogServiceMatch {
   serviceId: number;
@@ -67,128 +70,6 @@ export interface ResolveLegacyCatalogParams {
   cartProducts?: IosCartProductItem[];
 }
 
-export function inferComboTotalSessions(comboSelection: SafeAny): number {
-  const direct = Number(comboSelection?.sessions || 0);
-  if (Number.isFinite(direct) && direct > 0) {
-    return Math.round(direct);
-  }
-  const label = `${comboSelection?.id || ''} ${comboSelection?.name || ''}`;
-  const match = label.match(/(\d+)\s*(?:\+|tặng|tang)\s*(\d+)/i);
-  if (match) {
-    return Number(match[1]) + Number(match[2]);
-  }
-  const vipMatch = label.match(/vip\s*(\d+)/i);
-  if (vipMatch) {
-    return Number(vipMatch[1]);
-  }
-  return 0;
-}
-
-/**
- * Suy luận danh sách service_key chuẩn của Legacy DB từ tên hiển thị tư vấn trên /ios-app.
- * Xử lý trường hợp đơn đặt lịch Zalo/Online khởi tạo với service_id = 1 ('Any Service')
- * và sau khi tư vấn trên /ios-app đổi thành 'New HyperLight 770K (70 fan) + Mi Dưới (Mới 390K)'.
- */
-export function inferLegacyUpperServiceKeyCandidates(params: {
-  serviceName?: string;
-  servicePrice?: number;
-  serviceType?: string;
-  attributes?: SafeAny;
-  hasUnderMink?: boolean;
-  underMinkServiceType?: 'Normal' | 'Retain';
-  selectedCombo?: SafeAny;
-}): {
-  upperDisplayName: string;
-  prefix: 'new' | 'retain';
-  isRetain: boolean;
-  lineSlug: string | null;
-  ivyLevel: '3L' | '4L' | '5L' | null;
-  candidateKeys: string[];
-} {
-  const rawName = String(params.serviceName || '').trim();
-  const upperDisplayName = rawName
-    .split(/\+\s*(?:mi\s*dưới|(?:new\s+|retain\s+|dặm\s+)?(?:flawless\s+)?under\b)/i)[0]
-    .trim();
-  const comboHint = `${params.selectedCombo?.id || ''} ${params.selectedCombo?.name || ''}`;
-  const materialHint = `${params.attributes?.material || ''} ${upperDisplayName} ${comboHint}`.toLowerCase();
-
-  const isRetain =
-    String(params.serviceType || '').toLowerCase() === 'retain' ||
-    /\b(dặm|dam|refill|retain)\b/i.test(upperDisplayName) ||
-    /giá\s*dặm/i.test(upperDisplayName);
-  const prefix: 'new' | 'retain' = isRetain ? 'retain' : 'new';
-
-  let lineSlug: string | null = null;
-  if (materialHint.includes('hyper')) lineSlug = 'hyperlight';
-  else if (materialHint.includes('ultra')) lineSlug = 'ultralight';
-  else if (materialHint.includes('ivy')) lineSlug = 'ivylight';
-  else if (materialHint.includes('flawless') || materialHint.includes('mink')) lineSlug = 'flawless-mink';
-  else if (materialHint.includes('volume') || materialHint.includes('2d')) lineSlug = 'volume';
-  else if (materialHint.includes('classic') || materialHint.includes('1d')) lineSlug = 'classic';
-
-  const volHint = `${params.attributes?.volume || ''} ${upperDisplayName} ${comboHint}`;
-  let ivyLevel: '3L' | '4L' | '5L' | null = null;
-  if (/5\s*[lℓ𝓵𝓛]/iu.test(volHint)) ivyLevel = '5L';
-  else if (/3\s*[lℓ𝓵𝓛]/iu.test(volHint)) ivyLevel = '3L';
-  else if (/4\s*[lℓ𝓵𝓛]/iu.test(volHint)) ivyLevel = '4L';
-
-  const tiers = new Set<number>();
-  const comboColonTier = String(params.selectedCombo?.id || '').match(/:(\d{3,4})$/);
-  if (comboColonTier) {
-    tiers.add(Number(comboColonTier[1]));
-  }
-
-  for (const source of [upperDisplayName, comboHint]) {
-    const kMatch = source.match(/\b(\d{3,4})\s*k\b/i);
-    if (kMatch) tiers.add(Number(kMatch[1]));
-    const bareTierMatch = source.match(
-      /\b(250|280|340|390|440|470|490|530|550|590|660|680|740|770|860|880|960|990|1090|1100|1110|1220|1330|1440|1550|1660|1770|1880|1990|2110)\b/
-    );
-    if (bareTierMatch) tiers.add(Number(bareTierMatch[1]));
-  }
-
-  const rawPrice = Math.round(Number(params.servicePrice || 0));
-  if (rawPrice >= 100_000) {
-    if (params.hasUnderMink) {
-      const underAddon = params.underMinkServiceType === 'Retain' ? 250_000 : 390_000;
-      if (rawPrice > underAddon) {
-        tiers.add(Math.round((rawPrice - underAddon) / 1000));
-      }
-    }
-    tiers.add(Math.round(rawPrice / 1000));
-  }
-
-  const candidateKeys: string[] = [];
-  const pushUnique = (key: string) => {
-    if (!candidateKeys.includes(key)) candidateKeys.push(key);
-  };
-
-  if (lineSlug) {
-    const suffix = isRetain ? '-refill' : '';
-    for (const tier of tiers) {
-      if (tier <= 0) continue;
-      if (lineSlug === 'flawless-mink') {
-        pushUnique(`new-flawless.mink-${tier}${suffix}`);
-        pushUnique(`mink-${tier}${suffix}`);
-      } else if (lineSlug === 'ivylight') {
-        // Trong management.service, Ivylight (id=201..212) luôn là Normal (không có hậu tố -refill)
-        const levels: Array<'3L' | '4L' | '5L'> = ivyLevel ? [ivyLevel] : ['4L', '3L', '5L'];
-        for (const lvl of levels) {
-          pushUnique(`ivylight-${lvl}-${tier}`);
-        }
-      } else {
-        pushUnique(`new-${lineSlug}-${tier}${suffix}`);
-        pushUnique(`${lineSlug}-${tier}${suffix}`);
-        if (isRetain) {
-          pushUnique(`retain-${lineSlug}-${tier}`);
-        }
-      }
-    }
-  }
-
-  return { upperDisplayName, prefix, isRetain, lineSlug, ivyLevel, candidateKeys };
-}
-
 async function resolveUpperServiceId(
   pool: mysql.Pool,
   existingServiceId: number,
@@ -237,17 +118,44 @@ async function resolveUpperServiceId(
   if (candidateKeys.length > 0) {
     const placeholders = candidateKeys.map(() => '?').join(',');
     const [keyRows] = await pool.query<mysql.RowDataPacket[]>(
-      `SELECT id, service_key
-       FROM service
-       WHERE is_disabled = 0 AND is_temporary = 0 AND service_key IN (${placeholders})`,
+      `SELECT s.id, s.service_key, sp.service_price AS single_price
+       FROM service s
+       LEFT JOIN service_price sp ON sp.service_id = s.id AND sp.is_disabled = 0 AND sp.service_price_package_key = 'single'
+       WHERE s.is_disabled = 0 AND s.is_temporary = 0 AND s.service_key IN (${placeholders})`,
       candidateKeys
     );
     if (keyRows.length > 0) {
-      for (const key of candidateKeys) {
-        const hit = keyRows.find((r) => String(r.service_key).toLowerCase() === key.toLowerCase());
-        if (hit) return Number(hit.id);
+      const rawPrice = Math.round(Number(params.servicePrice || 0));
+      const underAddon = params.hasUnderMink ? (params.underMinkServiceType === 'Retain' ? 250_000 : 390_000) : 0;
+      const approxUpperPrice = rawPrice > underAddon ? rawPrice - underAddon : rawPrice;
+      const shouldVerifyPrice =
+        approxUpperPrice >= 100_000 && !params.selectedCombo && lineSlug !== 'ivylight';
+
+      if (shouldVerifyPrice) {
+        for (const key of candidateKeys) {
+          const hit = keyRows.find(
+            (r) =>
+              String(r.service_key).toLowerCase() === key.toLowerCase() &&
+              r.single_price != null &&
+              Math.abs(Number(r.single_price) - approxUpperPrice) <= 20_000
+          );
+          if (hit) return Number(hit.id);
+        }
+        const hasAnyNullPrice = keyRows.some((r) => r.single_price == null);
+        if (hasAnyNullPrice) {
+          for (const key of candidateKeys) {
+            const hit = keyRows.find((r) => String(r.service_key).toLowerCase() === key.toLowerCase());
+            if (hit) return Number(hit.id);
+          }
+          return Number(keyRows[0].id);
+        }
+      } else {
+        for (const key of candidateKeys) {
+          const hit = keyRows.find((r) => String(r.service_key).toLowerCase() === key.toLowerCase());
+          if (hit) return Number(hit.id);
+        }
+        return Number(keyRows[0].id);
       }
-      return Number(keyRows[0].id);
     }
   }
 

@@ -87,6 +87,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
       matchComboCategoryAndVolumeFromBooking({
         serviceName: booking?.serviceName,
         servicePrice: booking?.servicePrice,
+        serviceType: serviceType || booking?.serviceType,
         material: selectedMaterial || booking?.attributes?.material,
         volume: selectedVolume || booking?.attributes?.volume,
         count: selectedCount || booking?.attributes?.count,
@@ -96,6 +97,8 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     [
       booking?.serviceName,
       booking?.servicePrice,
+      booking?.serviceType,
+      serviceType,
       selectedMaterial,
       selectedVolume,
       selectedCount,

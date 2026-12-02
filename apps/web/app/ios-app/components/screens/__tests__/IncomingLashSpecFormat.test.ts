@@ -1,7 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import type { BookingItem } from '../../../state/mockData';
 import { formatLashSpecLine, getLashDetailSpecs } from '../incoming/incomingBookingHelpers';
-import { parseDaysSinceLastVisit, resolveCustomerTypeMeta } from '../LashMaterialConstraintMatrix';
+import {
+  parseDaysSinceLastVisit,
+  resolveCustomerTypeMeta,
+  resolveDisplayServiceName,
+  resolveServiceSpecsFromComboOrHistory,
+} from '../LashMaterialConstraintMatrix';
 
 type MakeBookingInput = Omit<Partial<BookingItem>, 'attributes'> & {
   attributes?: Partial<NonNullable<BookingItem['attributes']>>;
@@ -177,5 +182,30 @@ describe('formatLashSpecLine & getLashDetailSpecs — Canonical Wings Nối Mớ
     const defaultDays = parseDaysSinceLastVisit(`${dd}/${mm}/${yyyy}`);
     expect(defaultDays).toBeGreaterThanOrEqual(9);
     expect(defaultDays).toBeLessThanOrEqual(11);
+  });
+
+  it('preserves (110 sợi) in Nhiệm Vụ Ca Làm display name and resolves Dặm Classic 1D 390K to 110 sợi (Classic 1D 660 110)', () => {
+    const booking110Retain = makeBooking({
+      serviceName: 'Dặm Classic 1D 390K (110 sợi)',
+      serviceType: 'Retain',
+      servicePrice: 390000,
+      comboLiveStatus: {
+        isComboLive: true,
+        remainingSessions: 12,
+        comboName: '❖ Classic 660 7+6',
+        packageKey: '7+6-classic-new-660',
+        upsellOpportunity: false,
+      },
+      attributes: {
+        material: 'Classic 1D',
+        volume: '1D',
+        count: '110 sợi',
+      },
+    });
+
+    expect(resolveDisplayServiceName(booking110Retain)).toBe('Dặm Classic 1D 390K (110 sợi)');
+    expect(formatLashSpecLine(booking110Retain)).toBe('Classic 1D 660 110');
+    expect(resolveServiceSpecsFromComboOrHistory('Dặm Classic 1D 390K')?.count).toBe('110 sợi');
+    expect(resolveServiceSpecsFromComboOrHistory('Classic 390 Refill')?.count).toBe('60 sợi');
   });
 });
