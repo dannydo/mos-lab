@@ -152,7 +152,7 @@ export function getCareerIslands(safeConfig: CareerProgressionConfig): CareerIsl
       skills: [
         {
           name: 'Google Maps 5★ & Kiểm Soát FAL',
-          desc: 'Đạt 2%/3%/4% review 5★ (2/3/4 rv/CV) với 0 Sâu và giữ FAL ≤ 1.5% / 1.0% / 0.5% trước 48h',
+          desc: 'Đạt 2%/3%/4% review 5★ (2/3/4 rv/CV) với 0 Mây Đen và giữ FAL ≤ 1.5% / 1.0% / 0.5% trước 48h',
         },
         {
           name: 'Đội Ngũ Tự Lái (Trần 60%) & Weekly Quest Shop',

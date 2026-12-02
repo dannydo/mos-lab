@@ -1,15 +1,22 @@
 'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { Award, BookOpen, Trophy } from 'lucide-react';
-import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
+import { Award, BookOpen, MapPin, Trophy } from 'lucide-react';
+import {
+  isAdminOrSuperAdminRole,
+  type FmBranchCode,
+  type FmMapsFmScoreboard,
+  type FmMapsRosterGroup,
+} from '@mos-lab/shared';
 import { AppleSimulatorShell, type StudioTabItem } from './AppleSimulatorShell';
 import { FmGuideProvider } from './FmInfoGuideModal';
 import { FmCockpitView, type FmPresetKey } from './FmCockpitView';
 import { FmQuestsAndDinnerHub } from './FmQuestsAndDinnerHub';
+import { FmGoogleMapsHub } from '../fm-maps/FmGoogleMapsHub';
 import { RulesBlueprintView } from './RulesBlueprintView';
 import {
   BRANCH_SPECS,
+  DEFAULT_PILLAR_METRICS,
   DEFAULT_SIMULATOR_INPUT,
   SimulatorInput,
   createMetricsForUniformStar,
@@ -17,9 +24,15 @@ import {
   simulateFm,
 } from './fm-simulator.engine';
 
-type FmTab = 'cockpit' | 'quests' | 'rules';
+type FmTab = 'maps' | 'cockpit' | 'quests' | 'rules';
 
 const FM_TABS: readonly StudioTabItem<FmTab>[] = [
+  {
+    id: 'maps',
+    label: 'Google Maps Live',
+    shortLabel: 'Maps Live',
+    icon: <MapPin className="h-4 w-4" />,
+  },
   {
     id: 'cockpit',
     label: 'Mô Phỏng FM',
@@ -143,7 +156,39 @@ export function FmSimulatorStudio({
         onTabChange={setActiveTab}
         onReset={() => setInput(DEFAULT_SIMULATOR_INPUT)}
         renderPanel={(compact) =>
-          activeTab === 'cockpit' ? (
+          activeTab === 'maps' ? (
+            <FmGoogleMapsHub
+              branch={input.branch}
+              compact={compact}
+              onBranchChange={(nextBranch: FmBranchCode) => handleChange({ branch: nextBranch })}
+              onApplyFmToSimulator={(scoreboard: FmMapsFmScoreboard, group?: FmMapsRosterGroup) => {
+                setInput((prev) => {
+                  const nextCvs = Math.max(1, scoreboard.totalCvs || group?.totalCvs || prev.cvs);
+                  const nextRookies = Math.max(0, Math.min(nextCvs - 1, scoreboard.rookieCvs));
+                  return {
+                    ...prev,
+                    branch: group?.branchCode || prev.branch,
+                    cvs: nextCvs,
+                    rookieCvs: nextRookies,
+                    worms: scoreboard.darkCloudCount,
+                    butterflies: scoreboard.rainbowCount,
+                    late24To48Count: scoreboard.late24To48Count,
+                    lateOver48Count: scoreboard.lateOver48Count,
+                    shieldsLost: scoreboard.shieldsLostFromMaps,
+                    stars: {
+                      ...prev.stars,
+                      maps: scoreboard.rawStarFromReviews,
+                    },
+                    pillarMetrics: {
+                      ...(prev.pillarMetrics ?? DEFAULT_PILLAR_METRICS),
+                      mapsReviews5Star: scoreboard.verified5StarCount,
+                    },
+                  };
+                });
+                setActiveTab('cockpit');
+              }}
+            />
+          ) : activeTab === 'cockpit' ? (
             <FmCockpitView
               input={input}
               fm={fmResult}

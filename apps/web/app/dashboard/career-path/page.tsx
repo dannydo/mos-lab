@@ -104,7 +104,7 @@ export default function CareerPathPage() {
                 }`}
               >
                 <Award className="h-4 w-4 text-amber-500" />
-                <span>Mô Phỏng Lương FM 7★</span>
+                <span>Chương Trình FM · 8 Trụ</span>
               </button>
             ) : null}
 

@@ -308,7 +308,7 @@ export interface FmFloorFarmConfig {
   dtBranchSharedWeight: number;
   dtGroupOwnedWeight: number;
 
-  // Pillar 1: Google Maps (5★ only; 4★ = 0đ; 1–3★ = Sâu)
+  // Pillar 1: Google Maps (5★ only; 4★ = 0đ; 1–3★ = Mây Đen; sửa 5★ = Cầu Vồng)
   gmaps1StarReviewsPerCv: number;
   gmaps2StarReviewsPerCv: number;
   gmaps3StarReviewsPerCv: number;

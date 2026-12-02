@@ -258,7 +258,7 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
         tone="purple"
         badgeTone="purple"
         icon={<MapPin className="w-3.5 h-3.5" />}
-        title="3. Google Maps (Chỉ 5★) & Chế Tài Sâu"
+        title="3. Google Maps (Chỉ 5★) &amp; Chế Tài Mây Đen"
         badge={`Max ${formatVnd(star3Total)}`}
       >
         <div className="p-2.5 rounded-xl bg-white/80 dark:bg-slate-900/70 border border-purple-200/70 dark:border-purple-800/60 flex items-center justify-between text-[11px] tabular-nums">
@@ -324,8 +324,8 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
 
         <div className="grid grid-cols-2 gap-3">
           <CareerConfigSliderField
-            label="Trần sâu Maps tối đa/tháng:"
-            valueDisplay={`≤ ${fmFloorFarm.gmapsMaxNegativeWormsPerMonth} sâu`}
+            label="Trần Mây Đen tối đa/tháng:"
+            valueDisplay={`≤ ${fmFloorFarm.gmapsMaxNegativeWormsPerMonth} Mây Đen`}
             valueClassName="font-mono text-rose-500 font-black tabular-nums"
             min={0}
             max={3}
@@ -334,8 +334,8 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
             onChange={(val) => updateFm({ gmapsMaxNegativeWormsPerMonth: val })}
           />
           <CareerConfigSliderField
-            label="Mốc sâu khóa 0★ Maps:"
-            valueDisplay={`≥ ${fmFloorFarm.gmapsZeroBonusWormsThreshold} sâu`}
+            label="Mốc Mây Đen khóa 0★ Maps:"
+            valueDisplay={`≥ ${fmFloorFarm.gmapsZeroBonusWormsThreshold} Mây Đen`}
             valueClassName="font-mono text-rose-500 font-black tabular-nums"
             min={2}
             max={5}
@@ -347,7 +347,7 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
 
         <div className="grid grid-cols-3 gap-2">
           <CareerConfigVndInputField
-            label="Maps trễ 24–48h:"
+            label="Mây Đen trễ 24–48h:"
             value={fmFloorFarm.mapsWormLate24hPenalty}
             step={50_000}
             min={0}
@@ -373,8 +373,8 @@ export function CareerStage3FmConfigTab({ config, fmFloorFarm, onConfigChange }:
         </div>
 
         <CareerConfigSwitchCard
-          title="Cơ chế Sâu Hóa Bướm (Maps 5★ Redemption):"
-          description="Khách đánh giá 1–3★ sau khi được chăm sóc chân thành tự sửa lên 5★ sẽ được xóa khỏi bộ đếm sâu."
+          title="Cơ chế Cầu Vồng (Maps 1–3★ → 5★):"
+          description="Khách đánh giá 1–3★ sau khi được chăm sóc chân thành tự sửa lên 5★ sẽ được xóa khỏi bộ đếm Mây Đen."
           checked={fmFloorFarm.gmapsAllowButterflyRedemption}
           onChange={(checked) => updateFm({ gmapsAllowButterflyRedemption: checked })}
         />

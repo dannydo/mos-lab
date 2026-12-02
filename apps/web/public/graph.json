@@ -3112,6 +3112,96 @@
       }
     },
     {
+      "id": "prisma:crm:CrmFmMapsStoreConfig",
+      "type": "PrismaModel",
+      "label": "crm.CrmFmMapsStoreConfig",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFmMapsStoreConfig",
+        "tableName": "crm_fm_maps_store_configs",
+        "fieldCount": 13,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFmGroup",
+      "type": "PrismaModel",
+      "label": "crm.CrmFmGroup",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFmGroup",
+        "tableName": "crm_fm_groups",
+        "fieldCount": 11,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFmGroupMember",
+      "type": "PrismaModel",
+      "label": "crm.CrmFmGroupMember",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFmGroupMember",
+        "tableName": "crm_fm_group_members",
+        "fieldCount": 9,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["groupId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "PrismaModel",
+      "label": "crm.CrmFmGoogleMapsReview",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFmGoogleMapsReview",
+        "tableName": "crm_fm_google_maps_reviews",
+        "fieldCount": 45,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFmMapsPeriodLock",
+      "type": "PrismaModel",
+      "label": "crm.CrmFmMapsPeriodLock",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFmMapsPeriodLock",
+        "tableName": "crm_fm_maps_period_locks",
+        "fieldCount": 9,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -27351,6 +27441,378 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:FmMapsReviewKind",
+      "type": "SharedType",
+      "label": "FmMapsReviewKind",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsReviewKind",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsReviewStatus",
+      "type": "SharedType",
+      "label": "FmMapsReviewStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsReviewStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsReviewSource",
+      "type": "SharedType",
+      "label": "FmMapsReviewSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsReviewSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsRootCause",
+      "type": "SharedType",
+      "label": "FmMapsRootCause",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsRootCause",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsResolutionStatus",
+      "type": "SharedType",
+      "label": "FmMapsResolutionStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsResolutionStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsSlaTier",
+      "type": "SharedType",
+      "label": "FmMapsSlaTier",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsSlaTier",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsAttributionReason",
+      "type": "SharedType",
+      "label": "FmMapsAttributionReason",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsAttributionReason",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsStoreConfig",
+      "type": "SharedType",
+      "label": "FmMapsStoreConfig",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsStoreConfig",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsRosterMember",
+      "type": "SharedType",
+      "label": "FmMapsRosterMember",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsRosterMember",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsRosterGroup",
+      "type": "SharedType",
+      "label": "FmMapsRosterGroup",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsRosterGroup",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsAuditEntry",
+      "type": "SharedType",
+      "label": "FmMapsAuditEntry",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsAuditEntry",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsReviewRecord",
+      "type": "SharedType",
+      "label": "FmMapsReviewRecord",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsReviewRecord",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsPeriodLock",
+      "type": "SharedType",
+      "label": "FmMapsPeriodLock",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsPeriodLock",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsFmScoreboard",
+      "type": "SharedType",
+      "label": "FmMapsFmScoreboard",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsFmScoreboard",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsStaffCandidate",
+      "type": "SharedType",
+      "label": "FmMapsStaffCandidate",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsStaffCandidate",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsClaimableOrderItem",
+      "type": "SharedType",
+      "label": "FmMapsClaimableOrderItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsClaimableOrderItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsOverviewResponse",
+      "type": "SharedType",
+      "label": "FmMapsOverviewResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsOverviewResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsIosOrderContext",
+      "type": "SharedType",
+      "label": "FmMapsIosOrderContext",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsIosOrderContext",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveFmMapsStoreConfigRequest",
+      "type": "SharedType",
+      "label": "SaveFmMapsStoreConfigRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveFmMapsStoreConfigRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveFmMapsRosterRequest",
+      "type": "SharedType",
+      "label": "SaveFmMapsRosterRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveFmMapsRosterRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ClaimFmMapsReviewRequest",
+      "type": "SharedType",
+      "label": "ClaimFmMapsReviewRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ClaimFmMapsReviewRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LogDarkCloudReviewRequest",
+      "type": "SharedType",
+      "label": "LogDarkCloudReviewRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LogDarkCloudReviewRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MatchOrganicReviewRequest",
+      "type": "SharedType",
+      "label": "MatchOrganicReviewRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MatchOrganicReviewRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SubmitDarkCloudResolutionRequest",
+      "type": "SharedType",
+      "label": "SubmitDarkCloudResolutionRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SubmitDarkCloudResolutionRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:VerifyFmMapsReviewRequest",
+      "type": "SharedType",
+      "label": "VerifyFmMapsReviewRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "VerifyFmMapsReviewRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:RedeemRainbowRequest",
+      "type": "SharedType",
+      "label": "RedeemRainbowRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "RedeemRainbowRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarkSpamExemptRequest",
+      "type": "SharedType",
+      "label": "MarkSpamExemptRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarkSpamExemptRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ToggleFmMapsPeriodLockRequest",
+      "type": "SharedType",
+      "label": "ToggleFmMapsPeriodLockRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ToggleFmMapsPeriodLockRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SyncFmMapsExternalReviewsRequest",
+      "type": "SharedType",
+      "label": "SyncFmMapsExternalReviewsRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SyncFmMapsExternalReviewsRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsAttributionInput",
+      "type": "SharedType",
+      "label": "FmMapsAttributionInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsAttributionInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsAttributionOutput",
+      "type": "SharedType",
+      "label": "FmMapsAttributionOutput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsAttributionOutput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:FmBranchCode",
       "type": "SharedType",
       "label": "FmBranchCode",
@@ -39567,6 +40029,66 @@
       }
     },
     {
+      "id": "uicomp:FmGoogleMapsHub",
+      "type": "UIComponent",
+      "label": "<FmGoogleMapsHub />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmGoogleMapsHub.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmGoogleMapsHub",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:FmMapsActionModals",
+      "type": "UIComponent",
+      "label": "<FmMapsActionModals />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmMapsActionModals.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmMapsActionModals",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:FmMapsReviewQueues",
+      "type": "UIComponent",
+      "label": "<FmMapsReviewQueues />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmMapsReviewQueues.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmMapsReviewQueues",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:FmMapsRosterAndConfigModal",
+      "type": "UIComponent",
+      "label": "<FmMapsRosterAndConfigModal />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmMapsRosterAndConfigModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmMapsRosterAndConfigModal",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:FmMapsScoreboardCards",
+      "type": "UIComponent",
+      "label": "<FmMapsScoreboardCards />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmMapsScoreboardCards.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmMapsScoreboardCards",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:AdminOnlyPnlGuard",
       "type": "UIComponent",
       "label": "<AdminOnlyPnlGuard />",
@@ -47151,8 +47673,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15053642,
-        "lineCount": 332143,
+        "sizeBytes": 15365359,
+        "lineCount": 340106,
         "ext": ".ts"
       }
     },
@@ -49959,8 +50481,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9593,
-        "lineCount": 253,
+        "sizeBytes": 10478,
+        "lineCount": 276,
         "ext": ".ts"
       }
     },
@@ -53133,6 +53655,110 @@
       "metadata": {
         "sizeBytes": 27106,
         "lineCount": 561,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "type": "File",
+      "label": "fm-maps.guards.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3795,
+        "lineCount": 120,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts",
+      "type": "File",
+      "label": "fm-maps.reviews.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 20144,
+        "lineCount": 502,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.routes.ts",
+      "type": "File",
+      "label": "fm-maps.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9496,
+        "lineCount": 270,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.scoreboards.ts",
+      "type": "File",
+      "label": "fm-maps.scoreboards.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.scoreboards.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8759,
+        "lineCount": 218,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.service.test.ts",
+      "type": "File",
+      "label": "fm-maps.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12908,
+        "lineCount": 344,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "type": "File",
+      "label": "fm-maps.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 14868,
+        "lineCount": 403,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "type": "File",
+      "label": "fm-maps.store.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 14122,
+        "lineCount": 414,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
+      "type": "File",
+      "label": "fm-maps.sync-adapter.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8962,
+        "lineCount": 254,
         "ext": ".ts"
       }
     },
@@ -60359,8 +60985,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17238,
-        "lineCount": 438,
+        "sizeBytes": 17367,
+        "lineCount": 440,
         "ext": ".ts"
       }
     },
@@ -64857,7 +65483,7 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path.constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24017,
+        "sizeBytes": 24022,
         "lineCount": 447,
         "ext": ".ts"
       }
@@ -65013,7 +65639,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/career-config-drawer/CareerStage3FmConfigTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23965,
+        "sizeBytes": 23996,
         "lineCount": 592,
         "ext": ".tsx"
       }
@@ -65377,7 +66003,7 @@
       "filePath": "apps/web/app/dashboard/career-path/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12405,
+        "sizeBytes": 12407,
         "lineCount": 270,
         "ext": ".tsx"
       }
@@ -76752,8 +77378,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen10CustomerSurvey.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22167,
-        "lineCount": 474,
+        "sizeBytes": 22316,
+        "lineCount": 477,
         "ext": ".tsx"
       }
     },
@@ -76989,6 +77615,19 @@
         "sizeBytes": 7088,
         "lineCount": 182,
         "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/__tests__/IosGoogleMapsReviewCard.test.tsx",
+      "type": "File",
+      "label": "IosGoogleMapsReviewCard.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/__tests__/IosGoogleMapsReviewCard.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3045,
+        "lineCount": 100,
+        "ext": ".tsx"
       }
     },
     {
@@ -78353,6 +78992,19 @@
       "metadata": {
         "sizeBytes": 3837,
         "lineCount": 103,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/survey/IosGoogleMapsReviewCard.tsx",
+      "type": "File",
+      "label": "IosGoogleMapsReviewCard.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/survey/IosGoogleMapsReviewCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8814,
+        "lineCount": 222,
         "ext": ".tsx"
       }
     },
@@ -80385,6 +81037,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/fm-maps.api.ts",
+      "type": "File",
+      "label": "fm-maps.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/fm-maps.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4860,
+        "lineCount": 136,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/fm-quests.api.ts",
       "type": "File",
       "label": "fm-quests.api.ts",
@@ -80418,8 +81083,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2380,
-        "lineCount": 82,
+        "sizeBytes": 2470,
+        "lineCount": 85,
         "ext": ".ts"
       }
     },
@@ -81068,8 +81733,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/fm-and-management.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6761,
-        "lineCount": 61,
+        "sizeBytes": 6818,
+        "lineCount": 62,
         "ext": ".ts"
       }
     },
@@ -81094,7 +81759,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/hydrate-career-commandments.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5801,
+        "sizeBytes": 5803,
         "lineCount": 128,
         "ext": ".ts"
       }
@@ -81107,7 +81772,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/hydrate-career-commandments.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 23148,
+        "sizeBytes": 23208,
         "lineCount": 233,
         "ext": ".ts"
       }
@@ -81562,8 +82227,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4067,
-        "lineCount": 110,
+        "sizeBytes": 4103,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -82069,7 +82734,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-defaults.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16141,
+        "sizeBytes": 16173,
         "lineCount": 353,
         "ext": ".ts"
       }
@@ -82082,7 +82747,7 @@
       "filePath": "packages/shared/src/types/career-progression/career-requirements.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18848,
+        "sizeBytes": 18880,
         "lineCount": 388,
         "ext": ".ts"
       }
@@ -82452,6 +83117,32 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/fm-maps.test.ts",
+      "type": "File",
+      "label": "fm-maps.test.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/fm-maps.test.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 5611,
+        "lineCount": 157,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/fm-maps.ts",
+      "type": "File",
+      "label": "fm-maps.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 18730,
+        "lineCount": 621,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/fm-quests.ts",
       "type": "File",
       "label": "fm-quests.ts",
@@ -82732,7 +83423,7 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16024,
+        "sizeBytes": 16056,
         "lineCount": 446,
         "ext": ".ts"
       }
@@ -84673,6 +85364,41 @@
     {
       "id": "edge:prisma:crm:CrmStaffCashSweepRequest:ws:apps/api",
       "source": "prisma:crm:CrmStaffCashSweepRequest",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFmMapsStoreConfig:ws:apps/api",
+      "source": "prisma:crm:CrmFmMapsStoreConfig",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFmGroup:ws:apps/api",
+      "source": "prisma:crm:CrmFmGroup",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFmGroupMember:ws:apps/api",
+      "source": "prisma:crm:CrmFmGroupMember",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFmGoogleMapsReview:ws:apps/api",
+      "source": "prisma:crm:CrmFmGoogleMapsReview",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFmMapsPeriodLock:ws:apps/api",
+      "source": "prisma:crm:CrmFmMapsPeriodLock",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -97754,6 +98480,223 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:FmMapsReviewKind:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsReviewKind",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsReviewStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsReviewStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsReviewSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsReviewSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsRootCause:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsRootCause",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsResolutionStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsResolutionStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsSlaTier:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsSlaTier",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsAttributionReason:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsAttributionReason",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsStoreConfig:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsStoreConfig",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsRosterMember:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsRosterMember",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsRosterGroup:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsRosterGroup",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsAuditEntry:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsAuditEntry",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsReviewRecord:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsReviewRecord",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsPeriodLock:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsPeriodLock",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsFmScoreboard:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsFmScoreboard",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsStaffCandidate:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsStaffCandidate",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsClaimableOrderItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsClaimableOrderItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsOverviewResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsOverviewResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsIosOrderContext:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsIosOrderContext",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveFmMapsStoreConfigRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveFmMapsStoreConfigRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveFmMapsRosterRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveFmMapsRosterRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ClaimFmMapsReviewRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ClaimFmMapsReviewRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LogDarkCloudReviewRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LogDarkCloudReviewRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MatchOrganicReviewRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MatchOrganicReviewRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SubmitDarkCloudResolutionRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SubmitDarkCloudResolutionRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:VerifyFmMapsReviewRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:VerifyFmMapsReviewRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:RedeemRainbowRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:RedeemRainbowRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarkSpamExemptRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarkSpamExemptRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ToggleFmMapsPeriodLockRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ToggleFmMapsPeriodLockRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SyncFmMapsExternalReviewsRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SyncFmMapsExternalReviewsRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsAttributionInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsAttributionInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsAttributionOutput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsAttributionOutput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:FmBranchCode:ws:packages/shared",
       "source": "type:@mos-lab/shared:FmBranchCode",
       "target": "ws:packages/shared",
@@ -106422,6 +107365,76 @@
     {
       "id": "edge:uicomp:RangeFilterField:token:color:primary",
       "source": "uicomp:RangeFilterField",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmGoogleMapsHub:ws:apps/web",
+      "source": "uicomp:FmGoogleMapsHub",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmGoogleMapsHub:token:color:primary",
+      "source": "uicomp:FmGoogleMapsHub",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmMapsActionModals:ws:apps/web",
+      "source": "uicomp:FmMapsActionModals",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmMapsActionModals:token:color:primary",
+      "source": "uicomp:FmMapsActionModals",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmMapsReviewQueues:ws:apps/web",
+      "source": "uicomp:FmMapsReviewQueues",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmMapsReviewQueues:token:color:primary",
+      "source": "uicomp:FmMapsReviewQueues",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmMapsRosterAndConfigModal:ws:apps/web",
+      "source": "uicomp:FmMapsRosterAndConfigModal",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmMapsRosterAndConfigModal:token:color:primary",
+      "source": "uicomp:FmMapsRosterAndConfigModal",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmMapsScoreboardCards:ws:apps/web",
+      "source": "uicomp:FmMapsScoreboardCards",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmMapsScoreboardCards:token:color:primary",
+      "source": "uicomp:FmMapsScoreboardCards",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -117613,6 +118626,55 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.guards.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.scoreboards.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.scoreboards.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.store.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/fm-quests/fm-quests.evaluator.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/fm-quests/fm-quests.evaluator.ts",
       "target": "ws:packages/shared",
@@ -126510,6 +127572,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/screens/survey/IosGoogleMapsReviewCard.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/screens/survey/IosGoogleMapsReviewCard.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/screens/upsell/UpsellBeforeAfterShowcaseCard.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/screens/upsell/UpsellBeforeAfterShowcaseCard.tsx",
       "target": "ws:packages/shared",
@@ -127156,6 +128225,13 @@
     {
       "id": "edge:file:apps/web/lib/api/financial-goals.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/financial-goals.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/api/fm-maps.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/fm-maps.api.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -130111,6 +131187,111 @@
       "id": "edge:file:apps/api/src/modules/fal/routes.ts:prisma:crm:CrmFalLogExplanation",
       "source": "file:apps/api/src/modules/fal/routes.ts",
       "target": "prisma:crm:CrmFalLogExplanation",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.guards.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.guards.ts:prisma:crm:CrmFmGroup",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "target": "prisma:crm:CrmFmGroup",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.guards.ts:prisma:crm:CrmFmGoogleMapsReview",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "target": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.guards.ts:prisma:crm:CrmFmMapsPeriodLock",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
+      "target": "prisma:crm:CrmFmMapsPeriodLock",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts:prisma:crm:CrmFmGoogleMapsReview",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts",
+      "target": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts:prisma:crm:CrmFmMapsPeriodLock",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.reviews.service.ts",
+      "target": "prisma:crm:CrmFmMapsPeriodLock",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.service.ts:prisma:crm:CrmFmMapsStoreConfig",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "target": "prisma:crm:CrmFmMapsStoreConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.service.ts:prisma:crm:CrmFmGoogleMapsReview",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "target": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.service.ts:prisma:crm:CrmFmMapsPeriodLock",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.service.ts",
+      "target": "prisma:crm:CrmFmMapsPeriodLock",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.store.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.store.ts:prisma:crm:CrmFmMapsStoreConfig",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "target": "prisma:crm:CrmFmMapsStoreConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.store.ts:prisma:crm:CrmFmGroup",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "target": "prisma:crm:CrmFmGroup",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.store.ts:prisma:crm:CrmFmGoogleMapsReview",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.store.ts",
+      "target": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts:prisma:crm:CrmFmGoogleMapsReview",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
+      "target": "prisma:crm:CrmFmGoogleMapsReview",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts:prisma:crm:CrmFmMapsPeriodLock",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
+      "target": "prisma:crm:CrmFmMapsPeriodLock",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -142597,31 +143778,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6487,
-    "totalEdges": 8445,
+    "totalNodes": 6541,
+    "totalEdges": 8515,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 186,
+      "PrismaModel": 191,
       "FastifyRoute": 833,
       "Component": 88,
-      "SharedType": 1719,
+      "SharedType": 1750,
       "DesignToken": 12,
-      "UIComponent": 846,
-      "File": 2800
+      "UIComponent": 851,
+      "File": 2813
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1917,
+      "EXPORTS": 1953,
       "HANDLES_ROUTE": 833,
-      "RENDERS": 934,
-      "USES_TOKEN": 848,
-      "IMPORTS": 1732,
-      "QUERIES_MODEL": 644,
+      "RENDERS": 939,
+      "USES_TOKEN": 853,
+      "IMPORTS": 1741,
+      "QUERIES_MODEL": 659,
       "API_CALL": 1537
     },
     "fastifyRouteCount": 833,
-    "prismaModelCount": 186,
+    "prismaModelCount": 191,
     "nextPageCount": 88,
-    "sharedTypeCount": 1719
+    "sharedTypeCount": 1750
   },
   "routes": [
     {
@@ -149992,6 +151173,51 @@
       "modelName": "CrmStaffCashSweepRequest",
       "tableName": "crm_staff_cash_sweep_requests",
       "fieldCount": 30,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFmMapsStoreConfig",
+      "tableName": "crm_fm_maps_store_configs",
+      "fieldCount": 13,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFmGroup",
+      "tableName": "crm_fm_groups",
+      "fieldCount": 11,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFmGroupMember",
+      "tableName": "crm_fm_group_members",
+      "fieldCount": 9,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["groupId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFmGoogleMapsReview",
+      "tableName": "crm_fm_google_maps_reviews",
+      "fieldCount": 45,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFmMapsPeriodLock",
+      "tableName": "crm_fm_maps_period_locks",
+      "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

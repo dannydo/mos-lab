@@ -42,7 +42,7 @@ export const FM_CONTROL_GUIDES = {
     howItWorks: [
       'Lương Cứng (8M / 9M / 10M theo bậc FM 1/2/3) nhân với tỷ lệ ngày công thực tế (Ngày công / 26, tối đa 1.0x) cộng phụ cấp Cover ca khi hỗ trợ đột xuất.',
       'Thưởng % Doanh Thu tính theo công thức mượt (lấp giường x hiệu suất REV/CV), giữ nguyên cho 1 FM hoặc chia đều nếu shop đang tách 2 FM.',
-      'Quỹ 8 Trụ Sao Thực Nhận = Tổng tiền các trụ đạt 1★–3★ (tối đa 5.05M) trừ lỗi Bướm/Trễ/Khiên tuần mất.',
+      'Quỹ 8 Trụ Sao Thực Nhận = Tổng tiền các trụ đạt 1★–3★ (tối đa 5.05M) trừ lỗi Mây Đen/Trễ/Khiên tuần mất.',
       'Thưởng Nóng Đẻ Quân (1 lần) trả thẳng cho FM đào tạo, KHÔNG bị chia đôi kể cả khi shop có 2 FM.',
     ],
     formula: 'Thu nhập 1 FM = Lương cứng (theo công) + Cover ca + Thưởng % DT + Quỹ 8 Sao (Net) + Thưởng Đẻ Quân',
@@ -93,7 +93,7 @@ export const FM_CONTROL_GUIDES = {
     illustration: 'star-budget-pool',
     howItWorks: [
       'Mỗi trụ (Maps, FAL, Tự lái, Kho, Phòng, Diện mạo, Tua, Gắn Kết) có 3 mức sao 1★ / 2★ / 3★; tổng tối đa đạt 3★ cả 8 trụ là 5.05M.',
-      'Một số trụ có cổng chặn cứng (ví dụ: Net Sâu Maps giới hạn trần sao Maps; thiếu họp CEO & HR 3/3 tuần thì Tự lái về 0★).',
+      'Một số trụ có cổng chặn cứng (ví dụ: Mây Đen ròng Maps giới hạn trần sao Maps; thiếu họp CEO & HR 3/3 tuần thì Tự lái về 0★).',
       'Tiền Gross bị trừ trực tiếp lỗi Trễ xử lý 24–48h (-200K/lỗi), sau đó nhân hệ số Khiên Tuần (mất 1 khiên = -25% toàn quỹ sao).',
     ],
     formula: 'Quỹ Sao Net = max(0, Tổng 8 Trụ Gross - Phạt Trễ 24–48h) × max(0%, 100% - 25% × Khiên mất)',
@@ -348,46 +348,46 @@ export const FM_CONTROL_GUIDES = {
   },
   'ctrl-worms': {
     id: 'ctrl-worms',
-    badge: 'Giới Hạn Trần Sao · Maps',
-    title: 'Sâu Google Maps',
+    badge: 'Giới Hạn Trần Sao · Bầu Trời Wings',
+    title: 'Mây Đen Google Maps (1–3★)',
     summary:
-      'Số review tiêu cực trên Google Maps chưa được hóa giải; cứ tăng mỗi 1 Sâu net sẽ siết chặt trần sao tối đa của trụ Google Maps.',
+      'Số review tiêu cực 1–3★ trên Google Maps chưa được hóa giải; cứ tăng mỗi 1 Mây Đen ròng sẽ siết chặt trần sao tối đa của trụ Google Maps.',
     illustration: 'pillar-maps',
     howItWorks: [
-      'Net Sâu = max(0, Số Sâu Maps − Số Bướm chuộc sao).',
-      'Net Sâu = 0: tối đa 3★ · Net Sâu = 1: trần tối đa 2★ · Net Sâu = 2: trần 1★ · Net Sâu ≥ 3: tụt về 0★ (0đ).',
+      'Mây Đen ròng = max(0, Số Mây Đen − Số Cầu Vồng).',
+      'Mây Đen ròng = 0: tối đa 3★ · Mây Đen ròng = 1: trần tối đa 2★ · Mây Đen ròng = 2: trần 1★ · ≥ 3: tụt về 0★ (0đ).',
     ],
-    formula: 'Trần Maps: 0 sâu → 3★ · 1 sâu → 2★ · 2 sâu → 1★ · ≥3 sâu → 0★',
+    formula: 'Trần Maps: 0 Mây Đen → 3★ · 1 Mây Đen → 2★ · 2 Mây Đen → 1★ · ≥3 → 0★',
     example: {
-      title: 'Đạt mốc 3★ theo số review nhưng dính 1 Sâu Maps (chưa có Bướm gỡ)',
+      title: 'Đạt mốc 3★ theo số review nhưng dính 1 Mây Đen Maps (chưa có Cầu Vồng)',
       lines: [
-        '• Net Sâu = 1 − 0 = 1 → Trần tối đa bị khóa ở 2★ (+400K thay vì +600K).',
-        '• Nếu có 1 Bướm chuộc sao → Net Sâu về 0, khôi phục lại 3★ (+600K).',
+        '• Mây Đen ròng = 1 − 0 = 1 → Trần tối đa bị khóa ở 2★ (+800K thay vì +1.20M).',
+        '• Nếu chăm sóc khách sửa lên 5★ (1 Cầu Vồng) → Mây Đen ròng về 0, khôi phục lại 3★ (+1.20M).',
       ],
-      result: 'Mỗi Sâu net chưa gỡ hạ 1 bậc sao trụ Maps.',
+      result: 'Mỗi Mây Đen ròng chưa gỡ hạ 1 bậc sao trụ Maps.',
     },
     philosophy:
-      'Một trải nghiệm tệ làm ảnh hưởng uy tín thương hiệu trên bản đồ số; đặt cơ chế giảm trần từng nấc kết hợp Bướm chuộc để khuyến khích cứu khách ngay tại sàn.',
+      'Một trải nghiệm tệ làm ảnh hưởng uy tín thương hiệu trên bản đồ số; đặt cơ chế giảm trần từng nấc kết hợp Cầu Vồng để khuyến khích cứu khách ngay tại sàn.',
   },
   'ctrl-butterflies': {
     id: 'ctrl-butterflies',
-    badge: 'Điểm Cộng Chuộc Lỗi · Gỡ 1 Sâu / +1★ Maps',
-    title: 'Bướm Chuộc Sao',
+    badge: 'Bầu Trời Wings · Gỡ 1 Mây Đen / +1★ Maps',
+    title: 'Cầu Vồng (Sửa 1–3★ → 5★)',
     summary:
-      'Điểm cộng ghi nhận hành động xuất sắc giúp khách quay xe hoặc khen vượt mong đợi — dùng để gỡ 1 Sâu Maps hoặc cộng thêm 1★ Maps.',
+      'Ghi nhận khi khách từng đánh giá 1–3★ được FM chăm sóc chân thành và tự sửa review lên 5★ — giúp gỡ 1 Mây Đen hoặc cộng thêm 1★ Maps.',
     illustration: 'pillar-maps',
     howItWorks: [
-      'Mỗi Bướm chuộc sao trừ đi 1 Sâu Google Maps khi tính Net Sâu (Net Sâu = max(0, Sâu − Bướm)).',
-      'Nếu sàn sạch bóng (0 Sâu Maps) và có ít nhất 1 Bướm, trụ Google Maps được cộng thêm +1★ (không vượt quá trần 3★).',
+      'Mỗi Cầu Vồng trừ đi 1 Mây Đen Google Maps khi tính Mây Đen ròng (max(0, Mây Đen − Cầu Vồng)).',
+      'Nếu bầu trời sạch bóng (0 Mây Đen) và có ít nhất 1 Cầu Vồng, trụ Google Maps được cộng thêm +1★ (không vượt quá trần 3★).',
     ],
-    formula: 'Net Sâu = max(0, Sâu − Bướm) · Nếu Sâu = 0 & Bướm > 0 ⇒ +1★ Maps (max 3★)',
+    formula: 'Mây Đen ròng = max(0, Mây Đen − Cầu Vồng) · Nếu Mây Đen = 0 & Cầu Vồng > 0 ⇒ +1★ Maps (max 3★)',
     example: {
-      title: 'Shop có 1 Sâu Maps nhưng nhận được 1 Bướm chuộc sao',
-      lines: ['• Net Sâu = 1 − 1 = 0 Sâu.', '• Trần trụ Maps được gỡ khóa hoàn toàn lên lại 3★.'],
-      result: 'Khôi phục trọn vẹn mốc sao Google Maps nhờ điểm Bướm.',
+      title: 'Shop có 1 Mây Đen nhưng khách quay xe sửa lên 5★ (1 Cầu Vồng)',
+      lines: ['• Mây Đen ròng = 1 − 1 = 0 Mây Đen.', '• Trần trụ Maps được gỡ khóa hoàn toàn lên lại 3★.'],
+      result: 'Khôi phục trọn vẹn mốc sao Google Maps nhờ Cầu Vồng.',
     },
     philosophy:
-      'Lỗi vận hành đôi khi khó tránh 100%, nhưng cách đội ngũ chăm sóc chuộc lỗi biến khách chưa hài lòng thành người ủng hộ mới là bản lĩnh dịch vụ.',
+      'Lỗi vận hành đôi khi khó tránh 100%, nhưng cách đội ngũ chăm sóc biến cơn mưa thành Cầu Vồng mới là bản lĩnh dịch vụ.',
   },
   'ctrl-late': {
     id: 'ctrl-late',

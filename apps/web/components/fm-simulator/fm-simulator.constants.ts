@@ -98,7 +98,7 @@ export const PILLAR_SPECS: readonly PillarMeta[] = [
     rewards: [0, 400_000, 800_000, 1_200_000],
     maxSliderVnd: 2_000_000,
     targets: ['2% · 2 rv/CV', '3% · 3 rv/CV', '4% · 4 rv/CV'],
-    hint: '4★ = 0đ · 1–3★ = Sâu · Bướm chuộc 1 sâu +1★',
+    hint: '4★ = 0đ · 1–3★ = Mây Đen · Cầu Vồng gỡ 1 Mây Đen / +1★',
   },
   {
     key: 'fal',

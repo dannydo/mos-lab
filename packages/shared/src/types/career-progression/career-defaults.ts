@@ -114,7 +114,7 @@ export const DEFAULT_FM_FLOOR_FARM_CONFIG: FmFloorFarmConfig = {
   dtBranchSharedWeight: 0.6,
   dtGroupOwnedWeight: 0.4,
 
-  // Pillar 1: Google Maps (5★ only; 4★ = 0đ; 1–3★ = Sâu)
+  // Pillar 1: Google Maps (5★ only; 4★ = 0đ; 1–3★ = Mây Đen; sửa 5★ = Cầu Vồng)
   gmaps1StarReviewsPerCv: 3,
   gmaps2StarReviewsPerCv: 4,
   gmaps3StarReviewsPerCv: 5,

@@ -77,7 +77,7 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.match(fm001.summary, /9\.000\.000đ/);
     assert.match(fm001.summary, /10\.000\.000đ/);
     assert.match(fm001.summary, /5★/);
-    assert.match(fm001.summary, /≤ 1 sâu/);
+    assert.match(fm001.summary, /≤ 1 Mây Đen/);
     assert.match(fm001.summary, /0\.5%/);
     assert.match(fm001.summary, /6 ca tư vấn/);
     assert.match(fm001.commandments[1], /≥ 13 CV/);
@@ -85,7 +85,7 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.match(fm001.commandments[3], /\+350\.000đ/);
     assert.match(fm001.commandments[3], /\+700\.000đ/);
     assert.match(fm001.commandments[3], /\+1\.000\.000đ/);
-    assert.match(fm001.commandments[7], /-200\.000đ\/con/);
+    assert.match(fm001.commandments[7], /-200\.000đ\/mây/);
     assert.match(fm001.commandments[7], /-200\.000đ\/ca/);
     assert.doesNotMatch(JSON.stringify(fm001), /sâu FAL nội bộ|Angry/i);
     assert.match(fm001.commandments[8], /≥ 50% CVL\/CVLL/);
@@ -117,9 +117,9 @@ describe('hydrateMosBibleCommandmentsWithCareerConfig', () => {
     assert.match(fm001.summary, /10\.500\.000đ/);
     assert.match(fm001.summary, /5\.350\.000đ/);
     assert.match(fm001.summary, /0\.4%/);
-    assert.match(fm001.commandments[2], /đang tắt Sâu Hóa Bướm/);
+    assert.match(fm001.commandments[2], /đang tắt Cầu Vồng/);
     assert.match(fm001.commandments[6], /cấu hình lương hiện hành/);
-    assert.match(fm001.commandments[7], /-250\.000đ\/con/);
+    assert.match(fm001.commandments[7], /-250\.000đ\/mây/);
     assert.match(fm001.commandments[7], /-250\.000đ\/ca/);
     assert.match(fm001.commandments[8], /≥ 60% CVL\/CVLL/);
     assert.equal(fm001.effectiveFrom, '2026-11-27');

@@ -4,10 +4,10 @@ import React from 'react';
 import {
   ArrowRight,
   Award,
-  Bug,
   Building2,
   CalendarCheck,
   CheckCircle2,
+  CloudRain,
   Crown,
   Factory,
   Lock,
@@ -242,8 +242,8 @@ export function FmGuideIllustration({ kind }: { readonly kind: FmGuideIllustrati
           <StepChip label="3★ (4%)" value="+1.20M" tone="emerald" />
         </div>
         <div className="flex items-center justify-center gap-1.5 rounded-xl bg-rose-500/10 px-3 py-1.5 text-[11px] font-semibold text-rose-600 dark:text-rose-400">
-          <Bug className="h-3.5 w-3.5" />
-          <span>Net Sâu (Sâu − Bướm): 1→trần 2★ · 2→trần 1★ · ≥3→0★</span>
+          <CloudRain className="h-3.5 w-3.5" />
+          <span>Mây Đen ròng (Mây Đen − Cầu Vồng): 1→trần 2★ · 2→trần 1★ · ≥3→0★</span>
         </div>
       </div>
     );
