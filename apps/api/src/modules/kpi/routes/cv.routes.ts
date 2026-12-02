@@ -3,6 +3,7 @@ import { requireAuth, requireRole } from '../../../middlewares/auth.js';
 import { CvConfigResponse, CvStaffOption, CvXoayRecord, CvXoayReportResponse, SafeAny } from '@mos-lab/shared';
 import { TeamService } from '../../teams/team.service.js';
 import { FAL_RULE_VALUES_SQL, FAL_TRACKING_KEY_SQL_CASES } from '../services/cc-kpi.service.js';
+import { resolveCvFeatherTierMapForRange } from '../services/cv-feather-tier.helper.js';
 import { getFalReadModelMap } from '../../fal/fal.service.js';
 
 async function getActiveCvIds(fastify: FastifyInstance): Promise<number[]> {
@@ -193,7 +194,16 @@ export async function registerCvRoutes(fastify: FastifyInstance) {
               })
           : Promise.resolve<SafeAny[]>([]);
 
-      const [falMap, priorRows] = await Promise.all([falMapPromise, priorPromise]);
+      const [falMap, priorRows, featherTierMap] = await Promise.all([
+        falMapPromise,
+        priorPromise,
+        resolveCvFeatherTierMapForRange(
+          fastify,
+          dbRows.map((r) => Number(r.techId || 0)),
+          startPart,
+          endPart
+        ),
+      ]);
       for (const pr of priorRows) {
         const techId = Number(pr.techId || 0);
         const priorPts = Math.round(Number(pr.priorPts || 0));
@@ -221,7 +231,9 @@ export async function registerCvRoutes(fastify: FastifyInstance) {
           store: String(r.store || 'PXL'),
           serviceName: String(r.serviceName || ''),
           serviceType: String(r.serviceType || 'Normal'),
+          techId,
           techName: String(r.techName || ''),
+          careerTier: featherTierMap.get(techId) ?? null,
           avatar: String(r.avatar || '') || null,
           techLevel,
           techBonus: Math.round(Number(r.techBonus || 0)),

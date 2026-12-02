@@ -48,41 +48,54 @@ export function useIosSessionAuth(
       const userRole = String(parsed?.role || '').trim();
       const teamCodes = Array.isArray(parsed?.teamCodes) ? parsed.teamCodes : undefined;
       const isTrainingMentee = Boolean(parsed?.isTrainingMentee);
+      const wasLocallyAuthorized = canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
 
-      if (canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee)) {
-        applyAuthorizedUser(parsed);
-        return;
-      }
+      const redirectUnauthorized = (effectiveRole: string, displayName?: string) => {
+        setAuthorized(false);
+        if (getImpersonationStateSnapshot().isImpersonating) {
+          setImpersonationRedirectNotice(
+            `${displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
+          );
+        }
+        window.location.replace(isCvRole(effectiveRole) ? '/dashboard/cv' : '/dashboard');
+      };
 
+      // Always revalidate against /auth/me so role revocations (e.g. CVL -> CV) take effect immediately
+      // even when localStorage still holds an older cached profile.
       void Promise.resolve(apiClient.auth.me())
         .then((freshUser) => {
           if (cancelled) return;
           const freshRole = String(freshUser?.role || userRole).trim();
           const freshTeamCodes = Array.isArray(freshUser?.teamCodes) ? freshUser.teamCodes : undefined;
           const freshIsTrainingMentee = Boolean(freshUser?.isTrainingMentee);
-          if (freshUser?.id && canAccessIosConsultationApp(freshRole, freshTeamCodes, freshIsTrainingMentee)) {
+          const mergedUser = freshUser?.id ? { ...parsed, ...freshUser } : parsed;
+          if (freshUser?.id) {
             try {
-              window.localStorage.setItem('mos_user', JSON.stringify({ ...parsed, ...freshUser }));
+              window.localStorage.setItem('mos_user', JSON.stringify(mergedUser));
             } catch {}
-            applyAuthorizedUser(freshUser);
+          }
+          if (freshUser?.id && canAccessIosConsultationApp(freshRole, freshTeamCodes, freshIsTrainingMentee)) {
+            applyAuthorizedUser(mergedUser);
             return;
           }
-          if (getImpersonationStateSnapshot().isImpersonating) {
-            setImpersonationRedirectNotice(
-              `${freshUser?.displayName || parsed?.displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
-            );
-          }
-          window.location.replace(isCvRole(freshRole) ? '/dashboard/cv' : '/dashboard');
+          redirectUnauthorized(freshRole, freshUser?.displayName || parsed?.displayName);
         })
-        .catch(() => {
-          if (!cancelled) {
-            if (getImpersonationStateSnapshot().isImpersonating) {
-              setImpersonationRedirectNotice(
-                `${parsed?.displayName || 'Nhân viên'} không có quyền truy cập trang này — đã chuyển về trang mặc định`
-              );
-            }
-            window.location.replace(isCvRole(userRole) ? '/dashboard/cv' : '/dashboard');
+        .catch((err: unknown) => {
+          if (cancelled) return;
+          const status = Number(
+            (err as { response?: { status?: number }; status?: number })?.response?.status ??
+              (err as { status?: number })?.status ??
+              0
+          );
+          if (status === 401) {
+            window.location.replace('/login');
+            return;
           }
+          if (wasLocallyAuthorized && status !== 403) {
+            applyAuthorizedUser(parsed);
+            return;
+          }
+          redirectUnauthorized(userRole, parsed?.displayName);
         });
     } catch {
       window.location.replace('/login');

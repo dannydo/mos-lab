@@ -364,7 +364,7 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
       'Tạo động lực đồng hành thực chất 1-kèm-1 giữa Mentor (CC hoặc CVL/CVLL có kinh nghiệm) và Chuyên Viên Tự Chủ mới thăng cấp mà không nhân đôi chi phí thưởng trên cùng một đơn hàng, đồng thời bảo toàn minh bạch quyền lợi trước và sau khi tốt nghiệp CVL chính thức.',
     examples: [
       'Tháng 11/2026 tại Đề Thám, CC Diễm Hương kèm CVL Thảo Ly (01/11 – 30/11): Ca của Thảo Ly dù Diễm Hương, Thục Nghi hay Quang Khải CC bấm Check-out giùm thì các CC đều nhận 0đ/0pts trên ca đó; toàn bộ gói Combo, Dưỡng mi và +20% Tip ghi nhận vào Thu nhập CV của Thảo Ly. Cuối tháng Thảo Ly đạt ≥ 20% Combo và có tổng đãi ngộ CVL tăng thêm là 3.400.000đ -> Diễm Hương nhận 1.000.000đ + 50% × 3.400.000đ = 2.700.000đ trong Thu nhập CC.',
-      'CN Đề Thám từ 01/12/2026: Khanh Cao & Thảo Ly đã chốt tốt nghiệp lên CVL Chính thức (GRADUATED), kết thúc vai trò Mentor của Diễm Hương & Thục Nghi (lịch sử & thưởng Mentor Tháng 11 bảo toàn nguyên vẹn). Từ 01/12/2026, cả hai tự Check-in/Check-out và áp dụng 100% quy chế chia 50/50 IN/OUT theo CV-002 v2.12.0; nếu có CC hỗ trợ bấm giùm, CC nhận lại đầy đủ quyền lợi CC bình thường.',
+      'CN Đề Thám từ 01/12/2026: Thảo Ly đã chốt tốt nghiệp lên CVL Chính thức (GRADUATED), kết thúc vai trò Mentor của Diễm Hương (lịch sử & thưởng Mentor Tháng 11 bảo toàn nguyên vẹn) và tự Check-in/Check-out theo CV-002 v2.12.0. Khanh Cao hoàn tất kỳ Training Tháng 11/2026 (bảo toàn 100% lương CVL Tháng 11 và thưởng Mentor Tháng 11 của Thục Nghi) và tự nguyện ngừng tham gia chương trình CVL từ Tháng 12/2026 (hạ cấp về CV chuẩn từ 02/12/2026, thu hồi quyền /ios-app và các đãi ngộ CVL).',
       'CN Estella Place (EP) kỳ Training 01/12/2026 – 31/12/2026: 2 CV được mở quyền /ios-app kèm cặp 1-kèm-1 là Quang Khải CC → HânEmBé và Yến Vy → Tuyết Ngọc. Cả hai cặp áp dụng nguyên công thức 1.000.000đ + 50% × totalAdditionalIncome khi Mentee đạt ≥ 20,0% Combo; mọi CC bấm Check-in/Check-out giùm đơn của 2 Mentee nhận 0đ và 0 điểm từ đơn đó.',
     ],
     tags: [
@@ -392,8 +392,8 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
     ],
     routeScopes: ['/dashboard/cc', '/dashboard/cv', '/dashboard/career-path', '/ios-app'],
     status: 'ACTIVE',
-    version: '1.3.0',
-    effectiveFrom: '2026-12-01',
+    version: '1.4.0',
+    effectiveFrom: '2026-12-02',
     sources: [
       {
         label: 'Cấu hình & Công thức Thưởng Đào Tạo CVL',

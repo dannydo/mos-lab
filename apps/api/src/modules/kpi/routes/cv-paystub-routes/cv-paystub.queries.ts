@@ -287,7 +287,10 @@ export async function fetchCvPaystubSources(
     fastify.prisma.crm.crmConfig.findUnique({ where: { key: 'CAREER_PROGRESSION_RULES' } }).catch(() => null),
     fastify.prisma.crm.crmCareerProgression.findMany({
       where: {
-        staff: { legacyStaffId: { in: validStaffIds } },
+        staff: {
+          legacyStaffId: { in: validStaffIds },
+          role: { in: ['cvl', 'cv_plus', 'cvll', 'cv_plus_plus'] },
+        },
         OR: [{ targetRole: 'CV_PLUS', status: 'PROMOTED' }, { currentRole: { in: ['CV_PLUS', 'CV_PLUS_PLUS'] } }],
         promotedAt: { not: null },
       },

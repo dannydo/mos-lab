@@ -68,19 +68,8 @@ export const formatStoreCode = (store?: string | null): string => {
   return s;
 };
 
-export const isCvLStaff = (nameOrId?: string | number | null): boolean => {
-  if (!nameOrId) return false;
-  const s = String(nameOrId).toLowerCase();
-  return (
-    s.includes('khanh cao') ||
-    s.includes('thảo ly') ||
-    s.includes('thao ly') ||
-    s === '13783' ||
-    s === '46272' ||
-    s === '37' ||
-    s === '55'
-  );
-};
+export const isCvFeatherTier = (careerTier?: 'CVL' | 'CVLL' | null): boolean =>
+  careerTier === 'CVL' || careerTier === 'CVLL';
 
 export function computeElapsedRatioPercent(
   dateRange: [dayjs.Dayjs, dayjs.Dayjs] | undefined,

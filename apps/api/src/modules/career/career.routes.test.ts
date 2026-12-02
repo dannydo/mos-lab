@@ -311,3 +311,63 @@ test('GET /career/staff-list supports branch filter (ALL, DE_THAM, ESTELLA) and 
   assert.equal(epBody.data[0].id, 20);
   assert.equal(epBody.data[0].branchCode, 'EP');
 });
+
+test('POST /career/staff/:id/demote updates crmCareerProgression, crmStaff.role, and records crmStaffAudit', async () => {
+  const app = Fastify();
+  let updatedStaffRole = '';
+  let upsertedProg: Record<string, unknown> | null = null;
+  let recordedAudit: Record<string, unknown> | null = null;
+
+  app.decorate('prisma', {
+    crm: {
+      crmConfig: { findUnique: async () => null },
+      crmStaff: {
+        findUnique: async ({ where }: any) => ({
+          id: where.id,
+          username: 'cnhk.024@gmail.com',
+          displayName: 'Khanh Cao',
+          role: updatedStaffRole || 'cv_plus',
+          legacyStaffId: 13783,
+          careerProgression: upsertedProg,
+        }),
+        update: async ({ data }: any) => {
+          updatedStaffRole = data.role;
+          return { id: 37, role: data.role };
+        },
+      },
+      crmCareerProgression: {
+        upsert: async ({ update }: any) => {
+          upsertedProg = update;
+          return update;
+        },
+      },
+      crmStaffAudit: {
+        create: async ({ data }: any) => {
+          recordedAudit = data;
+          return { id: 1, ...data };
+        },
+      },
+    },
+    legacy: { $queryRawUnsafe: async () => [] },
+  } as any);
+
+  app.decorateRequest('jwtVerify', async function () {
+    (this as any).user = { id: 1, staffId: 1, username: 'danny', displayName: 'Danny Do', role: 'super_admin' };
+  });
+
+  await app.register(careerRoutes);
+  const res = await app.inject({
+    method: 'POST',
+    url: '/career/staff/37/demote',
+    payload: { newRole: 'CV', reason: 'Ngừng tham gia CVL tháng 12' },
+  });
+
+  assert.equal(res.statusCode, 200);
+  assert.equal(updatedStaffRole, 'cv');
+  assert.equal((upsertedProg as any)?.currentRole, 'CV');
+  assert.equal((upsertedProg as any)?.status, 'IN_PROGRESS');
+  assert.equal((recordedAudit as any)?.action, 'UPDATE_CAREER_ROLE');
+  assert.equal((recordedAudit as any)?.oldValue, 'cv_plus');
+  assert.match(String((recordedAudit as any)?.newValue || ''), /^cv\b/);
+  await app.close();
+});

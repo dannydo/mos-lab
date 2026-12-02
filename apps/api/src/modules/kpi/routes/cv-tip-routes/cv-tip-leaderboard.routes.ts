@@ -6,6 +6,7 @@ import {
   createFastifyLegacyTipExecutor,
   CvlTrainingMentorshipService,
 } from '../../services/cvl-training-mentorship.service.js';
+import { resolveCvFeatherTierMapForRange } from '../../services/cv-feather-tier.helper.js';
 import {
   actualCheckinQueryParams,
   buildActualCheckinOrdersCte,
@@ -108,6 +109,12 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(summarySql, ...dateQueryParams, ...storeQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql, ...dateQueryParams, ...storeQueryParams),
       ]);
+      const featherTierMap = await resolveCvFeatherTierMapForRange(
+        fastify,
+        dbRows.map((r) => Number(r.staffId || 0)),
+        startPart,
+        endPart
+      );
 
       const summaryRow = summaryRows[0] || {};
       const grandTotalVisits = Number(summaryRow.totalVisits || 0);
@@ -117,6 +124,7 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
       let grandTotalCvTipBonus = 0;
 
       const leaderboard: CvTipLeaderboardEntry[] = dbRows.map((r, index) => {
+        const technicianId = Number(r.staffId);
         const totalVisits = Number(r.totalVisits || 0);
         const tippedVisits = Number(r.tippedVisits || 0);
         const tipRatePercent = totalVisits > 0 ? Math.min(100, Math.round((tippedVisits / totalVisits) * 100)) : 0;
@@ -127,8 +135,9 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
 
         return {
           rank: index + 1,
-          technicianId: Number(r.staffId),
+          technicianId,
           displayName: String(r.displayName || ''),
+          careerTier: featherTierMap.get(technicianId) ?? null,
           avatar: String(r.avatar || '') || null,
           store: String(r.store || 'PXL'),
           totalVisits,

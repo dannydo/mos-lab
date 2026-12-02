@@ -13,6 +13,8 @@ import {
   resolveCvlTrainingLifecycleStatus,
   validateStrictOneToOneMentorshipPairs,
 } from '@mos-lab/shared';
+import { invalidateStaffAuthRoleCache } from '../../../../middlewares/auth.js';
+import { MenuAccessService } from '../../../menu-access/menu-access.service.js';
 import { TeamService } from '../../../teams/team.service.js';
 import {
   clearReconcileCooldown,
@@ -358,6 +360,9 @@ export async function resolveMentorshipOutcomeImpl(
         where: { id: crmStaff.id },
         data: { role: 'cv_plus' },
       });
+      invalidateStaffAuthRoleCache(crmStaff.id, fastify.prisma.crm);
+      MenuAccessService.invalidateRuntimeCache();
+      fastify.cache?.invalidatePattern?.(/^kpi:cv-/);
     }
     return saved;
   }
@@ -396,6 +401,9 @@ export async function resolveMentorshipOutcomeImpl(
         where: { id: crmStaff.id },
         data: { role: 'cv' },
       });
+      invalidateStaffAuthRoleCache(crmStaff.id, fastify.prisma.crm);
+      MenuAccessService.invalidateRuntimeCache();
+      fastify.cache?.invalidatePattern?.(/^kpi:cv-/);
     }
     return saved;
   }

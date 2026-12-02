@@ -85,15 +85,15 @@ async function getTodayActiveTrainingMenteeLegacyIds(fastify: FastifyInstance): 
 }
 
 async function canActorAccessSelfCashFloat(fastify: FastifyInstance, user: JwtUserPayload): Promise<boolean> {
-  if (canAccessIosConsultationApp(user.role)) {
-    return true;
-  }
   const staff = await fastify.prisma.crm.crmStaff
     .findUnique({
       where: { id: user.id },
-      select: { legacyStaffId: true, role: true },
+      select: { legacyStaffId: true, role: true, isActive: true },
     })
     .catch(() => null);
+  if (staff && staff.isActive === false) {
+    return false;
+  }
   const effectiveRole = staff?.role || user.role;
   const teamCodes = await TeamService.getActiveTeamCodesForStaff(fastify, user.id, staff?.legacyStaffId).catch(
     () => []

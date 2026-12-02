@@ -239,16 +239,16 @@ export function generateAssistantFallback(
 
     if (isAskingWhy && (isAskingKhanh || isAskingLy)) {
       thinking =
-        'Phân tích cơ sở thực chứng và lý do thăng cấp lên Chuyên Viên Tự Chủ (CV🪶) cho Khanh Cao / Thảo Ly dựa trên 4 trụ cột: tay nghề chuẩn xác 0% bảo hành, năng lực tự chủ LoCa chốt Combo, tỷ lệ nhận tip vượt chuẩn salon và quyết định phê duyệt chính thức.';
+        'Phân tích cơ sở thực chứng và lý do thăng cấp lên Chuyên Viên Tự Chủ (CV🪶) cho Thảo Ly và lịch sử kỳ Training Tháng 11/2026 của Khanh Cao dựa trên 4 trụ cột: tay nghề chuẩn xác 0% bảo hành, năng lực tự chủ LoCa chốt Combo, tỷ lệ nhận tip vượt chuẩn salon và quyết định phê duyệt chính thức.';
 
-      content = `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI xin trích xuất số liệu thực chứng khoa học từ cơ sở dữ liệu live của hệ thống mOS về lý do thăng cấp **Chuyên Viên Tự Chủ (CV🪶)**:\n\n`;
+      content = `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI xin trích xuất số liệu thực chứng khoa học từ cơ sở dữ liệu live của hệ thống mOS về **Chuyên Viên Tự Chủ (CV🪶)**:\n\n`;
 
-      if (isAskingKhanh || !isAskingLy) {
+      if (isAskingKhanh) {
         content +=
-          `### 🪶 Chuyên Viên Tự Chủ: Khanh Cao (ID: 37)\n` +
-          `- **Cấp bậc hiện tại**: Chuyên Viên Tự Chủ (CV🪶)\n` +
-          `- **Ngày thăng cấp**: **01/11/2026** — Người phê duyệt: **Danny Do (Super Admin)**\n` +
-          `- **Bốn trụ cột thực chứng khoa học đủ điều kiện thăng cấp**:\n` +
+          `### Chuyên Viên: Khanh Cao (ID: 37)\n` +
+          `- **Cấp bậc hiện tại**: Chuyên Viên (**CV** — đã ngừng tham gia chương trình CVL từ **02/12/2026** sau kỳ Training Tháng 11/2026)\n` +
+          `- **Lịch sử thăng cấp Training Tháng 11/2026**: **01/11/2026** — Người phê duyệt: **Danny Do (Super Admin)**\n` +
+          `- **Bốn trụ cột thực chứng khoa học tại thời điểm đánh giá Tháng 11/2026**:\n` +
           `  1. 🎯 **Kỹ thuật & Độ bền tuyệt đối**: Hoàn tất **397 lượt phục vụ** với **Tỷ lệ bảo hành (Fix Rate) 0%** (0 ca lỗi), thể hiện tay nghề tinh xảo và tính an toàn cao.\n` +
           `  2. 🔄 **Năng lực tự chủ & Giữ chân khách (LoCa)**: Tự chốt thành công **9 gói Combo** (Tỷ lệ LoCa / Self-Combo **17.3%**), chứng minh khả năng tạo giá trị bền vững cho khách.\n` +
           `  3. 💖 **Tỷ lệ yêu mến & Đánh giá cao**: Tỷ lệ khách cho tip đạt **53.6%** (TB **33.950đ/lượt**), cao hơn đáng kể so với mức trung bình toàn salon (47.4%). Điểm hài lòng CSAT đạt **58.4%**.\n` +
@@ -268,24 +268,29 @@ export function generateAssistantFallback(
       }
 
       content += `💡 *Quyết định thăng cấp CV🪶 dựa trên dữ liệu thực tế 100%, phản ánh đúng phẩm chất của Chuyên Viên Tự Chủ.*`;
-    } else {
-      // General Career Path / Rank query (Khanh Cao, Thảo Ly)
+    } else if (isAskingKhanh && !isAskingLy) {
       content =
-        `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI xin báo cáo dữ liệu live từ hệ thống mOS về cấp bậc và lộ trình **Career Path** của Chuyên Viên:\n\n` +
+        `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI xin báo cáo dữ liệu từ hệ thống mOS về **Career Path** của **Khanh Cao (ID: 37)**:\n\n` +
+        `- **Cấp bậc hiện tại**: **Chuyên Viên (CV)**\n` +
+        `- **Trạng thái**: Đã hoàn tất kỳ Training CVL Tháng 11/2026 và ngừng tham gia chương trình CVL từ **02/12/2026** (trở về quyền & mức lương CV chuẩn).\n` +
+        `- **Chỉ số lịch sử nổi bật**: 397 lượt phục vụ hoàn tất | Tỷ lệ nhận tip 53.6% | 9 gói Combo (17.3%) | Tỷ lệ lỗi 0% | CSAT 58.4%\n` +
+        `- **Chi nhánh**: **Đề Thám (DT)**`;
+    } else {
+      // General Career Path / Rank query (active CV🪶 Thảo Ly)
+      content =
+        `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI xin báo cáo dữ liệu live từ hệ thống mOS về cấp bậc và lộ trình **Career Path** của Chuyên Viên Tự Chủ:\n\n` +
         `### 🪶 Hồ Sơ Cấp Bậc Hiện Tại:\n` +
-        `1. **Khanh Cao (ID: 37)**:\n` +
-        `   - **Cấp bậc**: **Chuyên Viên Tự Chủ (CV🪶)**\n` +
-        `   - **Trạng thái**: Đã thăng cấp chính thức (**PROMOTED**)\n` +
-        `   - **Ngày thăng cấp**: **01/11/2026** bởi **Danny Do (Super Admin)**\n` +
-        `   - **Chỉ số nổi bật**: 397 lượt phục vụ hoàn tất | Tỷ lệ nhận tip 53.6% | 9 gói Combo (17.3%) | Tỷ lệ lỗi 0% | CSAT 58.4%\n` +
-        `   - **Mục tiêu tiếp theo**: **🪶CV🪶** (Chuyên Viên Tự Chủ Cấp Cao)\n\n` +
-        `2. **Thảo Ly (ID: 55)**:\n` +
+        `1. **Thảo Ly (ID: 55)**:\n` +
         `   - **Cấp bậc**: **Chuyên Viên Tự Chủ (CV🪶)**\n` +
         `   - **Trạng thái**: Đã thăng cấp chính thức (**PROMOTED**)\n` +
         `   - **Ngày thăng cấp**: **01/11/2026** bởi **Danny Do (Super Admin)**\n` +
         `   - **Chỉ số nổi bật**: 386 lượt phục vụ hoàn tất | Tỷ lệ nhận tip 59.3% | 16 gói Combo (47.1%) | Tỷ lệ lỗi 0% | CSAT 74.8%\n` +
         `   - **Mục tiêu tiếp theo**: **🪶CV🪶** (Chuyên Viên Tự Chủ Cấp Cao)\n\n` +
-        `Cả hai bạn đều đã vượt qua các bài sát hạch kỹ năng tay nghề và đang hoạt động tại chi nhánh **Đề Thám (DT)**.`;
+        (isAskingKhanh
+          ? `2. **Khanh Cao (ID: 37)**:\n` +
+            `   - **Cấp bậc**: **Chuyên Viên (CV)** (đã ngừng tham gia chương trình CVL từ **02/12/2026**, bảo toàn lịch sử Training Tháng 11/2026)\n\n`
+          : '') +
+        `Chi nhánh hoạt động: **Đề Thám (DT)**.`;
     }
 
     return {

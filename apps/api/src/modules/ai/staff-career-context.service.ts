@@ -376,15 +376,10 @@ export class StaffCareerContextService {
       if (mentioned.length > 0) {
         targetStaffList = mentioned;
       } else {
-        // General career query: load prominent CV🪶 staff (Khanh Cao, Thảo Ly)
+        // General career query: load active CV🪶 staff dynamically by role
         const promotedStaff = await crm.crmStaff.findMany({
           where: {
-            OR: [
-              { displayName: { contains: 'Khanh Cao' } },
-              { displayName: { contains: 'Thảo Ly' } },
-              { role: 'cvl' },
-              { role: 'cv_plus' },
-            ],
+            OR: [{ role: 'cvl' }, { role: 'cv_plus' }, { role: 'cvll' }, { role: 'cv_plus_plus' }],
             isActive: true,
           },
           take: 4,

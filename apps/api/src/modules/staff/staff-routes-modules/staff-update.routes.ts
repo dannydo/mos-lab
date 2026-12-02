@@ -1,10 +1,91 @@
 import { FastifyInstance } from 'fastify';
 import bcrypt from 'bcrypt';
 import { isHrOrAdminRole, SafeAny } from '@mos-lab/shared';
-import { requireAuth } from '../../../middlewares/auth.js';
+import { invalidateStaffAuthRoleCache, requireAuth } from '../../../middlewares/auth.js';
 import { invalidateStaffDirectoryCache } from '../../chat/chat-staff-directory.service.js';
+import { MenuAccessService } from '../../menu-access/menu-access.service.js';
 import { saveStaffExtraPhonesForStaff } from '../staff-extra-phones.service.js';
 import { type CreateStaffInput, getManagedStaffIdsForManager, mayManageSuperAdmin } from './staff-access.helpers.js';
+
+const STANDARD_CV_ROLE_KEYS = new Set(['cv', 'technician', 'lt', 'ktv']);
+const CVL_ROLE_KEYS = new Set(['cvl', 'cv_plus']);
+const CVLL_ROLE_KEYS = new Set(['cvll', 'cv_plus_plus']);
+
+async function syncCareerProgressionOnStaffRoleChange(
+  fastify: FastifyInstance,
+  targetStaffId: number,
+  actorStaffId: number,
+  newRole: string
+): Promise<void> {
+  const careerModel = (fastify.prisma.crm as SafeAny)?.crmCareerProgression;
+  if (!careerModel || typeof careerModel.findUnique !== 'function') return;
+
+  const lower = newRole.trim().toLowerCase();
+  const now = new Date();
+  if (STANDARD_CV_ROLE_KEYS.has(lower)) {
+    const existingProg = await careerModel.findUnique({ where: { staffId: targetStaffId } });
+    if (
+      existingProg &&
+      (existingProg.currentRole === 'CV_PLUS' ||
+        existingProg.currentRole === 'CV_PLUS_PLUS' ||
+        existingProg.status === 'PROMOTED')
+    ) {
+      await careerModel.update({
+        where: { staffId: targetStaffId },
+        data: {
+          currentRole: 'CV',
+          targetRole: 'CV_PLUS',
+          status: 'IN_PROGRESS',
+          promotedBy: actorStaffId,
+        },
+      });
+    }
+    return;
+  }
+
+  if (CVL_ROLE_KEYS.has(lower) && typeof careerModel.upsert === 'function') {
+    await careerModel.upsert({
+      where: { staffId: targetStaffId },
+      create: {
+        staffId: targetStaffId,
+        currentRole: 'CV_PLUS',
+        targetRole: 'CV_PLUS_PLUS',
+        status: 'PROMOTED',
+        promotedAt: now,
+        promotedBy: actorStaffId,
+      },
+      update: {
+        currentRole: 'CV_PLUS',
+        targetRole: 'CV_PLUS_PLUS',
+        status: 'PROMOTED',
+        promotedAt: now,
+        promotedBy: actorStaffId,
+      },
+    });
+    return;
+  }
+
+  if (CVLL_ROLE_KEYS.has(lower) && typeof careerModel.upsert === 'function') {
+    await careerModel.upsert({
+      where: { staffId: targetStaffId },
+      create: {
+        staffId: targetStaffId,
+        currentRole: 'CV_PLUS_PLUS',
+        targetRole: 'FM',
+        status: 'PROMOTED',
+        promotedAt: now,
+        promotedBy: actorStaffId,
+      },
+      update: {
+        currentRole: 'CV_PLUS_PLUS',
+        targetRole: 'FM',
+        status: 'PROMOTED',
+        promotedAt: now,
+        promotedBy: actorStaffId,
+      },
+    });
+  }
+}
 
 interface SensitiveAuditEntry {
   fieldName: string;
@@ -266,6 +347,19 @@ export function registerStaffUpdateRoutes(fastify: FastifyInstance) {
         where: { id: targetId },
         data: updateData,
       });
+
+      if (role !== undefined && existingStaff.role !== role) {
+        await syncCareerProgressionOnStaffRoleChange(fastify, targetId, currentUser.id, role);
+      }
+
+      if (
+        (role !== undefined && existingStaff.role !== role) ||
+        (isActive !== undefined && existingStaff.isActive !== isActive)
+      ) {
+        invalidateStaffAuthRoleCache(targetId, fastify.prisma.crm);
+        MenuAccessService.invalidateRuntimeCache();
+        fastify.cache?.invalidatePattern?.(/^kpi:cv-/);
+      }
 
       if (extraPhones !== undefined) {
         const primaryAfter = phone !== undefined ? (updateData.phone as string | null) : existingStaff.phone;

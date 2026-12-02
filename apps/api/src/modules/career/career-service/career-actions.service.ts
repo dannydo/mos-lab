@@ -1,8 +1,47 @@
 import type { FastifyInstance } from 'fastify';
-import type { CareerRole, StaffCareerStatus } from '@mos-lab/shared';
+import type { CareerRole, SafeAny, StaffCareerStatus } from '@mos-lab/shared';
+import { invalidateStaffAuthRoleCache } from '../../../middlewares/auth.js';
+import { MenuAccessService } from '../../menu-access/menu-access.service.js';
 import { getCareerConfig } from './career-config.service.js';
 import { resolveNextTargetRole } from './career-helpers.js';
 import { getStaffProgression } from './career-progression.service.js';
+
+async function syncStaffRoleAndInvalidateCaches(params: {
+  fastify: FastifyInstance;
+  staffId: number;
+  roleKey: string;
+  actorId: number;
+  reason?: string;
+}): Promise<void> {
+  const { fastify, staffId, roleKey, actorId, reason } = params;
+  const crm = fastify.prisma.crm as SafeAny;
+  const existingStaff =
+    typeof crm?.crmStaff?.findUnique === 'function'
+      ? await crm.crmStaff.findUnique({ where: { id: staffId }, select: { role: true } })
+      : null;
+
+  await fastify.prisma.crm.crmStaff.update({
+    where: { id: staffId },
+    data: { role: roleKey },
+  });
+
+  if (existingStaff?.role !== roleKey && typeof crm?.crmStaffAudit?.create === 'function') {
+    await crm.crmStaffAudit.create({
+      data: {
+        staffId,
+        actorStaffId: actorId,
+        action: 'UPDATE_CAREER_ROLE',
+        fieldName: 'role',
+        oldValue: existingStaff?.role ?? null,
+        newValue: reason ? `${roleKey} (${reason})` : roleKey,
+      },
+    });
+  }
+
+  invalidateStaffAuthRoleCache(staffId, fastify.prisma.crm);
+  MenuAccessService.invalidateRuntimeCache();
+  fastify.cache?.invalidatePattern?.(/^kpi:cv-/);
+}
 
 /**
  * Kích hoạt Ải Trùm Cuối (Bắt đầu 30 ngày thử thách tự tư vấn chốt combo)
@@ -87,12 +126,9 @@ export async function promoteCareerStaff(
     },
   });
 
-  // 2. Update role in crmStaff
+  // 2. Update role in crmStaff + audit + cache invalidation
   const roleKey = newRole.toLowerCase();
-  await fastify.prisma.crm.crmStaff.update({
-    where: { id: staffId },
-    data: { role: roleKey },
-  });
+  await syncStaffRoleAndInvalidateCaches({ fastify, staffId, roleKey, actorId });
 
   return getStaffProgression(fastify, staffId);
 }
@@ -105,7 +141,7 @@ export async function setCareerStaffRole(
   staffId: number,
   newRole: CareerRole,
   actorId: number,
-  _reason?: string
+  reason?: string
 ): Promise<StaffCareerStatus> {
   const now = new Date();
   const targetRole = resolveNextTargetRole(newRole);
@@ -131,10 +167,7 @@ export async function setCareerStaffRole(
   });
 
   const roleKey = newRole.toLowerCase();
-  await fastify.prisma.crm.crmStaff.update({
-    where: { id: staffId },
-    data: { role: roleKey },
-  });
+  await syncStaffRoleAndInvalidateCaches({ fastify, staffId, roleKey, actorId, reason });
 
   return getStaffProgression(fastify, staffId);
 }

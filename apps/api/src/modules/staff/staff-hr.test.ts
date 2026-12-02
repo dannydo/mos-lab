@@ -193,3 +193,72 @@ test('GET /staff/online-presence returns active online peers excluding self with
     await app.close();
   }
 });
+
+test('PUT /staff/:id downgrading cv_plus -> cv syncs crmCareerProgression and writes audit', async () => {
+  const app = Fastify();
+  let updatedProgData: Record<string, unknown> | null = null;
+  let auditRows: Array<Record<string, unknown>> = [];
+
+  app.decorate('prisma', {
+    crm: {
+      crmStaff: {
+        findUnique: async ({ where }: { where: { id: number } }) =>
+          where.id === 37
+            ? {
+                id: 37,
+                username: 'cnhk.024@gmail.com',
+                displayName: 'Khanh Cao',
+                role: 'cv_plus',
+                isActive: true,
+                birthDate: null,
+                joinedAt: null,
+                contractStartDate: null,
+                contractEndDate: null,
+              }
+            : null,
+        update: async ({ data }: { data: Record<string, unknown> }) => ({
+          id: 37,
+          username: 'cnhk.024@gmail.com',
+          displayName: 'Khanh Cao',
+          role: data.role || 'cv',
+          isActive: true,
+        }),
+      },
+      crmRole: {
+        findUnique: async ({ where }: { where: { key: string } }) =>
+          where.key === 'cv' ? { key: 'cv', name: 'Chuyên Viên' } : null,
+      },
+      crmCareerProgression: {
+        findUnique: async () => ({ id: 1, staffId: 37, currentRole: 'CV_PLUS', status: 'PROMOTED' }),
+        update: async ({ data }: { data: Record<string, unknown> }) => {
+          updatedProgData = data;
+          return data;
+        },
+      },
+      crmStaffAudit: {
+        createMany: async ({ data }: { data: Array<Record<string, unknown>> }) => {
+          auditRows = data;
+          return { count: data.length };
+        },
+      },
+    },
+  } as unknown as typeof app.prisma);
+  app.decorateRequest('jwtVerify', async function () {
+    this.user = { id: 1, username: 'danny', displayName: 'Danny Do', role: 'super_admin' as never };
+  });
+  await app.register(staffRoutes);
+
+  try {
+    const res = await app.inject({
+      method: 'PUT',
+      url: '/staff/37',
+      payload: { role: 'cv' },
+    });
+    assert.equal(res.statusCode, 200);
+    assert.equal((updatedProgData as { currentRole?: string } | null)?.currentRole, 'CV');
+    assert.equal((updatedProgData as { status?: string } | null)?.status, 'IN_PROGRESS');
+    assert.ok(auditRows.some((a) => a.fieldName === 'role' && a.oldValue === 'cv_plus' && a.newValue === 'cv'));
+  } finally {
+    await app.close();
+  }
+});

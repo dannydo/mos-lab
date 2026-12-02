@@ -19,13 +19,7 @@ import {
 } from './career-helpers.js';
 import { BulkCareerMetrics, fetchBulkStaffCareerMetrics } from './career-staff-list-queries.js';
 
-function resolveListCareerRole(
-  staff: SafeAny,
-  legacyId: number,
-  activeCcLegacyIds: number[],
-  selfComboRate: number,
-  staffOrders90d: number
-): CareerRole {
+function resolveListCareerRole(staff: SafeAny, legacyId: number, activeCcLegacyIds: number[]): CareerRole {
   if (
     staff.careerProgression?.currentRole &&
     ['KTV', 'CV', 'CV_PLUS', 'CV_PLUS_PLUS', 'FM', 'CHO', 'BOSS', 'MASTER_TECH', 'CC'].includes(
@@ -49,12 +43,6 @@ function resolveListCareerRole(
     (staff.role === 'manager' && (staff.displayName?.includes('FM') || staff.displayName?.includes('Floor')))
   ) {
     return 'FM';
-  }
-  if (selfComboRate >= 0.25 && staffOrders90d >= 250) {
-    return 'CV_PLUS_PLUS';
-  }
-  if (selfComboRate >= 0.15 && staffOrders90d >= 150) {
-    return 'CV_PLUS';
   }
   return 'CV';
 }
@@ -135,7 +123,7 @@ function mapStaffToCareerListItem(
   const ccLevel = monthlyPoints > 0 ? Math.floor(monthlyPoints / 100) + 1 : 1;
 
   // Determine Career Role (Chuyên Viên Mi: KTV, CV, CVL, CVLL, CC, FM)
-  const careerRole = resolveListCareerRole(staff, legacyId, activeCcLegacyIds, selfComboRate, staffOrders90d);
+  const careerRole = resolveListCareerRole(staff, legacyId, activeCcLegacyIds);
 
   const rawAvatar = staff.avatarUrl || (staff.legacyStaffId ? metrics.legacyAvatarMap.get(staff.legacyStaffId) : null);
   const avatarUrl = normalizeAvatarUrl(rawAvatar);

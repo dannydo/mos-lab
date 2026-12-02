@@ -11,7 +11,9 @@ export interface CvXoayRecord {
   store: string;
   serviceName: string;
   serviceType: string;
+  techId?: number;
   techName: string;
+  careerTier?: 'CVL' | 'CVLL' | null;
   avatar?: string | null;
   techLevel: number;
   techBonus: number;
@@ -43,6 +45,7 @@ export interface CvTipLeaderboardEntry {
   rank: number;
   technicianId: number;
   displayName: string;
+  careerTier?: 'CVL' | 'CVLL' | null;
   avatar?: string | null;
   store: string;
   totalVisits: number;
@@ -74,7 +77,9 @@ export interface CvTipRecord {
   clientName: string;
   store: string;
   serviceName: string;
+  techId?: number;
   techName: string;
+  careerTier?: 'CVL' | 'CVLL' | null;
   avatar?: string | null;
   totalCustomerTip: number;
   cvTipAmount: number; // 70% share

@@ -235,7 +235,7 @@ function createInMemoryCashFloatApp(
     (req as SafeAny).jwtVerify = async () => {};
   });
 
-  return { app, crm, wallets, ledgers, sweeps, cashAccounts, cashFlowEntries };
+  return { app, crm, staffRows, wallets, ledgers, sweeps, cashAccounts, cashFlowEntries };
 }
 
 test('resolveDefaultCashFloatAmounts assigns 500K for CC and 1M for CVL/CVLL with +1M excess threshold', () => {
@@ -512,4 +512,18 @@ test('FM manages branch cash float & sweeps (200), blocked from system settings 
   await ccApp.register(cashFloatRoutes, { prefix: '/api' });
   const ccOverview = await ccApp.inject({ method: 'GET', url: '/api/cash-float/admin/overview' });
   assert.equal(ccOverview.statusCode, 403);
+});
+
+test('GET /cash-float/my/wallet denies a stale cv_plus JWT when DB role has been downgraded to cv', async () => {
+  const { app, staffRows } = createInMemoryCashFloatApp({
+    id: 37,
+    role: 'cv_plus',
+    displayName: 'Khanh Cao',
+  });
+  const khanh = staffRows.find((s) => s.id === 37);
+  if (khanh) khanh.role = 'cv';
+
+  await app.register(cashFloatRoutes, { prefix: '/api' });
+  const res = await app.inject({ method: 'GET', url: '/api/cash-float/my/wallet' });
+  assert.equal(res.statusCode, 403);
 });

@@ -11,7 +11,7 @@ import { buildCvXoayLeaderboardColumns, CvlRoleBadge } from './cvXoayColumns';
 import {
   calculateProjectedCvXoay,
   formatStoreCode,
-  isCvLStaff,
+  isCvFeatherTier,
   type CvLeaderboardRow,
   type CvXoayForecast,
 } from './cvXoayUtils';
@@ -150,7 +150,7 @@ export function CvXoayLeaderboardCard({
                         <span className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                           {record.techName}
                         </span>
-                        {isCvLStaff(record.techName) && <CvlRoleBadge />}
+                        {isCvFeatherTier(record.careerTier) && <CvlRoleBadge tier={record.careerTier} />}
                       </div>
                       <div className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {formatStoreCode(record.store)} · L{record.techLevel}

@@ -8,7 +8,7 @@ import { AppIcon, DataTable, MobileRecordList, SectionCard } from '~/components/
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
 import { buildCvTipLeaderboardColumns, CvlRoleBadge, renderRankCell } from './cvTipColumns';
-import { formatStoreCode, isCvLStaff, type CvTipForecast } from './cvTipUtils';
+import { formatStoreCode, isCvFeatherTier, type CvTipForecast } from './cvTipUtils';
 
 export interface CvTipLeaderboardCardProps {
   leaderboard: CvTipLeaderboardEntry[];
@@ -128,7 +128,7 @@ export function CvTipLeaderboardCard({
                         <span className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                           {record.displayName}
                         </span>
-                        {isCvLStaff(record.displayName) && <CvlRoleBadge />}
+                        {isCvFeatherTier(record.careerTier) && <CvlRoleBadge tier={record.careerTier} />}
                       </div>
                       <div className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {formatStoreCode(record.store)} · {record.totalVisits} lượt

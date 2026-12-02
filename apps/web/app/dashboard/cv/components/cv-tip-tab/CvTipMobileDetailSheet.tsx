@@ -9,7 +9,7 @@ import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
 import { CvlRoleBadge } from './cvTipColumns';
-import { formatStoreCode, isCvLStaff } from './cvTipUtils';
+import { formatStoreCode, isCvFeatherTier } from './cvTipUtils';
 
 interface CvTipMobileDetailSheetProps {
   open: boolean;
@@ -105,7 +105,7 @@ export const CvTipMobileDetailSheet: React.FC<CvTipMobileDetailSheetProps> = ({
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
                 <span className="truncate">{entry.displayName}</span>
-                {isCvLStaff(entry.displayName) && <CvlRoleBadge />}
+                {isCvFeatherTier(entry.careerTier) && <CvlRoleBadge tier={entry.careerTier} />}
               </div>
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate tabular-nums">
                 {formatStoreCode(entry.store)} · {entry.tippedVisits}/{entry.totalVisits} lượt Tip

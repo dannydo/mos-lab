@@ -7,20 +7,21 @@ import type { CvXoayRecord } from '@mos-lab/shared';
 import { StatusTag, type StatusType } from '~/components/ui';
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
-import { CvFeather1Badge } from '~/app/ios-app/components/ui-kit/CvFeatherLabels';
+import { CvFeather1Badge, CvFeather2Badge } from '~/app/ios-app/components/ui-kit/CvFeatherLabels';
 import {
   calculateProjectedCvXoay,
   formatStoreCode,
-  isCvLStaff,
+  isCvFeatherTier,
   type CvLeaderboardRow,
   type CvXoayForecast,
 } from './cvXoayUtils';
 
-export function CvlRoleBadge() {
+export function CvlRoleBadge({ tier }: { tier?: 'CVL' | 'CVLL' | null }) {
+  const BadgeIcon = tier === 'CVLL' ? CvFeather2Badge : CvFeather1Badge;
   return (
     <StatusTag
       status="gold"
-      label={<CvFeather1Badge className="text-[10px]" featherClass="w-2.5 h-2.5 text-amber-500" />}
+      label={<BadgeIcon className="text-[10px]" featherClass="w-2.5 h-2.5 text-amber-500" />}
       className="font-bold text-[10px] py-0 px-1 border-amber-400"
     />
   );
@@ -75,7 +76,7 @@ export function buildCvXoayLeaderboardColumns({
                   · {formatStoreCode(record.store)}
                 </span>
                 <span className="text-[10px] text-slate-500 font-medium whitespace-nowrap">L{record.techLevel}</span>
-                {isCvLStaff(name) && <CvlRoleBadge />}
+                {isCvFeatherTier(record.careerTier) && <CvlRoleBadge tier={record.careerTier} />}
               </div>
             </div>
           </Space>
@@ -166,7 +167,7 @@ export function buildCvXoayDetailColumns(): TableColumnType<CvXoayRecord>[] {
               {text || 'N/A'}
             </span>
             <span className="text-[11px] text-slate-500 font-medium whitespace-nowrap">· L{record.techLevel}</span>
-            {isCvLStaff(text) && <CvlRoleBadge />}
+            {isCvFeatherTier(record.careerTier) && <CvlRoleBadge tier={record.careerTier} />}
           </div>
         </Space>
       ),

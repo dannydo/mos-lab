@@ -13,6 +13,7 @@ import {
   createFastifyLegacyTipExecutor,
   CvlTrainingMentorshipService,
 } from '../../services/cvl-training-mentorship.service.js';
+import { resolveCvFeatherTierMapForRange } from '../../services/cv-feather-tier.helper.js';
 import {
   CV_TIP_DEFAULT_PAGE_SIZE,
   CV_TIP_MAX_PAGE_SIZE,
@@ -152,6 +153,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
             GROUP_CONCAT(DISTINCT COALESCE(sl.service_name, s.service_key) ORDER BY os.id ASC SEPARATOR ' + '),
             ''
           ) as serviceName,
+          os.assigned_staff_id as techId,
           COALESCE(MAX(tech_p.full_name), '') as techName,
           COALESCE(MAX(tech_p.avatar), '') as avatar,
           COALESCE(MAX(st.customer_tip_100), 0) as totalCustomerTip,
@@ -266,7 +268,15 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
         ])
       );
 
+      const featherTierMap = await resolveCvFeatherTierMapForRange(
+        fastify,
+        dbRows.map((row) => Number(row.techId || 0)),
+        startPart,
+        endPart
+      );
+
       const data: CvTipRecord[] = dbRows.map((row) => {
+        const techId = Number(row.techId || 0);
         const cvTipAmount = Math.round(Number(row.cvTipAmount || 0));
         const totalCustomerTip = Math.round(Number(row.totalCustomerTip || 0));
         const tipStatus = resolveTipStatus(totalCustomerTip);
@@ -281,7 +291,9 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           clientName: String(row.clientName || ''),
           store: String(row.store || 'PXL'),
           serviceName: String(row.serviceName || ''),
+          techId: techId > 0 ? techId : undefined,
           techName: String(row.techName || ''),
+          careerTier: featherTierMap.get(techId) ?? null,
           avatar: String(row.avatar || '') || null,
           totalCustomerTip,
           cvTipAmount,

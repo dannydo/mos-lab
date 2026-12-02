@@ -14,9 +14,7 @@ import { fetchLegacyStaffAvatarFallback, fetchStaffProgressionLegacyMetrics } fr
 function resolveProgressionCurrentRole(
   staff: { role: string | null; displayName: string | null },
   progressionCurrentRole: string | null | undefined,
-  targetLegacyStaffId: number,
-  selfComboRate: number,
-  ordersCount: number
+  targetLegacyStaffId: number
 ): CareerRole {
   if (progressionCurrentRole) {
     return progressionCurrentRole as CareerRole;
@@ -30,12 +28,6 @@ function resolveProgressionCurrentRole(
     return 'CV_PLUS';
   }
   if (['lt', 'technician', 'cv', 'ktv'].includes(normalizedRole)) {
-    if (selfComboRate >= 0.25 && ordersCount >= 250) {
-      return 'CV_PLUS_PLUS';
-    }
-    if (selfComboRate >= 0.15 && ordersCount >= 150) {
-      return 'CV_PLUS';
-    }
     return 'CV';
   }
   if (['cc', 'consultant'].includes(normalizedRole)) {
@@ -138,13 +130,7 @@ export async function getStaffProgression(
   }
 
   // Role mapping
-  const currentRole = resolveProgressionCurrentRole(
-    staff,
-    progression?.currentRole,
-    targetLegacyStaffId,
-    metrics.selfComboRate,
-    metrics.ordersCount
-  );
+  const currentRole = resolveProgressionCurrentRole(staff, progression?.currentRole, targetLegacyStaffId);
   const targetRole = resolveProgressionTargetRole(progression?.targetRole, requestedTargetRole, currentRole);
 
   const isCvPlusPlusTarget = targetRole === 'CV_PLUS_PLUS';

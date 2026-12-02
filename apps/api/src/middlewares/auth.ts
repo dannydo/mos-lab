@@ -30,6 +30,69 @@ declare module '@fastify/jwt' {
 
 const throttleCache = new Map<number, number>();
 const MAX_THROTTLE_CACHE_ENTRIES = 500;
+const LIVE_ROLE_CACHE_TTL_MS = 15_000;
+const liveStaffRoleCachesByCrm = new WeakMap<
+  object,
+  Map<number, { role: string; isActive: boolean; expiresAt: number }>
+>();
+const fallbackLiveStaffRoleCache = new Map<number, { role: string; isActive: boolean; expiresAt: number }>();
+
+function getScopedLiveRoleCache(crmObj: unknown): Map<number, { role: string; isActive: boolean; expiresAt: number }> {
+  if (crmObj && typeof crmObj === 'object') {
+    let scoped = liveStaffRoleCachesByCrm.get(crmObj);
+    if (!scoped) {
+      scoped = new Map();
+      liveStaffRoleCachesByCrm.set(crmObj, scoped);
+    }
+    return scoped;
+  }
+  return fallbackLiveStaffRoleCache;
+}
+
+export function invalidateStaffAuthRoleCache(staffId?: number, crmObj?: unknown): void {
+  const caches = crmObj ? [getScopedLiveRoleCache(crmObj), fallbackLiveStaffRoleCache] : [fallbackLiveStaffRoleCache];
+  for (const cache of caches) {
+    if (typeof staffId === 'number' && Number.isFinite(staffId) && staffId > 0) {
+      cache.delete(staffId);
+    } else {
+      cache.clear();
+    }
+  }
+}
+
+async function resolveLiveStaffAuthSnapshot(
+  request: FastifyRequest,
+  staffId: number
+): Promise<{ role: string; isActive: boolean } | null> {
+  const crmObj = request.server?.prisma?.crm;
+  const cache = getScopedLiveRoleCache(crmObj);
+  const now = Date.now();
+  const cached = cache.get(staffId);
+  if (cached && cached.expiresAt > now) {
+    return { role: cached.role, isActive: cached.isActive };
+  }
+  const findUnique = crmObj?.crmStaff?.findUnique;
+  if (typeof findUnique !== 'function') {
+    return null;
+  }
+  const currentStaff = await findUnique({
+    where: { id: staffId },
+    select: { role: true, isActive: true },
+  });
+  if (!currentStaff) {
+    return null;
+  }
+  if (cache.size >= MAX_THROTTLE_CACHE_ENTRIES) {
+    const oldest = cache.keys().next().value;
+    if (oldest !== undefined) cache.delete(oldest);
+  }
+  const snapshot = {
+    role: String(currentStaff.role || '').trim(),
+    isActive: currentStaff.isActive !== false && (currentStaff.isActive as unknown) !== 0,
+  };
+  cache.set(staffId, { ...snapshot, expiresAt: now + LIVE_ROLE_CACHE_TTL_MS });
+  return snapshot;
+}
 
 function recordLastActiveThrottle(userId: number, now: number): void {
   if (throttleCache.size >= MAX_THROTTLE_CACHE_ENTRIES) {
@@ -52,19 +115,21 @@ export async function requireAuth(request: FastifyRequest, reply: FastifyReply) 
     // Asynchronously update lastActiveAt once per minute
     const user = request.user;
     if (user && user.id) {
-      // A newly promoted Danny Do session may still carry an older Admin JWT.
-      // Resolve the canonical account's current persisted role before guards run
-      // so a browser refresh is sufficient; no forced logout is required.
-      if (!isSuperAdminRole(user.role) && isCanonicalSuperAdminIdentity(user)) {
-        const currentStaff = await request.server.prisma.crm.crmStaff.findUnique({
-          where: { id: user.id },
-          select: { role: true, isActive: true },
-        });
-        if (!currentStaff?.isActive) {
-          return reply.status(401).send({ error: 'Unauthorized', message: 'User not found or inactive' });
-        }
-        if (isSuperAdminRole(currentStaff.role)) {
-          user.role = 'super_admin';
+      // Sync live persisted role & active status when @fastify/jwt is active so role changes
+      // (e.g. CVL -> CV demotion or Danny Do Super Admin promotion) take effect immediately.
+      // Minimal test apps that stub request.jwtVerify without @fastify/jwt keep canonical-identity sync only.
+      const hasJwtPlugin = Boolean((request.server as SafeAny)?.jwt);
+      if (hasJwtPlugin || (!isSuperAdminRole(user.role) && isCanonicalSuperAdminIdentity(user))) {
+        const liveStaff = await resolveLiveStaffAuthSnapshot(request, user.id);
+        if (liveStaff) {
+          if (!liveStaff.isActive) {
+            return reply.status(401).send({ error: 'Unauthorized', message: 'User not found or inactive' });
+          }
+          if (liveStaff.role) {
+            user.role = (
+              isCanonicalSuperAdminIdentity(user) && isSuperAdminRole(liveStaff.role) ? 'super_admin' : liveStaff.role
+            ) as UserRole;
+          }
         }
       }
 

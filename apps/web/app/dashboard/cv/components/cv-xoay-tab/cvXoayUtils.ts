@@ -20,6 +20,7 @@ export interface CvXoayTabProps {
 export interface CvLeaderboardRow {
   rank: number;
   techName: string;
+  careerTier?: 'CVL' | 'CVLL' | null;
   avatar?: string | null;
   store: string;
   techLevel: number;
@@ -65,19 +66,8 @@ export const formatStoreCode = (store?: string | null): string => {
   return s;
 };
 
-export const isCvLStaff = (nameOrId?: string | number | null): boolean => {
-  if (!nameOrId) return false;
-  const s = String(nameOrId).toLowerCase();
-  return (
-    s.includes('khanh cao') ||
-    s.includes('thảo ly') ||
-    s.includes('thao ly') ||
-    s === '13783' ||
-    s === '46272' ||
-    s === '37' ||
-    s === '55'
-  );
-};
+export const isCvFeatherTier = (careerTier?: 'CVL' | 'CVLL' | null): boolean =>
+  careerTier === 'CVL' || careerTier === 'CVLL';
 
 export function calculateProjectedCvXoay(serviceCount: number, currentBonus: number, ratio: number): number {
   if (ratio <= 0) return currentBonus;
@@ -128,6 +118,7 @@ export function buildCvXoayLeaderboard(data: CvXoayRecord[]): CvLeaderboardRow[]
     const name = item.techName || 'Chưa phân công';
     const existing = map.get(name) || {
       techName: name,
+      careerTier: item.careerTier ?? null,
       avatar: item.avatar,
       store: item.store || 'DT',
       techLevel: item.techLevel || 1,
@@ -136,6 +127,10 @@ export function buildCvXoayLeaderboard(data: CvXoayRecord[]): CvLeaderboardRow[]
       totalBonus: 0,
       maxPointsAccu: 0,
     };
+
+    if (!existing.careerTier && item.careerTier) {
+      existing.careerTier = item.careerTier;
+    }
 
     if (!existing.avatar && item.avatar) {
       existing.avatar = item.avatar;

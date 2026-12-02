@@ -279,10 +279,12 @@ test('Test Case 4: RBAC & Data Governance - non-manager cannot inspect another C
 });
 
 test('generateAssistantFallback correctly answers Khanh Cao & Thảo Ly career path queries', () => {
-  // Query 1: Rank inquiry
+  // Query 1: Rank inquiry reflects Khanh Cao's return to standard CV & Thảo Ly as active CVL
   const res1 = generateAssistantFallback('Hôm nay Khanh Cao và Thảo Ly đang ở cấp bậc nào trong career path?');
   assert.ok(res1.thinking && res1.thinking.includes('Career Path'));
   assert.ok(res1.content.includes('Khanh Cao'));
+  assert.ok(res1.content.includes('Chuyên Viên (CV)'));
+  assert.ok(res1.content.includes('02/12/2026'));
   assert.ok(res1.content.includes('Thảo Ly'));
   assert.ok(res1.content.includes('Chuyên Viên Tự Chủ (CV🪶)'));
   assert.ok(res1.content.includes('01/11/2026'));
@@ -290,7 +292,7 @@ test('generateAssistantFallback correctly answers Khanh Cao & Thảo Ly career p
   assert.ok(!res1.content.toLowerCase().includes('thợ'));
   assert.ok(!res1.content.includes('CV+'));
 
-  // Query 2: Why promoted inquiry
+  // Query 2: Why promoted inquiry preserves Nov 2026 historical metrics & notes Dec 2026 CVL withdrawal
   const res2 = generateAssistantFallback('Vì sao Khanh Cao và Thảo Ly được lên CV🪶?');
   assert.ok(res2.thinking && res2.thinking.includes('Phân tích cơ sở thực chứng'));
   assert.ok(res2.content.includes('397 lượt phục vụ'));

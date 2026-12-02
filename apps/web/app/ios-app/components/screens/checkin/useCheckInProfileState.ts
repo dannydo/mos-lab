@@ -37,7 +37,7 @@ export function useCheckInProfileState({ booking, actor, onCheckIn, onQuickCheck
     booking.assignedStaffName !== 'Chưa phân công' &&
     booking.assignedStaffName !== 'Chờ phân công (Đầu tua)'
   );
-  const actorName = actor?.name || 'Khanh Cao';
+  const actorName = actor?.name || 'Chuyên Viên';
   const assignedStaff = hasAssignedStaff
     ? booking!.assignedStaffName!
     : actor?.tier === 'CVL'
@@ -56,34 +56,27 @@ export function useCheckInProfileState({ booking, actor, onCheckIn, onQuickCheck
   const isComboLive = !isRemovalOnly && resolvedWallets.isRedeemingUpperToday;
   const remainingSessions = resolvedWallets.effectiveComboLiveStatus.remainingSessions ?? 0;
 
-  // CVL (Khanh Cao / Thảo Ly): Checkin by và Lashed by là 1 người tự chủ đón tiếp & làm mi cho khách
+  // CVL/CVLL: Check-in by và Lashed by là cùng một Chuyên Viên tự chủ đón tiếp & làm mi cho khách
   const isCvlStaff = booking?.checkInStaffName
-    ? booking?.checkInStaffTier === 'CVL' ||
-      booking?.checkInStaffId === 13783 ||
-      booking?.checkInStaffId === 46272 ||
-      booking.checkInStaffName.toLowerCase().includes('khanh') ||
-      booking.checkInStaffName.toLowerCase().includes('thảo ly')
-    : actor?.tier === 'CVL';
+    ? booking?.checkInStaffTier === 'CVL' || booking?.checkInStaffTier === 'CVLL'
+    : actor?.tier === 'CVL' || actor?.tier === 'CVLL';
 
   const defaultCvlAvatar =
     actor?.avatar ||
-    KNOWN_STAFF_AVATARS[String(actor?.staffId || 13783)] ||
+    (actor?.staffId ? KNOWN_STAFF_AVATARS[String(actor.staffId)] : undefined) ||
     'https://cdn.wingslashes.com/uploads/user/avatar/400/thumbnail/15400.png';
 
   const checkInStaffName = isCvlStaff ? assignedStaff : booking?.checkInStaffName || actorName;
   const checkInStaffAvatar =
     resolveStaffAvatarUrl(
       isCvlStaff ? booking?.checkInStaffAvatar || booking?.assignedStaffAvatar : booking?.checkInStaffAvatar,
-      isCvlStaff ? booking?.assignedStaffId || actor?.staffId || 13783 : booking?.checkInStaffId || actor?.staffId,
+      isCvlStaff ? booking?.assignedStaffId || actor?.staffId : booking?.checkInStaffId || actor?.staffId,
       checkInStaffName
     ) || (isCvlStaff ? defaultCvlAvatar : actor?.avatar);
 
   const assignedStaffAvatar =
-    resolveStaffAvatarUrl(
-      booking?.assignedStaffAvatar,
-      booking?.assignedStaffId || actor?.staffId || 13783,
-      assignedStaff
-    ) || (isCvlStaff ? defaultCvlAvatar : undefined);
+    resolveStaffAvatarUrl(booking?.assignedStaffAvatar, booking?.assignedStaffId || actor?.staffId, assignedStaff) ||
+    (isCvlStaff ? defaultCvlAvatar : undefined);
 
   const preset = useMemo(() => resolveQuickCheckInComboPreset(booking), [booking]);
 
