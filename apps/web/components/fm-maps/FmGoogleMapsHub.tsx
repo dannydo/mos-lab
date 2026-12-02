@@ -44,6 +44,21 @@ export function FmGoogleMapsHub({
     setBranch(initialBranch);
   }, [initialBranch]);
 
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const params = new URLSearchParams(window.location.search);
+    const gbpParam = params.get('gbp');
+    if (gbpParam === 'connected') {
+      setNotice(
+        'Đã kết nối Google Business Profile OAuth thành công! Mở Cấu hình & Nhóm FM → QR & GBP Sync để chọn chi nhánh.'
+      );
+      setIsConfigOpen(true);
+    } else if (gbpParam === 'error') {
+      setErrorText('Không hoàn tất kết nối Google Business Profile OAuth. Vui lòng thử lại.');
+      setIsConfigOpen(true);
+    }
+  }, []);
+
   const loadOverview = useCallback(async () => {
     setLoading(true);
     setErrorText(null);
@@ -252,6 +267,7 @@ export function FmGoogleMapsHub({
             overview={overview}
             saving={busy}
             onClose={() => setIsConfigOpen(false)}
+            onRefreshOverview={loadOverview}
             onSaveConfig={async (payload) => {
               setBusy(true);
               try {

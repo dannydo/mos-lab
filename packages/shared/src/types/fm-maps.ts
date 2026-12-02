@@ -196,6 +196,36 @@ export interface FmMapsOverviewResponse {
     actorFmStaffId: number | null;
   };
   gbpConfigured: boolean;
+  gbpOAuthStatus?: FmMapsGbpOAuthStatus;
+}
+
+export interface FmMapsGbpOAuthStatus {
+  hasClientCredentials: boolean;
+  clientId: string | null;
+  clientIdMasked: string | null;
+  connected: boolean;
+  connectedEmail: string | null;
+  connectedAt: string | null;
+  connectedBy: string | null;
+  hasRefreshToken: boolean;
+  tokenSource: 'OAUTH_DB' | 'ENV_REFRESH' | 'ENV_ACCESS' | 'NONE';
+  redirectUri: string;
+}
+
+export interface SaveFmMapsGbpOAuthConfigRequest {
+  clientId: string;
+  clientSecret?: string;
+}
+
+export interface FmMapsGbpLocationCandidate {
+  accountId: string;
+  accountName: string;
+  locationId: string;
+  locationTitle: string;
+  storeCode: string | null;
+  placeId: string | null;
+  newReviewUri: string | null;
+  address: string | null;
 }
 
 export interface FmMapsIosOrderContext {
