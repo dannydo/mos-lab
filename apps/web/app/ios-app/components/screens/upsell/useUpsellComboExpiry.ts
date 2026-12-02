@@ -3,6 +3,7 @@
 import { useCallback, useMemo, useState } from 'react';
 import {
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   type ComboTodayUsageMode,
   type MatchedComboPackageOption,
 } from '@mos-lab/shared';
@@ -89,7 +90,7 @@ export function useUpsellComboExpiry({
     [setUpperTodayUsageMode]
   );
 
-  const isLogSale = isPackageSaleOnlyBooking(booking);
+  const isLogSale = isPackageSaleOnlyBooking(booking) || isRemovalOnlyBooking(booking);
   const todayServiceType: 'Normal' | 'Retain' = booking?.serviceType === 'Retain' ? 'Retain' : 'Normal';
   const underServiceType: 'Normal' | 'Retain' =
     booking?.attributes?.underMinkServiceType === 'Retain' ? 'Retain' : 'Normal';

@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import { IosCartProductItem, SafeAny } from '@mos-lab/shared';
+import { IosCartProductItem, isRemovalOnlyBooking, SafeAny } from '@mos-lab/shared';
 
 export interface LegacyCatalogServiceMatch {
   serviceId: number;
@@ -201,6 +201,13 @@ async function resolveUpperServiceId(
   const isLogSale = String(params.serviceType || '').trim().toLowerCase() === 'log';
   if (isLogSale && !params.selectedCombo && params.selectedUnderCombo) {
     return 127;
+  }
+
+  if (!isLogSale && isRemovalOnlyBooking({ serviceType: params.serviceType, serviceName: params.serviceName })) {
+    const [remRows] = await pool.query<mysql.RowDataPacket[]>(
+      `SELECT id FROM service WHERE is_disabled = 0 AND (service_type = 'Removal' OR service_key = 'removal' OR id = 8) ORDER BY (id = 8) DESC LIMIT 1`
+    );
+    return Number(remRows?.[0]?.id || 8);
   }
 
   const rawSvcLower = String(params.serviceName || '').toLowerCase();

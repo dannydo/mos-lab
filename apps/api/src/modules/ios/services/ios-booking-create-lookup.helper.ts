@@ -59,15 +59,24 @@ export function nextSyntheticCustomerId(): number {
 }
 
 export const FALLBACK_SERVICE_CATALOG: IosBookingServiceCatalogItem[] = [
-  { serviceId: 1, serviceName: 'Classic 1D', serviceGroup: 'LashesTop', price: 550000, durationMinute: 90 },
-  { serviceId: 2, serviceName: 'Flawless Mink 1D', serviceGroup: 'LashesTop', price: 880000, durationMinute: 70 },
-  { serviceId: 3, serviceName: 'HyperLight 3X', serviceGroup: 'LashesTop', price: 660000, durationMinute: 70 },
-  { serviceId: 4, serviceName: 'HyperLight 4X', serviceGroup: 'LashesTop', price: 770000, durationMinute: 70 },
-  { serviceId: 5, serviceName: 'UltraLight 3D', serviceGroup: 'LashesTop', price: 550000, durationMinute: 60 },
+  {
+    serviceId: 8,
+    serviceName: 'Tháo Mi (Removal)',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Removal',
+    price: 100000,
+    durationMinute: 30,
+  },
+  { serviceId: 1, serviceName: 'Classic 1D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 550000, durationMinute: 90 },
+  { serviceId: 2, serviceName: 'Flawless Mink 1D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 880000, durationMinute: 70 },
+  { serviceId: 3, serviceName: 'HyperLight 3X', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 660000, durationMinute: 70 },
+  { serviceId: 4, serviceName: 'HyperLight 4X', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 770000, durationMinute: 70 },
+  { serviceId: 5, serviceName: 'UltraLight 3D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 550000, durationMinute: 60 },
   {
     serviceId: 127,
     serviceName: 'Flawless Under Mink 390K (Mi Dưới Mới)',
     serviceGroup: 'LashesUnder',
+    serviceType: 'Normal',
     price: 390000,
     durationMinute: 25,
   },
@@ -75,6 +84,7 @@ export const FALLBACK_SERVICE_CATALOG: IosBookingServiceCatalogItem[] = [
     serviceId: 128,
     serviceName: 'Dặm Mi Dưới 250K',
     serviceGroup: 'LashesUnder',
+    serviceType: 'Retain',
     price: 250000,
     durationMinute: 20,
   },
@@ -196,18 +206,24 @@ export async function fetchIosBookingServiceCatalog(
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `SELECT
          s.id AS serviceId,
+         s.service_key AS serviceKey,
          COALESCE(sl.service_name, s.service_key) AS serviceName,
          COALESCE(NULLIF(s.service_group, ''), 'LashesTop') AS serviceGroup,
+         COALESCE(NULLIF(s.service_type, ''), 'Normal') AS serviceType,
          COALESCE(s.duration_minute_standard, 75) AS durationMinute,
          COALESCE(sp.service_price, 550000) AS price
        FROM service s
        LEFT JOIN service_language sl ON sl.service_id = s.id AND sl.language_id = 1
        LEFT JOIN service_price sp ON sp.service_id = s.id AND sp.service_price_package_key = 'single' AND sp.is_disabled = 0
        WHERE s.is_disabled = 0
-         AND (s.service_group IS NULL OR s.service_group IN ('LashesTop', 'Lashes', 'LashesUnder', ''))
+         AND (s.service_group IS NULL OR s.service_group IN ('LashesTop', 'Lashes', 'LashesUnder', 'LashLift', ''))
          AND COALESCE(sl.service_name, '') <> ''
-       ORDER BY (s.service_group = 'LashesUnder') ASC, s.id ASC
-       LIMIT 60`
+       ORDER BY
+         (s.service_type = 'Removal' OR s.service_key = 'removal' OR s.id = 8) DESC,
+         (COALESCE(sl.service_name, '') LIKE 'OLD %') ASC,
+         (s.service_group = 'LashesUnder') ASC,
+         s.id ASC
+       LIMIT 150`
     );
     if (rows.length > 0) {
       const seen = new Set<number>();
@@ -216,12 +232,18 @@ export async function fetchIosBookingServiceCatalog(
         const sid = Number(r.serviceId);
         if (!seen.has(sid) && sid > 0) {
           seen.add(sid);
+          const rawName = String(r.serviceName);
+          const isRemovalRow =
+            String(r.serviceType || '').toLowerCase() === 'removal' ||
+            String(r.serviceKey || '').toLowerCase() === 'removal' ||
+            sid === 8;
           catalog.push({
             serviceId: sid,
-            serviceName: String(r.serviceName),
+            serviceName: isRemovalRow && /^removal$/i.test(rawName.trim()) ? 'Tháo Mi (Removal)' : rawName,
             serviceGroup: String(r.serviceGroup || 'LashesTop'),
-            price: Number(r.price || 550000),
-            durationMinute: Number(r.durationMinute || 75),
+            serviceType: isRemovalRow ? 'Removal' : String(r.serviceType || 'Normal'),
+            price: Number(r.price ?? (isRemovalRow ? 100000 : 550000)),
+            durationMinute: Number(r.durationMinute || (isRemovalRow ? 30 : 75)),
           });
         }
       }

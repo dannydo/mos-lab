@@ -1,6 +1,7 @@
 import {
   calculateComboRedemptionAccounting,
   isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
   resolveActiveBookingComboWallets,
   MatchedComboPackageOption,
   WingsComboCategoryId,
@@ -112,30 +113,31 @@ export function computeUpsellTotals({
   const underComboBonus = hasBothCombos ? 0 : underComboStandaloneBonus;
 
   const isLogSale = isPackageSaleOnlyBooking(booking);
+  const isNoComboWaive = isLogSale || isRemovalOnlyBooking(booking);
   const effectiveServiceChargeToday = resolveEffectiveServiceTotal({
     servicePrice: isLogSale ? 0 : servicePrice,
-    upgradePrice: isLogSale ? 0 : booking?.upgradePrice,
+    upgradePrice: isNoComboWaive ? 0 : booking?.upgradePrice,
     serviceName: booking?.serviceName,
     serviceType: booking?.serviceType,
     isPackageSaleOnly: isLogSale,
-    isComboLive: !isLogSale && shouldUseOldUpperComboToday,
+    isComboLive: !isNoComboWaive && shouldUseOldUpperComboToday,
     hasUnderMink: booking?.attributes?.hasUnderMink,
     underMinkServiceType: booking?.attributes?.underMinkServiceType,
-    hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
+    hasUnderMinkCombo: !isNoComboWaive && hasUnderMinkComboActive,
     selectedCombo: selectedNewComboPkg
       ? {
           price: selectedNewComboPkg.comboPrice,
-          todaySingleServiceWaived: !isLogSale && upperTodayUsageMode === 'USE_NEW_COMBO',
+          todaySingleServiceWaived: !isNoComboWaive && upperTodayUsageMode === 'USE_NEW_COMBO',
         }
       : null,
     selectedUnderCombo: selectedUnderComboPkg
       ? {
           price: selectedUnderComboPkg.comboPrice,
-          todaySingleServiceWaived: !isLogSale && shouldWaiveUnderToday,
+          todaySingleServiceWaived: !isNoComboWaive && shouldWaiveUnderToday,
         }
       : null,
     comboRedemption:
-      !isLogSale && shouldUseOldUpperComboToday && redemptionAccounting
+      !isNoComboWaive && shouldUseOldUpperComboToday && redemptionAccounting
         ? { totalCustomerPayToday: redemptionAccounting.totalCustomerPayToday }
         : null,
   });

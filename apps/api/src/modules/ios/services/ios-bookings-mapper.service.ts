@@ -289,6 +289,9 @@ export function mapLiveOrdersToBookings(params: {
       effectiveServiceName = buildCanonicalServiceNameFromSpecs(lastSpecs, visits);
     }
     effectiveServiceName = stripNewLashLabel(effectiveServiceName);
+    if (String(resolvedServiceType).toLowerCase() === 'removal' && /^removal$/i.test(effectiveServiceName.trim())) {
+      effectiveServiceName = 'Tháo Mi (Removal)';
+    }
     const resolvedStoreId = Number(r.client_store_id) || storeId;
     const bookingDdMmYyyy = (() => {
       if (!r.booking_date_start) return '';

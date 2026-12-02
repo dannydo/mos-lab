@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Zap, Check, Sparkles, RotateCw } from 'lucide-react';
+import { Zap, Check, Sparkles, RotateCw, Scissors } from 'lucide-react';
 import type {
   ComboPurchaseExpiryResult,
   ComboTodayUsageMode,
@@ -57,8 +57,8 @@ interface ConsultationServiceAndUpgradeCardProps {
   isOverridden: boolean;
   overrideReason: string;
   handleRestoreAutoRule: () => void;
-  serviceType: 'Normal' | 'Retain';
-  handleRequestServiceTypeChange: (targetType: 'Normal' | 'Retain') => void;
+  serviceType: 'Normal' | 'Retain' | 'Removal';
+  handleRequestServiceTypeChange: (targetType: 'Normal' | 'Retain' | 'Removal') => void;
   totalUpgradeAmount: number;
   comboBaseServicePrice: number;
   comboBaseRetainPrice: number;
@@ -234,7 +234,7 @@ export function ConsultationServiceAndUpgradeCard({
         </div>
       </div>
 
-      {resolvedWallets && resolvedWallets.upperWallets.length > 0 && (
+      {serviceType !== 'Removal' && resolvedWallets && resolvedWallets.upperWallets.length > 0 && (
         <ComboWalletSelectorList
           wallets={resolvedWallets.upperWallets}
           selectedBalanceId={resolvedWallets.selectedUpperComboBalanceId}
@@ -257,67 +257,84 @@ export function ConsultationServiceAndUpgradeCard({
       )}
 
       {/* Khối Thông số Mi Trên + Nút +Mi dưới & 1 dòng thông số Mi Dưới tối giản */}
-      <div
-        className={`rounded-xl p-2.5 border space-y-2 transition-colors ${
-          isDark ? 'bg-[#141416] border-neutral-800' : 'bg-neutral-50/80 border-neutral-200/80'
-        }`}
-      >
-        <div className="flex items-center justify-between gap-2">
+      {serviceType === 'Removal' ? (
+        <div
+          className={`rounded-xl p-2.5 border flex items-center justify-between gap-2 transition-colors ${
+            isDark ? 'bg-rose-950/25 border-rose-500/40 text-rose-100' : 'bg-rose-50/90 border-rose-200 text-rose-950'
+          }`}
+        >
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5">
-              <span className={`text-[12px] font-extrabold truncate text-[var(--mos-text)]`}>
-                {currentMaterialSpec.shortLabel} · {selectedVolume} · {selectedCount}
-              </span>
-              {lastVisitDate && (
-                <span
-                  className={`text-[10px] font-medium tabular-nums shrink-0 ${isDark ? 'text-neutral-500' : 'text-neutral-400'}`}
-                >
-                  ({lastVisitDate.slice(0, 5)})
+            <div className="text-[12px] font-extrabold flex items-center gap-1.5">
+              <Scissors className="w-3.5 h-3.5 text-rose-500 shrink-0" />
+              <span>Tháo Mi (Removal) · Chỉ tháo mi</span>
+            </div>
+            <div className="text-[11px] opacity-80 mt-0.5 tabular-nums">30 phút · Không nối mới · Không trừ suất Combo</div>
+          </div>
+          <span className="text-[12.5px] font-black text-rose-500 tabular-nums shrink-0">100.000đ</span>
+        </div>
+      ) : (
+        <div
+          className={`rounded-xl p-2.5 border space-y-2 transition-colors ${
+            isDark ? 'bg-[#141416] border-neutral-800' : 'bg-neutral-50/80 border-neutral-200/80'
+          }`}
+        >
+          <div className="flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="flex items-center gap-1.5">
+                <span className={`text-[12px] font-extrabold truncate text-[var(--mos-text)]`}>
+                  {currentMaterialSpec.shortLabel} · {selectedVolume} · {selectedCount}
                 </span>
-              )}
+                {lastVisitDate && (
+                  <span
+                    className={`text-[10px] font-medium tabular-nums shrink-0 ${isDark ? 'text-neutral-500' : 'text-neutral-400'}`}
+                  >
+                    ({lastVisitDate.slice(0, 5)})
+                  </span>
+                )}
+              </div>
+              <div
+                className={`text-[11px] font-semibold truncate mt-0.5 tabular-nums ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}
+              >
+                {selectedStyle.replace(/sexy\s*\/?\s*cat|cat\s*\/?\s*sexy/gi, 'Natural')} ·{' '}
+                {selectedCurl.replace(/^Cong\s+/i, '')} · {selectedThickness.replace(/\s*mm/gi, '').replace(/\s+/g, '')} ·{' '}
+                {selectedLength.replace(/\s*mm/gi, '').replace(/\s+/g, '')}
+              </div>
             </div>
-            <div
-              className={`text-[11px] font-semibold truncate mt-0.5 tabular-nums ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}
+
+            <button
+              type="button"
+              onClick={() => setHasUnderMink((prev) => !prev)}
+              className={`px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 transition-all cursor-pointer flex items-center gap-1 ${
+                hasUnderMink
+                  ? 'bg-purple-600 border-purple-600 text-white shadow-2xs'
+                  : isDark
+                    ? 'bg-[#1C1C1E] border-neutral-700 text-neutral-300 hover:border-purple-400'
+                    : 'bg-white border-neutral-200 text-neutral-600 hover:border-purple-300'
+              }`}
             >
-              {selectedStyle.replace(/sexy\s*\/?\s*cat|cat\s*\/?\s*sexy/gi, 'Natural')} ·{' '}
-              {selectedCurl.replace(/^Cong\s+/i, '')} · {selectedThickness.replace(/\s*mm/gi, '').replace(/\s+/g, '')} ·{' '}
-              {selectedLength.replace(/\s*mm/gi, '').replace(/\s+/g, '')}
-            </div>
+              {hasUnderMink && <Check className="w-3 h-3 stroke-[3]" />}
+              <span>+Mi dưới</span>
+            </button>
           </div>
 
-          <button
-            type="button"
-            onClick={() => setHasUnderMink((prev) => !prev)}
-            className={`px-2.5 py-1 rounded-full border text-[11px] font-bold shrink-0 transition-all cursor-pointer flex items-center gap-1 ${
-              hasUnderMink
-                ? 'bg-purple-600 border-purple-600 text-white shadow-2xs'
-                : isDark
-                  ? 'bg-[#1C1C1E] border-neutral-700 text-neutral-300 hover:border-purple-400'
-                  : 'bg-white border-neutral-200 text-neutral-600 hover:border-purple-300'
-            }`}
-          >
-            {hasUnderMink && <Check className="w-3 h-3 stroke-[3]" />}
-            <span>+Mi dưới</span>
-          </button>
+          {hasUnderMink && (
+            <ConsultationUnderMinkStrip
+              isDark={isDark}
+              underMinkCurl={underMinkCurl}
+              setUnderMinkCurl={setUnderMinkCurl}
+              underMinkLength={underMinkLength}
+              setUnderMinkLength={setUnderMinkLength}
+              underMinkCount={underMinkCount}
+              setUnderMinkCount={setUnderMinkCount}
+              underMinkServiceType={underMinkServiceType}
+              setUnderMinkServiceType={setUnderMinkServiceType}
+              hasUnderMinkCombo={hasUnderMinkCombo}
+              underComboNormalRemaining={underComboNormalRemaining}
+              underComboRetainRemaining={underComboRetainRemaining}
+            />
+          )}
         </div>
-
-        {hasUnderMink && (
-          <ConsultationUnderMinkStrip
-            isDark={isDark}
-            underMinkCurl={underMinkCurl}
-            setUnderMinkCurl={setUnderMinkCurl}
-            underMinkLength={underMinkLength}
-            setUnderMinkLength={setUnderMinkLength}
-            underMinkCount={underMinkCount}
-            setUnderMinkCount={setUnderMinkCount}
-            underMinkServiceType={underMinkServiceType}
-            setUnderMinkServiceType={setUnderMinkServiceType}
-            hasUnderMinkCombo={hasUnderMinkCombo}
-            underComboNormalRemaining={underComboNormalRemaining}
-            underComboRetainRemaining={underComboRetainRemaining}
-          />
-        )}
-      </div>
+      )}
 
       {isOverridden && (
         <div
@@ -340,20 +357,20 @@ export function ConsultationServiceAndUpgradeCard({
         </div>
       )}
 
-      {/* 2 Nút chọn chế độ tối giản */}
-      <div className="bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] p-1 rounded-xl grid grid-cols-2 gap-1">
+      {/* 3 Nút chọn chế độ: Mới / Dặm / Tháo Mi */}
+      <div className="bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] p-1 rounded-xl grid grid-cols-3 gap-1">
         <button
           type="button"
           aria-pressed={serviceType === 'Normal'}
           onClick={() => handleRequestServiceTypeChange('Normal')}
-          className={`py-1.5 px-2 rounded-lg font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all cursor-pointer tabular-nums ${
+          className={`py-1.5 px-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition-all cursor-pointer tabular-nums ${
             serviceType === 'Normal'
               ? 'bg-[#FFB400] text-black shadow-xs'
               : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
           }`}
         >
           <Sparkles className="w-3.5 h-3.5 shrink-0" />
-          <span>{isAlwaysFullSet || !isComboLive ? 'Mới' : `Mới (${comboNormalRemaining})`}</span>
+          <span className="truncate">{isAlwaysFullSet || !isComboLive ? 'Mới' : `Mới (${comboNormalRemaining})`}</span>
         </button>
 
         <button
@@ -361,7 +378,7 @@ export function ConsultationServiceAndUpgradeCard({
           aria-pressed={serviceType === 'Retain'}
           disabled={isComboLive && !hasComboRetainRemaining}
           onClick={() => handleRequestServiceTypeChange('Retain')}
-          className={`py-1.5 px-2 rounded-lg font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all tabular-nums ${
+          className={`py-1.5 px-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition-all tabular-nums ${
             serviceType === 'Retain'
               ? 'bg-[#34C759] text-white shadow-xs'
               : isComboLive && !hasComboRetainRemaining
@@ -371,12 +388,26 @@ export function ConsultationServiceAndUpgradeCard({
           title={isComboLive && !hasComboRetainRemaining ? 'Gói đã hết lần Dặm' : undefined}
         >
           <RotateCw className="w-3.5 h-3.5 shrink-0" />
-          <span>{isAlwaysFullSet || !isComboLive ? 'Dặm' : `Dặm (${comboRetainRemaining})`}</span>
+          <span className="truncate">{isAlwaysFullSet || !isComboLive ? 'Dặm' : `Dặm (${comboRetainRemaining})`}</span>
+        </button>
+
+        <button
+          type="button"
+          aria-pressed={serviceType === 'Removal'}
+          onClick={() => handleRequestServiceTypeChange('Removal')}
+          className={`py-1.5 px-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition-all cursor-pointer tabular-nums ${
+            serviceType === 'Removal'
+              ? 'bg-rose-500 text-white shadow-xs'
+              : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
+          }`}
+        >
+          <Scissors className="w-3.5 h-3.5 shrink-0" />
+          <span className="truncate">Tháo Mi</span>
         </button>
       </div>
 
       {/* Card Nâng Cấp Dịch Vụ Từ Gói Combo */}
-      {isComboLive && totalUpgradeAmount > 0 && (
+      {isComboLive && serviceType !== 'Removal' && totalUpgradeAmount > 0 && (
         <ConsultationComboUpgradeBox
           serviceType={serviceType}
           comboBaseServicePrice={comboBaseServicePrice}
@@ -400,7 +431,7 @@ export function ConsultationServiceAndUpgradeCard({
       )}
 
       {/* Thông báo xanh khi khách dùng đúng dịch vụ trong gói Combo */}
-      {isComboLive && totalUpgradeAmount === 0 && (
+      {isComboLive && serviceType !== 'Removal' && totalUpgradeAmount === 0 && (
         <div
           className={`border rounded-xl p-2.5 flex items-center justify-between text-[11.5px] shadow-2xs ${
             isDark
@@ -437,7 +468,7 @@ export function ConsultationServiceAndUpgradeCard({
 
       <ConsultationComboSelectorSection
         isDark={isDark}
-        isComboLive={isComboLive}
+        isComboLive={serviceType !== 'Removal' && isComboLive}
         hasUnderMinkCombo={hasUnderMinkCombo}
         comboLiveStatus={comboLiveStatus}
         onOpenWalletModal={onOpenWalletModal}

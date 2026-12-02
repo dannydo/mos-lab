@@ -1,4 +1,4 @@
-import { formatComboName as sharedFormatComboName } from '@mos-lab/shared';
+import { formatComboName as sharedFormatComboName, isRemovalOnlyBooking } from '@mos-lab/shared';
 import type { CustomerTypeMeta, LashRotationPointsBreakdown } from './constraintTypesAndOptions';
 import { resolveMaterialSpec } from './materialCatalogData';
 import { getWingsMenuDetail } from './wingsMenuLookup';
@@ -240,6 +240,8 @@ export function resolveCustomerTypeMeta(
  * Chuẩn hóa tên dịch vụ hiển thị, triệt tiêu hoàn toàn placeholder tạm "Any - Lashes"
  */
 export function resolveDisplayServiceName(booking?: {
+  serviceId?: number;
+  serviceType?: string;
   serviceName?: string;
   comboLiveStatus?: { isComboLive?: boolean; comboName?: string; packageKey?: string };
   packageKey?: string;
@@ -247,6 +249,9 @@ export function resolveDisplayServiceName(booking?: {
   attributes?: { material?: string; count?: string; volume?: string; style?: string };
   customerVisits?: number;
 }): string {
+  if (isRemovalOnlyBooking(booking)) {
+    return 'Tháo Mi (Removal)';
+  }
   const stripNewLashPrefix = (str: string) =>
     str
       .replace(
@@ -355,6 +360,48 @@ export function calculateLashPricingAndCvPoints(params: {
     underMinkServiceType,
     hasUnderMinkCombo = false,
   } = params;
+
+  if (String(serviceType || '').trim().toLowerCase() === 'removal') {
+    const skuPrice = 100_000;
+    const vatRate = 0.08;
+    const vatAmount = Math.round(skuPrice * vatRate);
+    return {
+      skuName: 'Tháo Mi (Removal)',
+      skuPrice,
+      upgradePrice: 0,
+      originalPrice: originalBookedPrice,
+      vatRate,
+      vatAmount,
+      totalPriceWithVat: skuPrice + vatAmount,
+      upgradeVat: 0,
+      upgradePriceWithVat: 0,
+      classPts: 0,
+      lashPts: 0,
+      designPts: 0,
+      fanPts: 0,
+      typePts: 0,
+      colorPts: 0,
+      upperSetPoints: 0,
+      upperSetBreakdownLabel: 'Tháo Mi · Removal (0 điểm xoay tua)',
+      serviceSetsCount: 1 as const,
+      underClassPts: 0,
+      underTypePts: 0,
+      underLashPts: 0,
+      underSetPoints: 0,
+      underSetBreakdownLabel: '',
+      totalPoints: 0,
+      summaryLabel: 'Tháo Mi · Removal (0 điểm xoay tua)',
+      breakdownLabel: 'Tháo Mi · Removal (0 điểm xoay tua)',
+      isRetain: false,
+      serviceType: 'Removal',
+      hasUnderMink: false,
+      underMinkServiceType: 'Normal' as const,
+      isUnderMinkComboDeducted: false,
+      underMinkPrice: 0,
+      underMinkFibers: 0,
+      underMinkDuration: 0,
+    };
+  }
 
   const skuInfo = resolveLashSkuPricing(materialId, countStr, volumeStr, serviceType);
   const isRetain = skuInfo.isRetain;

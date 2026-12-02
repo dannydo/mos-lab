@@ -10202,7 +10202,7 @@
         "path": "/api/customers/service-filter-options",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 187
+        "line": 192
       }
     },
     {
@@ -10216,7 +10216,7 @@
         "path": "/api/customers/staff",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 201
+        "line": 206
       }
     },
     {
@@ -10230,7 +10230,7 @@
         "path": "/api/customers/promotions",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 325
+        "line": 330
       }
     },
     {
@@ -10244,7 +10244,7 @@
         "path": "/api/customers/referrals",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 344
+        "line": 349
       }
     },
     {
@@ -10258,7 +10258,7 @@
         "path": "/api/customers/create-options",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 374
+        "line": 379
       }
     },
     {
@@ -10272,7 +10272,7 @@
         "path": "/api/customers/create",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 421
+        "line": 426
       }
     },
     {
@@ -52686,8 +52686,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-meta.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19971,
-        "lineCount": 480,
+        "sizeBytes": 20196,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -54733,6 +54733,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/__tests__/ios-removal-booking.test.ts",
+      "type": "File",
+      "label": "ios-removal-booking.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/ios-removal-booking.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4376,
+        "lineCount": 138,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/__tests__/ios-under-lash-rounds.test.ts",
       "type": "File",
       "label": "ios-under-lash-rounds.test.ts",
@@ -55026,8 +55039,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8757,
-        "lineCount": 235,
+        "sizeBytes": 9819,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -55039,8 +55052,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21405,
-        "lineCount": 537,
+        "sizeBytes": 22034,
+        "lineCount": 540,
         "ext": ".ts"
       }
     },
@@ -55065,8 +55078,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19234,
-        "lineCount": 452,
+        "sizeBytes": 19408,
+        "lineCount": 455,
         "ext": ".ts"
       }
     },
@@ -55195,8 +55208,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-cv-points.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13221,
-        "lineCount": 375,
+        "sizeBytes": 13507,
+        "lineCount": 381,
         "ext": ".ts"
       }
     },
@@ -55260,8 +55273,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-catalog.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21941,
-        "lineCount": 595,
+        "sizeBytes": 22346,
+        "lineCount": 602,
         "ext": ".ts"
       }
     },
@@ -55273,8 +55286,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-payload.mapper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21155,
-        "lineCount": 544,
+        "sizeBytes": 21367,
+        "lineCount": 547,
         "ext": ".ts"
       }
     },
@@ -69885,8 +69898,8 @@
       "filePath": "apps/web/app/dashboard/financial-goals/components/FinancialGoalOverviewCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22121,
-        "lineCount": 569,
+        "sizeBytes": 22028,
+        "lineCount": 565,
         "ext": ".tsx"
       }
     },
@@ -75553,8 +75566,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTvCheckinSidePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16925,
-        "lineCount": 332,
+        "sizeBytes": 16906,
+        "lineCount": 322,
         "ext": ".tsx"
       }
     },
@@ -77171,6 +77184,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
+      "type": "File",
+      "label": "IosCreateBookingServiceSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6481,
+        "lineCount": 149,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "type": "File",
       "label": "IosCreateBookingSheet.tsx",
@@ -77178,8 +77204,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26293,
-        "lineCount": 595,
+        "sizeBytes": 25072,
+        "lineCount": 567,
         "ext": ".tsx"
       }
     },
@@ -77191,8 +77217,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ComboCatalogConsultModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26865,
-        "lineCount": 616,
+        "sizeBytes": 27048,
+        "lineCount": 626,
         "ext": ".tsx"
       }
     },
@@ -77347,8 +77373,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen01IncomingBookings.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25738,
-        "lineCount": 607,
+        "sizeBytes": 26452,
+        "lineCount": 620,
         "ext": ".tsx"
       }
     },
@@ -77386,8 +77412,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen03ConsultationMatrix.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23863,
-        "lineCount": 467,
+        "sizeBytes": 24368,
+        "lineCount": 473,
         "ext": ".tsx"
       }
     },
@@ -77425,8 +77451,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen06CvDashboardReceive.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28428,
-        "lineCount": 609,
+        "sizeBytes": 28599,
+        "lineCount": 613,
         "ext": ".tsx"
       }
     },
@@ -77808,6 +77834,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/screens/__tests__/RemovalBookingAndConsultationFlow.test.tsx",
+      "type": "File",
+      "label": "RemovalBookingAndConsultationFlow.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/__tests__/RemovalBookingAndConsultationFlow.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6662,
+        "lineCount": 213,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/screens/__tests__/Screen03ConsultationMatrix.test.tsx",
       "type": "File",
       "label": "Screen03ConsultationMatrix.test.tsx",
@@ -78023,8 +78062,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/useCheckInProfileState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17551,
-        "lineCount": 415,
+        "sizeBytes": 17648,
+        "lineCount": 417,
         "ext": ".ts"
       }
     },
@@ -78322,8 +78361,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationNotesAndFooterPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22168,
-        "lineCount": 478,
+        "sizeBytes": 22399,
+        "lineCount": 484,
         "ext": ".tsx"
       }
     },
@@ -78335,8 +78374,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationServiceAndUpgradeCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18446,
-        "lineCount": 464,
+        "sizeBytes": 20268,
+        "lineCount": 495,
         "ext": ".tsx"
       }
     },
@@ -78465,8 +78504,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/comboExpiryConsultHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19149,
-        "lineCount": 486,
+        "sizeBytes": 19300,
+        "lineCount": 488,
         "ext": ".ts"
       }
     },
@@ -78543,8 +78582,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/constraints/pricingAndCvPoints.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16732,
-        "lineCount": 461,
+        "sizeBytes": 18101,
+        "lineCount": 508,
         "ext": ".ts"
       }
     },
@@ -78621,8 +78660,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useConsultationComboAndUpgrade.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20295,
-        "lineCount": 587,
+        "sizeBytes": 21127,
+        "lineCount": 600,
         "ext": ".ts"
       }
     },
@@ -78634,7 +78673,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useConsultationPricingAndSave.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17188,
+        "sizeBytes": 17265,
         "lineCount": 548,
         "ext": ".ts"
       }
@@ -78647,8 +78686,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useLashDesignSelection.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22183,
-        "lineCount": 588,
+        "sizeBytes": 22409,
+        "lineCount": 598,
         "ext": ".ts"
       }
     },
@@ -79232,8 +79271,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/upsellAccountingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6093,
-        "lineCount": 162,
+        "sizeBytes": 6216,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -79258,8 +79297,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/useUpsellComboExpiry.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6183,
-        "lineCount": 177,
+        "sizeBytes": 6240,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -79271,8 +79310,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/useUpsellScreenState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17815,
-        "lineCount": 486,
+        "sizeBytes": 17912,
+        "lineCount": 488,
         "ext": ".ts"
       }
     },
@@ -79427,8 +79466,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/ComboWalletSelectorList.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10307,
-        "lineCount": 234,
+        "sizeBytes": 10383,
+        "lineCount": 238,
         "ext": ".tsx"
       }
     },
@@ -80246,8 +80285,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosConsultationAndCheckIn.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26256,
-        "lineCount": 628,
+        "sizeBytes": 26323,
+        "lineCount": 629,
         "ext": ".ts"
       }
     },
@@ -80298,8 +80337,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSimulationMode.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16840,
-        "lineCount": 496,
+        "sizeBytes": 16882,
+        "lineCount": 499,
         "ext": ".ts"
       }
     },
@@ -83405,8 +83444,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13787,
-        "lineCount": 496,
+        "sizeBytes": 13823,
+        "lineCount": 497,
         "ext": ".ts"
       }
     },
@@ -83444,8 +83483,8 @@
       "filePath": "packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15489,
-        "lineCount": 402,
+        "sizeBytes": 16138,
+        "lineCount": 415,
         "ext": ".ts"
       }
     },
@@ -84198,8 +84237,8 @@
       "filePath": "packages/shared/src/utils/ios-self-challenge.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 20677,
-        "lineCount": 611,
+        "sizeBytes": 21043,
+        "lineCount": 624,
         "ext": ".ts"
       }
     },
@@ -119256,6 +119295,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/__tests__/ios-removal-booking.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/__tests__/ios-removal-booking.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/__tests__/ios-under-lash-rounds.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/__tests__/ios-under-lash-rounds.test.ts",
       "target": "ws:packages/shared",
@@ -127217,6 +127263,13 @@
     {
       "id": "edge:file:apps/web/app/ios-app/components/modals/booking/AddUnderMinkSheet.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/modals/booking/AddUnderMinkSheet.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -143967,8 +144020,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6550,
-    "totalEdges": 8526,
+    "totalNodes": 6553,
+    "totalEdges": 8528,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 191,
@@ -143977,14 +144030,14 @@
       "SharedType": 1753,
       "DesignToken": 12,
       "UIComponent": 854,
-      "File": 2815
+      "File": 2818
     },
     "edgeTypeCounts": {
       "EXPORTS": 1956,
       "HANDLES_ROUTE": 834,
       "RENDERS": 942,
       "USES_TOKEN": 856,
-      "IMPORTS": 1742,
+      "IMPORTS": 1744,
       "QUERIES_MODEL": 659,
       "API_CALL": 1537
     },

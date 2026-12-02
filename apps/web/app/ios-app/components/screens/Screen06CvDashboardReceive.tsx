@@ -9,6 +9,7 @@ import {
   IosSelfChallengePlan,
   IosSelfChallengeSelection,
   IosSelfChallengeTierKey,
+  isRemovalOnlyBooking,
   isSelfChallengeSlowerThanAverage,
   splitUpperAndUnderTargetDuration,
   validateSelfChallengeSlowerReason,
@@ -59,6 +60,9 @@ export function Screen06CvDashboardReceive({
 
   // 1. Tính toán thời gian gợi ý theo Ma Trận Kỹ Thuật (Lash Material Constraint Matrix)
   const suggestedDurationMin = useMemo(() => {
+    if (isRemovalOnlyBooking(booking)) {
+      return booking.serviceDuration && booking.serviceDuration > 0 ? booking.serviceDuration : 30;
+    }
     const material = booking.attributes?.material || displayServiceName || '';
     const count = booking.attributes?.count || '';
     const volume = booking.attributes?.volume || '';

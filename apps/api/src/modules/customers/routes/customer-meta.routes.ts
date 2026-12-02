@@ -140,12 +140,17 @@ export async function registerCustomerMetaRoutes(fastify: FastifyInstance) {
 
       const dbServices = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(query);
 
-      const mappedServices = dbServices.map((s) => ({
-        id: Number(s.id),
-        name: s.name,
-        price: s.price !== null && s.price !== undefined ? Number(s.price) : 0,
-        duration: s.duration !== null && s.duration !== undefined ? Number(s.duration) : 90,
-      }));
+      const mappedServices = dbServices.map((s) => {
+        const sid = Number(s.id);
+        const rawName = String(s.name || '');
+        const normalizedName = sid === 8 && /^removal$/i.test(rawName.trim()) ? 'Tháo Mi (Removal)' : rawName;
+        return {
+          id: sid,
+          name: normalizedName,
+          price: s.price !== null && s.price !== undefined ? Number(s.price) : 0,
+          duration: s.duration !== null && s.duration !== undefined ? Number(s.duration) : 90,
+        };
+      });
 
       // Ensure LASH LIFT is present even if legacy DB hasn't completed migration in dev/test
       const hasLashLift = mappedServices.some(

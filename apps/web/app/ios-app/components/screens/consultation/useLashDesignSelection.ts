@@ -1,7 +1,7 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef, type SetStateAction } from 'react';
-import { resolveActiveBookingComboWallets } from '@mos-lab/shared';
+import { isRemovalOnlyBooking, resolveActiveBookingComboWallets } from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
 import type { InfoModalType } from '../LashConsultationInfoModal';
 import {
@@ -201,14 +201,16 @@ export function useLashDesignSelection(booking?: BookingItem) {
     return parts.length > 0 ? parts : [raw];
   });
   const selectedColor = useMemo(() => selectedColors.join(' + '), [selectedColors]);
-  const resolvedInitialServiceType: 'Normal' | 'Retain' =
-    booking?.attributes?.isOverridden && (booking?.serviceType === 'Normal' || booking?.serviceType === 'Retain')
+  const isInitialRemoval = isRemovalOnlyBooking(booking);
+  const resolvedInitialServiceType: 'Normal' | 'Retain' | 'Removal' = isInitialRemoval
+    ? 'Removal'
+    : booking?.attributes?.isOverridden && (booking?.serviceType === 'Normal' || booking?.serviceType === 'Retain')
       ? booking.serviceType
       : expectedAutoServiceType;
 
   const [selectedVolume, setSelectedVolume] = useState<string>(autoComboSpec.volume || initialMat.defaultVolume);
   const [selectedCount, setSelectedCount] = useState<string>(autoComboSpec.count || initialMat.defaultCount);
-  const [serviceType, setServiceType] = useState<'Normal' | 'Retain'>(resolvedInitialServiceType);
+  const [serviceType, setServiceType] = useState<'Normal' | 'Retain' | 'Removal'>(resolvedInitialServiceType);
 
   // Trạng thái CVL Override & Cảnh báo xác nhận
   const [hasManualMaterialEdit, setHasManualMaterialEdit] = useState<boolean>(false);
@@ -368,9 +370,17 @@ export function useLashDesignSelection(booking?: BookingItem) {
     applyMaterialSelectionDirect(mat);
   };
 
-  // Khi CVL bấm chuyển giữa Nối Mới / Giá Dặm -> Kiểm tra nếu trái với chu kỳ Combo (25 ngày) hoặc Single (21 ngày) thì bật Cảnh báo Override
-  const handleRequestServiceTypeChange = (targetType: 'Normal' | 'Retain') => {
+  // Khi CVL bấm chuyển giữa Nối Mới / Giá Dặm / Tháo Mi
+  const handleRequestServiceTypeChange = (targetType: 'Normal' | 'Retain' | 'Removal') => {
     if (targetType === serviceType) return;
+
+    if (targetType === 'Removal') {
+      setServiceType('Removal');
+      setHasUnderMink(false);
+      setIsOverridden(false);
+      setOverrideReason('');
+      return;
+    }
 
     // Nếu CVL bấm quay về đúng chuẩn tự động (expectedAutoServiceType) và đang đúng dòng mi gói Combo -> xóa cảnh báo override
     if (targetType === expectedAutoServiceType) {
