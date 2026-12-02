@@ -189,14 +189,15 @@ export function resolveServiceSpecsFromComboOrHistory(
     else count = '80 fan';
   } else if (mat.code === 'NEW_CLASSIC') {
     volume = '1D';
+    const isRefillText = /\b(dặm|dam|refill|retain)\b/i.test(s);
     const explicitClassicCount = s.match(/\b(60|70|90|110|130)\s*sợi\b/);
     const refillMatch = s.match(/\b(250|280|340|530)k?\b/);
     const refillCode = refillMatch ? Number(refillMatch[1]) : undefined;
     if (explicitClassicCount) count = `${explicitClassicCount[1]} sợi`;
+    else if (kPrice === 660 || (kPrice === 390 && isRefillText)) count = '110 sợi';
     else if (kPrice === 390 || refillCode === 250) count = '60 sợi';
     else if (kPrice === 440 || refillCode === 280) count = '70 sợi';
     else if (kPrice === 550 || refillCode === 340) count = '90 sợi';
-    else if (kPrice === 660) count = '110 sợi';
     else if (kPrice === 880 || refillCode === 530) count = '130 sợi';
     else count = '90 sợi';
   }
@@ -209,6 +210,20 @@ export function resolveServiceSpecsFromComboOrHistory(
     count,
     matchedKPrice: kPrice,
   };
+}
+
+/**
+ * Suy luận số sợi/fan từ tên dịch vụ khi có mã SKU rõ ràng (e.g. "Classic 660 Refill" -> "110 sợi")
+ * hoặc có ghi chú số sợi/fan trực tiếp; trả về undefined với tên chung chung để không tự bịa số mặc định.
+ */
+export function inferExplicitCountFromServiceName(serviceName?: string): string | undefined {
+  const svc = String(serviceName || '').trim();
+  if (!svc || /\bany\b/i.test(svc) || /^nối\s*mi$/i.test(svc)) return undefined;
+  const hasExplicitSkuOrCount =
+    /\b(390|440|550|660|770|880|990|1110|1220|1330|1440|1550|1770|2110)\b/.test(svc) ||
+    /\b\d{2,3}\s*(?:sợi|fan|nhịp|trụ)\b/i.test(svc);
+  if (!hasExplicitSkuOrCount) return undefined;
+  return resolveServiceSpecsFromComboOrHistory(svc)?.count;
 }
 
 /**

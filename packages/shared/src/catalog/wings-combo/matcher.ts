@@ -344,9 +344,11 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
   // 3. Khớp theo servicePrice (newPrice hoặc refillPrice)
   const price = Number(input?.servicePrice) || 0;
   if (price > 0) {
-    const exactUnit = category.unitPrices.find(
-      (u) => !u.isUnderLash && (u.newPrice === price || u.refillPrice === price)
-    );
+    const isRefillHint = /\b(dặm|dam|refill|retain)\b/i.test(combinedText);
+    const findPriceUnit = (cat: WingsComboCategory) =>
+      (isRefillHint ? cat.unitPrices.find((u) => !u.isUnderLash && u.refillPrice === price) : undefined) ||
+      cat.unitPrices.find((u) => !u.isUnderLash && (u.newPrice === price || u.refillPrice === price));
+    const exactUnit = findPriceUnit(category);
     if (exactUnit && typeof exactUnit.volume === 'number') {
       return {
         categoryId,
@@ -357,9 +359,7 @@ export function matchComboCategoryAndVolumeFromBooking(input?: {
     }
     for (const sibId of siblingCategoryIds) {
       const sibCat = getWingsComboCategory(sibId);
-      const sibExact = sibCat.unitPrices.find(
-        (u) => !u.isUnderLash && (u.newPrice === price || u.refillPrice === price)
-      );
+      const sibExact = findPriceUnit(sibCat);
       if (sibExact && typeof sibExact.volume === 'number') {
         return {
           categoryId: sibId,

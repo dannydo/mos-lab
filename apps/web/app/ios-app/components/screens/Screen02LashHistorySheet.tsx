@@ -5,6 +5,8 @@ import { X, ZoomIn, Check, Sparkles, User, ShieldCheck } from 'lucide-react';
 import { useTheme } from '../../../../context/ThemeContext';
 import { LashHistoryItem, LashHistoryPhoto } from '../../state/mockData';
 import { CvFeather1Badge } from '../ui-kit/CvFeatherLabels';
+import { getStaffInitials } from './checkin/checkinHelpers';
+import { inferExplicitCountFromServiceName } from './LashMaterialConstraintMatrix';
 
 interface Screen02LashHistorySheetProps {
   item: LashHistoryItem | null;
@@ -45,41 +47,23 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
           },
         ];
 
-  const staff = item.staffMembers || {
-    bookedBy: {
-      name: 'Tâm Nguyễn',
-      role: 'Booker',
-      avatar: 'https://cdn.wingslashes.com/uploads/user/avatar/408/thumbnail/50408.png',
-    },
-    checkInBy: {
-      name: item.staffName || 'Thảo Ly',
-      role: 'CVL',
-      tier: 'CVL',
-      avatar: 'https://cdn.wingslashes.com/uploads/user/avatar/889/thumbnail/47889.png',
-    },
-    lashedBy: {
-      name: item.staffName || 'Thảo Ly',
-      role: 'CVL',
-      tier: 'CVL',
-      avatar: 'https://cdn.wingslashes.com/uploads/user/avatar/889/thumbnail/47889.png',
-    },
-    checkOutBy: {
-      name: item.staffName || 'Thảo Ly',
-      role: 'CVL',
-      tier: 'CVL',
-      avatar: 'https://cdn.wingslashes.com/uploads/user/avatar/889/thumbnail/47889.png',
-    },
+  const staff = {
+    bookedBy: item.staffMembers?.bookedBy || { name: '—', role: 'Booker' },
+    checkInBy: item.staffMembers?.checkInBy || { name: item.staffName || '—', role: 'Đón khách' },
+    lashedBy: item.staffMembers?.lashedBy || { name: item.staffName || '—', role: 'CV' },
+    checkOutBy: item.staffMembers?.checkOutBy || { name: '—', role: 'Checkout' },
   };
 
-  const attrs = item.attributes || {
-    style: 'Natural',
-    curl: 'C',
-    length: '10-12 mm',
-    thickness: '0.10 mm',
-    fanCount: '70 sợi',
-    material: 'Mink Silk',
-    eyeShape: 'Mí lót / Sụp mí',
-    notes: 'Mi khách cong nhẹ tự nhiên, chân mi cách bờ 1mm chuẩn kỹ thuật.',
+  const inferredFanCount = inferExplicitCountFromServiceName(item.serviceName);
+  const rawAttrs = item.attributes;
+  const attrs = {
+    style: rawAttrs?.style || '—',
+    curl: (rawAttrs?.curl || '').replace(/^Cong\s+/i, '').trim() || '—',
+    length: (rawAttrs?.length || '').replace(/\s*mm/gi, '').trim() || '—',
+    thickness: (rawAttrs?.thickness || '').replace(/\s*mm/gi, '').trim() || '—',
+    fanCount: rawAttrs?.fanCount || inferredFanCount || '—',
+    eyeShape: rawAttrs?.eyeShape || '—',
+    notes: rawAttrs?.notes || item.bookingNote || '',
   };
 
   return (
@@ -219,7 +203,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                   <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-tight mb-1">Booked by</span>
                   <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-blue-500 to-cyan-400 mb-1">
                     <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-blue-700 text-white font-bold text-xs">
-                      <span>{staff.bookedBy?.name ? staff.bookedBy.name.slice(0, 2).toUpperCase() : 'TN'}</span>
+                      <span>{getStaffInitials(staff.bookedBy?.name)}</span>
                       {staff.bookedBy?.avatar && (
                         <img
                           src={staff.bookedBy.avatar}
@@ -233,7 +217,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                     </div>
                   </div>
                   <span className="text-[11px] font-extrabold truncate w-full px-0.5">
-                    {staff.bookedBy?.name || 'Tâm Nguyễn'}
+                    {staff.bookedBy?.name || '—'}
                   </span>
                   <span className="text-[9px] text-blue-400 font-bold">Booker</span>
                 </div>
@@ -245,7 +229,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                   </span>
                   <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-amber-500 to-yellow-300 mb-1">
                     <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-amber-600 text-black font-bold text-xs">
-                      <span>TL</span>
+                      <span>{getStaffInitials(staff.checkInBy?.name)}</span>
                       {staff.checkInBy?.avatar && (
                         <img
                           src={staff.checkInBy.avatar}
@@ -262,7 +246,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                     </span>
                   </div>
                   <span className="text-[11px] font-extrabold truncate w-full px-0.5 text-amber-300">
-                    {staff.checkInBy?.name || 'Thảo Ly'}
+                    {staff.checkInBy?.name || '—'}
                   </span>
                   <span className="text-[9px] text-amber-400 font-bold">Đón khách</span>
                 </div>
@@ -272,7 +256,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                   <span className="text-[9px] font-bold text-neutral-400 uppercase tracking-tight mb-1">Lashed by</span>
                   <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-purple-500 to-pink-500 mb-1">
                     <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-purple-600 text-white font-bold text-xs">
-                      <span>TL</span>
+                      <span>{getStaffInitials(staff.lashedBy?.name)}</span>
                       {staff.lashedBy?.avatar && (
                         <img
                           src={staff.lashedBy.avatar}
@@ -289,7 +273,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                     </span>
                   </div>
                   <span className="text-[11px] font-extrabold truncate w-full px-0.5 text-purple-300">
-                    {staff.lashedBy?.name || 'Thảo Ly'}
+                    {staff.lashedBy?.name || '—'}
                   </span>
                   <span className="text-[9px] text-purple-400 font-bold">Thực hiện</span>
                 </div>
@@ -301,7 +285,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                   </span>
                   <div className="relative w-11 h-11 rounded-full p-0.5 bg-gradient-to-tr from-emerald-500 to-teal-400 mb-1">
                     <div className="w-full h-full rounded-full overflow-hidden relative flex items-center justify-center bg-emerald-700 text-white font-bold text-xs">
-                      <span>{staff.checkOutBy?.name ? staff.checkOutBy.name.slice(0, 2).toUpperCase() : 'CV'}</span>
+                      <span>{getStaffInitials(staff.checkOutBy?.name)}</span>
                       {staff.checkOutBy?.avatar && (
                         <img
                           src={staff.checkOutBy.avatar}
@@ -326,7 +310,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                     )}
                   </div>
                   <span className="text-[11px] font-extrabold truncate w-full px-0.5 text-emerald-400">
-                    {staff.checkOutBy?.name || 'Thảo Ly'}
+                    {staff.checkOutBy?.name || '—'}
                   </span>
                   <span className="text-[9px] text-emerald-400 font-bold">
                     {staff.checkOutBy?.tier === 'CVL' || staff.checkOutBy?.role?.includes('CV') ? (
@@ -354,7 +338,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
               <div className="bg-[var(--mos-surface-raised)] rounded-xl p-2 border border-[var(--mos-surface-border)]">
                 <span className="text-[9px] font-bold text-[var(--mos-text-muted)] uppercase block">Dáng mi</span>
                 <span className="text-[13px] font-black text-[var(--mos-text)] block truncate mt-0.5">
-                  {attrs.style || 'Natural'}
+                  {attrs.style}
                 </span>
               </div>
               {/* Độ cong */}
@@ -363,14 +347,14 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                 <span
                   className={`text-[13px] font-black block truncate mt-0.5 ${isDark ? 'text-blue-400' : 'text-blue-600'}`}
                 >
-                  {(attrs.curl || 'C').replace(/^Cong\s+/i, '')}
+                  {attrs.curl}
                 </span>
               </div>
               {/* Độ dài */}
               <div className="bg-[var(--mos-surface-raised)] rounded-xl p-2 border border-[var(--mos-surface-border)]">
                 <span className="text-[9px] font-bold text-[var(--mos-text-muted)] uppercase block">Độ dài</span>
                 <span className="text-[13px] font-black text-[var(--mos-text)] block truncate mt-0.5 tabular-nums">
-                  {(attrs.length || '10-12').replace(/\s*mm/gi, '')}
+                  {attrs.length}
                 </span>
               </div>
               {/* Độ dày */}
@@ -379,14 +363,14 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                 <span
                   className={`text-[12.5px] font-black block truncate mt-0.5 tabular-nums ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}
                 >
-                  {(attrs.thickness || '0.10').replace(/\s*mm/gi, '')}
+                  {attrs.thickness}
                 </span>
               </div>
               {/* Số sợi / Fan */}
               <div className="bg-[var(--mos-surface-raised)] rounded-xl p-2 border border-[var(--mos-surface-border)]">
                 <span className="text-[9px] font-bold text-[var(--mos-text-muted)] uppercase block">Số lượng</span>
                 <span className="text-[13px] font-black text-[var(--mos-text)] block truncate mt-0.5">
-                  {attrs.fanCount || '70 sợi'}
+                  {attrs.fanCount}
                 </span>
               </div>
               {/* Dáng mắt */}
@@ -395,7 +379,7 @@ export function Screen02LashHistorySheet({ item, isOpen, onClose, onApplySpecs }
                 <span
                   className={`text-[12px] font-black block truncate mt-0.5 ${isDark ? 'text-purple-400' : 'text-purple-700'}`}
                 >
-                  {attrs.eyeShape || 'Mí lót'}
+                  {attrs.eyeShape}
                 </span>
               </div>
             </div>

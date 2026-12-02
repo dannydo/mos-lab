@@ -140,4 +140,14 @@ describe('Wings Combo Catalog Refactoring - Classic 1D, Volume 2D/3D, Mink 𝓜'
     expect(retainKept.typeConversionSurcharge).toBe(0);
     expect(retainKept.totalCustomerPayToday).toBe(0);
   });
+
+  it('matches Classic 1D refill 390K (Classic 660 Refill) to 660 (110 sợi) instead of 390 (60 sợi)', () => {
+    const classic660Refill = matchComboCategoryAndVolumeFromBooking({
+      serviceName: 'Dặm Classic 1D',
+      servicePrice: 390000,
+    });
+    expect(classic660Refill.categoryId).toBe('Classic_1D');
+    expect(classic660Refill.volume).toBe(660);
+    expect(classic660Refill.volumeMeta.countPerEye).toBe(110);
+  });
 });

@@ -66,6 +66,7 @@ export {
   getRetainCycleDaysLimit,
   parseDaysSinceLastVisit,
   resolveServiceSpecsFromComboOrHistory,
+  inferExplicitCountFromServiceName,
   detectUnderMinkFromLastVisit,
   UNDER_MINK_PREP_SPEC,
   parseUnderMinkLengthMm,
