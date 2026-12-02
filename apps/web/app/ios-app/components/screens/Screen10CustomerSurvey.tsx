@@ -7,6 +7,7 @@ import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { BookingItem } from '../../state/mockData';
 import { getLocalProgressSnapshot, getLocalProgressSnapshotAsync } from '../../state/offlineSync';
 import { CvFeather1Badge } from '../ui-kit/CvFeatherLabels';
+import { IosGoogleMapsReviewCard } from './survey/IosGoogleMapsReviewCard';
 import { Star, Sparkles, Maximize2, Check } from 'lucide-react';
 
 interface Screen10CustomerSurveyProps {
@@ -310,6 +311,8 @@ export function Screen10CustomerSurvey({
               {rating}.0 / 5.0 · {rating === 5 ? 'TUYỆT VỜI' : rating >= 4 ? 'HÀI LÒNG' : 'CẦN CẢI THIỆN'}
             </div>
           </div>
+
+          <IosGoogleMapsReviewCard booking={booking} rating={rating} />
 
           {/* 4 Emotion Faces in a row */}
           <div className="grid grid-cols-4 gap-2">

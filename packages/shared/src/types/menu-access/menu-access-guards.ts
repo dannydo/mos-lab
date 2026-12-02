@@ -280,7 +280,7 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
   if (clean.startsWith('/career')) {
     return ['career-path'];
   }
-  if (clean.startsWith('/fm-quests')) {
+  if (clean.startsWith('/fm-quests') || clean.startsWith('/fm-maps')) {
     return ['__SESSION_ALLOWED__'];
   }
 

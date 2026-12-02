@@ -4251,5 +4251,133 @@ model CrmStaffCashSweepRequest {
   @@map("crm_staff_cash_sweep_requests")
 }
 
+// ═══════════════════════════════════════════
+// FM Career Path · Module 1: Google Maps Live (Bầu Trời Wings)
+// ═══════════════════════════════════════════
+model CrmFmMapsStoreConfig {
+  id              Int       @id @default(autoincrement())
+  branchCode      String    @unique @map("branch_code") @db.VarChar(16) // dt | ep
+  storeId         Int       @unique @map("store_id") // 6 | 16
+  googlePlaceId   String?   @map("google_place_id") @db.VarChar(191)
+  googleReviewUrl String    @map("google_review_url") @db.VarChar(500)
+  gbpAccountId    String?   @map("gbp_account_id") @db.VarChar(191)
+  gbpLocationId   String?   @map("gbp_location_id") @db.VarChar(191)
+  autoSyncEnabled Boolean   @default(false) @map("auto_sync_enabled") @db.TinyInt
+  lastSyncedAt    DateTime? @map("last_synced_at") @db.DateTime(0)
+  lastSyncMessage String?   @map("last_sync_message") @db.VarChar(255)
+  updatedBy       String?   @map("updated_by") @db.VarChar(120)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt       DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@map("crm_fm_maps_store_configs")
+}
+
+model CrmFmGroup {
+  id              Int      @id @default(autoincrement())
+  branchCode      String   @map("branch_code") @db.VarChar(16)
+  storeId         Int      @map("store_id")
+  fmLegacyStaffId Int      @map("fm_legacy_staff_id")
+  fmName          String   @map("fm_name") @db.VarChar(120)
+  groupName       String   @map("group_name") @db.VarChar(120)
+  sortOrder       Int      @default(0) @map("sort_order")
+  isActive        Boolean  @default(true) @map("is_active") @db.TinyInt
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt       DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  members CrmFmGroupMember[]
+
+  @@unique([storeId, fmLegacyStaffId], map: "fm_group_store_fm_uq")
+  @@index([branchCode, isActive], map: "fm_group_branch_active_idx")
+  @@map("crm_fm_groups")
+}
+
+model CrmFmGroupMember {
+  id            Int      @id @default(autoincrement())
+  groupId       Int      @map("group_id")
+  legacyStaffId Int      @map("legacy_staff_id")
+  staffName     String   @map("staff_name") @db.VarChar(120)
+  staffRole     String   @default("CV") @map("staff_role") @db.VarChar(30)
+  isActive      Boolean  @default(true) @map("is_active") @db.TinyInt
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  group CrmFmGroup @relation(fields: [groupId], references: [id], onDelete: Cascade)
+
+  @@unique([groupId, legacyStaffId], map: "fm_group_member_uq")
+  @@index([legacyStaffId, isActive], map: "fm_group_member_staff_idx")
+  @@map("crm_fm_group_members")
+}
+
+model CrmFmGoogleMapsReview {
+  id                     Int       @id @default(autoincrement())
+  branchCode             String    @map("branch_code") @db.VarChar(16)
+  storeId                Int       @map("store_id")
+  monthKey               String    @map("month_key") @db.VarChar(7) // YYYY-MM
+  orderId                Int?      @map("order_id")
+  customerId             Int?      @map("customer_id")
+  customerName           String?   @map("customer_name") @db.VarChar(120)
+  rating                 Int       @db.TinyInt // 1..5
+  kind                   String    @map("kind") @db.VarChar(20) // FIVE_STAR | FOUR_STAR | DARK_CLOUD
+  status                 String    @map("status") @db.VarChar(30) // PENDING_VERIFY | VERIFIED | UNMATCHED_ORGANIC | REJECTED | SPAM_EXEMPT
+  source                 String    @map("source") @db.VarChar(20) // IOS_CLAIM | CAREER_CLAIM | CS_MANUAL | GBP_SYNC
+  reviewerName           String    @map("reviewer_name") @db.VarChar(150)
+  reviewerKeyNormalized  String    @map("reviewer_key_normalized") @db.VarChar(150)
+  reviewText             String?   @map("review_text") @db.Text
+  proofImageUrl          String?   @map("proof_image_url") @db.VarChar(500)
+  reviewExternalUrl      String?   @map("review_external_url") @db.VarChar(500)
+  externalReviewId       String?   @unique @map("external_review_id") @db.VarChar(191)
+  reviewedAt             DateTime  @map("reviewed_at") @db.DateTime(0)
+  orderCompletedAt       DateTime? @map("order_completed_at") @db.DateTime(0)
+  organicExpiresAt       DateTime? @map("organic_expires_at") @db.DateTime(0)
+  attributedFmStaffId    Int?      @map("attributed_fm_staff_id")
+  attributedFmName       String?   @map("attributed_fm_name") @db.VarChar(120)
+  attributionReason      String    @default("UNASSIGNED") @map("attribution_reason") @db.VarChar(40)
+  consultantStaffId      Int?      @map("consultant_staff_id")
+  technicianStaffId      Int?      @map("technician_staff_id")
+  rootCause              String?   @map("root_cause") @db.VarChar(20) // CONSULTATION | TECH | GENERAL
+  resolutionStatus       String?   @map("resolution_status") @db.VarChar(30) // OPEN | PENDING_CS_REVIEW | RESOLVED | REJECTED
+  resolutionNote         String?   @map("resolution_note") @db.Text
+  publicReplyUrl         String?   @map("public_reply_url") @db.VarChar(500)
+  resolutionSubmittedAt  DateTime? @map("resolution_submitted_at") @db.DateTime(0)
+  resolutionVerifiedBy   String?   @map("resolution_verified_by") @db.VarChar(120)
+  resolutionVerifiedAt   DateTime? @map("resolution_verified_at") @db.DateTime(0)
+  isRainbowRedeemed      Boolean   @default(false) @map("is_rainbow_redeemed") @db.TinyInt
+  rainbowRedeemedAt      DateTime? @map("rainbow_redeemed_at") @db.DateTime(0)
+  rainbowAppliedMonthKey String?   @map("rainbow_applied_month_key") @db.VarChar(7)
+  spamExemptReason       String?   @map("spam_exempt_reason") @db.Text
+  spamExemptBy           String?   @map("spam_exempt_by") @db.VarChar(120)
+  claimedByStaffId       Int?      @map("claimed_by_staff_id")
+  claimedByName          String?   @map("claimed_by_name") @db.VarChar(120)
+  verifiedByName         String?   @map("verified_by_name") @db.VarChar(120)
+  verifiedAt             DateTime? @map("verified_at") @db.DateTime(0)
+  rejectedReason         String?   @map("rejected_reason") @db.Text
+  auditLogJson           Json?     @map("audit_log_json")
+  createdAt              DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([branchCode, monthKey, status], map: "fm_maps_review_branch_month_idx")
+  @@index([attributedFmStaffId, monthKey], map: "fm_maps_review_fm_month_idx")
+  @@index([orderId], map: "fm_maps_review_order_idx")
+  @@index([storeId, reviewerKeyNormalized, reviewedAt], map: "fm_maps_review_dedup_idx")
+  @@index([kind, resolutionStatus], map: "fm_maps_review_sla_idx")
+  @@map("crm_fm_google_maps_reviews")
+}
+
+model CrmFmMapsPeriodLock {
+  id           Int       @id @default(autoincrement())
+  branchCode   String    @map("branch_code") @db.VarChar(16)
+  monthKey     String    @map("month_key") @db.VarChar(7)
+  status       String    @default("OPEN") @db.VarChar(16) // OPEN | LOCKED
+  lockedByName String?   @map("locked_by_name") @db.VarChar(120)
+  lockedAt     DateTime? @map("locked_at") @db.DateTime(0)
+  note         String?   @db.Text
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt    DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@unique([branchCode, monthKey], map: "fm_maps_period_lock_uq")
+  @@map("crm_fm_maps_period_locks")
+}
+
+
 
 

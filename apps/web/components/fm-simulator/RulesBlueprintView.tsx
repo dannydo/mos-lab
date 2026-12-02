@@ -137,7 +137,7 @@ export function RulesBlueprintView({ compact, mode }: { readonly compact: boolea
       <AppleSurface className="space-y-3 p-4 sm:p-5">
         <div className="inline-flex items-center gap-2 text-xs font-semibold text-neutral-800 dark:text-neutral-100">
           <ShieldCheck className="h-4 w-4 text-emerald-500" />
-          <span>Đội Ngũ Tự Lái, Khiên &amp; Sâu</span>
+          <span>Đội Ngũ Tự Lái, Khiên &amp; Mây Đen</span>
         </div>
         <div className="divide-y divide-black/5 text-xs dark:divide-white/10">
           <div className="flex items-center justify-between py-2.5">
@@ -159,9 +159,9 @@ export function RulesBlueprintView({ compact, mode }: { readonly compact: boolea
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">
-            <span className="text-neutral-500 dark:text-neutral-400">Trễ SOP &amp; Sâu Maps</span>
+            <span className="text-neutral-500 dark:text-neutral-400">Trễ SOP &amp; Mây Đen Maps</span>
             <span className="font-medium tabular-nums text-neutral-800 dark:text-neutral-200">
-              -200K / ca trễ · 3+ Sâu = 0★ Maps
+              -200K / ca trễ · 3+ Mây Đen = 0★ Maps
             </span>
           </div>
           <div className="flex items-center justify-between py-2.5">

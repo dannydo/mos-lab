@@ -10,20 +10,20 @@ export const FM_PILLAR_GUIDES = {
     howItWorks: [
       'Định mức review theo quy mô CV chính thức: 1★ = 2% · 2★ = 3% · 3★ = 4% lượng khách (làm tròn theo CV chính thức).',
       'Tiền thưởng Trụ Maps: 1★ = +400K · 2★ = +800K · 3★ = +1.20M.',
-      'Net Sâu = max(0, Sâu − Bướm): 0 sâu giữ trần 3★ · 1 sâu còn 2★ · 2 sâu còn 1★ · ≥3 sâu tụt 0★ (khi 0 sâu & có Bướm được +1★).',
+      'Mây Đen ròng = max(0, Mây Đen − Cầu Vồng): 0 Mây Đen giữ trần 3★ · 1 Mây Đen còn 2★ · 2 Mây Đen còn 1★ · ≥3 Mây Đen tụt 0★ (khi 0 Mây Đen & có Cầu Vồng được +1★).',
     ],
-    formula: 'Đạt 3★ khi Net Sâu = 0 VÀ số Review 5★ ≥ mốc 4% theo số CV chính thức',
+    formula: 'Đạt 3★ khi Mây Đen ròng = 0 VÀ số Review 5★ ≥ mốc 4% theo số CV chính thức',
     example: {
-      title: 'Với 14 CV chính thức và 0 Sâu Maps',
+      title: 'Với 14 CV chính thức và 0 Mây Đen Maps',
       lines: [
         '• Mốc 1★ (2%): cần ≥ 28 review (+400K).',
         '• Mốc 2★ (3%): cần ≥ 42 review (+800K).',
         '• Mốc 3★ (4%): cần ≥ 56 review (+1.20M).',
       ],
-      result: 'Đạt 56 review 5★ & 0 Sâu Maps → nhận trọn +1.20M.',
+      result: 'Đạt 56 review 5★ & 0 Mây Đen Maps → nhận trọn +1.20M.',
     },
     philosophy:
-      'Review 5★ là nguồn khách tự nhiên (organic) giá 0đ bền vững nhất cho chuỗi. Chặn thưởng bằng "Sâu Maps" để không ai bất chấp xin review giả mà bỏ mặc khách buồn.',
+      'Review 5★ là nguồn khách tự nhiên (organic) giá 0đ bền vững nhất cho chuỗi. Chặn thưởng bằng "Mây Đen Maps" để không ai bất chấp xin review giả mà bỏ mặc khách buồn.',
   },
   'pillar-fal': {
     id: 'pillar-fal',

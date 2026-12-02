@@ -247,7 +247,7 @@ export function simulateFm(input: SimulatorInput): FmSimulationResult {
       effective = Math.min(withButterfly, mapsCapFromWorms) as 0 | 1 | 2 | 3;
       note =
         effective < requested
-          ? `Giới hạn ${mapsCapFromWorms}★ do ${netWorms} sâu`
+          ? `Giới hạn ${mapsCapFromWorms}★ do ${netWorms} Mây Đen`
           : `Mốc ${mapsTargets[1]}/${mapsTargets[2]}/${mapsTargets[3]} rv (2–4%)`;
     } else if (pillar.key === 'autonomy') {
       const pct = Math.min(AUTONOMY_HARD_MAX_PCT, Math.round(input.autonomyPct));

@@ -5,15 +5,16 @@ import {
   Activity,
   AlertTriangle,
   Award,
-  Bug,
   Building2,
   CalendarCheck,
   CheckCircle2,
   Clock,
+  CloudRain,
   Lock,
   ShieldAlert,
   Sparkles,
   Star,
+  Sun,
   TrendingUp,
   Trophy,
   UserCheck,
@@ -433,10 +434,10 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
           ) : null}
 
           <AppleStepperRow
-            icon={<Bug className="h-3.5 w-3.5 text-rose-500" />}
-            label="Sâu Google Maps"
-            infoSlot={<FmInfoTrigger guideId="ctrl-worms" label="Sâu Google Maps" />}
-            hint={`Bướm chuộc: ${input.butterflies} · Net sâu: ${fm.netWorms}`}
+            icon={<CloudRain className="h-3.5 w-3.5 text-rose-500" />}
+            label="Mây Đen Google Maps"
+            infoSlot={<FmInfoTrigger guideId="ctrl-worms" label="Mây Đen Google Maps" />}
+            hint={`Cầu Vồng: ${input.butterflies} · Mây Đen ròng: ${fm.netWorms}`}
             value={input.worms}
             min={0}
             max={5}
@@ -444,10 +445,10 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
           />
 
           <AppleStepperRow
-            icon={<Sparkles className="h-3.5 w-3.5 text-amber-500" />}
-            label="Bướm chuộc sao"
-            infoSlot={<FmInfoTrigger guideId="ctrl-butterflies" label="Bướm chuộc sao" />}
-            hint="Gỡ 1 sâu hoặc cộng 1★ Maps"
+            icon={<Sun className="h-3.5 w-3.5 text-amber-500" />}
+            label="Cầu Vồng (Sửa 5★)"
+            infoSlot={<FmInfoTrigger guideId="ctrl-butterflies" label="Cầu Vồng (Sửa 5★)" />}
+            hint="Gỡ 1 Mây Đen hoặc cộng 1★ Maps"
             value={input.butterflies}
             min={0}
             max={3}

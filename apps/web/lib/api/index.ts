@@ -24,6 +24,7 @@ import { iosApi } from './ios.api';
 import { wingsGardenApi } from './wings-garden.api';
 import { inventoryApi } from './inventory.api';
 import { fmQuestsApi } from './fm-quests.api';
+import { fmMapsApi } from './fm-maps.api';
 import { dashboardShellApi } from './dashboard-shell.api';
 
 export * from './base';
@@ -43,6 +44,7 @@ export * from './ios.api';
 export * from './wings-garden.api';
 export * from './inventory.api';
 export * from './fm-quests.api';
+export * from './fm-maps.api';
 
 export const apiClient = {
   ...payrollApi,
@@ -71,6 +73,7 @@ export const apiClient = {
   ...wingsGardenApi,
   ...inventoryApi,
   ...fmQuestsApi,
+  ...fmMapsApi,
   ...dashboardShellApi,
   cs: {
     ...telecomApi.cs,

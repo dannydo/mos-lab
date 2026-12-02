@@ -112,6 +112,31 @@ export async function getStaffProgression(
   // Calculate live performance metrics from legacy database
   const metrics = await fetchStaffProgressionLegacyMetrics(fastify, staffId, targetLegacyStaffId, periodConfig);
 
+  let liveGoogleReviewsCount = 0;
+  try {
+    const fmMapsModel = (fastify.prisma.crm as SafeAny)?.crmFmGoogleMapsReview;
+    if (fmMapsModel && typeof fmMapsModel.count === 'function') {
+      const currentMonthKey = new Date(Date.now() + 7 * 60 * 60 * 1000).toISOString().slice(0, 7);
+      const staffMatchIds = Array.from(
+        new Set([staffId, targetLegacyStaffId].filter((id) => Number.isFinite(id) && id > 0))
+      );
+      liveGoogleReviewsCount = await fmMapsModel.count({
+        where: {
+          monthKey: currentMonthKey,
+          kind: 'FIVE_STAR',
+          status: 'VERIFIED',
+          OR: [
+            { attributedFmStaffId: { in: staffMatchIds } },
+            { technicianStaffId: { in: staffMatchIds } },
+            { consultantStaffId: { in: staffMatchIds } },
+          ],
+        },
+      });
+    }
+  } catch {
+    liveGoogleReviewsCount = 0;
+  }
+
   // Role mapping
   const currentRole = resolveProgressionCurrentRole(
     staff,
@@ -230,7 +255,7 @@ export async function getStaffProgression(
       totalVisits: metrics.ordersCount,
       facilityScore: 96,
       inventoryLossRate: 0.003,
-      googleReviewsCount: 32,
+      googleReviewsCount: liveGoogleReviewsCount,
       servicesPerHour: metrics.productivity.servicesPerHour,
       revenuePerHour: metrics.productivity.revenuePerHour,
       actualWorkingHours: metrics.productivity.actualWorkingHours,
