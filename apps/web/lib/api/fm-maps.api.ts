@@ -3,6 +3,8 @@ import type {
   ClaimFmMapsReviewRequest,
   FmBranchCode,
   FmMapsClaimableOrderItem,
+  FmMapsGbpLocationCandidate,
+  FmMapsGbpOAuthStatus,
   FmMapsIosOrderContext,
   FmMapsOverviewResponse,
   FmMapsPeriodLock,
@@ -13,6 +15,7 @@ import type {
   MarkSpamExemptRequest,
   MatchOrganicReviewRequest,
   RedeemRainbowRequest,
+  SaveFmMapsGbpOAuthConfigRequest,
   SaveFmMapsRosterRequest,
   SaveFmMapsStoreConfigRequest,
   SubmitDarkCloudResolutionRequest,
@@ -129,6 +132,31 @@ export const fmMapsApi = {
 
     async togglePeriodLock(payload: ToggleFmMapsPeriodLockRequest): Promise<FmMapsPeriodLock> {
       const res = await api.post<{ success: boolean; data: FmMapsPeriodLock }>('/fm-maps/period-lock', payload);
+      return res.data.data;
+    },
+
+    async saveGbpOAuthConfig(payload: SaveFmMapsGbpOAuthConfigRequest): Promise<FmMapsGbpOAuthStatus> {
+      const res = await api.put<{ success: boolean; data: FmMapsGbpOAuthStatus }>('/fm-maps/gbp/oauth/config', payload);
+      return res.data.data;
+    },
+
+    async startGbpOAuth(returnOrigin: string): Promise<{ authUrl: string; redirectUri: string }> {
+      const res = await api.post<{ success: boolean; data: { authUrl: string; redirectUri: string } }>(
+        '/fm-maps/gbp/oauth/start',
+        { returnOrigin }
+      );
+      return res.data.data;
+    },
+
+    async listGbpLocations(): Promise<FmMapsGbpLocationCandidate[]> {
+      const res = await api.get<{ success: boolean; data: FmMapsGbpLocationCandidate[] }>('/fm-maps/gbp/locations');
+      return res.data.data;
+    },
+
+    async disconnectGbpOAuth(clearCredentials = false): Promise<FmMapsGbpOAuthStatus> {
+      const res = await api.delete<{ success: boolean; data: FmMapsGbpOAuthStatus }>('/fm-maps/gbp/oauth', {
+        params: clearCredentials ? { clearCredentials: 'true' } : undefined,
+      });
       return res.data.data;
     },
   },

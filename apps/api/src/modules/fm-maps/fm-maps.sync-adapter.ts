@@ -8,6 +8,7 @@ import {
   type SafeAny,
 } from '@mos-lab/shared';
 import { appendAuditEntry } from './fm-maps.store.js';
+import { stripGbpResourceId } from './fm-maps.gbp-oauth.js';
 
 export interface ExternalGoogleReviewInput {
   externalReviewId: string;
@@ -21,9 +22,10 @@ export interface ExternalGoogleReviewInput {
 
 export interface GoogleMapsSyncAdapter {
   readonly name: string;
-  isConfigured(config: FmMapsStoreConfig): boolean;
+  isConfigured(config: FmMapsStoreConfig, hasResolvedToken?: boolean): boolean;
   fetchReviews(
     config: FmMapsStoreConfig,
+    resolvedToken?: string | null,
     since?: Date
   ): Promise<{ configured: boolean; message: string; reviews: ExternalGoogleReviewInput[] }>;
 }
@@ -50,25 +52,30 @@ function mapStarRatingEnum(starRating: unknown): 1 | 2 | 3 | 4 | 5 {
 export class GbpOAuthSyncAdapter implements GoogleMapsSyncAdapter {
   readonly name = 'GBP_OAUTH_V4';
 
-  isConfigured(config: FmMapsStoreConfig): boolean {
-    const token = process.env.GBP_ACCESS_TOKEN?.trim();
-    return Boolean(token && config.gbpAccountId && config.gbpLocationId);
+  isConfigured(config: FmMapsStoreConfig, hasResolvedToken = false): boolean {
+    const token = hasResolvedToken || Boolean(process.env.GBP_ACCESS_TOKEN?.trim());
+    const accountId = stripGbpResourceId(config.gbpAccountId, 'accounts');
+    const locationId = stripGbpResourceId(config.gbpLocationId, 'locations');
+    return Boolean(token && accountId && locationId);
   }
 
   async fetchReviews(
-    config: FmMapsStoreConfig
+    config: FmMapsStoreConfig,
+    resolvedToken?: string | null
   ): Promise<{ configured: boolean; message: string; reviews: ExternalGoogleReviewInput[] }> {
-    const token = process.env.GBP_ACCESS_TOKEN?.trim();
-    if (!token || !config.gbpAccountId || !config.gbpLocationId) {
+    const token = resolvedToken?.trim() || process.env.GBP_ACCESS_TOKEN?.trim();
+    const accountId = stripGbpResourceId(config.gbpAccountId, 'accounts');
+    const locationId = stripGbpResourceId(config.gbpLocationId, 'locations');
+    if (!token || !accountId || !locationId) {
       return {
         configured: false,
         message:
-          'Chưa gắn OAuth Google Business Profile (cần GBP_ACCESS_TOKEN + Account ID + Location ID). Hệ thống đang chạy ở chế độ Hybrid.',
+          'Chưa gắn OAuth Google Business Profile hoặc thiếu Account ID / Location ID. Vào "Cấu hình & Nhóm FM → QR & GBP Sync" để kết nối.',
         reviews: [],
       };
     }
 
-    const url = `https://mybusiness.googleapis.com/v4/accounts/${encodeURIComponent(config.gbpAccountId)}/locations/${encodeURIComponent(config.gbpLocationId)}/reviews?pageSize=50`;
+    const url = `https://mybusiness.googleapis.com/v4/accounts/${encodeURIComponent(accountId)}/locations/${encodeURIComponent(locationId)}/reviews?pageSize=50`;
     const res = await fetch(url, {
       headers: { Authorization: `Bearer ${token}` },
       signal: AbortSignal.timeout(10_000),

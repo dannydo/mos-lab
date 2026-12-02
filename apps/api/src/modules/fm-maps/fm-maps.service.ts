@@ -42,8 +42,16 @@ import {
   searchLegacyOrdersForBranch,
 } from './fm-maps.store.js';
 import { GbpOAuthSyncAdapter, reconcileExternalReviews } from './fm-maps.sync-adapter.js';
+import { getGbpOAuthPublicStatus, resolveValidGbpAccessToken, stripGbpResourceId } from './fm-maps.gbp-oauth.js';
 
 export { FmMapsError, type FmMapsActor } from './fm-maps.guards.js';
+export {
+  buildGbpOAuthStartUrl,
+  disconnectGbpOAuth,
+  handleGbpOAuthCallback,
+  listGbpAccountsAndLocations,
+  saveGbpOAuthConfig,
+} from './fm-maps.gbp-oauth.js';
 export {
   claimFiveStarReview,
   logDarkCloudReview,
@@ -57,30 +65,40 @@ export {
 export async function getFmMapsOverview(
   fastify: FastifyInstance,
   actor: FmMapsActor,
-  params: { branch?: string; monthKey?: string }
+  params: { branch?: string; monthKey?: string },
+  apiOrigin?: string
 ): Promise<FmMapsOverviewResponse> {
   const branch = resolveBranchCode(params.branch);
   const spec = FM_SHOP_FUND_SPECS[branch];
   const monthKey = normalizeMonthKey(params.monthKey);
 
-  const [careerCfg, storeConfig, periodLockRow, rosterGroups, rawReviews, staffCandidates, actorLegacyStaffId] =
-    await Promise.all([
-      getCareerConfig(fastify),
-      getOrDefaultStoreConfig(fastify, branch),
-      fastify.prisma.crm.crmFmMapsPeriodLock.findUnique({
-        where: { branchCode_monthKey: { branchCode: branch, monthKey } },
-      }),
-      loadBranchRosterGroups(fastify, branch, monthKey),
-      fastify.prisma.crm.crmFmGoogleMapsReview.findMany({
-        where: {
-          branchCode: branch,
-          OR: [{ monthKey }, { rainbowAppliedMonthKey: monthKey }],
-        },
-        orderBy: [{ reviewedAt: 'desc' }, { id: 'desc' }],
-      }),
-      listBranchStaffCandidates(fastify, spec.storeId, monthKey),
-      resolveActorLegacyStaffId(fastify, actor.id),
-    ]);
+  const [
+    careerCfg,
+    storeConfig,
+    periodLockRow,
+    rosterGroups,
+    rawReviews,
+    staffCandidates,
+    actorLegacyStaffId,
+    gbpOAuthStatus,
+  ] = await Promise.all([
+    getCareerConfig(fastify),
+    getOrDefaultStoreConfig(fastify, branch),
+    fastify.prisma.crm.crmFmMapsPeriodLock.findUnique({
+      where: { branchCode_monthKey: { branchCode: branch, monthKey } },
+    }),
+    loadBranchRosterGroups(fastify, branch, monthKey),
+    fastify.prisma.crm.crmFmGoogleMapsReview.findMany({
+      where: {
+        branchCode: branch,
+        OR: [{ monthKey }, { rainbowAppliedMonthKey: monthKey }],
+      },
+      orderBy: [{ reviewedAt: 'desc' }, { id: 'desc' }],
+    }),
+    listBranchStaffCandidates(fastify, spec.storeId, monthKey),
+    resolveActorLegacyStaffId(fastify, actor.id),
+    getGbpOAuthPublicStatus(fastify, apiOrigin),
+  ]);
 
   const fmConfig = { ...DEFAULT_FM_FLOOR_FARM_CONFIG, ...(careerCfg.fmFloorFarm || {}) };
   const isInFmRoster = Boolean(
@@ -129,7 +147,8 @@ export async function getFmMapsOverview(
       isInFmRoster,
       actorFmStaffId: isInFmRoster ? actorLegacyStaffId : null,
     },
-    gbpConfigured: adapter.isConfigured(storeConfig),
+    gbpConfigured: adapter.isConfigured(storeConfig, gbpOAuthStatus.connected),
+    gbpOAuthStatus,
   };
 }
 
@@ -213,13 +232,16 @@ export async function saveStoreMapsConfig(
     throw new FmMapsError('Vui lòng nhập link Google Review cho chi nhánh.', 400);
   }
 
+  const normalizedAccountId = stripGbpResourceId(payload.gbpAccountId, 'accounts') || null;
+  const normalizedLocationId = stripGbpResourceId(payload.gbpLocationId, 'locations') || null;
+
   await fastify.prisma.crm.crmFmMapsStoreConfig.upsert({
     where: { branchCode: branch },
     update: {
       googlePlaceId: payload.googlePlaceId?.trim() || null,
       googleReviewUrl: reviewUrl,
-      gbpAccountId: payload.gbpAccountId?.trim() || null,
-      gbpLocationId: payload.gbpLocationId?.trim() || null,
+      gbpAccountId: normalizedAccountId,
+      gbpLocationId: normalizedLocationId,
       autoSyncEnabled: Boolean(payload.autoSyncEnabled),
       updatedBy: actor.name,
     },
@@ -228,8 +250,8 @@ export async function saveStoreMapsConfig(
       storeId: spec.storeId,
       googlePlaceId: payload.googlePlaceId?.trim() || null,
       googleReviewUrl: reviewUrl,
-      gbpAccountId: payload.gbpAccountId?.trim() || null,
-      gbpLocationId: payload.gbpLocationId?.trim() || null,
+      gbpAccountId: normalizedAccountId,
+      gbpLocationId: normalizedLocationId,
       autoSyncEnabled: Boolean(payload.autoSyncEnabled),
       updatedBy: actor.name,
     },
@@ -380,8 +402,9 @@ export async function triggerSyncOrImport(
     return { configured: true, message: 'Đã đối soát batch import review Google Maps.', ...stats };
   }
 
+  const tokenInfo = await resolveValidGbpAccessToken(fastify);
   const adapter = new GbpOAuthSyncAdapter();
-  const fetched = await adapter.fetchReviews(storeConfig);
+  const fetched = await adapter.fetchReviews(storeConfig, tokenInfo.token);
   const stats = fetched.reviews.length
     ? await reconcileExternalReviews(fastify, actor, spec.storeId, branch, fetched.reviews, 'GBP_SYNC')
     : { createdCount: 0, matchedClaimsCount: 0, rainbowConvertedCount: 0, skippedCount: 0 };

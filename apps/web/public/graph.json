@@ -10836,6 +10836,20 @@
       }
     },
     {
+      "id": "route:GET:/api/fm-maps/gbp/locations",
+      "type": "FastifyRoute",
+      "label": "GET /api/fm-maps/gbp/locations",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/fm-maps/gbp/locations",
+        "module": "fm-maps",
+        "handler": "inlineHandler",
+        "line": 410
+      }
+    },
+    {
       "id": "route:GET:/api/funds",
       "type": "FastifyRoute",
       "label": "GET /api/funds",
@@ -27645,6 +27659,42 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:FmMapsGbpOAuthStatus",
+      "type": "SharedType",
+      "label": "FmMapsGbpOAuthStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsGbpOAuthStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveFmMapsGbpOAuthConfigRequest",
+      "type": "SharedType",
+      "label": "SaveFmMapsGbpOAuthConfigRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveFmMapsGbpOAuthConfigRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FmMapsGbpLocationCandidate",
+      "type": "SharedType",
+      "label": "FmMapsGbpLocationCandidate",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/fm-maps.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FmMapsGbpLocationCandidate",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:FmMapsIosOrderContext",
       "type": "SharedType",
       "label": "FmMapsIosOrderContext",
@@ -40049,6 +40099,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "FmMapsActionModals",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:FmMapsGbpOAuthCard",
+      "type": "UIComponent",
+      "label": "<FmMapsGbpOAuthCard />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/fm-maps/FmMapsGbpOAuthCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "FmMapsGbpOAuthCard",
         "isPrimitive": false
       }
     },
@@ -53659,6 +53721,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.test.ts",
+      "type": "File",
+      "label": "fm-maps.gbp-oauth.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8221,
+        "lineCount": 211,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.ts",
+      "type": "File",
+      "label": "fm-maps.gbp-oauth.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 18880,
+        "lineCount": 531,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/fm-maps/fm-maps.guards.ts",
       "type": "File",
       "label": "fm-maps.guards.ts",
@@ -53692,8 +53780,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9508,
-        "lineCount": 271,
+        "sizeBytes": 15800,
+        "lineCount": 438,
         "ext": ".ts"
       }
     },
@@ -53731,8 +53819,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14878,
-        "lineCount": 404,
+        "sizeBytes": 15501,
+        "lineCount": 431,
         "ext": ".ts"
       }
     },
@@ -53757,8 +53845,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.sync-adapter.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8962,
-        "lineCount": 254,
+        "sizeBytes": 9452,
+        "lineCount": 261,
         "ext": ".ts"
       }
     },
@@ -65431,8 +65519,8 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path-page-modules/CareerPathDrawers.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8233,
-        "lineCount": 231,
+        "sizeBytes": 8165,
+        "lineCount": 227,
         "ext": ".tsx"
       }
     },
@@ -65496,8 +65584,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/BananaTransactionDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22821,
-        "lineCount": 525,
+        "sizeBytes": 23239,
+        "lineCount": 519,
         "ext": ".tsx"
       }
     },
@@ -65509,8 +65597,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/CareerBibleDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20131,
-        "lineCount": 383,
+        "sizeBytes": 20084,
+        "lineCount": 380,
         "ext": ".tsx"
       }
     },
@@ -65535,8 +65623,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/CareerRealmEncyclopedia.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4352,
-        "lineCount": 108,
+        "sizeBytes": 4305,
+        "lineCount": 105,
         "ext": ".tsx"
       }
     },
@@ -65587,8 +65675,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/StaffCareerSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8549,
-        "lineCount": 234,
+        "sizeBytes": 8517,
+        "lineCount": 232,
         "ext": ".tsx"
       }
     },
@@ -65600,8 +65688,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/career-config-drawer/CareerConfigFieldPrimitives.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11457,
-        "lineCount": 339,
+        "sizeBytes": 11407,
+        "lineCount": 334,
         "ext": ".tsx"
       }
     },
@@ -65665,8 +65753,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/mobile-staff-career-sheet/MobileStaffCareerCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11665,
-        "lineCount": 299,
+        "sizeBytes": 11625,
+        "lineCount": 297,
         "ext": ".tsx"
       }
     },
@@ -65678,8 +65766,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/mobile-staff-career-sheet/MobileStaffSheetControls.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5537,
-        "lineCount": 142,
+        "sizeBytes": 5461,
+        "lineCount": 138,
         "ext": ".tsx"
       }
     },
@@ -65717,7 +65805,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationFinancialJackpotCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21969,
+        "sizeBytes": 21961,
         "lineCount": 438,
         "ext": ".tsx"
       }
@@ -65730,8 +65818,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationHourlyProductivityWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11318,
-        "lineCount": 224,
+        "sizeBytes": 11286,
+        "lineCount": 222,
         "ext": ".tsx"
       }
     },
@@ -65769,8 +65857,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationPerformanceGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15672,
-        "lineCount": 324,
+        "sizeBytes": 15794,
+        "lineCount": 334,
         "ext": ".tsx"
       }
     },
@@ -65782,8 +65870,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationProfileHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16059,
-        "lineCount": 335,
+        "sizeBytes": 16042,
+        "lineCount": 334,
         "ext": ".tsx"
       }
     },
@@ -65821,8 +65909,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationQuestsPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12959,
-        "lineCount": 283,
+        "sizeBytes": 12989,
+        "lineCount": 284,
         "ext": ".tsx"
       }
     },
@@ -65886,8 +65974,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerCardsRail.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8485,
-        "lineCount": 189,
+        "sizeBytes": 8437,
+        "lineCount": 187,
         "ext": ".tsx"
       }
     },
@@ -65899,8 +65987,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerGridView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12666,
-        "lineCount": 271,
+        "sizeBytes": 12581,
+        "lineCount": 266,
         "ext": ".tsx"
       }
     },
@@ -65912,8 +66000,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerRoleControls.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15440,
-        "lineCount": 425,
+        "sizeBytes": 15400,
+        "lineCount": 423,
         "ext": ".tsx"
       }
     },
@@ -81044,8 +81132,8 @@
       "filePath": "apps/web/lib/api/fm-maps.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4860,
-        "lineCount": 136,
+        "sizeBytes": 6062,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -83137,8 +83225,8 @@
       "filePath": "packages/shared/src/types/fm-maps.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18719,
-        "lineCount": 612,
+        "sizeBytes": 19479,
+        "lineCount": 642,
         "ext": ".ts"
       }
     },
@@ -89186,6 +89274,13 @@
     {
       "id": "edge:route:POST:/api/fal/logs/:orderServiceId/approval:ws:apps/api",
       "source": "route:POST:/api/fal/logs/:orderServiceId/approval",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/fm-maps/gbp/locations:ws:apps/api",
+      "source": "route:GET:/api/fm-maps/gbp/locations",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -98599,6 +98694,27 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:FmMapsGbpOAuthStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsGbpOAuthStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveFmMapsGbpOAuthConfigRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveFmMapsGbpOAuthConfigRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FmMapsGbpLocationCandidate:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FmMapsGbpLocationCandidate",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:FmMapsIosOrderContext:ws:packages/shared",
       "source": "type:@mos-lab/shared:FmMapsIosOrderContext",
       "target": "ws:packages/shared",
@@ -107393,6 +107509,20 @@
     {
       "id": "edge:uicomp:FmMapsActionModals:token:color:primary",
       "source": "uicomp:FmMapsActionModals",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:FmMapsGbpOAuthCard:ws:apps/web",
+      "source": "uicomp:FmMapsGbpOAuthCard",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:FmMapsGbpOAuthCard:token:color:primary",
+      "source": "uicomp:FmMapsGbpOAuthCard",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -118621,6 +118751,13 @@
     {
       "id": "edge:file:apps/api/src/modules/fal/routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/fal/routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -143778,31 +143915,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6541,
-    "totalEdges": 8515,
+    "totalNodes": 6548,
+    "totalEdges": 8522,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 191,
-      "FastifyRoute": 833,
+      "FastifyRoute": 834,
       "Component": 88,
-      "SharedType": 1750,
+      "SharedType": 1753,
       "DesignToken": 12,
-      "UIComponent": 851,
-      "File": 2813
+      "UIComponent": 852,
+      "File": 2815
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1953,
-      "HANDLES_ROUTE": 833,
-      "RENDERS": 939,
-      "USES_TOKEN": 853,
-      "IMPORTS": 1741,
+      "EXPORTS": 1956,
+      "HANDLES_ROUTE": 834,
+      "RENDERS": 940,
+      "USES_TOKEN": 854,
+      "IMPORTS": 1742,
       "QUERIES_MODEL": 659,
       "API_CALL": 1537
     },
-    "fastifyRouteCount": 833,
+    "fastifyRouteCount": 834,
     "prismaModelCount": 191,
     "nextPageCount": 88,
-    "sharedTypeCount": 1750
+    "sharedTypeCount": 1753
   },
   "routes": [
     {
@@ -147486,6 +147623,13 @@
       "filePath": "apps/api/src/modules/fal/routes.ts",
       "handler": "preHandler",
       "moduleName": "fal"
+    },
+    {
+      "method": "GET",
+      "path": "/api/fm-maps/gbp/locations",
+      "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "fm-maps"
     },
     {
       "method": "GET",

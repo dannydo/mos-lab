@@ -5,6 +5,7 @@ import type {
   MarkSpamExemptRequest,
   MatchOrganicReviewRequest,
   RedeemRainbowRequest,
+  SaveFmMapsGbpOAuthConfigRequest,
   SaveFmMapsRosterRequest,
   SaveFmMapsStoreConfigRequest,
   SubmitDarkCloudResolutionRequest,
@@ -15,14 +16,19 @@ import type {
 import { requireAuth } from '../../middlewares/auth.js';
 import {
   FmMapsError,
+  buildGbpOAuthStartUrl,
   claimFiveStarReview,
+  disconnectGbpOAuth,
   getFmMapsOverview,
   getIosOrderMapsContext,
+  handleGbpOAuthCallback,
+  listGbpAccountsAndLocations,
   logDarkCloudReview,
   markSpamExempt,
   matchOrganicReview,
   redeemRainbow,
   saveFmMapsRoster,
+  saveGbpOAuthConfig,
   saveStoreMapsConfig,
   searchClaimableOrders,
   submitDarkCloudResolution,
@@ -30,6 +36,81 @@ import {
   triggerSyncOrImport,
   verifyFmMapsReview,
 } from './fm-maps.service.js';
+
+function resolveApiOrigin(request: {
+  protocol?: string;
+  headers: Record<string, string | string[] | undefined>;
+}): string {
+  const fwdProto = String(request.headers['x-forwarded-proto'] || '')
+    .split(',')[0]
+    .trim();
+  const fwdHost = String(request.headers['x-forwarded-host'] || '')
+    .split(',')[0]
+    .trim();
+  const host = fwdHost || String(request.headers.host || '').trim() || 'api.lab.masteros.app';
+  const proto =
+    fwdProto || request.protocol || (host.includes('localhost') || host.includes('127.0.0.1') ? 'http' : 'https');
+  return `${proto}://${host}`;
+}
+
+function escapeHtmlText(raw: string): string {
+  return String(raw || '')
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
+
+function renderGbpCallbackHtml(params: {
+  ok: boolean;
+  returnOrigin: string;
+  email?: string | null;
+  errorMessage?: string;
+}): string {
+  const fallbackUrl = `${params.returnOrigin}/dashboard/career-path?tab=fm&gbp=${params.ok ? 'connected' : 'error'}`;
+  const payloadJson = JSON.stringify({
+    type: 'MOS_GBP_OAUTH_RESULT',
+    ok: params.ok,
+    email: params.email || null,
+    error: params.errorMessage || null,
+  }).replace(/</g, '\\u003c');
+  const originJson = JSON.stringify(params.returnOrigin).replace(/</g, '\\u003c');
+  const fallbackJson = JSON.stringify(fallbackUrl).replace(/</g, '\\u003c');
+  const heading = params.ok
+    ? 'Đã kết nối Google Business Profile thành công'
+    : 'Kết nối Google Business Profile thất bại';
+  const detail = params.ok
+    ? `Tài khoản: ${escapeHtmlText(params.email || 'Google Owner')}. Cửa sổ này sẽ tự đóng sau giây lát.`
+    : escapeHtmlText(params.errorMessage || 'Không thể hoàn tất xác thực OAuth.');
+
+  return `<!doctype html>
+<html lang="vi">
+<head><meta charset="utf-8"><title>${escapeHtmlText(heading)}</title></head>
+<body style="font-family:system-ui,-apple-system,sans-serif;padding:28px;background:#0f172a;color:#f8fafc;">
+  <div style="max-width:480px;margin:24px auto;padding:20px;border-radius:14px;background:#1e293b;border:1px solid #334155;">
+    <h2 style="margin:0 0 8px;font-size:17px;">${escapeHtmlText(heading)}</h2>
+    <p style="margin:0 0 14px;font-size:13px;color:#cbd5e1;line-height:1.5;">${detail}</p>
+    <a href="${escapeHtmlText(fallbackUrl)}" style="color:#fbbf24;font-size:13px;">Quay lại mOS Career Path</a>
+  </div>
+  <script>
+    (function () {
+      var payload = ${payloadJson};
+      var targetOrigin = ${originJson};
+      var fallbackUrl = ${fallbackJson};
+      try {
+        if (window.opener && !window.opener.closed) {
+          window.opener.postMessage(payload, targetOrigin);
+          setTimeout(function () { window.close(); }, 600);
+          return;
+        }
+      } catch (e) {}
+      setTimeout(function () { window.location.replace(fallbackUrl); }, 900);
+    })();
+  </script>
+</body>
+</html>`;
+}
 
 function actorFromRequest(request: { user?: { id: number; displayName?: string; username?: string; role?: string } }) {
   return {
@@ -57,7 +138,12 @@ export const fmMapsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance)
     { preHandler: [requireAuth] },
     async (request, reply) => {
       try {
-        const data = await getFmMapsOverview(fastify, actorFromRequest(request as any), request.query || {});
+        const data = await getFmMapsOverview(
+          fastify,
+          actorFromRequest(request as any),
+          request.query || {},
+          resolveApiOrigin(request as any)
+        );
         return reply.send({ success: true, data });
       } catch (err) {
         return handleError(fastify, reply, err, 'Lỗi tải dữ liệu Module Google Maps FM');
@@ -264,6 +350,90 @@ export const fmMapsRoutes: FastifyPluginAsync = async (fastify: FastifyInstance)
         });
       } catch (err) {
         return handleError(fastify, reply, err, 'Lỗi khóa / mở sổ kỳ Google Maps');
+      }
+    }
+  );
+
+  fastify.put<{ Body: SaveFmMapsGbpOAuthConfigRequest }>(
+    '/fm-maps/gbp/oauth/config',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const data = await saveGbpOAuthConfig(
+          fastify,
+          actorFromRequest(request as any),
+          request.body,
+          resolveApiOrigin(request as any)
+        );
+        return reply.send({ success: true, message: 'Đã lưu Google OAuth Client cho Google Business Profile.', data });
+      } catch (err) {
+        return handleError(fastify, reply, err, 'Lỗi lưu cấu hình Google OAuth Client');
+      }
+    }
+  );
+
+  fastify.post<{ Body: { returnOrigin?: string } }>(
+    '/fm-maps/gbp/oauth/start',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const data = await buildGbpOAuthStartUrl(fastify, actorFromRequest(request as any), {
+          returnOrigin: request.body?.returnOrigin,
+          apiOrigin: resolveApiOrigin(request as any),
+        });
+        return reply.send({ success: true, data });
+      } catch (err) {
+        return handleError(fastify, reply, err, 'Lỗi khởi tạo liên kết Google OAuth');
+      }
+    }
+  );
+
+  fastify.get<{ Querystring: { code?: string; state?: string; error?: string } }>(
+    '/fm-maps/gbp/oauth/callback',
+    async (request, reply) => {
+      try {
+        const result = await handleGbpOAuthCallback(fastify, request.query || {});
+        return reply.type('text/html; charset=utf-8').send(renderGbpCallbackHtml(result));
+      } catch (err) {
+        fastify.log.error({ err }, 'Lỗi callback Google Business Profile OAuth');
+        return reply
+          .status(500)
+          .type('text/html; charset=utf-8')
+          .send(
+            renderGbpCallbackHtml({
+              ok: false,
+              returnOrigin: 'https://lab.masteros.app',
+              errorMessage: 'Lỗi máy chủ khi xử lý phản hồi Google OAuth.',
+            })
+          );
+      }
+    }
+  );
+
+  fastify.get('/fm-maps/gbp/locations', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const data = await listGbpAccountsAndLocations(fastify, actorFromRequest(request as any));
+      return reply.send({ success: true, data });
+    } catch (err) {
+      return handleError(fastify, reply, err, 'Lỗi tải danh sách chi nhánh từ Google Business Profile');
+    }
+  });
+
+  fastify.delete<{ Querystring: { clearCredentials?: string } }>(
+    '/fm-maps/gbp/oauth',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const clearCredentials = request.query?.clearCredentials === 'true';
+        const data = await disconnectGbpOAuth(
+          fastify,
+          actorFromRequest(request as any),
+          { clearCredentials },
+          resolveApiOrigin(request as any)
+        );
+        return reply.send({ success: true, message: 'Đã ngắt kết nối Google Business Profile OAuth.', data });
+      } catch (err) {
+        return handleError(fastify, reply, err, 'Lỗi ngắt kết nối Google Business Profile');
       }
     }
   );

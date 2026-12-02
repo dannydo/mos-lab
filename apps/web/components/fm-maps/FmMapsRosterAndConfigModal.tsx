@@ -5,16 +5,19 @@ import QRCode from 'qrcode';
 import { Check, Lock, Plus, QrCode, Settings2, Trash2, Unlock, Users, X } from 'lucide-react';
 import type {
   FmBranchCode,
+  FmMapsGbpLocationCandidate,
   FmMapsOverviewResponse,
   SaveFmMapsRosterRequest,
   SaveFmMapsStoreConfigRequest,
 } from '@mos-lab/shared';
+import { FmMapsGbpOAuthCard } from './FmMapsGbpOAuthCard';
 
 interface FmMapsRosterAndConfigModalProps {
   readonly open: boolean;
   readonly overview: FmMapsOverviewResponse;
   readonly saving: boolean;
   readonly onClose: () => void;
+  readonly onRefreshOverview?: () => Promise<void>;
   readonly onSaveConfig: (payload: SaveFmMapsStoreConfigRequest) => Promise<void>;
   readonly onSaveRoster: (payload: SaveFmMapsRosterRequest) => Promise<void>;
   readonly onToggleLock: (status: 'OPEN' | 'LOCKED') => Promise<void>;
@@ -32,6 +35,7 @@ export function FmMapsRosterAndConfigModal({
   overview,
   saving,
   onClose,
+  onRefreshOverview,
   onSaveConfig,
   onSaveRoster,
   onToggleLock,
@@ -338,6 +342,19 @@ export function FmMapsRosterAndConfigModal({
             </div>
           ) : (
             <div className="space-y-3">
+              <FmMapsGbpOAuthCard
+                status={overview.gbpOAuthStatus}
+                storeName={overview.storeConfig.storeName}
+                onRefreshOverview={onRefreshOverview}
+                onApplyLocation={(loc: FmMapsGbpLocationCandidate) => {
+                  setGbpAccountId(loc.accountId);
+                  setGbpLocationId(loc.locationId);
+                  if (loc.placeId) setPlaceId(loc.placeId);
+                  if (loc.newReviewUri) setReviewUrl(loc.newReviewUri);
+                  setAutoSyncEnabled(true);
+                }}
+              />
+
               <div>
                 <label className="cp-text mb-1 block font-semibold">Link viết Review Google Maps chi nhánh</label>
                 <input
@@ -375,7 +392,7 @@ export function FmMapsRosterAndConfigModal({
                     type="text"
                     value={gbpAccountId}
                     onChange={(e) => setGbpAccountId(e.target.value)}
-                    placeholder="accounts/..."
+                    placeholder="VD: 109283746512345678901"
                     className="cp-input min-h-9 w-full rounded-xl px-2.5 text-xs"
                   />
                 </div>
@@ -385,7 +402,7 @@ export function FmMapsRosterAndConfigModal({
                     type="text"
                     value={gbpLocationId}
                     onChange={(e) => setGbpLocationId(e.target.value)}
-                    placeholder="locations/..."
+                    placeholder="VD: 9876543210987654321"
                     className="cp-input min-h-9 w-full rounded-xl px-2.5 text-xs"
                   />
                 </div>
@@ -397,7 +414,7 @@ export function FmMapsRosterAndConfigModal({
                   checked={autoSyncEnabled}
                   onChange={(e) => setAutoSyncEnabled(e.target.checked)}
                 />
-                <span>Bật tự động đồng bộ qua Google Business Profile API (khi gắn GBP_ACCESS_TOKEN)</span>
+                <span>Bật tự động đồng bộ qua Google Business Profile API (OAuth tự gia hạn)</span>
               </label>
             </div>
           )}
