@@ -279,14 +279,13 @@ test('Test Case 4: RBAC & Data Governance - non-manager cannot inspect another C
 });
 
 test('generateAssistantFallback correctly answers Khanh Cao & Thảo Ly career path queries', () => {
-  // Query 1: Rank inquiry reflects Khanh Cao's return to standard CV & Thảo Ly as active CVL
+  // Query 1: Rank inquiry reflects both Khanh Cao & Thảo Ly returning to standard CV effective 02/12/2026
   const res1 = generateAssistantFallback('Hôm nay Khanh Cao và Thảo Ly đang ở cấp bậc nào trong career path?');
   assert.ok(res1.thinking && res1.thinking.includes('Career Path'));
   assert.ok(res1.content.includes('Khanh Cao'));
+  assert.ok(res1.content.includes('Thảo Ly'));
   assert.ok(res1.content.includes('Chuyên Viên (CV)'));
   assert.ok(res1.content.includes('02/12/2026'));
-  assert.ok(res1.content.includes('Thảo Ly'));
-  assert.ok(res1.content.includes('Chuyên Viên Tự Chủ (CV🪶)'));
   assert.ok(res1.content.includes('01/11/2026'));
   assert.ok(res1.content.includes('Danny Do (Super Admin)'));
   assert.ok(!res1.content.toLowerCase().includes('thợ'));

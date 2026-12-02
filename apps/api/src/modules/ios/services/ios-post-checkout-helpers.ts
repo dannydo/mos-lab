@@ -24,7 +24,6 @@ import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
 import { syncPostCheckoutAdjustmentCashFloat } from '../../cash-float/cash-float-wallet.service.js';
 
 const FALLBACK_CHECKOUT_STAFF: IosCheckoutStaffOption[] = [
-  { staffId: 46272, name: 'Thảo Ly', tier: 'CVL', storeId: 6, branchCode: 'DT' },
   { staffId: 37790, name: 'Diễm Hương', tier: 'CC', storeId: 6, branchCode: 'DT' },
   { staffId: 34295, name: 'Thục Nghi', tier: 'CC', storeId: 16, branchCode: 'EP' },
   { staffId: 51540, name: 'Bảo Hân', tier: 'CC', storeId: 16, branchCode: 'EP' },
