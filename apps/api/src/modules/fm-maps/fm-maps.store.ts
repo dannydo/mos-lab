@@ -373,6 +373,7 @@ export async function listBranchStaffCandidates(
         AND up.is_disabled = 0
         AND up.is_leaved = 0
         AND up.is_deleted = 0
+        AND up.user_group_id NOT IN (1, 3, 9, 19)
         AND (
           up.user_group_id IN (4, 5, 12)
           OR LOWER(COALESCE(ugl.user_group_name, '')) LIKE '%technician%'

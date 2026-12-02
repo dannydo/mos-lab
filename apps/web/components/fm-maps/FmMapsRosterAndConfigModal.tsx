@@ -253,12 +253,18 @@ export function FmMapsRosterAndConfigModal({
                           setGroups((prev) =>
                             prev.map((row, i) =>
                               i === idx
-                                ? {
-                                    ...row,
-                                    fmLegacyStaffId: lid,
-                                    fmName: c?.displayName || `FM #${lid}`,
-                                    groupName: row.groupName || `Đội ${c?.displayName || lid}`,
-                                  }
+                                ? (() => {
+                                    const isAutoGroupName =
+                                      !row.groupName ||
+                                      row.groupName === `Đội ${row.fmName}` ||
+                                      row.groupName.startsWith('Nhóm FM #');
+                                    return {
+                                      ...row,
+                                      fmLegacyStaffId: lid,
+                                      fmName: c?.displayName || `FM #${lid}`,
+                                      groupName: isAutoGroupName ? `Đội ${c?.displayName || lid}` : row.groupName,
+                                    };
+                                  })()
                                 : row
                             )
                           );
