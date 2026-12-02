@@ -89,6 +89,13 @@
 
 - Always use shared `IconPickerModal` (`apps/web/components/IconPickerModal.tsx`) and `TouchpointIconPicker` (`apps/web/components/campaign/TouchpointIconPicker.tsx`) backed by `IconSystem.tsx` (`renderIconHelper` / `getIconComponent`), supporting Ant Design, Lucide, Emoji, and Custom SVG icons. Never build ad-hoc icon pickers.
 
+### Unified Combo Icon Invariant (`<ComboIcon />`)
+
+- Always represent Combo and its variants (`Combo`, `Combo Live`, `Combo Last/Expired/Over`, `Ví Combo`, `Gói Combo`, `Bán Combo`) with `<ComboIcon />` (`apps/web/components/icons/ComboIcon.tsx`, also exported from `~/components/ui` and registered as `'custom:combo'` in `IconSystem.tsx`).
+- Default semantic accent: Violet (`text-purple-600 dark:text-purple-400`); pass `tone="inherit"` or an explicit `text-*` class when placed inside status-colored badges/buttons.
+- **Strictly Forbidden**: Never use Diamond (`Gem`, `SketchOutlined`, `💎`) for Combo — Diamond is reserved exclusively for **Ví Kim Cương / Chương Trình Kim Cương** and **BOSS Kim Cương Chí Tôn**.
+- **Sole Variant Exception**: **Combo Elsa** (frozen/on-hold combo) keeps `Snowflake` / `❄️`.
+
 ---
 
 ## 10. Technician (CV) `<CvDatePicker>` Invariant

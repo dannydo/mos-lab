@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Heart, Package, RotateCcw } from 'lucide-react';
+import { Heart, RotateCcw } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type { BookingItem, resolveServicingSubStatus } from '../../../../state/mockData';
 import { formatPendingCounterMethodShort, formatShortMoney, getDoneBookingSummary } from '../incomingBookingHelpers';
 import { ArrivalCountdownCell, ServicingCompletionCell } from './ArrivalCountdown';
@@ -74,7 +75,7 @@ export const IncomingCardRightColumn = React.memo(function IncomingCardRightColu
                     isDark ? 'text-purple-400' : 'text-purple-700'
                   }`}
                 >
-                  <Package className="w-3 h-3 stroke-[2.2] shrink-0 mr-1" />
+                  <ComboIcon className="w-3 h-3 mr-1" tone="inherit" />
                   {formatShortMoney(
                     doneSummary.pendingCounterAmount > doneSummary.soldComboPrice
                       ? doneSummary.pendingCounterAmount
@@ -141,7 +142,7 @@ export const IncomingCardRightColumn = React.memo(function IncomingCardRightColu
                     isDark ? 'text-purple-400' : 'text-purple-700'
                   }`}
                 >
-                  <Package className="w-3.5 h-3.5 stroke-[2.2] shrink-0 mr-1" />
+                  <ComboIcon className="w-3.5 h-3.5 mr-1" tone="inherit" />
                   {formatShortMoney(doneSummary.soldComboPrice)}
                 </span>
               ) : doneSummary.upgradeOrPaidAmount > 0 ? (

@@ -2,20 +2,8 @@
 
 import React from 'react';
 import { Tooltip } from 'antd';
-import {
-  Calendar,
-  Coffee,
-  DollarSign,
-  Filter,
-  Frown,
-  Heart,
-  History,
-  RefreshCw,
-  Search,
-  SlidersHorizontal,
-  Sun,
-} from 'lucide-react';
-import { StatusTag, type StatusType } from '~/components/ui';
+import { Calendar, Coffee, Filter, Frown, Heart, History, SlidersHorizontal, Sun } from 'lucide-react';
+import { ComboIcon, StatusTag, type StatusType } from '~/components/ui';
 
 interface LegacyStatusMeta {
   label: string;
@@ -28,10 +16,10 @@ const LEGACY_BOOKING_STATUS_META: Record<string, LegacyStatusMeta> = {
   lead: { label: 'Lead', status: 'gold', icon: <Filter className="h-3 w-3" /> },
   lead_book: { label: 'Lead Book', status: 'gold', icon: <Filter className="h-3 w-3" /> },
   new: { label: 'New', status: 'processing', icon: <Sun className="h-3 w-3" /> },
-  combo: { label: 'Combo', status: 'orange', icon: <RefreshCw className="h-3 w-3" /> },
-  combo_last: { label: 'Combo Last', status: 'gold', icon: <DollarSign className="h-3 w-3" /> },
-  combo_expired: { label: 'Combo Expired', status: 'error', icon: <RefreshCw className="h-3 w-3" /> },
-  combo_over: { label: 'Combo Over', status: 'purple', icon: <Search className="h-3 w-3" /> },
+  combo: { label: 'Combo', status: 'orange', icon: <ComboIcon className="h-3 w-3" tone="inherit" /> },
+  combo_last: { label: 'Combo Last', status: 'gold', icon: <ComboIcon className="h-3 w-3" tone="inherit" /> },
+  combo_expired: { label: 'Combo Expired', status: 'error', icon: <ComboIcon className="h-3 w-3" tone="inherit" /> },
+  combo_over: { label: 'Combo Over', status: 'purple', icon: <ComboIcon className="h-3 w-3" tone="inherit" /> },
   long_time: { label: 'Long Time', status: 'cyan', icon: <Calendar className="h-3 w-3" /> },
   lapser: { label: 'Lapser', customTheme: 'magenta', icon: <Heart className="h-3 w-3" /> },
   occasion: { label: 'Occasion', customTheme: 'geekblue', icon: <Coffee className="h-3 w-3" /> },
@@ -70,7 +58,7 @@ export const LegacyBookingStatusTags: React.FC<LegacyBookingStatusTagsProps> = (
       {hasLiveComboAtBooking && (
         <Tooltip title="Combo đang chạy tại thời điểm tạo booking (đối soát số dư và lượt dùng)">
           <span className="inline-flex">
-            <StatusTag status="success" icon={<RefreshCw className="h-3 w-3" />} label="Combo Live" />
+            <StatusTag status="success" icon={<ComboIcon className="h-3 w-3" tone="inherit" />} label="Combo Live" />
           </span>
         </Tooltip>
       )}

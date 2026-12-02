@@ -1,7 +1,8 @@
 import React, { useState } from 'react';
 import { Card, Space, Button, Tooltip, Tag, Popconfirm, message } from 'antd';
-import { InboxOutlined, CopyOutlined, InfoCircleOutlined } from '@ant-design/icons';
+import { CopyOutlined, InfoCircleOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
+import { ComboIcon } from '~/components/ui';
 import { CopyComboModal } from './CopyComboModal';
 import { ElsaReservationModal } from './ElsaReservationModal';
 import { apiClient } from '../../../lib/api-client';
@@ -71,8 +72,9 @@ export const ComboBalancesCard: React.FC<ComboBalancesCardProps> = React.memo(
       <>
         <Card
           title={
-            <span style={{ fontSize: '14px', fontWeight: 'bold' }}>
-              <InboxOutlined /> GÓI COMBO ĐANG CHẠY
+            <span className="inline-flex items-center gap-1.5" style={{ fontSize: '14px', fontWeight: 'bold' }}>
+              <ComboIcon className="w-4 h-4" />
+              <span>GÓI COMBO ĐANG CHẠY</span>
             </span>
           }
           extra={

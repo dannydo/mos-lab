@@ -7,7 +7,7 @@ import {
   resolveActiveBookingComboWallets,
   type ResolveActiveBookingComboWalletsResult,
 } from '@mos-lab/shared';
-import { Wallet } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type { BookingItem } from '../../../state/mockData';
 import { ComboWalletSelectorList } from '../../ui-kit/ComboWalletSelectorList';
 import { getWingsMenuDetail, parseDaysSinceLastVisit } from '../LashMaterialConstraintMatrix';
@@ -150,7 +150,7 @@ export function CheckoutComboWalletCard({
     >
       <div className="flex items-center justify-between gap-2">
         <span className="text-[11px] font-black uppercase tracking-wider text-emerald-500 flex items-center gap-1.5">
-          <Wallet className="w-3.5 h-3.5" />
+          <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
           Chọn Ví Gói Combo Ca Này
         </span>
         {resolvedWallets.skipUpperCombo && resolvedWallets.liveUpperWallets.length > 0 && (

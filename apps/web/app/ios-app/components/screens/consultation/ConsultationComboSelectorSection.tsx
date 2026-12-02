@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Sparkles, ChevronRight, Zap, AlertTriangle, CalendarClock } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import {
   formatExpiryDateDdMmYyyy,
   type ComboPurchaseExpiryResult,
@@ -118,7 +119,7 @@ export function ConsultationComboSelectorSection({
                   isDark ? 'bg-amber-950/60 border-amber-800/80' : 'bg-amber-50 border-amber-200/80'
                 }`}
               >
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <ComboIcon className="w-3.5 h-3.5" />
               </div>
               <span className={`text-[13px] font-black ${isDark ? 'text-white' : 'text-neutral-800'}`}>+ Combo</span>
             </div>
@@ -148,7 +149,7 @@ export function ConsultationComboSelectorSection({
             }`}
           >
             <span className="text-[10.5px] font-black text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-              <Sparkles className="w-3 h-3 text-amber-500" />
+              <ComboIcon className="w-3 h-3" />
               <span>Combo Đã Chọn</span>
             </span>
             <div className="flex items-center gap-2">
@@ -467,7 +468,7 @@ export function ConsultationComboSelectorSection({
         >
           {comboPurchaseTotal > 0 ? (
             <>
-              <Sparkles className="w-3.5 h-3.5 fill-current shrink-0" />
+              <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
               <span>Nhận Ca & Mua Combo (+{(totalUpgradeAmount + comboPurchaseTotal).toLocaleString('vi-VN')} đ)</span>
             </>
           ) : totalUpgradeAmount > 0 ? (
@@ -490,7 +491,7 @@ export function ConsultationComboSelectorSection({
           onClick={handleSubmit}
           className="w-full py-2.5 px-3 rounded-xl font-extrabold text-[12px] flex items-center justify-center gap-1.5 shadow-sm active:scale-98 transition-all cursor-pointer bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-600 hover:to-orange-600 text-black shadow-amber-900/30"
         >
-          <Sparkles className="w-3.5 h-3.5 fill-current shrink-0" />
+          <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
           <span>Nhận Ca & Mua Combo (+{comboPurchaseTotal.toLocaleString('vi-VN')} đ)</span>
         </button>
       )}

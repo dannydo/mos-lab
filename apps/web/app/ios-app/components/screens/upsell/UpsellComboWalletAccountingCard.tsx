@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Sparkles, CheckCircle2, Wallet, ChevronUp, CalendarClock } from 'lucide-react';
+import { CheckCircle2, ChevronUp, CalendarClock } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import {
   MatchedComboPackageOption,
   calculateComboPurchaseAccounting,
@@ -64,7 +65,7 @@ export function UpsellComboWalletAccountingCard({
               className={`flex items-center justify-between font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-950'}`}
             >
               <span className="flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                <ComboIcon className="w-3.5 h-3.5" />
                 Hạch toán Gói ❖ Mua Thêm:
               </span>
               <span className={`tabular-nums text-[13.5px] font-black ${isDark ? 'text-amber-400' : 'text-amber-900'}`}>
@@ -272,7 +273,7 @@ export function UpsellComboWalletAccountingCard({
                           : 'bg-indigo-500/15 border border-indigo-500/30 text-indigo-600'
                       }`}
                     >
-                      <Sparkles className="w-3.5 h-3.5" />
+                      <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
                     </div>
                     <div className="min-w-0">
                       <div
@@ -361,7 +362,7 @@ export function UpsellComboWalletAccountingCard({
                       <div
                         className={`text-[9.5px] font-extrabold uppercase tracking-wider ${isDark ? 'text-neutral-400' : 'text-slate-500'} flex items-center gap-1`}
                       >
-                        <Wallet className="w-3 h-3 text-indigo-400" />
+                        <ComboIcon className="w-3 h-3 text-indigo-400" />
                         <span>{deductTodayIntoCombo ? 'Combo Mi Trên sau ca này' : 'Combo Mi Trên cho lần sau'}</span>
                       </div>
                       <div

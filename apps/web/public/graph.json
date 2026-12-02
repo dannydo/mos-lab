@@ -10846,7 +10846,7 @@
         "path": "/api/fm-maps/gbp/locations",
         "module": "fm-maps",
         "handler": "inlineHandler",
-        "line": 410
+        "line": 413
       }
     },
     {
@@ -40523,6 +40523,18 @@
       }
     },
     {
+      "id": "uicomp:ComboIcon",
+      "type": "UIComponent",
+      "label": "<ComboIcon />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/icons/ComboIcon.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "ComboIcon",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:RocketPlusIcon",
       "type": "UIComponent",
       "label": "<RocketPlusIcon />",
@@ -40531,6 +40543,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "RocketPlusIcon",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:ComboIcon.test",
+      "type": "UIComponent",
+      "label": "<ComboIcon.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/icons/__tests__/ComboIcon.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "ComboIcon.test",
         "isPrimitive": false
       }
     },
@@ -53728,8 +53752,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8221,
-        "lineCount": 211,
+        "sizeBytes": 8246,
+        "lineCount": 214,
         "ext": ".ts"
       }
     },
@@ -53741,8 +53765,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.gbp-oauth.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18880,
-        "lineCount": 531,
+        "sizeBytes": 18863,
+        "lineCount": 527,
         "ext": ".ts"
       }
     },
@@ -53780,8 +53804,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15800,
-        "lineCount": 438,
+        "sizeBytes": 15812,
+        "lineCount": 441,
         "ext": ".ts"
       }
     },
@@ -53819,8 +53843,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15501,
-        "lineCount": 431,
+        "sizeBytes": 15494,
+        "lineCount": 427,
         "ext": ".ts"
       }
     },
@@ -64375,7 +64399,7 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/BkDoneSummaryCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11628,
+        "sizeBytes": 11639,
         "lineCount": 209,
         "ext": ".tsx"
       }
@@ -64388,7 +64412,7 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19179,
+        "sizeBytes": 19182,
         "lineCount": 489,
         "ext": ".tsx"
       }
@@ -65935,8 +65959,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationWhatIfSliders.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19199,
-        "lineCount": 449,
+        "sizeBytes": 19231,
+        "lineCount": 450,
         "ext": ".tsx"
       }
     },
@@ -65987,8 +66011,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerGridView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12581,
-        "lineCount": 266,
+        "sizeBytes": 12594,
+        "lineCount": 267,
         "ext": ".tsx"
       }
     },
@@ -66039,8 +66063,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/staffCareerColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21597,
-        "lineCount": 515,
+        "sizeBytes": 21610,
+        "lineCount": 516,
         "ext": ".tsx"
       }
     },
@@ -66130,8 +66154,8 @@
       "filePath": "apps/web/app/dashboard/catalog/components/CatalogComboConsultTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14975,
-        "lineCount": 357,
+        "sizeBytes": 14996,
+        "lineCount": 358,
         "ext": ".tsx"
       }
     },
@@ -66416,8 +66440,8 @@
       "filePath": "apps/web/app/dashboard/catalog/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18311,
-        "lineCount": 473,
+        "sizeBytes": 18299,
+        "lineCount": 471,
         "ext": ".tsx"
       }
     },
@@ -69861,7 +69885,7 @@
       "filePath": "apps/web/app/dashboard/financial-goals/components/FinancialGoalOverviewCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22101,
+        "sizeBytes": 22121,
         "lineCount": 569,
         "ext": ".tsx"
       }
@@ -73813,8 +73837,8 @@
       "filePath": "apps/web/app/dashboard/plans/plans-page-modules/PlansSuggestionsDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4122,
-        "lineCount": 116,
+        "sizeBytes": 4490,
+        "lineCount": 125,
         "ext": ".tsx"
       }
     },
@@ -73865,7 +73889,7 @@
       "filePath": "apps/web/app/dashboard/plans/plans-page-modules/plansPageUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6268,
+        "sizeBytes": 6263,
         "lineCount": 200,
         "ext": ".ts"
       }
@@ -75529,7 +75553,7 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTvCheckinSidePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16914,
+        "sizeBytes": 16925,
         "lineCount": 332,
         "ext": ".tsx"
       }
@@ -76374,8 +76398,8 @@
       "filePath": "apps/web/app/dashboard/today/components/RevenueDetailModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14246,
-        "lineCount": 390,
+        "sizeBytes": 14409,
+        "lineCount": 393,
         "ext": ".tsx"
       }
     },
@@ -76400,8 +76424,8 @@
       "filePath": "apps/web/app/dashboard/today/components/RevenueKpiCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9190,
-        "lineCount": 242,
+        "sizeBytes": 9372,
+        "lineCount": 246,
         "ext": ".tsx"
       }
     },
@@ -77154,7 +77178,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26258,
+        "sizeBytes": 26293,
         "lineCount": 595,
         "ext": ".tsx"
       }
@@ -77167,8 +77191,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ComboCatalogConsultModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26878,
-        "lineCount": 615,
+        "sizeBytes": 26865,
+        "lineCount": 616,
         "ext": ".tsx"
       }
     },
@@ -77323,8 +77347,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen01IncomingBookings.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25709,
-        "lineCount": 606,
+        "sizeBytes": 25738,
+        "lineCount": 607,
         "ext": ".tsx"
       }
     },
@@ -77947,8 +77971,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/QuickCheckInComboCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24280,
-        "lineCount": 534,
+        "sizeBytes": 24270,
+        "lineCount": 535,
         "ext": ".tsx"
       }
     },
@@ -78025,7 +78049,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutComboWalletCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7358,
+        "sizeBytes": 7382,
         "lineCount": 202,
         "ext": ".tsx"
       }
@@ -78246,8 +78270,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationComboSelectorSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24362,
-        "lineCount": 500,
+        "sizeBytes": 24367,
+        "lineCount": 501,
         "ext": ".tsx"
       }
     },
@@ -78259,7 +78283,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationComboUpgradeBox.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8374,
+        "sizeBytes": 8371,
         "lineCount": 186,
         "ext": ".tsx"
       }
@@ -78298,8 +78322,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationNotesAndFooterPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21933,
-        "lineCount": 474,
+        "sizeBytes": 22168,
+        "lineCount": 478,
         "ext": ".tsx"
       }
     },
@@ -78753,8 +78777,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/card/IncomingCardRightColumn.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10328,
-        "lineCount": 228,
+        "sizeBytes": 10354,
+        "lineCount": 229,
         "ext": ".tsx"
       }
     },
@@ -78883,8 +78907,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutComboFormSections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22786,
-        "lineCount": 526,
+        "sizeBytes": 22830,
+        "lineCount": 527,
         "ext": ".tsx"
       }
     },
@@ -79117,8 +79141,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellComboWalletAccountingCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26310,
-        "lineCount": 490,
+        "sizeBytes": 26342,
+        "lineCount": 491,
         "ext": ".tsx"
       }
     },
@@ -79130,8 +79154,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellHeaderAndSerumSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17826,
-        "lineCount": 395,
+        "sizeBytes": 17884,
+        "lineCount": 396,
         "ext": ".tsx"
       }
     },
@@ -79143,8 +79167,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellMainComboSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21925,
-        "lineCount": 458,
+        "sizeBytes": 21987,
+        "lineCount": 459,
         "ext": ".tsx"
       }
     },
@@ -79390,8 +79414,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/ComboWalletDetailModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25178,
-        "lineCount": 517,
+        "sizeBytes": 25190,
+        "lineCount": 518,
         "ext": ".tsx"
       }
     },
@@ -79403,8 +79427,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/ComboWalletSelectorList.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10256,
-        "lineCount": 233,
+        "sizeBytes": 10307,
+        "lineCount": 234,
         "ext": ".tsx"
       }
     },
@@ -108004,6 +108028,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:ComboIcon:ws:apps/web",
+      "source": "uicomp:ComboIcon",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:ComboIcon:token:color:primary",
+      "source": "uicomp:ComboIcon",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:RocketPlusIcon:ws:apps/web",
       "source": "uicomp:RocketPlusIcon",
       "target": "ws:apps/web",
@@ -108013,6 +108051,20 @@
     {
       "id": "edge:uicomp:RocketPlusIcon:token:color:primary",
       "source": "uicomp:RocketPlusIcon",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:ComboIcon.test:ws:apps/web",
+      "source": "uicomp:ComboIcon.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:ComboIcon.test:token:color:primary",
+      "source": "uicomp:ComboIcon.test",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -143915,8 +143967,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6548,
-    "totalEdges": 8522,
+    "totalNodes": 6550,
+    "totalEdges": 8526,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 191,
@@ -143924,14 +143976,14 @@
       "Component": 88,
       "SharedType": 1753,
       "DesignToken": 12,
-      "UIComponent": 852,
+      "UIComponent": 854,
       "File": 2815
     },
     "edgeTypeCounts": {
       "EXPORTS": 1956,
       "HANDLES_ROUTE": 834,
-      "RENDERS": 940,
-      "USES_TOKEN": 854,
+      "RENDERS": 942,
+      "USES_TOKEN": 856,
       "IMPORTS": 1742,
       "QUERIES_MODEL": 659,
       "API_CALL": 1537

@@ -11,7 +11,8 @@ import {
 import { apiClient } from '../../../../lib/api-client';
 import { useTheme } from '../../../../context/ThemeContext';
 import { ComboSessionBadge } from './ComboSessionBadge';
-import { AlertTriangle, CalendarClock, CheckCircle2, Lock, ShieldCheck, Snowflake, Sparkles, X } from 'lucide-react';
+import { AlertTriangle, CalendarClock, CheckCircle2, Lock, ShieldCheck, Snowflake, X } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 
 export interface ComboWalletDetailModalProps {
   booking: IosBookingItem | null;
@@ -211,7 +212,7 @@ export function ComboWalletDetailModal({
         >
           <div className="min-w-0">
             <h3 id={titleId} className="text-[15px] font-black tracking-tight truncate flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-400 shrink-0" />
+              <ComboIcon className="w-4 h-4" />
               <span>Gói Combo & Hạn Sử Dụng</span>
             </h3>
             <p

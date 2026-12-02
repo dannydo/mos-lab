@@ -3,6 +3,7 @@
 import React from 'react';
 import { Slider, Tooltip } from 'antd';
 import { Eye, HandCoins, Info } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type { CareerBibleTopic } from '../CareerBibleDrawer';
 import { type FinancialSimulationSummary, type QuestMetricsSummary, formatVnd } from './simulationTypesAndHelpers';
 
@@ -122,7 +123,7 @@ export const SimulationWhatIfSliders: React.FC<SimulationWhatIfSlidersProps> = (
         >
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-1.5 min-w-0">
-              <span className="text-sm shrink-0">💎</span>
+              <ComboIcon className="w-4 h-4" />
               <span className="cp-text text-xs font-bold tracking-wide truncate">1. Bán Combo Nối Mi</span>
             </div>
             <WhatIfInfoButton

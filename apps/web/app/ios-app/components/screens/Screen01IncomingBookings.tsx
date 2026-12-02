@@ -21,7 +21,8 @@ import { SegmentCounts } from './incoming/incomingBookingHelpers';
 import { IncomingBookingCard } from './incoming/IncomingBookingCard';
 import { IncomingBookingsModals } from './incoming/IncomingBookingsModals';
 import { IncomingHeaderProfileButton } from './incoming/IncomingHeaderProfileButton';
-import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar, Package, Plus } from 'lucide-react';
+import { RefreshCw, ChevronLeft, ChevronRight, ChevronDown, Calendar, Plus } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import { useTheme } from '../../../../context/ThemeContext';
 import MosAppLauncher from '../../../../components/layout/MosAppLauncher';
 
@@ -460,7 +461,7 @@ export function Screen01IncomingBookings({
                 : 'bg-emerald-50 border-emerald-300 text-emerald-800 hover:bg-emerald-100'
             }`}
           >
-            <Package className="w-3.5 h-3.5 shrink-0 text-emerald-500" />
+            <ComboIcon className="w-3.5 h-3.5 text-emerald-500" />
             <span>Bán Gói (Không Làm Mi)</span>
           </button>
         </div>

@@ -2,9 +2,9 @@
 
 import { Button, Space, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Calendar, CheckCircle2, Eye, Package, Sparkles, User, XCircle } from 'lucide-react';
+import { Calendar, CheckCircle2, Eye, User, XCircle } from 'lucide-react';
 import { maskPhoneNumber, type BkDoneLeaderboardEntry } from '@mos-lab/shared';
-import { CopyPhoneButton, StatusTag, TableIndexHeader } from '~/components/ui';
+import { ComboIcon, CopyPhoneButton, StatusTag, TableIndexHeader } from '~/components/ui';
 import BkAvatar from '../BkAvatar';
 import {
   BK_DONE_LEADERBOARD_LABELS,
@@ -172,7 +172,7 @@ export function buildBkDoneLeaderboardColumns({
             title={`Bán ${sold} gói combo (${formatBkDoneCurrency(rev)}). Tỷ lệ chuyển đổi Single ➔ Combo: ${rate}%`}
           >
             <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11px] font-semibold bg-purple-500/15 text-purple-600 dark:text-purple-400 border border-purple-500/30 tabular-nums cursor-help">
-              <Sparkles className="w-3 h-3 inline text-purple-400" />
+              <ComboIcon className="w-3 h-3" />
               <span>{sold} gói</span>
               <span className="text-[10px] opacity-80">({rate}%)</span>
             </span>
@@ -376,7 +376,7 @@ export function buildBkDoneDetailColumns({
               <StatusTag
                 status="cyan"
                 label="Combo Live"
-                icon={<Package className="w-2.5 h-2.5" />}
+                icon={<ComboIcon className="w-2.5 h-2.5" tone="inherit" />}
                 className="text-[10px] py-0.5 px-1.5 rounded"
               />
             ) : record.isSingle ? (
@@ -391,7 +391,7 @@ export function buildBkDoneDetailColumns({
               <StatusTag
                 status="purple"
                 label="Bán Combo"
-                icon={<Sparkles className="w-2.5 h-2.5" />}
+                icon={<ComboIcon className="w-2.5 h-2.5" tone="inherit" />}
                 className="text-[10px] py-0.5 px-1.5 rounded"
               />
             )}

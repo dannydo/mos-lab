@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Wallet, AlertTriangle } from 'lucide-react';
+import { AlertTriangle } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import {
   calculateComboRedemptionAccounting,
   formatExpiryDateDdMmYyyy,
@@ -223,7 +224,7 @@ export function UpsellHeaderAndSerumSection({
           >
             <div className="flex items-center justify-between gap-2">
               <span className="text-[11px] font-black uppercase tracking-wider text-emerald-500 flex items-center gap-1.5">
-                <Wallet className="w-3.5 h-3.5" />
+                <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
                 Chọn Ví Gói Combo Dùng Hôm Nay
               </span>
               {resolvedWallets.skipUpperCombo && resolvedWallets.liveUpperWallets.length > 0 && (
@@ -283,7 +284,7 @@ export function UpsellHeaderAndSerumSection({
             className={`text-[11px] font-extrabold ${isDark ? 'text-sky-400' : 'text-sky-900'} uppercase tracking-wider px-1 mb-1.5 flex items-center justify-between gap-2`}
           >
             <span className="flex items-center gap-1.5">
-              <Wallet className={`w-3.5 h-3.5 ${isDark ? 'text-sky-400' : 'text-sky-700'}`} />
+              <ComboIcon className={`w-3.5 h-3.5 ${isDark ? 'text-sky-400' : 'text-sky-700'}`} />
               1. CA HÔM NAY · TRỪ GÓI ❖ ĐANG CÓ
             </span>
             <ComboExpiryStatusBadge

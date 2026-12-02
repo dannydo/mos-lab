@@ -9,7 +9,8 @@ import {
   type ResolveActiveBookingComboWalletsResult,
   type WingsComboCategoryId,
 } from '@mos-lab/shared';
-import { ArrowRightLeft, Check, Gem, Heart, Minus, Package, Plus, Sparkles, XCircle } from 'lucide-react';
+import { ArrowRightLeft, Check, Gem, Heart, Minus, Plus, Sparkles, XCircle } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import { SERUM_TIERS_CVL } from '../../../state/mockData';
 import { ComboWalletSelectorList } from '../../ui-kit/ComboWalletSelectorList';
 import { CvFeather1Badge, CvFeather2Badge } from '../../ui-kit/CvFeatherLabels';
@@ -176,7 +177,7 @@ export function PostCheckoutComboFormSections({
           <span
             className={`text-[11px] font-black uppercase tracking-wider flex items-center gap-1 ${isDark ? 'text-purple-300' : 'text-purple-800'}`}
           >
-            <Package className="w-3.5 h-3.5 shrink-0" />
+            <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
             2. Gói Combo Mi Trên & Mi Dưới
           </span>
           {selectedUpperComboId && (

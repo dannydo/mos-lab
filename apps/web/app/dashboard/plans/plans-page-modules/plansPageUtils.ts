@@ -39,7 +39,7 @@ export const SUGGESTION_TABS: SuggestionTabDefinition[] = [
       },
       {
         key: 'combo25d',
-        title: '💎 Combo 25d (Cận Dặm Gói)',
+        title: 'Combo 25d (Cận Dặm Gói)',
         tip: 'Khách combo ghé tiệm 23-25 ngày trước. Nhắc hẹn để được trừ dặm combo (hạn chót 25 ngày).',
       },
       {

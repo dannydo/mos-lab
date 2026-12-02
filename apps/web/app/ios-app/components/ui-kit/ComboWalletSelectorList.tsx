@@ -5,7 +5,8 @@ import { formatComboName, type IosCustomerComboWalletItem } from '@mos-lab/share
 import { useTheme } from '../../../../context/ThemeContext';
 import { ComboSessionBadge } from './ComboSessionBadge';
 import { ComboExpiryStatusBadge } from './ComboExpiryStatusBadge';
-import { Check, Lock, Sparkles } from 'lucide-react';
+import { Check, Lock } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 
 export interface ComboWalletSelectorListProps {
   wallets: IosCustomerComboWalletItem[];
@@ -207,7 +208,11 @@ export function ComboWalletSelectorList({
                       : 'border-neutral-300 bg-white'
                 }`}
               >
-                {skipCombo ? <Check className="w-2.5 h-2.5 stroke-[3]" /> : <Sparkles className="w-2.5 h-2.5" />}
+                {skipCombo ? (
+                  <Check className="w-2.5 h-2.5 stroke-[3]" />
+                ) : (
+                  <ComboIcon className="w-2.5 h-2.5" tone="inherit" />
+                )}
               </span>
               <span className="text-[11px] font-bold truncate">Không trừ gói {groupLabel} · Đi lẻ lần này</span>
             </div>

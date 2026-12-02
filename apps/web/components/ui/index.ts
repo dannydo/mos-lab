@@ -4,6 +4,9 @@ export type { IconTextProps } from './IconText';
 export { AppIcon } from './AppIcon';
 export type { AppIconProps, AppIconSize } from './AppIcon';
 
+export { ComboIcon } from '../icons/ComboIcon';
+export type { ComboIconProps } from '../icons/ComboIcon';
+
 export { IconButton } from './IconButton';
 export type { IconButtonProps, IconButtonTone } from './IconButton';
 

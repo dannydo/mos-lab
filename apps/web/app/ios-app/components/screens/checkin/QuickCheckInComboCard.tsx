@@ -16,7 +16,8 @@ import {
   stepUnderMinkLength,
   UNDER_MINK_PREP_SPEC,
 } from '../LashMaterialConstraintMatrix';
-import { Check, Sparkles, RotateCw, Zap, AlertTriangle, Lock, Wallet } from 'lucide-react';
+import { Check, Sparkles, RotateCw, Zap, AlertTriangle, Lock } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 
 type QuickCheckInPreset = ReturnType<typeof resolveQuickCheckInComboPreset>;
 
@@ -166,7 +167,7 @@ export function QuickCheckInComboCard({
                       : 'bg-white hover:bg-rose-100 border-rose-300 text-rose-700'
                   }`}
                 >
-                  <Wallet className="w-3 h-3 shrink-0" />
+                  <ComboIcon className="w-3 h-3" tone="inherit" />
                   <span>Chi tiết Combo</span>
                 </button>
               )}
@@ -294,7 +295,7 @@ export function QuickCheckInComboCard({
               onClick={onOpenWalletModal}
               className="inline-flex items-center gap-1 px-2 py-1 rounded-full bg-[var(--mos-surface-raised)] hover:bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] text-[var(--mos-text)] text-[10px] font-bold leading-none cursor-pointer"
             >
-              <Wallet className={`w-3 h-3 shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
+              <ComboIcon className="w-3 h-3" />
               <span>Chi tiết Combo</span>
             </button>
           )}

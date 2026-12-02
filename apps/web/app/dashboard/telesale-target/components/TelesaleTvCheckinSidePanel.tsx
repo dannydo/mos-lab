@@ -1,20 +1,10 @@
 'use client';
 
 import React from 'react';
-import {
-  CheckCircle2,
-  X,
-  Sparkles,
-  User,
-  Crown,
-  Coins,
-  Clock,
-  Scissors,
-  Package,
-  MessageSquareHeart,
-} from 'lucide-react';
+import { CheckCircle2, X, Sparkles, User, Crown, Coins, Clock, Scissors, MessageSquareHeart } from 'lucide-react';
 import { Avatar, Tooltip } from 'antd';
 import type { TelesaleTodayCheckinItem } from '@mos-lab/shared';
+import { ComboIcon } from '~/components/ui';
 
 interface TelesaleTvCheckinSidePanelProps {
   checkinList?: TelesaleTodayCheckinItem[];
@@ -277,7 +267,7 @@ export const TelesaleTvCheckinSidePanel: React.FC<TelesaleTvCheckinSidePanelProp
                     }`}
                   >
                     <div className="flex items-center gap-1.5 truncate">
-                      <Package className="w-3.5 h-3.5 text-purple-400 shrink-0" />
+                      <ComboIcon className="w-3.5 h-3.5" />
                       <span className="truncate">Gói: {item.comboPackageName}</span>
                     </div>
                     {item.comboPrice && (

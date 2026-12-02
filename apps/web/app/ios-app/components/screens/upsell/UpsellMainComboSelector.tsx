@@ -2,6 +2,7 @@
 
 import React from 'react';
 import { Sparkles, CheckCircle2, BookOpen, Eye, ChevronDown, ChevronUp } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import {
   WingsComboCategoryId,
   MatchedComboPackageOption,
@@ -243,7 +244,7 @@ export function UpsellMainComboSelector({
                 <span>Cấp độ {familyInfo.familyName}:</span>
                 {isUpTierPackage && (
                   <span className="text-amber-500 font-extrabold flex items-center gap-0.5">
-                    <Sparkles className="w-3 h-3 text-amber-500" /> Nâng cấp gói
+                    <ComboIcon className="w-3 h-3" tone="inherit" /> Nâng cấp gói
                   </span>
                 )}
               </div>
@@ -411,7 +412,7 @@ export function UpsellMainComboSelector({
                 }`}
               >
                 {selectedNewComboId !== 'NONE' && <span>✓</span>}
-                <Sparkles className="w-3.5 h-3.5" />
+                <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
                 <span>Mua gói Combo</span>
               </button>
             </div>

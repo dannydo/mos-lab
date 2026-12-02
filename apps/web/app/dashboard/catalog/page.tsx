@@ -6,15 +6,13 @@ import {
   AppstoreOutlined,
   ClockCircleOutlined,
   PlusOutlined,
-  ProjectOutlined,
   ShopOutlined,
   TagOutlined,
-  ThunderboltOutlined,
   TrophyOutlined,
 } from '@ant-design/icons';
 import { RotateCcw, ShoppingBag } from 'lucide-react';
 import { type CatalogItemType } from '@mos-lab/shared';
-import { AppIcon, IconButton, PageHeader, ReportPeriodNavigator, SearchField } from '../../../components/ui';
+import { AppIcon, ComboIcon, IconButton, PageHeader, ReportPeriodNavigator, SearchField } from '../../../components/ui';
 import CatalogReportHeader from './components/CatalogReportHeader';
 import CatalogLeaderboardCard from './components/CatalogLeaderboardCard';
 import CatalogItemDetailPanel from './components/CatalogItemDetailPanel';
@@ -310,7 +308,7 @@ export default function CatalogPage() {
               key: 'combos',
               label: (
                 <Space>
-                  <ProjectOutlined />
+                  <ComboIcon className="w-4 h-4" />
                   <span>Gói Combo</span>
                 </Space>
               ),
@@ -335,8 +333,8 @@ export default function CatalogPage() {
               key: 'combo-consult',
               label: (
                 <Space>
-                  <TrophyOutlined className="text-amber-500" />
-                  <span>💎 Bàn Tư Vấn 13 Dòng Mi</span>
+                  <ComboIcon className="w-4 h-4" />
+                  <span>Bàn Tư Vấn 13 Dòng Mi</span>
                 </Space>
               ),
               children: (
@@ -349,7 +347,7 @@ export default function CatalogPage() {
               key: 'combo-live',
               label: (
                 <Space>
-                  <ThunderboltOutlined className="text-amber-400" />
+                  <ComboIcon className="w-4 h-4 text-emerald-500 dark:text-emerald-400" />
                   <span>Combo Live</span>
                 </Space>
               ),

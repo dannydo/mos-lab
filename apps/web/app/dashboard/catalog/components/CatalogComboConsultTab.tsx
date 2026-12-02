@@ -2,7 +2,8 @@
 
 import { useState, useMemo } from 'react';
 import { Card, Switch, Button, Row, Col, Space, Typography, message } from 'antd';
-import { Sparkles, Lock, ShieldCheck } from 'lucide-react';
+import { Lock, ShieldCheck } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import {
   WINGS_COMBO_CATEGORIES,
   WingsComboCategoryId,
@@ -165,7 +166,7 @@ export default function CatalogComboConsultTab() {
         <div className="flex flex-wrap items-center justify-between gap-3 mb-3">
           <div>
             <div className="flex items-center gap-2">
-              <Sparkles className="w-5 h-5 text-amber-500" />
+              <ComboIcon className="w-5 h-5" />
               <Title level={5} className="!m-0">
                 Bàn Tư Vấn & Bảng Giá Combo 13 Dòng Mi Chuẩn Wings (Single Source of Truth)
               </Title>

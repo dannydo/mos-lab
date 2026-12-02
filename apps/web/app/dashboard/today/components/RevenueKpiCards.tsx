@@ -1,6 +1,7 @@
 import React from 'react';
 import { Row, Col, Card, Progress, Skeleton } from 'antd';
 import type { ReportPeriodComparison, RevenueHourlySummary } from '@mos-lab/shared';
+import { ComboIcon } from '~/components/ui';
 import PeriodComparison from '../../../../components/ui/PeriodComparison';
 
 interface RevenueKpiCardsProps {
@@ -103,7 +104,10 @@ export const RevenueKpiCards: React.FC<RevenueKpiCardsProps> = ({
             }}
           >
             <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-              <span style={{ color: '#10b981', fontWeight: 500 }}>📦 Combo:</span>
+              <span style={{ color: '#10b981', fontWeight: 500 }} className="inline-flex items-center gap-1">
+                <ComboIcon className="w-3.5 h-3.5" />
+                <span>Combo:</span>
+              </span>
               <span style={{ fontWeight: 600, color: token.colorText }} className="tabular-nums">
                 {comboCount > 0 ? `${comboCount} gói • ` : ''}
                 {formatVnd(comboRevenue)}

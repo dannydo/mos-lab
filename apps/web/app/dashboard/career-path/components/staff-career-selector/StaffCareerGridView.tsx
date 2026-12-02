@@ -2,7 +2,8 @@
 
 import React from 'react';
 import { Avatar } from 'antd';
-import { Banana, Bug, Eye, Gem, HandCoins, Heart, ShieldCheck, Wallet } from 'lucide-react';
+import { Banana, Bug, Eye, HandCoins, Heart, ShieldCheck, Wallet } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type {
   BananaTransactionCategory,
   CareerProgressionConfig,
@@ -234,7 +235,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                   )}`}
                   title={`Tỷ lệ bán Combo: ${getStaffComboPercent(staff)}% trên khách Not Combo Live (chuẩn ≥ ${targetComboPct}%) · ${getStatusLabel(sCombo)}`}
                 >
-                  <Gem className="w-2.5 h-2.5 text-pink-500 dark:text-pink-400" />
+                  <ComboIcon className="w-2.5 h-2.5" />
                   <span>{getStaffComboPercent(staff)}%</span>
                 </div>
               </div>

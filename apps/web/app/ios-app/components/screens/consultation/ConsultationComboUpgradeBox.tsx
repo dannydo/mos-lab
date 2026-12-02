@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Sparkles } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import { CvFeather1Badge } from '../../ui-kit/CvFeatherLabels';
 import type { LashPricingAndCvPointResult } from '../LashMaterialConstraintMatrix';
 
@@ -50,7 +50,7 @@ export function ConsultationComboUpgradeBox({
     <div className="bg-gradient-to-b from-[#1E293B] to-[#0F172A] rounded-xl p-3 border border-sky-500/40 text-white space-y-2.5 shadow-sm">
       <div className="flex items-center justify-between">
         <span className="text-[11px] font-black text-sky-400 uppercase tracking-wide flex items-center gap-1.5">
-          <Sparkles className="w-3.5 h-3.5 text-amber-400 shrink-0" /> NÂNG CẤP TỪ GÓI COMBO
+          <ComboIcon className="w-3.5 h-3.5 text-purple-400" /> NÂNG CẤP TỪ GÓI COMBO
         </span>
         <span className="text-[10px] font-bold text-sky-200 bg-sky-500/20 px-2 py-0.5 rounded-full border border-sky-400/30">
           Gói: {(serviceType === 'Retain' ? comboBaseRetainPrice : comboBaseServicePrice).toLocaleString('vi-VN')} đ

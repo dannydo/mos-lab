@@ -3,6 +3,7 @@
 import React from 'react';
 import type { IosCustomerNoteItem } from '@mos-lab/shared';
 import { FileText, ShieldCheck, CheckCircle2, Lock, ArrowRight, Clock, Gift } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import { CvFeather2Badge } from '../../ui-kit/CvFeatherLabels';
 import { CvlCustomerNotesBanner } from '../../ui-kit/CvlCustomerNotesBanner';
 import type { ActiveActorProfile } from '../../../state/useIosAppState';
@@ -390,11 +391,16 @@ export function ConsultationNotesAndFooterPanel({
                   >
                     <div className="flex items-center justify-between text-[10.5px] font-bold">
                       <span className="text-pink-400 uppercase tracking-wider">
-                        {simPresetMode === 'sales'
-                          ? '💎 Mode: Sales Combo & Quà Tặng'
-                          : simPresetMode === 'training'
-                            ? '🎓 Mode: Training Check-in · Bấm giờ'
-                            : '🧪 Mode: Full 15 Bước'}
+                        {simPresetMode === 'sales' ? (
+                          <span className="inline-flex items-center gap-1">
+                            <ComboIcon className="w-3.5 h-3.5" />
+                            <span>Mode: Sales Combo &amp; Quà Tặng</span>
+                          </span>
+                        ) : simPresetMode === 'training' ? (
+                          '🎓 Mode: Training Check-in · Bấm giờ'
+                        ) : (
+                          '🧪 Mode: Full 15 Bước'
+                        )}
                       </span>
                       <span className="text-[10px] opacity-75">Luyện nhanh:</span>
                     </div>

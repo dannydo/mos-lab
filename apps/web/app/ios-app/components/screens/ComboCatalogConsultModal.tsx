@@ -16,6 +16,7 @@ import {
   type ExistingComboSnapshotForExpiry,
 } from '@mos-lab/shared';
 import { X, Sparkles, Eye, Lock, Info, Leaf, Zap, Crown, Check, Layers, Feather } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import { WingsUnifiedComboCard } from '../ui-kit/WingsUnifiedComboCard';
 import { useTheme } from '../../../../context/ThemeContext';
 import { buildPackagesExpiryPreviewMap } from './consultation/comboExpiryConsultHelpers';
@@ -287,7 +288,7 @@ export function ComboCatalogConsultModal({
         {/* iOS Minimal Navigation Bar */}
         <div className="bg-[var(--mos-surface)] text-[var(--mos-text)] px-3.5 pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-2.5 flex items-center justify-between border-b border-[var(--mos-surface-border)] shrink-0">
           <div className="flex items-center gap-1.5 min-w-0">
-            <Sparkles className={`w-4 h-4 shrink-0 ${isDark ? 'text-[#FFB400]' : 'text-amber-600'}`} />
+            <ComboIcon className="w-4 h-4" />
             <h2 className="text-[15px] font-black tracking-tight text-[var(--mos-text)] truncate">Bảng Giá Combo</h2>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
@@ -538,13 +539,17 @@ export function ComboCatalogConsultModal({
                     Đã chọn <strong className="text-[var(--mos-text)]">{totalSelectedCount}</strong> gói:
                   </span>
                   {tempSelectedUpper && (
-                    <span className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+                    <span
+                      className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-amber-300' : 'text-amber-700'}`}
+                    >
                       <Eye className={`w-3 h-3 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
                       <span>Trên</span>
                     </span>
                   )}
                   {tempSelectedUnder && (
-                    <span className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-purple-300' : 'text-purple-700'}`}>
+                    <span
+                      className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-purple-300' : 'text-purple-700'}`}
+                    >
                       <Sparkles className={`w-3 h-3 ${isDark ? 'text-purple-400' : 'text-purple-600'}`} />
                       <span>Dưới</span>
                     </span>
@@ -554,9 +559,15 @@ export function ComboCatalogConsultModal({
                 <span>Chưa chọn gói nào</span>
               )}
             </div>
-            <div className={`text-[16px] font-black leading-tight mt-0.5 flex items-baseline gap-1.5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
+            <div
+              className={`text-[16px] font-black leading-tight mt-0.5 flex items-baseline gap-1.5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}
+            >
               <span>{totalSelectedPrice.toLocaleString('vi-VN')}đ</span>
-              {includeVat && <span className={`text-[9.5px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>(Đã gồm 8% VAT)</span>}
+              {includeVat && (
+                <span className={`text-[9.5px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  (Đã gồm 8% VAT)
+                </span>
+              )}
             </div>
           </div>
 

@@ -4,6 +4,7 @@ import React from 'react';
 import { Select, Tag, message } from 'antd';
 import { InboxOutlined } from '@ant-design/icons';
 import { vietnameseSearchFilter } from '@mos-lab/shared';
+import { ComboIcon } from '~/components/ui';
 
 interface BookingWizardServiceSectionProps {
   themeMode: 'light' | 'dark';
@@ -122,8 +123,12 @@ export const BookingWizardServiceSection: React.FC<BookingWizardServiceSectionPr
       {/* Active Combo Balances Suggestions */}
       {activeCombos.length > 0 && (
         <div style={{ marginTop: '8px', marginBottom: '12px' }}>
-          <div style={{ fontSize: '12px', color: '#db2777', fontWeight: 'bold', marginBottom: '6px' }}>
-            🎁 GÓI COMBO ĐANG CHẠY (CLICK ĐỂ CHỌN NHANH DÒNG MI):
+          <div
+            className="inline-flex items-center gap-1.5"
+            style={{ fontSize: '12px', color: '#db2777', fontWeight: 'bold', marginBottom: '6px' }}
+          >
+            <ComboIcon className="w-3.5 h-3.5" />
+            <span>GÓI COMBO ĐANG CHẠY (CLICK ĐỂ CHỌN NHANH DÒNG MI):</span>
           </div>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px' }}>
             {activeCombos.map((cb: SafeAny) => (

@@ -3,7 +3,7 @@
 import React from 'react';
 import { Button, Table, Tag } from 'antd';
 import { useResponsiveTier } from '../../../hooks/useResponsiveTier';
-import { AdaptiveModal } from '../../ui';
+import { AdaptiveModal, ComboIcon } from '../../ui';
 import { renderDesktopResizableModal } from './modalResizeRender';
 
 import { ColumnsType } from 'antd/es/table';
@@ -110,7 +110,10 @@ export const ComboHistoryModal: React.FC<ComboHistoryModalProps> = ({
       className="customer-combo-history-overlay"
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px', fontSize: '16px', fontWeight: 'bold' }}>
-          <span>📦 Lịch sử mua Combo</span>
+          <span className="inline-flex items-center gap-1.5">
+            <ComboIcon className="w-4 h-4" />
+            <span>Lịch sử mua Combo</span>
+          </span>
           {customer && (
             <span style={{ fontSize: '13px', color: '#888', fontWeight: 'normal' }}>(Khách hàng: {customer.name})</span>
           )}

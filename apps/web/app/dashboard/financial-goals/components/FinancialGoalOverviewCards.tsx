@@ -7,7 +7,6 @@ import {
   Sparkles,
   TrendingUp,
   Target,
-  Package,
   Scissors,
   ShoppingBag,
   AlertCircle,
@@ -18,6 +17,7 @@ import {
   ArrowDownRight,
 } from 'lucide-react';
 import { FinancialGoalsOverview, FinancialGoalItem } from '@mos-lab/shared';
+import { ComboIcon } from '~/components/ui';
 import { useTheme } from '../../../../context/ThemeContext';
 
 interface FinancialGoalOverviewCardsProps {
@@ -264,9 +264,7 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
                 ) : (
                   <span className={isDark ? 'text-zinc-400' : 'text-slate-600'}>
                     Còn thiếu:{' '}
-                    <strong
-                      className={`font-mono tabular-nums ${isDark ? 'text-amber-400/90' : 'text-amber-700'}`}
-                    >
+                    <strong className={`font-mono tabular-nums ${isDark ? 'text-amber-400/90' : 'text-amber-700'}`}>
                       {formatCurrency(kpiMain.remaining)}
                     </strong>
                   </span>
@@ -326,11 +324,7 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
                 <span className={isDark ? 'text-zinc-400' : 'text-slate-500'}>Cần đạt/ngày:</span>
                 <strong
                   className={`font-mono tabular-nums ${
-                    kpiMain.isAchieved
-                      ? 'text-emerald-500 font-semibold'
-                      : isDark
-                        ? 'text-amber-300'
-                        : 'text-amber-700'
+                    kpiMain.isAchieved ? 'text-emerald-500 font-semibold' : isDark ? 'text-amber-300' : 'text-amber-700'
                   }`}
                 >
                   {kpiMain.isAchieved ? 'Đã về đích 🎉' : `${formatShortCurrency(kpiMain.dailyRequired)}/ngày`}
@@ -364,7 +358,7 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
             item={kpiSub.combo}
             title="Doanh Thu Combo"
             subtitle="Gói dịch vụ nối mi / uốn mi"
-            icon={<Package className="w-4 h-4 text-purple-400" />}
+            icon={<ComboIcon className="w-4 h-4" />}
             colorClass="purple"
             gradient="from-purple-500 to-indigo-500"
             periodStatus={periodStatus}
@@ -495,9 +489,7 @@ const ComponentKpiCard: React.FC<ComponentKpiCardProps> = ({
         <div className="my-3">
           <div className="flex items-baseline justify-between">
             <span
-              className={`text-2xl font-black tabular-nums tracking-tight ${
-                isDark ? 'text-white' : 'text-slate-900'
-              }`}
+              className={`text-2xl font-black tabular-nums tracking-tight ${isDark ? 'text-white' : 'text-slate-900'}`}
             >
               {formatCurrency(item.actual)}
             </span>
@@ -539,12 +531,13 @@ const ComponentKpiCard: React.FC<ComponentKpiCardProps> = ({
       >
         <span>
           {isAchieved ? (
-            <span className="text-emerald-500 font-semibold">
-              Vượt: +{formatShortCurrency(item.surplus)}
-            </span>
+            <span className="text-emerald-500 font-semibold">Vượt: +{formatShortCurrency(item.surplus)}</span>
           ) : (
             <span>
-              Thiếu: <strong className={isDark ? 'text-amber-300/90' : 'text-amber-700'}>{formatShortCurrency(item.remaining)}</strong>
+              Thiếu:{' '}
+              <strong className={isDark ? 'text-amber-300/90' : 'text-amber-700'}>
+                {formatShortCurrency(item.remaining)}
+              </strong>
             </span>
           )}
         </span>
@@ -556,7 +549,10 @@ const ComponentKpiCard: React.FC<ComponentKpiCardProps> = ({
             <span className="text-emerald-500 font-semibold">Đã đạt KPI 🎉</span>
           ) : workDaysRemaining > 0 ? (
             <span title="Số tiền cần đạt mỗi ngày còn lại">
-              Cần: <strong className={isDark ? 'text-zinc-200' : 'text-slate-800'}>{formatShortCurrency(item.dailyRequired)}/ngày</strong>
+              Cần:{' '}
+              <strong className={isDark ? 'text-zinc-200' : 'text-slate-800'}>
+                {formatShortCurrency(item.dailyRequired)}/ngày
+              </strong>
             </span>
           ) : (
             <span>-</span>

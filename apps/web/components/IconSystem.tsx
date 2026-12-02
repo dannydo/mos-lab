@@ -24,6 +24,7 @@ import {
   TeamOutlined,
   UserOutlined,
 } from '@ant-design/icons';
+import { ComboIcon } from './icons/ComboIcon';
 
 export interface IconProps {
   size?: number;
@@ -184,6 +185,7 @@ export const getCustomIconComponent = (name: string, props?: IconProps): React.R
   if (name === 'custom:eye-lashes') return React.createElement(EyeLashesIcon, props);
   if (name === 'custom:eyelashes-blue') return React.createElement(EyelashesBlueIcon, props);
   if (name === 'custom:mascara-brush') return React.createElement(MascaraBrushIcon, props);
+  if (name === 'custom:combo') return React.createElement(ComboIcon, props);
   return null;
 };
 
@@ -258,7 +260,13 @@ export const getAntdIconComponent = (name: string): React.ComponentType<SafeAny>
 };
 
 // List of custom icons
-export const CUSTOM_ICONS = ['custom:lips', 'custom:eye-lashes', 'custom:eyelashes-blue', 'custom:mascara-brush'];
+export const CUSTOM_ICONS = [
+  'custom:lips',
+  'custom:eye-lashes',
+  'custom:eyelashes-blue',
+  'custom:mascara-brush',
+  'custom:combo',
+];
 
 export const AVAILABLE_ICONS = [
   { value: '', label: 'Mặc định (Auto)' },
@@ -266,6 +274,7 @@ export const AVAILABLE_ICONS = [
   { value: 'custom:eye-lashes', label: 'Eye & Lashes (Mắt)' },
   { value: 'custom:eyelashes-blue', label: 'Eyelashes Blue (Mắt nước)' },
   { value: 'custom:mascara-brush', label: 'Mascara (Mascara)' },
+  { value: 'custom:combo', label: 'Combo (Gói Combo)' },
   { value: 'UserOutlined', label: 'User (Cá nhân)' },
   { value: 'TeamOutlined', label: 'Team (Nhóm)' },
   { value: 'PhoneOutlined', label: 'Phone (Điện thoại)' },
@@ -288,6 +297,7 @@ export const getDefaultIcon = (key?: string): string => {
   const k = key.toLowerCase();
   if (k.includes('index') || k === 'stt') return 'OrderedListOutlined';
   if (k === 'name' || k.includes('customer') || k === 'client') return 'UserOutlined';
+  if (k.includes('combo')) return 'custom:combo';
   if (k.includes('dayssincelastvisit') || k.includes('visit') || k.includes('time') || k === 'bookingdatetime')
     return 'CalendarOutlined';
   if (k.includes('totalspent') || k.includes('spent') || k.includes('money') || k.includes('cost'))

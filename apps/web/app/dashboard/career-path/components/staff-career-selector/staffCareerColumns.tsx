@@ -3,7 +3,8 @@
 import React from 'react';
 import { Avatar, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Banana, Bug, Eye, Gauge, Gem, HandCoins, Heart, ShieldCheck, TrendingUp } from 'lucide-react';
+import { Banana, Bug, Eye, Gauge, HandCoins, Heart, ShieldCheck, TrendingUp } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type {
   BananaTransactionCategory,
   CareerPeriod,
@@ -369,7 +370,7 @@ export function buildStaffCareerColumns({
           title={`Combo: Tỷ lệ chốt Combo trên khách Not Combo Live (Ải Trùm Cuối · Chuẩn ≥ ${(minComboConfig * 100).toFixed(1)}%)`}
         >
           <span className="inline-flex items-center justify-center p-1 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors">
-            <Gem className="w-4 h-4 text-pink-500 dark:text-pink-400" />
+            <ComboIcon className="w-4 h-4" />
           </span>
         </Tooltip>
       ),

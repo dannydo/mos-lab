@@ -3,8 +3,8 @@
 import React from 'react';
 import { Button, Tabs, Typography } from 'antd';
 import { Plus } from 'lucide-react';
-import { AdaptiveDrawer, AppIcon, CopyPhoneButton } from '~/components/ui';
-import type { PlansSuggestionsState, SuggestedCustomer } from './plansPageTypes';
+import { AdaptiveDrawer, AppIcon, ComboIcon, CopyPhoneButton } from '~/components/ui';
+import type { PlansSuggestionsState, SuggestedCustomer, SuggestionCategoryKey } from './plansPageTypes';
 import { SUGGESTION_TABS } from './plansPageUtils';
 
 const { Text } = Typography;
@@ -18,18 +18,26 @@ export interface PlansSuggestionsDrawerProps {
 }
 
 interface SuggestListSectionProps {
+  groupKey: SuggestionCategoryKey;
   dataList: SuggestedCustomer[];
   touchpointName: string;
   tipMsg: string;
   onAddToPlan: (customerId: number) => void | Promise<void>;
 }
 
-function SuggestListSection({ dataList, touchpointName, tipMsg, onAddToPlan }: SuggestListSectionProps) {
+function SuggestListSection({ groupKey, dataList, touchpointName, tipMsg, onAddToPlan }: SuggestListSectionProps) {
   return (
     <div className="mb-6">
       <div className="mb-2 flex items-center justify-between">
         <Text strong className="text-[var(--color-primary)]">
-          {touchpointName}
+          {groupKey === 'combo25d' ? (
+            <span className="inline-flex items-center gap-1.5">
+              <ComboIcon className="w-3.5 h-3.5" />
+              <span>{touchpointName}</span>
+            </span>
+          ) : (
+            touchpointName
+          )}
         </Text>
         <Text className="tabular-nums text-[11px] text-[var(--mos-text-secondary)]">{dataList.length} khách</Text>
       </div>
@@ -99,6 +107,7 @@ export function PlansSuggestionsDrawer({
                 {tab.groups.map((group) => (
                   <SuggestListSection
                     key={group.key}
+                    groupKey={group.key}
                     dataList={suggests[group.key] ?? []}
                     touchpointName={group.title}
                     tipMsg={group.tip}

@@ -2,8 +2,8 @@
 
 import type { ComponentProps } from 'react';
 import { Card, Tooltip } from 'antd';
-import { DollarSign, Package, Trophy, User, UserCheck } from 'lucide-react';
-import { StatusTag } from '~/components/ui';
+import { DollarSign, User, UserCheck } from 'lucide-react';
+import { ComboIcon, StatusTag } from '~/components/ui';
 import PeriodComparison from '~/components/ui/PeriodComparison';
 import { formatCompactVND } from '~/lib/format-utils';
 import { formatBkDoneCurrency, type BkDoneForecast, type BkDoneSummary } from './bkDoneUtils';
@@ -124,7 +124,7 @@ export function BkDoneSummaryCards({ summary, previousSummary, comparison, forec
           </div>
         </Tooltip>
         <div className="flex items-center gap-2 text-2xl font-bold tabular-nums text-cyan-500">
-          <Package className="w-5 h-5 shrink-0" />
+          <ComboIcon className="w-5 h-5" tone="inherit" />
           <span>{(summary.totalComboLiveDone ?? 0).toLocaleString('vi-VN')}</span>
         </div>
         <div className="text-xs font-medium text-slate-400 mt-2 flex items-center justify-between border-t border-slate-700/20 pt-1.5">
@@ -151,7 +151,7 @@ export function BkDoneSummaryCards({ summary, previousSummary, comparison, forec
           </div>
         </Tooltip>
         <div className="flex items-baseline gap-2 text-2xl font-bold tabular-nums text-purple-500">
-          <Trophy className="w-5 h-5 shrink-0 self-center" />
+          <ComboIcon className="w-5 h-5 self-center" tone="inherit" />
           <span>{(summary.totalComboSold ?? 0).toLocaleString('vi-VN')}</span>
           <span className="text-base font-semibold">gói</span>
         </div>

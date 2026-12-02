@@ -3,7 +3,7 @@ import { Table, Tag, Row, Col, Card, Button, Space } from 'antd';
 import { PlusCircle, Gift, ShoppingBag, RotateCcw } from 'lucide-react';
 import dayjs from 'dayjs';
 import { apiClient } from '../../../../lib/api-client';
-import { AdaptiveModal } from '../../../../components/ui';
+import { AdaptiveModal, ComboIcon } from '../../../../components/ui';
 import { useTodaySandbox } from '../context/SandboxModeContext';
 
 import { ColumnsType } from 'antd/es/table';
@@ -259,7 +259,10 @@ export const RevenueDetailModal: React.FC<RevenueDetailModalProps> = ({
         <div className="bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900 rounded-md p-3 mb-4 flex justify-between items-center flex-wrap gap-2">
           <div className="flex items-center gap-2">
             <Tag color="gold" className="font-semibold">
-              💎 Giả Lập Bán Hàng & Chốt Gói (Sales Simulation)
+              <span className="inline-flex items-center gap-1.5">
+                <ComboIcon className="w-4 h-4" />
+                <span>Giả Lập Bán Hàng &amp; Chốt Gói (Sales Simulation)</span>
+              </span>
             </Tag>
             <span className="text-xs text-slate-500 dark:text-slate-400">
               Bấm để thử nghiệm kịch bản chốt combo, quà tặng và tính toán lại AOV/Doanh thu ngay lập tức.

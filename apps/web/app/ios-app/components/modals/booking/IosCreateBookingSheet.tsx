@@ -1,19 +1,8 @@
 'use client';
 
 import React, { useEffect, useState } from 'react';
-import {
-  X,
-  Search,
-  UserPlus,
-  Users,
-  Clock,
-  Calendar,
-  Check,
-  Sparkles,
-  FlaskConical,
-  Loader2,
-  Package,
-} from 'lucide-react';
+import { X, Search, UserPlus, Users, Clock, Calendar, Check, Sparkles, FlaskConical, Loader2 } from 'lucide-react';
+import { ComboIcon } from '~/components/ui';
 import type { IosBookingItem, IosBookingServiceCatalogItem, IosCustomerLookupCandidate } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { useTheme } from '../../../../../context/ThemeContext';
@@ -78,7 +67,9 @@ export function IosCreateBookingSheet({
   const [services, setServices] = useState<IosBookingServiceCatalogItem[]>(DEFAULT_BOOKING_SERVICES);
   const [selectedService, setSelectedService] = useState<IosBookingServiceCatalogItem>(DEFAULT_BOOKING_SERVICES[0]);
   const [dateStr, setDateStr] = useState(targetDate);
-  const [timeSlot, setTimeSlot] = useState(initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00');
+  const [timeSlot, setTimeSlot] = useState(
+    initialBookingKind === 'PACKAGE_SALE_LOG' ? getCurrentVietnamTimeHm() : '15:00'
+  );
   const [bookingNote, setBookingNote] = useState('');
 
   const [isSubmitting, setIsSubmitting] = useState(false);
@@ -274,7 +265,7 @@ export function IosCreateBookingSheet({
                     : 'text-neutral-600 hover:text-black'
               }`}
             >
-              <Package className="w-3.5 h-3.5 shrink-0" />
+              <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
               <span>Bán gói (Không làm mi)</span>
             </button>
           </div>
@@ -431,7 +422,7 @@ export function IosCreateBookingSheet({
             >
               <div className="flex items-center justify-between gap-2">
                 <span className="text-[12px] font-black flex items-center gap-1.5">
-                  <Package className="w-4 h-4 text-emerald-500 shrink-0" />
+                  <ComboIcon className="w-4 h-4 text-emerald-500" />
                   Lịch Log Bán Gói · Không làm mi
                 </span>
                 <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-600 dark:text-emerald-300 tabular-nums">
