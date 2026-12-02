@@ -29,9 +29,9 @@ export const StaffCareerSelectedFooter: React.FC<StaffCareerSelectedFooterProps>
   onSetRole,
   onDemote,
 }) => (
-  <div className="mt-3 pt-2.5 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2 text-xs">
+  <div className="mt-3 pt-2.5 border-t cp-divider flex flex-wrap items-center justify-between gap-2 text-xs">
     <div className="flex items-center gap-2 flex-wrap">
-      <span className="text-slate-500 dark:text-slate-400">Đang chọn:</span>
+      <span className="cp-text-muted">Đang chọn:</span>
       <Avatar
         src={selectedStaff.avatarUrl || undefined}
         size={22}
@@ -39,31 +39,31 @@ export const StaffCareerSelectedFooter: React.FC<StaffCareerSelectedFooterProps>
       >
         {selectedStaff.displayName.slice(0, 1).toUpperCase()}
       </Avatar>
-      <span className="font-bold text-slate-800 dark:text-slate-100">{selectedStaff.displayName}</span>
+      <span className="font-bold cp-text">{selectedStaff.displayName}</span>
       <StaffRoleBadge role={selectedStaff.careerRole} compact />
       {selectedStaff.branchName && (
-        <span className="text-[11px] px-1.5 py-0.5 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium border border-slate-200 dark:border-slate-700">
+        <span className="cp-well text-[11px] px-1.5 py-0.5 rounded cp-text font-medium border cp-divider">
           {selectedStaff.branchName}
         </span>
       )}
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         <strong>{selectedStaff.ordersCount}</strong> bộ mi (90 ngày qua)
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         Fix: <strong>{(selectedStaff.fixRate * 100).toFixed(1)}%</strong>
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         Tip: <strong>{getStaffTipPercent(selectedStaff)}%</strong>
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         QA: <strong>{getQaAuditsCount(selectedStaff)}/4</strong>
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         HI:{' '}
         <strong>
           {formatHiPercent(selectedStaff.happinessIndex) !== null
@@ -71,12 +71,12 @@ export const StaffCareerSelectedFooter: React.FC<StaffCareerSelectedFooterProps>
             : '—'}
         </strong>
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         Chuối yêu thương: <strong>{selectedStaff.bananaCount || 0} 🍌</strong>
       </span>
-      <span className="text-slate-400">·</span>
-      <span className="tabular-nums text-slate-600 dark:text-slate-300">
+      <span className="cp-text-muted">·</span>
+      <span className="tabular-nums cp-text">
         Combo: <strong>{getStaffComboPercent(selectedStaff)}%</strong>
       </span>
       <span className="text-slate-400">·</span>

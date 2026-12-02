@@ -128,9 +128,9 @@ const StaffCareerSelectorComponent: React.FC<StaffCareerSelectorProps> = ({
   }
 
   return (
-    <div className="bg-white/80 dark:bg-slate-900/80 backdrop-blur-md rounded-2xl border border-rose-100/60 dark:border-slate-800/80 p-4 shadow-sm mb-6 transition-all duration-200">
+    <div className="cp-surface rounded-2xl p-4 mb-6 transition-all duration-200">
       {/* Header bar: Clean 2-Row Layout */}
-      <div className="space-y-2.5 mb-3 pb-2.5 border-b border-slate-100 dark:border-slate-800/80">
+      <div className="space-y-2.5 mb-3 pb-2.5 border-b cp-divider">
         {/* Row 1: Title, Count, Info, Period Filter & 3-Way Mode Switcher */}
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <div className="flex items-center gap-2">
@@ -138,9 +138,7 @@ const StaffCareerSelectorComponent: React.FC<StaffCareerSelectorProps> = ({
               <UserCheck className="w-3.5 h-3.5" />
             </div>
             <div className="flex items-center gap-1.5">
-              <h3 className="text-xs md:text-sm font-bold text-slate-800 dark:text-slate-100 m-0">
-                Chuyên Viên Mô Phỏng
-              </h3>
+              <h3 className="text-xs md:text-sm font-bold cp-text m-0">Chuyên Viên Mô Phỏng</h3>
               <span className="text-[10px] font-mono font-bold px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 dark:bg-emerald-950/60 dark:text-emerald-300 border border-emerald-500/30 tabular-nums">
                 {filteredStaff.length} CV
               </span>
@@ -148,7 +146,7 @@ const StaffCareerSelectorComponent: React.FC<StaffCareerSelectorProps> = ({
                 title="Dữ liệu đánh giá theo tháng hoàn tất gần nhất (3 tháng đối với bộ mi & combo). Bấm vào từng bạn để mô phỏng."
                 placement="bottomLeft"
               >
-                <span className="cursor-help text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 transition-colors p-0.5 inline-flex items-center">
+                <span className="cursor-help cp-text-muted hover:text-[var(--cp-text)] transition-colors p-0.5 inline-flex items-center">
                   <Info className="w-3.5 h-3.5" />
                 </span>
               </Tooltip>
@@ -176,7 +174,7 @@ const StaffCareerSelectorComponent: React.FC<StaffCareerSelectorProps> = ({
 
       {/* Primary View: Table with all metrics */}
       {viewMode === 'table' ? (
-        <div className="rounded-xl border border-slate-200/70 dark:border-slate-800 overflow-hidden shadow-xs">
+        <div className="rounded-xl border cp-divider overflow-hidden shadow-xs">
           <DataTable<CareerStaffSummary>
             columns={columns}
             dataSource={filteredStaff}

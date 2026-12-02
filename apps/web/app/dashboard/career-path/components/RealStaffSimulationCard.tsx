@@ -46,7 +46,7 @@ export const RealStaffSimulationCard: React.FC<RealStaffSimulationCardProps> = (
   }
 
   return (
-    <div className="bg-white/90 dark:bg-slate-900/90 backdrop-blur-md rounded-2xl border border-rose-100/70 dark:border-slate-800 p-3 sm:p-5 shadow-sm mb-6 transition-all duration-200">
+    <div className="cp-surface backdrop-blur-md rounded-2xl p-3 sm:p-5 mb-6 transition-all duration-200">
       <SimulationProfileHeader
         status={status}
         questMetrics={state.questMetrics}

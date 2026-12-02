@@ -110,10 +110,8 @@ export const CareerPathDrawers: React.FC<CareerPathDrawersProps> = ({
         onClose={onCloseMapDrawer}
         destroyOnHidden
       >
-        <div className="p-3 space-y-3">
-          <p className="text-xs text-slate-600 dark:text-slate-300">
-            Chọn một vương quốc để khám phá bí tịch kỹ năng và chuẩn thăng tiến:
-          </p>
+        <div className="career-modal-scope p-3 space-y-3">
+          <p className="cp-text-muted text-xs">Chọn một vương quốc để khám phá bí tịch kỹ năng và chuẩn thăng tiến:</p>
           <div className="grid grid-cols-2 gap-2.5">
             {islands.map((island) => {
               const isActive = activeIsland === island.id;
@@ -123,15 +121,13 @@ export const CareerPathDrawers: React.FC<CareerPathDrawersProps> = ({
                   type="button"
                   onClick={() => onSelectMapIsland(island.id)}
                   className={`w-full p-3 rounded-2xl border text-left transition-all relative cursor-pointer ${
-                    isActive
-                      ? 'bg-pink-50/70 dark:bg-pink-950/30 border-pink-500 shadow-sm ring-1 ring-pink-500/30'
-                      : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                    isActive ? 'bg-pink-500/12 border-pink-500 shadow-sm ring-1 ring-pink-500/30' : 'cp-surface-flat'
                   }`}
                 >
                   <div className="flex items-center gap-2 mb-1.5">
                     <IslandGameIcon islandId={island.id} size="sm" isActive={isActive} />
                     <div className="min-w-0">
-                      <div className="text-xs font-black text-slate-900 dark:text-white truncate">
+                      <div className="cp-text text-xs font-black truncate">
                         <WingRoleLabel text={island.name.split('·')[0]?.trim()} />
                       </div>
                       <div className="text-[10px] text-pink-600 dark:text-pink-300 font-bold truncate">
@@ -139,7 +135,7 @@ export const CareerPathDrawers: React.FC<CareerPathDrawersProps> = ({
                       </div>
                     </div>
                   </div>
-                  <div className="text-[10px] text-slate-500 dark:text-slate-400 font-mono">{island.sub}</div>
+                  <div className="cp-text-muted text-[10px] font-mono">{island.sub}</div>
                 </button>
               );
             })}
@@ -171,15 +167,17 @@ export const CareerPathDrawers: React.FC<CareerPathDrawersProps> = ({
         onClose={onCloseMobileStaffDrawer}
         destroyOnHidden
       >
-        <MobileStaffCareerSheet
-          config={safeConfig}
-          staffList={staffList}
-          selectedStaffId={selectedStaffId}
-          activeBranchFilter={activeBranchFilter}
-          onBranchFilterChange={onBranchFilterChange}
-          onSelectStaff={onSelectStaff}
-          onClose={onCloseMobileStaffDrawer}
-        />
+        <div className="career-modal-scope">
+          <MobileStaffCareerSheet
+            config={safeConfig}
+            staffList={staffList}
+            selectedStaffId={selectedStaffId}
+            activeBranchFilter={activeBranchFilter}
+            onBranchFilterChange={onBranchFilterChange}
+            onSelectStaff={onSelectStaff}
+            onClose={onCloseMobileStaffDrawer}
+          />
+        </div>
       </AdaptiveDrawer>
 
       {/* ACTIVE REALM LORE & SKILL ENCYCLOPEDIA DRAWER */}
@@ -196,7 +194,9 @@ export const CareerPathDrawers: React.FC<CareerPathDrawersProps> = ({
         onClose={onCloseEncyclopediaDrawer}
         destroyOnHidden
       >
-        <CareerRealmEncyclopedia currentIslandData={currentIslandData} onOpenFmSimulator={onOpenFmSimulator} />
+        <div className="career-modal-scope">
+          <CareerRealmEncyclopedia currentIslandData={currentIslandData} onOpenFmSimulator={onOpenFmSimulator} />
+        </div>
       </AdaptiveDrawer>
 
       {/* ADMIN CONFIG DRAWER */}

@@ -73,26 +73,24 @@ export function FmTeamDinnerModal({ open, branch, monthKey, saving, onClose, onS
       role="dialog"
       aria-modal="true"
       aria-label="Nộp Check-in Tiệc Tháng Shop"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/45 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="career-modal-scope fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-neutral-900">
-        <div className="flex items-center justify-between border-b border-black/5 px-5 py-4 dark:border-white/10">
+      <div className="cp-modal flex max-h-[90vh] w-full max-w-lg flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl">
+        <div className="cp-divider flex items-center justify-between border-b px-5 py-4">
           <div className="flex items-center gap-2">
             <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-amber-50 dark:bg-amber-950/40">
               <UtensilsCrossed className="h-4 w-4 text-amber-500" />
             </span>
             <div>
-              <h3 className="text-sm font-semibold text-neutral-900 dark:text-white">Check-in Tiệc Tháng · Trụ #8</h3>
-              <p className="text-xs text-neutral-500 dark:text-neutral-400">
-                70% = 1★ · 80% = 2★ · 90% = 3★ · Chi trực tiếp từ Quỹ Shop
-              </p>
+              <h3 className="cp-text text-sm font-semibold">Check-in Tiệc Tháng · Trụ #8</h3>
+              <p className="cp-text-muted text-xs">70% = 1★ · 80% = 2★ · 90% = 3★ · Chi trực tiếp từ Quỹ Shop</p>
             </div>
           </div>
           <button
             type="button"
             aria-label="Đóng"
             onClick={onClose}
-            className="inline-flex h-10 w-10 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 transition hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+            className="cp-btn-secondary inline-flex h-10 w-10 items-center justify-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
@@ -107,71 +105,63 @@ export function FmTeamDinnerModal({ open, branch, monthKey, saving, onClose, onS
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-200">Ngày đi ăn</label>
+              <label className="cp-text block text-xs font-medium">Ngày đi ăn</label>
               <input
                 type="date"
                 value={eventDate}
                 onChange={(e) => setEventDate(e.target.value)}
-                className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+                className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-200">
-                Tổng tiền chi (VND)
-              </label>
+              <label className="cp-text block text-xs font-medium">Tổng tiền chi (VND)</label>
               <input
                 type="number"
                 min={0}
                 step={50_000}
                 value={amountSpentVnd}
                 onChange={(e) => setAmountSpentVnd(Math.max(0, Number(e.target.value || 0)))}
-                className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs font-semibold tabular-nums text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+                className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs font-semibold tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-200">
-              Tên quán / Địa điểm tổ chức
-            </label>
+            <label className="cp-text block text-xs font-medium">Tên quán / Địa điểm tổ chức</label>
             <input
               type="text"
               value={venueName}
               onChange={(e) => setVenueName(e.target.value)}
               placeholder="Ví dụ: Haidilao Bitexco / Bò Nướng..."
-              className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+              className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs"
             />
           </div>
 
           <div className="grid grid-cols-2 gap-3">
             <div>
-              <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-200">
-                Số thành viên tham gia
-              </label>
+              <label className="cp-text block text-xs font-medium">Số thành viên tham gia</label>
               <input
                 type="number"
                 min={1}
                 value={attendeeCount}
                 onChange={(e) => setAttendeeCount(Math.max(1, Number(e.target.value || 1)))}
-                className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs tabular-nums text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+                className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs tabular-nums"
               />
             </div>
             <div>
-              <label className="block text-xs font-medium text-neutral-700 dark:text-neutral-200">
-                Tổng quân số shop
-              </label>
+              <label className="cp-text block text-xs font-medium">Tổng quân số shop</label>
               <input
                 type="number"
                 min={1}
                 value={totalHeadcount}
                 onChange={(e) => setTotalHeadcount(Math.max(1, Number(e.target.value || 1)))}
-                className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs tabular-nums text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+                className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs tabular-nums"
               />
             </div>
           </div>
 
           <div>
-            <label className="flex items-center gap-1.5 text-xs font-medium text-neutral-700 dark:text-neutral-200">
+            <label className="cp-text flex items-center gap-1.5 text-xs font-medium">
               <Camera className="h-3.5 w-3.5 text-blue-500" />
               <span>Link ảnh / bài Check-in Mạng Xã Hội (bắt buộc)</span>
             </label>
@@ -180,11 +170,11 @@ export function FmTeamDinnerModal({ open, branch, monthKey, saving, onClose, onS
               value={socialCheckinUrl}
               onChange={(e) => setSocialCheckinUrl(e.target.value)}
               placeholder="https://facebook.com/... hoặc link ảnh check-in public"
-              className="mt-1 min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs text-neutral-900 dark:border-white/10 dark:bg-neutral-950 dark:text-white"
+              className="cp-input mt-1 min-h-10 w-full rounded-xl px-3 text-xs"
             />
           </div>
 
-          <label className="flex cursor-pointer items-center gap-2 rounded-xl bg-neutral-100/80 px-3 py-2.5 text-xs text-neutral-700 dark:bg-neutral-800/70 dark:text-neutral-200">
+          <label className="cp-well cp-text flex cursor-pointer items-center gap-2 rounded-xl px-3 py-2.5 text-xs">
             <input
               type="checkbox"
               checked={deductFromShopFund}
@@ -208,14 +198,14 @@ export function FmTeamDinnerModal({ open, branch, monthKey, saving, onClose, onS
             <button
               type="button"
               onClick={onClose}
-              className="inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              className="cp-btn-secondary inline-flex min-h-10 items-center rounded-xl px-4 text-xs font-medium"
             >
               Đóng
             </button>
             <button
               type="submit"
               disabled={saving}
-              className="inline-flex min-h-10 items-center gap-1.5 rounded-xl bg-blue-600 px-4 text-xs font-semibold text-white transition hover:bg-blue-700 disabled:opacity-50"
+              className="cp-btn-primary inline-flex min-h-10 items-center gap-1.5 rounded-xl px-4 text-xs font-semibold disabled:opacity-50"
             >
               <span>{saving ? 'Đang gửi...' : 'Gửi Check-in MXH'}</span>
             </button>

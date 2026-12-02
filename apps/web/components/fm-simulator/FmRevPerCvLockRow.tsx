@@ -33,31 +33,27 @@ export function FmRevPerCvLockRow({
   return (
     <div
       className={`space-y-2.5 rounded-2xl border px-3.5 py-3 transition-colors ${
-        locked
-          ? 'border-emerald-500/30 bg-emerald-50/60 dark:border-emerald-500/25 dark:bg-emerald-950/20'
-          : 'border-black/5 bg-neutral-100/75 dark:border-white/10 dark:bg-neutral-800/65'
+        locked ? 'border-emerald-500/35 bg-emerald-500/10' : 'cp-well'
       }`}
     >
       <div className="flex items-center justify-between gap-3">
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-neutral-800 dark:text-neutral-100">REV / CV mục tiêu</span>
+            <span className="cp-text text-xs font-medium">REV / CV mục tiêu</span>
             <FmInfoTrigger guideId="ctrl-rev-per-cv" label="REV / CV mục tiêu" />
             <button
               type="button"
               aria-pressed={locked}
               onClick={onToggleLock}
               className={`inline-flex min-h-7 items-center gap-1 rounded-full px-2.5 text-[11px] font-semibold transition ${
-                locked
-                  ? 'bg-emerald-600 text-white shadow-2xs hover:bg-emerald-700'
-                  : 'bg-white text-neutral-600 shadow-2xs hover:bg-neutral-50 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-700'
+                locked ? 'bg-emerald-600 text-white shadow-2xs hover:bg-emerald-700' : 'cp-btn-secondary shadow-2xs'
               }`}
             >
               {locked ? <Lock className="h-3 w-3" /> : <Unlock className="h-3 w-3" />}
               <span>{locked ? 'Đã khóa' : 'Khóa'}</span>
             </button>
           </div>
-          <p className="mt-1 text-[11px] leading-snug text-neutral-500 dark:text-neutral-400 tabular-nums">
+          <p className="cp-text-muted mt-1 text-[11px] leading-snug tabular-nums">
             {locked
               ? rookieCvs > 0
                 ? `${matureCvs} CV chính × ${revPerCvM}M + ${rookieCvs} CV mới × ${rookieUnitM}M = ${totalRevM}M`
@@ -66,13 +62,13 @@ export function FmRevPerCvLockRow({
           </p>
         </div>
 
-        <div className="inline-flex min-w-[128px] shrink-0 items-center justify-between rounded-xl bg-white/95 p-1 shadow-2xs dark:bg-neutral-900/90">
+        <div className="cp-segmented inline-flex min-w-[128px] shrink-0 items-center justify-between rounded-xl p-1 shadow-2xs">
           <button
             type="button"
             aria-label="Giảm REV/CV mục tiêu"
             disabled={revPerCvM <= 20}
             onClick={() => onChangeRevPerCvM(clamp(revPerCvM - 1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-30"
           >
             <Minus className="h-3.5 w-3.5" />
           </button>
@@ -91,9 +87,9 @@ export function FmRevPerCvLockRow({
                   onChangeRevPerCvM(clamp(raw));
                 }
               }}
-              className="w-8 bg-transparent text-center text-xs font-semibold tabular-nums text-neutral-900 outline-none dark:text-white"
+              className="cp-text w-8 bg-transparent text-center text-xs font-semibold tabular-nums outline-none"
             />
-            <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">M</span>
+            <span className="cp-text-muted text-xs font-semibold">M</span>
           </div>
 
           <button
@@ -101,7 +97,7 @@ export function FmRevPerCvLockRow({
             aria-label="Tăng REV/CV mục tiêu"
             disabled={revPerCvM >= 80}
             onClick={() => onChangeRevPerCvM(clamp(revPerCvM + 1))}
-            className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-neutral-600 transition hover:bg-neutral-100 disabled:opacity-30 dark:text-neutral-300 dark:hover:bg-neutral-800"
+            className="cp-btn-ghost inline-flex h-8 w-8 items-center justify-center rounded-lg disabled:opacity-30"
           >
             <Plus className="h-3.5 w-3.5" />
           </button>
@@ -109,19 +105,16 @@ export function FmRevPerCvLockRow({
       </div>
 
       <div className="flex flex-wrap items-center gap-1.5">
-        <span className="text-[11px] text-neutral-400 dark:text-neutral-500">Mốc nhanh:</span>
+        <span className="cp-text-muted text-[11px]">Mốc nhanh:</span>
         {REV_PER_CV_QUICK_PRESETS.map((preset) => {
           const active = locked && revPerCvM === preset;
           return (
             <button
               key={preset}
               type="button"
+              aria-pressed={active}
               onClick={() => onChangeRevPerCvM(preset)}
-              className={`min-h-7 rounded-lg px-2.5 text-[11px] font-medium tabular-nums transition ${
-                active
-                  ? 'bg-emerald-600 text-white'
-                  : 'bg-white/80 text-neutral-600 hover:bg-white dark:bg-neutral-900/70 dark:text-neutral-300 dark:hover:bg-neutral-800'
-              }`}
+              className="cp-pill min-h-7 rounded-lg px-2.5 text-[11px] font-medium tabular-nums"
             >
               {preset}M
             </button>

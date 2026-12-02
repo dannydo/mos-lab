@@ -93,7 +93,7 @@ export function FmGrowthControlsSection({ input, fm, onChange }: FmGrowthControl
     .map((r) => `${r.count}×${formatBountyUnit(r.unitVnd)}`);
 
   return (
-    <div className="space-y-2.5 border-t border-black/5 pt-2.5 dark:border-white/10">
+    <div className="cp-divider space-y-2.5 border-t pt-2.5">
       <AppleStepperRow
         icon={<UserPlus className="h-3.5 w-3.5 text-emerald-500" />}
         label={`CV mới ≤ ${FM_ROOKIE_GRACE_DAYS} ngày (Miễn mẫu số)`}
@@ -106,9 +106,9 @@ export function FmGrowthControlsSection({ input, fm, onChange }: FmGrowthControl
       />
 
       {/* Live Formula Explainer for Revenue Share & Rookie Grace */}
-      <details className="group rounded-2xl border border-black/5 bg-neutral-100/75 px-3.5 py-2.5 dark:border-white/10 dark:bg-neutral-800/65">
+      <details className="cp-well group rounded-2xl px-3.5 py-2.5">
         <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between gap-2 text-xs">
-          <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-200">
+          <span className="cp-text inline-flex items-center gap-1.5 font-medium">
             <Calculator className="h-3.5 w-3.5 text-blue-500" />
             <span>Cách tính % DT &amp; Miễn mẫu số</span>
             <FmInfoTrigger guideId="kpi-revshare" label="Cách tính % DT & Miễn mẫu số" />
@@ -117,45 +117,41 @@ export function FmGrowthControlsSection({ input, fm, onChange }: FmGrowthControl
             <span>
               {(fm.revPoolRate * 100).toFixed(2)}% = {formatM(fm.revShareOneFmVnd, 2)}
             </span>
-            <ChevronDown className="h-3.5 w-3.5 text-neutral-400 transition-transform group-open:rotate-180" />
+            <ChevronDown className="cp-text-muted h-3.5 w-3.5 transition-transform group-open:rotate-180" />
           </span>
         </summary>
 
-        <div className="mt-2.5 space-y-2 border-t border-black/5 pt-2.5 text-[11px] leading-relaxed dark:border-white/10">
+        <div className="cp-divider mt-2.5 space-y-2 border-t pt-2.5 text-[11px] leading-relaxed">
           <div className="flex items-start justify-between gap-2">
-            <span className="text-neutral-500 dark:text-neutral-400">
+            <span className="cp-text-muted">
               1. Lấp giường ({input.cvs}/{spec.beds}G = {occRawPct}%)
             </span>
-            <span className="shrink-0 font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
-              nền {baseOccRatePct.toFixed(2)}% / FM
-            </span>
+            <span className="cp-text shrink-0 font-semibold tabular-nums">nền {baseOccRatePct.toFixed(2)}% / FM</span>
           </div>
 
           <div className="flex items-start justify-between gap-2">
-            <span className="text-neutral-500 dark:text-neutral-400">
+            <span className="cp-text-muted">
               2. Hiệu suất REV/CV chuẩn{' '}
               {fm.rookieCvs > 0
                 ? `(trừ ${fm.rookieCvs} mới ≈ ${Math.round(estRookieRevVnd / 1e6)}M → ${matureRevM}M ÷ ${fm.matureCvs} CV)`
                 : ''}
             </span>
-            <span className="shrink-0 font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+            <span className="cp-text shrink-0 font-semibold tabular-nums">
               {formatM(fm.revPerMatureCvVnd, 1)} ÷ {Math.round(FM_EFFICIENCY_BENCHMARK_REV_VND / 1_000_000)}M →{' '}
               {fm.effMultiplier.toFixed(2)}×
             </span>
           </div>
 
           <div className="flex items-start justify-between gap-2">
-            <span className="text-neutral-500 dark:text-neutral-400">3. Thưởng % DT của 1 FM</span>
-            <span className="shrink-0 font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+            <span className="cp-text-muted">3. Thưởng % DT của 1 FM</span>
+            <span className="shrink-0 font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
               {totalRevM}M × {(fm.revPoolRate * 100).toFixed(2)}% = {formatM(fm.revShareOneFmVnd, 2)}
             </span>
           </div>
 
-          <div className="flex items-start justify-between gap-2 rounded-xl bg-white/80 px-2.5 py-1.5 dark:bg-neutral-900/70">
-            <span className="text-neutral-500 dark:text-neutral-400">
-              Cổng tách 2 FM (≥{FM_SECOND_FM_MIN_MATURE_CVS} CV chính &amp; ≥650M)
-            </span>
-            <span className="shrink-0 font-semibold tabular-nums text-neutral-800 dark:text-neutral-100">
+          <div className="cp-surface-raised flex items-start justify-between gap-2 rounded-xl px-2.5 py-1.5">
+            <span className="cp-text-muted">Cổng tách 2 FM (≥{FM_SECOND_FM_MIN_MATURE_CVS} CV chính &amp; ≥650M)</span>
+            <span className="cp-text shrink-0 font-semibold tabular-nums">
               {fm.matureCvs}/{FM_SECOND_FM_MIN_MATURE_CVS} CV · {totalRevM}M/
               {Math.round(FM_SECOND_FM_MIN_REV_VND / 1e6)}M → {fm.fmCount} FM
             </span>
@@ -164,28 +160,23 @@ export function FmGrowthControlsSection({ input, fm, onChange }: FmGrowthControl
       </details>
 
       {/* Refactored Thưởng Nóng Đẻ Quân */}
-      <details
-        open
-        className="group rounded-2xl border border-black/5 bg-neutral-100/75 px-3.5 py-2.5 dark:border-white/10 dark:bg-neutral-800/65"
-      >
+      <details open className="cp-well group rounded-2xl px-3.5 py-2.5">
         <summary className="flex min-h-9 cursor-pointer list-none items-center justify-between gap-2 text-xs">
           <div className="min-w-0">
-            <span className="inline-flex items-center gap-1.5 font-semibold text-neutral-800 dark:text-neutral-100">
+            <span className="cp-text inline-flex items-center gap-1.5 font-semibold">
               <Award className="h-3.5 w-3.5 text-amber-500" />
               <span>Thưởng Nóng Đẻ Quân</span>
               <FmInfoTrigger guideId="ctrl-bounty" label="Thưởng Nóng Đẻ Quân" />
             </span>
-            <p className="mt-0.5 text-[11px] font-normal text-neutral-400 dark:text-neutral-500">
-              Trả 1 lần trực tiếp cho FM đào tạo
-            </p>
+            <p className="cp-text-muted mt-0.5 text-[11px] font-normal">Trả 1 lần trực tiếp cho FM đào tạo</p>
           </div>
-          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums text-emerald-600 dark:text-emerald-400">
+          <span className="inline-flex shrink-0 items-center gap-1.5 text-xs font-semibold tabular-nums text-emerald-700 dark:text-emerald-400">
             <span>{fm.graduationBountyOneFmVnd > 0 ? `+${formatM(fm.graduationBountyOneFmVnd, 2)}` : '0đ'}</span>
-            <ChevronDown className="h-3.5 w-3.5 text-neutral-400 transition-transform group-open:rotate-180" />
+            <ChevronDown className="cp-text-muted h-3.5 w-3.5 transition-transform group-open:rotate-180" />
           </span>
         </summary>
 
-        <div className="mt-2.5 space-y-2 border-t border-black/5 pt-2.5 dark:border-white/10">
+        <div className="cp-divider mt-2.5 space-y-2 border-t pt-2.5">
           <div className="flex items-start gap-2 rounded-xl bg-amber-50/80 px-3 py-2 text-[11px] leading-snug text-amber-800 dark:bg-amber-950/30 dark:text-amber-200">
             <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-amber-500" />
             <span>
@@ -194,7 +185,7 @@ export function FmGrowthControlsSection({ input, fm, onChange }: FmGrowthControl
             </span>
           </div>
 
-          <div className="divide-y divide-black/5 dark:divide-white/10">
+          <div className="cp-divider divide-y">
             {bountyRows.map((row) => (
               <AppleStepperRow
                 key={row.key}

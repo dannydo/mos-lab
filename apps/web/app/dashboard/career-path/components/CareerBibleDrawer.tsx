@@ -316,13 +316,13 @@ export const CareerBibleDrawer: React.FC<CareerBibleDrawerProps> = ({ open, onCl
       width={480}
       height="65%"
     >
-      <div className="space-y-4 pb-6 text-slate-700 dark:text-slate-300">
+      <div className="career-modal-scope space-y-4 pb-6 cp-text">
         {/* Banner tóm tắt */}
         <div className="p-3.5 rounded-2xl bg-gradient-to-br from-pink-500/10 via-purple-500/10 to-indigo-500/10 border border-pink-500/25 flex items-start gap-3">
-          <div className="p-2 rounded-xl bg-white/80 dark:bg-slate-800 shadow-xs shrink-0">{content.icon}</div>
+          <div className="cp-surface-raised p-2 rounded-xl shadow-xs shrink-0">{content.icon}</div>
           <div className="min-w-0">
-            <h4 className="text-xs font-black text-slate-900 dark:text-white mb-0.5">{content.ruleTitle}</h4>
-            <p className="text-[11px] text-slate-600 dark:text-slate-300 leading-snug">{content.subtitle}</p>
+            <h4 className="text-xs font-black cp-text mb-0.5">{content.ruleTitle}</h4>
+            <p className="text-[11px] cp-text-muted leading-snug">{content.subtitle}</p>
           </div>
         </div>
 
@@ -344,20 +344,17 @@ export const CareerBibleDrawer: React.FC<CareerBibleDrawerProps> = ({ open, onCl
 
         {/* Các điều răn cốt lõi */}
         <div className="space-y-2">
-          <div className="text-xs font-black uppercase tracking-wider text-slate-500 dark:text-slate-400 flex items-center gap-1.5">
+          <div className="text-xs font-black uppercase tracking-wider cp-text-muted flex items-center gap-1.5">
             <ShieldCheck className="w-3.5 h-3.5 text-pink-500" />
             <span>Quy Chuẩn Cốt Lõi (Kinh Thánh mOS)</span>
           </div>
           <div className="space-y-2">
             {content.commandments.map((cmd, idx) => (
-              <div
-                key={idx}
-                className="p-3 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200/80 dark:border-slate-700/60 flex items-start gap-2.5"
-              >
+              <div key={idx} className="cp-well p-3 rounded-xl flex items-start gap-2.5">
                 <span className="w-5 h-5 rounded-full bg-pink-500/15 text-pink-600 dark:text-pink-400 font-bold text-xs flex items-center justify-center shrink-0 mt-0.5">
                   {idx + 1}
                 </span>
-                <p className="text-xs text-slate-700 dark:text-slate-200 leading-relaxed m-0 font-medium">{cmd}</p>
+                <p className="text-xs cp-text leading-relaxed m-0 font-medium">{cmd}</p>
               </div>
             ))}
           </div>
@@ -367,13 +364,13 @@ export const CareerBibleDrawer: React.FC<CareerBibleDrawerProps> = ({ open, onCl
         <div className="pt-2">
           <Link
             href="/dashboard/diagrams"
-            className="flex items-center justify-between p-3 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 dark:hover:bg-slate-700 border border-slate-300 dark:border-slate-700 text-xs font-bold text-slate-800 dark:text-slate-100 transition-colors"
+            className="cp-btn-secondary flex items-center justify-between p-3 rounded-xl text-xs font-bold"
           >
             <span className="flex items-center gap-2">
               <BookOpen className="w-4 h-4 text-pink-500" />
               <span>Tra cứu toàn văn Điều răn {content.ruleId} trong Kinh Thánh</span>
             </span>
-            <ArrowRight className="w-4 h-4 text-slate-400" />
+            <ArrowRight className="w-4 h-4 cp-text-muted" />
           </Link>
         </div>
       </div>

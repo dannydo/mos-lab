@@ -52,13 +52,13 @@ export const SimulationQuestGateCard: React.FC<SimulationQuestGateCardProps> = (
       <div className="flex items-center justify-between gap-2">
         <div className="flex items-center gap-1.5 min-w-0">
           {icon}
-          <span className="font-bold text-xs sm:text-sm text-slate-100 truncate">{title}</span>
+          <span className="cp-text font-bold text-xs sm:text-sm truncate">{title}</span>
         </div>
         <div className="flex items-center gap-1.5 shrink-0">
           {statusPill}
           <div
-            className={`p-1 rounded-lg bg-white/5 transition-transform duration-200 ${
-              isExpanded ? 'rotate-180 text-rose-400' : 'text-slate-400'
+            className={`cp-well p-1 rounded-lg transition-transform duration-200 ${
+              isExpanded ? 'rotate-180 text-rose-600 dark:text-rose-400' : 'cp-text-muted'
             }`}
           >
             <ChevronDown className="w-3.5 h-3.5" />
@@ -77,16 +77,16 @@ export const SimulationQuestGateCard: React.FC<SimulationQuestGateCardProps> = (
 
       {/* Collapsed quick hint */}
       {!isExpanded && (
-        <div className="flex items-center justify-between text-[10px] text-slate-400 font-medium pt-0.5">
+        <div className="cp-text-muted flex items-center justify-between text-[10px] font-medium pt-0.5">
           <span className="truncate">{collapsedHint}</span>
-          <span className="text-rose-400/80 hover:text-rose-300 text-[10px] font-semibold shrink-0">Chi tiết ▾</span>
+          <span className="text-rose-600 dark:text-rose-400 text-[10px] font-semibold shrink-0">Chi tiết ▾</span>
         </div>
       )}
     </div>
 
     {/* Expanded details */}
     {isExpanded && (
-      <div className="px-3 pb-3 sm:px-3.5 sm:pb-3.5 border-t border-white/10 text-[11px] space-y-2 pt-2.5">
+      <div className="cp-divider px-3 pb-3 sm:px-3.5 sm:pb-3.5 border-t text-[11px] space-y-2 pt-2.5">
         {expandedContent}
       </div>
     )}

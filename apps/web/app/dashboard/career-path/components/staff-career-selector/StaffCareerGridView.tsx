@@ -61,9 +61,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-2.5 max-h-72 overflow-y-auto pr-1">
       {filteredStaff.length === 0 ? (
-        <div className="col-span-full py-6 text-center text-xs text-slate-400">
-          Không tìm thấy nhân viên nào phù hợp
-        </div>
+        <div className="col-span-full py-6 text-center text-xs cp-text-muted">Không tìm thấy nhân viên nào phù hợp</div>
       ) : (
         filteredStaff.map((staff) => {
           const isSelected = staff.id === selectedStaffId;
@@ -109,7 +107,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                     : overallStatus === 'near'
                       ? 'bg-amber-50/90 dark:bg-amber-950/40 border-amber-400 dark:border-amber-500/70 shadow-xs ring-2 ring-amber-400/30'
                       : 'bg-rose-50/90 dark:bg-rose-950/40 border-rose-400 dark:border-rose-500/70 shadow-xs ring-2 ring-rose-400/30'
-                  : 'bg-slate-50/70 dark:bg-slate-800/40 border-slate-200/70 dark:border-slate-800 hover:border-rose-300 dark:hover:border-rose-500/40 hover:bg-rose-50/60 dark:hover:bg-slate-800/80'
+                  : 'cp-surface-flat hover:border-[var(--cp-accent-border)]'
               }`}
             >
               <div className="flex items-center justify-between gap-2">
@@ -132,12 +130,12 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                     </Avatar>
                     {isSelected && (
                       <span
-                        className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black ring-1 shadow-xs ${
+                        className={`absolute -bottom-1 -right-1 w-3.5 h-3.5 rounded-full flex items-center justify-center text-[9px] font-black ring-1 ring-[var(--cp-surface)] shadow-xs ${
                           overallStatus === 'passed'
-                            ? 'bg-emerald-500 text-white ring-white dark:ring-slate-900'
+                            ? 'bg-emerald-500 text-white'
                             : overallStatus === 'near'
-                              ? 'bg-amber-500 text-white ring-white dark:ring-slate-900'
-                              : 'bg-rose-500 text-white ring-white dark:ring-slate-900'
+                              ? 'bg-amber-500 text-white'
+                              : 'bg-rose-500 text-white'
                         }`}
                         title={`Đang chọn · ${getStatusLabel(overallStatus)}`}
                       >
@@ -146,18 +144,15 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                     )}
                   </div>
                   <div className="min-w-0 flex-1">
-                    <div
-                      className="text-xs font-bold text-slate-800 dark:text-slate-100 truncate"
-                      title={staff.displayName}
-                    >
+                    <div className="text-xs font-bold cp-text truncate" title={staff.displayName}>
                       {staff.displayName}
                     </div>
-                    <div className="text-[10px] text-slate-400 truncate flex items-center gap-1">
+                    <div className="text-[10px] cp-text-muted truncate flex items-center gap-1">
                       <span>@{staff.username.split('@')[0]}</span>
                       {staff.branchName && (
                         <>
                           <span>·</span>
-                          <span className="text-slate-500 dark:text-slate-400 font-medium">{staff.branchName}</span>
+                          <span className="cp-text-muted font-medium">{staff.branchName}</span>
                         </>
                       )}
                     </div>
@@ -167,7 +162,7 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
               </div>
 
               {/* 7 Indicator Badges */}
-              <div className="grid grid-cols-3 gap-1.5 pt-2 border-t border-slate-200/60 dark:border-slate-800/80 text-[10px]">
+              <div className="grid grid-cols-3 gap-1.5 pt-2 border-t cp-divider text-[10px]">
                 <div
                   className={`flex items-center justify-center gap-1 px-1.5 py-0.5 rounded-full border tabular-nums font-bold ${getStatusBadgeClass(
                     sOrders
@@ -244,8 +239,8 @@ export const StaffCareerGridView: React.FC<StaffCareerGridViewProps> = ({
                 </div>
               </div>
 
-              <div className="flex items-center justify-between pt-1 border-t border-slate-100 dark:border-slate-800/80 text-[10px]">
-                <span className="text-slate-400">Ví chuối:</span>
+              <div className="flex items-center justify-between pt-1 border-t cp-divider text-[10px]">
+                <span className="cp-text-muted">Ví chuối:</span>
                 <button
                   type="button"
                   onClick={(e) => {

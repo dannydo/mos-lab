@@ -50481,8 +50481,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10478,
-        "lineCount": 276,
+        "sizeBytes": 10494,
+        "lineCount": 278,
         "ext": ".ts"
       }
     },
@@ -53666,8 +53666,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.guards.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3795,
-        "lineCount": 120,
+        "sizeBytes": 3764,
+        "lineCount": 112,
         "ext": ".ts"
       }
     },
@@ -53692,8 +53692,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9496,
-        "lineCount": 270,
+        "sizeBytes": 9508,
+        "lineCount": 271,
         "ext": ".ts"
       }
     },
@@ -53718,8 +53718,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12908,
-        "lineCount": 344,
+        "sizeBytes": 13133,
+        "lineCount": 360,
         "ext": ".ts"
       }
     },
@@ -53731,8 +53731,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14868,
-        "lineCount": 403,
+        "sizeBytes": 14878,
+        "lineCount": 404,
         "ext": ".ts"
       }
     },
@@ -53744,8 +53744,8 @@
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.store.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14122,
-        "lineCount": 414,
+        "sizeBytes": 14992,
+        "lineCount": 429,
         "ext": ".ts"
       }
     },
@@ -65418,7 +65418,7 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path-page-modules/CareerHudHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8549,
+        "sizeBytes": 8053,
         "lineCount": 167,
         "ext": ".tsx"
       }
@@ -65431,8 +65431,8 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path-page-modules/CareerPathDrawers.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8208,
-        "lineCount": 227,
+        "sizeBytes": 8233,
+        "lineCount": 231,
         "ext": ".tsx"
       }
     },
@@ -65444,7 +65444,7 @@
       "filePath": "apps/web/app/dashboard/career-path/career-path-page-modules/CareerWorldMapBanner.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4041,
+        "sizeBytes": 3685,
         "lineCount": 82,
         "ext": ".tsx"
       }
@@ -65496,8 +65496,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/BananaTransactionDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23858,
-        "lineCount": 521,
+        "sizeBytes": 22821,
+        "lineCount": 525,
         "ext": ".tsx"
       }
     },
@@ -65509,7 +65509,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/CareerBibleDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20477,
+        "sizeBytes": 20131,
         "lineCount": 383,
         "ext": ".tsx"
       }
@@ -65522,8 +65522,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/CareerConfigDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7542,
-        "lineCount": 192,
+        "sizeBytes": 7467,
+        "lineCount": 194,
         "ext": ".tsx"
       }
     },
@@ -65535,8 +65535,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/CareerRealmEncyclopedia.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4871,
-        "lineCount": 110,
+        "sizeBytes": 4352,
+        "lineCount": 108,
         "ext": ".tsx"
       }
     },
@@ -65561,7 +65561,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/MobileStaffCareerSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6562,
+        "sizeBytes": 6526,
         "lineCount": 165,
         "ext": ".tsx"
       }
@@ -65574,7 +65574,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/RealStaffSimulationCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4605,
+        "sizeBytes": 4525,
         "lineCount": 119,
         "ext": ".tsx"
       }
@@ -65587,7 +65587,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/StaffCareerSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8758,
+        "sizeBytes": 8549,
         "lineCount": 234,
         "ext": ".tsx"
       }
@@ -65600,7 +65600,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/career-config-drawer/CareerConfigFieldPrimitives.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11816,
+        "sizeBytes": 11457,
         "lineCount": 339,
         "ext": ".tsx"
       }
@@ -65639,7 +65639,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/career-config-drawer/CareerStage3FmConfigTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23996,
+        "sizeBytes": 23905,
         "lineCount": 592,
         "ext": ".tsx"
       }
@@ -65665,7 +65665,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/mobile-staff-career-sheet/MobileStaffCareerCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11928,
+        "sizeBytes": 11665,
         "lineCount": 299,
         "ext": ".tsx"
       }
@@ -65678,8 +65678,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/mobile-staff-career-sheet/MobileStaffSheetControls.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6206,
-        "lineCount": 145,
+        "sizeBytes": 5537,
+        "lineCount": 142,
         "ext": ".tsx"
       }
     },
@@ -65704,8 +65704,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationCultureAndQaGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15526,
-        "lineCount": 330,
+        "sizeBytes": 16396,
+        "lineCount": 360,
         "ext": ".tsx"
       }
     },
@@ -65717,8 +65717,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationFinancialJackpotCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21471,
-        "lineCount": 426,
+        "sizeBytes": 21969,
+        "lineCount": 438,
         "ext": ".tsx"
       }
     },
@@ -65730,8 +65730,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationHourlyProductivityWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12603,
-        "lineCount": 231,
+        "sizeBytes": 11318,
+        "lineCount": 224,
         "ext": ".tsx"
       }
     },
@@ -65743,7 +65743,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationMobileBottomBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3130,
+        "sizeBytes": 3086,
         "lineCount": 82,
         "ext": ".tsx"
       }
@@ -65756,8 +65756,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationMobileQuestBadges.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6435,
-        "lineCount": 170,
+        "sizeBytes": 6779,
+        "lineCount": 181,
         "ext": ".tsx"
       }
     },
@@ -65769,8 +65769,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationPerformanceGates.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15249,
-        "lineCount": 320,
+        "sizeBytes": 15672,
+        "lineCount": 324,
         "ext": ".tsx"
       }
     },
@@ -65782,8 +65782,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationProfileHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16549,
-        "lineCount": 339,
+        "sizeBytes": 16059,
+        "lineCount": 335,
         "ext": ".tsx"
       }
     },
@@ -65795,7 +65795,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationQuestGateCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2942,
+        "sizeBytes": 2940,
         "lineCount": 95,
         "ext": ".tsx"
       }
@@ -65808,7 +65808,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationQuestGateList.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2476,
+        "sizeBytes": 2507,
         "lineCount": 76,
         "ext": ".tsx"
       }
@@ -65821,8 +65821,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationQuestsPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13828,
-        "lineCount": 296,
+        "sizeBytes": 12959,
+        "lineCount": 283,
         "ext": ".tsx"
       }
     },
@@ -65847,8 +65847,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/real-staff-simulation-card/SimulationWhatIfSliders.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18495,
-        "lineCount": 431,
+        "sizeBytes": 19199,
+        "lineCount": 449,
         "ext": ".tsx"
       }
     },
@@ -65886,7 +65886,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerCardsRail.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8909,
+        "sizeBytes": 8485,
         "lineCount": 189,
         "ext": ".tsx"
       }
@@ -65899,7 +65899,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerGridView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12972,
+        "sizeBytes": 12666,
         "lineCount": 271,
         "ext": ".tsx"
       }
@@ -65912,8 +65912,8 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerRoleControls.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16626,
-        "lineCount": 434,
+        "sizeBytes": 15440,
+        "lineCount": 425,
         "ext": ".tsx"
       }
     },
@@ -65925,7 +65925,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerSelectedFooter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11217,
+        "sizeBytes": 10864,
         "lineCount": 274,
         "ext": ".tsx"
       }
@@ -65938,7 +65938,7 @@
       "filePath": "apps/web/app/dashboard/career-path/components/staff-career-selector/StaffCareerUltraCompactRail.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7991,
+        "sizeBytes": 7712,
         "lineCount": 181,
         "ext": ".tsx"
       }
@@ -66003,8 +66003,8 @@
       "filePath": "apps/web/app/dashboard/career-path/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12407,
-        "lineCount": 270,
+        "sizeBytes": 11443,
+        "lineCount": 259,
         "ext": ".tsx"
       }
     },
@@ -83137,8 +83137,8 @@
       "filePath": "packages/shared/src/types/fm-maps.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18730,
-        "lineCount": 621,
+        "sizeBytes": 18719,
+        "lineCount": 612,
         "ext": ".ts"
       }
     },

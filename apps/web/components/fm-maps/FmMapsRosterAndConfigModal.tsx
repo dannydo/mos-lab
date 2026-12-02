@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Lock, Plus, QrCode, Settings2, Trash2, Unlock, Users, X } from 'lucide-react';
+import { Check, Lock, Plus, QrCode, Settings2, Trash2, Unlock, Users, X } from 'lucide-react';
 import type {
   FmBranchCode,
   FmMapsOverviewResponse,
@@ -161,48 +161,46 @@ export function FmMapsRosterAndConfigModal({
       role="dialog"
       aria-modal="true"
       aria-label="Cấu hình Google Maps & Nhóm FM"
-      className="fixed inset-0 z-50 flex items-end justify-center bg-black/50 p-0 backdrop-blur-xs sm:items-center sm:p-4"
+      className="career-modal-scope fixed inset-0 z-50 flex items-end justify-center bg-black/55 p-0 backdrop-blur-xs sm:items-center sm:p-4"
     >
-      <div className="flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl bg-white shadow-2xl sm:rounded-3xl dark:bg-neutral-900">
-        <div className="flex items-center justify-between border-b border-black/5 px-5 py-4 dark:border-white/10">
+      <div className="cp-modal flex max-h-[90vh] w-full max-w-2xl flex-col overflow-hidden rounded-t-3xl sm:rounded-3xl">
+        <div className="cp-divider flex items-center justify-between border-b px-5 py-4">
           <div className="flex items-center gap-2">
             <Settings2 className="h-4 w-4 text-amber-500" />
-            <h3 className="text-sm font-bold text-neutral-900 dark:text-white">
-              Cấu hình Pilot Google Maps · {overview.storeConfig.storeName}
-            </h3>
+            <h3 className="cp-text text-sm font-bold">Cấu hình Pilot Google Maps · {overview.storeConfig.storeName}</h3>
           </div>
           <button
             type="button"
             onClick={onClose}
             aria-label="Đóng"
-            className="inline-flex h-8 w-8 items-center justify-center rounded-full bg-neutral-100 text-neutral-600 hover:bg-neutral-200 dark:bg-neutral-800 dark:text-neutral-300"
+            className="cp-btn-secondary inline-flex h-8 w-8 items-center justify-center rounded-full"
           >
             <X className="h-4 w-4" />
           </button>
         </div>
 
-        <div className="flex items-center justify-between border-b border-black/5 px-5 py-2.5 dark:border-white/10">
-          <div className="inline-flex gap-1 rounded-xl bg-neutral-100 p-1 dark:bg-neutral-800">
+        <div className="cp-divider flex items-center justify-between border-b px-5 py-2.5">
+          <div
+            role="tablist"
+            aria-label="Cấu hình Pilot Google Maps"
+            className="cp-segmented inline-flex gap-1 rounded-xl p-1"
+          >
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'roster'}
               onClick={() => setTab('roster')}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold ${
-                tab === 'roster'
-                  ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-500'
-              }`}
+              className="cp-tab inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold"
             >
               <Users className="h-3.5 w-3.5" />
               <span>Phân Nhóm FM ({groups.length})</span>
             </button>
             <button
               type="button"
+              role="tab"
+              aria-selected={tab === 'config'}
               onClick={() => setTab('config')}
-              className={`inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold ${
-                tab === 'config'
-                  ? 'bg-white text-neutral-900 shadow-xs dark:bg-neutral-700 dark:text-white'
-                  : 'text-neutral-500'
-              }`}
+              className="cp-tab inline-flex min-h-8 items-center gap-1.5 rounded-lg px-3 text-xs font-semibold"
             >
               <QrCode className="h-3.5 w-3.5" />
               <span>QR &amp; GBP Sync</span>
@@ -213,10 +211,10 @@ export function FmMapsRosterAndConfigModal({
             type="button"
             disabled={saving}
             onClick={() => onToggleLock(overview.periodLock.status === 'LOCKED' ? 'OPEN' : 'LOCKED')}
-            className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold ${
+            className={`inline-flex min-h-8 items-center gap-1 rounded-lg px-2.5 text-[11px] font-semibold transition ${
               overview.periodLock.status === 'LOCKED'
-                ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300'
-                : 'border border-black/10 text-neutral-600 dark:border-white/10 dark:text-neutral-300'
+                ? 'border border-amber-500/40 bg-amber-500/15 text-amber-700 hover:bg-amber-500/25 dark:text-amber-300'
+                : 'cp-btn-secondary'
             }`}
           >
             {overview.periodLock.status === 'LOCKED' ? (
@@ -242,7 +240,7 @@ export function FmMapsRosterAndConfigModal({
           {tab === 'roster' ? (
             <div className="space-y-4">
               {groups.map((g, idx) => (
-                <div key={idx} className="space-y-2.5 rounded-2xl border border-black/10 p-3.5 dark:border-white/10">
+                <div key={idx} className="cp-surface-flat space-y-2.5 rounded-2xl p-3.5">
                   <div className="flex flex-wrap items-center justify-between gap-2">
                     <div className="grid flex-1 grid-cols-1 gap-2 sm:grid-cols-2">
                       <select
@@ -269,7 +267,7 @@ export function FmMapsRosterAndConfigModal({
                             )
                           );
                         }}
-                        className="min-h-9 rounded-xl border border-black/10 bg-white px-2.5 text-xs font-semibold dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                        className="cp-input min-h-9 rounded-xl px-2.5 text-xs font-semibold"
                       >
                         <option value="">-- Chọn FM --</option>
                         {overview.staffCandidates.map((c) => (
@@ -288,38 +286,39 @@ export function FmMapsRosterAndConfigModal({
                           )
                         }
                         placeholder="Tên nhóm (VD: Đội FM 1)"
-                        className="min-h-9 rounded-xl border border-black/10 bg-white px-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                        className="cp-input min-h-9 rounded-xl px-2.5 text-xs"
                       />
                     </div>
                     <button
                       type="button"
+                      aria-label={`Xóa ${g.groupName}`}
                       onClick={() => setGroups((prev) => prev.filter((_, i) => i !== idx))}
-                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-500 hover:bg-rose-50 dark:hover:bg-rose-950/40"
+                      className="inline-flex h-8 w-8 items-center justify-center rounded-lg text-rose-600 transition hover:bg-rose-500/10 dark:text-rose-400"
                     >
                       <Trash2 className="h-4 w-4" />
                     </button>
                   </div>
 
                   <div>
-                    <div className="mb-1.5 text-[11px] font-medium text-neutral-500 dark:text-neutral-400">
+                    <div className="cp-text-muted mb-1.5 text-[11px] font-medium">
                       Chọn CV thuộc nhóm ({g.memberLegacyStaffIds.length} CV):
                     </div>
-                    <div className="flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl bg-neutral-50 p-2 dark:bg-neutral-800/60">
+                    <div className="cp-well flex max-h-36 flex-wrap gap-1.5 overflow-y-auto rounded-xl p-2">
                       {overview.staffCandidates.map((c) => {
                         const checked = g.memberLegacyStaffIds.includes(c.legacyStaffId);
                         return (
                           <button
                             key={c.legacyStaffId}
                             type="button"
+                            aria-pressed={checked}
                             onClick={() => toggleMember(idx, c.legacyStaffId)}
-                            className={`rounded-lg px-2 py-1 text-[11px] font-medium transition ${
-                              checked
-                                ? 'bg-neutral-900 text-white dark:bg-white dark:text-neutral-900'
-                                : 'bg-white text-neutral-700 hover:bg-neutral-100 dark:bg-neutral-800 dark:text-neutral-300'
-                            }`}
+                            className="cp-pill inline-flex items-center gap-1 rounded-lg px-2.5 py-1 text-[11px] font-medium"
                           >
-                            {c.displayName}
-                            {c.isRookie45Days ? ' · Tân binh ≤45N' : ''}
+                            {checked ? <Check className="h-3 w-3 shrink-0" aria-hidden="true" /> : null}
+                            <span>
+                              {c.displayName}
+                              {c.isRookie45Days ? ' · Tân binh ≤45N' : ''}
+                            </span>
                           </button>
                         );
                       })}
@@ -331,7 +330,7 @@ export function FmMapsRosterAndConfigModal({
               <button
                 type="button"
                 onClick={handleAddGroup}
-                className="inline-flex min-h-9 items-center gap-1.5 rounded-xl border border-dashed border-black/20 px-3 text-xs font-semibold text-neutral-700 hover:bg-neutral-50 dark:border-white/20 dark:text-neutral-200 dark:hover:bg-neutral-800"
+                className="cp-btn-secondary inline-flex min-h-9 items-center gap-1.5 rounded-xl border-dashed px-3 text-xs font-semibold"
               >
                 <Plus className="h-3.5 w-3.5" />
                 <span>Thêm FM / Nhóm CV</span>
@@ -340,61 +339,59 @@ export function FmMapsRosterAndConfigModal({
           ) : (
             <div className="space-y-3">
               <div>
-                <label className="mb-1 block font-semibold text-neutral-700 dark:text-neutral-200">
-                  Link viết Review Google Maps chi nhánh
-                </label>
+                <label className="cp-text mb-1 block font-semibold">Link viết Review Google Maps chi nhánh</label>
                 <input
                   type="url"
                   value={reviewUrl}
                   onChange={(e) => setReviewUrl(e.target.value)}
-                  className="min-h-10 w-full rounded-xl border border-black/10 bg-white px-3 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                  className="cp-input min-h-10 w-full rounded-xl px-3 text-xs"
                 />
               </div>
 
               {qrDataUrl ? (
-                <div className="flex items-center gap-3 rounded-2xl border border-black/10 p-3 dark:border-white/10">
+                <div className="cp-well flex items-center gap-3 rounded-2xl p-3">
                   <img src={qrDataUrl} alt="QR Google Maps" className="h-24 w-24 rounded-xl bg-white p-1" />
-                  <div className="text-[11px] text-neutral-500 dark:text-neutral-400">
+                  <div className="cp-text-muted text-[11px]">
                     Mã QR này hiển thị tự động trên màn hình Khảo sát 5★ của <code>/ios-app</code> cho chi nhánh{' '}
-                    <strong>{overview.storeConfig.storeName}</strong>.
+                    <strong className="cp-text">{overview.storeConfig.storeName}</strong>.
                   </div>
                 </div>
               ) : null}
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-neutral-500">Google Place ID</label>
+                  <label className="cp-text-muted mb-1 block text-[11px] font-medium">Google Place ID</label>
                   <input
                     type="text"
                     value={placeId}
                     onChange={(e) => setPlaceId(e.target.value)}
                     placeholder="ChIJ..."
-                    className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                    className="cp-input min-h-9 w-full rounded-xl px-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-neutral-500">GBP Account ID</label>
+                  <label className="cp-text-muted mb-1 block text-[11px] font-medium">GBP Account ID</label>
                   <input
                     type="text"
                     value={gbpAccountId}
                     onChange={(e) => setGbpAccountId(e.target.value)}
                     placeholder="accounts/..."
-                    className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                    className="cp-input min-h-9 w-full rounded-xl px-2.5 text-xs"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-[11px] font-medium text-neutral-500">GBP Location ID</label>
+                  <label className="cp-text-muted mb-1 block text-[11px] font-medium">GBP Location ID</label>
                   <input
                     type="text"
                     value={gbpLocationId}
                     onChange={(e) => setGbpLocationId(e.target.value)}
                     placeholder="locations/..."
-                    className="min-h-9 w-full rounded-xl border border-black/10 bg-white px-2.5 text-xs dark:border-white/10 dark:bg-neutral-800 dark:text-white"
+                    className="cp-input min-h-9 w-full rounded-xl px-2.5 text-xs"
                   />
                 </div>
               </div>
 
-              <label className="flex items-center gap-2 font-medium text-neutral-700 dark:text-neutral-200">
+              <label className="cp-text flex items-center gap-2 font-medium">
                 <input
                   type="checkbox"
                   checked={autoSyncEnabled}
@@ -406,11 +403,11 @@ export function FmMapsRosterAndConfigModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-black/5 px-5 py-3.5 dark:border-white/10">
+        <div className="cp-divider flex items-center justify-end gap-2 border-t px-5 py-3.5">
           <button
             type="button"
             onClick={onClose}
-            className="min-h-9 rounded-xl border border-black/10 px-4 text-xs font-semibold text-neutral-700 dark:border-white/10 dark:text-neutral-200"
+            className="cp-btn-secondary min-h-9 rounded-xl px-4 text-xs font-semibold"
           >
             Đóng
           </button>
@@ -418,7 +415,7 @@ export function FmMapsRosterAndConfigModal({
             type="button"
             disabled={saving}
             onClick={tab === 'roster' ? handleSubmitRoster : handleSubmitConfig}
-            className="min-h-9 rounded-xl bg-neutral-900 px-4 text-xs font-semibold text-white hover:bg-neutral-800 disabled:opacity-50 dark:bg-white dark:text-neutral-900"
+            className="cp-btn-primary min-h-9 rounded-xl px-4 text-xs font-semibold disabled:opacity-50"
           >
             {saving ? 'Đang lưu...' : tab === 'roster' ? 'Lưu Nhóm FM' : 'Lưu Cấu Hình'}
           </button>

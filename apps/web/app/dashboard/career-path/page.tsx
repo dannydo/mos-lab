@@ -12,6 +12,7 @@ import { FmSimulatorStudio } from '../../../components/fm-simulator/FmSimulatorS
 import { PnlSimulatorStudio } from '../../../components/fm-simulator/PnlSimulatorStudio';
 import { AdminOnlyPnlGuard } from '../../../components/fm-simulator/AdminOnlyPnlGuard';
 import CvlTrainingMentorshipConfigModal from '../../../components/cc-thu-nhap/modals/CvlTrainingMentorshipConfigModal';
+import './career-theme.css';
 
 type CareerWorkspaceTab = 'cv' | 'fm' | 'pnl';
 
@@ -35,7 +36,7 @@ export default function CareerPathPage() {
   }, [activeTab, state.isAdmin, state.canUseFmSimulator]);
 
   return (
-    <div className="min-h-screen bg-rose-50/40 dark:bg-slate-950 text-slate-800 dark:text-slate-100 pb-32 sm:pb-36 md:pb-12 transition-colors duration-200">
+    <div className="career-theme-scope cp-shell min-h-screen pb-32 sm:pb-36 md:pb-12 transition-colors duration-200">
       <canvas ref={state.canvasRef} className="fixed inset-0 pointer-events-none z-50" />
 
       <CareerHudHeader
@@ -68,7 +69,7 @@ export default function CareerPathPage() {
           <div
             role="tablist"
             aria-label="Phân hệ Career Path"
-            className="flex flex-wrap items-center gap-1.5 rounded-2xl border border-black/5 bg-white/85 p-1.5 shadow-xs backdrop-blur-xl dark:border-white/10 dark:bg-neutral-900/80"
+            className="cp-surface flex flex-wrap items-center gap-1.5 rounded-2xl p-1.5 backdrop-blur-xl"
           >
             <button
               role="tab"
@@ -78,13 +79,9 @@ export default function CareerPathPage() {
                 state.playSound('pop');
                 setActiveTab('cv');
               }}
-              className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
-                activeTab === 'cv'
-                  ? 'bg-neutral-900 text-white shadow-xs dark:bg-white dark:text-neutral-900'
-                  : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
-              }`}
+              className="cp-tab inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold"
             >
-              <Sparkles className="h-4 w-4 text-pink-500" />
+              <Sparkles className="h-4 w-4 text-pink-600 dark:text-pink-400" />
               <span>Lộ trình CV · CVL · CVLL</span>
             </button>
 
@@ -97,13 +94,9 @@ export default function CareerPathPage() {
                   state.playSound('pop');
                   setActiveTab('fm');
                 }}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
-                  activeTab === 'fm'
-                    ? 'bg-neutral-900 text-white shadow-xs dark:bg-white dark:text-neutral-900'
-                    : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
-                }`}
+                className="cp-tab inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold"
               >
-                <Award className="h-4 w-4 text-amber-500" />
+                <Award className="h-4 w-4 text-amber-600 dark:text-amber-400" />
                 <span>Chương Trình FM · 8 Trụ</span>
               </button>
             ) : null}
@@ -117,13 +110,9 @@ export default function CareerPathPage() {
                   state.playSound('pop');
                   setActiveTab('pnl');
                 }}
-                className={`inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold transition ${
-                  activeTab === 'pnl'
-                    ? 'bg-neutral-900 text-white shadow-xs dark:bg-white dark:text-neutral-900'
-                    : 'text-neutral-500 hover:bg-neutral-100 hover:text-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-white'
-                }`}
+                className="cp-tab inline-flex min-h-11 items-center gap-2 rounded-xl px-4 text-xs font-semibold"
               >
-                <Lock className="h-3.5 w-3.5 text-emerald-500" />
+                <Lock className="h-3.5 w-3.5 text-emerald-600 dark:text-emerald-400" />
                 <span>Mô Phỏng P&amp;L (Admin)</span>
               </button>
             ) : null}

@@ -205,7 +205,7 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
             key={p.id}
             type="button"
             onClick={() => onApplyPreset(p.id)}
-            className="inline-flex min-h-11 items-center gap-1.5 rounded-full border border-black/5 bg-white/80 px-3.5 text-xs font-medium text-neutral-700 shadow-xs backdrop-blur transition hover:bg-white dark:border-white/10 dark:bg-neutral-900/80 dark:text-neutral-200 dark:hover:bg-neutral-800"
+            className="cp-pill inline-flex min-h-11 items-center gap-1.5 rounded-full px-3.5 text-xs font-medium shadow-xs"
           >
             {p.icon}
             <span>{p.label}</span>
@@ -264,7 +264,7 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
           </span>
         </span>
 
-        <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full bg-neutral-100 px-3 text-xs font-medium text-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
+        <span className="cp-well cp-text inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium">
           <Sparkles className="h-3.5 w-3.5 text-blue-500" />
           <span>
             REV/CV chuẩn: {formatM(fm.revPerMatureCvVnd, 1)}
@@ -308,7 +308,7 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
           className={`inline-flex min-h-9 items-center gap-1.5 rounded-full px-3 text-xs font-medium ${
             fm.holidayAutopilotUnlocked
               ? 'bg-amber-50 text-amber-700 dark:bg-amber-950/40 dark:text-amber-300'
-              : 'bg-neutral-100 text-neutral-400 dark:bg-neutral-800 dark:text-neutral-500'
+              : 'cp-well cp-text-muted'
           }`}
         >
           {fm.holidayAutopilotUnlocked ? <CheckCircle2 className="h-3.5 w-3.5" /> : <Lock className="h-3.5 w-3.5" />}
@@ -389,8 +389,8 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
 
           <FmHubModePanel input={input} fm={fm} onChange={onChange} />
 
-          <div className="space-y-1.5 border-t border-black/5 pt-2 dark:border-white/10">
-            <div className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-600 dark:text-neutral-300">
+          <div className="cp-divider space-y-1.5 border-t pt-2">
+            <div className="cp-text inline-flex items-center gap-1.5 text-xs font-medium">
               <span>Cấp bậc FM &amp; Lương cứng nền</span>
               <FmInfoTrigger guideId="ctrl-fm-level" label="Cấp bậc FM" />
             </div>
@@ -535,24 +535,22 @@ export function FmCockpitView({ input, fm, compact, onChange, onApplyPreset }: F
                 <Star className="h-4 w-4 fill-amber-400 text-amber-400" />
               </span>
               <div>
-                <div className="flex items-center gap-1.5 text-xs font-semibold text-neutral-900 dark:text-white">
+                <div className="cp-text flex items-center gap-1.5 text-xs font-semibold">
                   <span>Tổng Quỹ 8 Trụ Sao ({fm.totalEffectiveStars}/24★)</span>
                   <FmInfoTrigger guideId="summary-total-stars" label="Tổng Quỹ 8 Trụ Sao" />
                 </div>
-                <div className="text-[11px] font-normal text-neutral-400 dark:text-neutral-500 tabular-nums">
+                <div className="cp-text-muted text-[11px] font-normal tabular-nums">
                   1★ {formatM(fm.sum1StarBudgetVnd, 2)} · 2★ {formatM(fm.sum2StarBudgetVnd, 2)} · 3★{' '}
                   {formatM(fm.sum3StarBudgetVnd, 2)}
                 </div>
               </div>
             </div>
 
-            <div className="inline-flex min-h-9 items-center gap-2 rounded-xl bg-neutral-100/90 px-3 text-xs dark:bg-neutral-800/80">
-              <span className="text-neutral-500 dark:text-neutral-400">Tự lái Lễ Tết:</span>
+            <div className="cp-well inline-flex min-h-9 items-center gap-2 rounded-xl px-3 text-xs">
+              <span className="cp-text-muted">Tự lái Lễ Tết:</span>
               <span
                 className={`font-semibold ${
-                  fm.holidayAutopilotUnlocked
-                    ? 'text-emerald-600 dark:text-emerald-400'
-                    : 'text-neutral-400 dark:text-neutral-500'
+                  fm.holidayAutopilotUnlocked ? 'text-emerald-700 dark:text-emerald-400' : 'cp-text-muted'
                 }`}
               >
                 {fm.holidayAutopilotUnlocked ? 'Đã mở khóa' : 'Cần ≥2★ Tự lái'}
