@@ -11,6 +11,7 @@ import {
   resolveActiveBookingComboWallets,
 } from '@mos-lab/shared';
 import { attachLashHistoryProgressPhotos } from './ios-progress-sync.helper.js';
+import { attachLashHistoryAttributesAndStaff, LashHistoryAttrMeta } from './ios-history-attributes.helper.js';
 import { listIosCustomerCvlNotesBatch } from './ios-customer-notes.service.js';
 
 export interface LastVisitSpecSummary {
@@ -211,24 +212,40 @@ export async function fetchCustomerEnrichmentContext(
          h.user_id,
          h.order_id,
          h.os_id,
+         h.service_id,
          h.service_group,
+         h.attribute_group_key,
          h.visit_date,
          h.service_key,
          h.service_name,
          h.staff_name,
-         h.ro_attr_volume
+         h.booker_staff_id,
+         h.assigned_staff_id,
+         h.check_in_staff_id,
+         h.check_out_staff_id,
+         h.booking_note,
+         h.ro_attr_volume,
+         h.ro_lash_count
        FROM (
          SELECT
            o.user_id,
            o.id AS order_id,
            os.id AS os_id,
+           os.service_id,
            os.service_group,
+           os.attribute_group_key,
            o.booking_date_start AS sort_dt,
            DATE_FORMAT(o.booking_date_start, '%d/%m/%Y') AS visit_date,
            s.service_key,
            COALESCE(sl.service_name, s.service_key, 'Nối mi') AS service_name,
            COALESCE(up.full_name, 'Chuyên Viên') AS staff_name,
-           NULL AS ro_attr_volume
+           COALESCE(NULLIF(os.created_staff_id, 0), o.created_staff_id) AS booker_staff_id,
+           os.assigned_staff_id,
+           os.check_in_staff_id,
+           os.check_out_staff_id,
+           o.booking_note,
+           NULL AS ro_attr_volume,
+           NULL AS ro_lash_count
          FROM \`order\` o
          JOIN order_service os ON os.order_id = o.id
          LEFT JOIN service s ON s.id = os.service_id
@@ -241,13 +258,21 @@ export async function fetchCustomerEnrichmentContext(
            ro.user_id,
            ro.order_id AS order_id,
            ros.order_service_id AS os_id,
+           ros.service_id,
            s.service_group,
+           COALESCE(NULLIF(ros.check_out_attribute_group_key, ''), NULLIF(ros.assigned_attribute_group_key, '')) AS attribute_group_key,
            ro.booking_date_start AS sort_dt,
            DATE_FORMAT(ro.booking_date_start, '%d/%m/%Y') AS visit_date,
            s.service_key,
            COALESCE(sl.service_name, s.service_key, 'Nối mi') AS service_name,
            COALESCE(up.full_name, 'Chuyên Viên') AS staff_name,
-           ros.attribute_volume AS ro_attr_volume
+           NULL AS booker_staff_id,
+           ros.assigned_staff_id,
+           ros.check_in_staff_id,
+           ros.check_out_staff_id,
+           NULL AS booking_note,
+           ros.attribute_volume AS ro_attr_volume,
+           ros.total_lashes_count_required AS ro_lash_count
          FROM report_order ro
          JOIN report_order_service ros ON ros.order_id = ro.order_id
          LEFT JOIN service s ON s.id = ros.service_id
@@ -351,17 +376,8 @@ export async function fetchCustomerEnrichmentContext(
 
     const latestUpperOsIds: number[] = [];
     const osToUserMap = new Map<number, { userId: number; serviceKey: string }>();
-    const historyMetaByOrder = new Map<
-      string,
-      { userId: number; itemIndex: number; orderId?: number; upperOsId?: number; underOsId?: number }
-    >();
-    const historyMetaList: Array<{
-      userId: number;
-      itemIndex: number;
-      orderId?: number;
-      upperOsId?: number;
-      underOsId?: number;
-    }> = [];
+    const historyMetaByOrder = new Map<string, LashHistoryAttrMeta>();
+    const historyMetaList: LashHistoryAttrMeta[] = [];
 
     for (const hr of historyRows) {
       const uid = Number(hr.user_id);
@@ -385,6 +401,15 @@ export async function fetchCustomerEnrichmentContext(
         svcName.toLowerCase().includes('mi dưới');
       const orderMapKey = oid > 0 ? `${uid}:${oid}` : '';
       const existingMeta = orderMapKey ? historyMetaByOrder.get(orderMapKey) : undefined;
+      const serviceId = hr.service_id ? Number(hr.service_id) : undefined;
+      const attrGroupKey = hr.attribute_group_key ? String(hr.attribute_group_key).trim() : undefined;
+      const bookerStaffId = hr.booker_staff_id ? Number(hr.booker_staff_id) : undefined;
+      const assignedStaffId = hr.assigned_staff_id ? Number(hr.assigned_staff_id) : undefined;
+      const checkInStaffId = hr.check_in_staff_id ? Number(hr.check_in_staff_id) : undefined;
+      const checkOutStaffId = hr.check_out_staff_id ? Number(hr.check_out_staff_id) : undefined;
+      const bookingNote = hr.booking_note ? String(hr.booking_note).trim() : undefined;
+      const roAttrVolume = hr.ro_attr_volume ? String(hr.ro_attr_volume).trim() : undefined;
+      const roLashCount = hr.ro_lash_count ? Number(hr.ro_lash_count) : undefined;
 
       if (existingMeta) {
         const existingItem = list[existingMeta.itemIndex];
@@ -409,6 +434,16 @@ export async function fetchCustomerEnrichmentContext(
               }
               existingMeta.upperOsId = osId;
             }
+            existingMeta.upperServiceId = serviceId;
+            existingMeta.upperServiceKey = svcKey;
+            existingMeta.upperServiceName = svcName;
+            existingMeta.upperAttrGroupKey = attrGroupKey || existingMeta.upperAttrGroupKey;
+            existingMeta.bookerStaffId = bookerStaffId || existingMeta.bookerStaffId;
+            existingMeta.assignedStaffId = assignedStaffId || existingMeta.assignedStaffId;
+            existingMeta.checkInStaffId = checkInStaffId || existingMeta.checkInStaffId;
+            existingMeta.checkOutStaffId = checkOutStaffId || existingMeta.checkOutStaffId;
+            existingMeta.roAttrVolume = roAttrVolume || existingMeta.roAttrVolume;
+            existingMeta.roLashCount = roLashCount || existingMeta.roLashCount;
           }
         }
       } else if (list.length < 3) {
@@ -418,14 +453,30 @@ export async function fetchCustomerEnrichmentContext(
           date: String(hr.visit_date || ''),
           serviceName: svcName,
           staffName: String(hr.staff_name || 'Chuyên Viên'),
+          ...(bookingNote ? { bookingNote } : {}),
           ...(isUnder ? { underServiceName: svcName } : {}),
         });
         ctx.lashHistoryMap.set(uid, list);
-        const meta = {
+        const meta: LashHistoryAttrMeta = {
           userId: uid,
           itemIndex,
           ...(oid > 0 ? { orderId: oid } : {}),
           ...(osId > 0 ? (isUnder ? { underOsId: osId } : { upperOsId: osId }) : {}),
+          ...(!isUnder
+            ? {
+                upperServiceId: serviceId,
+                upperServiceKey: svcKey,
+                upperServiceName: svcName,
+                upperAttrGroupKey: attrGroupKey,
+                roAttrVolume,
+                roLashCount,
+              }
+            : {}),
+          bookerStaffId,
+          assignedStaffId,
+          checkInStaffId,
+          checkOutStaffId,
+          bookingNote,
         };
         historyMetaList.push(meta);
         if (orderMapKey) historyMetaByOrder.set(orderMapKey, meta);
@@ -484,61 +535,16 @@ export async function fetchCustomerEnrichmentContext(
       }
     }
 
-    await attachLashHistoryProgressPhotos(pool, ctx.lashHistoryMap, historyMetaList);
-
-    if (latestUpperOsIds.length > 0) {
-      const osPlaceholders = latestUpperOsIds.map(() => '?').join(',');
-      const [bonusAttrRows] = await pool.query<mysql.RowDataPacket[]>(
-        `SELECT
-           sb.order_service_id,
-           sbr.type,
-           COALESCE(ao.attribute_option_key, sbr.value_required, '') AS opt_key
-         FROM staff_bonus sb
-         JOIN staff_bonus_rule sbr ON sbr.id = sb.staff_bonus_rule_id
-         LEFT JOIN attribute_option ao ON sbr.value_required REGEXP '^[0-9]+$' AND ao.id = CAST(sbr.value_required AS UNSIGNED)
-         WHERE sb.order_service_id IN (${osPlaceholders})
-           AND sb.bonus_type = 'BonusPoint'`,
-        latestUpperOsIds
-      );
-
-      for (const bar of bonusAttrRows) {
-        const osId = Number(bar.order_service_id);
-        const info = osToUserMap.get(osId);
-        if (!info) continue;
-        const current = ctx.lastVisitSpecsMap.get(info.userId) || { serviceKey: info.serviceKey };
-        const t = String(bar.type || '');
-        const k = String(bar.opt_key || '').toLowerCase();
-        const svcLower = info.serviceKey.toLowerCase();
-
-        if (t === 'OrderServiceAttributeLashes' && /^\d+$/.test(k)) {
-          const unit =
-            svcLower.includes('mink') || svcLower.includes('classic') || svcLower.includes('ivy') ? 'sợi' : 'fan';
-          current.count = `${k} ${unit}`;
-        } else if (t === 'OrderServiceAttributeFan' && k) {
-          const numMatch = k.match(/\d+/);
-          const dNum = numMatch ? numMatch[0] : '';
-          if (svcLower.includes('hyperlight')) {
-            current.volume = dNum === '1' || dNum === '2' ? '2X' : `${dNum}X`;
-          } else if (svcLower.includes('ivylight')) {
-            current.volume = `${dNum || '4'}L`;
-          } else if (svcLower.includes('ultralight')) {
-            current.volume = `${dNum || '4'}D`;
-          }
-        } else if (t === 'OrderServiceAttributeDesign' && k) {
-          if (k === 'doll') current.style = 'Doll';
-          else if (k === 'wing') current.style = 'Wing';
-          else if (k === 'kim-k') current.style = 'Katun';
-          else if (k === 'natural') current.style = 'Natural';
-        } else if (t === 'OrderServiceAttributeColor' && k) {
-          if (k === 'brown' || k === 'purple' || k === 'blue') {
-            current.color = 'Nâu Tự Nhiên (Choco Brown)';
-          } else if (k === 'black') {
-            current.color = 'Đen Tuyền (Jet Black)';
-          }
-        }
-        ctx.lastVisitSpecsMap.set(info.userId, current);
-      }
-    }
+    const historyOverrides = await attachLashHistoryProgressPhotos(pool, ctx.lashHistoryMap, historyMetaList);
+    await attachLashHistoryAttributesAndStaff({
+      pool,
+      historyByUser: ctx.lashHistoryMap,
+      historyMeta: historyMetaList,
+      overrides: historyOverrides,
+      lastVisitSpecsMap: ctx.lastVisitSpecsMap,
+      latestUpperOsIds,
+      osToUserMap,
+    });
 
     enrichCustomerComboMapsFromRows({
       ctx,

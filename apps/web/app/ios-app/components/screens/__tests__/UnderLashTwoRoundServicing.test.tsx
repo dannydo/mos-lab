@@ -201,6 +201,41 @@ describe('Under Lash 2-Round Sequential Servicing', () => {
     );
     expect(screen.getByText(/3 TẤM HÌNH BẮT BUỘC/i)).toBeInTheDocument();
     expect(screen.queryByText(/VÒNG 2/i)).not.toBeInTheDocument();
+    expect(screen.queryByText('70 sợi')).not.toBeInTheDocument();
+
+    const classic660WithoutAttrs: LashHistoryItem = {
+      orderId: 339076,
+      date: '07/11/2026',
+      serviceName: 'Classic 660 Refill',
+      staffName: 'Tuyết Trinh',
+    };
+    rerender(
+      <Screen02LashHistorySheet item={classic660WithoutAttrs} isOpen={true} onClose={vi.fn()} onApplySpecs={vi.fn()} />
+    );
+    expect(screen.getByText('110 sợi')).toBeInTheDocument();
+    expect(screen.queryByText('70 sợi')).not.toBeInTheDocument();
+
+    const classic660WithAttrs: LashHistoryItem = {
+      orderId: 339076,
+      date: '07/11/2026',
+      serviceName: 'Classic 660 Refill',
+      staffName: 'Tuyết Trinh',
+      attributes: {
+        style: 'Doll',
+        curl: 'C',
+        length: '8-9-10 mm',
+        thickness: '0.10 mm',
+        fanCount: '110 sợi',
+        volume: '1D',
+      },
+    };
+    rerender(
+      <Screen02LashHistorySheet item={classic660WithAttrs} isOpen={true} onClose={vi.fn()} onApplySpecs={vi.fn()} />
+    );
+    expect(screen.getByText('110 sợi')).toBeInTheDocument();
+    expect(screen.getByText('Doll')).toBeInTheDocument();
+    expect(screen.getByText('8-9-10')).toBeInTheDocument();
+    expect(screen.queryByText('70 sợi')).not.toBeInTheDocument();
   });
 
   it('treats pure Under Lash services as 1 round while supporting mid-shift AddUnderMink CTAs & Sheet', async () => {

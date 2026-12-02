@@ -5,7 +5,7 @@ import {
   LashHistoryItem,
   LashHistoryPhoto,
 } from '@mos-lab/shared';
-import { defaultIosOverrideRepo } from './ios-overrides.service.js';
+import { BookingOverrideRecord, defaultIosOverrideRepo } from './ios-overrides.service.js';
 
 const UNDER_MINK_SERVICE_IDS = new Set([127, 128]);
 
@@ -193,8 +193,8 @@ export async function attachLashHistoryProgressPhotos(
   pool: mysql.Pool,
   historyByUser: Map<number, LashHistoryItem[]>,
   historyMeta: Array<{ userId: number; itemIndex: number; orderId?: number; upperOsId?: number; underOsId?: number }>
-): Promise<void> {
-  if (historyMeta.length === 0) return;
+): Promise<Record<string, BookingOverrideRecord>> {
+  if (historyMeta.length === 0) return {};
   try {
     const osIds = Array.from(
       new Set(
@@ -255,7 +255,9 @@ export async function attachLashHistoryProgressPhotos(
       if (upperPhotos.length > 0) item.photos = upperPhotos;
       if (underPhotos.length > 0) item.underPhotos = underPhotos;
     }
+    return overrides;
   } catch {
     // Non-blocking fallback
+    return {};
   }
 }

@@ -10,6 +10,7 @@ import type {
   LashHistoryPhoto,
 } from '@mos-lab/shared';
 import { getLocalProgressSnapshot } from '../../../state/offlineSync';
+import { inferExplicitCountFromServiceName } from '../../screens/LashMaterialConstraintMatrix';
 import type { LashPhotoComparePayload } from './LashPhotoCompareLightbox';
 
 interface CustomerLashPortfolioTabProps {
@@ -278,17 +279,19 @@ export function CustomerLashPortfolioTab({
       photos: h.photos,
       underPhotos: h.underPhotos,
       underServiceName: h.underServiceName || null,
-      lashSpecs: h.attributes
-        ? [
-            {
-              style: h.attributes.style || null,
-              curl: h.attributes.curl || null,
-              length: h.attributes.length || null,
-              thickness: h.attributes.thickness || null,
-              strandCount: h.attributes.fanCount || null,
-            },
-          ]
-        : undefined,
+      lashSpecs: (() => {
+        const fallbackStrandCount = h.attributes?.fanCount || inferExplicitCountFromServiceName(h.serviceName) || null;
+        if (!h.attributes && !fallbackStrandCount) return undefined;
+        return [
+          {
+            style: h.attributes?.style || null,
+            curl: h.attributes?.curl || null,
+            length: h.attributes?.length || null,
+            thickness: h.attributes?.thickness || null,
+            strandCount: fallbackStrandCount,
+          },
+        ];
+      })(),
     }));
   }, [visits, booking.id, booking.lashHistory, booking.branchName, todayUpperPhotos.length, todayUnderPhotos.length]);
 
