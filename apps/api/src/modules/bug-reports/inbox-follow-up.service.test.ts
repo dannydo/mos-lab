@@ -326,3 +326,45 @@ test('a visible Inbox review records progress and changes PENDING_AGENT to READY
   assert.equal(updates[0]?.clarificationStatus, 'READY');
   assert.equal(audits[0]?.action, 'AGENT_PROGRESS_CHECKING_BUSINESS_LOGIC');
 });
+
+test('claim forwards reporter role and bounded error telemetry so clarifier inspects permission & code context', async () => {
+  const job = {
+    id: 'follow-up-284',
+    eventKind: 'CREATED',
+    eventContextJson: null,
+    updatedAt: new Date('2026-12-03T01:48:26.000Z'),
+    attemptCount: 0,
+    report: {
+      id: 284,
+      requestType: 'BUG',
+      title: 'Chi hien thi 6 so omi khong cho goi va mat nut copy so',
+      description: 'Chi hien 6 so va mat nut copy so',
+      status: 'NEW',
+      clarificationStatus: 'PENDING_AGENT',
+      clarificationSummary: null,
+      sourcePath: '/dashboard/cs',
+      contextJson: JSON.stringify({
+        recentApiFailures: [
+          { method: 'GET', url: '/omicall/logs/latest', status: 404, message: 'No recent call log found' },
+        ],
+        recentClientErrors: [{ name: 'ChunkLoadError', message: 'Loading chunk failed' }],
+      }),
+      reporter: { id: 47, displayName: 'Phương Giao', role: 'manager' },
+      comments: [],
+    },
+  };
+  const fastify = {
+    prisma: {
+      crm: {
+        crmInboxFollowUpJob: {
+          updateMany: async () => ({ count: 1 }),
+          findFirst: async () => job,
+        },
+      },
+    },
+  };
+  const claimed = await InboxFollowUpService.claim(fastify as never, 'test-worker');
+  assert.deepEqual(claimed?.context.reporter, { id: 47, displayName: 'Phương Giao', role: 'manager' });
+  assert.equal(claimed?.context.recentApiFailures?.[0]?.status, 404);
+  assert.equal(claimed?.context.recentClientErrors?.[0]?.name, 'ChunkLoadError');
+});

@@ -1202,40 +1202,134 @@ export function readClassifierToken(defaultToken: string): string {
   return defaultToken;
 }
 
+const CLARIFICATION_KEYWORD_FILES: Array<{ pattern: RegExp; files: string[] }> = [
+  {
+    pattern: /\b(sđt|sdt|phone|copy|6 số|che số|mất nút)\b/i,
+    files: ['packages/shared/src/utils/phone.ts', 'apps/web/components/ui/CopyPhoneButton.tsx'],
+  },
+  {
+    pattern: /\b(omi|omicall|gọi|đầu số|hotline|sip|mic)\b/i,
+    files: [
+      'apps/web/context/omicall/omicallStorage.ts',
+      'apps/web/context/omicall/useOmiCallActions.ts',
+      'apps/web/components/omicall-widget/components/WidgetDialpad.tsx',
+    ],
+  },
+  {
+    pattern: /\b(quyền|phân quyền|403|role|chức năng mới|không truy cập)\b/i,
+    files: ['packages/shared/src/types/auth.ts'],
+  },
+];
+
+export type ClarificationCodeSnippet = { path: string; excerpt: string };
+
+export function readClarificationCodeExcerpts(
+  repository: string,
+  job: InboxFollowUpWorkerJob,
+  discoveredFiles: string[]
+): ClarificationCodeSnippet[] {
+  const repoRoot = resolve(repository);
+  if (!existsSync(repoRoot)) return [];
+
+  const text = `${job.context.title || ''} ${job.context.description || ''} ${job.context.sourcePath || ''}`;
+  const candidateFiles: string[] = [];
+  for (const rule of CLARIFICATION_KEYWORD_FILES) {
+    if (rule.pattern.test(text)) {
+      for (const filePath of rule.files) {
+        if (!candidateFiles.includes(filePath)) candidateFiles.push(filePath);
+      }
+    }
+  }
+  for (const filePath of discoveredFiles) {
+    if (!candidateFiles.includes(filePath)) candidateFiles.push(filePath);
+  }
+
+  const excerpts: ClarificationCodeSnippet[] = [];
+  let totalChars = 0;
+  for (const relPath of candidateFiles) {
+    if (excerpts.length >= 6 || totalChars >= 16_000) break;
+    const absPath = resolve(repoRoot, relPath);
+    if (!absPath.startsWith(repoRoot) || !existsSync(absPath)) continue;
+    try {
+      const content = readFileSync(absPath, 'utf8');
+      const clipped = content.slice(0, 2_800);
+      if (!clipped.trim()) continue;
+      excerpts.push({ path: relPath, excerpt: clipped });
+      totalChars += clipped.length;
+    } catch {
+      // Non-blocking
+    }
+  }
+  return excerpts;
+}
+
+const GEMINI_ACTIVE_FLASH_MODELS = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'] as const;
+
 export async function callGeminiClarifier(
   apiKey: string,
   job: InboxFollowUpWorkerJob,
-  fetcher: typeof fetch = fetch
+  fetcher: typeof fetch = fetch,
+  clarifyContext?: TicketPlanCodeAndMediaContext & { codeExcerpts?: ClarificationCodeSnippet[] }
 ): Promise<{ decision: 'READY_FOR_TRIAGE' | 'ASK_REPORTER'; note: string; question?: string } | null> {
-  const models = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'];
+  const models = GEMINI_ACTIVE_FLASH_MODELS;
+  const reporterLabel = job.context.reporter
+    ? `${job.context.reporter.displayName} (role: ${job.context.reporter.role}, id: ${job.context.reporter.id})`
+    : 'Chưa rõ';
+  const codeFilesSection = clarifyContext?.codeFiles?.length
+    ? `\n- File liên quan quanh ${job.context.sourcePath || 'route'}: ${clarifyContext.codeFiles.slice(0, 15).join(', ')}`
+    : '';
+  const codeExcerptsSection = clarifyContext?.codeExcerpts?.length
+    ? `\n\nMã nguồn thực tế đã đọc từ repo:\n${clarifyContext.codeExcerpts
+        .map((item) => `--- ${item.path} ---\n${item.excerpt}`)
+        .join('\n\n')}`
+    : '';
+  const telemetrySection = [
+    job.context.recentApiFailures?.length
+      ? `- API failures gần đây: ${JSON.stringify(job.context.recentApiFailures)}`
+      : '',
+    job.context.recentClientErrors?.length
+      ? `- Client errors gần đây: ${JSON.stringify(job.context.recentClientErrors)}`
+      : '',
+  ]
+    .filter(Boolean)
+    .join('\n');
+  const priorComments = Array.from(
+    new Set([...(job.context.reporterMessages || []), ...(clarifyContext?.extraComments || [])])
+  );
 
   const prompt = `Bạn là trợ lý kỹ thuật AI cấp cao của hệ thống mOS (Wings Lashes CRM), tích hợp trực tiếp trong IDE Antigravity.
-Nhiệm vụ: Phân tích báo cáo lỗi và làm rõ yêu cầu (Clarification Review) để người báo (nhân viên vận hành) và quản lý (Danny) hiểu rõ bản chất vấn đề.
+Nhiệm vụ: Đối chiếu báo cáo lỗi với mã nguồn thực tế, vai trò người báo (${reporterLabel}), telemetry và ảnh đính kèm để làm rõ bản chất vấn đề cho người báo và Danny.
 
 Thông tin ticket:
 - Mã ticket: ${job.ticketKey} (ID: ${job.ticketId})
 - Loại yêu cầu: ${job.context.requestType}
+- Người báo: ${reporterLabel}
 - Tiêu đề: "${job.context.title}"
 - Mô tả: "${job.context.description}"
 - Màn hình thao tác: ${job.context.sourcePath || 'Chưa xác định'}
-- Trạng thái: ${job.context.status} / ${job.context.clarificationStatus}
-${job.context.reporterMessages?.length ? `- Tin nhắn từ người báo: ${JSON.stringify(job.context.reporterMessages)}` : ''}
-${job.context.reopen ? `- Bối cảnh reopen: ${JSON.stringify(job.context.reopen)}` : ''}
+- Trạng thái: ${job.context.status} / ${job.context.clarificationStatus}${codeFilesSection}
+${telemetrySection ? `${telemetrySection}\n` : ''}${priorComments.length ? `- Lịch sử trao đổi gần đây: ${JSON.stringify(priorComments)}\n` : ''}${job.context.reopen ? `- Bối cảnh reopen: ${JSON.stringify(job.context.reopen)}\n` : ''}${clarifyContext?.imageDescriptions?.length ? `- Ảnh đính kèm (${clarifyContext.imageDescriptions.join(', ')}): ĐÃ GỬI KÈM BÊN DƯỚI.\n` : ''}${codeExcerptsSection}
 
-Quy tắc phân tích:
-1. Đánh giá tính đầy đủ của thông tin. Nếu có lỗi hệ thống, bối cảnh rõ ràng, hoặc lỗi phân quyền:
-   - Giải thích ngắn gọn, thân thiện cho người báo hiểu bản chất vấn đề (do phân quyền bảo mật, cấu hình hay lỗi phần mềm).
-   - Trả về decision: "READY_FOR_TRIAGE".
-2. Nếu thực sự thiếu thông tin quan trọng để tái hiện/phân tích:
-   - Đặt đúng 1 câu hỏi tiếng Việt ngắn gọn, ấm áp, có tâm gửi người báo.
-   - Trả về decision: "ASK_REPORTER".
+Quy tắc phân tích BẮT BUỘC:
+1. Kiểm tra trước trong "Mã nguồn thực tế", "Người báo (role)", "API/Client errors" và ảnh đính kèm:
+   - Nếu mã nguồn hoặc role đã giải thích rõ nguyên nhân (ví dụ: rule che SĐT \`shouldMaskCustomerPhone\` cho role \`manager\`, guard phân quyền 403, nút copy/call ẩn theo điều kiện trong component, hay bug logic thấy rõ trong code):
+     * Trả về decision: "READY_FOR_TRIAGE".
+     * Trong "note": nêu rõ file/hàm/rule cụ thể (ví dụ đường dẫn file + hàm kiểm tra role/điều kiện) và kết luận kỹ thuật ngắn gọn để Danny duyệt.
+2. CHỈ trả về decision: "ASK_REPORTER" khi thật sự còn thiếu đúng 1 dữ kiện nghiệp vụ/hiện trường không thể suy ra từ mã nguồn, role người báo, telemetry hay ảnh đính kèm.
+   - TUYỆT ĐỐI KHÔNG hỏi lại tài khoản/role (đã có ở Người báo), trình duyệt, hoặc xin ảnh nếu ticket đang lỗi phân quyền/logic đã rõ trong code, hoặc đã hỏi câu tương tự trước đó.
+3. Không dùng từ "thợ" hoặc "CV+"/"CV++".
 
 Trả về JSON thuần túy (không dùng markdown code blocks):
 {
   "decision": "READY_FOR_TRIAGE" | "ASK_REPORTER",
-  "note": "Tóm tắt phân tích kỹ thuật và bối cảnh cho quản lý",
-  "question": "Câu hỏi gửi người báo nếu decision là ASK_REPORTER (ngược lại để null)"
+  "note": "Tóm tắt phân tích kỹ thuật (kèm file/rule nếu có) cho quản lý",
+  "question": "Câu hỏi tiếng Việt ngắn gọn nếu decision là ASK_REPORTER (ngược lại để null)"
 }`;
+
+  const parts: Array<{ text: string } | GeminiInlineImagePart> = [
+    { text: prompt },
+    ...(clarifyContext?.mediaParts || []),
+  ];
 
   let lastError: unknown = null;
   for (const model of models) {
@@ -1245,10 +1339,10 @@ Trả về JSON thuần túy (không dùng markdown code blocks):
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
+          contents: [{ role: 'user', parts }],
           generationConfig: { temperature: 0.2, responseMimeType: 'application/json' },
         }),
-        signal: AbortSignal.timeout(15_000),
+        signal: AbortSignal.timeout(20_000),
       });
 
       if (!res.ok) {
@@ -1341,6 +1435,7 @@ export type ClarificationWatcherDeps = {
   notifyVoice?: (message: string) => Promise<void>;
   fetch?: typeof fetch;
   geminiApiKey?: string;
+  bugAgentToken?: string;
 };
 
 export async function runClarificationWatcher(deps: ClarificationWatcherDeps): Promise<'IDLE' | 'CLARIFIED'> {
@@ -1369,17 +1464,29 @@ export async function runClarificationWatcher(deps: ClarificationWatcherDeps): P
     `[${new Date().toISOString()}] [AutoClarify] Claimed follow-up job for ${job.ticketKey} (${job.id})\n`
   );
 
-  const geminiApiKey = deps.geminiApiKey || readGeminiApiKey();
+  const geminiApiKey = deps.geminiApiKey !== undefined ? deps.geminiApiKey : deps.fetch ? '' : readGeminiApiKey();
+  const bugAgentToken = deps.bugAgentToken !== undefined ? deps.bugAgentToken : deps.fetch ? '' : readBugAgentToken();
   const defaultAction = job.eventKind === 'REPORTER_REOPENED' ? 'REANALYSIS_CONFIRMED' : 'PROGRESS_REVIEWED';
   let action: 'PROGRESS_REVIEWED' | 'REANALYSIS_CONFIRMED' | 'ASK_REPORTER' | 'NO_OP' = defaultAction;
   let clarifierEngine: 'AG' | 'G2.5' = 'AG';
   let note = `AI Agent (AG): Đã tự động rà soát bối cảnh mã nguồn cho ${job.ticketKey} qua Antigravity IDE.`;
   let question: string | null = null;
 
-  // 2. Dự phòng: Thử Gemini API nếu AG chưa xử lý và có API key
+  // 1. Thu thập mã nguồn thực tế quanh sourcePath + từ khóa, ảnh chụp và comment trước đó
+  const codeAndMedia = await gatherTicketCodeAndMediaContext({
+    apiUrl: deps.apiUrl,
+    bugAgentToken,
+    ticketKey: job.ticketKey,
+    sourcePath: job.context.sourcePath,
+    repository: deps.repository,
+    fetcher,
+  });
+  const codeExcerpts = readClarificationCodeExcerpts(deps.repository, job, codeAndMedia.codeFiles);
+
+  // 2. Phân tích làm rõ bằng Gemini multimodal kèm mã nguồn thực tế + reporter.role + telemetry
   if (action === defaultAction && !question && geminiApiKey) {
     try {
-      const geminiResult = await callGeminiClarifier(geminiApiKey, job, fetcher);
+      const geminiResult = await callGeminiClarifier(geminiApiKey, job, fetcher, { ...codeAndMedia, codeExcerpts });
       if (geminiResult) {
         clarifierEngine = 'G2.5';
         if (geminiResult.decision === 'ASK_REPORTER' && geminiResult.question) {
@@ -1388,7 +1495,7 @@ export async function runClarificationWatcher(deps: ClarificationWatcherDeps): P
           note = geminiResult.note || 'AI Agent (G2.5): Cần người báo cung cấp thêm thông tin.';
         } else {
           action = defaultAction;
-          note = geminiResult.note || 'AI Agent (G2.5): Đã rà soát đủ thông tin kỹ thuật.';
+          note = geminiResult.note || 'AI Agent (G2.5): Đã rà soát mã nguồn và làm rõ bối cảnh kỹ thuật.';
           question = null;
         }
       }
@@ -1454,19 +1561,24 @@ export type TicketPlanCodeAndMediaContext = {
 function collectFilesBounded(rootDir: string, repoRoot: string, maxFiles: number, out: string[] = []): string[] {
   if (out.length >= maxFiles || !existsSync(rootDir)) return out;
   try {
-    const entries = readdirSync(rootDir, { withFileTypes: true });
+    const entries = readdirSync(rootDir, { withFileTypes: true }).filter(
+      (entry) => !entry.name.startsWith('.') && entry.name !== 'node_modules'
+    );
     for (const entry of entries) {
       if (out.length >= maxFiles) break;
-      if (entry.name.startsWith('.') || entry.name === 'node_modules') continue;
-      const fullPath = resolve(rootDir, entry.name);
-      if (entry.isDirectory()) {
-        collectFilesBounded(fullPath, repoRoot, maxFiles, out);
-      } else if (
+      if (
+        !entry.isDirectory() &&
         /\.(ts|tsx|css)$/.test(entry.name) &&
         !entry.name.endsWith('.test.ts') &&
         !entry.name.endsWith('.test.tsx')
       ) {
-        out.push(relative(repoRoot, fullPath));
+        out.push(relative(repoRoot, resolve(rootDir, entry.name)));
+      }
+    }
+    for (const entry of entries) {
+      if (out.length >= maxFiles) break;
+      if (entry.isDirectory()) {
+        collectFilesBounded(resolve(rootDir, entry.name), repoRoot, maxFiles, out);
       }
     }
   } catch {
@@ -1602,8 +1714,6 @@ export async function gatherTicketCodeAndMediaContext(params: {
 
   return { codeFiles, mediaParts, imageDescriptions, extraComments };
 }
-
-const GEMINI_ACTIVE_FLASH_MODELS = ['gemini-3.8-flash', 'gemini-3.1-flash-lite', 'gemini-3.5-flash'] as const;
 
 export function buildTicketPlanningPrompt(
   job: InboxPlanWorkerJob,

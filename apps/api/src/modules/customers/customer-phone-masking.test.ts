@@ -39,10 +39,13 @@ describe('Customer Phone Masking Backend Tests', () => {
     assert.equal(canViewUnmaskedCustomerPhone('telesales'), true);
     assert.equal(canViewUnmaskedCustomerPhone('BK_TELESALES'), true);
     assert.equal(canViewUnmaskedCustomerPhone('admin'), true);
+    assert.equal(canViewUnmaskedCustomerPhone('manager'), true);
 
-    // All others masked (including boss, manager, cc, etc.)
+    // Manager is permitted to view/call/copy full customer phones (MOS-BUG-284)
+    assert.equal(shouldMaskCustomerPhone('manager'), false);
+
+    // All others masked (including boss, cc, etc.)
     assert.equal(shouldMaskCustomerPhone('boss'), true);
-    assert.equal(shouldMaskCustomerPhone('manager'), true);
     assert.equal(shouldMaskCustomerPhone('cc'), true);
     assert.equal(shouldMaskCustomerPhone('oc'), true);
     assert.equal(shouldMaskCustomerPhone('ht'), true);

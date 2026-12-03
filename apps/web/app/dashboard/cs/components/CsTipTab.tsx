@@ -26,9 +26,10 @@ import {
   calculateFractionToday,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
-import { AppIcon, CollapsibleSearchField, CopyPhoneButton, DataTable } from '~/components/ui';
+import { AppIcon, CollapsibleSearchField, DataTable } from '~/components/ui';
 import { formatCompactVND } from '../../../../lib/format-utils';
 import CsTipSummaryCards from './CsTipSummaryCards';
+import { CsTipCustomerCell } from './CsTipCustomerCell';
 
 interface CsTipTabProps {
   dateFrom?: string;
@@ -276,17 +277,7 @@ export default function CsTipTab({
       title: 'Khách Hàng',
       dataIndex: 'customerName',
       key: 'customerName',
-      render: (name: string, record) => (
-        <div>
-          <div className="font-semibold text-slate-900 dark:text-white text-sm">{name}</div>
-          {record.customerPhone && (
-            <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums flex items-center gap-1 mt-0.5">
-              <span>{record.customerPhone}</span>
-              <CopyPhoneButton phone={record.customerPhone} size="xs" />
-            </div>
-          )}
-        </div>
-      ),
+      render: (name: string, record) => <CsTipCustomerCell customerName={name} customerPhone={record.customerPhone} />,
     },
     {
       title: 'Cơ Sở',
