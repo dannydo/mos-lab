@@ -354,6 +354,80 @@ test('runClarificationWatcher submits REANALYSIS_CONFIRMED for REPORTER_REOPENED
   assert.equal(completed, true);
 });
 
+test('runClarificationWatcher sends reporter role and real repo code excerpts to Gemini clarifier', async () => {
+  let capturedPrompt = '';
+  let completedBody: Record<string, unknown> | null = null;
+
+  const mockJob = {
+    id: 'follow-up-uuid-284',
+    ticketId: 284,
+    ticketKey: 'MOS-BUG-284',
+    eventKind: 'CREATED',
+    leaseToken: 'lease-token-284',
+    context: {
+      requestType: 'BUG',
+      title: 'em bi loi dau so khong goi duoc vi chi hien thi 6 so omi khong cho goi',
+      description: 'chi hien thi 6 so omi khong cho goi va em mat nut copy so',
+      status: 'NEW',
+      clarificationStatus: 'PENDING_AGENT',
+      sourcePath: '/dashboard/cs',
+      reporter: { id: 47, displayName: 'Phương Giao', role: 'manager' },
+      recentApiFailures: [
+        { method: 'GET', url: '/omicall/logs/latest', status: 404, message: 'No recent call log found' },
+      ],
+      reporterMessages: [],
+    },
+  };
+
+  const fetcher: typeof fetch = async (input, init) => {
+    const url = String(input);
+    if (url.endsWith('/request-classifier/inbox-follow-ups/claim')) {
+      return jsonResponse(mockJob);
+    }
+    if (url.includes('generativelanguage.googleapis.com')) {
+      const payload = JSON.parse(String(init?.body || '{}'));
+      capturedPrompt = payload?.contents?.[0]?.parts?.[0]?.text || '';
+      return jsonResponse({
+        candidates: [
+          {
+            content: {
+              parts: [
+                {
+                  text: JSON.stringify({
+                    decision: 'READY_FOR_TRIAGE',
+                    note: 'Role manager dang bi mask SĐT theo phone.ts va CopyPhoneButton.tsx.',
+                    question: null,
+                  }),
+                },
+              ],
+            },
+          },
+        ],
+      });
+    }
+    if (url.includes('/complete')) {
+      completedBody = JSON.parse(String(init?.body || '{}'));
+      return jsonResponse({ success: true });
+    }
+    throw new Error(`Unexpected request: ${url}`);
+  };
+
+  const result = await runClarificationWatcher({
+    apiUrl: 'http://127.0.0.1:4001/api',
+    token: 'test-token-over-thirty-two-chars-long-example',
+    provisionerId: 'test-ag-desktop',
+    repository: process.cwd(),
+    geminiApiKey: 'test-gemini-key',
+    fetch: fetcher,
+  });
+
+  assert.equal(result, 'CLARIFIED');
+  assert.match(capturedPrompt, /role: manager/);
+  assert.match(capturedPrompt, /packages\/shared\/src\/utils\/phone\.ts/);
+  assert.match(capturedPrompt, /CopyPhoneButton\.tsx/);
+  assert.equal((completedBody as { result?: { action?: string } } | null)?.result?.action, 'PROGRESS_REVIEWED');
+});
+
 test('runPlanWatcher claims and completes plan job successfully', async () => {
   let completed = false;
   let voiceNotified = false;

@@ -315,6 +315,20 @@ export interface InboxFollowUpWorkerJob {
     clarificationStatus: BugReportClarificationStatus;
     clarificationSummary: string | null;
     sourcePath: string;
+    reporter?: { id: number; displayName: string; role: string } | null;
+    recentApiFailures?: Array<{
+      occurredAt?: string;
+      method?: string;
+      url?: string;
+      status?: number;
+      code?: string;
+      message?: string;
+    }>;
+    recentClientErrors?: Array<{
+      occurredAt?: string;
+      name?: string;
+      message?: string;
+    }>;
     reporterMessages: string[];
     /** Present only for REPORTER_REOPENED; never infer this from a later comment. */
     reopen: BugReportReopenContext | null;

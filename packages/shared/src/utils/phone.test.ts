@@ -33,11 +33,15 @@ describe('Phone Masking & Invariant Tests', () => {
     assert.equal(canViewUnmaskedCustomerPhone('telesales'), true);
     assert.equal(canViewUnmaskedCustomerPhone('BK_TELESALES'), true);
     assert.equal(canViewUnmaskedCustomerPhone('admin'), true);
+    assert.equal(canViewUnmaskedCustomerPhone('manager'), true);
     assert.equal(canViewUnmaskedCustomerPhone('cv'), false);
+
+    // Manager is permitted to view/call/copy full customer phones (MOS-BUG-284)
+    assert.equal(shouldMaskCustomerPhone('manager'), false);
+    assert.equal(shouldMaskCustomerPhone('MANAGER'), false);
 
     // All other roles must be masked
     assert.equal(shouldMaskCustomerPhone('boss'), true);
-    assert.equal(shouldMaskCustomerPhone('manager'), true);
     assert.equal(shouldMaskCustomerPhone('cc'), true);
     assert.equal(shouldMaskCustomerPhone('oc'), true);
     assert.equal(shouldMaskCustomerPhone('cs'), true);

@@ -1,7 +1,7 @@
 /**
  * Phone security and masking utilities for customer privacy.
  * Invariant: Chuyên Viên (CV) and facility staff must never see or copy full customer phone numbers.
- * Invariant: Admin, SuperAdmin, and BK_Telesales are permitted to see full customer phone numbers.
+ * Invariant: Admin, SuperAdmin, Manager, and BK_Telesales are permitted to see full customer phone numbers.
  */
 
 import { isAdminOrSuperAdminRole } from '../types/auth.js';
@@ -17,6 +17,14 @@ export const CV_AND_FACILITY_ROLES = [
   'trainee',
   'intern',
 ] as const;
+
+/**
+ * Checks whether an actor role is the canonical Manager role allowed to view full customer phones.
+ */
+export function isManagerRole(role?: string | null): boolean {
+  if (!role) return false;
+  return String(role).trim().toLowerCase() === 'manager';
+}
 
 /**
  * Checks whether an actor role is part of BK_Telesales team allowed to view full customer phones.
@@ -37,16 +45,16 @@ export function isTelesalesOrBkRole(role?: string | null): boolean {
 
 /**
  * Checks whether an actor role is permitted to see full (unmasked) customer phone numbers.
- * Invariant: Permitted for Admin, SuperAdmin, and BK_Telesales.
+ * Invariant: Permitted for Admin, SuperAdmin, Manager, and BK_Telesales.
  */
 export function canViewUnmaskedCustomerPhone(role?: string | null): boolean {
   if (!role) return false;
-  return isAdminOrSuperAdminRole(role) || isTelesalesOrBkRole(role);
+  return isAdminOrSuperAdminRole(role) || isTelesalesOrBkRole(role) || isManagerRole(role);
 }
 
 /**
  * Checks whether an actor role is prohibited from seeing or copying plain customer phone numbers.
- * Invariant: Masked for everyone EXCEPT Admin, SuperAdmin, and BK_Telesales.
+ * Invariant: Masked for everyone EXCEPT Admin, SuperAdmin, Manager, and BK_Telesales.
  */
 export function shouldMaskCustomerPhone(role?: string | null): boolean {
   return !canViewUnmaskedCustomerPhone(role);
