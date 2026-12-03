@@ -66,7 +66,9 @@ describe('frontend-observer', () => {
       expect(isChunkLoadError({ name: 'ChunkLoadError', message: 'ChunkLoadError' })).toBe(true);
       expect(isChunkLoadError(new Error('Failed to load chunk /_next/static/chunks/app/dashboard/page.js'))).toBe(true);
       expect(isChunkLoadError(new Error('CSS_CHUNK_LOAD_FAILED: Loading CSS chunk 512 failed'))).toBe(true);
-      expect(isChunkLoadError(new Error('Failed to fetch dynamically imported module: https://lab.masteros.app/asset.js'))).toBe(true);
+      expect(
+        isChunkLoadError(new Error('Failed to fetch dynamically imported module: https://lab.masteros.app/asset.js'))
+      ).toBe(true);
 
       // Normal runtime errors should not be flagged as chunk errors
       expect(isChunkLoadError(new TypeError('Cannot read properties of undefined (reading "id")'))).toBe(false);
@@ -149,6 +151,54 @@ describe('frontend-observer', () => {
       cleanup();
       document.body.removeChild(button);
       document.body.removeChild(textInput);
+    });
+  });
+
+  describe('handleWindowError resource-load vs runtime-error filtering', () => {
+    it('ignores img/media resource errors and ResizeObserver noise while still reporting real runtime errors', () => {
+      const mockSendBeacon = vi.fn().mockReturnValue(true);
+      Object.defineProperty(navigator, 'sendBeacon', {
+        value: mockSendBeacon,
+        writable: true,
+        configurable: true,
+      });
+
+      const cleanup = initFrontendObserver();
+
+      // 1. Capture-phase <img> error dispatches an Event without error/message
+      const img = document.createElement('img');
+      img.setAttribute('src', 'https://cdn.example.com/missing-photo.jpg');
+      document.body.appendChild(img);
+      img.dispatchEvent(new Event('error', { bubbles: false }));
+
+      expect(mockSendBeacon).not.toHaveBeenCalled();
+      const recent = getRecentBreadcrumbs();
+      expect(recent[recent.length - 1]).toMatchObject({
+        category: 'network',
+        action: 'error',
+        target: 'IMG failed to load',
+      });
+
+      // 2. Benign ResizeObserver loop notification on window should be ignored
+      window.dispatchEvent(
+        new ErrorEvent('error', {
+          message: 'ResizeObserver loop completed with undelivered notifications.',
+        })
+      );
+      expect(mockSendBeacon).not.toHaveBeenCalled();
+
+      // 3. Genuine runtime ErrorEvent on window still reports UNCAUGHT_EXCEPTION
+      const runtimeError = new TypeError('Cannot read properties of null');
+      window.dispatchEvent(
+        new ErrorEvent('error', {
+          message: runtimeError.message,
+          error: runtimeError,
+        })
+      );
+      expect(mockSendBeacon).toHaveBeenCalledTimes(1);
+
+      cleanup();
+      document.body.removeChild(img);
     });
   });
 });

@@ -332,15 +332,18 @@ function handleClick(event: MouseEvent): void {
   lastClickTime = now;
 }
 
-function handleWindowError(event: ErrorEvent): void {
+function handleWindowError(event: Event | ErrorEvent): void {
+  const errorEvent = event as ErrorEvent;
+  const message = typeof errorEvent.message === 'string' ? errorEvent.message : '';
+
   // Ignore harmless cross-origin resize observer loops
-  if (event.message && /ResizeObserver loop limit exceeded/i.test(event.message)) {
+  if (message && /ResizeObserver loop (limit exceeded|completed with undelivered notifications)/i.test(message)) {
     return;
   }
 
-  // Check for failed resource chunk loads (e.g. <script> or <link>)
+  // Capture-phase listener receives non-ErrorEvent `Event` for failed DOM resources (<img>, <audio>, <script>, <link>)
   const target = event.target as HTMLElement | null;
-  if (target && target !== (window as unknown as HTMLElement)) {
+  if (target && target !== (window as unknown as HTMLElement) && typeof target.tagName === 'string') {
     const tagName = target.tagName?.toUpperCase();
     const src = target.getAttribute?.('src') || target.getAttribute?.('href') || '';
     if ((tagName === 'SCRIPT' || tagName === 'LINK') && src.includes('/_next/static/')) {
@@ -348,23 +351,37 @@ function handleWindowError(event: ErrorEvent): void {
       handleAutoChunkReload(`Failed to load chunk asset: ${src}`);
       return;
     }
+
+    // Record failed media/third-party resource loads as breadcrumbs instead of spurious UNCAUGHT_EXCEPTION("undefined")
+    recordBreadcrumb(
+      'network',
+      'error',
+      `${tagName || 'RESOURCE'} failed to load`,
+      src ? { src: src.slice(0, 180) } : undefined
+    );
+    return;
+  }
+
+  // Skip opaque cross-origin script errors or empty synthetic error events with no runtime error object
+  if ((!message || message === 'Script error.') && !errorEvent.error) {
+    return;
   }
 
   // Check if standard error event is a ChunkLoadError
-  const errorObj = event.error || event.message;
+  const errorObj = errorEvent.error || message;
   if (isChunkLoadError(errorObj)) {
-    recordBreadcrumb('console', 'error', 'Window ChunkLoadError', { message: event.message });
+    recordBreadcrumb('console', 'error', 'Window ChunkLoadError', { message });
     handleAutoChunkReload(errorObj);
   }
 
-  recordBreadcrumb('console', 'error', 'Window Error', { message: event.message });
+  recordBreadcrumb('console', 'error', 'Window Error', { message });
 
   reportFrontendIssue({
     issueType: 'UNCAUGHT_EXCEPTION',
     error: {
-      name: event.error?.name || 'Error',
-      message: event.message || String(event.error),
-      stack: event.error?.stack || null,
+      name: errorEvent.error?.name || 'Error',
+      message: message || (errorEvent.error instanceof Error ? errorEvent.error.message : String(errorEvent.error)),
+      stack: errorEvent.error?.stack || null,
     },
   });
 }

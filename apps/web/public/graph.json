@@ -3518,7 +3518,7 @@
         "path": "/api/academy-sales/access",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 18
+        "line": 23
       }
     },
     {
@@ -3532,7 +3532,7 @@
         "path": "/api/academy-sales/staff",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 32
       }
     },
     {
@@ -3546,7 +3546,7 @@
         "path": "/api/academy-sales/campaigns",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 34
+        "line": 43
       }
     },
     {
@@ -3560,7 +3560,7 @@
         "path": "/api/academy-sales/campaigns",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 48
+        "line": 57
       }
     },
     {
@@ -3574,7 +3574,7 @@
         "path": "/api/academy-sales/campaigns/sidebar",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 63
+        "line": 73
       }
     },
     {
@@ -3588,7 +3588,7 @@
         "path": "/api/academy-sales/campaigns/slug/:slug",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 72
+        "line": 91
       }
     },
     {
@@ -3602,7 +3602,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 81
+        "line": 100
       }
     },
     {
@@ -3616,7 +3616,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 92
+        "line": 111
       }
     },
     {
@@ -3630,7 +3630,7 @@
         "path": "/api/academy-sales/campaigns/:id/status",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 108
+        "line": 127
       }
     },
     {
@@ -3644,7 +3644,7 @@
         "path": "/api/academy-sales/campaigns/:id/archive",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 120
+        "line": 144
       }
     },
     {
@@ -3658,7 +3658,7 @@
         "path": "/api/academy-sales/campaigns/:id/clone",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 131
+        "line": 159
       }
     },
     {
@@ -3672,7 +3672,7 @@
         "path": "/api/academy-sales/campaigns/:id/restore",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 174
       }
     },
     {
@@ -3686,7 +3686,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 153
+        "line": 189
       }
     },
     {
@@ -3700,7 +3700,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 164
+        "line": 204
       }
     },
     {
@@ -3714,7 +3714,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 180
+        "line": 220
       }
     },
     {
@@ -3728,7 +3728,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads/:leadId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 198
+        "line": 238
       }
     },
     {
@@ -3742,7 +3742,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads/:leadId/touchpoints/:touchpointId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 219
+        "line": 259
       }
     },
     {
@@ -3756,7 +3756,7 @@
         "path": "/api/academy-sales/campaigns/:id/stats",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 241
+        "line": 281
       }
     },
     {
@@ -7452,7 +7452,7 @@
         "path": "/api/campaigns",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 9
+        "line": 14
       }
     },
     {
@@ -7466,7 +7466,7 @@
         "path": "/api/campaigns",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 34
       }
     },
     {
@@ -7480,7 +7480,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 40
+        "line": 52
       }
     },
     {
@@ -7494,7 +7494,7 @@
         "path": "/api/campaigns/slug/:slug",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 58
+        "line": 70
       }
     },
     {
@@ -7508,7 +7508,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 76
+        "line": 88
       }
     },
     {
@@ -7522,7 +7522,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 97
+        "line": 110
       }
     },
     {
@@ -7536,7 +7536,7 @@
         "path": "/api/campaigns/:id/end",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 117
+        "line": 131
       }
     },
     {
@@ -7550,7 +7550,7 @@
         "path": "/api/campaigns/:id/complete",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 136
+        "line": 151
       }
     },
     {
@@ -7564,7 +7564,7 @@
         "path": "/api/campaigns/:id/pause",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 156
+        "line": 172
       }
     },
     {
@@ -7578,7 +7578,7 @@
         "path": "/api/campaigns/:id/resume",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 176
+        "line": 193
       }
     },
     {
@@ -7592,7 +7592,7 @@
         "path": "/api/campaigns/:id/archive",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 196
+        "line": 214
       }
     },
     {
@@ -7606,7 +7606,7 @@
         "path": "/api/campaigns/:id/unarchive",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 216
+        "line": 235
       }
     },
     {
@@ -7620,7 +7620,7 @@
         "path": "/api/campaigns/:id/reopen",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 236
+        "line": 256
       }
     },
     {
@@ -7634,7 +7634,7 @@
         "path": "/api/campaigns/:id/restore",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 257
+        "line": 278
       }
     },
     {
@@ -7648,7 +7648,7 @@
         "path": "/api/campaigns/:id/clone",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 277
+        "line": 299
       }
     },
     {
@@ -10392,7 +10392,7 @@
         "path": "/api/customers/nyc-stats",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 139
       }
     },
     {
@@ -10560,7 +10560,7 @@
         "path": "/api/dashboard/today",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 86
+        "line": 67
       }
     },
     {
@@ -10966,7 +10966,21 @@
         "path": "/api/release",
         "module": "health",
         "handler": "inlineHandler",
-        "line": 6
+        "line": 7
+      }
+    },
+    {
+      "id": "route:GET:/api/health/memory",
+      "type": "FastifyRoute",
+      "label": "GET /api/health/memory",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/health/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/health/memory",
+        "module": "health",
+        "handler": "inlineHandler",
+        "line": 12
       }
     },
     {
@@ -10980,7 +10994,7 @@
         "path": "/api/health",
         "module": "health",
         "handler": "inlineHandler",
-        "line": 11
+        "line": 29
       }
     },
     {
@@ -12926,7 +12940,7 @@
         "path": "/api/notifications/read",
         "module": "notifications",
         "handler": "inlineHandler",
-        "line": 65
+        "line": 31
       }
     },
     {
@@ -48393,8 +48407,8 @@
       "filePath": "apps/api/src/modules/academy-sales/routes/academy-campaigns.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9679,
-        "lineCount": 252,
+        "sizeBytes": 10808,
+        "lineCount": 292,
         "ext": ".ts"
       }
     },
@@ -50408,8 +50422,8 @@
       "filePath": "apps/api/src/modules/campaigns/routes/campaign-lifecycle.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11858,
-        "lineCount": 298,
+        "sizeBytes": 12794,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -53034,8 +53048,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-nyc-stats.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8445,
-        "lineCount": 227,
+        "sizeBytes": 6478,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -53203,8 +53217,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today-branches.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13727,
-        "lineCount": 369,
+        "sizeBytes": 13735,
+        "lineCount": 381,
         "ext": ".ts"
       }
     },
@@ -53229,8 +53243,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19114,
-        "lineCount": 486,
+        "sizeBytes": 19396,
+        "lineCount": 494,
         "ext": ".ts"
       }
     },
@@ -53242,8 +53256,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5619,
-        "lineCount": 168,
+        "sizeBytes": 3727,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -54386,8 +54400,8 @@
       "filePath": "apps/api/src/modules/health/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1923,
-        "lineCount": 57,
+        "sizeBytes": 2573,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -55959,7 +55973,7 @@
       "filePath": "apps/api/src/modules/kpi/kpi-routes-modules/kpi-leaderboard.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12011,
+        "sizeBytes": 12135,
         "lineCount": 297,
         "ext": ".ts"
       }
@@ -56128,7 +56142,7 @@
       "filePath": "apps/api/src/modules/kpi/routes/cb-telemetry.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1953,
+        "sizeBytes": 1986,
         "lineCount": 52,
         "ext": ".ts"
       }
@@ -57116,8 +57130,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-drilldown.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9504,
-        "lineCount": 225,
+        "sizeBytes": 10062,
+        "lineCount": 235,
         "ext": ".ts"
       }
     },
@@ -57142,8 +57156,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-daily-forecast.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11468,
-        "lineCount": 289,
+        "sizeBytes": 11462,
+        "lineCount": 288,
         "ext": ".ts"
       }
     },
@@ -57155,8 +57169,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15876,
-        "lineCount": 394,
+        "sizeBytes": 19030,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -57168,8 +57182,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19527,
-        "lineCount": 482,
+        "sizeBytes": 20676,
+        "lineCount": 502,
         "ext": ".ts"
       }
     },
@@ -57883,8 +57897,8 @@
       "filePath": "apps/api/src/modules/notifications/notifications.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15817,
-        "lineCount": 442,
+        "sizeBytes": 17427,
+        "lineCount": 482,
         "ext": ".ts"
       }
     },
@@ -57896,8 +57910,8 @@
       "filePath": "apps/api/src/modules/notifications/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5172,
-        "lineCount": 136,
+        "sizeBytes": 3878,
+        "lineCount": 102,
         "ext": ".ts"
       }
     },
@@ -57922,8 +57936,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-feed.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2759,
-        "lineCount": 71,
+        "sizeBytes": 2932,
+        "lineCount": 78,
         "ext": ".ts"
       }
     },
@@ -57935,8 +57949,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-inbox.collector.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5825,
-        "lineCount": 187,
+        "sizeBytes": 5776,
+        "lineCount": 185,
         "ext": ".ts"
       }
     },
@@ -57948,8 +57962,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-state.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4035,
-        "lineCount": 122,
+        "sizeBytes": 4346,
+        "lineCount": 129,
         "ext": ".ts"
       }
     },
@@ -60080,8 +60094,8 @@
       "filePath": "apps/api/src/plugins/cache.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3612,
-        "lineCount": 106,
+        "sizeBytes": 4177,
+        "lineCount": 125,
         "ext": ".ts"
       }
     },
@@ -60093,8 +60107,8 @@
       "filePath": "apps/api/src/plugins/cache.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6671,
-        "lineCount": 234,
+        "sizeBytes": 7228,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -61185,8 +61199,8 @@
       "filePath": "apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5788,
-        "lineCount": 152,
+        "sizeBytes": 5800,
+        "lineCount": 154,
         "ext": ".ts"
       }
     },
@@ -61510,8 +61524,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17367,
-        "lineCount": 440,
+        "sizeBytes": 17629,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -61590,6 +61604,32 @@
       "metadata": {
         "sizeBytes": 1389,
         "lineCount": 46,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/utils/logger-filter.test.ts",
+      "type": "File",
+      "label": "logger-filter.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/utils/logger-filter.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1916,
+        "lineCount": 36,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/utils/logger-filter.ts",
+      "type": "File",
+      "label": "logger-filter.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/utils/logger-filter.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1317,
+        "lineCount": 44,
         "ext": ".ts"
       }
     },
@@ -82258,8 +82298,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6128,
-        "lineCount": 155,
+        "sizeBytes": 7888,
+        "lineCount": 203,
         "ext": ".ts"
       }
     },
@@ -82271,8 +82311,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14076,
-        "lineCount": 417,
+        "sizeBytes": 14871,
+        "lineCount": 435,
         "ext": ".ts"
       }
     },
@@ -83636,8 +83676,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17113,
-        "lineCount": 474,
+        "sizeBytes": 17112,
+        "lineCount": 472,
         "ext": ".ts"
       }
     },
@@ -89852,6 +89892,13 @@
     {
       "id": "edge:route:GET:/api/release:ws:apps/api",
       "source": "route:GET:/api/release",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/health/memory:ws:apps/api",
+      "source": "route:GET:/api/health/memory",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -131661,6 +131708,13 @@
       "label": "READS_LEGACY_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts:prisma:legacy:service_language",
+      "source": "file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
+      "target": "prisma:legacy:service_language",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts:prisma:legacy:user_service_balance",
       "source": "file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
       "target": "prisma:legacy:user_service_balance",
@@ -135038,6 +135092,13 @@
       "id": "edge:page:/chat:route:GET:/api/customers/loca-touchpoints",
       "source": "page:/chat",
       "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/health/memory",
+      "source": "page:/chat",
+      "target": "route:GET:/api/health/memory",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -138447,6 +138508,13 @@
       "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/loca-touchpoints",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/health/memory",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/health/memory",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -142875,6 +142943,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/health/memory",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
@@ -144345,6 +144420,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/health/memory",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
       "source": "page:/wings-garden",
       "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
@@ -144717,28 +144799,28 @@
     }
   ],
   "stats": {
-    "totalNodes": 6587,
-    "totalEdges": 8563,
+    "totalNodes": 6590,
+    "totalEdges": 8569,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 193,
-      "FastifyRoute": 842,
+      "FastifyRoute": 843,
       "Component": 88,
       "SharedType": 1761,
       "DesignToken": 12,
       "UIComponent": 854,
-      "File": 2834
+      "File": 2836
     },
     "edgeTypeCounts": {
       "EXPORTS": 1966,
-      "HANDLES_ROUTE": 842,
+      "HANDLES_ROUTE": 843,
       "RENDERS": 942,
       "USES_TOKEN": 856,
       "IMPORTS": 1756,
-      "QUERIES_MODEL": 664,
-      "API_CALL": 1537
+      "QUERIES_MODEL": 665,
+      "API_CALL": 1541
     },
-    "fastifyRouteCount": 842,
+    "fastifyRouteCount": 843,
     "prismaModelCount": 193,
     "nextPageCount": 88,
     "sharedTypeCount": 1761
@@ -148471,6 +148553,13 @@
     {
       "method": "GET",
       "path": "/api/release",
+      "filePath": "apps/api/src/modules/health/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health/memory",
       "filePath": "apps/api/src/modules/health/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "health"

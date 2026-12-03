@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { requireAuth, requireSuperAdmin } from '../../middlewares/auth.js';
 import { isSafeDev } from '../../safe-dev/runtime.js';
 
 export async function healthRoutes(fastify: FastifyInstance) {
@@ -7,6 +8,23 @@ export async function healthRoutes(fastify: FastifyInstance) {
     deployedAt: process.env.DEPLOYED_AT || null,
     commitSha: process.env.DEPLOY_COMMIT || null,
   }));
+
+  fastify.get('/health/memory', { preHandler: [requireAuth, requireSuperAdmin] }, async () => {
+    const mem = process.memoryUsage();
+    const toMb = (bytes: number) => Number((bytes / 1048576).toFixed(1));
+    return {
+      pid: process.pid,
+      uptimeSec: Math.round(process.uptime()),
+      memoryMb: {
+        rss: toMb(mem.rss),
+        heapUsed: toMb(mem.heapUsed),
+        heapTotal: toMb(mem.heapTotal),
+        external: toMb(mem.external),
+        arrayBuffers: toMb(mem.arrayBuffers),
+      },
+      cache: fastify.cache?.getStats?.() ?? null,
+    };
+  });
 
   fastify.get('/health', async (request, reply) => {
     try {
