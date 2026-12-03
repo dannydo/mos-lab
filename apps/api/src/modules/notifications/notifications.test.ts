@@ -8,8 +8,11 @@ import type {
   MosChatUserSidebarPrefs,
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
+import { memoryCache } from '../../plugins/cache.js';
 import { isStaffMentionedInChatText } from '../chat/routes.js';
 import { computeNotificationsFeed, invalidateNotificationsCache } from './routes.js';
+import { collectInboxNotifications } from './service/notification-inbox.collector.js';
+import { getNotificationsCacheKey } from './service/notification-state.js';
 
 describe('mOS Notification Center Privacy & Personal Message Detection (MOS-BUG-141)', () => {
   const staffKhai: MosChatStaffMember = {
@@ -437,5 +440,42 @@ describe('mOS Notification Center Privacy & Personal Message Detection (MOS-BUG-
     const readCount = feed.items.filter((i) => Boolean(i.readAt)).length;
     assert.equal(feed.unreadCount, unreadCount, 'Unread count matches items without readAt');
     assert.ok(readCount >= 2, 'Retains read notifications in feed');
+  });
+
+  it('runs inbox notification queries in parallel and invalidates Redis/Memory L1+L2 feed key cleanly', async () => {
+    let active = 0;
+    let maxConcurrent = 0;
+    const track = async <T>(val: T): Promise<T> => {
+      active++;
+      if (active > maxConcurrent) maxConcurrent = active;
+      await new Promise((r) => setTimeout(r, 15));
+      active--;
+      return val;
+    };
+
+    const mockFastify = {
+      log: { warn: () => {} },
+      prisma: {
+        crm: {
+          crmBugReport: {
+            findMany: async () => track([]),
+          },
+          crmBugReportNotification: {
+            findMany: async () => track([]),
+          },
+        },
+      },
+    } as unknown as FastifyInstance;
+
+    const items: Parameters<typeof collectInboxNotifications>[3] = [];
+    const readIds = new Set<string>();
+    await collectInboxNotifications(mockFastify, 4, true, items, readIds);
+    assert.equal(maxConcurrent, 4, 'Expected all 4 inbox Prisma queries to execute concurrently');
+
+    const key = getNotificationsCacheKey(4);
+    memoryCache.set(key, { items: [], unreadCount: 0, urgentCount: 0, updatedAt: 'now' }, 30_000, 120_000);
+    assert.ok(memoryCache.get(key), 'Cache key should be populated before invalidation');
+    invalidateNotificationsCache(4);
+    assert.equal(memoryCache.get(key), null, 'Cache key must be cleared after invalidateNotificationsCache');
   });
 });

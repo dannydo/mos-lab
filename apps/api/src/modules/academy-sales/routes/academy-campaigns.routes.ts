@@ -10,13 +10,22 @@ import type {
   UpdateAcademyCampaignRequest,
 } from '@mos-lab/shared';
 import { requireAuth } from '../../../middlewares/auth.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 import { AcademyCampaignService } from '../academy-campaign.service.js';
 import { AcademySalesService, getAcademyWorkspaceAccess } from '../academy-sales.service.js';
 import { actorFrom, parseId, sendError } from './academy-sales-route-helpers.js';
 
 export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
+  const invalidateAcademySidebarCache = () => {
+    fastify.cache?.invalidatePattern(/^academy:campaigns:sidebar:/);
+  };
+
   fastify.get('/academy-sales/access', { preHandler: [requireAuth] }, async (request, reply) => {
-    const access = await getAcademyWorkspaceAccess(fastify, actorFrom(request));
+    const actor = actorFrom(request);
+    const cacheKey = `academy:access:${actor.id}:${actor.role || ''}`;
+    const access = await cachedOrCompute(fastify, cacheKey, 30_000, () => getAcademyWorkspaceAccess(fastify, actor), {
+      swrMs: 60_000,
+    });
     return reply.send({ data: access });
   });
 
@@ -52,6 +61,7 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
         actorFrom(request),
         (request.body || {}) as CreateAcademyCampaignRequest
       );
+      invalidateAcademySidebarCache();
       return reply.status(201).send(result);
     } catch (error) {
       return sendError(fastify, reply, error, 'Create Academy campaign error');
@@ -62,7 +72,16 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   // an id/slug. The server returns only links this caller may discover.
   fastify.get('/academy-sales/campaigns/sidebar', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
-      return reply.send({ data: await AcademyCampaignService.listSidebarCampaigns(fastify, actorFrom(request)) });
+      const actor = actorFrom(request);
+      const cacheKey = `academy:campaigns:sidebar:${actor.id}:${actor.role || ''}`;
+      const data = await cachedOrCompute(
+        fastify,
+        cacheKey,
+        30_000,
+        () => AcademyCampaignService.listSidebarCampaigns(fastify, actor),
+        { swrMs: 120_000 }
+      );
+      return reply.send({ data });
     } catch (error) {
       return sendError(fastify, reply, error, 'List Academy campaign sidebar links error');
     }
@@ -92,14 +111,14 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   fastify.put('/academy-sales/campaigns/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
-      return reply.send(
-        await AcademyCampaignService.updateCampaign(
-          fastify,
-          actorFrom(request),
-          parseId(id, 'Campaign ID'),
-          (request.body || {}) as UpdateAcademyCampaignRequest
-        )
+      const updated = await AcademyCampaignService.updateCampaign(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID'),
+        (request.body || {}) as UpdateAcademyCampaignRequest
       );
+      invalidateAcademySidebarCache();
+      return reply.send(updated);
     } catch (error) {
       return sendError(fastify, reply, error, 'Update Academy campaign error');
     }
@@ -109,9 +128,14 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
     try {
       const { id } = request.params as { id: string };
       const { status } = (request.body || {}) as { status: AcademyCampaignStatus };
-      return reply.send(
-        await AcademyCampaignService.setCampaignStatus(fastify, actorFrom(request), parseId(id, 'Campaign ID'), status)
+      const updated = await AcademyCampaignService.setCampaignStatus(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID'),
+        status
       );
+      invalidateAcademySidebarCache();
+      return reply.send(updated);
     } catch (error) {
       return sendError(fastify, reply, error, 'Set Academy campaign status error');
     }
@@ -120,9 +144,13 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   fastify.post('/academy-sales/campaigns/:id/archive', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
-      return reply.send(
-        await AcademyCampaignService.archiveCampaign(fastify, actorFrom(request), parseId(id, 'Campaign ID'))
+      const updated = await AcademyCampaignService.archiveCampaign(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID')
       );
+      invalidateAcademySidebarCache();
+      return reply.send(updated);
     } catch (error) {
       return sendError(fastify, reply, error, 'Archive Academy campaign error');
     }
@@ -131,9 +159,13 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   fastify.post('/academy-sales/campaigns/:id/clone', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
-      return reply.send(
-        await AcademyCampaignService.cloneCampaign(fastify, actorFrom(request), parseId(id, 'Campaign ID'))
+      const cloned = await AcademyCampaignService.cloneCampaign(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID')
       );
+      invalidateAcademySidebarCache();
+      return reply.send(cloned);
     } catch (error) {
       return sendError(fastify, reply, error, 'Clone Academy campaign error');
     }
@@ -142,9 +174,13 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   fastify.post('/academy-sales/campaigns/:id/restore', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
-      return reply.send(
-        await AcademyCampaignService.restoreCampaign(fastify, actorFrom(request), parseId(id, 'Campaign ID'))
+      const restored = await AcademyCampaignService.restoreCampaign(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID')
       );
+      invalidateAcademySidebarCache();
+      return reply.send(restored);
     } catch (error) {
       return sendError(fastify, reply, error, 'Restore Academy campaign error');
     }
@@ -153,9 +189,13 @@ export function registerAcademyCampaignRoutes(fastify: FastifyInstance) {
   fastify.delete('/academy-sales/campaigns/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
-      return reply.send(
-        await AcademyCampaignService.deleteCampaign(fastify, actorFrom(request), parseId(id, 'Campaign ID'))
+      const deleted = await AcademyCampaignService.deleteCampaign(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Campaign ID')
       );
+      invalidateAcademySidebarCache();
+      return reply.send(deleted);
     } catch (error) {
       return sendError(fastify, reply, error, 'Delete Academy campaign error');
     }
