@@ -1,11 +1,4 @@
-import {
-  CvPaystubRecord,
-  CvPaystubResponse,
-  CvPlusPaystubBreakdown,
-  SafeAny,
-  getVietnamDateYmd,
-  resolveCvlTrainingLifecycleStatus,
-} from '@mos-lab/shared';
+import { CvPaystubRecord, CvPaystubResponse, CvPlusPaystubBreakdown, SafeAny } from '@mos-lab/shared';
 import {
   CvPaystubIndexedData,
   buildSocialSecurityBreakdown,
@@ -170,22 +163,14 @@ function buildSingleCvPaystubRecord(staff: SafeAny, endPart: string, indexed: Cv
   const trainingMentorshipDetails = indexed.mentorBreakdownsByStaff.get(staffId) || [];
   const trainingMentorshipBonus = trainingMentorshipDetails.reduce((sum, item) => sum + item.mentorTotalBonus, 0);
 
-  const hasMentorshipHistory = (indexed.allTrainingPairs || []).some((p) => p.menteeLegacyStaffId === staffId);
-  const officialRole = indexed.officialCvlRoleMap.get(staffId);
-  const lifecycle =
-    isCvPlus || hasMentorshipHistory
-      ? resolveCvlTrainingLifecycleStatus({
-          legacyStaffId: staffId,
-          currentRole: officialRole,
-          pairs: indexed.allTrainingPairs || [],
-          todayYmd: getVietnamDateYmd(),
-        })
-      : null;
-  const activeOrPendingPair = lifecycle?.activePair || lifecycle?.pendingPair;
+  const periodStatus = indexed.cvlPeriodStatusMap?.get(staffId);
+  const activeOrPendingPair = periodStatus?.trainingPair || periodStatus?.pendingPair;
   const cvlTrainingStatus =
-    lifecycle &&
-    (lifecycle.status === 'TRAINING' || lifecycle.status === 'PENDING_GRADUATION' || lifecycle.status === 'OFFICIAL')
-      ? lifecycle.status
+    periodStatus &&
+    (periodStatus.status === 'TRAINING' ||
+      periodStatus.status === 'PENDING_GRADUATION' ||
+      periodStatus.status === 'OFFICIAL')
+      ? periodStatus.status
       : null;
 
   const effectiveHourlyRate =

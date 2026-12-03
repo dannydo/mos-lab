@@ -7,6 +7,7 @@ import {
   CvPlusRewardSnapshot,
   CvlTrainingMentorshipPair,
   HolidayPayBreakdown,
+  ResolveCvlStatusForPeriodResult,
   SafeAny,
   StaffOffDayResult,
 } from '@mos-lab/shared';
@@ -103,6 +104,7 @@ export interface CvPaystubIndexedData {
   cvToCvPlusConfig: CareerProgressionConfig['cvToCvPlus'];
   cvPlusRewardMap: Map<number, CvPlusRewardSnapshot>;
   officialCvlRoleMap: Map<number, string>;
+  cvlPeriodStatusMap: Map<number, ResolveCvlStatusForPeriodResult>;
   mentorBreakdownsByStaff: Map<number, CcTrainingMentorshipBreakdown[]>;
   allTrainingPairs: CvlTrainingMentorshipPair[];
 }
