@@ -122,6 +122,38 @@ function safeReopenContext(value: unknown): BugReportReopenContext | null {
   }
 }
 
+function safeFollowUpTelemetry(value: unknown): {
+  recentApiFailures: NonNullable<InboxFollowUpWorkerJob['context']['recentApiFailures']>;
+  recentClientErrors: NonNullable<InboxFollowUpWorkerJob['context']['recentClientErrors']>;
+} {
+  const rawFailures = safeJsonValue(value, 'recentApiFailures');
+  const rawClientErrors = safeJsonValue(value, 'recentClientErrors');
+  const recentApiFailures = Array.isArray(rawFailures)
+    ? rawFailures.slice(-6).map((item) => {
+        const entry = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
+        return {
+          occurredAt: clean(entry.occurredAt, 40) || undefined,
+          method: clean(entry.method, 16) || undefined,
+          url: clean(entry.url, 300) || undefined,
+          status: typeof entry.status === 'number' && Number.isFinite(entry.status) ? entry.status : undefined,
+          code: clean(entry.code, 64) || undefined,
+          message: clean(entry.message, 300) || undefined,
+        };
+      })
+    : [];
+  const recentClientErrors = Array.isArray(rawClientErrors)
+    ? rawClientErrors.slice(-3).map((item) => {
+        const entry = item && typeof item === 'object' ? (item as Record<string, unknown>) : {};
+        return {
+          occurredAt: clean(entry.occurredAt, 40) || undefined,
+          name: clean(entry.name, 80) || undefined,
+          message: clean(entry.message, 400) || undefined,
+        };
+      })
+    : [];
+  return { recentApiFailures, recentClientErrors };
+}
+
 type FollowUpCompletion = {
   reportId: number;
   eventKind: InboxFollowUpWorkerJob['eventKind'];
@@ -405,7 +437,12 @@ export class InboxFollowUpService {
     const job = await fastify.prisma.crm.crmInboxFollowUpJob.findFirst({
       where: { status: 'PENDING', expiresAt: { gt: now }, attemptCount: { lt: MAX } },
       include: {
-        report: { include: { comments: { where: { authorType: 'STAFF' }, orderBy: { createdAt: 'desc' }, take: 3 } } },
+        report: {
+          include: {
+            reporter: { select: { id: true, displayName: true, role: true } },
+            comments: { where: { authorType: 'STAFF' }, orderBy: { createdAt: 'desc' }, take: 3 },
+          },
+        },
       },
       orderBy: { createdAt: 'asc' },
     });
@@ -422,8 +459,12 @@ export class InboxFollowUpService {
       },
     });
     if (!lock.count) return null;
-    const r = job.report;
+    const r = job.report as typeof job.report & {
+      contextJson?: string | null;
+      reporter?: { id: number; displayName: string; role: string } | null;
+    };
     const eventContext = safeReopenContext(job.eventContextJson);
+    const telemetry = safeFollowUpTelemetry(r.contextJson);
     return {
       id: job.id,
       ticketId: r.id,
@@ -437,6 +478,15 @@ export class InboxFollowUpService {
         clarificationStatus: r.clarificationStatus as InboxFollowUpWorkerJob['context']['clarificationStatus'],
         clarificationSummary: r.clarificationSummary,
         sourcePath: r.sourcePath,
+        reporter: r.reporter
+          ? {
+              id: r.reporter.id,
+              displayName: clean(r.reporter.displayName, 120),
+              role: clean(r.reporter.role, 40),
+            }
+          : null,
+        recentApiFailures: telemetry.recentApiFailures,
+        recentClientErrors: telemetry.recentClientErrors,
         reporterMessages: r.comments.map((item) => clean(item.body, 1200)),
         reopen: eventContext,
       },
