@@ -23,7 +23,7 @@ export class MemoryCache {
    * Bounded in-memory LRU cache with singleflight request coalescing,
    * optional Stale-While-Revalidate (SWR), and optional L2 Redis backing.
    */
-  constructor(private readonly maxEntries: number = 2000) {}
+  constructor(private readonly maxEntries: number = 500) {}
 
   attachRedis(adapter: OptionalRedisCache): void {
     this.redisAdapter = adapter;
@@ -31,6 +31,20 @@ export class MemoryCache {
 
   get size(): number {
     return this.store.size;
+  }
+
+  getStats(): { entries: number; inFlight: number; maxEntries: number; redisActive: boolean } {
+    return {
+      entries: this.store.size,
+      inFlight: this.inFlight.size,
+      maxEntries: this.maxEntries,
+      redisActive: Boolean(this.redisAdapter?.isActive),
+    };
+  }
+
+  sweepExpired(now: number = Date.now()): number {
+    this.lastExpiredSweepAt = now;
+    return this.deleteExpired(now);
   }
 
   get<T>(key: string): T | null {
@@ -71,10 +85,9 @@ export class MemoryCache {
     if (ttlMs <= 0 || this.maxEntries <= 0) return;
 
     const now = Date.now();
-    // Avoid O(N) full-map scans on every write; sweep expired entries only near capacity.
-    if (this.store.size >= Math.floor(this.maxEntries * 0.9) && now - this.lastExpiredSweepAt > 60_000) {
-      this.deleteExpired(now);
-      this.lastExpiredSweepAt = now;
+    // Sweep expired payloads periodically regardless of key count so heavy objects do not stay pinned in RAM.
+    if (now - this.lastExpiredSweepAt > 60_000) {
+      this.sweepExpired(now);
     }
 
     const safeSwrMs = Math.max(0, swrMs);
@@ -194,10 +207,15 @@ export class MemoryCache {
     }
   }
 
-  private deleteExpired(now: number = Date.now()): void {
+  private deleteExpired(now: number = Date.now()): number {
+    let removed = 0;
     for (const [key, entry] of this.store) {
-      if (now > entry.staleUntil) this.store.delete(key);
+      if (now > entry.staleUntil) {
+        this.store.delete(key);
+        removed += 1;
+      }
     }
+    return removed;
   }
 }
 
@@ -213,7 +231,12 @@ export default fp(async (fastify: FastifyInstance) => {
   const redisAdapter = new OptionalRedisCache(process.env.REDIS_URL, fastify.log);
   memoryCache.attachRedis(redisAdapter);
   fastify.decorate('cache', memoryCache);
+  const sweepTimer = setInterval(() => {
+    memoryCache.sweepExpired();
+  }, 120_000);
+  sweepTimer.unref();
   fastify.addHook('onClose', async () => {
+    clearInterval(sweepTimer);
     await redisAdapter.close();
   });
 });

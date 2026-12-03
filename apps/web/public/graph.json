@@ -10966,7 +10966,21 @@
         "path": "/api/release",
         "module": "health",
         "handler": "inlineHandler",
-        "line": 6
+        "line": 7
+      }
+    },
+    {
+      "id": "route:GET:/api/health/memory",
+      "type": "FastifyRoute",
+      "label": "GET /api/health/memory",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/health/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/health/memory",
+        "module": "health",
+        "handler": "inlineHandler",
+        "line": 12
       }
     },
     {
@@ -10980,7 +10994,7 @@
         "path": "/api/health",
         "module": "health",
         "handler": "inlineHandler",
-        "line": 11
+        "line": 29
       }
     },
     {
@@ -48051,8 +48065,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15481383,
-        "lineCount": 343071,
+        "sizeBytes": 15477599,
+        "lineCount": 342982,
         "ext": ".ts"
       }
     },
@@ -54434,8 +54448,8 @@
       "filePath": "apps/api/src/modules/health/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1923,
-        "lineCount": 57,
+        "sizeBytes": 2573,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -58100,8 +58114,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-cdr-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11254,
-        "lineCount": 347,
+        "sizeBytes": 11250,
+        "lineCount": 346,
         "ext": ".ts"
       }
     },
@@ -60141,8 +60155,8 @@
       "filePath": "apps/api/src/plugins/cache.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3612,
-        "lineCount": 106,
+        "sizeBytes": 4177,
+        "lineCount": 125,
         "ext": ".ts"
       }
     },
@@ -60154,8 +60168,8 @@
       "filePath": "apps/api/src/plugins/cache.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6671,
-        "lineCount": 234,
+        "sizeBytes": 7228,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -72725,8 +72739,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18606,
-        "lineCount": 520,
+        "sizeBytes": 18572,
+        "lineCount": 518,
         "ext": ".tsx"
       }
     },
@@ -82345,8 +82359,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6128,
-        "lineCount": 155,
+        "sizeBytes": 7904,
+        "lineCount": 205,
         "ext": ".ts"
       }
     },
@@ -82358,8 +82372,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14076,
-        "lineCount": 417,
+        "sizeBytes": 14863,
+        "lineCount": 434,
         "ext": ".ts"
       }
     },
@@ -89939,6 +89953,13 @@
     {
       "id": "edge:route:GET:/api/release:ws:apps/api",
       "source": "route:GET:/api/release",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/health/memory:ws:apps/api",
+      "source": "route:GET:/api/health/memory",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -135192,6 +135213,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/chat:route:GET:/api/health/memory",
+      "source": "page:/chat",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/chat:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
       "source": "page:/chat",
       "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
@@ -138597,6 +138625,13 @@
       "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/loca-touchpoints",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/health/memory",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/health/memory",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -143025,6 +143060,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/health/memory",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
@@ -144495,6 +144537,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/health/memory",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
       "source": "page:/wings-garden",
       "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
@@ -144867,12 +144916,12 @@
     }
   ],
   "stats": {
-    "totalNodes": 6594,
-    "totalEdges": 8572,
+    "totalNodes": 6595,
+    "totalEdges": 8577,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 193,
-      "FastifyRoute": 842,
+      "FastifyRoute": 843,
       "Component": 88,
       "SharedType": 1763,
       "DesignToken": 12,
@@ -144881,14 +144930,14 @@
     },
     "edgeTypeCounts": {
       "EXPORTS": 1968,
-      "HANDLES_ROUTE": 842,
+      "HANDLES_ROUTE": 843,
       "RENDERS": 944,
       "USES_TOKEN": 858,
       "IMPORTS": 1758,
       "QUERIES_MODEL": 665,
-      "API_CALL": 1537
+      "API_CALL": 1541
     },
-    "fastifyRouteCount": 842,
+    "fastifyRouteCount": 843,
     "prismaModelCount": 193,
     "nextPageCount": 88,
     "sharedTypeCount": 1763
@@ -148621,6 +148670,13 @@
     {
       "method": "GET",
       "path": "/api/release",
+      "filePath": "apps/api/src/modules/health/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "health"
+    },
+    {
+      "method": "GET",
+      "path": "/api/health/memory",
       "filePath": "apps/api/src/modules/health/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "health"
