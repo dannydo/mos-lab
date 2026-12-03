@@ -27087,6 +27087,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:ResolveCvlStatusForPeriodParams",
+      "type": "SharedType",
+      "label": "ResolveCvlStatusForPeriodParams",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ResolveCvlStatusForPeriodParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ResolveCvlStatusForPeriodResult",
+      "type": "SharedType",
+      "label": "ResolveCvlStatusForPeriodResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ResolveCvlStatusForPeriodResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:DashboardStaffShift",
       "type": "SharedType",
       "label": "DashboardStaffShift",
@@ -56344,6 +56368,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.test.ts",
+      "type": "File",
+      "label": "cv-paystub.calculator.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9815,
+        "lineCount": 269,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.ts",
       "type": "File",
       "label": "cv-paystub.calculator.ts",
@@ -56351,8 +56388,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15953,
-        "lineCount": 382,
+        "sizeBytes": 15523,
+        "lineCount": 367,
         "ext": ".ts"
       }
     },
@@ -56364,8 +56401,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9671,
-        "lineCount": 293,
+        "sizeBytes": 9774,
+        "lineCount": 295,
         "ext": ".ts"
       }
     },
@@ -56377,8 +56414,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.indexer.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9310,
-        "lineCount": 256,
+        "sizeBytes": 10200,
+        "lineCount": 285,
         "ext": ".ts"
       }
     },
@@ -57963,8 +58000,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-access.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5913,
-        "lineCount": 141,
+        "sizeBytes": 5942,
+        "lineCount": 146,
         "ext": ".ts"
       }
     },
@@ -58054,8 +58091,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-config.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19199,
-        "lineCount": 574,
+        "sizeBytes": 19193,
+        "lineCount": 572,
         "ext": ".ts"
       }
     },
@@ -58093,8 +58130,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool-attribution.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5219,
-        "lineCount": 174,
+        "sizeBytes": 5177,
+        "lineCount": 169,
         "ext": ".ts"
       }
     },
@@ -58106,8 +58143,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16376,
-        "lineCount": 524,
+        "sizeBytes": 16396,
+        "lineCount": 528,
         "ext": ".ts"
       }
     },
@@ -58119,8 +58156,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12294,
-        "lineCount": 317,
+        "sizeBytes": 12307,
+        "lineCount": 316,
         "ext": ".ts"
       }
     },
@@ -61137,6 +61174,19 @@
       "metadata": {
         "sizeBytes": 7239,
         "lineCount": 202,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
+      "type": "File",
+      "label": "20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5788,
+        "lineCount": 152,
         "ext": ".ts"
       }
     },
@@ -72523,8 +72573,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/OmicallConfigsTabContent.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6903,
-        "lineCount": 179,
+        "sizeBytes": 6896,
+        "lineCount": 175,
         "ext": ".tsx"
       }
     },
@@ -72575,8 +72625,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/OmicallSipPoolSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11587,
-        "lineCount": 308,
+        "sizeBytes": 11641,
+        "lineCount": 312,
         "ext": ".tsx"
       }
     },
@@ -72614,8 +72664,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/useOmicallConfigsAdmin.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8287,
-        "lineCount": 228,
+        "sizeBytes": 8145,
+        "lineCount": 221,
         "ext": ".ts"
       }
     },
@@ -83573,8 +83623,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7036,
-        "lineCount": 213,
+        "sizeBytes": 12421,
+        "lineCount": 375,
         "ext": ".ts"
       }
     },
@@ -83586,8 +83636,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13276,
-        "lineCount": 374,
+        "sizeBytes": 17113,
+        "lineCount": 474,
         "ext": ".ts"
       }
     },
@@ -98804,6 +98854,20 @@
     {
       "id": "edge:type:@mos-lab/shared:CalculateMentorTrainingBonusInput:ws:packages/shared",
       "source": "type:@mos-lab/shared:CalculateMentorTrainingBonusInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ResolveCvlStatusForPeriodParams:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ResolveCvlStatusForPeriodParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ResolveCvlStatusForPeriodResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ResolveCvlStatusForPeriodResult",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -120467,6 +120531,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.ts",
       "target": "ws:packages/shared",
@@ -121988,6 +122059,13 @@
     {
       "id": "edge:file:apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts:ws:packages/shared",
       "source": "file:apps/api/src/scripts/data-migrations/20261201090000_rollover_cvl_mentorship_dec_2026_estella.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts:ws:packages/shared",
+      "source": "file:apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -144639,31 +144717,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6583,
-    "totalEdges": 8559,
+    "totalNodes": 6587,
+    "totalEdges": 8563,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 193,
       "FastifyRoute": 842,
       "Component": 88,
-      "SharedType": 1759,
+      "SharedType": 1761,
       "DesignToken": 12,
       "UIComponent": 854,
-      "File": 2832
+      "File": 2834
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1964,
+      "EXPORTS": 1966,
       "HANDLES_ROUTE": 842,
       "RENDERS": 942,
       "USES_TOKEN": 856,
-      "IMPORTS": 1754,
+      "IMPORTS": 1756,
       "QUERIES_MODEL": 664,
       "API_CALL": 1537
     },
     "fastifyRouteCount": 842,
     "prismaModelCount": 193,
     "nextPageCount": 88,
-    "sharedTypeCount": 1759
+    "sharedTypeCount": 1761
   },
   "routes": [
     {

@@ -371,3 +371,101 @@ export function resolveCvlTrainingLifecycleStatus(params: {
   }
   return { status: 'CV' };
 }
+
+export interface ResolveCvlStatusForPeriodParams {
+  legacyStaffId: number;
+  officialRole?: string | null;
+  promotedAtYmd?: string | null;
+  pairs: CvlTrainingMentorshipPair[];
+  periodStartYmd: string;
+  periodEndYmd: string;
+  todayYmd: string;
+}
+
+export interface ResolveCvlStatusForPeriodResult {
+  isCvlInPeriod: boolean;
+  status: CvlTrainingLifecycleStatus;
+  trainingPair?: CvlTrainingMentorshipPair;
+  pendingPair?: CvlTrainingMentorshipPair;
+}
+
+/**
+ * Xác định trạng thái CVL theo đúng kỳ báo cáo [periodStartYmd, periodEndYmd]:
+ * - Chỉ tính TRAINING nếu có cặp đào tạo active giao với [periodStartYmd, periodEndYmd].
+ * - Chỉ tính OFFICIAL nếu nhân sự đang mang role chính thức VÀ đã tốt nghiệp/thăng cấp trước hoặc trong kỳ
+ *   (tránh làm rò rỉ trạng thái CVL/Training của tháng mới ngược về tháng cũ).
+ * - Chỉ gắn PENDING_GRADUATION khi kỳ báo cáo sau khi cặp chưa chốt đã kết thúc (p.endDate < periodStart && p.endDate < today).
+ */
+export function resolveCvlStatusForPeriod(params: ResolveCvlStatusForPeriodParams): ResolveCvlStatusForPeriodResult {
+  const staffId = Math.floor(Number(params.legacyStaffId || 0));
+  const start = String(params.periodStartYmd || '').slice(0, 10);
+  const end = String(params.periodEndYmd || '').slice(0, 10);
+  const today = String(params.todayYmd || '').slice(0, 10);
+  const promotedAt = params.promotedAtYmd ? String(params.promotedAtYmd).slice(0, 10) : '';
+
+  const menteePairs = (params.pairs || [])
+    .filter((p) => p.menteeLegacyStaffId === staffId && p.isActive)
+    .sort((a, b) => b.endDate.localeCompare(a.endDate));
+
+  // 1. Overlapping training period (prefer non-RETURNED_TO_CV pairs first, then fallback)
+  const overlappingPairs = menteePairs.filter((p) => isDateRangeOverlapping(p.startDate, p.endDate, start, end));
+  const trainingPair = overlappingPairs.find((p) => p.outcome !== 'RETURNED_TO_CV') || overlappingPairs[0];
+  if (trainingPair) {
+    return {
+      isCvlInPeriod: true,
+      status: 'TRAINING',
+      trainingPair,
+    };
+  }
+
+  // 2. Official CVL in period
+  const roleUpper = String(params.officialRole || '').toUpperCase();
+  const isOfficialRole =
+    roleUpper === 'CV_PLUS' || roleUpper === 'CV_PLUS_PLUS' || roleUpper === 'CVL' || roleUpper === 'CVLL';
+
+  if (isOfficialRole) {
+    if (menteePairs.length > 0) {
+      const earliestTrainingStart = menteePairs.reduce(
+        (min, p) => {
+          const s = p.startDate.slice(0, 10);
+          return s < min ? s : min;
+        },
+        menteePairs[0].startDate.slice(0, 10)
+      );
+
+      if (end >= earliestTrainingStart) {
+        const graduatedBeforeEnd = menteePairs.some((p) => p.outcome === 'GRADUATED' && p.endDate.slice(0, 10) < end);
+        if (graduatedBeforeEnd) {
+          return { isCvlInPeriod: true, status: 'OFFICIAL' };
+        }
+
+        const hasUnresolvedAfterEnd = menteePairs.some(
+          (p) => (!p.outcome || p.outcome === 'ACTIVE') && p.startDate.slice(0, 10) > end
+        );
+        if (!hasUnresolvedAfterEnd && (!promotedAt || promotedAt <= end)) {
+          return { isCvlInPeriod: true, status: 'OFFICIAL' };
+        }
+      }
+    } else if (!promotedAt || promotedAt <= end) {
+      return { isCvlInPeriod: true, status: 'OFFICIAL' };
+    }
+  }
+
+  // 3. Pending graduation in period (unresolved training pair ended before this period and before today)
+  const pendingPair = menteePairs.find(
+    (p) => (!p.outcome || p.outcome === 'ACTIVE') && p.endDate.slice(0, 10) < start && p.endDate.slice(0, 10) < today
+  );
+  if (pendingPair) {
+    return {
+      isCvlInPeriod: false,
+      status: 'PENDING_GRADUATION',
+      pendingPair,
+    };
+  }
+
+  // 4. Default: regular CV in this period
+  return {
+    isCvlInPeriod: false,
+    status: 'CV',
+  };
+}

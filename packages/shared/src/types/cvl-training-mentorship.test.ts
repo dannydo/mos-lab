@@ -5,6 +5,7 @@ import {
   DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG,
   intersectDateRanges,
   isDateRangeOverlapping,
+  resolveCvlStatusForPeriod,
   resolveCvlTrainingLifecycleStatus,
   validateStrictOneToOneMentorshipPairs,
 } from './cvl-training-mentorship.js';
@@ -208,5 +209,166 @@ describe('CVL Training Mentorship Shared Rules & Zero-Trust Access', () => {
     assert.equal(ngocLifecycle.status, 'TRAINING');
     assert.equal(ngocLifecycle.activePair?.mentorLegacyStaffId, 48026);
     assert.equal(ngocLifecycle.activePair?.storeCode, 'EP');
+  });
+
+  it('scopes HânEmBé (47510) and Tuyết Ngọc (45515) as regular CV in Nov 2026 and TRAINING in Dec 2026', () => {
+    const { pairs } = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG;
+
+    for (const staffId of [47510, 45515]) {
+      // Nov 2026: regular CV regardless of whether role is CV or mistakenly CV_PLUS
+      const novNormal = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV',
+        pairs,
+        periodStartYmd: '2026-11-01',
+        periodEndYmd: '2026-11-30',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(novNormal.isCvlInPeriod, false);
+      assert.equal(novNormal.status, 'CV');
+      assert.equal(novNormal.trainingPair, undefined);
+
+      const novEvenIfOfficial = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV_PLUS',
+        promotedAtYmd: '2026-11-28',
+        pairs,
+        periodStartYmd: '2026-11-01',
+        periodEndYmd: '2026-11-30',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(novEvenIfOfficial.isCvlInPeriod, false);
+      assert.equal(novEvenIfOfficial.status, 'CV');
+
+      // Dec 2026: active TRAINING
+      const decStatus = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV',
+        pairs,
+        periodStartYmd: '2026-12-01',
+        periodEndYmd: '2026-12-31',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(decStatus.isCvlInPeriod, true);
+      assert.equal(decStatus.status, 'TRAINING');
+      assert.equal(decStatus.trainingPair?.mentorDisplayName, staffId === 47510 ? 'Quang Khải CC' : 'Yến Vy');
+    }
+  });
+
+  it('scopes Thảo Ly (46272) and Khanh Cao (13783) across Oct (CV) -> Nov (TRAINING) -> Dec (OFFICIAL)', () => {
+    const { pairs } = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG;
+    const expectedMentors: Record<number, string> = {
+      46272: 'Diễm Hương',
+      13783: 'Thục Nghi',
+    };
+
+    for (const staffId of [46272, 13783]) {
+      const oct = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV_PLUS',
+        promotedAtYmd: '2026-12-01',
+        pairs,
+        periodStartYmd: '2026-10-01',
+        periodEndYmd: '2026-10-31',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(oct.isCvlInPeriod, false);
+      assert.equal(oct.status, 'CV');
+
+      const nov = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV_PLUS',
+        promotedAtYmd: '2026-12-01',
+        pairs,
+        periodStartYmd: '2026-11-01',
+        periodEndYmd: '2026-11-30',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(nov.isCvlInPeriod, true);
+      assert.equal(nov.status, 'TRAINING');
+      assert.equal(nov.trainingPair?.mentorDisplayName, expectedMentors[staffId]);
+
+      const dec = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV_PLUS',
+        promotedAtYmd: '2026-12-03',
+        pairs,
+        periodStartYmd: '2026-12-01',
+        periodEndYmd: '2026-12-31',
+        todayYmd: '2026-12-03',
+      });
+      assert.equal(dec.isCvlInPeriod, true);
+      assert.equal(dec.status, 'OFFICIAL');
+    }
+  });
+
+  it('handles direct-promoted CVL and unresolved training pairs across periods', () => {
+    // Direct-promoted CVL without mentorship history
+    const directOct = resolveCvlStatusForPeriod({
+      legacyStaffId: 99001,
+      officialRole: 'CV_PLUS',
+      promotedAtYmd: '2026-11-15',
+      pairs: [],
+      periodStartYmd: '2026-10-01',
+      periodEndYmd: '2026-10-31',
+      todayYmd: '2026-12-03',
+    });
+    assert.equal(directOct.isCvlInPeriod, false);
+    assert.equal(directOct.status, 'CV');
+
+    const directNov = resolveCvlStatusForPeriod({
+      legacyStaffId: 99001,
+      officialRole: 'CV_PLUS',
+      promotedAtYmd: '2026-11-15',
+      pairs: [],
+      periodStartYmd: '2026-11-01',
+      periodEndYmd: '2026-11-30',
+      todayYmd: '2026-12-03',
+    });
+    assert.equal(directNov.isCvlInPeriod, true);
+    assert.equal(directNov.status, 'OFFICIAL');
+
+    // Unresolved Nov training pair viewed on Dec 3
+    const unresolvedNovPair = {
+      ...defaultPair,
+      id: 'unresolved-nov',
+      menteeLegacyStaffId: 99002,
+      startDate: '2026-11-01',
+      endDate: '2026-11-30',
+      outcome: 'ACTIVE' as const,
+    };
+    const uOct = resolveCvlStatusForPeriod({
+      legacyStaffId: 99002,
+      officialRole: 'CV',
+      pairs: [unresolvedNovPair],
+      periodStartYmd: '2026-10-01',
+      periodEndYmd: '2026-10-31',
+      todayYmd: '2026-12-03',
+    });
+    assert.equal(uOct.isCvlInPeriod, false);
+    assert.equal(uOct.status, 'CV');
+
+    const uNov = resolveCvlStatusForPeriod({
+      legacyStaffId: 99002,
+      officialRole: 'CV',
+      pairs: [unresolvedNovPair],
+      periodStartYmd: '2026-11-01',
+      periodEndYmd: '2026-11-30',
+      todayYmd: '2026-12-03',
+    });
+    assert.equal(uNov.isCvlInPeriod, true);
+    assert.equal(uNov.status, 'TRAINING');
+
+    const uDec = resolveCvlStatusForPeriod({
+      legacyStaffId: 99002,
+      officialRole: 'CV',
+      pairs: [unresolvedNovPair],
+      periodStartYmd: '2026-12-01',
+      periodEndYmd: '2026-12-31',
+      todayYmd: '2026-12-03',
+    });
+    assert.equal(uDec.isCvlInPeriod, false);
+    assert.equal(uDec.status, 'PENDING_GRADUATION');
+    assert.equal(uDec.pendingPair?.id, 'unresolved-nov');
   });
 });

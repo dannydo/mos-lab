@@ -3,7 +3,10 @@ import {
   CvOtherAllowanceItem,
   CvPlusRewardSnapshot,
   DEFAULT_CAREER_PROGRESSION_CONFIG,
+  ResolveCvlStatusForPeriodResult,
   SafeAny,
+  getVietnamDateYmd,
+  resolveCvlStatusForPeriod,
 } from '@mos-lab/shared';
 import { CareerProgressionService } from '../../../career/career.service.js';
 import {
@@ -192,21 +195,46 @@ export async function indexPaystubSources(
   }
   const cvToCvPlusConfig = careerRules.cvToCvPlus || DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus;
 
-  const cvPlusStaffMap = new Map<number, SafeAny>();
-  const officialCvlRoleMap = new Map<number, string>();
+  const progressionByLegacyId = new Map<number, SafeAny>();
   (sources.cvPlusProgressions || []).forEach((p: SafeAny) => {
     if (p.staff?.legacyStaffId) {
-      cvPlusStaffMap.set(p.staff.legacyStaffId, p);
-      officialCvlRoleMap.set(p.staff.legacyStaffId, p.currentRole || 'CV_PLUS');
+      progressionByLegacyId.set(Number(p.staff.legacyStaffId), p);
     }
   });
-  const validStaffSet = new Set(validStaffIds);
-  for (const pair of sources.activeTrainingPairs) {
-    if (validStaffSet.has(pair.menteeLegacyStaffId) && !cvPlusStaffMap.has(pair.menteeLegacyStaffId)) {
-      cvPlusStaffMap.set(pair.menteeLegacyStaffId, {
-        staffId: pair.menteeLegacyStaffId,
-        staff: { legacyStaffId: pair.menteeLegacyStaffId },
+
+  const todayYmd = getVietnamDateYmd();
+  const cvPlusStaffMap = new Map<number, SafeAny>();
+  const officialCvlRoleMap = new Map<number, string>();
+  const cvlPeriodStatusMap = new Map<number, ResolveCvlStatusForPeriodResult>();
+
+  for (const legacyStaffId of validStaffIds) {
+    const progression = progressionByLegacyId.get(legacyStaffId);
+    const officialRole = progression
+      ? progression.currentRole === 'CV_PLUS' || progression.currentRole === 'CV_PLUS_PLUS'
+        ? progression.currentRole
+        : 'CV_PLUS'
+      : null;
+    const promotedAtYmd = progression?.promotedAt ? getVietnamDateYmd(new Date(progression.promotedAt)) : null;
+
+    const periodStatus = resolveCvlStatusForPeriod({
+      legacyStaffId,
+      officialRole,
+      promotedAtYmd,
+      pairs: sources.allTrainingPairs || [],
+      periodStartYmd: startPart,
+      periodEndYmd: endPart,
+      todayYmd,
+    });
+    cvlPeriodStatusMap.set(legacyStaffId, periodStatus);
+
+    if (periodStatus.isCvlInPeriod) {
+      cvPlusStaffMap.set(legacyStaffId, {
+        staffId: progression?.staffId ?? legacyStaffId,
+        staff: { legacyStaffId },
       });
+    }
+    if (periodStatus.status === 'OFFICIAL' && officialRole) {
+      officialCvlRoleMap.set(legacyStaffId, officialRole);
     }
   }
 
@@ -249,6 +277,7 @@ export async function indexPaystubSources(
     cvToCvPlusConfig,
     cvPlusRewardMap,
     officialCvlRoleMap,
+    cvlPeriodStatusMap,
     mentorBreakdownsByStaff: sources.mentorBreakdownsByStaff,
     allTrainingPairs: sources.allTrainingPairs,
   };
