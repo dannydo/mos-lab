@@ -24,6 +24,8 @@ import {
 interface UseOmiCallSipRegistrationParams {
   token: string | null;
   shouldInit: boolean;
+  isSharedPoolMode?: boolean;
+  onSharedPoolCallEnded?: () => void;
   reconnectTrigger?: number;
   isAdmin?: boolean;
   isSdkReadyRef: MutableRefObject<boolean>;
@@ -52,6 +54,8 @@ interface UseOmiCallSipRegistrationParams {
 export function useOmiCallSipRegistration({
   token,
   shouldInit,
+  isSharedPoolMode = false,
+  onSharedPoolCallEnded,
   reconnectTrigger = 0,
   isAdmin = false,
   isSdkReadyRef,
@@ -75,7 +79,8 @@ export function useOmiCallSipRegistration({
   setIsCallLogModalOpen,
 }: UseOmiCallSipRegistrationParams) {
   useEffect(() => {
-    if (typeof window === 'undefined' || !token || !shouldInit) return;
+    const shouldAttach = shouldInit || isSharedPoolMode;
+    if (typeof window === 'undefined' || !token || !shouldAttach) return;
 
     // Disable WebRTC connection in headless/test environments to prevent SIP single-registration lock conflicts
     if (typeof window !== 'undefined' && localStorage.getItem('mos_testing_bot') === 'true') {
@@ -191,7 +196,9 @@ export function useOmiCallSipRegistration({
           pendingOutboundCallRef.current = null;
           message.error('Mất kết nối tới tổng đài OmiCall.');
         }
-        triggerAutoRetry();
+        if (!isSharedPoolMode) {
+          triggerAutoRetry();
+        }
       }
     };
 
@@ -305,6 +312,9 @@ export function useOmiCallSipRegistration({
 
       if (typeof cleanupOmiCallMediaBridge === 'function') {
         cleanupOmiCallMediaBridge(data);
+      }
+      if (isSharedPoolMode) {
+        onSharedPoolCallEnded?.();
       }
     };
 
@@ -494,7 +504,7 @@ export function useOmiCallSipRegistration({
     };
 
     const runInitOnce = () => {
-      if (!active || initStarted) return;
+      if (!active || initStarted || isSharedPoolMode) return;
       initStarted = true;
       // Execute immediately if user explicitly initiated an outbound call; otherwise wait for dashboard hydration
       if (callStateRef.current !== 'idle' || reconnectTrigger > 0) {
@@ -512,6 +522,7 @@ export function useOmiCallSipRegistration({
       let duration = 0;
       if (window.OMICallSDK) {
         initOmiCallSdk();
+        attachSdkListeners();
         runInitOnce();
       } else {
         checkInterval = setInterval(() => {
@@ -519,6 +530,7 @@ export function useOmiCallSipRegistration({
           if (window.OMICallSDK) {
             clearInterval(checkInterval);
             initOmiCallSdk();
+            attachSdkListeners();
             runInitOnce();
           } else if (duration >= 4000) {
             console.warn('[OmiCallContext] OmiCall SDK load timed out.');
@@ -569,5 +581,5 @@ export function useOmiCallSipRegistration({
         }
       }
     };
-  }, [token, shouldInit, reconnectTrigger]);
+  }, [token, shouldInit, isSharedPoolMode, reconnectTrigger]);
 }

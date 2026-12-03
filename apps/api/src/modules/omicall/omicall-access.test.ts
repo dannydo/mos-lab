@@ -9,7 +9,12 @@ import {
 } from '@mos-lab/shared';
 import { resolveGrowthAndOmiCallAccess, resolveOmicallAutoInit } from '../auth/auth-omicall-access.service.js';
 
-function createMockFastify(options: { isGrowthTeam?: boolean; omicallConfig?: SafeAny; roleAutoInit?: boolean }) {
+function createMockFastify(options: {
+  isGrowthTeam?: boolean;
+  omicallConfig?: SafeAny;
+  roleAutoInit?: boolean;
+  poolSlotCount?: number;
+}) {
   return {
     log: { error: () => {}, warn: () => {}, info: () => {} },
     prisma: {
@@ -19,9 +24,13 @@ function createMockFastify(options: { isGrowthTeam?: boolean; omicallConfig?: Sa
         },
         crmTeamMember: {
           findFirst: async () => (options.isGrowthTeam ? { id: 1 } : null),
+          findMany: async () => [],
         },
         crmOmicallConfig: {
           findUnique: async () => options.omicallConfig ?? null,
+        },
+        crmOmicallSipPool: {
+          count: async () => options.poolSlotCount ?? 0,
         },
         crmRole: {
           findUnique: async () =>
@@ -102,4 +111,35 @@ test('resolveGrowthAndOmiCallAccess & resolveOmicallAutoInit distinguish simulat
   assert.equal(csRealAccess.canAccessOmiCall, true);
   assert.equal(csRealAccess.omicallEnabled, true);
   assert.equal(await resolveOmicallAutoInit(realFastify, enabledCskh), true);
+
+  // SHARED_POOL telesales staff gets omicallEnabled=true when pool has active slots, but autoInit stays false
+  const poolFastify = createMockFastify({
+    omicallConfig: {
+      isEnabled: true,
+      extension: null,
+      sipPassword: null,
+      accessMode: 'SHARED_POOL',
+      poolGroup: 'TELESALES_POOL',
+      outboundHotlineMode: 'ROTATE',
+    },
+    poolSlotCount: 3,
+  });
+  const poolAccess = await resolveGrowthAndOmiCallAccess(poolFastify, {
+    id: 76,
+    username: 'baominh',
+    role: 'telesales',
+    omicallAutoInit: true,
+  });
+  assert.equal(poolAccess.omicallEnabled, true);
+  assert.equal(poolAccess.omicallAccessMode, 'SHARED_POOL');
+  assert.equal(poolAccess.omicallPoolGroup, 'TELESALES_POOL');
+  assert.equal(
+    await resolveOmicallAutoInit(poolFastify, {
+      id: 76,
+      username: 'baominh',
+      role: 'telesales',
+      omicallAutoInit: true,
+    }),
+    false
+  );
 });

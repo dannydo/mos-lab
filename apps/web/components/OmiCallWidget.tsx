@@ -64,6 +64,12 @@ export default function OmiCallWidget() {
     isAdmin,
     adminOmiCallEnabled,
     isCallLogModalOpen,
+    omicallPoolGroup,
+    isSharedPoolMode,
+    poolBusyInfo,
+    isWaitingForPoolSlot,
+    isConnectingPool,
+    cancelPoolWait,
   } = useOmiCall();
   const liveCallDuration = useOmiCallDuration();
   const callDuration = callState === 'connected' ? liveCallDuration : settledCallDuration;
@@ -155,6 +161,32 @@ export default function OmiCallWidget() {
     // so an operator cannot lose access to a call already in progress.
     if (!omicallReady && !floatingLauncherVisible) {
       return null;
+    }
+
+    if (isSharedPoolMode) {
+      return (
+        <div
+          className="omicall-launcher fixed bottom-6 right-6 z-[9999] group cursor-default transition-all duration-300"
+          title={`Pool OmiCall (${omicallPoolGroup || 'SHARED'}) sẵn sàng — tự mượn đường dây khi bấm Gọi`}
+        >
+          <div
+            className="relative flex items-center justify-center h-11 w-11 rounded-full shadow-lg border transition-all duration-300"
+            style={{
+              width: 44,
+              minWidth: 44,
+              height: 44,
+              background: containerBg,
+              borderColor: borderColor,
+              color: '#10b981',
+            }}
+          >
+            <PhoneOutlined className="text-emerald-500" style={{ fontSize: '18px' }} />
+            <div className="absolute right-14 whitespace-nowrap bg-zinc-900 text-zinc-100 text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none shadow-xl border border-zinc-800">
+              Pool SIP ({omicallPoolGroup || 'Chung'}) sẵn sàng gọi
+            </div>
+          </div>
+        </div>
+      );
     }
 
     if (!omicallReady) {
@@ -317,6 +349,12 @@ export default function OmiCallWidget() {
             isRegistered={isRegistered}
             isSimulated={isSimulated}
             isSimulationOnly={isSimulationOnly}
+            isSharedPoolMode={isSharedPoolMode}
+            omicallPoolGroup={omicallPoolGroup}
+            poolBusyInfo={poolBusyInfo}
+            isWaitingForPoolSlot={isWaitingForPoolSlot}
+            isConnectingPool={isConnectingPool}
+            cancelPoolWait={cancelPoolWait}
             setIsSimulated={setIsSimulated}
             availableHotlines={availableHotlines}
             selectedHotline={selectedHotline}

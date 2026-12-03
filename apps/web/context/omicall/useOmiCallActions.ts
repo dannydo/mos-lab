@@ -1,5 +1,5 @@
 import { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
+import type { OmiCallOutboundHotlineMode, OmiCallSipPoolAcquireResponse } from '@mos-lab/shared';
 import { message, notification } from 'antd';
 import { apiClient } from '../../lib/api-client';
 import { cleanupOmiCallMediaBridge } from './mediaBridge';
@@ -7,6 +7,7 @@ import { normalizeVietnamPhone, pickNextTeamCallHotline, type OmiCallErrorInfo }
 import { saveLastRotatedHotline } from './omicallStorage';
 import { CallState, CurrentCall, type MakeCallOptions } from './types';
 import { playRingback, stopRingback, stopRingtone } from './useAudioManager';
+import type { AcquireLeaseAttemptResult } from './useOmiCallPoolLease';
 import {
   clearIncomingNotification,
   ensureOmiCallSwitchboardOnline,
@@ -23,6 +24,7 @@ import {
 interface UseOmiCallActionsParams {
   canAccessOmiCall: boolean;
   isSimulationOnly: boolean;
+  isSharedPoolMode?: boolean;
   isAdmin: boolean;
   adminOmiCallEnabled: boolean;
   setAdminOmiCallEnabled: (enabled: boolean) => void;
@@ -43,6 +45,16 @@ interface UseOmiCallActionsParams {
   currentCallRef: MutableRefObject<CurrentCall | null>;
   initOmiCallSdk: () => boolean;
   refreshAudioDevices: () => Promise<void>;
+  acquireLeaseForCall?: (
+    phone: string,
+    onSlotAvailableRetry?: () => Promise<void>
+  ) => Promise<AcquireLeaseAttemptResult>;
+  registerLeasedSip?: (lease: OmiCallSipPoolAcquireResponse) => Promise<boolean>;
+  bindCallUuidToLease?: (callUuid: string, phone?: string | null) => Promise<void>;
+  releaseLeaseAndUnregister?: (reason?: string) => Promise<void>;
+  cancelPoolWait?: () => void;
+  poolDialInFlightRef?: MutableRefObject<boolean>;
+  setIsConnectingPool?: Dispatch<SetStateAction<boolean>>;
   setOmicallReadyState: Dispatch<SetStateAction<boolean>>;
   setShouldInit: Dispatch<SetStateAction<boolean>>;
   setCallState: Dispatch<SetStateAction<CallState>>;
@@ -60,6 +72,7 @@ interface UseOmiCallActionsParams {
 export function useOmiCallActions({
   canAccessOmiCall,
   isSimulationOnly,
+  isSharedPoolMode = false,
   isAdmin,
   adminOmiCallEnabled,
   setAdminOmiCallEnabled,
@@ -80,6 +93,13 @@ export function useOmiCallActions({
   currentCallRef,
   initOmiCallSdk,
   refreshAudioDevices,
+  acquireLeaseForCall,
+  registerLeasedSip,
+  bindCallUuidToLease,
+  releaseLeaseAndUnregister,
+  cancelPoolWait,
+  poolDialInFlightRef: externalPoolDialInFlightRef,
+  setIsConnectingPool,
   setOmicallReadyState,
   setShouldInit,
   setCallState,
@@ -91,6 +111,8 @@ export function useOmiCallActions({
   setCallLogCustomerInfo,
   setIsCallLogModalOpen,
 }: UseOmiCallActionsParams) {
+  const poolDialInFlightRef = externalPoolDialInFlightRef ?? { current: false };
+
   const makeCall = async (
     phone: string,
     name?: string,
@@ -120,7 +142,7 @@ export function useOmiCallActions({
     setLastCallError?.(null);
 
     setCallState('confirming');
-    if (!isSimulationOnly) {
+    if (!isSimulationOnly && !isSharedPoolMode) {
       setOmicallReadyState(true);
     }
     setCurrentCall({
@@ -132,7 +154,7 @@ export function useOmiCallActions({
       planId: planId || null,
       callUuid: null,
     });
-    if (!isSimulationOnly) {
+    if (!isSimulationOnly && !isSharedPoolMode) {
       setShouldInit(true);
     }
   };
@@ -148,6 +170,163 @@ export function useOmiCallActions({
       stopRingback();
       setCurrentCall((prev) => (prev ? { ...prev, callUuid: null } : prev));
       setCallState('connected');
+      return;
+    }
+
+    if (isSharedPoolMode && acquireLeaseForCall && registerLeasedSip && releaseLeaseAndUnregister) {
+      if (poolDialInFlightRef.current) return;
+      poolDialInFlightRef.current = true;
+      setIsConnectingPool?.(true);
+
+      let preparedMicrophonePatch: ReturnType<typeof installPreparedMicrophonePatch> | null = null;
+      let preparedMicrophoneStream: MediaStream | null | undefined = null;
+
+      try {
+        if (!window.OMICallSDK) {
+          message.error('Thư viện OmiCall WebSDK chưa sẵn sàng. Vui lòng tải lại trang.');
+          return;
+        }
+        if (!isSdkReadyRef.current || !(window as SafeAny).__omicall_initialized) {
+          initOmiCallSdk();
+        }
+
+        try {
+          preparedMicrophoneStream = await prepareMicrophoneForOmiCall();
+          if (!preparedMicrophoneStream) {
+            message.error('Không chuẩn bị được microphone để thực hiện cuộc gọi.', 12);
+            return;
+          }
+          preparedMicrophonePatch = installPreparedMicrophonePatch(preparedMicrophoneStream);
+          await refreshOmiCallMediaDevices();
+          await refreshAudioDevices();
+          await unlockAudioPlayback();
+        } catch (err) {
+          console.warn('[OmiCallContext] Microphone preflight failed (Pool):', err);
+          message.error((err as SafeAny)?.message || 'Vui lòng cấp quyền Microphone để thực hiện cuộc gọi.', 12);
+          preparedMicrophonePatch?.releaseIfUnused();
+          return;
+        }
+
+        const leaseRes = await acquireLeaseForCall(cleanPhone, async () => {
+          await executeCall();
+        });
+        if (!leaseRes.ok) {
+          preparedMicrophonePatch?.releaseIfUnused();
+          if (leaseRes.reason !== 'exhausted') {
+            message.error(leaseRes.message, 8);
+          }
+          return;
+        }
+
+        const registeredOk = await registerLeasedSip(leaseRes.lease);
+        if (!registeredOk) {
+          preparedMicrophonePatch?.releaseIfUnused();
+          await releaseLeaseAndUnregister('register_failed');
+          message.error('Không thể kết nối máy lẻ SIP trong Pool. Vui lòng thử lại.');
+          return;
+        }
+
+        const configuredMode = leaseRes.lease.outboundHotlineMode || outboundHotlineModeRef?.current || 'ROTATE';
+        const effectiveMode = isAdmin ? selectedHotlineRef?.current || configuredMode || 'ROTATE' : configuredMode;
+        let explicitHotline: string | null = null;
+        if (effectiveMode === 'ROTATE' || effectiveMode === '0967525290' || effectiveMode === '0968900390') {
+          const picked = pickNextTeamCallHotline(effectiveMode, lastRotatedHotlineRef?.current);
+          explicitHotline = picked.number;
+          if (effectiveMode === 'ROTATE') {
+            if (lastRotatedHotlineRef) lastRotatedHotlineRef.current = picked.number;
+            saveLastRotatedHotline(picked.number);
+          }
+        } else if (effectiveMode && effectiveMode !== 'AUTO') {
+          explicitHotline = effectiveMode;
+        }
+
+        void apiClient.omicall
+          ?.recordCallIntent?.({
+            phone: cleanPhone,
+            extension: leaseRes.lease.sipUser,
+          })
+          ?.catch?.(() => {});
+
+        const callOptions: Record<string, unknown> = {
+          userData: JSON.stringify({
+            customerName: name || 'Khách hàng',
+          }),
+        };
+        if (explicitHotline) {
+          callOptions.sipNumber = { number: explicitHotline };
+        }
+
+        const omicallCall = await window.OMICallSDK.makeCall(cleanPhone, callOptions);
+        if (omicallCall?.uuid) {
+          void apiClient.omicall
+            ?.recordCallIntent?.({
+              phone: cleanPhone,
+              extension: leaseRes.lease.sipUser,
+              callUuid: omicallCall.uuid,
+            })
+            ?.catch?.(() => {});
+          void bindCallUuidToLease?.(omicallCall.uuid, cleanPhone);
+        }
+
+        if (!omicallCall) {
+          preparedMicrophonePatch?.release();
+          await releaseLeaseAndUnregister('make_call_failed');
+          const failInfo: OmiCallErrorInfo = {
+            code: 'MAKE_CALL_FAILED',
+            phone: cleanPhone,
+            message:
+              'Tổng đài OmiCall không khởi tạo được cuộc gọi đi. Vui lòng kiểm tra trạng thái kết nối SIP, cước hoặc đầu số nhà mạng.',
+            at: Date.now(),
+          };
+          setLastCallError?.(failInfo);
+          notification.error({
+            message: 'Không thực hiện được cuộc gọi OmiCall',
+            description: failInfo.message,
+            duration: 6,
+          });
+          setCallState('idle');
+          setCurrentCall(null);
+          return;
+        }
+
+        omicallCall.__mosMicrophoneStream = preparedMicrophoneStream;
+        omicallCall.__mosPreparedMicrophonePatch = preparedMicrophonePatch;
+        scheduleOmiCallMediaBridgeSync(omicallCall);
+        void reinforceOmiCallMicrophoneSender(omicallCall, 'outbound-created');
+        void recordOmiCallAudioDiagnostics(omicallCall, 'outbound-created');
+        setCallState('ringing');
+        setIsMuted(false);
+        setIsHeld(false);
+        setCurrentCall({
+          phone: cleanPhone,
+          name: name || 'Khách hàng',
+          direction: 'outbound',
+          callUuid: omicallCall.uuid || null,
+          sdkUid: getOmiCallSdkUid(omicallCall),
+          legacyUserId: customerId,
+          avatar: avatar || null,
+          planId: planId || null,
+          routedHotline: omicallCall?.sipNumber?.number || explicitHotline || null,
+        });
+        playRingback();
+      } catch (err) {
+        preparedMicrophonePatch?.release();
+        await releaseLeaseAndUnregister('dial_exception');
+        const errMsg = (err as SafeAny)?.message || 'Không thể khởi tạo cuộc gọi đi';
+        console.error('[OmiCallContext] Pool makeCall failed:', err);
+        setLastCallError?.({
+          code: 'MAKE_CALL_EXCEPTION',
+          phone: cleanPhone,
+          message: errMsg,
+          at: Date.now(),
+        });
+        message.error('Lỗi khi thực hiện cuộc gọi: ' + errMsg);
+        setCallState('idle');
+        setCurrentCall(null);
+      } finally {
+        poolDialInFlightRef.current = false;
+        setIsConnectingPool?.(false);
+      }
       return;
     }
 
@@ -308,6 +487,10 @@ export function useOmiCallActions({
       message.destroy('omicall_queue_msg');
       pendingOutboundCallRef.current = null;
     }
+    if (isSharedPoolMode) {
+      cancelPoolWait?.();
+      void releaseLeaseAndUnregister?.('cancel_confirm');
+    }
     setCallState('idle');
     setCurrentCall(null);
   };
@@ -352,6 +535,9 @@ export function useOmiCallActions({
     if (typeof cleanupOmiCallMediaBridge === 'function') {
       cleanupOmiCallMediaBridge(callForCleanup);
     }
+    if (isSharedPoolMode) {
+      void releaseLeaseAndUnregister?.('reject');
+    }
   };
 
   const hangUp = () => {
@@ -393,6 +579,11 @@ export function useOmiCallActions({
         cleanupOmiCallMediaBridge(callForCleanup);
       }
     }, 3000);
+    if (isSharedPoolMode) {
+      setTimeout(() => {
+        void releaseLeaseAndUnregister?.('hangup');
+      }, 300);
+    }
   };
 
   const toggleMute = () => {

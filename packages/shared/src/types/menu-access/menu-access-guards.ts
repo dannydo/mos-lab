@@ -260,6 +260,11 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
+  // 2.55. Admin-Only OmiCall SIP Pool Management
+  if (clean.startsWith('/omicall/pool/admin')) {
+    return ['__ADMIN_ONLY_DEFAULT__'];
+  }
+
   // 2.6. Staff Personal Cash Float endpoints (system config & scheduler remain strictly Admin-only)
   if (clean.startsWith('/cash-float/admin/settings') || clean.startsWith('/cash-float/admin/scheduler')) {
     return ['__ADMIN_ONLY_DEFAULT__'];

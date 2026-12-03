@@ -1,5 +1,11 @@
 import dayjs, { type Dayjs } from 'dayjs';
-import type { OmiCallConfigPayload, OmiCallOutboundHotlineMode, Staff } from '@mos-lab/shared';
+import type {
+  OmiCallAccessMode,
+  OmiCallConfigPayload,
+  OmiCallOutboundHotlineMode,
+  OmiCallSipPoolGroup,
+  Staff,
+} from '@mos-lab/shared';
 import type { StatusType } from '~/components/ui';
 
 export type OmicallTabKey = 'logs' | 'configs';
@@ -75,7 +81,9 @@ export interface OmicallLogRow {
 export type OmicallConfigRow = OmiCallConfigPayload;
 
 export interface OmicallExtensionFormValues {
-  extension: string;
+  accessMode?: OmiCallAccessMode;
+  poolGroup?: OmiCallSipPoolGroup;
+  extension?: string;
   sipPassword?: string;
   phoneNumber?: string;
   isEnabled?: boolean;

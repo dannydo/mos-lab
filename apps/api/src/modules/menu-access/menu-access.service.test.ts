@@ -296,6 +296,19 @@ test('simulates Production policies: locks CV strictly while preserving BK_TELES
     true
   );
   assert.equal(
+    (await MenuAccessService.checkApiAccess(mockFastify, bkActor, '/api/omicall/pool/acquire', 'POST')).allowed,
+    true
+  );
+  assert.equal(
+    (await MenuAccessService.checkApiAccess(mockFastify, bkActor, '/api/omicall/pool/admin', 'GET')).allowed,
+    false
+  );
+  assert.equal(
+    (await MenuAccessService.checkApiAccess(mockFastify, { id: 1, role: 'admin' }, '/api/omicall/pool/admin', 'GET'))
+      .allowed,
+    true
+  );
+  assert.equal(
     (await MenuAccessService.checkApiAccess(mockFastify, bkActor, '/api/telesale-target/overview', 'GET')).allowed,
     true
   );

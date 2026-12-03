@@ -1,4 +1,5 @@
 import React, { useMemo } from 'react';
+import type { OmiCallSipPoolGroup, OmiCallSipPoolStatusPayload } from '@mos-lab/shared';
 import { Button, Avatar, Segmented, Select, Tag } from 'antd';
 import {
   UserOutlined,
@@ -22,6 +23,12 @@ interface CallConfirmingProps {
   isRegistered: boolean;
   isSimulated: boolean;
   isSimulationOnly?: boolean;
+  isSharedPoolMode?: boolean;
+  omicallPoolGroup?: OmiCallSipPoolGroup | null;
+  poolBusyInfo?: OmiCallSipPoolStatusPayload | null;
+  isWaitingForPoolSlot?: boolean;
+  isConnectingPool?: boolean;
+  cancelPoolWait?: () => void;
   setIsSimulated?: (simulated: boolean) => void;
   availableHotlines?: OmiCallHotline[];
   selectedHotline?: string;
@@ -43,6 +50,12 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
   isRegistered,
   isSimulated,
   isSimulationOnly = false,
+  isSharedPoolMode = false,
+  omicallPoolGroup = null,
+  poolBusyInfo = null,
+  isWaitingForPoolSlot = false,
+  isConnectingPool = false,
+  cancelPoolWait,
   setIsSimulated,
   availableHotlines = [],
   selectedHotline = 'ROTATE',
@@ -104,7 +117,15 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
             className="transition-all duration-300 hover:scale-[1.05]"
           />
           <span
-            className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 ${isDark ? 'border-zinc-900' : 'border-white'} ${isRegistered || isSimulated ? 'bg-emerald-500' : hasRegisterFailure ? 'bg-red-500' : 'bg-amber-500 animate-pulse'}`}
+            className={`absolute bottom-0 right-0 h-3.5 w-3.5 rounded-full border-2 ${isDark ? 'border-zinc-900' : 'border-white'} ${
+              isWaitingForPoolSlot
+                ? 'bg-amber-500 animate-pulse'
+                : isRegistered || isSimulated || (isSharedPoolMode && !isConnectingPool)
+                  ? 'bg-emerald-500'
+                  : hasRegisterFailure
+                    ? 'bg-red-500'
+                    : 'bg-amber-500 animate-pulse'
+            }`}
           />
         </div>
       </div>
@@ -189,79 +210,168 @@ export const CallConfirming: React.FC<CallConfirmingProps> = ({
         </div>
       )}
 
-      {/* Connection Status */}
-      <div
-        className="text-xs flex items-center justify-center gap-2 py-1 px-3 rounded-full mx-auto w-fit max-w-full"
-        style={{ background: subBg }}
-      >
-        {isRegistered || isSimulated ? (
-          <>
-            <CheckCircleOutlined className={isSimulationOnly ? 'text-sky-500' : 'text-emerald-500'} />
-            <span
-              className={`font-semibold ${isSimulationOnly ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-500'}`}
-            >
-              {isSimulationOnly
-                ? 'Gọi ĐT ngoài (Mô phỏng) — Không qua tổng đài'
-                : isSimulated
-                  ? 'Chế độ Mô phỏng (Sẵn sàng)'
-                  : 'Tổng đài SIP đã kết nối'}
+      {/* Connection Status / Pool Strict Wait Banner */}
+      {isSharedPoolMode && !isSimulated && isWaitingForPoolSlot && poolBusyInfo ? (
+        <div className="rounded-xl border border-amber-500/40 bg-amber-500/10 px-3 py-2.5 text-left space-y-1.5">
+          <div className="flex items-center gap-1.5 text-xs font-bold text-amber-600 dark:text-amber-400">
+            <LoadingOutlined />
+            <span className="tabular-nums">
+              Đang bận {poolBusyInfo.busySlots}/{poolBusyInfo.totalSlots} đường dây ({poolBusyInfo.poolGroup})
             </span>
-          </>
-        ) : hasRegisterFailure ? (
-          <>
-            <WarningOutlined className="text-red-500 shrink-0" />
-            <span className="font-semibold text-red-500 truncate">
-              {lastRegisterEvent?.message || 'Kết nối SIP thất bại'}
-            </span>
-          </>
-        ) : (
-          <>
-            <LoadingOutlined className="text-amber-500" />
-            <span className="font-semibold text-amber-500">Đang kết nối tổng đài...</span>
-          </>
-        )}
-      </div>
+          </div>
+          {poolBusyInfo.activeCallers.length > 0 && (
+            <div className="flex flex-wrap gap-1">
+              {poolBusyInfo.activeCallers.map((caller) => (
+                <Tag
+                  key={`${caller.extension}-${caller.staffName}`}
+                  color="gold"
+                  className="!m-0 !text-[10px] !leading-4 !px-1.5"
+                >
+                  {caller.staffName} · Ext {caller.extension}
+                </Tag>
+              ))}
+            </div>
+          )}
+          <div className="text-[11px] text-amber-700 dark:text-amber-300">
+            Bắt buộc chờ đường dây OmiCall trống — hệ thống tự kiểm tra lại mỗi 3 giây...
+          </div>
+        </div>
+      ) : (
+        <div
+          className="text-xs flex items-center justify-center gap-2 py-1 px-3 rounded-full mx-auto w-fit max-w-full"
+          style={{ background: subBg }}
+        >
+          {isSharedPoolMode && !isSimulated ? (
+            isConnectingPool ? (
+              <>
+                <LoadingOutlined className="text-amber-500" />
+                <span className="font-semibold text-amber-500">Đang mượn &amp; kết nối máy lẻ Pool...</span>
+              </>
+            ) : (
+              <>
+                <CheckCircleOutlined className="text-emerald-500" />
+                <span className="font-semibold text-emerald-500">
+                  Pool SIP ({omicallPoolGroup || 'Chung'}) sẵn sàng gọi
+                </span>
+              </>
+            )
+          ) : isRegistered || isSimulated ? (
+            <>
+              <CheckCircleOutlined className={isSimulationOnly ? 'text-sky-500' : 'text-emerald-500'} />
+              <span
+                className={`font-semibold ${isSimulationOnly ? 'text-sky-600 dark:text-sky-400' : 'text-emerald-500'}`}
+              >
+                {isSimulationOnly
+                  ? 'Gọi ĐT ngoài (Mô phỏng) — Không qua tổng đài'
+                  : isSimulated
+                    ? 'Chế độ Mô phỏng (Sẵn sàng)'
+                    : 'Tổng đài SIP đã kết nối'}
+              </span>
+            </>
+          ) : hasRegisterFailure ? (
+            <>
+              <WarningOutlined className="text-red-500 shrink-0" />
+              <span className="font-semibold text-red-500 truncate">
+                {lastRegisterEvent?.message || 'Kết nối SIP thất bại'}
+              </span>
+            </>
+          ) : (
+            <>
+              <LoadingOutlined className="text-amber-500" />
+              <span className="font-semibold text-amber-500">Đang kết nối tổng đài...</span>
+            </>
+          )}
+        </div>
+      )}
 
       <div className="flex justify-center gap-2.5 pt-1">
-        {hasRegisterFailure && reconnectSip ? (
-          <Button
-            type="primary"
-            shape="round"
-            icon={<ReloadOutlined />}
-            onClick={reconnectSip}
-            className="px-6 font-bold"
-          >
-            Thử kết nối lại
-          </Button>
+        {isSharedPoolMode && !isSimulated && isWaitingForPoolSlot ? (
+          <>
+            <Button
+              type="primary"
+              shape="round"
+              icon={<ReloadOutlined />}
+              loading={isConnectingPool}
+              onClick={executeCall}
+              className="px-6 font-bold"
+            >
+              Thử lại ngay
+            </Button>
+            <Button
+              shape="round"
+              onClick={() => {
+                cancelPoolWait?.();
+                cancelConfirm();
+              }}
+              className="px-6 font-bold"
+              style={{
+                background: isDark ? '#27272a' : '#f4f4f5',
+                borderColor: borderColor,
+                color: textColor,
+              }}
+            >
+              Hủy chờ
+            </Button>
+          </>
+        ) : !isSharedPoolMode && hasRegisterFailure && reconnectSip ? (
+          <>
+            <Button
+              type="primary"
+              shape="round"
+              icon={<ReloadOutlined />}
+              onClick={reconnectSip}
+              className="px-6 font-bold"
+            >
+              Thử kết nối lại
+            </Button>
+            <Button
+              shape="round"
+              onClick={cancelConfirm}
+              className="px-6 font-bold hover:scale-[1.02] active:scale-95 transition-all duration-300"
+              style={{
+                background: isDark ? '#27272a' : '#f4f4f5',
+                borderColor: borderColor,
+                color: textColor,
+              }}
+            >
+              Hủy
+            </Button>
+          </>
         ) : (
-          <Button
-            type="primary"
-            shape="round"
-            onClick={executeCall}
-            disabled={!isRegistered && !isSimulated}
-            loading={!isRegistered && !isSimulated && !hasRegisterFailure}
-            style={{
-              background: isRegistered || isSimulated ? '#10b981' : undefined,
-              borderColor: isRegistered || isSimulated ? '#10b981' : undefined,
-              color: 'white',
-            }}
-            className="px-8 font-bold shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95 transition-all duration-300"
-          >
-            {isSimulationOnly ? 'Bắt đầu gọi (ĐT ngoài)' : 'Gọi ngay'}
-          </Button>
+          <>
+            <Button
+              type="primary"
+              shape="round"
+              onClick={executeCall}
+              disabled={!isSharedPoolMode && !isRegistered && !isSimulated}
+              loading={
+                isSharedPoolMode && !isSimulated
+                  ? isConnectingPool
+                  : !isRegistered && !isSimulated && !hasRegisterFailure
+              }
+              style={{
+                background: isSharedPoolMode || isRegistered || isSimulated ? '#10b981' : undefined,
+                borderColor: isSharedPoolMode || isRegistered || isSimulated ? '#10b981' : undefined,
+                color: 'white',
+              }}
+              className="px-8 font-bold shadow-lg shadow-emerald-500/10 hover:scale-[1.02] active:scale-95 transition-all duration-300"
+            >
+              {isSimulationOnly ? 'Bắt đầu gọi (ĐT ngoài)' : 'Gọi ngay'}
+            </Button>
+            <Button
+              shape="round"
+              onClick={cancelConfirm}
+              className="px-6 font-bold hover:scale-[1.02] active:scale-95 transition-all duration-300"
+              style={{
+                background: isDark ? '#27272a' : '#f4f4f5',
+                borderColor: borderColor,
+                color: textColor,
+              }}
+            >
+              Hủy
+            </Button>
+          </>
         )}
-        <Button
-          shape="round"
-          onClick={cancelConfirm}
-          className="px-6 font-bold hover:scale-[1.02] active:scale-95 transition-all duration-300"
-          style={{
-            background: isDark ? '#27272a' : '#f4f4f5',
-            borderColor: borderColor,
-            color: textColor,
-          }}
-        >
-          Hủy
-        </Button>
       </div>
     </div>
   );

@@ -1,4 +1,11 @@
-import { isAdminOrSuperAdminRole, isCanonicalSuperAdminIdentity, isCskhRole, isTelesalesRole } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  isCanonicalSuperAdminIdentity,
+  isCskhRole,
+  isTelesalesRole,
+  type OmiCallAccessMode,
+  type OmiCallSipPoolGroup,
+} from '@mos-lab/shared';
 import { OmiCallContextType } from './types';
 
 export function resolveOmiCallUserAccess(currentUser: SafeAny) {
@@ -21,9 +28,27 @@ export function resolveOmiCallUserAccess(currentUser: SafeAny) {
     (currentUser.omicallEnabled === true ||
       (currentUser.omicallEnabled === undefined && currentUser.canAccessOmiCall === true))
   );
+  const omicallAccessMode: OmiCallAccessMode =
+    currentUser?.omicallAccessMode === 'SHARED_POOL' ? 'SHARED_POOL' : 'DEDICATED';
+  const omicallPoolGroup: OmiCallSipPoolGroup | null =
+    currentUser?.omicallPoolGroup === 'TELESALES_POOL' ||
+    currentUser?.omicallPoolGroup === 'CSKH' ||
+    currentUser?.omicallPoolGroup === 'ADMIN'
+      ? currentUser.omicallPoolGroup
+      : null;
+  const isSharedPoolMode = (omicallEnabled || isAdmin) && omicallAccessMode === 'SHARED_POOL';
   const isSimulationOnly = !isAdmin && isGrowthMember && !omicallEnabled;
   const canAccessOmiCall = isAdmin || omicallEnabled || isSimulationOnly;
-  return { isAdmin, isGrowthMember, omicallEnabled, isSimulationOnly, canAccessOmiCall };
+  return {
+    isAdmin,
+    isGrowthMember,
+    omicallEnabled,
+    isSimulationOnly,
+    canAccessOmiCall,
+    omicallAccessMode,
+    omicallPoolGroup,
+    isSharedPoolMode,
+  };
 }
 
 export const FLOATING_LAUNCHER_VISIBILITY_KEY = 'mos_omicall_floating_launcher_visible';
@@ -164,6 +189,13 @@ export const defaultOmiCallFallback: OmiCallContextType = {
   isAdmin: false,
   omicallEnabled: false,
   isSimulationOnly: false,
+  omicallAccessMode: 'DEDICATED',
+  omicallPoolGroup: null,
+  isSharedPoolMode: false,
+  activeLeaseExtension: null,
+  poolBusyInfo: null,
+  isWaitingForPoolSlot: false,
+  cancelPoolWait: () => {},
   adminOmiCallEnabled: false,
   setAdminOmiCallEnabled: () => {},
   resolvedLog: null,
