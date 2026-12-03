@@ -275,3 +275,119 @@ test('Dashboard $CB Live Telemetry attaches previous-month comparison and per-ca
   assert.equal(result.revenue.projectedTotalSalesNet, 312_000_000);
   assert.equal(result.revenue.elapsedRatioPercent, 100);
 });
+
+test('Dashboard $CB Live Telemetry recognizes real debt collections on 2026-12-01 at De Tham and filters phantom rows (MOS-BUG-280)', async () => {
+  const seenDebtSql: string[] = [];
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async () => null,
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string, ...params: unknown[]) => {
+          if (sql.includes('cb_debt_collection_row')) {
+            seenDebtSql.push(sql);
+            const startArg = String(params[0] ?? '');
+            if (startArg.startsWith('2026-12-01')) {
+              return [
+                {
+                  cb_debt_collection_row: 5610,
+                  order_id: 340364,
+                  debt_day_val: '2026-12-01',
+                  paid_amount: 1_527_500,
+                  is_completed: 0,
+                  orig_debt_amount: 15_532_400,
+                  max_op_debt_amount: 0,
+                  max_op_discount_amount: 0,
+                },
+                {
+                  cb_debt_collection_row: 5592,
+                  order_id: 338929,
+                  debt_day_val: '2026-12-01',
+                  paid_amount: 31_000,
+                  is_completed: 0,
+                  orig_debt_amount: 1_900_000,
+                  max_op_debt_amount: 1_900_000,
+                  max_op_discount_amount: 390_000,
+                },
+              ];
+            }
+            return [];
+          }
+          if (sql.includes('udp_id') && sql.includes('orig_order_id')) {
+            return [
+              {
+                id: 340364,
+                udp_id: 5610,
+                booking_date_start: '2026-12-01 10:41',
+                store_name: 'Đề Thám',
+                customer_name: 'Chị Test',
+                paid_amount: 1_527_500,
+                is_completed: 0,
+                orig_debt_amount: 15_532_400,
+                orig_order_id: 336895,
+                max_op_debt_amount: 0,
+                max_op_discount_amount: 0,
+              },
+              {
+                id: 338929,
+                udp_id: 5592,
+                booking_date_start: '2026-12-01 15:03',
+                store_name: 'Đề Thám',
+                customer_name: 'Phantom Row',
+                paid_amount: 31_000,
+                is_completed: 0,
+                orig_debt_amount: 1_900_000,
+                orig_order_id: 337602,
+                max_op_debt_amount: 1_900_000,
+                max_op_discount_amount: 390_000,
+              },
+            ];
+          }
+          if (sql.includes('combo_sales_net')) {
+            return [{ combo_sales_net: 0, combo_order_count: 0, combo_item_count: 0 }];
+          }
+          if (sql.includes('product_sales_net')) {
+            return [{ product_sales_net: 0, product_order_count: 0, product_item_count: 0 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const result = await CbLiveTelemetryService.getTelemetry(mockFastify, {
+    month: '2026-12',
+    storeScope: 'DE_THAM',
+  });
+
+  // Verify De Tham store filter and Completed/partial-payment predicate in SQL
+  assert.ok(seenDebtSql.length >= 1);
+  assert.ok(seenDebtSql[0].includes('COALESCE(o.client_store_id, ud.client_store_id) = 6'));
+  assert.ok(seenDebtSql[0].includes("o.order_state = 'Completed'"));
+
+  const expectedNet = Math.round(1_527_500 / 1.08); // 1,414,352
+  assert.equal(result.revenue.comboSalesNet, 0);
+  assert.equal(result.revenue.productSalesNet, 0);
+  assert.equal(result.revenue.debtCollectedNet, expectedNet);
+  assert.equal(result.revenue.debtCollectedOrderCount, 1);
+  assert.equal(result.revenue.totalSalesNet, expectedNet);
+
+  const dec01 = result.daily[0];
+  assert.equal(dec01.date, '2026-12-01');
+  assert.equal(dec01.debtCollectedNet, expectedNet);
+  assert.equal(dec01.totalSalesNet, expectedNet);
+
+  const drilldown = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'DEBT_COLLECTION',
+    month: '2026-12',
+    storeScope: 'DE_THAM',
+  });
+  assert.equal(drilldown.length, 1);
+  assert.equal(drilldown[0].id, 340364);
+  assert.equal(drilldown[0].amountNet, expectedNet);
+  assert.ok(drilldown[0].details?.includes('#336895'));
+  assert.ok(drilldown[0].details?.includes('Thu một phần'));
+});

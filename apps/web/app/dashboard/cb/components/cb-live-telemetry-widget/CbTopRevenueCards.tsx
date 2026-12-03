@@ -29,6 +29,8 @@ export function CbTopRevenueCards({
   const projectedCombo = revenue.projectedComboSalesNet ?? revenue.comboSalesNet;
   const projectedProduct = revenue.projectedProductSalesNet ?? revenue.productSalesNet;
   const projectedTotal = revenue.projectedTotalSalesNet ?? revenue.totalSalesNet;
+  const debtCollectedNet = revenue.debtCollectedNet || 0;
+  const hasDebtCollected = debtCollectedNet > 0;
   const hasComparison = Boolean(revenue.comparison);
 
   return (
@@ -136,12 +138,23 @@ export function CbTopRevenueCards({
       </div>
 
       {/* TỔNG DOANH SỐ */}
-      <div className="bg-slate-900/90 dark:bg-black/75 border border-amber-500/40 rounded-2xl p-4 shadow-lg relative overflow-hidden flex flex-col justify-between">
+      <div
+        onClick={
+          hasDebtCollected
+            ? () => onOpenDrilldown('DEBT_COLLECTION', 'Danh sách Thu Nợ Hóa Đơn Cũ (Chưa VAT)')
+            : undefined
+        }
+        className={`bg-slate-900/90 dark:bg-black/75 border border-amber-500/40 rounded-2xl p-4 shadow-lg relative overflow-hidden flex flex-col justify-between ${
+          hasDebtCollected ? 'cursor-pointer hover:border-amber-400/70 transition-all group' : ''
+        }`}
+      >
         <div>
           <div className="absolute top-0 right-0 w-24 h-24 bg-amber-500/5 rounded-full blur-2xl pointer-events-none" />
           <div className="flex items-center justify-between text-xs text-slate-400 mb-2 font-medium">
             <span className="tracking-wide text-amber-300">TỔNG DOANH SỐ</span>
-            <span className="text-[11px] text-amber-400/80 font-mono">Gói + SP</span>
+            <span className="text-[11px] text-amber-400/80 font-mono">
+              {hasDebtCollected ? 'Gói + SP + Thu nợ' : 'Gói + SP'}
+            </span>
           </div>
           <div className="flex items-baseline gap-2 mb-1">
             <span className="text-3xl font-black text-amber-300 tracking-tight font-mono tabular-nums">
@@ -159,6 +172,16 @@ export function CbTopRevenueCards({
             )}
             <span className="text-slate-500 ml-2">({formatVnd(revenue.totalSalesNet)})</span>
           </div>
+          {hasDebtCollected && (
+            <div className="mt-1.5 text-[11px] text-emerald-400 font-medium tabular-nums flex items-center justify-between gap-2">
+              <span>
+                + Thu nợ cũ: {formatVnd(debtCollectedNet)} ({revenue.debtCollectedOrderCount || 0} phiếu)
+              </span>
+              <span className="inline-flex items-center gap-1 group-hover:text-emerald-300 shrink-0">
+                Chi tiết <Eye className="w-3 h-3" />
+              </span>
+            </div>
+          )}
         </div>
         {showPeriodMetrics && (
           <div>

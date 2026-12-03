@@ -20,6 +20,7 @@ import {
   type CbStoreScope,
 } from './cb-live-telemetry/cb-target-config.js';
 import { buildCbDailyAndForecast } from './cb-live-telemetry/cb-telemetry-daily-forecast.js';
+import { loadCbDebtCollections } from './cb-live-telemetry/cb-debt-collection.js';
 import { getCbDrilldown } from './cb-live-telemetry/cb-drilldown.js';
 
 export class CbLiveTelemetryService {
@@ -87,13 +88,14 @@ export class CbLiveTelemetryService {
     }
 
     // Branch Store Scope Filter (Guideline: Default is De Tham [6] + Estella [16])
-    const { storeScope, storeFilterSql } = resolveCbStoreScope(params.storeScope, params.storeId);
+    const { storeScope, storeFilterSql, debtStoreFilterSql } = resolveCbStoreScope(params.storeScope, params.storeId);
 
     // Load Target Config
     const targets = await this.getTargetConfig(fastify, selectedMonth, storeScope);
 
-    // 1. DOANH SỐ GÓI VÀ SẢN PHẨM CHƯA VAT (TOÀN KỲ)
-    const comboSalesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    // 1. DOANH SỐ GÓI, SẢN PHẨM & THU NỢ HÓA ĐƠN CŨ CHƯA VAT (TOÀN KỲ)
+    const [comboSalesRaw, productSalesRaw, debtSummary] = await Promise.all([
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_sales_net,
         COUNT(DISTINCT osc.id) AS combo_item_count,
@@ -104,9 +106,8 @@ export class CbLiveTelemetryService {
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-    `);
-
-    const productSalesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    `),
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS product_sales_net,
         COUNT(DISTINCT op.id) AS product_item_count,
@@ -117,7 +118,13 @@ export class CbLiveTelemetryService {
         AND o.booking_date_start >= '${startStr}'
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
-    `);
+    `),
+      loadCbDebtCollections(fastify, {
+        startStr,
+        endStr,
+        debtStoreFilterSql,
+      }),
+    ]);
 
     const comboSalesNet = Math.round(Number(comboSalesRaw?.[0]?.combo_sales_net || 0));
     const comboOrderCount = Number(comboSalesRaw?.[0]?.combo_order_count || 0);
@@ -125,9 +132,10 @@ export class CbLiveTelemetryService {
     const productSalesNet = Math.round(Number(productSalesRaw?.[0]?.product_sales_net || 0));
     const productOrderCount = Number(productSalesRaw?.[0]?.product_order_count || 0);
     const productItemCount = Number(productSalesRaw?.[0]?.product_item_count || 0);
+    const { debtCollectedNet, debtCollectedOrderCount, dailyDebtMap } = debtSummary;
 
     const comboAov = comboOrderCount > 0 ? Math.round(comboSalesNet / comboOrderCount) : 0;
-    const totalSalesNet = comboSalesNet + productSalesNet;
+    const totalSalesNet = comboSalesNet + productSalesNet + debtCollectedNet;
 
     // 2. PHÂN RÃ NGUỒN DOANH SỐ LOẠI TRỪ NHAU 100% (MUTUALLY EXCLUSIVE ATTRIBUTION - Guideline Mục 4.3 & 12)
     // Nhóm 1: Vòng Xanh (combo_sale_required <> 0)
@@ -309,6 +317,7 @@ export class CbLiveTelemetryService {
       periodState,
       targets,
       totalSalesNet,
+      dailyDebtMap,
     });
 
     // % Đạt các thẻ chính + Run-rate Dự kiến + So sánh cùng kỳ tháng trước
@@ -344,6 +353,7 @@ export class CbLiveTelemetryService {
     const elapsedRatioPercent = Math.round(elapsedRatio * 1000) / 10;
     const projectedComboSalesNet = Math.round(comboSalesNet / elapsedRatio);
     const projectedProductSalesNet = Math.round(productSalesNet / elapsedRatio);
+    const projectedDebtCollectedNet = Math.round(debtCollectedNet / elapsedRatio);
     const projectedTotalSalesNet = Math.round(totalSalesNet / elapsedRatio);
 
     let comparison: CbRevenueComparison | undefined;
@@ -352,7 +362,7 @@ export class CbLiveTelemetryService {
     if (comparisonWindow) {
       const prevStart = `${comparisonWindow.dateFrom} 00:00:00`;
       const prevEnd = comparisonWindow.endAt;
-      const [prevComboRaw, prevProductRaw] = await Promise.all([
+      const [prevComboRaw, prevProductRaw, prevDebtSummary] = await Promise.all([
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT
             COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS prev_combo_sales_net
@@ -373,16 +383,23 @@ export class CbLiveTelemetryService {
             AND o.booking_date_start <= '${prevEnd}'
             ${storeFilterSql}
         `),
+        loadCbDebtCollections(fastify, {
+          startStr: prevStart,
+          endStr: prevEnd,
+          debtStoreFilterSql,
+        }),
       ]);
       const prevComboNet = Math.round(Number(prevComboRaw?.[0]?.prev_combo_sales_net || 0));
       const prevProductNet = Math.round(Number(prevProductRaw?.[0]?.prev_product_sales_net || 0));
+      const prevDebtNet = prevDebtSummary.debtCollectedNet;
       comparison = {
         mode: 'month',
         dateFrom: comparisonWindow.dateFrom,
         dateTo: comparisonWindow.dateTo,
         comboSalesNet: prevComboNet,
         productSalesNet: prevProductNet,
-        totalSalesNet: prevComboNet + prevProductNet,
+        debtCollectedNet: prevDebtNet,
+        totalSalesNet: prevComboNet + prevProductNet + prevDebtNet,
       };
     }
 
@@ -391,6 +408,8 @@ export class CbLiveTelemetryService {
       revenue: {
         comboSalesNet,
         productSalesNet,
+        debtCollectedNet,
+        debtCollectedOrderCount,
         totalSalesNet,
         comboOrderCount,
         comboItemCount,
@@ -403,6 +422,7 @@ export class CbLiveTelemetryService {
         shortfallOrSurplus,
         projectedComboSalesNet,
         projectedProductSalesNet,
+        projectedDebtCollectedNet,
         projectedTotalSalesNet,
         elapsedRatioPercent,
         comparison,
@@ -450,7 +470,7 @@ export class CbLiveTelemetryService {
   public static async getDrilldown(
     fastify: FastifyInstance,
     params: {
-      category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE';
+      category: CbDrilldownItem['category'];
       month: string;
       storeScope?: string;
       limit?: number;

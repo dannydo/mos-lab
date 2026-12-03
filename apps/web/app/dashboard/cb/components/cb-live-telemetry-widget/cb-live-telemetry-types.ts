@@ -1,6 +1,6 @@
 export type CbStoreScope = 'DE_THAM_ESTELLA' | 'DE_THAM' | 'ESTELLA' | 'ALL';
 
-export type CbDrilldownCategory = 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE';
+export type CbDrilldownCategory = 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE' | 'DEBT_COLLECTION';
 
 export type CbDailyViewMode = 'RECENT_7' | 'ALL_MONTH';
 
@@ -26,6 +26,7 @@ export interface CbCumulativeChartData {
 export interface CbDailyTotals {
   combo: number;
   product: number;
+  debt: number;
   total: number;
   greenVisits: number;
   packageUsageVisits: number;

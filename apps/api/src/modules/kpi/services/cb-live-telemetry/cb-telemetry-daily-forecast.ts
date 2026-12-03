@@ -11,6 +11,7 @@ export interface CbDailyAndForecastParams {
   periodState: 'future' | 'in_progress' | 'closed';
   targets: CbTargetConfig;
   totalSalesNet: number;
+  dailyDebtMap?: Map<string, number>;
 }
 
 export interface CbDailyAndForecastResult {
@@ -45,6 +46,7 @@ export async function buildCbDailyAndForecast(
     periodState,
     targets,
     totalSalesNet,
+    dailyDebtMap,
   } = params;
 
   // 5. PHÂN TÍCH THEO NGÀY (DAILY BREAKDOWN & RUN-RATE CUMULATIVE)
@@ -172,7 +174,8 @@ export async function buildCbDailyAndForecast(
     const dateKey = `${selectedMonth}-${dayStr}`;
     const cNet = comboMap.get(dateKey) || 0;
     const pNet = prodMap.get(dateKey) || 0;
-    const tNet = cNet + pNet;
+    const dNet = dailyDebtMap?.get(dateKey) || 0;
+    const tNet = cNet + pNet + dNet;
     const gCount = greenDoneMap.get(dateKey) || 0;
     const gOrders = greenOrdersMap.get(dateKey) || 0;
     const uCount = usageDoneMap.get(dateKey) || 0;
@@ -188,6 +191,7 @@ export async function buildCbDailyAndForecast(
       displayDate: `${dayStr}/${String(m).padStart(2, '0')}`,
       comboSalesNet: cNet,
       productSalesNet: pNet,
+      debtCollectedNet: dNet,
       totalSalesNet: tNet,
       greenVisitsCount: gCount,
       greenComboOrdersCount: gOrders,

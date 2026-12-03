@@ -1,3 +1,8 @@
+import {
+  DEBT_COLLECTION_DATE_EXPR,
+  DEBT_COLLECTION_VALID_WHERE,
+} from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
+
 // Query Single Services (Exclude Combo Upgrades) with 50/50 Split for CC IN != CC OUT
 export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, subStaffFilter: string): string {
   return `
@@ -149,13 +154,18 @@ export function buildDebtPaymentTransactionQuery(params: {
           sub.debt_amount,
           sub.is_split,
           sub.cc_in_name,
-          sub.cc_out_name
+          sub.cc_out_name,
+          sub.paid_amount,
+          sub.is_completed,
+          sub.orig_debt_amount,
+          sub.max_op_debt_amount,
+          sub.max_op_discount_amount
         FROM (
           -- CC IN != CC OUT -> 50% to CC IN (Debt Collection)
           SELECT 
             udp.id as order_service_id,
             COALESCE(udp.order_id, ud.order_id) as order_id,
-            DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created), '%d/%m/%Y %H:%i') as order_time,
+            DATE_FORMAT(${DEBT_COLLECTION_DATE_EXPR}, '%d/%m/%Y %H:%i') as order_time,
             up_cust.full_name as customer_name,
             UPPER(COALESCE(cs_order.client_store_key, cs_debt.client_store_key, 'MOS')) as store_code,
             'Thu Nợ Khoản Nợ Cũ' as item_title,
@@ -167,11 +177,17 @@ export function buildDebtPaymentTransactionQuery(params: {
             1 as is_split,
             os.check_in_staff_id as staff_id,
             up_in.full_name as cc_in_name,
-            up_out.full_name as cc_out_name
+            up_out.full_name as cc_out_name,
+            udp.paid_amount,
+            udp.is_completed,
+            COALESCE(ud.debt_amount, 0) as orig_debt_amount,
+            MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id
           LEFT JOIN report_order ro ON ro.order_id = o.id
+          LEFT JOIN \`order_payment\` op ON op.order_id = udp.order_id
           LEFT JOIN \`order_service\` os ON os.id = (
             SELECT os_sub.id FROM \`order_service\` os_sub WHERE os_sub.order_id = udp.order_id AND os_sub.check_in_staff_id IS NOT NULL LIMIT 1
           )
@@ -180,13 +196,12 @@ export function buildDebtPaymentTransactionQuery(params: {
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
           LEFT JOIN \`client_store\` cs_order ON cs_order.id = o.client_store_id
           LEFT JOIN \`client_store\` cs_debt ON cs_debt.id = ud.client_store_id
-          WHERE udp.paid_amount > 0
-            AND udp.is_completed = 1
-            AND COALESCE(udp.is_cancelled, 0) = 0
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) >= '${startStr} 00:00:00'
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) <= '${endStr} 23:59:59'
+          WHERE ${DEBT_COLLECTION_VALID_WHERE}
+            AND ${DEBT_COLLECTION_DATE_EXPR} >= '${startStr} 00:00:00'
+            AND ${DEBT_COLLECTION_DATE_EXPR} <= '${endStr} 23:59:59'
             ${excludeTrainingDebtSql}
             AND os.check_in_staff_id IS NOT NULL AND os.check_out_staff_id IS NOT NULL AND os.check_in_staff_id != os.check_out_staff_id
+          GROUP BY udp.id
 
           UNION ALL
 
@@ -194,7 +209,7 @@ export function buildDebtPaymentTransactionQuery(params: {
           SELECT 
             udp.id as order_service_id,
             COALESCE(udp.order_id, ud.order_id) as order_id,
-            DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created), '%d/%m/%Y %H:%i') as order_time,
+            DATE_FORMAT(${DEBT_COLLECTION_DATE_EXPR}, '%d/%m/%Y %H:%i') as order_time,
             up_cust.full_name as customer_name,
             UPPER(COALESCE(cs_order.client_store_key, cs_debt.client_store_key, 'MOS')) as store_code,
             'Thu Nợ Khoản Nợ Cũ' as item_title,
@@ -206,11 +221,17 @@ export function buildDebtPaymentTransactionQuery(params: {
             1 as is_split,
             os.check_out_staff_id as staff_id,
             up_in.full_name as cc_in_name,
-            up_out.full_name as cc_out_name
+            up_out.full_name as cc_out_name,
+            udp.paid_amount,
+            udp.is_completed,
+            COALESCE(ud.debt_amount, 0) as orig_debt_amount,
+            MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id
           LEFT JOIN report_order ro ON ro.order_id = o.id
+          LEFT JOIN \`order_payment\` op ON op.order_id = udp.order_id
           LEFT JOIN \`order_service\` os ON os.id = (
             SELECT os_sub.id FROM \`order_service\` os_sub WHERE os_sub.order_id = udp.order_id AND os_sub.check_out_staff_id IS NOT NULL LIMIT 1
           )
@@ -219,13 +240,12 @@ export function buildDebtPaymentTransactionQuery(params: {
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
           LEFT JOIN \`client_store\` cs_order ON cs_order.id = o.client_store_id
           LEFT JOIN \`client_store\` cs_debt ON cs_debt.id = ud.client_store_id
-          WHERE udp.paid_amount > 0
-            AND udp.is_completed = 1
-            AND COALESCE(udp.is_cancelled, 0) = 0
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) >= '${startStr} 00:00:00'
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) <= '${endStr} 23:59:59'
+          WHERE ${DEBT_COLLECTION_VALID_WHERE}
+            AND ${DEBT_COLLECTION_DATE_EXPR} >= '${startStr} 00:00:00'
+            AND ${DEBT_COLLECTION_DATE_EXPR} <= '${endStr} 23:59:59'
             ${excludeTrainingDebtSql}
             AND os.check_in_staff_id IS NOT NULL AND os.check_out_staff_id IS NOT NULL AND os.check_in_staff_id != os.check_out_staff_id
+          GROUP BY udp.id
 
           UNION ALL
 
@@ -233,7 +253,7 @@ export function buildDebtPaymentTransactionQuery(params: {
           SELECT 
             udp.id as order_service_id,
             COALESCE(udp.order_id, ud.order_id) as order_id,
-            DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created), '%d/%m/%Y %H:%i') as order_time,
+            DATE_FORMAT(${DEBT_COLLECTION_DATE_EXPR}, '%d/%m/%Y %H:%i') as order_time,
             up_cust.full_name as customer_name,
             UPPER(COALESCE(cs_order.client_store_key, cs_debt.client_store_key, 'MOS')) as store_code,
             'Thu Nợ Khoản Nợ Cũ' as item_title,
@@ -245,11 +265,17 @@ export function buildDebtPaymentTransactionQuery(params: {
             0 as is_split,
             COALESCE(os.check_in_staff_id, os.check_out_staff_id, udp.created_staff_id, ud.user_debt_payment_staff_id, ud.created_staff_id) as staff_id,
             up_in.full_name as cc_in_name,
-            up_out.full_name as cc_out_name
+            up_out.full_name as cc_out_name,
+            udp.paid_amount,
+            udp.is_completed,
+            COALESCE(ud.debt_amount, 0) as orig_debt_amount,
+            MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id
           LEFT JOIN report_order ro ON ro.order_id = o.id
+          LEFT JOIN \`order_payment\` op ON op.order_id = udp.order_id
           LEFT JOIN \`order_service\` os ON os.id = (
             SELECT os_sub.id FROM \`order_service\` os_sub WHERE os_sub.order_id = udp.order_id AND (os_sub.check_in_staff_id IS NOT NULL OR os_sub.check_out_staff_id IS NOT NULL) LIMIT 1
           )
@@ -258,13 +284,12 @@ export function buildDebtPaymentTransactionQuery(params: {
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
           LEFT JOIN \`client_store\` cs_order ON cs_order.id = o.client_store_id
           LEFT JOIN \`client_store\` cs_debt ON cs_debt.id = ud.client_store_id
-          WHERE udp.paid_amount > 0
-            AND udp.is_completed = 1
-            AND COALESCE(udp.is_cancelled, 0) = 0
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) >= '${startStr} 00:00:00'
-            AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) <= '${endStr} 23:59:59'
+          WHERE ${DEBT_COLLECTION_VALID_WHERE}
+            AND ${DEBT_COLLECTION_DATE_EXPR} >= '${startStr} 00:00:00'
+            AND ${DEBT_COLLECTION_DATE_EXPR} <= '${endStr} 23:59:59'
             ${excludeTrainingDebtSql}
             AND (os.check_in_staff_id IS NULL OR os.check_out_staff_id IS NULL OR os.check_in_staff_id = os.check_out_staff_id)
+          GROUP BY udp.id
         ) sub
         ${subStaffFilter}
       `;

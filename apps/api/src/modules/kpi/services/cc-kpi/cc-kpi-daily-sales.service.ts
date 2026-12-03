@@ -6,6 +6,11 @@ import { buildExcludeTrainingCvlOrderSql, CvlTrainingMentorshipService } from '.
 import { getPreviousReportPeriod } from '../report-period-comparison.js';
 import { loadCanonicalActualRevenueAllocations } from './cc-kpi-actual-revenue.helper.js';
 import {
+  DEBT_COLLECTION_DATE_EXPR,
+  DEBT_COLLECTION_VALID_WHERE,
+  filterValidDebtPaymentRows,
+} from './debt-collection-query.helper.js';
+import {
   CcKpiFilters,
   buildDailyBonusSummary,
   parseDateRange,
@@ -269,7 +274,7 @@ export async function getCcDailySalesBonusCanonical(
 
   const debtPaymentSalesQuery = `
       SELECT 
-        DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created), '%Y-%m-%d') as sale_date,
+        DATE_FORMAT(${DEBT_COLLECTION_DATE_EXPR}, '%Y-%m-%d') as sale_date,
         COALESCE(
           (SELECT os.check_in_staff_id FROM \`order_service\` os WHERE os.order_id = udp.order_id AND os.check_in_staff_id IS NOT NULL LIMIT 1),
           udp.created_staff_id
@@ -279,20 +284,25 @@ export async function getCcDailySalesBonusCanonical(
           udp.created_staff_id
         ) as cc_out_id,
         udp.paid_amount as debt_collected,
+        udp.paid_amount,
+        udp.is_completed,
+        COALESCE(ud.debt_amount, 0) as orig_debt_amount,
+        MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
+        MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount,
         UPPER(COALESCE(cs_order.client_store_key, cs_debt.client_store_key, 'MOS')) as store_code
       FROM \`user_debt_payment\` udp
       JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
       LEFT JOIN \`order\` o ON o.id = udp.order_id
       LEFT JOIN report_order ro ON ro.order_id = o.id
+      LEFT JOIN \`order_payment\` op ON op.order_id = udp.order_id
       LEFT JOIN \`client_store\` cs_order ON cs_order.id = o.client_store_id
       LEFT JOIN \`client_store\` cs_debt ON cs_debt.id = ud.client_store_id
-      WHERE udp.paid_amount > 0
-        AND udp.is_completed = 1
-        AND COALESCE(udp.is_cancelled, 0) = 0
-        AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) >= '${startStr} 00:00:00'
-        AND COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created) <= '${queryEndAt}'
+      WHERE ${DEBT_COLLECTION_VALID_WHERE}
+        AND ${DEBT_COLLECTION_DATE_EXPR} >= '${startStr} 00:00:00'
+        AND ${DEBT_COLLECTION_DATE_EXPR} <= '${queryEndAt}'
         ${storeFilterClauseDebt}
         ${excludeTrainingDebtSql}
+      GROUP BY udp.id
     `;
 
   const isSingleConsultantFilter = Boolean(consultantId && consultantId !== 'ALL');
@@ -432,8 +442,8 @@ export async function getCcDailySalesBonusCanonical(
     });
   });
 
-  // Process debt collection rows (per-payment, 50/50 split if CC IN != CC OUT)
-  debtRows.forEach((r) => {
+  // Process debt collection rows (per-payment, 50/50 split if CC IN != CC OUT; excludes legacy phantom rows)
+  filterValidDebtPaymentRows(debtRows).forEach((r) => {
     const splits = splitCcShares(r.cc_in_id, r.cc_out_id, targetStaffIds);
     const sales = Math.round(Number(r.debt_collected) || 0);
     const dateStr = String(r.sale_date);

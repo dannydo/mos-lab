@@ -18,17 +18,29 @@ export function formatIctYm(d: Date): string {
 export function resolveCbStoreScope(
   storeScopeParam?: string,
   storeIdParam?: string
-): { storeScope: CbStoreScope; storeFilterSql: string } {
+): { storeScope: CbStoreScope; storeFilterSql: string; debtStoreFilterSql: string } {
   if (storeScopeParam === 'DE_THAM' || storeIdParam === '6') {
-    return { storeScope: 'DE_THAM', storeFilterSql: 'AND o.client_store_id = 6' };
+    return {
+      storeScope: 'DE_THAM',
+      storeFilterSql: 'AND o.client_store_id = 6',
+      debtStoreFilterSql: 'AND COALESCE(o.client_store_id, ud.client_store_id) = 6',
+    };
   }
   if (storeScopeParam === 'ESTELLA' || storeIdParam === '16') {
-    return { storeScope: 'ESTELLA', storeFilterSql: 'AND o.client_store_id = 16' };
+    return {
+      storeScope: 'ESTELLA',
+      storeFilterSql: 'AND o.client_store_id = 16',
+      debtStoreFilterSql: 'AND COALESCE(o.client_store_id, ud.client_store_id) = 16',
+    };
   }
   if (storeScopeParam === 'ALL' || storeIdParam === 'ALL') {
-    return { storeScope: 'ALL', storeFilterSql: '' };
+    return { storeScope: 'ALL', storeFilterSql: '', debtStoreFilterSql: '' };
   }
-  return { storeScope: 'DE_THAM_ESTELLA', storeFilterSql: 'AND o.client_store_id IN (6, 16)' };
+  return {
+    storeScope: 'DE_THAM_ESTELLA',
+    storeFilterSql: 'AND o.client_store_id IN (6, 16)',
+    debtStoreFilterSql: 'AND COALESCE(o.client_store_id, ud.client_store_id) IN (6, 16)',
+  };
 }
 
 /**

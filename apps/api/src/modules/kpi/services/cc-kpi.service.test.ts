@@ -21,6 +21,7 @@ import {
   splitCcShares,
 } from './cc-kpi.service.js';
 import { allocateActualRevenueShares } from './cc-kpi/cc-kpi-actual-revenue.helper.js';
+import { computeNetVndFromGross, filterValidDebtPaymentRows } from './cc-kpi/debt-collection-query.helper.js';
 
 const expectedRules = ['Fix', 'Adjust', 'Log', 'Replace'] as const;
 
@@ -439,4 +440,43 @@ test('MOS-BUG-253: buildDailyBonusSummary aggregates canonical actual Gross/Net 
   assert.equal(summary.actualSingleGross, 90_000_000);
   assert.equal(summary.actualTotalGross, 343_140_555);
   assert.equal(summary.totalCcBonus, 2_000_000);
+});
+
+test('MOS-BUG-280: filterValidDebtPaymentRows keeps partial Completed debt payments and excludes legacy phantom rows', () => {
+  const rows = [
+    // Real partial debt collection (udp #5610 style: is_completed = 0, op.debt_amount = 0)
+    {
+      id: 5610,
+      paid_amount: 1_527_500,
+      is_completed: 0,
+      orig_debt_amount: 15_532_400,
+      max_op_debt_amount: 0,
+      max_op_discount_amount: 0,
+    },
+    // Real full payoff (is_completed = 1)
+    {
+      id: 5609,
+      paid_amount: 1_900_000,
+      is_completed: 1,
+      orig_debt_amount: 1_900_000,
+      max_op_debt_amount: 0,
+      max_op_discount_amount: 0,
+    },
+    // Phantom VAT row (udp #5592 style: is_completed = 0, op.debt_amount >= orig_debt_amount)
+    {
+      id: 5592,
+      paid_amount: 31_000,
+      is_completed: 0,
+      orig_debt_amount: 1_900_000,
+      max_op_debt_amount: 1_900_000,
+      max_op_discount_amount: 390_000,
+    },
+  ];
+
+  const valid = filterValidDebtPaymentRows(rows);
+  assert.deepEqual(
+    valid.map((r) => r.id),
+    [5610, 5609]
+  );
+  assert.equal(computeNetVndFromGross(1_527_500), 1_414_352);
 });

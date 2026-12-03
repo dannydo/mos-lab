@@ -359,7 +359,7 @@ export const kpiApi = {
       return response.data?.data || response.data;
     },
     getCbDrilldown: async (params: {
-      category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE';
+      category: CbDrilldownItem['category'];
       month?: string;
       storeScope?: string;
       limit?: number;

@@ -68,12 +68,13 @@ export function computeDailyTotals(records: CbDailyRecord[]): CbDailyTotals {
     (acc, r) => {
       acc.combo += r.comboSalesNet || 0;
       acc.product += r.productSalesNet || 0;
+      acc.debt += r.debtCollectedNet || 0;
       acc.total += r.totalSalesNet || 0;
       acc.greenVisits += r.greenVisitsCount || 0;
       acc.packageUsageVisits += r.packageUsageVisitsCount || 0;
       return acc;
     },
-    { combo: 0, product: 0, total: 0, greenVisits: 0, packageUsageVisits: 0 }
+    { combo: 0, product: 0, debt: 0, total: 0, greenVisits: 0, packageUsageVisits: 0 }
   );
 }
 

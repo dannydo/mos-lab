@@ -16,6 +16,7 @@ import {
   buildDebtPaymentTransactionQuery,
   buildSingleServiceTransactionQuery,
 } from './daily-sales-bonus-queries-service-debt.js';
+import { filterValidDebtPaymentRows } from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
 
 export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstance): void {
   // 4. GET /api/gamification/daily-sales-bonus/transactions
@@ -62,19 +63,21 @@ export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstan
       const serviceQuery = buildSingleServiceTransactionQuery(filteredOrdersCte, subStaffFilter);
       const comboUpgradeQuery = buildComboUpgradeTransactionQuery(filteredOrdersCte, subStaffFilter);
       const debtPaymentQuery = buildDebtPaymentTransactionQuery({
-        startStr,
-        endStr,
+        startStr: startPart,
+        endStr: endPart,
         excludeTrainingDebtSql,
         subStaffFilter,
       });
 
-      const [comboRows, comboUpgradeRows, productRows, serviceRows, debtPaymentRows] = await Promise.all([
+      const [comboRows, comboUpgradeRows, productRows, serviceRows, rawDebtPaymentRows] = await Promise.all([
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(comboQuery, ...dateQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(comboUpgradeQuery, ...dateQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(productQuery, ...dateQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(serviceQuery, ...dateQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(debtPaymentQuery),
       ]);
+
+      const debtPaymentRows = filterValidDebtPaymentRows(rawDebtPaymentRows);
 
       const allRows = [...comboRows, ...comboUpgradeRows, ...productRows, ...serviceRows, ...debtPaymentRows].sort(
         (a, b) => (b.order_time || '').localeCompare(a.order_time || '')

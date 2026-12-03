@@ -29,7 +29,7 @@ export async function registerCbTelemetryRoutes(fastify: FastifyInstance) {
 
   fastify.get<{
     Querystring: {
-      category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE';
+      category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE' | 'DEBT_COLLECTION';
       month?: string;
       storeScope?: string;
       limit?: string;

@@ -3,12 +3,15 @@ import type { ReportPeriodComparison } from './report-period.js';
 export interface CbRevenueComparison extends ReportPeriodComparison {
   comboSalesNet: number;
   productSalesNet: number;
+  debtCollectedNet?: number;
   totalSalesNet: number;
 }
 
 export interface CbRevenueTelemetry {
   comboSalesNet: number;
   productSalesNet: number;
+  debtCollectedNet?: number;
+  debtCollectedOrderCount?: number;
   totalSalesNet: number;
   comboOrderCount: number;
   comboItemCount: number;
@@ -21,6 +24,7 @@ export interface CbRevenueTelemetry {
   shortfallOrSurplus?: number;
   projectedComboSalesNet?: number;
   projectedProductSalesNet?: number;
+  projectedDebtCollectedNet?: number;
   projectedTotalSalesNet?: number;
   elapsedRatioPercent?: number;
   comparison?: CbRevenueComparison;
@@ -72,6 +76,7 @@ export interface CbDailyRecord {
   displayDate: string; // DD/MM
   comboSalesNet: number;
   productSalesNet: number;
+  debtCollectedNet?: number;
   totalSalesNet: number;
   greenVisitsCount: number;
   greenComboOrdersCount: number;
@@ -121,7 +126,7 @@ export interface CbDrilldownItem {
   customerName?: string;
   customerPhone?: string;
   amountNet: number;
-  category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE';
+  category: 'COMBO' | 'PRODUCT' | 'GREEN_FUNNEL' | 'PACKAGE_USAGE' | 'DEBT_COLLECTION';
   details?: string;
 }
 

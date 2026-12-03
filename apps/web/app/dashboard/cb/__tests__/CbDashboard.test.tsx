@@ -1,7 +1,8 @@
 import React from 'react';
 import { describe, it, expect, vi } from 'vitest';
-import { render, screen } from '@testing-library/react';
+import { fireEvent, render, screen } from '@testing-library/react';
 import CbLiveTelemetryWidget from '../components/CbLiveTelemetryWidget';
+import { CbTopRevenueCards } from '../components/cb-live-telemetry-widget/CbTopRevenueCards';
 import CbDashboardPage from '../page';
 
 // Mock next/navigation
@@ -186,5 +187,50 @@ describe('$CB Sales Command Board (MOS-FEAT-156)', () => {
     render(<CbDashboardPage />);
     expect(await screen.findByText('$CB SALES COMMAND BOARD')).toBeInTheDocument();
     expect(screen.getByText(/Kinh Thánh Wings MOS-002/i)).toBeInTheDocument();
+  });
+
+  it('displays debt collection revenue inside Total Sales card and opens DEBT_COLLECTION drilldown (MOS-BUG-280)', () => {
+    const onOpenDrilldown = vi.fn();
+    render(
+      <CbTopRevenueCards
+        revenue={{
+          comboSalesNet: 0,
+          productSalesNet: 0,
+          debtCollectedNet: 1_414_352,
+          debtCollectedOrderCount: 1,
+          totalSalesNet: 1_414_352,
+          comboOrderCount: 0,
+          comboItemCount: 0,
+          productOrderCount: 0,
+          productItemCount: 0,
+          comboAov: 0,
+          totalAttainmentPercent: 0,
+        }}
+        targets={{
+          configured: false,
+          month: '2026-12',
+          storeScope: 'DE_THAM',
+          comboSalesTarget: 0,
+          productSalesTarget: 0,
+          totalSalesTarget: 0,
+          dailyPlanPace: 0,
+          greenFunnelBookTarget: 780,
+          greenFunnelDoneTarget: 540,
+          greenFunnelConversionTarget: 10,
+          packageUsageDoneTarget: 1000,
+          repeatComboSalesTarget: 349_000_000,
+          aovPackageUsageTarget: 5_550_000,
+          daysInMonth: 31,
+        }}
+        isConfigured={false}
+        periodState="in_progress"
+        onOpenDrilldown={onOpenDrilldown}
+      />
+    );
+
+    expect(screen.getByText('Gói + SP + Thu nợ')).toBeInTheDocument();
+    expect(screen.getByText(/\+ Thu nợ cũ: 1\.414\.352 đ \(1 phiếu\)/)).toBeInTheDocument();
+    fireEvent.click(screen.getByText('TỔNG DOANH SỐ'));
+    expect(onOpenDrilldown).toHaveBeenCalledWith('DEBT_COLLECTION', 'Danh sách Thu Nợ Hóa Đơn Cũ (Chưa VAT)');
   });
 });

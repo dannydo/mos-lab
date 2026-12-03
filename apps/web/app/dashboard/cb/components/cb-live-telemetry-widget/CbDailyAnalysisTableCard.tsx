@@ -81,7 +81,14 @@ export function CbDailyAnalysisTableCard({
                   <td className="py-2 px-2 text-slate-300 font-semibold">{r.displayDate}</td>
                   <td className="py-2 px-2 text-right text-blue-400">{formatMillions(r.comboSalesNet)}</td>
                   <td className="py-2 px-2 text-right text-purple-400">{formatMillions(r.productSalesNet)}</td>
-                  <td className="py-2 px-2 text-right text-amber-300 font-bold">{formatMillions(r.totalSalesNet)}</td>
+                  <td className="py-2 px-2 text-right text-amber-300 font-bold">
+                    <div>{formatMillions(r.totalSalesNet)}</div>
+                    {(r.debtCollectedNet || 0) > 0 && (
+                      <div className="text-[10px] font-medium text-emerald-400">
+                        +Thu nợ {formatMillions(r.debtCollectedNet)}
+                      </div>
+                    )}
+                  </td>
                   <td className="py-2 px-2 text-right text-emerald-400">{r.greenVisitsCount}</td>
                   <td className="py-2 px-2 text-right text-purple-400">{r.packageUsageVisitsCount}</td>
                   <td className="py-2 px-2 text-right">
@@ -107,7 +114,14 @@ export function CbDailyAnalysisTableCard({
               <td className="py-2.5 px-2 text-amber-300">TỔNG CỘNG ({records.length}N)</td>
               <td className="py-2.5 px-2 text-right text-blue-400">{formatMillions(dailyTotals.combo)}</td>
               <td className="py-2.5 px-2 text-right text-purple-400">{formatMillions(dailyTotals.product)}</td>
-              <td className="py-2.5 px-2 text-right text-amber-300">{formatMillions(dailyTotals.total)}</td>
+              <td className="py-2.5 px-2 text-right text-amber-300">
+                <div>{formatMillions(dailyTotals.total)}</div>
+                {dailyTotals.debt > 0 && (
+                  <div className="text-[10px] font-medium text-emerald-400">
+                    +Thu nợ {formatMillions(dailyTotals.debt)}
+                  </div>
+                )}
+              </td>
               <td className="py-2.5 px-2 text-right text-emerald-400">{dailyTotals.greenVisits}</td>
               <td className="py-2.5 px-2 text-right text-purple-400">{dailyTotals.packageUsageVisits}</td>
               <td className="py-2.5 px-2 text-right text-slate-400">
