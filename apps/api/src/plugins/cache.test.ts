@@ -103,3 +103,22 @@ test('getAsync returns L1 hits and hydrates L1 from active L2 Redis adapter on m
   assert.deepEqual(cache.get('l2:key'), { source: 'redis' });
   assert.equal(await cache.getAsync('l2:missing'), null);
 });
+
+test('sweepExpired frees stale entries even below capacity and getStats reports cache metrics', async () => {
+  const cache = new MemoryCache(500);
+  cache.set('short', 'gone', 15, 0);
+  cache.set('long', 'keep', 5000, 0);
+
+  await new Promise((resolve) => setTimeout(resolve, 25));
+
+  const removed = cache.sweepExpired();
+  assert.equal(removed, 1);
+  assert.equal(cache.get('short'), null);
+  assert.equal(cache.get('long'), 'keep');
+  assert.deepEqual(cache.getStats(), {
+    entries: 1,
+    inFlight: 0,
+    maxEntries: 500,
+    redisActive: false,
+  });
+});
