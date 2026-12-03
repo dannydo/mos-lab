@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { SafeAny } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
+import { cachedOrCompute } from '../../../../plugins/cache.js';
 import { buildSearchCondition } from '../helpers.js';
 import { CampaignStatsResult, DEFAULT_NYC_TOUCHPOINTS_CONFIG } from './customer-stats.types.js';
 import { buildTouchpointSelects, extractTouchpointCounts, resolveSimpleStaffScope } from './customer-stats-helpers.js';
@@ -133,10 +134,6 @@ async function computeNycStats(
 }
 
 export async function registerCustomerNycStatsRoutes(fastify: FastifyInstance) {
-  // Per-registration in-flight deduplication and SWR timestamp tracking for NYC batch stats
-  const inFlightNycStatsPromises = new Map<string, Promise<CampaignStatsResult>>();
-  const nycStatsComputedAt = new Map<string, number>();
-
   // GET /api/customers/nyc-stats
   // Batch stats endpoint for NYC campaign: returns all 6 NYC tab counts and all touchpoint counts in 1 SQL query
   fastify.get('/customers/nyc-stats', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -155,66 +152,20 @@ export async function registerCustomerNycStatsRoutes(fastify: FastifyInstance) {
       const isRefresh =
         request.query && ((request.query as SafeAny).refresh === 'true' || (request.query as SafeAny).refresh === true);
       const cacheKey = `nyc_stats:${effectiveScope}:${JSON.stringify(request.query)}`;
-      const now = Date.now();
 
-      if (!isRefresh) {
-        const cachedStats = fastify.cache.get<CampaignStatsResult>(cacheKey);
-        if (cachedStats) {
-          const computedAt = nycStatsComputedAt.get(cacheKey) || now;
-          const age = now - computedAt;
-
-          // 1. FRESH (< 120s): Return directly from RAM, 0ms latency
-          if (age < 120_000) {
-            return cachedStats;
-          }
-
-          // 2. STALE-WHILE-REVALIDATE (120s - 600s): Return stale immediately (0ms) and revalidate in background
-          if (!inFlightNycStatsPromises.has(cacheKey)) {
-            const revalidatePromise = (async () => {
-              try {
-                const freshStats = await computeNycStats(fastify, adminUser, search, effectiveAssignedStaffId);
-                nycStatsComputedAt.set(cacheKey, Date.now());
-                fastify.cache.set(cacheKey, freshStats, 600_000);
-                return freshStats;
-              } catch (err: unknown) {
-                const errMsg = err instanceof Error ? err.message : String(err);
-                fastify.log.warn(`[NycStats] Background SWR revalidation failed: ${errMsg}`);
-                return cachedStats;
-              } finally {
-                inFlightNycStatsPromises.delete(cacheKey);
-              }
-            })();
-            inFlightNycStatsPromises.set(cacheKey, revalidatePromise);
-          }
-
-          return cachedStats;
-        }
-
-        // 3. CACHE MISS: Single-flight deduplication
-        const inFlight = inFlightNycStatsPromises.get(cacheKey);
-        if (inFlight) {
-          return await inFlight;
-        }
+      if (isRefresh) {
+        const stats = await computeNycStats(fastify, adminUser, search, effectiveAssignedStaffId);
+        fastify.cache?.set(cacheKey, stats, 120_000, 480_000);
+        return stats;
       }
 
-      // Compute on cache miss or manual refresh
-      const computePromise = (async () => {
-        try {
-          const stats = await computeNycStats(fastify, adminUser, search, effectiveAssignedStaffId);
-          nycStatsComputedAt.set(cacheKey, Date.now());
-          fastify.cache.set(cacheKey, stats, 600_000);
-          return stats;
-        } finally {
-          inFlightNycStatsPromises.delete(cacheKey);
-        }
-      })();
-
-      if (!isRefresh) {
-        inFlightNycStatsPromises.set(cacheKey, computePromise);
-      }
-
-      const stats = await computePromise;
-      return stats;
+      return await cachedOrCompute(
+        fastify,
+        cacheKey,
+        120_000,
+        () => computeNycStats(fastify, adminUser, search, effectiveAssignedStaffId),
+        { swrMs: 480_000 }
+      );
     } catch (error: SafeAny) {
       fastify.log.error(error as Error, 'Get NYC stats error:');
       return reply.status(500).send({

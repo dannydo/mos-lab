@@ -1,17 +1,28 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- Fastify request boundaries are validated by the campaign service. */
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { canManageCampaign, requireAuth, requireCampaignAdmin } from '../../../middlewares/auth.js';
+import { cachedOrCompute } from '../../../plugins/cache.js';
 import { CampaignService } from '../campaign.service.js';
 import { CreateCampaignDto, ListCampaignsParams, UpdateCampaignDto } from '@mos-lab/shared';
 
 export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
+  const invalidateCampaignListCache = () => {
+    fastify.cache?.invalidatePattern(/^campaigns:list:/);
+  };
+
   // 1. List Campaigns
   fastify.get('/campaigns', { preHandler: [requireAuth] }, async (request: FastifyRequest, reply: FastifyReply) => {
     try {
       const query = (request.query || {}) as ListCampaignsParams;
-      const result = await CampaignService.listCampaigns(fastify, query, {
-        includeArchived: canManageCampaign(request.user),
-      });
+      const includeArchived = canManageCampaign(request.user);
+      const cacheKey = `campaigns:list:${includeArchived ? 1 : 0}:${query.status || ''}:${(query.search || '').trim()}:${query.page || 1}:${query.pageSize || 20}`;
+      const result = await cachedOrCompute(
+        fastify,
+        cacheKey,
+        30_000,
+        () => CampaignService.listCampaigns(fastify, query, { includeArchived }),
+        { swrMs: 120_000 }
+      );
       return reply.send(result);
     } catch (err: any) {
       request.log.error('Failed to list campaigns:', err);
@@ -28,6 +39,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
         const user = request.user;
         const dto = request.body as CreateCampaignDto;
         const campaign = await CampaignService.createCampaign(fastify, dto, user.id);
+        invalidateCampaignListCache();
         return reply.status(201).send(campaign);
       } catch (err: any) {
         request.log.error('Failed to create campaign:', err);
@@ -85,6 +97,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
         }
         const dto = request.body as UpdateCampaignDto;
         const campaign = await CampaignService.updateCampaign(fastify, id, dto);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to update campaign:', err);
@@ -105,6 +118,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const result = await CampaignService.deleteCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(result);
       } catch (err: any) {
         request.log.error('Failed to delete campaign:', err);
@@ -125,6 +139,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.endCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to end campaign:', err);
@@ -144,6 +159,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.completeCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to complete campaign:', err);
@@ -164,6 +180,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.pauseCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to pause campaign:', err);
@@ -184,6 +201,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.resumeCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to resume campaign:', err);
@@ -204,6 +222,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.archiveCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to archive campaign:', err);
@@ -224,6 +243,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.unarchiveCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to unarchive campaign:', err);
@@ -245,6 +265,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
         }
         const dto = (request.body || {}) as { endDate?: string };
         const campaign = await CampaignService.reopenCampaign(fastify, id, dto);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to reopen campaign:', err);
@@ -265,6 +286,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const campaign = await CampaignService.restoreCampaign(fastify, id);
+        invalidateCampaignListCache();
         return reply.send(campaign);
       } catch (err: any) {
         request.log.error('Failed to restore campaign:', err);
@@ -287,6 +309,7 @@ export function registerCampaignLifecycleRoutes(fastify: FastifyInstance) {
         }
         const dto = (request.body || {}) as any;
         const campaign = await CampaignService.cloneCampaign(fastify, id, dto, user.id);
+        invalidateCampaignListCache();
         return reply.status(201).send(campaign);
       } catch (err: any) {
         request.log.error('Failed to clone campaign:', err);

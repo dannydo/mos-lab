@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { MosNotificationFeedResponse } from '@mos-lab/shared';
+import { memoryCache } from '../../../plugins/cache.js';
 
 export interface CachedUserNotifications {
   data: MosNotificationFeedResponse;
@@ -9,13 +10,19 @@ export interface CachedUserNotifications {
 export const userNotificationsCache = new Map<number, CachedUserNotifications>();
 export const inFlightNotificationPromises = new Map<number, Promise<MosNotificationFeedResponse>>();
 
+export function getNotificationsCacheKey(staffId: number): string {
+  return `notifications:feed:${staffId}`;
+}
+
 export function invalidateNotificationsCache(staffId?: number): void {
   if (typeof staffId === 'number' && Number.isFinite(staffId) && staffId > 0) {
     userNotificationsCache.delete(staffId);
     inFlightNotificationPromises.delete(staffId);
+    memoryCache.invalidatePattern(new RegExp(`^notifications:feed:${staffId}$`));
   } else {
     userNotificationsCache.clear();
     inFlightNotificationPromises.clear();
+    memoryCache.invalidatePattern(/^notifications:feed:/);
   }
 }
 

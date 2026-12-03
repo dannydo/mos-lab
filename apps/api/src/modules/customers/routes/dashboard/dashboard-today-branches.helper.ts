@@ -13,6 +13,7 @@ interface BuildDashboardBranchesDataParams {
   comingOrderIds: number[];
   comingServices: SafeAny[];
   comingServiceIds: number[];
+  serviceLangs?: Array<{ service_id: number; service_name: string }>;
   activeCcIds: number[];
   ccScheduleIds: number[];
   profileMap: Map<number, SafeAny>;
@@ -34,6 +35,7 @@ export async function buildDashboardBranchesData({
   comingOrderIds,
   comingServices,
   comingServiceIds,
+  serviceLangs: preloadedServiceLangs,
   activeCcIds,
   ccScheduleIds,
   profileMap,
@@ -45,40 +47,66 @@ export async function buildDashboardBranchesData({
   ccNoteByOrderId,
   checkHasLiveCombo,
 }: BuildDashboardBranchesDataParams) {
-  const [serviceLangs, comingProducts, comingCombos, ccProfiles, allSchedules, weekOffRows, dayOffs, workingShifts] =
-    await Promise.all([
-      comingServiceIds.length > 0
-        ? fastify.prisma.legacy.service_language.findMany({
-            where: { service_id: { in: comingServiceIds } },
-            select: { service_id: true, service_name: true },
-          })
-        : Promise.resolve([]),
-      comingOrderIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+  const serviceLangs =
+    preloadedServiceLangs ??
+    (comingServiceIds.length > 0
+      ? await fastify.prisma.legacy.service_language.findMany({
+          where: { service_id: { in: comingServiceIds } },
+          select: { service_id: true, service_name: true },
+        })
+      : []);
+
+  const serviceLangMap = new Map(serviceLangs.map((sl) => [sl.service_id, sl.service_name]));
+  const cvStart = new Date(`${targetDateStr}T00:00:00.000Z`).getTime();
+  const cvEnd = new Date(`${targetDateStr}T23:59:59.999Z`).getTime();
+  const cvComingOrders = comingOrders.filter((order) => {
+    const bookingTime = order.booking_date_start ? new Date(order.booking_date_start).getTime() : NaN;
+    return bookingTime >= cvStart && bookingTime <= cvEnd;
+  });
+  const cvComingOrderIds = new Set(cvComingOrders.map((order) => Number(order.id)));
+  const cvCustomerProfileMap = new Map(
+    userProfiles.map((profile) => [
+      Number(profile.userId),
+      profile.fullName ? String(profile.fullName).trim() : 'Khách hàng',
+    ])
+  );
+
+  const [
+    comingProducts,
+    comingCombos,
+    ccProfiles,
+    allSchedules,
+    weekOffRows,
+    dayOffs,
+    workingShifts,
+    cvAttendanceList,
+  ] = await Promise.all([
+    comingOrderIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT * FROM \`order_product\` WHERE order_id IN (${comingOrderIds.join(',')})
         `)
-        : Promise.resolve([]),
-      comingOrderIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      : Promise.resolve([]),
+    comingOrderIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT * FROM \`order_service_combo\` WHERE order_id IN (${comingOrderIds.join(',')})
         `)
-        : Promise.resolve([]),
-      activeCcIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      : Promise.resolve([]),
+    activeCcIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT user_id as userId, full_name as fullName, client_store_id as storeId
           FROM \`user_profile\`
           WHERE user_id IN (${activeCcIds.join(',')}) AND provider = 'Staff' AND is_disabled = 0
         `)
-        : Promise.resolve([]),
-      ccScheduleIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      : Promise.resolve([]),
+    ccScheduleIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT user_id, type, type_value, start_time, end_time
           FROM staff_working_shift_schedule
           WHERE is_disabled = 0 AND user_id IN (${ccScheduleIds.join(',')})
         `)
-        : Promise.resolve([]),
-      ccScheduleIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      : Promise.resolve([]),
+    ccScheduleIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT from_user_id as userId, weekday, COUNT(*) as cnt
           FROM staff_day_off
           WHERE attribute_option_id = 110
@@ -86,27 +114,31 @@ export async function buildDashboardBranchesData({
             AND from_user_id IN (${ccScheduleIds.join(',')})
           GROUP BY from_user_id, weekday
         `)
-        : Promise.resolve([]),
-      ccScheduleIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-            `SELECT from_user_id FROM staff_day_off
+      : Promise.resolve([]),
+    ccScheduleIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          `SELECT from_user_id FROM staff_day_off
            WHERE ? BETWEEN from_date AND to_date
              AND request_state = 'Approved'
              AND from_user_id IN (${ccScheduleIds.join(',')})`,
-            targetDateStr
-          )
-        : Promise.resolve([]),
-      ccScheduleIds.length > 0
-        ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-            `SELECT user_id, start_time, end_time, check_in_staff_task_id, check_out_staff_task_id
+          targetDateStr
+        )
+      : Promise.resolve([]),
+    ccScheduleIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          `SELECT user_id, start_time, end_time, check_in_staff_task_id, check_out_staff_task_id
            FROM \`staff_working_shift\`
            WHERE \`date\` = ? AND user_id IN (${ccScheduleIds.join(',')})`,
-            targetDateStr
-          )
-        : Promise.resolve([]),
-    ]);
-
-  const serviceLangMap = new Map(serviceLangs.map((sl) => [sl.service_id, sl.service_name]));
+          targetDateStr
+        )
+      : Promise.resolve([]),
+    CvAttendanceService.getDailyCvAttendance(fastify, targetDateStr, {
+      comingOrders: cvComingOrders,
+      comingServices: comingServices.filter((service) => cvComingOrderIds.has(Number(service.order_id))),
+      serviceLangMap,
+      customerProfileMap: cvCustomerProfileMap,
+    }),
+  ]);
   const comingServicesByOrderId = new Map<number, SafeAny[]>();
   const comingCombosByOrderId = new Map<number, SafeAny[]>();
   const comingProductsByOrderId = new Map<number, SafeAny[]>();
@@ -307,27 +339,7 @@ export async function buildDashboardBranchesData({
     }
   });
 
-  // Reuse the dashboard's appointment dataset so the shared CV service does not query the same orders, services,
-  // translations, and customer names for a second time in the same request.
-  const cvStart = new Date(`${targetDateStr}T00:00:00.000Z`).getTime();
-  const cvEnd = new Date(`${targetDateStr}T23:59:59.999Z`).getTime();
-  const cvComingOrders = comingOrders.filter((order) => {
-    const bookingTime = order.booking_date_start ? new Date(order.booking_date_start).getTime() : NaN;
-    return bookingTime >= cvStart && bookingTime <= cvEnd;
-  });
-  const cvComingOrderIds = new Set(cvComingOrders.map((order) => Number(order.id)));
-  const cvCustomerProfileMap = new Map(
-    userProfiles.map((profile) => [
-      Number(profile.userId),
-      profile.fullName ? String(profile.fullName).trim() : 'Khách hàng',
-    ])
-  );
-  const cvAttendanceList = await CvAttendanceService.getDailyCvAttendance(fastify, targetDateStr, {
-    comingOrders: cvComingOrders,
-    comingServices: comingServices.filter((service) => cvComingOrderIds.has(Number(service.order_id))),
-    serviceLangMap,
-    customerProfileMap: cvCustomerProfileMap,
-  });
+  // CV attendance was already resolved concurrently inside the branch batch Promise.all above.
   cvAttendanceList.forEach((cv) => {
     const bKey = cv.storeId === 16 ? 'estella' : 'detham';
 

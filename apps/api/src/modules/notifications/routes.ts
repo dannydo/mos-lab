@@ -1,13 +1,13 @@
 import type { FastifyInstance } from 'fastify';
 import { isCanonicalSuperAdminIdentity, type MarkNotificationReadRequest } from '@mos-lab/shared';
 import { requireAuth, type JwtUserPayload } from '../../middlewares/auth.js';
+import { cachedOrCompute } from '../../plugins/cache.js';
 import { computeNotificationsFeed } from './service/notification-feed.service.js';
 import {
-  inFlightNotificationPromises,
+  getNotificationsCacheKey,
   invalidateNotificationsCache,
   loadUserReadState,
   saveUserReadState,
-  userNotificationsCache,
 } from './service/notification-state.js';
 
 export { computeNotificationsFeed, invalidateNotificationsCache };
@@ -17,49 +17,15 @@ export default async function notificationRoutes(fastify: FastifyInstance) {
     const user = request.user as JwtUserPayload;
     const staffId = Number(user.id);
     const isDanny = isCanonicalSuperAdminIdentity(user);
-    const now = Date.now();
 
-    // SWR Cache 15s per staffId to completely eliminate redundant DB polling
-    const cached = userNotificationsCache.get(staffId);
-    if (cached) {
-      const age = now - cached.computedAt;
-      if (age < 15_000) {
-        return reply.send(cached.data);
-      }
-      if (age < 60_000 && !inFlightNotificationPromises.has(staffId)) {
-        const revalidatePromise = computeNotificationsFeed(fastify, user, staffId, isDanny)
-          .then((fresh) => {
-            userNotificationsCache.set(staffId, { data: fresh, computedAt: Date.now() });
-            return fresh;
-          })
-          .catch((err) => {
-            fastify.log.warn({ err }, 'Background revalidation failed for notifications');
-            return cached.data;
-          })
-          .finally(() => {
-            inFlightNotificationPromises.delete(staffId);
-          });
-        inFlightNotificationPromises.set(staffId, revalidatePromise);
-        return reply.send(cached.data);
-      }
-    }
-
-    const inFlight = inFlightNotificationPromises.get(staffId);
-    if (inFlight) {
-      return reply.send(await inFlight);
-    }
-
-    const computePromise = computeNotificationsFeed(fastify, user, staffId, isDanny)
-      .then((fresh) => {
-        userNotificationsCache.set(staffId, { data: fresh, computedAt: Date.now() });
-        return fresh;
-      })
-      .finally(() => {
-        inFlightNotificationPromises.delete(staffId);
-      });
-
-    inFlightNotificationPromises.set(staffId, computePromise);
-    return reply.send(await computePromise);
+    const data = await cachedOrCompute(
+      fastify,
+      getNotificationsCacheKey(staffId),
+      30_000,
+      () => computeNotificationsFeed(fastify, user, staffId, isDanny),
+      { swrMs: 120_000 }
+    );
+    return reply.send(data);
   });
 
   fastify.post('/notifications/read', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -88,7 +54,7 @@ export default async function notificationRoutes(fastify: FastifyInstance) {
         }
       }
       await saveUserReadState(fastify, staffId, readState);
-      userNotificationsCache.delete(staffId);
+      invalidateNotificationsCache(staffId);
       return reply.send({ success: true, message: 'Đã đánh dấu thông báo là chưa đọc.' });
     }
 
@@ -128,7 +94,7 @@ export default async function notificationRoutes(fastify: FastifyInstance) {
     }
 
     await saveUserReadState(fastify, staffId, readState);
-    userNotificationsCache.delete(staffId);
+    invalidateNotificationsCache(staffId);
 
     return reply.send({ success: true, message: 'Đã cập nhật trạng thái thông báo.' });
   });

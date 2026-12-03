@@ -225,7 +225,12 @@ export async function fetchAndBuildDashboardTodayBase({
     )
   ).filter((id) => !isNaN(id) && id > 0);
 
-  const [userBalanceTransactions, promotions, staffProfiles] = await Promise.all([
+  const comingOrderIds = comingOrders.map((o) => o.id);
+  const comingOrderIdSet = new Set(comingOrderIds.map(Number));
+  const comingServices = allOrderServices.filter((service) => comingOrderIdSet.has(Number(service.order_id)));
+  const comingServiceIds = Array.from(new Set(comingServices.map((cs) => cs.service_id)));
+
+  const [userBalanceTransactions, promotions, staffProfiles, serviceLangs] = await Promise.all([
     balanceIds.length > 0
       ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT usbt.id, usbt.user_service_balance_id, usbt.date_created, usbt.date_expired,
@@ -253,6 +258,12 @@ export async function fetchAndBuildDashboardTodayBase({
           FROM \`user_profile\` up
           WHERE up.user_id IN (${staffIds.join(',')})
         `)
+      : Promise.resolve([]),
+    comingServiceIds.length > 0
+      ? fastify.prisma.legacy.service_language.findMany({
+          where: { service_id: { in: comingServiceIds } },
+          select: { service_id: true, service_name: true },
+        })
       : Promise.resolve([]),
   ]);
 
@@ -450,10 +461,6 @@ export async function fetchAndBuildDashboardTodayBase({
     }
   });
 
-  const comingOrderIds = comingOrders.map((o) => o.id);
-  const comingOrderIdSet = new Set(comingOrderIds.map(Number));
-  const comingServices = allOrderServices.filter((service) => comingOrderIdSet.has(Number(service.order_id)));
-  const comingServiceIds = Array.from(new Set(comingServices.map((cs) => cs.service_id)));
   const ccScheduleIds = Array.from(
     new Set(
       [...activeCcIds, ...comingServices.flatMap((service) => [service.check_in_staff_id, service.check_out_staff_id])]
@@ -471,6 +478,7 @@ export async function fetchAndBuildDashboardTodayBase({
     comingOrderIds,
     comingServices,
     comingServiceIds,
+    serviceLangs,
     activeCcIds,
     ccScheduleIds,
     profileMap,

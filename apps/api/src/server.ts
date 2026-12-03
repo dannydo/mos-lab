@@ -70,6 +70,7 @@ import { CampaignPromotionSyncService } from './modules/campaigns/campaign-promo
 import { CampaignService } from './modules/campaigns/campaign.service.js';
 import { assertSafeDevConfiguration, isSafeDev, runtimeListenHost } from './safe-dev/runtime.js';
 import { safeDevRoutes } from './safe-dev/routes.js';
+import { shouldSuppressFastifyErrorLog } from './utils/logger-filter.js';
 
 // Load environment variables
 dotenv.config();
@@ -85,6 +86,12 @@ const isProductionRuntime = process.env.NODE_ENV === 'production';
 const server = Fastify({
   logger: {
     level: process.env.LOG_LEVEL || (isProductionRuntime ? 'warn' : 'info'),
+    hooks: {
+      logMethod(inputArgs, method, level) {
+        if (shouldSuppressFastifyErrorLog(inputArgs, level)) return;
+        return method.apply(this, inputArgs);
+      },
+    },
   },
   disableRequestLogging: isProductionRuntime,
   bodyLimit: 64 * 1024 * 1024, // 64MB payload limit matching Nginx client_max_body_size

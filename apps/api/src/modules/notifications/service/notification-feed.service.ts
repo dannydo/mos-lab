@@ -11,20 +11,27 @@ export async function computeNotificationsFeed(
   staffId: number,
   isDanny: boolean
 ): Promise<MosNotificationFeedResponse> {
-  const userStaff = await fastify.prisma.crm.crmStaff.findUnique({
-    where: { id: staffId },
-    select: { id: true, displayName: true, username: true, email: true, role: true, avatarUrl: true },
-  });
+  const [userStaff, readState] = await Promise.all([
+    fastify.prisma.crm.crmStaff.findUnique({
+      where: { id: staffId },
+      select: { id: true, displayName: true, username: true, email: true, role: true, avatarUrl: true },
+    }),
+    loadUserReadState(fastify, staffId),
+  ]);
 
   const userDisplayName = userStaff?.displayName || user.username || '';
-  const readState = await loadUserReadState(fastify, staffId);
   const readIdsSet = new Set(readState.readIds);
   const lastMarkedAllIso = readState.lastMarkedAllAt || '';
 
-  const items: MosNotificationItem[] = [];
+  const inboxItems: MosNotificationItem[] = [];
+  const chatItems: MosNotificationItem[] = [];
 
-  await collectInboxNotifications(fastify, staffId, isDanny, items, readIdsSet);
-  await collectChatNotifications(fastify, user, staffId, userStaff, userDisplayName, items, readIdsSet);
+  await Promise.all([
+    collectInboxNotifications(fastify, staffId, isDanny, inboxItems, readIdsSet),
+    collectChatNotifications(fastify, user, staffId, userStaff, userDisplayName, chatItems, readIdsSet),
+  ]);
+
+  const items: MosNotificationItem[] = [...inboxItems, ...chatItems];
 
   // Deduplicate items by id
   const seenIds = new Set<string>();

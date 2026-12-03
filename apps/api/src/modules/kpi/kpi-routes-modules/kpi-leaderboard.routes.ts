@@ -20,7 +20,7 @@ export function registerKpiLeaderboardRoutes(fastify: FastifyInstance) {
     const { startStr, endStr, start, end } = parseDateRange(startDate, endDate, 0);
 
     const cacheKey = `kpi:leaderboard:${user.role}:${role || 'all'}:${staffIds || 'all'}:${startStr}:${endStr}`;
-    const cached = fastify.cache.get(cacheKey);
+    const cached = fastify.cache?.getAsync ? await fastify.cache.getAsync(cacheKey) : fastify.cache?.get(cacheKey);
     if (cached) return cached;
 
     try {
@@ -71,7 +71,7 @@ export function registerKpiLeaderboardRoutes(fastify: FastifyInstance) {
           leaderboard.sort((a, b) => b.totalCheckin - a.totalCheckin);
         }
         const isPast = end < new Date();
-        fastify.cache.set(cacheKey, leaderboard, isPast ? 300_000 : 30_000);
+        fastify.cache?.set(cacheKey, leaderboard, isPast ? 300_000 : 30_000, isPast ? 600_000 : 60_000);
         return leaderboard;
       }
 
@@ -283,7 +283,7 @@ export function registerKpiLeaderboardRoutes(fastify: FastifyInstance) {
 
       leaderboard.sort(compareBookerProductivity);
       const isPast = end < new Date();
-      fastify.cache.set(cacheKey, leaderboard, isPast ? 300_000 : 30_000);
+      fastify.cache?.set(cacheKey, leaderboard, isPast ? 300_000 : 30_000, isPast ? 600_000 : 60_000);
       return leaderboard;
     } catch (err: SafeAny) {
       fastify.log.error(err as SafeAny, 'Leaderboard KPI error');
