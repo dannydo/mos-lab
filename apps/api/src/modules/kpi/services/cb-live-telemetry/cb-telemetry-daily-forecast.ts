@@ -52,7 +52,9 @@ export async function buildCbDailyAndForecast(
   // 5. PHÂN TÍCH THEO NGÀY (DAILY BREAKDOWN & RUN-RATE CUMULATIVE)
   // Note: Use DATE_FORMAT(..., '%Y-%m-%d') instead of DATE(...) because Prisma maps MySQL DATE
   // to JS Date objects whose String(d).slice(0, 10) yields 'Thu Oct 01' instead of 'YYYY-MM-DD'.
-  const dailyAttributionRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+  const [dailyAttributionRaw, dailyComboTotalRaw, dailyProductRaw, dailyGreenDoneRaw, dailyUsageDoneRaw] =
+    await Promise.all([
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         CASE 
@@ -74,9 +76,8 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
       GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d'), source_group
-    `);
-
-  const dailyComboTotalRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    `),
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_net
@@ -87,9 +88,8 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
       GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
-    `);
-
-  const dailyProductRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    `),
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS product_net
@@ -100,9 +100,8 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
       GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
-    `);
-
-  const dailyGreenDoneRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    `),
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS green_count
@@ -113,9 +112,8 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
       GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
-    `);
-
-  const dailyUsageDoneRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+    `),
+      fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS usage_count
@@ -128,7 +126,8 @@ export async function buildCbDailyAndForecast(
         AND o.booking_date_start <= '${endStr}'
         ${storeFilterSql}
       GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
-    `);
+    `),
+    ]);
 
   const comboMap = new Map<string, number>();
   for (const r of dailyComboTotalRaw) {

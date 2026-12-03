@@ -4,7 +4,7 @@ import { CbLiveTelemetryService } from '../services/cb-live-telemetry.service.js
 import { CbTargetConfig, CbTelemetryQueryParams } from '@mos-lab/shared';
 
 export async function registerCbTelemetryRoutes(fastify: FastifyInstance) {
-  fastify.get<{ Querystring: CbTelemetryQueryParams }>(
+  fastify.get<{ Querystring: CbTelemetryQueryParams & { refresh?: string | boolean } }>(
     '/kpi/cb-live-telemetry',
     { preHandler: [requireAuth] },
     async (request, reply) => {

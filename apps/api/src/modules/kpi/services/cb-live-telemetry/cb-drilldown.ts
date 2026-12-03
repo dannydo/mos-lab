@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import type { CbDrilldownItem, SafeAny } from '@mos-lab/shared';
+import { cachedOrCompute } from '../../../../plugins/cache.js';
 import {
   DEBT_COLLECTION_DATE_EXPR,
   DEBT_COLLECTION_VALID_WHERE,
@@ -27,11 +28,17 @@ export async function getCbDrilldown(
   const endStr = `${selectedMonth}-${String(lastDay).padStart(2, '0')} 23:59:59`;
   const limit = Math.min(100, Number(params.limit || 50));
 
-  const { storeFilterSql, debtStoreFilterSql } = resolveCbStoreScope(params.storeScope);
+  const { storeScope, storeFilterSql, debtStoreFilterSql } = resolveCbStoreScope(params.storeScope);
+  const cacheKey = `kpi:cb-live-telemetry:drilldown:${params.category}:${selectedMonth}:${storeScope}:${limit}`;
 
-  if (params.category === 'DEBT_COLLECTION') {
-    const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-      `
+  return cachedOrCompute(
+    fastify,
+    cacheKey,
+    30_000,
+    async () => {
+      if (params.category === 'DEBT_COLLECTION') {
+        const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          `
         SELECT
           COALESCE(udp.order_id, ud.order_id) AS id,
           udp.id AS udp_id,
@@ -63,22 +70,22 @@ export async function getCbDrilldown(
         ORDER BY ${DEBT_COLLECTION_DATE_EXPR} DESC
         LIMIT ${limit}
       `,
-      startStr,
-      endStr
-    );
-    return filterValidDebtPaymentRows(rows || []).map((r) => ({
-      id: Number(r.id || r.udp_id),
-      bookingDateStart: String(r.booking_date_start || ''),
-      storeName: String(r.store_name || 'Unknown'),
-      customerName: String(r.customer_name || 'Khách hàng'),
-      amountNet: computeNetVndFromGross(r.paid_amount),
-      category: 'DEBT_COLLECTION',
-      details: `Thu nợ HĐ cũ #${Number(r.orig_order_id || 0)} • ${Number(r.is_completed) === 1 ? 'Tất toán' : 'Thu một phần'}`,
-    }));
-  }
+          startStr,
+          endStr
+        );
+        return filterValidDebtPaymentRows(rows || []).map((r) => ({
+          id: Number(r.id || r.udp_id),
+          bookingDateStart: String(r.booking_date_start || ''),
+          storeName: String(r.store_name || 'Unknown'),
+          customerName: String(r.customer_name || 'Khách hàng'),
+          amountNet: computeNetVndFromGross(r.paid_amount),
+          category: 'DEBT_COLLECTION',
+          details: `Thu nợ HĐ cũ #${Number(r.orig_order_id || 0)} • ${Number(r.is_completed) === 1 ? 'Tất toán' : 'Thu một phần'}`,
+        }));
+      }
 
-  if (params.category === 'COMBO') {
-    const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      if (params.category === 'COMBO') {
+        const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
         SELECT 
           o.id,
           o.booking_date_start,
@@ -107,19 +114,19 @@ export async function getCbDrilldown(
         ORDER BY o.booking_date_start DESC
         LIMIT ${limit}
       `);
-    return rows.map((r) => ({
-      id: Number(r.id),
-      bookingDateStart: String(r.booking_date_start),
-      storeName: String(r.store_name),
-      customerName: String(r.customer_name),
-      amountNet: Math.round(Number(r.amount_net || 0)),
-      category: 'COMBO',
-      details: `${r.source_tag} • ${String(r.details || '')}`,
-    }));
-  }
+        return rows.map((r) => ({
+          id: Number(r.id),
+          bookingDateStart: String(r.booking_date_start),
+          storeName: String(r.store_name),
+          customerName: String(r.customer_name),
+          amountNet: Math.round(Number(r.amount_net || 0)),
+          category: 'COMBO',
+          details: `${r.source_tag} • ${String(r.details || '')}`,
+        }));
+      }
 
-  if (params.category === 'PRODUCT') {
-    const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      if (params.category === 'PRODUCT') {
+        const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
         SELECT 
           o.id,
           o.booking_date_start,
@@ -138,19 +145,19 @@ export async function getCbDrilldown(
         ORDER BY o.booking_date_start DESC
         LIMIT ${limit}
       `);
-    return rows.map((r) => ({
-      id: Number(r.id),
-      bookingDateStart: String(r.booking_date_start),
-      storeName: String(r.store_name),
-      customerName: String(r.customer_name),
-      amountNet: Math.round(Number(r.amount_net || 0)),
-      category: 'PRODUCT',
-      details: String(r.details || ''),
-    }));
-  }
+        return rows.map((r) => ({
+          id: Number(r.id),
+          bookingDateStart: String(r.booking_date_start),
+          storeName: String(r.store_name),
+          customerName: String(r.customer_name),
+          amountNet: Math.round(Number(r.amount_net || 0)),
+          category: 'PRODUCT',
+          details: String(r.details || ''),
+        }));
+      }
 
-  if (params.category === 'GREEN_FUNNEL') {
-    const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      if (params.category === 'GREEN_FUNNEL') {
+        const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
         SELECT 
           o.id,
           o.booking_date_start,
@@ -169,19 +176,19 @@ export async function getCbDrilldown(
         ORDER BY o.booking_date_start DESC
         LIMIT ${limit}
       `);
-    return rows.map((r) => ({
-      id: Number(r.id),
-      bookingDateStart: String(r.booking_date_start),
-      storeName: String(r.store_name),
-      customerName: String(r.customer_name),
-      amountNet: Math.round(Number(r.amount_net || 0)),
-      category: 'GREEN_FUNNEL',
-      details: String(r.details || ''),
-    }));
-  }
+        return rows.map((r) => ({
+          id: Number(r.id),
+          bookingDateStart: String(r.booking_date_start),
+          storeName: String(r.store_name),
+          customerName: String(r.customer_name),
+          amountNet: Math.round(Number(r.amount_net || 0)),
+          category: 'GREEN_FUNNEL',
+          details: String(r.details || ''),
+        }));
+      }
 
-  // PACKAGE_USAGE
-  const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      // PACKAGE_USAGE
+      const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         o.id,
         o.booking_date_start,
@@ -212,13 +219,16 @@ export async function getCbDrilldown(
       ORDER BY o.booking_date_start DESC
       LIMIT ${limit}
     `);
-  return rows.map((r) => ({
-    id: Number(r.id),
-    bookingDateStart: String(r.booking_date_start),
-    storeName: String(r.store_name),
-    customerName: String(r.customer_name),
-    amountNet: Math.round(Number(r.amount_net || 0)),
-    category: 'PACKAGE_USAGE',
-    details: String(r.details || ''),
-  }));
+      return rows.map((r) => ({
+        id: Number(r.id),
+        bookingDateStart: String(r.booking_date_start),
+        storeName: String(r.store_name),
+        customerName: String(r.customer_name),
+        amountNet: Math.round(Number(r.amount_net || 0)),
+        category: 'PACKAGE_USAGE',
+        details: String(r.details || ''),
+      }));
+    },
+    { swrMs: 90_000 }
+  );
 }

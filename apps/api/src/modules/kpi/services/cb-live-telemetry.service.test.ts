@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { CbLiveTelemetryService } from './cb-live-telemetry.service.js';
 import { extractSqlDateKey } from './cb-live-telemetry/cb-telemetry-daily-forecast.js';
+import { MemoryCache } from '../../../plugins/cache.js';
 import type { FastifyInstance } from 'fastify';
 
 test('Dashboard $CB Live Telemetry Target Config Defaults (MOS-FEAT-156)', async () => {
@@ -390,4 +391,87 @@ test('Dashboard $CB Live Telemetry recognizes real debt collections on 2026-12-0
   assert.equal(drilldown[0].amountNet, expectedNet);
   assert.ok(drilldown[0].details?.includes('#336895'));
   assert.ok(drilldown[0].details?.includes('Thu một phần'));
+});
+
+test('Dashboard $CB Live Telemetry coalesces concurrent misses, serves warm cache, supports refresh, and invalidates on save', async () => {
+  let legacyCalls = 0;
+  const cache = new MemoryCache(50);
+  const mockFastify = {
+    cache,
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async () => null,
+          upsert: async () => ({}),
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          legacyCalls++;
+          await new Promise((r) => setTimeout(r, 10));
+          if (sql.includes('combo_sales_net')) {
+            return [{ combo_sales_net: 100_000_000, combo_order_count: 10, combo_item_count: 10 }];
+          }
+          if (sql.includes('product_sales_net')) {
+            return [{ product_sales_net: 5_000_000, product_order_count: 2, product_item_count: 2 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  // 1. Two concurrent calls share singleflight (only 1 compute cycle = 15 legacy SQL calls)
+  const [resA, resB] = await Promise.all([
+    CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-11', storeScope: 'DE_THAM' }),
+    CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-11', storeScope: 'DE_THAM' }),
+  ]);
+  assert.equal(resA.revenue.comboSalesNet, 100_000_000);
+  assert.equal(resB.revenue.comboSalesNet, 100_000_000);
+  const callsAfterCold = legacyCalls;
+  assert.ok(callsAfterCold > 0 && callsAfterCold <= 15);
+
+  // 2. Warm repeat hit uses cache with 0 additional legacy SQL calls
+  await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-11', storeScope: 'DE_THAM' });
+  assert.equal(legacyCalls, callsAfterCold);
+
+  // 3. Explicit refresh bypasses cache
+  await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-11', storeScope: 'DE_THAM', refresh: true });
+  assert.equal(legacyCalls, callsAfterCold * 2);
+
+  // 4. Saving target config invalidates cached telemetry entries
+  await CbLiveTelemetryService.saveTargetConfig(mockFastify, {
+    month: '2026-11',
+    storeScope: 'DE_THAM',
+    comboSalesTarget: 600_000_000,
+    productSalesTarget: 20_000_000,
+  });
+  await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-11', storeScope: 'DE_THAM' });
+  assert.equal(legacyCalls, callsAfterCold * 3);
+});
+
+test('Dashboard $CB Live Telemetry executes Wave 1 and Wave 2 legacy queries in parallel', async () => {
+  let active = 0;
+  let maxConcurrent = 0;
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async () => null,
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async () => {
+          active++;
+          if (active > maxConcurrent) maxConcurrent = active;
+          await new Promise((r) => setTimeout(r, 15));
+          active--;
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-10', storeScope: 'ALL' });
+  assert.ok(maxConcurrent >= 5, `Expected parallel DB fan-out >= 5, got ${maxConcurrent}`);
 });
