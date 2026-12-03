@@ -1,24 +1,29 @@
 import { Dispatch, MutableRefObject, SetStateAction } from 'react';
-import type { OmiCallOutboundHotlineMode, OmiCallSipPoolAcquireResponse } from '@mos-lab/shared';
+import {
+  validateVietnamDialpadPhone,
+  type OmiCallDialSource,
+  type OmiCallOutboundHotlineMode,
+  type OmiCallSipPoolAcquireResponse,
+} from '@mos-lab/shared';
 import { message, notification } from 'antd';
 import { apiClient } from '../../lib/api-client';
 import { cleanupOmiCallMediaBridge } from './mediaBridge';
-import { normalizeVietnamPhone, pickNextTeamCallHotline, type OmiCallErrorInfo } from './omicallRoutingUtils';
-import { saveLastRotatedHotline } from './omicallStorage';
+import { normalizeVietnamPhone, type OmiCallErrorInfo } from './omicallRoutingUtils';
 import { CallState, CurrentCall, type MakeCallOptions } from './types';
 import { playRingback, stopRingback, stopRingtone } from './useAudioManager';
+import {
+  prepareOmiCallAudioResources,
+  resolveExplicitHotline,
+  type PreparedOmiCallAudio,
+} from './useOmiCallCallHelpers';
 import type { AcquireLeaseAttemptResult } from './useOmiCallPoolLease';
 import {
   clearIncomingNotification,
   ensureOmiCallSwitchboardOnline,
   getOmiCallSdkUid,
-  installPreparedMicrophonePatch,
-  prepareMicrophoneForOmiCall,
   recordOmiCallAudioDiagnostics,
-  refreshOmiCallMediaDevices,
   reinforceOmiCallMicrophoneSender,
   scheduleOmiCallMediaBridgeSync,
-  unlockAudioPlayback,
 } from './useSipConnection';
 
 interface UseOmiCallActionsParams {
@@ -47,7 +52,8 @@ interface UseOmiCallActionsParams {
   refreshAudioDevices: () => Promise<void>;
   acquireLeaseForCall?: (
     phone: string,
-    onSlotAvailableRetry?: () => Promise<void>
+    onSlotAvailableRetry?: () => Promise<void>,
+    meta?: { legacyUserId?: number | null; dialSource?: OmiCallDialSource }
   ) => Promise<AcquireLeaseAttemptResult>;
   registerLeasedSip?: (lease: OmiCallSipPoolAcquireResponse) => Promise<boolean>;
   bindCallUuidToLease?: (callUuid: string, phone?: string | null) => Promise<void>;
@@ -138,7 +144,21 @@ export function useOmiCallActions({
       return;
     }
 
-    const cleanPhone = normalizeVietnamPhone(phone);
+    const dialSource: OmiCallDialSource = options?.dialSource || 'PROFILE';
+    let cleanPhone = normalizeVietnamPhone(phone);
+    if (dialSource === 'DIALPAD' || dialSource === 'ALTERNATE_PHONE') {
+      if (isSimulationOnly) {
+        message.warning('Tài khoản đang ở chế độ Mô phỏng — không hỗ trợ Dialpad gọi ra.');
+        return;
+      }
+      const validation = validateVietnamDialpadPhone(phone);
+      if (!validation.valid) {
+        message.warning(validation.reason || 'Số điện thoại không hợp lệ.');
+        return;
+      }
+      cleanPhone = validation.normalized;
+    }
+
     setLastCallError?.(null);
 
     setCallState('confirming');
@@ -150,6 +170,7 @@ export function useOmiCallActions({
       name: name || 'Khách hàng',
       direction: 'outbound',
       legacyUserId: customerId,
+      dialSource,
       avatar: avatar || null,
       planId: planId || null,
       callUuid: null,
@@ -162,7 +183,25 @@ export function useOmiCallActions({
   const executeCall = async () => {
     const activeCallTarget = currentCallRef.current || currentCall;
     if (!activeCallTarget) return;
-    const { phone: cleanPhone, name, legacyUserId: customerId, avatar, planId } = activeCallTarget;
+    const {
+      phone: cleanPhone,
+      name,
+      legacyUserId: customerId,
+      dialSource: rawDialSource,
+      avatar,
+      planId,
+    } = activeCallTarget;
+    const dialSource: OmiCallDialSource = rawDialSource || 'PROFILE';
+    const sendCallIntent = (extension?: string, callUuid?: string) =>
+      void apiClient.omicall
+        ?.recordCallIntent?.({
+          phone: cleanPhone,
+          ...(extension ? { extension } : {}),
+          ...(callUuid ? { callUuid } : {}),
+          ...(customerId ? { legacyUserId: customerId } : {}),
+          ...(dialSource !== 'PROFILE' ? { dialSource } : {}),
+        })
+        ?.catch?.(() => {});
     setLastCallError?.(null);
 
     if (isSimulated && (isSimulationOnly || isAdmin)) {
@@ -178,7 +217,7 @@ export function useOmiCallActions({
       poolDialInFlightRef.current = true;
       setIsConnectingPool?.(true);
 
-      let preparedMicrophonePatch: ReturnType<typeof installPreparedMicrophonePatch> | null = null;
+      let preparedMicrophonePatch: PreparedOmiCallAudio['patch'] | null = null;
       let preparedMicrophoneStream: MediaStream | null | undefined = null;
 
       try {
@@ -190,26 +229,18 @@ export function useOmiCallActions({
           initOmiCallSdk();
         }
 
-        try {
-          preparedMicrophoneStream = await prepareMicrophoneForOmiCall();
-          if (!preparedMicrophoneStream) {
-            message.error('Không chuẩn bị được microphone để thực hiện cuộc gọi.', 12);
-            return;
-          }
-          preparedMicrophonePatch = installPreparedMicrophonePatch(preparedMicrophoneStream);
-          await refreshOmiCallMediaDevices();
-          await refreshAudioDevices();
-          await unlockAudioPlayback();
-        } catch (err) {
-          console.warn('[OmiCallContext] Microphone preflight failed (Pool):', err);
-          message.error((err as SafeAny)?.message || 'Vui lòng cấp quyền Microphone để thực hiện cuộc gọi.', 12);
-          preparedMicrophonePatch?.releaseIfUnused();
-          return;
-        }
+        const preflight = await prepareOmiCallAudioResources(refreshAudioDevices, ' (Pool)');
+        if (!preflight) return;
+        preparedMicrophoneStream = preflight.stream;
+        preparedMicrophonePatch = preflight.patch;
 
-        const leaseRes = await acquireLeaseForCall(cleanPhone, async () => {
-          await executeCall();
-        });
+        const leaseRes = await acquireLeaseForCall(
+          cleanPhone,
+          async () => {
+            await executeCall();
+          },
+          { legacyUserId: customerId ?? null, dialSource }
+        );
         if (!leaseRes.ok) {
           preparedMicrophonePatch?.releaseIfUnused();
           if (leaseRes.reason !== 'exhausted') {
@@ -227,25 +258,14 @@ export function useOmiCallActions({
         }
 
         const configuredMode = leaseRes.lease.outboundHotlineMode || outboundHotlineModeRef?.current || 'ROTATE';
-        const effectiveMode = isAdmin ? selectedHotlineRef?.current || configuredMode || 'ROTATE' : configuredMode;
-        let explicitHotline: string | null = null;
-        if (effectiveMode === 'ROTATE' || effectiveMode === '0967525290' || effectiveMode === '0968900390') {
-          const picked = pickNextTeamCallHotline(effectiveMode, lastRotatedHotlineRef?.current);
-          explicitHotline = picked.number;
-          if (effectiveMode === 'ROTATE') {
-            if (lastRotatedHotlineRef) lastRotatedHotlineRef.current = picked.number;
-            saveLastRotatedHotline(picked.number);
-          }
-        } else if (effectiveMode && effectiveMode !== 'AUTO') {
-          explicitHotline = effectiveMode;
-        }
+        const explicitHotline = resolveExplicitHotline(
+          configuredMode,
+          isAdmin,
+          selectedHotlineRef?.current,
+          lastRotatedHotlineRef
+        );
 
-        void apiClient.omicall
-          ?.recordCallIntent?.({
-            phone: cleanPhone,
-            extension: leaseRes.lease.sipUser,
-          })
-          ?.catch?.(() => {});
+        sendCallIntent(leaseRes.lease.sipUser);
 
         const callOptions: Record<string, unknown> = {
           userData: JSON.stringify({
@@ -258,13 +278,7 @@ export function useOmiCallActions({
 
         const omicallCall = await window.OMICallSDK.makeCall(cleanPhone, callOptions);
         if (omicallCall?.uuid) {
-          void apiClient.omicall
-            ?.recordCallIntent?.({
-              phone: cleanPhone,
-              extension: leaseRes.lease.sipUser,
-              callUuid: omicallCall.uuid,
-            })
-            ?.catch?.(() => {});
+          sendCallIntent(leaseRes.lease.sipUser, omicallCall.uuid);
           void bindCallUuidToLease?.(omicallCall.uuid, cleanPhone);
         }
 
@@ -304,6 +318,7 @@ export function useOmiCallActions({
           callUuid: omicallCall.uuid || null,
           sdkUid: getOmiCallSdkUid(omicallCall),
           legacyUserId: customerId,
+          dialSource,
           avatar: avatar || null,
           planId: planId || null,
           routedHotline: omicallCall?.sipNumber?.number || explicitHotline || null,
@@ -353,25 +368,10 @@ export function useOmiCallActions({
       return;
     }
 
-    let preparedMicrophonePatch: ReturnType<typeof installPreparedMicrophonePatch> | null = null;
-    let preparedMicrophoneStream: MediaStream | null | undefined = null;
-
-    try {
-      preparedMicrophoneStream = await prepareMicrophoneForOmiCall();
-      if (!preparedMicrophoneStream) {
-        message.error('Không chuẩn bị được microphone để thực hiện cuộc gọi.', 12);
-        return;
-      }
-      preparedMicrophonePatch = installPreparedMicrophonePatch(preparedMicrophoneStream);
-      await refreshOmiCallMediaDevices();
-      await refreshAudioDevices();
-      await unlockAudioPlayback();
-    } catch (err) {
-      console.warn('[OmiCallContext] Microphone preflight failed:', err);
-      message.error((err as SafeAny)?.message || 'Vui lòng cấp quyền Microphone để thực hiện cuộc gọi.', 12);
-      preparedMicrophonePatch?.releaseIfUnused();
-      return;
-    }
+    const preflight = await prepareOmiCallAudioResources(refreshAudioDevices, '');
+    if (!preflight) return;
+    let preparedMicrophonePatch: PreparedOmiCallAudio['patch'] | null = preflight.patch;
+    const preparedMicrophoneStream: MediaStream = preflight.stream;
 
     try {
       const isSwitchboardOnline = await ensureOmiCallSwitchboardOnline();
@@ -384,26 +384,14 @@ export function useOmiCallActions({
       const activeSipConfig = sipConfigRef.current || sipConfig;
       const resolvedExt = activeSipConfig?.sipUser || activeSipConfig?.extension || undefined;
       const configuredMode = outboundHotlineModeRef?.current || activeSipConfig?.outboundHotlineMode || 'ROTATE';
-      const effectiveMode = isAdmin ? selectedHotlineRef?.current || configuredMode || 'ROTATE' : configuredMode;
+      const explicitHotline = resolveExplicitHotline(
+        configuredMode,
+        isAdmin,
+        selectedHotlineRef?.current,
+        lastRotatedHotlineRef
+      );
 
-      let explicitHotline: string | null = null;
-      if (effectiveMode === 'ROTATE' || effectiveMode === '0967525290' || effectiveMode === '0968900390') {
-        const picked = pickNextTeamCallHotline(effectiveMode, lastRotatedHotlineRef?.current);
-        explicitHotline = picked.number;
-        if (effectiveMode === 'ROTATE') {
-          if (lastRotatedHotlineRef) lastRotatedHotlineRef.current = picked.number;
-          saveLastRotatedHotline(picked.number);
-        }
-      } else if (effectiveMode && effectiveMode !== 'AUTO') {
-        explicitHotline = effectiveMode;
-      }
-
-      void apiClient.omicall
-        ?.recordCallIntent?.({
-          phone: cleanPhone,
-          extension: resolvedExt,
-        })
-        ?.catch?.(() => {});
+      sendCallIntent(resolvedExt);
 
       const callOptions: Record<string, unknown> = {
         userData: JSON.stringify({
@@ -416,13 +404,7 @@ export function useOmiCallActions({
 
       const omicallCall = await window.OMICallSDK.makeCall(cleanPhone, callOptions);
       if (omicallCall?.uuid) {
-        void apiClient.omicall
-          ?.recordCallIntent?.({
-            phone: cleanPhone,
-            extension: resolvedExt,
-            callUuid: omicallCall.uuid,
-          })
-          ?.catch?.(() => {});
+        sendCallIntent(resolvedExt, omicallCall.uuid);
       }
 
       if (!omicallCall) {
@@ -461,6 +443,7 @@ export function useOmiCallActions({
         callUuid: omicallCall.uuid || null,
         sdkUid: getOmiCallSdkUid(omicallCall),
         legacyUserId: customerId,
+        dialSource,
         avatar: avatar || null,
         planId: planId || null,
         routedHotline: omicallCall?.sipNumber?.number || explicitHotline || null,

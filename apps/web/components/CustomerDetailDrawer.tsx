@@ -42,6 +42,8 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
     deleteLoading,
     legacyProfileUrl,
     makeCall,
+    openDialpad,
+    canOpenCustomerDialpad,
     handleRestoreCustomer,
     handleDeleteCustomer,
     handleOpenEditModal,
@@ -135,6 +137,15 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             legacyProfileUrl={legacyProfileUrl}
             onClose={onClose}
             makeCall={makeCall}
+            canUseDialpad={canOpenCustomerDialpad}
+            onOpenDialpadForCustomer={() =>
+              openDialpad({
+                id: customer.id,
+                name: customer.name,
+                phone: customer.phone || null,
+                avatar: customer.avatar || null,
+              })
+            }
             onRestoreCustomer={handleRestoreCustomer}
             onDeleteCustomer={handleDeleteCustomer}
             onOpenEditModal={handleOpenEditModal}

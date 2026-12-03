@@ -6,12 +6,14 @@ import {
   isSuperAdminRole,
   isTelesalesRole,
   OMICALL_SIP_POOL_GROUPS,
+  validateVietnamDialpadPhone,
   type OmiCallOutboundHotlineMode,
   type OmiCallSipPoolGroup,
 } from '@mos-lab/shared';
 import { requireAuth, requireRole, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { encrypt } from '../../../utils/crypto.js';
 import { TeamService } from '../../teams/team.service.js';
+import { parseDialSourceValue, parsePositiveIntValue } from '../omicall-call-intent.service.js';
 import {
   acquirePoolLease,
   countActiveSharedSlotsInGroup,
@@ -319,7 +321,21 @@ export function registerOmicallPoolRoutes(fastify: FastifyInstance): void {
   fastify.post('/omicall/pool/acquire', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
     const body = parseJsonBodySafely(request.body);
-    const customerPhone = typeof body.phone === 'string' ? body.phone : null;
+    let customerPhone = typeof body.phone === 'string' ? body.phone.trim() || null : null;
+    const dialSource = parseDialSourceValue(body.dialSource);
+    const legacyUserId = parsePositiveIntValue(body.legacyUserId);
+
+    if ((dialSource === 'DIALPAD' || dialSource === 'ALTERNATE_PHONE') && customerPhone) {
+      const validation = validateVietnamDialpadPhone(customerPhone);
+      if (!validation.valid) {
+        return reply.status(400).send({
+          error: 'Bad Request',
+          code: validation.code || 'INVALID_PHONE',
+          message: validation.reason || 'Số điện thoại không hợp lệ.',
+        });
+      }
+      customerPhone = validation.normalized;
+    }
 
     try {
       const ctx = await resolveCallerPoolContext(fastify, user);
@@ -334,6 +350,8 @@ export function registerOmicallPoolRoutes(fastify: FastifyInstance): void {
         staffId: user.id,
         poolGroup: ctx.poolGroup,
         customerPhone,
+        legacyUserId,
+        dialSource,
         outboundHotlineMode: ctx.outboundHotlineMode,
       });
 

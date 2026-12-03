@@ -3,7 +3,7 @@ import { isAdminOrSuperAdminRole, type UserRole } from '@mos-lab/shared';
 import { requireAuth, requireRole, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { fetchRecentOmiCallCdrs, fetchRecordingUrl, triggerImmediateAnalysis } from '../analyzer.js';
 import { resolveCallStoreIds } from '../omicall-branch.service.js';
-import { recordOmiCallIntent } from '../omicall-call-intent.service.js';
+import { validateAndRecordOmiCallIntent } from '../omicall-call-intent.service.js';
 import { upsertOmicallCdrBatch } from '../omicall-cdr-sync.service.js';
 import { redactLogForViewer } from '../omicall-coaching.service.js';
 import {
@@ -21,18 +21,21 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
   // Records the initiating CRM staff member before OmiCall CDR webhook fires on a shared extension
   fastify.post('/omicall/call-intent', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
-    const body = (request.body || {}) as { phone?: string; extension?: string; callUuid?: string };
+    const body = (request.body || {}) as {
+      phone?: string;
+      extension?: string;
+      callUuid?: string;
+      legacyUserId?: unknown;
+      dialSource?: unknown;
+    };
     if (!body.phone && !body.callUuid) {
       return reply.status(400).send({ error: 'Bad Request', message: 'phone or callUuid is required' });
     }
 
-    recordOmiCallIntent({
-      staffId: user.id,
-      phone: body.phone || '',
-      extension: body.extension || null,
-      callUuid: body.callUuid || null,
-    });
-
+    const recorded = validateAndRecordOmiCallIntent(user.id, body);
+    if (!recorded.ok) {
+      return reply.status(400).send({ error: 'Bad Request', code: recorded.code, message: recorded.message });
+    }
     return { success: true };
   });
 
@@ -78,6 +81,7 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
         staffId: true,
         legacyUserId: true,
         storeId: true,
+        dialSource: true,
         staffSelfSatisfactionScore: true,
         staffSelfNote: true,
         staffSelfRatedAt: true,
@@ -182,6 +186,7 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
           legacyUserId: log.legacyUserId,
           storeId: resolvedStoreId,
           storeName: resolvedStoreName,
+          dialSource: log.dialSource ?? null,
           staffSelfSatisfactionScore: log.staffSelfSatisfactionScore ?? null,
           staffSelfNote: log.staffSelfNote ?? null,
           staffSelfRatedAt: log.staffSelfRatedAt ?? null,

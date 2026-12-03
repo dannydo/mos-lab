@@ -89,6 +89,13 @@ export function resolveInitialCallDefaults(
       defaultCallResult = 'NO_ANSWER';
       defaultNote = 'Gọi nhỡ - Không trả lời';
     }
+
+    const isAlternateDial =
+      (activeCall.dialSource === 'DIALPAD' || activeCall.dialSource === 'ALTERNATE_PHONE') && Boolean(activeCall.phone);
+    if (isAlternateDial) {
+      const prefix = `[Gọi số khác: ${activeCall.phone}]`;
+      defaultNote = defaultNote ? `${prefix} ${defaultNote}` : `${prefix} `;
+    }
   }
 
   return {

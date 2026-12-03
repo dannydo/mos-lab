@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { useOmiCall, useOmiCallDuration } from '../context/OmiCallContext';
 import { useTheme } from '../context/ThemeContext';
 import { theme } from 'antd';
@@ -63,6 +63,8 @@ export default function OmiCallWidget() {
     canAccessOmiCall,
     isAdmin,
     adminOmiCallEnabled,
+    canUseDialpad,
+    dialpadOpenTrigger,
     isCallLogModalOpen,
     omicallPoolGroup,
     isSharedPoolMode,
@@ -71,6 +73,7 @@ export default function OmiCallWidget() {
     isConnectingPool,
     cancelPoolWait,
   } = useOmiCall();
+  const [poolWidgetOpen, setPoolWidgetOpen] = useState(false);
   const liveCallDuration = useOmiCallDuration();
   const callDuration = callState === 'connected' ? liveCallDuration : settledCallDuration;
 
@@ -103,12 +106,26 @@ export default function OmiCallWidget() {
     }
   }, [callState, setWidgetMinimized]);
 
-  // Auto-minimize widget when call ends (wrapup)
+  // Open Dialpad widget automatically when triggered from Customer Detail ("Gọi số khác") or Header menu
+  useEffect(() => {
+    if (dialpadOpenTrigger) {
+      setPoolWidgetOpen(true);
+      setWidgetMinimized(false);
+    }
+  }, [dialpadOpenTrigger, setWidgetMinimized]);
+
+  // Auto-minimize widget when call ends (wrapup) only when CallLogModal takes over for a linked customer;
+  // for unlinked raw Dialpad calls, keep widget open so WrapupPanel ("Gắn khách hàng sau cuộc gọi") is visible.
   useEffect(() => {
     if (callState === 'wrapup') {
-      setWidgetMinimized(true);
+      if (currentCall?.legacyUserId) {
+        setWidgetMinimized(true);
+      } else {
+        setPoolWidgetOpen(true);
+        setWidgetMinimized(false);
+      }
     }
-  }, [callState, setWidgetMinimized]);
+  }, [callState, currentCall?.legacyUserId, setWidgetMinimized]);
 
   // Permission guard: Only Growth & Booking or Admin (when turned on) can render OmiCall widget
   if (!canAccessOmiCall) {
@@ -159,15 +176,36 @@ export default function OmiCallWidget() {
   if (!isRegistered && !isSimulated && callState === 'idle') {
     // The idle launcher is optional per user. Never suppress connection or active-call UI,
     // so an operator cannot lose access to a call already in progress.
-    if (!omicallReady && !floatingLauncherVisible) {
+    if (!omicallReady && !floatingLauncherVisible && !poolWidgetOpen) {
       return null;
     }
 
-    if (isSharedPoolMode) {
+    if (isSharedPoolMode && !poolWidgetOpen) {
+      const handleOpenPoolDialpad = () => {
+        if (!canUseDialpad) return;
+        setPoolWidgetOpen(true);
+        setWidgetMinimized(false);
+      };
       return (
         <div
-          className="omicall-launcher fixed bottom-6 right-6 z-[9999] group cursor-default transition-all duration-300"
-          title={`Pool OmiCall (${omicallPoolGroup || 'SHARED'}) sẵn sàng — tự mượn đường dây khi bấm Gọi`}
+          role={canUseDialpad ? 'button' : undefined}
+          tabIndex={canUseDialpad ? 0 : undefined}
+          aria-label={canUseDialpad ? 'Mở bàn phím gọi OmiCall' : undefined}
+          onClick={canUseDialpad ? handleOpenPoolDialpad : undefined}
+          onKeyDown={
+            canUseDialpad
+              ? (e) => {
+                  if (e.key === 'Enter' || e.key === ' ') {
+                    e.preventDefault();
+                    handleOpenPoolDialpad();
+                  }
+                }
+              : undefined
+          }
+          className={`omicall-launcher fixed bottom-6 right-6 z-[9999] group transition-all duration-300 ${
+            canUseDialpad ? 'cursor-pointer hover:scale-110 active:scale-95' : 'cursor-default'
+          }`}
+          title={`Pool OmiCall (${omicallPoolGroup || 'SHARED'}) sẵn sàng — bấm để mở bàn phím gọi`}
         >
           <div
             className="relative flex items-center justify-center h-11 w-11 rounded-full shadow-lg border transition-all duration-300"
@@ -182,14 +220,16 @@ export default function OmiCallWidget() {
           >
             <PhoneOutlined className="text-emerald-500" style={{ fontSize: '18px' }} />
             <div className="absolute right-14 whitespace-nowrap bg-zinc-900 text-zinc-100 text-xs px-3 py-1.5 rounded-lg opacity-0 group-hover:opacity-100 transition-opacity duration-300 pointer-events-none shadow-xl border border-zinc-800">
-              Pool SIP ({omicallPoolGroup || 'Chung'}) sẵn sàng gọi
+              {canUseDialpad
+                ? `Mở bàn phím gọi (Pool ${omicallPoolGroup || 'Chung'} sẵn sàng)`
+                : `Pool SIP (${omicallPoolGroup || 'Chung'}) sẵn sàng gọi`}
             </div>
           </div>
         </div>
       );
     }
 
-    if (!omicallReady) {
+    if (!isSharedPoolMode && !omicallReady) {
       return (
         <div
           className="omicall-launcher fixed bottom-6 right-6 z-[9999] group cursor-pointer transition-all duration-300 hover:scale-110 active:scale-95"
@@ -224,7 +264,7 @@ export default function OmiCallWidget() {
     }
 
     // When omicallReady is true and actively connecting (not failed yet), show compact pill
-    if (!hasRegisterFailure) {
+    if (!isSharedPoolMode && !hasRegisterFailure) {
       return (
         <div
           className="omicall-launcher fixed bottom-6 right-6 z-[9999] flex items-center gap-2 rounded-full shadow-lg border p-1 pr-4 transition-all duration-300"
@@ -331,7 +371,14 @@ export default function OmiCallWidget() {
         isSimulated={isSimulated}
         isSimulationOnly={isSimulationOnly}
         themeMode={themeMode}
-        onMinimize={() => setWidgetMinimized(true)}
+        onMinimize={() => {
+          if (isSharedPoolMode && callState === 'idle') {
+            setPoolWidgetOpen(false);
+            setWidgetMinimized(false);
+          } else {
+            setWidgetMinimized(true);
+          }
+        }}
         onDragStart={(e) => handleDragStart(e, false)}
         borderColor={borderColor}
       />

@@ -385,7 +385,7 @@
         "dbSource": "crm",
         "modelName": "CrmOmicallLog",
         "tableName": "CrmOmicallLog",
-        "fieldCount": 22,
+        "fieldCount": 23,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -439,7 +439,7 @@
         "dbSource": "crm",
         "modelName": "CrmOmicallSipLeaseLog",
         "tableName": "crm_omicall_sip_lease_logs",
-        "fieldCount": 11,
+        "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -3518,7 +3518,7 @@
         "path": "/api/academy-sales/access",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 18
+        "line": 23
       }
     },
     {
@@ -3532,7 +3532,7 @@
         "path": "/api/academy-sales/staff",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 32
       }
     },
     {
@@ -3546,7 +3546,7 @@
         "path": "/api/academy-sales/campaigns",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 34
+        "line": 43
       }
     },
     {
@@ -3560,7 +3560,7 @@
         "path": "/api/academy-sales/campaigns",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 48
+        "line": 57
       }
     },
     {
@@ -3574,7 +3574,7 @@
         "path": "/api/academy-sales/campaigns/sidebar",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 63
+        "line": 73
       }
     },
     {
@@ -3588,7 +3588,7 @@
         "path": "/api/academy-sales/campaigns/slug/:slug",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 72
+        "line": 91
       }
     },
     {
@@ -3602,7 +3602,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 81
+        "line": 100
       }
     },
     {
@@ -3616,7 +3616,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 92
+        "line": 111
       }
     },
     {
@@ -3630,7 +3630,7 @@
         "path": "/api/academy-sales/campaigns/:id/status",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 108
+        "line": 127
       }
     },
     {
@@ -3644,7 +3644,7 @@
         "path": "/api/academy-sales/campaigns/:id/archive",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 120
+        "line": 144
       }
     },
     {
@@ -3658,7 +3658,7 @@
         "path": "/api/academy-sales/campaigns/:id/clone",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 131
+        "line": 159
       }
     },
     {
@@ -3672,7 +3672,7 @@
         "path": "/api/academy-sales/campaigns/:id/restore",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 174
       }
     },
     {
@@ -3686,7 +3686,7 @@
         "path": "/api/academy-sales/campaigns/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 153
+        "line": 189
       }
     },
     {
@@ -3700,7 +3700,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 164
+        "line": 204
       }
     },
     {
@@ -3714,7 +3714,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 180
+        "line": 220
       }
     },
     {
@@ -3728,7 +3728,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads/:leadId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 198
+        "line": 238
       }
     },
     {
@@ -3742,7 +3742,7 @@
         "path": "/api/academy-sales/campaigns/:id/leads/:leadId/touchpoints/:touchpointId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 219
+        "line": 259
       }
     },
     {
@@ -3756,7 +3756,7 @@
         "path": "/api/academy-sales/campaigns/:id/stats",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 241
+        "line": 281
       }
     },
     {
@@ -7256,7 +7256,7 @@
         "path": "/api/calls",
         "module": "calls",
         "handler": "preHandler",
-        "line": 10
+        "line": 53
       }
     },
     {
@@ -7270,7 +7270,7 @@
         "path": "/api/calls/daily",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 233
+        "line": 241
       }
     },
     {
@@ -7284,7 +7284,7 @@
         "path": "/api/calls/:customerId",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 453
+        "line": 461
       }
     },
     {
@@ -7452,7 +7452,7 @@
         "path": "/api/campaigns",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 9
+        "line": 14
       }
     },
     {
@@ -7466,7 +7466,7 @@
         "path": "/api/campaigns",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 34
       }
     },
     {
@@ -7480,7 +7480,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 40
+        "line": 52
       }
     },
     {
@@ -7494,7 +7494,7 @@
         "path": "/api/campaigns/slug/:slug",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 58
+        "line": 70
       }
     },
     {
@@ -7508,7 +7508,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 76
+        "line": 88
       }
     },
     {
@@ -7522,7 +7522,7 @@
         "path": "/api/campaigns/:id",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 97
+        "line": 110
       }
     },
     {
@@ -7536,7 +7536,7 @@
         "path": "/api/campaigns/:id/end",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 117
+        "line": 131
       }
     },
     {
@@ -7550,7 +7550,7 @@
         "path": "/api/campaigns/:id/complete",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 136
+        "line": 151
       }
     },
     {
@@ -7564,7 +7564,7 @@
         "path": "/api/campaigns/:id/pause",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 156
+        "line": 172
       }
     },
     {
@@ -7578,7 +7578,7 @@
         "path": "/api/campaigns/:id/resume",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 176
+        "line": 193
       }
     },
     {
@@ -7592,7 +7592,7 @@
         "path": "/api/campaigns/:id/archive",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 196
+        "line": 214
       }
     },
     {
@@ -7606,7 +7606,7 @@
         "path": "/api/campaigns/:id/unarchive",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 216
+        "line": 235
       }
     },
     {
@@ -7620,7 +7620,7 @@
         "path": "/api/campaigns/:id/reopen",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 236
+        "line": 256
       }
     },
     {
@@ -7634,7 +7634,7 @@
         "path": "/api/campaigns/:id/restore",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 257
+        "line": 278
       }
     },
     {
@@ -7648,7 +7648,7 @@
         "path": "/api/campaigns/:id/clone",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 277
+        "line": 299
       }
     },
     {
@@ -10392,7 +10392,7 @@
         "path": "/api/customers/nyc-stats",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 139
       }
     },
     {
@@ -10560,7 +10560,7 @@
         "path": "/api/dashboard/today",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 86
+        "line": 67
       }
     },
     {
@@ -12926,7 +12926,7 @@
         "path": "/api/notifications/read",
         "module": "notifications",
         "handler": "inlineHandler",
-        "line": 65
+        "line": 31
       }
     },
     {
@@ -13038,7 +13038,7 @@
         "path": "/api/omicall/logs/latest",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 41
+        "line": 44
       }
     },
     {
@@ -13052,7 +13052,7 @@
         "path": "/api/omicall/logs",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 205
+        "line": 210
       }
     },
     {
@@ -13066,7 +13066,7 @@
         "path": "/api/omicall/logs/:id/play",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 234
+        "line": 239
       }
     },
     {
@@ -13080,7 +13080,7 @@
         "path": "/api/omicall/logs/:id/reanalyze",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 322
+        "line": 327
       }
     },
     {
@@ -13094,7 +13094,7 @@
         "path": "/api/omicall/logs/sync",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 372
+        "line": 377
       }
     },
     {
@@ -13108,7 +13108,7 @@
         "path": "/api/omicall/logs/import-cdr",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 398
+        "line": 403
       }
     },
     {
@@ -13122,7 +13122,7 @@
         "path": "/api/omicall/logs/:id/verify",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 424
+        "line": 429
       }
     },
     {
@@ -13136,7 +13136,7 @@
         "path": "/api/omicall/pool/admin",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 119
+        "line": 121
       }
     },
     {
@@ -13150,7 +13150,7 @@
         "path": "/api/omicall/pool/admin",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 144
+        "line": 146
       }
     },
     {
@@ -13164,7 +13164,7 @@
         "path": "/api/omicall/pool/admin/:id",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 254
+        "line": 256
       }
     },
     {
@@ -13178,7 +13178,7 @@
         "path": "/api/omicall/pool/admin/:id/force-release",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 281
+        "line": 283
       }
     },
     {
@@ -13192,7 +13192,7 @@
         "path": "/api/omicall/pool/status",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 303
       }
     },
     {
@@ -13206,7 +13206,7 @@
         "path": "/api/omicall/pool/acquire",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 319
+        "line": 321
       }
     },
     {
@@ -13220,7 +13220,7 @@
         "path": "/api/omicall/pool/heartbeat",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 365
+        "line": 383
       }
     },
     {
@@ -13234,7 +13234,7 @@
         "path": "/api/omicall/pool/release",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 398
+        "line": 416
       }
     },
     {
@@ -33771,6 +33771,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:OmiCallDialSource",
+      "type": "SharedType",
+      "label": "OmiCallDialSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/omicall.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OmiCallDialSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:OmiCallPhoneValidationResult",
+      "type": "SharedType",
+      "label": "OmiCallPhoneValidationResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/omicall.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OmiCallPhoneValidationResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:OmiCallSipPoolGroup",
       "type": "SharedType",
       "label": "OmiCallSipPoolGroup",
@@ -45987,6 +46011,18 @@
       }
     },
     {
+      "id": "uicomp:WidgetDialpad.test",
+      "type": "UIComponent",
+      "label": "<WidgetDialpad.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/omicall-widget/__tests__/WidgetDialpad.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "WidgetDialpad.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:useWidgetPosition.test",
       "type": "UIComponent",
       "label": "<useWidgetPosition.test />",
@@ -46067,6 +46103,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "CallRinging",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:DialpadCustomerPicker",
+      "type": "UIComponent",
+      "label": "<DialpadCustomerPicker />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/omicall-widget/components/DialpadCustomerPicker.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "DialpadCustomerPicker",
         "isPrimitive": false
       }
     },
@@ -48003,8 +48051,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15477599,
-        "lineCount": 342982,
+        "sizeBytes": 15481383,
+        "lineCount": 343071,
         "ext": ".ts"
       }
     },
@@ -48393,8 +48441,8 @@
       "filePath": "apps/api/src/modules/academy-sales/routes/academy-campaigns.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9679,
-        "lineCount": 252,
+        "sizeBytes": 10808,
+        "lineCount": 292,
         "ext": ".ts"
       }
     },
@@ -50278,8 +50326,8 @@
       "filePath": "apps/api/src/modules/calls/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17856,
-        "lineCount": 503,
+        "sizeBytes": 17922,
+        "lineCount": 511,
         "ext": ".ts"
       }
     },
@@ -50408,8 +50456,8 @@
       "filePath": "apps/api/src/modules/campaigns/routes/campaign-lifecycle.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11858,
-        "lineCount": 298,
+        "sizeBytes": 12794,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -53034,8 +53082,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-nyc-stats.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8445,
-        "lineCount": 227,
+        "sizeBytes": 6478,
+        "lineCount": 178,
         "ext": ".ts"
       }
     },
@@ -53203,8 +53251,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today-branches.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13727,
-        "lineCount": 369,
+        "sizeBytes": 13735,
+        "lineCount": 381,
         "ext": ".ts"
       }
     },
@@ -53229,8 +53277,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19114,
-        "lineCount": 486,
+        "sizeBytes": 19396,
+        "lineCount": 494,
         "ext": ".ts"
       }
     },
@@ -53242,8 +53290,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5619,
-        "lineCount": 168,
+        "sizeBytes": 3727,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -55959,7 +56007,7 @@
       "filePath": "apps/api/src/modules/kpi/kpi-routes-modules/kpi-leaderboard.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12011,
+        "sizeBytes": 12135,
         "lineCount": 297,
         "ext": ".ts"
       }
@@ -56128,7 +56176,7 @@
       "filePath": "apps/api/src/modules/kpi/routes/cb-telemetry.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1953,
+        "sizeBytes": 1986,
         "lineCount": 52,
         "ext": ".ts"
       }
@@ -57116,8 +57164,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-drilldown.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9504,
-        "lineCount": 225,
+        "sizeBytes": 10062,
+        "lineCount": 235,
         "ext": ".ts"
       }
     },
@@ -57142,8 +57190,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-daily-forecast.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11468,
-        "lineCount": 289,
+        "sizeBytes": 11462,
+        "lineCount": 288,
         "ext": ".ts"
       }
     },
@@ -57155,8 +57203,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15876,
-        "lineCount": 394,
+        "sizeBytes": 19030,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -57168,8 +57216,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19527,
-        "lineCount": 482,
+        "sizeBytes": 20676,
+        "lineCount": 502,
         "ext": ".ts"
       }
     },
@@ -57883,8 +57931,8 @@
       "filePath": "apps/api/src/modules/notifications/notifications.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15817,
-        "lineCount": 442,
+        "sizeBytes": 17427,
+        "lineCount": 482,
         "ext": ".ts"
       }
     },
@@ -57896,8 +57944,8 @@
       "filePath": "apps/api/src/modules/notifications/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5172,
-        "lineCount": 136,
+        "sizeBytes": 3878,
+        "lineCount": 102,
         "ext": ".ts"
       }
     },
@@ -57922,8 +57970,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-feed.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2759,
-        "lineCount": 71,
+        "sizeBytes": 2932,
+        "lineCount": 78,
         "ext": ".ts"
       }
     },
@@ -57935,8 +57983,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-inbox.collector.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5825,
-        "lineCount": 187,
+        "sizeBytes": 5776,
+        "lineCount": 185,
         "ext": ".ts"
       }
     },
@@ -57948,8 +57996,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-state.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4035,
-        "lineCount": 122,
+        "sizeBytes": 4346,
+        "lineCount": 129,
         "ext": ".ts"
       }
     },
@@ -58026,8 +58074,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-call-intent.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2978,
-        "lineCount": 104,
+        "sizeBytes": 6065,
+        "lineCount": 199,
         "ext": ".ts"
       }
     },
@@ -58052,8 +58100,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-cdr-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10677,
-        "lineCount": 332,
+        "sizeBytes": 11254,
+        "lineCount": 347,
         "ext": ".ts"
       }
     },
@@ -58097,6 +58145,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/omicall/omicall-dialpad.test.ts",
+      "type": "File",
+      "label": "omicall-dialpad.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/omicall/omicall-dialpad.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6061,
+        "lineCount": 178,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/omicall/omicall-logs-query.service.ts",
       "type": "File",
       "label": "omicall-logs-query.service.ts",
@@ -58130,8 +58191,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool-attribution.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5177,
-        "lineCount": 169,
+        "sizeBytes": 6345,
+        "lineCount": 204,
         "ext": ".ts"
       }
     },
@@ -58143,8 +58204,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16396,
-        "lineCount": 528,
+        "sizeBytes": 17485,
+        "lineCount": 556,
         "ext": ".ts"
       }
     },
@@ -58182,8 +58243,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-logs.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25697,
-        "lineCount": 627,
+        "sizeBytes": 25900,
+        "lineCount": 632,
         "ext": ".ts"
       }
     },
@@ -58195,8 +58256,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-pool.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15307,
-        "lineCount": 416,
+        "sizeBytes": 16089,
+        "lineCount": 434,
         "ext": ".ts"
       }
     },
@@ -61185,8 +61246,8 @@
       "filePath": "apps/api/src/scripts/data-migrations/20261203140000_ensure_estella_dec_2026_cvl_training_start_and_roles.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5788,
-        "lineCount": 152,
+        "sizeBytes": 5800,
+        "lineCount": 154,
         "ext": ".ts"
       }
     },
@@ -61510,8 +61571,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17367,
-        "lineCount": 440,
+        "sizeBytes": 17629,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -61590,6 +61651,32 @@
       "metadata": {
         "sizeBytes": 1389,
         "lineCount": 46,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/utils/logger-filter.test.ts",
+      "type": "File",
+      "label": "logger-filter.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/utils/logger-filter.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1916,
+        "lineCount": 36,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/utils/logger-filter.ts",
+      "type": "File",
+      "label": "logger-filter.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/utils/logger-filter.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1317,
+        "lineCount": 44,
         "ext": ".ts"
       }
     },
@@ -72638,8 +72725,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18277,
-        "lineCount": 514,
+        "sizeBytes": 18606,
+        "lineCount": 520,
         "ext": ".tsx"
       }
     },
@@ -72651,8 +72738,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallPageTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8227,
-        "lineCount": 263,
+        "sizeBytes": 8257,
+        "lineCount": 264,
         "ext": ".ts"
       }
     },
@@ -81881,8 +81968,8 @@
       "filePath": "apps/web/lib/api/telecom.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10726,
-        "lineCount": 279,
+        "sizeBytes": 10929,
+        "lineCount": 290,
         "ext": ".ts"
       }
     },
@@ -83636,8 +83723,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17113,
-        "lineCount": 474,
+        "sizeBytes": 17112,
+        "lineCount": 472,
         "ext": ".ts"
       }
     },
@@ -84156,8 +84243,8 @@
       "filePath": "packages/shared/src/types/omicall.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2929,
-        "lineCount": 106,
+        "sizeBytes": 5326,
+        "lineCount": 195,
         "ext": ".ts"
       }
     },
@@ -102758,6 +102845,20 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:OmiCallDialSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OmiCallDialSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:OmiCallPhoneValidationResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OmiCallPhoneValidationResult",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:OmiCallSipPoolGroup:ws:packages/shared",
       "source": "type:@mos-lab/shared:OmiCallSipPoolGroup",
       "target": "ws:packages/shared",
@@ -114735,6 +114836,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:WidgetDialpad.test:ws:apps/web",
+      "source": "uicomp:WidgetDialpad.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:WidgetDialpad.test:token:color:primary",
+      "source": "uicomp:WidgetDialpad.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:useWidgetPosition.test:ws:apps/web",
       "source": "uicomp:useWidgetPosition.test",
       "target": "ws:apps/web",
@@ -114828,6 +114943,20 @@
     {
       "id": "edge:uicomp:CallRinging:token:color:primary",
       "source": "uicomp:CallRinging",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:DialpadCustomerPicker:ws:apps/web",
+      "source": "uicomp:DialpadCustomerPicker",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:DialpadCustomerPicker:token:color:primary",
+      "source": "uicomp:DialpadCustomerPicker",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -121245,8 +121374,22 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/omicall/omicall-call-intent.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/omicall/omicall-call-intent.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/omicall/omicall-config.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/omicall/omicall-config.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/omicall/omicall-dialpad.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/omicall/omicall-dialpad.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -131659,6 +131802,13 @@
       "target": "prisma:legacy:order_service",
       "type": "QUERIES_MODEL",
       "label": "READS_LEGACY_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts:prisma:legacy:service_language",
+      "source": "file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
+      "target": "prisma:legacy:service_language",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
     },
     {
       "id": "edge:file:apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts:prisma:legacy:user_service_balance",
@@ -144717,31 +144867,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6587,
-    "totalEdges": 8563,
+    "totalNodes": 6594,
+    "totalEdges": 8572,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 193,
       "FastifyRoute": 842,
       "Component": 88,
-      "SharedType": 1761,
+      "SharedType": 1763,
       "DesignToken": 12,
-      "UIComponent": 854,
-      "File": 2834
+      "UIComponent": 856,
+      "File": 2837
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1966,
+      "EXPORTS": 1968,
       "HANDLES_ROUTE": 842,
-      "RENDERS": 942,
-      "USES_TOKEN": 856,
-      "IMPORTS": 1756,
-      "QUERIES_MODEL": 664,
+      "RENDERS": 944,
+      "USES_TOKEN": 858,
+      "IMPORTS": 1758,
+      "QUERIES_MODEL": 665,
       "API_CALL": 1537
     },
     "fastifyRouteCount": 842,
     "prismaModelCount": 193,
     "nextPageCount": 88,
-    "sharedTypeCount": 1761
+    "sharedTypeCount": 1763
   },
   "routes": [
     {
@@ -150815,7 +150965,7 @@
       "dbSource": "crm",
       "modelName": "CrmOmicallLog",
       "tableName": "CrmOmicallLog",
-      "fieldCount": 22,
+      "fieldCount": 23,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -150842,7 +150992,7 @@
       "dbSource": "crm",
       "modelName": "CrmOmicallSipLeaseLog",
       "tableName": "crm_omicall_sip_lease_logs",
-      "fieldCount": 11,
+      "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

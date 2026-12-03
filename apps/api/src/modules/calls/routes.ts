@@ -4,6 +4,49 @@ import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { CustomerAccessService } from '../customers/services/customer-access.service.js';
 import { CampaignService } from '../campaigns/campaign.service.js';
 
+/** Links a saved CRM call log to a matching OmiCall CDR log and backfills duration/customer ID. */
+async function linkCallLogToOmicall(
+  fastify: FastifyInstance,
+  where: { id: number } | { callUuid: string },
+  callLog: { id: number; durationSec: number | null },
+  legacyUserId: number
+): Promise<void> {
+  const existingOmicall = await fastify.prisma.crm.crmOmicallLog
+    .findUnique({
+      where,
+      select: { id: true, legacyUserId: true, duration: true },
+    })
+    .catch(() => null);
+  if (!existingOmicall) {
+    if ('callUuid' in where) {
+      fastify.log.warn(`OmiCall log not yet found for UUID ${where.callUuid}. It will be linked when webhook arrives.`);
+    }
+    return;
+  }
+
+  const omicallLog = await fastify.prisma.crm.crmOmicallLog
+    .update({
+      where: { id: existingOmicall.id },
+      data: {
+        callLogId: callLog.id,
+        ...(legacyUserId > 0 && !existingOmicall.legacyUserId ? { legacyUserId } : {}),
+      },
+    })
+    .catch((err) => {
+      fastify.log.error(err, `Failed to link CrmOmicallLog ${existingOmicall.id} with CallLog ${callLog.id}`);
+      return null;
+    });
+
+  if (omicallLog && omicallLog.duration && !callLog.durationSec) {
+    await fastify.prisma.crm.crmCallLog
+      .update({
+        where: { id: callLog.id },
+        data: { durationSec: omicallLog.duration },
+      })
+      .catch(() => {});
+  }
+}
+
 export async function callRoutes(fastify: FastifyInstance) {
   // POST /api/calls
   // Log a new call and update plan/KPIs
@@ -130,44 +173,9 @@ export async function callRoutes(fastify: FastifyInstance) {
 
         // 3. Link with CrmOmicallLog if omicallLogId or callUuid is provided
         if (omicallLogId) {
-          const omicallLog = await fastify.prisma.crm.crmOmicallLog
-            .update({
-              where: { id: omicallLogId },
-              data: { callLogId: callLog.id },
-            })
-            .catch((err) => {
-              fastify.log.error(`Failed to link CrmOmicallLog ${omicallLogId} with CallLog ${callLog.id}:`, err);
-              return null;
-            });
-          if (omicallLog && omicallLog.duration && !callLog.durationSec) {
-            await fastify.prisma.crm.crmCallLog
-              .update({
-                where: { id: callLog.id },
-                data: { durationSec: omicallLog.duration },
-              })
-              .catch(() => {});
-          }
+          await linkCallLogToOmicall(fastify, { id: omicallLogId }, callLog, legacyUserId);
         } else if (callUuid) {
-          // Asynchronous link if OmiCall log is already generated
-          const omicallLog = await fastify.prisma.crm.crmOmicallLog
-            .update({
-              where: { callUuid },
-              data: { callLogId: callLog.id },
-            })
-            .catch((_err) => {
-              fastify.log.warn(
-                `OmiCall log not yet found for UUID ${callUuid}. It will be linked when webhook arrives.`
-              );
-              return null;
-            });
-          if (omicallLog && omicallLog.duration && !callLog.durationSec) {
-            await fastify.prisma.crm.crmCallLog
-              .update({
-                where: { id: callLog.id },
-                data: { durationSec: omicallLog.duration },
-              })
-              .catch(() => {});
-          }
+          await linkCallLogToOmicall(fastify, { callUuid }, callLog, legacyUserId);
         } else {
           // Booker gọi điện và lưu log không kèm callUuid / omicallLogId
           // Thực hiện so khớp ngược (Reverse Smart Link):

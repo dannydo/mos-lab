@@ -1,5 +1,5 @@
 import { Dispatch, MutableRefObject, SetStateAction, useCallback, useEffect, useRef, useState } from 'react';
-import type { OmiCallSipPoolAcquireResponse, OmiCallSipPoolStatusPayload } from '@mos-lab/shared';
+import type { OmiCallDialSource, OmiCallSipPoolAcquireResponse, OmiCallSipPoolStatusPayload } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
 import type { CallState } from './types';
 
@@ -119,9 +119,17 @@ export function useOmiCallPoolLease({
   );
 
   const acquireLeaseForCall = useCallback(
-    async (phone: string, onSlotAvailableRetry?: () => Promise<void>): Promise<AcquireLeaseAttemptResult> => {
+    async (
+      phone: string,
+      onSlotAvailableRetry?: () => Promise<void>,
+      meta?: { legacyUserId?: number | null; dialSource?: OmiCallDialSource }
+    ): Promise<AcquireLeaseAttemptResult> => {
       try {
-        const lease = await apiClient.omicall.acquirePoolLease({ phone });
+        const lease = await apiClient.omicall.acquirePoolLease({
+          phone,
+          legacyUserId: meta?.legacyUserId ?? null,
+          dialSource: meta?.dialSource,
+        });
         clearWaitTimer();
         setIsWaitingForPoolSlot(false);
         setPoolBusyInfo(null);

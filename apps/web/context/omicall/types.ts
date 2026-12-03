@@ -1,5 +1,6 @@
 import type {
   OmiCallAccessMode,
+  OmiCallDialSource,
   OmiCallOutboundHotlineMode,
   OmiCallSipPoolGroup,
   OmiCallSipPoolStatusPayload,
@@ -22,6 +23,18 @@ declare global {
 
 export type CallState = 'idle' | 'confirming' | 'ringing' | 'incoming' | 'connected' | 'analyzing' | 'wrapup';
 
+export interface DialpadPresetCustomer {
+  id: number;
+  name: string;
+  phone?: string | null;
+  avatar?: string | null;
+}
+
+export interface DialpadOpenTrigger {
+  customer: DialpadPresetCustomer | null;
+  requestId: number;
+}
+
 export interface CurrentCall {
   phone: string;
   name: string;
@@ -29,6 +42,7 @@ export interface CurrentCall {
   callUuid?: string | null;
   sdkUid?: string | null;
   legacyUserId?: number | null;
+  dialSource?: OmiCallDialSource | null;
   avatar?: string | null;
   planId?: number | null;
   routedHotline?: string | null;
@@ -38,6 +52,7 @@ export interface CurrentCall {
 
 export interface MakeCallOptions {
   autoEnableAdmin?: boolean;
+  dialSource?: OmiCallDialSource;
 }
 
 export interface OmiCallContextType {
@@ -115,6 +130,11 @@ export interface OmiCallContextType {
   cancelPoolWait: () => void;
   adminOmiCallEnabled: boolean;
   setAdminOmiCallEnabled: (enabled: boolean) => void;
+  canUseDialpad: boolean;
+  dialpadOpenTrigger: DialpadOpenTrigger | null;
+  openDialpad: (customer?: DialpadPresetCustomer | null) => void;
+  clearDialpadTrigger: () => void;
+  attachCustomerToCurrentCall: (customer: DialpadPresetCustomer) => void;
 
   // Share AI analysis wrapup polling properties
   resolvedLog: SafeAny;

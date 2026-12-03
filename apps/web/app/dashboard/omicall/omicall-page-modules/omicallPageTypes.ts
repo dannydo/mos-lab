@@ -49,6 +49,7 @@ export interface OmicallLogRow {
   legacyUserId?: number | null;
   storeId?: number | null;
   storeName?: string | null;
+  dialSource?: string | null;
   sourceNumber?: string;
   destinationNumber: string;
   duration: number;

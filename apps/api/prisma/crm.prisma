@@ -487,10 +487,11 @@ model CrmOmicallLog {
   timeEndCall       DateTime? @map("time_end_call") @db.DateTime(0)
 
   // Linking
-  staffId      Int? @map("staff_id") // matched CRM staff
-  legacyUserId Int? @map("legacy_user_id") // matched customer
-  callLogId    Int? @map("call_log_id") // linked CrmCallLog (notes/tags)
-  storeId      Int? @map("store_id") // resolved branch (customer latest booking/profile -> staff fallback)
+  staffId      Int?    @map("staff_id") // matched CRM staff
+  legacyUserId Int?    @map("legacy_user_id") // matched customer
+  callLogId    Int?    @map("call_log_id") // linked CrmCallLog (notes/tags)
+  storeId      Int?    @map("store_id") // resolved branch (customer latest booking/profile -> staff fallback)
+  dialSource   String? @map("dial_source") @db.VarChar(30) // PROFILE | DIALPAD | ALTERNATE_PHONE
 
   // AI Analysis
   analysisStatus     String  @default("PENDING") @map("analysis_status") @db.VarChar(20)
@@ -609,6 +610,8 @@ model CrmOmicallSipLeaseLog {
   staffId       Int       @map("staff_id")
   leaseToken    String    @map("lease_token") @db.VarChar(64)
   customerPhone String?   @map("customer_phone") @db.VarChar(30)
+  legacyUserId  Int?      @map("legacy_user_id")
+  dialSource    String?   @map("dial_source") @db.VarChar(30)
   callUuid      String?   @map("call_uuid") @db.VarChar(120)
   leasedAt      DateTime  @default(now()) @map("leased_at") @db.DateTime(0)
   releasedAt    DateTime? @map("released_at") @db.DateTime(0)

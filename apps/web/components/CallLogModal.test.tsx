@@ -2,6 +2,7 @@ import React from 'react';
 import { fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import CallLogModal, { QUICK_NOTE_PRESETS } from './CallLogModal';
+import { resolveInitialCallDefaults } from './call-log-modal/callLogModalHelpers';
 
 const apiMocks = vi.hoisted(() => ({
   createCall: vi.fn(),
@@ -240,5 +241,22 @@ describe('CallLogModal - Anti-Rage-Click & Quick Presets', () => {
         (screen.getByPlaceholderText(/Nhập ghi chú chi tiết về cuộc hội thoại/i) as HTMLTextAreaElement).value
       ).toBe('Đang nhập ghi chú cuộc gọi dở');
     });
+  });
+
+  it('prefills [Gọi số khác: <phone>] in note defaults for ALTERNATE_PHONE and DIALPAD calls', () => {
+    const defaults = resolveInitialCallDefaults(
+      {
+        phone: '0909123456',
+        name: 'Chị Minh Anh',
+        direction: 'outbound',
+        legacyUserId: 43554,
+        dialSource: 'ALTERNATE_PHONE',
+      },
+      null,
+      45
+    );
+
+    expect(defaults.callResult).toBe('ANSWERED');
+    expect(defaults.note).toContain('[Gọi số khác: 0909123456]');
   });
 });
