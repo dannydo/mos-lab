@@ -364,11 +364,11 @@ export function buildOmicallConfigsColumns({
         <div className="flex items-center gap-2">
           <Tooltip
             title={
-              record.extension && record.hasSipPassword
-                ? record.isEnabled
-                  ? 'Nhấn để chuyển sang Mô phỏng (ĐT ngoài)'
-                  : 'Nhấn để bật gọi OmiCall thật cho nhân sự này'
-                : 'Cần gán máy lẻ & mật khẩu SIP trước khi bật OmiCall thật'
+              record.isEnabled
+                ? 'Nhấn để tắt OmiCall (chuyển sang Mô phỏng ĐT ngoài)'
+                : record.accessMode === 'DEDICATED' && record.extension && record.hasSipPassword
+                  ? 'Nhấn để bật OmiCall 1-1 cho nhân sự này'
+                  : 'Nhấn để bật quyền gọi qua Kho Pool SIP chung'
             }
           >
             <Switch
@@ -419,11 +419,20 @@ export function buildOmicallConfigsColumns({
       ),
     },
     {
-      title: 'Máy lẻ (Extension)',
+      title: 'Nguồn SIP / Máy lẻ',
       dataIndex: 'extension',
       key: 'extension',
-      render: (val: string | null, record: OmicallConfigRow) =>
-        val ? (
+      render: (val: string | null, record: OmicallConfigRow) => {
+        if (record.accessMode === 'SHARED_POOL') {
+          const groupLabel =
+            record.poolGroup === 'ADMIN'
+              ? 'Pool Admin (1 SIP)'
+              : record.poolGroup === 'CSKH'
+                ? 'Pool CSKH (1 SIP)'
+                : 'Pool Telesales (3 SIP)';
+          return <StatusTag status="processing" label={groupLabel} />;
+        }
+        return val ? (
           <div className="flex items-center gap-1.5 flex-wrap">
             <StatusTag status="success" label={val} className="px-2 py-0.5 text-sm font-bold tabular-nums" />
             {record.duplicateExtensionStaffNames && record.duplicateExtensionStaffNames.length > 0 && (
@@ -436,8 +445,9 @@ export function buildOmicallConfigsColumns({
             )}
           </div>
         ) : (
-          <StatusTag status="default" label="Chưa gán" className="text-[var(--mos-text-secondary)]" />
-        ),
+          <StatusTag status="default" label="Pool (Mặc định)" className="text-[var(--mos-text-secondary)]" />
+        );
+      },
     },
     {
       title: 'Đầu số gọi đi (Team Call)',
@@ -448,7 +458,7 @@ export function buildOmicallConfigsColumns({
         <Select<OmiCallOutboundHotlineMode>
           size="small"
           value={val || 'ROTATE'}
-          disabled={!record.extension || togglingStaffId === record.staffId}
+          disabled={togglingStaffId === record.staffId}
           options={HOTLINE_MODE_OPTIONS}
           onChange={(mode) => onChangeHotlineMode(record, mode)}
           className="w-full"
@@ -461,7 +471,11 @@ export function buildOmicallConfigsColumns({
       dataIndex: 'hasSipPassword',
       key: 'hasSipPassword',
       render: (val: boolean, record: OmicallConfigRow) =>
-        record.extension ? (
+        record.accessMode === 'SHARED_POOL' ? (
+          <Text type="secondary" className="text-xs">
+            Theo Pool
+          </Text>
+        ) : record.extension ? (
           val ? (
             <StatusTag status="processing" label="● Đã lưu" />
           ) : (
@@ -480,9 +494,9 @@ export function buildOmicallConfigsColumns({
           <Button icon={<AppIcon icon={Pencil} size={14} />} size="small" onClick={() => onOpenConfigModal(record)}>
             Cấu hình
           </Button>
-          {record.extension && (
+          {(record.extension || record.id) && (
             <Popconfirm
-              title={`Bạn có chắc chắn muốn gỡ máy lẻ của ${record.displayName}?`}
+              title={`Bạn có chắc chắn muốn gỡ cấu hình OmiCall của ${record.displayName}?`}
               onConfirm={() => onDeleteConfig(record.staffId, record.displayName)}
               okText="Đồng ý"
               cancelText="Hủy"

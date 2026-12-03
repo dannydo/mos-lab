@@ -20,15 +20,10 @@ import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
 import { CallState, CurrentCall, OmiCallContextType } from './types';
 import { useAudioManager } from './useAudioManager';
 import { useOmiCallActions } from './useOmiCallActions';
+import { useOmiCallPoolLease } from './useOmiCallPoolLease';
+import { useOmiCallSdkScript } from './useOmiCallSdkScript';
 import { useOmiCallSipRegistration } from './useOmiCallSipRegistration';
 import { useOmiCallWrapupPolling } from './useOmiCallWrapupPolling';
-import {
-  getMicrophoneConstraints,
-  installOmiCallMediaConstraintPatch,
-  installOmiCallPeerConnectionTracker,
-  recordOmiCallAudioDiagnostics,
-  reinforceOmiCallMicrophoneSender,
-} from './useSipConnection';
 
 const OmiCallContext = createContext<OmiCallContextType | undefined>(undefined);
 
@@ -48,8 +43,16 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     };
   }, []);
 
-  const { isAdmin, isGrowthMember, omicallEnabled, isSimulationOnly, canAccessOmiCall } =
-    resolveOmiCallUserAccess(currentUser);
+  const {
+    isAdmin,
+    isGrowthMember,
+    omicallEnabled,
+    isSimulationOnly,
+    canAccessOmiCall,
+    omicallAccessMode,
+    omicallPoolGroup,
+    isSharedPoolMode,
+  } = resolveOmiCallUserAccess(currentUser);
 
   const [adminOmiCallEnabled, setAdminOmiCallEnabledState] = useState<boolean>(() => {
     return readAdminOmiCallEnabled();
@@ -116,7 +119,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const simulatedTimerRef = useRef<SafeAny>(null);
   const [omicallReady, setOmicallReadyState] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall || isSimulationOnly) return false;
+      if (!canAccessOmiCall || isSimulationOnly || isSharedPoolMode) return false;
       if (isAdmin && !readAdminOmiCallEnabled()) return false;
       return localStorage.getItem('mos_omicall_auto_init') === 'true';
     }
@@ -129,7 +132,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   });
   const [shouldInit, setShouldInit] = useState<boolean>(() => {
     if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall || isSimulationOnly) return false;
+      if (!canAccessOmiCall || isSimulationOnly || isSharedPoolMode) return false;
       if (isAdmin && !readAdminOmiCallEnabled()) return false;
       const t = localStorage.getItem('mos_token');
       const r = localStorage.getItem('mos_omicall_auto_init') === 'true';
@@ -153,6 +156,18 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setFloatingLauncherVisibleState(readFloatingLauncherVisibility());
       setOmicallReadyState(false);
       setShouldInit(false);
+      return;
+    }
+
+    if (isSharedPoolMode) {
+      const enabled = isAdmin ? readAdminOmiCallEnabled() : false;
+      setAdminOmiCallEnabledState(enabled);
+      setFloatingLauncherVisibleState(
+        isAdmin ? enabled && readFloatingLauncherVisibility() : readFloatingLauncherVisibility()
+      );
+      setOmicallReadyState(false);
+      setShouldInit(false);
+      setSelectedHotlineState(readSelectedHotline());
       return;
     }
 
@@ -205,37 +220,45 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     }
   }, []);
 
-  const setAdminOmiCallEnabled = useCallback((enabled: boolean) => {
-    setAdminOmiCallEnabledState(enabled);
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(getAdminOmiCallEnabledKey(), String(enabled));
-    }
-    setFloatingLauncherVisibleState(enabled);
-    if (enabled) {
-      setOmicallReadyState(true);
+  const setAdminOmiCallEnabled = useCallback(
+    (enabled: boolean) => {
+      setAdminOmiCallEnabledState(enabled);
       if (typeof window !== 'undefined') {
-        localStorage.setItem('mos_omicall_auto_init', 'true');
+        localStorage.setItem(getAdminOmiCallEnabledKey(), String(enabled));
       }
-      setShouldInit(true);
-    } else {
-      setOmicallReadyState(false);
-      if (typeof window !== 'undefined') {
-        localStorage.setItem('mos_omicall_auto_init', 'false');
-      }
-      if (window.OMICallSDK && (window as SafeAny).__omicall_initialized) {
-        try {
-          window.OMICallSDK.unregister();
-        } catch (e) {
-          console.warn('[OmiCallContext] Failed to unregister on admin toggle off:', e);
+      setFloatingLauncherVisibleState(enabled);
+      if (enabled) {
+        setOmicallReadyState(!isSharedPoolMode);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('mos_omicall_auto_init', isSharedPoolMode ? 'false' : 'true');
         }
+        setShouldInit(!isSharedPoolMode);
+      } else {
+        setOmicallReadyState(false);
+        if (typeof window !== 'undefined') {
+          localStorage.setItem('mos_omicall_auto_init', 'false');
+        }
+        if (window.OMICallSDK && (window as SafeAny).__omicall_initialized) {
+          try {
+            window.OMICallSDK.unregister();
+          } catch (e) {
+            console.warn('[OmiCallContext] Failed to unregister on admin toggle off:', e);
+          }
+        }
+        setIsRegistered(false);
+        setShouldInit(false);
       }
-      setIsRegistered(false);
-      setShouldInit(false);
-    }
-  }, []);
+    },
+    [isSharedPoolMode]
+  );
 
   const reconnectSip = useCallback(() => {
     if (!canAccessOmiCall || isSimulationOnly) return;
+    if (isSharedPoolMode) {
+      setLastCallError(null);
+      setAdminSimulatedState(false);
+      return;
+    }
     setLastCallError(null);
     setAdminSimulatedState(false);
     setIsRegistered(false);
@@ -246,7 +269,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       localStorage.setItem('mos_omicall_auto_init', 'true');
     }
     setReconnectTrigger((n) => n + 1);
-  }, [canAccessOmiCall, isSimulationOnly]);
+  }, [canAccessOmiCall, isSharedPoolMode, isSimulationOnly]);
 
   // Set ready status helper
   const setOmicallReady = useCallback(
@@ -332,98 +355,19 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     refreshAudioDevices,
   } = useAudioManager(callState, shouldEnumerateAudio);
 
-  // Listen to audio input selected reinforcement requests
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    const handleReinforce = (e: Event) => {
-      const detail = (e as CustomEvent).detail;
-      const activeCall = (window as SafeAny).activeCall;
-      if (activeCall) {
-        void reinforceOmiCallMicrophoneSender(activeCall, detail.reason, { forceNewStream: detail.forceNewStream });
-        void recordOmiCallAudioDiagnostics(activeCall, detail.reason);
-      }
-    };
-    window.addEventListener('mos_omicall_reinforce', handleReinforce);
+  const [isConnectingPool, setIsConnectingPool] = useState(false);
 
-    const handleNotification = (e: Event) => {
-      const { type, content, duration } = (e as CustomEvent).detail;
-      if (type === 'success') message.success(content, duration);
-      else if (type === 'error') message.error(content, duration);
-      else if (type === 'warning') message.warning(content, duration);
-      else if (type === 'info') message.info(content, duration);
-    };
-    window.addEventListener('omicall-notification', handleNotification);
-
-    return () => {
-      window.removeEventListener('mos_omicall_reinforce', handleReinforce);
-      window.removeEventListener('omicall-notification', handleNotification);
-    };
-  }, []);
-
-  const initOmiCallSdk = useCallback(() => {
-    if (typeof window === 'undefined' || !window.OMICallSDK) return false;
-    if ((window as SafeAny).__omicall_initialized && isSdkReadyRef.current) return true;
-
-    try {
-      console.log('[OmiCallContext] Initializing OmiCall SDK singleton...');
-      window.OMICallSDK.init({
-        allowMultiTab: true,
-        rootBody: document.getElementById('omicall-root') || document.body,
-        media: {
-          constraints: {
-            audio: getMicrophoneConstraints(),
-            video: false,
-          },
-        },
-      });
-      (window as SafeAny).__omicall_initialized = true;
-      setIsSdkReady(true);
-      isSdkReadyRef.current = true;
-      return true;
-    } catch (e) {
-      console.error('[OmiCallContext] Failed to init OMICallSDK:', e);
-      return false;
-    }
-  }, []);
-
-  // 1. Dynamic Script Loading
-  useEffect(() => {
-    if (typeof window === 'undefined' || !shouldInit) return;
-
-    installOmiCallMediaConstraintPatch();
-    installOmiCallPeerConnectionTracker();
-
-    const existing = document.querySelector('script[src*="core.min.js"]');
-    if (existing) {
-      setSdkLoaded(true);
-      if (window.OMICallSDK) {
-        initOmiCallSdk();
-      }
-      return;
-    }
-
-    const scriptUrl = process.env.NEXT_PUBLIC_OMICALL_SDK_URL || '/core.min.js';
-    const script = document.createElement('script');
-    script.src = scriptUrl;
-    script.setAttribute('omi-call-sdk', '');
-    script.type = 'text/javascript';
-    script.async = true;
-    script.onload = () => {
-      console.log('[OmiCallContext] OmiCall SDK loaded successfully');
-      setSdkLoaded(true);
-      if (window.OMICallSDK) {
-        initOmiCallSdk();
-      }
-    };
-    script.onerror = () => {
-      console.error('[OmiCallContext] Failed to load OmiCall SDK script.');
-      setSdkErrors(true);
-      setAdminSimulatedState(false);
-      setIsRegistered(false);
-      setLastRegisterEvent({ status: 'failed', message: 'Không tải được OmiCall WebSDK (core.min.js)' });
-    };
-    document.body.appendChild(script);
-  }, [initOmiCallSdk, shouldInit]);
+  const shouldPreloadPoolSdk = isSharedPoolMode && canAccessOmiCall && !isSimulationOnly && Boolean(token);
+  const { initOmiCallSdk } = useOmiCallSdkScript({
+    shouldLoadSdk: shouldInit || shouldPreloadPoolSdk,
+    isSdkReadyRef,
+    setSdkLoaded,
+    setIsSdkReady,
+    setSdkErrors,
+    setAdminSimulatedState,
+    setIsRegistered,
+    setLastRegisterEvent,
+  });
 
   useOmiCallWrapupPolling({
     callState,
@@ -433,9 +377,38 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     setCurrentCall,
   });
 
+  const {
+    poolDialInFlightRef,
+    activeLeaseExtension,
+    poolBusyInfo,
+    isWaitingForPoolSlot,
+    cancelPoolWait,
+    acquireLeaseForCall,
+    bindCallUuidToLease,
+    registerLeasedSip,
+    releaseLeaseAndUnregister,
+  } = useOmiCallPoolLease({
+    isSharedPoolMode,
+    token,
+    isSdkReadyRef,
+    isRegisteredRef,
+    sipConfigRef,
+    callStateRef,
+    initOmiCallSdk,
+    setSipConfig,
+    setIsRegistered,
+    setLastRegisterEvent,
+  });
+
+  const handleSharedPoolCallEnded = useCallback(() => {
+    void releaseLeaseAndUnregister('call_ended');
+  }, [releaseLeaseAndUnregister]);
+
   useOmiCallSipRegistration({
     token,
     shouldInit,
+    isSharedPoolMode,
+    onSharedPoolCallEnded: handleSharedPoolCallEnded,
     reconnectTrigger,
     isAdmin,
     isSdkReadyRef,
@@ -463,6 +436,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
     useOmiCallActions({
       canAccessOmiCall,
       isSimulationOnly,
+      isSharedPoolMode,
       isAdmin,
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
@@ -483,6 +457,13 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       currentCallRef,
       initOmiCallSdk,
       refreshAudioDevices,
+      acquireLeaseForCall,
+      registerLeasedSip,
+      bindCallUuidToLease,
+      releaseLeaseAndUnregister,
+      cancelPoolWait,
+      poolDialInFlightRef,
+      setIsConnectingPool,
       setOmicallReadyState,
       setShouldInit,
       setCallState,
@@ -539,6 +520,14 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       isAdmin,
       omicallEnabled,
       isSimulationOnly,
+      omicallAccessMode,
+      omicallPoolGroup,
+      isSharedPoolMode,
+      activeLeaseExtension,
+      poolBusyInfo,
+      isWaitingForPoolSlot,
+      isConnectingPool,
+      cancelPoolWait,
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
       lastRegisterEvent,
@@ -559,6 +548,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setSubmittingWrapup,
     }),
     [
+      activeLeaseExtension,
       adminOmiCallEnabled,
       answerCall,
       audioInputDevices,
@@ -569,6 +559,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       callState,
       canAccessOmiCall,
       cancelConfirm,
+      cancelPoolWait,
       clearLastCallError,
       closeCallLogModal,
       currentCall,
@@ -579,21 +570,27 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       hangUp,
       isAdmin,
       isCallLogModalOpen,
+      isConnectingPool,
       isGrowthMember,
       isHeld,
       isMuted,
       isRegistered,
       isSdkReady,
+      isSharedPoolMode,
       isSimulated,
       isSimulationOnly,
       isTabMuted,
+      isWaitingForPoolSlot,
       lastCallError,
       lastRegisterEvent,
       makeCall,
+      omicallAccessMode,
       omicallEnabled,
+      omicallPoolGroup,
       omicallReady,
       openCallLogModal,
       outboundHotlineMode,
+      poolBusyInfo,
       reconnectSip,
       refreshAudioDevices,
       rejectCall,

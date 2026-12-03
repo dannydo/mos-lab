@@ -1,6 +1,13 @@
-import type { DashboardTodayResponse, RevenueHourlyResponse } from '@mos-lab/shared';
+import type {
+  DashboardTodayResponse,
+  OmiCallSipPoolAcquireResponse,
+  OmiCallSipPoolSlotPayload,
+  OmiCallSipPoolStatusPayload,
+  RevenueHourlyResponse,
+} from '@mos-lab/shared';
 
-import { api, dedupeInFlightApiGet } from './base';
+import api, { resolveApiBaseUrl } from '../api';
+import { dedupeInFlightApiGet } from './base';
 
 export const telecomApi = {
   omicall: {
@@ -38,21 +45,88 @@ export const telecomApi = {
     },
     saveConfig: async (data: {
       staffId: number;
-      extension: string;
+      extension?: string | null;
       phoneNumber?: string | null;
       sipPassword?: string;
       isEnabled?: boolean;
       outboundHotlineMode?: string;
+      accessMode?: string;
+      poolGroup?: string | null;
     }): Promise<unknown> => {
       const response = await api.post('/omicall/config', data);
       return response.data;
     },
     updateConfigAccess: async (
       staffId: number,
-      data: { isEnabled?: boolean; outboundHotlineMode?: string }
+      data: { isEnabled?: boolean; outboundHotlineMode?: string; accessMode?: string; poolGroup?: string | null }
     ): Promise<unknown> => {
       const response = await api.patch(`/omicall/config/${staffId}/access`, data);
       return response.data;
+    },
+    listPoolAdmin: async (): Promise<{
+      slots: OmiCallSipPoolSlotPayload[];
+      summaryByGroup: Record<string, OmiCallSipPoolStatusPayload>;
+    }> => {
+      const response = await api.get('/omicall/pool/admin');
+      return response.data;
+    },
+    savePoolSlot: async (data: {
+      id?: number;
+      extension: string;
+      sipPassword?: string;
+      phoneNumber?: string | null;
+      poolGroup: string;
+      allocationMode?: string;
+      dedicatedStaffId?: number | null;
+      isActive?: boolean;
+    }): Promise<unknown> => {
+      const response = await api.post('/omicall/pool/admin', data);
+      return response.data;
+    },
+    deletePoolSlot: async (id: number): Promise<{ success: boolean }> => {
+      const response = await api.delete(`/omicall/pool/admin/${id}`);
+      return response.data;
+    },
+    forceReleasePoolSlot: async (id: number): Promise<{ success: boolean }> => {
+      const response = await api.post(`/omicall/pool/admin/${id}/force-release`);
+      return response.data;
+    },
+    getPoolStatus: async (): Promise<OmiCallSipPoolStatusPayload> => {
+      const response = await api.get('/omicall/pool/status');
+      return response.data;
+    },
+    acquirePoolLease: async (data?: { phone?: string | null }): Promise<OmiCallSipPoolAcquireResponse> => {
+      const response = await api.post('/omicall/pool/acquire', data || {});
+      return response.data;
+    },
+    heartbeatPoolLease: async (data: {
+      leaseToken: string;
+      callUuid?: string | null;
+      customerPhone?: string | null;
+    }): Promise<{ ok: boolean; expiresAt?: string }> => {
+      const response = await api.post('/omicall/pool/heartbeat', data);
+      return response.data;
+    },
+    releasePoolLease: async (data: { leaseToken?: string | null; reason?: string }): Promise<{ released: boolean }> => {
+      const response = await api.post('/omicall/pool/release', data);
+      return response.data;
+    },
+    releasePoolLeaseKeepalive: (data: { leaseToken: string; reason: string; token: string }): void => {
+      if (typeof window === 'undefined') return;
+      try {
+        const baseUrl = resolveApiBaseUrl();
+        void fetch(`${baseUrl}/omicall/pool/release`, {
+          method: 'POST',
+          keepalive: true,
+          headers: {
+            'Content-Type': 'application/json',
+            Authorization: `Bearer ${data.token}`,
+          },
+          body: JSON.stringify({ leaseToken: data.leaseToken, reason: data.reason }),
+        }).catch(() => {});
+      } catch {
+        // ignore keepalive unload failures
+      }
     },
     deleteConfig: async (staffId: number): Promise<{ success: boolean }> => {
       const response = await api.delete(`/omicall/config/${staffId}`);

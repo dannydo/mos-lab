@@ -84,6 +84,8 @@ export async function authRoutes(fastify: FastifyInstance) {
         canAccessOmiCall: access.canAccessOmiCall,
         omicallEnabled: access.omicallEnabled,
         omicallHotlineMode: access.omicallHotlineMode,
+        omicallAccessMode: access.omicallAccessMode,
+        omicallPoolGroup: access.omicallPoolGroup,
         teamCodes,
         isTrainingMentee: trainingInfo.isTrainingMentee,
         trainingMentorName: trainingInfo.trainingMentorName,

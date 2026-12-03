@@ -3,6 +3,8 @@ import { triggerImmediateAnalysis } from './analyzer.js';
 import { resolveSingleCallStoreId } from './omicall-branch.service.js';
 import { consumePendingSelfAssessment, generateStaffCoachingFeedback } from './omicall-coaching.service.js';
 import { resolveMatchingOmiCallIntent } from './omicall-call-intent.service.js';
+import { isExtensionInSharedPool } from './omicall-sip-pool.service.js';
+import { resolveStaffIdFromLeaseHistory } from './omicall-sip-pool-attribution.service.js';
 import { parseOmicallWebhookPayload, type ParsedOmicallWebhookPayload } from './webhook-parser.js';
 
 export interface UpsertOmicallCdrResult {
@@ -57,39 +59,47 @@ export async function upsertOmicallCdrRecord(
   const cleanPhone = customerPhone.replace(/\D/g, '');
   const phoneSuffix = cleanPhone.length > 9 ? cleanPhone.substring(cleanPhone.length - 9) : cleanPhone;
 
-  const [extensionConfigs, contact, existingCallLog, existingOmicallLog] = await Promise.all([
-    extensionToMatch
-      ? fastify.prisma.crm.crmOmicallConfig.findMany({
-          where: { extension: extensionToMatch },
-          orderBy: { id: 'asc' },
-          select: { staffId: true },
-        })
-      : Promise.resolve([]),
-    phoneSuffix
-      ? fastify.prisma.legacy.user_contact.findFirst({
-          where: {
-            phone_number: { endsWith: phoneSuffix },
-            is_disabled: false,
-          },
-          select: { user_id: true },
-        })
-      : Promise.resolve(null),
-    fastify.prisma.crm.crmCallLog.findFirst({
-      where: { callUuid },
-      select: { id: true, staffId: true },
-    }),
-    fastify.prisma.crm.crmOmicallLog.findUnique({
-      where: { callUuid },
-      select: {
-        id: true,
-        analysisStatus: true,
-        recordingUrl: true,
-        staffId: true,
-        storeId: true,
-        staffSelfSatisfactionScore: true,
-      },
-    }),
-  ]);
+  const [extensionConfigs, contact, existingCallLog, existingOmicallLog, isSharedPoolExt, leaseHistoryStaffId] =
+    await Promise.all([
+      extensionToMatch
+        ? fastify.prisma.crm.crmOmicallConfig.findMany({
+            where: { extension: extensionToMatch, accessMode: 'DEDICATED' },
+            orderBy: { id: 'asc' },
+            select: { staffId: true },
+          })
+        : Promise.resolve([]),
+      phoneSuffix
+        ? fastify.prisma.legacy.user_contact.findFirst({
+            where: {
+              phone_number: { endsWith: phoneSuffix },
+              is_disabled: false,
+            },
+            select: { user_id: true },
+          })
+        : Promise.resolve(null),
+      fastify.prisma.crm.crmCallLog.findFirst({
+        where: { callUuid },
+        select: { id: true, staffId: true },
+      }),
+      fastify.prisma.crm.crmOmicallLog.findUnique({
+        where: { callUuid },
+        select: {
+          id: true,
+          analysisStatus: true,
+          recordingUrl: true,
+          staffId: true,
+          storeId: true,
+          staffSelfSatisfactionScore: true,
+        },
+      }),
+      isExtensionInSharedPool(fastify, extensionToMatch),
+      resolveStaffIdFromLeaseHistory(fastify, {
+        extension: extensionToMatch,
+        callUuid,
+        customerPhone,
+        timeStartCall,
+      }),
+    ]);
 
   const extensionStaffIds = extensionConfigs.map((c) => c.staffId);
   const legacyUserId = contact?.user_id ?? null;
@@ -103,7 +113,12 @@ export async function upsertOmicallCdrRecord(
 
   let callLogId: number | null = existingCallLog?.id ?? null;
   let staffId: number | null =
-    existingCallLog?.staffId ?? intentStaffId ?? existingOmicallLog?.staffId ?? extensionStaffIds[0] ?? null;
+    existingCallLog?.staffId ??
+    intentStaffId ??
+    leaseHistoryStaffId ??
+    existingOmicallLog?.staffId ??
+    (!isSharedPoolExt ? extensionStaffIds[0] : null) ??
+    null;
 
   // If no explicit call log matched callUuid yet, try +/- 10 min match on legacyUserId
   // preferring staff IDs mapped to the dialed extension (fixes shared extension 110).

@@ -563,18 +563,62 @@ model CrmOmicallLog {
 }
 
 // ═══════════════════════════════════════════
-// OmiCall Config — API keys, extension mapping
+// OmiCall Config — API keys, extension mapping & 5-SIP shared pool
 // ═══════════════════════════════════════════
 model CrmOmicallConfig {
   id                  Int     @id @default(autoincrement())
   staffId             Int     @unique @map("staff_id")
-  extension           String  @db.VarChar(20) // SIP extension number
+  extension           String? @db.VarChar(20) // SIP extension number (null when accessMode = SHARED_POOL)
   phoneNumber         String? @map("phone_number") @db.VarChar(20) // Outbound caller ID
   sipPassword         String? @map("sip_password") @db.VarChar(255) // SIP password (đã mã hóa)
   isEnabled           Boolean @default(false) @map("is_enabled")
+  accessMode          String  @default("DEDICATED") @map("access_mode") @db.VarChar(20) // DEDICATED | SHARED_POOL
+  poolGroup           String? @map("pool_group") @db.VarChar(30) // TELESALES_POOL | CSKH | ADMIN
   outboundHotlineMode String  @default("ROTATE") @map("outbound_hotline_mode") @db.VarChar(20)
 
   @@map("crm_omicall_config")
+}
+
+model CrmOmicallSipPool {
+  id               Int       @id @default(autoincrement())
+  extension        String    @unique @db.VarChar(20)
+  sipPassword      String    @map("sip_password") @db.VarChar(255)
+  phoneNumber      String?   @map("phone_number") @db.VarChar(20)
+  poolGroup        String    @default("TELESALES_POOL") @map("pool_group") @db.VarChar(30) // TELESALES_POOL | CSKH | ADMIN
+  allocationMode   String    @default("SHARED_POOL") @map("allocation_mode") @db.VarChar(20) // SHARED_POOL | DEDICATED
+  dedicatedStaffId Int?      @map("dedicated_staff_id")
+  isActive         Boolean   @default(true) @map("is_active")
+  leasedByStaffId  Int?      @map("leased_by_staff_id")
+  leaseToken       String?   @map("lease_token") @db.VarChar(64)
+  leasedAt         DateTime? @map("leased_at") @db.DateTime(0)
+  leaseExpiresAt   DateTime? @map("lease_expires_at") @db.DateTime(0)
+  lastCallUuid     String?   @map("last_call_uuid") @db.VarChar(120)
+  lastUsedAt       DateTime? @map("last_used_at") @db.DateTime(0)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([poolGroup, isActive, leaseExpiresAt], map: "idx_omicall_pool_group_active_exp")
+  @@map("crm_omicall_sip_pool")
+}
+
+model CrmOmicallSipLeaseLog {
+  id            Int       @id @default(autoincrement())
+  poolSlotId    Int       @map("pool_slot_id")
+  extension     String    @db.VarChar(20)
+  poolGroup     String    @map("pool_group") @db.VarChar(30)
+  staffId       Int       @map("staff_id")
+  leaseToken    String    @map("lease_token") @db.VarChar(64)
+  customerPhone String?   @map("customer_phone") @db.VarChar(30)
+  callUuid      String?   @map("call_uuid") @db.VarChar(120)
+  leasedAt      DateTime  @default(now()) @map("leased_at") @db.DateTime(0)
+  releasedAt    DateTime? @map("released_at") @db.DateTime(0)
+  releaseReason String?   @map("release_reason") @db.VarChar(50)
+
+  @@index([extension, leasedAt], map: "idx_omicall_lease_ext_at")
+  @@index([callUuid], map: "idx_omicall_lease_call_uuid")
+  @@index([leaseToken], map: "idx_omicall_lease_token")
+  @@index([staffId, leasedAt], map: "idx_omicall_lease_staff_at")
+  @@map("crm_omicall_sip_lease_logs")
 }
 
 model CrmMissedLog {

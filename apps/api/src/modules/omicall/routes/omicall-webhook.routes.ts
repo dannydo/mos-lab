@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import { upsertOmicallCdrRecord } from '../omicall-cdr-sync.service.js';
+import { releasePoolLeaseByWebhook } from '../omicall-sip-pool-attribution.service.js';
 import { isRealtimeCallEvent, parseOmicallWebhookPayload } from '../webhook-parser.js';
 
 export function registerOmicallWebhookRoutes(fastify: FastifyInstance): void {
@@ -42,6 +43,10 @@ export function registerOmicallWebhookRoutes(fastify: FastifyInstance): void {
         autoAnalyze: true,
         preserveTimestampOnCreate: false,
       });
+      await releasePoolLeaseByWebhook(fastify, {
+        extension: parsed.extensionToMatch,
+        callUuid: parsed.callUuid,
+      }).catch(() => {});
       return {
         success: true,
         logId: result.logId,

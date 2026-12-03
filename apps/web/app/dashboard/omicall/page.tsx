@@ -112,6 +112,20 @@ function OmicallLogsPageContent() {
     handleDeleteConfig,
     handleToggleStaffAccess,
     handleChangeHotlineMode,
+    poolSlots,
+    poolSummaryByGroup,
+    loadingPool,
+    poolModalOpen,
+    editingSlot,
+    poolForm,
+    submittingSlot,
+    releasingSlotId,
+    fetchPoolAdmin,
+    handleOpenPoolModal,
+    closePoolModal,
+    handleSavePoolSlot,
+    handleDeletePoolSlot,
+    handleForceReleaseSlot,
   } = useOmicallLogsPage({
     initialLegacyUserId,
     initialCustomerName,
@@ -255,6 +269,20 @@ function OmicallLogsPageContent() {
                         columns={configsColumns}
                         configs={configs}
                         loadingConfigs={loadingConfigs}
+                        poolSlots={poolSlots}
+                        poolSummaryByGroup={poolSummaryByGroup}
+                        loadingPool={loadingPool}
+                        poolModalOpen={poolModalOpen}
+                        editingSlot={editingSlot}
+                        poolForm={poolForm}
+                        submittingSlot={submittingSlot}
+                        releasingSlotId={releasingSlotId}
+                        onRefreshPool={() => void fetchPoolAdmin(false)}
+                        onOpenPoolModal={handleOpenPoolModal}
+                        onClosePoolModal={closePoolModal}
+                        onSavePoolSlot={handleSavePoolSlot}
+                        onDeletePoolSlot={handleDeletePoolSlot}
+                        onForceReleaseSlot={handleForceReleaseSlot}
                       />
                     ),
                   },

@@ -413,6 +413,10 @@ export interface Staff {
   // Department & OmiCall Access Controls
   isGrowthMember?: boolean;
   canAccessOmiCall?: boolean;
+  omicallEnabled?: boolean;
+  omicallHotlineMode?: string;
+  omicallAccessMode?: 'DEDICATED' | 'SHARED_POOL';
+  omicallPoolGroup?: 'TELESALES_POOL' | 'CSKH' | 'ADMIN' | null;
   /** Active CRM team codes (e.g. ['CC'], ['CV']) resolved from crm_team_members */
   teamCodes?: string[] | null;
   /** True when the staff member is currently an active Mentee in CVL Training Mentorship (CC-006) */

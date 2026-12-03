@@ -17,6 +17,7 @@ import {
   type OmicallStoredUser,
 } from './omicallPageTypes';
 import { useOmicallConfigsAdmin } from './useOmicallConfigsAdmin';
+import { useOmicallSipPoolAdmin } from './useOmicallSipPoolAdmin';
 
 interface ApiErrorPayload {
   response?: {
@@ -85,6 +86,7 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
 
   const configsAdmin = useOmicallConfigsAdmin(isAdmin);
   const { fetchConfigs } = configsAdmin;
+  const sipPoolAdmin = useOmicallSipPoolAdmin(isAdmin, activeTab === 'configs');
 
   const logsRequestIdRef = useRef(0);
   const staffRequestIdRef = useRef(0);
@@ -499,5 +501,19 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     openQADrawer,
     closeQADrawer,
     ...configsAdmin,
+    poolSlots: sipPoolAdmin.slots,
+    poolSummaryByGroup: sipPoolAdmin.summaryByGroup,
+    loadingPool: sipPoolAdmin.loadingPool,
+    poolModalOpen: sipPoolAdmin.poolModalOpen,
+    editingSlot: sipPoolAdmin.editingSlot,
+    poolForm: sipPoolAdmin.poolForm,
+    submittingSlot: sipPoolAdmin.submittingSlot,
+    releasingSlotId: sipPoolAdmin.releasingSlotId,
+    fetchPoolAdmin: sipPoolAdmin.fetchPoolAdmin,
+    handleOpenPoolModal: sipPoolAdmin.handleOpenPoolModal,
+    closePoolModal: sipPoolAdmin.closePoolModal,
+    handleSavePoolSlot: sipPoolAdmin.handleSavePoolSlot,
+    handleDeletePoolSlot: sipPoolAdmin.handleDeletePoolSlot,
+    handleForceReleaseSlot: sipPoolAdmin.handleForceReleaseSlot,
   };
 }

@@ -1,4 +1,9 @@
-import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
+import type {
+  OmiCallAccessMode,
+  OmiCallOutboundHotlineMode,
+  OmiCallSipPoolGroup,
+  OmiCallSipPoolStatusPayload,
+} from '@mos-lab/shared';
 import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
 
 declare global {
@@ -100,6 +105,14 @@ export interface OmiCallContextType {
   isAdmin: boolean;
   omicallEnabled: boolean;
   isSimulationOnly: boolean;
+  omicallAccessMode: OmiCallAccessMode;
+  omicallPoolGroup: OmiCallSipPoolGroup | null;
+  isSharedPoolMode: boolean;
+  activeLeaseExtension: string | null;
+  poolBusyInfo: OmiCallSipPoolStatusPayload | null;
+  isWaitingForPoolSlot: boolean;
+  isConnectingPool?: boolean;
+  cancelPoolWait: () => void;
   adminOmiCallEnabled: boolean;
   setAdminOmiCallEnabled: (enabled: boolean) => void;
 

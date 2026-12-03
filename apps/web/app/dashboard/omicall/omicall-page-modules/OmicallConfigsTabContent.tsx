@@ -4,9 +4,13 @@ import React, { useMemo } from 'react';
 import { Collapse, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { Headphones, PhoneCall, Users } from 'lucide-react';
+import type { OmiCallSipPoolGroup, OmiCallSipPoolSlotPayload, OmiCallSipPoolStatusPayload } from '@mos-lab/shared';
 import { OMICALL_TEAM_CALL_HOTLINES } from '@mos-lab/shared';
+import type { FormInstance } from 'antd';
 import { AppIcon, DataTable, StatusTag } from '~/components/ui';
+import { OmicallSipPoolSection } from './OmicallSipPoolSection';
 import type { OmicallConfigRow } from './omicallPageTypes';
+import type { OmicallSipPoolFormValues } from './useOmicallSipPoolAdmin';
 
 const { Paragraph, Text } = Typography;
 
@@ -14,9 +18,41 @@ export interface OmicallConfigsTabContentProps {
   columns: ColumnsType<OmicallConfigRow>;
   configs: OmicallConfigRow[];
   loadingConfigs: boolean;
+  poolSlots: OmiCallSipPoolSlotPayload[];
+  poolSummaryByGroup: Record<string, OmiCallSipPoolStatusPayload>;
+  loadingPool: boolean;
+  poolModalOpen: boolean;
+  editingSlot: OmiCallSipPoolSlotPayload | null;
+  poolForm: FormInstance<OmicallSipPoolFormValues>;
+  submittingSlot: boolean;
+  releasingSlotId: number | null;
+  onRefreshPool: () => void;
+  onOpenPoolModal: (slot?: OmiCallSipPoolSlotPayload | null, defaultGroup?: OmiCallSipPoolGroup) => void;
+  onClosePoolModal: () => void;
+  onSavePoolSlot: () => void | Promise<void>;
+  onDeletePoolSlot: (slot: OmiCallSipPoolSlotPayload) => void | Promise<void>;
+  onForceReleaseSlot: (slot: OmiCallSipPoolSlotPayload) => void | Promise<void>;
 }
 
-export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: OmicallConfigsTabContentProps) {
+export function OmicallConfigsTabContent({
+  columns,
+  configs,
+  loadingConfigs,
+  poolSlots,
+  poolSummaryByGroup,
+  loadingPool,
+  poolModalOpen,
+  editingSlot,
+  poolForm,
+  submittingSlot,
+  releasingSlotId,
+  onRefreshPool,
+  onOpenPoolModal,
+  onClosePoolModal,
+  onSavePoolSlot,
+  onDeletePoolSlot,
+  onForceReleaseSlot,
+}: OmicallConfigsTabContentProps) {
   const bkTelesalesConfigs = useMemo(() => configs.filter((c) => c.isBkTelesales), [configs]);
   const cskhConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales && c.isCskhTeam), [configs]);
   const otherConfigs = useMemo(() => configs.filter((c) => !c.isBkTelesales && !c.isCskhTeam), [configs]);
@@ -41,9 +77,9 @@ export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: O
             <StatusTag status="processing" label={`Mô phỏng (ĐT ngoài): ${simulatedEligibleCount}`} />
           </div>
           <Paragraph className="!mb-0 text-xs text-[var(--mos-text-secondary)]">
-            Nhân sự BK Telesales &amp; CSKH chưa bật OmiCall thật sẽ tự chạy ở chế độ Mô phỏng (gọi điện thoại thường,
-            hoàn tất call và ghi notes không sợ khóa số). Nhân sự được Admin gạt BẬT dùng 2 đầu số Viettel Team Call 1
-            &amp; 2.
+            Nhân sự chưa bật OmiCall thật sẽ chạy chế độ Mô phỏng (ĐT ngoài). Nhân sự được Admin BẬT gọi qua Kho 5 SIP
+            (3 SIP Chung Telesales · 1 SIP CSKH · 1 SIP Admin), xoay vòng 2 đầu số Team Call 1 &amp; 2 và bắt buộc chờ
+            khi Pool đang bận.
           </Paragraph>
         </div>
 
@@ -59,6 +95,23 @@ export function OmicallConfigsTabContent({ columns, configs, loadingConfigs }: O
           ))}
         </div>
       </div>
+
+      <OmicallSipPoolSection
+        slots={poolSlots}
+        summaryByGroup={poolSummaryByGroup}
+        loadingPool={loadingPool}
+        poolModalOpen={poolModalOpen}
+        editingSlot={editingSlot}
+        poolForm={poolForm}
+        submittingSlot={submittingSlot}
+        releasingSlotId={releasingSlotId}
+        onRefresh={onRefreshPool}
+        onOpenModal={onOpenPoolModal}
+        onCloseModal={onClosePoolModal}
+        onSaveModal={onSavePoolSlot}
+        onDeleteSlot={onDeletePoolSlot}
+        onForceRelease={onForceReleaseSlot}
+      />
 
       <div>
         <div className="mb-3 flex items-center gap-2">
