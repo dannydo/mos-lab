@@ -141,6 +141,10 @@ export function buildOmicallLogsColumns({
               <span className="font-medium text-xs tabular-nums text-[var(--color-primary)]">
                 {phone || 'Không rõ SĐT'}
               </span>
+              {record.dialSource === 'ALTERNATE_PHONE' && (
+                <StatusTag status="warning" label="Gọi số khác" className="text-[10px]" />
+              )}
+              {record.dialSource === 'DIALPAD' && <StatusTag status="cyan" label="Bấm số" className="text-[10px]" />}
             </div>
             {record.customerName && (
               <span className="text-[11px] text-[var(--mos-text-secondary)]">{record.customerName}</span>

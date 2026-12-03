@@ -92,10 +92,17 @@ export async function releasePoolLeaseByWebhook(
   return false;
 }
 
+export interface LeaseHistoryAttribution {
+  staffId: number;
+  legacyUserId: number | null;
+  dialSource: string | null;
+}
+
 /**
- * Resolves the exact staffId for an incoming CDR record from persistent lease history.
+ * Resolves attribution (staffId, optional attached legacyUserId, dialSource)
+ * for an incoming CDR record from persistent lease history.
  */
-export async function resolveStaffIdFromLeaseHistory(
+export async function resolveAttributionFromLeaseHistory(
   fastify: FastifyInstance,
   params: {
     extension?: string | null;
@@ -103,9 +110,18 @@ export async function resolveStaffIdFromLeaseHistory(
     customerPhone?: string | null;
     timeStartCall?: Date | null;
   }
-): Promise<number | null> {
+): Promise<LeaseHistoryAttribution | null> {
   const leaseLogRepo = getLeaseLogRepo(fastify);
   if (!leaseLogRepo) return null;
+
+  const toAttribution = (entry: SafeAny): LeaseHistoryAttribution | null => {
+    if (!entry?.staffId) return null;
+    return {
+      staffId: entry.staffId,
+      legacyUserId: typeof entry.legacyUserId === 'number' && entry.legacyUserId > 0 ? entry.legacyUserId : null,
+      dialSource: typeof entry.dialSource === 'string' && entry.dialSource ? entry.dialSource : null,
+    };
+  };
 
   const cleanUuid = params.callUuid ? String(params.callUuid).trim() : '';
   if (cleanUuid) {
@@ -113,9 +129,10 @@ export async function resolveStaffIdFromLeaseHistory(
       const byUuid = await leaseLogRepo.findFirst({
         where: { callUuid: cleanUuid },
         orderBy: { id: 'desc' },
-        select: { staffId: true },
+        select: { staffId: true, legacyUserId: true, dialSource: true },
       });
-      if (byUuid?.staffId) return byUuid.staffId;
+      const resolved = toAttribution(byUuid);
+      if (resolved) return resolved;
     } catch {
       // ignore and fall through to time-window match
     }
@@ -154,15 +171,33 @@ export async function resolveStaffIdFromLeaseHistory(
       const phoneMatch = coveringWindow.find(
         (entry: SafeAny) => normalizePhoneSuffix(entry.customerPhone) === targetSuffix
       );
-      if (phoneMatch?.staffId) return phoneMatch.staffId;
+      const resolved = toAttribution(phoneMatch);
+      if (resolved) return resolved;
     }
 
-    if (coveringWindow.length > 0 && coveringWindow[0].staffId) {
-      return coveringWindow[0].staffId;
+    if (coveringWindow.length > 0) {
+      const resolved = toAttribution(coveringWindow[0]);
+      if (resolved) return resolved;
     }
 
     return null;
   } catch {
     return null;
   }
+}
+
+/**
+ * Resolves the exact staffId for an incoming CDR record from persistent lease history.
+ */
+export async function resolveStaffIdFromLeaseHistory(
+  fastify: FastifyInstance,
+  params: {
+    extension?: string | null;
+    callUuid?: string | null;
+    customerPhone?: string | null;
+    timeStartCall?: Date | null;
+  }
+): Promise<number | null> {
+  const res = await resolveAttributionFromLeaseHistory(fastify, params);
+  return res?.staffId ?? null;
 }

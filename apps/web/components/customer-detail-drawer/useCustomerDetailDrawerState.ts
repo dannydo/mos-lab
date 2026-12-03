@@ -26,8 +26,9 @@ export function useCustomerDetailDrawerState({
   onUpdate,
 }: Pick<CustomerDetailDrawerProps, 'open' | 'customerId' | 'onClose' | 'onDeleteSuccess' | 'onUpdate'>) {
   const { themeMode } = useTheme();
-  const { makeCall, canAccessOmiCall, isAdmin, adminOmiCallEnabled } = useOmiCall();
+  const { makeCall, openDialpad, canAccessOmiCall, canUseDialpad, isAdmin, adminOmiCallEnabled } = useOmiCall();
   const canMakeCall = canAccessOmiCall && (!isAdmin || adminOmiCallEnabled);
+  const canOpenCustomerDialpad = canUseDialpad && (!isAdmin || adminOmiCallEnabled);
   const responsiveTier = useResponsiveTier();
   const isCompactTier = responsiveTier === 'mobile' || responsiveTier === 'tablet';
 
@@ -173,7 +174,9 @@ export function useCustomerDetailDrawerState({
     editForm,
     themeMode,
     makeCall,
+    openDialpad,
     canMakeCall,
+    canOpenCustomerDialpad,
     responsiveTier,
     isCompactTier,
     setCurrentCustomerId,

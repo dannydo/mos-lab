@@ -385,7 +385,7 @@
         "dbSource": "crm",
         "modelName": "CrmOmicallLog",
         "tableName": "CrmOmicallLog",
-        "fieldCount": 22,
+        "fieldCount": 23,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -439,7 +439,7 @@
         "dbSource": "crm",
         "modelName": "CrmOmicallSipLeaseLog",
         "tableName": "crm_omicall_sip_lease_logs",
-        "fieldCount": 11,
+        "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -7256,7 +7256,7 @@
         "path": "/api/calls",
         "module": "calls",
         "handler": "preHandler",
-        "line": 10
+        "line": 53
       }
     },
     {
@@ -7270,7 +7270,7 @@
         "path": "/api/calls/daily",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 233
+        "line": 241
       }
     },
     {
@@ -7284,7 +7284,7 @@
         "path": "/api/calls/:customerId",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 453
+        "line": 461
       }
     },
     {
@@ -13052,7 +13052,7 @@
         "path": "/api/omicall/logs/latest",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 41
+        "line": 44
       }
     },
     {
@@ -13066,7 +13066,7 @@
         "path": "/api/omicall/logs",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 205
+        "line": 210
       }
     },
     {
@@ -13080,7 +13080,7 @@
         "path": "/api/omicall/logs/:id/play",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 234
+        "line": 239
       }
     },
     {
@@ -13094,7 +13094,7 @@
         "path": "/api/omicall/logs/:id/reanalyze",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 322
+        "line": 327
       }
     },
     {
@@ -13108,7 +13108,7 @@
         "path": "/api/omicall/logs/sync",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 372
+        "line": 377
       }
     },
     {
@@ -13122,7 +13122,7 @@
         "path": "/api/omicall/logs/import-cdr",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 398
+        "line": 403
       }
     },
     {
@@ -13136,7 +13136,7 @@
         "path": "/api/omicall/logs/:id/verify",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 424
+        "line": 429
       }
     },
     {
@@ -13150,7 +13150,7 @@
         "path": "/api/omicall/pool/admin",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 119
+        "line": 121
       }
     },
     {
@@ -13164,7 +13164,7 @@
         "path": "/api/omicall/pool/admin",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 144
+        "line": 146
       }
     },
     {
@@ -13178,7 +13178,7 @@
         "path": "/api/omicall/pool/admin/:id",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 254
+        "line": 256
       }
     },
     {
@@ -13192,7 +13192,7 @@
         "path": "/api/omicall/pool/admin/:id/force-release",
         "module": "omicall",
         "handler": "preHandler",
-        "line": 281
+        "line": 283
       }
     },
     {
@@ -13206,7 +13206,7 @@
         "path": "/api/omicall/pool/status",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 303
       }
     },
     {
@@ -13220,7 +13220,7 @@
         "path": "/api/omicall/pool/acquire",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 319
+        "line": 321
       }
     },
     {
@@ -13234,7 +13234,7 @@
         "path": "/api/omicall/pool/heartbeat",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 365
+        "line": 383
       }
     },
     {
@@ -13248,7 +13248,7 @@
         "path": "/api/omicall/pool/release",
         "module": "omicall",
         "handler": "inlineHandler",
-        "line": 398
+        "line": 416
       }
     },
     {
@@ -33785,6 +33785,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:OmiCallDialSource",
+      "type": "SharedType",
+      "label": "OmiCallDialSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/omicall.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OmiCallDialSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:OmiCallPhoneValidationResult",
+      "type": "SharedType",
+      "label": "OmiCallPhoneValidationResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/omicall.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OmiCallPhoneValidationResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:OmiCallSipPoolGroup",
       "type": "SharedType",
       "label": "OmiCallSipPoolGroup",
@@ -46001,6 +46025,18 @@
       }
     },
     {
+      "id": "uicomp:WidgetDialpad.test",
+      "type": "UIComponent",
+      "label": "<WidgetDialpad.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/omicall-widget/__tests__/WidgetDialpad.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "WidgetDialpad.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:useWidgetPosition.test",
       "type": "UIComponent",
       "label": "<useWidgetPosition.test />",
@@ -46081,6 +46117,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "CallRinging",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:DialpadCustomerPicker",
+      "type": "UIComponent",
+      "label": "<DialpadCustomerPicker />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/omicall-widget/components/DialpadCustomerPicker.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "DialpadCustomerPicker",
         "isPrimitive": false
       }
     },
@@ -50292,8 +50340,8 @@
       "filePath": "apps/api/src/modules/calls/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17856,
-        "lineCount": 503,
+        "sizeBytes": 17922,
+        "lineCount": 511,
         "ext": ".ts"
       }
     },
@@ -58040,8 +58088,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-call-intent.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2978,
-        "lineCount": 104,
+        "sizeBytes": 6065,
+        "lineCount": 199,
         "ext": ".ts"
       }
     },
@@ -58066,8 +58114,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-cdr-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10677,
-        "lineCount": 332,
+        "sizeBytes": 11250,
+        "lineCount": 346,
         "ext": ".ts"
       }
     },
@@ -58111,6 +58159,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/omicall/omicall-dialpad.test.ts",
+      "type": "File",
+      "label": "omicall-dialpad.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/omicall/omicall-dialpad.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6061,
+        "lineCount": 178,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/omicall/omicall-logs-query.service.ts",
       "type": "File",
       "label": "omicall-logs-query.service.ts",
@@ -58144,8 +58205,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool-attribution.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5177,
-        "lineCount": 169,
+        "sizeBytes": 6345,
+        "lineCount": 204,
         "ext": ".ts"
       }
     },
@@ -58157,8 +58218,8 @@
       "filePath": "apps/api/src/modules/omicall/omicall-sip-pool.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16396,
-        "lineCount": 528,
+        "sizeBytes": 17485,
+        "lineCount": 556,
         "ext": ".ts"
       }
     },
@@ -58196,8 +58257,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-logs.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25697,
-        "lineCount": 627,
+        "sizeBytes": 25900,
+        "lineCount": 632,
         "ext": ".ts"
       }
     },
@@ -58209,8 +58270,8 @@
       "filePath": "apps/api/src/modules/omicall/routes/omicall-pool.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15307,
-        "lineCount": 416,
+        "sizeBytes": 16089,
+        "lineCount": 434,
         "ext": ".ts"
       }
     },
@@ -72678,8 +72739,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18277,
-        "lineCount": 514,
+        "sizeBytes": 18572,
+        "lineCount": 518,
         "ext": ".tsx"
       }
     },
@@ -72691,8 +72752,8 @@
       "filePath": "apps/web/app/dashboard/omicall/omicall-page-modules/omicallPageTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8227,
-        "lineCount": 263,
+        "sizeBytes": 8257,
+        "lineCount": 264,
         "ext": ".ts"
       }
     },
@@ -81921,8 +81982,8 @@
       "filePath": "apps/web/lib/api/telecom.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10726,
-        "lineCount": 279,
+        "sizeBytes": 10929,
+        "lineCount": 290,
         "ext": ".ts"
       }
     },
@@ -82298,8 +82359,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7888,
-        "lineCount": 203,
+        "sizeBytes": 7904,
+        "lineCount": 205,
         "ext": ".ts"
       }
     },
@@ -82311,8 +82372,8 @@
       "filePath": "apps/web/lib/telemetry/frontend-observer.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14871,
-        "lineCount": 435,
+        "sizeBytes": 14863,
+        "lineCount": 434,
         "ext": ".ts"
       }
     },
@@ -84196,8 +84257,8 @@
       "filePath": "packages/shared/src/types/omicall.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2929,
-        "lineCount": 106,
+        "sizeBytes": 5326,
+        "lineCount": 195,
         "ext": ".ts"
       }
     },
@@ -102805,6 +102866,20 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:OmiCallDialSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OmiCallDialSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:OmiCallPhoneValidationResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OmiCallPhoneValidationResult",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:OmiCallSipPoolGroup:ws:packages/shared",
       "source": "type:@mos-lab/shared:OmiCallSipPoolGroup",
       "target": "ws:packages/shared",
@@ -114782,6 +114857,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:WidgetDialpad.test:ws:apps/web",
+      "source": "uicomp:WidgetDialpad.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:WidgetDialpad.test:token:color:primary",
+      "source": "uicomp:WidgetDialpad.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:useWidgetPosition.test:ws:apps/web",
       "source": "uicomp:useWidgetPosition.test",
       "target": "ws:apps/web",
@@ -114875,6 +114964,20 @@
     {
       "id": "edge:uicomp:CallRinging:token:color:primary",
       "source": "uicomp:CallRinging",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:DialpadCustomerPicker:ws:apps/web",
+      "source": "uicomp:DialpadCustomerPicker",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:DialpadCustomerPicker:token:color:primary",
+      "source": "uicomp:DialpadCustomerPicker",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -121292,8 +121395,22 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/omicall/omicall-call-intent.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/omicall/omicall-call-intent.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/omicall/omicall-config.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/omicall/omicall-config.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/omicall/omicall-dialpad.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/omicall/omicall-dialpad.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -144799,31 +144916,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6590,
-    "totalEdges": 8569,
+    "totalNodes": 6595,
+    "totalEdges": 8577,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 193,
       "FastifyRoute": 843,
       "Component": 88,
-      "SharedType": 1761,
+      "SharedType": 1763,
       "DesignToken": 12,
-      "UIComponent": 854,
-      "File": 2836
+      "UIComponent": 856,
+      "File": 2837
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1966,
+      "EXPORTS": 1968,
       "HANDLES_ROUTE": 843,
-      "RENDERS": 942,
-      "USES_TOKEN": 856,
-      "IMPORTS": 1756,
+      "RENDERS": 944,
+      "USES_TOKEN": 858,
+      "IMPORTS": 1758,
       "QUERIES_MODEL": 665,
       "API_CALL": 1541
     },
     "fastifyRouteCount": 843,
     "prismaModelCount": 193,
     "nextPageCount": 88,
-    "sharedTypeCount": 1761
+    "sharedTypeCount": 1763
   },
   "routes": [
     {
@@ -150904,7 +151021,7 @@
       "dbSource": "crm",
       "modelName": "CrmOmicallLog",
       "tableName": "CrmOmicallLog",
-      "fieldCount": 22,
+      "fieldCount": 23,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -150931,7 +151048,7 @@
       "dbSource": "crm",
       "modelName": "CrmOmicallSipLeaseLog",
       "tableName": "crm_omicall_sip_lease_logs",
-      "fieldCount": 11,
+      "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

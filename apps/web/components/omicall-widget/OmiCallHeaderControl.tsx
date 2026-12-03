@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Button, Switch, theme } from 'antd';
-import { PhoneCall, Radio } from 'lucide-react';
+import { Hash, PhoneCall, Radio } from 'lucide-react';
 import { useOmiCall } from '../../context/OmiCallContext';
 import { useResponsiveTier } from '../../hooks/useResponsiveTier';
 import { AppIcon } from '../ui';
@@ -12,12 +12,17 @@ function getCallStatus({
   omicallReady,
   callState,
   isSimulationOnly,
-}: Pick<ReturnType<typeof useOmiCall>, 'isRegistered' | 'omicallReady' | 'callState' | 'isSimulationOnly'>) {
+  isSharedPoolMode,
+}: Pick<
+  ReturnType<typeof useOmiCall>,
+  'isRegistered' | 'omicallReady' | 'callState' | 'isSimulationOnly' | 'isSharedPoolMode'
+>) {
   if (callState === 'connected') return isSimulationOnly ? 'Đang ghi nhận gọi ĐT ngoài' : 'Đang trong cuộc gọi';
   if (callState === 'incoming') return 'Có cuộc gọi đến';
   if (callState === 'ringing') return 'Đang đổ chuông';
   if (callState === 'confirming') return isSimulationOnly ? 'Sẵn sàng gọi ĐT ngoài' : 'Sẵn sàng gọi ra';
   if (isSimulationOnly) return 'Chế độ Gọi ĐT ngoài (Mô phỏng)';
+  if (isSharedPoolMode) return 'Pool SIP sẵn sàng (mượn tự động khi gọi)';
   if (isRegistered) return 'Sẵn sàng nhận cuộc gọi';
   if (omicallReady) return 'Đang kết nối tổng đài';
   return 'Chưa bật nhận cuộc gọi';
@@ -40,19 +45,22 @@ export default function OmiCallProfileControl() {
     setFloatingLauncherVisible,
     canAccessOmiCall,
     isSimulationOnly,
+    isSharedPoolMode,
+    canUseDialpad,
+    openDialpad,
   } = useOmiCall();
 
   if (!canAccessOmiCall) {
     return null;
   }
 
-  const status = getCallStatus({ isRegistered, omicallReady, callState, isSimulationOnly });
+  const status = getCallStatus({ isRegistered, omicallReady, callState, isSimulationOnly, isSharedPoolMode });
   const statusColor =
     callState === 'incoming' || callState === 'ringing' || callState === 'connected'
       ? token.colorError
       : isSimulationOnly
         ? token.colorInfo
-        : isRegistered
+        : isRegistered || isSharedPoolMode
           ? token.colorSuccess
           : token.colorWarning;
 
@@ -95,7 +103,13 @@ export default function OmiCallProfileControl() {
         />
       </div>
 
-      {!isSimulationOnly && (
+      {canUseDialpad && (
+        <Button block type="primary" icon={<AppIcon icon={Hash} />} onClick={() => openDialpad()}>
+          Mở bàn phím gọi (Dialpad)
+        </Button>
+      )}
+
+      {!isSimulationOnly && !isSharedPoolMode && (
         <Button
           block
           type={omicallReady ? 'default' : 'primary'}

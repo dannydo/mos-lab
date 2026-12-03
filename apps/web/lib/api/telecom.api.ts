@@ -1,5 +1,6 @@
 import type {
   DashboardTodayResponse,
+  OmiCallDialSource,
   OmiCallSipPoolAcquireResponse,
   OmiCallSipPoolSlotPayload,
   OmiCallSipPoolStatusPayload,
@@ -23,7 +24,13 @@ export const telecomApi = {
       const response = await api.get('/omicall/logs/latest', { params });
       return response.data;
     },
-    recordCallIntent: async (data: { phone: string; extension?: string; callUuid?: string }): Promise<unknown> => {
+    recordCallIntent: async (data: {
+      phone: string;
+      extension?: string;
+      callUuid?: string;
+      legacyUserId?: number | null;
+      dialSource?: OmiCallDialSource;
+    }): Promise<unknown> => {
       const response = await api.post('/omicall/call-intent', data);
       return response.data;
     },
@@ -95,7 +102,11 @@ export const telecomApi = {
       const response = await api.get('/omicall/pool/status');
       return response.data;
     },
-    acquirePoolLease: async (data?: { phone?: string | null }): Promise<OmiCallSipPoolAcquireResponse> => {
+    acquirePoolLease: async (data?: {
+      phone?: string | null;
+      legacyUserId?: number | null;
+      dialSource?: OmiCallDialSource;
+    }): Promise<OmiCallSipPoolAcquireResponse> => {
       const response = await api.post('/omicall/pool/acquire', data || {});
       return response.data;
     },

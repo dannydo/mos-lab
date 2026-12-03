@@ -1,7 +1,9 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { Button, Space } from 'antd';
-import { PhoneOutlined, RollbackOutlined, CloseOutlined } from '@ant-design/icons';
+import { PhoneOutlined, RollbackOutlined, CloseOutlined, UserAddOutlined } from '@ant-design/icons';
 import { useOmiCall } from '../../../context/OmiCallContext';
+import type { DialpadPresetCustomer } from '../../../context/omicall/types';
+import DialpadCustomerPicker from './DialpadCustomerPicker';
 
 interface WrapupPanelProps {
   isDark: boolean;
@@ -13,7 +15,6 @@ interface WrapupPanelProps {
 }
 
 export const WrapupPanel: React.FC<WrapupPanelProps> = ({
-  isDark,
   textColor,
   descColor,
   borderColor,
@@ -24,11 +25,13 @@ export const WrapupPanel: React.FC<WrapupPanelProps> = ({
     currentCall,
     callDuration,
     openCallLogModal,
+    attachCustomerToCurrentCall,
     setCallState,
     setCurrentCall,
     setResolvedLog,
     isCallLogModalOpen,
   } = useOmiCall();
+  const [selectedCustomer, setSelectedCustomer] = useState<DialpadPresetCustomer | null>(null);
 
   const handleReopen = () => {
     if (currentCall) {
@@ -40,7 +43,13 @@ export const WrapupPanel: React.FC<WrapupPanelProps> = ({
     }
   };
 
+  const handleAttachAndOpenLog = () => {
+    if (!selectedCustomer) return;
+    attachCustomerToCurrentCall(selectedCustomer);
+  };
+
   const handleDismiss = () => {
+    setSelectedCustomer(null);
     setCallState('idle');
     setCurrentCall(null);
     setResolvedLog(null);
@@ -64,15 +73,44 @@ export const WrapupPanel: React.FC<WrapupPanelProps> = ({
       >
         <p className="font-semibold" style={{ color: textColor }}>
           {currentCall?.legacyUserId ? 'Khách hàng' : 'Người nhận'}: {currentCall?.name || 'Khách hàng'}
+          {currentCall?.phone && (
+            <span className="ml-1.5 font-mono text-[11px] tabular-nums opacity-80">({currentCall.phone})</span>
+          )}
         </p>
         {currentCall?.legacyUserId ? (
-          <p>Vui lòng hoàn thành ghi nhận lịch sử cuộc gọi trong bảng hiển thị trên màn hình chính của bạn.</p>
+          <p className="mb-0">
+            Vui lòng hoàn thành ghi nhận lịch sử cuộc gọi trong bảng hiển thị trên màn hình chính của bạn.
+          </p>
         ) : (
-          <p>Cuộc gọi OmiCall đã kết thúc. Bấm Đóng cuộc gọi để thu gọn tổng đài.</p>
+          <p className="mb-0">
+            Ghi âm &amp; lịch sử cuộc gọi đã lưu tại /dashboard/omicall. Bạn có thể gắn khách hàng (tuỳ chọn) hoặc bấm
+            Đóng.
+          </p>
         )}
       </div>
 
-      <Space direction="vertical" className="w-full pt-2">
+      {!currentCall?.legacyUserId && (
+        <div className="space-y-2 text-left">
+          <DialpadCustomerPicker
+            selectedCustomer={selectedCustomer}
+            onChange={setSelectedCustomer}
+            placeholder="Gắn khách hàng sau cuộc gọi (tuỳ chọn)..."
+            borderColor={borderColor}
+            descColor={descColor}
+          />
+          <Button
+            type="primary"
+            icon={<UserAddOutlined />}
+            disabled={!selectedCustomer}
+            onClick={handleAttachAndOpenLog}
+            className="w-full text-xs font-semibold"
+          >
+            Gắn khách hàng &amp; ghi nhật ký
+          </Button>
+        </div>
+      )}
+
+      <Space direction="vertical" className="w-full pt-1">
         {Boolean(currentCall?.legacyUserId) && !isCallLogModalOpen && (
           <Button
             type="primary"

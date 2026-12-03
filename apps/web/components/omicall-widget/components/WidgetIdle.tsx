@@ -29,6 +29,11 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
   const {
     isAdmin,
     isRegistered,
+    isSharedPoolMode,
+    omicallPoolGroup,
+    canUseDialpad,
+    dialpadOpenTrigger,
+    clearDialpadTrigger,
     setOmicallReady,
     setIsSimulated,
     setCallState,
@@ -125,7 +130,7 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
             <div className="flex items-center gap-2 min-w-0">
               <span
                 className={`h-2 w-2 rounded-full shrink-0 ${
-                  isRegistered ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-pulse'
+                  isRegistered || isSharedPoolMode ? 'bg-emerald-500 animate-pulse' : 'bg-amber-500 animate-pulse'
                 }`}
               />
               <p className="text-[11px] font-medium truncate mb-0" style={{ color: descColor }}>
@@ -134,6 +139,8 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
                     Sẵn sàng • Ext{' '}
                     <span className="font-bold text-emerald-500 font-mono">{sipConfig?.sipUser || '---'}</span>
                   </>
+                ) : isSharedPoolMode ? (
+                  <>Pool SIP ({omicallPoolGroup || 'Chung'}) sẵn sàng • Tự mượn khi gọi</>
                 ) : (
                   'Đang kết nối tổng đài SIP...'
                 )}
@@ -156,19 +163,34 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
         )}
 
         {/* Free-form Dialpad */}
-        <WidgetDialpad
-          isAdmin={isAdmin}
-          isRegistered={isRegistered}
-          isSimulated={isSimulated}
-          availableHotlines={availableHotlines}
-          selectedHotline={selectedHotline}
-          setSelectedHotline={setSelectedHotline}
-          lastCallError={lastCallError}
-          clearLastCallError={clearLastCallError}
-          onDial={(phone) => void makeCall(phone, 'Số bấm trực tiếp')}
-          borderColor={borderColor}
-          descColor={descColor}
-        />
+        {canUseDialpad && (
+          <WidgetDialpad
+            isAdmin={isAdmin}
+            isRegistered={isRegistered}
+            isSharedPoolMode={isSharedPoolMode}
+            isSimulated={isSimulated}
+            availableHotlines={availableHotlines}
+            selectedHotline={selectedHotline}
+            setSelectedHotline={setSelectedHotline}
+            lastCallError={lastCallError}
+            clearLastCallError={clearLastCallError}
+            presetCustomer={dialpadOpenTrigger?.customer ?? null}
+            presetRequestId={dialpadOpenTrigger?.requestId}
+            onClearPreset={clearDialpadTrigger}
+            onDial={({ phone, customer, dialSource }) =>
+              void makeCall(
+                phone,
+                customer?.name || 'Số bấm trực tiếp',
+                customer?.id,
+                customer?.avatar || undefined,
+                undefined,
+                { dialSource }
+              )
+            }
+            borderColor={borderColor}
+            descColor={descColor}
+          />
+        )}
 
         {isSimulated && isAdmin && (
           <div>
@@ -193,16 +215,18 @@ export const WidgetIdle: React.FC<WidgetIdleProps> = ({
       </div>
 
       <div className="pt-1 flex flex-col items-center gap-2.5">
-        <Button
-          danger
-          type="text"
-          size="small"
-          icon={<PoweroffOutlined />}
-          onClick={() => setOmicallReady(false)}
-          className="px-4 py-1 h-auto text-[11px] font-bold border border-red-500/20 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500 text-red-500/80 rounded-full transition-all duration-200 flex items-center justify-center gap-1.5"
-        >
-          Tắt nhận cuộc gọi
-        </Button>
+        {!isSharedPoolMode && (
+          <Button
+            danger
+            type="text"
+            size="small"
+            icon={<PoweroffOutlined />}
+            onClick={() => setOmicallReady(false)}
+            className="px-4 py-1 h-auto text-[11px] font-bold border border-red-500/20 hover:border-red-500/40 hover:bg-red-500/10 hover:text-red-500 text-red-500/80 rounded-full transition-all duration-200 flex items-center justify-center gap-1.5"
+          >
+            Tắt nhận cuộc gọi
+          </Button>
+        )}
         {children}
       </div>
     </div>

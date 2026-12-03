@@ -20,6 +20,7 @@ import type { OmiCallErrorInfo, OmiCallHotline } from './omicallRoutingUtils';
 import { CallState, CurrentCall, OmiCallContextType } from './types';
 import { useAudioManager } from './useAudioManager';
 import { useOmiCallActions } from './useOmiCallActions';
+import { useOmiCallDialpadController } from './useOmiCallDialpadController';
 import { useOmiCallPoolLease } from './useOmiCallPoolLease';
 import { useOmiCallSdkScript } from './useOmiCallSdkScript';
 import { useOmiCallSipRegistration } from './useOmiCallSipRegistration';
@@ -476,6 +477,22 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setIsCallLogModalOpen,
     });
 
+  const canUseDialpad = !isSimulationOnly && canAccessOmiCall && (isAdmin || omicallEnabled);
+  const { dialpadOpenTrigger, openDialpad, clearDialpadTrigger, attachCustomerToCurrentCall } =
+    useOmiCallDialpadController({
+      canUseDialpad,
+      isAdmin,
+      adminOmiCallEnabled,
+      isSharedPoolMode,
+      omicallReady,
+      setAdminOmiCallEnabled,
+      setOmicallReady,
+      setFloatingLauncherVisible,
+      currentCallRef,
+      setCurrentCall,
+      openCallLogModal,
+    });
+
   const effectiveSelectedHotline = isAdmin ? selectedHotline : outboundHotlineMode;
 
   const contextValue = useMemo<OmiCallContextType>(
@@ -530,6 +547,11 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       cancelPoolWait,
       adminOmiCallEnabled,
       setAdminOmiCallEnabled,
+      canUseDialpad,
+      dialpadOpenTrigger,
+      openDialpad,
+      clearDialpadTrigger,
+      attachCustomerToCurrentCall,
       lastRegisterEvent,
       availableHotlines,
       selectedHotline: effectiveSelectedHotline,
@@ -551,6 +573,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       activeLeaseExtension,
       adminOmiCallEnabled,
       answerCall,
+      attachCustomerToCurrentCall,
       audioInputDevices,
       audioOutputDevices,
       availableHotlines,
@@ -558,11 +581,14 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       callLogCustomerInfo,
       callState,
       canAccessOmiCall,
+      canUseDialpad,
       cancelConfirm,
       cancelPoolWait,
+      clearDialpadTrigger,
       clearLastCallError,
       closeCallLogModal,
       currentCall,
+      dialpadOpenTrigger,
       effectiveSelectedHotline,
       executeCall,
       floatingLauncherVisible,
@@ -589,6 +615,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       omicallPoolGroup,
       omicallReady,
       openCallLogModal,
+      openDialpad,
       outboundHotlineMode,
       poolBusyInfo,
       reconnectSip,

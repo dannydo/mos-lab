@@ -5,6 +5,7 @@ import {
   isCskhRole,
   OMICALL_TEAM_CALL_HOTLINES,
   type OmiCallAccessMode,
+  type OmiCallDialSource,
   type OmiCallOutboundHotlineMode,
   type OmiCallSipPoolAcquireResponse,
   type OmiCallSipPoolGroup,
@@ -251,6 +252,8 @@ export async function acquirePoolLease(
     staffId: number;
     poolGroup: OmiCallSipPoolGroup;
     customerPhone?: string | null;
+    legacyUserId?: number | null;
+    dialSource?: OmiCallDialSource | null;
     outboundHotlineMode: OmiCallOutboundHotlineMode;
     now?: Date;
   }
@@ -261,6 +264,13 @@ export async function acquirePoolLease(
   if (!repo) {
     return { kind: 'no_slots', poolGroup: params.poolGroup };
   }
+
+  const normalizedPhone = params.customerPhone ? String(params.customerPhone).trim() || null : null;
+  const normalizedLegacyUserId =
+    typeof params.legacyUserId === 'number' && Number.isSafeInteger(params.legacyUserId) && params.legacyUserId > 0
+      ? params.legacyUserId
+      : null;
+  const normalizedDialSource = params.dialSource ?? null;
 
   const activeSlots = await repo.findMany({
     where: {
@@ -291,6 +301,22 @@ export async function acquirePoolLease(
       where: { id: existingOwned.id },
       data: { leaseExpiresAt: extendedExpiry },
     });
+    if (
+      leaseLogRepo &&
+      existingOwned.leaseToken &&
+      (normalizedPhone || normalizedLegacyUserId || normalizedDialSource)
+    ) {
+      await leaseLogRepo
+        .updateMany({
+          where: { leaseToken: existingOwned.leaseToken, releasedAt: null },
+          data: {
+            ...(normalizedPhone ? { customerPhone: normalizedPhone } : {}),
+            ...(normalizedLegacyUserId ? { legacyUserId: normalizedLegacyUserId } : {}),
+            ...(normalizedDialSource ? { dialSource: normalizedDialSource } : {}),
+          },
+        })
+        .catch(() => {});
+    }
     return {
       kind: 'ok',
       lease: buildAcquireResponse({
@@ -346,7 +372,9 @@ export async function acquirePoolLease(
               poolGroup: params.poolGroup,
               staffId: params.staffId,
               leaseToken,
-              customerPhone: params.customerPhone ? String(params.customerPhone).trim() || null : null,
+              customerPhone: normalizedPhone,
+              legacyUserId: normalizedLegacyUserId,
+              dialSource: normalizedDialSource,
               leasedAt: now,
             },
           })

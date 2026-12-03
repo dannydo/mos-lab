@@ -3,7 +3,7 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { Avatar, Button, Popconfirm, Space, Tooltip } from 'antd';
-import { ExternalLink, FilePenLine, Mic, Pencil, Phone, Trash2, Undo2, User } from 'lucide-react';
+import { ExternalLink, FilePenLine, Mic, Pencil, Phone, PhoneForwarded, Trash2, Undo2, User } from 'lucide-react';
 import { maskPhoneNumber } from '@mos-lab/shared';
 import { CopyPhoneButton, StatusTag } from '~/components/ui';
 import { resolveCustomerAvatarUrl } from '~/lib/customer-avatar';
@@ -22,6 +22,8 @@ export interface CustomerDetailHeaderProps {
   legacyProfileUrl: string;
   onClose: () => void;
   makeCall: (phoneNumber: string, customerName?: string, customerId?: number, avatar?: string) => void;
+  canUseDialpad?: boolean;
+  onOpenDialpadForCustomer?: () => void;
   onRestoreCustomer: () => void;
   onDeleteCustomer: () => void;
   onOpenEditModal: () => void;
@@ -42,6 +44,8 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
   legacyProfileUrl,
   onClose,
   makeCall,
+  canUseDialpad = false,
+  onOpenDialpadForCustomer,
   onRestoreCustomer,
   onDeleteCustomer,
   onOpenEditModal,
@@ -158,6 +162,24 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
                 </span>
               )}
             </div>
+
+            {!isMaskedRole && canMakeCall && canUseDialpad && onOpenDialpadForCustomer && (
+              <Tooltip title="Gọi số mới/khác cho khách này (ghi âm & Happy Call tự gắn vào hồ sơ)">
+                <Button
+                  type="default"
+                  size="small"
+                  icon={<PhoneForwarded className="h-3 w-3" />}
+                  onClick={onOpenDialpadForCustomer}
+                  className={`inline-flex h-6 items-center gap-1 rounded-md border px-2 text-[11px] font-semibold ${
+                    isDark
+                      ? 'border-emerald-500/40 bg-emerald-500/15 text-emerald-300 hover:!border-emerald-400 hover:!text-emerald-200'
+                      : 'border-emerald-300 bg-emerald-50 text-emerald-700 hover:!border-emerald-400 hover:!text-emerald-800'
+                  }`}
+                >
+                  Gọi số khác
+                </Button>
+              </Tooltip>
+            )}
 
             {!isMaskedRole && (
               <Tooltip title="Mở hồ sơ trên hệ thống Legacy">
