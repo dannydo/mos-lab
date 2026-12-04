@@ -37,6 +37,7 @@ export function useBkGameData({ dateRange }: UseBkGameDataParams) {
   // Modals & Drawers
   const [createModalOpen, setCreateModalOpen] = useState(false);
   const [editModalOpen, setEditModalOpen] = useState(false);
+  const [cloneModalOpen, setCloneModalOpen] = useState(false);
   const [finalizeModalOpen, setFinalizeModalOpen] = useState(false);
   const [doneBonusDrawerOpen, setDoneBonusDrawerOpen] = useState(false);
   const [selectedBonusStaffId, setSelectedBonusStaffId] = useState<number | null>(null);
@@ -233,6 +234,8 @@ export function useBkGameData({ dateRange }: UseBkGameDataParams) {
     setCreateModalOpen,
     editModalOpen,
     setEditModalOpen,
+    cloneModalOpen,
+    setCloneModalOpen,
     finalizeModalOpen,
     setFinalizeModalOpen,
     doneBonusDrawerOpen,

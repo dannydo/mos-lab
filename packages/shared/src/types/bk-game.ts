@@ -1,3 +1,16 @@
+import type {
+  BkGameCadenceType,
+  BkGameEntryRulesConfig,
+  BkGamePayoutMode,
+  BkGameProgressionMode,
+  BkGameStage,
+  BkGameStageInput,
+  BkGameStageMode,
+  BkGameStageSummary,
+} from './bk-game-stages.js';
+
+export * from './bk-game-stages.js';
+
 export type BkGameType = 'INDIVIDUAL' | 'TEAM' | 'TEAM_KPI';
 
 export type BkGameMetricType = 'BOOKINGS' | 'CALLS' | 'PICKUPS' | 'DONE' | 'COMPOSITE';
@@ -27,6 +40,11 @@ export interface BkGameParticipant {
   totalDoneBonus?: number;
   teamBookingDoneCount?: number;
   totalTeamBookingDoneBonus?: number;
+  optedIn?: boolean;
+  optedInAt?: string | null;
+  feePaid?: boolean;
+  cheersCount?: number;
+  statusSticker?: string | null;
 }
 
 export interface BkGameTeam {
@@ -233,6 +251,14 @@ export interface BkGame {
   doneBonusConfig?: BkGameDoneBonusRule[] | null;
   teamKpiConfig?: BkGameTeamKpiConfig | null;
   teamBookingDoneBonusConfig?: BkGameTeamBookingDoneBonusConfig | null;
+  cadenceType?: BkGameCadenceType;
+  coverUrl?: string | null;
+  entryRulesConfig?: BkGameEntryRulesConfig | null;
+  stageMode?: BkGameStageMode;
+  progressionMode?: BkGameProgressionMode;
+  payoutMode?: BkGamePayoutMode;
+  isTemplate?: boolean;
+  stages?: BkGameStage[];
   createdByStaffId: number;
   createdAt: string;
   updatedAt: string;
@@ -245,6 +271,15 @@ export interface BkGameCreateInput {
   description?: string;
   gameType: BkGameType;
   metricType: BkGameMetricType;
+  cadenceType?: BkGameCadenceType;
+  coverUrl?: string | null;
+  entryRulesConfig?: BkGameEntryRulesConfig | null;
+  stageMode?: BkGameStageMode;
+  progressionMode?: BkGameProgressionMode;
+  payoutMode?: BkGamePayoutMode;
+  isTemplate?: boolean;
+  stages?: BkGameStageInput[];
+  enforceThreePillars?: boolean;
   allowedBookingChannels?: string[];
   doneBonusConfig?: BkGameDoneBonusRule[] | null;
   teamKpiConfig?: BkGameTeamKpiConfig | null;
@@ -265,10 +300,21 @@ export interface BkGameUpdateInput {
   title?: string;
   description?: string;
   targetScore?: number;
+  startDate?: string;
+  endDate?: string;
+  cadenceType?: BkGameCadenceType;
+  coverUrl?: string | null;
+  entryRulesConfig?: BkGameEntryRulesConfig | null;
+  stageMode?: BkGameStageMode;
+  progressionMode?: BkGameProgressionMode;
+  payoutMode?: BkGamePayoutMode;
+  isTemplate?: boolean;
+  stages?: BkGameStageInput[];
   allowedBookingChannels?: string[] | null;
   doneBonusConfig?: BkGameDoneBonusRule[] | null;
   teamKpiConfig?: BkGameTeamKpiConfig | null;
   teamBookingDoneBonusConfig?: BkGameTeamBookingDoneBonusConfig | null;
+  entryFee?: number;
   rewardPool?: number;
   rewardDescription?: string;
   penaltyDescription?: string;
@@ -283,6 +329,7 @@ export interface BkGameFinalizeInput {
 
 export interface BkGameListResponse {
   games: BkGame[];
+  templates?: BkGame[];
   total: number;
 }
 
@@ -290,6 +337,7 @@ export interface BkGameDetailResponse {
   game: BkGame;
   leaderboard: BkGameParticipant[];
   teams?: BkGameTeam[];
+  stageSummary?: BkGameStageSummary | null;
   doneBonuses?: BkGameDoneBonusRecord[];
   doneBonusesSummary?: BkGameDoneBonusesSummary;
   teamKpiSummary?: BkGameTeamKpiSummary | null;
@@ -354,10 +402,11 @@ export const BK_GAME_SCORING_RULES: Record<BkGameMetricType, BkGameScoringRule> 
     shortLabel: 'Done',
     unit: 'Đơn Done',
     formula: '1 Đơn hoàn thành dịch vụ = 1 Điểm',
-    description: 'Đếm số lượng đơn hàng do nhân viên tạo đã hoàn tất dịch vụ trong thời gian game.',
+    description:
+      'Đếm số lượng đơn hàng do nhân viên tạo đã hoàn tất dịch vụ trong thời gian game (đồng bộ 100% tab Done).',
     dataSource:
-      'Bảng order có trạng thái order_state = Completed và ngày làm dịch vụ (booking_date_start) nằm trong thời gian game.',
-    notes: 'Đo lường tỷ lệ chuyển đổi cuối cùng ra doanh thu từ các lịch hẹn đã đặt.',
+      'Bảng order JOIN crm.crm_real_orders: order_state IN (Completed, CheckOut) HOẶC actual_booking_date_start IS NOT NULL HOẶC total_price > 0 theo COALESCE(actual_booking_date_start, booking_date_start).',
+    notes: 'Đồng bộ tuyệt đối với Bảng Xếp Hạng Done & Tổng hợp Thu nhập BK.',
   },
   COMPOSITE: {
     metricType: 'COMPOSITE',
@@ -455,4 +504,3 @@ export const DEFAULT_BK_TEAM_BOOKING_DONE_TIERS: BkGameTeamBookingDoneTier[] = [
     label: 'Từ 50 Booking',
   },
 ];
-

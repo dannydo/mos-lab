@@ -28,6 +28,7 @@ export interface BkGameLeaderboardSectionProps {
   error: string | null;
   hasDoneBonusConfig: boolean;
   hasTeamBookingDoneBonus: boolean;
+  canManageGames?: boolean;
   staffDoneBonusMap: Map<number, StaffDoneBonusStat>;
   staffTeamBookingDoneBonusMap: Map<number, StaffTeamBookingDoneStat>;
   onRetryLoad: () => void;
@@ -49,6 +50,7 @@ export function BkGameLeaderboardSection({
   error,
   hasDoneBonusConfig,
   hasTeamBookingDoneBonus,
+  canManageGames = false,
   staffDoneBonusMap,
   staffTeamBookingDoneBonusMap,
   onRetryLoad,
@@ -99,7 +101,7 @@ export function BkGameLeaderboardSection({
       <DataSection
         title={`Bảng xếp hạng · ${METRIC_LABEL[metric]}`}
         extra={
-          activeGame && (
+          canManageGames && activeGame ? (
             <div className="flex items-center gap-2">
               <Button icon={<AppIcon icon={Edit3} size="sm" />} onClick={onOpenEditModal}>
                 Chỉnh sửa Game
@@ -115,7 +117,7 @@ export function BkGameLeaderboardSection({
                 </Button>
               )}
             </div>
-          )
+          ) : undefined
         }
       >
         {activeGame && (

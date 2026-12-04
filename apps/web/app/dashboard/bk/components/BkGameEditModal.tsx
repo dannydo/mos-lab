@@ -4,11 +4,21 @@ import React, { useEffect, useState } from 'react';
 import { Form, Input, InputNumber, Select, TimePicker, Tooltip, Typography, message } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
 import { Info, Sparkles, Target } from 'lucide-react';
-import { BkGame, BkGameDoneBonusRule, BkGameTeamBookingDoneBonusConfig, BK_BOOKING_CHANNELS } from '@mos-lab/shared';
+import {
+  BkGame,
+  BkGameCadenceType,
+  BkGameDoneBonusRule,
+  BkGameEntryRulesConfig,
+  BkGameStageInput,
+  BkGameTeamBookingDoneBonusConfig,
+  BK_BOOKING_CHANNELS,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { AdaptiveModal, AppIcon } from '~/components/ui';
 import BkDoneBonusConfigTable from './BkDoneBonusConfigTable';
 import BkTeamBookingDoneBonusConfigTable from './BkTeamBookingDoneBonusConfigTable';
+import { BkGameEntryRulesEditor } from './bk-game-studio/BkGameEntryRulesEditor';
+import { BkGameStagesEditor } from './bk-game-studio/BkGameStagesEditor';
 
 interface BkGameEditModalProps {
   open: boolean;
@@ -21,8 +31,16 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
   const [form] = Form.useForm();
   const [loading, setLoading] = useState(false);
   const [doneBonusRules, setDoneBonusRules] = useState<BkGameDoneBonusRule[]>([]);
-  const [teamBookingDoneBonusConfig, setTeamBookingDoneBonusConfig] =
-    useState<BkGameTeamBookingDoneBonusConfig | null>(null);
+  const [teamBookingDoneBonusConfig, setTeamBookingDoneBonusConfig] = useState<BkGameTeamBookingDoneBonusConfig | null>(
+    null
+  );
+  const [cadenceType, setCadenceType] = useState<BkGameCadenceType>('CUSTOM');
+  const [entryRulesConfig, setEntryRulesConfig] = useState<BkGameEntryRulesConfig>({
+    summary: '',
+    requireOptIn: false,
+    exemptPenaltyIfTargetReached: false,
+  });
+  const [stages, setStages] = useState<BkGameStageInput[]>([]);
 
   const watchedTeamKpiTimeWindow = Form.useWatch('teamKpiTimeWindow', form) as [Dayjs, Dayjs] | undefined;
   const teamKpiTimeWindowLabel =
@@ -62,6 +80,31 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
       }
       setDoneBonusRules(initialRules);
       setTeamBookingDoneBonusConfig(game.teamBookingDoneBonusConfig ?? null);
+      setCadenceType(game.cadenceType || 'CUSTOM');
+      setEntryRulesConfig(
+        game.entryRulesConfig || {
+          summary: game.description || '',
+          requireOptIn: false,
+          exemptPenaltyIfTargetReached: false,
+        }
+      );
+      setStages(
+        (game.stages || []).map((s) => ({
+          id: s.id,
+          stageOrder: s.stageOrder,
+          name: s.name,
+          shortName: s.shortName,
+          badgeEmoji: s.badgeEmoji,
+          themeKey: s.themeKey,
+          posterUrl: s.posterUrl,
+          targetScore: s.targetScore,
+          rewardAmount: s.rewardAmount,
+          deadlineAt: s.deadlineAt,
+          penaltyType: s.penaltyType,
+          penaltyDescription: s.penaltyDescription,
+          penaltyAmount: s.penaltyAmount,
+        }))
+      );
     }
   }, [open, game, form]);
 
@@ -96,16 +139,18 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
       await apiClient.bk.updateGame(game.id, {
         title: values.title,
         description: values.description,
-        targetScore: game.gameType === 'TEAM_KPI' ? (values.teamKpiDailyTarget || values.targetScore) : values.targetScore,
+        cadenceType,
+        entryRulesConfig: entryRulesConfig.summary.trim() ? entryRulesConfig : null,
+        stages: game.gameType !== 'TEAM_KPI' ? stages : undefined,
+        targetScore:
+          game.gameType === 'TEAM_KPI' ? values.teamKpiDailyTarget || values.targetScore : values.targetScore,
         allowedBookingChannels: values.allowedBookingChannels,
         rewardPool: values.rewardPool,
         rewardDescription: values.rewardDescription,
         penaltyDescription: values.penaltyDescription,
         doneBonusConfig: doneBonusRules.length > 0 ? doneBonusRules : null,
         teamBookingDoneBonusConfig:
-          teamBookingDoneBonusConfig && teamBookingDoneBonusConfig.tiers.length > 0
-            ? teamBookingDoneBonusConfig
-            : null,
+          teamBookingDoneBonusConfig && teamBookingDoneBonusConfig.tiers.length > 0 ? teamBookingDoneBonusConfig : null,
         teamKpiConfig,
       });
       message.success('Cập nhật cấu hình Game BK thành công!');
@@ -170,7 +215,9 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
           }
           extra={
             <span className="text-[12px] text-slate-500 dark:text-slate-400">
-              🎯 <strong>Fair-play:</strong> Giới hạn kênh tiếp nhận (ví dụ: <code>GB</code>) giúp đảm bảo công bằng cho người chơi chỉ phụ trách kênh đó, không bị chênh lệch với người chơi nhận nhiều nguồn (FB, Zalo, WA). Để trống = tính tất cả kênh.
+              🎯 <strong>Fair-play:</strong> Giới hạn kênh tiếp nhận (ví dụ: <code>GB</code>) giúp đảm bảo công bằng cho
+              người chơi chỉ phụ trách kênh đó, không bị chênh lệch với người chơi nhận nhiều nguồn (FB, Zalo, WA). Để
+              trống = tính tất cả kênh.
             </span>
           }
         >
@@ -219,7 +266,8 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
                   Cấu hình Thể thức Team KPI (Thử thách tập thể)
                 </Typography.Text>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Toàn Team Booking cùng thực hiện một KPI chung, không thi đua cá nhân hay chia đội đối đầu. Thưởng/phạt tính một lần cho cả Team.
+                  Toàn Team Booking cùng thực hiện một KPI chung, không thi đua cá nhân hay chia đội đối đầu.
+                  Thưởng/phạt tính một lần cho cả Team.
                 </div>
               </div>
             </div>
@@ -227,7 +275,9 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Form.Item
                 name="teamKpiDailyTarget"
-                label={<span className="font-medium text-slate-700 dark:text-slate-300">Mục tiêu KPI (Booking/ngày)</span>}
+                label={
+                  <span className="font-medium text-slate-700 dark:text-slate-300">Mục tiêu KPI (Booking/ngày)</span>
+                }
                 rules={[{ required: true, message: 'Nhập mục tiêu KPI theo ngày' }]}
                 extra="Số lượng booking tối thiểu cần đạt mỗi ngày"
               >
@@ -242,7 +292,9 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
 
               <Form.Item
                 name="teamKpiTimeWindow"
-                label={<span className="font-medium text-slate-700 dark:text-slate-300">Khung giờ áp dụng trong ngày</span>}
+                label={
+                  <span className="font-medium text-slate-700 dark:text-slate-300">Khung giờ áp dụng trong ngày</span>
+                }
                 rules={[{ required: true, message: 'Chọn khung giờ tính điểm' }]}
                 extra="Chỉ tính các booking tạo trong khung giờ này (theo thời điểm tạo đơn)"
               >
@@ -258,7 +310,11 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
               <Form.Item
                 name="teamKpiRewardPerDay"
-                label={<span className="font-medium text-emerald-600 dark:text-emerald-400">Mức thưởng khi Đạt KPI (+VNĐ/ngày)</span>}
+                label={
+                  <span className="font-medium text-emerald-600 dark:text-emerald-400">
+                    Mức thưởng khi Đạt KPI (+VNĐ/ngày)
+                  </span>
+                }
                 rules={[{ required: true, message: 'Nhập mức thưởng' }]}
                 extra="Thưởng ghi nhận vào quỹ chung của Team khi đạt chỉ tiêu ngày"
               >
@@ -330,6 +386,10 @@ export default function BkGameEditModal({ open, game, onClose, onSuccess }: BkGa
             </Form.Item>
           </>
         )}
+
+        {/* Điều Kiện Tham Gia & Chặng Đua */}
+        <BkGameEntryRulesEditor value={entryRulesConfig} onChange={setEntryRulesConfig} />
+        {game.gameType !== 'TEAM_KPI' && <BkGameStagesEditor stages={stages} onChange={setStages} />}
 
         {/* Cấu hình Thưởng Bonus / Done theo Dịch vụ */}
         <div className="my-2">

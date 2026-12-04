@@ -1,11 +1,16 @@
 import { FastifyInstance } from 'fastify';
 import {
   BkGame,
+  BkGameCheerResponse,
+  BkGameCloneInput,
   BkGameCreateInput,
   BkGameDetailResponse,
   BkGameFinalizeInput,
   BkGameListResponse,
+  BkGameOptInResponse,
   BkGameParticipant,
+  BkGameStage,
+  BkGameStagePenaltyUpdateInput,
   BkGameTeamKpiSummary,
   BkGameUpdateInput,
 } from '@mos-lab/shared';
@@ -18,6 +23,13 @@ import {
   finalizeGame as finalizeGameImpl,
   updateGame as updateGameImpl,
 } from './bk-game-service/bk-game-mutations.js';
+import {
+  cheerParticipant as cheerParticipantImpl,
+  cloneGameToNextPeriod as cloneGameToNextPeriodImpl,
+  optInSelf as optInSelfImpl,
+  updateParticipantFeePaid as updateParticipantFeePaidImpl,
+  updateStagePenaltyStatus as updateStagePenaltyStatusImpl,
+} from './bk-game-service/bk-game-stages.service.js';
 
 export { parseTeamBookingDoneBonusConfig } from './bk-game-team-booking-done-bonus.service.js';
 export {
@@ -26,20 +38,24 @@ export {
   formatIctDateTime,
   parseAllowedBookingChannels,
   parseDoneBonusConfig,
+  parseEntryRulesConfig,
   parseTeamKpiConfig,
 } from './bk-game-service/bk-game-helpers.js';
 
 export class BkGameService {
   /**
-   * Retrieves all Telesales games, optionally filtered by status.
+   * Retrieves Telesales games, optionally filtered by status.
    */
-  static async getGames(fastify: FastifyInstance, statusFilter?: string): Promise<BkGameListResponse> {
-    return getGamesImpl(fastify, statusFilter);
+  static async getGames(
+    fastify: FastifyInstance,
+    statusFilter?: string,
+    options?: { includeTemplates?: boolean }
+  ): Promise<BkGameListResponse> {
+    return getGamesImpl(fastify, statusFilter, options);
   }
 
   /**
    * Synchronizes completed order bonuses for games configured with doneBonusConfig.
-   * Ensures each order is credited only once and cancelled/missed orders are pruned.
    */
   static async syncGameDoneBonuses(fastify: FastifyInstance, gameId: number): Promise<void> {
     return syncGameDoneBonusesImpl(fastify, gameId);
@@ -64,24 +80,80 @@ export class BkGameService {
   }
 
   /**
-   * Retrieves single game with real-time computed scores & ranks.
+   * Retrieves single game with real-time computed scores, multi-stage summary & ranks.
    */
   static async getGameDetail(fastify: FastifyInstance, gameId: number): Promise<BkGameDetailResponse | null> {
     return getGameDetailImpl(fastify, gameId);
   }
 
   /**
-   * Creates a new Telesales Game (individual or team battle).
+   * Creates a new Telesales Game.
    */
   static async createGame(fastify: FastifyInstance, input: BkGameCreateInput, creatorStaffId: number): Promise<BkGame> {
     return createGameImpl(fastify, input, creatorStaffId);
   }
 
   /**
-   * Updates an existing Telesales game's settings (channels, target, descriptions, etc.).
+   * Updates an existing Telesales game's settings & stages.
    */
   static async updateGame(fastify: FastifyInstance, gameId: number, input: BkGameUpdateInput): Promise<BkGame> {
     return updateGameImpl(fastify, gameId, input);
+  }
+
+  /**
+   * Clones an existing game (and stages) into the next period.
+   */
+  static async cloneGame(
+    fastify: FastifyInstance,
+    sourceGameId: number,
+    input: BkGameCloneInput,
+    creatorStaffId: number
+  ): Promise<BkGame> {
+    const newId = await cloneGameToNextPeriodImpl(fastify, sourceGameId, input, creatorStaffId);
+    const detail = await getGameDetailImpl(fastify, newId);
+    return detail!.game;
+  }
+
+  /**
+   * Self opt-in for an enrolled participant.
+   */
+  static async optInSelf(fastify: FastifyInstance, gameId: number, staffId: number): Promise<BkGameOptInResponse> {
+    return optInSelfImpl(fastify, gameId, staffId);
+  }
+
+  /**
+   * Increments cheer reaction counter for a racer card.
+   */
+  static async cheerParticipant(
+    fastify: FastifyInstance,
+    gameId: number,
+    staffId: number
+  ): Promise<BkGameCheerResponse> {
+    return cheerParticipantImpl(fastify, gameId, staffId);
+  }
+
+  /**
+   * Updates penalty completion status on a stage.
+   */
+  static async updateStagePenalty(
+    fastify: FastifyInstance,
+    gameId: number,
+    stageId: number,
+    input: BkGameStagePenaltyUpdateInput
+  ): Promise<BkGameStage> {
+    return updateStagePenaltyStatusImpl(fastify, gameId, stageId, input);
+  }
+
+  /**
+   * Updates participant entry-fee paid status.
+   */
+  static async updateParticipantFee(
+    fastify: FastifyInstance,
+    gameId: number,
+    participantId: number,
+    feePaid: boolean
+  ): Promise<{ participantId: number; feePaid: boolean }> {
+    return updateParticipantFeePaidImpl(fastify, gameId, participantId, feePaid);
   }
 
   /**

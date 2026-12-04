@@ -2,17 +2,21 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Form, message } from 'antd';
-import type { Dayjs } from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import {
   BK_GAME_SCORING_RULES,
+  type BkGameCadenceType,
   type BkGameDoneBonusRule,
+  type BkGameEntryRulesConfig,
   type BkGameMetricType,
+  type BkGameStageInput,
   type BkGameTeamBookingDoneBonusConfig,
   type BkGameType,
   type Staff,
   type TeamListResponse,
 } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
+import type { BkGameStudioPreset } from '../bk-game-studio/bkGameStudioPresets';
 import {
   buildCreateGamePayload,
   buildRoleFilterOptions,
@@ -26,11 +30,21 @@ import {
   type StaffProfileOption,
 } from './bkGameCreateUtils';
 
-/** Manages state, staff/team loading, dynamic filter options, and submission for BkGameCreateModal. */
+const DEFAULT_ENTRY_RULES: BkGameEntryRulesConfig = {
+  summary: 'Áp dụng cho danh sách chiến binh được chọn · Tuân thủ đúng kênh & mốc thời gian quy định.',
+  requireOptIn: false,
+  exemptPenaltyIfTargetReached: false,
+};
+
+/** Manages state, staff/team loading, studio presets/stages, and submission for BkGameCreateModal. */
 export function useBkGameCreateForm({ open, onClose, onSuccess }: BkGameCreateModalProps) {
   const [form] = Form.useForm<BkGameCreateFormValues>();
   const [loading, setLoading] = useState(false);
   const [gameType, setGameType] = useState<BkGameType>('INDIVIDUAL');
+  const [cadenceType, setCadenceType] = useState<BkGameCadenceType>('DAILY');
+  const [isTemplate, setIsTemplate] = useState(false);
+  const [entryRulesConfig, setEntryRulesConfig] = useState<BkGameEntryRulesConfig>(DEFAULT_ENTRY_RULES);
+  const [stages, setStages] = useState<BkGameStageInput[]>([]);
   const [allStaffList, setAllStaffList] = useState<StaffProfileOption[]>([]);
   const [selectedRoleFilter, setSelectedRoleFilter] = useState<string>('ALL');
   const [staffLoading, setStaffLoading] = useState(false);
@@ -123,6 +137,43 @@ export function useBkGameCreateForm({ open, onClose, onSuccess }: BkGameCreateMo
     form.setFieldValue('gameType', nextGameType);
   };
 
+  const handleCadenceChange = (nextCadence: BkGameCadenceType) => {
+    setCadenceType(nextCadence);
+    if (nextCadence === 'DAILY') {
+      form.setFieldValue('dateRange', [dayjs().startOf('day'), dayjs().endOf('day')]);
+    } else if (nextCadence === 'WEEKLY') {
+      form.setFieldValue('dateRange', [dayjs().startOf('day'), dayjs().add(6, 'day').endOf('day')]);
+    } else if (nextCadence === 'MONTHLY') {
+      form.setFieldValue('dateRange', [dayjs().startOf('month'), dayjs().endOf('month')]);
+    }
+  };
+
+  const handleApplyPreset = (preset: BkGameStudioPreset) => {
+    setGameType('INDIVIDUAL');
+    setCadenceType(preset.cadenceType);
+    setEntryRulesConfig(preset.entryRulesConfig);
+    setStages(preset.stages);
+    const range: [Dayjs, Dayjs] =
+      preset.cadenceType === 'DAILY'
+        ? [dayjs().startOf('day'), dayjs().endOf('day')]
+        : preset.cadenceType === 'WEEKLY'
+          ? [dayjs().startOf('day'), dayjs().add(6, 'day').endOf('day')]
+          : [dayjs().startOf('month'), dayjs().endOf('month')];
+
+    form.setFieldsValue({
+      title: preset.title,
+      description: preset.description,
+      gameType: 'INDIVIDUAL',
+      metricType: 'DONE',
+      dateRange: range,
+      targetScore: preset.targetScore,
+      entryFee: 0,
+      rewardPool: preset.rewardPool,
+      rewardDescription: preset.rewardDescription,
+      penaltyDescription: preset.penaltyDescription,
+    });
+  };
+
   const handleAddAllFiltered = (field: ParticipantFieldName = 'participantIds') => {
     const current = (form.getFieldValue(field) as number[] | undefined) || [];
     const newIds = filteredStaffList.map((s) => s.staffId);
@@ -137,14 +188,21 @@ export function useBkGameCreateForm({ open, onClose, onSuccess }: BkGameCreateMo
   const handleSubmit = async (values: BkGameCreateFormValues) => {
     setLoading(true);
     try {
-      const payload = buildCreateGamePayload(values, doneBonusRules, teamBookingDoneBonusConfig);
+      const payload = buildCreateGamePayload(values, doneBonusRules, teamBookingDoneBonusConfig, {
+        cadenceType,
+        entryRulesConfig,
+        stages,
+        isTemplate,
+      });
       const res = await apiClient.bk.createGame(payload);
-      message.success('Khởi tạo Game BK thành công!');
+      message.success(isTemplate ? 'Đã lưu Mẫu Game mới!' : 'Khởi tạo Game BK thành công!');
       onSuccess(res.game);
       onClose();
       form.resetFields();
       setDoneBonusRules([]);
       setTeamBookingDoneBonusConfig(null);
+      setStages([]);
+      setIsTemplate(false);
     } catch (err) {
       const msg = err instanceof Error ? err.message : 'Không thể tạo game. Vui lòng thử lại.';
       message.error(msg);
@@ -159,6 +217,13 @@ export function useBkGameCreateForm({ open, onClose, onSuccess }: BkGameCreateMo
     staffLoading,
     initialValues,
     gameType,
+    cadenceType,
+    isTemplate,
+    setIsTemplate,
+    entryRulesConfig,
+    setEntryRulesConfig,
+    stages,
+    setStages,
     watchedMetricType,
     teamKpiTimeWindowLabel,
     currentScoringRule,
@@ -178,6 +243,8 @@ export function useBkGameCreateForm({ open, onClose, onSuccess }: BkGameCreateMo
     teamBookingDoneBonusConfig,
     setTeamBookingDoneBonusConfig,
     handleGameTypeChange,
+    handleCadenceChange,
+    handleApplyPreset,
     handleAddAllFiltered,
     handleClearField,
     handleSubmit,

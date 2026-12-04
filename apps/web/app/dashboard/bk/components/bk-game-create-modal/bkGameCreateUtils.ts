@@ -3,9 +3,12 @@ import {
   removeVietnameseTones,
   type BkConfigResponse,
   type BkGame,
+  type BkGameCadenceType,
   type BkGameCreateInput,
   type BkGameDoneBonusRule,
+  type BkGameEntryRulesConfig,
   type BkGameMetricType,
+  type BkGameStageInput,
   type BkGameTeamBookingDoneBonusConfig,
   type BkGameType,
   type Staff,
@@ -53,6 +56,8 @@ export interface BkGameCreateFormValues {
   team1Members?: number[];
   team2Name?: string;
   team2Members?: number[];
+  cadenceType?: BkGameCadenceType;
+  isTemplate?: boolean;
 }
 
 export type StaffSelectOptionItem = {
@@ -96,6 +101,8 @@ export function getInitialGameCreateValues(): Partial<BkGameCreateFormValues> {
     penaltyDescription: 'Bao trà sữa Phúc Long cả team',
     team1Name: 'Team Sói Bạc',
     team2Name: 'Team Đại Bàng',
+    cadenceType: 'DAILY',
+    isTemplate: false,
   };
 }
 
@@ -407,14 +414,30 @@ export function getStaffDepartmentTagClass(departmentCode?: string): string {
 export function buildCreateGamePayload(
   values: BkGameCreateFormValues,
   doneBonusRules: BkGameDoneBonusRule[],
-  teamBookingDoneBonusConfig: BkGameTeamBookingDoneBonusConfig | null
+  teamBookingDoneBonusConfig: BkGameTeamBookingDoneBonusConfig | null,
+  studioExtras?: {
+    cadenceType?: BkGameCadenceType;
+    entryRulesConfig?: BkGameEntryRulesConfig;
+    stages?: BkGameStageInput[];
+    isTemplate?: boolean;
+  }
 ): BkGameCreateInput {
   const [start, end] = values.dateRange;
+  const stages = studioExtras?.stages || [];
   const payload: BkGameCreateInput = {
     title: values.title,
     description: values.description,
     gameType: values.gameType,
     metricType: values.metricType,
+    cadenceType: studioExtras?.cadenceType || values.cadenceType || 'CUSTOM',
+    coverUrl: '/images/bk-games/cover-default.webp',
+    entryRulesConfig: studioExtras?.entryRulesConfig?.summary?.trim() ? studioExtras.entryRulesConfig : undefined,
+    stages: stages.length > 0 ? stages : undefined,
+    stageMode: stages.length > 1 ? 'PERSONAL_CUMULATIVE' : 'SINGLE',
+    progressionMode: 'INDEPENDENT',
+    payoutMode: 'FULL_PER_ACHIEVER',
+    isTemplate: Boolean(studioExtras?.isTemplate ?? values.isTemplate),
+    enforceThreePillars: Boolean(stages.length > 0 || studioExtras?.entryRulesConfig?.summary?.trim()),
     allowedBookingChannels: values.allowedBookingChannels,
     targetScore: values.targetScore,
     startDate: start.toISOString(),

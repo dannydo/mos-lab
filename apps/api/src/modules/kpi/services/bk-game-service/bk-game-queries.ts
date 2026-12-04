@@ -21,38 +21,61 @@ import {
   computeTargetProgressPercent,
   mapBkGameDto,
   mapBkGameParticipantDto,
+  mapBkGameStageDto,
   parseAllowedBookingChannels,
 } from './bk-game-helpers.js';
 import { fetchAndBuildDoneBonusesSummary } from './bk-game-done-bonus.js';
 import { computeTeamKpiSummary } from './bk-game-team-kpi.js';
 import { computeLiveParticipantScores } from './bk-game-live-scores.js';
+import { evaluateGameStages } from './bk-game-stages.service.js';
 
 /**
- * Retrieves all Telesales games, optionally filtered by status.
+ * Retrieves Telesales games, optionally filtered by status and separated from templates.
  */
-export async function getGames(fastify: FastifyInstance, statusFilter?: string): Promise<BkGameListResponse> {
+export async function getGames(
+  fastify: FastifyInstance,
+  statusFilter?: string,
+  options?: { includeTemplates?: boolean }
+): Promise<BkGameListResponse> {
   const whereClause: SafeAny = {};
   if (statusFilter && statusFilter !== 'ALL') {
     whereClause.status = statusFilter;
   }
+  if (!options?.includeTemplates) {
+    whereClause.isTemplate = false;
+  }
 
-  const games = await fastify.prisma.crm.crmBkGame.findMany({
-    where: whereClause,
-    include: {
-      participants: true,
-      teams: {
-        include: {
-          participants: true,
+  const [games, templateRows] = await Promise.all([
+    fastify.prisma.crm.crmBkGame.findMany({
+      where: whereClause,
+      include: {
+        participants: true,
+        stages: { orderBy: { stageOrder: 'asc' } },
+        teams: {
+          include: {
+            participants: true,
+          },
         },
       },
-    },
-    orderBy: [{ status: 'asc' }, { startDate: 'desc' }],
-  });
+      orderBy: [{ status: 'asc' }, { startDate: 'desc' }],
+    }),
+    options?.includeTemplates
+      ? Promise.resolve([])
+      : fastify.prisma.crm.crmBkGame.findMany({
+          where: { isTemplate: true },
+          include: {
+            participants: true,
+            stages: { orderBy: { stageOrder: 'asc' } },
+          },
+          orderBy: { createdAt: 'desc' },
+        }),
+  ]);
 
-  const mappedGames: BkGame[] = games.map((g) =>
+  const mapRow = (g: SafeAny): BkGame =>
     mapBkGameDto(g, {
-      participants: g.participants.map((p) => mapBkGameParticipantDto(p)),
-      teams: g.teams.map((t) => ({
+      participants: (g.participants || []).map((p: SafeAny) => mapBkGameParticipantDto(p)),
+      stages: (g.stages || []).map((s: SafeAny) => mapBkGameStageDto(s)),
+      teams: (g.teams || []).map((t: SafeAny) => ({
         id: t.id,
         gameId: t.gameId,
         teamName: t.teamName,
@@ -60,23 +83,29 @@ export async function getGames(fastify: FastifyInstance, statusFilter?: string):
         score: t.score,
         rank: t.rank,
       })),
-    })
-  );
+    });
+
+  const mappedGames = games.map(mapRow);
+  const mappedTemplates = options?.includeTemplates
+    ? mappedGames.filter((g) => g.isTemplate)
+    : templateRows.map(mapRow);
 
   return {
     games: mappedGames,
+    templates: mappedTemplates,
     total: mappedGames.length,
   };
 }
 
 /**
- * Retrieves single game with real-time computed scores & ranks.
+ * Retrieves single game with real-time computed scores, multi-stage rewards & ranks.
  */
 export async function getGameDetail(fastify: FastifyInstance, gameId: number): Promise<BkGameDetailResponse | null> {
   const game = await fastify.prisma.crm.crmBkGame.findUnique({
     where: { id: gameId },
     include: {
       participants: true,
+      stages: { orderBy: { stageOrder: 'asc' } },
       teams: {
         include: {
           participants: true,
@@ -120,7 +149,6 @@ export async function getGameDetail(fastify: FastifyInstance, gameId: number): P
     participants
   );
 
-  // Attach done bonus stats to participants
   participants = participants.map((p) => {
     const bonusStat = staffBonusMap.get(p.staffId) || { doneCount: 0, totalBonus: 0 };
     return {
@@ -149,6 +177,19 @@ export async function getGameDetail(fastify: FastifyInstance, gameId: number): P
         };
       });
     }
+  }
+
+  // Evaluate multi-stage milestones & rewards if stages exist
+  const stageRows = game.stages || [];
+  const stageSummary =
+    stageRows.length > 0 ? await evaluateGameStages(fastify, game, stageRows, participants, channelFilter, now) : null;
+
+  if (stageSummary) {
+    const stageEarnedMap = new Map(stageSummary.participantSummaries.map((s) => [s.staffId, s.totalEarnedReward]));
+    participants = participants.map((p) => {
+      const earned = stageEarnedMap.get(p.staffId);
+      return earned !== undefined ? { ...p, rewardAmount: earned } : p;
+    });
   }
 
   // Rank participants
@@ -209,6 +250,7 @@ export async function getGameDetail(fastify: FastifyInstance, gameId: number): P
     allowedBookingChannels: allowedChannels,
     participants,
     teams,
+    stages: stageRows.map(mapBkGameStageDto),
   });
 
   const metricType = game.metricType as BkGameMetricType;
@@ -227,6 +269,7 @@ export async function getGameDetail(fastify: FastifyInstance, gameId: number): P
     game: mappedGame,
     leaderboard: participants,
     teams,
+    stageSummary,
     doneBonuses,
     doneBonusesSummary,
     teamKpiSummary,

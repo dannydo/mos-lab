@@ -18,7 +18,13 @@ import type {
   TelesalesAttendanceExceptionItem,
   TelesalesAttendanceExceptionAuditLog,
   BkGame,
+  BkGameCheerInput,
+  BkGameCheerResponse,
+  BkGameCloneInput,
   BkGameCreateInput,
+  BkGameOptInResponse,
+  BkGameStage,
+  BkGameStagePenaltyUpdateInput,
   BkGameUpdateInput,
   BkGameDetailResponse,
   BkGameDoneBonusRecord,
@@ -479,7 +485,7 @@ export const kpiApi = {
       const response = await api.post('/kpi/bk/config', data);
       return response.data;
     },
-    getGames: async (params?: { status?: string }): Promise<BkGameListResponse> => {
+    getGames: async (params?: { status?: string; includeTemplates?: boolean }): Promise<BkGameListResponse> => {
       const response = await api.get('/kpi/bk/games', { params });
       return response.data;
     },
@@ -507,6 +513,37 @@ export const kpiApi = {
     },
     updateGame: async (id: number, data: BkGameUpdateInput): Promise<{ success: boolean; game: BkGame }> => {
       const response = await api.patch(`/kpi/bk/games/${id}`, data);
+      return response.data;
+    },
+    cloneGame: async (id: number, data: BkGameCloneInput): Promise<{ success: boolean; game: BkGame }> => {
+      const response = await api.post(`/kpi/bk/games/${id}/clone`, data);
+      return response.data;
+    },
+    optInGame: async (id: number): Promise<{ success: boolean } & BkGameOptInResponse> => {
+      const response = await api.post(`/kpi/bk/games/${id}/opt-in`);
+      return response.data;
+    },
+    cheerParticipant: async (
+      id: number,
+      data: BkGameCheerInput
+    ): Promise<{ success: boolean } & BkGameCheerResponse> => {
+      const response = await api.post(`/kpi/bk/games/${id}/cheer`, data);
+      return response.data;
+    },
+    updateStagePenalty: async (
+      gameId: number,
+      stageId: number,
+      data: BkGameStagePenaltyUpdateInput
+    ): Promise<{ success: boolean; stage: BkGameStage }> => {
+      const response = await api.patch(`/kpi/bk/games/${gameId}/stages/${stageId}/penalty`, data);
+      return response.data;
+    },
+    updateParticipantFee: async (
+      gameId: number,
+      participantId: number,
+      feePaid: boolean
+    ): Promise<{ success: boolean; participantId: number; feePaid: boolean }> => {
+      const response = await api.patch(`/kpi/bk/games/${gameId}/participants/${participantId}/fee`, { feePaid });
       return response.data;
     },
     finalizeGame: async (id: number, data?: BkGameFinalizeInput): Promise<{ success: boolean; game: BkGame }> => {

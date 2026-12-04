@@ -1,0 +1,419 @@
+.arenaRoot {
+  position: relative;
+  isolation: isolate;
+  border-radius: 24px;
+  padding: 16px;
+  overflow: hidden;
+  border: 2px solid #fbcfe8;
+  background-color: #fff1f2;
+  color: #1f2937;
+  transition:
+    background-color 0.4s ease,
+    border-color 0.4s ease;
+}
+
+:global(.dark-theme) .arenaRoot {
+  border-color: rgba(244, 114, 182, 0.35);
+  background-color: #160d1f;
+  color: #f8fafc;
+}
+
+.tvFullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 950;
+  border-radius: 0;
+  padding: 20px 28px;
+  overflow-y: auto;
+  border: none;
+}
+
+/* Full-bleed world scenic backdrop inside Arena */
+.worldBackdrop {
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  transform: scale(1.03);
+  transition:
+    background-image 0.6s ease,
+    opacity 0.5s ease;
+}
+
+.worldBackdrop[data-world='cover'] {
+  background-image: url('/images/bk-games/cover-default.webp');
+}
+.worldBackdrop[data-world='stage-1'] {
+  background-image: url('/images/bk-games/stage-1.webp');
+}
+.worldBackdrop[data-world='stage-2'] {
+  background-image: url('/images/bk-games/stage-2.webp');
+}
+.worldBackdrop[data-world='stage-3'] {
+  background-image: url('/images/bk-games/stage-3.webp');
+}
+.worldBackdrop[data-world='stage-4'] {
+  background-image: url('/images/bk-games/stage-4.webp');
+}
+.worldBackdrop[data-world='stage-5'] {
+  background-image: url('/images/bk-games/stage-5.webp');
+}
+.worldBackdrop[data-world='stage-6'] {
+  background-image: url('/images/bk-games/stage-6.webp');
+}
+.worldBackdrop[data-world='stage-7'] {
+  background-image: url('/images/bk-games/stage-7.webp');
+}
+.worldBackdrop[data-world='stage-8'] {
+  background-image: url('/images/bk-games/stage-8.webp');
+}
+
+.worldVeil {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    155deg,
+    rgba(255, 241, 242, 0.78) 0%,
+    rgba(245, 243, 255, 0.76) 55%,
+    rgba(254, 243, 199, 0.78) 100%
+  );
+  backdrop-filter: blur(3px);
+}
+
+:global(.dark-theme) .worldVeil {
+  background: linear-gradient(
+    155deg,
+    rgba(22, 13, 31, 0.84) 0%,
+    rgba(30, 18, 48, 0.82) 55%,
+    rgba(17, 24, 39, 0.86) 100%
+  );
+}
+
+.glamCard {
+  background: rgba(255, 255, 255, 0.88);
+  backdrop-filter: blur(12px);
+  border: 2px solid #fbcfe8;
+  box-shadow: 0 12px 30px rgba(236, 72, 153, 0.14);
+  border-radius: 22px;
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease,
+    border-color 0.25s ease;
+}
+
+:global(.dark-theme) .glamCard {
+  background: rgba(26, 17, 38, 0.86);
+  border-color: rgba(244, 114, 182, 0.28);
+  box-shadow: 0 14px 34px rgba(0, 0, 0, 0.45);
+}
+
+.heroBrandBadge {
+  background: linear-gradient(135deg, #ec4899 0%, #d946ef 55%, #f59e0b 100%);
+  color: #ffffff;
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.28);
+}
+
+.worldChip {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 5px 11px;
+  border-radius: 9999px;
+  font-size: 12px;
+  font-weight: 700;
+  border: 1.5px solid #fbcfe8;
+  background: rgba(255, 255, 255, 0.9);
+  color: #831843;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: all 0.2s ease;
+}
+
+.worldChip:hover {
+  border-color: #ec4899;
+  transform: translateY(-1px);
+}
+
+.worldChipActive {
+  background: linear-gradient(135deg, #ec4899 0%, #a855f7 100%);
+  border-color: #db2777;
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(236, 72, 153, 0.3);
+}
+
+:global(.dark-theme) .worldChip {
+  background: rgba(44, 27, 62, 0.85);
+  border-color: rgba(244, 114, 182, 0.32);
+  color: #fbcfe8;
+}
+
+:global(.dark-theme) .worldChipActive {
+  background: linear-gradient(135deg, #db2777 0%, #9333ea 100%);
+  border-color: #f472b6;
+  color: #ffffff;
+}
+
+/* Cover & PK Banner */
+.coverCard {
+  position: relative;
+  border-radius: 18px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background-color: #0f172a;
+}
+
+.coverScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(90deg, rgba(15, 23, 42, 0.15) 0%, rgba(15, 23, 42, 0.45) 45%, rgba(15, 23, 42, 0.9) 100%);
+}
+
+.pkPanel {
+  position: relative;
+  border-radius: 22px;
+  overflow: hidden;
+  border: 2px solid #fbcfe8;
+  background-color: #1e1b4b;
+  color: #ffffff;
+  box-shadow: 0 14px 32px rgba(139, 92, 246, 0.22);
+}
+
+:global(.dark-theme) .pkPanel {
+  border-color: rgba(244, 114, 182, 0.35);
+}
+
+.pkBackdropImg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0.45;
+  pointer-events: none;
+}
+
+.pkScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    110deg,
+    rgba(15, 23, 42, 0.86) 0%,
+    rgba(74, 29, 108, 0.72) 55%,
+    rgba(15, 23, 42, 0.86) 100%
+  );
+}
+
+.pkEscapeAlert {
+  border-radius: 14px;
+  background: rgba(136, 19, 55, 0.82);
+  border: 1.5px solid rgba(251, 113, 133, 0.65);
+  backdrop-filter: blur(8px);
+}
+
+/* Idol Showcase Card */
+.idolCard {
+  position: relative;
+  border-radius: 22px;
+  padding: 16px;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #fbcfe8;
+  box-shadow: 0 10px 26px rgba(236, 72, 153, 0.12);
+  transition:
+    transform 0.25s ease,
+    box-shadow 0.25s ease;
+}
+
+.idolCard:hover {
+  transform: translateY(-3px);
+  box-shadow: 0 16px 32px rgba(236, 72, 153, 0.2);
+}
+
+.idolCard[data-rank='1'] {
+  border-color: #f59e0b;
+  background: linear-gradient(180deg, #fffbeb 0%, #ffffff 60%, #fdf2f8 100%);
+  box-shadow: 0 14px 34px rgba(245, 158, 11, 0.24);
+}
+
+.idolCard[data-rank='2'] {
+  border-color: #c084fc;
+}
+
+.idolCard[data-rank='3'] {
+  border-color: #fb7185;
+}
+
+.idolCard[data-last='true'] {
+  border-color: #f43f5e;
+  box-shadow: 0 10px 26px rgba(244, 63, 94, 0.2);
+}
+
+:global(.dark-theme) .idolCard {
+  background: rgba(30, 20, 44, 0.9);
+  border-color: rgba(244, 114, 182, 0.3);
+}
+
+:global(.dark-theme) .idolCard[data-rank='1'] {
+  border-color: #fbbf24;
+  background: linear-gradient(180deg, rgba(69, 43, 12, 0.92) 0%, rgba(30, 20, 44, 0.94) 65%);
+}
+
+.avatarRing {
+  width: 84px;
+  height: 84px;
+  border-radius: 9999px;
+  padding: 3px;
+  background: linear-gradient(135deg, #ec4899 0%, #a855f7 50%, #f59e0b 100%);
+  box-shadow: 0 8px 20px rgba(236, 72, 153, 0.26);
+}
+
+.avatarRingTop1 {
+  background: linear-gradient(135deg, #f59e0b 0%, #fde047 50%, #ec4899 100%);
+  box-shadow: 0 10px 24px rgba(245, 158, 11, 0.42);
+}
+
+/* Native <progress> styling — avoids inline width styles while remaining 100% UI-contract compliant */
+.stageProgress {
+  width: 100%;
+  height: 10px;
+  border-radius: 9999px;
+  overflow: hidden;
+  border: 1px solid rgba(236, 72, 153, 0.25);
+  background-color: #fce7f3;
+  appearance: none;
+}
+
+.stageProgress::-webkit-progress-bar {
+  background-color: #fce7f3;
+  border-radius: 9999px;
+}
+
+.stageProgress::-webkit-progress-value {
+  background: linear-gradient(90deg, #ec4899 0%, #f59e0b 100%);
+  border-radius: 9999px;
+  transition: width 0.5s ease;
+}
+
+.stageProgress::-moz-progress-bar {
+  background: linear-gradient(90deg, #ec4899 0%, #f59e0b 100%);
+  border-radius: 9999px;
+}
+
+:global(.dark-theme) .stageProgress,
+:global(.dark-theme) .stageProgress::-webkit-progress-bar {
+  background-color: rgba(255, 255, 255, 0.12);
+}
+
+/* Stage Gallery Card */
+.stageCard {
+  border-radius: 18px;
+  overflow: hidden;
+  background: rgba(255, 255, 255, 0.92);
+  border: 2px solid #fbcfe8;
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.22s ease,
+    border-color 0.22s ease,
+    box-shadow 0.22s ease;
+}
+
+.stageCard:hover {
+  transform: translateY(-3px);
+  border-color: #ec4899;
+  box-shadow: 0 12px 26px rgba(236, 72, 153, 0.2);
+}
+
+.stageCardFocus {
+  border-color: #f59e0b;
+  box-shadow: 0 12px 28px rgba(245, 158, 11, 0.26);
+}
+
+:global(.dark-theme) .stageCard {
+  background: rgba(26, 17, 38, 0.9);
+  border-color: rgba(244, 114, 182, 0.28);
+}
+
+:global(.dark-theme) .stageCardFocus {
+  border-color: #fbbf24;
+}
+
+.stageThumbWrap {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  background-color: #0f172a;
+}
+
+.stageThumbScrim {
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    180deg,
+    rgba(15, 23, 42, 0.2) 0%,
+    rgba(15, 23, 42, 0.12) 45%,
+    rgba(15, 23, 42, 0.88) 100%
+  );
+}
+
+/* Cheer button & floating pop */
+.cheerBtn {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 5px 8px;
+  border-radius: 9999px;
+  font-size: 11px;
+  font-weight: 700;
+  border: 1px solid #fbcfe8;
+  background: #fff1f2;
+  color: #be185d;
+  cursor: pointer;
+  transition:
+    transform 0.15s ease,
+    background-color 0.15s ease;
+}
+
+.cheerBtn:hover {
+  transform: scale(1.06);
+  background: #ffe4e6;
+}
+
+:global(.dark-theme) .cheerBtn {
+  background: rgba(236, 72, 153, 0.16);
+  border-color: rgba(244, 114, 182, 0.35);
+  color: #f9a8d4;
+}
+
+@keyframes floatBurst {
+  0% {
+    transform: translate(-50%, 0) scale(0.75);
+    opacity: 1;
+  }
+  100% {
+    transform: translate(-50%, -52px) scale(1.45);
+    opacity: 0;
+  }
+}
+
+.cheerBurst {
+  position: absolute;
+  left: 50%;
+  top: -4px;
+  font-size: 20px;
+  pointer-events: none;
+  z-index: 40;
+  animation: floatBurst 0.95s ease-out forwards;
+}
+
+.stageModalArt {
+  position: relative;
+  border-radius: 16px;
+  overflow: hidden;
+  aspect-ratio: 16 / 9;
+  background-color: #0f172a;
+}
