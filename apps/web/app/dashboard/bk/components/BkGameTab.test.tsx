@@ -29,6 +29,8 @@ vi.mock('./BkAvatar', () => ({
 
 describe('BkGameTab', () => {
   beforeEach(() => {
+    window.localStorage.removeItem('mos_bk_selected_game_id');
+    window.history.replaceState(null, '', '/');
     window.localStorage.setItem(
       'mos_user',
       JSON.stringify({ id: 1, role: 'admin', legacyStaffId: 1, displayName: 'Admin' })
@@ -409,5 +411,59 @@ describe('BkGameTab', () => {
     await waitFor(() => expect(apiMocks.getGames).toHaveBeenCalled());
     expect(screen.queryByRole('button', { name: /Tạo Game Mới/i })).not.toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /Chỉnh sửa Game/i })).not.toBeInTheDocument();
+  });
+
+  it('persists and restores the user-selected gameId across simulated F5 reloads', async () => {
+    window.localStorage.setItem('mos_bk_selected_game_id', '7');
+    const game6 = {
+      id: 6,
+      title: 'Bờ Biển Thần Tiên',
+      gameType: 'INDIVIDUAL',
+      metricType: 'DONE',
+      status: 'ACTIVE',
+      rewardPool: 0,
+      entryFee: 0,
+      startDate: '2026-12-01T00:00:00Z',
+      endDate: '2026-12-31T23:59:59Z',
+    };
+    const game7 = {
+      id: 7,
+      title: 'WINGS BOOKING RACE — Tháng 12/2026',
+      gameType: 'INDIVIDUAL',
+      metricType: 'DONE',
+      status: 'ACTIVE',
+      rewardPool: 10500000,
+      entryFee: 0,
+      startDate: '2026-12-01T00:00:00Z',
+      endDate: '2026-12-31T23:59:59Z',
+    };
+
+    apiMocks.getGames.mockResolvedValue({ games: [game6, game7] });
+    apiMocks.getGameDetail.mockResolvedValue({
+      game: game7,
+      scoringRule: {
+        metricType: 'DONE',
+        label: 'Done',
+        formula: '1 Đơn hoàn thành dịch vụ = 1 Điểm',
+        unit: 'Đơn Done',
+        description: 'Done',
+        dataSource: 'order',
+      },
+      leaderboard: [],
+      stats: {
+        totalScore: 0,
+        totalParticipants: 0,
+        totalTeams: 0,
+        leaderScore: 0,
+        timeRemainingSeconds: 3600,
+        isExpired: false,
+      },
+    });
+
+    render(<BkGameTab dateRange={[dayjs('2026-12-04'), dayjs('2026-12-04')]} comparisonMode="month" />);
+
+    await waitFor(() => expect(apiMocks.getGameDetail).toHaveBeenCalledWith(7));
+    expect(apiMocks.getGameDetail).not.toHaveBeenCalledWith(6);
+    expect(window.location.search).toContain('gameId=7');
   });
 });
