@@ -29,6 +29,10 @@ vi.mock('./BkAvatar', () => ({
 
 describe('BkGameTab', () => {
   beforeEach(() => {
+    window.localStorage.setItem(
+      'mos_user',
+      JSON.stringify({ id: 1, role: 'admin', legacyStaffId: 1, displayName: 'Admin' })
+    );
     apiMocks.getBookingLeaderboard.mockResolvedValue({
       leaderboard: [],
       summary: {
@@ -391,5 +395,19 @@ describe('BkGameTab', () => {
     expect(screen.getByText(/Mốc đạt: 40–49 Booking/i)).toBeInTheDocument();
     expect(screen.getByRole('button', { name: /Chi Tiết Thưởng Mốc BK/i })).toBeInTheDocument();
     expect(screen.getAllByText('+28.000 đ').length).toBeGreaterThan(0);
+  });
+
+  it('hides Tạo Game Mới and Chỉnh sửa Game controls for non-admin BK users', async () => {
+    window.localStorage.setItem(
+      'mos_user',
+      JSON.stringify({ id: 12, role: 'telesales', legacyStaffId: 50670, displayName: 'Bích Phượng' })
+    );
+
+    render(<BkGameTab dateRange={[dayjs('2026-12-04'), dayjs('2026-12-04')]} comparisonMode="month" />);
+
+    expect(screen.getByText('Game BK')).toBeInTheDocument();
+    await waitFor(() => expect(apiMocks.getGames).toHaveBeenCalled());
+    expect(screen.queryByRole('button', { name: /Tạo Game Mới/i })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Chỉnh sửa Game/i })).not.toBeInTheDocument();
   });
 });

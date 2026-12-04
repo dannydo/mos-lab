@@ -3382,17 +3382,26 @@ model CrmBkGame {
   doneBonusConfig            String?   @map("done_bonus_config") @db.LongText
   teamKpiConfig              String?   @map("team_kpi_config") @db.LongText
   teamBookingDoneBonusConfig String?   @map("team_booking_done_bonus_config") @db.LongText
+  cadenceType                String    @default("CUSTOM") @map("cadence_type") @db.VarChar(20)
+  coverUrl                   String?   @map("cover_url") @db.VarChar(512)
+  entryRulesConfig           String?   @map("entry_rules_config") @db.LongText
+  stageMode                  String    @default("SINGLE") @map("stage_mode") @db.VarChar(30)
+  progressionMode            String    @default("INDEPENDENT") @map("progression_mode") @db.VarChar(30)
+  payoutMode                 String    @default("FULL_PER_ACHIEVER") @map("payout_mode") @db.VarChar(30)
+  isTemplate                 Boolean   @default(false) @map("is_template")
   createdByStaffId           Int       @map("created_by_staff_id")
   createdAt                  DateTime  @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt                  DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
 
   participants           CrmBkGameParticipant[]
   teams                  CrmBkGameTeam[]
+  stages                 CrmBkGameStage[]
   doneBonuses            CrmBkGameDoneBonus[]
   teamBookingDoneBonuses CrmBkGameTeamBookingDoneBonus[]
 
   @@index([status])
   @@index([startDate, endDate])
+  @@index([isTemplate])
   @@map("crm_bk_games")
 }
 
@@ -3423,11 +3432,16 @@ model CrmBkGameParticipant {
   betAmount    Int       @default(0) @map("bet_amount")
   score        Int       @default(0)
   rank         Int?
-  rewardAmount Int       @default(0) @map("reward_amount")
-  penaltyNote  String?   @map("penalty_note") @db.VarChar(255)
-  status       String    @default("ACTIVE") @db.VarChar(30)
-  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt    DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+  rewardAmount  Int       @default(0) @map("reward_amount")
+  penaltyNote   String?   @map("penalty_note") @db.VarChar(255)
+  status        String    @default("ACTIVE") @db.VarChar(30)
+  optedIn       Boolean   @default(true) @map("opted_in")
+  optedInAt     DateTime? @map("opted_in_at") @db.DateTime(0)
+  feePaid       Boolean   @default(false) @map("fee_paid")
+  cheersCount   Int       @default(0) @map("cheers_count")
+  statusSticker String?   @map("status_sticker") @db.VarChar(120)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
 
   game CrmBkGame       @relation(fields: [gameId], references: [id], onDelete: Cascade)
   team CrmBkGameTeam?  @relation(fields: [teamId], references: [id], onDelete: SetNull)
@@ -3436,6 +3450,36 @@ model CrmBkGameParticipant {
   @@index([gameId])
   @@index([staffId])
   @@map("crm_bk_game_participants")
+}
+
+model CrmBkGameStage {
+  id                     Int       @id @default(autoincrement())
+  gameId                 Int       @map("game_id")
+  stageOrder             Int       @map("stage_order")
+  name                   String    @db.VarChar(255)
+  shortName              String?   @map("short_name") @db.VarChar(100)
+  badgeEmoji             String?   @map("badge_emoji") @db.VarChar(20)
+  themeKey               String    @default("stage-1") @map("theme_key") @db.VarChar(40)
+  posterUrl              String?   @map("poster_url") @db.VarChar(512)
+  targetScore            Int       @default(0) @map("target_score")
+  rewardAmount           Int       @default(0) @map("reward_amount")
+  deadlineAt             DateTime  @map("deadline_at") @db.DateTime(0)
+  penaltyType            String    @default("FUN") @map("penalty_type") @db.VarChar(20)
+  penaltyDescription     String?   @map("penalty_description") @db.Text
+  penaltyAmount          Int       @default(0) @map("penalty_amount")
+  penaltyCompleted       Boolean   @default(false) @map("penalty_completed")
+  penaltyCompletedAt     DateTime? @map("penalty_completed_at") @db.DateTime(0)
+  penaltyCompletedNote   String?   @map("penalty_completed_note") @db.Text
+  penaltyAssigneeStaffId Int?      @map("penalty_assignee_staff_id")
+  status                 String    @default("OPEN") @db.VarChar(20)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  game CrmBkGame @relation(fields: [gameId], references: [id], onDelete: Cascade)
+
+  @@unique([gameId, stageOrder])
+  @@index([gameId])
+  @@map("crm_bk_game_stages")
 }
 
 model CrmBkGameDoneBonus {

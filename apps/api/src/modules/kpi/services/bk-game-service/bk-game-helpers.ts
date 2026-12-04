@@ -1,8 +1,16 @@
 import {
   BkGame,
+  BkGameCadenceType,
   BkGameCreateInput,
   BkGameDoneBonusRule,
+  BkGameEntryRulesConfig,
+  BkGamePayoutMode,
   BkGameParticipant,
+  BkGamePenaltyType,
+  BkGameProgressionMode,
+  BkGameStage,
+  BkGameStageMode,
+  BkGameStageStatus,
   BkGameTeam,
   BkGameTeamKpiConfig,
   SafeAny,
@@ -13,6 +21,28 @@ export interface LegacyStaffRow {
   staffId: number;
   fullName: string;
   avatar: string | null;
+}
+
+export interface BaseBkGameStageRow {
+  id: number;
+  gameId: number;
+  stageOrder: number;
+  name: string;
+  shortName: string | null;
+  badgeEmoji: string | null;
+  themeKey: string;
+  posterUrl: string | null;
+  targetScore: number;
+  rewardAmount: number;
+  deadlineAt: Date;
+  penaltyType: string;
+  penaltyDescription: string | null;
+  penaltyAmount: number;
+  penaltyCompleted: boolean;
+  penaltyCompletedAt: Date | null;
+  penaltyCompletedNote: string | null;
+  penaltyAssigneeStaffId: number | null;
+  status: string;
 }
 
 export interface BaseBkGameRow {
@@ -35,6 +65,13 @@ export interface BaseBkGameRow {
   doneBonusConfig: string | null;
   teamKpiConfig: string | null;
   teamBookingDoneBonusConfig: string | null;
+  cadenceType?: string;
+  coverUrl?: string | null;
+  entryRulesConfig?: string | null;
+  stageMode?: string;
+  progressionMode?: string;
+  payoutMode?: string;
+  isTemplate?: boolean;
   createdByStaffId: number;
   createdAt?: Date | null;
   updatedAt?: Date | null;
@@ -53,6 +90,11 @@ export interface BaseBkGameParticipantRow {
   rewardAmount: number;
   penaltyNote: string | null;
   status: string;
+  optedIn?: boolean;
+  optedInAt?: Date | null;
+  feePaid?: boolean;
+  cheersCount?: number;
+  statusSticker?: string | null;
 }
 
 /**
@@ -158,6 +200,29 @@ export function parseTeamKpiConfig(val?: string | BkGameTeamKpiConfig | null): B
 }
 
 /**
+ * Parses entryRulesConfig from either a JSON string or object into BkGameEntryRulesConfig or null.
+ */
+export function parseEntryRulesConfig(val?: string | BkGameEntryRulesConfig | null): BkGameEntryRulesConfig | null {
+  if (!val) return null;
+  if (typeof val === 'object' && val !== null) {
+    return typeof val.summary === 'string' ? val : null;
+  }
+  if (typeof val === 'string') {
+    const trimmed = val.trim();
+    if (!trimmed) return null;
+    try {
+      const parsed = JSON.parse(trimmed);
+      if (parsed && typeof parsed.summary === 'string') {
+        return parsed as BkGameEntryRulesConfig;
+      }
+    } catch {
+      return null;
+    }
+  }
+  return null;
+}
+
+/**
  * Builds SQL filter clause for allowed booking channels.
  * Example: AND UPPER(o.booking_channels) IN ('GB')
  */
@@ -199,6 +264,30 @@ export function computeTargetProgressPercent(score: number, targetScore?: number
   return targetScore ? Math.min(100, Math.round((score / targetScore) * 100)) : 100;
 }
 
+export function mapBkGameStageDto(stage: BaseBkGameStageRow): BkGameStage {
+  return {
+    id: stage.id,
+    gameId: stage.gameId,
+    stageOrder: stage.stageOrder,
+    name: stage.name,
+    shortName: stage.shortName,
+    badgeEmoji: stage.badgeEmoji,
+    themeKey: stage.themeKey || 'stage-1',
+    posterUrl: stage.posterUrl,
+    targetScore: stage.targetScore,
+    rewardAmount: stage.rewardAmount,
+    deadlineAt: stage.deadlineAt.toISOString(),
+    penaltyType: (stage.penaltyType || 'FUN') as BkGamePenaltyType,
+    penaltyDescription: stage.penaltyDescription,
+    penaltyAmount: stage.penaltyAmount ?? 0,
+    penaltyCompleted: Boolean(stage.penaltyCompleted),
+    penaltyCompletedAt: stage.penaltyCompletedAt ? stage.penaltyCompletedAt.toISOString() : null,
+    penaltyCompletedNote: stage.penaltyCompletedNote,
+    penaltyAssigneeStaffId: stage.penaltyAssigneeStaffId ?? null,
+    status: (stage.status || 'OPEN') as BkGameStageStatus,
+  };
+}
+
 export function mapBkGameParticipantDto(
   p: BaseBkGameParticipantRow,
   extras?: { teamName?: string | null; targetProgressPercent?: number }
@@ -216,6 +305,11 @@ export function mapBkGameParticipantDto(
     rewardAmount: p.rewardAmount,
     penaltyNote: p.penaltyNote,
     status: p.status as SafeAny,
+    optedIn: p.optedIn ?? true,
+    optedInAt: p.optedInAt ? p.optedInAt.toISOString() : null,
+    feePaid: p.feePaid ?? false,
+    cheersCount: p.cheersCount ?? 0,
+    statusSticker: p.statusSticker ?? null,
   };
   if (extras && 'teamName' in extras) {
     base.teamName = extras.teamName;
@@ -232,6 +326,7 @@ export function mapBkGameDto(
     allowedBookingChannels?: string[] | null;
     participants: BkGameParticipant[];
     teams?: BkGameTeam[];
+    stages?: BkGameStage[];
   }
 ): BkGame {
   const allowedBookingChannels =
@@ -259,6 +354,14 @@ export function mapBkGameDto(
     doneBonusConfig: parseDoneBonusConfig(game.doneBonusConfig),
     teamKpiConfig: parseTeamKpiConfig(game.teamKpiConfig),
     teamBookingDoneBonusConfig: parseTeamBookingDoneBonusConfig(game.teamBookingDoneBonusConfig),
+    cadenceType: (game.cadenceType || 'CUSTOM') as BkGameCadenceType,
+    coverUrl: game.coverUrl ?? null,
+    entryRulesConfig: parseEntryRulesConfig(game.entryRulesConfig),
+    stageMode: (game.stageMode || 'SINGLE') as BkGameStageMode,
+    progressionMode: (game.progressionMode || 'INDEPENDENT') as BkGameProgressionMode,
+    payoutMode: (game.payoutMode || 'FULL_PER_ACHIEVER') as BkGamePayoutMode,
+    isTemplate: Boolean(game.isTemplate),
+    stages: options.stages,
     createdByStaffId: game.createdByStaffId,
     createdAt: game.createdAt ? game.createdAt.toISOString() : new Date().toISOString(),
     updatedAt: game.updatedAt ? game.updatedAt.toISOString() : new Date().toISOString(),

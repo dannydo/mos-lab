@@ -4,6 +4,7 @@ import {
   BkGameCreateInput,
   BkGameFinalizeInput,
   BkGameParticipant,
+  BkGameStageInput,
   BkGameUpdateInput,
   SafeAny,
 } from '@mos-lab/shared';
@@ -11,6 +12,7 @@ import { getActiveBkTelesalesIds } from '../bk-salary.service.js';
 import { BkGameTeamBookingDoneBonusService } from '../bk-game-team-booking-done-bonus.service.js';
 import { LegacyStaffRow, mapBkGameParticipantDto, serializeTeamBookingDoneBonusConfig } from './bk-game-helpers.js';
 import { getGameDetail } from './bk-game-queries.js';
+import { validateThreePillars } from './bk-game-stages.service.js';
 
 async function resolveParticipantProfiles(
   fastify: FastifyInstance,
@@ -31,7 +33,6 @@ async function resolveParticipantProfiles(
     staffMap.set(Number(row.staffId), row);
   }
 
-  // Resolve any participant IDs not found in legacy user table from crmStaff
   const missingStaffIds = participantStaffIds.filter((sid) => !staffMap.has(sid));
   if (missingStaffIds.length > 0) {
     const crmProfiles = await fastify.prisma.crm.crmStaff.findMany({
@@ -77,7 +78,6 @@ function buildWinnersMap(
     return winnersMap;
   }
 
-  // Default auto-distribution
   if (game.winnerCriteria === 'TOP_1') {
     const top1 = leaderboard[0];
     if (top1) {
@@ -101,8 +101,30 @@ function buildWinnersMap(
   return winnersMap;
 }
 
+function buildStageCreateData(gameId: number, stage: BkGameStageInput, index: number) {
+  const stageOrder = stage.stageOrder || index + 1;
+  const themeKey = stage.themeKey || `stage-${Math.min(8, Math.max(1, stageOrder))}`;
+  return {
+    gameId,
+    stageOrder,
+    name: stage.name,
+    shortName: stage.shortName || null,
+    badgeEmoji: stage.badgeEmoji || null,
+    themeKey,
+    posterUrl: stage.posterUrl || `/images/bk-games/${themeKey}.webp`,
+    targetScore: Number(stage.targetScore || 0),
+    rewardAmount: Number(stage.rewardAmount || 0),
+    deadlineAt: new Date(stage.deadlineAt),
+    penaltyType: stage.penaltyType || 'FUN',
+    penaltyDescription: stage.penaltyDescription || null,
+    penaltyAmount: Number(stage.penaltyAmount || 0),
+    penaltyCompleted: false,
+    status: 'OPEN',
+  };
+}
+
 /**
- * Creates a new Telesales Game (individual or team battle).
+ * Creates a new Telesales Game (individual, multi-stage Idol race, team battle, or KPI game).
  */
 export async function createGame(
   fastify: FastifyInstance,
@@ -120,7 +142,8 @@ export async function createGame(
     throw new Error('Thời gian bắt đầu phải trước thời gian kết thúc');
   }
 
-  // Determine participant staff IDs
+  validateThreePillars(input);
+
   let participantStaffIds = input.participantIds || [];
   if (participantStaffIds.length === 0 && input.gameType !== 'TEAM') {
     participantStaffIds = await getActiveBkTelesalesIds(fastify);
@@ -135,9 +158,12 @@ export async function createGame(
   const staffMap = await resolveParticipantProfiles(fastify, participantStaffIds);
 
   const entryFee = input.entryFee || 0;
-  const baseRewardPool = input.rewardPool || 0;
+  const stagesInput = input.stages || [];
+  const stagesTotalReward = stagesInput.reduce((s, st) => s + Number(st.rewardAmount || 0), 0);
+  const baseRewardPool = input.rewardPool ?? stagesTotalReward;
   const totalRewardPool = baseRewardPool + entryFee * participantStaffIds.length;
   const serializedTeamBookingDoneBonusConfig = serializeTeamBookingDoneBonusConfig(input.teamBookingDoneBonusConfig);
+  const requireOptIn = Boolean(input.entryRulesConfig?.requireOptIn);
 
   const createdGame = await fastify.prisma.crm.$transaction(async (tx) => {
     const g = await tx.crmBkGame.create({
@@ -154,10 +180,18 @@ export async function createGame(
           input.doneBonusConfig && input.doneBonusConfig.length > 0 ? JSON.stringify(input.doneBonusConfig) : null,
         teamKpiConfig: input.teamKpiConfig ? JSON.stringify(input.teamKpiConfig) : null,
         teamBookingDoneBonusConfig: serializedTeamBookingDoneBonusConfig,
-        targetScore: input.targetScore,
+        cadenceType: input.cadenceType || 'CUSTOM',
+        coverUrl: input.coverUrl || '/images/bk-games/cover-default.webp',
+        entryRulesConfig: input.entryRulesConfig ? JSON.stringify(input.entryRulesConfig) : null,
+        stageMode: input.stageMode || (stagesInput.length > 1 ? 'PERSONAL_CUMULATIVE' : 'SINGLE'),
+        progressionMode: input.progressionMode || 'INDEPENDENT',
+        payoutMode: input.payoutMode || 'FULL_PER_ACHIEVER',
+        isTemplate: Boolean(input.isTemplate),
+        targetScore:
+          input.targetScore ?? (stagesInput.length > 0 ? Math.max(...stagesInput.map((s) => s.targetScore)) : null),
         startDate,
         endDate,
-        status: 'ACTIVE',
+        status: input.isTemplate ? 'DRAFT' : 'ACTIVE',
         entryFee,
         rewardPool: totalRewardPool,
         rewardDescription: input.rewardDescription,
@@ -166,6 +200,14 @@ export async function createGame(
         createdByStaffId: creatorStaffId,
       },
     });
+
+    if (stagesInput.length > 0) {
+      for (let i = 0; i < stagesInput.length; i++) {
+        await tx.crmBkGameStage.create({
+          data: buildStageCreateData(g.id, stagesInput[i], i),
+        });
+      }
+    }
 
     if (input.gameType === 'TEAM' && input.teams && input.teams.length > 0) {
       for (const t of input.teams) {
@@ -190,6 +232,9 @@ export async function createGame(
               betAmount: entryFee,
               score: 0,
               status: 'ACTIVE',
+              optedIn: !requireOptIn,
+              optedInAt: requireOptIn ? null : new Date(),
+              feePaid: false,
             },
           });
         }
@@ -206,6 +251,9 @@ export async function createGame(
             betAmount: entryFee,
             score: 0,
             status: 'ACTIVE',
+            optedIn: !requireOptIn,
+            optedInAt: requireOptIn ? null : new Date(),
+            feePaid: false,
           },
         });
       }
@@ -219,7 +267,7 @@ export async function createGame(
 }
 
 /**
- * Updates an existing Telesales game's settings (channels, target, descriptions, etc.).
+ * Updates an existing Telesales game's settings, entry rules, and optional multi-stages.
  */
 export async function updateGame(fastify: FastifyInstance, gameId: number, input: BkGameUpdateInput): Promise<BkGame> {
   const existing = await fastify.prisma.crm.crmBkGame.findUnique({
@@ -233,10 +281,22 @@ export async function updateGame(fastify: FastifyInstance, gameId: number, input
   if (input.title !== undefined) data.title = input.title;
   if (input.description !== undefined) data.description = input.description;
   if (input.targetScore !== undefined) data.targetScore = input.targetScore;
+  if (input.startDate !== undefined) data.startDate = new Date(input.startDate);
+  if (input.endDate !== undefined) data.endDate = new Date(input.endDate);
+  if (input.cadenceType !== undefined) data.cadenceType = input.cadenceType;
+  if (input.coverUrl !== undefined) data.coverUrl = input.coverUrl;
+  if (input.stageMode !== undefined) data.stageMode = input.stageMode;
+  if (input.progressionMode !== undefined) data.progressionMode = input.progressionMode;
+  if (input.payoutMode !== undefined) data.payoutMode = input.payoutMode;
+  if (input.isTemplate !== undefined) data.isTemplate = input.isTemplate;
+  if (input.entryFee !== undefined) data.entryFee = input.entryFee;
   if (input.rewardPool !== undefined) data.rewardPool = input.rewardPool;
   if (input.rewardDescription !== undefined) data.rewardDescription = input.rewardDescription;
   if (input.penaltyDescription !== undefined) data.penaltyDescription = input.penaltyDescription;
   if (input.status !== undefined) data.status = input.status;
+  if (input.entryRulesConfig !== undefined) {
+    data.entryRulesConfig = input.entryRulesConfig ? JSON.stringify(input.entryRulesConfig) : null;
+  }
   if (input.allowedBookingChannels !== undefined) {
     data.allowedBookingChannels =
       input.allowedBookingChannels && input.allowedBookingChannels.length > 0
@@ -254,10 +314,26 @@ export async function updateGame(fastify: FastifyInstance, gameId: number, input
     data.teamBookingDoneBonusConfig = serializeTeamBookingDoneBonusConfig(input.teamBookingDoneBonusConfig);
   }
 
-  await fastify.prisma.crm.crmBkGame.update({
-    where: { id: gameId },
-    data,
-  });
+  if (input.stages !== undefined) {
+    await fastify.prisma.crm.$transaction(async (tx) => {
+      await tx.crmBkGame.update({
+        where: { id: gameId },
+        data,
+      });
+
+      await tx.crmBkGameStage.deleteMany({ where: { gameId } });
+      for (let i = 0; i < input.stages!.length; i++) {
+        await tx.crmBkGameStage.create({
+          data: buildStageCreateData(gameId, input.stages![i], i),
+        });
+      }
+    });
+  } else {
+    await fastify.prisma.crm.crmBkGame.update({
+      where: { id: gameId },
+      data,
+    });
+  }
 
   if (input.teamBookingDoneBonusConfig !== undefined && existing.status === 'COMPLETED') {
     const updatedRow = await fastify.prisma.crm.crmBkGame.findUnique({

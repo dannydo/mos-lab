@@ -2473,7 +2473,7 @@
         "dbSource": "crm",
         "modelName": "CrmBkGame",
         "tableName": "crm_bk_games",
-        "fieldCount": 26,
+        "fieldCount": 34,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -2509,10 +2509,28 @@
         "dbSource": "crm",
         "modelName": "CrmBkGameParticipant",
         "tableName": "crm_bk_game_participants",
-        "fieldCount": 16,
+        "fieldCount": 21,
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["gameId", "teamId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmBkGameStage",
+      "type": "PrismaModel",
+      "label": "crm.CrmBkGameStage",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmBkGameStage",
+        "tableName": "crm_bk_game_stages",
+        "fieldCount": 22,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["gameId"],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -11890,7 +11908,7 @@
         "path": "/api/kpi/bk/games",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 17
+        "line": 47
       }
     },
     {
@@ -11904,7 +11922,7 @@
         "path": "/api/kpi/bk/games/:id",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 29
+        "line": 61
       }
     },
     {
@@ -11918,7 +11936,7 @@
         "path": "/api/kpi/bk/games/:id/done-bonuses",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 51
+        "line": 83
       }
     },
     {
@@ -11932,7 +11950,7 @@
         "path": "/api/kpi/bk/games/:id/team-booking-done-bonuses",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 74
+        "line": 106
       }
     },
     {
@@ -11946,7 +11964,7 @@
         "path": "/api/kpi/bk/games",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 103
+        "line": 135
       }
     },
     {
@@ -11960,7 +11978,77 @@
         "path": "/api/kpi/bk/games/:id",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 121
+        "line": 153
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk/games/:id/clone",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk/games/:id/clone",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 175
+      }
+    },
+    {
+      "id": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/kpi/bk/games/:id/stages/:stageId/penalty",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 198
+      }
+    },
+    {
+      "id": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/kpi/bk/games/:id/participants/:participantId/fee",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/kpi/bk/games/:id/participants/:participantId/fee",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 221
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk/games/:id/opt-in",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk/games/:id/opt-in",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 248
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk/games/:id/cheer",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk/games/:id/cheer",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 273
       }
     },
     {
@@ -11974,7 +12062,7 @@
         "path": "/api/kpi/bk/games/:id/finalize",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 142
+        "line": 299
       }
     },
     {
@@ -11988,7 +12076,7 @@
         "path": "/api/kpi/bk/games/:id",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 163
+        "line": 321
       }
     },
     {
@@ -19969,6 +20057,234 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "Role",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameCadenceType",
+      "type": "SharedType",
+      "label": "BkGameCadenceType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameCadenceType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageMode",
+      "type": "SharedType",
+      "label": "BkGameStageMode",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageMode",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameProgressionMode",
+      "type": "SharedType",
+      "label": "BkGameProgressionMode",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameProgressionMode",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGamePayoutMode",
+      "type": "SharedType",
+      "label": "BkGamePayoutMode",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGamePayoutMode",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGamePenaltyType",
+      "type": "SharedType",
+      "label": "BkGamePenaltyType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGamePenaltyType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageStatus",
+      "type": "SharedType",
+      "label": "BkGameStageStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameEntryRulesConfig",
+      "type": "SharedType",
+      "label": "BkGameEntryRulesConfig",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameEntryRulesConfig",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStage",
+      "type": "SharedType",
+      "label": "BkGameStage",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStage",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageInput",
+      "type": "SharedType",
+      "label": "BkGameStageInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageParticipantSnapshot",
+      "type": "SharedType",
+      "label": "BkGameStageParticipantSnapshot",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageParticipantSnapshot",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageProgress",
+      "type": "SharedType",
+      "label": "BkGameStageProgress",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageProgress",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameParticipantStageSummary",
+      "type": "SharedType",
+      "label": "BkGameParticipantStageSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameParticipantStageSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStageSummary",
+      "type": "SharedType",
+      "label": "BkGameStageSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStageSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameCloneInput",
+      "type": "SharedType",
+      "label": "BkGameCloneInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameCloneInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameCheerInput",
+      "type": "SharedType",
+      "label": "BkGameCheerInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameCheerInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameCheerResponse",
+      "type": "SharedType",
+      "label": "BkGameCheerResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameCheerResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameOptInResponse",
+      "type": "SharedType",
+      "label": "BkGameOptInResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameOptInResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameStagePenaltyUpdateInput",
+      "type": "SharedType",
+      "label": "BkGameStagePenaltyUpdateInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameStagePenaltyUpdateInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkGameWorldThemeMeta",
+      "type": "SharedType",
+      "label": "BkGameWorldThemeMeta",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkGameWorldThemeMeta",
         "package": "@mos-lab/shared"
       }
     },
@@ -48065,8 +48381,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15477599,
-        "lineCount": 342982,
+        "sizeBytes": 15590144,
+        "lineCount": 345752,
         "ext": ".ts"
       }
     },
@@ -56092,6 +56408,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.test.ts",
+      "type": "File",
+      "label": "bk-games.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4282,
+        "lineCount": 124,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
       "type": "File",
       "label": "bk-games.routes.ts",
@@ -56099,8 +56428,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7555,
-        "lineCount": 179,
+        "sizeBytes": 14281,
+        "lineCount": 338,
         "ext": ".ts"
       }
     },
@@ -56840,8 +57169,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8240,
-        "lineCount": 269,
+        "sizeBytes": 11597,
+        "lineCount": 372,
         "ext": ".ts"
       }
     },
@@ -56853,8 +57182,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-live-scores.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3926,
-        "lineCount": 105,
+        "sizeBytes": 8106,
+        "lineCount": 230,
         "ext": ".ts"
       }
     },
@@ -56866,8 +57195,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-mutations.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12121,
-        "lineCount": 364,
+        "sizeBytes": 15535,
+        "lineCount": 439,
         "ext": ".ts"
       }
     },
@@ -56879,8 +57208,34 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7691,
-        "lineCount": 245,
+        "sizeBytes": 9320,
+        "lineCount": 288,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.test.ts",
+      "type": "File",
+      "label": "bk-game-stages.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8666,
+        "lineCount": 299,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
+      "type": "File",
+      "label": "bk-game-stages.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21256,
+        "lineCount": 605,
         "ext": ".ts"
       }
     },
@@ -56983,8 +57338,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3402,
-        "lineCount": 101,
+        "sizeBytes": 5378,
+        "lineCount": 173,
         "ext": ".ts"
       }
     },
@@ -61552,6 +61907,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/scripts/seed-wings-booking-race-dec-2026.ts",
+      "type": "File",
+      "label": "seed-wings-booking-race-dec-2026.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/scripts/seed-wings-booking-race-dec-2026.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13831,
+        "lineCount": 414,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/scripts/show-all-tables.ts",
       "type": "File",
       "label": "show-all-tables.ts",
@@ -64640,8 +65008,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameCreateModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3901,
-        "lineCount": 115,
+        "sizeBytes": 6525,
+        "lineCount": 177,
         "ext": ".tsx"
       }
     },
@@ -64666,8 +65034,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameEditModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15521,
-        "lineCount": 352,
+        "sizeBytes": 17288,
+        "lineCount": 401,
         "ext": ".tsx"
       }
     },
@@ -64692,8 +65060,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12818,
-        "lineCount": 396,
+        "sizeBytes": 13669,
+        "lineCount": 414,
         "ext": ".tsx"
       }
     },
@@ -64705,8 +65073,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7207,
-        "lineCount": 213,
+        "sizeBytes": 9239,
+        "lineCount": 264,
         "ext": ".tsx"
       }
     },
@@ -65017,8 +65385,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-create-modal/bkGameCreateUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16788,
-        "lineCount": 473,
+        "sizeBytes": 17818,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -65030,8 +65398,177 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-create-modal/useBkGameCreateForm.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6669,
-        "lineCount": 186,
+        "sizeBytes": 9172,
+        "lineCount": 253,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.test.tsx",
+      "type": "File",
+      "label": "BkIdolArenaView.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8840,
+        "lineCount": 282,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.tsx",
+      "type": "File",
+      "label": "BkIdolArenaView.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8043,
+        "lineCount": 234,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolCoverAndPkHeader.tsx",
+      "type": "File",
+      "label": "BkIdolCoverAndPkHeader.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolCoverAndPkHeader.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7435,
+        "lineCount": 181,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolSceneryBar.tsx",
+      "type": "File",
+      "label": "BkIdolSceneryBar.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolSceneryBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3230,
+        "lineCount": 90,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolShowcaseGrid.tsx",
+      "type": "File",
+      "label": "BkIdolShowcaseGrid.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolShowcaseGrid.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11530,
+        "lineCount": 249,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageDetailModal.tsx",
+      "type": "File",
+      "label": "BkIdolStageDetailModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageDetailModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7941,
+        "lineCount": 197,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageGallery.tsx",
+      "type": "File",
+      "label": "BkIdolStageGallery.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageGallery.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7151,
+        "lineCount": 155,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolThreePillarsStrip.tsx",
+      "type": "File",
+      "label": "BkIdolThreePillarsStrip.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolThreePillarsStrip.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5156,
+        "lineCount": 112,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-idol/bkGameIdolHelpers.ts",
+      "type": "File",
+      "label": "bkGameIdolHelpers.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/bkGameIdolHelpers.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5719,
+        "lineCount": 165,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameCloneModal.tsx",
+      "type": "File",
+      "label": "BkGameCloneModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/BkGameCloneModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4034,
+        "lineCount": 116,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameEntryRulesEditor.tsx",
+      "type": "File",
+      "label": "BkGameEntryRulesEditor.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/BkGameEntryRulesEditor.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4056,
+        "lineCount": 93,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameStagesEditor.tsx",
+      "type": "File",
+      "label": "BkGameStagesEditor.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/BkGameStagesEditor.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6685,
+        "lineCount": 174,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-game-studio/bkGameStudioPresets.ts",
+      "type": "File",
+      "label": "bkGameStudioPresets.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/bkGameStudioPresets.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7675,
+        "lineCount": 136,
         "ext": ".ts"
       }
     },
@@ -65056,8 +65593,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-tab/BkGameHeaderToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5246,
-        "lineCount": 142,
+        "sizeBytes": 5990,
+        "lineCount": 157,
         "ext": ".tsx"
       }
     },
@@ -65069,8 +65606,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-tab/BkGameLeaderboardSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6763,
-        "lineCount": 194,
+        "sizeBytes": 6846,
+        "lineCount": 196,
         "ext": ".tsx"
       }
     },
@@ -65134,8 +65671,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-tab/useBkGameData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9028,
-        "lineCount": 270,
+        "sizeBytes": 9134,
+        "lineCount": 273,
         "ext": ".ts"
       }
     },
@@ -81852,8 +82389,8 @@
       "filePath": "apps/web/lib/api/kpi.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24334,
-        "lineCount": 610,
+        "sizeBytes": 25814,
+        "lineCount": 647,
         "ext": ".ts"
       }
     },
@@ -83288,6 +83825,19 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/bk-game-stages.ts",
+      "type": "File",
+      "label": "bk-game-stages.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/bk-game-stages.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 5315,
+        "lineCount": 208,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/bk-game.ts",
       "type": "File",
       "label": "bk-game.ts",
@@ -83295,8 +83845,8 @@
       "filePath": "packages/shared/src/types/bk-game.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13309,
-        "lineCount": 459,
+        "sizeBytes": 14768,
+        "lineCount": 507,
         "ext": ".ts"
       }
     },
@@ -85837,6 +86387,13 @@
     {
       "id": "edge:prisma:crm:CrmBkGameParticipant:ws:apps/api",
       "source": "prisma:crm:CrmBkGameParticipant",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmBkGameStage:ws:apps/api",
+      "source": "prisma:crm:CrmBkGameStage",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -90455,6 +91012,41 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:POST:/api/kpi/bk/games/:id/clone:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk/games/:id/clone",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty:ws:apps/api",
+      "source": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee:ws:apps/api",
+      "source": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk/games/:id/opt-in:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk/games/:id/cheer:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:POST:/api/kpi/bk/games/:id/finalize:ws:apps/api",
       "source": "route:POST:/api/kpi/bk/games/:id/finalize",
       "target": "ws:apps/api",
@@ -94804,6 +95396,139 @@
     {
       "id": "edge:type:@mos-lab/shared:Role:ws:packages/shared",
       "source": "type:@mos-lab/shared:Role",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameCadenceType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameCadenceType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageMode:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageMode",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameProgressionMode:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameProgressionMode",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGamePayoutMode:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGamePayoutMode",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGamePenaltyType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGamePenaltyType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameEntryRulesConfig:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameEntryRulesConfig",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStage:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStage",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageParticipantSnapshot:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageParticipantSnapshot",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageProgress:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageProgress",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameParticipantStageSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameParticipantStageSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStageSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStageSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameCloneInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameCloneInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameCheerInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameCheerInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameCheerResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameCheerResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameOptInResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameOptInResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameStagePenaltyUpdateInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameStagePenaltyUpdateInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkGameWorldThemeMeta:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkGameWorldThemeMeta",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -120527,6 +121252,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
       "target": "ws:packages/shared",
@@ -120865,6 +121597,20 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-queries.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-queries.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -122263,6 +123009,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/scripts/seed-wings-booking-race-dec-2026.ts:ws:packages/shared",
+      "source": "file:apps/api/src/scripts/seed-wings-booking-race-dec-2026.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/academy/workshops/components/AcademyWorkshopPlayer.tsx:ws:packages/shared",
       "source": "file:apps/web/app/academy/workshops/components/AcademyWorkshopPlayer.tsx",
       "target": "ws:packages/shared",
@@ -123397,6 +124150,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/BkGameCreateModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/BkGameCreateModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/bk/components/BkGameEditModal.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/bk/components/BkGameEditModal.test.tsx",
       "target": "ws:packages/shared",
@@ -123553,6 +124313,97 @@
     {
       "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-create-modal/useBkGameCreateForm.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/bk/components/bk-game-create-modal/useBkGameCreateForm.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolCoverAndPkHeader.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolCoverAndPkHeader.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolSceneryBar.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolSceneryBar.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolShowcaseGrid.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolShowcaseGrid.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageDetailModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageDetailModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageGallery.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageGallery.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolThreePillarsStrip.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolThreePillarsStrip.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-idol/bkGameIdolHelpers.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-idol/bkGameIdolHelpers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameCloneModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameCloneModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameEntryRulesEditor.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameEntryRulesEditor.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameStagesEditor.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-studio/BkGameStagesEditor.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-game-studio/bkGameStudioPresets.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-game-studio/bkGameStudioPresets.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -132693,6 +133544,13 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts:prisma:crm:CrmBkGameDoneBonus",
       "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
       "target": "prisma:crm:CrmBkGameDoneBonus",
@@ -132857,6 +133715,27 @@
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-queries.ts:prisma:crm:CrmBkGame",
       "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-queries.ts",
       "target": "prisma:crm:CrmBkGame",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts:prisma:crm:CrmBkGame",
+      "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
+      "target": "prisma:crm:CrmBkGame",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts:prisma:crm:CrmBkGameParticipant",
+      "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
+      "target": "prisma:crm:CrmBkGameParticipant",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts:prisma:crm:CrmBkGameStage",
+      "source": "file:apps/api/src/modules/kpi/services/bk-game-service/bk-game-stages.service.ts",
+      "target": "prisma:crm:CrmBkGameStage",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -135321,6 +136200,41 @@
       "id": "edge:page:/chat:route:PATCH:/api/kpi/bk/games/:id",
       "source": "page:/chat",
       "target": "route:PATCH:/api/kpi/bk/games/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/chat",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/chat",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/chat",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/chat",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/chat",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -138741,6 +139655,41 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:POST:/api/kpi/bk/games/:id/finalize",
       "source": "page:/dashboard/architecture",
       "target": "route:POST:/api/kpi/bk/games/:id/finalize",
@@ -139171,6 +140120,41 @@
       "id": "edge:page:/dashboard/cc:route:PATCH:/api/kpi/bk/games/:id",
       "source": "page:/dashboard/cc",
       "target": "route:PATCH:/api/kpi/bk/games/:id",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/dashboard/cc",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/dashboard/cc",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
       "type": "API_CALL",
       "label": "CALLS kpi.getCcXoayReport"
     },
@@ -143172,6 +144156,41 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/kpi/bk/games/:id/finalize",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/kpi/bk/games/:id/finalize",
@@ -144649,6 +145668,41 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/wings-garden",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/wings-garden",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:POST:/api/kpi/bk/games/:id/finalize",
       "source": "page:/wings-garden",
       "target": "route:POST:/api/kpi/bk/games/:id/finalize",
@@ -144916,31 +145970,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6595,
-    "totalEdges": 8577,
+    "totalNodes": 6638,
+    "totalEdges": 8649,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 193,
-      "FastifyRoute": 843,
+      "PrismaModel": 194,
+      "FastifyRoute": 848,
       "Component": 88,
-      "SharedType": 1763,
+      "SharedType": 1782,
       "DesignToken": 12,
       "UIComponent": 856,
-      "File": 2837
+      "File": 2855
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1968,
-      "HANDLES_ROUTE": 843,
+      "EXPORTS": 1988,
+      "HANDLES_ROUTE": 848,
       "RENDERS": 944,
       "USES_TOKEN": 858,
-      "IMPORTS": 1758,
-      "QUERIES_MODEL": 665,
-      "API_CALL": 1541
+      "IMPORTS": 1776,
+      "QUERIES_MODEL": 669,
+      "API_CALL": 1566
     },
-    "fastifyRouteCount": 843,
-    "prismaModelCount": 193,
+    "fastifyRouteCount": 848,
+    "prismaModelCount": 194,
     "nextPageCount": 88,
-    "sharedTypeCount": 1763
+    "sharedTypeCount": 1782
   },
   "routes": [
     {
@@ -149173,6 +150227,41 @@
     },
     {
       "method": "POST",
+      "path": "/api/kpi/bk/games/:id/clone",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk/games/:id/opt-in",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk/games/:id/cheer",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
       "path": "/api/kpi/bk/games/:id/finalize",
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-games.routes.ts",
       "handler": "inlineHandler",
@@ -152065,7 +153154,7 @@
       "dbSource": "crm",
       "modelName": "CrmBkGame",
       "tableName": "crm_bk_games",
-      "fieldCount": 26,
+      "fieldCount": 34,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -152083,10 +153172,19 @@
       "dbSource": "crm",
       "modelName": "CrmBkGameParticipant",
       "tableName": "crm_bk_game_participants",
-      "fieldCount": 16,
+      "fieldCount": 21,
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["gameId", "teamId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmBkGameStage",
+      "tableName": "crm_bk_game_stages",
+      "fieldCount": 22,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["gameId"]
     },
     {
       "dbSource": "crm",

@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Alert, Button, Select, Typography } from 'antd';
-import { Edit3, Plus, RefreshCw, Sparkles, Trophy } from 'lucide-react';
+import { Copy, Edit3, Plus, RefreshCw, Sparkles, Trophy } from 'lucide-react';
 import type { BkGame } from '@mos-lab/shared';
 import { AppIcon, StatusTag } from '~/components/ui';
 
@@ -14,10 +14,12 @@ export interface BkGameHeaderToolbarProps {
   onSelectGameId: (id: number) => void;
   hasDoneBonusConfig: boolean;
   hasTeamBookingDoneBonus: boolean;
+  canManageGames?: boolean;
   loading: boolean;
   gameLoading: boolean;
   onOpenCreateModal: () => void;
   onOpenEditModal: () => void;
+  onOpenCloneModal?: () => void;
   onOpenDoneBonusDrawer: () => void;
   onOpenTeamBookingDoneDrawer: () => void;
   onRefresh: () => void;
@@ -31,27 +33,27 @@ export function BkGameHeaderToolbar({
   onSelectGameId,
   hasDoneBonusConfig,
   hasTeamBookingDoneBonus,
+  canManageGames = false,
   loading,
   gameLoading,
   onOpenCreateModal,
   onOpenEditModal,
+  onOpenCloneModal,
   onOpenDoneBonusDrawer,
   onOpenTeamBookingDoneDrawer,
   onRefresh,
 }: BkGameHeaderToolbarProps) {
   return (
     <>
-      {/* Informational Alert if no active campaign is running */}
       {!activeGame && (
         <Alert
           showIcon
           type="info"
           message="Game BK · bảng thi đua trực tiếp"
-          description="Điểm được lấy từ BK Leaderboard chuẩn trong kỳ đang chọn. Manager có thể bấm 'Tạo Game Mới' để thiết lập mục tiêu, cược, chia đội và hình phạt vui."
+          description="Điểm được lấy từ BK Leaderboard chuẩn trong kỳ đang chọn. Admin có thể bấm 'Tạo Game Mới' để thiết lập điều kiện tham gia, thưởng chặng và hình phạt vui."
         />
       )}
 
-      {/* Header Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900/60 p-3 rounded-xl border border-slate-200/80 dark:border-slate-800">
         <div>
           <Typography.Title level={4} className="!mb-0 flex items-center gap-2">
@@ -64,18 +66,23 @@ export function BkGameHeaderToolbar({
           </Typography.Text>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           {games.length > 0 && (
             <Select
               value={selectedGameId}
               onChange={onSelectGameId}
-              className="min-w-[240px]"
+              className="min-w-[260px]"
               options={games.map((g) => ({
                 value: g.id,
                 label: (
                   <div className="flex items-center justify-between gap-2">
                     <span className="truncate">{g.title}</span>
                     <div className="flex items-center gap-1 shrink-0">
+                      {g.cadenceType && g.cadenceType !== 'CUSTOM' && (
+                        <span className="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/10 text-pink-600 dark:text-pink-300 font-semibold">
+                          {g.cadenceType === 'DAILY' ? 'Ngày' : g.cadenceType === 'WEEKLY' ? 'Tuần' : 'Tháng'}
+                        </span>
+                      )}
                       {g.allowedBookingChannels && g.allowedBookingChannels.length > 0 && (
                         <span className="text-[10px] px-1.5 py-0.5 rounded bg-blue-500/10 text-blue-500 font-semibold">
                           🎯 Kênh: {g.allowedBookingChannels.join(', ')}
@@ -92,16 +99,24 @@ export function BkGameHeaderToolbar({
             />
           )}
 
-          <Button
-            type="primary"
-            icon={<AppIcon icon={Plus} size="sm" />}
-            onClick={onOpenCreateModal}
-            className="!bg-emerald-600 hover:!bg-emerald-500 !border-emerald-600 font-medium"
-          >
-            Tạo Game Mới
-          </Button>
+          {canManageGames && (
+            <Button
+              type="primary"
+              icon={<AppIcon icon={Plus} size="sm" />}
+              onClick={onOpenCreateModal}
+              className="!bg-emerald-600 hover:!bg-emerald-500 !border-emerald-600 font-medium"
+            >
+              Tạo Game Mới
+            </Button>
+          )}
 
-          {activeGame && (
+          {canManageGames && activeGame && onOpenCloneModal && (
+            <Button icon={<AppIcon icon={Copy} size="sm" />} onClick={onOpenCloneModal} className="font-medium">
+              Nhân bản kỳ sau
+            </Button>
+          )}
+
+          {canManageGames && activeGame && (
             <Button icon={<AppIcon icon={Edit3} size="sm" />} onClick={onOpenEditModal} className="font-medium">
               Chỉnh sửa Game
             </Button>
