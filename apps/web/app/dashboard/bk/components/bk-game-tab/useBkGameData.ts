@@ -21,6 +21,45 @@ interface UseBkGameDataParams {
   dateRange: [Dayjs, Dayjs];
 }
 
+const SELECTED_GAME_STORAGE_KEY = 'mos_bk_selected_game_id';
+
+function readPersistedGameId(): number | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const urlId = new URLSearchParams(window.location.search).get('gameId');
+    const raw = urlId ?? window.localStorage.getItem(SELECTED_GAME_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = parseInt(raw, 10);
+    return Number.isFinite(parsed) && parsed > 0 ? parsed : null;
+  } catch {
+    return null;
+  }
+}
+
+function persistSelectedGameId(gameId: number | null): void {
+  if (typeof window === 'undefined') return;
+  try {
+    if (gameId && gameId > 0) {
+      window.localStorage.setItem(SELECTED_GAME_STORAGE_KEY, String(gameId));
+    } else {
+      window.localStorage.removeItem(SELECTED_GAME_STORAGE_KEY);
+    }
+    const url = new URL(window.location.href);
+    if (gameId && gameId > 0) {
+      url.searchParams.set('gameId', String(gameId));
+    } else {
+      url.searchParams.delete('gameId');
+    }
+    const nextRelative = `${url.pathname}${url.search}${url.hash}`;
+    const currentRelative = `${window.location.pathname}${window.location.search}${window.location.hash}`;
+    if (nextRelative !== currentRelative) {
+      window.history.replaceState(null, '', nextRelative);
+    }
+  } catch {
+    // Ignore storage/history restrictions
+  }
+}
+
 export function useBkGameData({ dateRange }: UseBkGameDataParams) {
   // Live Leaderboard states
   const [metric, setMetric] = useState<GameMetric>('bookings');
@@ -30,9 +69,20 @@ export function useBkGameData({ dateRange }: UseBkGameDataParams) {
 
   // Configured games states
   const [games, setGames] = useState<BkGame[]>([]);
-  const [selectedGameId, setSelectedGameId] = useState<number | null>(null);
+  const [selectedGameId, setSelectedGameIdState] = useState<number | null>(() => readPersistedGameId());
   const [gameDetail, setGameDetail] = useState<BkGameDetailResponse | null>(null);
   const [gameLoading, setGameLoading] = useState(false);
+
+  const setSelectedGameId = useCallback((nextId: number | null) => {
+    setSelectedGameIdState(nextId);
+    persistSelectedGameId(nextId);
+  }, []);
+
+  useEffect(() => {
+    if (selectedGameId !== null) {
+      persistSelectedGameId(selectedGameId);
+    }
+  }, [selectedGameId]);
 
   // Modals & Drawers
   const [createModalOpen, setCreateModalOpen] = useState(false);
@@ -90,10 +140,24 @@ export function useBkGameData({ dateRange }: UseBkGameDataParams) {
     if (typeof apiClient.bk?.getGames !== 'function') return;
     try {
       const res = await apiClient.bk.getGames({ status: 'ALL' });
-      setGames(res.games || []);
-      if (res.games && res.games.length > 0) {
-        const active = res.games.find((g) => g.status === 'ACTIVE') || res.games[0];
-        setSelectedGameId((prev) => (prev ? prev : active.id));
+      const fetchedGames = res.games || [];
+      setGames(fetchedGames);
+      if (fetchedGames.length > 0) {
+        const persistedId = readPersistedGameId();
+        const bestDefault =
+          fetchedGames.find((g) => g.status === 'ACTIVE' && g.stages && g.stages.length > 0) ||
+          fetchedGames.find((g) => g.status === 'ACTIVE') ||
+          fetchedGames[0];
+
+        setSelectedGameIdState((prev) => {
+          const candidateId = prev ?? persistedId;
+          if (candidateId && fetchedGames.some((g) => g.id === candidateId)) {
+            return candidateId;
+          }
+          return bestDefault.id;
+        });
+      } else {
+        setSelectedGameIdState(null);
       }
     } catch {
       // Ignore

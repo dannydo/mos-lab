@@ -57195,8 +57195,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-game-service/bk-game-mutations.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15535,
-        "lineCount": 439,
+        "sizeBytes": 15545,
+        "lineCount": 440,
         "ext": ".ts"
       }
     },
@@ -64910,6 +64910,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/bk/components/BkAvatar.test.tsx",
+      "type": "File",
+      "label": "BkAvatar.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/BkAvatar.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1042,
+        "lineCount": 25,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/bk/components/BkAvatar.tsx",
       "type": "File",
       "label": "BkAvatar.tsx",
@@ -64917,8 +64930,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkAvatar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1908,
-        "lineCount": 68,
+        "sizeBytes": 1975,
+        "lineCount": 70,
         "ext": ".tsx"
       }
     },
@@ -65008,8 +65021,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameCreateModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6525,
-        "lineCount": 177,
+        "sizeBytes": 6572,
+        "lineCount": 183,
         "ext": ".tsx"
       }
     },
@@ -65034,8 +65047,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameEditModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17288,
-        "lineCount": 401,
+        "sizeBytes": 17470,
+        "lineCount": 412,
         "ext": ".tsx"
       }
     },
@@ -65060,8 +65073,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13669,
-        "lineCount": 414,
+        "sizeBytes": 15370,
+        "lineCount": 463,
         "ext": ".tsx"
       }
     },
@@ -65073,7 +65086,7 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9239,
+        "sizeBytes": 9233,
         "lineCount": 264,
         "ext": ".tsx"
       }
@@ -65385,8 +65398,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-create-modal/bkGameCreateUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17818,
-        "lineCount": 498,
+        "sizeBytes": 17806,
+        "lineCount": 496,
         "ext": ".ts"
       }
     },
@@ -65411,8 +65424,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolArenaView.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8840,
-        "lineCount": 282,
+        "sizeBytes": 8858,
+        "lineCount": 285,
         "ext": ".tsx"
       }
     },
@@ -65437,8 +65450,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolCoverAndPkHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7435,
-        "lineCount": 181,
+        "sizeBytes": 7374,
+        "lineCount": 177,
         "ext": ".tsx"
       }
     },
@@ -65450,8 +65463,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolSceneryBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3230,
-        "lineCount": 90,
+        "sizeBytes": 3210,
+        "lineCount": 88,
         "ext": ".tsx"
       }
     },
@@ -65463,8 +65476,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolShowcaseGrid.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11530,
-        "lineCount": 249,
+        "sizeBytes": 11498,
+        "lineCount": 247,
         "ext": ".tsx"
       }
     },
@@ -65476,8 +65489,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolStageDetailModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7941,
-        "lineCount": 197,
+        "sizeBytes": 7831,
+        "lineCount": 189,
         "ext": ".tsx"
       }
     },
@@ -65502,8 +65515,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-idol/BkIdolThreePillarsStrip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5156,
-        "lineCount": 112,
+        "sizeBytes": 5089,
+        "lineCount": 102,
         "ext": ".tsx"
       }
     },
@@ -65528,8 +65541,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/BkGameCloneModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4034,
-        "lineCount": 116,
+        "sizeBytes": 4010,
+        "lineCount": 114,
         "ext": ".tsx"
       }
     },
@@ -65554,8 +65567,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/BkGameStagesEditor.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6685,
-        "lineCount": 174,
+        "sizeBytes": 6681,
+        "lineCount": 173,
         "ext": ".tsx"
       }
     },
@@ -65567,8 +65580,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-studio/bkGameStudioPresets.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7675,
-        "lineCount": 136,
+        "sizeBytes": 8690,
+        "lineCount": 235,
         "ext": ".ts"
       }
     },
@@ -65671,8 +65684,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-game-tab/useBkGameData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9134,
-        "lineCount": 273,
+        "sizeBytes": 11246,
+        "lineCount": 337,
         "ext": ".ts"
       }
     },
@@ -83845,7 +83858,7 @@
       "filePath": "packages/shared/src/types/bk-game.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14768,
+        "sizeBytes": 14773,
         "lineCount": 507,
         "ext": ".ts"
       }
@@ -145970,7 +145983,7 @@
     }
   ],
   "stats": {
-    "totalNodes": 6638,
+    "totalNodes": 6639,
     "totalEdges": 8649,
     "nodeTypeCounts": {
       "Workspace": 3,
@@ -145980,7 +145993,7 @@
       "SharedType": 1782,
       "DesignToken": 12,
       "UIComponent": 856,
-      "File": 2855
+      "File": 2856
     },
     "edgeTypeCounts": {
       "EXPORTS": 1988,
