@@ -6,6 +6,7 @@ import {
   canDirectlySettleCounterPayment,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
+  resolveBookingEffectiveUpgradePrice,
   resolveEffectiveServiceTotal,
   type CvToCvPlusRequirements,
   type IosActiveActorProfile,
@@ -121,9 +122,12 @@ export function computeFreshBillingLineTotals(
   const isSessionWaivedIntoNewCombo = Boolean(
     !isLogSale && booking.selectedCombo && booking.selectedCombo.todaySingleServiceWaived !== false
   );
+  const effectiveUpgradePrice = resolveBookingEffectiveUpgradePrice(booking, {
+    hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
+  });
   const itemized = calculateIosItemizedPromotionDiscounts({
     serviceAmount: serviceTotal,
-    upgradeAmount: booking.upgradePrice || 0,
+    upgradeAmount: effectiveUpgradePrice,
     servicePromotion: isSessionWaivedIntoNewCombo ? null : booking.servicePromotion,
     comboAmount: upperComboTotal,
     comboPromotion: booking.comboPromotion,

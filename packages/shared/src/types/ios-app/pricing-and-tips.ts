@@ -255,6 +255,95 @@ export function resolveEffectiveServiceTotal(params: {
   return upperServicePrice + underPay;
 }
 
+/**
+ * Chuẩn hóa `upgradePrice` hiển thị & tính ưu đãi theo trạng thái combo thực tế:
+ * - Khi khách đã trừ lượt gói (`comboRedemption`) hoặc được miễn phí buổi đầu từ gói mới (`todaySingleServiceWaived`),
+ *   lấy phụ thu thực tế từ `comboRedemption` (+ Mi Dưới nếu chưa trừ gói Mi Dưới) thay vì giữ giá nâng cấp cũ ở bước Tư vấn.
+ */
+export function resolveEffectiveUpgradePrice(params: {
+  servicePrice?: number;
+  upgradePrice?: number;
+  serviceName?: string;
+  serviceType?: string | null;
+  isPackageSaleOnly?: boolean;
+  skipUpperCombo?: boolean;
+  hasUnderMink?: boolean;
+  underMinkServiceType?: 'Normal' | 'Retain';
+  hasUnderMinkCombo?: boolean;
+  selectedCombo?: Partial<IosSelectedCombo> | null;
+  selectedUnderCombo?: Partial<IosSelectedUnderCombo> | null;
+  comboRedemption?: Partial<IosComboRedemption> | null;
+}): number {
+  if (isPackageSaleOnlyBooking({ serviceType: params.serviceType, isPackageSaleOnly: params.isPackageSaleOnly })) {
+    return 0;
+  }
+  const { underServicePrice } = resolveServicePriceSplit({
+    servicePrice: Math.max(0, Number(params.servicePrice ?? 0)),
+    serviceName: params.serviceName,
+    hasUnderMink: params.hasUnderMink,
+    underMinkServiceType: params.underMinkServiceType,
+    hasUnderMinkCombo: params.hasUnderMinkCombo,
+  });
+  const isUnderWaivedByNewCombo = Boolean(
+    params.selectedUnderCombo && params.selectedUnderCombo.todaySingleServiceWaived !== false
+  );
+  const extraUnderCharge = isUnderWaivedByNewCombo ? 0 : underServicePrice;
+
+  if (params.selectedCombo?.todaySingleServiceWaived) {
+    return extraUnderCharge;
+  }
+  if (!params.skipUpperCombo && params.comboRedemption && params.comboRedemption.redeemSession !== false) {
+    const redemptionPay =
+      params.comboRedemption.totalCustomerPayToday !== undefined
+        ? Number(params.comboRedemption.totalCustomerPayToday)
+        : Number(params.comboRedemption.upgradeVolumeSurcharge || 0) +
+          Number(params.comboRedemption.typeConversionSurcharge || 0);
+    return Math.max(0, Math.round(redemptionPay || 0)) + extraUnderCharge;
+  }
+  return Math.max(0, Math.round(Number(params.upgradePrice ?? 0) || 0));
+}
+
+export function resolveBookingEffectiveUpgradePrice(
+  booking?: (Partial<IosBookingItem> & { hasUnderMinkCombo?: boolean }) | null,
+  overrides?: {
+    servicePrice?: number;
+    skipUpperCombo?: boolean;
+    hasUnderMinkCombo?: boolean;
+    comboRedemption?: Partial<IosComboRedemption> | null;
+    selectedCombo?: Partial<IosSelectedCombo> | null;
+    selectedUnderCombo?: Partial<IosSelectedUnderCombo> | null;
+  }
+): number {
+  if (!booking) return 0;
+  const skipUpper = overrides?.skipUpperCombo ?? Boolean(booking.skipUpperCombo);
+  const isLogSale = isPackageSaleOnlyBooking(booking);
+  const hasUnderCombo =
+    overrides?.hasUnderMinkCombo ??
+    Boolean(
+      !isLogSale &&
+      (booking.hasUnderMinkCombo || (booking.underMinkComboStatus?.hasUnderCombo && !booking.skipUnderCombo))
+    );
+  return resolveEffectiveUpgradePrice({
+    servicePrice: overrides?.servicePrice ?? booking.servicePrice,
+    upgradePrice: booking.upgradePrice,
+    serviceName: booking.serviceName,
+    serviceType: booking.serviceType,
+    isPackageSaleOnly: isLogSale,
+    skipUpperCombo: skipUpper,
+    hasUnderMink: booking.attributes?.hasUnderMink,
+    underMinkServiceType: booking.attributes?.underMinkServiceType,
+    hasUnderMinkCombo: hasUnderCombo,
+    comboRedemption: skipUpper
+      ? null
+      : overrides?.comboRedemption !== undefined
+        ? overrides.comboRedemption
+        : booking.comboRedemption,
+    selectedCombo: overrides?.selectedCombo !== undefined ? overrides.selectedCombo : booking.selectedCombo,
+    selectedUnderCombo:
+      overrides?.selectedUnderCombo !== undefined ? overrides.selectedUnderCombo : booking.selectedUnderCombo,
+  });
+}
+
 export const CHECKOUT_TIP_PERCENT_TIERS = [5, 10, 15, 20] as const;
 export type CheckoutTipPercentTier = (typeof CHECKOUT_TIP_PERCENT_TIERS)[number];
 

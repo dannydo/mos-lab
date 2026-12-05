@@ -6,6 +6,7 @@ import {
   computePreCheckoutPaymentSummary,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
+  resolveBookingEffectiveUpgradePrice,
   resolveNormalizedPaymentBreakdown,
   type IosPaymentBreakdown,
   type IosPaymentMethod,
@@ -142,7 +143,6 @@ export function useCheckoutBillingState({
   const checkOutStaff = booking?.checkOutStaffName || actor?.name || 'Thảo Ly';
   const serviceName = resolveDisplayServiceName(booking);
   const servicePrice = useMemo(() => resolveCheckoutBaseServicePrice(booking, serviceName), [booking, serviceName]);
-  const upgradePrice = booking?.upgradePrice || 0;
   const resolvedWallets = useMemo(() => resolveActiveBookingComboWallets(booking || {}), [booking]);
   const comboSelection = useCheckoutComboSelection({
     booking,
@@ -154,19 +154,6 @@ export function useCheckoutBillingState({
   const selectedCombo = comboSelection.selectedCombo;
   const selectedUnderCombo = comboSelection.selectedUnderCombo;
   const comboRedemption = comboSelection.comboRedemption;
-  const bookingWithLocalSelections = useMemo(
-    () =>
-      booking
-        ? {
-            ...booking,
-            cartProducts: localCartProducts,
-            selectedCombo,
-            selectedUnderCombo,
-            comboRedemption,
-          }
-        : undefined,
-    [booking, localCartProducts, selectedCombo, selectedUnderCombo, comboRedemption]
-  );
   const isLogSale = isPackageSaleOnlyBooking(booking);
   const isComboLive = Boolean(
     !isLogSale &&
@@ -174,6 +161,27 @@ export function useCheckoutBillingState({
     (!selectedCombo || !selectedCombo.todayUsageMode || selectedCombo.todayUsageMode === 'USE_OLD_COMBO')
   );
   const hasUnderMinkCombo = !isLogSale && resolvedWallets.isRedeemingUnderToday;
+  const upgradePrice = resolveBookingEffectiveUpgradePrice(booking, {
+    servicePrice,
+    hasUnderMinkCombo,
+    comboRedemption,
+    selectedCombo,
+    selectedUnderCombo,
+  });
+  const bookingWithLocalSelections = useMemo(
+    () =>
+      booking
+        ? {
+            ...booking,
+            upgradePrice,
+            cartProducts: localCartProducts,
+            selectedCombo,
+            selectedUnderCombo,
+            comboRedemption,
+          }
+        : undefined,
+    [booking, upgradePrice, localCartProducts, selectedCombo, selectedUnderCombo, comboRedemption]
+  );
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
     servicePrice,
     upgradePrice,

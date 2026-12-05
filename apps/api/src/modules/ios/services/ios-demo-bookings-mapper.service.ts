@@ -7,6 +7,7 @@ import {
   NaturalLashConsultationAttributes,
   normalizeCustomerDateOfBirth,
   resolveActiveBookingComboWallets,
+  resolveEffectiveUpgradePrice,
 } from '@mos-lab/shared';
 import { CvlTrainingMentorshipService } from '../../kpi/services/cvl-training-mentorship.service.js';
 import { INITIAL_BOOKINGS } from '../mock-data.js';
@@ -67,7 +68,7 @@ export function buildDemoModeBookings(params: {
       isPackageSaleOnly: override.isPackageSaleOnly ?? (mock as unknown as IosBookingItem).isPackageSaleOnly,
     });
     const servicePrice = isDemoPackageSaleLog ? 0 : Number(override.servicePrice ?? mock.servicePrice) || 550000;
-    const upgradePrice = Number(override.upgradePrice ?? mock.upgradePrice ?? 0);
+    const rawUpgradePrice = Number(override.upgradePrice ?? mock.upgradePrice ?? 0);
     const selectedCombo = override.selectedCombo !== undefined ? override.selectedCombo : (mock.selectedCombo ?? null);
     const selectedUnderCombo =
       override.selectedUnderCombo !== undefined ? override.selectedUnderCombo : (mock.selectedUnderCombo ?? null);
@@ -117,6 +118,20 @@ export function buildDemoModeBookings(params: {
     });
     const effectiveAttrs = (override.attributes || mock.attributes) as IosBookingItem['attributes'];
     const hasUnderMinkComboMock = resolvedDemoWallets.isRedeemingUnderToday;
+    const upgradePrice = resolveEffectiveUpgradePrice({
+      servicePrice,
+      upgradePrice: rawUpgradePrice,
+      serviceName: override.serviceName || mock.serviceName,
+      serviceType: resolvedDemoServiceType,
+      isPackageSaleOnly: isDemoPackageSaleLog,
+      skipUpperCombo: Boolean(resolvedDemoWallets.skipUpperCombo),
+      hasUnderMink: effectiveAttrs?.hasUnderMink,
+      underMinkServiceType: effectiveAttrs?.underMinkServiceType,
+      hasUnderMinkCombo: !isDemoPackageSaleLog && hasUnderMinkComboMock,
+      selectedCombo,
+      selectedUnderCombo,
+      comboRedemption: resolvedDemoWallets.skipUpperCombo ? null : comboRedemption,
+    });
     const matchedTrainingPair = CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
       activeTrainingPairs,
       assignedStaffId,

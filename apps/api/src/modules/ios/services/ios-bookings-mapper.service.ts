@@ -8,6 +8,7 @@ import {
   NaturalLashConsultationAttributes,
   normalizeCustomerDateOfBirth,
   resolveActiveBookingComboWallets,
+  resolveEffectiveUpgradePrice,
   resolveIosCustomerTypeIcon,
   resolveIosHasDiscountTag,
 } from '@mos-lab/shared';
@@ -202,11 +203,24 @@ export function mapLiveOrdersToBookings(params: {
       }
     );
     const cartProducts = promoState.cartProducts;
-    const upgradePrice = Number(override.upgradePrice || 0);
-
     const hasUnderMinkComboActive = resolvedWallets.isRedeemingUnderToday;
     const overrideAttrs = override.attributes as IosBookingItem['attributes'] | undefined;
     const actualSpecs = r.actual_order_specs || undefined;
+    const upgradePrice = resolveEffectiveUpgradePrice({
+      servicePrice,
+      upgradePrice: Number(override.upgradePrice || 0),
+      serviceName: override.serviceName || r.service_name,
+      serviceType: resolvedServiceType,
+      isPackageSaleOnly: isPackageSaleLog,
+      skipUpperCombo: Boolean(resolvedWallets.skipUpperCombo),
+      hasUnderMink: overrideAttrs?.hasUnderMink ?? actualSpecs?.hasUnderMink,
+      underMinkServiceType: overrideAttrs?.underMinkServiceType ?? actualSpecs?.underMinkServiceType,
+      hasUnderMinkCombo: !isPackageSaleLog && hasUnderMinkComboActive,
+      selectedCombo,
+      selectedUnderCombo,
+      comboRedemption: resolvedWallets.skipUpperCombo ? null : comboRedemption,
+    });
+
     const matchedTrainingPair = CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
       activeTrainingPairs,
       assignedStaffId,

@@ -23,6 +23,7 @@ import {
 import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
 import { grantReferralDiamond } from './ios-referral-diamond.service.js';
 import { persistProgressPhotoToCloud } from './ios-photos.service.js';
+import { syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
 import { hasActiveCashFloatWallet, recordOrderCashIn } from '../../cash-float/cash-float-wallet.service.js';
 
 type IosOverrideRepository = ReturnType<typeof createOverrideRepository>;
@@ -153,7 +154,7 @@ export async function executeCompleteOrderTransition(params: {
     }
   }
 
-  const draftOverride: BookingOverrideRecord = {
+  const draftOverride: BookingOverrideRecord = syncOverrideUpgradePriceFromComboState({
     ...current,
     ...walletSelectionPatch,
     status: 'DONE',
@@ -194,7 +195,7 @@ export async function executeCompleteOrderTransition(params: {
       currentStep: 1,
     },
     completedAt: completedAtIso,
-  };
+  });
 
   const settlement = isSimulationMode
     ? {

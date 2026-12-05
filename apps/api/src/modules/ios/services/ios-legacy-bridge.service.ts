@@ -3,6 +3,7 @@ import { IosSettlementStatus, resolveNormalizedPaymentBreakdown, SafeAny } from 
 import { getCrmPool, getLegacyPool } from './db-pools.js';
 import { CvlTrainingMentorshipService } from '../../kpi/services/cvl-training-mentorship.service.js';
 import { BookingOverrideRecord, LegacySettlementReceipt } from './ios-overrides.service.js';
+import { syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
 import { syncSettledComboExpiryInLegacyDb } from './ios-combo-expiry.service.js';
 import {
   buildLegacyWalletReconciliationPlan,
@@ -249,14 +250,15 @@ export async function settleIosOrderWithLegacyPhp(
     });
 
     const walletFlags = resolveEffectiveLegacyWalletFlags(mergedOverride);
-    const effectiveComboRedemption = walletFlags.skipUpperCombo ? null : mergedOverride.comboRedemption;
+    const syncedOverride = syncOverrideUpgradePriceFromComboState(mergedOverride);
+    const effectiveComboRedemption = walletFlags.skipUpperCombo ? null : syncedOverride.comboRedemption;
 
     const built = buildLegacyOrderPayloads({
       orderId: bookingId,
       assignedStaffId,
-      serviceType: mergedOverride.serviceType,
-      isPackageSaleOnly: mergedOverride.isPackageSaleOnly,
-      upgradePrice: mergedOverride.upgradePrice,
+      serviceType: syncedOverride.serviceType,
+      isPackageSaleOnly: syncedOverride.isPackageSaleOnly,
+      upgradePrice: syncedOverride.upgradePrice,
       attributes: mergedOverride.attributes,
       hasUnderMink: mergedOverride.attributes?.hasUnderMink,
       underMinkServiceType: mergedOverride.attributes?.underMinkServiceType,

@@ -1,4 +1,4 @@
-import { SafeAny } from '@mos-lab/shared';
+import { resolveEffectiveUpgradePrice, SafeAny } from '@mos-lab/shared';
 import { BookingOverrideRecord } from './ios-overrides.service.js';
 
 export const MUTATIVE_ACTIONS_AFTER_SETTLE = new Set([
@@ -46,6 +46,24 @@ export function extractComboWalletSelectionPatch(body: SafeAny, current: Booking
   };
 }
 
+export function syncOverrideUpgradePriceFromComboState(override: BookingOverrideRecord): BookingOverrideRecord {
+  const nextUpgradePrice = resolveEffectiveUpgradePrice({
+    servicePrice: override.servicePrice,
+    upgradePrice: override.upgradePrice,
+    serviceName: override.serviceName,
+    serviceType: override.serviceType,
+    isPackageSaleOnly: override.isPackageSaleOnly,
+    skipUpperCombo: Boolean(override.skipUpperCombo),
+    hasUnderMink: override.attributes?.hasUnderMink,
+    underMinkServiceType: override.attributes?.underMinkServiceType,
+    hasUnderMinkCombo: Boolean(override.hasUnderMinkCombo),
+    selectedCombo: override.selectedCombo,
+    selectedUnderCombo: override.selectedUnderCombo,
+    comboRedemption: override.skipUpperCombo ? null : override.comboRedemption,
+  });
+  return { ...override, upgradePrice: nextUpgradePrice };
+}
+
 export function buildSelectComboWalletOverride(params: {
   current: BookingOverrideRecord;
   effectiveCustomerId: number;
@@ -53,7 +71,7 @@ export function buildSelectComboWalletOverride(params: {
   body: SafeAny;
 }): BookingOverrideRecord {
   const { current, effectiveCustomerId, walletSelectionPatch, body } = params;
-  return {
+  const next: BookingOverrideRecord = {
     ...current,
     ...(effectiveCustomerId > 0 ? { customerId: effectiveCustomerId } : {}),
     ...walletSelectionPatch,
@@ -67,4 +85,31 @@ export function buildSelectComboWalletOverride(params: {
     ...(body.hasUnderMinkCombo !== undefined ? { hasUnderMinkCombo: Boolean(body.hasUnderMinkCombo) } : {}),
     comboWalletUpdatedAt: new Date().toISOString(),
   };
+  return body.upgradePrice !== undefined ? next : syncOverrideUpgradePriceFromComboState(next);
+}
+
+export function buildSaveUpsellOverride(params: {
+  current: BookingOverrideRecord;
+  walletSelectionPatch: BookingOverrideRecord;
+  body: SafeAny;
+  actorStaffId: number;
+  actorStaffName: string;
+  actorStaffTier: string;
+}): BookingOverrideRecord {
+  const { current, walletSelectionPatch, body, actorStaffId, actorStaffName, actorStaffTier } = params;
+  const next: BookingOverrideRecord = {
+    ...current,
+    ...walletSelectionPatch,
+    orderState: 'Check-out',
+    checkOutStaffId: actorStaffId,
+    checkOutStaffName: actorStaffName,
+    checkOutStaffTier: actorStaffTier,
+    cartProducts: body.cartProducts !== undefined ? body.cartProducts : current.cartProducts,
+    selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
+    selectedUnderCombo: body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
+    comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
+    ...(body.hasUnderMinkCombo !== undefined ? { hasUnderMinkCombo: Boolean(body.hasUnderMinkCombo) } : {}),
+    checkedOutAt: new Date().toISOString(),
+  };
+  return syncOverrideUpgradePriceFromComboState(next);
 }

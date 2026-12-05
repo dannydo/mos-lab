@@ -1,4 +1,9 @@
-import { isPackageSaleOnlyBooking } from '@mos-lab/shared';
+import {
+  isPackageSaleOnlyBooking,
+  resolveActiveBookingComboWallets,
+  resolveBookingEffectiveUpgradePrice,
+  resolveEffectiveServiceTotal,
+} from '@mos-lab/shared';
 import { BookingItem, isDoneBookingPendingCheckout } from '../../../state/mockData';
 import { resolveServiceSpecsFromComboOrHistory } from '../consultation/constraints/comboAndUnderMinkPresets';
 import { calculateLashPricingAndCvPoints } from '../consultation/constraints/pricingAndCvPoints';
@@ -456,12 +461,58 @@ export function getDoneBookingSummary(b: BookingItem) {
   const explicitComboSum = Number(b.selectedCombo?.price || 0) + Number(b.selectedUnderCombo?.price || 0);
   const soldComboPrice =
     explicitComboSum > 0 ? explicitComboSum : Number(b.billing?.comboTotal || (b.billing as any)?.soldComboPrice || 0);
-  const isComboLive = Boolean(b.comboLiveStatus?.isComboLive);
-  const upgradeOrPaidAmount = Number(
-    b.upgradePrice && b.upgradePrice > 0 ? b.upgradePrice : isComboLive ? 0 : b.servicePrice
-  );
+  const isLogSale = isPackageSaleOnlyBooking(b);
+  const resolvedWallets = resolveActiveBookingComboWallets(b);
+  const isComboLive = !isLogSale && Boolean(resolvedWallets.isRedeemingUpperToday);
+  const effectiveUpgradePrice = resolveBookingEffectiveUpgradePrice(b, {
+    hasUnderMinkCombo: !isLogSale && Boolean(resolvedWallets.isRedeemingUnderToday),
+  });
   const productTotal = Number(b.billing?.productTotal || 0);
   const vatAmount = Number(b.billing?.vatAmount || 0);
+
+  const hasBilledTotals = Boolean(
+    b.billing &&
+      (b.billing.completedAt !== undefined ||
+        b.billing.grandTotal !== undefined ||
+        b.billing.serviceTotal !== undefined)
+  );
+  const billedServiceTotal = Number(b.billing?.serviceTotal ?? 0);
+  const serviceDiscount = Number(b.billing?.serviceDiscountAmount ?? 0);
+  const productDiscount = Number(b.billing?.productDiscountAmount ?? 0);
+  const comboDiscount = Number(b.billing?.comboDiscountAmount ?? 0);
+  const promoDiscount = Number(b.billing?.promotionDiscountAmount ?? 0);
+  const nonComboPromoDiscount =
+    serviceDiscount > 0 || productDiscount > 0
+      ? serviceDiscount + productDiscount
+      : Math.max(0, promoDiscount - comboDiscount);
+  const diamondDiscount = Number(b.billing?.diamondDiscountAmount ?? 0);
+
+  let upgradeOrPaidAmount = 0;
+  if (hasBilledTotals) {
+    upgradeOrPaidAmount =
+      soldComboPrice > 0
+        ? Math.max(0, billedServiceTotal + productTotal - nonComboPromoDiscount)
+        : Math.max(0, billedServiceTotal + productTotal - nonComboPromoDiscount - diamondDiscount);
+  } else if (b.comboRedemption && !b.skipUpperCombo && b.comboRedemption.redeemSession !== false) {
+    upgradeOrPaidAmount = resolveEffectiveServiceTotal({
+      servicePrice: b.servicePrice,
+      upgradePrice: effectiveUpgradePrice,
+      serviceName: b.serviceName,
+      serviceType: b.serviceType,
+      isPackageSaleOnly: isLogSale,
+      isComboLive,
+      hasUnderMink: b.attributes?.hasUnderMink,
+      underMinkServiceType: b.attributes?.underMinkServiceType,
+      hasUnderMinkCombo: !isLogSale && Boolean(resolvedWallets.isRedeemingUnderToday),
+      comboRedemption: b.comboRedemption,
+      selectedCombo: b.selectedCombo,
+      selectedUnderCombo: b.selectedUnderCombo,
+    });
+  } else {
+    upgradeOrPaidAmount = Number(
+      effectiveUpgradePrice > 0 ? effectiveUpgradePrice : isComboLive ? 0 : b.servicePrice || 0
+    );
+  }
 
   // 3. Điểm CVL & Tip & Trạng thái hạch toán (Completed vs Chờ Quầy chốt Tiền mặt/POS)
   const cvPoints = resolveBookingCvRotationPoints(b);

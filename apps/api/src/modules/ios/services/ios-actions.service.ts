@@ -14,6 +14,7 @@ import {
   MUTATIVE_ACTIONS_AFTER_SETTLE,
   extractComboWalletSelectionPatch,
   buildSelectComboWalletOverride,
+  buildSaveUpsellOverride,
 } from './ios-action-wallet.helper.js';
 import { persistIncomingRoundPhotosToCloud, persistRetainCountsByServiceIndex } from './ios-progress-sync.helper.js';
 import { executePostCheckoutAdjustmentAction } from './ios-post-checkout-adjustment.service.js';
@@ -450,21 +451,14 @@ export async function executeIosBookingAction(
         survey: body.survey || current.survey,
       };
     } else if (action === 'SAVE_UPSELL_AND_CHECKOUT' || action === 'SAVE_UPSELL') {
-      nextOverride = {
-        ...current,
-        ...walletSelectionPatch,
-        orderState: 'Check-out',
-        checkOutStaffId: actorStaffId,
-        checkOutStaffName: actorStaffName,
-        checkOutStaffTier: actorStaffTier,
-        cartProducts: body.cartProducts !== undefined ? body.cartProducts : current.cartProducts,
-        selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
-        selectedUnderCombo:
-          body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
-        comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
-        ...(body.hasUnderMinkCombo !== undefined ? { hasUnderMinkCombo: Boolean(body.hasUnderMinkCombo) } : {}),
-        checkedOutAt: new Date().toISOString(),
-      };
+      nextOverride = buildSaveUpsellOverride({
+        current,
+        walletSelectionPatch,
+        body,
+        actorStaffId,
+        actorStaffName,
+        actorStaffTier,
+      });
     } else if (action === 'SAVE_PROMOTION') {
       const promoOutcome = await resolveSavePromotionOverride({ current, body });
       if (promoOutcome.errorResult) {

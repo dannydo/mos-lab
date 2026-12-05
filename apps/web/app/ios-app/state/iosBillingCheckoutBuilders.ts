@@ -3,6 +3,7 @@ import {
   calculateCvSerumTierBonus,
   calculateDualComboTierBonus,
   canDirectlySettleCounterPayment,
+  resolveBookingEffectiveUpgradePrice,
   resolveNormalizedPaymentBreakdown,
 } from '@mos-lab/shared';
 import type {
@@ -189,6 +190,13 @@ export function buildGoToBillingBookingUpdate(
 
   const nextBooking: BookingItem = {
     ...prev,
+    upgradePrice: resolveBookingEffectiveUpgradePrice(prev, {
+      skipUpperCombo: nextSkipUpper,
+      hasUnderMinkCombo: !nextSkipUnder && Boolean(prev.underMinkComboStatus?.hasUnderCombo),
+      comboRedemption: nextSkipUpper ? null : nextRedemption,
+      selectedCombo: resolvedNextCombo,
+      selectedUnderCombo: resolvedNextUnderCombo,
+    }),
     checkOutStaffId: actor.staffId,
     checkOutStaffName: actor.name,
     checkOutStaffTier: actor.tier,
@@ -409,6 +417,7 @@ export function buildChoosePaymentBookingUpdate(
 
   const nextBooking: BookingItem = {
     ...nextBookingDraft,
+    upgradePrice: resolveBookingEffectiveUpgradePrice(nextBookingDraft),
     status: 'DONE',
     orderState: optimisticSettlement === 'PENDING_COUNTER_SETTLEMENT' ? 'CheckOut' : 'Completed',
     diamondBalance: remainingDiamondBalance,
