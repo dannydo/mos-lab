@@ -18,6 +18,7 @@ import {
   Presentation,
   Rocket,
   Settings2,
+  Sparkles,
   Target,
   Trophy,
   UserRound,
@@ -300,6 +301,12 @@ export function buildPrimarySidebarGroups(params: {
       label: 'Mục Tiêu Telesales T10',
       icon: <AppIcon icon={Target} size="sm" className="text-amber-500" />,
       path: '/dashboard/telesale-target',
+    },
+    {
+      key: 'telesale-review',
+      label: 'Review KPI & AI Coaching BK',
+      icon: <AppIcon icon={Sparkles} size="sm" className="text-amber-500" />,
+      path: '/dashboard/telesale-review',
     },
     {
       key: 'telesale-competency',

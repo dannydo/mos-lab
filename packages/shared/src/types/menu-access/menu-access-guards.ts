@@ -1,5 +1,6 @@
 import {
   UNIVERSAL_LANDING_ROUTE,
+  canAccessBkReview,
   canAccessFmSimulator,
   canAccessIosConsultationApp,
   canManageBranchCashFloat,
@@ -104,6 +105,13 @@ export function isNonAdminAllowedDashboardPath(
     cleanPath.startsWith('/fm-simulator/')
   ) {
     return canAccessFmSimulator(userRole, teamCodes);
+  }
+  if (cleanPath === '/dashboard/telesale-review' || cleanPath.startsWith('/dashboard/telesale-review/')) {
+    return (
+      canAccessBkReview(userRole, teamCodes) ||
+      menuVisibility?.['telesale-review'] === true ||
+      menuVisibility?.['telesale-target'] === true
+    );
   }
   if (isCvRole(userRole)) {
     return isCvAllowedPath(cleanPath, menuVisibility, userRole, teamCodes, isTrainingMentee);
@@ -299,6 +307,9 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     clean.startsWith('/kpi/export-diamond')
   ) {
     return ['cb', 'cc', 'kpi', 'dashboard'];
+  }
+  if (clean.startsWith('/kpi/bk-review')) {
+    return ['telesale-review', 'telesale-target', 'bk', 'kpi'];
   }
   if (clean.startsWith('/kpi/bk') || clean.startsWith('/kpi/export-booker-salary') || clean.startsWith('/bk')) {
     return ['bk', 'kpi', 'dashboard'];

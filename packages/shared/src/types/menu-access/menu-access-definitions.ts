@@ -305,6 +305,13 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     path: '/dashboard/telesale-target',
   },
   {
+    key: 'telesale-review',
+    label: 'Review KPI & AI Coaching BK',
+    groupKey: 'operations',
+    groupLabel: 'Vận hành cuộc gọi',
+    path: '/dashboard/telesale-review',
+  },
+  {
     key: 'omicall',
     label: 'Cuộc gọi OmiCall (AI)',
     groupKey: 'operations',

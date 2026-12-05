@@ -53,6 +53,7 @@ export function getSelectedMenuKey(
 
   if (pathname.includes('/dashboard/financial-goals')) return 'financial-goals';
   if (pathname.includes('/dashboard/telesale-competency')) return 'telesale-competency';
+  if (pathname.includes('/dashboard/telesale-review')) return 'telesale-review';
   if (pathname.includes('/dashboard/telesale-target')) return 'telesale-target';
   if (pathname.includes('/dashboard/cc')) return 'cc';
   if (pathname.includes('/dashboard/cv')) return 'cv';

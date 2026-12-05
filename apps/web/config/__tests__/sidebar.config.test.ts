@@ -57,6 +57,7 @@ describe('Sidebar Configuration CV Invariants', () => {
     expect(allItemKeys.has('calls')).toBe(false);
     expect(allItemKeys.has('omicall')).toBe(false);
     expect(allItemKeys.has('telesale-target')).toBe(false);
+    expect(allItemKeys.has('telesale-review')).toBe(false);
     expect(allItemKeys.has('telesale-competency')).toBe(false);
 
     // CV must never see other role reports

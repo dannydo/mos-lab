@@ -3256,6 +3256,42 @@
       }
     },
     {
+      "id": "prisma:crm:CrmBkReviewSnapshot",
+      "type": "PrismaModel",
+      "label": "crm.CrmBkReviewSnapshot",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmBkReviewSnapshot",
+        "tableName": "crm_bk_review_snapshots",
+        "fieldCount": 21,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmBkReviewStaffEntry",
+      "type": "PrismaModel",
+      "label": "crm.CrmBkReviewStaffEntry",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmBkReviewStaffEntry",
+        "tableName": "crm_bk_review_staff_entries",
+        "fieldCount": 24,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["snapshotId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -11814,6 +11850,188 @@
       }
     },
     {
+      "id": "route:GET:/api/kpi/bk-review/live",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/bk-review/live",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/bk-review/live",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 94
+      }
+    },
+    {
+      "id": "route:GET:/api/kpi/bk-review/config",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/bk-review/config",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/bk-review/config",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 124
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/config",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/config",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/config",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 141
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/schedule",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/schedule",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/schedule",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 158
+      }
+    },
+    {
+      "id": "route:GET:/api/kpi/bk-review/snapshots",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/bk-review/snapshots",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/bk-review/snapshots",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 171
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/snapshots",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/snapshots",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/snapshots",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 192
+      }
+    },
+    {
+      "id": "route:GET:/api/kpi/bk-review/snapshots/:id",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/bk-review/snapshots/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/bk-review/snapshots/:id",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 213
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/snapshots/:id/reanalyze",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/snapshots/:id/reanalyze",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 232
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/snapshots/:id/remind",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/snapshots/:id/remind",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 248
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/entries/:entryId/open",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/entries/:entryId/open",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 262
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/entries/:entryId/guess",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/entries/:entryId/guess",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 275
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/entries/:entryId/ask-ai",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/entries/:entryId/ask-ai",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 294
+      }
+    },
+    {
+      "id": "route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "type": "FastifyRoute",
+      "label": "POST /api/kpi/bk-review/entries/:entryId/commit",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/kpi/bk-review/entries/:entryId/commit",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 308
+      }
+    },
+    {
       "id": "route:GET:/api/kpi/bk/booking/leaderboard",
       "type": "FastifyRoute",
       "label": "GET /api/kpi/bk/booking/leaderboard",
@@ -12804,7 +13022,7 @@
         "path": "/api/kpi/telesale-target/select-team",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 78
+        "line": 82
       }
     },
     {
@@ -12818,7 +13036,7 @@
         "path": "/api/kpi/telesale-target/pool",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 95
+        "line": 99
       }
     },
     {
@@ -12832,7 +13050,7 @@
         "path": "/api/kpi/telesale-target/stream",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 129
+        "line": 133
       }
     },
     {
@@ -12846,7 +13064,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-quote",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 153
+        "line": 157
       }
     },
     {
@@ -12860,7 +13078,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-audio",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 207
+        "line": 211
       }
     },
     {
@@ -12874,7 +13092,7 @@
         "path": "/api/kpi/telesale-target/tv-journal",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 234
+        "line": 238
       }
     },
     {
@@ -12888,7 +13106,7 @@
         "path": "/api/kpi/telesale-target/tv-journal/sync",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 255
+        "line": 259
       }
     },
     {
@@ -12902,7 +13120,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 267
+        "line": 271
       }
     },
     {
@@ -12916,7 +13134,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 278
+        "line": 282
       }
     },
     {
@@ -12930,7 +13148,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes/reset",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 297
+        "line": 301
       }
     },
     {
@@ -16398,6 +16616,18 @@
           "telesaleCompetency.saveEvaluation",
           "telesaleCompetency.executeAction"
         ]
+      }
+    },
+    {
+      "id": "page:/dashboard/telesale-review",
+      "type": "Component",
+      "label": "App Page: /dashboard/telesale-review",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/telesale-review/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/telesale-review",
+        "apiCallsCount": 4,
+        "apiCalls": ["bkReview.listSnapshots", "bkReview.getLive", "bkReview.getSnapshot", "bkReview.reanalyzeSnapshot"]
       }
     },
     {
@@ -20657,6 +20887,246 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BkBookingChannel",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewPeriodType",
+      "type": "SharedType",
+      "label": "BkReviewPeriodType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewPeriodType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewAiSource",
+      "type": "SharedType",
+      "label": "BkReviewAiSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewAiSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewAiStatus",
+      "type": "SharedType",
+      "label": "BkReviewAiStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewAiStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewCoachingStatus",
+      "type": "SharedType",
+      "label": "BkReviewCoachingStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewCoachingStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewMetricHealth",
+      "type": "SharedType",
+      "label": "BkReviewMetricHealth",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewMetricHealth",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewAiSolutionItem",
+      "type": "SharedType",
+      "label": "BkReviewAiSolutionItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewAiSolutionItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewAiAnalysis",
+      "type": "SharedType",
+      "label": "BkReviewAiAnalysis",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewAiAnalysis",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewGuessComparison",
+      "type": "SharedType",
+      "label": "BkReviewGuessComparison",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewGuessComparison",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewQaTurn",
+      "type": "SharedType",
+      "label": "BkReviewQaTurn",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewQaTurn",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewTeamMetrics",
+      "type": "SharedType",
+      "label": "BkReviewTeamMetrics",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewTeamMetrics",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewStaffMetrics",
+      "type": "SharedType",
+      "label": "BkReviewStaffMetrics",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewStaffMetrics",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewStaffEntryDto",
+      "type": "SharedType",
+      "label": "BkReviewStaffEntryDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewStaffEntryDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewOversightSummary",
+      "type": "SharedType",
+      "label": "BkReviewOversightSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewOversightSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewSnapshotDto",
+      "type": "SharedType",
+      "label": "BkReviewSnapshotDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewSnapshotDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewSnapshotListItem",
+      "type": "SharedType",
+      "label": "BkReviewSnapshotListItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewSnapshotListItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewLiveResponse",
+      "type": "SharedType",
+      "label": "BkReviewLiveResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewLiveResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewAutoScheduleConfig",
+      "type": "SharedType",
+      "label": "BkReviewAutoScheduleConfig",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewAutoScheduleConfig",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewCreateSnapshotDto",
+      "type": "SharedType",
+      "label": "BkReviewCreateSnapshotDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewCreateSnapshotDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewSubmitGuessDto",
+      "type": "SharedType",
+      "label": "BkReviewSubmitGuessDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewSubmitGuessDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewCommitDto",
+      "type": "SharedType",
+      "label": "BkReviewCommitDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewCommitDto",
         "package": "@mos-lab/shared"
       }
     },
@@ -37077,6 +37547,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:BkStaffTag",
+      "type": "SharedType",
+      "label": "BkStaffTag",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/telesale-target.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkStaffTag",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:TelesaleTargetStaffConfigItem",
+      "type": "SharedType",
+      "label": "TelesaleTargetStaffConfigItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/telesale-target.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "TelesaleTargetStaffConfigItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:TelesaleTargetConfigDto",
       "type": "SharedType",
       "label": "TelesaleTargetConfigDto",
@@ -48381,8 +48875,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15590144,
-        "lineCount": 345752,
+        "sizeBytes": 15746412,
+        "lineCount": 349502,
         "ext": ".ts"
       }
     },
@@ -56382,6 +56876,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "type": "File",
+      "label": "bk-review.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13391,
+        "lineCount": 321,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
       "type": "File",
       "label": "bk-booking.routes.ts",
@@ -57117,8 +57624,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/telesale-target.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11946,
-        "lineCount": 313,
+        "sizeBytes": 12162,
+        "lineCount": 317,
         "ext": ".ts"
       }
     },
@@ -57130,8 +57637,8 @@
       "filePath": "apps/api/src/modules/kpi/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2608,
-        "lineCount": 48,
+        "sizeBytes": 2720,
+        "lineCount": 50,
         "ext": ".ts"
       }
     },
@@ -57429,8 +57936,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8207,
-        "lineCount": 246,
+        "sizeBytes": 8195,
+        "lineCount": 243,
         "ext": ".ts"
       }
     },
@@ -57444,6 +57951,110 @@
       "metadata": {
         "sizeBytes": 2338,
         "lineCount": 72,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts",
+      "type": "File",
+      "label": "bk-review-ai.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 17900,
+        "lineCount": 421,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.test.ts",
+      "type": "File",
+      "label": "bk-review-formulas.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3855,
+        "lineCount": 108,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.ts",
+      "type": "File",
+      "label": "bk-review-formulas.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21021,
+        "lineCount": 457,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "type": "File",
+      "label": "bk-review-metrics.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 15118,
+        "lineCount": 438,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-notify.service.ts",
+      "type": "File",
+      "label": "bk-review-notify.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-notify.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4219,
+        "lineCount": 120,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.test.ts",
+      "type": "File",
+      "label": "bk-review-redaction.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5304,
+        "lineCount": 154,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.ts",
+      "type": "File",
+      "label": "bk-review-redaction.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4709,
+        "lineCount": 129,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
+      "type": "File",
+      "label": "bk-review-snapshot.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 20598,
+        "lineCount": 596,
         "ext": ".ts"
       }
     },
@@ -58053,8 +58664,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target-config.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11661,
-        "lineCount": 329,
+        "sizeBytes": 14594,
+        "lineCount": 377,
         "ext": ".ts"
       }
     },
@@ -62109,8 +62720,8 @@
       "filePath": "apps/api/src/workers/register-background-workers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3194,
-        "lineCount": 61,
+        "sizeBytes": 3335,
+        "lineCount": 63,
         "ext": ".ts"
       }
     },
@@ -65333,8 +65944,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21158,
-        "lineCount": 527,
+        "sizeBytes": 21150,
+        "lineCount": 526,
         "ext": ".tsx"
       }
     },
@@ -65346,8 +65957,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2718,
-        "lineCount": 93,
+        "sizeBytes": 2670,
+        "lineCount": 87,
         "ext": ".ts"
       }
     },
@@ -65359,8 +65970,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9301,
-        "lineCount": 255,
+        "sizeBytes": 9305,
+        "lineCount": 256,
         "ext": ".ts"
       }
     },
@@ -76467,6 +77078,110 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/AdminOversightTab.tsx",
+      "type": "File",
+      "label": "AdminOversightTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/AdminOversightTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5932,
+        "lineCount": 178,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BkKpiConfigModal.tsx",
+      "type": "File",
+      "label": "BkKpiConfigModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BkKpiConfigModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 13462,
+        "lineCount": 372,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
+      "type": "File",
+      "label": "BlindCoachingPanel.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 17785,
+        "lineCount": 443,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx",
+      "type": "File",
+      "label": "PublishSnapshotModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3871,
+        "lineCount": 113,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/ReviewPresentationModal.tsx",
+      "type": "File",
+      "label": "ReviewPresentationModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/ReviewPresentationModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4806,
+        "lineCount": 152,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx",
+      "type": "File",
+      "label": "StaffReviewCard.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11183,
+        "lineCount": 267,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx",
+      "type": "File",
+      "label": "TeamReviewSlides.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 18214,
+        "lineCount": 380,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 20958,
+        "lineCount": 550,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/telesale-target/components/CustomerPoolDrawer.tsx",
       "type": "File",
       "label": "CustomerPoolDrawer.tsx",
@@ -76630,8 +77345,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16110,
-        "lineCount": 373,
+        "sizeBytes": 16742,
+        "lineCount": 385,
         "ext": ".tsx"
       }
     },
@@ -82213,6 +82928,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/bk-review.api.ts",
+      "type": "File",
+      "label": "bk-review.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/bk-review.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3751,
+        "lineCount": 98,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/bug-reports.api.ts",
       "type": "File",
       "label": "bug-reports.api.ts",
@@ -82389,8 +83117,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2470,
-        "lineCount": 85,
+        "sizeBytes": 2568,
+        "lineCount": 88,
         "ext": ".ts"
       }
     },
@@ -83533,8 +84261,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4103,
-        "lineCount": 111,
+        "sizeBytes": 4162,
+        "lineCount": 113,
         "ext": ".ts"
       }
     },
@@ -83884,8 +84612,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16944,
-        "lineCount": 503,
+        "sizeBytes": 17843,
+        "lineCount": 528,
         "ext": ".ts"
       }
     },
@@ -83912,6 +84640,19 @@
       "metadata": {
         "sizeBytes": 14773,
         "lineCount": 507,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/bk-review.ts",
+      "type": "File",
+      "label": "bk-review.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 6492,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -84729,8 +85470,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13808,
-        "lineCount": 471,
+        "sizeBytes": 13999,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -84742,8 +85483,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16199,
-        "lineCount": 451,
+        "sizeBytes": 16628,
+        "lineCount": 465,
         "ext": ".ts"
       }
     },
@@ -85184,8 +85925,8 @@
       "filePath": "packages/shared/src/types/telesale-target.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10276,
-        "lineCount": 398,
+        "sizeBytes": 10762,
+        "lineCount": 413,
         "ext": ".ts"
       }
     },
@@ -86739,6 +87480,20 @@
     {
       "id": "edge:prisma:crm:CrmFmMapsPeriodLock:ws:apps/api",
       "source": "prisma:crm:CrmFmMapsPeriodLock",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmBkReviewSnapshot:ws:apps/api",
+      "source": "prisma:crm:CrmBkReviewSnapshot",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmBkReviewStaffEntry:ws:apps/api",
+      "source": "prisma:crm:CrmBkReviewStaffEntry",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -90993,6 +91748,97 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/kpi/bk-review/live:ws:apps/api",
+      "source": "route:GET:/api/kpi/bk-review/live",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/kpi/bk-review/config:ws:apps/api",
+      "source": "route:GET:/api/kpi/bk-review/config",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/config:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/config",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/schedule:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/schedule",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/kpi/bk-review/snapshots:ws:apps/api",
+      "source": "route:GET:/api/kpi/bk-review/snapshots",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/snapshots:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/snapshots",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/kpi/bk-review/snapshots/:id:ws:apps/api",
+      "source": "route:GET:/api/kpi/bk-review/snapshots/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/snapshots/:id/remind:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/entries/:entryId/open:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/entries/:entryId/guess:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/kpi/bk-review/entries/:entryId/commit:ws:apps/api",
+      "source": "route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/kpi/bk/booking/leaderboard:ws:apps/api",
       "source": "route:GET:/api/kpi/bk/booking/leaderboard",
       "target": "ws:apps/api",
@@ -93326,6 +94172,13 @@
     {
       "id": "edge:page:/dashboard/telesale-competency:ws:apps/web",
       "source": "page:/dashboard/telesale-competency",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:ws:apps/web",
+      "source": "page:/dashboard/telesale-review",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -95811,6 +96664,146 @@
     {
       "id": "edge:type:@mos-lab/shared:BkBookingChannel:ws:packages/shared",
       "source": "type:@mos-lab/shared:BkBookingChannel",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewPeriodType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewPeriodType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewAiSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewAiSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewAiStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewAiStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewCoachingStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewCoachingStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewMetricHealth:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewMetricHealth",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewAiSolutionItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewAiSolutionItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewAiAnalysis:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewAiAnalysis",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewGuessComparison:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewGuessComparison",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewQaTurn:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewQaTurn",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewTeamMetrics:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewTeamMetrics",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewStaffMetrics:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewStaffMetrics",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewStaffEntryDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewStaffEntryDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewOversightSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewOversightSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewSnapshotDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewSnapshotDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewSnapshotListItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewSnapshotListItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewLiveResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewLiveResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewAutoScheduleConfig:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewAutoScheduleConfig",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewCreateSnapshotDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewCreateSnapshotDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewSubmitGuessDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewSubmitGuessDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewCommitDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewCommitDto",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -105387,6 +106380,20 @@
     {
       "id": "edge:type:@mos-lab/shared:TelesaleTvJournalOverview:ws:packages/shared",
       "source": "type:@mos-lab/shared:TelesaleTvJournalOverview",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkStaffTag:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkStaffTag",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:TelesaleTargetStaffConfigItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:TelesaleTargetStaffConfigItem",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -121303,6 +122310,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-review.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
       "target": "ws:packages/shared",
@@ -121767,6 +122781,48 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-leaderboard/revenue-leaderboard.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/bk-leaderboard/revenue-leaderboard.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-notify.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-notify.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -128506,6 +129562,62 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/AdminOversightTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/AdminOversightTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BkKpiConfigModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BkKpiConfigModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/ReviewPresentationModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/ReviewPresentationModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/telesale-target/components/CustomerPoolDrawer.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/telesale-target/components/CustomerPoolDrawer.tsx",
       "target": "ws:packages/shared",
@@ -130153,6 +131265,13 @@
     {
       "id": "edge:file:apps/web/lib/api/bible.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/bible.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/api/bk-review.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/bk-review.api.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -133602,6 +134721,20 @@
       "label": "READS_LEGACY_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-review.routes.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-review.routes.ts:prisma:crm:CrmTeamMember",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "target": "prisma:crm:CrmTeamMember",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts:prisma:crm:CrmBkGame",
       "source": "file:apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
       "target": "prisma:crm:CrmBkGame",
@@ -133822,6 +134955,62 @@
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts:prisma:crm:CrmBkGame",
       "source": "file:apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts",
       "target": "prisma:crm:CrmBkGame",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:prisma:crm:CrmCallLog",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "prisma:crm:CrmCallLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:prisma:crm:CrmOmicallLog",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "prisma:crm:CrmOmicallLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:prisma:crm:CrmHolidayPeriod",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "prisma:crm:CrmHolidayPeriod",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:prisma:crm:CrmTelesalesAttendanceException",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
+      "target": "prisma:crm:CrmTelesalesAttendanceException",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts:prisma:crm:CrmConfig",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
+      "target": "prisma:crm:CrmConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts:prisma:crm:CrmBkReviewSnapshot",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
+      "target": "prisma:crm:CrmBkReviewSnapshot",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts:prisma:crm:CrmBkReviewStaffEntry",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
+      "target": "prisma:crm:CrmBkReviewStaffEntry",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -140119,6 +141308,97 @@
       "label": "CALLS kpi.getCcXoayReport"
     },
     {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk-review/live",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/bk-review/live",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk-review/config",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/bk-review/config",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/config",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/config",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/schedule",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/schedule",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk-review/snapshots",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/bk-review/snapshots",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/snapshots",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/snapshots",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk-review/snapshots/:id",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/bk-review/snapshots/:id",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "source": "page:/dashboard/cc",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/booking/leaderboard",
       "source": "page:/dashboard/cc",
       "target": "route:GET:/api/kpi/bk/booking/leaderboard",
@@ -140733,6 +142013,34 @@
       "target": "route:PUT:/api/cash-flow/accounts/:id",
       "type": "API_CALL",
       "label": "CALLS cashFlow.updateAccount"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/open",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateEntry"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/guess",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateEntry"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateEntry"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:POST:/api/kpi/bk-review/entries/:entryId/commit",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateEntry"
     },
     {
       "id": "edge:page:/dashboard/financial-goals:route:GET:/api/campaigns/:id/shared-pool/overview",
@@ -144529,6 +145837,83 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/academy-sales/workshops/:workshopId/live-state",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/academy-sales/workshops/:workshopId/live-state",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/catalog/combo-live",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/catalog/combo-live",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/catalog/services/:id/live-combo-check",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/catalog/services/:id/live-combo-check",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/kpi/bk-review/live",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/kpi/bk-review/live",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/kpi/bk-review/snapshots",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/kpi/bk-review/snapshots",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getSnapshot"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:POST:/api/kpi/bk-review/snapshots",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:POST:/api/kpi/bk-review/snapshots",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getSnapshot"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/kpi/bk-review/snapshots/:id",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/kpi/bk-review/snapshots/:id",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getSnapshot"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:POST:/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getSnapshot"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:POST:/api/kpi/bk-review/snapshots/:id/remind",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getSnapshot"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:POST:/api/kpi/telesale-target/live-celebration-quote",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:POST:/api/kpi/telesale-target/live-celebration-quote",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
+      "id": "edge:page:/dashboard/telesale-review:route:GET:/api/kpi/telesale-target/live-celebration-audio",
+      "source": "page:/dashboard/telesale-review",
+      "target": "route:GET:/api/kpi/telesale-target/live-celebration-audio",
+      "type": "API_CALL",
+      "label": "CALLS bkReview.getLive"
+    },
+    {
       "id": "edge:page:/dashboard/telesale-target:route:GET:/api/campaigns/:id/shared-pool/overview",
       "source": "page:/dashboard/telesale-target",
       "target": "route:GET:/api/campaigns/:id/shared-pool/overview",
@@ -146049,31 +147434,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6643,
-    "totalEdges": 8651,
+    "totalNodes": 6700,
+    "totalEdges": 8743,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 194,
-      "FastifyRoute": 848,
-      "Component": 88,
-      "SharedType": 1782,
+      "PrismaModel": 196,
+      "FastifyRoute": 861,
+      "Component": 89,
+      "SharedType": 1804,
       "DesignToken": 12,
       "UIComponent": 856,
-      "File": 2860
+      "File": 2879
     },
     "edgeTypeCounts": {
-      "EXPORTS": 1988,
-      "HANDLES_ROUTE": 848,
-      "RENDERS": 944,
+      "EXPORTS": 2012,
+      "HANDLES_ROUTE": 861,
+      "RENDERS": 945,
       "USES_TOKEN": 858,
-      "IMPORTS": 1778,
-      "QUERIES_MODEL": 669,
-      "API_CALL": 1566
+      "IMPORTS": 1794,
+      "QUERIES_MODEL": 679,
+      "API_CALL": 1594
     },
-    "fastifyRouteCount": 848,
-    "prismaModelCount": 194,
-    "nextPageCount": 88,
-    "sharedTypeCount": 1782
+    "fastifyRouteCount": 861,
+    "prismaModelCount": 196,
+    "nextPageCount": 89,
+    "sharedTypeCount": 1804
   },
   "routes": [
     {
@@ -150222,6 +151607,97 @@
     },
     {
       "method": "GET",
+      "path": "/api/kpi/bk-review/live",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kpi/bk-review/config",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/config",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/schedule",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kpi/bk-review/snapshots",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/snapshots",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kpi/bk-review/snapshots/:id",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/snapshots/:id/reanalyze",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/snapshots/:id/remind",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/entries/:entryId/open",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/entries/:entryId/guess",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/entries/:entryId/ask-ai",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "POST",
+      "path": "/api/kpi/bk-review/entries/:entryId/commit",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
       "path": "/api/kpi/bk/booking/leaderboard",
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
       "handler": "inlineHandler",
@@ -153624,6 +155100,24 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmBkReviewSnapshot",
+      "tableName": "crm_bk_review_snapshots",
+      "fieldCount": 21,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmBkReviewStaffEntry",
+      "tableName": "crm_bk_review_staff_entries",
+      "fieldCount": 24,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["snapshotId"]
     },
     {
       "dbSource": "legacy",

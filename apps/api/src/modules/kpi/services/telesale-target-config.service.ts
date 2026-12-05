@@ -78,6 +78,12 @@ export class TelesaleTargetConfigService {
         const parsed = JSON.parse(row.value) as TelesaleTargetConfigDto;
         if (!parsed.dailyCallPerStaff) parsed.dailyCallPerStaff = 83;
         if (!parsed.dailyPickupPerStaff) parsed.dailyPickupPerStaff = 25;
+        if (parsed.missedRatePct === undefined) parsed.missedRatePct = 20;
+        if (parsed.plannedWorkDays === undefined) parsed.plannedWorkDays = 27;
+        if (parsed.dailyHappyCallPerStaff === undefined) parsed.dailyHappyCallPerStaff = 10;
+        if (parsed.targetPickupRatePct === undefined) parsed.targetPickupRatePct = 30;
+        if (parsed.targetBookingPer100Pickup === undefined) parsed.targetBookingPer100Pickup = 15;
+        if (parsed.targetHappyCallRatePct === undefined) parsed.targetHappyCallRatePct = 25;
         baseConfig = parsed;
       }
     } catch (err) {
@@ -90,22 +96,26 @@ export class TelesaleTargetConfigService {
     // Nguồn nhân sự của War Room = thành viên hiện tại của Team được chọn (MOS-BUG-93)
     const activeStaff = await this.getActiveStaffFromTeam(fastify, appliedTeamCode, baseConfig.staffTargets);
     const existingStaffTargets = baseConfig.staffTargets || [];
-    const existingTargetMap = new Map(
-      existingStaffTargets.map((st) => [Number(st.legacyStaffId), Number(st.doneTarget)])
-    );
+    const existingTargetMap = new Map(existingStaffTargets.map((st) => [Number(st.legacyStaffId), st]));
 
     const defaultDoneTarget =
       activeStaff.length > 0 ? Math.round(Number(baseConfig.teamDoneTarget || 450) / activeStaff.length) : 100;
 
     const reconciledStaffTargets = activeStaff.map((s) => {
       const staffId = Number(s.legacyStaffId);
-      const customTarget = existingTargetMap.get(staffId);
+      const existingItem = existingTargetMap.get(staffId);
+      const customTarget = existingItem ? Number(existingItem.doneTarget) : undefined;
       return {
         legacyStaffId: staffId,
         name: s.name,
         doneTarget:
           customTarget !== undefined && !isNaN(customTarget) && customTarget > 0 ? customTarget : defaultDoneTarget,
         avatarUrl: s.avatarUrl || null,
+        staffTag: existingItem?.staffTag || 'ACTIVE',
+        onboardingDate: existingItem?.onboardingDate ?? null,
+        plannedWorkDays: existingItem?.plannedWorkDays ?? null,
+        dailyCallTarget: existingItem?.dailyCallTarget ?? null,
+        dailyHappyCallTarget: existingItem?.dailyHappyCallTarget ?? null,
       };
     });
 
@@ -139,21 +149,44 @@ export class TelesaleTargetConfigService {
       month,
       teamCode: appliedTeamCode,
       teamName: appliedTeamName,
+      missedRatePct: baseConfig.missedRatePct ?? 20,
+      plannedWorkDays: baseConfig.plannedWorkDays ?? 27,
+      dailyHappyCallPerStaff: baseConfig.dailyHappyCallPerStaff ?? 10,
+      targetPickupRatePct: baseConfig.targetPickupRatePct ?? 30,
+      targetBookingPer100Pickup: baseConfig.targetBookingPer100Pickup ?? 15,
+      targetHappyCallRatePct: baseConfig.targetHappyCallRatePct ?? 25,
       staffTargets: reconciledStaffTargets,
     };
   }
 
-  static async saveConfig(fastify: FastifyInstance, config: TelesaleTargetConfigDto): Promise<TelesaleTargetConfigDto> {
-    const sumStages =
-      Number(config.stageTargets['0_30'] || 0) +
-      Number(config.stageTargets['31_60'] || 0) +
-      Number(config.stageTargets['61_120'] || 0) +
-      Number(config.stageTargets.gt_120 || 0);
+  static async saveConfig(
+    fastify: FastifyInstance,
+    config: TelesaleTargetConfigDto,
+    options?: { autoScaleStages?: boolean }
+  ): Promise<TelesaleTargetConfigDto> {
+    const teamDoneTarget = Number(config.teamDoneTarget);
+    let stageTargets = {
+      '0_30': Number(config.stageTargets?.['0_30'] || 0),
+      '31_60': Number(config.stageTargets?.['31_60'] || 0),
+      '61_120': Number(config.stageTargets?.['61_120'] || 0),
+      gt_120: Number(config.stageTargets?.gt_120 || 0),
+    };
+    const sumStages = stageTargets['0_30'] + stageTargets['31_60'] + stageTargets['61_120'] + stageTargets.gt_120;
 
-    if (sumStages !== Number(config.teamDoneTarget)) {
-      throw new Error(
-        `Tổng mục tiêu Done của 4 nhóm khách hàng (${sumStages}) phải khớp chính xác với KPI Done của Team (${config.teamDoneTarget})!`
-      );
+    if (sumStages !== teamDoneTarget) {
+      if (options?.autoScaleStages && teamDoneTarget > 0) {
+        const base = sumStages > 0 ? stageTargets : DEFAULT_OCTOBER_CONFIG.stageTargets;
+        const baseSum = base['0_30'] + base['31_60'] + base['61_120'] + base.gt_120 || 1;
+        const s1 = Math.round((base['0_30'] / baseSum) * teamDoneTarget);
+        const s2 = Math.round((base['31_60'] / baseSum) * teamDoneTarget);
+        const s3 = Math.round((base['61_120'] / baseSum) * teamDoneTarget);
+        const s4 = Math.max(0, teamDoneTarget - s1 - s2 - s3);
+        stageTargets = { '0_30': s1, '31_60': s2, '61_120': s3, gt_120: s4 };
+      } else {
+        throw new Error(
+          `Tổng mục tiêu Done của 4 nhóm khách hàng (${sumStages}) phải khớp chính xác với KPI Done của Team (${config.teamDoneTarget})!`
+        );
+      }
     }
 
     const appliedTeamCode = config.teamCode || 'BK_TELESALES';
@@ -161,21 +194,24 @@ export class TelesaleTargetConfigService {
 
     // Đảm bảo staffTargets lấy toàn bộ thành viên hiện tại của Team (MOS-BUG-93)
     const activeStaff = await this.getActiveStaffFromTeam(fastify, appliedTeamCode, config.staffTargets);
-    const incomingTargetMap = new Map(
-      (config.staffTargets || []).map((st) => [Number(st.legacyStaffId), Number(st.doneTarget)])
-    );
-    const defaultDoneTarget =
-      activeStaff.length > 0 ? Math.round(Number(config.teamDoneTarget) / activeStaff.length) : 100;
+    const incomingTargetMap = new Map((config.staffTargets || []).map((st) => [Number(st.legacyStaffId), st]));
+    const defaultDoneTarget = activeStaff.length > 0 ? Math.round(teamDoneTarget / activeStaff.length) : 100;
 
     const cleanStaffTargets = activeStaff.map((s) => {
       const staffId = Number(s.legacyStaffId);
-      const customTarget = incomingTargetMap.get(staffId);
+      const incoming = incomingTargetMap.get(staffId);
+      const customTarget = incoming ? Number(incoming.doneTarget) : undefined;
       return {
         legacyStaffId: staffId,
         name: s.name,
         doneTarget:
           customTarget !== undefined && !isNaN(customTarget) && customTarget > 0 ? customTarget : defaultDoneTarget,
         avatarUrl: s.avatarUrl || null,
+        staffTag: incoming?.staffTag || 'ACTIVE',
+        onboardingDate: incoming?.onboardingDate ?? null,
+        plannedWorkDays: incoming?.plannedWorkDays ?? null,
+        dailyCallTarget: incoming?.dailyCallTarget ?? null,
+        dailyHappyCallTarget: incoming?.dailyHappyCallTarget ?? null,
       };
     });
 
@@ -183,6 +219,13 @@ export class TelesaleTargetConfigService {
       ...config,
       teamCode: appliedTeamCode,
       teamName: appliedTeamName,
+      missedRatePct: config.missedRatePct ?? 20,
+      plannedWorkDays: config.plannedWorkDays ?? 27,
+      dailyHappyCallPerStaff: config.dailyHappyCallPerStaff ?? 10,
+      targetPickupRatePct: config.targetPickupRatePct ?? 30,
+      targetBookingPer100Pickup: config.targetBookingPer100Pickup ?? 15,
+      targetHappyCallRatePct: config.targetHappyCallRatePct ?? 25,
+      stageTargets,
       staffTargets: cleanStaffTargets,
     };
 

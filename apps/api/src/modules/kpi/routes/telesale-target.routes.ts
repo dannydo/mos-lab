@@ -57,8 +57,12 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 4. Save Target Config (Manager/Admin)
+  // 4. Save Target Config (Admin/SuperAdmin)
   fastify.post('/kpi/telesale-target/config', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = (request as SafeAny).user;
+    if (!isAdminOrSuperAdminRole(user?.role)) {
+      return reply.status(403).send({ error: 'Chỉ Admin hoặc SuperAdmin mới có quyền cấu hình KPI' });
+    }
     const body = request.body as TelesaleTargetConfigDto;
 
     try {

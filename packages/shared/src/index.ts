@@ -14,6 +14,7 @@ export {
   isSuperAdminRole,
   canDirectlySettleCounterPayment,
   canAccessIosConsultationApp,
+  canAccessBkReview,
   canViewCustomerTipHistory,
   canSwitchIosBranch,
   resolveAssignedSalonStoreId,
@@ -82,6 +83,7 @@ export {
 } from './types/career-progression.js';
 export * from './types/pinned-links.js';
 export * from './types/telesale-target.js';
+export * from './types/bk-review.js';
 export * from './types/mos-chat.js';
 export * from './utils/chat-emoji-frecency.js';
 export * from './utils/chat-checklist-summarizer.js';

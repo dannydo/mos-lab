@@ -305,6 +305,20 @@ export interface TelesaleTvJournalOverview {
   events: TelesaleTvEventLog[];
 }
 
+export type BkStaffTag = 'LEADER' | 'ACTIVE' | 'NEW_HIRE';
+
+export interface TelesaleTargetStaffConfigItem {
+  legacyStaffId: number;
+  name: string;
+  doneTarget: number;
+  avatarUrl?: string | null;
+  staffTag?: BkStaffTag;
+  onboardingDate?: string | null;
+  plannedWorkDays?: number | null;
+  dailyCallTarget?: number | null;
+  dailyHappyCallTarget?: number | null;
+}
+
 export interface TelesaleTargetConfigDto {
   month: string;
   teamCode?: string;
@@ -316,12 +330,13 @@ export interface TelesaleTargetConfigDto {
   dailyBookTarget: number;
   dailyCallPerStaff: number;
   dailyPickupPerStaff?: number;
-  staffTargets: Array<{
-    legacyStaffId: number;
-    name: string;
-    doneTarget: number;
-    avatarUrl?: string | null;
-  }>;
+  missedRatePct?: number;
+  plannedWorkDays?: number;
+  dailyHappyCallPerStaff?: number;
+  targetPickupRatePct?: number;
+  targetBookingPer100Pickup?: number;
+  targetHappyCallRatePct?: number;
+  staffTargets: TelesaleTargetStaffConfigItem[];
   stageTargets: {
     '0_30': number;
     '31_60': number;

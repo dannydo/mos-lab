@@ -230,6 +230,31 @@ export function canAccessFmSimulator(role?: string | null, teamCodes?: readonly 
 }
 
 /**
+ * Access guard for BK Telesales Booking Review & AI Coaching (`/dashboard/telesale-review`):
+ * Allowed for Admin / Super Admin and BK Telesales staff (by role or `BK_TELESALES` team membership).
+ * Explicitly denied for CV, CC, CSKH, and other unrelated roles.
+ */
+export function canAccessBkReview(role?: string | null, teamCodes?: readonly string[] | null): boolean {
+  if (isAdminOrSuperAdminRole(role)) return true;
+  if (isCvRole(role)) return false;
+  const lower = String(role || '')
+    .trim()
+    .toLowerCase();
+  if (lower === 'telesales' || lower === 'telesales executive' || lower === 'booker') {
+    return true;
+  }
+  if (Array.isArray(teamCodes)) {
+    return teamCodes.some((code) => {
+      const normalized = String(code || '')
+        .trim()
+        .toUpperCase();
+      return normalized === 'BK_TELESALES' || normalized === 'TELESALES';
+    });
+  }
+  return false;
+}
+
+/**
  * Strict visibility guard for customer historical tip data (MOS-FEAT-267):
  * Only Floor Manager (`fm`), `cho`, and `admin` / `super_admin` may view a customer's
  * historical tip summary, tip transactions, or tip amounts in customer history/detail views.

@@ -332,6 +332,18 @@ export function TelesaleTargetHeader({
 
           <span className={`w-px h-4 shrink-0 ${isDark ? 'bg-zinc-800' : 'bg-slate-200'}`} />
 
+          <Link
+            href={`/dashboard/telesale-review?month=${selectedMonth}`}
+            className={`h-7 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 ${
+              isDark
+                ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
+                : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
+            }`}
+          >
+            <Trophy className="w-3.5 h-3.5 text-amber-500" />
+            <span className="text-[11px] font-semibold hidden md:inline">Booking Review & AI</span>
+          </Link>
+
           {/* 6. TV Monitor Hero Button */}
           <Tooltip title="Mở Chế độ TV Monitor toàn màn hình cho phòng Telesales">
             <button

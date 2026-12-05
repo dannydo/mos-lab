@@ -10,6 +10,7 @@ import { registerCvSpeedRoutes } from './routes/cv-speed.routes.js';
 import { registerCvDisciplineRoutes } from './routes/cv-discipline.routes.js';
 import { registerBkRoutes } from './routes/bk.routes.js';
 import { registerTelesaleTargetRoutes } from './routes/telesale-target.routes.js';
+import { registerBkReviewRoutes } from './routes/bk-review.routes.js';
 import { registerFinancialGoalsRoutes } from './routes/financial-goals.routes.js';
 import { registerCsTipRoutes } from './routes/cs-tip.routes.js';
 import { registerPackageAuditRoutes } from './routes/package-audit.routes.js';
@@ -33,6 +34,7 @@ export async function kpiRoutes(fastify: FastifyInstance) {
   await registerCvDisciplineRoutes(fastify);
   await registerBkRoutes(fastify);
   await registerTelesaleTargetRoutes(fastify);
+  await registerBkReviewRoutes(fastify);
   await registerFinancialGoalsRoutes(fastify);
   await registerCsTipRoutes(fastify);
   await registerPackageAuditRoutes(fastify);
