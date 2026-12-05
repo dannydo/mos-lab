@@ -8,6 +8,12 @@ import {
   computeBkOrderCheckins,
 } from '../bk-salary.service.js';
 import type { BkDoneLeaderboardParams, BkDoneLeaderboardResult } from './bk-leaderboard.types.js';
+import {
+  buildBkDoneConditionSql,
+  buildBkDoneMissedConditionSql,
+  buildBkIncomingConditionSql,
+  getTodayIctDateString,
+} from './bk-incoming.helper.js';
 
 const inFlightDoneLeaderboardPromises = new Map<string, Promise<BkDoneLeaderboardResult>>();
 const bkDoneLeaderboardComputedAt = new Map<string, number>();
@@ -32,15 +38,16 @@ export async function getDoneLeaderboard(
       ? options.targetStaffIds
       : await getActiveBkTelesalesIds(fastify);
   if (activeTelesalesIds.length === 0) {
-    return { leaderboard: [], summary: { totalDone: 0, avgDoneRate: 0, totalDoneBonus: 0 } };
+    return { leaderboard: [], summary: { totalIncoming: 0, totalDone: 0, avgDoneRate: 0, totalDoneBonus: 0 } };
   }
 
+  const todayIct = getTodayIctDateString();
   const staffKey =
     options.targetStaffIds && options.targetStaffIds.length > 0
       ? [...options.targetStaffIds].sort((a, b) => a - b).join(',')
       : 'ALL';
   const normalizedStoreId = String(storeId || 'ALL').toUpperCase();
-  const cacheKey = `kpi:bk:done-leaderboard:${startPart}:${endPart}:${normalizedStoreId}:${staffKey}`;
+  const cacheKey = `kpi:bk:done-leaderboard:${startPart}:${endPart}:${todayIct}:${normalizedStoreId}:${staffKey}`;
   const now = Date.now();
 
   if (!skipCache) {
@@ -98,15 +105,30 @@ export async function getDoneLeaderboard(
       storeFilter
     );
 
+    const doneCondition = buildBkDoneConditionSql('o', 'ro');
+    const incomingCondition = buildBkIncomingConditionSql({
+      startPart,
+      endPart,
+      todayIct,
+      orderAlias: 'o',
+      reportOrderAlias: 'ro',
+    });
+    const missedCondition = buildBkDoneMissedConditionSql({
+      todayIct,
+      orderAlias: 'o',
+      reportOrderAlias: 'ro',
+    });
+
     const sql = `
       SELECT 
         up.user_id as bookerId,
         up.full_name as displayName,
         up.avatar as avatar,
         UPPER(COALESCE(cs.client_store_key, 'PXL')) as store,
-        COUNT(DISTINCT CASE WHEN o.order_state IN ('Completed', 'CheckOut') OR ro.actual_booking_date_start IS NOT NULL OR o.total_price > 0 THEN o.id END) as doneCount,
-        COUNT(DISTINCT CASE WHEN COALESCE(ro.actual_booking_date_start, o.booking_date_start) <= NOW() AND ro.actual_booking_date_start IS NULL AND (o.total_price IS NULL OR o.total_price = 0) AND o.order_state NOT IN ('Completed', 'CheckOut') THEN o.id END) as missedCount,
-        COUNT(DISTINCT CASE WHEN COALESCE(ro.actual_booking_date_start, o.booking_date_start) <= NOW() OR o.order_state IN ('Completed', 'CheckOut') OR ro.actual_booking_date_start IS NOT NULL OR o.total_price > 0 THEN o.id END) as totalCount
+        COUNT(DISTINCT CASE WHEN ${doneCondition} THEN o.id END) as doneCount,
+        COUNT(DISTINCT CASE WHEN ${incomingCondition} THEN o.id END) as incomingCount,
+        COUNT(DISTINCT CASE WHEN ${missedCondition} THEN o.id END) as missedCount,
+        COUNT(DISTINCT CASE WHEN (${doneCondition}) OR (${missedCondition}) THEN o.id END) as totalCount
       FROM \`user_profile\` up
       LEFT JOIN \`client_store\` cs ON cs.id = up.client_store_id
       LEFT JOIN \`order\` o ON o.created_staff_id = up.user_id 
@@ -218,6 +240,7 @@ export async function getDoneLeaderboard(
       newCustomerDoneMap.set(bId, (newCustomerDoneMap.get(bId) || 0) + 1);
     });
 
+    let grandTotalIncoming = 0;
     let grandTotalDone = 0;
     let grandTotalMissed = 0;
     let grandTotalDoneBonus = 0;
@@ -229,6 +252,7 @@ export async function getDoneLeaderboard(
 
     const entries: BkDoneLeaderboardEntry[] = rows.map((r) => {
       const bookerId = Number(r.bookerId);
+      const incomingCount = Number(r.incomingCount || 0);
       const doneCount = Number(r.doneCount || 0);
       const missedCount = Number(r.missedCount || 0);
       const totalCount = Number(r.totalCount || 0);
@@ -262,6 +286,7 @@ export async function getDoneLeaderboard(
 
       const totalDoneBonus = basicBonus + promoBonus + milestoneBonus + penaltyBonus;
 
+      grandTotalIncoming += incomingCount;
       grandTotalDone += doneCount;
       grandTotalMissed += missedCount;
       grandTotalDoneBonus += totalDoneBonus;
@@ -277,6 +302,7 @@ export async function getDoneLeaderboard(
         displayName: String(r.displayName || `BK #${r.bookerId}`),
         avatar: r.avatar ? String(r.avatar) : null,
         store: String(r.store || 'PXL'),
+        incomingCount,
         doneCount,
         newCustomerDoneCount,
         newCustomerRatePercent,
@@ -325,6 +351,7 @@ export async function getDoneLeaderboard(
     const payload: BkDoneLeaderboardResult = {
       leaderboard: entries,
       summary: {
+        totalIncoming: grandTotalIncoming,
         totalDone: grandTotalDone,
         totalNewCustomerDone: grandTotalNewCustomerDone,
         avgNewCustomerRate: grandAvgNewCustomerRate,

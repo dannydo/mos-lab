@@ -11880,7 +11880,7 @@
         "path": "/api/kpi/bk/done/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 70
+        "line": 76
       }
     },
     {
@@ -11894,7 +11894,7 @@
         "path": "/api/kpi/bk/done/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 81
+        "line": 87
       }
     },
     {
@@ -55381,6 +55381,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/__tests__/ios-upgrade-price-sync.test.ts",
+      "type": "File",
+      "label": "ios-upgrade-price-sync.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/ios-upgrade-price-sync.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7010,
+        "lineCount": 232,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/ios-combo-expiry.test.ts",
       "type": "File",
       "label": "ios-combo-expiry.test.ts",
@@ -55596,8 +55609,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-action-wallet.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3087,
-        "lineCount": 71,
+        "sizeBytes": 5318,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -55609,8 +55622,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-actions-completion.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13230,
-        "lineCount": 364,
+        "sizeBytes": 13358,
+        "lineCount": 365,
         "ext": ".ts"
       }
     },
@@ -55622,8 +55635,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-actions.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22028,
-        "lineCount": 551,
+        "sizeBytes": 21397,
+        "lineCount": 545,
         "ext": ".ts"
       }
     },
@@ -55700,8 +55713,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19452,
-        "lineCount": 456,
+        "sizeBytes": 20146,
+        "lineCount": 470,
         "ext": ".ts"
       }
     },
@@ -55856,8 +55869,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11245,
-        "lineCount": 242,
+        "sizeBytes": 11940,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -55908,8 +55921,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-bridge.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20151,
-        "lineCount": 520,
+        "sizeBytes": 20322,
+        "lineCount": 522,
         "ext": ".ts"
       }
     },
@@ -56402,8 +56415,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13150,
-        "lineCount": 315,
+        "sizeBytes": 13757,
+        "lineCount": 336,
         "ext": ".ts"
       }
     },
@@ -57344,6 +57357,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/services/bk-leaderboard/bk-incoming.helper.ts",
+      "type": "File",
+      "label": "bk-incoming.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/bk-incoming.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3263,
+        "lineCount": 80,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/services/bk-leaderboard/bk-leaderboard.types.ts",
       "type": "File",
       "label": "bk-leaderboard.types.ts",
@@ -57351,8 +57377,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/bk-leaderboard.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1733,
-        "lineCount": 74,
+        "sizeBytes": 1761,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -57364,8 +57390,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9219,
-        "lineCount": 245,
+        "sizeBytes": 9150,
+        "lineCount": 248,
         "ext": ".ts"
       }
     },
@@ -57377,8 +57403,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/done-leaderboard.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15359,
-        "lineCount": 361,
+        "sizeBytes": 15826,
+        "lineCount": 388,
         "ext": ".ts"
       }
     },
@@ -57403,8 +57429,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5749,
-        "lineCount": 182,
+        "sizeBytes": 8207,
+        "lineCount": 246,
         "ext": ".ts"
       }
     },
@@ -58040,8 +58066,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 57822,
-        "lineCount": 1622,
+        "sizeBytes": 57958,
+        "lineCount": 1624,
         "ext": ".ts"
       }
     },
@@ -64995,8 +65021,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkDoneTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4454,
-        "lineCount": 142,
+        "sizeBytes": 4747,
+        "lineCount": 150,
         "ext": ".tsx"
       }
     },
@@ -65073,8 +65099,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15370,
-        "lineCount": 463,
+        "sizeBytes": 15425,
+        "lineCount": 470,
         "ext": ".tsx"
       }
     },
@@ -65281,8 +65307,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/BkDoneDetailsCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6943,
-        "lineCount": 208,
+        "sizeBytes": 7142,
+        "lineCount": 218,
         "ext": ".tsx"
       }
     },
@@ -65307,9 +65333,22 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19182,
-        "lineCount": 489,
+        "sizeBytes": 21158,
+        "lineCount": 527,
         "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.test.ts",
+      "type": "File",
+      "label": "bkDoneUtils.test.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.test.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2718,
+        "lineCount": 93,
+        "ext": ".ts"
       }
     },
     {
@@ -65320,8 +65359,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7906,
-        "lineCount": 213,
+        "sizeBytes": 9301,
+        "lineCount": 255,
         "ext": ".ts"
       }
     },
@@ -65333,8 +65372,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/useBkDoneData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6777,
-        "lineCount": 200,
+        "sizeBytes": 7584,
+        "lineCount": 222,
         "ext": ".ts"
       }
     },
@@ -79399,8 +79438,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20160,
-        "lineCount": 576,
+        "sizeBytes": 20369,
+        "lineCount": 584,
         "ext": ".ts"
       }
     },
@@ -79860,6 +79899,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/screens/incoming/__tests__/DoneCardBillingSync.test.tsx",
+      "type": "File",
+      "label": "DoneCardBillingSync.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/incoming/__tests__/DoneCardBillingSync.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6795,
+        "lineCount": 203,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/screens/incoming/__tests__/IncomingBookingCardBirthday.test.tsx",
       "type": "File",
       "label": "IncomingBookingCardBirthday.test.tsx",
@@ -79932,8 +79984,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/incomingBookingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17909,
-        "lineCount": 509,
+        "sizeBytes": 20112,
+        "lineCount": 560,
         "ext": ".ts"
       }
     },
@@ -81154,8 +81206,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingCheckoutBuilders.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16079,
-        "lineCount": 429,
+        "sizeBytes": 16544,
+        "lineCount": 438,
         "ext": ".ts"
       }
     },
@@ -81167,8 +81219,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingMath.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24135,
-        "lineCount": 643,
+        "sizeBytes": 24317,
+        "lineCount": 647,
         "ext": ".ts"
       }
     },
@@ -83871,8 +83923,8 @@
       "filePath": "packages/shared/src/types/bk.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13884,
-        "lineCount": 495,
+        "sizeBytes": 14101,
+        "lineCount": 507,
         "ext": ".ts"
       }
     },
@@ -84599,8 +84651,8 @@
       "filePath": "packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16138,
-        "lineCount": 415,
+        "sizeBytes": 20041,
+        "lineCount": 504,
         "ext": ".ts"
       }
     },
@@ -120775,6 +120827,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/__tests__/ios-upgrade-price-sync.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/__tests__/ios-upgrade-price-sync.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/ios-combo-expiry.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/ios-combo-expiry.test.ts",
       "target": "ws:packages/shared",
@@ -124277,6 +124336,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneColumns.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneColumns.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.test.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -145983,8 +146049,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6639,
-    "totalEdges": 8649,
+    "totalNodes": 6643,
+    "totalEdges": 8651,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 194,
@@ -145993,14 +146059,14 @@
       "SharedType": 1782,
       "DesignToken": 12,
       "UIComponent": 856,
-      "File": 2856
+      "File": 2860
     },
     "edgeTypeCounts": {
       "EXPORTS": 1988,
       "HANDLES_ROUTE": 848,
       "RENDERS": 944,
       "USES_TOKEN": 858,
-      "IMPORTS": 1776,
+      "IMPORTS": 1778,
       "QUERIES_MODEL": 669,
       "API_CALL": 1566
     },

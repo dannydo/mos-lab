@@ -13,6 +13,7 @@ import type {
   BkBookingLeaderboardResult,
   BkIncomingBookingsCountParams,
 } from './bk-leaderboard.types.js';
+import { buildBkIncomingConditionSql, getTodayIctDateString } from './bk-incoming.helper.js';
 
 /**
  * Single Source of Truth for BK Booking Leaderboard, Call & Pickup metrics.
@@ -204,12 +205,11 @@ export async function getBookingLeaderboard(
 
 /**
  * MOS-BUG-95: Count incoming (Sắp tới) bookings in month for War Room team.
- * Unified with BK Leaderboard -> Done -> Chi tiết Khách hàng Đặt Lịch & Bonus Done.
+ * Unified with BK Leaderboard -> Done -> Incoming & Chi tiết Khách hàng Đặt Lịch & Bonus Done.
  * Condition:
- * - booking_date_start within date range (selected month)
- * - booking_date_start > NOW() (future appointment)
+ * - booking_date_start within [MAX(dateFrom, todayIct 00:00:00), dateTo 23:59:59]
  * - created_staff_id in target staff IDs
- * - order_state not in ('Completed', 'CheckOut', 'Cancelled')
+ * - order_state IN ('New', 'Confirmed')
  * - ro.actual_booking_date_start IS NULL
  * - total_price IS NULL or 0
  */
@@ -226,17 +226,20 @@ export async function getIncomingBookingsCount(
 
   if (activeTelesalesIds.length === 0) return 0;
 
+  const incomingCondition = buildBkIncomingConditionSql({
+    startPart,
+    endPart,
+    todayIct: getTodayIctDateString(),
+    orderAlias: 'o',
+    reportOrderAlias: 'ro',
+  });
+
   const sql = `
       SELECT COUNT(DISTINCT o.id) as incomingCount
       FROM \`order\` o
       LEFT JOIN report_order ro ON ro.order_id = o.id
       WHERE o.created_staff_id IN (${activeTelesalesIds.join(',')})
-        AND o.booking_date_start >= '${startPart} 00:00:00'
-        AND o.booking_date_start <= '${endPart} 23:59:59'
-        AND o.booking_date_start > NOW()
-        AND o.order_state NOT IN ('Completed', 'CheckOut', 'Cancelled')
-        AND ro.actual_booking_date_start IS NULL
-        AND (o.total_price IS NULL OR o.total_price = 0)
+        AND ${incomingCondition}
     `;
 
   const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql).catch(() => []);

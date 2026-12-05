@@ -68,6 +68,7 @@ describe('UI primitives', () => {
   it('keeps BK Done leaderboard headers concise and business-specific', () => {
     expect(BK_DONE_LEADERBOARD_LABELS).toEqual({
       booker: 'Booker',
+      incoming: 'Incoming',
       done: 'Done (Lẻ / Combo)',
       newCustomerDone: 'Done Khách Mới',
       newCustomerRate: '% Khách Mới',

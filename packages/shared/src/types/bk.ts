@@ -126,6 +126,8 @@ export interface BkDoneLeaderboardEntry {
   displayName: string;
   avatar?: string | null;
   store: string;
+  /** Số lượt đặt lịch sắp tới trong khoảng lọc (từ 00:00:00 hôm nay ICT, trạng thái New / Confirmed). */
+  incomingCount?: number;
   doneCount: number;
   /** Done Khách Mới: Số khách mới hoàn tất dịch vụ trên toàn hệ thống Wings. */
   newCustomerDoneCount?: number;
@@ -154,6 +156,7 @@ export interface BkDoneLeaderboardEntry {
 export interface BkDoneLeaderboardResponse {
   leaderboard: BkDoneLeaderboardEntry[];
   summary: {
+    totalIncoming?: number;
     totalDone: number;
     totalNewCustomerDone?: number;
     avgNewCustomerRate?: number;
@@ -170,7 +173,16 @@ export interface BkDoneLeaderboardResponse {
 }
 
 export type BkDoneDetailsFilter =
-  'ALL' | 'COMPLETED' | 'NEW_CUSTOMER' | 'SINGLE' | 'COMBO_LIVE' | 'COMBO_SOLD' | 'MISSED' | 'TIP' | 'COMBO';
+  | 'ALL'
+  | 'INCOMING'
+  | 'COMPLETED'
+  | 'NEW_CUSTOMER'
+  | 'SINGLE'
+  | 'COMBO_LIVE'
+  | 'COMBO_SOLD'
+  | 'MISSED'
+  | 'TIP'
+  | 'COMBO';
 
 export interface BkDoneDetailsParams {
   bookerId?: string;

@@ -32,6 +32,7 @@ export interface BkDoneLeaderboardParams {
 export interface BkDoneLeaderboardResult {
   leaderboard: BkDoneLeaderboardEntry[];
   summary: {
+    totalIncoming?: number;
     totalDone: number;
     totalNewCustomerDone?: number;
     avgNewCustomerRate?: number;

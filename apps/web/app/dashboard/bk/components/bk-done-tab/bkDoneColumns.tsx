@@ -3,7 +3,7 @@
 import { Button, Space, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { Calendar, CheckCircle2, Eye, User, XCircle } from 'lucide-react';
-import { maskPhoneNumber, type BkDoneLeaderboardEntry } from '@mos-lab/shared';
+import { maskPhoneNumber, type BkDoneDetailsFilter, type BkDoneLeaderboardEntry } from '@mos-lab/shared';
 import { ComboIcon, CopyPhoneButton, StatusTag, TableIndexHeader } from '~/components/ui';
 import BkAvatar from '../BkAvatar';
 import {
@@ -16,13 +16,17 @@ import {
 
 interface BuildBkDoneLeaderboardColumnsParams {
   selectedBookerId: string | null;
+  filterStatus?: BkDoneDetailsFilter;
   onSelectBooker: (bookerId: string, bookerName?: string) => void;
+  onSelectBookerIncoming: (bookerId: string, bookerName?: string) => void;
 }
 
 /** Builds column definitions for the BK Done leaderboard table. */
 export function buildBkDoneLeaderboardColumns({
   selectedBookerId,
+  filterStatus,
   onSelectBooker,
+  onSelectBookerIncoming,
 }: BuildBkDoneLeaderboardColumnsParams): ColumnsType<BkDoneLeaderboardEntry> {
   return [
     {
@@ -79,6 +83,39 @@ export function buildBkDoneLeaderboardColumns({
               </div>
             </div>
           </Space>
+        );
+      },
+    },
+    {
+      title: (
+        <Tooltip title="Số lượt đặt lịch sắp tới trong kỳ lọc (từ 00:00:00 hôm nay ICT, trạng thái New / Confirmed, chưa check-in/done/hủy). Click vào số để xem danh sách bên dưới.">
+          <span className="cursor-help font-semibold text-xs">{BK_DONE_LEADERBOARD_LABELS.incoming}</span>
+        </Tooltip>
+      ),
+      dataIndex: 'incomingCount',
+      key: 'incomingCount',
+      align: 'center' as const,
+      sorter: (a: BkDoneLeaderboardEntry, b: BkDoneLeaderboardEntry) => (a.incomingCount ?? 0) - (b.incomingCount ?? 0),
+      render: (count = 0, record: BkDoneLeaderboardEntry) => {
+        const isIncomingSelected = selectedBookerId === String(record.bookerId) && filterStatus === 'INCOMING';
+        return (
+          <Tooltip title={`Xem ${count} lịch hẹn Incoming của ${record.displayName}`}>
+            <button
+              type="button"
+              onClick={(e) => {
+                e.stopPropagation();
+                onSelectBookerIncoming(String(record.bookerId), record.displayName);
+              }}
+              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-xs font-bold tabular-nums transition-colors ${
+                count > 0
+                  ? 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border border-sky-500/30 hover:bg-sky-500/25'
+                  : 'bg-slate-500/10 text-slate-400 dark:text-slate-500 border border-slate-300/40 dark:border-slate-700/60 hover:text-slate-600 dark:hover:text-slate-300'
+              } ${isIncomingSelected ? 'ring-2 ring-sky-400/70' : ''}`}
+            >
+              <Calendar className="w-3 h-3 shrink-0" />
+              <span>{count}</span>
+            </button>
+          </Tooltip>
         );
       },
     },

@@ -9,6 +9,11 @@ import {
 import { ComboRecognitionService } from '../../../customers/services/combo-recognition.service.js';
 import { BkLeaderboardService } from '../../services/bk-leaderboard.service.js';
 import {
+  buildBkDoneMissedConditionSql,
+  buildBkIncomingConditionSql,
+  getTodayIctDateString,
+} from '../../services/bk-leaderboard/bk-incoming.helper.js';
+import {
   BK_CLIENT_PHONE_SELECT_SQL,
   buildBkOrderDateWindowCondition,
   buildBkStoreFilter,
@@ -21,6 +26,7 @@ const doneDetailsSwrState = createBkSwrCacheState();
 
 const ALLOWED_DONE_STATUSES = [
   'ALL',
+  'INCOMING',
   'COMPLETED',
   'NEW_CUSTOMER',
   'SINGLE',
@@ -88,11 +94,12 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
     };
 
     const { startPart, endPart } = parseBkDateRangeParts(dateFrom, dateTo);
+    const todayIct = getTodayIctDateString();
     const requestedStatus = (status || 'ALL').toUpperCase();
     const statusParam = ALLOWED_DONE_STATUSES.includes(requestedStatus) ? requestedStatus : 'ALL';
 
     const canViewPhone = !shouldMaskCustomerPhone(request.user?.role);
-    const cacheKey = `bk:done:details:${startPart}:${endPart}:${bookerId || 'ALL'}:${storeId || 'ALL'}:${statusParam}:${canViewPhone ? 'full' : 'masked'}`;
+    const cacheKey = `bk:done:details:${startPart}:${endPart}:${todayIct}:${bookerId || 'ALL'}:${storeId || 'ALL'}:${statusParam}:${canViewPhone ? 'full' : 'masked'}`;
 
     try {
       return await resolveWithBkSwrCache({
@@ -132,8 +139,22 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
 
           if (['COMPLETED', 'NEW_CUSTOMER', 'SINGLE', 'COMBO_LIVE', 'COMBO_SOLD', 'COMBO'].includes(statusParam)) {
             stateCondition = `AND (o.order_state IN ('Completed', 'CheckOut') OR ro.actual_booking_date_start IS NOT NULL OR o.total_price > 0)`;
+          } else if (statusParam === 'INCOMING') {
+            stateCondition = `AND ${buildBkIncomingConditionSql({
+              startPart,
+              endPart,
+              todayIct,
+              orderAlias: 'o',
+              reportOrderAlias: 'ro',
+            })}`;
+            orderDateField = 'o.booking_date_start';
+            dateCondition = '';
           } else if (statusParam === 'MISSED') {
-            stateCondition = `AND o.booking_date_start <= NOW() AND ro.actual_booking_date_start IS NULL AND (o.total_price IS NULL OR o.total_price = 0) AND o.order_state NOT IN ('Completed', 'CheckOut')`;
+            stateCondition = `AND ${buildBkDoneMissedConditionSql({
+              todayIct,
+              orderAlias: 'o',
+              reportOrderAlias: 'ro',
+            })}`;
             orderDateField = 'o.booking_date_start';
             dateCondition = `AND (o.booking_date_start >= '${startPart} 00:00:00' AND o.booking_date_start <= '${endPart} 23:59:59')`;
           }
@@ -171,7 +192,7 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
               ${stateCondition}
               ${bookerFilter}
               ${storeFilter}
-            ORDER BY ${orderDateField} DESC
+            ORDER BY ${orderDateField} ${statusParam === 'INCOMING' ? 'ASC' : 'DESC'}
             LIMIT 500
           `;
 

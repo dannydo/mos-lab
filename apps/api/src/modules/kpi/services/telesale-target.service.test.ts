@@ -1464,6 +1464,8 @@ test('TelesaleTargetService & BkLeaderboardService: MOS-BUG-95 computes incoming
   };
 
   // 1. Test BkLeaderboardService.getIncomingBookingsCount
+  const { getTodayIctDateString } = await import('./bk-leaderboard/bk-incoming.helper.js');
+  const todayIct = getTodayIctDateString();
   const count = await BkLeaderboardService.getIncomingBookingsCount(mockFastify as any, {
     dateFrom: '2026-10-01',
     dateTo: '2026-10-31',
@@ -1473,8 +1475,8 @@ test('TelesaleTargetService & BkLeaderboardService: MOS-BUG-95 computes incoming
   assert.equal(count, 78);
   assert.match(executedSql, /booking_date_start >= '2026-10-01 00:00:00'/);
   assert.match(executedSql, /booking_date_start <= '2026-10-31 23:59:59'/);
-  assert.match(executedSql, /booking_date_start > NOW\(\)/);
-  assert.match(executedSql, /order_state NOT IN \('Completed', 'CheckOut', 'Cancelled'\)/);
+  assert.ok(executedSql.includes(`booking_date_start >= '${todayIct} 00:00:00'`));
+  assert.match(executedSql, /order_state IN \('New', 'Confirmed'\)/);
   assert.match(executedSql, /ro\.actual_booking_date_start IS NULL/);
   assert.match(executedSql, /total_price IS NULL OR o\.total_price = 0/);
   assert.match(executedSql, /50670,52648/);

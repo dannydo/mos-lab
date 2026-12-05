@@ -139,6 +139,27 @@ export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseB
     [leaderboard, selectedBookerId]
   );
 
+  const handleSelectBookerIncoming = useCallback(
+    (bookerId: string, bookerName?: string) => {
+      if (selectedBookerId === bookerId && filterStatus === 'INCOMING') {
+        setSelectedBookerId(null);
+        setSelectedBookerName(null);
+        setFilterStatus('ALL');
+        return;
+      }
+
+      setSelectedBookerId(bookerId);
+      const found = leaderboard.find((item) => String(item.bookerId) === bookerId);
+      setSelectedBookerName(bookerName || found?.displayName || `BK #${bookerId}`);
+      setFilterStatus('INCOMING');
+
+      if (typeof document !== 'undefined') {
+        document.getElementById('bk-done-details-section')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+    },
+    [filterStatus, leaderboard, selectedBookerId]
+  );
+
   const clearBookerFilter = useCallback(() => {
     setSelectedBookerId(null);
     setSelectedBookerName(null);
@@ -193,6 +214,7 @@ export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseB
     openCustomerDrawer,
     closeCustomerDrawer,
     handleSelectBooker,
+    handleSelectBookerIncoming,
     clearBookerFilter,
     fetchDetails,
   };

@@ -50,6 +50,7 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
     openCustomerDrawer,
     closeCustomerDrawer,
     handleSelectBooker,
+    handleSelectBookerIncoming,
     clearBookerFilter,
     fetchDetails,
   } = useBkDoneData({
@@ -62,9 +63,11 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
     () =>
       buildBkDoneLeaderboardColumns({
         selectedBookerId,
+        filterStatus,
         onSelectBooker: handleSelectBooker,
+        onSelectBookerIncoming: handleSelectBookerIncoming,
       }),
-    [selectedBookerId, handleSelectBooker]
+    [selectedBookerId, filterStatus, handleSelectBooker, handleSelectBookerIncoming]
   );
 
   const detailColumns = useMemo(
@@ -97,6 +100,11 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
         onSelectBooker={(bId) => handleSelectBooker(bId)}
         mobileMetrics={(record) => [
           {
+            label: 'Incoming',
+            value: `${record.incomingCount ?? 0}`,
+            tone: 'accent',
+          },
+          {
             label: 'Lẻ / Combo',
             value: `${record.singleDoneCount ?? record.doneCount} Lẻ · +${record.comboLiveDoneCount ?? 0} Combo`,
             tone: 'success',
@@ -112,7 +120,7 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
         extraSummary={
           <Text type="secondary" className="text-xs flex items-center gap-1">
             <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>Click vào dòng Booker hoặc con số Missed để xem chi tiết danh sách Khách hàng bên dưới</span>
+            <span>Click vào dòng Booker hoặc con số Incoming để xem chi tiết danh sách Khách hàng bên dưới</span>
           </Text>
         }
       />

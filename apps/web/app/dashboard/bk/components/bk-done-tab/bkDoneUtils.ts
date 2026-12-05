@@ -14,6 +14,7 @@ dayjs.extend(isoWeek);
 /** Canonical column header labels for the BK Done leaderboard table. */
 export const BK_DONE_LEADERBOARD_LABELS = {
   booker: 'Booker',
+  incoming: 'Incoming',
   done: 'Done (Lẻ / Combo)',
   newCustomerDone: 'Done Khách Mới',
   newCustomerRate: '% Khách Mới',
@@ -32,6 +33,7 @@ export interface BkDoneTabProps {
 }
 
 export interface BkDoneSummary {
+  totalIncoming?: number;
   totalDone: number;
   totalNewCustomerDone?: number;
   avgNewCustomerRate?: number;
@@ -45,6 +47,7 @@ export interface BkDoneSummary {
 }
 
 export const EMPTY_BK_DONE_SUMMARY: BkDoneSummary = {
+  totalIncoming: 0,
   totalDone: 0,
   totalNewCustomerDone: 0,
   avgNewCustomerRate: 0,
@@ -79,11 +82,15 @@ export interface BkDoneRecordStatus {
 }
 
 const BK_DONE_FILTER_DESCRIPTIONS: Partial<Record<BkDoneDetailsFilter, string>> = {
+  INCOMING:
+    'Đang hiển thị danh sách lịch hẹn Incoming (từ 00:00:00 hôm nay ICT trong kỳ lọc, trạng thái New / Confirmed)',
   SINGLE: 'Đang hiển thị danh sách Khách hàng LẺ DONE (không có gói combo active, tính KPI Rank)',
   COMBO_LIVE: 'Đang hiển thị danh sách Khách hàng COMBO LIVE DONE (làm bằng gói combo, +1.000đ/lượt)',
   COMBO_SOLD: 'Đang hiển thị các đơn Completed có bán gói combo mới',
   NEW_CUSTOMER: 'Đang hiển thị danh sách Khách hàng MỚI DONE (lần đầu hoàn thành dịch vụ trong lịch sử hệ thống)',
   COMPLETED: 'Đang hiển thị tất cả Khách hàng DONE (cả Lẻ và Combo)',
+  MISSED:
+    'Đang hiển thị danh sách Khách hàng Missed trong kỳ lọc (đã qua ngày phục vụ hoặc đã chốt Cancelled / Missed)',
   TIP: 'Đang hiển thị các đơn Completed có tiền tip',
 };
 
@@ -185,28 +192,64 @@ export function getBkDoneFilterDescription(filterStatus: BkDoneDetailsFilter): s
   return BK_DONE_FILTER_DESCRIPTIONS[filterStatus] ?? DEFAULT_FILTER_DESCRIPTION;
 }
 
+const IN_SERVICE_ORDER_STATES = new Set([
+  'Parking',
+  'CheckIn',
+  'Consultation',
+  'Preparation',
+  'ServiceStart',
+  'ServiceCleaned',
+  'ServiceEnd',
+  'ServiceCompleted',
+]);
+
+function formatIctDateOnly(date: Date): string {
+  return new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Ho_Chi_Minh' }).format(date);
+}
+
+function extractOrderDateIct(orderDate?: string | null): string {
+  const raw = String(orderDate || '').trim();
+  if (!raw) return '';
+  if (/(?:Z|[+-]\d{2}:?\d{2})$/i.test(raw)) {
+    const parsed = new Date(raw);
+    return Number.isNaN(parsed.getTime()) ? '' : formatIctDateOnly(parsed);
+  }
+  if (/^\d{4}-\d{2}-\d{2}/.test(raw)) {
+    return raw.slice(0, 10);
+  }
+  const parsed = new Date(raw);
+  return Number.isNaN(parsed.getTime()) ? '' : formatIctDateOnly(parsed);
+}
+
 /** Derives normalized display status metadata for a BK Done detail record. */
-export function resolveBkDoneRecordStatus(record: BkDoneRecord): BkDoneRecordStatus {
+export function resolveBkDoneRecordStatus(record: BkDoneRecord, now: Date = new Date()): BkDoneRecordStatus {
+  const status = String(record.status || '').trim();
   const isComp =
-    record.status === 'Completed' ||
-    record.status === 'CheckOut' ||
+    status === 'Completed' ||
+    status === 'CheckOut' ||
     (record.netRevenue || 0) > 0 ||
     (record.totalPrice || 0) > 0 ||
-    record.status === 'Check-in thành công';
-  const isCancelled = record.status === 'Cancelled';
-  const orderTime = record.orderDate
-    ? new Date(String(record.orderDate).replace('T', ' ').replace(/\..*$/, '').replace('Z', '')).getTime()
-    : 0;
-  const isFuture = orderTime > Date.now();
+    status === 'Check-in thành công';
 
   if (isComp) {
     return { kind: 'done', statusType: 'success', label: 'Done' };
   }
-  if (isCancelled) {
+  if (status === 'Cancelled') {
     return { kind: 'cancelled', statusType: 'error', label: 'Đã hủy' };
   }
-  if (isFuture) {
+  if (status === 'Missed') {
+    return { kind: 'missed', statusType: 'orange', label: 'Missed' };
+  }
+
+  const todayIct = formatIctDateOnly(now);
+  const orderDateIct = extractOrderDateIct(record.orderDate);
+
+  if ((status === 'New' || status === 'Confirmed') && orderDateIct >= todayIct) {
     return { kind: 'future', statusType: 'processing', label: 'Sắp tới' };
   }
+  if (IN_SERVICE_ORDER_STATES.has(status)) {
+    return { kind: 'future', statusType: 'processing', label: 'Đang phục vụ' };
+  }
+
   return { kind: 'missed', statusType: 'orange', label: 'Missed' };
 }

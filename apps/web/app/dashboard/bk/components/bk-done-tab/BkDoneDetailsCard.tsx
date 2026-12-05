@@ -4,6 +4,7 @@ import { Button, Card, Input, Space, Tooltip, Typography } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import type { BkDoneDetailsFilter } from '@mos-lab/shared';
 import {
+  Calendar,
   CircleCheck,
   DollarSign,
   ListFilter,
@@ -35,6 +36,12 @@ const BK_DONE_FILTER_OPTIONS: readonly FilterOption[] = [
     label: 'Tất cả',
     icon: ListFilter,
     activeClass: 'bg-amber-500 text-white shadow-xs font-semibold',
+  },
+  {
+    value: 'INCOMING',
+    label: 'Incoming',
+    icon: Calendar,
+    activeClass: 'bg-sky-600 text-white shadow-xs font-semibold',
   },
   {
     value: 'SINGLE',
@@ -105,7 +112,10 @@ export function BkDoneDetailsCard({
   onPaginationChange,
 }: BkDoneDetailsCardProps) {
   return (
-    <Card className="bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden mt-6">
+    <Card
+      id="bk-done-details-section"
+      className="bg-white dark:bg-slate-900 shadow-sm border border-slate-200 dark:border-slate-800 rounded-2xl overflow-hidden mt-6"
+    >
       <div className="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-4 pb-3 border-b border-slate-100 dark:border-slate-800">
         <div>
           <div className="flex items-center gap-2 flex-wrap">
