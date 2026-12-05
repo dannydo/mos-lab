@@ -183,16 +183,34 @@ export function mergeServerBookingsWithLocalState(
         ...incoming,
         customerDateOfBirth: incoming.customerDateOfBirth ?? existing?.customerDateOfBirth,
         status: 'DONE',
-        serviceName:
-          existing?.serviceName && !existing.serviceName.toLowerCase().includes('any')
+        serviceName: preferLocalComboAndPricing
+          ? existing?.serviceName && !existing.serviceName.toLowerCase().includes('any')
             ? existing.serviceName
-            : incoming.serviceName,
-        servicePrice: existing?.servicePrice || incoming.servicePrice,
-        serviceType: existing?.serviceType || incoming.serviceType,
+            : incoming.serviceName
+          : incoming.serviceName && !incoming.serviceName.toLowerCase().includes('any')
+            ? incoming.serviceName
+            : existing?.serviceName || incoming.serviceName,
+        servicePrice: preferLocalComboAndPricing
+          ? existing?.servicePrice || incoming.servicePrice
+          : incoming.servicePrice ?? existing?.servicePrice,
+        serviceType: preferLocalComboAndPricing
+          ? existing?.serviceType || incoming.serviceType
+          : incoming.serviceType || existing?.serviceType,
+        upgradePrice: preferLocalComboAndPricing
+          ? (existing?.upgradePrice ?? incoming.upgradePrice)
+          : (incoming.upgradePrice ?? existing?.upgradePrice),
         attributes: mergedAttributes,
-        selectedCombo: existing?.selectedCombo || incoming.selectedCombo,
-        selectedUnderCombo: existing?.selectedUnderCombo || incoming.selectedUnderCombo,
-        comboRedemption: existing?.comboRedemption || incoming.comboRedemption,
+        selectedCombo: resolveComboField(existing?.selectedCombo, incoming.selectedCombo, preferLocalComboAndPricing),
+        selectedUnderCombo: resolveComboField(
+          existing?.selectedUnderCombo,
+          incoming.selectedUnderCombo,
+          preferLocalComboAndPricing
+        ),
+        comboRedemption: resolveComboField(
+          existing?.comboRedemption,
+          incoming.comboRedemption,
+          preferLocalComboAndPricing
+        ),
         selectedUpperComboBalanceId: resolveComboField(
           existing?.selectedUpperComboBalanceId,
           incoming.selectedUpperComboBalanceId,
@@ -209,13 +227,26 @@ export function mergeServerBookingsWithLocalState(
         skipUnderCombo: Boolean(
           resolveComboField(existing?.skipUnderCombo, incoming.skipUnderCombo, preferLocalComboAndPricing)
         ),
-        cartProducts: existing?.cartProducts || incoming.cartProducts,
-        billing: existing?.billing || incoming.billing,
+        cartProducts:
+          preferLocalComboAndPricing && existing?.cartProducts
+            ? existing.cartProducts
+            : (incoming.cartProducts ?? existing?.cartProducts),
+        billing: preferLocalComboAndPricing ? existing?.billing || incoming.billing : incoming.billing ?? existing?.billing,
         survey: existing?.survey || incoming.survey,
-        checkInStaffId: existing?.checkInStaffId || incoming.checkInStaffId,
-        checkInStaffName: existing?.checkInStaffName || incoming.checkInStaffName,
-        checkOutStaffId: existing?.checkOutStaffId || incoming.checkOutStaffId,
-        checkOutStaffName: existing?.checkOutStaffName || incoming.checkOutStaffName,
+        checkInStaffId:
+          (!preferLocalComboAndPricing && incoming.checkInStaffId) || existing?.checkInStaffId || incoming.checkInStaffId,
+        checkInStaffName:
+          (!preferLocalComboAndPricing && incoming.checkInStaffName) ||
+          existing?.checkInStaffName ||
+          incoming.checkInStaffName,
+        checkOutStaffId:
+          (!preferLocalComboAndPricing && incoming.checkOutStaffId) ||
+          existing?.checkOutStaffId ||
+          incoming.checkOutStaffId,
+        checkOutStaffName:
+          (!preferLocalComboAndPricing && incoming.checkOutStaffName) ||
+          existing?.checkOutStaffName ||
+          incoming.checkOutStaffName,
         progress: {
           elapsedSeconds: incoming.progress?.elapsedSeconds ?? existing?.progress?.elapsedSeconds ?? 0,
           ...(incoming.progress || {}),
@@ -395,10 +426,19 @@ export function buildBookingsResponseSignature(data: IosBookingListResponse): st
         b.progress?.updatedAt || '',
         b.progress?.currentStep || '',
         b.billing?.completedAt || '',
+        b.billing?.settlementStatus || '',
+        b.billing?.grandTotal ?? '',
+        b.billing?.serviceTotal ?? '',
+        b.billing?.vatAmount ?? '',
+        b.billing?.tipAmount ?? '',
+        b.servicePrice ?? '',
+        b.upgradePrice ?? '',
+        b.comboRedemption?.totalCustomerPayToday ?? '',
+        b.selectedCombo?.price ?? '',
+        b.selectedUnderCombo?.price ?? '',
         b.assignedStaffId || '',
         b.checkInStaffId || '',
         b.comboLiveStatus?.remainingSessions ?? '',
-        b.totalPrice ?? '',
         b.customerNote || '',
       ].join(':')
     )

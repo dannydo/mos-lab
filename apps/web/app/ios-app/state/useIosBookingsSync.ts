@@ -209,22 +209,27 @@ export function useIosBookingsSync({
                             status: data.override.status,
                           }
                         : {}),
-                      ...(data?.override?.serviceName
-                        ? {
-                            serviceName: data.override.serviceName,
-                            ...(data.override.servicePrice !== undefined
-                              ? { servicePrice: Number(data.override.servicePrice) }
-                              : {}),
-                            ...(data.override.upgradePrice !== undefined
-                              ? { upgradePrice: Number(data.override.upgradePrice) }
-                              : {}),
-                            ...(data.override.serviceDuration !== undefined
-                              ? { serviceDuration: Number(data.override.serviceDuration) }
-                              : {}),
-                            ...(data.override.cvRotationPoints !== undefined
-                              ? { cvRotationPoints: Number(data.override.cvRotationPoints) }
-                              : {}),
-                          }
+                      ...(data?.override?.serviceName ? { serviceName: data.override.serviceName } : {}),
+                      ...(data?.override?.servicePrice !== undefined
+                        ? { servicePrice: Number(data.override.servicePrice) }
+                        : {}),
+                      ...(data?.override?.upgradePrice !== undefined
+                        ? { upgradePrice: Number(data.override.upgradePrice) }
+                        : {}),
+                      ...(data?.override?.serviceDuration !== undefined
+                        ? { serviceDuration: Number(data.override.serviceDuration) }
+                        : {}),
+                      ...(data?.override?.cvRotationPoints !== undefined
+                        ? { cvRotationPoints: Number(data.override.cvRotationPoints) }
+                        : {}),
+                      ...(data?.override?.comboRedemption !== undefined
+                        ? { comboRedemption: data.override.comboRedemption }
+                        : {}),
+                      ...(data?.override?.selectedCombo !== undefined
+                        ? { selectedCombo: data.override.selectedCombo }
+                        : {}),
+                      ...(data?.override?.selectedUnderCombo !== undefined
+                        ? { selectedUnderCombo: data.override.selectedUnderCombo }
                         : {}),
                       ...(data?.override?.attributes
                         ? {
