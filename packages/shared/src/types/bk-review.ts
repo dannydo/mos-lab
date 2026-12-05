@@ -10,6 +10,8 @@ export type BkReviewCoachingStatus = 'NOT_OPENED' | 'PENDING_GUESS' | 'COMPARING
 
 export type BkReviewMetricHealth = 'GOOD' | 'WARNING' | 'CRITICAL';
 
+export type BkReviewRankBadge = 'S+' | 'S' | 'A' | 'B';
+
 export interface BkReviewAiSolutionItem {
   rank: 1 | 2 | 3;
   title: string;
@@ -151,6 +153,8 @@ export interface BkReviewStaffEntryDto {
   committedActions: string[] | null;
   committedAt: string | null;
   lastRemindedAt: string | null;
+  commitmentStreak?: number;
+  rankBadge?: BkReviewRankBadge;
 }
 
 export interface BkReviewOversightSummary {
@@ -220,6 +224,8 @@ export interface BkReviewLiveResponse {
     strengths: string[];
     improvements: string[];
     fallbackSolutions: BkReviewAiSolutionItem[];
+    commitmentStreak?: number;
+    rankBadge?: BkReviewRankBadge;
   }>;
   viewerIsAdmin: boolean;
 }

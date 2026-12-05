@@ -5,6 +5,7 @@ import { Button } from 'antd';
 import type {
   BkReviewAiAnalysis,
   BkReviewPeriodType,
+  BkReviewRankBadge,
   BkReviewStaffEntryDto,
   BkReviewStaffMetrics,
   BkReviewTeamMetrics,
@@ -18,6 +19,8 @@ interface PresentationStaffItem {
   metrics: BkReviewStaffMetrics;
   strengths: string[];
   improvements: string[];
+  rankBadge?: BkReviewRankBadge;
+  commitmentStreak?: number;
   snapshotEntry?: BkReviewStaffEntryDto;
 }
 
@@ -146,6 +149,8 @@ export function ReviewPresentationModal({
             metrics={currentStaff.metrics}
             strengths={currentStaff.strengths}
             improvements={currentStaff.improvements}
+            rankBadge={currentStaff.rankBadge}
+            commitmentStreak={currentStaff.commitmentStreak}
             snapshotEntry={currentStaff.snapshotEntry}
             isAdmin={isAdmin}
           />

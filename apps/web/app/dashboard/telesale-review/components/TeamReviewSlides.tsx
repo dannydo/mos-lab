@@ -1,8 +1,9 @@
 'use client';
 
 import type { BkReviewAiAnalysis, BkReviewPeriodType, BkReviewTeamMetrics } from '@mos-lab/shared';
-import { AlertTriangle, CheckCircle2, HeartHandshake, PhoneCall, Target } from 'lucide-react';
+import { AlertTriangle, CheckCircle2, HeartHandshake, PhoneCall, Sparkles, Target } from 'lucide-react';
 import { StatusTag } from '../../../../components/ui';
+import { useAnimatedCount } from './BkReviewCelebrationOverlay';
 
 interface TeamReviewSlidesProps {
   periodType: BkReviewPeriodType;
@@ -36,9 +37,13 @@ export function TeamReviewSlides({
   teamAnalysis,
   hideFooter = false,
 }: TeamReviewSlidesProps) {
-  const doneBarPct = m.kpiDoneTarget > 0 ? Math.min(100, (m.doneActual / m.kpiDoneTarget) * 100) : 0;
-  const projectedBarPct =
-    m.kpiDoneTarget > 0 ? Math.min(100 - doneBarPct, (m.projectedIncomingContribution / m.kpiDoneTarget) * 100) : 0;
+  const projectedProgressPct =
+    m.kpiDoneTarget > 0 ? Math.min(100, Math.round((m.projectedDone / m.kpiDoneTarget) * 100)) : 0;
+  const animatedDone = useAnimatedCount(m.doneActual, 550);
+  const animatedProjected = useAnimatedCount(m.projectedDone, 650);
+  const animatedCalls = useAnimatedCount(m.totalCalls, 650);
+  const animatedHappyCalls = useAnimatedCount(m.totalHappyCalls, 650);
+
   const periodLabel = periodType === 'DAILY' ? 'NGÀY' : periodType === 'WEEKLY' ? 'TUẦN' : 'THÁNG';
   const monthNum = month.split('-')[1] || '';
 
@@ -70,8 +75,11 @@ export function TeamReviewSlides({
       <section className="wings-review-slide">
         <div className="wings-slide-header flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="wings-slide-kicker">WINGS / BOOKING REVIEW</div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white m-0">TEAM | ĐÃ ĐẠT GÌ?</h2>
+            <div className="wings-slide-kicker flex items-center gap-1.5">
+              <Sparkles className="w-3.5 h-3.5 text-amber-300" />
+              <span>WINGS BK IDOL ARENA / BOOKING REVIEW</span>
+            </div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white m-0">TEAM | ĐÃ ĐẠT GÌ?</h2>
           </div>
           <div className="text-right">
             <div className="wings-slide-meta">
@@ -82,11 +90,10 @@ export function TeamReviewSlides({
         </div>
 
         <div className="p-5 sm:p-6 space-y-4">
-          {/* 4 Top KPI Cards */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
-            <div className="wings-card p-4">
-              <div className="wings-card-label">KPI TEAM</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-gold mt-1">
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">🏆 KPI TEAM</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-gold mt-1">
                 {m.kpiDoneTarget.toLocaleString('vi-VN')} Done
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -94,26 +101,26 @@ export function TeamReviewSlides({
               </div>
             </div>
 
-            <div className="wings-card p-4">
-              <div className="wings-card-label">DONE ĐÃ ĐẠT</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-green mt-1">
-                {m.doneActual.toLocaleString('vi-VN')}
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">✅ DONE ĐÃ ĐẠT</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-green mt-1">
+                {animatedDone.toLocaleString('vi-VN')}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">{m.donePct}% KPI Team</div>
             </div>
 
-            <div className="wings-card p-4">
-              <div className="wings-card-label">LỊCH ĐANG CHỜ</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-ink mt-1">
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">⏳ LỊCH ĐANG CHỜ</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-ink mt-1">
                 {m.incomingCount.toLocaleString('vi-VN')}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">Incoming đến hết T{monthNum}</div>
             </div>
 
-            <div className="wings-card p-4">
-              <div className="wings-card-label">DONE DỰ PHÓNG</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-gold mt-1">
-                {m.projectedDone.toLocaleString('vi-VN')}
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">🔮 DONE DỰ PHÓNG</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-gold mt-1">
+                {animatedProjected.toLocaleString('vi-VN')}
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
                 {m.doneActual} + {m.incomingCount} × {m.showRatePct}%
@@ -121,41 +128,42 @@ export function TeamReviewSlides({
             </div>
           </div>
 
-          {/* Progress Bar */}
-          <div className="wings-card p-4 space-y-2.5">
-            <div className="text-xs font-bold uppercase tracking-wide wings-num-ink">HIỆN TẠI TEAM ĐANG Ở ĐÂU?</div>
-            <svg
-              viewBox="0 0 100 3"
-              preserveAspectRatio="none"
-              className="w-full h-3 rounded-full overflow-hidden block"
-              aria-label="Tiến độ KPI Team"
-            >
-              <rect x="0" y="0" width="100" height="3" className="wings-bar-track" />
-              <rect x="0" y="0" width={doneBarPct} height="3" className="wings-bar-done" />
-              <rect x={doneBarPct} y="0" width={projectedBarPct} height="3" className="wings-bar-projected" />
-            </svg>
-            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-semibold tabular-nums">
+          <div className="bk-kpi-tile p-4 space-y-2.5">
+            <div className="flex items-center justify-between gap-2">
+              <span className="text-xs font-extrabold uppercase tracking-wide wings-num-ink">
+                🚀 ĐƯỜNG ĐUA KPI TEAM ĐANG Ở ĐÂU?
+              </span>
+              <span className="text-xs font-black wings-num-gold tabular-nums">
+                Dự phóng {projectedProgressPct}% KPI
+              </span>
+            </div>
+            <progress
+              className="bk-stage-progress"
+              value={projectedProgressPct}
+              max={100}
+              aria-label="Tiến độ dự phóng KPI Team"
+            />
+            <div className="flex flex-wrap items-center justify-between gap-2 text-xs font-bold tabular-nums">
               <span className="wings-num-green">Đã đạt {m.doneActual}</span>
               <span className="wings-num-gold">Nguồn lịch dự kiến +{m.projectedIncomingContribution}</span>
               <span className="wings-num-red">Còn thiếu dự phóng {m.doneRemainingProjected} Done</span>
             </div>
           </div>
 
-          {/* 3 Execution Cards (Call + Booking + Happy Call) */}
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="wings-card p-4 space-y-2">
+            <div className="bk-kpi-tile p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="wings-card-label">HÀNH ĐỘNG: CALL</span>
                 <PhoneCall className="w-4 h-4 text-emerald-500" />
               </div>
-              <div className="text-2xl font-extrabold tabular-nums">
+              <div className="text-2xl font-black tabular-nums">
                 <span className={m.callCompliancePct >= 100 ? 'wings-num-green' : 'wings-num-red'}>
-                  {m.totalCalls.toLocaleString('vi-VN')}
+                  {animatedCalls.toLocaleString('vi-VN')}
                 </span>{' '}
                 <span className="text-slate-400 font-bold text-lg">/ {m.requiredCalls.toLocaleString('vi-VN')}</span>
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                Call thực tế / Call yêu cầu ({m.activeStaffCount} NV active)
+                Call thực tế / Call yêu cầu ({m.activeStaffCount} Idol active)
               </div>
               <div>
                 <StatusTag
@@ -165,17 +173,17 @@ export function TeamReviewSlides({
               </div>
             </div>
 
-            <div className="wings-card p-4 space-y-2">
+            <div className="bk-kpi-tile p-4 space-y-2">
               <div className="flex items-center justify-between">
                 <span className="wings-card-label">KẾT QUẢ TẠO LỊCH</span>
-                <Target className="w-4 h-4 text-amber-500" />
+                <Target className="w-4 h-4 text-pink-500" />
               </div>
-              <div className="text-2xl font-extrabold tabular-nums wings-num-ink">
+              <div className="text-2xl font-black tabular-nums wings-num-ink">
                 {m.totalBookings.toLocaleString('vi-VN')} Booking
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
-                {m.totalPickups.toLocaleString('vi-VN')} Pickup ({m.pickupRatePct}%) • {m.bookingPer100Pickup} Booking /
-                100 Pickup
+                {m.totalPickups.toLocaleString('vi-VN')} Pickup ({m.pickupRatePct}%) • {m.bookingPer100Pickup} BK / 100
+                Pickup
               </div>
               <div>
                 <StatusTag
@@ -185,14 +193,14 @@ export function TeamReviewSlides({
               </div>
             </div>
 
-            <div className="wings-card p-4 space-y-2">
+            <div className="bk-kpi-tile p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="wings-card-label">HAPPY CALL (OMICALL AI)</span>
-                <HeartHandshake className="w-4 h-4 text-amber-500" />
+                <span className="wings-card-label">💖 HAPPY CALL (OMICALL AI)</span>
+                <HeartHandshake className="w-4 h-4 text-pink-500" />
               </div>
-              <div className="text-2xl font-extrabold tabular-nums">
+              <div className="text-2xl font-black tabular-nums">
                 <span className={m.happyCallCompliancePct >= 100 ? 'wings-num-green' : 'wings-num-gold'}>
-                  {m.totalHappyCalls.toLocaleString('vi-VN')}
+                  {animatedHappyCalls.toLocaleString('vi-VN')}
                 </span>{' '}
                 <span className="text-slate-400 font-bold text-lg">
                   / {m.requiredHappyCalls.toLocaleString('vi-VN')}
@@ -214,12 +222,12 @@ export function TeamReviewSlides({
         </div>
 
         {!hideFooter && (
-          <div className="wings-slide-footer px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+          <div className="wings-slide-footer px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums font-semibold">
             <span>
               CHUẨN REVIEW: CALL ≥ {m.dailyCallMinPerStaff}/ngày công • HAPPY CALL ≥ {m.dailyHappyCallMinPerStaff}/ngày
               công • MISSED {m.missedRatePct}% • KẾ HOẠCH {m.plannedWorkDays} NGÀY CÔNG
             </span>
-            <span className="font-bold">01 / KẾT QUẢ</span>
+            <span className="font-black">01 / KẾT QUẢ</span>
           </div>
         )}
       </section>
@@ -228,8 +236,8 @@ export function TeamReviewSlides({
       <section className="wings-review-slide">
         <div className="wings-slide-header flex flex-wrap items-center justify-between gap-2">
           <div>
-            <div className="wings-slide-kicker">WINGS / BOOKING REVIEW</div>
-            <h2 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white m-0">
+            <div className="wings-slide-kicker">WINGS BK IDOL ARENA / BOOKING REVIEW</div>
+            <h2 className="text-xl sm:text-2xl font-black tracking-tight text-white m-0">
               TEAM | TỪ NAY MỖI NGÀY CẦN LÀM GÌ?
             </h2>
           </div>
@@ -243,9 +251,9 @@ export function TeamReviewSlides({
 
         <div className="p-5 sm:p-6 space-y-4">
           <div className="grid grid-cols-1 md:grid-cols-3 gap-3.5">
-            <div className="wings-card p-4">
-              <div className="wings-card-label">DONE CÒN THIẾU</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-red mt-1">
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">🎯 DONE CÒN THIẾU</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-red mt-1">
                 {m.doneRemainingActual.toLocaleString('vi-VN')} Done
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -253,9 +261,9 @@ export function TeamReviewSlides({
               </div>
             </div>
 
-            <div className="wings-card p-4">
-              <div className="wings-card-label">BOOKING CẦN BỔ SUNG</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-gold mt-1">
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">📅 BOOKING CẦN BỔ SUNG</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-gold mt-1">
                 {m.bookingsNeeded.toLocaleString('vi-VN')} LỊCH
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -263,9 +271,9 @@ export function TeamReviewSlides({
               </div>
             </div>
 
-            <div className="wings-card p-4">
-              <div className="wings-card-label">INCOMING CẦN GIỮ</div>
-              <div className="text-2xl sm:text-3xl font-extrabold tabular-nums wings-num-green mt-1">
+            <div className="bk-kpi-tile p-4">
+              <div className="wings-card-label">🛡️ INCOMING CẦN GIỮ</div>
+              <div className="text-2xl sm:text-3xl font-black tabular-nums wings-num-green mt-1">
                 {m.incomingCount.toLocaleString('vi-VN')} LỊCH
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400 mt-1">
@@ -274,21 +282,20 @@ export function TeamReviewSlides({
             </div>
           </div>
 
-          {/* Daily Action Plan */}
-          <div className="wings-card p-4 space-y-3">
+          <div className="bk-kpi-tile p-4 space-y-3">
             <div>
-              <div className="text-sm font-extrabold uppercase tracking-wide wings-num-ink">
-                KẾ HOẠCH HÀNH ĐỘNG MỖI NGÀY
+              <div className="text-sm font-black uppercase tracking-wide wings-num-ink">
+                ⚡ TỐC ĐỘ CẦN DUY TRÌ MỖI NGÀY
               </div>
               <div className="text-xs text-slate-500 dark:text-slate-400">
-                Các số/ngày là tốc độ cần duy trì; không phải KPI mới được ban hành
+                Các số/ngày là nhịp chạy cần giữ để về đích KPI (không phải KPI ban hành mới)
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 pt-1">
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+              <div className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-3">
                 <div className="wings-card-label">CALL TỐI THIỂU</div>
-                <div className="text-lg font-extrabold wings-num-green tabular-nums mt-1">
+                <div className="text-lg font-black wings-num-green tabular-nums mt-1">
                   {m.dailyCallMinPerStaff} / NV / NGÀY CÔNG
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -296,9 +303,9 @@ export function TeamReviewSlides({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+              <div className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-3">
                 <div className="wings-card-label">HAPPY CALL TỐI THIỂU</div>
-                <div className="text-lg font-extrabold wings-num-green tabular-nums mt-1">
+                <div className="text-lg font-black wings-num-green tabular-nums mt-1">
                   {m.dailyHappyCallMinPerStaff} / NV / NGÀY CÔNG
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -306,9 +313,9 @@ export function TeamReviewSlides({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+              <div className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-3">
                 <div className="wings-card-label">BOOKING TẠO THÊM</div>
-                <div className="text-lg font-extrabold wings-num-gold tabular-nums mt-1">
+                <div className="text-lg font-black wings-num-gold tabular-nums mt-1">
                   {m.dailyBookingNeededCalendar} LỊCH / NGÀY LỊCH
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -316,9 +323,9 @@ export function TeamReviewSlides({
                 </div>
               </div>
 
-              <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3">
+              <div className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-3">
                 <div className="wings-card-label">DONE PHẢI ĐẠT</div>
-                <div className="text-lg font-extrabold wings-num-red tabular-nums mt-1">
+                <div className="text-lg font-black wings-num-red tabular-nums mt-1">
                   {m.dailyDoneNeededCalendar} DONE / NGÀY LỊCH
                 </div>
                 <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
@@ -328,16 +335,18 @@ export function TeamReviewSlides({
             </div>
           </div>
 
-          {/* 3 Daily Priorities */}
           <div className="space-y-2">
-            <div className="text-sm font-extrabold uppercase tracking-wide wings-num-ink">
-              3 VIỆC PHẢI THEO DÕI HẰNG NGÀY
+            <div className="text-sm font-black uppercase tracking-wide wings-num-ink">
+              🎯 3 QUEST PHẢI THEO DÕI HẰNG NGÀY
             </div>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
               {dailyActions.map((act) => (
-                <div key={act.code} className="wings-card p-3.5 space-y-1">
-                  <div className="text-xs font-extrabold uppercase tracking-wide wings-num-ink">
-                    {act.code} / {act.title}
+                <div key={act.code} className="bk-quest-card p-4 space-y-1.5">
+                  <div className="flex items-center gap-2">
+                    <span className="bk-hero-badge px-2 py-0.5 rounded-full text-[10px] font-black">
+                      QUEST {act.code}
+                    </span>
+                    <span className="text-xs font-extrabold uppercase tracking-wide wings-num-ink">{act.title}</span>
                   </div>
                   <p className="text-xs text-slate-600 dark:text-slate-300 m-0 leading-relaxed">{act.detail}</p>
                 </div>
@@ -346,7 +355,7 @@ export function TeamReviewSlides({
           </div>
 
           {m.inactiveStaffIncomingCount > 0 && (
-            <div className="wings-improve-box px-4 py-2.5 flex items-center gap-2 text-xs font-semibold wings-num-red">
+            <div className="wings-improve-box px-4 py-2.5 flex items-center gap-2 text-xs font-bold wings-num-red">
               <AlertTriangle className="w-4 h-4 shrink-0" />
               <span>
                 Cảnh báo bảo vệ nguồn lịch: đang có {m.inactiveStaffIncomingCount} lịch Incoming gắn tài khoản đã nghỉ
@@ -355,7 +364,7 @@ export function TeamReviewSlides({
             </div>
           )}
 
-          <div className="wings-notice-green px-4 py-2.5 flex items-center gap-2 text-xs font-semibold tabular-nums">
+          <div className="wings-notice-green px-4 py-2.5 flex items-center gap-2 text-xs font-bold tabular-nums">
             <CheckCircle2 className="w-4 h-4 shrink-0" />
             <span>
               LƯU Ý: {m.dailyBookingNeededCalendar} Booking/ngày là nhịp theo {m.calendarDaysRemaining} NGÀY LỊCH; khác
@@ -365,12 +374,12 @@ export function TeamReviewSlides({
         </div>
 
         {!hideFooter && (
-          <div className="wings-slide-footer px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums">
+          <div className="wings-slide-footer px-6 py-2.5 flex flex-wrap items-center justify-between gap-2 tabular-nums font-semibold">
             <span>
               CHUẨN REVIEW: CALL ≥ {m.dailyCallMinPerStaff}/ngày công • HAPPY CALL ≥ {m.dailyHappyCallMinPerStaff}/ngày
               công • MISSED {m.missedRatePct}%
             </span>
-            <span className="font-bold">02 / KẾ HOẠCH</span>
+            <span className="font-black">02 / KẾ HOẠCH</span>
           </div>
         )}
       </section>

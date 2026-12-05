@@ -22,6 +22,7 @@ import {
   resolvePeriodBounds,
   type PeriodBoundsResult,
 } from './bk-review-formulas.js';
+import { computeCommitmentStreaksByStaff, computeStaffRankBadge } from './bk-review-gamification.js';
 
 export interface ComputedLiveReviewBundle {
   bounds: PeriodBoundsResult;
@@ -31,6 +32,8 @@ export interface ComputedLiveReviewBundle {
   staffEntries: Array<{
     metrics: BkReviewStaffMetrics;
     fallbackAnalysis: BkReviewAiAnalysis;
+    commitmentStreak: number;
+    rankBadge: ReturnType<typeof computeStaffRankBadge>;
   }>;
 }
 
@@ -220,35 +223,43 @@ export async function computeLiveReviewBundle(
   const legacyStaffIds = activeStaff.map((s) => s.legacyStaffId).filter((id) => id > 0);
   const crmStaffIds = activeStaff.map((s) => s.crmStaffId).filter((id) => id > 0);
 
-  const [workDaysCalendar, doneBoard, bookingBoard, incomingData, happyCallsByCrmId, attendanceExceptions] =
-    await Promise.all([
-      computeWorkDayCalendarForMonth(fastify, bounds.month),
-      BkLeaderboardService.getDoneLeaderboard(fastify, {
-        dateFrom: bounds.periodStart,
-        dateTo: bounds.cutoffDate,
-        targetStaffIds: legacyStaffIds,
-        skipCache: true,
-      }),
-      BkLeaderboardService.getBookingLeaderboard(fastify, {
-        dateFrom: bounds.periodStart,
-        dateTo: bounds.cutoffDate,
-        targetStaffIds: legacyStaffIds,
-        skipCache: true,
-      }),
-      fetchMonthlyIncomingCounts(fastify, legacyStaffIds, bounds.monthStart, bounds.monthEnd, bounds.cutoffDate),
-      fetchHappyCallsByCrmStaffId(fastify, crmStaffIds, bounds.periodStart, bounds.cutoffDate),
-      crmStaffIds.length > 0
-        ? fastify.prisma.crm.crmTelesalesAttendanceException
-            .findMany({
-              where: {
-                staffId: { in: crmStaffIds },
-                workDate: { gte: bounds.monthStart, lte: bounds.cutoffDate },
-              },
-              select: { staffId: true, workCredit: true },
-            })
-            .catch(() => [])
-        : Promise.resolve([]),
-    ]);
+  const [
+    workDaysCalendar,
+    doneBoard,
+    bookingBoard,
+    incomingData,
+    happyCallsByCrmId,
+    attendanceExceptions,
+    streaksByStaff,
+  ] = await Promise.all([
+    computeWorkDayCalendarForMonth(fastify, bounds.month),
+    BkLeaderboardService.getDoneLeaderboard(fastify, {
+      dateFrom: bounds.periodStart,
+      dateTo: bounds.cutoffDate,
+      targetStaffIds: legacyStaffIds,
+      skipCache: true,
+    }),
+    BkLeaderboardService.getBookingLeaderboard(fastify, {
+      dateFrom: bounds.periodStart,
+      dateTo: bounds.cutoffDate,
+      targetStaffIds: legacyStaffIds,
+      skipCache: true,
+    }),
+    fetchMonthlyIncomingCounts(fastify, legacyStaffIds, bounds.monthStart, bounds.monthEnd, bounds.cutoffDate),
+    fetchHappyCallsByCrmStaffId(fastify, crmStaffIds, bounds.periodStart, bounds.cutoffDate),
+    crmStaffIds.length > 0
+      ? fastify.prisma.crm.crmTelesalesAttendanceException
+          .findMany({
+            where: {
+              staffId: { in: crmStaffIds },
+              workDate: { gte: bounds.monthStart, lte: bounds.cutoffDate },
+            },
+            select: { staffId: true, workCredit: true },
+          })
+          .catch(() => [])
+      : Promise.resolve([]),
+    computeCommitmentStreaksByStaff(fastify, crmStaffIds),
+  ]);
 
   const doneMap = new Map(doneBoard.leaderboard.map((r) => [Number(r.bookerId), Number(r.doneCount || 0)]));
   const bookingMap = new Map(bookingBoard.leaderboard.map((r) => [Number(r.bookerId), r]));
@@ -362,6 +373,8 @@ export async function computeLiveReviewBundle(
     return {
       metrics,
       fallbackAnalysis: buildDeterministicStaffAnalysis(metrics),
+      commitmentStreak: streaksByStaff.get(staff.crmStaffId) || 0,
+      rankBadge: computeStaffRankBadge(metrics),
     };
   });
 
@@ -423,6 +436,8 @@ export function buildLiveResponseForViewer(
       strengths: s.fallbackAnalysis.strengths,
       improvements: s.fallbackAnalysis.improvements,
       fallbackSolutions: viewer.isAdmin ? s.fallbackAnalysis.solutions : ([] as BkReviewAiSolutionItem[]),
+      commitmentStreak: s.commitmentStreak,
+      rankBadge: s.rankBadge,
     })),
     viewerIsAdmin: viewer.isAdmin,
   };

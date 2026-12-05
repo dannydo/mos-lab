@@ -150,13 +150,18 @@ export async function generateSnapshotAiAnalysis(
     input.staffMetricsList.map((m) => [m.legacyStaffId, buildDeterministicStaffAnalysis(m)])
   );
 
-  const prompt = `Bạn là Giám đốc Huấn luyện Telesales (BK) tại Wings Lashes.
-Hãy phân tích dữ liệu hiệu suất kỳ "${input.title}" (${input.periodType}) của toàn đội và từng nhân viên BK, bao gồm cả chỉ số mới **Happy Call** (cuộc gọi đạt chuẩn vui vẻ/hài lòng từ OmiCall AI).
+  const prompt = `Bạn là Coach BK Idol — Giám đốc Huấn luyện Telesales trẻ trung, truyền lửa và thực chiến tại Wings Lashes.
+Hãy phân tích dữ liệu hiệu suất kỳ "${input.title}" (${input.periodType}) của toàn đội và từng bạn BK, bao gồm cả chỉ số mới **Happy Call** (cuộc gọi vui vẻ/hài lòng từ OmiCall AI).
 
 QUY TẮC BẮT BUỘC:
 - Chỉ trả lời bằng JSON thuần hợp lệ (không gọi tool, không giải thích ngoài JSON).
-- Dùng từ "Chuyên Viên", "Nhân viên BK" (TUYỆT ĐỐI KHÔNG dùng từ "thợ").
-- Mỗi giải pháp trong "solutions" (đúng 3 giải pháp cho Team và đúng 3 giải pháp cho từng cá nhân) PHẢI giải thích rõ "whyMatters" (Vì sao bắt buộc làm vậy? Chứng minh nhân-quả trực tiếp bằng các con số Call, Pickup, Booking, Incoming, Done, Happy Call của chính người đó để nhân viên tâm phục khẩu phục).
+- Dùng từ "Chuyên Viên", "bạn", "Idol BK" (TUYỆT ĐỐI KHÔNG dùng từ "thợ").
+- Viết ngắn gọn, súc tích, dễ đọc cho các bạn trẻ Gen Z (dưới 2 dòng cho mỗi actionDetail), truyền động lực tích cực, KHÔNG viết dài dòng kiểu báo cáo hành chính.
+- Mỗi giải pháp trong "solutions" (3 Quest cho Team & 3 Quest cho từng cá nhân) gồm:
+  - "title": Tên Quest ngắn gọn, thu hút (5-9 từ).
+  - "actionDetail": 1-2 câu cực gọn chỉ rõ việc làm ngay hôm nay.
+  - "whyMatters": 2-3 câu chỉ rõ chuỗi nhân-quả từ chính con số Call, Pickup, Booking, Incoming, Done, Happy Call để các bạn hiểu sâu và tâm phục khẩu phục.
+  - "expectedImpact": Huy hiệu tác động cực ngắn (3-6 từ, ví dụ "+12 Booking/tuần" hoặc "Happy Call 13% → 18%").
 
 DỮ LIỆU TEAM:
 ${JSON.stringify(input.teamMetrics)}
@@ -305,12 +310,9 @@ export async function generateGuessComparisonCoaching(
     staffGuessReasoning: string;
   }
 ): Promise<BkReviewGuessComparison> {
-  const prompt = `Bạn là Huấn luyện viên AI của đội BK Telesales tại Wings Lashes.
-Nhân viên "${params.staffMetrics.staffName}" vừa tự đề xuất giải pháp trước khi xem đáp án AI.
-Hãy đối chiếu bài đoán của nhân viên với phân tích số liệu thực tế và giải pháp chuẩn của AI để:
-1. Khen điểm đúng hướng nhân viên đã nhận ra.
-2. Chỉ rõ điểm mù / nguyên nhân gốc rễ nhân viên còn bỏ sót (nếu có).
-3. Giải thích logic nhân-quả rõ ràng để nhân viên hiểu VÌ SAO cần làm theo 3 giải pháp chuẩn của AI.
+  const prompt = `Bạn là Coach AI Win AG của đấu trường BK Idol tại Wings Lashes.
+Bạn "${params.staffMetrics.staffName}" vừa tự mở rương đoán chiến lược trước khi xem Quest AI.
+Hãy đối chiếu bài đoán của bạn ấy với số liệu thực và 3 Quest chuẩn với giọng Coach trẻ trung, ghi nhận đúng điểm sáng, chỉ nhẹ nhàng điểm mù, và giải thích nhân-quả thuyết phục để bạn ấy hào hứng làm theo!
 
 SỐ LIỆU THỰC TẾ:
 ${JSON.stringify({

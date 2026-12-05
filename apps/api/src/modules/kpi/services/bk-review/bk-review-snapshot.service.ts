@@ -22,6 +22,7 @@ import {
 } from './bk-review-ai.service.js';
 import { formatIctYmd } from './bk-review-formulas.js';
 import { computeLiveReviewBundle } from './bk-review-metrics.service.js';
+import { computeCommitmentStreaksByStaff, computeStaffRankBadge } from './bk-review-gamification.js';
 import { sendBkReviewChatDm } from './bk-review-notify.service.js';
 import {
   redactStaffEntryForViewer,
@@ -95,7 +96,8 @@ function serializeSnapshot(
     createdAt: Date;
     entries: RawStaffEntryRecord[];
   },
-  viewer: ViewerRedactionContext
+  viewer: ViewerRedactionContext,
+  streaksByStaff?: Map<number, number>
 ): BkReviewSnapshotDto {
   const oversightSummary = computeOversightSummary(snap.entries);
   const visibleEntries = viewer.isAdmin
@@ -123,8 +125,29 @@ function serializeSnapshot(
     createdByStaffId: snap.createdByStaffId,
     createdByName: snap.createdByName,
     createdAt: snap.createdAt.toISOString(),
-    staffEntries: visibleEntries.map((e) => redactStaffEntryForViewer(e, viewer)),
+    staffEntries: visibleEntries.map((e) => {
+      const dto = redactStaffEntryForViewer(e, viewer);
+      return {
+        ...dto,
+        commitmentStreak: streaksByStaff?.get(e.crmStaffId) ?? 0,
+        rankBadge: computeStaffRankBadge(dto.metrics, dto.aiGuessComparison?.alignmentScore ?? null),
+      };
+    }),
     oversightSummary,
+  };
+}
+
+async function enrichEntryGamification(
+  fastify: FastifyInstance,
+  entry: RawStaffEntryRecord,
+  viewer: ViewerRedactionContext
+) {
+  const dto = redactStaffEntryForViewer(entry, viewer);
+  const streaks = await computeCommitmentStreaksByStaff(fastify, [entry.crmStaffId]);
+  return {
+    ...dto,
+    commitmentStreak: streaks.get(entry.crmStaffId) || 0,
+    rankBadge: computeStaffRankBadge(dto.metrics, dto.aiGuessComparison?.alignmentScore ?? null),
   };
 }
 
@@ -288,7 +311,11 @@ export async function createBkReviewSnapshot(
   // Kick off Win AG AI analysis asynchronously so the HTTP response returns immediately
   void runSnapshotAiBackground(fastify, created.id);
 
-  return serializeSnapshot(created, { isAdmin: true, crmStaffId: actor.crmStaffId });
+  const streaks = await computeCommitmentStreaksByStaff(
+    fastify,
+    created.entries.map((e) => e.crmStaffId)
+  );
+  return serializeSnapshot(created, { isAdmin: true, crmStaffId: actor.crmStaffId }, streaks);
 }
 
 export async function listBkReviewSnapshots(
@@ -341,7 +368,11 @@ export async function getBkReviewSnapshotById(
     include: { entries: { orderBy: { id: 'asc' } } },
   });
   if (!snap) return null;
-  return serializeSnapshot(snap, viewer);
+  const streaks = await computeCommitmentStreaksByStaff(
+    fastify,
+    snap.entries.map((e) => e.crmStaffId)
+  );
+  return serializeSnapshot(snap, viewer, streaks);
 }
 
 async function assertEntryAccess(
@@ -366,7 +397,7 @@ async function assertEntryAccess(
 export async function markEntryOpened(fastify: FastifyInstance, entryId: number, viewer: ViewerRedactionContext) {
   const entry = await assertEntryAccess(fastify, entryId, viewer);
   if (entry.openedAt) {
-    return redactStaffEntryForViewer(entry, viewer);
+    return enrichEntryGamification(fastify, entry, viewer);
   }
   const updated = await fastify.prisma.crm.crmBkReviewStaffEntry.update({
     where: { id: entryId },
@@ -375,7 +406,7 @@ export async function markEntryOpened(fastify: FastifyInstance, entryId: number,
       coachingStatus: entry.coachingStatus === 'NOT_OPENED' ? 'PENDING_GUESS' : entry.coachingStatus,
     },
   });
-  return redactStaffEntryForViewer(updated, viewer);
+  return enrichEntryGamification(fastify, updated, viewer);
 }
 
 export async function submitStaffGuess(
@@ -429,7 +460,7 @@ export async function submitStaffGuess(
     }
   })();
 
-  return redactStaffEntryForViewer(updated, viewer);
+  return enrichEntryGamification(fastify, updated, viewer);
 }
 
 export async function askEntryAiFollowUp(
@@ -468,7 +499,7 @@ export async function askEntryAiFollowUp(
     data: { qaHistoryJson: JSON.parse(JSON.stringify(nextHistory)) },
   });
 
-  return redactStaffEntryForViewer(updated, viewer);
+  return enrichEntryGamification(fastify, updated, viewer);
 }
 
 export async function commitStaffEntryPlan(
@@ -499,7 +530,7 @@ export async function commitStaffEntryPlan(
     },
   });
 
-  return redactStaffEntryForViewer(updated, viewer);
+  return enrichEntryGamification(fastify, updated, viewer);
 }
 
 export async function remindPendingStaffEntries(

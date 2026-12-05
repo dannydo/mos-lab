@@ -11860,7 +11860,7 @@
         "path": "/api/kpi/bk-review/live",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 94
+        "line": 96
       }
     },
     {
@@ -11874,7 +11874,7 @@
         "path": "/api/kpi/bk-review/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 124
+        "line": 126
       }
     },
     {
@@ -11888,7 +11888,7 @@
         "path": "/api/kpi/bk-review/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 141
+        "line": 143
       }
     },
     {
@@ -11902,7 +11902,7 @@
         "path": "/api/kpi/bk-review/schedule",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 158
+        "line": 160
       }
     },
     {
@@ -11916,7 +11916,7 @@
         "path": "/api/kpi/bk-review/snapshots",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 171
+        "line": 173
       }
     },
     {
@@ -11930,7 +11930,7 @@
         "path": "/api/kpi/bk-review/snapshots",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 192
+        "line": 194
       }
     },
     {
@@ -11944,7 +11944,7 @@
         "path": "/api/kpi/bk-review/snapshots/:id",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 213
+        "line": 215
       }
     },
     {
@@ -11958,7 +11958,7 @@
         "path": "/api/kpi/bk-review/snapshots/:id/reanalyze",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 232
+        "line": 234
       }
     },
     {
@@ -11972,7 +11972,7 @@
         "path": "/api/kpi/bk-review/snapshots/:id/remind",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 248
+        "line": 250
       }
     },
     {
@@ -11986,7 +11986,7 @@
         "path": "/api/kpi/bk-review/entries/:entryId/open",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 262
+        "line": 264
       }
     },
     {
@@ -12000,7 +12000,7 @@
         "path": "/api/kpi/bk-review/entries/:entryId/guess",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 275
+        "line": 277
       }
     },
     {
@@ -12014,7 +12014,7 @@
         "path": "/api/kpi/bk-review/entries/:entryId/ask-ai",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 294
+        "line": 296
       }
     },
     {
@@ -12028,7 +12028,7 @@
         "path": "/api/kpi/bk-review/entries/:entryId/commit",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 308
+        "line": 310
       }
     },
     {
@@ -20947,6 +20947,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BkReviewMetricHealth",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:BkReviewRankBadge",
+      "type": "SharedType",
+      "label": "BkReviewRankBadge",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk-review.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BkReviewRankBadge",
         "package": "@mos-lab/shared"
       }
     },
@@ -56883,8 +56895,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13391,
-        "lineCount": 321,
+        "sizeBytes": 13389,
+        "lineCount": 323,
         "ext": ".ts"
       }
     },
@@ -57962,8 +57974,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17900,
-        "lineCount": 421,
+        "sizeBytes": 18110,
+        "lineCount": 420,
         "ext": ".ts"
       }
     },
@@ -57975,8 +57987,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3855,
-        "lineCount": 108,
+        "sizeBytes": 5405,
+        "lineCount": 156,
         "ext": ".ts"
       }
     },
@@ -57988,8 +58000,21 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-formulas.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21021,
-        "lineCount": 457,
+        "sizeBytes": 21102,
+        "lineCount": 467,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts",
+      "type": "File",
+      "label": "bk-review-gamification.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2371,
+        "lineCount": 74,
         "ext": ".ts"
       }
     },
@@ -58001,7 +58026,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15118,
+        "sizeBytes": 15533,
         "lineCount": 438,
         "ext": ".ts"
       }
@@ -58053,8 +58078,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20598,
-        "lineCount": 596,
+        "sizeBytes": 21645,
+        "lineCount": 614,
         "ext": ".ts"
       }
     },
@@ -58664,8 +58689,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target-config.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14594,
-        "lineCount": 377,
+        "sizeBytes": 14564,
+        "lineCount": 372,
         "ext": ".ts"
       }
     },
@@ -77085,8 +77110,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/AdminOversightTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5932,
-        "lineCount": 178,
+        "sizeBytes": 5901,
+        "lineCount": 172,
         "ext": ".tsx"
       }
     },
@@ -77098,8 +77123,60 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/BkKpiConfigModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13462,
-        "lineCount": 372,
+        "sizeBytes": 13391,
+        "lineCount": 365,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BkReviewCelebrationOverlay.tsx",
+      "type": "File",
+      "label": "BkReviewCelebrationOverlay.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BkReviewCelebrationOverlay.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2560,
+        "lineCount": 76,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BkReviewPortraitChip.tsx",
+      "type": "File",
+      "label": "BkReviewPortraitChip.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BkReviewPortraitChip.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2136,
+        "lineCount": 69,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BkReviewQuestCard.tsx",
+      "type": "File",
+      "label": "BkReviewQuestCard.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BkReviewQuestCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2187,
+        "lineCount": 60,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-review/components/BkReviewSceneryBar.tsx",
+      "type": "File",
+      "label": "BkReviewSceneryBar.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-review/components/BkReviewSceneryBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2974,
+        "lineCount": 80,
         "ext": ".tsx"
       }
     },
@@ -77111,8 +77188,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17785,
-        "lineCount": 443,
+        "sizeBytes": 17850,
+        "lineCount": 453,
         "ext": ".tsx"
       }
     },
@@ -77124,8 +77201,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3871,
-        "lineCount": 113,
+        "sizeBytes": 3848,
+        "lineCount": 111,
         "ext": ".tsx"
       }
     },
@@ -77137,8 +77214,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/ReviewPresentationModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4806,
-        "lineCount": 152,
+        "sizeBytes": 5066,
+        "lineCount": 162,
         "ext": ".tsx"
       }
     },
@@ -77150,8 +77227,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11183,
-        "lineCount": 267,
+        "sizeBytes": 12633,
+        "lineCount": 300,
         "ext": ".tsx"
       }
     },
@@ -77163,8 +77240,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18214,
-        "lineCount": 380,
+        "sizeBytes": 18612,
+        "lineCount": 387,
         "ext": ".tsx"
       }
     },
@@ -77176,8 +77253,8 @@
       "filePath": "apps/web/app/dashboard/telesale-review/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20958,
-        "lineCount": 550,
+        "sizeBytes": 21980,
+        "lineCount": 554,
         "ext": ".tsx"
       }
     },
@@ -79308,8 +79385,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen06CvDashboardReceive.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28599,
-        "lineCount": 613,
+        "sizeBytes": 28823,
+        "lineCount": 618,
         "ext": ".tsx"
       }
     },
@@ -79425,8 +79502,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24791,
-        "lineCount": 569,
+        "sizeBytes": 24848,
+        "lineCount": 570,
         "ext": ".tsx"
       }
     },
@@ -80621,8 +80698,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/__tests__/DoneCardBillingSync.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6795,
-        "lineCount": 203,
+        "sizeBytes": 10102,
+        "lineCount": 303,
         "ext": ".tsx"
       }
     },
@@ -80686,7 +80763,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/card/IncomingCardRightColumn.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10354,
+        "sizeBytes": 10400,
         "lineCount": 229,
         "ext": ".tsx"
       }
@@ -80699,8 +80776,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/incoming/incomingBookingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20112,
-        "lineCount": 560,
+        "sizeBytes": 20666,
+        "lineCount": 577,
         "ext": ".ts"
       }
     },
@@ -81947,8 +82024,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBookingMerge.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17664,
-        "lineCount": 408,
+        "sizeBytes": 19351,
+        "lineCount": 448,
         "ext": ".ts"
       }
     },
@@ -82142,8 +82219,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosBookingsSync.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23896,
-        "lineCount": 635,
+        "sizeBytes": 24272,
+        "lineCount": 640,
         "ext": ".ts"
       }
     },
@@ -82935,8 +83012,8 @@
       "filePath": "apps/web/lib/api/bk-review.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3751,
-        "lineCount": 98,
+        "sizeBytes": 3715,
+        "lineCount": 92,
         "ext": ".ts"
       }
     },
@@ -84651,8 +84728,8 @@
       "filePath": "packages/shared/src/types/bk-review.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6492,
-        "lineCount": 257,
+        "sizeBytes": 6665,
+        "lineCount": 258,
         "ext": ".ts"
       }
     },
@@ -85483,8 +85560,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16628,
-        "lineCount": 465,
+        "sizeBytes": 16616,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -96699,6 +96776,13 @@
     {
       "id": "edge:type:@mos-lab/shared:BkReviewMetricHealth:ws:packages/shared",
       "source": "type:@mos-lab/shared:BkReviewMetricHealth",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:BkReviewRankBadge:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BkReviewRankBadge",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -122800,6 +122884,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-metrics.service.ts",
       "target": "ws:packages/shared",
@@ -129576,6 +129667,34 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BkReviewCelebrationOverlay.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BkReviewCelebrationOverlay.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BkReviewPortraitChip.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BkReviewPortraitChip.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BkReviewQuestCard.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BkReviewQuestCard.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BkReviewSceneryBar.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-review/components/BkReviewSceneryBar.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
       "target": "ws:packages/shared",
@@ -134955,6 +135074,13 @@
       "id": "edge:file:apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts:prisma:crm:CrmBkGame",
       "source": "file:apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts",
       "target": "prisma:crm:CrmBkGame",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts:prisma:crm:CrmBkReviewStaffEntry",
+      "source": "file:apps/api/src/modules/kpi/services/bk-review/bk-review-gamification.ts",
+      "target": "prisma:crm:CrmBkReviewStaffEntry",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -147434,31 +147560,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6700,
-    "totalEdges": 8743,
+    "totalNodes": 6706,
+    "totalEdges": 8750,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 196,
       "FastifyRoute": 861,
       "Component": 89,
-      "SharedType": 1804,
+      "SharedType": 1805,
       "DesignToken": 12,
       "UIComponent": 856,
-      "File": 2879
+      "File": 2884
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2012,
+      "EXPORTS": 2013,
       "HANDLES_ROUTE": 861,
       "RENDERS": 945,
       "USES_TOKEN": 858,
-      "IMPORTS": 1794,
-      "QUERIES_MODEL": 679,
+      "IMPORTS": 1799,
+      "QUERIES_MODEL": 680,
       "API_CALL": 1594
     },
     "fastifyRouteCount": 861,
     "prismaModelCount": 196,
     "nextPageCount": 89,
-    "sharedTypeCount": 1804
+    "sharedTypeCount": 1805
   },
   "routes": [
     {

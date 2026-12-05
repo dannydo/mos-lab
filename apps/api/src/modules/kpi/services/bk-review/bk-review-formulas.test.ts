@@ -7,6 +7,7 @@ import {
   computeTeamMetrics,
   resolvePeriodBounds,
 } from './bk-review-formulas.js';
+import { computeCommitmentStreaksByStaff, computeStaffRankBadge } from './bk-review-gamification.js';
 
 test('BK Review formulas match all 5 Wings reference slides exactly', () => {
   // Slide 01 & 02: Team (KPI 540, Done 46, Incoming 226, Missed 20%, 26 calendar days remaining)
@@ -104,4 +105,51 @@ test('resolvePeriodBounds handles DAILY, WEEKLY, and MONTHLY in ICT cleanly', ()
   const monthly = resolvePeriodBounds('MONTHLY', '2026-12-05', '2026-12');
   assert.equal(monthly.periodStart, '2026-12-01');
   assert.equal(monthly.monthEnd, '2026-12-31');
+});
+
+test('computeStaffRankBadge and computeCommitmentStreaksByStaff calculate Idol rank and streaks accurately', async () => {
+  const highPerformer = computeStaffMetrics({
+    crmStaffId: 10,
+    legacyStaffId: 50670,
+    staffName: 'Bích Phượng',
+    staffTag: 'ACTIVE',
+    kpiDoneTarget: 150,
+    doneActual: 21,
+    incomingCount: 68,
+    missedRatePct: 20,
+    plannedWorkDays: 27,
+    workDaysElapsed: 4,
+    workDaysRemaining: 23,
+    dailyCallTarget: 90,
+    actualCalls: 427,
+    actualPickups: 140,
+    actualBookings: 33,
+    dailyHappyCallTarget: 10,
+    actualHappyCalls: 45,
+    targetPickupRatePct: 30,
+    targetBookingPer100Pickup: 15,
+    targetHappyCallRatePct: 25,
+    periodElapsedDays: 4,
+  });
+
+  assert.equal(computeStaffRankBadge(highPerformer, 90), 'S+');
+
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmBkReviewStaffEntry: {
+          findMany: async () => [
+            { crmStaffId: 10, coachingStatus: 'COMMITTED', id: 5 },
+            { crmStaffId: 10, coachingStatus: 'COMMITTED', id: 4 },
+            { crmStaffId: 10, coachingStatus: 'UNLOCKED', id: 3 },
+            { crmStaffId: 11, coachingStatus: 'PENDING_GUESS', id: 2 },
+          ],
+        },
+      },
+    },
+  } as unknown as Parameters<typeof computeCommitmentStreaksByStaff>[0];
+
+  const streaks = await computeCommitmentStreaksByStaff(mockFastify, [10, 11]);
+  assert.equal(streaks.get(10), 2);
+  assert.equal(streaks.get(11), 0);
 });

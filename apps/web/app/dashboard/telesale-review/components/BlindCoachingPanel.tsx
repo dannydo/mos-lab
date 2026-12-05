@@ -2,21 +2,24 @@
 
 import { useState } from 'react';
 import { Button, Checkbox, Input, message } from 'antd';
-import type { BkReviewAiSolutionItem, BkReviewStaffEntryDto } from '@mos-lab/shared';
+import type { BkReviewStaffEntryDto } from '@mos-lab/shared';
 import {
   Bot,
   CheckCircle2,
   Eye,
   EyeOff,
-  Lightbulb,
+  Gift,
   Lock,
   MessageSquarePlus,
   Send,
   ShieldCheck,
   Sparkles,
+  Unlock,
 } from 'lucide-react';
 import { apiClient } from '../../../../lib/api-client';
 import { StatusTag } from '../../../../components/ui';
+import { BkReviewCelebrationOverlay, RankBadgePill, StreakPill, useAnimatedCount } from './BkReviewCelebrationOverlay';
+import { BkReviewQuestCard } from './BkReviewQuestCard';
 
 interface BlindCoachingPanelProps {
   entry: BkReviewStaffEntryDto;
@@ -32,6 +35,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
   const [submittingGuess, setSubmittingGuess] = useState(false);
 
   const [adminPreviewUnlocked, setAdminPreviewUnlocked] = useState(false);
+  const [showConfetti, setShowConfetti] = useState(false);
 
   const [question, setQuestion] = useState('');
   const [askingAi, setAskingAi] = useState(false);
@@ -47,6 +51,12 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
   const hasStaffGuessed = Boolean(entry.staffGuessSubmittedAt);
 
   const combinedLen = `${sol1.trim()} ${sol2.trim()} ${sol3.trim()} ${reasoning.trim()}`.trim().length;
+  const animatedAlignmentScore = useAnimatedCount(entry.aiGuessComparison?.alignmentScore ?? 0, 800);
+
+  const triggerConfetti = () => {
+    setShowConfetti(true);
+    setTimeout(() => setShowConfetti(false), 2100);
+  };
 
   const handleSubmitGuess = async () => {
     const guessList = [sol1, sol2, sol3].map((s) => s.trim()).filter(Boolean);
@@ -68,7 +78,8 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
       if (res.entry.aiSolutions?.length) {
         setSelectedCommitments(res.entry.aiSolutions.map((s) => s.title));
       }
-      message.success('Đã mở khóa phân tích & giải pháp từ AI Win AG!');
+      triggerConfetti();
+      message.success('🎉 Mở Rương Bí Kíp thành công! Cùng xem kèo với AI Win AG nhé!');
     } catch (err: unknown) {
       const errMsg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
@@ -112,7 +123,8 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
     try {
       const res = await apiClient.bkReview.commitPlan(entry.id, list);
       onEntryUpdated(res.entry);
-      message.success('Đã xác nhận hiểu rõ & cam kết thực hiện!');
+      triggerConfetti();
+      message.success('🔥 Đã đóng dấu Cam Kết & cộng Chuỗi Streak!');
     } catch (err: unknown) {
       const errMsg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error || 'Không thể lưu cam kết';
@@ -122,107 +134,79 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
     }
   };
 
-  const renderSolutionsList = (items: BkReviewAiSolutionItem[]) => (
-    <div className="space-y-3">
-      {items.map((item) => (
-        <div key={item.rank} className="wings-card p-4 space-y-2">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="text-sm font-extrabold wings-num-ink">
-              {item.rank}. {item.title}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <StatusTag status="warning" label={item.metricLink} />
-              <StatusTag status="success" label={item.expectedImpact} />
-            </div>
-          </div>
-          <p className="text-xs sm:text-sm text-slate-700 dark:text-slate-200 m-0 leading-relaxed">
-            {item.actionDetail}
-          </p>
-          <div className="wings-why-box p-3 space-y-1">
-            <div className="flex items-center gap-1.5 text-xs font-extrabold wings-num-gold uppercase">
-              <Lightbulb className="w-3.5 h-3.5" />
-              Vì sao bắt buộc phải làm theo giải pháp này?
-            </div>
-            <p className="text-xs text-slate-700 dark:text-slate-200 m-0 leading-relaxed">{item.whyMatters}</p>
-          </div>
-        </div>
-      ))}
-    </div>
-  );
-
-  // 1. BLIND LOCKED STATE (for non-admin before guessing)
+  // 1. TREASURE CHEST BLIND LOCKED STATE
   if (isLocked) {
     return (
       <div className="wings-blind-lock-card p-5 space-y-4">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
-            <Lock className="w-5 h-5 text-amber-500" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-3">
+            <div className="bk-chest-float">
+              <Gift className="w-6 h-6" />
+            </div>
             <div>
-              <div className="text-sm font-extrabold wings-num-ink">
-                GIẢI PHÁP CẢI THIỆN CỦA AI WIN AG ĐANG ĐƯỢC KHÓA
-              </div>
+              <div className="text-sm sm:text-base font-black wings-num-ink">🎁 RƯƠNG BÍ KÍP AI WIN AG ĐANG KHÓA</div>
               <div className="text-xs text-slate-600 dark:text-slate-300">
-                Hãy tự phân tích số liệu của bạn ở trên và đề xuất 1–3 giải pháp + lý do vì sao trước khi mở khóa đáp án
-                AI.
+                Thử thách Idol: Tự đề xuất 1–3 nước đi chiến lược dựa trên số liệu của bạn để mở rương &amp; so kèo tư
+                duy cùng AI Win AG!
               </div>
             </div>
           </div>
-          <StatusTag status="warning" label="CHỜ BẠN TỰ ĐOÁN" />
+          <StatusTag status="warning" label="CHỜ MỞ RƯƠNG" />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
           <div>
-            <label className="block text-xs font-bold mb-1">Giải pháp ưu tiên #1 *</label>
+            <label className="block text-xs font-bold mb-1">🎯 Nước đi ưu tiên #1 *</label>
             <Input.TextArea
               rows={2}
               value={sol1}
               onChange={(e) => setSol1(e.target.value)}
-              placeholder="Ví dụ: Rà soát và gọi xác nhận toàn bộ Incoming đến hạn..."
+              placeholder="Ví dụ: Gọi chốt xác nhận toàn bộ Incoming đến hạn trước 11h..."
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">Giải pháp #2 (tùy chọn)</label>
+            <label className="block text-xs font-bold mb-1">⚡ Nước đi #2 (tùy chọn)</label>
             <Input.TextArea
               rows={2}
               value={sol2}
               onChange={(e) => setSol2(e.target.value)}
-              placeholder="Ví dụ: Nghe lại các cuộc Pickup chưa đặt lịch..."
+              placeholder="Ví dụ: Nghe lại 5 cuộc Pickup chưa book lịch..."
             />
           </div>
           <div>
-            <label className="block text-xs font-bold mb-1">Giải pháp #3 (tùy chọn)</label>
+            <label className="block text-xs font-bold mb-1">💖 Nước đi #3 (tùy chọn)</label>
             <Input.TextArea
               rows={2}
               value={sol3}
               onChange={(e) => setSol3(e.target.value)}
-              placeholder="Ví dụ: Nâng Happy Call bằng câu mở đầu hỏi thăm..."
+              placeholder="Ví dụ: Giữ năng lượng vui vẻ để kéo Happy Call..."
             />
           </div>
         </div>
 
         <div>
           <label className="block text-xs font-bold mb-1">
-            Vì sao bạn chọn những giải pháp này? (Gắn với con số thực tế của bạn) *
+            💡 Vì sao bạn chọn chiến lược này? (Gắn với con số thực tế của bạn) *
           </label>
           <Input.TextArea
             rows={2}
             value={reasoning}
             onChange={(e) => setReasoning(e.target.value)}
-            placeholder="Ví dụ: Hiện tỷ lệ Booking/100 Pickup của em đang thấp, còn Incoming nhiều nên cần giữ chắc khách đến..."
+            placeholder="Ví dụ: Hiện tỷ lệ Booking/100 Pickup đang thấp hơn chuẩn, còn Incoming cao nên cần bảo vệ..."
           />
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <span className="text-xs text-slate-500 dark:text-slate-400 tabular-nums">
+          <span className="text-xs font-semibold text-slate-600 dark:text-slate-300 tabular-nums">
             Độ dài hiện tại: {combinedLen}/30 ký tự tối thiểu
           </span>
           <Button
             type="primary"
-            icon={<Sparkles className="w-4 h-4" />}
+            icon={<Unlock className="w-4 h-4" />}
             loading={submittingGuess}
             onClick={handleSubmitGuess}
           >
-            Nộp giải pháp &amp; Mở khóa phân tích AI
+            Mở Rương Bí Kíp &amp; So Kèo AI
           </Button>
         </div>
       </div>
@@ -232,12 +216,12 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
   // 2. ADMIN VIEWING STAFF WHO HAS NOT GUESSED YET
   if (isAdmin && !hasStaffGuessed) {
     return (
-      <div className="wings-card p-4 space-y-3">
+      <div className="bk-glam-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2 text-xs font-semibold text-amber-700 dark:text-amber-300">
+          <div className="flex items-center gap-2 text-xs font-bold text-pink-700 dark:text-pink-300">
             <Lock className="w-4 h-4" />
             <span>
-              Nhân viên chưa nộp bài đoán giải pháp (đang bị khóa ở màn hình nhân viên để rèn tư duy tự giải quyết).
+              Rương Bí Kíp đang khóa ở màn hình của {entry.staffName} để bạn ấy tự đoán chiến lược trước khi mở Quest.
             </span>
           </div>
           <Button
@@ -245,15 +229,21 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
             icon={adminPreviewUnlocked ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
             onClick={() => setAdminPreviewUnlocked((prev) => !prev)}
           >
-            {adminPreviewUnlocked ? 'Ẩn xem trước AI' : 'Xem trước giải pháp AI (Admin)'}
+            {adminPreviewUnlocked ? 'Ẩn Quest AI' : 'Xem trước Quest AI (Admin)'}
           </Button>
         </div>
-        {adminPreviewUnlocked && renderSolutionsList(solutions)}
+        {adminPreviewUnlocked && (
+          <div className="space-y-3">
+            {solutions.map((item) => (
+              <BkReviewQuestCard key={item.rank} item={item} />
+            ))}
+          </div>
+        )}
       </div>
     );
   }
 
-  // 3. UNLOCKED / COACHING STATE
+  // 3. UNLOCKED / GAMIFIED COACHING STATE
   const sourceLabel =
     entry.aiGuessComparison?.aiSource === 'WIN_AG' || entry.aiSource === 'WIN_AG'
       ? 'AI Win AG'
@@ -263,30 +253,32 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
 
   return (
     <div className="space-y-4">
-      {/* Staff Guess vs AI Coaching Comparison */}
-      <div className="wings-card p-4 space-y-3">
+      <BkReviewCelebrationOverlay active={showConfetti} />
+
+      {/* Staff Guess vs AI Win AG Coach Scoreboard */}
+      <div className="bk-glam-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <Bot className="w-4 h-4 text-amber-500" />
-            <span className="text-sm font-extrabold wings-num-ink">
-              ĐỐI CHIẾU BÀI ĐOÁN CỦA BẠN &amp; COACHING TỪ {sourceLabel.toUpperCase()}
+            <Bot className="w-4 h-4 text-pink-500" />
+            <span className="text-sm font-black wings-num-ink">
+              🏆 BẢNG SO KÈO TƯ DUY CÙNG {sourceLabel.toUpperCase()}
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <StatusTag status="processing" label={sourceLabel} />
+            {entry.rankBadge && <RankBadgePill rank={entry.rankBadge} />}
             {entry.aiGuessComparison && (
-              <StatusTag
-                status={entry.aiGuessComparison.alignmentScore >= 75 ? 'success' : 'warning'}
-                label={`Độ khớp: ${entry.aiGuessComparison.alignmentScore}/100`}
-              />
+              <span className="bk-hero-badge px-3 py-1 rounded-full text-xs font-black tabular-nums">
+                ĐỘ KHỚP: {animatedAlignmentScore}/100
+              </span>
             )}
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
-          <div className="rounded-lg border border-slate-200 dark:border-slate-700 p-3 space-y-1.5">
-            <div className="wings-card-label">GIẢI PHÁP BẠN ĐÃ ĐỀ XUẤT</div>
-            <ul className="list-disc pl-4 m-0 space-y-1 text-xs text-slate-700 dark:text-slate-200">
+          <div className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-3.5 space-y-1.5">
+            <div className="wings-card-label">🎯 NƯỚC ĐI BẠN ĐÃ CHỌN</div>
+            <ul className="list-disc pl-4 m-0 space-y-1 text-xs sm:text-sm text-slate-700 dark:text-slate-200">
               {(entry.staffGuessSolutions || []).map((g, i) => (
                 <li key={i}>{g}</li>
               ))}
@@ -298,22 +290,23 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
             )}
           </div>
 
-          <div className="rounded-lg border border-amber-200 dark:border-amber-700/40 bg-amber-50/40 dark:bg-amber-950/20 p-3 space-y-1.5">
-            <div className="wings-card-label">NHẬN XÉT COACHING TỪ AI</div>
+          <div className="rounded-xl border border-amber-300/60 dark:border-amber-600/40 bg-amber-50/50 dark:bg-amber-950/25 p-3.5 space-y-1.5">
+            <div className="wings-card-label">✨ COACH AI WIN AG NHẬN XÉT</div>
             {entry.coachingStatus === 'COMPARING' && !entry.aiGuessComparison ? (
-              <div className="text-xs text-amber-600 dark:text-amber-300 animate-pulse">
-                AI Win AG đang đối chiếu bài đoán của bạn với số liệu thực tế...
+              <div className="text-xs font-bold text-pink-600 dark:text-pink-300 animate-pulse flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>AI Win AG đang chấm điểm &amp; đối chiếu nước đi của bạn...</span>
               </div>
             ) : entry.aiGuessComparison ? (
               <div className="space-y-1.5 text-xs">
-                <div className="font-bold wings-num-gold">{entry.aiGuessComparison.verdictLabel}</div>
+                <div className="font-black wings-num-gold text-sm">{entry.aiGuessComparison.verdictLabel}</div>
                 {entry.aiGuessComparison.matchedPoints.map((pt, idx) => (
-                  <div key={idx} className="wings-num-green">
+                  <div key={idx} className="wings-num-green font-semibold">
                     ✓ {pt}
                   </div>
                 ))}
                 {entry.aiGuessComparison.blindSpots.map((bs, idx) => (
-                  <div key={idx} className="wings-num-red">
+                  <div key={idx} className="wings-num-red font-semibold">
                     ! Điểm cần bổ sung: {bs}
                   </div>
                 ))}
@@ -322,27 +315,29 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
                 </p>
               </div>
             ) : (
-              <div className="text-xs text-slate-500">Đã mở khóa giải pháp chuẩn bên dưới.</div>
+              <div className="text-xs text-slate-500">Đã mở khóa bộ Quest chuẩn bên dưới.</div>
             )}
           </div>
         </div>
       </div>
 
-      {/* 3 AI Solutions + Why Matters */}
-      <div className="space-y-2">
-        <div className="text-xs font-extrabold uppercase tracking-wide wings-num-ink">
-          3 GIẢI PHÁP CẢI THIỆN CHUẨN &amp; LÝ GIẢI NHÂN-QUẢ TỪ SỐ LIỆU THỰC
+      {/* 3 Glossy Quest Cards */}
+      <div className="space-y-2.5">
+        <div className="text-xs font-black uppercase tracking-wide wings-num-ink">
+          🎁 3 QUEST HÀNH ĐỘNG &amp; LÝ GIẢI NHÂN-QUẢ TỪ SỐ LIỆU THỰC
         </div>
-        {renderSolutionsList(solutions)}
+        <div className="space-y-3">
+          {solutions.map((item) => (
+            <BkReviewQuestCard key={item.rank} item={item} />
+          ))}
+        </div>
       </div>
 
       {/* Interactive Q&A with Win AG AI */}
-      <div className="wings-card p-4 space-y-3">
-        <div className="flex items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase wings-num-ink">
-            <MessageSquarePlus className="w-4 h-4 text-amber-500" />
-            HỎI THÊM AI WIN AG NẾU BẠN CHƯA HIỂU RÕ ({entry.qaHistory.length}/5 lượt)
-          </div>
+      <div className="bk-glam-card p-4 space-y-3">
+        <div className="flex items-center gap-1.5 text-xs font-black uppercase wings-num-ink">
+          <MessageSquarePlus className="w-4 h-4 text-pink-500" />
+          <span>💬 HỎI THÊM COACH AI WIN AG ({entry.qaHistory.length}/5 lượt)</span>
         </div>
 
         {entry.qaHistory.length > 0 && (
@@ -350,11 +345,11 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
             {entry.qaHistory.map((turn) => (
               <div
                 key={turn.id}
-                className="rounded-lg border border-slate-200 dark:border-slate-700 p-2.5 space-y-1 text-xs"
+                className="rounded-xl border border-pink-200/70 dark:border-pink-800/40 p-2.5 space-y-1 text-xs"
               >
                 <div className="font-bold text-slate-800 dark:text-slate-100">Bạn hỏi: {turn.question}</div>
                 <div className="text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
-                  AI ({turn.aiSource === 'WIN_AG' ? 'Win AG' : turn.aiSource}): {turn.answer}
+                  Coach ({turn.aiSource === 'WIN_AG' ? 'Win AG' : turn.aiSource}): {turn.answer}
                 </div>
               </div>
             ))}
@@ -367,7 +362,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
               value={question}
               onChange={(e) => setQuestion(e.target.value)}
               onPressEnter={handleAskAi}
-              placeholder="Ví dụ: Tại sao em cần tăng Happy Call trước khi gọi thêm data mới?"
+              placeholder="Ví dụ: Tại sao em nên ưu tiên nâng Happy Call trước khi gọi thêm data mới?"
             />
             <Button type="default" icon={<Send className="w-3.5 h-3.5" />} loading={askingAi} onClick={handleAskAi}>
               Hỏi AI
@@ -376,25 +371,33 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
         )}
       </div>
 
-      {/* Commitment Confirmation */}
-      <div className="wings-card p-4 space-y-3">
+      {/* Commitment Seal & Streak */}
+      <div className="bk-glam-card p-4 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase wings-num-ink">
+          <div className="flex items-center gap-1.5 text-xs font-black uppercase wings-num-ink">
             <ShieldCheck className="w-4 h-4 text-emerald-500" />
-            XÁC NHẬN HIỂU RÕ &amp; CAM KẾT HÀNH ĐỘNG
+            <span>🔥 XÁC NHẬN HIỂU RÕ &amp; ĐÓNG DẤU CAM KẾT</span>
           </div>
-          {entry.coachingStatus === 'COMMITTED' && entry.committedAt && (
-            <StatusTag status="success" label={`ĐÃ CAM KẾT (${new Date(entry.committedAt).toLocaleString('vi-VN')})`} />
-          )}
+          <div className="flex flex-wrap items-center gap-2">
+            <StreakPill streak={entry.commitmentStreak} />
+            {entry.coachingStatus === 'COMMITTED' && entry.committedAt && (
+              <span className="bk-stamp-pop inline-flex">
+                <StatusTag
+                  status="success"
+                  label={`ĐÃ ĐÓNG DẤU CAM KẾT (${new Date(entry.committedAt).toLocaleString('vi-VN')})`}
+                />
+              </span>
+            )}
+          </div>
         </div>
 
         {entry.coachingStatus === 'COMMITTED' ? (
-          <div className="wings-notice-green p-3 text-xs space-y-1">
-            <div className="font-bold flex items-center gap-1.5">
+          <div className="wings-notice-green p-3.5 text-xs space-y-1 bk-stamp-pop">
+            <div className="font-black flex items-center gap-1.5">
               <CheckCircle2 className="w-4 h-4" />
-              Bạn đã xác nhận hiểu rõ và cam kết thực hiện:
+              Tuyệt vời! Bạn đã hiểu rõ &amp; cam kết hoàn thành các Quest sau:
             </div>
-            <ul className="list-disc pl-5 m-0 space-y-0.5">
+            <ul className="list-disc pl-5 m-0 space-y-0.5 font-medium">
               {(entry.committedActions || []).map((act, idx) => (
                 <li key={idx}>{act}</li>
               ))}
@@ -409,14 +412,14 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
             >
               {solutions.map((s) => (
                 <Checkbox key={s.rank} value={s.title}>
-                  <span className="text-xs font-medium">{s.title}</span>
+                  <span className="text-xs font-semibold">{s.title}</span>
                 </Checkbox>
               ))}
             </Checkbox.Group>
             <Input
               value={customCommitment}
               onChange={(e) => setCustomCommitment(e.target.value)}
-              placeholder="Thêm cam kết cụ thể khác (tùy chọn)..."
+              placeholder="Thêm cam kết cá nhân khác (tùy chọn)..."
             />
             <div className="flex justify-end">
               <Button
@@ -425,7 +428,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
                 loading={committing}
                 onClick={handleCommit}
               >
-                Tôi đã hiểu rõ &amp; Cam kết thực hiện
+                Tôi đã hiểu rõ &amp; Đóng dấu Cam Kết!
               </Button>
             </div>
           </div>
