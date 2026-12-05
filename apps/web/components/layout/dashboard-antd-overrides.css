@@ -298,22 +298,31 @@
   opacity: 1 !important;
 }
 
-/* Selected Date */
-.dark-theme .ant-picker-cell-selected .ant-picker-cell-inner,
-.dark .ant-picker-cell-selected .ant-picker-cell-inner {
-  background-color: #fa8c16 !important;
-  color: #ffffff !important;
-  font-weight: bold !important;
-  opacity: 1 !important;
-}
-
-/* Today Date Marker */
-.dark-theme .ant-picker-cell-today .ant-picker-cell-inner,
-.dark .ant-picker-cell-today .ant-picker-cell-inner {
+/* Today Date Marker (only when not selected so text stays visible) */
+.dark-theme .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner,
+.dark .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
   border: 1px solid #fa8c16 !important;
   color: #fa8c16 !important;
   font-weight: bold !important;
   opacity: 1 !important;
+}
+
+/* Selected Date (including when Today is selected or hovered) */
+.dark-theme .ant-picker-cell-selected .ant-picker-cell-inner,
+.dark .ant-picker-cell-selected .ant-picker-cell-inner,
+.dark-theme .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner,
+.dark .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner,
+.dark-theme .ant-picker-cell-selected:hover .ant-picker-cell-inner,
+.dark .ant-picker-cell-selected:hover .ant-picker-cell-inner {
+  background-color: #fa8c16 !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+
+.dark-theme .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner::before,
+.dark .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: #ffffff !important;
 }
 
 /* Disabled Dates (Slate-300, Contrast 10.2:1 - WCAG AAA Pass) */
@@ -424,22 +433,31 @@
   opacity: 1 !important;
 }
 
-/* Selected Date */
-.light-theme .ant-picker-cell-selected .ant-picker-cell-inner,
-.light .ant-picker-cell-selected .ant-picker-cell-inner {
-  background-color: #fa8c16 !important;
-  color: #ffffff !important;
-  font-weight: bold !important;
-  opacity: 1 !important;
-}
-
-/* Today Date Marker */
-.light-theme .ant-picker-cell-today .ant-picker-cell-inner,
-.light .ant-picker-cell-today .ant-picker-cell-inner {
+/* Today Date Marker (only when not selected so text stays visible) */
+.light-theme .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner,
+.light .ant-picker-cell-today:not(.ant-picker-cell-selected) .ant-picker-cell-inner {
   border: 1px solid #fa8c16 !important;
   color: #fa8c16 !important;
   font-weight: bold !important;
   opacity: 1 !important;
+}
+
+/* Selected Date (including when Today is selected or hovered) */
+.light-theme .ant-picker-cell-selected .ant-picker-cell-inner,
+.light .ant-picker-cell-selected .ant-picker-cell-inner,
+.light-theme .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner,
+.light .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner,
+.light-theme .ant-picker-cell-selected:hover .ant-picker-cell-inner,
+.light .ant-picker-cell-selected:hover .ant-picker-cell-inner {
+  background-color: #fa8c16 !important;
+  color: #0f172a !important;
+  font-weight: 800 !important;
+  opacity: 1 !important;
+}
+
+.light-theme .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner::before,
+.light .ant-picker-cell-selected.ant-picker-cell-today .ant-picker-cell-inner::before {
+  border-color: #0f172a !important;
 }
 
 /* Disabled Dates (Slate-700 on Slate-100, Contrast 6.2:1 - WCAG AA Pass) */
