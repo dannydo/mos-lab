@@ -8,6 +8,7 @@ import {
   isDoneBookingPendingPostCheckoutAdjustment,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
+  resolveBookingEffectiveUpgradePrice,
   sumFixedAmountPromotionFaceValues,
   summarizeIosPromotionVatImpact,
 } from '@mos-lab/shared';
@@ -107,7 +108,7 @@ export function Screen14ThermalReceiptDone({
   const hasUnderMinkCombo = !isLogSale && resolvedWallets.isRedeemingUnderToday;
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
     servicePrice,
-    upgradePrice: booking?.upgradePrice || 0,
+    upgradePrice: resolveBookingEffectiveUpgradePrice(booking),
     serviceName: booking?.serviceName,
     serviceType: booking?.serviceType,
     isPackageSaleOnly: isLogSale,

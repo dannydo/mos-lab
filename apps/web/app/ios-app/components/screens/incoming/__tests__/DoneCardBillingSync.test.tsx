@@ -4,6 +4,7 @@ import { render } from '@testing-library/react';
 import { IncomingBookingCard } from '../IncomingBookingCard';
 import { getDoneBookingSummary } from '../incomingBookingHelpers';
 import { buildChoosePaymentBookingUpdate, buildGoToBillingBookingUpdate } from '../../../../state/iosBillingCheckoutBuilders';
+import { buildBookingsResponseSignature, mergeServerBookingsWithLocalState } from '../../../../state/iosBookingMerge';
 import type { BookingItem } from '../../../../state/mockData';
 
 vi.mock('../../../../../../context/ThemeContext', () => ({
@@ -79,11 +80,11 @@ function makeHien340714Booking(overrides: Partial<BookingItem> = {}): BookingIte
 }
 
 describe('MOS-BUG-285: Done card amount matches Checkout/Receipt billing', () => {
-  it('shows +560K instead of stale consultation +910K when comboRedemption + billing are 560.000đ', () => {
+  it('shows +605K (604.800d incl. VAT + 50K tip = 654.800d Receipt total) instead of stale +910K or pre-VAT +560K', () => {
     const booking = makeHien340714Booking();
     const summary = getDoneBookingSummary(booking);
 
-    expect(summary.upgradeOrPaidAmount).toBe(560000);
+    expect(summary.upgradeOrPaidAmount).toBe(604800);
     expect(summary.tipAmount).toBe(50000);
     expect(summary.grandTotal).toBe(654800);
 
@@ -103,12 +104,13 @@ describe('MOS-BUG-285: Done card amount matches Checkout/Receipt billing', () =>
       />
     );
 
-    expect(container.textContent).toContain('+560K');
+    expect(container.textContent).toContain('+605K');
     expect(container.textContent).not.toContain('+910K');
+    expect(container.textContent).not.toContain('+560K');
     expect(container.textContent).toContain('50K');
   });
 
-  it('uses net after promotion discount for settled single-service orders and 0d for free combo + tip', () => {
+  it('uses net after promo/diamond discount + VAT for settled orders and 0d for free combo + tip', () => {
     const discounted = getDoneBookingSummary(
       makeHien340714Booking({
         id: 340700,
@@ -137,7 +139,7 @@ describe('MOS-BUG-285: Done card amount matches Checkout/Receipt billing', () =>
         },
       })
     );
-    expect(discounted.upgradeOrPaidAmount).toBe(385000);
+    expect(discounted.upgradeOrPaidAmount).toBe(415800);
 
     const freeComboWithTip = getDoneBookingSummary(
       makeHien340714Booking({
@@ -181,7 +183,60 @@ describe('MOS-BUG-285: Done card amount matches Checkout/Receipt billing', () =>
     expect(freeComboWithTip.tipAmount).toBe(50000);
   });
 
-  it('reconciles stale upgradePrice in buildGoToBillingBookingUpdate and buildChoosePaymentBookingUpdate', () => {
+  it('syncs sold-combo Done card display with VAT and diamond discount (grandTotal - tipAmount)', () => {
+    const comboWithDiamond = makeHien340714Booking({
+      id: 340821,
+      serviceName: 'Dặm Volume 2D 340K (80 fan)',
+      servicePrice: 340000,
+      upgradePrice: 0,
+      selectedCombo: {
+        id: 'Volume_2D:7_tặng_3:550',
+        name: 'Combo 7 tặng 3 · Volume 2D 550',
+        price: 3010000,
+        bonus: 150000,
+        sessions: 10,
+      },
+      billing: {
+        subtotal: 3010000,
+        vatRate: 0.08,
+        vatAmount: 240800,
+        serviceTotal: 0,
+        comboTotal: 3010000,
+        productTotal: 0,
+        diamondUsed: 540,
+        diamondDiscountAmount: 540000,
+        paymentMethod: 'VIETQR',
+        settlementStatus: 'SETTLED_COMPLETED',
+        tipAmount: 0,
+        tipCvShare: 0,
+        tipCcShare: 0,
+        grandTotal: 2710800,
+      },
+    });
+    const summary = getDoneBookingSummary(comboWithDiamond);
+    expect(summary.soldComboPrice).toBe(3010000);
+    expect(summary.soldComboPaidAmount).toBe(2710800);
+
+    const { container } = render(
+      <IncomingBookingCard
+        booking={comboWithDiamond}
+        idx={0}
+        bookingSegment="DONE"
+        dateOffset={0}
+        now={new Date('2026-12-05T18:00:00+07:00')}
+        isCvll={false}
+        isAdmin={false}
+        onSelectBooking={vi.fn()}
+        onOpenLockedModal={vi.fn()}
+        onOpenCustomerDetail={vi.fn()}
+        onOpenRevertModal={vi.fn()}
+      />
+    );
+    expect(container.textContent).toContain('2.711K');
+    expect(container.textContent).not.toContain('3.010K');
+  });
+
+  it('reconciles stale upgradePrice in buildGoToBillingBookingUpdate and buildChoosePaymentBookingUpdate and refreshes DONE polling merge', () => {
     const actor = { staffId: 47510, name: 'HânEmBé', tier: 'CVL' as const, badgeLabel: 'CVL' };
     const staleBooking = makeHien340714Booking({ status: 'SERVICING', billing: undefined });
 
@@ -197,6 +252,51 @@ describe('MOS-BUG-285: Done card amount matches Checkout/Receipt billing', () =>
     });
     expect(doneBooking.upgradePrice).toBe(560000);
     expect(doneBooking.billing?.grandTotal).toBe(654800);
-    expect(getDoneBookingSummary(doneBooking).upgradeOrPaidAmount).toBe(560000);
+    expect(getDoneBookingSummary(doneBooking).upgradeOrPaidAmount).toBe(604800);
+
+    // Server polling updates DONE billing & signature when backend values change
+    const staleDone = makeHien340714Booking({
+      billing: {
+        subtotal: 910000,
+        vatRate: 0.08,
+        vatAmount: 72800,
+        serviceTotal: 910000,
+        comboTotal: 0,
+        productTotal: 0,
+        paymentMethod: 'VIETQR',
+        settlementStatus: 'SETTLED_COMPLETED',
+        tipAmount: 50000,
+        tipCvShare: 45000,
+        tipCcShare: 0,
+        grandTotal: 1032800,
+        completedAt: '2026-12-04T07:13:31.032Z',
+      },
+    });
+    const freshServerDone = makeHien340714Booking({
+      upgradePrice: 560000,
+      billing: {
+        ...makeHien340714Booking().billing!,
+        completedAt: '2026-12-04T07:13:31.032Z',
+      },
+    });
+    expect(
+      buildBookingsResponseSignature({
+        success: true,
+        storeId: 16,
+        counts: { incoming: 0, servicing: 0, done: 1, cancel: 0 },
+        bookings: [staleDone as any],
+      })
+    ).not.toBe(
+      buildBookingsResponseSignature({
+        success: true,
+        storeId: 16,
+        counts: { incoming: 0, servicing: 0, done: 1, cancel: 0 },
+        bookings: [freshServerDone as any],
+      })
+    );
+    const merged = mergeServerBookingsWithLocalState([staleDone], [freshServerDone], 0, 16);
+    expect(merged[0].billing?.grandTotal).toBe(654800);
+    expect(merged[0].upgradePrice).toBe(560000);
+    expect(getDoneBookingSummary(merged[0]).upgradeOrPaidAmount).toBe(604800);
   });
 });

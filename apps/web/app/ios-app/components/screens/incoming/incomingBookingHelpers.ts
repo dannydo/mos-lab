@@ -470,6 +470,11 @@ export function getDoneBookingSummary(b: BookingItem) {
   const productTotal = Number(b.billing?.productTotal || 0);
   const vatAmount = Number(b.billing?.vatAmount || 0);
 
+  // 3. Điểm CVL & Tip & Trạng thái hạch toán (Completed vs Chờ Quầy chốt Tiền mặt/POS)
+  const cvPoints = resolveBookingCvRotationPoints(b);
+  const tipAmount = Number(b.billing?.tipAmount || 0);
+  const grandTotal = Number(b.billing?.grandTotal || 0);
+
   const hasBilledTotals = Boolean(
     b.billing &&
       (b.billing.completedAt !== undefined ||
@@ -481,18 +486,33 @@ export function getDoneBookingSummary(b: BookingItem) {
   const productDiscount = Number(b.billing?.productDiscountAmount ?? 0);
   const comboDiscount = Number(b.billing?.comboDiscountAmount ?? 0);
   const promoDiscount = Number(b.billing?.promotionDiscountAmount ?? 0);
-  const nonComboPromoDiscount =
-    serviceDiscount > 0 || productDiscount > 0
-      ? serviceDiscount + productDiscount
-      : Math.max(0, promoDiscount - comboDiscount);
   const diamondDiscount = Number(b.billing?.diamondDiscountAmount ?? 0);
+
+  // Số tiền thực thu trên hóa đơn sau KM + VAT + cấn trừ KC (chưa gồm Tip vì Tip hiện riêng ở dòng dưới)
+  const billedCustomerPaidExTip = hasBilledTotals
+    ? b.billing?.grandTotal !== undefined
+      ? Math.max(0, Number(b.billing.grandTotal) - tipAmount)
+      : Math.max(
+          0,
+          billedServiceTotal + soldComboPrice + productTotal - promoDiscount + vatAmount - diamondDiscount
+        )
+    : 0;
+  const soldComboPaidAmount =
+    soldComboPrice > 0 ? (hasBilledTotals ? billedCustomerPaidExTip : soldComboPrice) : 0;
 
   let upgradeOrPaidAmount = 0;
   if (hasBilledTotals) {
     upgradeOrPaidAmount =
       soldComboPrice > 0
-        ? Math.max(0, billedServiceTotal + productTotal - nonComboPromoDiscount)
-        : Math.max(0, billedServiceTotal + productTotal - nonComboPromoDiscount - diamondDiscount);
+        ? Math.max(
+            0,
+            billedServiceTotal +
+              productTotal -
+              (serviceDiscount > 0 || productDiscount > 0
+                ? serviceDiscount + productDiscount
+                : Math.max(0, promoDiscount - comboDiscount))
+          )
+        : billedCustomerPaidExTip;
   } else if (b.comboRedemption && !b.skipUpperCombo && b.comboRedemption.redeemSession !== false) {
     upgradeOrPaidAmount = resolveEffectiveServiceTotal({
       servicePrice: b.servicePrice,
@@ -514,10 +534,6 @@ export function getDoneBookingSummary(b: BookingItem) {
     );
   }
 
-  // 3. Điểm CVL & Tip & Trạng thái hạch toán (Completed vs Chờ Quầy chốt Tiền mặt/POS)
-  const cvPoints = resolveBookingCvRotationPoints(b);
-  const tipAmount = Number(b.billing?.tipAmount || 0);
-  const grandTotal = Number(b.billing?.grandTotal || 0);
   const pendingCounterAmount =
     grandTotal > 0 ? grandTotal : Math.max(0, soldComboPrice + upgradeOrPaidAmount + productTotal + vatAmount + tipAmount);
   const settlementStatus = b.billing?.settlementStatus;
@@ -529,6 +545,7 @@ export function getDoneBookingSummary(b: BookingItem) {
     hasDebt,
     debtAmount,
     soldComboPrice,
+    soldComboPaidAmount,
     upgradeOrPaidAmount,
     productTotal,
     vatAmount,

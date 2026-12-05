@@ -126,7 +126,7 @@ export const IncomingCardRightColumn = React.memo(function IncomingCardRightColu
             </div>
 
             {/* TẦNG 2: TIỀN (Quan trọng nhất: Nợ / Combo / Phụ thu / 0đ) */}
-            <div className="flex items-center justify-end gap-1 leading-none flex-wrap">
+            <div className="flex items-center justify-end gap-1 leading-none flex-wrap" data-testid={`card-done-amount-${b.id}`}>
               {doneSummary.hasDebt ? (
                 <span
                   className={`font-black text-[12.5px] tabular-nums tracking-tight animate-pulse inline-flex items-center ${
@@ -143,7 +143,7 @@ export const IncomingCardRightColumn = React.memo(function IncomingCardRightColu
                   }`}
                 >
                   <ComboIcon className="w-3.5 h-3.5 mr-1" tone="inherit" />
-                  {formatShortMoney(doneSummary.soldComboPrice)}
+                  {formatShortMoney(doneSummary.soldComboPaidAmount)}
                 </span>
               ) : doneSummary.upgradeOrPaidAmount > 0 ? (
                 <span

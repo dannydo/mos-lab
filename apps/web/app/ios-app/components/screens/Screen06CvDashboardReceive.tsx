@@ -11,6 +11,7 @@ import {
   IosSelfChallengeTierKey,
   isRemovalOnlyBooking,
   isSelfChallengeSlowerThanAverage,
+  resolveBookingEffectiveUpgradePrice,
   splitUpperAndUnderTargetDuration,
   validateSelfChallengeSlowerReason,
 } from '@mos-lab/shared';
@@ -436,41 +437,45 @@ export function Screen06CvDashboardReceive({
           )}
 
           {/* Upgrade Banner if upgraded from Combo */}
-          {Boolean(booking?.upgradePrice && booking.upgradePrice > 0) && (
-            <div
-              className={`border-2 border-emerald-500 rounded-2xl p-3 flex items-start gap-2.5 shadow-lg ${
-                isDark ? 'bg-emerald-950/70' : 'bg-emerald-50'
-              }`}
-            >
+          {(() => {
+            const effectiveUpgradePrice = resolveBookingEffectiveUpgradePrice(booking);
+            if (!(effectiveUpgradePrice > 0)) return null;
+            return (
               <div
-                className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
-                  isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
+                className={`border-2 border-emerald-500 rounded-2xl p-3 flex items-start gap-2.5 shadow-lg ${
+                  isDark ? 'bg-emerald-950/70' : 'bg-emerald-50'
                 }`}
               >
-                <Sparkles className="w-5 h-5 stroke-[2.5]" />
-              </div>
-              <div className="min-w-0 flex-1">
                 <div
-                  className={`text-[11.5px] font-black uppercase tracking-tight flex items-center justify-between ${
-                    isDark ? 'text-emerald-300' : 'text-emerald-800'
+                  className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 mt-0.5 ${
+                    isDark ? 'bg-emerald-500/20 text-emerald-400' : 'bg-emerald-100 text-emerald-700'
                   }`}
                 >
-                  <span>Ca Nâng Cấp Từ Gói Combo</span>
-                  <span className={`tabular-nums ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                    +{(booking.upgradePrice || 0).toLocaleString('vi-VN')} đ
-                  </span>
+                  <Sparkles className="w-5 h-5 stroke-[2.5]" />
                 </div>
-                <div
-                  className={`text-[11px] font-bold leading-snug mt-0.5 ${
-                    isDark ? 'text-emerald-100/95' : 'text-emerald-900'
-                  }`}
-                >
-                  Khách nâng cấp dịch vụ: Thu phụ thu +{(booking.upgradePrice || 0).toLocaleString('vi-VN')} đ khi
-                  Checkout. Điểm thưởng Vòng xoay tính theo dịch vụ thực tế (+{rotationPoints} pts).
+                <div className="min-w-0 flex-1">
+                  <div
+                    className={`text-[11.5px] font-black uppercase tracking-tight flex items-center justify-between ${
+                      isDark ? 'text-emerald-300' : 'text-emerald-800'
+                    }`}
+                  >
+                    <span>Ca Nâng Cấp Từ Gói Combo</span>
+                    <span className={`tabular-nums ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                      +{effectiveUpgradePrice.toLocaleString('vi-VN')} đ
+                    </span>
+                  </div>
+                  <div
+                    className={`text-[11px] font-bold leading-snug mt-0.5 ${
+                      isDark ? 'text-emerald-100/95' : 'text-emerald-900'
+                    }`}
+                  >
+                    Khách nâng cấp dịch vụ: Thu phụ thu +{effectiveUpgradePrice.toLocaleString('vi-VN')} đ khi
+                    Checkout. Điểm thưởng Vòng xoay tính theo dịch vụ thực tế (+{rotationPoints} pts).
+                  </div>
                 </div>
               </div>
-            </div>
-          )}
+            );
+          })()}
 
           <CustomerPortfolioTriggerButton booking={booking} compact />
 
