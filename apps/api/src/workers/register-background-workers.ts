@@ -8,7 +8,7 @@ import { startRecordingAnalyzer } from '../modules/omicall/analyzer.js';
 import { startProjectionWorker } from '../modules/projections/projection-worker.service.js';
 import { ExperienceJournalService } from '../modules/experience-journal/experience-journal.service.js';
 import { registerHappyCallCron } from '../modules/cs/services/happy-call-cron.service.js';
-import { startBkReviewScheduler } from '../modules/kpi/services/bk-review/bk-review-snapshot.service.js';
+import { startBkReviewScheduler } from '../modules/kpi/services/bk-review/bk-review-scheduler.service.js';
 
 /**
  * Registers background jobs that have zero dependency on API-process HTTP/SSE/in-memory

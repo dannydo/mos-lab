@@ -151,3 +151,43 @@ test('runWinAgFirstPrompt prioritizes Win AG and falls back to Gemini when Win A
   });
   assert.equal(noneRes, null);
 });
+
+test('redactStaffEntryForViewer protects peer coaching answers from LEADER while exposing progress & metrics', () => {
+  const peerEntry = createSampleRawEntry({
+    id: 2,
+    crmStaffId: 77,
+    legacyStaffId: 52677,
+    staffName: 'Bảo Minh',
+    staffGuessSubmittedAt: new Date(),
+    staffGuessSolutionsJson: ['Gọi lại khách khung 10h'],
+    coachingStatus: 'COMMITTED',
+    adminReviewStatus: 'APPROVED',
+    adminCheerSticker: '🔥 Xuất sắc',
+    committedActionsJson: ['Gọi 15 Happy Call'],
+    committedAt: new Date(),
+  });
+
+  const leaderPeerView = redactStaffEntryForViewer(peerEntry, {
+    isAdmin: false,
+    roleTier: 'LEADER',
+    crmStaffId: 55,
+    legacyStaffId: 52648,
+  });
+
+  assert.equal(leaderPeerView.solutionLocked, true);
+  assert.equal(leaderPeerView.aiSolutions, null);
+  assert.equal(leaderPeerView.staffGuessSolutions, null);
+  assert.equal(leaderPeerView.committedActions, null);
+  assert.equal(leaderPeerView.coachingStatus, 'COMMITTED');
+  assert.equal(leaderPeerView.adminReviewStatus, 'APPROVED');
+  assert.equal(leaderPeerView.adminCheerSticker, '🔥 Xuất sắc');
+
+  const adminView = redactStaffEntryForViewer(peerEntry, {
+    isAdmin: true,
+    roleTier: 'ADMIN',
+    crmStaffId: 1,
+  });
+  assert.equal(adminView.solutionLocked, false);
+  assert.equal(adminView.aiSolutions?.length, 1);
+  assert.deepEqual(adminView.committedActions, ['Gọi 15 Happy Call']);
+});

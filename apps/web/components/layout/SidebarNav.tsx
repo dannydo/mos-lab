@@ -61,6 +61,7 @@ function SidebarNavComponent({
     menuVisibility,
     categoryVisibility,
     bugInboxApprovalCount,
+    bkReviewActionCount,
     showCustomCampaigns,
     campaignVisibility,
   } = useSidebarData({ userRole, userIdentity, isCvAccount });
@@ -142,7 +143,9 @@ function SidebarNavComponent({
     menuVisibility,
     categoryVisibility,
     userIdentity,
-    bugInboxApprovalCount
+    bugInboxApprovalCount,
+    [],
+    bkReviewActionCount
   );
 
   const tier = useResponsiveTier();

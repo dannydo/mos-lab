@@ -9,9 +9,10 @@ import type {
   TelesaleTargetConfigDto,
   TelesaleTargetStaffConfigItem,
 } from '@mos-lab/shared';
-import { CalendarClock, Settings, ShieldCheck } from 'lucide-react';
+import { Settings, ShieldCheck } from 'lucide-react';
 import { apiClient } from '../../../../lib/api-client';
 import { AdaptiveModal, DataTable } from '../../../../components/ui';
+import { BkReviewScheduleSection } from './BkReviewScheduleSection';
 
 interface BkKpiConfigModalProps {
   open: boolean;
@@ -25,11 +26,22 @@ export function BkKpiConfigModal({ open, month, onClose, onSaved }: BkKpiConfigM
   const [saving, setSaving] = useState(false);
   const [config, setConfig] = useState<TelesaleTargetConfigDto | null>(null);
   const [schedule, setSchedule] = useState<BkReviewAutoScheduleConfig>({
-    enabled: false,
-    dailyTimeIct: '20:30',
-    weeklyDayOfWeek: 0,
-    monthlyLastDay: true,
+    enabled: true,
+    dailyEnabled: true,
+    dailyTimeIct: '07:30',
+    weeklyEnabled: true,
+    weeklyDayOfWeek: 1,
+    weeklyTimeIct: '07:30',
+    monthlyEnabled: true,
+    monthlyDayOfMonth: 1,
+    monthlyTimeIct: '07:30',
+    monthlyLastDay: false,
     autoNotifyChat: true,
+    autoNudgeEnabled: true,
+    autoNudgeHours: 3,
+    adminSummaryEnabled: true,
+    adminSummaryAfterHours: 3,
+    notifyAdminStaffIds: [1],
   });
 
   useEffect(() => {
@@ -325,38 +337,8 @@ export function BkKpiConfigModal({ open, month, onClose, onSaved }: BkKpiConfigM
             />
           </div>
 
-          {/* Optional Auto-Snapshot Schedule */}
-          <div className="rounded-xl border border-slate-200 dark:border-slate-700 p-4 space-y-3">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <div className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wide">
-                <CalendarClock className="w-4 h-4 text-amber-500" />
-                Lịch tự động chốt Snapshot cuối ngày &amp; chạy AI Win AG
-              </div>
-              <Switch
-                checked={schedule.enabled}
-                onChange={(checked) => setSchedule((s) => ({ ...s, enabled: checked }))}
-              />
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <div>
-                <label className="block text-xs font-semibold mb-1">Giờ tự chốt hằng ngày (ICT HH:mm)</label>
-                <Input
-                  value={schedule.dailyTimeIct}
-                  disabled={!schedule.enabled}
-                  onChange={(e) => setSchedule((s) => ({ ...s, dailyTimeIct: e.target.value }))}
-                  placeholder="20:30"
-                />
-              </div>
-              <div className="flex items-center justify-between rounded-lg border border-slate-200 dark:border-slate-700 px-3 py-2">
-                <span className="text-xs font-semibold">Tự động nhắn mOS Chat cho đội khi chốt</span>
-                <Switch
-                  checked={schedule.autoNotifyChat}
-                  disabled={!schedule.enabled}
-                  onChange={(checked) => setSchedule((s) => ({ ...s, autoNotifyChat: checked }))}
-                />
-              </div>
-            </div>
-          </div>
+          {/* Auto-Draft Schedule, Auto-Nudge & Admin Notifications */}
+          <BkReviewScheduleSection schedule={schedule} onChange={setSchedule} />
         </div>
       )}
     </AdaptiveModal>

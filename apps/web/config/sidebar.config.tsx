@@ -48,7 +48,8 @@ export function getSidebarGroups(
   categoryVisibility: Record<string, boolean> = {},
   _currentUser: { username?: string | null; email?: string | null; teamCodes?: readonly string[] | null } = {},
   bugInboxApprovalCount: number = 0,
-  activeFunds: SafeAny[] = []
+  activeFunds: SafeAny[] = [],
+  bkReviewActionCount: number = 0
 ): SidebarGroupConfig[] {
   const normalizedRole = userRole?.toLowerCase() || '';
   const isAdmin = isAdminOrSuperAdminRole(normalizedRole);
@@ -67,6 +68,7 @@ export function getSidebarGroups(
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    bkReviewActionCount,
   });
 
   const { scheduleGroup, reportsGroup, labsGroup, financeGroup, systemGroup } = buildAdminAndReportSidebarGroups({
@@ -75,6 +77,7 @@ export function getSidebarGroups(
     isSuperAdmin,
     isCv,
     bugInboxApprovalCount,
+    bkReviewActionCount,
     activeFunds,
   });
 

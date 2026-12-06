@@ -2,11 +2,11 @@ import type { FastifyInstance } from 'fastify';
 import type {
   BkReviewAiAnalysis,
   BkReviewAiStatus,
-  BkReviewAutoScheduleConfig,
   BkReviewCoachingStatus,
   BkReviewCreateSnapshotDto,
-  BkReviewOversightSummary,
   BkReviewPeriodType,
+  BkReviewPublishSnapshotDto,
+  BkReviewPublishStatus,
   BkReviewQaTurn,
   BkReviewSnapshotDto,
   BkReviewSnapshotListItem,
@@ -20,7 +20,6 @@ import {
   generateGuessComparisonCoaching,
   generateSnapshotAiAnalysis,
 } from './bk-review-ai.service.js';
-import { formatIctYmd } from './bk-review-formulas.js';
 import { computeLiveReviewBundle } from './bk-review-metrics.service.js';
 import { computeCommitmentStreaksByStaff, computeStaffRankBadge } from './bk-review-gamification.js';
 import { sendBkReviewChatDm } from './bk-review-notify.service.js';
@@ -30,49 +29,15 @@ import {
   type RawStaffEntryRecord,
   type ViewerRedactionContext,
 } from './bk-review-redaction.js';
+import {
+  buildPrevCommitmentCheckForStaff,
+  computeOversightSummary,
+  notifyAdminsDraftReady,
+  resolveBkViewerRoleTier,
+  updateSnapshotDraftNotes,
+} from './bk-review-workflow.service.js';
 
-const AUTO_SCHEDULE_KEY = 'BK_REVIEW_AUTO_SCHEDULE_CONFIG';
-
-const DEFAULT_AUTO_SCHEDULE: BkReviewAutoScheduleConfig = {
-  enabled: false,
-  dailyTimeIct: '20:30',
-  weeklyDayOfWeek: 0,
-  monthlyLastDay: true,
-  autoNotifyChat: true,
-};
-
-function computeOversightSummary(entries: RawStaffEntryRecord[]): BkReviewOversightSummary {
-  const summary: BkReviewOversightSummary = {
-    total: entries.length,
-    notOpened: 0,
-    pendingGuess: 0,
-    comparing: 0,
-    unlocked: 0,
-    committed: 0,
-  };
-  for (const e of entries) {
-    switch (e.coachingStatus) {
-      case 'NOT_OPENED':
-        summary.notOpened++;
-        break;
-      case 'PENDING_GUESS':
-        summary.pendingGuess++;
-        break;
-      case 'COMPARING':
-        summary.comparing++;
-        break;
-      case 'UNLOCKED':
-        summary.unlocked++;
-        break;
-      case 'COMMITTED':
-        summary.committed++;
-        break;
-      default:
-        summary.notOpened++;
-    }
-  }
-  return summary;
-}
+// computeOversightSummary imported from bk-review-workflow.service.js
 
 function serializeSnapshot(
   snap: {
@@ -91,6 +56,10 @@ function serializeSnapshot(
     aiStatus: string;
     aiSource: string | null;
     aiError: string | null;
+    publishStatus?: string;
+    publishedAt?: Date | null;
+    publishedByName?: string | null;
+    adminTeamNote?: string | null;
     createdByStaffId: number | null;
     createdByName: string | null;
     createdAt: Date;
@@ -100,7 +69,9 @@ function serializeSnapshot(
   streaksByStaff?: Map<number, number>
 ): BkReviewSnapshotDto {
   const oversightSummary = computeOversightSummary(snap.entries);
-  const visibleEntries = viewer.isAdmin
+  const effectiveTier = viewer.roleTier || (viewer.isAdmin ? 'ADMIN' : 'STAFF');
+  const canSeeAllEntries = viewer.isAdmin || effectiveTier === 'LEADER';
+  const visibleEntries = canSeeAllEntries
     ? snap.entries
     : snap.entries.filter(
         (e) => e.crmStaffId === viewer.crmStaffId || (viewer.legacyStaffId && e.legacyStaffId === viewer.legacyStaffId)
@@ -122,11 +93,16 @@ function serializeSnapshot(
     aiStatus: snap.aiStatus as BkReviewAiStatus,
     aiSource: (snap.aiSource as BkReviewSnapshotDto['aiSource']) || null,
     aiError: snap.aiError,
+    publishStatus: (snap.publishStatus as BkReviewPublishStatus) || 'PUBLISHED',
+    publishedAt: snap.publishedAt ? snap.publishedAt.toISOString() : null,
+    publishedByName: snap.publishedByName ?? null,
+    adminTeamNote: snap.adminTeamNote ?? null,
+    viewerRoleTier: effectiveTier,
     createdByStaffId: snap.createdByStaffId,
     createdByName: snap.createdByName,
     createdAt: snap.createdAt.toISOString(),
     staffEntries: visibleEntries.map((e) => {
-      const dto = redactStaffEntryForViewer(e, viewer);
+      const dto = redactStaffEntryForViewer(e, { ...viewer, roleTier: effectiveTier });
       return {
         ...dto,
         commitmentStreak: streaksByStaff?.get(e.crmStaffId) ?? 0,
@@ -151,37 +127,7 @@ async function enrichEntryGamification(
   };
 }
 
-export async function getAutoScheduleConfig(fastify: FastifyInstance): Promise<BkReviewAutoScheduleConfig> {
-  try {
-    const row = await fastify.prisma.crm.crmConfig.findUnique({ where: { key: AUTO_SCHEDULE_KEY } });
-    if (row?.value) {
-      return { ...DEFAULT_AUTO_SCHEDULE, ...(JSON.parse(row.value) as Partial<BkReviewAutoScheduleConfig>) };
-    }
-  } catch {
-    // ignore
-  }
-  return { ...DEFAULT_AUTO_SCHEDULE };
-}
-
-export async function saveAutoScheduleConfig(
-  fastify: FastifyInstance,
-  cfg: Partial<BkReviewAutoScheduleConfig>
-): Promise<BkReviewAutoScheduleConfig> {
-  const current = await getAutoScheduleConfig(fastify);
-  const next: BkReviewAutoScheduleConfig = {
-    enabled: cfg.enabled ?? current.enabled,
-    dailyTimeIct: cfg.dailyTimeIct || current.dailyTimeIct,
-    weeklyDayOfWeek: Number(cfg.weeklyDayOfWeek ?? current.weeklyDayOfWeek),
-    monthlyLastDay: cfg.monthlyLastDay ?? current.monthlyLastDay,
-    autoNotifyChat: cfg.autoNotifyChat ?? current.autoNotifyChat,
-  };
-  await fastify.prisma.crm.crmConfig.upsert({
-    where: { key: AUTO_SCHEDULE_KEY },
-    update: { value: JSON.stringify(next), updatedAt: new Date() },
-    create: { key: AUTO_SCHEDULE_KEY, value: JSON.stringify(next) },
-  });
-  return next;
-}
+// Scheduler & Auto-Schedule config moved to bk-review-scheduler.service.ts
 
 export async function runSnapshotAiBackground(fastify: FastifyInstance, snapshotId: number): Promise<void> {
   try {
@@ -231,6 +177,14 @@ export async function runSnapshotAiBackground(fastify: FastifyInstance, snapshot
         });
       }),
     ]);
+
+    if (snap.publishStatus === 'DRAFT') {
+      await notifyAdminsDraftReady(fastify, {
+        id: snap.id,
+        title: snap.title,
+        entriesCount: snap.entries.length,
+      });
+    }
   } catch (err) {
     const msg = err instanceof Error ? err.message : String(err);
     fastify.log?.error?.({ err, snapshotId }, '[BkReview] Async snapshot AI generation failed');
@@ -255,7 +209,16 @@ export async function createBkReviewSnapshot(
     teamCode: input.teamCode,
   });
 
+  const publishStatus: BkReviewPublishStatus = input.publishStatus === 'DRAFT' ? 'DRAFT' : 'PUBLISHED';
+  const now = new Date();
   const title = (input.title || '').trim() || bundle.bounds.title;
+
+  const prevChecks = await Promise.all(
+    bundle.staffEntries.map((item) =>
+      buildPrevCommitmentCheckForStaff(fastify, item.metrics.crmStaffId, item.metrics.legacyStaffId)
+    )
+  );
+
   const created = await fastify.prisma.crm.crmBkReviewSnapshot.create({
     data: {
       periodType: bundle.bounds.periodType,
@@ -271,10 +234,15 @@ export async function createBkReviewSnapshot(
       teamAnalysisJson: JSON.parse(JSON.stringify(bundle.teamFallbackAnalysis)),
       aiStatus: 'ANALYZING_WIN_AG',
       aiSource: null,
+      publishStatus,
+      publishedAt: publishStatus === 'PUBLISHED' ? now : null,
+      publishedByStaffId: publishStatus === 'PUBLISHED' ? actor.crmStaffId : null,
+      publishedByName: publishStatus === 'PUBLISHED' ? actor.displayName : null,
+      adminTeamNote: input.adminTeamNote ? String(input.adminTeamNote).trim() : null,
       createdByStaffId: actor.crmStaffId,
       createdByName: actor.displayName,
       entries: {
-        create: bundle.staffEntries.map((item) => ({
+        create: bundle.staffEntries.map((item, idx) => ({
           crmStaffId: item.metrics.crmStaffId,
           legacyStaffId: item.metrics.legacyStaffId,
           staffName: item.metrics.staffName,
@@ -284,19 +252,22 @@ export async function createBkReviewSnapshot(
           aiAnalysisJson: JSON.parse(JSON.stringify(item.fallbackAnalysis)),
           aiStatus: 'ANALYZING_WIN_AG',
           coachingStatus: 'NOT_OPENED',
+          adminReviewStatus: 'PENDING',
+          prevCommitmentReviewJson: prevChecks[idx] ? JSON.parse(JSON.stringify(prevChecks[idx])) : undefined,
         })),
       },
     },
     include: { entries: true },
   });
 
-  if (input.autoNotifyChat) {
+  if (publishStatus === 'PUBLISHED' && input.autoNotifyChat) {
+    const teamNoteSnippet = created.adminTeamNote ? `\n💬 Lời nhắn từ Sếp: "${created.adminTeamNote}"` : '';
     Promise.all(
       created.entries.map((entry) =>
         sendBkReviewChatDm(
           fastify,
           entry.crmStaffId,
-          `📊 **Chốt số liệu Review BK (${title})**\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở trang Review, tự đề xuất giải pháp cải thiện để mở khóa phân tích của AI Win AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${created.id}`
+          `📊 **Chốt số liệu Review BK (${title})**${teamNoteSnippet}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở trang Review, tự đề xuất giải pháp cải thiện để mở khóa phân tích của AI Win AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${created.id}`
         )
       )
     )
@@ -315,7 +286,70 @@ export async function createBkReviewSnapshot(
     fastify,
     created.entries.map((e) => e.crmStaffId)
   );
-  return serializeSnapshot(created, { isAdmin: true, crmStaffId: actor.crmStaffId }, streaks);
+  return serializeSnapshot(created, { isAdmin: true, roleTier: 'ADMIN', crmStaffId: actor.crmStaffId }, streaks);
+}
+
+export async function publishBkReviewSnapshot(
+  fastify: FastifyInstance,
+  snapshotId: number,
+  payload: BkReviewPublishSnapshotDto,
+  actor: { crmStaffId: number; displayName: string }
+): Promise<BkReviewSnapshotDto> {
+  const existing = await fastify.prisma.crm.crmBkReviewSnapshot.findUnique({
+    where: { id: snapshotId },
+    include: { entries: { orderBy: { id: 'asc' } } },
+  });
+  if (!existing) {
+    throw Object.assign(new Error('Không tìm thấy bản Review để phát hành.'), { statusCode: 404 });
+  }
+
+  if (payload.adminTeamNote !== undefined || payload.staffNotes) {
+    await updateSnapshotDraftNotes(fastify, snapshotId, {
+      adminTeamNote: payload.adminTeamNote,
+      staffNotes: payload.staffNotes,
+    });
+  }
+
+  const now = new Date();
+  const updated = await fastify.prisma.crm.crmBkReviewSnapshot.update({
+    where: { id: snapshotId },
+    data: {
+      publishStatus: 'PUBLISHED',
+      publishedAt: existing.publishedAt || now,
+      publishedByStaffId: existing.publishedByStaffId || actor.crmStaffId,
+      publishedByName: existing.publishedByName || actor.displayName,
+      ...(payload.adminTeamNote !== undefined
+        ? { adminTeamNote: String(payload.adminTeamNote || '').trim() || null }
+        : {}),
+    },
+    include: { entries: { orderBy: { id: 'asc' } } },
+  });
+
+  if (payload.autoNotifyChat !== false && !updated.notifySentAt) {
+    const teamNoteSnippet = updated.adminTeamNote ? `\n💬 Lời nhắn Sếp: "${updated.adminTeamNote}"` : '';
+    Promise.all(
+      updated.entries.map((entry) => {
+        const personalNote = entry.adminNote ? `\n📌 Ghi chú riêng: "${entry.adminNote}"` : '';
+        return sendBkReviewChatDm(
+          fastify,
+          entry.crmStaffId,
+          `📊 **Kỳ Review BK đã mở (${updated.title})**${teamNoteSnippet}${personalNote}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở bài Review, tự đề xuất giải pháp để mở khóa AI Win AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${updated.id}`
+        );
+      })
+    )
+      .then(() =>
+        fastify.prisma.crm.crmBkReviewSnapshot
+          .update({ where: { id: updated.id }, data: { notifySentAt: new Date() } })
+          .catch(() => {})
+      )
+      .catch(() => {});
+  }
+
+  const streaks = await computeCommitmentStreaksByStaff(
+    fastify,
+    updated.entries.map((e) => e.crmStaffId)
+  );
+  return serializeSnapshot(updated, { isAdmin: true, roleTier: 'ADMIN', crmStaffId: actor.crmStaffId }, streaks);
 }
 
 export async function listBkReviewSnapshots(
@@ -326,6 +360,7 @@ export async function listBkReviewSnapshots(
   const where: SafeAny = {};
   if (params.periodType) where.periodType = params.periodType;
   if (params.month) where.month = params.month;
+  if (!viewer.isAdmin) where.publishStatus = 'PUBLISHED';
 
   const rows = await fastify.prisma.crm.crmBkReviewSnapshot.findMany({
     where,
@@ -350,6 +385,9 @@ export async function listBkReviewSnapshots(
       teamName: snap.teamName,
       aiStatus: snap.aiStatus as BkReviewAiStatus,
       aiSource: (snap.aiSource as BkReviewSnapshotListItem['aiSource']) || null,
+      publishStatus: (snap.publishStatus as BkReviewPublishStatus) || 'PUBLISHED',
+      publishedAt: snap.publishedAt ? snap.publishedAt.toISOString() : null,
+      publishedByName: snap.publishedByName ?? null,
       createdByName: snap.createdByName,
       createdAt: snap.createdAt.toISOString(),
       oversightSummary: computeOversightSummary(snap.entries),
@@ -368,11 +406,17 @@ export async function getBkReviewSnapshotById(
     include: { entries: { orderBy: { id: 'asc' } } },
   });
   if (!snap) return null;
+  if (!viewer.isAdmin && snap.publishStatus === 'DRAFT') {
+    return null;
+  }
+  const roleTier =
+    viewer.roleTier ||
+    (await resolveBkViewerRoleTier(fastify, viewer, snap.configSnapshotJson as unknown as TelesaleTargetConfigDto));
   const streaks = await computeCommitmentStreaksByStaff(
     fastify,
     snap.entries.map((e) => e.crmStaffId)
   );
-  return serializeSnapshot(snap, viewer, streaks);
+  return serializeSnapshot(snap, { ...viewer, roleTier }, streaks);
 }
 
 async function assertEntryAccess(
@@ -527,87 +571,13 @@ export async function commitStaffEntryPlan(
       committedActionsJson: actions.slice(0, 5),
       committedAt: new Date(),
       coachingStatus: 'COMMITTED',
+      adminReviewStatus: 'PENDING',
     },
   });
 
   return enrichEntryGamification(fastify, updated, viewer);
 }
 
-export async function remindPendingStaffEntries(
-  fastify: FastifyInstance,
-  snapshotId: number,
-  targetEntryId?: number
-): Promise<{ sentCount: number }> {
-  const snap = await fastify.prisma.crm.crmBkReviewSnapshot.findUnique({
-    where: { id: snapshotId },
-    include: { entries: true },
-  });
-  if (!snap) {
-    throw Object.assign(new Error('Không tìm thấy Snapshot Review.'), { statusCode: 404 });
-  }
+// remindPendingStaffEntries moved to bk-review-workflow.service.ts
 
-  const targets = targetEntryId
-    ? snap.entries.filter((e) => e.id === targetEntryId)
-    : snap.entries.filter((e) => e.coachingStatus !== 'COMMITTED');
-
-  let sentCount = 0;
-  for (const entry of targets) {
-    const ok = await sendBkReviewChatDm(
-      fastify,
-      entry.crmStaffId,
-      `⏰ **Nhắc hoàn thành Review KPI (${snap.title})**\nBạn vẫn đang ở trạng thái \`${entry.coachingStatus}\`. Hãy vào tự đoán giải pháp, xem lý giải của AI Win AG và bấm **Tôi đã hiểu & Cam kết thực hiện** nhé:\n👉 /dashboard/telesale-review?snapshotId=${snap.id}`
-    );
-    if (ok) {
-      sentCount++;
-      await fastify.prisma.crm.crmBkReviewStaffEntry
-        .update({ where: { id: entry.id }, data: { lastRemindedAt: new Date() } })
-        .catch(() => {});
-    }
-  }
-  return { sentCount };
-}
-
-export function startBkReviewScheduler(fastify: FastifyInstance): void {
-  if (process.env.NODE_ENV === 'test' || process.env.VITEST) return;
-
-  const checkAndRun = async () => {
-    try {
-      const cfg = await getAutoScheduleConfig(fastify);
-      if (!cfg.enabled) return;
-
-      const now = new Date();
-      const ictHour = Number(
-        new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', hour: '2-digit', hour12: false }).format(now)
-      );
-      const ictMinute = Number(
-        new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Ho_Chi_Minh', minute: '2-digit' }).format(now)
-      );
-      const [cfgH, cfgM] = String(cfg.dailyTimeIct || '20:30')
-        .split(':')
-        .map(Number);
-
-      if (ictHour < cfgH || (ictHour === cfgH && ictMinute < cfgM)) return;
-
-      const todayIct = formatIctYmd(now);
-      const existingDaily = await fastify.prisma.crm.crmBkReviewSnapshot.findFirst({
-        where: { periodType: 'DAILY', cutoffDate: todayIct },
-        select: { id: true },
-      });
-      if (!existingDaily) {
-        await createBkReviewSnapshot(
-          fastify,
-          { periodType: 'DAILY', date: todayIct, autoNotifyChat: cfg.autoNotifyChat },
-          { crmStaffId: 1, displayName: 'Auto Scheduler' }
-        );
-      }
-    } catch (err) {
-      fastify.log?.warn?.({ err }, '[BkReviewScheduler] Hourly check failed');
-    }
-  };
-
-  const timer = setInterval(checkAndRun, 30 * 60 * 1000);
-  timer.unref();
-  fastify.addHook('onClose', async () => {
-    clearInterval(timer);
-  });
-}
+// Background scheduler now lives in bk-review-scheduler.service.ts

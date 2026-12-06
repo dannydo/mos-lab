@@ -409,7 +409,12 @@ export async function computeLiveReviewBundle(
 
 export function buildLiveResponseForViewer(
   bundle: ComputedLiveReviewBundle,
-  viewer: { isAdmin: boolean; crmStaffId: number; legacyStaffId?: number | null }
+  viewer: {
+    isAdmin: boolean;
+    roleTier?: 'ADMIN' | 'LEADER' | 'STAFF';
+    crmStaffId: number;
+    legacyStaffId?: number | null;
+  }
 ): BkReviewLiveResponse {
   const visibleStaff = viewer.isAdmin
     ? bundle.staffEntries
@@ -418,6 +423,19 @@ export function buildLiveResponseForViewer(
           s.metrics.crmStaffId === viewer.crmStaffId ||
           (viewer.legacyStaffId && s.metrics.legacyStaffId === viewer.legacyStaffId)
       );
+
+  const inferredTier =
+    viewer.roleTier ||
+    (viewer.isAdmin
+      ? 'ADMIN'
+      : bundle.staffEntries.some(
+            (s) =>
+              s.metrics.staffTag === 'LEADER' &&
+              (s.metrics.crmStaffId === viewer.crmStaffId ||
+                (viewer.legacyStaffId && s.metrics.legacyStaffId === viewer.legacyStaffId))
+          )
+        ? 'LEADER'
+        : 'STAFF');
 
   return {
     periodType: bundle.bounds.periodType,
@@ -440,5 +458,6 @@ export function buildLiveResponseForViewer(
       rankBadge: s.rankBadge,
     })),
     viewerIsAdmin: viewer.isAdmin,
+    viewerRoleTier: inferredTier,
   };
 }

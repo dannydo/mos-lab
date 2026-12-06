@@ -34,6 +34,7 @@ export function buildAdminAndReportSidebarGroups(params: {
   isSuperAdmin: boolean;
   isCv: boolean;
   bugInboxApprovalCount: number;
+  bkReviewActionCount?: number;
   activeFunds: SafeAny[];
 }): {
   scheduleGroup: SidebarGroupConfig;
@@ -42,7 +43,15 @@ export function buildAdminAndReportSidebarGroups(params: {
   financeGroup: SidebarGroupConfig | null;
   systemGroup: SidebarGroupConfig | null;
 } {
-  const { normalizedRole, isAdmin, isSuperAdmin, isCv, bugInboxApprovalCount, activeFunds } = params;
+  const {
+    normalizedRole,
+    isAdmin,
+    isSuperAdmin,
+    isCv,
+    bugInboxApprovalCount,
+    bkReviewActionCount = 0,
+    activeFunds,
+  } = params;
 
   // Group 6: NHÂN SỰ & LỊCH LÀM VIỆC
   const scheduleItems: SidebarItemConfig[] = [];
@@ -110,6 +119,7 @@ export function buildAdminAndReportSidebarGroups(params: {
         key: 'bk',
         label: 'Báo Cáo BK',
         icon: <CalendarOutlined />,
+        badgeCount: isAdmin ? bkReviewActionCount : undefined,
         path: '/dashboard/bk',
       },
       {

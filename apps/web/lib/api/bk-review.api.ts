@@ -1,8 +1,13 @@
 import type {
+  BkReviewAdminRecipientOption,
+  BkReviewAdminReviewActionDto,
+  BkReviewAdminSummaryDto,
   BkReviewAutoScheduleConfig,
   BkReviewCreateSnapshotDto,
   BkReviewLiveResponse,
   BkReviewPeriodType,
+  BkReviewPrevCommitmentCheck,
+  BkReviewPublishSnapshotDto,
   BkReviewSnapshotDto,
   BkReviewSnapshotListItem,
   BkReviewStaffEntryDto,
@@ -12,6 +17,20 @@ import { api } from './base';
 
 export const bkReviewApi = {
   bkReview: {
+    getAdminSummary: async (options?: {
+      isPolling?: boolean;
+      signal?: AbortSignal;
+    }): Promise<BkReviewAdminSummaryDto> => {
+      const response = await api.get('/kpi/bk-review/admin-summary', {
+        signal: options?.signal,
+        isPolling: options?.isPolling,
+      } as Record<string, unknown>);
+      return response.data;
+    },
+    getAdminRecipients: async (): Promise<{ admins: BkReviewAdminRecipientOption[] }> => {
+      const response = await api.get('/kpi/bk-review/admin-recipients');
+      return response.data;
+    },
     getLive: async (params: {
       periodType?: BkReviewPeriodType;
       date?: string;
@@ -85,6 +104,34 @@ export const bkReviewApi = {
       committedActions: string[]
     ): Promise<{ success: boolean; entry: BkReviewStaffEntryDto }> => {
       const response = await api.post(`/kpi/bk-review/entries/${entryId}/commit`, { committedActions });
+      return response.data;
+    },
+    publishSnapshot: async (
+      snapshotId: number,
+      payload: BkReviewPublishSnapshotDto
+    ): Promise<{ success: boolean; snapshot: BkReviewSnapshotDto }> => {
+      const response = await api.post(`/kpi/bk-review/snapshots/${snapshotId}/publish`, payload);
+      return response.data;
+    },
+    updateDraftNotes: async (
+      snapshotId: number,
+      payload: { adminTeamNote?: string; staffNotes?: Record<string, string> }
+    ): Promise<{ success: boolean; snapshot: BkReviewSnapshotDto }> => {
+      const response = await api.patch(`/kpi/bk-review/snapshots/${snapshotId}/notes`, payload);
+      return response.data;
+    },
+    adminReviewEntry: async (
+      entryId: number,
+      payload: BkReviewAdminReviewActionDto
+    ): Promise<{ success: boolean; entry: BkReviewStaffEntryDto }> => {
+      const response = await api.post(`/kpi/bk-review/entries/${entryId}/admin-review`, payload);
+      return response.data;
+    },
+    updatePrevCommitmentCheck: async (
+      entryId: number,
+      items: BkReviewPrevCommitmentCheck['items']
+    ): Promise<{ success: boolean; entry: BkReviewStaffEntryDto }> => {
+      const response = await api.patch(`/kpi/bk-review/entries/${entryId}/prev-commitment`, { items });
       return response.data;
     },
   },

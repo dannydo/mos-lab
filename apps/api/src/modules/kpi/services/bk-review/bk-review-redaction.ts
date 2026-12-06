@@ -1,12 +1,15 @@
 import type {
+  BkReviewAdminReviewStatus,
   BkReviewAiAnalysis,
   BkReviewAiSolutionItem,
   BkReviewAiStatus,
   BkReviewCoachingStatus,
   BkReviewGuessComparison,
+  BkReviewPrevCommitmentCheck,
   BkReviewQaTurn,
   BkReviewStaffEntryDto,
   BkReviewStaffMetrics,
+  BkReviewViewerRoleTier,
   BkStaffTag,
 } from '@mos-lab/shared';
 
@@ -32,10 +35,19 @@ export interface RawStaffEntryRecord {
   committedActionsJson: unknown;
   committedAt: Date | null;
   lastRemindedAt: Date | null;
+  adminNote?: string | null;
+  adminReviewStatus?: string;
+  adminFeedback?: string | null;
+  adminCheerSticker?: string | null;
+  adminReviewedAt?: Date | null;
+  adminReviewedByName?: string | null;
+  prevCommitmentReviewJson?: unknown;
+  autoNudgedAt?: Date | null;
 }
 
 export interface ViewerRedactionContext {
   isAdmin: boolean;
+  roleTier?: BkReviewViewerRoleTier;
   crmStaffId: number;
   legacyStaffId?: number | null;
 }
@@ -93,7 +105,13 @@ export function redactStaffEntryForViewer(
   const analysis = (entry.aiAnalysisJson as BkReviewAiAnalysis | null) || null;
   const metrics = entry.metricsJson as BkReviewStaffMetrics;
   const hasSubmittedGuess = Boolean(entry.staffGuessSubmittedAt);
-  const solutionLocked = !viewer.isAdmin && !hasSubmittedGuess;
+  const isOwner =
+    entry.crmStaffId === viewer.crmStaffId ||
+    Boolean(viewer.legacyStaffId && entry.legacyStaffId === viewer.legacyStaffId);
+
+  // Leader BK viewing a peer's row sees progress/metrics only — never private coaching answers or guesses
+  const isPeerLeaderView = viewer.roleTier === 'LEADER' && !viewer.isAdmin && !isOwner;
+  const solutionLocked = isPeerLeaderView || (!viewer.isAdmin && !hasSubmittedGuess);
 
   const solutions: BkReviewAiSolutionItem[] | null = solutionLocked ? null : analysis?.solutions || null;
 
@@ -106,23 +124,45 @@ export function redactStaffEntryForViewer(
     avatarUrl: entry.avatarUrl,
     staffTag: (entry.staffTag as BkStaffTag) || 'ACTIVE',
     metrics,
-    strengths: Array.isArray(analysis?.strengths) ? analysis.strengths : [],
-    improvements: Array.isArray(analysis?.improvements) ? analysis.improvements : [],
+    strengths: isPeerLeaderView ? [] : Array.isArray(analysis?.strengths) ? analysis.strengths : [],
+    improvements: isPeerLeaderView ? [] : Array.isArray(analysis?.improvements) ? analysis.improvements : [],
     solutionLocked,
     aiSolutions: solutions,
     aiStatus: (entry.aiStatus as BkReviewAiStatus) || 'PENDING',
     aiSource: (entry.aiSource as BkReviewStaffEntryDto['aiSource']) || null,
     coachingStatus: (entry.coachingStatus as BkReviewCoachingStatus) || 'NOT_OPENED',
     openedAt: entry.openedAt ? entry.openedAt.toISOString() : null,
-    staffGuessSolutions: Array.isArray(entry.staffGuessSolutionsJson)
-      ? (entry.staffGuessSolutionsJson as string[])
-      : null,
-    staffGuessReasoning: entry.staffGuessReasoning ?? null,
+    staffGuessSolutions: isPeerLeaderView
+      ? null
+      : Array.isArray(entry.staffGuessSolutionsJson)
+        ? (entry.staffGuessSolutionsJson as string[])
+        : null,
+    staffGuessReasoning: isPeerLeaderView ? null : (entry.staffGuessReasoning ?? null),
     staffGuessSubmittedAt: entry.staffGuessSubmittedAt ? entry.staffGuessSubmittedAt.toISOString() : null,
-    aiGuessComparison: (entry.aiGuessComparisonJson as BkReviewGuessComparison | null) || null,
-    qaHistory: Array.isArray(entry.qaHistoryJson) ? (entry.qaHistoryJson as BkReviewQaTurn[]) : [],
-    committedActions: Array.isArray(entry.committedActionsJson) ? (entry.committedActionsJson as string[]) : null,
+    aiGuessComparison: isPeerLeaderView
+      ? null
+      : (entry.aiGuessComparisonJson as BkReviewGuessComparison | null) || null,
+    qaHistory: isPeerLeaderView
+      ? []
+      : Array.isArray(entry.qaHistoryJson)
+        ? (entry.qaHistoryJson as BkReviewQaTurn[])
+        : [],
+    committedActions: isPeerLeaderView
+      ? null
+      : Array.isArray(entry.committedActionsJson)
+        ? (entry.committedActionsJson as string[])
+        : null,
     committedAt: entry.committedAt ? entry.committedAt.toISOString() : null,
     lastRemindedAt: entry.lastRemindedAt ? entry.lastRemindedAt.toISOString() : null,
+    adminNote: isPeerLeaderView ? null : (entry.adminNote ?? null),
+    adminReviewStatus: (entry.adminReviewStatus as BkReviewAdminReviewStatus) || 'PENDING',
+    adminFeedback: isPeerLeaderView ? null : (entry.adminFeedback ?? null),
+    adminCheerSticker: entry.adminCheerSticker ?? null,
+    adminReviewedAt: entry.adminReviewedAt ? entry.adminReviewedAt.toISOString() : null,
+    adminReviewedByName: entry.adminReviewedByName ?? null,
+    prevCommitmentCheck: isPeerLeaderView
+      ? null
+      : (entry.prevCommitmentReviewJson as BkReviewPrevCommitmentCheck | null) || null,
+    autoNudgedAt: entry.autoNudgedAt ? entry.autoNudgedAt.toISOString() : null,
   };
 }

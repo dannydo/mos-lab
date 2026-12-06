@@ -15,7 +15,7 @@ import {
   MoreOutlined,
   TrophyOutlined,
 } from '@ant-design/icons';
-import { Settings2, Target } from 'lucide-react';
+import { Settings2, Sparkles, Target } from 'lucide-react';
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import dynamic from 'next/dynamic';
@@ -71,6 +71,17 @@ const BkGameTab = dynamic(() => import('./components/BkGameTab'), {
     </div>
   ),
 });
+const BkReviewWorkspace = dynamic(
+  () => import('../telesale-review/components/BkReviewWorkspace').then((m) => m.BkReviewWorkspace),
+  {
+    ssr: false,
+    loading: () => (
+      <div className="p-8 text-center">
+        <Spin />
+      </div>
+    ),
+  }
+);
 
 const AllocationHistoryScreen = dynamic(
   () => import('../../../components/allocation/AllocationHistoryScreen').then((m) => m.AllocationHistoryScreen),
@@ -125,7 +136,9 @@ export default function BkDashboardPage() {
 
       if (
         initialTab &&
-        ['booking', 'done', 'tip', 'revenue', 'thunhap', 'game', 'history-30d', 'alloc-audit'].includes(initialTab)
+        ['booking', 'done', 'tip', 'revenue', 'thunhap', 'game', 'review', 'history-30d', 'alloc-audit'].includes(
+          initialTab
+        )
       ) {
         setActiveTab(initialTab);
       }
@@ -278,6 +291,12 @@ export default function BkDashboardPage() {
       label: 'Game BK',
       children: activeTab === 'game' ? <BkGameTab dateRange={dateRange} comparisonMode={viewMode} /> : null,
     },
+    {
+      key: 'review',
+      icon: <Sparkles className="w-4 h-4 text-amber-500" />,
+      label: 'Review & AI',
+      children: activeTab === 'review' ? <BkReviewWorkspace embedded /> : null,
+    },
   ];
 
   const isOperationsTab = activeTab === 'history-30d' || activeTab === 'alloc-audit';
@@ -304,36 +323,38 @@ export default function BkDashboardPage() {
         </div>
 
         {/* TOP FILTER CONTROLS BAR */}
-        <div className="flex items-center gap-3 flex-wrap">
-          <Space wrap className="responsive-toolbar bk-report-toolbar">
-            <ReportPeriodNavigator
-              mode={viewMode}
-              value={referenceDate}
-              label={getPeriodLabel()}
-              onModeChange={handleViewModeChange}
-              onPrevious={() => handleNavigate(-1)}
-              onNext={() => handleNavigate(1)}
-              onValueChange={handleValueChange}
-              rangeValue={dateRange}
-              onRangeChange={handleRangeChange}
-              className="bk-report-period"
-            />
+        {activeTab !== 'review' && (
+          <div className="flex items-center gap-3 flex-wrap">
+            <Space wrap className="responsive-toolbar bk-report-toolbar">
+              <ReportPeriodNavigator
+                mode={viewMode}
+                value={referenceDate}
+                label={getPeriodLabel()}
+                onModeChange={handleViewModeChange}
+                onPrevious={() => handleNavigate(-1)}
+                onNext={() => handleNavigate(1)}
+                onValueChange={handleValueChange}
+                rangeValue={dateRange}
+                onRangeChange={handleRangeChange}
+                className="bk-report-period"
+              />
 
-            <IconButton
-              label="Cấu hình BK"
-              icon={Settings2}
-              tone="primary"
-              onClick={() => router.push('/dashboard/staff/teams?selected=BK')}
-            />
+              <IconButton
+                label="Cấu hình BK"
+                icon={Settings2}
+                tone="primary"
+                onClick={() => router.push('/dashboard/staff/teams?selected=BK')}
+              />
 
-            <IconButton
-              label="Mục Tiêu T10"
-              icon={Target}
-              tone="primary"
-              onClick={() => router.push('/dashboard/telesale-target')}
-            />
-          </Space>
-        </div>
+              <IconButton
+                label="Mục Tiêu T10"
+                icon={Target}
+                tone="primary"
+                onClick={() => router.push('/dashboard/telesale-target')}
+              />
+            </Space>
+          </div>
+        )}
       </div>
 
       {/* Tabs Chức Năng */}

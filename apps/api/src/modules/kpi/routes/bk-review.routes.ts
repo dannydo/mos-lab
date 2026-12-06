@@ -2,9 +2,13 @@ import type { FastifyInstance } from 'fastify';
 import {
   canAccessBkReview,
   isAdminOrSuperAdminRole,
+  type BkReviewAdminReviewActionDto,
   type BkReviewAutoScheduleConfig,
   type BkReviewCreateSnapshotDto,
   type BkReviewPeriodType,
+  type BkReviewPrevCommitmentCheck,
+  type BkReviewPublishSnapshotDto,
+  type BkReviewViewerRoleTier,
   type SafeAny,
   type TelesaleTargetConfigDto,
 } from '@mos-lab/shared';
@@ -14,19 +18,27 @@ import {
   buildLiveResponseForViewer,
   computeLiveReviewBundle,
 } from '../services/bk-review/bk-review-metrics.service.js';
+import { getAutoScheduleConfig, saveAutoScheduleConfig } from '../services/bk-review/bk-review-scheduler.service.js';
 import {
   askEntryAiFollowUp,
   commitStaffEntryPlan,
   createBkReviewSnapshot,
-  getAutoScheduleConfig,
   getBkReviewSnapshotById,
   listBkReviewSnapshots,
   markEntryOpened,
-  remindPendingStaffEntries,
+  publishBkReviewSnapshot,
   runSnapshotAiBackground,
-  saveAutoScheduleConfig,
   submitStaffGuess,
 } from '../services/bk-review/bk-review-snapshot.service.js';
+import {
+  getAdminWorkflowSummary,
+  listAdminNotifyRecipients,
+  remindPendingStaffEntries,
+  resolveBkViewerRoleTier,
+  reviewStaffEntryByAdmin,
+  updatePrevCommitmentCheck,
+  updateSnapshotDraftNotes,
+} from '../services/bk-review/bk-review-workflow.service.js';
 
 interface RequestUserContext {
   crmStaffId: number;
@@ -35,6 +47,7 @@ interface RequestUserContext {
   role: string;
   teamCodes: string[];
   isAdmin: boolean;
+  roleTier: BkReviewViewerRoleTier;
 }
 
 async function resolveViewerContext(fastify: FastifyInstance, request: SafeAny): Promise<RequestUserContext> {
@@ -72,7 +85,8 @@ async function resolveViewerContext(fastify: FastifyInstance, request: SafeAny):
     }
   }
 
-  return { crmStaffId, legacyStaffId, displayName, role, teamCodes, isAdmin };
+  const roleTier = await resolveBkViewerRoleTier(fastify, { isAdmin, crmStaffId, legacyStaffId });
+  return { crmStaffId, legacyStaffId, displayName, role, teamCodes, isAdmin, roleTier };
 }
 
 function assertBkReviewViewer(viewer: RequestUserContext): void {
@@ -246,11 +260,13 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 9. Send mOS Chat Reminders (Admin / SuperAdmin ONLY)
+  // 9. Send mOS Chat Reminders (Admin / SuperAdmin / Leader BK)
   fastify.post('/kpi/bk-review/snapshots/:id/remind', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const viewer = await resolveViewerContext(fastify, request);
-      assertAdmin(viewer);
+      if (viewer.roleTier !== 'ADMIN' && viewer.roleTier !== 'LEADER') {
+        return reply.status(403).send({ error: 'Chỉ Admin hoặc Leader BK mới có quyền gửi nhắc nhở.' });
+      }
       const snapshotId = Number((request.params as { id: string }).id);
       const body = (request.body || {}) as { entryId?: number };
       const res = await remindPendingStaffEntries(fastify, snapshotId, body.entryId);
@@ -259,6 +275,103 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
       return reply.status(err.statusCode || 400).send({ error: err.message || 'Failed to send reminders' });
     }
   });
+
+  // 9B. Admin Workflow Summary (Sidebar badge & Dashboard quick card)
+  fastify.get('/kpi/bk-review/admin-summary', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const viewer = await resolveViewerContext(fastify, request);
+      assertAdmin(viewer);
+      const summary = await getAdminWorkflowSummary(fastify);
+      return reply.send(summary);
+    } catch (err: SafeAny) {
+      return reply.status(err.statusCode || 500).send({ error: err.message || 'Failed to load admin summary' });
+    }
+  });
+
+  // 9C. Admin DM Recipients List
+  fastify.get('/kpi/bk-review/admin-recipients', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const viewer = await resolveViewerContext(fastify, request);
+      assertAdmin(viewer);
+      const admins = await listAdminNotifyRecipients(fastify);
+      return reply.send({ admins });
+    } catch (err: SafeAny) {
+      return reply.status(err.statusCode || 500).send({ error: err.message || 'Failed to load admin recipients' });
+    }
+  });
+
+  // 9D. Publish Draft Snapshot & Notify BK Team (Admin ONLY)
+  fastify.post('/kpi/bk-review/snapshots/:id/publish', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const viewer = await resolveViewerContext(fastify, request);
+      assertAdmin(viewer);
+      const snapshotId = Number((request.params as { id: string }).id);
+      const body = (request.body || {}) as BkReviewPublishSnapshotDto;
+      const snapshot = await publishBkReviewSnapshot(fastify, snapshotId, body, {
+        crmStaffId: viewer.crmStaffId,
+        displayName: viewer.displayName,
+      });
+      return reply.send({ success: true, snapshot });
+    } catch (err: SafeAny) {
+      return reply.status(err.statusCode || 400).send({ error: err.message || 'Failed to publish snapshot' });
+    }
+  });
+
+  // 9E. Update Boss Team Note & Per-Staff Draft Notes (Admin ONLY)
+  fastify.patch('/kpi/bk-review/snapshots/:id/notes', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const viewer = await resolveViewerContext(fastify, request);
+      assertAdmin(viewer);
+      const snapshotId = Number((request.params as { id: string }).id);
+      const body = (request.body || {}) as { adminTeamNote?: string; staffNotes?: Record<string, string> };
+      await updateSnapshotDraftNotes(fastify, snapshotId, body);
+      const snapshot = await getBkReviewSnapshotById(fastify, snapshotId, viewer);
+      return reply.send({ success: true, snapshot });
+    } catch (err: SafeAny) {
+      return reply.status(err.statusCode || 400).send({ error: err.message || 'Failed to update notes' });
+    }
+  });
+
+  // 9F. 1-Tap Admin Review Action: APPROVE or REQUEST_REVISION (Admin ONLY)
+  fastify.post(
+    '/kpi/bk-review/entries/:entryId/admin-review',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const viewer = await resolveViewerContext(fastify, request);
+        assertAdmin(viewer);
+        const entryId = Number((request.params as { entryId: string }).entryId);
+        const body = (request.body || {}) as BkReviewAdminReviewActionDto;
+        const entry = await reviewStaffEntryByAdmin(fastify, entryId, body, {
+          crmStaffId: viewer.crmStaffId,
+          displayName: viewer.displayName,
+        });
+        return reply.send({ success: true, entry });
+      } catch (err: SafeAny) {
+        return reply.status(err.statusCode || 400).send({ error: err.message || 'Failed to submit admin review' });
+      }
+    }
+  );
+
+  // 9G. Tick Previous Period Commitment Check (Admin ONLY)
+  fastify.patch(
+    '/kpi/bk-review/entries/:entryId/prev-commitment',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const viewer = await resolveViewerContext(fastify, request);
+        assertAdmin(viewer);
+        const entryId = Number((request.params as { entryId: string }).entryId);
+        const body = (request.body || {}) as { items?: BkReviewPrevCommitmentCheck['items'] };
+        const entry = await updatePrevCommitmentCheck(fastify, entryId, body.items || [], {
+          displayName: viewer.displayName,
+        });
+        return reply.send({ success: true, entry });
+      } catch (err: SafeAny) {
+        return reply.status(err.statusCode || 400).send({ error: err.message || 'Failed to update check' });
+      }
+    }
+  );
 
   // 10. Staff marks entry opened
   fastify.post('/kpi/bk-review/entries/:entryId/open', { preHandler: [requireAuth] }, async (request, reply) => {

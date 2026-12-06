@@ -22,10 +22,12 @@ import {
   type DashboardTodayResponse,
   type RevenueHourlyResponse,
   type Staff,
+  isAdminOrSuperAdminRole,
   isCvRole,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
 import { formatVND } from '../../lib/format-utils';
+import { BkReviewQuickCard } from '../../components/dashboard/BkReviewQuickCard';
 import { ContentSurface, PageHeader, StatePanel, StatCard } from '../../components/ui';
 import { useResponsiveTier } from '../../hooks/useResponsiveTier';
 
@@ -397,6 +399,8 @@ export default function DashboardPage() {
           icon={<TeamOutlined />}
         />
       </section>
+
+      {isAdminOrSuperAdminRole(currentUser?.role) && <BkReviewQuickCard />}
 
       <div style={mainGridStyle}>
         <ContentSurface elevated>

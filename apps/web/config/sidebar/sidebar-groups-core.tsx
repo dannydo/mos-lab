@@ -40,6 +40,7 @@ export function buildPrimarySidebarGroups(params: {
   campaignVisibility: Record<string, boolean>;
   academySidebarCampaigns: SafeAny[];
   academyAccess: boolean;
+  bkReviewActionCount?: number;
 }): {
   homeGroup: SidebarGroupConfig;
   crmGroup: SidebarGroupConfig;
@@ -56,6 +57,7 @@ export function buildPrimarySidebarGroups(params: {
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    bkReviewActionCount = 0,
   } = params;
 
   // Group 1: TRANG CHỦ
@@ -306,6 +308,7 @@ export function buildPrimarySidebarGroups(params: {
       key: 'telesale-review',
       label: 'Review KPI & AI Coaching BK',
       icon: <AppIcon icon={Sparkles} size="sm" className="text-amber-500" />,
+      badgeCount: isAdmin ? bkReviewActionCount : undefined,
       path: '/dashboard/telesale-review',
     },
     {

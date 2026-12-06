@@ -1,19 +1,24 @@
 'use client';
 
+import { useEffect, useState } from 'react';
+import { Button, Input, message } from 'antd';
 import type {
   BkReviewAiSolutionItem,
   BkReviewPeriodType,
+  BkReviewPublishStatus,
   BkReviewRankBadge,
   BkReviewStaffEntryDto,
   BkReviewStaffMetrics,
 } from '@mos-lab/shared';
-import { Sparkles } from 'lucide-react';
+import { MessageSquareHeart, Save, Sparkles } from 'lucide-react';
+import { apiClient } from '../../../../lib/api-client';
 import { StatusTag } from '../../../../components/ui';
 import BkAvatar from '../../bk/components/BkAvatar';
 import { RankBadgePill, StreakPill, useAnimatedCount } from './BkReviewCelebrationOverlay';
 import { resolveBkIdolPortrait } from './BkReviewPortraitChip';
 import { BkReviewQuestCard } from './BkReviewQuestCard';
 import { BlindCoachingPanel } from './BlindCoachingPanel';
+import { PrevCommitmentCheckCard } from './PrevCommitmentCheckCard';
 
 interface StaffReviewCardProps {
   periodType: BkReviewPeriodType;
@@ -28,6 +33,7 @@ interface StaffReviewCardProps {
   commitmentStreak?: number;
   liveFallbackSolutions?: BkReviewAiSolutionItem[];
   snapshotEntry?: BkReviewStaffEntryDto;
+  snapshotPublishStatus?: BkReviewPublishStatus;
   isAdmin: boolean;
   onEntryUpdated?: (updated: BkReviewStaffEntryDto) => void;
   hideFooter?: boolean;
@@ -58,10 +64,18 @@ export function StaffReviewCard({
   commitmentStreak,
   liveFallbackSolutions,
   snapshotEntry,
+  snapshotPublishStatus = 'PUBLISHED',
   isAdmin,
   onEntryUpdated,
   hideFooter = false,
 }: StaffReviewCardProps) {
+  const [personalNote, setPersonalNote] = useState(snapshotEntry?.adminNote || '');
+  const [savingPersonalNote, setSavingPersonalNote] = useState(false);
+
+  useEffect(() => {
+    setPersonalNote(snapshotEntry?.adminNote || '');
+  }, [snapshotEntry?.id, snapshotEntry?.adminNote]);
+
   const monthNum = month.split('-')[1] || '';
   const tagLabel =
     m.staffTag === 'LEADER'
@@ -262,6 +276,84 @@ export function StaffReviewCard({
             </ul>
           </div>
         </div>
+
+        {/* Previous Period Commitment Check */}
+        {snapshotEntry?.prevCommitmentCheck && onEntryUpdated && (
+          <PrevCommitmentCheckCard
+            entryId={snapshotEntry.id}
+            check={snapshotEntry.prevCommitmentCheck}
+            isAdmin={isAdmin}
+            onUpdated={onEntryUpdated}
+          />
+        )}
+
+        {/* Boss Personal Note (Draft edit or Published banner) */}
+        {snapshotEntry && (snapshotEntry.adminNote || (isAdmin && snapshotPublishStatus === 'DRAFT')) && (
+          <div className="rounded-xl border border-amber-300/70 bg-amber-50/70 dark:border-amber-700/50 dark:bg-amber-950/25 p-3.5 space-y-2 text-xs">
+            <div className="flex items-center gap-1.5 font-extrabold text-amber-800 dark:text-amber-200">
+              <MessageSquareHeart className="w-4 h-4" />
+              <span>💬 LỜI NHẮN RIÊNG CỦA SẾP DÀNH CHO {m.staffName.toUpperCase()}</span>
+            </div>
+            {isAdmin && snapshotPublishStatus === 'DRAFT' ? (
+              <div className="flex flex-wrap gap-2">
+                <Input
+                  size="small"
+                  className="flex-1 min-w-[240px]"
+                  value={personalNote}
+                  onChange={(e) => setPersonalNote(e.target.value)}
+                  placeholder="Nhắn riêng cho nhân viên này trước khi phát hành..."
+                />
+                <Button
+                  size="small"
+                  icon={<Save className="w-3.5 h-3.5" />}
+                  loading={savingPersonalNote}
+                  onClick={async () => {
+                    setSavingPersonalNote(true);
+                    try {
+                      await apiClient.bkReview.updateDraftNotes(snapshotEntry.snapshotId, {
+                        staffNotes: { [String(m.legacyStaffId)]: personalNote },
+                      });
+                      onEntryUpdated?.({ ...snapshotEntry, adminNote: personalNote.trim() || null });
+                      message.success('Đã lưu ghi chú riêng của Sếp.');
+                    } catch {
+                      message.error('Không thể lưu ghi chú riêng');
+                    } finally {
+                      setSavingPersonalNote(false);
+                    }
+                  }}
+                >
+                  Lưu ghi chú
+                </Button>
+              </div>
+            ) : (
+              <div className="text-slate-700 dark:text-slate-200 whitespace-pre-wrap">{snapshotEntry.adminNote}</div>
+            )}
+          </div>
+        )}
+
+        {/* Closed-Loop Admin Review Result Banner */}
+        {snapshotEntry && snapshotEntry.adminReviewStatus === 'APPROVED' && (
+          <div className="rounded-xl border border-emerald-300 dark:border-emerald-700/50 bg-emerald-50/75 dark:bg-emerald-950/30 px-4 py-3 text-xs space-y-1">
+            <div className="font-black text-emerald-800 dark:text-emerald-200">
+              ✅ Sếp {snapshotEntry.adminReviewedByName || 'Admin'} đã duyệt &amp; khen:{' '}
+              {snapshotEntry.adminCheerSticker || '🔥 Xuất sắc'}
+            </div>
+            {snapshotEntry.adminFeedback && (
+              <div className="text-slate-700 dark:text-slate-200">&ldquo;{snapshotEntry.adminFeedback}&rdquo;</div>
+            )}
+          </div>
+        )}
+
+        {snapshotEntry && snapshotEntry.adminReviewStatus === 'REVISION_REQUESTED' && (
+          <div className="rounded-xl border border-amber-400 dark:border-amber-600/60 bg-amber-50/85 dark:bg-amber-950/35 px-4 py-3 text-xs space-y-1">
+            <div className="font-black text-amber-900 dark:text-amber-200">
+              🔁 Sếp {snapshotEntry.adminReviewedByName || 'Admin'} yêu cầu bổ sung cam kết:
+            </div>
+            <div className="text-slate-800 dark:text-slate-100 font-medium">
+              &ldquo;{snapshotEntry.adminFeedback}&rdquo;
+            </div>
+          </div>
+        )}
 
         {/* Snapshot Blind Coaching OR Live Preview Quest Cards */}
         {snapshotEntry && onEntryUpdated ? (

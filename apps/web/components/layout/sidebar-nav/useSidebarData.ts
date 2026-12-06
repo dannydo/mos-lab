@@ -1,7 +1,12 @@
 'use client';
 
 import { useCallback, useEffect, useState } from 'react';
-import { isCanonicalSuperAdminIdentity, isSuperAdminRole, type SafeAny } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  isCanonicalSuperAdminIdentity,
+  isSuperAdminRole,
+  type SafeAny,
+} from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
 import { BUG_INBOX_UPDATED_EVENT, readCampaignVisibility, readShowCustomCampaigns } from './sidebarNavUtils';
 
@@ -18,6 +23,7 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
   const [menuVisibility, setMenuVisibility] = useState<Record<string, boolean>>({});
   const [categoryVisibility, setCategoryVisibility] = useState<Record<string, boolean>>({});
   const [bugInboxApprovalCount, setBugInboxApprovalCount] = useState(0);
+  const [bkReviewActionCount, setBkReviewActionCount] = useState(0);
   const [showCustomCampaigns, setShowCustomCampaigns] = useState<boolean>(readShowCustomCampaigns);
   const [campaignVisibility, setCampaignVisibility] = useState<Record<string, boolean>>(readCampaignVisibility);
 
@@ -78,6 +84,7 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
   }, []);
 
   const canTriageBugInbox = isSuperAdminRole(userRole) && isCanonicalSuperAdminIdentity(userIdentity ?? {});
+  const isAdmin = isAdminOrSuperAdminRole(userRole);
 
   const fetchBugInboxApprovalCount = useCallback(() => {
     if (!canTriageBugInbox) {
@@ -89,6 +96,17 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       .then((response) => setBugInboxApprovalCount(response?.readyForDannyCount ?? 0))
       .catch(() => setBugInboxApprovalCount(0));
   }, [canTriageBugInbox]);
+
+  const fetchBkReviewActionCount = useCallback(() => {
+    if (!isAdmin || isCvAccount) {
+      setBkReviewActionCount(0);
+      return;
+    }
+    apiClient.bkReview
+      .getAdminSummary({ isPolling: true })
+      .then((res) => setBkReviewActionCount(res?.totalActionCount ?? 0))
+      .catch(() => {});
+  }, [isAdmin, isCvAccount]);
 
   useEffect(() => {
     const handleToggle = () => {
@@ -170,6 +188,27 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
     };
   }, [canTriageBugInbox, fetchBugInboxApprovalCount]);
 
+  useEffect(() => {
+    if (!isAdmin || isCvAccount) {
+      setBkReviewActionCount(0);
+      return;
+    }
+    const initialTimer = window.setTimeout(() => {
+      fetchBkReviewActionCount();
+    }, 600);
+    const refresh = () => {
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') return;
+      fetchBkReviewActionCount();
+    };
+    const interval = window.setInterval(refresh, 60_000);
+    window.addEventListener('bk-review-workflow-updated', refresh);
+    return () => {
+      window.clearTimeout(initialTimer);
+      window.clearInterval(interval);
+      window.removeEventListener('bk-review-workflow-updated', refresh);
+    };
+  }, [isAdmin, isCvAccount, fetchBkReviewActionCount]);
+
   return {
     activeCampaigns,
     academySidebarCampaigns,
@@ -177,6 +216,7 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
     menuVisibility,
     categoryVisibility,
     bugInboxApprovalCount,
+    bkReviewActionCount,
     showCustomCampaigns,
     campaignVisibility,
   };
