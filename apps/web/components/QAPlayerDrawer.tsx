@@ -2,7 +2,7 @@
 
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Drawer, Spin, theme, message, Row, Col } from 'antd';
-import { isAdminOrSuperAdminRole, type UserRole } from '@mos-lab/shared';
+import { isAdminOrSuperAdminRole, isOmicallQaReviewerRole, type UserRole } from '@mos-lab/shared';
 import { Lock } from 'lucide-react';
 import { AppIcon, StatusTag } from '~/components/ui';
 import { useTheme } from '../context/ThemeContext';
@@ -36,22 +36,22 @@ export const QAPlayerDrawer: React.FC<QAPlayerDrawerProps> = ({ open, omicallLog
   const detailsRequestIdRef = useRef(0);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canReviewQa, setCanReviewQa] = useState(false);
+  const [currentUserId, setCurrentUserId] = useState<number | null>(null);
 
   useEffect(() => {
     try {
       const raw = localStorage.getItem('mos_user');
       if (raw) {
-        const parsed = JSON.parse(raw) as { role?: string };
+        const parsed = JSON.parse(raw) as { id?: number; role?: string };
         const adminFlag = isAdminOrSuperAdminRole(parsed.role as UserRole);
         setIsAdmin(adminFlag);
-        setCanReviewQa(
-          adminFlag ||
-            ['admin', 'super_admin', 'manager', 'qa', 'qc', 'qa_qc'].includes(String(parsed.role || '').toLowerCase())
-        );
+        setCanReviewQa(isOmicallQaReviewerRole(parsed.role));
+        setCurrentUserId(typeof parsed.id === 'number' ? parsed.id : null);
       }
     } catch {
       setIsAdmin(false);
       setCanReviewQa(false);
+      setCurrentUserId(null);
     }
   }, []);
 
@@ -252,6 +252,10 @@ export const QAPlayerDrawer: React.FC<QAPlayerDrawerProps> = ({ open, omicallLog
 
   const isEvaluationDisabled = !logDetails?.recordingUrl;
   const isLockedForStaff = Boolean(logDetails?.aiLockedUntilSelfRated);
+  const canSubmitSelfAssessment =
+    canReviewQa ||
+    Boolean(logDetails?.canSelfAssess) ||
+    Boolean(currentUserId && logDetails?.staffId && logDetails.staffId === currentUserId);
 
   const handleSelfAssessmentUnlocked = (updatedLog: SafeAny) => {
     setLogDetails((prev: SafeAny) => ({ ...(prev || {}), ...updatedLog, aiLockedUntilSelfRated: false }));
@@ -340,6 +344,7 @@ export const QAPlayerDrawer: React.FC<QAPlayerDrawerProps> = ({ open, omicallLog
                     staffAiCoachingFeedback={logDetails.staffAiCoachingFeedback}
                     customerSatisfactionScore={logDetails.customerSatisfactionScore}
                     canReviewQa={canReviewQa}
+                    canSubmitSelfAssessment={canSubmitSelfAssessment}
                     isDark={themeMode === 'dark'}
                     onSubmitted={handleSelfAssessmentUnlocked}
                   />

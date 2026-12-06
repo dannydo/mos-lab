@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { canAccessOmicallPeerLearning, isOmicallQaReviewerRole } from '@mos-lab/shared';
 import { Alert, Button, Tabs } from 'antd';
 import { Loader2 } from 'lucide-react';
 import type { CustomerCounts, CustomerTabDataMap } from '../customer-detail/hooks/useCustomerDetail';
@@ -110,9 +111,8 @@ export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
 }) => {
   const isDark = themeMode === 'dark';
   const mutedTextClass = isDark ? 'text-slate-300' : 'text-slate-600';
-  const canViewOmicallQa = ['admin', 'super_admin', 'manager', 'qa', 'qc', 'qa_qc'].includes(
-    String(currentUser?.role || '').toLowerCase()
-  );
+  const canViewOmicallQa = canAccessOmicallPeerLearning(currentUser?.role, currentUser?.teamCodes);
+  const canReanalyzeOmicall = isOmicallQaReviewerRole(currentUser?.role);
 
   const resolvedBookings = tabDataMap?.['bookings']?.items || bookings || [];
   const resolvedNotes = tabDataMap?.['notes']?.items || notes || [];
@@ -325,6 +325,7 @@ export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
                           customerId={customer?.id}
                           customerName={customer?.name}
                           canViewOmicallQa={canViewOmicallQa}
+                          canReanalyzeOmicall={canReanalyzeOmicall}
                         />
                       ),
                     },

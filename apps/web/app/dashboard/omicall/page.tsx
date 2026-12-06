@@ -32,6 +32,7 @@ function OmicallLogsPageContent() {
   const {
     isAdmin,
     canReviewQa,
+    canFilterPeers,
     activeTab,
     logs,
     branches,
@@ -74,6 +75,8 @@ function OmicallLogsPageContent() {
     setRatingSourceFilter,
     ratingLevelFilter,
     setRatingLevelFilter,
+    teamGroupFilter,
+    handleTeamGroupFilterChange,
     staffFilter,
     setStaffFilter,
     searchQuery,
@@ -163,7 +166,11 @@ function OmicallLogsPageContent() {
     <div className="responsive-page responsive-workspace omicall-page">
       <PageHeader
         title={<span className="text-[var(--color-primary)]">Trung tâm Cuộc gọi &amp; Thẩm định OmiCall</span>}
-        subtitle="Xem cuộc gọi từng ngày, lọc chi nhánh &amp; nhân viên, duyệt Happy Call, đối chiếu 4 nguồn đánh giá &amp; AI Coaching."
+        subtitle={
+          canReviewQa
+            ? 'Xem cuộc gọi từng ngày, lọc chi nhánh & nhân viên, duyệt Happy Call, đối chiếu 4 nguồn đánh giá & AI Coaching.'
+            : 'Nghe lại cuộc gọi của mình và đồng đội Telesales & CSKH, lọc theo nhóm, nhân viên, chi nhánh, Happy Call & AI Coaching để nâng cao kỹ năng.'
+        }
       />
 
       {legacyUserIdFilter && (
@@ -198,6 +205,7 @@ function OmicallLogsPageContent() {
                 <OmicallLogsTabContent
                   isAdmin={isAdmin}
                   canReviewQa={canReviewQa}
+                  canFilterPeers={canFilterPeers}
                   dateMode={dateMode}
                   selectedDate={selectedDate}
                   dateRange={dateRange}
@@ -231,6 +239,8 @@ function OmicallLogsPageContent() {
                   onRatingSourceFilterChange={setRatingSourceFilter}
                   ratingLevelFilter={ratingLevelFilter}
                   onRatingLevelFilterChange={setRatingLevelFilter}
+                  teamGroupFilter={teamGroupFilter}
+                  onTeamGroupFilterChange={handleTeamGroupFilterChange}
                   staffFilter={staffFilter}
                   onStaffFilterChange={setStaffFilter}
                   searchQuery={searchQuery}

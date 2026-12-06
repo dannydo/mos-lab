@@ -24,6 +24,7 @@ export interface CustomerOmicallRecordingsSectionProps {
   customerId: number;
   customerName?: string;
   themeMode: 'light' | 'dark';
+  canReanalyzeOmicall?: boolean;
 }
 
 function getSentimentBadgeStatus(sentiment?: string | null): StatusType {
@@ -44,6 +45,7 @@ export const CustomerOmicallRecordingsSection: React.FC<CustomerOmicallRecording
   customerId,
   customerName,
   themeMode,
+  canReanalyzeOmicall = true,
 }) => {
   const isDark = themeMode === 'dark';
   const [logs, setLogs] = useState<OmicallLogRow[]>([]);
@@ -196,34 +198,43 @@ export const CustomerOmicallRecordingsSection: React.FC<CustomerOmicallRecording
 
                 <div className="mt-2 flex flex-wrap items-center gap-1.5">
                   <StatusTag status={aiDescriptor.status} label={`AI: ${aiDescriptor.label}`} />
-                  {log.analysisStatus === 'DONE' && (
-                    <StatusTag status={happyDescriptor.status} label={happyDescriptor.label} />
+                  {log.aiLockedUntilSelfRated ? (
+                    <StatusTag status="warning" label="🔒 Tự đánh giá để xem AI" />
+                  ) : (
+                    <>
+                      {log.analysisStatus === 'DONE' && (
+                        <StatusTag status={happyDescriptor.status} label={happyDescriptor.label} />
+                      )}
+                      {log.customerSatisfactionScore ? (
+                        <span className="font-semibold tabular-nums text-amber-400">
+                          ★ {log.customerSatisfactionScore}/5
+                        </span>
+                      ) : null}
+                      {log.customerSentiment && (
+                        <StatusTag
+                          status={getSentimentBadgeStatus(log.customerSentiment)}
+                          label={log.customerSentiment}
+                        />
+                      )}
+                      {log.laughCount > 0 && (
+                        <StatusTag
+                          status="purple"
+                          icon={<AppIcon icon={Smile} size={11} />}
+                          label={<span className="tabular-nums">{log.laughCount} cười</span>}
+                        />
+                      )}
+                      {qaTags.map((tag) => (
+                        <StatusTag
+                          key={tag}
+                          status={tag.toLowerCase().includes('khiếu nại') ? 'error' : 'default'}
+                          label={tag}
+                        />
+                      ))}
+                    </>
                   )}
-                  {log.customerSatisfactionScore ? (
-                    <span className="font-semibold tabular-nums text-amber-400">
-                      ★ {log.customerSatisfactionScore}/5
-                    </span>
-                  ) : null}
-                  {log.customerSentiment && (
-                    <StatusTag status={getSentimentBadgeStatus(log.customerSentiment)} label={log.customerSentiment} />
-                  )}
-                  {log.laughCount > 0 && (
-                    <StatusTag
-                      status="purple"
-                      icon={<AppIcon icon={Smile} size={11} />}
-                      label={<span className="tabular-nums">{log.laughCount} cười</span>}
-                    />
-                  )}
-                  {qaTags.map((tag) => (
-                    <StatusTag
-                      key={tag}
-                      status={tag.toLowerCase().includes('khiếu nại') ? 'error' : 'default'}
-                      label={tag}
-                    />
-                  ))}
                 </div>
 
-                {log.satisfactionAnalysis && (
+                {!log.aiLockedUntilSelfRated && log.satisfactionAnalysis && (
                   <p
                     className={`mt-2 mb-0 text-[11px] leading-relaxed ${isDark ? 'text-slate-300' : 'text-slate-600'}`}
                   >
@@ -246,7 +257,7 @@ export const CustomerOmicallRecordingsSection: React.FC<CustomerOmicallRecording
                     </span>
                   )}
 
-                  {log.recordingUrl && (
+                  {canReanalyzeOmicall && log.recordingUrl && (
                     <Button
                       size="small"
                       icon={<AppIcon icon={Sparkles} size={13} />}
@@ -266,7 +277,7 @@ export const CustomerOmicallRecordingsSection: React.FC<CustomerOmicallRecording
                       setQaDrawerOpen(true);
                     }}
                   >
-                    Xem AI &amp; QA
+                    {canReanalyzeOmicall ? 'Xem AI & QA' : log.aiLockedUntilSelfRated ? 'Tự đánh giá' : 'Nghe & Xem AI'}
                   </Button>
                 </div>
 

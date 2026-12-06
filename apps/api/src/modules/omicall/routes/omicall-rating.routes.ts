@@ -8,6 +8,7 @@ import {
   safeJsonParseArray,
   safeJsonParseObject,
 } from '../omicall-logs-query.service.js';
+import { listOmicallStaffOptionsForViewer } from '../omicall-viewer-scope.service.js';
 
 function parseRatingScore(raw: unknown): number | null {
   const n = Number(raw);
@@ -90,6 +91,20 @@ export function registerOmicallRatingRoutes(fastify: FastifyInstance): void {
     }
   });
 
+  // GET /api/omicall/staff-options
+  // Returns staff filter options scoped to the viewer's peer-learning / QA permissions
+  fastify.get('/omicall/staff-options', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    try {
+      const scope = await resolveViewerExtensionScope(fastify, user);
+      const staff = await listOmicallStaffOptionsForViewer(fastify, scope);
+      return { staff };
+    } catch (error: SafeAny) {
+      fastify.log.error(error as Error, 'List OmiCall staff options error:');
+      return reply.status(500).send({ error: 'Internal Server Error', message: (error as SafeAny).message });
+    }
+  });
+
   // POST /api/omicall/logs/:id/self-assessment
   // Submits caller's locked 1-5 self-rating, unlocks AI analysis, and returns AI Coaching comparison
   fastify.post('/omicall/logs/:id/self-assessment', { preHandler: [requireAuth] }, async (request, reply) => {
@@ -117,8 +132,11 @@ export function registerOmicallRatingRoutes(fastify: FastifyInstance): void {
         return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy bản ghi cuộc gọi' });
       }
 
-      const canAccess = scope.isQaReviewer || log.staffId === null || scope.allowedStaffIds.includes(log.staffId);
-      if (!canAccess) {
+      const canSelfAssess =
+        scope.isQaReviewer ||
+        (log.staffId === null && scope.hasExtension) ||
+        (log.staffId !== null && scope.selfAssessmentStaffIds.includes(log.staffId));
+      if (!canSelfAssess) {
         return reply.status(403).send({
           error: 'Forbidden',
           message: 'Bạn chỉ có thể tự đánh giá các cuộc gọi thuộc về mình.',
@@ -171,7 +189,9 @@ export function registerOmicallRatingRoutes(fastify: FastifyInstance): void {
         const byUuid = await fastify.prisma.crm.crmOmicallLog.findUnique({ where: { callUuid: trimmedUuid } });
         if (
           byUuid &&
-          (scope.isQaReviewer || byUuid.staffId === null || scope.allowedStaffIds.includes(byUuid.staffId))
+          (scope.isQaReviewer ||
+            (byUuid.staffId === null && scope.hasExtension) ||
+            (byUuid.staffId !== null && scope.selfAssessmentStaffIds.includes(byUuid.staffId)))
         ) {
           matchedLog = byUuid;
         }
@@ -191,7 +211,7 @@ export function registerOmicallRatingRoutes(fastify: FastifyInstance): void {
                     AND: [
                       {
                         OR: [
-                          { staffId: { in: scope.allowedStaffIds } },
+                          { staffId: { in: scope.selfAssessmentStaffIds } },
                           ...(scope.hasExtension ? [{ staffId: null }] : []),
                         ],
                       },

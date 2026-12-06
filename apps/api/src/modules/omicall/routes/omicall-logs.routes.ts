@@ -99,7 +99,10 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
           where: { callUuid: trimmedUuid },
           select: selectFields,
         });
-        if (byUuid && (scope.isAdmin || byUuid.staffId === null || scope.allowedStaffIds.includes(byUuid.staffId))) {
+        if (
+          byUuid &&
+          (scope.isAdmin || byUuid.staffId === null || scope.selfAssessmentStaffIds.includes(byUuid.staffId))
+        ) {
           log = byUuid;
         }
       }
@@ -119,7 +122,7 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
                     AND: [
                       {
                         OR: [
-                          { staffId: { in: scope.allowedStaffIds } },
+                          { staffId: { in: scope.selfAssessmentStaffIds } },
                           ...(scope.hasExtension ? [{ staffId: null }] : []),
                         ],
                       },
@@ -221,10 +224,10 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
 
     try {
       const scope = await resolveViewerExtensionScope(fastify, user);
-      if (query.legacyUserId && !scope.isQaReviewer) {
+      if (query.legacyUserId && !scope.canViewPeerCalls) {
         return reply.status(403).send({
           error: 'Forbidden',
-          message: 'Chỉ Admin, Manager hoặc QA mới có quyền xem ghi âm OmiCall theo hồ sơ khách hàng.',
+          message: 'Chỉ Admin, Manager, QA, Telesales hoặc CSKH mới có quyền xem ghi âm OmiCall theo hồ sơ khách hàng.',
         });
       }
 
@@ -254,7 +257,10 @@ export function registerOmicallLogRoutes(fastify: FastifyInstance): void {
         return reply.status(404).send({ error: 'Not Found', message: 'Log not found' });
       }
 
-      const canAccess = scope.isQaReviewer || log.staffId === null || scope.allowedStaffIds.includes(log.staffId);
+      const canAccess =
+        scope.isQaReviewer ||
+        (scope.canViewUnassignedCalls && log.staffId === null) ||
+        (log.staffId !== null && scope.allowedStaffIds.includes(log.staffId));
       if (!canAccess) {
         return reply.status(403).send({
           error: 'Forbidden',

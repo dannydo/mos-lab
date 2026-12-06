@@ -88,4 +88,20 @@ describe('StaffSelfAssessmentCard', () => {
     expect(screen.getByText(/Nhận xét AI Coaching đối chiếu/)).toBeInTheDocument();
     expect(screen.getByText(/Lưu ý chênh lệch góc nhìn/)).toBeInTheDocument();
   });
+
+  it('renders read-only status without submit form when viewing a colleague unrated call', () => {
+    render(
+      <StaffSelfAssessmentCard
+        logId={756}
+        callUuid="uuid-756"
+        phone="0902222222"
+        canSubmitSelfAssessment={false}
+        isDark={true}
+      />
+    );
+
+    expect(screen.getByText('Tự đánh giá của nhân viên')).toBeInTheDocument();
+    expect(screen.getByText('Nhân viên chưa tự đánh giá')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Gửi & Mở khóa AI Coaching/ })).not.toBeInTheDocument();
+  });
 });

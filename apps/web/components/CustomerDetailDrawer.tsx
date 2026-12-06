@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { canAccessOmicallPeerLearning } from '@mos-lab/shared';
 import { AdaptiveDrawer } from './ui';
 import { CustomerDetailBody } from './customer-detail-drawer/CustomerDetailBody';
 import { CustomerDetailHeader } from './customer-detail-drawer/CustomerDetailHeader';
@@ -112,9 +113,7 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
     bookingWizardOpen,
   } = state;
 
-  const canViewOmicallQa = ['admin', 'super_admin', 'manager', 'qa', 'qc', 'qa_qc'].includes(
-    String(currentUser?.role || '').toLowerCase()
-  );
+  const canViewOmicallQa = canAccessOmicallPeerLearning(currentUser?.role, currentUser?.teamCodes);
 
   return (
     <AdaptiveDrawer

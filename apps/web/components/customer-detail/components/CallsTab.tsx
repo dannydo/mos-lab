@@ -13,6 +13,7 @@ interface CallsTabProps {
   customerId?: number;
   customerName?: string;
   canViewOmicallQa?: boolean;
+  canReanalyzeOmicall?: boolean;
 }
 
 export const CallsTab: React.FC<CallsTabProps> = React.memo(
@@ -25,6 +26,7 @@ export const CallsTab: React.FC<CallsTabProps> = React.memo(
     customerId,
     customerName,
     canViewOmicallQa = false,
+    canReanalyzeOmicall = true,
   }) => {
     return (
       <div
@@ -36,7 +38,12 @@ export const CallsTab: React.FC<CallsTabProps> = React.memo(
         }}
       >
         {canViewOmicallQa && customerId ? (
-          <CustomerOmicallRecordingsSection customerId={customerId} customerName={customerName} themeMode={themeMode} />
+          <CustomerOmicallRecordingsSection
+            customerId={customerId}
+            customerName={customerName}
+            themeMode={themeMode}
+            canReanalyzeOmicall={canReanalyzeOmicall}
+          />
         ) : null}
 
         {calls.length > 0 ? (

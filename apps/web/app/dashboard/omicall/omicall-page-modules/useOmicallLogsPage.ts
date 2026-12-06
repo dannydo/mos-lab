@@ -3,7 +3,12 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { message } from 'antd';
-import { isAdminOrSuperAdminRole, type UserRole } from '@mos-lab/shared';
+import {
+  canAccessOmicallPeerLearning,
+  isAdminOrSuperAdminRole,
+  isOmicallQaReviewerRole,
+  type UserRole,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import {
   createDefaultOmicallDateRange,
@@ -34,18 +39,13 @@ export interface UseOmicallLogsPageOptions {
   initialLogId?: number | null;
 }
 
-const QA_REVIEWER_ROLES = new Set(['admin', 'super_admin', 'manager', 'qa', 'qc', 'qa_qc']);
-
-/**
- * Manages auth context, OmiCall call log filters/pagination, inline playback,
- * on-demand AI re-analysis, historical sync, extension config CRUD, and QA drawer state.
- */
 export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
   const { initialLegacyUserId = null, initialCustomerName = '', initialSearch = '', initialLogId = null } = options;
 
   const [currentUser, setCurrentUser] = useState<OmicallStoredUser | null>(null);
   const [isAdmin, setIsAdmin] = useState(false);
   const [canReviewQa, setCanReviewQa] = useState(false);
+  const [canFilterPeers, setCanFilterPeers] = useState(false);
 
   const [activeTab, setActiveTab] = useState('logs');
 
@@ -71,6 +71,7 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
   const [aiSatisfactionFilter, setAiSatisfactionFilter] = useState<string>('ALL');
   const [ratingSourceFilter, setRatingSourceFilter] = useState<string>('ANY');
   const [ratingLevelFilter, setRatingLevelFilter] = useState<string>('ALL');
+  const [teamGroupFilter, setTeamGroupFilter] = useState<string>('ALL');
   const [staffFilter, setStaffFilter] = useState<string>('ALL');
   const [searchQuery, setSearchQuery] = useState<string>(initialSearch);
   const [onlyWithRecording, setOnlyWithRecording] = useState<boolean>(false);
@@ -108,8 +109,10 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
         const user = JSON.parse(stored) as OmicallStoredUser;
         setCurrentUser(user);
         const adminFlag = isAdminOrSuperAdminRole(user.role as UserRole);
+        const qaFlag = isOmicallQaReviewerRole(user.role);
         setIsAdmin(adminFlag);
-        setCanReviewQa(adminFlag || QA_REVIEWER_ROLES.has(String(user.role || '').toLowerCase()));
+        setCanReviewQa(qaFlag);
+        setCanFilterPeers(qaFlag || canAccessOmicallPeerLearning(user.role, user.teamCodes));
       } catch (err) {
         console.error('[OmicallLogsPage] Failed to parse stored user:', err);
       }
@@ -119,9 +122,9 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
   const fetchStaffList = useCallback(async () => {
     const requestId = ++staffRequestIdRef.current;
     try {
-      const data = await apiClient.staff.list();
+      const data = await apiClient.omicall.listStaffOptions();
       if (requestId === staffRequestIdRef.current) {
-        setStaffList(data || []);
+        setStaffList(data?.staff || []);
       }
     } catch (err) {
       if (requestId === staffRequestIdRef.current) {
@@ -175,7 +178,8 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
       if (onlyWithRecording) params.hasRecording = 'true';
       if (hasComplaintOnly) params.hasComplaint = 'true';
       if (searchQuery.trim()) params.search = searchQuery.trim();
-      if (canReviewQa && staffFilter !== 'ALL') params.staffId = Number(staffFilter);
+      if (teamGroupFilter !== 'ALL') params.teamGroup = teamGroupFilter;
+      if (canFilterPeers && staffFilter !== 'ALL') params.staffId = Number(staffFilter);
 
       const data = (await apiClient.omicall.listLogs(params)) as OmicallLogsApiResponse;
       if (requestId !== logsRequestIdRef.current) return;
@@ -215,18 +219,19 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     onlyWithRecording,
     hasComplaintOnly,
     searchQuery,
+    teamGroupFilter,
     staffFilter,
-    canReviewQa,
+    canFilterPeers,
   ]);
 
   useEffect(() => {
     if (currentUser) {
       fetchLogs();
       fetchBranches();
-      if (canReviewQa) fetchStaffList();
+      if (canFilterPeers) fetchStaffList();
       if (isAdmin) fetchConfigs();
     }
-  }, [currentUser, fetchLogs, fetchBranches, fetchStaffList, fetchConfigs, isAdmin, canReviewQa]);
+  }, [currentUser, fetchLogs, fetchBranches, fetchStaffList, fetchConfigs, isAdmin, canFilterPeers]);
 
   const handleDateRangeChange = useCallback((dates: [Dayjs, Dayjs]) => {
     setDateMode('range');
@@ -349,6 +354,12 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     }
   }, [currentPage, fetchLogs]);
 
+  const handleTeamGroupFilterChange = useCallback((value: string) => {
+    setTeamGroupFilter(value);
+    setStaffFilter('ALL');
+    setCurrentPage(1);
+  }, []);
+
   const handleResetFilters = useCallback(() => {
     setDateMode('day');
     setSelectedDate(dayjs());
@@ -364,6 +375,7 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     setAiSatisfactionFilter('ALL');
     setRatingSourceFilter('ANY');
     setRatingLevelFilter('ALL');
+    setTeamGroupFilter('ALL');
     setStaffFilter('ALL');
     setSearchQuery('');
     setOnlyWithRecording(false);
@@ -433,6 +445,7 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
   return {
     isAdmin,
     canReviewQa,
+    canFilterPeers,
     activeTab,
     logs,
     branches,
@@ -475,6 +488,8 @@ export function useOmicallLogsPage(options: UseOmicallLogsPageOptions = {}) {
     setRatingSourceFilter,
     ratingLevelFilter,
     setRatingLevelFilter,
+    teamGroupFilter,
+    handleTeamGroupFilterChange,
     staffFilter,
     setStaffFilter,
     searchQuery,

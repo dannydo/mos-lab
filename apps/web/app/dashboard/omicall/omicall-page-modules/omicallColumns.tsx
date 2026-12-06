@@ -330,7 +330,7 @@ export function buildOmicallLogsColumns({
             onClick={() => onOpenQaDrawer(record.id)}
             className="font-medium"
           >
-            {record.aiLockedUntilSelfRated ? 'Tự đánh giá' : 'Chi tiết & QA'}
+            {record.aiLockedUntilSelfRated ? 'Tự đánh giá' : canReviewQa ? 'Chi tiết & QA' : 'Nghe & Xem AI'}
           </Button>
         </Space>
       ),

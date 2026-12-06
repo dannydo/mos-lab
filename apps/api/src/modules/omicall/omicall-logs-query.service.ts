@@ -1,23 +1,16 @@
 import type { FastifyInstance } from 'fastify';
-import { isAdminOrSuperAdminRole, type UserRole } from '@mos-lab/shared';
 import { Prisma } from '../../generated/crm-client/index.js';
-import type { JwtUserPayload } from '../../middlewares/auth.js';
 import { resolveCallStoreIds, resolveStoreFilterCriteria } from './omicall-branch.service.js';
 import { redactLogForViewer } from './omicall-coaching.service.js';
+import { resolveViewerExtensionScope, type OmicallViewerScope } from './omicall-viewer-scope.service.js';
 
-const QA_REVIEWER_ROLES = new Set<string>(['admin', 'super_admin', 'manager', 'qa', 'qc', 'qa_qc']);
-
-export interface OmicallViewerScope {
-  isAdmin: boolean;
-  isQaReviewer: boolean;
-  allowedStaffIds: number[];
-  hasExtension: boolean;
-}
+export { resolveViewerExtensionScope, type OmicallViewerScope };
 
 export interface ListOmicallLogsQuery {
   page?: string;
   limit?: string;
   staffId?: string;
+  teamGroup?: string;
   storeId?: string;
   legacyUserId?: string;
   status?: string;
@@ -118,6 +111,7 @@ export function buildSatisfactionWhereClauses(params: {
   ratingSource?: string;
   ratingLevel?: string;
   canViewAiScore?: boolean;
+  aiUnlockedWhere?: Prisma.CrmOmicallLogWhereInput;
 }): Prisma.CrmOmicallLogWhereInput[] {
   const clauses: Prisma.CrmOmicallLogWhereInput[] = [];
   const canViewAi = params.canViewAiScore !== false;
@@ -125,8 +119,8 @@ export function buildSatisfactionWhereClauses(params: {
   const aiCond = params.aiSatisfaction ? buildScoreFilterCondition(params.aiSatisfaction) : undefined;
   if (aiCond !== undefined) {
     if (!canViewAi) {
-      // Prevent regular staff from inferring locked AI scores via search filters
-      clauses.push({ staffSelfSatisfactionScore: { not: null } });
+      // Prevent regular staff from inferring locked AI scores on their own unrated calls via search filters
+      clauses.push(params.aiUnlockedWhere ?? { staffSelfSatisfactionScore: { not: null } });
     }
     clauses.push({ customerSatisfactionScore: aiCond });
   }
@@ -219,42 +213,6 @@ export function doesRowHaveAiMismatch(
 }
 
 /**
- * Resolves caller's OmiCall visibility scope including shared SIP extension peers.
- */
-export async function resolveViewerExtensionScope(
-  fastify: FastifyInstance,
-  user: JwtUserPayload
-): Promise<OmicallViewerScope> {
-  const roleStr = String(user.role || '').toLowerCase();
-  const isAdmin = isAdminOrSuperAdminRole(user.role as UserRole);
-  const isQaReviewer = isAdmin || QA_REVIEWER_ROLES.has(roleStr);
-
-  const callerConfig = await fastify.prisma.crm.crmOmicallConfig.findFirst({
-    where: { staffId: user.id },
-    select: { extension: true },
-  });
-
-  let allowedStaffIds = [user.id];
-  if (callerConfig?.extension) {
-    const sharedConfigs = await fastify.prisma.crm.crmOmicallConfig.findMany({
-      where: { extension: callerConfig.extension },
-      select: { staffId: true },
-    });
-    const ids = sharedConfigs.map((c) => c.staffId);
-    if (ids.length > 0) {
-      allowedStaffIds = Array.from(new Set([user.id, ...ids]));
-    }
-  }
-
-  return {
-    isAdmin,
-    isQaReviewer,
-    allowedStaffIds,
-    hasExtension: Boolean(callerConfig?.extension),
-  };
-}
-
-/**
  * Queries paginated OmiCall logs with date bounds, branch/staff/satisfaction
  * filters, daily KPI summary, and blind self-assessment redaction.
  */
@@ -276,8 +234,35 @@ export async function listOmicallLogsForViewer(
   const baseWhere: Prisma.CrmOmicallLogWhereInput = {};
   const baseAndConditions: Prisma.CrmOmicallLogWhereInput[] = [];
 
+  const requestedStaffId = query.staffId ? Number.parseInt(query.staffId, 10) : NaN;
+  const normTeamGroup = String(query.teamGroup || 'ALL')
+    .trim()
+    .toUpperCase();
+
   if (scope.isQaReviewer) {
-    if (query.staffId) baseWhere.staffId = parseInt(query.staffId, 10);
+    if (Number.isSafeInteger(requestedStaffId) && requestedStaffId > 0) {
+      baseWhere.staffId = requestedStaffId;
+    } else if (normTeamGroup === 'MINE') {
+      baseWhere.staffId = scope.viewerStaffId;
+    } else if (normTeamGroup === 'TELESALES') {
+      baseWhere.staffId = { in: scope.telesalesStaffIds.length > 0 ? scope.telesalesStaffIds : [-1] };
+    } else if (normTeamGroup === 'CSKH') {
+      baseWhere.staffId = { in: scope.cskhStaffIds.length > 0 ? scope.cskhStaffIds : [-1] };
+    }
+  } else if (scope.canViewPeerCalls) {
+    if (Number.isSafeInteger(requestedStaffId) && requestedStaffId > 0) {
+      baseWhere.staffId = scope.allowedStaffIds.includes(requestedStaffId) ? requestedStaffId : -1;
+    } else if (normTeamGroup === 'MINE') {
+      baseWhere.staffId = scope.viewerStaffId;
+    } else if (normTeamGroup === 'TELESALES') {
+      baseWhere.staffId = { in: scope.telesalesStaffIds.length > 0 ? scope.telesalesStaffIds : [-1] };
+    } else if (normTeamGroup === 'CSKH') {
+      baseWhere.staffId = { in: scope.cskhStaffIds.length > 0 ? scope.cskhStaffIds : [-1] };
+    } else {
+      baseAndConditions.push({
+        OR: [{ staffId: { in: scope.allowedStaffIds } }, { staffId: null }],
+      });
+    }
   } else {
     baseWhere.staffId = { in: scope.allowedStaffIds };
   }
@@ -346,9 +331,27 @@ export async function listOmicallLogsForViewer(
     baseWhere.AND = baseAndConditions;
   }
 
+  const isRowAiUnlocked = (row: { staffId?: number | null; staffSelfSatisfactionScore: number | null }): boolean =>
+    scope.isQaReviewer ||
+    (scope.canViewPeerCalls && row.staffId !== scope.viewerStaffId) ||
+    row.staffSelfSatisfactionScore !== null;
+
+  const aiUnlockedWhere: Prisma.CrmOmicallLogWhereInput | undefined = scope.isQaReviewer
+    ? undefined
+    : scope.canViewPeerCalls
+      ? {
+          OR: [
+            { staffId: { not: scope.viewerStaffId } },
+            { staffId: null },
+            { staffSelfSatisfactionScore: { not: null } },
+          ],
+        }
+      : { staffSelfSatisfactionScore: { not: null } };
+
   const summaryRows = await fastify.prisma.crm.crmOmicallLog.findMany({
     where: baseWhere,
     select: {
+      staffId: true,
       status: true,
       happyCallStatus: true,
       analysisStatus: true,
@@ -373,7 +376,7 @@ export async function listOmicallLogsForViewer(
     if (r.status === 'ANSWER') summary.answeredCalls++;
     if (r.staffSelfSatisfactionScore !== null) summary.staffSelfRatedCalls++;
 
-    const unlocked = scope.isQaReviewer || r.staffSelfSatisfactionScore !== null;
+    const unlocked = isRowAiUnlocked(r);
     if (!unlocked) continue;
 
     if (r.analysisStatus === 'DONE') summary.aiDoneCalls++;
@@ -396,13 +399,13 @@ export async function listOmicallLogsForViewer(
 
   if (query.status && query.status !== 'ALL') tableWhere.status = query.status;
   if (query.happyCallStatus && query.happyCallStatus !== 'ALL') {
-    if (!scope.isQaReviewer) tableAndConditions.push({ staffSelfSatisfactionScore: { not: null } });
+    if (aiUnlockedWhere) tableAndConditions.push(aiUnlockedWhere);
     tableWhere.happyCallStatus = query.happyCallStatus;
   }
   if (query.analysisStatus && query.analysisStatus !== 'ALL') tableWhere.analysisStatus = query.analysisStatus;
   if (query.hasRecording === 'true') tableWhere.recordingUrl = { not: null };
   if (query.hasComplaint === 'true') {
-    if (!scope.isQaReviewer) tableAndConditions.push({ staffSelfSatisfactionScore: { not: null } });
+    if (aiUnlockedWhere) tableAndConditions.push(aiUnlockedWhere);
     tableAndConditions.push({
       OR: [{ qaTags: { contains: 'Khiếu nại' } }, { qaTags: { contains: 'khiếu nại' } }],
     });
@@ -413,6 +416,7 @@ export async function listOmicallLogsForViewer(
     ratingSource: query.ratingSource,
     ratingLevel: query.ratingLevel,
     canViewAiScore: scope.isQaReviewer,
+    aiUnlockedWhere,
   });
   tableAndConditions.push(...satisfactionClauses);
 
@@ -429,6 +433,7 @@ export async function listOmicallLogsForViewer(
       where: tableWhere,
       select: {
         id: true,
+        staffId: true,
         customerSatisfactionScore: true,
         adminSatisfactionScore: true,
         managerSatisfactionScore: true,
@@ -436,11 +441,7 @@ export async function listOmicallLogsForViewer(
       },
     });
     const matchedIds = candidates
-      .filter((row) =>
-        scope.isQaReviewer || row.staffSelfSatisfactionScore !== null
-          ? doesRowHaveAiMismatch(row, query.ratingSource || 'ANY')
-          : false
-      )
+      .filter((row) => (isRowAiUnlocked(row) ? doesRowHaveAiMismatch(row, query.ratingSource || 'ANY') : false))
       .map((row) => row.id);
     tableAndConditions.push({ id: { in: matchedIds.length > 0 ? matchedIds : [-1] } });
     tableWhere.AND = tableAndConditions;

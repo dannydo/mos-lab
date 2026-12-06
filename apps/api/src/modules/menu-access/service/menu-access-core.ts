@@ -10,6 +10,7 @@ import {
   MENU_ACCESS_CATEGORY_DEFINITIONS,
   MENU_ACCESS_DEFINITIONS,
   MENU_ACCESS_ROLE_GROUPS,
+  OMICALL_PEER_LEARNING_TEAM_CODES,
   type MenuAccessPolicy,
   type MenuAccessScopeType,
   type MenuAccessSubjectInput,
@@ -42,7 +43,7 @@ export type ActorScopes = {
 // Short-lived in-memory caches for 0ms API-level enforcement
 const MAX_CACHED_ACTOR_SCOPES = 500;
 const MAX_SECURITY_BLOCK_THROTTLE = 1000;
-type ActiveTeamRow = { id: number; parentTeamId: number | null; departmentId: number | null };
+type ActiveTeamRow = { id: number; code?: string | null; parentTeamId: number | null; departmentId: number | null };
 
 let cachedPolicies: { snapshots: PolicySnapshot[]; expiresAt: number } | null = null;
 let policiesInFlight: Promise<PolicySnapshot[]> | null = null;
@@ -196,7 +197,14 @@ export async function getCachedRestrictedPolicies(fastify: FastifyInstance): Pro
   if (policiesInFlight) {
     return policiesInFlight;
   }
-  const crm = (fastify.prisma as { crm?: { crmMenuAccessPolicy?: { findMany?: unknown } } })?.crm;
+  const crm = (
+    fastify.prisma as {
+      crm?: {
+        crmMenuAccessPolicy?: { findMany?: unknown };
+        crmTeam?: { findMany?: unknown };
+      };
+    }
+  )?.crm;
   if (typeof crm?.crmMenuAccessPolicy?.findMany !== 'function') {
     return [];
   }
@@ -209,12 +217,30 @@ export async function getCachedRestrictedPolicies(fastify: FastifyInstance): Pro
     const configuredKeys = new Set(allPolicies.map((p) => p.menuKey));
     // Default Invariant: Any menu in MENU_ACCESS_DEFINITIONS without an explicit DB policy
     // defaults to restricted with empty rules (hidden from non-admins), except DEFAULT_OPEN_MENU_KEYS.
+    // Exception: 'omicall' defaults to Telesales (ROLE:3, BK, BK_TELESALES) & CSKH (ROLE:4, BK_CS, BK_CONTROL)
+    // so both groups can listen to each other's customer calls when no explicit DB override exists.
+    const omicallDefaultRules: PolicyRule[] = [
+      { subjectType: 'ROLE', subjectId: 3 },
+      { subjectType: 'ROLE', subjectId: 4 },
+    ];
+    if (!configuredKeys.has('omicall') && typeof crm?.crmTeam?.findMany === 'function') {
+      const activeTeams = await getCachedActiveTeams(fastify);
+      const peerTeamCodeSet = new Set<string>(OMICALL_PEER_LEARNING_TEAM_CODES);
+      for (const team of activeTeams) {
+        const code = String(team.code || '')
+          .trim()
+          .toUpperCase();
+        if (code && peerTeamCodeSet.has(code)) {
+          omicallDefaultRules.push({ subjectType: 'TEAM', subjectId: team.id });
+        }
+      }
+    }
     for (const def of MENU_ACCESS_DEFINITIONS) {
       if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
         snapshots.push({
           menuKey: def.key,
           isRestricted: true,
-          rules: [],
+          rules: def.key === 'omicall' ? omicallDefaultRules : [],
         });
       }
     }
@@ -239,7 +265,7 @@ async function getCachedActiveTeams(fastify: FastifyInstance): Promise<ActiveTea
   activeTeamsInFlight = fastify.prisma.crm.crmTeam
     .findMany({
       where: { isActive: true },
-      select: { id: true, parentTeamId: true, departmentId: true },
+      select: { id: true, code: true, parentTeamId: true, departmentId: true },
     })
     .then((teams) => {
       cachedActiveTeams = { teams, expiresAt: Date.now() + 30_000 };

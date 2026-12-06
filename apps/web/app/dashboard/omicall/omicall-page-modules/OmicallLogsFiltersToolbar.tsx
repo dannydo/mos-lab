@@ -13,6 +13,7 @@ import {
   HAPPY_CALL_FILTER_OPTIONS,
   RATING_LEVEL_OPTIONS,
   RATING_SOURCE_OPTIONS,
+  TEAM_GROUP_FILTER_OPTIONS,
   type OmicallBranchSummary,
   type OmicallStaffSummary,
 } from './omicallPageTypes';
@@ -20,6 +21,7 @@ import {
 export interface OmicallLogsFiltersToolbarProps {
   isAdmin: boolean;
   canReviewQa: boolean;
+  canFilterPeers: boolean;
   branchFilter: string;
   onBranchFilterChange: (value: string) => void;
   branches: OmicallBranchSummary[];
@@ -37,6 +39,8 @@ export interface OmicallLogsFiltersToolbarProps {
   onRatingSourceFilterChange: (value: string) => void;
   ratingLevelFilter: string;
   onRatingLevelFilterChange: (value: string) => void;
+  teamGroupFilter: string;
+  onTeamGroupFilterChange: (value: string) => void;
   staffFilter: string;
   onStaffFilterChange: (value: string) => void;
   searchQuery: string;
@@ -55,6 +59,7 @@ export interface OmicallLogsFiltersToolbarProps {
 export function OmicallLogsFiltersToolbar({
   isAdmin,
   canReviewQa,
+  canFilterPeers,
   branchFilter,
   onBranchFilterChange,
   branches,
@@ -72,6 +77,8 @@ export function OmicallLogsFiltersToolbar({
   onRatingSourceFilterChange,
   ratingLevelFilter,
   onRatingLevelFilterChange,
+  teamGroupFilter,
+  onTeamGroupFilterChange,
   staffFilter,
   onStaffFilterChange,
   searchQuery,
@@ -115,21 +122,53 @@ export function OmicallLogsFiltersToolbar({
         />
       </div>
 
-      {canReviewQa && (
-        <div className="flex flex-col gap-1">
-          <span className="text-xs font-medium text-[var(--mos-text-secondary)]">Nhân viên:</span>
-          <Select
-            value={staffFilter}
-            onChange={onStaffFilterChange}
-            className="w-full sm:w-[175px]"
-            showSearch
-            filterOption={vietnameseSearchFilter}
-            options={[
-              { value: 'ALL', label: 'Tất cả nhân viên' },
-              ...staffList.map((staff) => ({ value: staff.id.toString(), label: staff.displayName })),
-            ]}
-          />
-        </div>
+      {canFilterPeers && (
+        <>
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-[var(--mos-text-secondary)]">Nhóm / Phạm vi:</span>
+            <Select
+              value={teamGroupFilter}
+              onChange={onTeamGroupFilterChange}
+              className="w-full sm:w-[195px]"
+              options={
+                canReviewQa
+                  ? TEAM_GROUP_FILTER_OPTIONS.map((opt) =>
+                      opt.value === 'ALL' ? { ...opt, label: 'Tất cả nhóm' } : opt
+                    )
+                  : TEAM_GROUP_FILTER_OPTIONS
+              }
+            />
+          </div>
+
+          <div className="flex flex-col gap-1">
+            <span className="text-xs font-medium text-[var(--mos-text-secondary)]">Nhân viên:</span>
+            <Select
+              value={staffFilter}
+              onChange={onStaffFilterChange}
+              className="w-full sm:w-[200px]"
+              showSearch
+              filterOption={vietnameseSearchFilter}
+              options={[
+                { value: 'ALL', label: 'Tất cả nhân viên' },
+                ...staffList
+                  .filter((staff) => {
+                    if (teamGroupFilter === 'TELESALES') return staff.teamGroup === 'TELESALES';
+                    if (teamGroupFilter === 'CSKH') return staff.teamGroup === 'CSKH';
+                    return true;
+                  })
+                  .map((staff) => {
+                    const selfTag = staff.isSelf ? ' (Tôi)' : '';
+                    const groupTag =
+                      staff.teamGroup === 'TELESALES' ? ' · Telesales' : staff.teamGroup === 'CSKH' ? ' · CSKH' : '';
+                    return {
+                      value: staff.id.toString(),
+                      label: `${staff.displayName}${selfTag}${groupTag}`,
+                    };
+                  }),
+              ]}
+            />
+          </div>
+        </>
       )}
 
       <div className="flex flex-col gap-1">

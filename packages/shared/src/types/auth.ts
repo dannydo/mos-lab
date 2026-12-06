@@ -285,6 +285,39 @@ export function canManageBranchCashFloat(role?: string | null): boolean {
   return isAdminOrSuperAdminRole(role) || isFmRole(role);
 }
 
+export const OMICALL_PEER_LEARNING_TEAM_CODES = ['BK', 'BK_TELESALES', 'BK_CS', 'BK_CONTROL'] as const;
+
+export function hasTelesalesOrCskhTeamMembership(teamCodes?: readonly string[] | null): boolean {
+  if (!Array.isArray(teamCodes) || teamCodes.length === 0) return false;
+  return teamCodes.some((code) =>
+    OMICALL_PEER_LEARNING_TEAM_CODES.includes(
+      String(code || '')
+        .trim()
+        .toUpperCase() as (typeof OMICALL_PEER_LEARNING_TEAM_CODES)[number]
+    )
+  );
+}
+
+export function isOmicallQaReviewerRole(role?: string | null): boolean {
+  if (isAdminOrSuperAdminRole(role)) return true;
+  const lower = String(role || '')
+    .trim()
+    .toLowerCase();
+  return ['manager', 'qa', 'qc', 'qa_qc'].includes(lower);
+}
+
+/**
+ * Allows Admin/Manager/QA plus Telesales and CSKH staff (by role or active team membership)
+ * to access OmiCall recordings and listen to each other's customer calls for peer learning.
+ * CV accounts remain strictly isolated.
+ */
+export function canAccessOmicallPeerLearning(role?: string | null, teamCodes?: readonly string[] | null): boolean {
+  if (isAdminOrSuperAdminRole(role)) return true;
+  if (isCvRole(role)) return false;
+  if (isOmicallQaReviewerRole(role)) return true;
+  return isTelesalesRole(role) || isCskhRole(role) || hasTelesalesOrCskhTeamMembership(teamCodes);
+}
+
 export type LockedIosOperationalRole = 'CVL' | 'CVLL' | 'CC' | 'CV' | 'STORE' | 'INVENTORY';
 
 /**

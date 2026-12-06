@@ -373,6 +373,61 @@ test('simulates Production policies: locks CV strictly while preserving BK_TELES
   MenuAccessService.invalidateRuntimeCache();
 });
 
+test('unlocks omicall menu by default for Telesales and CSKH while keeping CV and CC locked when no DB omicall policy exists', async () => {
+  MenuAccessService.invalidateRuntimeCache();
+  const policiesWithoutOmicall = [{ menuKey: 'category:operations', isRestricted: true, rules: [] }];
+
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmMenuAccessPolicy: {
+          findMany: async () => policiesWithoutOmicall,
+        },
+        crmStaff: {
+          findUnique: async ({ where }: { where: { id: number } }) => {
+            if (where.id === 10) return { legacyStaffId: null, role: 'cc' };
+            if (where.id === 20) return { legacyStaffId: null, role: 'cv' };
+            if (where.id === 40) return { legacyStaffId: null, role: 'telesales' };
+            if (where.id === 47) return { legacyStaffId: null, role: 'manager' };
+            if (where.id === 48) return { legacyStaffId: null, role: 'cskh' };
+            return null;
+          },
+        },
+        crmTeamMember: {
+          findMany: async ({ where }: { where: { crmStaffId?: number; OR?: Array<{ crmStaffId?: number }> } }) => {
+            const id = where.crmStaffId ?? where.OR?.[0]?.crmStaffId;
+            if (id === 10) return [{ teamId: 1 }];
+            if (id === 40) return [{ teamId: 4 }];
+            if (id === 47) return [{ teamId: 5 }];
+            return [];
+          },
+        },
+        crmTeam: {
+          findMany: async () => [
+            { id: 1, code: 'CC', parentTeamId: null, departmentId: 1 },
+            { id: 4, code: 'BK_TELESALES', parentTeamId: 3, departmentId: 3 },
+            { id: 5, code: 'BK_CS', parentTeamId: 3, departmentId: 3 },
+          ],
+        },
+      },
+    },
+  } as any;
+
+  const teleVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 40, role: 'telesales' });
+  const cskhVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 48, role: 'cskh' });
+  const bkCsManagerVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 47, role: 'manager' });
+  const ccVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 10, role: 'cc' });
+  const cvVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 20, role: 'cv' });
+
+  assert.equal(teleVis.data.visibility.omicall, true);
+  assert.equal(cskhVis.data.visibility.omicall, true);
+  assert.equal(bkCsManagerVis.data.visibility.omicall, true);
+  assert.equal(ccVis.data.visibility.omicall, false);
+  assert.equal(cvVis.data.visibility.omicall, false);
+
+  MenuAccessService.invalidateRuntimeCache();
+});
+
 test('allows all staff roles to read Báo Cáo CV when unrestricted while blocking non-admin mutations', async () => {
   MenuAccessService.invalidateRuntimeCache();
   const policiesWithOpenCv = [
@@ -461,6 +516,61 @@ test('allows all staff roles to read Báo Cáo CV when unrestricted while blocki
       .allowed,
     true
   );
+
+  MenuAccessService.invalidateRuntimeCache();
+});
+
+test('unlocks omicall menu by default for Telesales and CSKH while keeping CV and CC locked when no DB omicall policy exists', async () => {
+  MenuAccessService.invalidateRuntimeCache();
+  const policiesWithoutOmicall = [{ menuKey: 'category:operations', isRestricted: true, rules: [] }];
+
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmMenuAccessPolicy: {
+          findMany: async () => policiesWithoutOmicall,
+        },
+        crmStaff: {
+          findUnique: async ({ where }: { where: { id: number } }) => {
+            if (where.id === 10) return { legacyStaffId: null, role: 'cc' };
+            if (where.id === 20) return { legacyStaffId: null, role: 'cv' };
+            if (where.id === 40) return { legacyStaffId: null, role: 'telesales' };
+            if (where.id === 47) return { legacyStaffId: null, role: 'manager' };
+            if (where.id === 48) return { legacyStaffId: null, role: 'cskh' };
+            return null;
+          },
+        },
+        crmTeamMember: {
+          findMany: async ({ where }: { where: { crmStaffId?: number; OR?: Array<{ crmStaffId?: number }> } }) => {
+            const id = where.crmStaffId ?? where.OR?.[0]?.crmStaffId;
+            if (id === 10) return [{ teamId: 1 }];
+            if (id === 40) return [{ teamId: 4 }];
+            if (id === 47) return [{ teamId: 5 }];
+            return [];
+          },
+        },
+        crmTeam: {
+          findMany: async () => [
+            { id: 1, code: 'CC', parentTeamId: null, departmentId: 1 },
+            { id: 4, code: 'BK_TELESALES', parentTeamId: 3, departmentId: 3 },
+            { id: 5, code: 'BK_CS', parentTeamId: 3, departmentId: 3 },
+          ],
+        },
+      },
+    },
+  } as any;
+
+  const teleVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 40, role: 'telesales' });
+  const cskhVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 48, role: 'cskh' });
+  const bkCsManagerVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 47, role: 'manager' });
+  const ccVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 10, role: 'cc' });
+  const cvVis = await MenuAccessService.getSidebarVisibility(mockFastify, { id: 20, role: 'cv' });
+
+  assert.equal(teleVis.data.visibility.omicall, true);
+  assert.equal(cskhVis.data.visibility.omicall, true);
+  assert.equal(bkCsManagerVis.data.visibility.omicall, true);
+  assert.equal(ccVis.data.visibility.omicall, false);
+  assert.equal(cvVis.data.visibility.omicall, false);
 
   MenuAccessService.invalidateRuntimeCache();
 });

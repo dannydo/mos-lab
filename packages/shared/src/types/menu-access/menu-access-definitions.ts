@@ -30,7 +30,7 @@ export const MENU_ACCESS_ROLE_GROUPS: readonly MenuAccessRoleGroupOption[] = [
     id: 4,
     code: 'CS',
     name: 'Chăm sóc khách hàng (CS / CoCa)',
-    roles: ['cs', 'coca', 'control'],
+    roles: ['cs', 'cskh', 'coca', 'control'],
     description: 'Đội ngũ CSKH, LoCa và Kiểm soát chất lượng dịch vụ',
   },
   {

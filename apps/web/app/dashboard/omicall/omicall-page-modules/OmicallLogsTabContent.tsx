@@ -18,6 +18,7 @@ import {
 export interface OmicallLogsTabContentProps {
   isAdmin: boolean;
   canReviewQa: boolean;
+  canFilterPeers: boolean;
   dateMode: OmicallDateMode;
   selectedDate: Dayjs;
   dateRange: [Dayjs, Dayjs];
@@ -51,6 +52,8 @@ export interface OmicallLogsTabContentProps {
   onRatingSourceFilterChange: (value: string) => void;
   ratingLevelFilter: string;
   onRatingLevelFilterChange: (value: string) => void;
+  teamGroupFilter: string;
+  onTeamGroupFilterChange: (value: string) => void;
   staffFilter: string;
   onStaffFilterChange: (value: string) => void;
   searchQuery: string;
@@ -76,6 +79,7 @@ export interface OmicallLogsTabContentProps {
 export function OmicallLogsTabContent({
   isAdmin,
   canReviewQa,
+  canFilterPeers,
   dateMode,
   selectedDate,
   dateRange,
@@ -109,6 +113,8 @@ export function OmicallLogsTabContent({
   onRatingSourceFilterChange,
   ratingLevelFilter,
   onRatingLevelFilterChange,
+  teamGroupFilter,
+  onTeamGroupFilterChange,
   staffFilter,
   onStaffFilterChange,
   searchQuery,
@@ -155,6 +161,7 @@ export function OmicallLogsTabContent({
       <OmicallLogsFiltersToolbar
         isAdmin={isAdmin}
         canReviewQa={canReviewQa}
+        canFilterPeers={canFilterPeers}
         branchFilter={branchFilter}
         onBranchFilterChange={onBranchFilterChange}
         branches={branches}
@@ -172,6 +179,8 @@ export function OmicallLogsTabContent({
         onRatingSourceFilterChange={onRatingSourceFilterChange}
         ratingLevelFilter={ratingLevelFilter}
         onRatingLevelFilterChange={onRatingLevelFilterChange}
+        teamGroupFilter={teamGroupFilter}
+        onTeamGroupFilterChange={onTeamGroupFilterChange}
         staffFilter={staffFilter}
         onStaffFilterChange={onStaffFilterChange}
         searchQuery={searchQuery}

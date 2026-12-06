@@ -1,7 +1,7 @@
 import axios from 'axios';
 import type { FastifyInstance } from 'fastify';
 import { getAnalyzerGeminiModels } from './happy-call-evaluator.js';
-import type { OmicallViewerScope } from './omicall-logs-query.service.js';
+import type { OmicallViewerScope } from './omicall-viewer-scope.service.js';
 
 export interface PendingSelfAssessmentEntry {
   staffId: number;
@@ -257,17 +257,33 @@ export async function generateStaffCoachingFeedback(
  */
 export function redactLogForViewer<T extends Record<string, SafeAny>>(
   log: T,
-  scope: Pick<OmicallViewerScope, 'isQaReviewer'>
-): T & { aiLockedUntilSelfRated: boolean } {
+  scope: Pick<OmicallViewerScope, 'isQaReviewer'> &
+    Partial<Pick<OmicallViewerScope, 'canViewPeerCalls' | 'viewerStaffId' | 'selfAssessmentStaffIds' | 'hasExtension'>>
+): T & { aiLockedUntilSelfRated: boolean; canSelfAssess: boolean } {
+  const isPeerCall =
+    Boolean(scope.canViewPeerCalls) && scope.viewerStaffId !== undefined && log.staffId !== scope.viewerStaffId;
+  const canSelfAssess = Boolean(
+    scope.isQaReviewer ||
+    (log.staffId === null && scope.hasExtension) ||
+    (log.staffId !== null &&
+      (scope.selfAssessmentStaffIds
+        ? scope.selfAssessmentStaffIds.includes(log.staffId)
+        : scope.viewerStaffId !== undefined
+          ? log.staffId === scope.viewerStaffId
+          : true))
+  );
   const locked =
-    !scope.isQaReviewer && (log.staffSelfSatisfactionScore === null || log.staffSelfSatisfactionScore === undefined);
+    !scope.isQaReviewer &&
+    !isPeerCall &&
+    (log.staffSelfSatisfactionScore === null || log.staffSelfSatisfactionScore === undefined);
   if (!locked) {
-    return { ...log, aiLockedUntilSelfRated: false };
+    return { ...log, aiLockedUntilSelfRated: false, canSelfAssess };
   }
 
   return {
     ...log,
     aiLockedUntilSelfRated: true,
+    canSelfAssess,
     customerSatisfactionScore: null,
     customerSentiment: null,
     satisfactionAnalysis: null,

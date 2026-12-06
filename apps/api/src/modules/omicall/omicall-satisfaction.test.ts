@@ -267,3 +267,399 @@ test('self-assessment unlocks once then locks with 409; Admin vs Manager verify 
     if (prevGeminiKey !== undefined) process.env.GEMINI_API_KEY = prevGeminiKey;
   }
 });
+
+function matchesMockWhere(row: Record<string, SafeAny>, where: SafeAny): boolean {
+  if (!where || typeof where !== 'object') return true;
+  if (Array.isArray(where.AND)) {
+    if (!where.AND.every((sub: SafeAny) => matchesMockWhere(row, sub))) return false;
+  }
+  if (Array.isArray(where.OR)) {
+    if (!where.OR.some((sub: SafeAny) => matchesMockWhere(row, sub))) return false;
+  }
+  for (const [key, cond] of Object.entries(where)) {
+    if (key === 'AND' || key === 'OR' || cond === undefined) continue;
+    const val = row[key];
+    if (cond === null) {
+      if (val !== null && val !== undefined) return false;
+    } else if (typeof cond === 'object' && !Array.isArray(cond)) {
+      const c = cond as Record<string, SafeAny>;
+      if ('in' in c && !c.in.includes(val)) return false;
+      if ('not' in c) {
+        if (c.not === null ? val === null || val === undefined : val === c.not) return false;
+      }
+      if ('gte' in c && (val === null || val === undefined || val < c.gte)) return false;
+      if ('lte' in c && (val === null || val === undefined || val > c.lte)) return false;
+      if ('contains' in c && !String(val || '').includes(String(c.contains))) return false;
+    } else if (val !== cond) {
+      return false;
+    }
+  }
+  return true;
+}
+
+test('Telesales & CSKH peer learning: cross-listening, filtering, customer profile, and ownership guard', async () => {
+  const logsData: Array<Record<string, SafeAny>> = [
+    {
+      id: 101,
+      callUuid: 'uuid-own-unrated',
+      staffId: 80, // Ngọc Hân (telesales)
+      legacyUserId: 501,
+      storeId: 3,
+      direction: 'outbound',
+      status: 'ANSWER',
+      sourceNumber: '110',
+      destinationNumber: '0901111111',
+      duration: 60,
+      billSec: 55,
+      recordingUrl: 'https://cdn.example.com/101.mp3',
+      analysisStatus: 'DONE',
+      happyCallStatus: 'APPROVED',
+      happyCallReason: 'auto',
+      customerSatisfactionScore: 5,
+      customerSentiment: 'HAPPY',
+      satisfactionAnalysis: 'Khách vui vẻ',
+      transcript: '[00:01] KH: Chào em',
+      laughTimestamps: '[]',
+      qaLaughVerifications: '[]',
+      qaTags: '["Telesales","Khiếu nại"]',
+      qaChecklist: '{}',
+      staffSelfSatisfactionScore: null,
+      staffSelfNote: null,
+      staffSelfRatedAt: null,
+      staffAiCoachingFeedback: null,
+      managerSatisfactionScore: null,
+      managerReviewedBy: null,
+      adminSatisfactionScore: null,
+      adminReviewedBy: null,
+      createdAt: new Date('2026-12-05T10:00:00Z'),
+    },
+    {
+      id: 102,
+      callUuid: 'uuid-peer-telesales',
+      staffId: 77, // Quốc Khánh (telesales)
+      legacyUserId: 501,
+      storeId: 3,
+      direction: 'outbound',
+      status: 'ANSWER',
+      sourceNumber: '111',
+      destinationNumber: '0902222222',
+      duration: 80,
+      billSec: 75,
+      recordingUrl: 'https://cdn.example.com/102.mp3',
+      analysisStatus: 'DONE',
+      happyCallStatus: 'APPROVED',
+      happyCallReason: 'auto',
+      customerSatisfactionScore: 5,
+      customerSentiment: 'HAPPY',
+      satisfactionAnalysis: 'Tư vấn tốt',
+      transcript: '[00:02] KH: Ok em đặt lịch nhé',
+      laughTimestamps: '[]',
+      qaLaughVerifications: '[]',
+      qaTags: '["Telesales","Xuất sắc"]',
+      qaChecklist: '{}',
+      staffSelfSatisfactionScore: null,
+      staffSelfNote: null,
+      staffSelfRatedAt: null,
+      staffAiCoachingFeedback: null,
+      managerSatisfactionScore: null,
+      managerReviewedBy: null,
+      adminSatisfactionScore: null,
+      adminReviewedBy: null,
+      createdAt: new Date('2026-12-05T11:00:00Z'),
+    },
+    {
+      id: 103,
+      callUuid: 'uuid-peer-cskh',
+      staffId: 47, // Phương Giao (manager role in BK_CS team)
+      legacyUserId: 501,
+      storeId: 3,
+      direction: 'outbound',
+      status: 'ANSWER',
+      sourceNumber: '112',
+      destinationNumber: '0903333333',
+      duration: 90,
+      billSec: 85,
+      recordingUrl: 'https://cdn.example.com/103.mp3',
+      analysisStatus: 'DONE',
+      happyCallStatus: 'PENDING_APPROVAL',
+      happyCallReason: 'ai',
+      customerSatisfactionScore: 2,
+      customerSentiment: 'FRUSTRATED',
+      satisfactionAnalysis: 'Khách phản ánh nhẹ',
+      transcript: '[00:03] KH: Hôm qua hơi đau',
+      laughTimestamps: '[]',
+      qaLaughVerifications: '[]',
+      qaTags: '["CSKH","Khiếu nại"]',
+      qaChecklist: '{}',
+      staffSelfSatisfactionScore: null,
+      staffSelfNote: null,
+      staffSelfRatedAt: null,
+      staffAiCoachingFeedback: null,
+      managerSatisfactionScore: null,
+      managerReviewedBy: null,
+      adminSatisfactionScore: null,
+      adminReviewedBy: null,
+      createdAt: new Date('2026-12-05T12:00:00Z'),
+    },
+    {
+      id: 104,
+      callUuid: 'uuid-admin-private',
+      staffId: 4, // Admin not in Telesales/CSKH team
+      legacyUserId: 501,
+      storeId: 3,
+      direction: 'outbound',
+      status: 'ANSWER',
+      sourceNumber: '101',
+      destinationNumber: '0904444444',
+      duration: 45,
+      billSec: 40,
+      recordingUrl: 'https://cdn.example.com/104.mp3',
+      analysisStatus: 'DONE',
+      happyCallStatus: 'APPROVED',
+      happyCallReason: 'auto',
+      customerSatisfactionScore: 5,
+      customerSentiment: 'HAPPY',
+      satisfactionAnalysis: 'Admin call',
+      transcript: '[00:01] Admin call',
+      laughTimestamps: '[]',
+      qaLaughVerifications: '[]',
+      qaTags: '[]',
+      qaChecklist: '{}',
+      staffSelfSatisfactionScore: 5,
+      staffSelfNote: null,
+      staffSelfRatedAt: null,
+      staffAiCoachingFeedback: null,
+      managerSatisfactionScore: null,
+      managerReviewedBy: null,
+      adminSatisfactionScore: null,
+      adminReviewedBy: null,
+      createdAt: new Date('2026-12-05T13:00:00Z'),
+    },
+  ];
+
+  const staffRows = [
+    { id: 80, displayName: 'Ngọc Hân', role: 'telesales', isActive: true, legacyStaffId: null, avatarUrl: null },
+    { id: 77, displayName: 'Quốc Khánh', role: 'telesales', isActive: true, legacyStaffId: null, avatarUrl: null },
+    { id: 47, displayName: 'Phương Giao', role: 'manager', isActive: true, legacyStaffId: null, avatarUrl: null },
+    { id: 4, displayName: 'Tâm Nguyễn', role: 'admin', isActive: true, legacyStaffId: null, avatarUrl: null },
+    { id: 20, displayName: 'Chuyên Viên A', role: 'cv', isActive: true, legacyStaffId: null, avatarUrl: null },
+  ];
+
+  let currentUser: { id: number; username: string; displayName: string; role: UserRole; staffId: number } = {
+    id: 80,
+    username: 'ngochan',
+    displayName: 'Ngọc Hân',
+    role: 'telesales' as UserRole,
+    staffId: 80,
+  };
+
+  const app = Fastify();
+  app.decorate('prisma', {
+    crm: {
+      crmOmicallConfig: { findFirst: async () => null, findMany: async () => [] },
+      crmTeam: {
+        findMany: async () => [
+          { id: 4, code: 'BK_TELESALES' },
+          { id: 5, code: 'BK_CS' },
+        ],
+      },
+      crmTeamMember: {
+        findMany: async () => [
+          { teamId: 4, crmStaffId: 80, legacyStaffId: null },
+          { teamId: 4, crmStaffId: 77, legacyStaffId: null },
+          { teamId: 5, crmStaffId: 47, legacyStaffId: null },
+        ],
+      },
+      crmStaff: {
+        findMany: async ({ where }: SafeAny = {}) => {
+          const ids: number[] | undefined = where?.id?.in;
+          return ids ? staffRows.filter((s) => ids.includes(s.id)) : staffRows;
+        },
+      },
+      crmOmicallLog: {
+        findUnique: async ({ where }: SafeAny) => {
+          const found = logsData.find((l) => (where.id ? l.id === where.id : l.callUuid === where.callUuid));
+          return found ? { ...found } : null;
+        },
+        findMany: async ({ where }: SafeAny = {}) => logsData.filter((r) => matchesMockWhere(r, where)),
+        count: async ({ where }: SafeAny = {}) => logsData.filter((r) => matchesMockWhere(r, where)).length,
+        update: async ({ where, data }: SafeAny) => {
+          const target = logsData.find((l) => l.id === where.id)!;
+          Object.assign(target, data);
+          return { ...target };
+        },
+      },
+      crmStore: {
+        findMany: async () => [{ id: 3, legacyClientStoreId: 3, name: 'Estella Place' }],
+      },
+    },
+    legacy: {
+      client_store_language: {
+        findMany: async () => [{ client_store_id: 3, client_store_name: 'Estella Place' }],
+      },
+      user_profile: {
+        findFirst: async () => ({ full_name: 'Chị Vân', first_name: 'Vân', last_name: 'Chị' }),
+        findMany: async () => [{ user_id: 501, full_name: 'Chị Vân', first_name: 'Vân', last_name: 'Chị' }],
+      },
+      user_contact: {
+        findMany: async () => [{ phone_number: '0902222222' }],
+      },
+    },
+  } as SafeAny);
+
+  app.addHook('onRequest', async (req) => {
+    const rawRole = req.headers['x-test-role'];
+    const rawId = req.headers['x-test-user-id'];
+    const id = rawId ? Number(rawId) : 80;
+    currentUser = {
+      id,
+      username: `user_${id}`,
+      displayName: `User ${id}`,
+      role: (typeof rawRole === 'string' ? rawRole : 'telesales') as UserRole,
+      staffId: id,
+    };
+    (req as SafeAny).jwtVerify = async () => currentUser;
+    req.user = currentUser;
+  });
+
+  registerOmicallLogRoutes(app);
+  registerOmicallRatingRoutes(app);
+
+  try {
+    // 1. GET /omicall/staff-options for Telesales returns only Telesales + CSKH peers (excludes Admin & CV)
+    const staffOptRes = await app.inject({
+      method: 'GET',
+      url: '/omicall/staff-options',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(staffOptRes.statusCode, 200);
+    const staffOptions = staffOptRes.json().staff;
+    assert.deepEqual(staffOptions.map((s: SafeAny) => s.id).sort(), [47, 77, 80]);
+    assert.equal(staffOptions.find((s: SafeAny) => s.id === 47)?.teamGroup, 'CSKH');
+    assert.equal(staffOptions.find((s: SafeAny) => s.id === 80)?.isSelf, true);
+
+    // 2. GET /omicall/logs for Telesales (id 80) includes own call + peer Telesales (77) + CSKH (47), excludes Admin (4)
+    const listRes = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(listRes.statusCode, 200);
+    const listJson = listRes.json();
+    assert.deepEqual(listJson.logs.map((l: SafeAny) => l.id).sort(), [101, 102, 103]);
+    const ownRow = listJson.logs.find((l: SafeAny) => l.id === 101);
+    const peerRow = listJson.logs.find((l: SafeAny) => l.id === 102);
+    const cskhRow = listJson.logs.find((l: SafeAny) => l.id === 103);
+    // Own unrated call remains AI-locked until self-assessed, while peer/CSKH calls are unlocked & read-only
+    assert.equal(ownRow.aiLockedUntilSelfRated, true);
+    assert.equal(ownRow.canSelfAssess, true);
+    assert.equal(peerRow.aiLockedUntilSelfRated, false);
+    assert.equal(peerRow.canSelfAssess, false);
+    assert.equal(peerRow.customerSatisfactionScore, 5);
+    assert.equal(cskhRow.aiLockedUntilSelfRated, false);
+    assert.equal(cskhRow.canSelfAssess, false);
+    assert.equal(cskhRow.customerSatisfactionScore, 2);
+
+    // 3. Filtering by teamGroup=CSKH, teamGroup=TELESALES, teamGroup=MINE, aiSatisfaction=5, hasComplaint=true
+    const cskhFilterRes = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?teamGroup=CSKH&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.deepEqual(
+      cskhFilterRes.json().logs.map((l: SafeAny) => l.id),
+      [103]
+    );
+
+    const mineFilterRes = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?teamGroup=MINE&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.deepEqual(
+      mineFilterRes.json().logs.map((l: SafeAny) => l.id),
+      [101]
+    );
+
+    // Filtering by AI score=5 or complaint=true must include unlocked peer calls (102/103) without leaking own unrated call (101)
+    const ai5Res = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?aiSatisfaction=5&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.deepEqual(
+      ai5Res.json().logs.map((l: SafeAny) => l.id),
+      [102]
+    );
+
+    const complaintRes = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?hasComplaint=true&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.deepEqual(
+      complaintRes.json().logs.map((l: SafeAny) => l.id),
+      [103]
+    );
+
+    // 4. Play peer Telesales (102) and CSKH (103) -> 200; Play non-peer Admin (104) -> 403
+    const playPeer = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs/102/play',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(playPeer.statusCode, 200);
+    assert.equal(playPeer.json().recordingUrl, 'https://cdn.example.com/102.mp3');
+    assert.equal(playPeer.json().aiLockedUntilSelfRated, false);
+    assert.equal(playPeer.json().canSelfAssess, false);
+
+    const playCskh = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs/103/play',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(playCskh.statusCode, 200);
+    assert.equal(playCskh.json().recordingUrl, 'https://cdn.example.com/103.mp3');
+
+    const playAdmin = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs/104/play',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(playAdmin.statusCode, 403);
+
+    // 5. Telesales CANNOT self-assess peer's call (102 -> 403), CAN self-assess own call (101 -> 200)
+    const ratePeer = await app.inject({
+      method: 'POST',
+      url: '/omicall/logs/102/self-assessment',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+      payload: { score: 5 },
+    });
+    assert.equal(ratePeer.statusCode, 403);
+
+    const rateOwn = await app.inject({
+      method: 'POST',
+      url: '/omicall/logs/101/self-assessment',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+      payload: { score: 4 },
+    });
+    assert.equal(rateOwn.statusCode, 200);
+
+    // 6. Customer profile lookup (?legacyUserId=501) works for Telesales & CSKH, blocked for CC
+    const custForTele = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?legacyUserId=501&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'telesales', 'x-test-user-id': '80' },
+    });
+    assert.equal(custForTele.statusCode, 200);
+
+    const custForCc = await app.inject({
+      method: 'GET',
+      url: '/omicall/logs?legacyUserId=501&page=1&limit=20',
+      headers: { authorization: 'Bearer t', 'x-test-role': 'cc', 'x-test-user-id': '99' },
+    });
+    assert.equal(custForCc.statusCode, 403);
+  } finally {
+    await app.close();
+  }
+});

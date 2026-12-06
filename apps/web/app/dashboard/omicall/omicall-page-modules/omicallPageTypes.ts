@@ -11,7 +11,14 @@ import type { StatusType } from '~/components/ui';
 export type OmicallTabKey = 'logs' | 'configs';
 export type OmicallDateMode = 'day' | 'range';
 
-export type OmicallStaffSummary = Pick<Staff, 'id' | 'displayName'>;
+export type OmicallStaffTeamGroup = 'TELESALES' | 'CSKH' | 'OTHER';
+
+export interface OmicallStaffSummary {
+  id: number;
+  displayName: string;
+  teamGroup?: OmicallStaffTeamGroup;
+  isSelf?: boolean;
+}
 
 export interface OmicallBranchSummary {
   id: number;
@@ -32,6 +39,7 @@ export interface OmicallDailySummary {
 export interface OmicallStoredUser {
   id?: number;
   role?: string;
+  teamCodes?: string[];
 }
 
 export interface OmicallLogRow {
@@ -67,6 +75,7 @@ export interface OmicallLogRow {
   callType?: 'CSKH' | 'TELESALES' | null;
   hasComplaint?: boolean;
   aiLockedUntilSelfRated?: boolean;
+  canSelfAssess?: boolean;
   staffSelfSatisfactionScore?: number | null;
   staffSelfNote?: string | null;
   staffSelfRatedAt?: string | null;
@@ -110,6 +119,13 @@ export interface StatusTagDescriptor {
 
 export const OMICALL_DEFAULT_LOOKBACK_DAYS = 30;
 export const OMICALL_PAGE_SIZE_OPTIONS = ['10', '20', '50'];
+
+export const TEAM_GROUP_FILTER_OPTIONS = [
+  { value: 'ALL', label: 'Tất cả (Telesales & CSKH)' },
+  { value: 'MINE', label: 'Cuộc gọi của tôi' },
+  { value: 'TELESALES', label: 'Nhóm Telesales' },
+  { value: 'CSKH', label: 'Nhóm CSKH' },
+];
 
 export const DIRECTION_FILTER_OPTIONS = [
   { value: 'ALL', label: 'Gọi đi & Gọi đến' },

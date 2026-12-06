@@ -19,6 +19,7 @@ export interface StaffSelfAssessmentCardProps {
   staffAiCoachingFeedback?: string | null;
   customerSatisfactionScore?: number | null;
   canReviewQa?: boolean;
+  canSubmitSelfAssessment?: boolean;
   isDark?: boolean;
   onSubmitted?: (updatedLog: SafeAny) => void;
 }
@@ -34,6 +35,7 @@ export function StaffSelfAssessmentCard({
   staffAiCoachingFeedback,
   customerSatisfactionScore,
   canReviewQa = false,
+  canSubmitSelfAssessment = true,
   isDark = false,
   onSubmitted,
 }: StaffSelfAssessmentCardProps) {
@@ -43,9 +45,9 @@ export function StaffSelfAssessmentCard({
 
   const alreadyRated = staffSelfSatisfactionScore !== null && staffSelfSatisfactionScore !== undefined;
 
-  // For Admin/Manager/QA viewing another staff's unrated call in QA drawer without active phone intent,
-  // still show clear status pill if not rated unless they want to view coaching.
-  if (!alreadyRated && canReviewQa && !phone && !callUuid) {
+  // For Admin/Manager/QA viewing an unrated call without phone/UUID intent, or peer colleagues
+  // listening to a coworker's unrated call, show read-only status instead of an interactive submit form.
+  if (!alreadyRated && (!canSubmitSelfAssessment || (canReviewQa && !phone && !callUuid))) {
     return (
       <div
         className={`rounded-xl border p-3 text-xs ${

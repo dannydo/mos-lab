@@ -155,6 +155,17 @@ export const telecomApi = {
       const response = await api.get('/omicall/branches');
       return response.data;
     },
+    listStaffOptions: async (): Promise<{
+      staff: Array<{
+        id: number;
+        displayName: string;
+        teamGroup: 'TELESALES' | 'CSKH' | 'OTHER';
+        isSelf?: boolean;
+      }>;
+    }> => {
+      const response = await api.get('/omicall/staff-options');
+      return response.data;
+    },
     submitSelfAssessment: async (id: number, data: { score: number; note?: string }): Promise<unknown> => {
       const response = await api.post(`/omicall/logs/${id}/self-assessment`, data);
       return response.data;
