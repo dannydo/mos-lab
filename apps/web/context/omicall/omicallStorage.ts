@@ -138,6 +138,70 @@ export function saveLastRotatedHotline(hotline: string): void {
   localStorage.setItem(getLastRotatedHotlineKey(), hotline);
 }
 
+export interface OmiCallReadinessState {
+  adminOmiCallEnabled: boolean;
+  floatingLauncherVisible: boolean;
+  omicallReady: boolean;
+  shouldInit: boolean;
+  syncSelectedHotline: boolean;
+}
+
+export function computeOmiCallReadinessState(params: {
+  canAccessOmiCall: boolean;
+  isAdmin: boolean;
+  isSimulationOnly: boolean;
+  isSharedPoolMode: boolean;
+}): OmiCallReadinessState {
+  const { canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode } = params;
+  if (typeof window === 'undefined' || !canAccessOmiCall) {
+    return {
+      adminOmiCallEnabled: false,
+      floatingLauncherVisible: false,
+      omicallReady: false,
+      shouldInit: false,
+      syncSelectedHotline: false,
+    };
+  }
+  if (isSimulationOnly) {
+    return {
+      adminOmiCallEnabled: false,
+      floatingLauncherVisible: readFloatingLauncherVisibility(),
+      omicallReady: false,
+      shouldInit: false,
+      syncSelectedHotline: false,
+    };
+  }
+  if (isSharedPoolMode) {
+    const enabled = isAdmin ? readAdminOmiCallEnabled() : false;
+    return {
+      adminOmiCallEnabled: enabled,
+      floatingLauncherVisible: isAdmin ? enabled && readFloatingLauncherVisibility() : readFloatingLauncherVisibility(),
+      omicallReady: false,
+      shouldInit: false,
+      syncSelectedHotline: true,
+    };
+  }
+  if (isAdmin) {
+    const enabled = readAdminOmiCallEnabled();
+    const autoInit = enabled && localStorage.getItem('mos_omicall_auto_init') === 'true';
+    return {
+      adminOmiCallEnabled: enabled,
+      floatingLauncherVisible: enabled && readFloatingLauncherVisibility(),
+      omicallReady: autoInit,
+      shouldInit: Boolean(localStorage.getItem('mos_token') && autoInit),
+      syncSelectedHotline: false,
+    };
+  }
+  const autoInit = localStorage.getItem('mos_omicall_auto_init') === 'true';
+  return {
+    adminOmiCallEnabled: false,
+    floatingLauncherVisible: readFloatingLauncherVisibility(),
+    omicallReady: autoInit,
+    shouldInit: Boolean(localStorage.getItem('mos_token') && autoInit),
+    syncSelectedHotline: true,
+  };
+}
+
 export const defaultOmiCallFallback: OmiCallContextType = {
   sdkLoaded: false,
   isSdkReady: false,

@@ -5,6 +5,7 @@ import type { OmiCallOutboundHotlineMode } from '@mos-lab/shared';
 import { message } from 'antd';
 import { OmiCallDurationProvider, useOmiCallDuration } from './OmiCallDurationContext';
 import {
+  computeOmiCallReadinessState,
   defaultOmiCallFallback,
   getAdminOmiCallEnabledKey,
   getCurrentStoredUser,
@@ -118,77 +119,29 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
   const clearLastCallError = useCallback(() => setLastCallError(null), []);
   const [reconnectTrigger, setReconnectTrigger] = useState(0);
   const simulatedTimerRef = useRef<SafeAny>(null);
-  const [omicallReady, setOmicallReadyState] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall || isSimulationOnly || isSharedPoolMode) return false;
-      if (isAdmin && !readAdminOmiCallEnabled()) return false;
-      return localStorage.getItem('mos_omicall_auto_init') === 'true';
-    }
-    return false;
-  });
-  const [floatingLauncherVisible, setFloatingLauncherVisibleState] = useState<boolean>(() => {
-    if (!canAccessOmiCall) return false;
-    if (isAdmin) return readAdminOmiCallEnabled() && readFloatingLauncherVisibility();
-    return readFloatingLauncherVisibility();
-  });
-  const [shouldInit, setShouldInit] = useState<boolean>(() => {
-    if (typeof window !== 'undefined') {
-      if (!canAccessOmiCall || isSimulationOnly || isSharedPoolMode) return false;
-      if (isAdmin && !readAdminOmiCallEnabled()) return false;
-      const t = localStorage.getItem('mos_token');
-      const r = localStorage.getItem('mos_omicall_auto_init') === 'true';
-      return !!(t && r);
-    }
-    return false;
-  });
+  const [omicallReady, setOmicallReadyState] = useState<boolean>(
+    () => computeOmiCallReadinessState({ canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode }).omicallReady
+  );
+  const [floatingLauncherVisible, setFloatingLauncherVisibleState] = useState<boolean>(
+    () =>
+      computeOmiCallReadinessState({ canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode })
+        .floatingLauncherVisible
+  );
+  const [shouldInit, setShouldInit] = useState<boolean>(
+    () => computeOmiCallReadinessState({ canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode }).shouldInit
+  );
 
   useEffect(() => {
     if (typeof window === 'undefined') return;
-    if (!canAccessOmiCall) {
-      setAdminOmiCallEnabledState(false);
-      setFloatingLauncherVisibleState(false);
-      setOmicallReadyState(false);
-      setShouldInit(false);
-      return;
-    }
-
-    if (isSimulationOnly) {
-      setAdminOmiCallEnabledState(false);
-      setFloatingLauncherVisibleState(readFloatingLauncherVisibility());
-      setOmicallReadyState(false);
-      setShouldInit(false);
-      return;
-    }
-
-    if (isSharedPoolMode) {
-      const enabled = isAdmin ? readAdminOmiCallEnabled() : false;
-      setAdminOmiCallEnabledState(enabled);
-      setFloatingLauncherVisibleState(
-        isAdmin ? enabled && readFloatingLauncherVisibility() : readFloatingLauncherVisibility()
-      );
-      setOmicallReadyState(false);
-      setShouldInit(false);
+    const next = computeOmiCallReadinessState({ canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode });
+    setAdminOmiCallEnabledState(next.adminOmiCallEnabled);
+    setFloatingLauncherVisibleState(next.floatingLauncherVisible);
+    setOmicallReadyState(next.omicallReady);
+    setShouldInit(next.shouldInit);
+    if (next.syncSelectedHotline) {
       setSelectedHotlineState(readSelectedHotline());
-      return;
     }
-
-    if (isAdmin) {
-      const enabled = readAdminOmiCallEnabled();
-      const autoInit = enabled && localStorage.getItem('mos_omicall_auto_init') === 'true';
-      setAdminOmiCallEnabledState(enabled);
-      setFloatingLauncherVisibleState(enabled && readFloatingLauncherVisibility());
-      setOmicallReadyState(autoInit);
-      setShouldInit(Boolean(localStorage.getItem('mos_token') && autoInit));
-      return;
-    }
-
-    const autoInit = localStorage.getItem('mos_omicall_auto_init') === 'true';
-    setAdminOmiCallEnabledState(false);
-    setFloatingLauncherVisibleState(readFloatingLauncherVisibility());
-    setOmicallReadyState(autoInit);
-    setShouldInit(Boolean(localStorage.getItem('mos_token') && autoInit));
-    setSelectedHotlineState(readSelectedHotline());
-  }, [currentUser?.id, canAccessOmiCall, isAdmin, isSimulationOnly]);
+  }, [currentUser?.id, canAccessOmiCall, isAdmin, isSimulationOnly, isSharedPoolMode]);
   const [lastRegisterEvent, setLastRegisterEvent] = useState<SafeAny>(null);
 
   // Global CallLogModal states
