@@ -95,14 +95,15 @@ export async function getCcDailySalesBonusCanonical(
       })
     : null;
 
+  const activeCcSet = new Set(activeCcIds.map(Number));
   let targetStaffIds: number[] = activeCcIds;
   if (consultantId && consultantId !== 'ALL') {
     const parsedId = Number(consultantId);
     if (!isNaN(parsedId)) {
-      targetStaffIds = [parsedId];
+      targetStaffIds = activeCcSet.has(parsedId) ? [parsedId] : [];
     }
   }
-  const staffIdsListStr = targetStaffIds.join(',');
+  const staffIdsListStr = targetStaffIds.length > 0 ? targetStaffIds.join(',') : '0';
 
   let storeFilterClause = '';
   if (storeId && storeId !== 'ALL') {
@@ -320,6 +321,8 @@ export async function getCcDailySalesBonusCanonical(
       storeFilterClause,
       targetStaffIds,
       isSingleConsultantFilter,
+      excludeTrainingActualSql,
+      excludeTrainingBookingSql,
     }),
   ]);
 

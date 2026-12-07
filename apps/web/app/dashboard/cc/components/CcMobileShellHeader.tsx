@@ -17,6 +17,7 @@ interface CcMobileShellHeaderProps {
   referenceDate: Dayjs;
   periodLabel: string;
   includeVat: boolean;
+  hideVatToggle?: boolean;
   activeTab: string;
   tabs: ReadonlyArray<CcMobileTabOption>;
   onViewModeChange: (mode: 'month' | 'week' | 'day') => void;
@@ -44,6 +45,7 @@ export const CcMobileShellHeader: React.FC<CcMobileShellHeaderProps> = ({
   referenceDate,
   periodLabel,
   includeVat,
+  hideVatToggle = false,
   activeTab,
   tabs,
   onViewModeChange,
@@ -68,26 +70,28 @@ export const CcMobileShellHeader: React.FC<CcMobileShellHeaderProps> = ({
       <div className="flex items-center justify-between gap-2">
         <h1 className="m-0 text-[20px] font-bold tracking-tight text-slate-900 dark:text-slate-50">Báo cáo CC</h1>
         <div className="flex items-center gap-1.5 shrink-0">
-          <button
-            type="button"
-            role="switch"
-            aria-checked={includeVat}
-            aria-label="Công tắc VAT 8%"
-            onClick={() => onIncludeVatChange(!includeVat)}
-            className={`h-8 px-2.5 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
-              includeVat
-                ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
-                : 'bg-slate-100 border-slate-200/80 text-slate-600 dark:bg-white/[0.06] dark:border-white/[0.1] dark:text-slate-400'
-            }`}
-          >
-            <span
-              className={`w-2 h-2 rounded-full transition-colors ${
-                includeVat ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
+          {!hideVatToggle && (
+            <button
+              type="button"
+              role="switch"
+              aria-checked={includeVat}
+              aria-label="Công tắc VAT 8%"
+              onClick={() => onIncludeVatChange(!includeVat)}
+              className={`h-8 px-2.5 rounded-full border text-[11px] font-semibold inline-flex items-center gap-1.5 transition-all active:scale-95 cursor-pointer ${
+                includeVat
+                  ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                  : 'bg-slate-100 border-slate-200/80 text-slate-600 dark:bg-white/[0.06] dark:border-white/[0.1] dark:text-slate-400'
               }`}
-              aria-hidden
-            />
-            <span>VAT 8%</span>
-          </button>
+            >
+              <span
+                className={`w-2 h-2 rounded-full transition-colors ${
+                  includeVat ? 'bg-emerald-500' : 'bg-slate-400 dark:bg-slate-500'
+                }`}
+                aria-hidden
+              />
+              <span>VAT 8%</span>
+            </button>
+          )}
 
           <Dropdown
             trigger={['click']}

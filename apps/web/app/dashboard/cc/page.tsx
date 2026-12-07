@@ -17,7 +17,6 @@ import {
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import dynamic from 'next/dynamic';
-import { Zap } from 'lucide-react';
 import { useTheme } from '../../../context/ThemeContext';
 import { apiClient } from '../../../lib/api-client';
 import { CcLeaderboardEntry, CcXoayRecord, CcXoayReportResponse } from '@mos-lab/shared';
@@ -30,7 +29,7 @@ import { computeCcElapsedRatioPercent } from './components/CcPeriodComparison';
 import { aggregateConsultants, computeProjectedBonus } from './components/cc-xoay-tab/cc-xoay-utils';
 import { CcXoayMobileDetailSheet } from './components/cc-leaderboard/CcXoayMobileDetailSheet';
 import { useCcMobilePortrait } from './components/useCcMobilePortrait';
-import { IconButton, ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
+import { ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
 
 const renderTabSpin = () => (
   <div className="p-8 text-center">
@@ -331,7 +330,8 @@ export default function CcDashboardPage() {
       label: (
         <CcTabLabel icon={<ThunderboltOutlined className="text-emerald-500 animate-pulse" />}>$CB Live</CcTabLabel>
       ),
-      children: activeTab === 'cb' ? <CbLiveTelemetryWidget showCardWrapper={false} /> : null,
+      children:
+        activeTab === 'cb' ? <CbLiveTelemetryWidget embedded externalMonth={referenceDate.format('YYYY-MM')} /> : null,
     },
     {
       key: 'xoay',
@@ -521,6 +521,7 @@ export default function CcDashboardPage() {
           onNavigate={handleNavigate}
           onValueChange={handleValueChange}
           onIncludeVatChange={setIncludeVat}
+          hideVatToggle={activeTab === 'cb'}
           onTabChange={handleTabChange}
           onOpenBonusConfig={() => setCcBonusConfigOpen(true)}
           onOpenTeamManagement={() => router.push('/dashboard/staff/teams?selected=CC')}
@@ -547,22 +548,17 @@ export default function CcDashboardPage() {
               onRangeChange={handleRangeChange}
               className="cc-report-period"
             />
-            <div className="cc-toolbar-filter-cluster" aria-label="Bộ lọc báo cáo CC">
-              <ToolbarToggle
-                label="VAT 8%"
-                aria-label="Công tắc VAT 8%"
-                checked={includeVat}
-                onChange={setIncludeVat}
-                className="cc-toolbar-vat-toggle text-amber-500 dark:text-amber-300"
-              />
-            </div>
-            <IconButton
-              label="$CB Live"
-              icon={Zap}
-              tone="primary"
-              onClick={() => handleTabChange('cb')}
-              className="!text-emerald-500 !border-emerald-500/50 hover:!border-emerald-500"
-            />
+            {activeTab !== 'cb' && (
+              <div className="cc-toolbar-filter-cluster" aria-label="Bộ lọc báo cáo CC">
+                <ToolbarToggle
+                  label="VAT 8%"
+                  aria-label="Công tắc VAT 8%"
+                  checked={includeVat}
+                  onChange={setIncludeVat}
+                  className="cc-toolbar-vat-toggle text-amber-500 dark:text-amber-300"
+                />
+              </div>
+            )}
             <Dropdown
               trigger={['click']}
               menu={{

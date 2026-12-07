@@ -16,57 +16,45 @@ export interface ActualRevenueOrderAllocation {
 }
 
 /**
- * Resolves CC display-revenue shares for a completed order so that:
- * - Filtering a single CC (`isSingleConsultantFilter = true`) credits only that CC's share.
- * - Viewing all CCs (`isSingleConsultantFilter = false`) preserves 100% of salon revenue across rows
- *   (splitting 50/50 when both CCs are active, crediting the active CC when paired with a non-CC,
- *   or falling back to the order's checkout/checkin staff / unassigned bucket `0`).
+ * Resolves CC display-revenue shares for a completed order using strict active-CC
+ * 50/50 split rules (`splitCcShares`):
+ * - Both CCs active & distinct -> 50/50 split (with `ccOut` marked primary for exact VND rounding).
+ * - One active CC paired with an official CVL / non-CC -> 50% attributed to that active CC.
+ * - Neither staff is an active CC (e.g. CVL self-served or unassigned) -> excluded (`[]`).
  */
 export function allocateActualRevenueShares(
   ccInRaw: SafeAny,
   ccOutRaw: SafeAny,
   activeCcIds: number[],
-  isSingleConsultantFilter: boolean
+  _isSingleConsultantFilter = false
 ): Array<{ staffId: number; isPrimarySplit: boolean; share: number }> {
-  if (isSingleConsultantFilter) {
-    return splitCcShares(ccInRaw, ccOutRaw, activeCcIds).map((item, idx) => ({
-      staffId: item.staffId,
-      isPrimarySplit: idx === 0,
-      share: item.share,
-    }));
+  const shares = splitCcShares(ccInRaw, ccOutRaw, activeCcIds);
+  if (shares.length === 0) return [];
+  if (shares.length === 1) {
+    return [{ staffId: shares[0].staffId, isPrimarySplit: true, share: shares[0].share }];
   }
 
-  const activeSet = new Set(activeCcIds.map(Number));
-  const ccIn = ccInRaw ? Number(ccInRaw) : null;
   const ccOut = ccOutRaw ? Number(ccOutRaw) : null;
-  const inActive = ccIn !== null && activeSet.has(ccIn);
-  const outActive = ccOut !== null && activeSet.has(ccOut);
+  const ordered =
+    ccOut !== null ? [...shares].sort((a, b) => (a.staffId === ccOut ? -1 : b.staffId === ccOut ? 1 : 0)) : shares;
 
-  if (inActive && outActive) {
-    if (ccIn === ccOut) {
-      return [{ staffId: ccIn, isPrimarySplit: true, share: 1 }];
-    }
-    return [
-      { staffId: ccOut, isPrimarySplit: true, share: 0.5 },
-      { staffId: ccIn, isPrimarySplit: false, share: 0.5 },
-    ];
-  }
-  if (outActive && ccOut !== null) {
-    return [{ staffId: ccOut, isPrimarySplit: true, share: 1 }];
-  }
-  if (inActive && ccIn !== null) {
-    return [{ staffId: ccIn, isPrimarySplit: true, share: 1 }];
-  }
-
-  const fallbackStaffId = ccOut || ccIn || 0;
-  return [{ staffId: fallbackStaffId, isPrimarySplit: true, share: 1 }];
+  return ordered.map((item, idx) => ({
+    staffId: item.staffId,
+    isPrimarySplit: idx === 0,
+    share: item.share,
+  }));
 }
 
 function splitExactVnd(total: number, shares: Array<{ staffId: number; isPrimarySplit: boolean; share: number }>) {
   const roundedTotal = Math.round(total);
   if (shares.length === 0) return [];
   if (shares.length === 1) {
-    return [{ staffId: shares[0].staffId, amount: shares[0].share === 1 ? roundedTotal : Math.round(roundedTotal * shares[0].share) }];
+    return [
+      {
+        staffId: shares[0].staffId,
+        amount: shares[0].share === 1 ? roundedTotal : Math.round(roundedTotal * shares[0].share),
+      },
+    ];
   }
   const primaryAmount = Math.round(roundedTotal / 2);
   const secondaryAmount = roundedTotal - primaryAmount;
@@ -77,9 +65,9 @@ function splitExactVnd(total: number, shares: Array<{ staffId: number; isPrimary
 }
 
 /**
- * Loads canonical salon-wide Completed order revenue (Gross & Net) anchored on
- * `COALESCE(ro.actual_booking_date_start, o.booking_date_start)` using the exact same
- * `computeOrderRevenueBreakdown` rules as `/dashboard/today` and `/dashboard/financial-goals`.
+ * Loads canonical Completed order revenue (Gross & Net) attributable to active CCs,
+ * anchored on `COALESCE(ro.actual_booking_date_start, o.booking_date_start)` using
+ * `computeOrderRevenueBreakdown`, excluding CVL training orders (`CC-006`) and non-CC/CVL self-served orders.
  */
 export async function loadCanonicalActualRevenueAllocations(
   fastify: FastifyInstance,
@@ -89,12 +77,26 @@ export async function loadCanonicalActualRevenueAllocations(
     storeFilterClause: string;
     targetStaffIds: number[];
     isSingleConsultantFilter: boolean;
+    excludeTrainingActualSql?: string;
+    excludeTrainingBookingSql?: string;
   }
 ): Promise<{
   allocations: ActualRevenueOrderAllocation[];
   extraStaffProfiles: Map<number, { displayName: string; avatar: string | null }>;
 }> {
-  const { startStr, queryEndAt, storeFilterClause, targetStaffIds, isSingleConsultantFilter } = params;
+  const {
+    startStr,
+    queryEndAt,
+    storeFilterClause,
+    targetStaffIds,
+    isSingleConsultantFilter,
+    excludeTrainingActualSql = '',
+    excludeTrainingBookingSql = '',
+  } = params;
+
+  if (targetStaffIds.length === 0) {
+    return { allocations: [], extraStaffProfiles: new Map() };
+  }
 
   const rawOrders: SafeAny[] = await fastify.prisma.legacy.$queryRawUnsafe(`
     SELECT o.id AS order_id, o.total_price, o.client_store_id,
@@ -107,6 +109,7 @@ export async function loadCanonicalActualRevenueAllocations(
       AND ro.actual_booking_date_start >= '${startStr} 00:00:00'
       AND ro.actual_booking_date_start <= '${queryEndAt}'
       ${storeFilterClause}
+      ${excludeTrainingActualSql}
     UNION ALL
     SELECT o.id AS order_id, o.total_price, o.client_store_id,
            DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS sale_date,
@@ -119,6 +122,7 @@ export async function loadCanonicalActualRevenueAllocations(
       AND o.booking_date_start >= '${startStr} 00:00:00'
       AND o.booking_date_start <= '${queryEndAt}'
       ${storeFilterClause}
+      ${excludeTrainingBookingSql}
   `);
 
   const seenOrderIds = new Set<number>();

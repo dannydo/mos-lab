@@ -20,7 +20,10 @@ import {
   resolveFalRule,
   splitCcShares,
 } from './cc-kpi.service.js';
-import { allocateActualRevenueShares } from './cc-kpi/cc-kpi-actual-revenue.helper.js';
+import {
+  allocateActualRevenueShares,
+  loadCanonicalActualRevenueAllocations,
+} from './cc-kpi/cc-kpi-actual-revenue.helper.js';
 import { computeNetVndFromGross, filterValidDebtPaymentRows } from './cc-kpi/debt-collection-query.helper.js';
 
 const expectedRules = ['Fix', 'Adjust', 'Log', 'Replace'] as const;
@@ -375,29 +378,96 @@ test('MOS-BUG-218: debt_collected from combo debt payments is recorded into tota
   assert.equal(dailyBonus, 340_000);
 });
 
-test('MOS-BUG-253: allocateActualRevenueShares preserves 100% of salon revenue across CCs', () => {
+test('allocateActualRevenueShares enforces active-CC 50/50 splits and excludes CVL / non-CC orders', async () => {
   // Both CCs active & distinct -> 50/50 split
   assert.deepEqual(allocateActualRevenueShares(10, 20, [10, 20], false), [
     { staffId: 20, isPrimarySplit: true, share: 0.5 },
     { staffId: 10, isPrimarySplit: false, share: 0.5 },
   ]);
 
-  // Only CC IN active (CC OUT is a CVL) -> 100% attributed to active CC when viewing all CCs
+  // Only CC IN active (CC OUT is an official CVL) -> 50% attributed to active CC in both all-CC and single-CC views
   assert.deepEqual(allocateActualRevenueShares(10, 999, [10, 20], false), [
-    { staffId: 10, isPrimarySplit: true, share: 1 },
+    { staffId: 10, isPrimarySplit: true, share: 0.5 },
   ]);
-
-  // Filtering a single CC keeps strict 50% share
   assert.deepEqual(allocateActualRevenueShares(10, 999, [10], true), [
     { staffId: 10, isPrimarySplit: true, share: 0.5 },
   ]);
 
-  // Neither active -> falls back to check_out || check_in || 0 so salon total never drops
-  assert.deepEqual(allocateActualRevenueShares(888, 999, [10, 20], false), [
-    { staffId: 999, isPrimarySplit: true, share: 1 },
+  // Same active CC or single recorded active CC -> 100%
+  assert.deepEqual(allocateActualRevenueShares(10, 10, [10, 20], false), [
+    { staffId: 10, isPrimarySplit: true, share: 1 },
   ]);
-  assert.deepEqual(allocateActualRevenueShares(null, null, [10, 20], false), [
-    { staffId: 0, isPrimarySplit: true, share: 1 },
+  assert.deepEqual(allocateActualRevenueShares(10, null, [10, 20], false), [
+    { staffId: 10, isPrimarySplit: true, share: 1 },
+  ]);
+
+  // Neither active (CVL self-served or unassigned) -> excluded completely (no fallback)
+  assert.deepEqual(allocateActualRevenueShares(888, 999, [10, 20], false), []);
+  assert.deepEqual(allocateActualRevenueShares(null, null, [10, 20], false), []);
+
+  // loadCanonicalActualRevenueAllocations applies training-CVL exclusions and never returns non-CC/CVL staff
+  const capturedQueries: string[] = [];
+  const mockFastify = {
+    prisma: {
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          capturedQueries.push(sql);
+          if (sql.includes('FROM report_order ro')) {
+            return [
+              { order_id: 101, total_price: 1_080_000, sale_date: '2026-12-05', store_code: 'EP' },
+              { order_id: 102, total_price: 2_160_000, sale_date: '2026-12-05', store_code: 'EP' },
+            ];
+          }
+          if (sql.includes('FROM `order_service_combo`')) {
+            return [
+              {
+                order_id: 101,
+                total_price: 1_080_000,
+                tax_amount: 80_000,
+                check_in_staff_id: 999,
+                check_out_staff_id: 999,
+              },
+              {
+                order_id: 102,
+                total_price: 2_160_000,
+                tax_amount: 160_000,
+                check_in_staff_id: 10,
+                check_out_staff_id: 999,
+              },
+            ];
+          }
+          if (sql.includes('FROM `order_product`')) return [];
+          if (sql.includes('FROM `order_service`')) return [];
+          return [];
+        },
+      },
+    },
+  } as unknown as Parameters<typeof loadCanonicalActualRevenueAllocations>[0];
+
+  const actualResult = await loadCanonicalActualRevenueAllocations(mockFastify, {
+    startStr: '2026-12-01',
+    queryEndAt: '2026-12-31 23:59:59',
+    storeFilterClause: '',
+    targetStaffIds: [10, 20],
+    isSingleConsultantFilter: false,
+    excludeTrainingActualSql: 'AND NOT EXISTS (SELECT 1 FROM `order_service` os_tr WHERE os_tr.order_id = o.id)',
+    excludeTrainingBookingSql: 'AND NOT EXISTS (SELECT 1 FROM `order_service` os_tr WHERE os_tr.order_id = o.id)',
+  });
+
+  assert.match(capturedQueries[0] || '', /os_tr\.order_id = o\.id/);
+  assert.equal(actualResult.extraStaffProfiles.size, 0);
+  assert.deepEqual(actualResult.allocations, [
+    {
+      saleDate: '2026-12-05',
+      storeCode: 'EP',
+      staffId: 10,
+      comboGross: 1_080_000,
+      comboNet: 1_000_000,
+      productGross: 0,
+      productNet: 0,
+      singleGross: 0,
+      singleNet: 0,
+    },
   ]);
 });
 

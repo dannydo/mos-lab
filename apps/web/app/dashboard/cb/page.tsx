@@ -18,9 +18,7 @@ export default function CbDashboardPage() {
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 m-0">
-              Dashboard $CB
-            </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-slate-900 dark:text-slate-100 m-0">Dashboard $CB</h1>
             <span className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-bold bg-emerald-500/10 text-emerald-600 dark:text-emerald-400 border border-emerald-500/30">
               <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
               Live Streaming 100% Real-Time
@@ -54,31 +52,26 @@ export default function CbDashboardPage() {
       {/* CORE LIVE TELEMETRY PIPELINE WIDGET */}
       <CbLiveTelemetryWidget autoRefreshIntervalSec={15} />
 
-      {/* BUSINESS CANON & TELEMETRY PROTOCOL NOTE */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-sm text-xs text-slate-600 dark:text-slate-400 space-y-2">
-        <div className="font-bold text-slate-800 dark:text-slate-200 text-sm flex items-center gap-2">
-          <BookOpen className="w-4 h-4 text-amber-500" />
-          <span>QUY CHUẨN ĐƯỜNG TRUYỀN DỮ LIỆU $CB LIVE (KINH THÁNH WINGS MOS-002)</span>
-        </div>
-        <p className="text-xs mb-0 text-slate-600 dark:text-slate-400 leading-relaxed">
-          <strong>1. Doanh thu Gói & Sản phẩm Live:</strong> Tự động quét các đơn có trạng thái{' '}
-          <code className="text-emerald-600 dark:text-emerald-400 font-mono">Completed</code> theo mốc{' '}
-          <code className="font-mono">booking_date_start</code>. Bóc tách chuẩn xác:{' '}
-          <code className="font-mono">total_price - tax_amount</code> của từng dòng{' '}
-          <code className="font-mono">order_service_combo</code> và <code className="font-mono">order_product</code>. Không
-          cộng ảo, không bị lệch pha với công nợ.
+      {/* COLLAPSIBLE BUSINESS CANON NOTE */}
+      <details className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900/95 px-4 py-3 shadow-xs text-xs text-slate-600 dark:text-slate-400">
+        <summary className="font-semibold text-slate-800 dark:text-slate-200 flex items-center gap-2 cursor-pointer select-none">
+          <BookOpen className="w-4 h-4 text-amber-500 shrink-0" aria-hidden />
+          <span>Quy chuẩn đường truyền dữ liệu $CB Live (Kinh Thánh Wings MOS-002)</span>
+        </summary>
+        <p className="text-xs mt-2.5 mb-0 text-slate-600 dark:text-slate-400 leading-relaxed">
+          <strong>1. Doanh thu Gói &amp; Sản phẩm Live:</strong> Quét đơn{' '}
+          <code className="text-emerald-600 dark:text-emerald-400 font-mono">Completed</code> theo{' '}
+          <code className="font-mono">booking_date_start</code>, bóc tách{' '}
+          <code className="font-mono">total_price - tax_amount</code> từ{' '}
+          <code className="font-mono">order_service_combo</code> và <code className="font-mono">order_product</code>.
           <br />
-          <strong>2. Động cơ Vòng Xanh Live (Green Funnel Pulse):</strong> Đếm thời gian thực số lịch Done vòng xanh tích
-          lũy (so với mốc 540 Done). Lọc chuẩn xác số đơn gói phát sinh từ đúng các lịch Done này để tính Tỷ lệ Chốt Live{' '}
-          <code className="text-emerald-600 dark:text-emerald-400 font-mono">[Đơn gói / Done vòng xanh]</code>, đối
-          chiếu trực tiếp với vạch chuẩn 10,0%.
+          <strong>2. Vòng Xanh Live:</strong> Đếm lượt Done khách lẻ có cờ Vòng Xanh so với mục tiêu tháng và thời gian
+          đã chạy; tỷ lệ chốt Live = <code className="font-mono">[Đơn gói / Done VX]</code>.
           <br />
-          <strong>3. Động cơ Khách Đang Dùng Gói Live (Retention Pulse):</strong> Đếm thời gian thực số lịch Done có phát
-          sinh giao dịch trừ lượt mi thực tế (
-          <code className="text-fuchsia-600 dark:text-fuchsia-400 font-mono">user_service_balance_transaction_id</code>) so
-          với mục tiêu 1.000 lượt (Target 1K) và số khách duy nhất (Unique Pax) Live.
+          <strong>3. Khách Đang Dùng Gói:</strong> Đếm lượt Done có giao dịch trừ lượt{' '}
+          <code className="font-mono">user_service_balance_transaction_id</code> so với mốc mục tiêu và nhịp thời gian.
         </p>
-      </div>
+      </details>
     </div>
   );
 }

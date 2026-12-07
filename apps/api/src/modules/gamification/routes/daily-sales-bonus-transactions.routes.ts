@@ -17,6 +17,7 @@ import {
   buildSingleServiceTransactionQuery,
 } from './daily-sales-bonus-queries-service-debt.js';
 import { filterValidDebtPaymentRows } from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
+import { CcKpiService } from '../../kpi/services/cc-kpi.service.js';
 
 export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstance): void {
   // 4. GET /api/gamification/daily-sales-bonus/transactions
@@ -36,11 +37,15 @@ export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstan
     }
 
     try {
+      const activeCcIds = await CcKpiService.getActiveCcStaffIds(fastify);
+      const activeCcSet = new Set(activeCcIds.map(Number));
       let subStaffFilter = '';
 
       if (consultantId && consultantId !== 'ALL' && !isNaN(Number(consultantId))) {
         const uid = Number(consultantId);
-        subStaffFilter = `WHERE sub.staff_id = ${uid}`;
+        subStaffFilter = activeCcSet.has(uid) ? `WHERE sub.staff_id = ${uid}` : 'WHERE 1 = 0';
+      } else {
+        subStaffFilter = activeCcIds.length > 0 ? `WHERE sub.staff_id IN (${activeCcIds.join(',')})` : 'WHERE 1 = 0';
       }
 
       const startPart = normalizeDatePart(startStr, startStr);

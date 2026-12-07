@@ -2,17 +2,20 @@
 
 import { useState, useEffect, useCallback, useMemo } from 'react';
 import { Form, message } from 'antd';
+import dayjs from 'dayjs';
 import type { CbDrilldownItem, CbLiveTelemetryResponse, CbTargetConfig } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import type { CbDailyViewMode, CbDrilldownCategory, CbStoreScope } from './cb-live-telemetry-types';
 import { buildCumulativeChartData, computeDailyTotals, getDisplayedDailyRecords } from './cb-live-telemetry-utils';
 
-export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
+export function useCbLiveTelemetry(autoRefreshIntervalSec: number, externalMonth?: string) {
   const [data, setData] = useState<CbLiveTelemetryResponse | null>(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [isLive, setIsLive] = useState(true);
-  const [selectedMonth, setSelectedMonth] = useState('2026-10');
+  const [internalMonth, setInternalMonth] = useState(() => externalMonth || dayjs().format('YYYY-MM'));
+  const selectedMonth = externalMonth || internalMonth;
+  const setSelectedMonth = setInternalMonth;
   const [storeScope, setStoreScope] = useState<CbStoreScope>('DE_THAM_ESTELLA');
   const [secondsAgo, setSecondsAgo] = useState(0);
 
@@ -28,8 +31,8 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
   const [drilldownTitle, setDrilldownTitle] = useState('');
   const [drilldownError, setDrilldownError] = useState<string | null>(null);
 
-  // Chế độ xem bảng ngày: 7 ngày gần nhất hoặc Cả tháng
-  const [dailyViewMode, setDailyViewMode] = useState<CbDailyViewMode>('ALL_MONTH');
+  // Chế độ xem bảng ngày: mặc định Đến hôm nay để ẩn dòng tương lai 0M
+  const [dailyViewMode, setDailyViewMode] = useState<CbDailyViewMode>('TO_TODAY');
 
   const fetchTelemetry = useCallback(async () => {
     try {

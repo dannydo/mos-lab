@@ -76,6 +76,12 @@ test('GET /kpi/cc-tip/leaderboard aggregates multi-service staff_tip per (order_
   await handler({ query: { dateFrom: '2026-11-01', dateTo: '2026-11-30', storeId: 'ALL' } }, reply);
 
   assert.equal(reply.statusCode, 200);
+  const summaryQuery = capturedSql.find((s) => s.includes('COUNT(DISTINCT fo.orderId) as totalVisits'));
+  assert.ok(summaryQuery, 'expected summary query');
+  assert.match(
+    summaryQuery,
+    /EXISTS \(\s*SELECT 1 FROM order_service os_cc\s*WHERE os_cc\.order_id = fo\.orderId\s*AND \(os_cc\.check_in_staff_id IN \([0-9,]+\) OR os_cc\.check_out_staff_id IN \([0-9,]+\)\)/
+  );
   const lbQuery = capturedSql.find((s) => s.includes('ORDER BY totalCcTipBonus DESC'));
   assert.ok(lbQuery, 'expected leaderboard query');
   assert.match(lbQuery, /GROUP BY st_raw\.order_id, st_raw\.user_id, COALESCE\(st_raw\.order_service_id, 0\)/);

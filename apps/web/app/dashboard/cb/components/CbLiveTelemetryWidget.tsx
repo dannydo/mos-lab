@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { useTheme } from '~/context/ThemeContext';
 import type {
   CbDailyViewMode,
   CbDrilldownCategory,
@@ -16,15 +15,16 @@ import { CbAttributionCard } from './cb-live-telemetry-widget/CbAttributionCard'
 import { CbFunnelTelemetryRow } from './cb-live-telemetry-widget/CbFunnelTelemetryRow';
 import { CbDailyAnalysisTableCard } from './cb-live-telemetry-widget/CbDailyAnalysisTableCard';
 import { CbMonthlyForecastCard } from './cb-live-telemetry-widget/CbMonthlyForecastCard';
-import { CbBottomStatusBar } from './cb-live-telemetry-widget/CbBottomStatusBar';
 import { CbTargetConfigDrawer } from './cb-live-telemetry-widget/CbTargetConfigDrawer';
 import { CbDrilldownDrawer } from './cb-live-telemetry-widget/CbDrilldownDrawer';
 
 export type { CbLiveTelemetryWidgetProps, CbStoreScope, CbDrilldownCategory, CbDailyViewMode };
 
-export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: CbLiveTelemetryWidgetProps = {}) {
-  useTheme();
-
+export default function CbLiveTelemetryWidget({
+  autoRefreshIntervalSec = 20,
+  embedded = false,
+  externalMonth,
+}: CbLiveTelemetryWidgetProps = {}) {
   const {
     data,
     loading,
@@ -55,7 +55,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
     handleOpenTargetConfig,
     handleSaveTargetConfig,
     handleOpenDrilldown,
-  } = useCbLiveTelemetry(autoRefreshIntervalSec);
+  } = useCbLiveTelemetry(autoRefreshIntervalSec, externalMonth);
 
   if (loading && !data) {
     return <CbTelemetryLoadingState />;
@@ -70,12 +70,15 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
   const targets = data.targets;
   const isConfigured = targets.configured;
   const pacingStatus = data.meta.pacingStatus;
-  const isFuturePeriod = data.meta.periodState === 'future';
+  const periodState = data.meta.periodState;
+  const isFuturePeriod = periodState === 'future';
+  const elapsedRatioPercent = data.revenue.elapsedRatioPercent ?? (periodState === 'closed' ? 100 : 50);
 
   return (
-    <div className="space-y-4">
-      {/* 1. HEADER CONTROLLER BAR */}
+    <div className="space-y-3.5">
+      {/* Compact Utility Bar (embedded syncs period from outer CC ReportPeriodNavigator) */}
       <CbHeaderControlBar
+        embedded={embedded}
         selectedMonth={selectedMonth}
         onSelectMonth={setSelectedMonth}
         storeScope={storeScope}
@@ -84,20 +87,24 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         onToggleLive={() => setIsLive(!isLive)}
         secondsAgo={secondsAgo}
         isFuturePeriod={isFuturePeriod}
+        periodState={periodState}
+        elapsedRatioPercent={elapsedRatioPercent}
+        daysInMonth={targets.daysInMonth}
         targets={targets}
         onOpenTargetConfig={handleOpenTargetConfig}
       />
 
-      {/* 2. HÀNG 1: 4 TOP CARDS */}
+      {/* TIER 1: 4 TOP KPI CARDS */}
       <CbTopRevenueCards
         revenue={data.revenue}
         targets={targets}
         isConfigured={isConfigured}
-        periodState={data.meta.periodState}
+        periodState={periodState}
         onOpenDrilldown={handleOpenDrilldown}
+        onOpenTargetConfig={handleOpenTargetConfig}
       />
 
-      {/* 2.5 CARD ĐỐI SOÁT NGUỒN DOANH SỐ GÓI */}
+      {/* TIER 2: COMPACT STACKED ATTRIBUTION BAR */}
       {data.attribution && (
         <CbAttributionCard
           attribution={data.attribution}
@@ -107,7 +114,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         />
       )}
 
-      {/* 3. HÀNG 2: NHỊP DOANH SỐ LŨY KẾ + VÒNG XANH + DÙNG GÓI */}
+      {/* TIER 3: RUN-RATE CHART + VÒNG XANH & KHÁCH ĐANG DÙNG GÓI (WITH TIME PACE MARKER) */}
       <CbFunnelTelemetryRow
         chartPoints={chartPoints}
         isConfigured={isConfigured}
@@ -115,11 +122,14 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         targets={targets}
         greenFunnel={data.greenFunnel}
         retention={data.retention}
+        elapsedRatioPercent={elapsedRatioPercent}
+        daysInMonth={targets.daysInMonth}
+        periodState={periodState}
         onOpenDrilldown={handleOpenDrilldown}
       />
 
-      {/* 4. HÀNG 3: PHÂN TÍCH THEO NGÀY + DỰ BÁO CHỐT THÁNG */}
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-4">
+      {/* TIER 4: DAILY ANALYSIS TABLE + FORECAST & UNIQUE PAX / PACING STATUS */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-3.5">
         <CbDailyAnalysisTableCard
           records={displayedDailyRecords}
           totalDaysCount={data.daily.length}
@@ -134,21 +144,17 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
           forecast={data.forecast}
           totalSalesTarget={targets.totalSalesTarget}
           isConfigured={isConfigured}
+          uniquePaxCount={data.retention.uniquePaxCount}
+          totalDoneVisits={data.meta.totalDoneVisits}
+          uniquePaxPerVisit={data.meta.uniquePaxPerVisit}
+          pacingStatus={pacingStatus}
+          dailyPlanPace={targets.dailyPlanPace}
+          packageUsageDoneTarget={targets.packageUsageDoneTarget}
+          onOpenTargetConfig={handleOpenTargetConfig}
         />
       </div>
 
-      {/* 5. HÀNG 4: BOTTOM STATUS BAR */}
-      <CbBottomStatusBar
-        uniquePaxCount={data.retention.uniquePaxCount}
-        totalDoneVisits={data.meta.totalDoneVisits}
-        uniquePaxPerVisit={data.meta.uniquePaxPerVisit}
-        pacingStatus={pacingStatus}
-        isConfigured={isConfigured}
-        dailyPlanPace={targets.dailyPlanPace}
-        packageUsageDoneTarget={targets.packageUsageDoneTarget}
-      />
-
-      {/* DRAWER CẤU HÌNH MỤC TIÊU THÁNG */}
+      {/* DRAWER CẤU HÌNH MỤC TIÊU */}
       <CbTargetConfigDrawer
         open={targetDrawerOpen}
         onClose={() => setTargetDrawerOpen(false)}
@@ -160,7 +166,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         daysInMonth={targets.daysInMonth}
       />
 
-      {/* DRAWER DRILLDOWN CHI TIẾT GIAO DỊCH */}
+      {/* DRAWER DRILLDOWN ĐƠN CHI TIẾT */}
       <CbDrilldownDrawer
         open={drilldownDrawerOpen}
         onClose={() => setDrilldownDrawerOpen(false)}

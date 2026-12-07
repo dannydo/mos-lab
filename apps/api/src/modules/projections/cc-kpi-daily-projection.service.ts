@@ -3,7 +3,7 @@ import type { FastifyInstance } from 'fastify';
 import { buildDailyBonusSummary } from '../kpi/services/cc-kpi.service.js';
 
 export const CC_KPI_DAILY_PROJECTION_KEY = 'cc-kpi-daily';
-export const CC_KPI_DAILY_FORMULA_VERSION = 'cc-kpi-daily-v2';
+export const CC_KPI_DAILY_FORMULA_VERSION = 'cc-kpi-daily-v3';
 
 type DailyRow = Record<string, unknown>;
 

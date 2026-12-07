@@ -135,6 +135,33 @@ function buildCcOrderBonusSubquery(userFilterSql: string): string {
   `;
 }
 
+function buildCcTipSummarySql(params: {
+  filteredOrdersCte: string;
+  activeCcStr: string;
+  storeFilterClause: string;
+}): string {
+  const { filteredOrdersCte, activeCcStr, storeFilterClause } = params;
+  return `
+      ${filteredOrdersCte}
+      SELECT
+        COUNT(DISTINCT fo.orderId) as totalVisits,
+        COUNT(DISTINCT CASE WHEN st.customer_tip_100 >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN fo.orderId END) as totalTippedVisits,
+        COALESCE(SUM(st.customer_tip_100), 0) as totalCustomerTip
+      FROM filtered_orders fo
+      JOIN \`order\` o ON o.id = fo.orderId
+      JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
+      LEFT JOIN (
+        ${buildOrderCustomerTipSubquery('JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id')}
+      ) st ON st.order_id = fo.orderId
+      WHERE EXISTS (
+        SELECT 1 FROM order_service os_cc
+        WHERE os_cc.order_id = fo.orderId
+          AND (os_cc.check_in_staff_id IN (${activeCcStr}) OR os_cc.check_out_staff_id IN (${activeCcStr}))
+      )
+        ${storeFilterClause}
+    `;
+}
+
 async function getCcTipSummaryForPeriod(
   fastify: FastifyInstance,
   options: { activeCcIds: number[]; dateFrom: string; endAt: string; storeId?: string }
@@ -164,21 +191,7 @@ async function getCcTipSummaryForPeriod(
 
   const [summaryRows, ccBonusRows] = await Promise.all([
     fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-      `
-      ${filteredOrdersCte}
-      SELECT
-        COUNT(DISTINCT fo.orderId) as totalVisits,
-        COUNT(DISTINCT CASE WHEN st.customer_tip_100 >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN fo.orderId END) as totalTippedVisits,
-        COALESCE(SUM(st.customer_tip_100), 0) as totalCustomerTip
-      FROM filtered_orders fo
-      JOIN \`order\` o ON o.id = fo.orderId
-      JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
-      LEFT JOIN (
-        ${buildOrderCustomerTipSubquery('JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id')}
-      ) st ON st.order_id = fo.orderId
-      WHERE 1 = 1
-        ${storeFilterClause}
-    `,
+      buildCcTipSummarySql({ filteredOrdersCte, activeCcStr, storeFilterClause }),
       ...dateQueryParams,
       ...storeQueryParams
     ),
@@ -265,21 +278,7 @@ export async function registerCcTipRoutes(fastify: FastifyInstance) {
           const filteredOrdersCte = buildActualCheckinOrdersCte(activeTrainingPairs);
           const dateQueryParams = actualCheckinQueryParams(startPart, endPart);
 
-          const summarySql = `
-        ${filteredOrdersCte}
-        SELECT 
-          COUNT(DISTINCT fo.orderId) as totalVisits,
-          COUNT(DISTINCT CASE WHEN st.customer_tip_100 >= ${TIP_SYSTEM_CONFIG.MIN_VALID_CUSTOMER_TIP_AMOUNT} THEN fo.orderId END) as totalTippedVisits,
-          COALESCE(SUM(st.customer_tip_100), 0) as totalCustomerTip
-        FROM filtered_orders fo
-        JOIN \`order\` o ON o.id = fo.orderId
-        JOIN client_store_language csl ON o.client_store_id = csl.client_store_id AND csl.language_id = 1
-        LEFT JOIN (
-          ${buildOrderCustomerTipSubquery('JOIN filtered_orders tip_orders ON tip_orders.orderId = st_svc.order_id')}
-        ) st ON st.order_id = fo.orderId
-        WHERE 1 = 1
-          ${storeFilterClause}
-      `;
+          const summarySql = buildCcTipSummarySql({ filteredOrdersCte, activeCcStr, storeFilterClause });
 
           const rawSql = `
         ${filteredOrdersCte}
