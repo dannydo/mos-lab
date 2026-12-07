@@ -2,13 +2,19 @@ import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { App as AntdApp } from 'antd';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
-import { fromVnDateParts, toVnDateParts, type MosCalendarOccurrenceDto } from '@mos-lab/shared';
+import {
+  fromVnDateParts,
+  toVnDateParts,
+  type MosCalendarOccurrenceDto,
+  type MosCalendarTaskOverlayItem,
+} from '@mos-lab/shared';
 import { CalendarAppShell } from '../CalendarAppShell';
 
-const { mockPush, mockListEvents, mockGetEvent } = vi.hoisted(() => ({
+const { mockPush, mockListEvents, mockGetEvent, mockUpdateTask } = vi.hoisted(() => ({
   mockPush: vi.fn(),
   mockListEvents: vi.fn(),
   mockGetEvent: vi.fn(),
+  mockUpdateTask: vi.fn(),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -42,6 +48,7 @@ vi.mock('../../../lib/api-client', () => ({
         conversations: [{ id: 'space-cvl', type: 'space', name: 'Nhóm CVL', memberIds: [1, 22] }],
         staffDirectory: [{ id: 1, displayName: 'Danny Do', role: 'super_admin' }],
       }),
+      updateTask: (...args: unknown[]) => mockUpdateTask(...args),
     },
     notifications: {
       getFeed: vi.fn().mockResolvedValue({ items: [], unreadCount: 0 }),
@@ -58,6 +65,8 @@ const sampleStart = fromVnDateParts(todayParts.year, todayParts.month, todayPart
 const sampleEnd = fromVnDateParts(todayParts.year, todayParts.month, todayParts.day, 11, 0, 0).toISOString();
 const secondStart = fromVnDateParts(todayParts.year, todayParts.month, todayParts.day, 14, 0, 0).toISOString();
 const secondEnd = fromVnDateParts(todayParts.year, todayParts.month, todayParts.day, 15, 0, 0).toISOString();
+const timedTaskDue = fromVnDateParts(todayParts.year, todayParts.month, todayParts.day, 15, 0, 0).toISOString();
+const missionDue = fromVnDateParts(todayParts.year, todayParts.month, todayParts.day, 0, 0, 0).toISOString();
 
 const MOCK_OCCURRENCES: MosCalendarOccurrenceDto[] = [
   {
@@ -153,6 +162,67 @@ const MOCK_OCCURRENCES: MosCalendarOccurrenceDto[] = [
   },
 ];
 
+const MOCK_TASKS: MosCalendarTaskOverlayItem[] = [
+  {
+    id: 'task-15h',
+    title: 'Gửi báo cáo KPI CVL',
+    source: 'CHAT_TASK',
+    conversationId: 'space-cvl',
+    conversationName: 'Nhóm CVL',
+    sourceMessageId: 'msg-88',
+    assigneeId: 1,
+    assigneeName: 'Danny Do',
+    dueAt: timedTaskDue,
+    hasSpecificTime: true,
+    priority: 'HIGH',
+    done: false,
+  },
+  {
+    id: 'task-other',
+    title: 'Kiểm kho Estella',
+    source: 'CHAT_TASK',
+    conversationId: 'space-cvl',
+    conversationName: 'Nhóm CVL',
+    assigneeId: 22,
+    assigneeName: 'Thảo Ly',
+    dueAt: timedTaskDue,
+    hasSpecificTime: true,
+    priority: 'NORMAL',
+    done: false,
+  },
+  {
+    id: 'mission-401',
+    title: '[#401] Fix Calendar Notification',
+    source: 'MOS_MISSION',
+    conversationId: '',
+    conversationName: 'mOS Mission',
+    missionId: 401,
+    missionStatus: 'IN_PROGRESS',
+    assigneeId: 1,
+    assigneeName: 'Danny Do',
+    dueAt: missionDue,
+    hasSpecificTime: false,
+    priority: 'P1',
+    done: false,
+  },
+];
+
+const MOCK_UNSCHEDULED_TASKS: MosCalendarTaskOverlayItem[] = [
+  {
+    id: 'task-nodate',
+    title: 'Soạn checklist đào tạo mới',
+    source: 'CHAT_TASK',
+    conversationId: 'space-cvl',
+    conversationName: 'Nhóm CVL',
+    assigneeId: 1,
+    assigneeName: 'Danny Do',
+    dueAt: null,
+    hasSpecificTime: false,
+    priority: 'URGENT',
+    done: false,
+  },
+];
+
 function renderShell(user: { id: number; role: string; displayName: string }) {
   return render(
     <AntdApp>
@@ -161,21 +231,23 @@ function renderShell(user: { id: number; role: string; displayName: string }) {
   );
 }
 
-describe('CalendarAppShell (Google Calendar UX)', () => {
+describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
   beforeEach(() => {
     mockPush.mockReset();
     mockListEvents.mockReset().mockResolvedValue({
       success: true,
       occurrences: MOCK_OCCURRENCES,
-      tasks: [],
+      tasks: MOCK_TASKS,
+      unscheduledTasks: MOCK_UNSCHEDULED_TASKS,
     });
     mockGetEvent.mockReset().mockResolvedValue({
       success: true,
       event: MOCK_OCCURRENCES[0],
     });
+    mockUpdateTask.mockReset().mockResolvedValue({ success: true, task: { id: 'task-15h', done: true } });
   });
 
-  it('renders Google Calendar top bar, launcher, left sidebar, and events for Super Admin', async () => {
+  it('renders Google Calendar top bar, launcher, left sidebar, events, tasks, missions, and unscheduled drawer for Super Admin', async () => {
     renderShell({ id: 1, role: 'super_admin', displayName: 'Danny Do' });
 
     expect(screen.getByTestId('mos-app-launcher-btn')).toBeDefined();
@@ -183,10 +255,46 @@ describe('CalendarAppShell (Google Calendar UX)', () => {
     expect(screen.getByText('Hôm nay')).toBeDefined();
     expect(screen.getByText('Lịch của tôi')).toBeDefined();
     expect(screen.getByTestId('calendar-create-btn')).toBeDefined();
+    expect(screen.getByText('Nhiệm vụ mOS Mission')).toBeDefined();
 
     await waitFor(() => {
       expect(screen.getByText('Họp CV Lông định kỳ')).toBeDefined();
-      expect(screen.getByText('Đào tạo kỹ thuật mới')).toBeDefined();
+      expect(screen.getByText('Gửi báo cáo KPI CVL')).toBeDefined();
+      expect(screen.getByText('[#401] Fix Calendar Notification')).toBeDefined();
+      expect(screen.getByText('Chưa đặt hạn (1)')).toBeDefined();
+      expect(screen.getByText('Soạn checklist đào tạo mới')).toBeDefined();
+    });
+  });
+
+  it('supports inline task done toggle, task quick popover with reschedule & jump-to-chat, and My Tasks filter', async () => {
+    renderShell({ id: 1, role: 'super_admin', displayName: 'Danny Do' });
+
+    await waitFor(() => {
+      expect(screen.getByText('Gửi báo cáo KPI CVL')).toBeDefined();
+      expect(screen.getByText('Kiểm kho Estella')).toBeDefined();
+    });
+
+    // Inline tick-done calls chat.updateTask
+    const tickBtn = screen.getByLabelText('Hoàn thành Gửi báo cáo KPI CVL');
+    fireEvent.click(tickBtn);
+    await waitFor(() => {
+      expect(mockUpdateTask).toHaveBeenCalledWith('task-15h', { done: true });
+    });
+
+    // Click task block to open CalendarTaskQuickPopover and jump to Chat
+    fireEvent.click(screen.getByText('Gửi báo cáo KPI CVL'));
+    const popover = await screen.findByTestId('calendar-task-quick-popover');
+    expect(popover).toBeDefined();
+    expect(screen.getByText('Lưu hạn')).toBeDefined();
+    fireEvent.click(screen.getByText('Mở trong mOS Chat'));
+    expect(mockPush).toHaveBeenCalledWith('/chat?convId=space-cvl&tab=tasks&taskId=task-15h&msgId=msg-88');
+
+    // Toggle "Chỉ việc của tôi" filters out tasks assigned to other staff (id 22)
+    const myTasksLabel = screen.getByText('Chỉ việc của tôi').closest('label')!;
+    fireEvent.click(myTasksLabel.querySelector('input[type="checkbox"]')!);
+    await waitFor(() => {
+      expect(screen.queryByText('Kiểm kho Estella')).toBeNull();
+      expect(screen.getByText('Gửi báo cáo KPI CVL')).toBeDefined();
     });
   });
 
@@ -197,10 +305,8 @@ describe('CalendarAppShell (Google Calendar UX)', () => {
       expect(screen.getByText('Họp CV Lông định kỳ')).toBeDefined();
     });
 
-    // Open view dropdown and switch to Năm (Year)
     fireEvent.click(screen.getByTestId('calendar-view-dropdown-btn'));
     const yearOption = document.querySelector('[data-view-option="year"]')!;
-    expect(yearOption).not.toBeNull();
     fireEvent.click(yearOption);
 
     await waitFor(() => {
@@ -208,7 +314,6 @@ describe('CalendarAppShell (Google Calendar UX)', () => {
       expect(screen.getByText('Tháng 12')).toBeDefined();
     });
 
-    // Keyboard shortcuts: M (Month), D (Day), A (Agenda), W (Week)
     fireEvent.keyDown(window, { key: 'm' });
     await waitFor(() => {
       expect(screen.getByTestId('calendar-view-dropdown-btn').textContent).toContain('Tháng');
@@ -238,17 +343,14 @@ describe('CalendarAppShell (Google Calendar UX)', () => {
       expect(screen.getByText('Đào tạo kỹ thuật mới')).toBeDefined();
     });
 
-    // Uncheck "Đào tạo / Coaching"
     const trainingLabel = screen.getByText('Đào tạo / Coaching').closest('label')!;
-    const trainingCheckbox = trainingLabel.querySelector('input[type="checkbox"]')!;
-    fireEvent.click(trainingCheckbox);
+    fireEvent.click(trainingLabel.querySelector('input[type="checkbox"]')!);
 
     await waitFor(() => {
       expect(screen.queryByText('Đào tạo kỹ thuật mới')).toBeNull();
       expect(screen.getByText('Họp CV Lông định kỳ')).toBeDefined();
     });
 
-    // Search tone-insensitively
     const searchInput = screen.getByLabelText('Tìm kiếm lịch hẹn');
     fireEvent.change(searchInput, { target: { value: 'khong ton tai' } });
     await waitFor(() => {
@@ -261,10 +363,11 @@ describe('CalendarAppShell (Google Calendar UX)', () => {
     });
   });
 
-  it('hides create button and shows staff privacy notice for non-admin CVL account', async () => {
+  it('hides create button and mOS Mission toggle while enforcing staff privacy notice for CVL', async () => {
     renderShell({ id: 22, role: 'cv_plus', displayName: 'Thảo Ly' });
 
     expect(screen.queryByTestId('calendar-create-btn')).toBeNull();
+    expect(screen.queryByText('Nhiệm vụ mOS Mission')).toBeNull();
     expect(screen.getByText('Chế độ nhân sự: chỉ hiện lịch có mời bạn')).toBeDefined();
 
     await waitFor(() => {

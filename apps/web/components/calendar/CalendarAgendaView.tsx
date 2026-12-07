@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Calendar as CalendarIcon, CheckCircle2 } from 'lucide-react';
+import { Calendar as CalendarIcon, CheckCircle2, Circle, ExternalLink, MessageSquare, Rocket } from 'lucide-react';
 import {
   toVnDateParts,
   type MosCalendarOccurrenceDto,
@@ -10,6 +10,7 @@ import {
 } from '@mos-lab/shared';
 import { StatePanel, StatusTag } from '../ui';
 import { CalendarEventCard } from './CalendarEventCard';
+import type { CalendarAnchorRect } from './calendar-types';
 import { formatVnEventDateHeading } from './calendar-ui-helpers';
 
 export interface CalendarAgendaViewProps {
@@ -20,6 +21,9 @@ export interface CalendarAgendaViewProps {
   onSelectEvent: (occ: MosCalendarOccurrenceDto) => void;
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onSelectTask?: (task: MosCalendarTaskOverlayItem, anchorRect?: CalendarAnchorRect) => void;
+  onToggleTaskDone?: (task: MosCalendarTaskOverlayItem) => void;
+  onJumpToTask?: (task: MosCalendarTaskOverlayItem) => void;
 }
 
 export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
@@ -30,6 +34,9 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   onSelectEvent,
   onRsvp,
   onJoinVoiceCall,
+  onSelectTask,
+  onToggleTaskDone,
+  onJumpToTask,
 }) => {
   const grouped = useMemo(() => {
     const map = new Map<
@@ -49,13 +56,13 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
       map.set(ymd, group);
     }
 
-    if (showTasks) {
-      for (const t of tasks) {
-        const ymd = toVnDateParts(t.dueAt).ymd;
-        const group = map.get(ymd) || { ymd, sampleIso: t.dueAt, events: [], tasks: [] };
-        group.tasks.push(t);
-        map.set(ymd, group);
-      }
+    for (const t of tasks) {
+      if (!t.dueAt) continue;
+      if (t.source !== 'MOS_MISSION' && !showTasks) continue;
+      const ymd = toVnDateParts(t.dueAt).ymd;
+      const group = map.get(ymd) || { ymd, sampleIso: t.dueAt, events: [], tasks: [] };
+      group.tasks.push(t);
+      map.set(ymd, group);
     }
 
     return Array.from(map.values()).sort((a, b) => a.ymd.localeCompare(b.ymd));
@@ -65,8 +72,8 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
     return (
       <StatePanel
         kind="empty"
-        title="Chưa có lịch hẹn nào trong khoảng thời gian này"
-        description="Bấm nút + Tạo lịch hẹn hoặc tạo nhanh từ tin nhắn trong mOS Chat."
+        title="Chưa có lịch hẹn hay công việc nào trong khoảng thời gian này"
+        description="Bấm nút + Tạo lịch hẹn hoặc gắn deadline cho công việc trong mOS Chat."
       />
     );
   }
@@ -84,35 +91,73 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
               {formatVnEventDateHeading(group.sampleIso)}
             </h3>
             <StatusTag status="default" label={`${group.events.length} lịch`} />
+            {group.tasks.length > 0 && <StatusTag status="success" label={`${group.tasks.length} việc`} />}
           </div>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
-            {group.events.map((occ) => (
-              <CalendarEventCard
-                key={occ.occurrenceKey}
-                event={occ}
-                currentStaffId={currentStaffId}
-                onOpenDetail={() => onSelectEvent(occ)}
-                onRsvp={onRsvp}
-                onJoinVoiceCall={onJoinVoiceCall}
-              />
-            ))}
-          </div>
+          {group.events.length > 0 && (
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3">
+              {group.events.map((occ) => (
+                <CalendarEventCard
+                  key={occ.occurrenceKey}
+                  event={occ}
+                  currentStaffId={currentStaffId}
+                  onOpenDetail={() => onSelectEvent(occ)}
+                  onRsvp={onRsvp}
+                  onJoinVoiceCall={onJoinVoiceCall}
+                />
+              ))}
+            </div>
+          )}
 
           {group.tasks.length > 0 && (
-            <div className="mt-3 pt-2.5 border-t border-dashed border-neutral-200 dark:border-neutral-800 flex flex-wrap gap-2">
-              {group.tasks.map((t) => (
-                <div
-                  key={t.id}
-                  className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-xs border border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ${
-                    t.done ? 'line-through opacity-60' : ''
-                  }`}
-                >
-                  <CheckCircle2 size={13} />
-                  <span className="font-semibold">{t.title}</span>
-                  <span className="opacity-75">· #{t.conversationName}</span>
-                </div>
-              ))}
+            <div
+              className={`${group.events.length > 0 ? 'mt-3 pt-2.5 border-t border-dashed border-neutral-200 dark:border-neutral-800' : ''} flex flex-wrap gap-2`}
+            >
+              {group.tasks.map((t) => {
+                const isMission = t.source === 'MOS_MISSION';
+                return (
+                  <div
+                    key={t.id}
+                    onClick={(e) => onSelectTask?.(t, e.currentTarget.getBoundingClientRect())}
+                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border cursor-pointer transition-colors ${
+                      isMission
+                        ? 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
+                        : 'border-dashed border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                    } ${t.done ? 'line-through opacity-60' : ''}`}
+                  >
+                    {isMission ? (
+                      <Rocket size={13} className="shrink-0" />
+                    ) : (
+                      <button
+                        type="button"
+                        aria-label={`Hoàn thành ${t.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleTaskDone?.(t);
+                        }}
+                        className="shrink-0 hover:scale-110 cursor-pointer"
+                      >
+                        {t.done ? <CheckCircle2 size={13} /> : <Circle size={13} />}
+                      </button>
+                    )}
+                    <span className="font-semibold">{t.title}</span>
+                    <span className="opacity-75">· #{t.conversationName}</span>
+                    {onJumpToTask && (
+                      <button
+                        type="button"
+                        title={isMission ? 'Mở trong mOS Mission' : 'Mở trong mOS Chat'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onJumpToTask(t);
+                        }}
+                        className="ml-1 opacity-70 hover:opacity-100 cursor-pointer"
+                      >
+                        {isMission ? <ExternalLink size={12} /> : <MessageSquare size={12} />}
+                      </button>
+                    )}
+                  </div>
+                );
+              })}
             </div>
           )}
         </div>

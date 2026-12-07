@@ -4,7 +4,7 @@ import Fastify from 'fastify';
 import type { SafeAny } from '@mos-lab/shared';
 import { calendarRoutes } from './calendar.routes.js';
 import { runCalendarReminderTick } from './calendar-reminder.scheduler.js';
-import { canUserViewCalendarEvent, checkCalendarConflicts } from './calendar.service.js';
+import { canUserViewCalendarEvent, checkCalendarConflicts, hasSpecificVnTime } from './calendar.service.js';
 
 function createMockEventRow(overrides: Partial<SafeAny> = {}): SafeAny {
   return {
@@ -205,5 +205,14 @@ describe('calendar.service & routes security/scheduling invariants', () => {
 
     assert.equal(firstRun.triggeredCount, 1);
     assert.equal(secondRun.triggeredCount, 0);
+  });
+
+  it('detects specific Vietnam time slots vs all-day midnight/end-of-day tasks', () => {
+    // 2026-12-08 00:00 VN = 2026-12-07T17:00:00Z
+    assert.equal(hasSpecificVnTime('2026-12-07T17:00:00.000Z'), false);
+    // 2026-12-08 23:59 VN = 2026-12-08T16:59:00Z
+    assert.equal(hasSpecificVnTime('2026-12-08T16:59:00.000Z'), false);
+    // 2026-12-08 15:00 VN = 2026-12-08T08:00:00Z
+    assert.equal(hasSpecificVnTime('2026-12-08T08:00:00.000Z'), true);
   });
 });

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dayjs } from 'dayjs';
-import { CheckCircle2, PhoneCall, Repeat, Video } from 'lucide-react';
+import { CheckCircle2, Circle, PhoneCall, Repeat, Rocket, Video } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
@@ -21,6 +21,9 @@ export interface CalendarWeekDayGridProps {
   onSelectEvent: (occ: MosCalendarOccurrenceDto, anchorRect?: CalendarAnchorRect) => void;
   onCreateSlot: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
   onMoveOrResizeEvent: (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => void;
+  onSelectTask?: (task: MosCalendarTaskOverlayItem, anchorRect?: CalendarAnchorRect) => void;
+  onToggleTaskDone?: (task: MosCalendarTaskOverlayItem) => void;
+  onRescheduleTask?: (task: MosCalendarTaskOverlayItem, nextDueIso: string) => void;
 }
 
 const START_HOUR = 0;
@@ -114,12 +117,16 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
   onSelectEvent,
   onCreateSlot,
   onMoveOrResizeEvent,
+  onSelectTask,
+  onToggleTaskDone,
+  onRescheduleTask,
 }) => {
   const scrollContainerRef = useRef<HTMLDivElement>(null);
   const columnRefs = useRef<Array<HTMLDivElement | null>>([]);
   const didInitialScrollRef = useRef(false);
 
   const [draggingOcc, setDraggingOcc] = useState<MosCalendarOccurrenceDto | null>(null);
+  const [draggingTask, setDraggingTask] = useState<MosCalendarTaskOverlayItem | null>(null);
   const [slotSelect, setSlotSelect] = useState<SlotSelectState | null>(null);
   const [resizing, setResizing] = useState<ResizeState | null>(null);
   const [nowTick, setNowTick] = useState(() => Date.now());
@@ -142,10 +149,11 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
     didInitialScrollRef.current = true;
   }, [days.length, nowParts.hour]);
 
-  const { allDayByYmd, timedByYmd, tasksByYmd } = useMemo(() => {
+  const { allDayByYmd, timedByYmd, allDayTasksByYmd, timedTasksByYmd } = useMemo(() => {
     const allDayMap = new Map<string, MosCalendarOccurrenceDto[]>();
     const timedMap = new Map<string, MosCalendarOccurrenceDto[]>();
-    const taskMap = new Map<string, MosCalendarTaskOverlayItem[]>();
+    const allDayTaskMap = new Map<string, MosCalendarTaskOverlayItem[]>();
+    const timedTaskMap = new Map<string, MosCalendarTaskOverlayItem[]>();
 
     for (const occ of occurrences) {
       const ymd = occ.occurrenceDate || toVnDateParts(occ.startAt).ymd;
@@ -155,19 +163,25 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       target.set(ymd, list);
     }
 
-    if (showTasks) {
-      for (const task of tasks) {
-        const ymd = toVnDateParts(task.dueAt).ymd;
-        const list = taskMap.get(ymd) || [];
-        list.push(task);
-        taskMap.set(ymd, list);
-      }
+    for (const task of tasks) {
+      if (!task.dueAt) continue;
+      if (task.source !== 'MOS_MISSION' && !showTasks) continue;
+      const p = toVnDateParts(task.dueAt);
+      const isTimed = Boolean(task.hasSpecificTime);
+      const target = isTimed ? timedTaskMap : allDayTaskMap;
+      const list = target.get(p.ymd) || [];
+      list.push(task);
+      target.set(p.ymd, list);
     }
 
-    return { allDayByYmd: allDayMap, timedByYmd: timedMap, tasksByYmd: taskMap };
+    return {
+      allDayByYmd: allDayMap,
+      timedByYmd: timedMap,
+      allDayTasksByYmd: allDayTaskMap,
+      timedTasksByYmd: timedTaskMap,
+    };
   }, [occurrences, tasks, showTasks]);
 
-  // Global pointer tracking for click-drag slot selection
   useEffect(() => {
     if (!slotSelect) return;
     const handleMove = (e: PointerEvent) => {
@@ -189,7 +203,6 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       const minM = Math.min(sel.anchorMin, sel.currentMin);
       const maxM = Math.max(sel.anchorMin, sel.currentMin);
       const startMin = minM;
-      // Single click / tiny drag defaults to 60 minutes; dragged range uses snapped end + 15m
       const endMin = maxM - minM < 15 ? Math.min(24 * 60, startMin + 60) : Math.min(24 * 60, maxM + 15);
 
       const startDate = fromVnDateParts(
@@ -224,7 +237,6 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
     };
   }, [slotSelect, days, isAdmin, onCreateSlot]);
 
-  // Global pointer tracking for bottom-edge event duration resize (15-min snap)
   useEffect(() => {
     if (!resizing) return;
     const handleMove = (e: PointerEvent) => {
@@ -262,17 +274,12 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
 
   const handleDropOnColumn = (e: React.DragEvent<HTMLDivElement>, day: Dayjs, dayIdx: number) => {
     e.preventDefault();
-    if (!isAdmin || !draggingOcc) return;
     const colEl = columnRefs.current[dayIdx];
     const rect = colEl?.getBoundingClientRect();
     const relY = rect ? Math.max(0, e.clientY - rect.top) : 9 * HOUR_HEIGHT_PX;
     const rawMins = Math.floor((relY / HOUR_HEIGHT_PX) * 60);
     const snappedMins = Math.min(23 * 60 + 45, Math.floor(rawMins / 15) * 15);
-    const durationMs = Math.max(
-      15 * 60 * 1000,
-      new Date(draggingOcc.endAt).getTime() - new Date(draggingOcc.startAt).getTime()
-    );
-    const startDate = fromVnDateParts(
+    const targetStart = fromVnDateParts(
       day.year(),
       day.month() + 1,
       day.date(),
@@ -280,8 +287,20 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       snappedMins % 60,
       0
     );
-    const endDate = new Date(startDate.getTime() + durationMs);
-    onMoveOrResizeEvent(draggingOcc, startDate.toISOString(), endDate.toISOString());
+
+    if (draggingTask && onRescheduleTask) {
+      onRescheduleTask(draggingTask, targetStart.toISOString());
+      setDraggingTask(null);
+      return;
+    }
+
+    if (!isAdmin || !draggingOcc) return;
+    const durationMs = Math.max(
+      15 * 60 * 1000,
+      new Date(draggingOcc.endAt).getTime() - new Date(draggingOcc.startAt).getTime()
+    );
+    const endDate = new Date(targetStart.getTime() + durationMs);
+    onMoveOrResizeEvent(draggingOcc, targetStart.toISOString(), endDate.toISOString());
     setDraggingOcc(null);
   };
 
@@ -297,7 +316,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
             const ymd = d.format('YYYY-MM-DD');
             const isToday = ymd === nowParts.ymd;
             const allDayItems = allDayByYmd.get(ymd) || [];
-            const dayTasks = tasksByYmd.get(ymd) || [];
+            const dayTasks = allDayTasksByYmd.get(ymd) || [];
 
             return (
               <div
@@ -336,18 +355,41 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                         </button>
                       );
                     })}
-                    {dayTasks.map((t) => (
-                      <div
-                        key={t.id}
-                        title={`Công việc: ${t.title} (#${t.conversationName})`}
-                        className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-medium truncate border border-dashed border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 ${
-                          t.done ? 'line-through opacity-60' : ''
-                        }`}
-                      >
-                        <CheckCircle2 size={10} className="shrink-0" />
-                        <span className="truncate">{t.title}</span>
-                      </div>
-                    ))}
+                    {dayTasks.map((t) => {
+                      const isMission = t.source === 'MOS_MISSION';
+                      return (
+                        <div
+                          key={t.id}
+                          draggable={!isMission}
+                          onDragStart={() => setDraggingTask(t)}
+                          onDragEnd={() => setDraggingTask(null)}
+                          onClick={(e) => onSelectTask?.(t, e.currentTarget.getBoundingClientRect())}
+                          title={`${isMission ? 'mOS Mission' : 'Chat Task'}: ${t.title}`}
+                          className={`flex items-center gap-1 px-1.5 py-0.5 rounded text-[10px] font-semibold truncate border cursor-pointer transition-colors ${
+                            isMission
+                              ? 'border-rose-500/40 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
+                              : 'border-dashed border-emerald-500/50 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
+                          } ${t.done ? 'line-through opacity-60' : ''}`}
+                        >
+                          {isMission ? (
+                            <Rocket size={10} className="shrink-0" />
+                          ) : (
+                            <button
+                              type="button"
+                              aria-label={`Hoàn thành ${t.title}`}
+                              onClick={(e) => {
+                                e.stopPropagation();
+                                onToggleTaskDone?.(t);
+                              }}
+                              className="shrink-0 hover:scale-110 cursor-pointer"
+                            >
+                              {t.done ? <CheckCircle2 size={10} /> : <Circle size={10} />}
+                            </button>
+                          )}
+                          <span className="truncate">{t.title}</span>
+                        </div>
+                      );
+                    })}
                   </div>
                 )}
               </div>
@@ -383,6 +425,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
             const ymd = d.format('YYYY-MM-DD');
             const isToday = ymd === nowParts.ymd;
             const dayOccs = timedByYmd.get(ymd) || [];
+            const dayTimedTasks = timedTasksByYmd.get(ymd) || [];
             const positioned = layoutDayOccurrences(dayOccs);
 
             const isSelectingThisCol = slotSelect?.dayIndex === dayIdx;
@@ -398,7 +441,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   columnRefs.current[dayIdx] = el;
                 }}
                 onDragOver={(e) => {
-                  if (isAdmin && draggingOcc) e.preventDefault();
+                  if ((isAdmin && draggingOcc) || draggingTask) e.preventDefault();
                 }}
                 onDrop={(e) => handleDropOnColumn(e, d, dayIdx)}
                 onPointerDown={(e) => {
@@ -413,7 +456,6 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   isAdmin ? 'cursor-crosshair' : ''
                 }`}
               >
-                {/* Hour Grid Lines */}
                 {HOURS.map((h) => (
                   <div
                     key={h}
@@ -515,6 +557,45 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                           className="opacity-0 group-hover:opacity-100 absolute bottom-0 left-0 right-0 h-2 bg-black/20 dark:bg-white/25 cursor-ns-resize transition-opacity"
                         />
                       )}
+                    </div>
+                  );
+                })}
+
+                {/* Timed Chat Tasks rendered directly at their HH:mm slot */}
+                {dayTimedTasks.map((t) => {
+                  const tp = toVnDateParts(t.dueAt!);
+                  const mins = tp.hour * 60 + tp.minute;
+                  const topPx = Math.min((23 * 60 + 30) / 60, mins / 60) * HOUR_HEIGHT_PX;
+                  return (
+                    <div
+                      key={t.id}
+                      data-calendar-event-block="true"
+                      draggable={t.source !== 'MOS_MISSION'}
+                      onDragStart={() => setDraggingTask(t)}
+                      onDragEnd={() => setDraggingTask(null)}
+                      onClick={(e) => {
+                        e.stopPropagation();
+                        onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
+                      }}
+                      style={{ top: `${topPx + 1}px`, height: '26px' }}
+                      title={`Task hạn ${formatHm(mins)}: ${t.title}`}
+                      className={`absolute left-1 right-1 z-[15] rounded-lg px-2 py-0.5 border border-dashed border-emerald-500/70 bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-100 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm cursor-pointer hover:bg-emerald-500/25 ${
+                        t.done ? 'line-through opacity-60' : ''
+                      }`}
+                    >
+                      <button
+                        type="button"
+                        aria-label={`Hoàn thành ${t.title}`}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          onToggleTaskDone?.(t);
+                        }}
+                        className="shrink-0 text-emerald-600 dark:text-emerald-300 hover:scale-110 cursor-pointer"
+                      >
+                        {t.done ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                      </button>
+                      <span className="tabular-nums opacity-80 shrink-0">{formatHm(mins)}</span>
+                      <span className="truncate">{t.title}</span>
                     </div>
                   );
                 })}

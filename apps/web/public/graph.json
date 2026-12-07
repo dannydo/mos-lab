@@ -7378,7 +7378,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 76
+        "line": 78
       }
     },
     {
@@ -7392,7 +7392,7 @@
         "path": "/api/calendar/events/:id/ics",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 91
+        "line": 93
       }
     },
     {
@@ -7406,7 +7406,7 @@
         "path": "/api/calendar/events",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 110
+        "line": 112
       }
     },
     {
@@ -7420,7 +7420,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 128
+        "line": 130
       }
     },
     {
@@ -7434,7 +7434,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 147
+        "line": 149
       }
     },
     {
@@ -7448,7 +7448,7 @@
         "path": "/api/calendar/events/:id/rsvp",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 166
+        "line": 168
       }
     },
     {
@@ -7462,7 +7462,7 @@
         "path": "/api/calendar/parse-message",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 188
+        "line": 190
       }
     },
     {
@@ -7476,7 +7476,7 @@
         "path": "/api/calendar/conflicts",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 217
+        "line": 219
       }
     },
     {
@@ -33481,6 +33481,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:MosCalendarTaskSource",
+      "type": "SharedType",
+      "label": "MosCalendarTaskSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarTaskSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MosCalendarTaskOverlayItem",
       "type": "SharedType",
       "label": "MosCalendarTaskOverlayItem",
@@ -40633,6 +40645,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarTaskQuickPopover",
+      "type": "UIComponent",
+      "label": "<CalendarTaskQuickPopover />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarTaskQuickPopover.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarTaskQuickPopover",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarTopBar",
       "type": "UIComponent",
       "label": "<CalendarTopBar />",
@@ -40701,6 +40725,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "calendar-ui-helpers",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:useCalendarAppData",
+      "type": "UIComponent",
+      "label": "<useCalendarAppData />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/useCalendarAppData.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "useCalendarAppData",
         "isPrimitive": false
       }
     },
@@ -52226,8 +52262,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8916,
-        "lineCount": 230,
+        "sizeBytes": 9040,
+        "lineCount": 232,
         "ext": ".ts"
       }
     },
@@ -52239,8 +52275,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6736,
-        "lineCount": 210,
+        "sizeBytes": 7216,
+        "lineCount": 219,
         "ext": ".ts"
       }
     },
@@ -52252,8 +52288,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6767,
-        "lineCount": 208,
+        "sizeBytes": 9576,
+        "lineCount": 294,
         "ext": ".ts"
       }
     },
@@ -84323,8 +84359,8 @@
       "filePath": "apps/web/lib/api/calendar.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3897,
-        "lineCount": 115,
+        "sizeBytes": 3932,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -84401,7 +84437,7 @@
       "filePath": "apps/web/lib/api/chat.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21669,
+        "sizeBytes": 21689,
         "lineCount": 533,
         "ext": ".ts"
       }
@@ -86910,8 +86946,8 @@
       "filePath": "packages/shared/src/types/mos-calendar.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6009,
-        "lineCount": 228,
+        "sizeBytes": 6293,
+        "lineCount": 236,
         "ext": ".ts"
       }
     },
@@ -105398,6 +105434,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:MosCalendarTaskSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarTaskSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:MosCalendarTaskOverlayItem:ws:packages/shared",
       "source": "type:@mos-lab/shared:MosCalendarTaskOverlayItem",
       "target": "ws:packages/shared",
@@ -110382,6 +110425,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarTaskQuickPopover:ws:apps/web",
+      "source": "uicomp:CalendarTaskQuickPopover",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarTaskQuickPopover:token:color:primary",
+      "source": "uicomp:CalendarTaskQuickPopover",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarTopBar:ws:apps/web",
       "source": "uicomp:CalendarTopBar",
       "target": "ws:apps/web",
@@ -110461,6 +110518,20 @@
     {
       "id": "edge:uicomp:calendar-ui-helpers:token:color:primary",
       "source": "uicomp:calendar-ui-helpers",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:useCalendarAppData:ws:apps/web",
+      "source": "uicomp:useCalendarAppData",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:useCalendarAppData:token:color:primary",
+      "source": "uicomp:useCalendarAppData",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -134777,6 +134848,13 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar.service.ts:prisma:crm:CrmBugReport",
+      "source": "file:apps/api/src/modules/calendar/calendar.service.ts",
+      "target": "prisma:crm:CrmBugReport",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/calendar/calendar.service.ts:prisma:crm:CrmCalendarEvent",
       "source": "file:apps/api/src/modules/calendar/calendar.service.ts",
       "target": "prisma:crm:CrmCalendarEvent",
@@ -151340,31 +151418,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6811,
-    "totalEdges": 9099,
+    "totalNodes": 6814,
+    "totalEdges": 9105,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
       "FastifyRoute": 877,
       "Component": 91,
-      "SharedType": 1839,
+      "SharedType": 1840,
       "DesignToken": 12,
-      "UIComponent": 879,
+      "UIComponent": 881,
       "File": 2911
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2050,
+      "EXPORTS": 2051,
       "HANDLES_ROUTE": 877,
-      "RENDERS": 970,
-      "USES_TOKEN": 881,
+      "RENDERS": 972,
+      "USES_TOKEN": 883,
       "IMPORTS": 1818,
-      "QUERIES_MODEL": 692,
+      "QUERIES_MODEL": 693,
       "API_CALL": 1811
     },
     "fastifyRouteCount": 877,
     "prismaModelCount": 199,
     "nextPageCount": 91,
-    "sharedTypeCount": 1839
+    "sharedTypeCount": 1840
   },
   "routes": [
     {

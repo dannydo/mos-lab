@@ -54,6 +54,7 @@ export async function calendarRoutes(fastify: FastifyInstance) {
       to?: string;
       conversationId?: string;
       includeTasks?: string;
+      includeMissions?: string;
     };
     const fallbackWindow = getVnTodayIsoWindow(14);
     const fromIso = query.from || fallbackWindow.fromIso;
@@ -65,6 +66,7 @@ export async function calendarRoutes(fastify: FastifyInstance) {
         toIso,
         conversationId: query.conversationId || null,
         includeTasks: query.includeTasks === 'true' || query.includeTasks === '1',
+        includeMissions: query.includeMissions === 'true' || query.includeMissions === '1',
       });
       return reply.send(result);
     } catch (err) {

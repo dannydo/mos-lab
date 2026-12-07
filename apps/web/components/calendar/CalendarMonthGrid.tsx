@@ -2,7 +2,7 @@
 
 import React, { useMemo, useState } from 'react';
 import type { Dayjs } from 'dayjs';
-import { CheckCircle2, Repeat, X } from 'lucide-react';
+import { CheckCircle2, Circle, Repeat, Rocket, X } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
@@ -22,6 +22,9 @@ export interface CalendarMonthGridProps {
   onSelectDay: (day: Dayjs) => void;
   onCreateOnDay: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
   onMoveEventToDay?: (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => void;
+  onSelectTask?: (task: MosCalendarTaskOverlayItem, anchorRect?: CalendarAnchorRect) => void;
+  onToggleTaskDone?: (task: MosCalendarTaskOverlayItem) => void;
+  onRescheduleTask?: (task: MosCalendarTaskOverlayItem, nextDueIso: string) => void;
 }
 
 const HEADERS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'] as const;
@@ -36,9 +39,13 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   onSelectDay,
   onCreateOnDay,
   onMoveEventToDay,
+  onSelectTask,
+  onToggleTaskDone,
+  onRescheduleTask,
 }) => {
   const nowYmd = toVnDateParts(new Date()).ymd;
   const [draggingOcc, setDraggingOcc] = useState<MosCalendarOccurrenceDto | null>(null);
+  const [draggingTask, setDraggingTask] = useState<MosCalendarTaskOverlayItem | null>(null);
   const [overflowDay, setOverflowDay] = useState<{ day: Dayjs; ymd: string } | null>(null);
 
   const cells = useMemo(() => {
@@ -58,13 +65,13 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
       oMap.set(ymd, list);
     }
 
-    if (showTasks) {
-      for (const t of tasks) {
-        const ymd = toVnDateParts(t.dueAt).ymd;
-        const list = tMap.get(ymd) || [];
-        list.push(t);
-        tMap.set(ymd, list);
-      }
+    for (const t of tasks) {
+      if (!t.dueAt) continue;
+      if (t.source !== 'MOS_MISSION' && !showTasks) continue;
+      const ymd = toVnDateParts(t.dueAt).ymd;
+      const list = tMap.get(ymd) || [];
+      list.push(t);
+      tMap.set(ymd, list);
     }
 
     return { occsByYmd: oMap, tasksByYmd: tMap };
@@ -73,6 +80,23 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   const activeMonth = anchorDate.month();
 
   const handleDropOnDay = (targetDay: Dayjs) => {
+    if (draggingTask && onRescheduleTask) {
+      const p = draggingTask.dueAt ? toVnDateParts(draggingTask.dueAt) : null;
+      const hour = draggingTask.hasSpecificTime && p ? p.hour : 17;
+      const minute = draggingTask.hasSpecificTime && p ? p.minute : 0;
+      const nextIso = fromVnDateParts(
+        targetDay.year(),
+        targetDay.month() + 1,
+        targetDay.date(),
+        hour,
+        minute,
+        0
+      ).toISOString();
+      onRescheduleTask(draggingTask, nextIso);
+      setDraggingTask(null);
+      return;
+    }
+
     if (!isAdmin || !draggingOcc || !onMoveEventToDay) return;
     const s = toVnDateParts(draggingOcc.startAt);
     const durationMs = Math.max(
@@ -85,9 +109,46 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
     setDraggingOcc(null);
   };
 
+  const renderTaskChip = (t: MosCalendarTaskOverlayItem, compact = true) => {
+    const isMission = t.source === 'MOS_MISSION';
+    return (
+      <div
+        key={t.id}
+        draggable={!isMission}
+        onDragStart={() => setDraggingTask(t)}
+        onDragEnd={() => setDraggingTask(null)}
+        onClick={(e) => {
+          e.stopPropagation();
+          onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
+        }}
+        className={`w-full text-left px-1.5 py-0.5 rounded-md border text-[10.5px] font-semibold truncate flex items-center gap-1 cursor-pointer ${
+          isMission
+            ? 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300'
+            : 'border-dashed border-emerald-500/45 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+        } ${t.done ? 'line-through opacity-60' : ''} ${compact ? '' : 'py-1.5 px-2.5 text-xs'}`}
+      >
+        {isMission ? (
+          <Rocket size={10} className="shrink-0" />
+        ) : (
+          <button
+            type="button"
+            aria-label={`Hoàn thành ${t.title}`}
+            onClick={(e) => {
+              e.stopPropagation();
+              onToggleTaskDone?.(t);
+            }}
+            className="shrink-0 hover:scale-110 cursor-pointer"
+          >
+            {t.done ? <CheckCircle2 size={10} /> : <Circle size={10} />}
+          </button>
+        )}
+        <span className="truncate">{t.title}</span>
+      </div>
+    );
+  };
+
   return (
     <div className="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f17] overflow-hidden relative">
-      {/* Weekday Header */}
       <div className="grid grid-cols-7 shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0e131f]">
         {HEADERS.map((h) => (
           <div
@@ -99,7 +160,6 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
         ))}
       </div>
 
-      {/* 6x7 Grid filling remaining viewport */}
       <div className="flex-1 grid grid-cols-7 grid-rows-6 min-h-0">
         {cells.map((day) => {
           const ymd = day.format('YYYY-MM-DD');
@@ -108,13 +168,18 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
           const dayOccs = occsByYmd.get(ymd) || [];
           const dayTasks = tasksByYmd.get(ymd) || [];
           const visibleOccs = dayOccs.slice(0, 3);
-          const overflowCount = Math.max(0, dayOccs.length - 3);
+          const remainingSlots = Math.max(0, 3 - visibleOccs.length);
+          const visibleTasks = dayTasks.slice(0, remainingSlots);
+          const overflowCount = Math.max(
+            0,
+            dayOccs.length + dayTasks.length - (visibleOccs.length + visibleTasks.length)
+          );
 
           return (
             <div
               key={ymd}
               onDragOver={(e) => {
-                if (isAdmin && draggingOcc) e.preventDefault();
+                if ((isAdmin && draggingOcc) || draggingTask) e.preventDefault();
               }}
               onDrop={() => handleDropOnDay(day)}
               onClick={(e) => {
@@ -183,6 +248,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     </button>
                   );
                 })}
+                {visibleTasks.map((t) => renderTaskChip(t, true))}
                 {overflowCount > 0 && (
                   <button
                     type="button"
@@ -192,7 +258,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     }}
                     className="text-[10.5px] font-bold text-amber-600 dark:text-amber-400 pl-1 hover:underline cursor-pointer tabular-nums"
                   >
-                    +{overflowCount} lịch khác
+                    +{overflowCount} mục khác
                   </button>
                 )}
               </div>
@@ -209,7 +275,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
         >
           <div
             role="dialog"
-            aria-label="Danh sách lịch trong ngày"
+            aria-label="Danh sách lịch & công việc trong ngày"
             onClick={(e) => e.stopPropagation()}
             className="w-full max-w-sm rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl p-4 space-y-3"
           >
@@ -267,15 +333,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                   </button>
                 );
               })}
-              {(tasksByYmd.get(overflowDay.ymd) || []).map((t) => (
-                <div
-                  key={t.id}
-                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-emerald-500/40 bg-emerald-500/10 text-xs text-emerald-700 dark:text-emerald-300"
-                >
-                  <CheckCircle2 size={13} className="shrink-0" />
-                  <span className={`truncate ${t.done ? 'line-through opacity-60' : ''}`}>{t.title}</span>
-                </div>
-              ))}
+              {(tasksByYmd.get(overflowDay.ymd) || []).map((t) => renderTaskChip(t, false))}
             </div>
           </div>
         </div>

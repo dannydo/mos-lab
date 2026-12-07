@@ -22,6 +22,7 @@ export const calendarApi = {
         to: string;
         conversationId?: string;
         includeTasks?: boolean;
+        includeMissions?: boolean;
       },
       options?: ApiRequestOptions
     ): Promise<MosCalendarListResponse> => {

@@ -335,7 +335,7 @@ export const chatApi = {
       payload: UpdateMosChatTaskRequest
     ): Promise<{ success: boolean; task: MosChatTaskItem }> => {
       const res = await api.patch(`/chat/tasks/${encodeURIComponent(taskId)}`, payload);
-      invalidateApiGetCache(['/chat/bootstrap']);
+      invalidateApiGetCache(['/chat/bootstrap', '/calendar/events']);
       return res.data;
     },
     deleteTask: async (taskId: string): Promise<DeleteMosChatTaskResponse> => {

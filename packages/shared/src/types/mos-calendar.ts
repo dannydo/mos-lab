@@ -186,14 +186,21 @@ export interface CheckMosCalendarConflictsResponse {
   conflicts: MosCalendarConflictItem[];
 }
 
+export type MosCalendarTaskSource = 'CHAT_TASK' | 'MOS_MISSION';
+
 export interface MosCalendarTaskOverlayItem {
   id: string;
   title: string;
+  source?: MosCalendarTaskSource;
   conversationId: string;
   conversationName: string;
+  sourceMessageId?: string | null;
+  missionId?: number | null;
+  missionStatus?: string | null;
   assigneeId?: number | string | null;
   assigneeName: string;
-  dueAt: string;
+  dueAt: string | null;
+  hasSpecificTime?: boolean;
   priority: string;
   done: boolean;
 }
@@ -202,6 +209,7 @@ export interface MosCalendarListResponse {
   success: boolean;
   occurrences: MosCalendarOccurrenceDto[];
   tasks: MosCalendarTaskOverlayItem[];
+  unscheduledTasks?: MosCalendarTaskOverlayItem[];
   isAdminView: boolean;
 }
 
