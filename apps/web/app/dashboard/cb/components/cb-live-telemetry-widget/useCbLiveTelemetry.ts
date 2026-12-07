@@ -26,6 +26,7 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
   const [drilldownLoading, setDrilldownLoading] = useState(false);
   const [drilldownItems, setDrilldownItems] = useState<CbDrilldownItem[]>([]);
   const [drilldownTitle, setDrilldownTitle] = useState('');
+  const [drilldownError, setDrilldownError] = useState<string | null>(null);
 
   // Chế độ xem bảng ngày: 7 ngày gần nhất hoặc Cả tháng
   const [dailyViewMode, setDailyViewMode] = useState<CbDailyViewMode>('ALL_MONTH');
@@ -109,6 +110,8 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
   const handleOpenDrilldown = useCallback(
     async (category: CbDrilldownCategory, title: string) => {
       setDrilldownTitle(title);
+      setDrilldownItems([]);
+      setDrilldownError(null);
       setDrilldownDrawerOpen(true);
       setDrilldownLoading(true);
       try {
@@ -118,8 +121,10 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
           storeScope,
           limit: 100,
         });
-        setDrilldownItems(items);
-      } catch {
+        setDrilldownItems(Array.isArray(items) ? items : []);
+      } catch (err: unknown) {
+        const msg = err instanceof Error && err.message ? err.message : 'Không thể tải danh sách chi tiết.';
+        setDrilldownError(msg);
         message.error('Không thể tải danh sách chi tiết.');
       } finally {
         setDrilldownLoading(false);
@@ -160,6 +165,7 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number) {
     drilldownLoading,
     drilldownItems,
     drilldownTitle,
+    drilldownError,
     dailyViewMode,
     setDailyViewMode,
     displayedDailyRecords,

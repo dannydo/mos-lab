@@ -475,3 +475,114 @@ test('Dashboard $CB Live Telemetry executes Wave 1 and Wave 2 legacy queries in 
   await CbLiveTelemetryService.getTelemetry(mockFastify, { month: '2026-10', storeScope: 'ALL' });
   assert.ok(maxConcurrent >= 5, `Expected parallel DB fan-out >= 5, got ${maxConcurrent}`);
 });
+
+test('Dashboard $CB Drilldown uses valid legacy schema columns for COMBO, PRODUCT, GREEN_FUNNEL, and PACKAGE_USAGE (MOS-BUG-286)', async () => {
+  const capturedQueries: Array<{ sql: string; params: unknown[] }> = [];
+  const mockFastify = {
+    prisma: {
+      legacy: {
+        $queryRawUnsafe: async (sql: string, ...params: unknown[]) => {
+          capturedQueries.push({ sql, params });
+          if (sql.includes('JOIN `order_service_combo` osc')) {
+            return [
+              {
+                id: 340857,
+                booking_date_start: '2026-12-06 13:00',
+                store_name: 'Estella Place',
+                customer_name: 'Amy',
+                amount_net: 8800000,
+                source_tag: 'Nguồn: Vòng Xanh',
+                details: 'Flawless Mink 880',
+              },
+            ];
+          }
+          if (sql.includes('order_product` op')) {
+            return [
+              {
+                id: 340696,
+                booking_date_start: '2026-12-03 14:30',
+                store_name: 'De Tham',
+                customer_name: 'Minh Tâm',
+                amount_net: 550000,
+                details: 'Eyelash supplements',
+              },
+            ];
+          }
+          if (sql.includes('AND COALESCE(o.combo_sale_required, 0) <> 0') && sql.includes('report_order` ro')) {
+            return [
+              {
+                id: 340839,
+                booking_date_start: '2026-12-05 11:00',
+                store_name: 'De Tham',
+                customer_name: 'Lan',
+                amount_net: 220000,
+                details: 'Đã chốt gói',
+              },
+            ];
+          }
+          if (sql.includes('order_service` os') && sql.includes('os.user_service_balance_transaction_id > 0')) {
+            return [
+              {
+                id: 340878,
+                booking_date_start: '2026-12-06 15:00',
+                store_name: 'Estella Place',
+                customer_name: 'Vy',
+                amount_net: 0,
+                details: '[Dùng gói ngoài VX] Volume 550',
+              },
+            ];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const comboItems = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'COMBO',
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+  assert.equal(comboItems.length, 1);
+  assert.equal(comboItems[0].customerName, 'Amy');
+  assert.equal(comboItems[0].details, 'Nguồn: Vòng Xanh • Flawless Mink 880');
+
+  const productItems = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'PRODUCT',
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+  assert.equal(productItems.length, 1);
+  assert.equal(productItems[0].customerName, 'Minh Tâm');
+  assert.equal(productItems[0].details, 'Eyelash supplements');
+
+  const greenItems = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'GREEN_FUNNEL',
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+  assert.equal(greenItems.length, 1);
+  assert.equal(greenItems[0].amountNet, 220000);
+  assert.equal(greenItems[0].details, 'Đã chốt gói');
+
+  const usageItems = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'PACKAGE_USAGE',
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+  assert.equal(usageItems.length, 1);
+  assert.equal(usageItems[0].customerName, 'Vy');
+  assert.equal(usageItems[0].details, '[Dùng gói ngoài VX] Volume 550');
+
+  assert.equal(capturedQueries.length, 4);
+  for (const { sql, params } of capturedQueries) {
+    assert.ok(!/\bu\.user_first_name\b/.test(sql), 'SQL must not reference non-existent u.user_first_name');
+    assert.ok(!/\bosc\.service_title\b/.test(sql), 'SQL must not reference non-existent osc.service_title');
+    assert.ok(!/\bop\.product_title\b/.test(sql), 'SQL must not reference non-existent op.product_title');
+    assert.ok(!/\bos\.service_title\b/.test(sql), 'SQL must not reference non-existent os.service_title');
+    assert.ok(!/\bo\.tax_amount\b/.test(sql), 'SQL must not reference non-existent o.tax_amount');
+    assert.ok(sql.includes('user_profile'), 'SQL must join user_profile for customer name');
+    assert.ok(sql.includes("DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i')"), 'SQL must format booking_date_start');
+    assert.deepEqual(params, ['2026-12-01 00:00:00', '2026-12-31 23:59:59']);
+  }
+});

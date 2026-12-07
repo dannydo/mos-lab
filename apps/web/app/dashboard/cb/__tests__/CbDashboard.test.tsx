@@ -4,6 +4,7 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import CbLiveTelemetryWidget from '../components/CbLiveTelemetryWidget';
 import { CbTopRevenueCards } from '../components/cb-live-telemetry-widget/CbTopRevenueCards';
 import CbDashboardPage from '../page';
+import { apiClient } from '../../../../lib/api-client';
 
 // Mock next/navigation
 vi.mock('next/navigation', () => ({
@@ -232,5 +233,33 @@ describe('$CB Sales Command Board (MOS-FEAT-156)', () => {
     expect(screen.getByText(/\+ Thu nợ cũ: 1\.414\.352 đ \(1 phiếu\)/)).toBeInTheDocument();
     fireEvent.click(screen.getByText('TỔNG DOANH SỐ'));
     expect(onOpenDrilldown).toHaveBeenCalledWith('DEBT_COLLECTION', 'Danh sách Thu Nợ Hóa Đơn Cũ (Chưa VAT)');
+  });
+
+  it('opens drilldown drawer for DOANH SỐ GÓI and SẢN PHẨM and renders returned rows or error state (MOS-BUG-286)', async () => {
+    const getCbDrilldownMock = vi.mocked(apiClient.kpi.getCbDrilldown);
+    getCbDrilldownMock
+      .mockResolvedValueOnce([
+        {
+          id: 340857,
+          bookingDateStart: '2026-12-06 13:00',
+          storeName: 'Estella Place',
+          customerName: 'Amy',
+          amountNet: 8800000,
+          category: 'COMBO',
+          details: 'Nguồn: Vòng Xanh • Flawless Mink 880',
+        },
+      ])
+      .mockRejectedValueOnce(new Error('Lỗi tải dữ liệu sản phẩm'));
+
+    render(<CbLiveTelemetryWidget />);
+    await screen.findByText('DOANH SỐ GÓI');
+
+    fireEvent.click(screen.getByText('DOANH SỐ GÓI'));
+    expect(await screen.findByText('#340857 • Amy')).toBeInTheDocument();
+    expect(screen.getByText('Nguồn: Vòng Xanh • Flawless Mink 880')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('SẢN PHẨM'));
+    expect(await screen.findByText('Lỗi tải dữ liệu sản phẩm')).toBeInTheDocument();
+    expect(screen.queryByText('#340857 • Amy')).not.toBeInTheDocument();
   });
 });

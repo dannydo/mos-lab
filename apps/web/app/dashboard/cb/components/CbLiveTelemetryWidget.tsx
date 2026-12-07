@@ -45,6 +45,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
     drilldownLoading,
     drilldownItems,
     drilldownTitle,
+    drilldownError,
     dailyViewMode,
     setDailyViewMode,
     displayedDailyRecords,
@@ -166,6 +167,7 @@ export default function CbLiveTelemetryWidget({ autoRefreshIntervalSec = 20 }: C
         title={drilldownTitle}
         loading={drilldownLoading}
         items={drilldownItems}
+        error={drilldownError}
       />
     </div>
   );

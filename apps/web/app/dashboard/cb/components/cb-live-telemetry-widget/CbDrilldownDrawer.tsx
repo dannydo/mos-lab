@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { RefreshCw } from 'lucide-react';
+import { AlertCircle, RefreshCw } from 'lucide-react';
 import type { CbDrilldownItem } from '@mos-lab/shared';
 import { AdaptiveDrawer } from '~/components/ui';
 import { formatVnd } from './cb-live-telemetry-utils';
@@ -12,9 +12,10 @@ interface CbDrilldownDrawerProps {
   title: string;
   loading: boolean;
   items: CbDrilldownItem[];
+  error?: string | null;
 }
 
-export function CbDrilldownDrawer({ open, onClose, title, loading, items }: CbDrilldownDrawerProps) {
+export function CbDrilldownDrawer({ open, onClose, title, loading, items, error }: CbDrilldownDrawerProps) {
   return (
     <AdaptiveDrawer
       title={title}
@@ -29,14 +30,23 @@ export function CbDrilldownDrawer({ open, onClose, title, loading, items }: CbDr
           <RefreshCw className="w-6 h-6 animate-spin text-blue-400 mb-2" />
           <p className="text-xs">Đang tải danh sách giao dịch chi tiết...</p>
         </div>
+      ) : error ? (
+        <div className="flex flex-col items-center justify-center p-10 text-center text-rose-300 bg-rose-950/30 border border-rose-500/30 rounded-xl">
+          <AlertCircle className="w-6 h-6 text-rose-400 mb-2" />
+          <p className="text-xs font-medium">{error}</p>
+        </div>
+      ) : items.length === 0 ? (
+        <div className="flex flex-col items-center justify-center p-10 text-center text-slate-400 border border-slate-800 rounded-xl">
+          <p className="text-xs">Chưa có giao dịch phát sinh trong kỳ đã chọn.</p>
+        </div>
       ) : (
         <div className="space-y-3">
           <div className="text-xs text-slate-400 font-mono tabular-nums">
             Hiển thị tối đa {items.length} giao dịch gần nhất
           </div>
           <div className="divide-y divide-slate-800">
-            {items.map((item) => (
-              <div key={item.id} className="py-2.5 flex items-center justify-between text-xs">
+            {items.map((item, index) => (
+              <div key={`${item.category}-${item.id}-${index}`} className="py-2.5 flex items-center justify-between text-xs">
                 <div>
                   <div className="font-semibold text-slate-200">
                     #{item.id} • {item.customerName || 'Khách hàng'}
