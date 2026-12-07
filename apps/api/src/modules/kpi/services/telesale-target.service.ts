@@ -1,16 +1,17 @@
 import type { FastifyInstance } from 'fastify';
-import type {
-  SafeAny,
-  TelesaleCustomerPoolResponse,
-  TelesalePipelineStageKey,
-  TelesaleTargetConfigDto,
-  TelesaleTargetOverview,
-  TelesaleTvEventLog,
-  TelesaleTvJournalOverview,
-  TelesaleTvPersonaDto,
-  TelesaleTvQuoteItem,
-  TelesaleTvQuotesConfig,
-  TelesaleTvQuotesOverviewResponse,
+import {
+  type SafeAny,
+  type TelesaleCustomerPoolResponse,
+  type TelesalePipelineStageKey,
+  type TelesaleTargetConfigDto,
+  type TelesaleTargetOverview,
+  type TelesaleTvEventLog,
+  type TelesaleTvJournalOverview,
+  type TelesaleTvPersonaDto,
+  type TelesaleTvQuoteItem,
+  type TelesaleTvQuotesConfig,
+  type TelesaleTvQuotesOverviewResponse,
+  getCurrentVietnamMonth,
 } from '@mos-lab/shared';
 import {
   DEFAULT_OCTOBER_CONFIG,
@@ -62,7 +63,7 @@ export class TelesaleTargetService {
     return TelesaleTargetConfigService.getActiveStaffFromTeam(fastify, teamCode, fallbackStaffTargets);
   }
 
-  static async getConfig(fastify: FastifyInstance, month = '2026-10'): Promise<TelesaleTargetConfigDto> {
+  static async getConfig(fastify: FastifyInstance, month = getCurrentVietnamMonth()): Promise<TelesaleTargetConfigDto> {
     return TelesaleTargetConfigService.getConfig(fastify, month);
   }
 
@@ -262,7 +263,7 @@ export class TelesaleTargetService {
 
   static async getOverview(
     fastify: FastifyInstance,
-    month = '2026-10',
+    month = getCurrentVietnamMonth(),
     _currentStaffId?: number,
     options?: { skipCache?: boolean }
   ): Promise<TelesaleTargetOverview> {
@@ -332,7 +333,7 @@ export class TelesaleTargetService {
 
   private static async computeOverview(
     fastify: FastifyInstance,
-    month = '2026-10',
+    month = getCurrentVietnamMonth(),
     _currentStaffId?: number,
     options?: { skipCache?: boolean }
   ): Promise<TelesaleTargetOverview> {

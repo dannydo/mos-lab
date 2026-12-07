@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { TelesaleTargetConfigDto } from '@mos-lab/shared';
+import { TelesaleTargetConfigDto, getCurrentVietnamMonth } from '@mos-lab/shared';
 import {
   DEFAULT_OCTOBER_CONFIG,
   TELESALE_CONFIG_KEY_PREFIX,
@@ -66,7 +66,7 @@ export class TelesaleTargetConfigService {
     );
   }
 
-  static async getConfig(fastify: FastifyInstance, month = '2026-10'): Promise<TelesaleTargetConfigDto> {
+  static async getConfig(fastify: FastifyInstance, month = getCurrentVietnamMonth()): Promise<TelesaleTargetConfigDto> {
     let baseConfig: TelesaleTargetConfigDto = { ...DEFAULT_OCTOBER_CONFIG, month };
     let hasSavedRow = false;
     try {
@@ -332,14 +332,18 @@ export class TelesaleTargetConfigService {
         .map((r) => r.key.replace(TELESALE_CONFIG_KEY_PREFIX, ''))
         .filter((m) => /^\d{4}-\d{2}$/.test(m));
 
+      const currentMonth = getCurrentVietnamMonth();
       if (!months.includes('2026-10')) {
         months.push('2026-10');
+      }
+      if (!months.includes(currentMonth)) {
+        months.push(currentMonth);
       }
 
       return Array.from(new Set(months)).sort();
     } catch (err) {
       fastify.log.warn(`Failed to list configured telesale months: ${err}`);
-      return ['2026-10'];
+      return Array.from(new Set(['2026-10', getCurrentVietnamMonth()])).sort();
     }
   }
 

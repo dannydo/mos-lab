@@ -69,6 +69,7 @@ export function TelesaleTargetOverlays({
       <TargetConfigModal
         open={configModalOpen}
         onClose={onCloseConfigModal}
+        selectedMonth={selectedMonth}
         overview={overview}
         onSuccess={onRefresh}
       />

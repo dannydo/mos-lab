@@ -1,5 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { getCurrentVietnamMonth } from '@mos-lab/shared';
 import { TelesaleTargetService, DEFAULT_OCTOBER_CONFIG } from './telesale-target.service.js';
 
 test('TelesaleTargetService.cloneConfig validates inputs and clones targets correctly', async () => {
@@ -71,6 +72,7 @@ test('TelesaleTargetService.cloneConfig validates inputs and clones targets corr
   const months = await TelesaleTargetService.listConfiguredMonths(mockFastify as any);
   assert.ok(months.includes('2026-10'));
   assert.ok(months.includes('2026-11'));
+  assert.ok(months.includes(getCurrentVietnamMonth()));
 });
 
 test('TelesaleTargetService.calculateTeamWorkDaysPacing handles not started, in-progress, and completed periods correctly (MOS-BUG-67)', async () => {
@@ -1620,4 +1622,29 @@ test('TelesaleTargetService.getOverview shares in-flight promise across concurre
   assert.equal(res2, res3);
   // Exactly 1 computation execution despite 3 concurrent calls
   assert.equal(executionCount, 1);
+});
+
+test('TelesaleTargetService.getConfig defaults to current Vietnam month when month is omitted', async () => {
+  const expectedMonth = getCurrentVietnamMonth();
+  const requestedKeys: string[] = [];
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: {
+          findUnique: async ({ where }: { where: { key: string } }) => {
+            requestedKeys.push(where.key);
+            return null;
+          },
+        },
+        crmTeam: { findUnique: async () => null },
+        crmStaff: { findMany: async () => [] },
+      },
+      legacy: { $queryRawUnsafe: async () => [] },
+    },
+    log: { warn: () => {}, error: () => {} },
+  };
+
+  const config = await TelesaleTargetService.getConfig(mockFastify as any);
+  assert.equal(config.month, expectedMonth);
+  assert.equal(requestedKeys[0], `TELESALE_TARGET_CONFIG_${expectedMonth}`);
 });

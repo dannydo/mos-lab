@@ -3,7 +3,7 @@
 import React, { useState, useEffect } from 'react';
 import { Form, InputNumber, Typography, Alert, Row, Col, Divider, Button, message } from 'antd';
 import { Trophy, CheckCircle2, AlertCircle } from 'lucide-react';
-import { TelesaleTargetConfigDto, TelesaleTargetOverview } from '@mos-lab/shared';
+import { TelesaleTargetConfigDto, TelesaleTargetOverview, getCurrentVietnamMonth } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
 import { AdaptiveModal } from '../../../../components/ui';
 
@@ -12,11 +12,18 @@ const { Text } = Typography;
 interface TargetConfigModalProps {
   open: boolean;
   onClose: () => void;
+  selectedMonth?: string;
   overview: TelesaleTargetOverview | null;
   onSuccess: () => void | Promise<void>;
 }
 
-export const TargetConfigModal: React.FC<TargetConfigModalProps> = ({ open, onClose, overview, onSuccess }) => {
+export const TargetConfigModal: React.FC<TargetConfigModalProps> = ({
+  open,
+  onClose,
+  selectedMonth,
+  overview,
+  onSuccess,
+}) => {
   const [form] = Form.useForm();
   const [submitting, setSubmitting] = useState(false);
   const wasOpenRef = React.useRef(false);
@@ -77,8 +84,9 @@ export const TargetConfigModal: React.FC<TargetConfigModalProps> = ({ open, onCl
       }
 
       setSubmitting(true);
+      const resolvedMonth = overview?.month || selectedMonth || getCurrentVietnamMonth();
       const payload: TelesaleTargetConfigDto = {
-        month: overview?.month || '2026-10',
+        month: resolvedMonth,
         teamCode: overview?.teamCode,
         teamName: overview?.teamName,
         teamDoneTarget: Number(values.teamDoneTarget),
@@ -126,7 +134,7 @@ export const TargetConfigModal: React.FC<TargetConfigModalProps> = ({ open, onCl
       title={
         <div className="flex items-center gap-2 text-amber-400 font-semibold text-lg">
           <Trophy className="w-5 h-5 text-amber-400" /> Cài Đặt Mục Tiêu KPI Telesales (Tháng{' '}
-          {overview?.month || '10/2026'})
+          {overview?.month || selectedMonth || getCurrentVietnamMonth()})
         </div>
       }
       footer={[

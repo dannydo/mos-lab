@@ -93,6 +93,7 @@ import type {
   CbTargetConfig,
   CbDrilldownItem,
 } from '@mos-lab/shared';
+import { getCurrentVietnamMonth } from '@mos-lab/shared';
 
 import { api, invalidateApiGetCache, swrApiGet } from './base';
 
@@ -592,7 +593,7 @@ export const kpiApi = {
         ttlMs: 45_000,
         swrMs: 120_000,
       });
-      return data?.months || ['2026-10'];
+      return data?.months || [getCurrentVietnamMonth()];
     },
     getCustomerPool: async (params: {
       stage: string;

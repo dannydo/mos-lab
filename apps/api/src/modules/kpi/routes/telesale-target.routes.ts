@@ -6,6 +6,7 @@ import {
   TelesaleTargetCloneDto,
   isAdminOrSuperAdminRole,
   TelesaleTvEventLog,
+  resolveTelesaleTargetMonth,
 } from '@mos-lab/shared';
 import { TelesaleTargetService } from '../services/telesale-target.service.js';
 
@@ -17,7 +18,7 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     const currentStaffId = user?.staffId || user?.id;
 
     try {
-      const data = await TelesaleTargetService.getOverview(fastify, month || '2026-10', currentStaffId, {
+      const data = await TelesaleTargetService.getOverview(fastify, resolveTelesaleTargetMonth(month), currentStaffId, {
         skipCache: skipCache === 'true' || skipCache === true,
       });
       return reply.send(data);

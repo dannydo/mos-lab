@@ -410,3 +410,15 @@ export interface TelesaleTvQuotesOverviewResponse {
 export interface UpdateTelesaleTvQuotesPayload {
   quotes: TelesaleTvQuoteItem[];
 }
+
+const VIETNAM_UTC_OFFSET_MS = 7 * 60 * 60 * 1000;
+const YEAR_MONTH_PATTERN = /^\d{4}-\d{2}$/;
+
+export function getCurrentVietnamMonth(now: Date = new Date()): string {
+  return new Date(now.getTime() + VIETNAM_UTC_OFFSET_MS).toISOString().slice(0, 7);
+}
+
+export function resolveTelesaleTargetMonth(month?: string | null, now: Date = new Date()): string {
+  const trimmed = typeof month === 'string' ? month.trim() : '';
+  return YEAR_MONTH_PATTERN.test(trimmed) ? trimmed : getCurrentVietnamMonth(now);
+}

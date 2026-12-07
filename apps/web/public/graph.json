@@ -13230,7 +13230,7 @@
         "path": "/api/kpi/telesale-target",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 14
+        "line": 15
       }
     },
     {
@@ -13244,7 +13244,7 @@
         "path": "/api/kpi/telesale-target/months",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 31
+        "line": 32
       }
     },
     {
@@ -13258,7 +13258,7 @@
         "path": "/api/kpi/telesale-target/clone",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 42
+        "line": 43
       }
     },
     {
@@ -13272,7 +13272,7 @@
         "path": "/api/kpi/telesale-target/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 61
+        "line": 62
       }
     },
     {
@@ -13286,7 +13286,7 @@
         "path": "/api/kpi/telesale-target/select-team",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 82
+        "line": 83
       }
     },
     {
@@ -13300,7 +13300,7 @@
         "path": "/api/kpi/telesale-target/pool",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 99
+        "line": 100
       }
     },
     {
@@ -13314,7 +13314,7 @@
         "path": "/api/kpi/telesale-target/stream",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 133
+        "line": 134
       }
     },
     {
@@ -13328,7 +13328,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-quote",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 157
+        "line": 158
       }
     },
     {
@@ -13342,7 +13342,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-audio",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 211
+        "line": 212
       }
     },
     {
@@ -13356,7 +13356,7 @@
         "path": "/api/kpi/telesale-target/tv-journal",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 238
+        "line": 239
       }
     },
     {
@@ -13370,7 +13370,7 @@
         "path": "/api/kpi/telesale-target/tv-journal/sync",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 259
+        "line": 260
       }
     },
     {
@@ -13384,7 +13384,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 271
+        "line": 272
       }
     },
     {
@@ -13398,7 +13398,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 282
+        "line": 283
       }
     },
     {
@@ -13412,7 +13412,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes/reset",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 302
       }
     },
     {
@@ -52065,8 +52065,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18511,
-        "lineCount": 437,
+        "sizeBytes": 18499,
+        "lineCount": 435,
         "ext": ".ts"
       }
     },
@@ -52078,8 +52078,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-notify.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10601,
-        "lineCount": 294,
+        "sizeBytes": 10557,
+        "lineCount": 290,
         "ext": ".ts"
       }
     },
@@ -52104,8 +52104,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-parser.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16975,
-        "lineCount": 437,
+        "sizeBytes": 16971,
+        "lineCount": 436,
         "ext": ".ts"
       }
     },
@@ -52117,8 +52117,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-reminder.scheduler.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5625,
-        "lineCount": 177,
+        "sizeBytes": 5606,
+        "lineCount": 172,
         "ext": ".ts"
       }
     },
@@ -52143,8 +52143,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6682,
-        "lineCount": 201,
+        "sizeBytes": 6736,
+        "lineCount": 210,
         "ext": ".ts"
       }
     },
@@ -58643,8 +58643,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/telesale-target.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12162,
-        "lineCount": 317,
+        "sizeBytes": 12207,
+        "lineCount": 318,
         "ext": ".ts"
       }
     },
@@ -59735,8 +59735,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target-config.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14564,
-        "lineCount": 372,
+        "sizeBytes": 14809,
+        "lineCount": 379,
         "ext": ".ts"
       }
     },
@@ -59748,8 +59748,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 57958,
-        "lineCount": 1624,
+        "sizeBytes": 58928,
+        "lineCount": 1651,
         "ext": ".ts"
       }
     },
@@ -59761,8 +59761,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19305,
-        "lineCount": 546,
+        "sizeBytes": 19438,
+        "lineCount": 550,
         "ext": ".ts"
       }
     },
@@ -68276,8 +68276,8 @@
       "filePath": "apps/web/app/dashboard/calendar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18010,
-        "lineCount": 448,
+        "sizeBytes": 17994,
+        "lineCount": 444,
         "ext": ".tsx"
       }
     },
@@ -78422,6 +78422,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/telesale-target/__tests__/TelesaleTargetPage.test.tsx",
+      "type": "File",
+      "label": "TelesaleTargetPage.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-target/__tests__/TelesaleTargetPage.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5432,
+        "lineCount": 172,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/telesale-target/components/CustomerPoolDrawer.tsx",
       "type": "File",
       "label": "CustomerPoolDrawer.tsx",
@@ -78546,8 +78559,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TargetConfigModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11777,
-        "lineCount": 295,
+        "sizeBytes": 11960,
+        "lineCount": 303,
         "ext": ".tsx"
       }
     },
@@ -78598,8 +78611,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3264,
-        "lineCount": 112,
+        "sizeBytes": 3302,
+        "lineCount": 113,
         "ext": ".tsx"
       }
     },
@@ -79365,8 +79378,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14485,
-        "lineCount": 358,
+        "sizeBytes": 14790,
+        "lineCount": 372,
         "ext": ".tsx"
       }
     },
@@ -84201,8 +84214,8 @@
       "filePath": "apps/web/lib/api/calendar.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3879,
-        "lineCount": 112,
+        "sizeBytes": 3897,
+        "lineCount": 115,
         "ext": ".ts"
       }
     },
@@ -84435,8 +84448,8 @@
       "filePath": "apps/web/lib/api/kpi.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25814,
-        "lineCount": 647,
+        "sizeBytes": 25887,
+        "lineCount": 648,
         "ext": ".ts"
       }
     },
@@ -86866,8 +86879,8 @@
       "filePath": "packages/shared/src/types/mos-notifications.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1279,
-        "lineCount": 58,
+        "sizeBytes": 1269,
+        "lineCount": 54,
         "ext": ".ts"
       }
     },
@@ -87191,8 +87204,8 @@
       "filePath": "packages/shared/src/types/telesale-target.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10762,
-        "lineCount": 413,
+        "sizeBytes": 11268,
+        "lineCount": 425,
         "ext": ".ts"
       }
     },
@@ -87282,8 +87295,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4859,
-        "lineCount": 151,
+        "sizeBytes": 4767,
+        "lineCount": 133,
         "ext": ".ts"
       }
     },
@@ -87295,8 +87308,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14606,
-        "lineCount": 445,
+        "sizeBytes": 14560,
+        "lineCount": 432,
         "ext": ".ts"
       }
     },
@@ -125100,6 +125113,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/services/telesale-target.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/telesale-target.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/services/telesale-target.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/telesale-target.service.ts",
       "target": "ws:packages/shared",
@@ -131668,6 +131688,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/telesale-review/components/TeamReviewSlides.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/telesale-target/__tests__/TelesaleTargetPage.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-target/__tests__/TelesaleTargetPage.test.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -149741,8 +149768,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6801,
-    "totalEdges": 8888,
+    "totalNodes": 6802,
+    "totalEdges": 8890,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
@@ -149751,14 +149778,14 @@
       "SharedType": 1839,
       "DesignToken": 12,
       "UIComponent": 872,
-      "File": 2909
+      "File": 2910
     },
     "edgeTypeCounts": {
       "EXPORTS": 2050,
       "HANDLES_ROUTE": 877,
       "RENDERS": 962,
       "USES_TOKEN": 874,
-      "IMPORTS": 1817,
+      "IMPORTS": 1819,
       "QUERIES_MODEL": 692,
       "API_CALL": 1616
     },

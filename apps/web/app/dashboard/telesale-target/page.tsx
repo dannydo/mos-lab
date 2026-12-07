@@ -6,7 +6,12 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, message } from 'antd';
 import dayjs from 'dayjs';
 import { Loader2, RotateCw } from 'lucide-react';
-import type { TelesalePipelineStage, TelesaleTargetOverview } from '@mos-lab/shared';
+import {
+  type TelesalePipelineStage,
+  type TelesaleTargetOverview,
+  getCurrentVietnamMonth,
+  resolveTelesaleTargetMonth,
+} from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
 import { useTheme } from '../../../context/ThemeContext';
 import { DailyActionSchedule } from './components/DailyActionSchedule';
@@ -25,11 +30,14 @@ function TelesaleTargetContent() {
 
   const router = useRouter();
   const searchParams = useSearchParams();
-  const urlMonth = searchParams?.get('month') || '2026-10';
+  const currentMonth = getCurrentVietnamMonth();
+  const urlMonth = resolveTelesaleTargetMonth(searchParams?.get('month'));
   const urlMode = searchParams?.get('mode');
 
   const [selectedMonth, setSelectedMonth] = useState<string>(urlMonth);
-  const [availableMonths, setAvailableMonths] = useState<string[]>(['2026-10']);
+  const [availableMonths, setAvailableMonths] = useState<string[]>(() =>
+    Array.from(new Set([currentMonth, urlMonth])).sort()
+  );
   const [loading, setLoading] = useState<boolean>(true);
   const [refreshing, setRefreshing] = useState<boolean>(false);
   const [overview, setOverview] = useState<TelesaleTargetOverview | null>(null);
@@ -47,7 +55,7 @@ function TelesaleTargetContent() {
 
   // Synchronize with URL query parameter
   useEffect(() => {
-    if (urlMonth && urlMonth !== selectedMonth && /^\d{4}-\d{2}$/.test(urlMonth)) {
+    if (urlMonth !== selectedMonth) {
       setSelectedMonth(urlMonth);
     }
   }, [urlMonth, selectedMonth]);
@@ -63,7 +71,10 @@ function TelesaleTargetContent() {
     try {
       const months = await apiClient.telesaleTarget.getMonths();
       if (Array.isArray(months) && months.length > 0) {
-        setAvailableMonths(months.filter((m) => typeof m === 'string' && m.includes('-')));
+        const mergedMonths = Array.from(
+          new Set([...months.filter((m) => typeof m === 'string' && /^\d{4}-\d{2}$/.test(m)), getCurrentVietnamMonth()])
+        ).sort();
+        setAvailableMonths(mergedMonths);
       }
     } catch {
       // ignore
