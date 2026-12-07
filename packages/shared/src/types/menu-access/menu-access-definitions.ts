@@ -305,7 +305,7 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
   },
   {
     key: 'telesale-target',
-    label: 'Mục Tiêu Telesales T10',
+    label: 'Mục Tiêu Telesales',
     groupKey: 'operations',
     groupLabel: 'Vận hành cuộc gọi',
     path: '/dashboard/telesale-target',

@@ -74361,7 +74361,7 @@
       "filePath": "apps/web/app/dashboard/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23061,
+        "sizeBytes": 23053,
         "lineCount": 591,
         "ext": ".tsx"
       }
@@ -85931,7 +85931,7 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14168,
+        "sizeBytes": 14164,
         "lineCount": 484,
         "ext": ".ts"
       }

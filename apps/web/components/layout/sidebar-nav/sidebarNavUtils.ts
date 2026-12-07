@@ -235,6 +235,12 @@ export function buildMenuItemLookup(groups: SidebarGroupConfig[]): MenuItemLooku
   return { byKey, byPath };
 }
 
+export function normalizePinnedLinkTitle(title: string): string {
+  if (title === 'mOS Inbox') return 'mOS Mission';
+  if (title === 'Mục Tiêu Telesales T10') return 'Mục Tiêu Telesales';
+  return title;
+}
+
 export function buildPinnedGroup(
   pinnedLinks: PinnedLinkItem[],
   resolveIcon: (item: PinnedLinkItem) => React.ReactNode,
@@ -252,7 +258,7 @@ export function buildPinnedGroup(
         : undefined;
       return {
         key: `pinned-${item.id}`,
-        label: item.title === 'mOS Inbox' ? 'mOS Mission' : item.title,
+        label: normalizePinnedLinkTitle(item.title),
         path: item.url,
         icon: resolveIcon(item),
         badgeCount: matched?.badgeCount,

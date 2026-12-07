@@ -240,5 +240,7 @@ describe('Sidebar Configuration CV Invariants', () => {
       path: '/dashboard/career-path',
     });
     expect(labsGroup?.items.some((i) => i.key === 'career-path')).toBe(false);
+    const opsGroup = adminGroups.find((g) => g.groupKey === 'grp-operations');
+    expect(opsGroup?.items.find((i) => i.key === 'telesale-target')?.label).toBe('Mục Tiêu Telesales');
   });
 });

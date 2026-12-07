@@ -13,7 +13,7 @@ import type {
   SidebarEcosystemModel,
   SidebarMenuItemBuilderContext,
 } from './sidebarNavTypes';
-import { containsSelectedItem } from './sidebarNavUtils';
+import { containsSelectedItem, normalizePinnedLinkTitle } from './sidebarNavUtils';
 import { resolvePinnedIconNode } from './SidebarPinnedIcon';
 
 interface SidebarCollapsedRailProps {
@@ -88,13 +88,14 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
                 pathname === item.url ||
                 Boolean(item.url && !item.isExternal && pathname === item.url.split('?')[0]);
               const realIcon = resolvePinnedIconNode(item, menuItemLookup, false);
+              const displayTitle = normalizePinnedLinkTitle(item.title);
               return (
                 <li className="sidebar-compact-item" key={`rail-pinned-${item.id}`}>
                   <Tooltip
                     placement="right"
                     title={
                       <div>
-                        <div className="font-semibold text-pink-400">{item.title}</div>
+                        <div className="font-semibold text-pink-400">{displayTitle}</div>
                         <div className="text-[10px] opacity-75">{item.isExternal ? 'Liên kết ngoài' : 'Đã ghim'}</div>
                       </div>
                     }
@@ -103,7 +104,7 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
                     <button
                       type="button"
                       role="menuitem"
-                      aria-label={item.title}
+                      aria-label={displayTitle}
                       className={`sidebar-rail-action ${isActive ? 'sidebar-rail-action--active' : ''}`}
                       onMouseEnter={() => !item.isExternal && item.url && onPrefetchPath(item.url)}
                       onClick={() => {

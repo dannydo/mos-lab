@@ -95,7 +95,7 @@ function getQuickActions(role?: string): QuickAction[] {
       ...operationalActions,
       {
         key: 'telesale-target',
-        title: 'Mục Tiêu Telesales T10',
+        title: 'Mục Tiêu Telesales',
         description: 'War Room realtime 450 Done, 650 Book và pool data khách hàng.',
         href: '/dashboard/telesale-target',
         icon: <Target className="w-4 h-4 text-amber-500" />,
@@ -155,7 +155,7 @@ function getQuickActions(role?: string): QuickAction[] {
     ...operationalActions,
     {
       key: 'telesale-target',
-      title: 'Mục Tiêu Telesales T10',
+      title: 'Mục Tiêu Telesales',
       description: 'War Room realtime 450 Done, 650 Book và pool data khách hàng.',
       href: '/dashboard/telesale-target',
       icon: <Target className="w-4 h-4 text-amber-500" />,

@@ -383,7 +383,7 @@ export function buildPrimarySidebarGroups(params: {
     },
     {
       key: 'telesale-target',
-      label: 'Mục Tiêu Telesales T10',
+      label: 'Mục Tiêu Telesales',
       icon: <AppIcon icon={Target} size="sm" className="text-amber-500" />,
       path: '/dashboard/telesale-target',
     },
