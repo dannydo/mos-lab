@@ -107,6 +107,34 @@ async function saveSubscriptionsMap(fastify: FastifyInstance | undefined, map: S
   }
 }
 
+export function normalizePushSubscriptionPayload(rawBody: unknown): MosChatPushSubscriptionPayload | null {
+  if (!rawBody || typeof rawBody !== 'object') return null;
+  const candidate =
+    'subscription' in rawBody && rawBody.subscription && typeof rawBody.subscription === 'object'
+      ? (rawBody.subscription as Record<string, unknown>)
+      : (rawBody as Record<string, unknown>);
+
+  const endpoint = typeof candidate.endpoint === 'string' ? candidate.endpoint.trim() : '';
+  const keys =
+    candidate.keys && typeof candidate.keys === 'object' ? (candidate.keys as Record<string, unknown>) : null;
+  const p256dh = typeof keys?.p256dh === 'string' ? keys.p256dh.trim() : '';
+  const auth = typeof keys?.auth === 'string' ? keys.auth.trim() : '';
+
+  if (!endpoint || !p256dh || !auth) return null;
+
+  return {
+    endpoint,
+    expirationTime: typeof candidate.expirationTime === 'number' ? candidate.expirationTime : null,
+    keys: { p256dh, auth },
+    ...(typeof candidate.userAgent === 'string' && candidate.userAgent.trim()
+      ? { userAgent: candidate.userAgent.trim().slice(0, 180) }
+      : {}),
+    ...(typeof candidate.deviceLabel === 'string' && candidate.deviceLabel.trim()
+      ? { deviceLabel: candidate.deviceLabel.trim().slice(0, 80) }
+      : {}),
+  };
+}
+
 export async function getStaffPushSubscriptionCount(
   fastify: FastifyInstance | undefined,
   staffId: string

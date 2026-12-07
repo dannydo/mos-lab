@@ -47,13 +47,14 @@ self.addEventListener('push', (event) => {
     }
   }
 
+  const isVoiceCall = payload.data && payload.data.type === 'VOICE_CALL_INCOMING';
   const options = {
     body: payload.body,
     icon: payload.icon || '/apple-touch-icon.png',
     badge: payload.badge || '/icon-192.png',
     tag: payload.tag || 'mos-chat-push',
     renotify: payload.renotify !== false,
-    requireInteraction: payload.requireInteraction !== false,
+    requireInteraction: isVoiceCall ? payload.requireInteraction !== false : Boolean(payload.requireInteraction),
     vibrate: Array.isArray(payload.vibrate) ? payload.vibrate : [300, 150, 300],
     data: payload.data || { url: '/chat' },
   };
@@ -72,7 +73,7 @@ self.addEventListener('notificationclick', (event) => {
       : '/chat');
 
   event.waitUntil(
-    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
         if (client.url && 'focus' in client) {
           try {
@@ -88,6 +89,16 @@ self.addEventListener('notificationclick', (event) => {
             });
           } catch {
             // ignore
+          }
+          if (targetUrl && !targetUrl.startsWith('/chat') && typeof client.navigate === 'function') {
+            try {
+              const currentPath = new URL(client.url).pathname;
+              if (currentPath !== targetUrl) {
+                await client.navigate(targetUrl);
+              }
+            } catch {
+              // ignore navigation fallback error
+            }
           }
           return client.focus();
         }

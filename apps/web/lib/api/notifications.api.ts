@@ -1,4 +1,12 @@
-import type { MosNotificationFeedResponse, MarkNotificationReadRequest } from '@mos-lab/shared';
+import type {
+  MarkNotificationReadRequest,
+  MosChatPushConfigResponse,
+  MosNotificationFeedResponse,
+  SubscribeMosChatPushRequest,
+  SubscribeMosChatPushResponse,
+  UnsubscribeMosChatPushRequest,
+  UnsubscribeMosChatPushResponse,
+} from '@mos-lab/shared';
 import { api, dedupeApiGet, invalidateApiGetCache, ApiRequestOptions } from './base';
 
 export const notificationsApi = {
@@ -37,6 +45,48 @@ export const notificationsApi = {
         options
       );
       invalidateApiGetCache(['/notifications']);
+      return res.data;
+    },
+    getPushConfig: async (options?: ApiRequestOptions): Promise<MosChatPushConfigResponse> => {
+      const res = await api.get<MosChatPushConfigResponse>('/notifications/push/config', {
+        signal: options?.signal,
+        timeout: options?.timeout ?? 12_000,
+        priority: options?.priority ?? 'low',
+      });
+      return res.data;
+    },
+    subscribePush: async (
+      payload: SubscribeMosChatPushRequest,
+      options?: ApiRequestOptions
+    ): Promise<SubscribeMosChatPushResponse> => {
+      const res = await api.post<SubscribeMosChatPushResponse>('/notifications/subscribe', payload, {
+        signal: options?.signal,
+        timeout: options?.timeout ?? 12_000,
+      });
+      return res.data;
+    },
+    unsubscribePush: async (
+      payload: UnsubscribeMosChatPushRequest,
+      options?: ApiRequestOptions
+    ): Promise<UnsubscribeMosChatPushResponse> => {
+      const res = await api.post<UnsubscribeMosChatPushResponse>('/notifications/unsubscribe', payload, {
+        signal: options?.signal,
+        timeout: options?.timeout ?? 12_000,
+      });
+      return res.data;
+    },
+    sendTestPush: async (
+      payload?: { title?: string; body?: string; url?: string },
+      options?: ApiRequestOptions
+    ): Promise<{ success: boolean; sent: number; failed: number }> => {
+      const res = await api.post<{ success: boolean; sent: number; failed: number }>(
+        '/notifications/push/test',
+        payload || {},
+        {
+          signal: options?.signal,
+          timeout: options?.timeout ?? 12_000,
+        }
+      );
       return res.data;
     },
   },

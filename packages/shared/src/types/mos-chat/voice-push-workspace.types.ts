@@ -102,7 +102,15 @@ export interface MosChatWebPushNotificationPayload {
   requireInteraction?: boolean;
   vibrate?: number[];
   data?: {
-    type: 'VOICE_CALL_INCOMING' | 'VOICE_CALL_MISSED' | 'CHAT_BUZZ' | 'CHAT_DM' | 'CHAT_MENTION' | 'CHAT_TEST';
+    type:
+      | 'VOICE_CALL_INCOMING'
+      | 'VOICE_CALL_MISSED'
+      | 'CHAT_BUZZ'
+      | 'CHAT_DM'
+      | 'CHAT_MENTION'
+      | 'CHAT_TEST'
+      | 'PWA_NOTIFICATION_TEST'
+      | 'PWA_NOTIFICATION';
     callId?: string;
     conversationId?: string;
     messageId?: string;

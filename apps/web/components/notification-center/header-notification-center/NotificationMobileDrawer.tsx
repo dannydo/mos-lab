@@ -1,9 +1,11 @@
 'use client';
 
-import React from 'react';
-import { ArrowUpRight, CheckCheck } from 'lucide-react';
+import React, { useState } from 'react';
+import { ArrowUpRight, Bell, BellOff, BellRing, CheckCheck } from 'lucide-react';
 import type { MosNotificationItem } from '@mos-lab/shared';
 import { AdaptiveDrawer } from '~/components/ui';
+import { PwaPushStatusDrawer } from '~/components/pwa/PwaPushStatusDrawer';
+import { usePwaWebPush } from '~/hooks/usePwaWebPush';
 import type { CategoryTab, CategoryTabCounts, StatusFilter } from './notificationTypes';
 import { NotificationCategoryChips } from './NotificationCategoryChips';
 import { NotificationFeedList } from './NotificationFeedList';
@@ -56,6 +58,9 @@ export const NotificationMobileDrawer: React.FC<NotificationMobileDrawerProps> =
   onToggleRead,
   onNavigateMission,
 }) => {
+  const pwaPush = usePwaWebPush({ enabled: isOpen });
+  const [pushDrawerOpen, setPushDrawerOpen] = useState(false);
+
   return (
     <AdaptiveDrawer
       open={isOpen}
@@ -123,6 +128,74 @@ export const NotificationMobileDrawer: React.FC<NotificationMobileDrawerProps> =
           isDark={isDark}
         />
 
+        {pwaPush.shouldShowTrigger && (
+          <div className="px-3 pb-2 shrink-0">
+            <div
+              className={`flex items-center justify-between gap-2 rounded-xl px-3 py-2 border text-xs ${
+                pwaPush.isSubscribed
+                  ? isDark
+                    ? 'bg-emerald-500/10 border-emerald-500/25 text-emerald-300'
+                    : 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                  : pwaPush.permission === 'denied'
+                    ? isDark
+                      ? 'bg-rose-500/10 border-rose-500/25 text-rose-300'
+                      : 'bg-rose-50 border-rose-200 text-rose-800'
+                    : isDark
+                      ? 'bg-amber-500/10 border-amber-500/25 text-amber-200'
+                      : 'bg-amber-50 border-amber-200 text-amber-900'
+              }`}
+            >
+              <div className="flex items-center gap-2 min-w-0">
+                {pwaPush.isSubscribed ? (
+                  <BellRing size={14} className="shrink-0" />
+                ) : pwaPush.permission === 'denied' ? (
+                  <BellOff size={14} className="shrink-0" />
+                ) : (
+                  <Bell size={14} className="shrink-0" />
+                )}
+                <span className="font-medium truncate">
+                  {pwaPush.isSubscribed
+                    ? 'Đã bật thông báo đẩy PWA'
+                    : pwaPush.permission === 'denied'
+                      ? 'Thông báo PWA đang bị chặn'
+                      : 'Bật thông báo đẩy cho PWA'}
+                </span>
+              </div>
+              <button
+                type="button"
+                data-testid="notification-drawer-pwa-push-btn"
+                disabled={pwaPush.isLoading}
+                onClick={() => {
+                  if (pwaPush.isSupported && !pwaPush.isSubscribed && pwaPush.permission !== 'denied') {
+                    void pwaPush.requestNotificationPermission();
+                  } else {
+                    setPushDrawerOpen(true);
+                  }
+                }}
+                className={`shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-bold cursor-pointer transition-all ${
+                  pwaPush.isSubscribed
+                    ? isDark
+                      ? 'bg-white/10 text-white hover:bg-white/15'
+                      : 'bg-white text-emerald-800 border border-emerald-300'
+                    : pwaPush.permission === 'denied'
+                      ? isDark
+                        ? 'bg-rose-500/20 text-rose-200'
+                        : 'bg-white text-rose-700 border border-rose-300'
+                      : 'bg-amber-500 text-slate-950 hover:bg-amber-400'
+                }`}
+              >
+                {pwaPush.isLoading
+                  ? 'Đang bật...'
+                  : pwaPush.isSubscribed
+                    ? 'Cài đặt'
+                    : pwaPush.permission === 'denied'
+                      ? 'Hướng dẫn'
+                      : 'Bật ngay'}
+              </button>
+            </div>
+          </div>
+        )}
+
         {/* Notification feed items */}
         <NotificationFeedList
           isMobileView={true}
@@ -157,6 +230,23 @@ export const NotificationMobileDrawer: React.FC<NotificationMobileDrawerProps> =
           </button>
         </div>
       </div>
+
+      <PwaPushStatusDrawer
+        open={pushDrawerOpen}
+        onClose={() => setPushDrawerOpen(false)}
+        isSupported={pwaPush.isSupported}
+        isIos={pwaPush.isIos}
+        isStandalonePwa={pwaPush.isStandalonePwa}
+        needsIosHomeScreen={pwaPush.needsIosHomeScreen}
+        permission={pwaPush.permission}
+        isSubscribed={pwaPush.isSubscribed}
+        subscribedCount={pwaPush.subscribedCount}
+        isLoading={pwaPush.isLoading}
+        isTesting={pwaPush.isTesting}
+        onRequestPermission={() => void pwaPush.requestNotificationPermission()}
+        onDisablePush={() => void pwaPush.disablePushNotifications()}
+        onSendTestPush={() => void pwaPush.sendTestNotification()}
+      />
     </AdaptiveDrawer>
   );
 };
