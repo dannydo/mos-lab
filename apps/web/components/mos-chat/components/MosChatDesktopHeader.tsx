@@ -5,6 +5,8 @@ import { Tooltip, type GlobalToken } from 'antd';
 import {
   AlarmClock,
   BellRing,
+  CalendarDays,
+  CalendarPlus,
   CheckSquare,
   ChevronLeft,
   ExternalLink,
@@ -68,6 +70,8 @@ export interface MosChatDesktopHeaderProps extends MosChatHeaderOverflowMenuProp
     maximized?: boolean;
   }) => void;
   onClose: () => void;
+  isCalendarAdmin?: boolean;
+  onOpenQuickCalendarModal?: () => void;
 }
 
 export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props) => {
@@ -109,6 +113,8 @@ export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props)
     setMaximized,
     persistPersonalLayout,
     onClose,
+    isCalendarAdmin,
+    onOpenQuickCalendarModal,
   } = props;
 
   return (
@@ -286,6 +292,21 @@ export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props)
           </button>
         </Tooltip>
 
+        <Tooltip title="Lịch hẹn của nhóm">
+          <button
+            type="button"
+            aria-label="Tab Lịch hẹn"
+            onClick={() => setActiveSubtab('calendar')}
+            className="h-7 px-1.5 rounded-md inline-flex items-center gap-1 text-[11px] font-bold cursor-pointer transition-colors"
+            style={{
+              background: activeSubtab === 'calendar' ? surfaceBg : 'transparent',
+              color: activeSubtab === 'calendar' ? '#38bdf8' : token.colorTextSecondary,
+            }}
+          >
+            <CalendarDays size={14} />
+          </button>
+        </Tooltip>
+
         <Tooltip title={`Tin nhắn đã ghim (${activeConversation?.messages.filter((m) => m.pinned).length || 0})`}>
           <button
             type="button"
@@ -321,6 +342,25 @@ export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props)
 
       {/* Header Right Controls */}
       <div className="flex items-center gap-0.5">
+        {isCalendarAdmin &&
+          onOpenQuickCalendarModal &&
+          activeConversation &&
+          activeConversation.id !== AI_COPILOT_CONV_ID && (
+            <Tooltip title="Tạo lịch hẹn mới cho phòng chat này">
+              <button
+                type="button"
+                aria-label="Tạo lịch hẹn mới"
+                onClick={onOpenQuickCalendarModal}
+                className="w-7 h-7 rounded-md inline-flex items-center justify-center cursor-pointer transition-colors"
+                style={{
+                  border: `1px solid ${borderColor}`,
+                  color: '#38bdf8',
+                }}
+              >
+                <CalendarPlus size={14} />
+              </button>
+            </Tooltip>
+          )}
         {activeConversation && activeConversation.id !== AI_COPILOT_CONV_ID && (
           <Tooltip
             title={

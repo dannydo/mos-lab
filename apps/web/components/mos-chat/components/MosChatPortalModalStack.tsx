@@ -16,6 +16,7 @@ import type { usePortalAiAndAccessControl } from '../hooks/usePortalAiAndAccessC
 import type { usePortalAttachmentsAndPaste } from '../hooks/usePortalAttachmentsAndPaste';
 import type { usePortalAvatarAndPresence } from '../hooks/usePortalAvatarAndPresence';
 import type { usePortalBootstrapAndRealtime } from '../hooks/usePortalBootstrapAndRealtime';
+import type { usePortalCalendarActions } from '../hooks/usePortalCalendarActions';
 import type { usePortalComposerRefs } from '../hooks/usePortalComposerRefs';
 import type { usePortalLayoutAndResize } from '../hooks/usePortalLayoutAndResize';
 import type { usePortalMentionAutocomplete } from '../hooks/usePortalMentionAutocomplete';
@@ -28,6 +29,8 @@ import type { usePortalSidebarPrefs } from '../hooks/usePortalSidebarPrefs';
 import type { usePortalSpacesAndDockActions } from '../hooks/usePortalSpacesAndDockActions';
 import type { usePortalTaskActions } from '../hooks/usePortalTaskActions';
 import type { usePortalTaskModals } from '../hooks/usePortalTaskModals';
+import { CalendarEventDetailDrawer } from '../../calendar/CalendarEventDetailDrawer';
+import { CalendarEventModal } from '../../calendar/CalendarEventModal';
 import { MosChatAiAuditReasonModal } from './MosChatAiAuditReasonModal';
 import { MosChatAiSessionsModal } from './MosChatAiSessionsModal';
 import { MosChatForwardModal } from './MosChatForwardModal';
@@ -77,6 +80,7 @@ export interface MosChatPortalModalStackProps {
   taskModals: ReturnType<typeof usePortalTaskModals>;
   taskActions: ReturnType<typeof usePortalTaskActions>;
   missionActions: ReturnType<typeof usePortalMissionActions>;
+  calendarActions: ReturnType<typeof usePortalCalendarActions>;
 }
 
 export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = ({
@@ -118,6 +122,7 @@ export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = (
   taskModals,
   taskActions,
   missionActions,
+  calendarActions,
 }) => (
   <>
     {spacesDock.notifSettingsModalOpen && (
@@ -403,5 +408,41 @@ export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = (
         />
       </ErrorBoundary>
     )}
+
+    <CalendarEventModal
+      open={calendarActions.calendarModalOpen}
+      editingEvent={calendarActions.editingCalendarEvent}
+      occurrenceDate={calendarActions.calendarOccurrenceDate}
+      draft={calendarActions.calendarDraft}
+      staffDirectory={staffDirectory}
+      conversations={sidebarPrefs.allUserConversations}
+      currentStaffId={aiAccess.currentUserStaffMember?.id}
+      onClose={() => calendarActions.setCalendarModalOpen(false)}
+      onSaved={calendarActions.handleCalendarEventSaved}
+    />
+
+    <CalendarEventDetailDrawer
+      open={calendarActions.detailCalendarOpen}
+      event={calendarActions.detailCalendarEvent}
+      currentStaffId={aiAccess.currentUserStaffMember?.id}
+      isAdmin={calendarActions.isAdmin}
+      onClose={() => calendarActions.setDetailCalendarOpen(false)}
+      onRsvp={calendarActions.handleCalendarRsvp}
+      onEdit={(ev, occDate) => {
+        calendarActions.setDetailCalendarOpen(false);
+        calendarActions.setEditingCalendarEvent(ev);
+        calendarActions.setCalendarOccurrenceDate(occDate || null);
+        calendarActions.setCalendarModalOpen(true);
+      }}
+      onCancelEvent={calendarActions.handleCancelCalendarEvent}
+      onJumpToChat={(convId, msgId) => {
+        calendarActions.setDetailCalendarOpen(false);
+        navActions.navigateToMessage(convId, msgId || '');
+      }}
+      onJoinVoiceCall={(convId) => {
+        calendarActions.setDetailCalendarOpen(false);
+        void realtime.voiceCall.startOrJoinVoiceCall(convId);
+      }}
+    />
   </>
 );

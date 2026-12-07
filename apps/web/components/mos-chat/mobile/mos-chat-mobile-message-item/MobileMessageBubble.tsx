@@ -17,6 +17,8 @@ import { MosChatRichText } from '../../MosChatRichText';
 import { MosChatCustomerCardAttachment } from '../../components/MosChatCustomerCardAttachment';
 import { MosChatForwardedHeader } from '../../components/MosChatForwardedHeader';
 import { MosChatGoogleWorkspaceCardList } from '../../components/MosChatGoogleWorkspaceCard';
+import { CalendarEventCard } from '../../../calendar/CalendarEventCard';
+import { apiClient } from '../../../../lib/api-client';
 import { jumpToForwardedSource, scrollToMessageElement } from './mobileMessageItemHelpers';
 import { MobileInlineMissionCard } from './MobileInlineMissionCard';
 import { MobileMessageAttachments } from './MobileMessageAttachments';
@@ -198,6 +200,20 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
           currentUser={currentUser}
           executeMissionAction={executeMissionAction}
         />
+      )}
+
+      {/* Calendar Event Card */}
+      {message.calendarEvent && (
+        <div className="mt-1.5">
+          <CalendarEventCard
+            event={message.calendarEvent}
+            currentStaffId={currentUser?.id ? Number(currentUser.id) : null}
+            compact
+            onRsvp={async (eventId, status) => {
+              await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status }).catch(() => {});
+            }}
+          />
+        </div>
       )}
 
       {/* AI Action Buttons & Quick Voice TTS / Copy */}

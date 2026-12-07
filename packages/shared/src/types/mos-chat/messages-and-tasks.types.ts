@@ -18,6 +18,7 @@ import type {
   MosChatWorkflowInstance,
   MosChatWorkflowTemplate,
 } from './core-entities.types.js';
+import type { MosCalendarEventCardSummary } from '../mos-calendar.js';
 
 export interface MosChatThreadReply {
   id: string;
@@ -69,6 +70,8 @@ export interface MosChatThreadReply {
   latestBuzz?: MosChatBuzzEvent | null;
   buzzHistory?: MosChatBuzzEvent[];
   callLog?: MosChatVoiceCallLog | null;
+  calendarEventId?: string | null;
+  calendarEvent?: MosCalendarEventCardSummary | null;
 }
 
 export interface MosChatQuotedMessage {
@@ -143,6 +146,8 @@ export interface MosChatMessage {
   latestBuzz?: MosChatBuzzEvent | null;
   buzzHistory?: MosChatBuzzEvent[];
   callLog?: MosChatVoiceCallLog | null;
+  calendarEventId?: string | null;
+  calendarEvent?: MosCalendarEventCardSummary | null;
 }
 
 export interface MosChatTaskChecklistItem {

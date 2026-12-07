@@ -1,0 +1,227 @@
+export type MosCalendarRsvpStatus = 'PENDING' | 'ACCEPTED' | 'MAYBE' | 'DECLINED';
+
+export type MosCalendarRecurrenceFreq = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
+
+export type MosCalendarLocationType = 'NONE' | 'MOS_VOICE_CALL' | 'ONLINE_LINK' | 'BRANCH';
+
+export type MosCalendarCategory = 'MEETING' | 'CVL_SESSION' | 'TRAINING' | 'OPERATION' | 'PERSONAL';
+
+export type MosCalendarColor = 'amber' | 'blue' | 'emerald' | 'violet' | 'rose' | 'slate';
+
+export type MosCalendarEditScope = 'SINGLE' | 'FUTURE' | 'ALL';
+
+export type MosCalendarEventStatus = 'CONFIRMED' | 'CANCELLED';
+
+export interface MosCalendarAttendeeDto {
+  staffId: number;
+  staffName: string;
+  staffRole: string;
+  staffAvatar?: string | null;
+  staffEmail?: string | null;
+  rsvpStatus: MosCalendarRsvpStatus;
+  rsvpNote?: string | null;
+  respondedAt?: string | null;
+  isOrganizer: boolean;
+}
+
+export interface MosCalendarRsvpSummary {
+  total: number;
+  accepted: number;
+  maybe: number;
+  declined: number;
+  pending: number;
+}
+
+export interface MosCalendarEventDto {
+  id: string;
+  title: string;
+  description?: string | null;
+  startAt: string;
+  endAt: string;
+  allDay: boolean;
+  timezone: string;
+  color: MosCalendarColor;
+  category: MosCalendarCategory;
+  locationType: MosCalendarLocationType;
+  locationLabel?: string | null;
+  meetingUrl?: string | null;
+  conversationId?: string | null;
+  conversationName?: string | null;
+  sourceMessageId?: string | null;
+  chatMessageId?: string | null;
+  isPrivate: boolean;
+  status: MosCalendarEventStatus;
+  recurrenceFreq: MosCalendarRecurrenceFreq;
+  recurrenceInterval: number;
+  recurrenceByDay?: string | null;
+  recurrenceUntil?: string | null;
+  recurrenceParentId?: string | null;
+  recurrenceExceptionDate?: string | null;
+  reminderMinutes: number[];
+  sendEmailInvite: boolean;
+  sequence: number;
+  creatorStaffId: number;
+  creatorName: string;
+  createdAt: string;
+  updatedAt: string;
+  attendees: MosCalendarAttendeeDto[];
+  rsvpSummary: MosCalendarRsvpSummary;
+}
+
+export interface MosCalendarOccurrenceDto extends MosCalendarEventDto {
+  occurrenceKey: string;
+  occurrenceDate: string; // YYYY-MM-DD in Asia/Ho_Chi_Minh
+  isRecurringInstance: boolean;
+  seriesMasterId: string;
+}
+
+export interface MosCalendarEventCardSummary {
+  eventId: string;
+  title: string;
+  description?: string | null;
+  startAt: string;
+  endAt: string;
+  allDay: boolean;
+  timezone: string;
+  color: MosCalendarColor;
+  category: MosCalendarCategory;
+  locationType: MosCalendarLocationType;
+  locationLabel?: string | null;
+  meetingUrl?: string | null;
+  conversationId?: string | null;
+  conversationName?: string | null;
+  sourceMessageId?: string | null;
+  isPrivate: boolean;
+  status: MosCalendarEventStatus;
+  recurrenceFreq: MosCalendarRecurrenceFreq;
+  recurrenceInterval: number;
+  recurrenceByDay?: string | null;
+  creatorStaffId: number;
+  creatorName: string;
+  attendees: MosCalendarAttendeeDto[];
+  rsvpSummary: MosCalendarRsvpSummary;
+}
+
+export interface CreateMosCalendarEventRequest {
+  title: string;
+  description?: string | null;
+  startAt: string;
+  endAt: string;
+  allDay?: boolean;
+  timezone?: string;
+  color?: MosCalendarColor;
+  category?: MosCalendarCategory;
+  locationType?: MosCalendarLocationType;
+  locationLabel?: string | null;
+  meetingUrl?: string | null;
+  conversationId?: string | null;
+  conversationName?: string | null;
+  sourceMessageId?: string | null;
+  isPrivate?: boolean;
+  recurrenceFreq?: MosCalendarRecurrenceFreq;
+  recurrenceInterval?: number;
+  recurrenceByDay?: string | null;
+  recurrenceUntil?: string | null;
+  reminderMinutes?: number[];
+  sendEmailInvite?: boolean;
+  attendeeStaffIds: number[];
+}
+
+export interface UpdateMosCalendarEventRequest extends Partial<CreateMosCalendarEventRequest> {
+  editScope?: MosCalendarEditScope;
+  occurrenceDate?: string;
+}
+
+export interface CancelMosCalendarEventRequest {
+  editScope?: MosCalendarEditScope;
+  occurrenceDate?: string;
+  reason?: string | null;
+}
+
+export interface UpdateMosCalendarRsvpRequest {
+  rsvpStatus: MosCalendarRsvpStatus;
+  rsvpNote?: string | null;
+}
+
+export interface ParseMosCalendarMessageRequest {
+  conversationId: string;
+  messageId?: string | null;
+  text: string;
+  senderStaffId?: number | null;
+  senderName?: string | null;
+  referenceDateIso?: string | null;
+}
+
+export interface ParseMosCalendarMessageResponse {
+  success: boolean;
+  title: string;
+  startAt: string;
+  endAt: string;
+  allDay: boolean;
+  suggestedAttendeeStaffIds: number[];
+  matchedLabels: string[];
+  unmatchedMentions: string[];
+  confidence: 'HIGH' | 'MEDIUM' | 'LOW';
+  usedAi: boolean;
+}
+
+export interface CheckMosCalendarConflictsRequest {
+  startAt: string;
+  endAt: string;
+  attendeeStaffIds: number[];
+  excludeEventId?: string | null;
+}
+
+export interface MosCalendarConflictItem {
+  staffId: number;
+  staffName: string;
+  conflictingEventId: string;
+  conflictingTitle: string;
+  startAt: string;
+  endAt: string;
+}
+
+export interface CheckMosCalendarConflictsResponse {
+  success: boolean;
+  conflicts: MosCalendarConflictItem[];
+}
+
+export interface MosCalendarTaskOverlayItem {
+  id: string;
+  title: string;
+  conversationId: string;
+  conversationName: string;
+  assigneeId?: number | string | null;
+  assigneeName: string;
+  dueAt: string;
+  priority: string;
+  done: boolean;
+}
+
+export interface MosCalendarListResponse {
+  success: boolean;
+  occurrences: MosCalendarOccurrenceDto[];
+  tasks: MosCalendarTaskOverlayItem[];
+  isAdminView: boolean;
+}
+
+export interface MosCalendarMutationResponse {
+  success: boolean;
+  event: MosCalendarEventDto;
+  message?: string;
+}
+
+export interface MosCalendarReminderAlertPayload {
+  eventId: string;
+  occurrenceDate: string;
+  minutesBefore: number;
+  title: string;
+  startAt: string;
+  endAt: string;
+  locationType: MosCalendarLocationType;
+  locationLabel?: string | null;
+  meetingUrl?: string | null;
+  conversationId?: string | null;
+  conversationName?: string | null;
+  creatorName: string;
+}

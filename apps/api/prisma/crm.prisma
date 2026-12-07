@@ -4091,6 +4091,90 @@ model CrmChatWorkflowInstance {
   @@map("crm_chat_workflow_instances")
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// mOS Internal Calendar & Event Scheduling (Google Calendar Style)
+// ═══════════════════════════════════════════════════════════════════
+
+model CrmCalendarEvent {
+  id                      String    @id @db.VarChar(120)
+  title                   String    @db.VarChar(300)
+  description             String?   @db.Text
+  startAt                 DateTime  @map("start_at") @db.DateTime(0)
+  endAt                   DateTime  @map("end_at") @db.DateTime(0)
+  allDay                  Boolean   @default(false) @map("all_day") @db.TinyInt
+  timezone                String    @default("Asia/Ho_Chi_Minh") @db.VarChar(60)
+  color                   String    @default("amber") @db.VarChar(30)
+  category                String    @default("MEETING") @db.VarChar(40)
+  locationType            String    @default("NONE") @map("location_type") @db.VarChar(30)
+  locationLabel           String?   @map("location_label") @db.VarChar(255)
+  meetingUrl              String?   @map("meeting_url") @db.VarChar(512)
+  conversationId          String?   @map("conversation_id") @db.VarChar(120)
+  conversationName        String?   @map("conversation_name") @db.VarChar(255)
+  sourceMessageId         String?   @map("source_message_id") @db.VarChar(120)
+  chatMessageId           String?   @map("chat_message_id") @db.VarChar(120)
+  isPrivate               Boolean   @default(false) @map("is_private") @db.TinyInt
+  status                  String    @default("CONFIRMED") @db.VarChar(20)
+  recurrenceFreq          String    @default("NONE") @map("recurrence_freq") @db.VarChar(20)
+  recurrenceInterval      Int       @default(1) @map("recurrence_interval")
+  recurrenceByDay         String?   @map("recurrence_by_day") @db.VarChar(40)
+  recurrenceUntil         DateTime? @map("recurrence_until") @db.DateTime(0)
+  recurrenceParentId      String?   @map("recurrence_parent_id") @db.VarChar(120)
+  recurrenceExceptionDate String?   @map("recurrence_exception_date") @db.VarChar(20)
+  reminderMinutesJson     Json?     @map("reminder_minutes_json")
+  sendEmailInvite         Boolean   @default(false) @map("send_email_invite") @db.TinyInt
+  sequence                Int       @default(0)
+  creatorStaffId          Int       @map("creator_staff_id")
+  creatorName             String    @map("creator_name") @db.VarChar(150)
+  createdAt               DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt               DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  attendees    CrmCalendarAttendee[]
+  reminderLogs CrmCalendarReminderLog[]
+
+  @@index([startAt, endAt], map: "cal_event_start_end_idx")
+  @@index([conversationId, startAt], map: "cal_event_conv_start_idx")
+  @@index([creatorStaffId], map: "cal_event_creator_idx")
+  @@index([recurrenceParentId], map: "cal_event_rec_parent_idx")
+  @@index([status, startAt], map: "cal_event_status_start_idx")
+  @@map("crm_calendar_events")
+}
+
+model CrmCalendarAttendee {
+  id          Int       @id @default(autoincrement())
+  eventId     String    @map("event_id") @db.VarChar(120)
+  staffId     Int       @map("staff_id")
+  staffName   String    @map("staff_name") @db.VarChar(150)
+  staffRole   String    @default("staff") @map("staff_role") @db.VarChar(60)
+  staffAvatar String?   @map("staff_avatar") @db.VarChar(512)
+  staffEmail  String?   @map("staff_email") @db.VarChar(255)
+  rsvpStatus  String    @default("PENDING") @map("rsvp_status") @db.VarChar(20)
+  rsvpNote    String?   @map("rsvp_note") @db.VarChar(300)
+  respondedAt DateTime? @map("responded_at") @db.DateTime(0)
+  isOrganizer Boolean   @default(false) @map("is_organizer") @db.TinyInt
+  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  event CrmCalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, staffId], map: "cal_att_event_staff_uniq")
+  @@index([staffId, rsvpStatus], map: "cal_att_staff_rsvp_idx")
+  @@map("crm_calendar_attendees")
+}
+
+model CrmCalendarReminderLog {
+  id             Int      @id @default(autoincrement())
+  eventId        String   @map("event_id") @db.VarChar(120)
+  occurrenceDate String   @map("occurrence_date") @db.VarChar(20)
+  minutesBefore  Int      @map("minutes_before")
+  sentAt         DateTime @default(now()) @map("sent_at") @db.DateTime(0)
+  recipientCount Int      @default(0) @map("recipient_count")
+
+  event CrmCalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)
+
+  @@unique([eventId, occurrenceDate, minutesBefore], map: "cal_rem_event_occ_min_uniq")
+  @@map("crm_calendar_reminder_logs")
+}
+
 // ==========================================
 // mOS Fund Master - Quản lý Quỹ Hoạt Động Nội Bộ
 // ==========================================

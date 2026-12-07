@@ -1,0 +1,434 @@
+import crypto from 'node:crypto';
+import type { FastifyInstance } from 'fastify';
+import {
+  isAdminOrSuperAdminRole,
+  type CancelMosCalendarEventRequest,
+  type CreateMosCalendarEventRequest,
+  type MosCalendarEventDto,
+  type MosCalendarRsvpStatus,
+  type SafeAny,
+  type UpdateMosCalendarEventRequest,
+} from '@mos-lab/shared';
+import type { JwtUserPayload } from '../../middlewares/auth.js';
+import { loadChatState } from '../chat/chat-state-store.js';
+import {
+  broadcastCalendarRealtimeUpsert,
+  notifyCalendarEventRecipients,
+  postOrUpdateCalendarEventChatCard,
+} from './calendar-notify.service.js';
+import {
+  mapPrismaCalendarEventToDto,
+  parseReminderMinutes,
+  resolveAttendeeCreateInputs,
+  RSVP_LABELS,
+} from './calendar-helpers.service.js';
+
+export async function createCalendarEventForAdmin(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  body: CreateMosCalendarEventRequest
+): Promise<MosCalendarEventDto> {
+  const creatorStaffId = Number(user.id);
+  const creatorRow = await fastify.prisma.crm.crmStaff.findUnique({
+    where: { id: creatorStaffId },
+    select: { displayName: true, username: true },
+  });
+  const creatorName = creatorRow?.displayName || user.username || 'Admin';
+
+  const startAt = new Date(body.startAt);
+  const endAt = new Date(body.endAt);
+  if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || endAt.getTime() <= startAt.getTime()) {
+    throw Object.assign(new Error('Thời gian kết thúc phải sau thời gian bắt đầu'), { statusCode: 400 });
+  }
+
+  let conversationName = body.conversationName ?? null;
+  if (body.conversationId && !conversationName) {
+    const { conversations } = await loadChatState(fastify);
+    conversationName = conversations.find((c) => c.id === body.conversationId)?.name ?? null;
+  }
+
+  const eventId = `cal-${crypto.randomUUID().slice(0, 10)}`;
+  const attendeesInput = await resolveAttendeeCreateInputs(fastify, body.attendeeStaffIds || [], creatorStaffId);
+  const reminderMinutes = parseReminderMinutes(body.reminderMinutes);
+
+  const created = await fastify.prisma.crm.crmCalendarEvent.create({
+    data: {
+      id: eventId,
+      title: String(body.title || '').trim() || 'Lịch hẹn mới',
+      description: body.description?.trim() || null,
+      startAt,
+      endAt,
+      allDay: Boolean(body.allDay),
+      timezone: body.timezone || 'Asia/Ho_Chi_Minh',
+      color: body.color || 'amber',
+      category: body.category || 'MEETING',
+      locationType: body.locationType || 'NONE',
+      locationLabel: body.locationLabel?.trim() || null,
+      meetingUrl: body.meetingUrl?.trim() || null,
+      conversationId: body.conversationId || null,
+      conversationName,
+      sourceMessageId: body.sourceMessageId || null,
+      isPrivate: Boolean(body.isPrivate),
+      status: 'CONFIRMED',
+      recurrenceFreq: body.recurrenceFreq || 'NONE',
+      recurrenceInterval: Math.max(1, Math.floor(body.recurrenceInterval || 1)),
+      recurrenceByDay: body.recurrenceByDay?.trim() || null,
+      recurrenceUntil: body.recurrenceUntil ? new Date(body.recurrenceUntil) : null,
+      reminderMinutesJson: reminderMinutes,
+      sendEmailInvite: Boolean(body.sendEmailInvite),
+      sequence: 0,
+      creatorStaffId,
+      creatorName,
+      attendees: {
+        create: attendeesInput,
+      },
+    },
+    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+  });
+
+  const dto = mapPrismaCalendarEventToDto(created);
+  const chatMsgId = await postOrUpdateCalendarEventChatCard(fastify, dto, 'CREATE');
+  if (chatMsgId) dto.chatMessageId = chatMsgId;
+
+  broadcastCalendarRealtimeUpsert(dto, creatorStaffId);
+  void notifyCalendarEventRecipients(fastify, dto, {
+    actorStaffId: creatorStaffId,
+    actorName: creatorName,
+    action: 'CREATED',
+  });
+
+  return dto;
+}
+
+export async function updateCalendarEventForAdmin(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  eventId: string,
+  body: UpdateMosCalendarEventRequest
+): Promise<MosCalendarEventDto> {
+  const existingRow = await fastify.prisma.crm.crmCalendarEvent.findUnique({
+    where: { id: eventId },
+    include: { attendees: true },
+  });
+  if (!existingRow) {
+    throw Object.assign(new Error('Không tìm thấy lịch hẹn'), { statusCode: 404 });
+  }
+
+  const actorStaffId = Number(user.id);
+  const actorRow = await fastify.prisma.crm.crmStaff.findUnique({
+    where: { id: actorStaffId },
+    select: { displayName: true, username: true },
+  });
+  const actorName = actorRow?.displayName || user.username || 'Admin';
+  const existingDto = mapPrismaCalendarEventToDto(existingRow);
+
+  const editScope = body.editScope || 'ALL';
+  const isRecurringParent = existingDto.recurrenceFreq !== 'NONE' && !existingDto.recurrenceParentId;
+
+  if (isRecurringParent && editScope === 'SINGLE' && body.occurrenceDate) {
+    const startAt = body.startAt ? new Date(body.startAt) : new Date(existingRow.startAt);
+    const endAt = body.endAt ? new Date(body.endAt) : new Date(existingRow.endAt);
+    const attendeeIds = body.attendeeStaffIds ?? existingDto.attendees.map((a) => a.staffId);
+    const attendeesInput = await resolveAttendeeCreateInputs(fastify, attendeeIds, existingDto.creatorStaffId);
+
+    const existingException = await fastify.prisma.crm.crmCalendarEvent.findFirst({
+      where: { recurrenceParentId: eventId, recurrenceExceptionDate: body.occurrenceDate },
+    });
+
+    const exceptionId = existingException?.id || `cal-${crypto.randomUUID().slice(0, 10)}`;
+    if (existingException) {
+      await fastify.prisma.crm.crmCalendarAttendee.deleteMany({ where: { eventId: exceptionId } });
+    }
+
+    const commonData = {
+      title: body.title ?? existingRow.title,
+      description: body.description !== undefined ? body.description : existingRow.description,
+      startAt,
+      endAt,
+      allDay: body.allDay ?? existingRow.allDay,
+      color: body.color ?? existingRow.color,
+      category: body.category ?? existingRow.category,
+      locationType: body.locationType ?? existingRow.locationType,
+      locationLabel: body.locationLabel !== undefined ? body.locationLabel : existingRow.locationLabel,
+      meetingUrl: body.meetingUrl !== undefined ? body.meetingUrl : existingRow.meetingUrl,
+      reminderMinutesJson: body.reminderMinutes
+        ? parseReminderMinutes(body.reminderMinutes)
+        : existingDto.reminderMinutes,
+      sendEmailInvite: body.sendEmailInvite ?? existingRow.sendEmailInvite,
+    };
+
+    const saved = existingException
+      ? await fastify.prisma.crm.crmCalendarEvent.update({
+          where: { id: exceptionId },
+          data: { ...commonData, sequence: { increment: 1 }, attendees: { create: attendeesInput } },
+          include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+        })
+      : await fastify.prisma.crm.crmCalendarEvent.create({
+          data: {
+            id: exceptionId,
+            ...commonData,
+            timezone: existingRow.timezone,
+            conversationId: existingRow.conversationId,
+            conversationName: existingRow.conversationName,
+            isPrivate: body.isPrivate ?? existingRow.isPrivate,
+            status: 'CONFIRMED',
+            recurrenceFreq: 'NONE',
+            recurrenceParentId: eventId,
+            recurrenceExceptionDate: body.occurrenceDate,
+            sequence: 1,
+            creatorStaffId: existingRow.creatorStaffId,
+            creatorName: existingRow.creatorName,
+            attendees: { create: attendeesInput },
+          },
+          include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+        });
+
+    const dto = mapPrismaCalendarEventToDto(saved);
+    broadcastCalendarRealtimeUpsert(dto, actorStaffId);
+    void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
+    return dto;
+  }
+
+  if (isRecurringParent && editScope === 'FUTURE' && body.occurrenceDate) {
+    const occParts = body.occurrenceDate.split('-').map(Number);
+    const cutoff = new Date(Date.UTC(occParts[0], occParts[1] - 1, occParts[2], 0, 0, 0) - 7 * 3600 * 1000 - 1000);
+    await fastify.prisma.crm.crmCalendarEvent.update({
+      where: { id: eventId },
+      data: { recurrenceUntil: cutoff },
+    });
+
+    return createCalendarEventForAdmin(fastify, user, {
+      title: body.title ?? existingDto.title,
+      description: body.description !== undefined ? body.description : existingDto.description,
+      startAt: body.startAt ?? existingDto.startAt,
+      endAt: body.endAt ?? existingDto.endAt,
+      allDay: body.allDay ?? existingDto.allDay,
+      color: body.color ?? existingDto.color,
+      category: body.category ?? existingDto.category,
+      locationType: body.locationType ?? existingDto.locationType,
+      locationLabel: body.locationLabel !== undefined ? body.locationLabel : existingDto.locationLabel,
+      meetingUrl: body.meetingUrl !== undefined ? body.meetingUrl : existingDto.meetingUrl,
+      conversationId: body.conversationId !== undefined ? body.conversationId : existingDto.conversationId,
+      conversationName: body.conversationName !== undefined ? body.conversationName : existingDto.conversationName,
+      isPrivate: body.isPrivate ?? existingDto.isPrivate,
+      recurrenceFreq: body.recurrenceFreq ?? existingDto.recurrenceFreq,
+      recurrenceInterval: body.recurrenceInterval ?? existingDto.recurrenceInterval,
+      recurrenceByDay: body.recurrenceByDay !== undefined ? body.recurrenceByDay : existingDto.recurrenceByDay,
+      recurrenceUntil: body.recurrenceUntil !== undefined ? body.recurrenceUntil : existingDto.recurrenceUntil,
+      reminderMinutes: body.reminderMinutes ?? existingDto.reminderMinutes,
+      sendEmailInvite: body.sendEmailInvite ?? existingDto.sendEmailInvite,
+      attendeeStaffIds: body.attendeeStaffIds ?? existingDto.attendees.map((a) => a.staffId),
+    });
+  }
+
+  const nextStart = body.startAt ? new Date(body.startAt) : existingRow.startAt;
+  const nextEnd = body.endAt ? new Date(body.endAt) : existingRow.endAt;
+  if (nextEnd.getTime() <= nextStart.getTime()) {
+    throw Object.assign(new Error('Thời gian kết thúc phải sau thời gian bắt đầu'), { statusCode: 400 });
+  }
+
+  if (Array.isArray(body.attendeeStaffIds)) {
+    const existingByStaff = new Map<number, SafeAny>(existingRow.attendees.map((a: SafeAny) => [Number(a.staffId), a]));
+    const attendeesInput = await resolveAttendeeCreateInputs(
+      fastify,
+      body.attendeeStaffIds,
+      existingRow.creatorStaffId
+    );
+    await fastify.prisma.crm.crmCalendarAttendee.deleteMany({ where: { eventId } });
+    await fastify.prisma.crm.crmCalendarAttendee.createMany({
+      data: attendeesInput.map((att) => {
+        const prev = existingByStaff.get(att.staffId);
+        return {
+          ...att,
+          eventId,
+          rsvpStatus: prev ? prev.rsvpStatus : att.rsvpStatus,
+          rsvpNote: prev ? prev.rsvpNote : null,
+          respondedAt: prev ? prev.respondedAt : att.respondedAt,
+        };
+      }),
+    });
+  }
+
+  const updated = await fastify.prisma.crm.crmCalendarEvent.update({
+    where: { id: eventId },
+    data: {
+      title: body.title !== undefined ? String(body.title).trim() || existingRow.title : existingRow.title,
+      description: body.description !== undefined ? body.description : existingRow.description,
+      startAt: nextStart,
+      endAt: nextEnd,
+      allDay: body.allDay !== undefined ? body.allDay : existingRow.allDay,
+      color: body.color ?? existingRow.color,
+      category: body.category ?? existingRow.category,
+      locationType: body.locationType ?? existingRow.locationType,
+      locationLabel: body.locationLabel !== undefined ? body.locationLabel : existingRow.locationLabel,
+      meetingUrl: body.meetingUrl !== undefined ? body.meetingUrl : existingRow.meetingUrl,
+      isPrivate: body.isPrivate !== undefined ? body.isPrivate : existingRow.isPrivate,
+      recurrenceFreq: body.recurrenceFreq ?? existingRow.recurrenceFreq,
+      recurrenceInterval: body.recurrenceInterval ?? existingRow.recurrenceInterval,
+      recurrenceByDay: body.recurrenceByDay !== undefined ? body.recurrenceByDay : existingRow.recurrenceByDay,
+      recurrenceUntil:
+        body.recurrenceUntil !== undefined
+          ? body.recurrenceUntil
+            ? new Date(body.recurrenceUntil)
+            : null
+          : existingRow.recurrenceUntil,
+      reminderMinutesJson: body.reminderMinutes
+        ? parseReminderMinutes(body.reminderMinutes)
+        : existingDto.reminderMinutes,
+      sendEmailInvite: body.sendEmailInvite !== undefined ? body.sendEmailInvite : existingRow.sendEmailInvite,
+      sequence: { increment: 1 },
+    },
+    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+  });
+
+  const dto = mapPrismaCalendarEventToDto(updated);
+  await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
+  broadcastCalendarRealtimeUpsert(dto, actorStaffId);
+  void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
+
+  return dto;
+}
+
+export async function cancelCalendarEventForAdmin(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  eventId: string,
+  body: CancelMosCalendarEventRequest = {}
+): Promise<MosCalendarEventDto> {
+  const existingRow = await fastify.prisma.crm.crmCalendarEvent.findUnique({
+    where: { id: eventId },
+    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+  });
+  if (!existingRow) {
+    throw Object.assign(new Error('Không tìm thấy lịch hẹn'), { statusCode: 404 });
+  }
+
+  const actorStaffId = Number(user.id);
+  const actorRow = await fastify.prisma.crm.crmStaff.findUnique({
+    where: { id: actorStaffId },
+    select: { displayName: true, username: true },
+  });
+  const actorName = actorRow?.displayName || user.username || 'Admin';
+
+  if (existingRow.recurrenceFreq !== 'NONE' && body.editScope === 'SINGLE' && body.occurrenceDate) {
+    const attendeesInput = await resolveAttendeeCreateInputs(
+      fastify,
+      existingRow.attendees.map((a: SafeAny) => Number(a.staffId)),
+      existingRow.creatorStaffId
+    );
+    const cancelledRow = await fastify.prisma.crm.crmCalendarEvent.create({
+      data: {
+        id: `cal-${crypto.randomUUID().slice(0, 10)}`,
+        title: existingRow.title,
+        startAt: existingRow.startAt,
+        endAt: existingRow.endAt,
+        allDay: existingRow.allDay,
+        timezone: existingRow.timezone,
+        color: existingRow.color,
+        category: existingRow.category,
+        locationType: existingRow.locationType,
+        locationLabel: existingRow.locationLabel,
+        conversationId: existingRow.conversationId,
+        conversationName: existingRow.conversationName,
+        isPrivate: existingRow.isPrivate,
+        status: 'CANCELLED',
+        recurrenceFreq: 'NONE',
+        recurrenceParentId: eventId,
+        recurrenceExceptionDate: body.occurrenceDate,
+        creatorStaffId: existingRow.creatorStaffId,
+        creatorName: existingRow.creatorName,
+        sequence: existingRow.sequence + 1,
+        attendees: { create: attendeesInput },
+      },
+      include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+    });
+    const dto = mapPrismaCalendarEventToDto(cancelledRow);
+    broadcastCalendarRealtimeUpsert(dto, actorStaffId);
+    void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
+    return dto;
+  }
+
+  const cancelled = await fastify.prisma.crm.crmCalendarEvent.update({
+    where: { id: eventId },
+    data: { status: 'CANCELLED', sequence: { increment: 1 } },
+    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+  });
+
+  const dto = mapPrismaCalendarEventToDto(cancelled);
+  await postOrUpdateCalendarEventChatCard(fastify, dto, 'CANCEL');
+  broadcastCalendarRealtimeUpsert(dto, actorStaffId);
+  void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
+
+  return dto;
+}
+
+export async function updateAttendeeRsvpForUser(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  eventId: string,
+  rsvpStatus: MosCalendarRsvpStatus,
+  rsvpNote?: string | null
+): Promise<MosCalendarEventDto> {
+  const staffId = Number(user.id);
+  const existingRow = await fastify.prisma.crm.crmCalendarEvent.findUnique({
+    where: { id: eventId },
+    include: { attendees: true },
+  });
+  if (!existingRow) {
+    throw Object.assign(new Error('Không tìm thấy lịch hẹn'), { statusCode: 404 });
+  }
+
+  const isInvited = existingRow.attendees.some((a: SafeAny) => Number(a.staffId) === staffId);
+  if (!isInvited && !isAdminOrSuperAdminRole(user.role)) {
+    throw Object.assign(new Error('Bạn không có trong danh sách tham gia lịch hẹn này'), { statusCode: 403 });
+  }
+
+  if (isInvited) {
+    await fastify.prisma.crm.crmCalendarAttendee.update({
+      where: { eventId_staffId: { eventId, staffId } },
+      data: {
+        rsvpStatus,
+        rsvpNote: rsvpNote !== undefined ? rsvpNote : null,
+        respondedAt: new Date(),
+      },
+    });
+  } else {
+    const staffRow = await fastify.prisma.crm.crmStaff.findUnique({
+      where: { id: staffId },
+      select: { displayName: true, username: true, role: true, avatarUrl: true, email: true },
+    });
+    await fastify.prisma.crm.crmCalendarAttendee.create({
+      data: {
+        eventId,
+        staffId,
+        staffName: staffRow?.displayName || user.username || `Staff #${staffId}`,
+        staffRole: staffRow?.role || user.role || 'staff',
+        staffAvatar: staffRow?.avatarUrl ?? null,
+        staffEmail: staffRow?.email ?? null,
+        rsvpStatus,
+        rsvpNote: rsvpNote ?? null,
+        respondedAt: new Date(),
+        isOrganizer: false,
+      },
+    });
+  }
+
+  const refreshed = await fastify.prisma.crm.crmCalendarEvent.findUnique({
+    where: { id: eventId },
+    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+  });
+  const dto = mapPrismaCalendarEventToDto(refreshed);
+  await postOrUpdateCalendarEventChatCard(fastify, dto, 'RSVP');
+  broadcastCalendarRealtimeUpsert(dto, staffId);
+
+  const actor = dto.attendees.find((a) => a.staffId === staffId);
+  void notifyCalendarEventRecipients(fastify, dto, {
+    actorStaffId: staffId,
+    actorName: actor?.staffName || user.username || 'Thành viên',
+    action: 'RSVP_CHANGED',
+    targetStaffIds: [dto.creatorStaffId],
+    rsvpStatusLabel: RSVP_LABELS[rsvpStatus] || rsvpStatus,
+  });
+
+  return dto;
+}

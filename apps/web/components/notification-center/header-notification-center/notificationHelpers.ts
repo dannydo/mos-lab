@@ -60,6 +60,7 @@ export function filterNotificationsByCategory(
     if (activeTab === 'inbox') return item.category === 'inbox_approval';
     if (activeTab === 'mention') return item.category === 'chat_mention';
     if (activeTab === 'task') return item.category === 'task_reminder';
+    if (activeTab === 'calendar') return item.category === 'calendar_event';
     return true;
   });
 }
@@ -70,6 +71,7 @@ export function computeCategoryTabCounts(items: MosNotificationItem[]): Category
     inbox: items.filter((i) => i.category === 'inbox_approval').length,
     mention: items.filter((i) => i.category === 'chat_mention').length,
     task: items.filter((i) => i.category === 'task_reminder').length,
+    calendar: items.filter((i) => i.category === 'calendar_event').length,
   };
 }
 

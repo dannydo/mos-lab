@@ -3,7 +3,7 @@ export interface HeaderNotificationCenterProps {
   themeMode?: 'light' | 'dark';
 }
 
-export type CategoryTab = 'all' | 'inbox' | 'mention' | 'task';
+export type CategoryTab = 'all' | 'inbox' | 'mention' | 'task' | 'calendar';
 
 export type StatusFilter = 'all' | 'unread' | 'read';
 
@@ -12,4 +12,5 @@ export interface CategoryTabCounts {
   inbox: number;
   mention: number;
   task: number;
+  calendar: number;
 }

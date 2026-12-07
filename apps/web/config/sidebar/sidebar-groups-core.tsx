@@ -11,6 +11,7 @@ import {
 import {
   BookOpen,
   CalendarCheck,
+  CalendarDays,
   Egg,
   GraduationCap,
   LayoutDashboard,
@@ -127,6 +128,12 @@ export function buildPrimarySidebarGroups(params: {
       label: 'Lịch & Công suất',
       icon: <CalendarOutlined />,
       path: '/dashboard/schedule-calendar',
+    },
+    {
+      key: 'calendar',
+      label: 'Lịch hẹn nội bộ',
+      icon: <AppIcon icon={CalendarDays} size="sm" />,
+      path: '/dashboard/calendar',
     },
     {
       key: 'branches',

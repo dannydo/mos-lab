@@ -134,6 +134,11 @@ export interface MosChatMessageFeedProps {
   staffDirectory?: MosChatStaffMember[];
   onLoadOlderMessages?: (conversationId: string) => Promise<void> | void;
   quickReactionEmojis?: readonly string[];
+  isCalendarAdmin?: boolean;
+  openCalendarModalFromMessage?: (m: MosChatMessage) => void;
+  onOpenCalendarDetail?: (eventId: string) => void;
+  onCalendarRsvp?: (eventId: string, status: SafeAny) => Promise<void> | void;
+  onJoinCalendarVoiceCall?: (conversationId: string) => void;
 }
 
 export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
@@ -238,6 +243,11 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
     staffDirectory = [],
     onLoadOlderMessages,
     quickReactionEmojis,
+    isCalendarAdmin,
+    openCalendarModalFromMessage,
+    onOpenCalendarDetail,
+    onCalendarRsvp,
+    onJoinCalendarVoiceCall,
   }) => {
     const [openMoreMenuMsgId, setOpenMoreMenuMsgId] = useState<string | null>(null);
     const [loadingOlderConvId, setLoadingOlderConvId] = useState<string | null>(null);
@@ -453,6 +463,11 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
                 onJumpToForwardedSource={onJumpToForwardedSource}
                 handleOpenReactionUsers={handleOpenReactionUsers}
                 quickReactionEmojis={quickReactionEmojis}
+                isCalendarAdmin={isCalendarAdmin}
+                openCalendarModalFromMessage={openCalendarModalFromMessage}
+                onOpenCalendarDetail={onOpenCalendarDetail}
+                onCalendarRsvp={onCalendarRsvp}
+                onJoinCalendarVoiceCall={onJoinCalendarVoiceCall}
               />
             );
           })}

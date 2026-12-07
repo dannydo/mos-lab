@@ -337,6 +337,9 @@ export type MosChatRealtimeEventType =
   | 'CONVERSATION_UPDATED'
   | 'CALL_STATE_CHANGED'
   | 'CALL_SIGNAL'
+  | 'CALENDAR_EVENT_UPSERT'
+  | 'CALENDAR_EVENT_DELETE'
+  | 'CALENDAR_REMINDER_ALERT'
   | 'HEARTBEAT';
 
 export interface MosChatRealtimeEvent {

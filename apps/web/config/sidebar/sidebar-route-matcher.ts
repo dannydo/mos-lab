@@ -38,6 +38,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/nyc')) return 'nyc-parent';
   if (pathname.includes('/dashboard/loca')) return 'loca';
   if (pathname.includes('/dashboard/schedule-calendar')) return 'schedule-calendar';
+  if (pathname.includes('/dashboard/calendar')) return 'calendar';
   if (pathname.includes('/dashboard/appointments')) return 'my-appointments';
   if (pathname.includes('/dashboard/plans')) return 'plans';
   if (pathname.includes('/dashboard/calls')) return 'calls';

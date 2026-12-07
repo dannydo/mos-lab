@@ -12,6 +12,7 @@ import type {
   SafeAny,
 } from '@mos-lab/shared';
 import { MosChatWorkflowCard } from '../workflows/MosChatWorkflowCard';
+import { CalendarEventCard } from '../../calendar/CalendarEventCard';
 import { MosChatCustomerCardAttachment } from './MosChatCustomerCardAttachment';
 import { MosChatGoogleWorkspaceCardList } from './MosChatGoogleWorkspaceCard';
 import {
@@ -127,6 +128,11 @@ export interface MosChatMessageItemProps {
   onJumpToForwardedSource?: (sourceConversationId: string, sourceMessageId: string) => void;
   handleOpenReactionUsers?: (target: SafeAny, initialEmoji?: string) => void;
   quickReactionEmojis?: readonly string[];
+  isCalendarAdmin?: boolean;
+  openCalendarModalFromMessage?: (m: MosChatMessage) => void;
+  onOpenCalendarDetail?: (eventId: string) => void;
+  onCalendarRsvp?: (eventId: string, status: SafeAny) => Promise<void> | void;
+  onJoinCalendarVoiceCall?: (conversationId: string) => void;
 }
 
 export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
@@ -230,6 +236,11 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
     onJumpToForwardedSource,
     handleOpenReactionUsers,
     quickReactionEmojis,
+    isCalendarAdmin,
+    openCalendarModalFromMessage,
+    onOpenCalendarDetail,
+    onCalendarRsvp,
+    onJoinCalendarVoiceCall,
   }) => {
     const senderNick = getMemberNickname(m.senderId);
     const activeWorkflow =
@@ -487,6 +498,19 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
 
           {!linkedTask && m.mission && renderLiveMissionCard(m.mission, m, 'inline')}
 
+          {m.calendarEvent && (
+            <div className="mt-1.5">
+              <CalendarEventCard
+                event={m.calendarEvent}
+                currentStaffId={currentUserStaffMember?.id}
+                compact
+                onOpenDetail={onOpenCalendarDetail}
+                onRsvp={onCalendarRsvp}
+                onJoinVoiceCall={onJoinCalendarVoiceCall}
+              />
+            </div>
+          )}
+
           {activeWorkflow && (
             <MosChatWorkflowCard
               workflow={activeWorkflow}
@@ -570,6 +594,8 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
               handleReplyToMessage={handleReplyToMessage}
               handleOpenForwardModal={handleOpenForwardModal}
               openTaskModalFromMessage={openTaskModalFromMessage}
+              openCalendarModalFromMessage={openCalendarModalFromMessage}
+              isCalendarAdmin={isCalendarAdmin}
               handleTogglePin={handleTogglePin}
               handleBuzzMessage={handleBuzzMessage}
               openMissionModalFromChat={openMissionModalFromChat}

@@ -6,6 +6,7 @@ import type { MosChatConversation, MosChatStaffMember, MosChatTaskItem, SafeAny 
 import type { usePortalAttachmentsAndPaste } from '../hooks/usePortalAttachmentsAndPaste';
 import type { usePortalAvatarAndPresence } from '../hooks/usePortalAvatarAndPresence';
 import type { usePortalBootstrapAndRealtime } from '../hooks/usePortalBootstrapAndRealtime';
+import type { usePortalCalendarActions } from '../hooks/usePortalCalendarActions';
 import type { usePortalComposerRefs } from '../hooks/usePortalComposerRefs';
 import type { usePortalDockState } from '../hooks/usePortalDockState';
 import type { usePortalLayoutAndResize } from '../hooks/usePortalLayoutAndResize';
@@ -19,6 +20,7 @@ import type { usePortalSpacesAndDockActions } from '../hooks/usePortalSpacesAndD
 import type { usePortalTaskActions } from '../hooks/usePortalTaskActions';
 import type { usePortalTaskModals } from '../hooks/usePortalTaskModals';
 import type { usePortalUiAdapters } from '../hooks/usePortalUiAdapters';
+import { CalendarReminderAlert } from '../../calendar/CalendarReminderAlert';
 import { MosChatDockedWindows } from './MosChatDockedWindows';
 import { MosChatReminderAlert } from './MosChatReminderAlert';
 import { MosChatVoiceCallWidget } from './MosChatVoiceCallWidget';
@@ -55,6 +57,7 @@ export interface MosChatDesktopOverlaysProps {
   msgSending: ReturnType<typeof usePortalMessageSending>;
   taskModals: ReturnType<typeof usePortalTaskModals>;
   taskActions: ReturnType<typeof usePortalTaskActions>;
+  calendarActions: ReturnType<typeof usePortalCalendarActions>;
   uiAdapters: ReturnType<typeof usePortalUiAdapters>;
 }
 
@@ -90,6 +93,7 @@ export const MosChatDesktopOverlays: React.FC<MosChatDesktopOverlaysProps> = ({
   msgSending,
   taskModals,
   taskActions,
+  calendarActions,
   uiAdapters,
 }) => (
   <>
@@ -186,6 +190,14 @@ export const MosChatDesktopOverlays: React.FC<MosChatDesktopOverlaysProps> = ({
       accentColor={accentColor}
       borderColor={borderColor}
       token={token}
+    />
+
+    <CalendarReminderAlert
+      alert={calendarActions.activeCalendarReminderAlert}
+      onDismiss={() => calendarActions.setActiveCalendarReminderAlert(null)}
+      onSnooze10Min={calendarActions.handleSnoozeCalendarReminder}
+      onOpenCalendar={(eventId) => void calendarActions.openCalendarEventDetail(eventId)}
+      onJoinVoiceCall={(convId) => void realtime.voiceCall.startOrJoinVoiceCall(convId)}
     />
   </>
 );

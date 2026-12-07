@@ -24,7 +24,7 @@ import type {
 
 export type MosChatMobileView = 'inbox' | 'room' | 'thread';
 export type MosChatSidebarFilter = 'all' | 'unread' | 'spaces' | 'dms' | 'pinned';
-export type MosChatActiveSubtab = 'chat' | 'tasks' | 'pinned' | 'files';
+export type MosChatActiveSubtab = 'chat' | 'tasks' | 'calendar' | 'pinned' | 'files';
 
 export interface MosChatReactionUsersTarget {
   messageId: string;

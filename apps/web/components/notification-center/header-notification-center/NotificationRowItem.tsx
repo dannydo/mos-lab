@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Tooltip } from 'antd';
-import { ArrowUpRight, AtSign, Bell, Check, CircleDot, Clock, GitPullRequest } from 'lucide-react';
+import { ArrowUpRight, AtSign, Bell, CalendarDays, Check, CircleDot, Clock, GitPullRequest } from 'lucide-react';
 import type { MosNotificationItem, NotificationCategory } from '@mos-lab/shared';
 import { cleanNotificationTitle, cleanSummaryText, formatRelativeTimeVi } from './notificationHelpers';
 
@@ -29,6 +29,13 @@ const NotificationCategoryIcon: React.FC<NotificationCategoryIconProps> = ({ cat
     return (
       <div className="w-10 h-10 rounded-full flex items-center justify-center bg-emerald-500/15 text-emerald-400 shrink-0">
         <Clock size={18} />
+      </div>
+    );
+  }
+  if (category === 'calendar_event') {
+    return (
+      <div className="w-10 h-10 rounded-full flex items-center justify-center bg-violet-500/15 text-violet-400 shrink-0">
+        <CalendarDays size={18} />
       </div>
     );
   }
@@ -99,6 +106,8 @@ export const NotificationRowItem: React.FC<NotificationRowItemProps> = ({
             <AtSign size={10} className="text-sky-500" />
           ) : item.category === 'task_reminder' ? (
             <Clock size={10} className="text-emerald-500" />
+          ) : item.category === 'calendar_event' ? (
+            <CalendarDays size={10} className="text-violet-500" />
           ) : (
             <Bell size={10} className="text-neutral-400" />
           )}
@@ -200,7 +209,9 @@ export const NotificationRowItem: React.FC<NotificationRowItemProps> = ({
                 : 'bg-neutral-200/70 hover:bg-neutral-300 text-neutral-800'
           }`}
         >
-          <span>{item.category === 'inbox_approval' ? 'Duyệt' : 'Mở việc'}</span>
+          <span>
+            {item.category === 'inbox_approval' ? 'Duyệt' : item.category === 'calendar_event' ? 'Mở lịch' : 'Mở việc'}
+          </span>
           <ArrowUpRight size={12} />
         </button>
       </div>

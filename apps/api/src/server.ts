@@ -52,6 +52,8 @@ import { fmQuestRoutes } from './modules/fm-quests/fm-quests.routes.js';
 import { fmMapsRoutes } from './modules/fm-maps/fm-maps.routes.js';
 import { telesaleCompetencyRoutes } from './modules/telesale-competency/telesale-competency.routes.js';
 import { mosChatRoutes } from './modules/chat/routes.js';
+import { calendarRoutes } from './modules/calendar/calendar.routes.js';
+import { startCalendarReminderScheduler } from './modules/calendar/calendar-reminder.scheduler.js';
 import { bibleRoutes } from './modules/bible/bible.routes.js';
 import { cashFlowRoutes } from './modules/cash-flow/routes.js';
 import { cashFloatRoutes } from './modules/cash-float/routes.js';
@@ -398,6 +400,7 @@ const start = async () => {
     await server.register(fmMapsRoutes, { prefix: '/api' });
     await server.register(telesaleCompetencyRoutes, { prefix: '/api' });
     await server.register(mosChatRoutes, { prefix: '/api' });
+    await server.register(calendarRoutes, { prefix: '/api' });
     await server.register(bibleRoutes, { prefix: '/api' });
     await server.register(cashFlowRoutes, { prefix: '/api' });
     await server.register(cashFloatRoutes, { prefix: '/api' });
@@ -431,6 +434,7 @@ const start = async () => {
       CampaignService.startMaintenanceWorker(server);
       startInventoryCronScheduler(server);
       startCashFloatScheduler(server);
+      startCalendarReminderScheduler(server);
     }
 
     const port = Number(process.env.PORT) || 3001;

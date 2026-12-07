@@ -391,6 +391,19 @@ export function applyRealtimeEventToConversations(
     });
   }
 
+  if (event.type === 'CALENDAR_EVENT_UPSERT' && payload.cardSummary) {
+    const summary = payload.cardSummary as MosChatMessage['calendarEvent'];
+    return prevConversations.map((conv) => {
+      if (conv.id !== convId) return conv;
+      return {
+        ...conv,
+        messages: (conv.messages || []).map((m) =>
+          m.calendarEventId && summary && m.calendarEventId === summary.eventId ? { ...m, calendarEvent: summary } : m
+        ),
+      };
+    });
+  }
+
   return prevConversations;
 }
 

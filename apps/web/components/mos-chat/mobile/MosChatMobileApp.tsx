@@ -2,7 +2,20 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import { message as antdMessage } from 'antd';
-import type { MosChatCustomerCard, MosChatImageAttachment, MosChatMessage, MosChatThreadReply } from '@mos-lab/shared';
+import {
+  isAdminOrSuperAdminRole,
+  type MosCalendarEditScope,
+  type MosCalendarEventDto,
+  type MosCalendarRsvpStatus,
+  type MosChatCustomerCard,
+  type MosChatImageAttachment,
+  type MosChatMessage,
+  type MosChatThreadReply,
+} from '@mos-lab/shared';
+import { apiClient } from '../../../lib/api-client';
+import { CalendarEventDetailDrawer } from '../../calendar/CalendarEventDetailDrawer';
+import { CalendarEventModal } from '../../calendar/CalendarEventModal';
+import { MosChatCalendarPane } from '../components/MosChatCalendarPane';
 import { useMosChat } from '../context/MosChatContext';
 import { MosChatMobileHeader } from './MosChatMobileHeader';
 import { MosChatMobileInbox } from './MosChatMobileInbox';
@@ -76,6 +89,14 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
     Number((currentUser as { legacyStaffId?: unknown; id?: unknown } | null)?.legacyStaffId ?? currentUser?.id) ||
     undefined;
   useIosFontScale(resolvedFontStaffId);
+
+  const [mobileCalendarModalOpen, setMobileCalendarModalOpen] = useState(false);
+  const [mobileCalendarEditing, setMobileCalendarEditing] = useState<MosCalendarEventDto | null>(null);
+  const [mobileCalendarOccDate, setMobileCalendarOccDate] = useState<string | null>(null);
+  const [mobileCalendarDetailOpen, setMobileCalendarDetailOpen] = useState(false);
+  const [mobileCalendarDetailEvent, setMobileCalendarDetailEvent] = useState<MosCalendarEventDto | null>(null);
+  const [mobileCalendarTick, setMobileCalendarTick] = useState(0);
+  const isMobileCalendarAdmin = isAdminOrSuperAdminRole(currentUser?.role);
 
   const [spaceConfigModalOpen, setSpaceConfigModalOpen] = useState<boolean>(false);
   const [spaceMembersModalOpen, setSpaceMembersModalOpen] = useState<boolean>(false);
@@ -277,6 +298,45 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
             />
           )}
 
+          {activeSubtab === 'calendar' && (
+            <MosChatCalendarPane
+              activeConversation={activeConversation}
+              currentStaffId={resolvedFontStaffId ?? null}
+              isAdmin={isMobileCalendarAdmin}
+              isDark={isDark}
+              surfaceBg="var(--mos-surface)"
+              borderColor="var(--mos-surface-border)"
+              refreshTick={mobileCalendarTick}
+              onOpenCreate={() => {
+                setMobileCalendarEditing(null);
+                setMobileCalendarOccDate(null);
+                setMobileCalendarModalOpen(true);
+              }}
+              onOpenDetail={async (eventId) => {
+                try {
+                  const res = await apiClient.calendar.getEvent(eventId);
+                  if (res.event) {
+                    setMobileCalendarDetailEvent(res.event);
+                    setMobileCalendarDetailOpen(true);
+                  }
+                } catch {
+                  antdMessage.error('Không thể mở chi tiết lịch hẹn.');
+                }
+              }}
+              onRsvp={async (eventId: string, rsvpStatus: MosCalendarRsvpStatus) => {
+                try {
+                  const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus });
+                  setMobileCalendarDetailEvent((prev) => (prev && prev.id === eventId ? res.event : prev));
+                  setMobileCalendarTick((t) => t + 1);
+                  antdMessage.success('Đã cập nhật phản hồi tham gia.');
+                } catch {
+                  antdMessage.error('Không thể cập nhật RSVP.');
+                }
+              }}
+              onJoinVoiceCall={onStartVoiceCall}
+            />
+          )}
+
           {activeSubtab === 'pinned' && (
             <MosChatMobilePinnedTab
               onGoToMessage={(msg) => {
@@ -392,6 +452,62 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
         handleSelectSticker={handleSelectSticker}
         nav={nav}
         taskWorkflow={taskWorkflow}
+      />
+
+      <CalendarEventModal
+        open={mobileCalendarModalOpen}
+        editingEvent={mobileCalendarEditing}
+        occurrenceDate={mobileCalendarOccDate}
+        draft={
+          !mobileCalendarEditing && activeConversation
+            ? {
+                conversationId: activeConversation.id,
+                conversationName: activeConversation.name,
+                locationType: activeConversation.type === 'space' ? 'MOS_VOICE_CALL' : 'NONE',
+                locationLabel: activeConversation.name,
+              }
+            : null
+        }
+        staffDirectory={staffDirectory}
+        conversations={conversations}
+        currentStaffId={resolvedFontStaffId ?? null}
+        onClose={() => setMobileCalendarModalOpen(false)}
+        onSaved={() => {
+          setMobileCalendarTick((t) => t + 1);
+          antdMessage.success(mobileCalendarEditing ? 'Đã cập nhật lịch hẹn.' : 'Đã tạo lịch hẹn.');
+        }}
+      />
+
+      <CalendarEventDetailDrawer
+        open={mobileCalendarDetailOpen}
+        event={mobileCalendarDetailEvent}
+        currentStaffId={resolvedFontStaffId ?? null}
+        isAdmin={isMobileCalendarAdmin}
+        onClose={() => setMobileCalendarDetailOpen(false)}
+        onRsvp={async (eventId, status, note) => {
+          const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status, rsvpNote: note });
+          setMobileCalendarDetailEvent(res.event);
+          setMobileCalendarTick((t) => t + 1);
+        }}
+        onEdit={(ev, occDate) => {
+          setMobileCalendarDetailOpen(false);
+          setMobileCalendarEditing(ev);
+          setMobileCalendarOccDate(occDate || null);
+          setMobileCalendarModalOpen(true);
+        }}
+        onCancelEvent={async (eventId: string, scope: MosCalendarEditScope, occDate?: string | null) => {
+          await apiClient.calendar.cancelEvent(eventId, {
+            editScope: scope,
+            occurrenceDate: occDate || undefined,
+          });
+          setMobileCalendarDetailOpen(false);
+          setMobileCalendarTick((t) => t + 1);
+          antdMessage.success('Đã hủy lịch hẹn.');
+        }}
+        onJoinVoiceCall={(convId) => {
+          setMobileCalendarDetailOpen(false);
+          onStartVoiceCall?.(convId);
+        }}
       />
     </div>
   );

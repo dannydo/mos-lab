@@ -1,7 +1,19 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Bell, BellRing, CheckSquare, FolderOpen, Palette, PhoneCall, Pin, Search, UserPlus, X } from 'lucide-react';
+import {
+  Bell,
+  BellRing,
+  CalendarDays,
+  CheckSquare,
+  FolderOpen,
+  Palette,
+  PhoneCall,
+  Pin,
+  Search,
+  UserPlus,
+  X,
+} from 'lucide-react';
 import type { MosChatConversation } from '@mos-lab/shared';
 import { AI_COPILOT_CONV_ID } from '../../constants/chat-constants';
 import type { MosChatActiveSubtab } from '../../types/mos-chat-types';
@@ -164,6 +176,19 @@ export const MobileRoomOverflowMenu: React.FC<MobileRoomOverflowMenuProps> = ({
               {openTaskCount}
             </span>
           )}
+        </button>
+
+        <button
+          type="button"
+          onClick={() => {
+            onCloseMenu();
+            onSetActiveSubtab(activeSubtab === 'calendar' ? 'chat' : 'calendar');
+          }}
+          className="w-full px-3.5 py-2.5 flex items-center gap-3 hover:bg-[var(--mos-surface-muted)] text-left text-xs font-medium transition-colors cursor-pointer"
+          aria-label="Xem lịch hẹn của nhóm"
+        >
+          <CalendarDays className={`w-4 h-4 shrink-0 ${isDark ? 'text-sky-400' : 'text-sky-600'}`} />
+          <span className="flex-1">Lịch hẹn của nhóm</span>
         </button>
 
         {onOpenSearch && (

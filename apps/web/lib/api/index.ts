@@ -27,6 +27,7 @@ import { fmQuestsApi } from './fm-quests.api';
 import { fmMapsApi } from './fm-maps.api';
 import { dashboardShellApi } from './dashboard-shell.api';
 import { bkReviewApi } from './bk-review.api';
+import { calendarApi } from './calendar.api';
 
 export * from './base';
 export * from './dashboard-shell.api';
@@ -47,6 +48,7 @@ export * from './inventory.api';
 export * from './fm-quests.api';
 export * from './fm-maps.api';
 export * from './bk-review.api';
+export * from './calendar.api';
 
 export const apiClient = {
   ...payrollApi,
@@ -78,6 +80,7 @@ export const apiClient = {
   ...fmMapsApi,
   ...dashboardShellApi,
   ...bkReviewApi,
+  ...calendarApi,
   cs: {
     ...telecomApi.cs,
     ...kpiApi.cs,

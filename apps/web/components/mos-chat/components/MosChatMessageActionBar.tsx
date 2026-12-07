@@ -5,6 +5,7 @@ import { Tooltip, Popover } from 'antd';
 import {
   AlarmClockPlus,
   ArrowLeft,
+  CalendarPlus,
   ChevronRight,
   Copy,
   CornerDownRight,
@@ -54,6 +55,8 @@ export interface MosChatMessageActionBarProps {
   handleReplyToMessage?: (m: MosChatMessage) => void;
   handleOpenForwardModal?: (m: MosChatMessage) => void;
   openTaskModalFromMessage: (m: MosChatMessage) => void;
+  openCalendarModalFromMessage?: (m: MosChatMessage) => void;
+  isCalendarAdmin?: boolean;
   handleTogglePin: (msgId: string) => void;
   handleBuzzMessage: (msgId: string) => void;
   openMissionModalFromChat: (m: MosChatMessage, linkedTask?: SafeAny) => void;
@@ -100,6 +103,8 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
   handleReplyToMessage,
   handleOpenForwardModal,
   openTaskModalFromMessage,
+  openCalendarModalFromMessage,
+  isCalendarAdmin,
   handleTogglePin,
   handleBuzzMessage,
   openMissionModalFromChat,
@@ -558,6 +563,19 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
           <AlarmClockPlus size={13} />
         </button>
       </Tooltip>
+
+      {isCalendarAdmin && !m.isDeleted && openCalendarModalFromMessage && (
+        <Tooltip title="Tạo lịch hẹn Google Calendar từ tin nhắn">
+          <button
+            type="button"
+            aria-label="Tạo lịch hẹn từ tin nhắn"
+            onClick={() => openCalendarModalFromMessage(m)}
+            className="w-6 h-6 rounded-full inline-flex items-center justify-center cursor-pointer bg-sky-500/15 text-sky-500 hover:bg-sky-500/25"
+          >
+            <CalendarPlus size={13} />
+          </button>
+        </Tooltip>
+      )}
 
       <Tooltip title={openMoreMenuMsgId === m.id ? undefined : 'Thêm thao tác'}>
         <Popover

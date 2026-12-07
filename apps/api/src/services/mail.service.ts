@@ -79,6 +79,52 @@ export class MailService {
       };
     }
   }
+
+  public async sendCalendarInviteEmail(params: {
+    to: string;
+    recipientName?: string;
+    subject: string;
+    html: string;
+    icsContent: string;
+    method: 'REQUEST' | 'CANCEL' | 'PUBLISH';
+    fileName?: string;
+  }): Promise<SendEmailResult> {
+    const from = process.env.SMTP_FROM || 'mOS Calendar — Wings Lashes <admin.hr@wingslashes.com>';
+    if (!this.isConfigured || !this.transporter) {
+      console.warn(`[MailService:Mock] Calendar invite (${params.method}) -> ${params.to}: ${params.subject}`);
+      return {
+        success: true,
+        messageId: `mock-cal-email-${Date.now()}`,
+        isMock: true,
+      };
+    }
+
+    try {
+      const info = await this.transporter.sendMail({
+        from,
+        to: params.to,
+        subject: params.subject,
+        html: params.html,
+        icalEvent: {
+          filename: params.fileName || 'invite.ics',
+          method: params.method,
+          content: params.icsContent,
+        },
+      });
+      return {
+        success: true,
+        messageId: info.messageId,
+        isMock: false,
+      };
+    } catch (err: unknown) {
+      const errorMsg = err instanceof Error ? err.message : String(err);
+      console.error('[MailService] Failed to send calendar invite email:', errorMsg);
+      return {
+        success: false,
+        error: errorMsg,
+      };
+    }
+  }
 }
 
 export const mailService = new MailService();

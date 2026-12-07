@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { MosNotificationFeedResponse, MosNotificationItem } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../../middlewares/auth.js';
+import { collectCalendarNotifications } from './notification-calendar.collector.js';
 import { collectChatNotifications } from './notification-chat.collector.js';
 import { collectInboxNotifications } from './notification-inbox.collector.js';
 import { loadUserReadState } from './notification-state.js';
@@ -25,13 +26,15 @@ export async function computeNotificationsFeed(
 
   const inboxItems: MosNotificationItem[] = [];
   const chatItems: MosNotificationItem[] = [];
+  const calendarItems: MosNotificationItem[] = [];
 
   await Promise.all([
     collectInboxNotifications(fastify, staffId, isDanny, inboxItems, readIdsSet),
     collectChatNotifications(fastify, user, staffId, userStaff, userDisplayName, chatItems, readIdsSet),
+    collectCalendarNotifications(fastify, staffId, calendarItems, readIdsSet),
   ]);
 
-  const items: MosNotificationItem[] = [...inboxItems, ...chatItems];
+  const items: MosNotificationItem[] = [...inboxItems, ...chatItems, ...calendarItems];
 
   // Deduplicate items by id
   const seenIds = new Set<string>();

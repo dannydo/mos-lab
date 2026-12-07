@@ -20,6 +20,7 @@ import { usePortalAiAndAccessControl } from './usePortalAiAndAccessControl';
 import { usePortalAttachmentsAndPaste } from './usePortalAttachmentsAndPaste';
 import { usePortalAvatarAndPresence } from './usePortalAvatarAndPresence';
 import { usePortalBootstrapAndRealtime } from './usePortalBootstrapAndRealtime';
+import { usePortalCalendarActions } from './usePortalCalendarActions';
 import { usePortalComposerRefs } from './usePortalComposerRefs';
 import { usePortalDockState } from './usePortalDockState';
 import { usePortalKeyboardAndAutofocus } from './usePortalKeyboardAndAutofocus';
@@ -464,8 +465,18 @@ export function usePortalStateWiring({
     antdMessage,
   });
 
+  const calendarActions = usePortalCalendarActions({
+    currentUser,
+    currentStaffId: aiAccess.currentUserStaffMember.id,
+    setConversations,
+    fetchBootstrap: realtime.fetchBootstrap,
+    antdMessage,
+  });
+
   const anyComposerBlockingModalOpen = Boolean(
     taskModals.taskModalOpen ||
+    calendarActions.calendarModalOpen ||
+    calendarActions.detailCalendarOpen ||
     spacesDock.newRoomModalOpen ||
     spacesDock.spaceMembersModalOpen ||
     aiAccess.accessConfigModalOpen ||
@@ -572,6 +583,7 @@ export function usePortalStateWiring({
     taskModals,
     taskActions,
     missionActions,
+    calendarActions,
     uiAdapters,
   };
 }

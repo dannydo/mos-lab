@@ -18,6 +18,7 @@ export const NotificationCategoryChips: React.FC<NotificationCategoryChipsProps>
 }) => {
   const tabs: Array<{ key: CategoryTab; label: string }> = [
     { key: 'all', label: `Tất cả (${counts.all})` },
+    { key: 'calendar', label: `Lịch hẹn 📅 (${counts.calendar})` },
     { key: 'inbox', label: `Cần duyệt ⚡ (${counts.inbox})` },
     { key: 'mention', label: `Tin nhắn & @ (${counts.mention})` },
     { key: 'task', label: `Nhắc việc ⏰ (${counts.task})` },

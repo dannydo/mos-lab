@@ -3004,6 +3004,60 @@
       }
     },
     {
+      "id": "prisma:crm:CrmCalendarEvent",
+      "type": "PrismaModel",
+      "label": "crm.CrmCalendarEvent",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCalendarEvent",
+        "tableName": "crm_calendar_events",
+        "fieldCount": 33,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCalendarAttendee",
+      "type": "PrismaModel",
+      "label": "crm.CrmCalendarAttendee",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCalendarAttendee",
+        "tableName": "crm_calendar_attendees",
+        "fieldCount": 14,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["eventId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCalendarReminderLog",
+      "type": "PrismaModel",
+      "label": "crm.CrmCalendarReminderLog",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCalendarReminderLog",
+        "tableName": "crm_calendar_reminder_logs",
+        "fieldCount": 7,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["eventId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:crm:CrmFund",
       "type": "PrismaModel",
       "label": "crm.CrmFund",
@@ -7297,6 +7351,132 @@
         "module": "bug-reports",
         "handler": "inlineHandler",
         "line": 305
+      }
+    },
+    {
+      "id": "route:GET:/api/calendar/events",
+      "type": "FastifyRoute",
+      "label": "GET /api/calendar/events",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/calendar/events",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 50
+      }
+    },
+    {
+      "id": "route:GET:/api/calendar/events/:id",
+      "type": "FastifyRoute",
+      "label": "GET /api/calendar/events/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/calendar/events/:id",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 76
+      }
+    },
+    {
+      "id": "route:GET:/api/calendar/events/:id/ics",
+      "type": "FastifyRoute",
+      "label": "GET /api/calendar/events/:id/ics",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/calendar/events/:id/ics",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 91
+      }
+    },
+    {
+      "id": "route:POST:/api/calendar/events",
+      "type": "FastifyRoute",
+      "label": "POST /api/calendar/events",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/calendar/events",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 110
+      }
+    },
+    {
+      "id": "route:PATCH:/api/calendar/events/:id",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/calendar/events/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/calendar/events/:id",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 128
+      }
+    },
+    {
+      "id": "route:DELETE:/api/calendar/events/:id",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/calendar/events/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/calendar/events/:id",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 147
+      }
+    },
+    {
+      "id": "route:POST:/api/calendar/events/:id/rsvp",
+      "type": "FastifyRoute",
+      "label": "POST /api/calendar/events/:id/rsvp",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/calendar/events/:id/rsvp",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 166
+      }
+    },
+    {
+      "id": "route:POST:/api/calendar/parse-message",
+      "type": "FastifyRoute",
+      "label": "POST /api/calendar/parse-message",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/calendar/parse-message",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 188
+      }
+    },
+    {
+      "id": "route:POST:/api/calendar/conflicts",
+      "type": "FastifyRoute",
+      "label": "POST /api/calendar/conflicts",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/calendar/conflicts",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 217
       }
     },
     {
@@ -15994,6 +16174,18 @@
         "routePath": "/dashboard/bug-reports",
         "apiCallsCount": 2,
         "apiCalls": ["experienceJournal.list", "experienceJournal.triage"]
+      }
+    },
+    {
+      "id": "page:/dashboard/calendar",
+      "type": "Component",
+      "label": "App Page: /dashboard/calendar",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/calendar/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/calendar",
+        "apiCallsCount": 4,
+        "apiCalls": ["calendar.listEvents", "calendar.rsvpEvent", "calendar.updateEvent", "calendar.cancelEvent"]
       }
     },
     {
@@ -33025,6 +33217,306 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:MosCalendarRsvpStatus",
+      "type": "SharedType",
+      "label": "MosCalendarRsvpStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarRsvpStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarRecurrenceFreq",
+      "type": "SharedType",
+      "label": "MosCalendarRecurrenceFreq",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarRecurrenceFreq",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarLocationType",
+      "type": "SharedType",
+      "label": "MosCalendarLocationType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarLocationType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarCategory",
+      "type": "SharedType",
+      "label": "MosCalendarCategory",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarColor",
+      "type": "SharedType",
+      "label": "MosCalendarColor",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarColor",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarEditScope",
+      "type": "SharedType",
+      "label": "MosCalendarEditScope",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarEditScope",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarEventStatus",
+      "type": "SharedType",
+      "label": "MosCalendarEventStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarEventStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarAttendeeDto",
+      "type": "SharedType",
+      "label": "MosCalendarAttendeeDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarAttendeeDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarRsvpSummary",
+      "type": "SharedType",
+      "label": "MosCalendarRsvpSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarRsvpSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarEventDto",
+      "type": "SharedType",
+      "label": "MosCalendarEventDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarEventDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarOccurrenceDto",
+      "type": "SharedType",
+      "label": "MosCalendarOccurrenceDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarOccurrenceDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarEventCardSummary",
+      "type": "SharedType",
+      "label": "MosCalendarEventCardSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarEventCardSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMosCalendarEventRequest",
+      "type": "SharedType",
+      "label": "CreateMosCalendarEventRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMosCalendarEventRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateMosCalendarEventRequest",
+      "type": "SharedType",
+      "label": "UpdateMosCalendarEventRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateMosCalendarEventRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CancelMosCalendarEventRequest",
+      "type": "SharedType",
+      "label": "CancelMosCalendarEventRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CancelMosCalendarEventRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateMosCalendarRsvpRequest",
+      "type": "SharedType",
+      "label": "UpdateMosCalendarRsvpRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateMosCalendarRsvpRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ParseMosCalendarMessageRequest",
+      "type": "SharedType",
+      "label": "ParseMosCalendarMessageRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ParseMosCalendarMessageRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ParseMosCalendarMessageResponse",
+      "type": "SharedType",
+      "label": "ParseMosCalendarMessageResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ParseMosCalendarMessageResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CheckMosCalendarConflictsRequest",
+      "type": "SharedType",
+      "label": "CheckMosCalendarConflictsRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CheckMosCalendarConflictsRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarConflictItem",
+      "type": "SharedType",
+      "label": "MosCalendarConflictItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarConflictItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CheckMosCalendarConflictsResponse",
+      "type": "SharedType",
+      "label": "CheckMosCalendarConflictsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CheckMosCalendarConflictsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarTaskOverlayItem",
+      "type": "SharedType",
+      "label": "MosCalendarTaskOverlayItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarTaskOverlayItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarListResponse",
+      "type": "SharedType",
+      "label": "MosCalendarListResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarListResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarMutationResponse",
+      "type": "SharedType",
+      "label": "MosCalendarMutationResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarMutationResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarReminderAlertPayload",
+      "type": "SharedType",
+      "label": "MosCalendarReminderAlertPayload",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarReminderAlertPayload",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:UpdateMosChatTaskRequest",
       "type": "SharedType",
       "label": "UpdateMosChatTaskRequest",
@@ -39997,6 +40489,126 @@
       }
     },
     {
+      "id": "uicomp:CalendarAgendaView",
+      "type": "UIComponent",
+      "label": "<CalendarAgendaView />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarAgendaView.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarAgendaView",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarEventAttendeesSection",
+      "type": "UIComponent",
+      "label": "<CalendarEventAttendeesSection />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventAttendeesSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventAttendeesSection",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarEventCard",
+      "type": "UIComponent",
+      "label": "<CalendarEventCard />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventCard",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarEventDetailDrawer",
+      "type": "UIComponent",
+      "label": "<CalendarEventDetailDrawer />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventDetailDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventDetailDrawer",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarEventModal",
+      "type": "UIComponent",
+      "label": "<CalendarEventModal />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventModal",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarMiniSidebar",
+      "type": "UIComponent",
+      "label": "<CalendarMiniSidebar />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarMiniSidebar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarMiniSidebar",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarMonthGrid",
+      "type": "UIComponent",
+      "label": "<CalendarMonthGrid />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarMonthGrid.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarMonthGrid",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarReminderAlert",
+      "type": "UIComponent",
+      "label": "<CalendarReminderAlert />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarReminderAlert.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarReminderAlert",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarWeekDayGrid",
+      "type": "UIComponent",
+      "label": "<CalendarWeekDayGrid />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarWeekDayGrid.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarWeekDayGrid",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:calendar-ui-helpers",
+      "type": "UIComponent",
+      "label": "<calendar-ui-helpers />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/calendar-ui-helpers.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "calendar-ui-helpers",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CallActiveBanner",
       "type": "UIComponent",
       "label": "<CallActiveBanner />",
@@ -43309,6 +43921,18 @@
       }
     },
     {
+      "id": "uicomp:MosChatCalendarPane",
+      "type": "UIComponent",
+      "label": "<MosChatCalendarPane />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatCalendarPane.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatCalendarPane",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosChatComposer",
       "type": "UIComponent",
       "label": "<MosChatComposer />",
@@ -44793,6 +45417,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "usePortalBootstrapAndRealtime",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:usePortalCalendarActions",
+      "type": "UIComponent",
+      "label": "<usePortalCalendarActions />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/hooks/usePortalCalendarActions.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "usePortalCalendarActions",
         "isPrimitive": false
       }
     },
@@ -49141,8 +49777,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15770322,
-        "lineCount": 349968,
+        "sizeBytes": 15991076,
+        "lineCount": 355386,
         "ext": ".ts"
       }
     },
@@ -51405,6 +52041,123 @@
       "metadata": {
         "sizeBytes": 15646,
         "lineCount": 403,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-helpers.service.ts",
+      "type": "File",
+      "label": "calendar-helpers.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-helpers.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6363,
+        "lineCount": 171,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "type": "File",
+      "label": "calendar-mutations.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 18511,
+        "lineCount": 437,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-notify.service.ts",
+      "type": "File",
+      "label": "calendar-notify.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-notify.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10601,
+        "lineCount": 294,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-parser.service.test.ts",
+      "type": "File",
+      "label": "calendar-parser.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-parser.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3569,
+        "lineCount": 89,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-parser.service.ts",
+      "type": "File",
+      "label": "calendar-parser.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-parser.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 16975,
+        "lineCount": 437,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-reminder.scheduler.ts",
+      "type": "File",
+      "label": "calendar-reminder.scheduler.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-reminder.scheduler.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5625,
+        "lineCount": 177,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar.routes.ts",
+      "type": "File",
+      "label": "calendar.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8916,
+        "lineCount": 230,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar.service.test.ts",
+      "type": "File",
+      "label": "calendar.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6682,
+        "lineCount": 201,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar.service.ts",
+      "type": "File",
+      "label": "calendar.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6767,
+        "lineCount": 208,
         "ext": ".ts"
       }
     },
@@ -59274,6 +60027,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/notifications/service/notification-calendar.collector.ts",
+      "type": "File",
+      "label": "notification-calendar.collector.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/notifications/service/notification-calendar.collector.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4477,
+        "lineCount": 114,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/notifications/service/notification-chat.collector.ts",
       "type": "File",
       "label": "notification-chat.collector.ts",
@@ -59294,8 +60060,8 @@
       "filePath": "apps/api/src/modules/notifications/service/notification-feed.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2932,
-        "lineCount": 78,
+        "sizeBytes": 3165,
+        "lineCount": 81,
         "ext": ".ts"
       }
     },
@@ -62934,8 +63700,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17629,
-        "lineCount": 447,
+        "sizeBytes": 17910,
+        "lineCount": 451,
         "ext": ".ts"
       }
     },
@@ -62947,8 +63713,8 @@
       "filePath": "apps/api/src/services/mail.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2432,
-        "lineCount": 85,
+        "sizeBytes": 3785,
+        "lineCount": 131,
         "ext": ".ts"
       }
     },
@@ -67499,6 +68265,19 @@
       "metadata": {
         "sizeBytes": 17176,
         "lineCount": 416,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/calendar/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/calendar/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 18010,
+        "lineCount": 448,
         "ext": ".tsx"
       }
     },
@@ -83415,6 +84194,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/calendar.api.ts",
+      "type": "File",
+      "label": "calendar.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/calendar.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3879,
+        "lineCount": 112,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/campaigns.api.ts",
       "type": "File",
       "label": "campaigns.api.ts",
@@ -83578,8 +84370,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2568,
-        "lineCount": 88,
+        "sizeBytes": 2664,
+        "lineCount": 91,
         "ext": ".ts"
       }
     },
@@ -84722,8 +85514,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4162,
-        "lineCount": 113,
+        "sizeBytes": 4247,
+        "lineCount": 115,
         "ext": ".ts"
       }
     },
@@ -85931,8 +86723,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14164,
-        "lineCount": 484,
+        "sizeBytes": 14318,
+        "lineCount": 491,
         "ext": ".ts"
       }
     },
@@ -85944,8 +86736,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16616,
-        "lineCount": 462,
+        "sizeBytes": 16873,
+        "lineCount": 468,
         "ext": ".ts"
       }
     },
@@ -85989,6 +86781,19 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/mos-calendar.ts",
+      "type": "File",
+      "label": "mos-calendar.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 6009,
+        "lineCount": 228,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/mos-chat/actions-and-sync.types.ts",
       "type": "File",
       "label": "actions-and-sync.types.ts",
@@ -85996,8 +86801,8 @@
       "filePath": "packages/shared/src/types/mos-chat/actions-and-sync.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11384,
-        "lineCount": 440,
+        "sizeBytes": 11470,
+        "lineCount": 443,
         "ext": ".ts"
       }
     },
@@ -86022,8 +86827,8 @@
       "filePath": "packages/shared/src/types/mos-chat/messages-and-tasks.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10778,
-        "lineCount": 425,
+        "sizeBytes": 11027,
+        "lineCount": 430,
         "ext": ".ts"
       }
     },
@@ -86061,8 +86866,8 @@
       "filePath": "packages/shared/src/types/mos-notifications.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1248,
-        "lineCount": 53,
+        "sizeBytes": 1279,
+        "lineCount": 58,
         "ext": ".ts"
       }
     },
@@ -86466,6 +87271,32 @@
       "metadata": {
         "sizeBytes": 167,
         "lineCount": 4,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/utils/calendar-export.test.ts",
+      "type": "File",
+      "label": "calendar-export.test.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/utils/calendar-export.test.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 4859,
+        "lineCount": 151,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/utils/calendar-export.ts",
+      "type": "File",
+      "label": "calendar-export.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/utils/calendar-export.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 14606,
+        "lineCount": 445,
         "ext": ".ts"
       }
     },
@@ -87843,6 +88674,27 @@
     {
       "id": "edge:prisma:crm:CrmChatWorkflowInstance:ws:apps/api",
       "source": "prisma:crm:CrmChatWorkflowInstance",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCalendarEvent:ws:apps/api",
+      "source": "prisma:crm:CrmCalendarEvent",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCalendarAttendee:ws:apps/api",
+      "source": "prisma:crm:CrmCalendarAttendee",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCalendarReminderLog:ws:apps/api",
+      "source": "prisma:crm:CrmCalendarReminderLog",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -89929,6 +90781,69 @@
     {
       "id": "edge:route:POST:/api/request-classifier/inbox-implementations/:id/fail:ws:apps/api",
       "source": "route:POST:/api/request-classifier/inbox-implementations/:id/fail",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/calendar/events:ws:apps/api",
+      "source": "route:GET:/api/calendar/events",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/calendar/events/:id:ws:apps/api",
+      "source": "route:GET:/api/calendar/events/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/calendar/events/:id/ics:ws:apps/api",
+      "source": "route:GET:/api/calendar/events/:id/ics",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/calendar/events:ws:apps/api",
+      "source": "route:POST:/api/calendar/events",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/calendar/events/:id:ws:apps/api",
+      "source": "route:PATCH:/api/calendar/events/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/calendar/events/:id:ws:apps/api",
+      "source": "route:DELETE:/api/calendar/events/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/calendar/events/:id/rsvp:ws:apps/api",
+      "source": "route:POST:/api/calendar/events/:id/rsvp",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/calendar/parse-message:ws:apps/api",
+      "source": "route:POST:/api/calendar/parse-message",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/calendar/conflicts:ws:apps/api",
+      "source": "route:POST:/api/calendar/conflicts",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -94290,6 +95205,13 @@
     {
       "id": "edge:page:/dashboard/bug-reports:ws:apps/web",
       "source": "page:/dashboard/bug-reports",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:ws:apps/web",
+      "source": "page:/dashboard/calendar",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -104200,6 +105122,181 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:MosCalendarRsvpStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarRsvpStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarRecurrenceFreq:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarRecurrenceFreq",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarLocationType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarLocationType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarCategory:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarColor:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarColor",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarEditScope:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarEditScope",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarEventStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarEventStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarAttendeeDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarAttendeeDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarRsvpSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarRsvpSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarEventDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarEventDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarOccurrenceDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarOccurrenceDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarEventCardSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarEventCardSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMosCalendarEventRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMosCalendarEventRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateMosCalendarEventRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateMosCalendarEventRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CancelMosCalendarEventRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CancelMosCalendarEventRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateMosCalendarRsvpRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateMosCalendarRsvpRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ParseMosCalendarMessageRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ParseMosCalendarMessageRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ParseMosCalendarMessageResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ParseMosCalendarMessageResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CheckMosCalendarConflictsRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CheckMosCalendarConflictsRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarConflictItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarConflictItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CheckMosCalendarConflictsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CheckMosCalendarConflictsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarTaskOverlayItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarTaskOverlayItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarListResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarListResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarMutationResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarMutationResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarReminderAlertPayload:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarReminderAlertPayload",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:UpdateMosChatTaskRequest:ws:packages/shared",
       "source": "type:@mos-lab/shared:UpdateMosChatTaskRequest",
       "target": "ws:packages/shared",
@@ -109002,6 +110099,146 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarAgendaView:ws:apps/web",
+      "source": "uicomp:CalendarAgendaView",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarAgendaView:token:color:primary",
+      "source": "uicomp:CalendarAgendaView",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventAttendeesSection:ws:apps/web",
+      "source": "uicomp:CalendarEventAttendeesSection",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventAttendeesSection:token:color:primary",
+      "source": "uicomp:CalendarEventAttendeesSection",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventCard:ws:apps/web",
+      "source": "uicomp:CalendarEventCard",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventCard:token:color:primary",
+      "source": "uicomp:CalendarEventCard",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventDetailDrawer:ws:apps/web",
+      "source": "uicomp:CalendarEventDetailDrawer",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventDetailDrawer:token:color:primary",
+      "source": "uicomp:CalendarEventDetailDrawer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventModal:ws:apps/web",
+      "source": "uicomp:CalendarEventModal",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventModal:token:color:primary",
+      "source": "uicomp:CalendarEventModal",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarMiniSidebar:ws:apps/web",
+      "source": "uicomp:CalendarMiniSidebar",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarMiniSidebar:token:color:primary",
+      "source": "uicomp:CalendarMiniSidebar",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarMonthGrid:ws:apps/web",
+      "source": "uicomp:CalendarMonthGrid",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarMonthGrid:token:color:primary",
+      "source": "uicomp:CalendarMonthGrid",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarReminderAlert:ws:apps/web",
+      "source": "uicomp:CalendarReminderAlert",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarReminderAlert:token:color:primary",
+      "source": "uicomp:CalendarReminderAlert",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarWeekDayGrid:ws:apps/web",
+      "source": "uicomp:CalendarWeekDayGrid",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarWeekDayGrid:token:color:primary",
+      "source": "uicomp:CalendarWeekDayGrid",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:calendar-ui-helpers:ws:apps/web",
+      "source": "uicomp:calendar-ui-helpers",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:calendar-ui-helpers:token:color:primary",
+      "source": "uicomp:calendar-ui-helpers",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CallActiveBanner:ws:apps/web",
       "source": "uicomp:CallActiveBanner",
       "target": "ws:apps/web",
@@ -112866,6 +114103,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MosChatCalendarPane:ws:apps/web",
+      "source": "uicomp:MosChatCalendarPane",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatCalendarPane:token:color:primary",
+      "source": "uicomp:MosChatCalendarPane",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MosChatComposer:ws:apps/web",
       "source": "uicomp:MosChatComposer",
       "target": "ws:apps/web",
@@ -114597,6 +115848,20 @@
     {
       "id": "edge:uicomp:usePortalBootstrapAndRealtime:token:color:primary",
       "source": "uicomp:usePortalBootstrapAndRealtime",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:usePortalCalendarActions:ws:apps/web",
+      "source": "uicomp:usePortalCalendarActions",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:usePortalCalendarActions:token:color:primary",
+      "source": "uicomp:usePortalCalendarActions",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -120440,6 +121705,69 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-helpers.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-helpers.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-mutations.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-notify.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-notify.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-parser.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-parser.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-parser.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-parser.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-reminder.scheduler.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-reminder.scheduler.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/calls/routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/calls/routes.ts",
       "target": "ws:packages/shared",
@@ -123891,6 +125219,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/notifications/service/notification-calendar.collector.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/notifications/service/notification-calendar.collector.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/notifications/service/notification-chat.collector.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/notifications/service/notification-chat.collector.ts",
       "target": "ws:packages/shared",
@@ -126609,6 +127944,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/bug-reports/page.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/bug-reports/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/calendar/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/calendar/page.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -131997,6 +133339,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/calendar.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/calendar.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/campaigns.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/campaigns.api.ts",
       "target": "ws:packages/shared",
@@ -133148,6 +134497,55 @@
       "id": "edge:file:apps/api/src/modules/bug-reports/service/bug-report-lifecycle.ts:prisma:crm:CrmInboxImplementationJob",
       "source": "file:apps/api/src/modules/bug-reports/service/bug-report-lifecycle.ts",
       "target": "prisma:crm:CrmInboxImplementationJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-helpers.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/calendar/calendar-helpers.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-mutations.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-mutations.service.ts:prisma:crm:CrmCalendarEvent",
+      "source": "file:apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "target": "prisma:crm:CrmCalendarEvent",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-mutations.service.ts:prisma:crm:CrmCalendarAttendee",
+      "source": "file:apps/api/src/modules/calendar/calendar-mutations.service.ts",
+      "target": "prisma:crm:CrmCalendarAttendee",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-notify.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/calendar/calendar-notify.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-notify.service.ts:prisma:crm:CrmCalendarEvent",
+      "source": "file:apps/api/src/modules/calendar/calendar-notify.service.ts",
+      "target": "prisma:crm:CrmCalendarEvent",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar.service.ts:prisma:crm:CrmCalendarEvent",
+      "source": "file:apps/api/src/modules/calendar/calendar.service.ts",
+      "target": "prisma:crm:CrmCalendarEvent",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -137513,6 +138911,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/chat:route:POST:/api/calendar/parse-message",
+      "source": "page:/chat",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/chat:route:GET:/api/calls/:customerId",
       "source": "page:/chat",
       "target": "route:GET:/api/calls/:customerId",
@@ -140971,6 +142376,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/calendar/parse-message",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:GET:/api/calls/:customerId",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/calls/:customerId",
@@ -142005,6 +143417,125 @@
       "target": "route:GET:/api/kpi/package-audit/list",
       "type": "API_CALL",
       "label": "CALLS experienceJournal.list"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/academy-sales/calendar",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/academy-sales/calendar",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/calendar/events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events/:id",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events/:id/ics",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/calendar/events/:id/ics",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/calendar/events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:PATCH:/api/calendar/events/:id",
+      "source": "page:/dashboard/calendar",
+      "target": "route:PATCH:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:DELETE:/api/calendar/events/:id",
+      "source": "page:/dashboard/calendar",
+      "target": "route:DELETE:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/events/:id/rsvp",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/calendar/events/:id/rsvp",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/parse-message",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/conflicts",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/calendar/conflicts",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/experience-journal/events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/experience-journal/events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/holiday-work/calendar",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/holiday-work/calendar",
+      "type": "API_CALL",
+      "label": "CALLS calendar.listEvents"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/holiday-work/performance-events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/holiday-work/performance-events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/holiday-work/performance-events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/holiday-work/performance-events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/holiday-work/performance-events/:eventId/review",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/holiday-work/performance-events/:eventId/review",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:GET:/api/inventory/events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:GET:/api/inventory/events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
+    },
+    {
+      "id": "edge:page:/dashboard/calendar:route:POST:/api/ui-experiences/events",
+      "source": "page:/dashboard/calendar",
+      "target": "route:POST:/api/ui-experiences/events",
+      "type": "API_CALL",
+      "label": "CALLS calendar.updateEvent"
     },
     {
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/booking-audit-logs",
@@ -145654,6 +147185,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/calendar/parse-message",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/calls/:customerId",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/calls/:customerId",
@@ -147173,6 +148711,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:POST:/api/calendar/parse-message",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/calls/:customerId",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/calls/:customerId",
@@ -148196,31 +149741,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6736,
-    "totalEdges": 8786,
+    "totalNodes": 6801,
+    "totalEdges": 8888,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 196,
-      "FastifyRoute": 868,
-      "Component": 89,
-      "SharedType": 1814,
+      "PrismaModel": 199,
+      "FastifyRoute": 877,
+      "Component": 90,
+      "SharedType": 1839,
       "DesignToken": 12,
-      "UIComponent": 860,
-      "File": 2894
+      "UIComponent": 872,
+      "File": 2909
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2022,
-      "HANDLES_ROUTE": 868,
-      "RENDERS": 949,
-      "USES_TOKEN": 862,
-      "IMPORTS": 1805,
-      "QUERIES_MODEL": 685,
-      "API_CALL": 1595
+      "EXPORTS": 2050,
+      "HANDLES_ROUTE": 877,
+      "RENDERS": 962,
+      "USES_TOKEN": 874,
+      "IMPORTS": 1817,
+      "QUERIES_MODEL": 692,
+      "API_CALL": 1616
     },
-    "fastifyRouteCount": 868,
-    "prismaModelCount": 196,
-    "nextPageCount": 89,
-    "sharedTypeCount": 1814
+    "fastifyRouteCount": 877,
+    "prismaModelCount": 199,
+    "nextPageCount": 90,
+    "sharedTypeCount": 1839
   },
   "routes": [
     {
@@ -150091,6 +151636,69 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-worker-impl.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "bug-reports"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/events",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/events/:id",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/events/:id/ics",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/calendar/events",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/calendar/events/:id",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/calendar/events/:id",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/calendar/events/:id/rsvp",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/calendar/parse-message",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/calendar/conflicts",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
     },
     {
       "method": "POST",
@@ -155785,6 +157393,33 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCalendarEvent",
+      "tableName": "crm_calendar_events",
+      "fieldCount": 33,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCalendarAttendee",
+      "tableName": "crm_calendar_attendees",
+      "fieldCount": 14,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["eventId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCalendarReminderLog",
+      "tableName": "crm_calendar_reminder_logs",
+      "fieldCount": 7,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["eventId"]
     },
     {
       "dbSource": "crm",

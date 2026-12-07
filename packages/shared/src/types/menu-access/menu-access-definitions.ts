@@ -168,6 +168,13 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     path: '/dashboard/schedule-calendar',
   },
   {
+    key: 'calendar',
+    label: 'Lịch hẹn nội bộ',
+    groupKey: 'home',
+    groupLabel: 'Trang chủ',
+    path: '/dashboard/calendar',
+  },
+  {
     key: 'branches',
     label: 'Chi nhánh',
     groupKey: 'home',

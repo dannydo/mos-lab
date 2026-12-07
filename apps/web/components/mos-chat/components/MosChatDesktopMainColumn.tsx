@@ -15,6 +15,7 @@ import type { usePortalAiAndAccessControl } from '../hooks/usePortalAiAndAccessC
 import type { usePortalAttachmentsAndPaste } from '../hooks/usePortalAttachmentsAndPaste';
 import type { usePortalAvatarAndPresence } from '../hooks/usePortalAvatarAndPresence';
 import type { usePortalBootstrapAndRealtime } from '../hooks/usePortalBootstrapAndRealtime';
+import type { usePortalCalendarActions } from '../hooks/usePortalCalendarActions';
 import type { usePortalComposerRefs } from '../hooks/usePortalComposerRefs';
 import type { usePortalLayoutAndResize } from '../hooks/usePortalLayoutAndResize';
 import type { usePortalMentionAutocomplete } from '../hooks/usePortalMentionAutocomplete';
@@ -28,6 +29,7 @@ import type { usePortalSpacesAndDockActions } from '../hooks/usePortalSpacesAndD
 import type { usePortalTaskActions } from '../hooks/usePortalTaskActions';
 import type { usePortalTaskModals } from '../hooks/usePortalTaskModals';
 import type { usePortalUiAdapters } from '../hooks/usePortalUiAdapters';
+import { MosChatCalendarPane } from './MosChatCalendarPane';
 import { MosChatComposer } from './MosChatComposer';
 import { MosChatDesktopHeader } from './MosChatDesktopHeader';
 import { MosChatFilesPane } from './MosChatFilesPane';
@@ -74,6 +76,7 @@ export interface MosChatDesktopMainColumnProps {
   taskModals: ReturnType<typeof usePortalTaskModals>;
   taskActions: ReturnType<typeof usePortalTaskActions>;
   missionActions: ReturnType<typeof usePortalMissionActions>;
+  calendarActions: ReturnType<typeof usePortalCalendarActions>;
   uiAdapters: ReturnType<typeof usePortalUiAdapters>;
 }
 
@@ -115,6 +118,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
   taskModals,
   taskActions,
   missionActions,
+  calendarActions,
   uiAdapters,
 }) => (
   <div
@@ -179,6 +183,10 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
       handleClearAiChat={aiAccess.handleClearAiChat}
       setAccessConfigTab={aiAccess.setAccessConfigTab}
       setAccessConfigModalOpen={aiAccess.setAccessConfigModalOpen}
+      isCalendarAdmin={calendarActions.isAdmin}
+      onOpenQuickCalendarModal={() =>
+        calendarActions.openNewCalendarEventForConversation(sidebarPrefs.activeConversation)
+      }
       onClose={onClose}
     />
 
@@ -317,6 +325,13 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
           accessibleConversationIds={navActions.accessibleConversationIds}
           onJumpToForwardedSource={navActions.handleJumpToForwardedSource}
           onLoadOlderMessages={realtime.loadOlderMessages}
+          isCalendarAdmin={calendarActions.isAdmin}
+          openCalendarModalFromMessage={(msg) =>
+            void calendarActions.openCalendarModalFromMessage(msg, sidebarPrefs.activeConversation)
+          }
+          onOpenCalendarDetail={(eventId) => void calendarActions.openCalendarEventDetail(eventId)}
+          onCalendarRsvp={calendarActions.handleCalendarRsvp}
+          onJoinCalendarVoiceCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
         />
 
         {sidebarPrefs.activeConversation?.id === AI_COPILOT_CONV_ID && aiAccess.isAiSessionReadOnly && (
@@ -433,6 +448,22 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
         openTaskModalFromMessage={taskModals.openTaskModalFromMessage}
         renderTaskCard={uiAdapters.renderTaskCard}
         renderLiveMissionCard={uiAdapters.renderLiveMissionCard}
+      />
+    )}
+
+    {layout.activeSubtab === 'calendar' && (
+      <MosChatCalendarPane
+        activeConversation={sidebarPrefs.activeConversation}
+        currentStaffId={aiAccess.currentUserStaffMember?.id}
+        isAdmin={calendarActions.isAdmin}
+        isDark={isDark}
+        surfaceBg={surfaceBg}
+        borderColor={borderColor}
+        refreshTick={calendarActions.calendarRefreshTick}
+        onOpenCreate={(conv) => calendarActions.openNewCalendarEventForConversation(conv)}
+        onOpenDetail={(eventId) => void calendarActions.openCalendarEventDetail(eventId)}
+        onRsvp={calendarActions.handleCalendarRsvp}
+        onJoinVoiceCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
       />
     )}
 

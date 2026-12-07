@@ -31,6 +31,8 @@ export function isCvAllowedPath(
     cleanPath.startsWith('/dashboard/career-path/') ||
     cleanPath === '/dashboard/chat' ||
     cleanPath.startsWith('/dashboard/chat/') ||
+    cleanPath === '/dashboard/calendar' ||
+    cleanPath.startsWith('/dashboard/calendar/') ||
     cleanPath === '/chat' ||
     cleanPath.startsWith('/chat/')
   ) {
@@ -119,6 +121,8 @@ export function isNonAdminAllowedDashboardPath(
   if (
     cleanPath === '/dashboard/chat' ||
     cleanPath.startsWith('/dashboard/chat/') ||
+    cleanPath === '/dashboard/calendar' ||
+    cleanPath.startsWith('/dashboard/calendar/') ||
     cleanPath === '/chat' ||
     cleanPath.startsWith('/chat/') ||
     cleanPath === '/login' ||
@@ -242,6 +246,8 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     clean === '/menu-access/sidebar' ||
     clean.startsWith('/chat/') ||
     clean === '/chat' ||
+    clean.startsWith('/calendar/') ||
+    clean === '/calendar' ||
     clean.startsWith('/ai/') ||
     clean === '/ai' ||
     clean.startsWith('/notifications') ||

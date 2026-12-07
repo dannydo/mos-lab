@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { CheckSquare, FolderOpen, Pin } from 'lucide-react';
+import { CalendarDays, CheckSquare, FolderOpen, Pin } from 'lucide-react';
 import type { MosChatActiveSubtab } from '../../types/mos-chat-types';
 
 export interface MobileRoomSubtabReturnBarProps {
@@ -37,6 +37,16 @@ function resolveReturnBarDescriptor({
       buttonClass: 'bg-amber-500 text-slate-950 shrink-0',
       icon: <CheckSquare className="w-3.5 h-3.5 shrink-0" />,
       label: 'Đang xem Kho Công việc',
+      truncateLabel: true,
+    };
+  }
+  if (activeSubtab === 'calendar' && hasActiveConversation) {
+    return {
+      containerClass: isDark ? 'bg-sky-500/15 border-sky-500/30' : 'bg-sky-50 border-sky-200',
+      labelClass: `flex items-center gap-1.5 font-semibold truncate ${isDark ? 'text-sky-300' : 'text-sky-800'}`,
+      buttonClass: 'bg-sky-500 text-white shrink-0',
+      icon: <CalendarDays className="w-3.5 h-3.5 shrink-0" />,
+      label: 'Đang xem Lịch hẹn của nhóm',
       truncateLabel: true,
     };
   }

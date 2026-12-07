@@ -1,4 +1,5 @@
-export type NotificationCategory = 'inbox_approval' | 'chat_mention' | 'task_reminder' | 'system_alert';
+export type NotificationCategory =
+  'inbox_approval' | 'chat_mention' | 'task_reminder' | 'calendar_event' | 'system_alert';
 
 export type NotificationPriority = 'urgent' | 'high' | 'normal' | 'low';
 
