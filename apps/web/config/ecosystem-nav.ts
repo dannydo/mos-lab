@@ -3,6 +3,7 @@ import {
   BarChart3,
   BookOpenCheck,
   CalendarCheck,
+  CalendarDays,
   Feather,
   FlaskConical,
   LayoutDashboard,
@@ -28,7 +29,8 @@ import {
 import { buildRoleQuickLinks } from './ecosystem-quick-links';
 
 export type EcosystemAppKey = 'general' | 'chat' | 'ios';
-export type EcosystemSuiteKey = 'reports' | 'mission' | 'bible' | 'lab' | 'wings-garden' | 'inventory' | 'feedback';
+export type EcosystemSuiteKey =
+  'reports' | 'calendar' | 'mission' | 'bible' | 'lab' | 'wings-garden' | 'inventory' | 'feedback';
 export type EcosystemTone = 'sky' | 'emerald' | 'amber' | 'violet' | 'rose' | 'cyan';
 
 export type QuickSwitchRoleGroup = 'CV_FEATHER' | 'CC' | 'CV_STANDARD' | 'ADMIN_MANAGER' | 'OTHER';
@@ -80,6 +82,7 @@ const OPERATIONAL_GENERAL_MENU_KEYS = MENU_ACCESS_DEFINITIONS.filter(
   (def) =>
     !['reports', 'labs', 'bible', 'career'].includes(def.groupKey) &&
     def.key !== 'bug-reports' &&
+    def.key !== 'calendar' &&
     def.path.startsWith('/')
 ).map((def) => def.key);
 
@@ -117,6 +120,16 @@ export function isLabPathname(pathname: string): boolean {
 export function isWingsGardenPathname(pathname: string): boolean {
   const clean = pathname.split('?')[0];
   return clean === '/wings-garden' || clean.startsWith('/wings-garden/');
+}
+
+export function isCalendarPathname(pathname: string): boolean {
+  const clean = pathname.split('?')[0];
+  return (
+    clean === '/calendar' ||
+    clean.startsWith('/calendar/') ||
+    clean === '/dashboard/calendar' ||
+    clean.startsWith('/dashboard/calendar/')
+  );
 }
 
 export function isInventoryPathname(pathname: string, search?: string): boolean {
@@ -200,6 +213,7 @@ export const ECOSYSTEM_ICONS = {
   chat: MessageSquare,
   ios: Smartphone,
   reports: BarChart3,
+  calendar: CalendarDays,
   mission: Rocket,
   bible: BookOpenCheck,
   lab: FlaskConical,
@@ -410,6 +424,17 @@ export function buildEcosystemNavModel(params: {
   if (reportsItem) {
     suiteApps.push(reportsItem);
   }
+
+  // mOS Calendar is open to all authenticated staff (non-admins view only events they are invited to)
+  suiteApps.push({
+    key: 'calendar',
+    label: 'mOS Calendar',
+    shortLabel: 'Calendar',
+    subtitle: 'Lịch họp & Hẹn',
+    href: '/calendar',
+    icon: ECOSYSTEM_ICONS.calendar,
+    tone: 'sky',
+  });
 
   // Zero-Trust: mOS Mission is blocked for CV and requires Admin or explicit 'bug-reports' grant
   const canSeeMission = !isCv && (isAdmin || menuVisibility?.['bug-reports'] === true);

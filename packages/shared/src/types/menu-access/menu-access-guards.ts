@@ -33,6 +33,8 @@ export function isCvAllowedPath(
     cleanPath.startsWith('/dashboard/chat/') ||
     cleanPath === '/dashboard/calendar' ||
     cleanPath.startsWith('/dashboard/calendar/') ||
+    cleanPath === '/calendar' ||
+    cleanPath.startsWith('/calendar/') ||
     cleanPath === '/chat' ||
     cleanPath.startsWith('/chat/')
   ) {
@@ -123,6 +125,8 @@ export function isNonAdminAllowedDashboardPath(
     cleanPath.startsWith('/dashboard/chat/') ||
     cleanPath === '/dashboard/calendar' ||
     cleanPath.startsWith('/dashboard/calendar/') ||
+    cleanPath === '/calendar' ||
+    cleanPath.startsWith('/calendar/') ||
     cleanPath === '/chat' ||
     cleanPath.startsWith('/chat/') ||
     cleanPath === '/login' ||

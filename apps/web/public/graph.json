@@ -15958,6 +15958,18 @@
       }
     },
     {
+      "id": "page:/calendar",
+      "type": "Component",
+      "label": "App Page: /calendar",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/calendar/page.tsx",
+      "metadata": {
+        "routePath": "/calendar",
+        "apiCallsCount": 1,
+        "apiCalls": ["auth.me"]
+      }
+    },
+    {
       "id": "page:/campaigns/[slug]",
       "type": "Component",
       "label": "App Page: /campaigns/[slug]",
@@ -16184,8 +16196,8 @@
       "filePath": "apps/web/app/dashboard/calendar/page.tsx",
       "metadata": {
         "routePath": "/dashboard/calendar",
-        "apiCallsCount": 4,
-        "apiCalls": ["calendar.listEvents", "calendar.rsvpEvent", "calendar.updateEvent", "calendar.cancelEvent"]
+        "apiCallsCount": 0,
+        "apiCalls": []
       }
     },
     {
@@ -40501,6 +40513,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarAppShell",
+      "type": "UIComponent",
+      "label": "<CalendarAppShell />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarAppShell.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarAppShell",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarEventAttendeesSection",
       "type": "UIComponent",
       "label": "<CalendarEventAttendeesSection />",
@@ -40549,6 +40573,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarEventQuickPopover",
+      "type": "UIComponent",
+      "label": "<CalendarEventQuickPopover />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventQuickPopover.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventQuickPopover",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarMiniSidebar",
       "type": "UIComponent",
       "label": "<CalendarMiniSidebar />",
@@ -40573,6 +40609,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarQuickCreatePopover",
+      "type": "UIComponent",
+      "label": "<CalendarQuickCreatePopover />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarQuickCreatePopover.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarQuickCreatePopover",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarReminderAlert",
       "type": "UIComponent",
       "label": "<CalendarReminderAlert />",
@@ -40585,6 +40633,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarTopBar",
+      "type": "UIComponent",
+      "label": "<CalendarTopBar />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarTopBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarTopBar",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarWeekDayGrid",
       "type": "UIComponent",
       "label": "<CalendarWeekDayGrid />",
@@ -40593,6 +40653,42 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "CalendarWeekDayGrid",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarYearGrid",
+      "type": "UIComponent",
+      "label": "<CalendarYearGrid />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarYearGrid.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarYearGrid",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarAppShell.test",
+      "type": "UIComponent",
+      "label": "<CalendarAppShell.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/__tests__/CalendarAppShell.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarAppShell.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:calendar-types",
+      "type": "UIComponent",
+      "label": "<calendar-types />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/calendar-types.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "calendar-types",
         "isPrimitive": false
       }
     },
@@ -59735,8 +59831,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target-config.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14809,
-        "lineCount": 379,
+        "sizeBytes": 14797,
+        "lineCount": 376,
         "ext": ".ts"
       }
     },
@@ -59761,8 +59857,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-target.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19438,
-        "lineCount": 550,
+        "sizeBytes": 19426,
+        "lineCount": 547,
         "ext": ".ts"
       }
     },
@@ -64213,6 +64309,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/calendar/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/calendar/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2210,
+        "lineCount": 67,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/campaigns/[slug]/loading.tsx",
       "type": "File",
       "label": "loading.tsx",
@@ -68276,8 +68385,8 @@
       "filePath": "apps/web/app/dashboard/calendar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17994,
-        "lineCount": 444,
+        "sizeBytes": 974,
+        "lineCount": 38,
         "ext": ".tsx"
       }
     },
@@ -78429,8 +78538,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/__tests__/TelesaleTargetPage.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5432,
-        "lineCount": 172,
+        "sizeBytes": 5425,
+        "lineCount": 168,
         "ext": ".tsx"
       }
     },
@@ -79378,8 +79487,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14790,
-        "lineCount": 372,
+        "sizeBytes": 14753,
+        "lineCount": 369,
         "ext": ".tsx"
       }
     },
@@ -86749,8 +86858,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16873,
-        "lineCount": 468,
+        "sizeBytes": 17023,
+        "lineCount": 472,
         "ext": ".ts"
       }
     },
@@ -95099,6 +95208,13 @@
     {
       "id": "edge:page:/branches:ws:apps/web",
       "source": "page:/branches",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/calendar:ws:apps/web",
+      "source": "page:/calendar",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -110126,6 +110242,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarAppShell:ws:apps/web",
+      "source": "uicomp:CalendarAppShell",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarAppShell:token:color:primary",
+      "source": "uicomp:CalendarAppShell",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarEventAttendeesSection:ws:apps/web",
       "source": "uicomp:CalendarEventAttendeesSection",
       "target": "ws:apps/web",
@@ -110182,6 +110312,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarEventQuickPopover:ws:apps/web",
+      "source": "uicomp:CalendarEventQuickPopover",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventQuickPopover:token:color:primary",
+      "source": "uicomp:CalendarEventQuickPopover",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarMiniSidebar:ws:apps/web",
       "source": "uicomp:CalendarMiniSidebar",
       "target": "ws:apps/web",
@@ -110210,6 +110354,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarQuickCreatePopover:ws:apps/web",
+      "source": "uicomp:CalendarQuickCreatePopover",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarQuickCreatePopover:token:color:primary",
+      "source": "uicomp:CalendarQuickCreatePopover",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarReminderAlert:ws:apps/web",
       "source": "uicomp:CalendarReminderAlert",
       "target": "ws:apps/web",
@@ -110224,6 +110382,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarTopBar:ws:apps/web",
+      "source": "uicomp:CalendarTopBar",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarTopBar:token:color:primary",
+      "source": "uicomp:CalendarTopBar",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarWeekDayGrid:ws:apps/web",
       "source": "uicomp:CalendarWeekDayGrid",
       "target": "ws:apps/web",
@@ -110233,6 +110405,48 @@
     {
       "id": "edge:uicomp:CalendarWeekDayGrid:token:color:primary",
       "source": "uicomp:CalendarWeekDayGrid",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarYearGrid:ws:apps/web",
+      "source": "uicomp:CalendarYearGrid",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarYearGrid:token:color:primary",
+      "source": "uicomp:CalendarYearGrid",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarAppShell.test:ws:apps/web",
+      "source": "uicomp:CalendarAppShell.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarAppShell.test:token:color:primary",
+      "source": "uicomp:CalendarAppShell.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:calendar-types:ws:apps/web",
+      "source": "uicomp:calendar-types",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:calendar-types:token:color:primary",
+      "source": "uicomp:calendar-types",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -127969,13 +128183,6 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
-      "id": "edge:file:apps/web/app/dashboard/calendar/page.tsx:ws:packages/shared",
-      "source": "file:apps/web/app/dashboard/calendar/page.tsx",
-      "target": "ws:packages/shared",
-      "type": "IMPORTS",
-      "label": "IMPORTS_PACKAGE"
-    },
-    {
       "id": "edge:file:apps/web/app/dashboard/career-path/__tests__/CareerPathBranchAndProductivity.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/career-path/__tests__/CareerPathBranchAndProductivity.test.tsx",
       "target": "ws:packages/shared",
@@ -138476,6 +138683,1490 @@
       "label": "CALLS academyWorkshopsPublic.getState"
     },
     {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/leads/:id/talent-assessments",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/leads/:id/talent-assessments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/leads/:id/talent-assessments/preview",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/leads/:id/talent-assessments/preview",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/leads/:id/talent-assessments",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/leads/:id/talent-assessments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/talent-assessments/:id",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/talent-assessments/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/talent-assessments/:id/print",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/talent-assessments/:id/print",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/talent-assessments/:id/payments",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/talent-assessments/:id/payments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/talent-payments",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/talent-payments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/talent-payments/:id/trace",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/talent-payments/:id/trace",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy/workshops/registration/:registrationCode/zalo/authorize",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy/workshops/registration/:registrationCode/zalo/authorize",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/menu-items",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/menu-items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/menu-templates",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/menu-templates",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/menu-templates/:templateId/refresh",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/menu-templates/:templateId/refresh",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/menu-templates/:templateId/apply",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/menu-templates/:templateId/apply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/menu-items/upload-image",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/menu-items/upload-image",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshops/:workshopId/menu-service",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshops/:workshopId/menu-service",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshops/:workshopId/equipment-service",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshops/:workshopId/equipment-service",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshops/:workshopId/menu-items/:menuItemId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshops/:workshopId/menu-items/:menuItemId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshops/:workshopId/menu-items/:menuItemId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshops/:workshopId/menu-items/:menuItemId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-packages",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-packages",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates/:templateId/refresh",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates/:templateId/refresh",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates/:templateId/apply",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-templates/:templateId/apply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-images/upload",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-images/upload",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images/:imageId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images/:imageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images/:imageId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshops/:workshopId/equipment-packages/:equipmentPackageId/images/:imageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/workshops/:workshopId/timeline-report",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/workshops/:workshopId/timeline-report",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshops/:workshopId/participants/:participantId/fee/:paymentId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshops/:workshopId/participants/:participantId/fee/:paymentId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/workshop-menu-templates",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/workshop-menu-templates",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshop-menu-templates/:templateId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshop-menu-templates/:templateId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/academy-sales/workshop-equipment-templates",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/academy-sales/workshop-equipment-templates",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/academy-sales/workshop-equipment-templates/:templateId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/academy-sales/workshop-equipment-templates/:templateId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/academy-sales/workshop-equipment-templates/:templateId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/academy-sales/workshop-equipment-templates/:templateId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/ai/avatar-nudge-message",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/ai/avatar-nudge-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/auth/dev-directory",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/auth/dev-directory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/auth/login",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/auth/login",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/auth/google",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/auth/google",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/auth/me",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/auth/me",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/auth/impersonate/targets",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/auth/impersonate/targets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/auth/impersonate",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/auth/impersonate",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/auth/impersonate/exit",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/auth/impersonate/exit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/implementation-approval",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/implementation-approval",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/implementation-retry",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/implementation-retry",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/ide-implementation-receipt",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/ide-implementation-receipt",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/implementation-commit-approval",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/implementation-commit-approval",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/implementation-deploy-approval",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/implementation-deploy-approval",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/implementation-request-changes",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/implementation-request-changes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/bug-reports/:id/comments",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/bug-reports/:id/comments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/bug-reports/:id/implementation-acceptance",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/bug-reports/:id/implementation-acceptance",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/bug-reports/:id/attachments/:attachmentId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/bug-reports/:id/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/agent/bug-reports/:key/attachments/:attachmentId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/agent/bug-reports/:key/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/request-classifier/inbox-follow-ups/:id/attachments/:attachmentId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/request-classifier/inbox-follow-ups/:id/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/request-classifier/jobs/:id/attachments/:attachmentId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/request-classifier/jobs/:id/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/claim",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/claim",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/request-classifier/inbox-implementations/quality-gate-recovery-self-checks",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/request-classifier/inbox-implementations/quality-gate-recovery-self-checks",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/quality-gate-recovery-self-check",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/quality-gate-recovery-self-check",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/start",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/renew",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/renew",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/complete",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/commit-complete",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/commit-complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/deploy-complete",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/deploy-complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/progress",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/progress",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/continue",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/continue",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/request-classifier/inbox-implementations/:id/fail",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/request-classifier/inbox-implementations/:id/fail",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/calendar/parse-message",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/calls/:customerId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/calls/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/campaigns/:id/customers",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/campaigns/:id/customers",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/campaigns/:id/transfer-customers",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/campaigns/:id/transfer-customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/campaigns/:id/customers/batch-remove",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/campaigns/:id/customers/batch-remove",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/campaigns/customer/:customerId/active-promotions",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/campaigns/customer/:customerId/active-promotions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/campaigns/:id/resume",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/campaigns/:id/resume",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/cash-float/proof/:filename",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/cash-float/proof/:filename",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/conversations/:id/members",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/conversations/:id/members",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/chat/conversations/:id/members/:staffId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/chat/conversations/:id/members/:staffId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/chat/conversations/:id/nickname",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/chat/conversations/:id/nickname",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/conversations/:id/threads/:messageId/read",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/conversations/:id/threads/:messageId/read",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/chat/media/:fileName",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/chat/media/:fileName",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/chat/messages/:messageId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/chat/messages/:messageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/chat/messages/:messageId",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/chat/messages/:messageId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages/:messageId/restore",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages/:messageId/restore",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages/:messageId/reaction",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages/:messageId/reaction",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages/:messageId/pin",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages/:messageId/pin",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages/:messageId/buzz",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages/:messageId/buzz",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/messages/forward",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/messages/forward",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/chat/conversations/:conversationId/messages",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/chat/conversations/:conversationId/messages",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/chat/messages/search",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/chat/messages/search",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/cs/tickets/department-handlers",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/cs/tickets/department-handlers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/cs/tickets/department-handlers",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/cs/tickets/department-handlers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/cs/tickets/:id/comments",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/cs/tickets/:id/comments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/assign",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/assign",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/revoke/preview",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/revoke/preview",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/revoke",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/revoke",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/unassign",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/unassign",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/assignment-history",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/assignment-history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/assignment-history/:batchId/details",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/assignment-history/:batchId/details",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/assignment-history/undo",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/assignment-history/undo",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/assignment-timeline",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/assignment-timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/retain",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/retain",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/booker-retain-quota",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/booker-retain-quota",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/appointments",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/appointments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/missed/log",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/missed/log",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/missed/summary",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/missed/summary",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/booking/:id/logs",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/booking/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/booking",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/booking",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/booking/:id/promotions",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/booking/:id/promotions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/customers/booking/:id",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/booking-slots",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/booking-slots",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/customers/booking/:id",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/elsa-reservation",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/customers/:id/elsa-reservation",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/elsa-reservation/release",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/elsa-reservation/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/elsa-reservation",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/elsa/reminders",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/elsa/reminders",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/services",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/services",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/service-filter-options",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/service-filter-options",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/staff",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/staff",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/promotions",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/promotions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/referrals",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/referrals",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/create-options",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/create-options",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/create",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/create",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/notes",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/notes/:noteId/pin",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/pin",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/notes",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/loca-stats",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/loca-stats",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/nyc-stats",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/nyc-stats",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/stats",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/stats",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/cv-schedule-roster",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/cv-schedule-roster",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/cv-realtime-status",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/cv-realtime-status",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/customers/:id",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/bulk-delete",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/bulk-delete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/:id/restore",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/:id/restore",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/history",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/customers/:id",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/detailed",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/detailed",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/bookings",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/bookings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/calls",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/calls",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/:id/summary",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/:id/summary",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/random-ids",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/random-ids",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/loca-staff-activity",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/loca-staff-activity",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/loca-touchpoint",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/loca-touchpoint",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customers/loca-touchpoints",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/health/memory",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/health/memory",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/inventory/me/permissions",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/inventory/me/permissions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/inventory/media/scan/:scanCodeId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/inventory/media/scan/:scanCodeId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/ios/photos/:filename",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/ios/photos/:filename",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/ios/customers/lookup",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/ios/customers/lookup",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/ios/simulation/mentees",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/ios/simulation/mentees",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/ios/customers/:customerId/history",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/ios/customers/:customerId/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/ios/customers/:customerId/notes",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/ios/customers/:customerId/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/booker-appointments",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/booker-appointments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/kpi/bk-review/entries/:entryId/prev-commitment",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/kpi/bk-review/entries/:entryId/prev-commitment",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/bk/games",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/bk/games",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/bk/games/:id",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/bk/games/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/bk/games/:id/done-bonuses",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/bk/games/:id/done-bonuses",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/bk/games/:id/team-booking-done-bonuses",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/bk/games/:id/team-booking-done-bonuses",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/bk/games",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/bk/games",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/kpi/bk/games/:id",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/kpi/bk/games/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/stages/:stageId/penalty",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/kpi/bk/games/:id/participants/:participantId/fee",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/bk/games/:id/opt-in",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/bk/games/:id/opt-in",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/bk/games/:id/cheer",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/bk/games/:id/cheer",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/bk/games/:id/finalize",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/bk/games/:id/finalize",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/kpi/bk/games/:id",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/kpi/bk/games/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/cv-tip/customer-history",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/cv-tip/customer-history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/kpi/cvl-training-mentorship/config",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/kpi/cvl-training-mentorship/config",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/kpi/cvl-training-mentorship/config",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/kpi/cvl-training-mentorship/config",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/kpi/cvl-training-mentorship/resolve",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/kpi/cvl-training-mentorship/resolve",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/menu-access/sidebar",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/menu-access/sidebar",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/menu-access/configuration",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/menu-access/configuration",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/menu-access/policies/:menuKey",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/menu-access/policies/:menuKey",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/menu-access/role-groups/:roleGroupId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/menu-access/role-groups/:roleGroupId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/menu-access/inspect",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/menu-access/inspect",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/omicall/logs/:id/self-assessment",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/omicall/logs/:id/self-assessment",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/omicall/self-assessment-intent",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/omicall/self-assessment-intent",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/pilot/media/:filename",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/pilot/media/:filename",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/pilot/assessment-criteria",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/pilot/assessment-criteria",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/pilot/assessment-criteria",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/pilot/assessment-criteria",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/pilot/assessment-criteria/:id",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/pilot/assessment-criteria/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/pilot/assessment-criteria/:id",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/pilot/assessment-criteria/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/pilot/assessment-criteria/reorder",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/pilot/assessment-criteria/reorder",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/pilot/sessions/:id/assessment",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/pilot/sessions/:id/assessment",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/pilot/metrics",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/pilot/metrics",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/sms/history/:customerId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/sms/history/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/sms/user-url/:customerId",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/sms/user-url/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/staff/media/avatars/:filename",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/staff/media/avatars/:filename",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/staff/merge",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/staff/merge",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/teams/:id/members",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/teams/:id/members",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/telemetry/frontend-issues",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/telemetry/frontend-issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/telemetry/frontend-issues/metrics",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/telemetry/frontend-issues/metrics",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/telemetry/frontend-issues/:id/status",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/telemetry/frontend-issues/:id/status",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/:id/convert-bug-report",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/:id/convert-bug-report",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/:id/ag-analyze",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/:id/ag-analyze",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/:id/ag-dispatch",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/:id/ag-dispatch",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/telemetry/frontend-issues/clusters",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/telemetry/frontend-issues/clusters",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/clusters/:clusterKey/dispatch",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/clusters/:clusterKey/dispatch",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/clusters/batch-dispatch-priority",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/clusters/batch-dispatch-priority",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/telemetry/frontend-issues/sync",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/telemetry/frontend-issues/sync",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/chat:route:GET:/api/academy-sales/leads/:id/talent-assessments",
       "source": "page:/chat",
       "target": "route:GET:/api/academy-sales/leads/:id/talent-assessments",
@@ -143444,125 +145135,6 @@
       "target": "route:GET:/api/kpi/package-audit/list",
       "type": "API_CALL",
       "label": "CALLS experienceJournal.list"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/academy-sales/calendar",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/academy-sales/calendar",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/calendar/events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events/:id",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/calendar/events/:id",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/calendar/events/:id/ics",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/calendar/events/:id/ics",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/calendar/events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:PATCH:/api/calendar/events/:id",
-      "source": "page:/dashboard/calendar",
-      "target": "route:PATCH:/api/calendar/events/:id",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:DELETE:/api/calendar/events/:id",
-      "source": "page:/dashboard/calendar",
-      "target": "route:DELETE:/api/calendar/events/:id",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/events/:id/rsvp",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/calendar/events/:id/rsvp",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/parse-message",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/calendar/parse-message",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/calendar/conflicts",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/calendar/conflicts",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/experience-journal/events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/experience-journal/events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/holiday-work/calendar",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/holiday-work/calendar",
-      "type": "API_CALL",
-      "label": "CALLS calendar.listEvents"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/holiday-work/performance-events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/holiday-work/performance-events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/holiday-work/performance-events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/holiday-work/performance-events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/holiday-work/performance-events/:eventId/review",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/holiday-work/performance-events/:eventId/review",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:GET:/api/inventory/events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:GET:/api/inventory/events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
-    },
-    {
-      "id": "edge:page:/dashboard/calendar:route:POST:/api/ui-experiences/events",
-      "source": "page:/dashboard/calendar",
-      "target": "route:POST:/api/ui-experiences/events",
-      "type": "API_CALL",
-      "label": "CALLS calendar.updateEvent"
     },
     {
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/booking-audit-logs",
@@ -149768,30 +151340,30 @@
     }
   ],
   "stats": {
-    "totalNodes": 6802,
-    "totalEdges": 8890,
+    "totalNodes": 6811,
+    "totalEdges": 9099,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
       "FastifyRoute": 877,
-      "Component": 90,
+      "Component": 91,
       "SharedType": 1839,
       "DesignToken": 12,
-      "UIComponent": 872,
-      "File": 2910
+      "UIComponent": 879,
+      "File": 2911
     },
     "edgeTypeCounts": {
       "EXPORTS": 2050,
       "HANDLES_ROUTE": 877,
-      "RENDERS": 962,
-      "USES_TOKEN": 874,
-      "IMPORTS": 1819,
+      "RENDERS": 970,
+      "USES_TOKEN": 881,
+      "IMPORTS": 1818,
       "QUERIES_MODEL": 692,
-      "API_CALL": 1616
+      "API_CALL": 1811
     },
     "fastifyRouteCount": 877,
     "prismaModelCount": 199,
-    "nextPageCount": 90,
+    "nextPageCount": 91,
     "sharedTypeCount": 1839
   },
   "routes": [

@@ -94,6 +94,9 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     const reportsBtn = panel.querySelector('[data-launcher-suite="reports"]');
     expect(reportsBtn).not.toBeNull();
     expect(reportsBtn?.textContent).toContain('Báo cáo CC');
+    const calendarBtn = panel.querySelector('[data-launcher-suite="calendar"]');
+    expect(calendarBtn).not.toBeNull();
+    expect(calendarBtn?.textContent).toContain('mOS Calendar');
     expect(panel.querySelector('[data-launcher-suite="bible"]')).not.toBeNull();
     expect(panel.querySelector('[data-launcher-footer="feedback"]')).not.toBeNull();
     expect(panel.querySelector('[data-launcher-suite="mission"]')).toBeNull();
@@ -140,6 +143,8 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
 
     const reportsBtn = panel.querySelector('[data-launcher-suite="reports"]');
     expect(reportsBtn?.textContent).toContain('mOS Reports');
+    const calendarBtn = panel.querySelector('[data-launcher-suite="calendar"]');
+    expect(calendarBtn).not.toBeNull();
     const missionBtn = panel.querySelector('[data-launcher-suite="mission"]');
     expect(missionBtn).not.toBeNull();
     expect(missionBtn?.textContent).toContain('4');
@@ -179,6 +184,10 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
     fireEvent.click(screen.getByTestId('mos-app-launcher-panel').querySelector('[data-launcher-suite="inventory"]')!);
     expect(mockPush).toHaveBeenCalledWith('/dashboard/inventory/items');
+
+    fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+    fireEvent.click(screen.getByTestId('mos-app-launcher-panel').querySelector('[data-launcher-suite="calendar"]')!);
+    expect(mockPush).toHaveBeenCalledWith('/calendar');
 
     fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
     fireEvent.click(
@@ -228,6 +237,7 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     const reportsBtn = panel.querySelector('[data-launcher-suite="reports"]');
     expect(reportsBtn).not.toBeNull();
     expect(reportsBtn?.textContent).toContain('Báo cáo CV');
+    expect(panel.querySelector('[data-launcher-suite="calendar"]')).not.toBeNull();
     expect(panel.querySelector('[data-launcher-suite="bible"]')).not.toBeNull();
     expect(panel.querySelector('[data-launcher-suite="mission"]')).toBeNull();
     expect(panel.querySelector('[data-launcher-suite="lab"]')).toBeNull();
@@ -524,5 +534,25 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     expect(consultIconBtn).not.toBeNull();
     fireEvent.click(consultIconBtn);
     expect(mockPush).toHaveBeenCalledWith('/ios-app?role=CVL');
+  });
+
+  it('keeps mOS Calendar visible for CVL even when category:home sets calendar visibility false in production', () => {
+    render(
+      <MosAppLauncher
+        currentApp="chat"
+        userRole="cv_plus"
+        displayName="Thảo Ly"
+        menuVisibility={{ cv: true, 'career-path': true, 'mos-bible': true, calendar: false }}
+      />
+    );
+
+    fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+    const panel = screen.getByTestId('mos-app-launcher-panel');
+
+    expect(panel.querySelector('[data-launcher-app="general"]')).toBeNull();
+    const calendarBtn = panel.querySelector('[data-launcher-suite="calendar"]');
+    expect(calendarBtn).not.toBeNull();
+    fireEvent.click(calendarBtn!);
+    expect(mockPush).toHaveBeenCalledWith('/calendar');
   });
 });

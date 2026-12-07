@@ -1,15 +1,16 @@
 'use client';
 
-import React, { useMemo } from 'react';
-import dayjs, { type Dayjs } from 'dayjs';
-import { CheckCircle2, Repeat } from 'lucide-react';
+import React, { useMemo, useState } from 'react';
+import type { Dayjs } from 'dayjs';
+import { CheckCircle2, Repeat, X } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
   type MosCalendarOccurrenceDto,
   type MosCalendarTaskOverlayItem,
 } from '@mos-lab/shared';
-import { CALENDAR_COLOR_STYLES, getVnMondayOfWeek } from './calendar-ui-helpers';
+import type { CalendarAnchorRect } from './calendar-types';
+import { CALENDAR_COLOR_STYLES, getVnMondayOfWeek, VN_WEEKDAY_FULL } from './calendar-ui-helpers';
 
 export interface CalendarMonthGridProps {
   anchorDate: Dayjs;
@@ -17,9 +18,10 @@ export interface CalendarMonthGridProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   isAdmin: boolean;
-  onSelectEvent: (occ: MosCalendarOccurrenceDto) => void;
+  onSelectEvent: (occ: MosCalendarOccurrenceDto, anchorRect?: CalendarAnchorRect) => void;
   onSelectDay: (day: Dayjs) => void;
-  onCreateOnDay: (startIso: string, endIso: string) => void;
+  onCreateOnDay: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
+  onMoveEventToDay?: (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => void;
 }
 
 const HEADERS = ['Thứ 2', 'Thứ 3', 'Thứ 4', 'Thứ 5', 'Thứ 6', 'Thứ 7', 'CN'] as const;
@@ -33,8 +35,11 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   onSelectEvent,
   onSelectDay,
   onCreateOnDay,
+  onMoveEventToDay,
 }) => {
   const nowYmd = toVnDateParts(new Date()).ymd;
+  const [draggingOcc, setDraggingOcc] = useState<MosCalendarOccurrenceDto | null>(null);
+  const [overflowDay, setOverflowDay] = useState<{ day: Dayjs; ymd: string } | null>(null);
 
   const cells = useMemo(() => {
     const firstOfMonth = anchorDate.startOf('month');
@@ -67,22 +72,35 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
 
   const activeMonth = anchorDate.month();
 
+  const handleDropOnDay = (targetDay: Dayjs) => {
+    if (!isAdmin || !draggingOcc || !onMoveEventToDay) return;
+    const s = toVnDateParts(draggingOcc.startAt);
+    const durationMs = Math.max(
+      15 * 60 * 1000,
+      new Date(draggingOcc.endAt).getTime() - new Date(draggingOcc.startAt).getTime()
+    );
+    const nextStart = fromVnDateParts(targetDay.year(), targetDay.month() + 1, targetDay.date(), s.hour, s.minute, 0);
+    const nextEnd = new Date(nextStart.getTime() + durationMs);
+    onMoveEventToDay(draggingOcc, nextStart.toISOString(), nextEnd.toISOString());
+    setDraggingOcc(null);
+  };
+
   return (
-    <div className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 overflow-hidden">
+    <div className="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f17] overflow-hidden relative">
       {/* Weekday Header */}
-      <div className="grid grid-cols-7 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-neutral-900">
+      <div className="grid grid-cols-7 shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0e131f]">
         {HEADERS.map((h) => (
           <div
             key={h}
-            className="py-2.5 text-center text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 border-r last:border-r-0 border-neutral-200 dark:border-neutral-800"
+            className="py-2 text-center text-[11px] font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 border-r last:border-r-0 border-neutral-200 dark:border-neutral-800"
           >
             {h}
           </div>
         ))}
       </div>
 
-      {/* 6x7 Grid */}
-      <div className="grid grid-cols-7">
+      {/* 6x7 Grid filling remaining viewport */}
+      <div className="flex-1 grid grid-cols-7 grid-rows-6 min-h-0">
         {cells.map((day) => {
           const ymd = day.format('YYYY-MM-DD');
           const isCurrentMonth = day.month() === activeMonth;
@@ -95,30 +113,35 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
           return (
             <div
               key={ymd}
-              onClick={() => {
+              onDragOver={(e) => {
+                if (isAdmin && draggingOcc) e.preventDefault();
+              }}
+              onDrop={() => handleDropOnDay(day)}
+              onClick={(e) => {
                 if (isAdmin) {
                   const start = fromVnDateParts(day.year(), day.month() + 1, day.date(), 9, 0, 0);
                   const end = new Date(start.getTime() + 60 * 60 * 1000);
-                  onCreateOnDay(start.toISOString(), end.toISOString());
+                  onCreateOnDay(start.toISOString(), end.toISOString(), e.currentTarget.getBoundingClientRect());
                 } else {
-                  onSelectDay(day);
+                  setOverflowDay({ day, ymd });
                 }
               }}
-              className={`min-h-[106px] p-1.5 border-r border-b border-neutral-100 dark:border-neutral-900 transition-colors ${
-                isCurrentMonth ? '' : 'bg-neutral-50/50 dark:bg-neutral-900/30 opacity-60'
+              className={`min-h-[84px] p-1 sm:p-1.5 border-r border-b border-neutral-200/80 dark:border-neutral-800/80 flex flex-col overflow-hidden transition-colors ${
+                isCurrentMonth ? '' : 'bg-neutral-50/70 dark:bg-white/[0.02] opacity-55'
               } ${isAdmin ? 'hover:bg-amber-500/5 cursor-pointer' : ''}`}
             >
-              <div className="flex items-center justify-between mb-1">
+              <div className="flex items-center justify-between mb-1 shrink-0">
                 <button
                   type="button"
                   onClick={(e) => {
                     e.stopPropagation();
                     onSelectDay(day);
                   }}
-                  className={`w-6 h-6 rounded-full text-xs font-bold inline-flex items-center justify-center tabular-nums cursor-pointer ${
+                  title={`Xem chi tiết ngày ${day.format('DD/MM/YYYY')}`}
+                  className={`w-6 h-6 rounded-full text-[11px] font-bold inline-flex items-center justify-center tabular-nums cursor-pointer ${
                     isToday
-                      ? 'bg-amber-500 text-black'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-neutral-800'
+                      ? 'bg-amber-500 text-black font-extrabold'
+                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-white/10'
                   }`}
                 >
                   {day.date()}
@@ -134,7 +157,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                 )}
               </div>
 
-              <div className="space-y-1">
+              <div className="space-y-0.5 flex-1 min-h-0 overflow-hidden">
                 {visibleOccs.map((occ) => {
                   const cs = CALENDAR_COLOR_STYLES[occ.color] || CALENDAR_COLOR_STYLES.amber;
                   const s = toVnDateParts(occ.startAt);
@@ -145,11 +168,14 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     <button
                       key={occ.occurrenceKey}
                       type="button"
+                      draggable={isAdmin && !occ.allDay}
+                      onDragStart={() => setDraggingOcc(occ)}
+                      onDragEnd={() => setDraggingOcc(null)}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectEvent(occ);
+                        onSelectEvent(occ, e.currentTarget.getBoundingClientRect());
                       }}
-                      className={`w-full text-left px-1.5 py-0.5 rounded-md border text-[11px] font-semibold truncate flex items-center gap-1 cursor-pointer ${cs.chipClass}`}
+                      className={`w-full text-left px-1.5 py-0.5 rounded border text-[10.5px] font-semibold truncate flex items-center gap-1 cursor-pointer ${cs.chipClass}`}
                     >
                       <span className="tabular-nums opacity-80 shrink-0">{hm}</span>
                       <span className="truncate">{occ.title}</span>
@@ -162,7 +188,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     type="button"
                     onClick={(e) => {
                       e.stopPropagation();
-                      onSelectDay(day);
+                      setOverflowDay({ day, ymd });
                     }}
                     className="text-[10.5px] font-bold text-amber-600 dark:text-amber-400 pl-1 hover:underline cursor-pointer tabular-nums"
                   >
@@ -174,6 +200,86 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
           );
         })}
       </div>
+
+      {/* In-place Day Overflow Popover */}
+      {overflowDay && (
+        <div
+          className="fixed inset-0 z-40 bg-black/30 flex items-center justify-center p-4"
+          onClick={() => setOverflowDay(null)}
+        >
+          <div
+            role="dialog"
+            aria-label="Danh sách lịch trong ngày"
+            onClick={(e) => e.stopPropagation()}
+            className="w-full max-w-sm rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl p-4 space-y-3"
+          >
+            <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
+              <div>
+                <div className="text-[11px] font-bold uppercase text-neutral-400">
+                  {VN_WEEKDAY_FULL[overflowDay.day.day()]}
+                </div>
+                <div className="text-lg font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">
+                  {overflowDay.day.format('DD/MM/YYYY')}
+                </div>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <button
+                  type="button"
+                  onClick={() => {
+                    onSelectDay(overflowDay.day);
+                    setOverflowDay(null);
+                  }}
+                  className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
+                >
+                  Xem ngày
+                </button>
+                <button
+                  type="button"
+                  aria-label="Đóng"
+                  onClick={() => setOverflowDay(null)}
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+                >
+                  <X size={15} />
+                </button>
+              </div>
+            </div>
+
+            <div className="max-h-72 overflow-y-auto space-y-1.5">
+              {(occsByYmd.get(overflowDay.ymd) || []).map((occ) => {
+                const cs = CALENDAR_COLOR_STYLES[occ.color] || CALENDAR_COLOR_STYLES.amber;
+                const s = toVnDateParts(occ.startAt);
+                const hm = occ.allDay
+                  ? 'Cả ngày'
+                  : `${String(s.hour).padStart(2, '0')}:${String(s.minute).padStart(2, '0')}`;
+                return (
+                  <button
+                    key={occ.occurrenceKey}
+                    type="button"
+                    onClick={(e) => {
+                      const rect = e.currentTarget.getBoundingClientRect();
+                      setOverflowDay(null);
+                      onSelectEvent(occ, rect);
+                    }}
+                    className={`w-full text-left px-2.5 py-1.5 rounded-lg border text-xs font-semibold flex items-center gap-2 cursor-pointer ${cs.chipClass}`}
+                  >
+                    <span className="tabular-nums opacity-80 shrink-0">{hm}</span>
+                    <span className="truncate">{occ.title}</span>
+                  </button>
+                );
+              })}
+              {(tasksByYmd.get(overflowDay.ymd) || []).map((t) => (
+                <div
+                  key={t.id}
+                  className="flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-dashed border-emerald-500/40 bg-emerald-500/10 text-xs text-emerald-700 dark:text-emerald-300"
+                >
+                  <CheckCircle2 size={13} className="shrink-0" />
+                  <span className={`truncate ${t.done ? 'line-through opacity-60' : ''}`}>{t.title}</span>
+                </div>
+              ))}
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };

@@ -34,6 +34,7 @@ import {
   EcosystemSuiteItem,
   EcosystemSuiteKey,
   EcosystemTone,
+  isCalendarPathname,
   isInventoryPathname,
   isLabPathname,
   isMissionPathname,
@@ -292,6 +293,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     if (key === 'general') {
       return (
         currentApp === 'general' &&
+        !isCalendarPathname(pathname) &&
         !isReportPathname(pathname) &&
         !isMissionPathname(pathname) &&
         !isLabPathname(pathname) &&
@@ -304,6 +306,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   };
 
   const isSuiteActive = (key: EcosystemSuiteKey) => {
+    if (key === 'calendar') return isCalendarPathname(pathname);
     if (key === 'reports') return isReportPathname(pathname);
     if (key === 'mission') return isMissionPathname(pathname);
     if (key === 'lab') return isLabPathname(pathname);
