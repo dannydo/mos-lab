@@ -19,13 +19,18 @@ import {
 } from 'lucide-react';
 import {
   buildGoogleCalendarAddUrl,
+  type MosCalendarAttendeeDto,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
   type MosCalendarOccurrenceDto,
   type MosCalendarRsvpStatus,
   type MosChatStaffMember,
 } from '@mos-lab/shared';
-import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
+import {
+  CalendarGroupedAttendeesList,
+  renderTextWithVectorFeather,
+  type CalendarAttendeeActionHandlers,
+} from './CalendarAttendeeAvatars';
 import type { CalendarAnchorRect } from './calendar-types';
 import {
   CALENDAR_CATEGORY_LABELS,
@@ -39,6 +44,7 @@ export interface CalendarEventQuickPopoverProps {
   occurrence: MosCalendarOccurrenceDto | null;
   anchorRect?: CalendarAnchorRect | null;
   currentStaffId: number | null;
+  currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   isAdmin: boolean;
   staffDirectory?: MosChatStaffMember[];
   onClose: () => void;
@@ -48,6 +54,8 @@ export interface CalendarEventQuickPopoverProps {
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => Promise<void>;
   onJumpToChat: (conversationId: string, messageId?: string | null) => void;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
+  onDirectVoiceCallAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
 }
 
 function computePopoverStyle(anchorRect?: CalendarAnchorRect | null): React.CSSProperties {
@@ -72,6 +80,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   occurrence,
   anchorRect,
   currentStaffId,
+  currentUser,
   isAdmin,
   staffDirectory,
   onClose,
@@ -81,6 +90,8 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   onRsvp,
   onJumpToChat,
   onJoinVoiceCall,
+  onDirectChatAttendee,
+  onDirectVoiceCallAttendee,
 }) => {
   const cardRef = useRef<HTMLDivElement>(null);
   const [confirmCancel, setConfirmCancel] = useState(false);
@@ -97,9 +108,10 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
       if (e.key === 'Escape') onClose();
     };
     const handleMouseDown = (e: MouseEvent) => {
-      if (!cardRef.current?.contains(e.target as Node)) {
-        onClose();
-      }
+      const target = e.target as HTMLElement;
+      if (cardRef.current?.contains(target)) return;
+      if (target.closest('.ant-popover') || target.closest('.ant-tooltip') || target.closest('.omicall-widget')) return;
+      onClose();
     };
     window.addEventListener('keydown', handleKey);
     document.addEventListener('mousedown', handleMouseDown);
@@ -362,7 +374,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
                 className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-neutral-100 dark:bg-white/5 hover:bg-amber-500/15 text-neutral-700 dark:text-neutral-200 font-semibold cursor-pointer transition-colors"
               >
                 <MessageSquare size={12} className="text-amber-500" />
-                <span>Nhóm #{occurrence.conversationName || 'mOS Chat'}</span>
+                <span>Nhóm #{renderTextWithVectorFeather(occurrence.conversationName || 'mOS Chat')}</span>
               </button>
             </div>
           )}
@@ -385,6 +397,12 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
                 staffDirectory={staffDirectory}
                 variant="popover"
                 maxPerGroup={6}
+                actionHandlers={{
+                  currentStaffId,
+                  currentUser,
+                  onDirectChat: onDirectChatAttendee,
+                  onDirectVoiceCall: onDirectVoiceCallAttendee,
+                }}
               />
             )}
           </div>

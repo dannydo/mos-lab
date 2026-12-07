@@ -10,11 +10,22 @@ import {
 } from '@mos-lab/shared';
 import { CalendarAppShell } from '../CalendarAppShell';
 
-const { mockPush, mockListEvents, mockGetEvent, mockUpdateTask } = vi.hoisted(() => ({
-  mockPush: vi.fn(),
-  mockListEvents: vi.fn(),
-  mockGetEvent: vi.fn(),
-  mockUpdateTask: vi.fn(),
+const { mockPush, mockListEvents, mockGetEvent, mockUpdateTask, mockMakeCall, mockCreateConversation, mockStartCall } =
+  vi.hoisted(() => ({
+    mockPush: vi.fn(),
+    mockListEvents: vi.fn(),
+    mockGetEvent: vi.fn(),
+    mockUpdateTask: vi.fn(),
+    mockMakeCall: vi.fn(),
+    mockCreateConversation: vi.fn(),
+    mockStartCall: vi.fn(),
+  }));
+
+vi.mock('../../../context/OmiCallContext', () => ({
+  useOmiCall: () => ({
+    canAccessOmiCall: true,
+    makeCall: mockMakeCall,
+  }),
 }));
 
 vi.mock('next/navigation', () => ({
@@ -46,9 +57,15 @@ vi.mock('../../../lib/api-client', () => ({
     chat: {
       bootstrap: vi.fn().mockResolvedValue({
         conversations: [{ id: 'space-cvl', type: 'space', name: 'Nhóm CVL', memberIds: [1, 22] }],
-        staffDirectory: [{ id: 1, displayName: 'Danny Do', role: 'super_admin' }],
+        staffDirectory: [
+          { id: 1, displayName: 'Danny Do', role: 'super_admin' },
+          { id: 22, displayName: 'Thảo Ly', role: 'cvl', phone: '0909123456' },
+        ],
       }),
       updateTask: (...args: unknown[]) => mockUpdateTask(...args),
+      createConversation: (...args: unknown[]) => mockCreateConversation(...args),
+      listActiveCalls: vi.fn().mockResolvedValue({ success: true, activeCalls: [], pendingSignals: [] }),
+      startCall: (...args: unknown[]) => mockStartCall(...args),
     },
     notifications: {
       getFeed: vi.fn().mockResolvedValue({ items: [], unreadCount: 0 }),
@@ -247,6 +264,27 @@ function renderShell(user: { id: number; role: string; displayName: string }) {
 describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
   beforeEach(() => {
     mockPush.mockReset();
+    mockMakeCall.mockReset();
+    mockCreateConversation.mockReset().mockResolvedValue({ success: true, conversation: { id: 'dm-22', type: 'dm' } });
+    mockStartCall.mockReset().mockResolvedValue({
+      success: true,
+      call: {
+        callId: 'call-22',
+        conversationId: 'dm-22',
+        conversationName: 'Thảo Ly',
+        conversationType: 'dm',
+        status: 'RINGING',
+        initiatorId: '1',
+        initiatorName: 'Danny Do',
+        targetStaffIds: ['1', '22'],
+        participants: [{ staffId: '1', name: 'Danny Do', isMuted: false }],
+        activeParticipantIds: ['1'],
+        declinedStaffIds: [],
+        mutedStaffIds: [],
+        participantProfiles: [],
+        startedAt: new Date().toISOString(),
+      },
+    });
     mockListEvents.mockReset().mockResolvedValue({
       success: true,
       occurrences: MOCK_OCCURRENCES,
@@ -288,6 +326,42 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
     expect(screen.getByText('Người được mời (1)')).toBeDefined();
     expect(screen.getByText('Khán giả (1)')).toBeDefined();
     expect(screen.getByText('Minh Anh')).toBeDefined();
+
+    // Verify 2 same-time tasks at 15:00 render with distinct non-overlapping vertical offsets
+    const timedTaskEls = Array.from(document.querySelectorAll('[data-calendar-timed-task="true"]')) as HTMLElement[];
+    expect(timedTaskEls.length).toBe(2);
+    const tops = timedTaskEls.map((el) => parseFloat(el.style.top));
+    expect(Math.abs(tops[1] - tops[0])).toBeGreaterThanOrEqual(26);
+
+    // Click attendee pill (Thảo Ly) to open Direct Chat / mOS Voice / OmiCall menu
+    fireEvent.click(screen.getByTestId('calendar-attendee-pill-22'));
+    const omiBtn = await screen.findByTestId('attendee-action-omicall-22');
+    expect(screen.getByTestId('attendee-action-chat-22')).toBeDefined();
+    expect(screen.getByTestId('attendee-action-voice-22')).toBeDefined();
+    fireEvent.click(omiBtn);
+    expect(mockMakeCall).toHaveBeenCalledWith('0909123456', 'Thảo Ly', undefined, undefined, undefined, {
+      autoEnableAdmin: true,
+    });
+
+    // Re-open attendee menu & click mOS Voice -> creates DM once, caches dm-22, and calls chat.startCall
+    fireEvent.click(screen.getByTestId('calendar-attendee-pill-22'));
+    const voiceBtn = await screen.findByTestId('attendee-action-voice-22');
+    fireEvent.click(voiceBtn);
+    await waitFor(() => {
+      expect(mockCreateConversation).toHaveBeenCalledTimes(1);
+      expect(mockStartCall).toHaveBeenCalledWith({ conversationId: 'dm-22' });
+    });
+
+    // Re-open event quick popover -> click Thảo Ly -> click Direct Chat -> reuses cached dm-22 without duplicate POST
+    fireEvent.click(screen.getByText('Họp CV Lông định kỳ'));
+    await screen.findByTestId('calendar-quick-view-popover');
+    fireEvent.click(screen.getByTestId('calendar-attendee-pill-22'));
+    const chatBtn = await screen.findByTestId('attendee-action-chat-22');
+    fireEvent.click(chatBtn);
+    await waitFor(() => {
+      expect(mockCreateConversation).toHaveBeenCalledTimes(1);
+      expect(mockPush).toHaveBeenCalledWith('/chat?convId=dm-22');
+    });
   });
 
   it('supports inline task done toggle, task quick popover with reschedule & jump-to-chat, and My Tasks filter', async () => {

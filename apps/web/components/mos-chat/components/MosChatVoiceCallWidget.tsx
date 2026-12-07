@@ -319,7 +319,7 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
 
               {/* Participants Grid */}
               <div className="flex flex-wrap items-center gap-2.5 my-2">
-                {currentCall.participants.map((p) => {
+                {(currentCall.participants || []).map((p) => {
                   const isSpeaking = speakingStaffIds.includes(String(p.staffId)) && !p.isMuted;
                   return (
                     <div
@@ -500,7 +500,7 @@ export const MosChatActiveCallRoomBanner: React.FC<MosChatActiveCallRoomBannerPr
           }}
         >
           <Users size={11} />
-          {call.participants.length} người
+          {(call.participants || []).length} người
         </span>
       </div>
 

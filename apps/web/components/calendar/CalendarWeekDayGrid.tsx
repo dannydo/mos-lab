@@ -111,6 +111,30 @@ function layoutDayOccurrences(dayOccs: MosCalendarOccurrenceDto[]): PositionedOc
   return placed;
 }
 
+const TIMED_TASK_HEIGHT_PX = 26;
+const TIMED_TASK_GAP_PX = 2;
+
+export function layoutTimedTasks(
+  tasks: MosCalendarTaskOverlayItem[]
+): Array<{ task: MosCalendarTaskOverlayItem; mins: number; topPx: number }> {
+  const sorted = [...tasks].sort((a, b) => {
+    const tDiff = new Date(a.dueAt!).getTime() - new Date(b.dueAt!).getTime();
+    return tDiff !== 0 ? tDiff : a.id.localeCompare(b.id);
+  });
+
+  let lastBottomPx = -Infinity;
+  const maxTopPx = 24 * HOUR_HEIGHT_PX - TIMED_TASK_HEIGHT_PX - 2;
+
+  return sorted.map((task) => {
+    const tp = toVnDateParts(task.dueAt!);
+    const mins = tp.hour * 60 + tp.minute;
+    const rawTopPx = Math.min((23 * 60 + 30) / 60, mins / 60) * HOUR_HEIGHT_PX;
+    const effectiveTopPx = Math.min(maxTopPx, Math.max(rawTopPx, lastBottomPx + TIMED_TASK_GAP_PX));
+    lastBottomPx = effectiveTopPx + TIMED_TASK_HEIGHT_PX;
+    return { task, mins, topPx: effectiveTopPx };
+  });
+}
+
 export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
   days,
   occurrences,
@@ -530,44 +554,40 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   );
                 })}
 
-                {/* Timed Chat Tasks rendered directly at their HH:mm slot */}
-                {dayTimedTasks.map((t) => {
-                  const tp = toVnDateParts(t.dueAt!);
-                  const mins = tp.hour * 60 + tp.minute;
-                  const topPx = Math.min((23 * 60 + 30) / 60, mins / 60) * HOUR_HEIGHT_PX;
-                  return (
-                    <div
-                      key={t.id}
-                      data-calendar-event-block="true"
-                      draggable={t.source !== 'MOS_MISSION'}
-                      onDragStart={() => setDraggingTask(t)}
-                      onDragEnd={() => setDraggingTask(null)}
+                {/* Timed Chat Tasks rendered with anti-overlap stacking & opaque readable pills */}
+                {layoutTimedTasks(dayTimedTasks).map(({ task: t, mins, topPx }) => (
+                  <div
+                    key={t.id}
+                    data-calendar-event-block="true"
+                    data-calendar-timed-task="true"
+                    draggable={t.source !== 'MOS_MISSION'}
+                    onDragStart={() => setDraggingTask(t)}
+                    onDragEnd={() => setDraggingTask(null)}
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
+                    }}
+                    style={{ top: `${topPx + 1}px`, height: `${TIMED_TASK_HEIGHT_PX}px` }}
+                    title={`Task hạn ${formatHm(mins)}: ${t.title}`}
+                    className={`absolute left-1 right-1 z-[15] rounded-lg px-2 py-0.5 border border-dashed border-emerald-500/75 dark:border-emerald-400/60 bg-emerald-50 dark:bg-[#0c2d24] text-emerald-950 dark:text-emerald-100 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm cursor-pointer hover:bg-emerald-100 dark:hover:bg-[#113d31] ${
+                      t.done ? 'line-through opacity-75' : ''
+                    }`}
+                  >
+                    <button
+                      type="button"
+                      aria-label={`Hoàn thành ${t.title}`}
                       onClick={(e) => {
                         e.stopPropagation();
-                        onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
+                        onToggleTaskDone?.(t);
                       }}
-                      style={{ top: `${topPx + 1}px`, height: '26px' }}
-                      title={`Task hạn ${formatHm(mins)}: ${t.title}`}
-                      className={`absolute left-1 right-1 z-[15] rounded-lg px-2 py-0.5 border border-dashed border-emerald-500/70 bg-emerald-500/15 dark:bg-emerald-500/20 text-emerald-900 dark:text-emerald-100 text-[10.5px] font-bold flex items-center gap-1.5 shadow-sm cursor-pointer hover:bg-emerald-500/25 ${
-                        t.done ? 'line-through opacity-60' : ''
-                      }`}
+                      className="shrink-0 text-emerald-600 dark:text-emerald-300 hover:scale-110 cursor-pointer"
                     >
-                      <button
-                        type="button"
-                        aria-label={`Hoàn thành ${t.title}`}
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          onToggleTaskDone?.(t);
-                        }}
-                        className="shrink-0 text-emerald-600 dark:text-emerald-300 hover:scale-110 cursor-pointer"
-                      >
-                        {t.done ? <CheckCircle2 size={12} /> : <Circle size={12} />}
-                      </button>
-                      <span className="tabular-nums opacity-80 shrink-0">{formatHm(mins)}</span>
-                      <span className="truncate">{t.title}</span>
-                    </div>
-                  );
-                })}
+                      {t.done ? <CheckCircle2 size={12} /> : <Circle size={12} />}
+                    </button>
+                    <span className="tabular-nums opacity-85 shrink-0">{formatHm(mins)}</span>
+                    <span className="truncate">{t.title}</span>
+                  </div>
+                ))}
               </div>
             );
           })}

@@ -4,12 +4,14 @@ import React, { useMemo } from 'react';
 import { Calendar as CalendarIcon, CheckCircle2, Circle, ExternalLink, MessageSquare, Rocket } from 'lucide-react';
 import {
   toVnDateParts,
+  type MosCalendarAttendeeDto,
   type MosCalendarOccurrenceDto,
   type MosCalendarRsvpStatus,
   type MosCalendarTaskOverlayItem,
   type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { StatePanel, StatusTag } from '../ui';
+import { type CalendarAttendeeActionHandlers } from './CalendarAttendeeAvatars';
 import { CalendarEventCard } from './CalendarEventCard';
 import type { CalendarAnchorRect } from './calendar-types';
 import { formatVnEventDateHeading } from './calendar-ui-helpers';
@@ -19,10 +21,13 @@ export interface CalendarAgendaViewProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   currentStaffId?: number | null;
+  currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   staffDirectory?: MosChatStaffMember[];
   onSelectEvent: (occ: MosCalendarOccurrenceDto) => void;
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
+  onDirectVoiceCallAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
   onSelectTask?: (task: MosCalendarTaskOverlayItem, anchorRect?: CalendarAnchorRect) => void;
   onToggleTaskDone?: (task: MosCalendarTaskOverlayItem) => void;
   onJumpToTask?: (task: MosCalendarTaskOverlayItem) => void;
@@ -33,10 +38,13 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   tasks,
   showTasks,
   currentStaffId,
+  currentUser,
   staffDirectory,
   onSelectEvent,
   onRsvp,
   onJoinVoiceCall,
+  onDirectChatAttendee,
+  onDirectVoiceCallAttendee,
   onSelectTask,
   onToggleTaskDone,
   onJumpToTask,
@@ -104,10 +112,13 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                   key={occ.occurrenceKey}
                   event={occ}
                   currentStaffId={currentStaffId}
+                  currentUser={currentUser}
                   staffDirectory={staffDirectory}
                   onOpenDetail={() => onSelectEvent(occ)}
                   onRsvp={onRsvp}
                   onJoinVoiceCall={onJoinVoiceCall}
+                  onDirectChatAttendee={onDirectChatAttendee}
+                  onDirectVoiceCallAttendee={onDirectVoiceCallAttendee}
                 />
               ))}
             </div>

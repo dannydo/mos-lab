@@ -77,10 +77,12 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
 }) => {
   const { message } = App.useApp();
   const cardRef = useRef<HTMLDivElement>(null);
+  const titleInputRef = useRef<HTMLInputElement>(null);
 
   const [smartText, setSmartText] = useState('');
   const [parsing, setParsing] = useState(false);
   const [title, setTitle] = useState('');
+  const [errorMsg, setErrorMsg] = useState<string | null>(null);
   const [dateVal, setDateVal] = useState<Dayjs>(() => dayjs());
   const [startTime, setStartTime] = useState<Dayjs>(() => dayjs());
   const [endTime, setEndTime] = useState<Dayjs>(() => dayjs().add(1, 'hour'));
@@ -100,6 +102,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     const e = isoToVnDayjs(initialEndIso);
     setSmartText('');
     setTitle('');
+    setErrorMsg(null);
     setDateVal(s);
     setStartTime(s);
     setEndTime(e);
@@ -195,8 +198,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 23, 59, 0).toISOString()
       : combineVnDateAndTime(dateVal, endTime);
     const conv = conversations.find((c) => c.id === conversationId);
+    const resolvedTitle = title.trim() || smartText.trim();
     return {
-      title: title.trim(),
+      title: resolvedTitle,
       startAt,
       endAt,
       allDay,
@@ -212,16 +216,22 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   };
 
   const handleSave = async () => {
-    const cleanTitle = title.trim();
+    const cleanTitle = title.trim() || smartText.trim();
     if (!cleanTitle) {
-      message.warning('Vui lòng nhập tiêu đề lịch hẹn.');
+      const msg = 'Vui lòng nhập tiêu đề lịch hẹn.';
+      setErrorMsg(msg);
+      message.warning(msg);
+      titleInputRef.current?.focus();
       return;
     }
     const draft = buildCurrentDraft();
     if (new Date(draft.endAt!).getTime() <= new Date(draft.startAt!).getTime()) {
-      message.warning('Giờ kết thúc phải sau giờ bắt đầu.');
+      const msg = 'Giờ kết thúc phải sau giờ bắt đầu.';
+      setErrorMsg(msg);
+      message.warning(msg);
       return;
     }
+    setErrorMsg(null);
     setSaving(true);
     try {
       const res = await apiClient.calendar.createEvent({
@@ -244,7 +254,10 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       onSaved(res.event);
       onClose();
     } catch (err) {
-      message.error(err instanceof Error ? err.message : 'Không thể lưu lịch hẹn.');
+      const apiMsg = (err as { response?: { data?: { message?: string } } })?.response?.data?.message;
+      const errText = apiMsg || (err instanceof Error ? err.message : 'Không thể lưu lịch hẹn.');
+      setErrorMsg(errText);
+      message.error(errText);
     } finally {
       setSaving(false);
     }
@@ -285,20 +298,43 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
         </div>
 
         <div className="p-3.5 space-y-3 text-xs">
-          {/* Vietnamese Natural Language Quick Parse Bar */}
+          {/* Primary Title Input */}
+          <input
+            ref={titleInputRef}
+            type="text"
+            autoFocus
+            value={title}
+            onChange={(e) => {
+              setTitle(e.target.value);
+              if (errorMsg) setErrorMsg(null);
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter') {
+                e.preventDefault();
+                void handleSave();
+              }
+            }}
+            placeholder="Thêm tiêu đề"
+            className="w-full px-1 pb-1.5 border-b-2 border-neutral-200 dark:border-neutral-700 focus:border-amber-500 bg-transparent text-base font-extrabold focus:outline-none"
+          />
+
+          {/* Optional Vietnamese Natural Language Quick Parse Bar */}
           <div className="flex items-center gap-1.5 rounded-xl border border-amber-500/30 bg-amber-500/5 px-2.5 py-1.5">
             <Sparkles size={14} className="text-amber-500 shrink-0" />
             <input
               type="text"
               value={smartText}
-              onChange={(e) => setSmartText(e.target.value)}
+              onChange={(e) => {
+                setSmartText(e.target.value);
+                if (errorMsg) setErrorMsg(null);
+              }}
               onKeyDown={(e) => {
                 if (e.key === 'Enter') {
                   e.preventDefault();
                   void handleSmartParse();
                 }
               }}
-              placeholder="Gõ nhanh: Họp CVL 9h sáng mai với Hân..."
+              placeholder="Hoặc gõ AI tách nhanh: Họp CVL 9h mai..."
               className="flex-1 bg-transparent text-xs focus:outline-none placeholder:text-neutral-400"
             />
             <button
@@ -310,22 +346,6 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
               {parsing ? '...' : 'Tách'}
             </button>
           </div>
-
-          {/* Title Input */}
-          <input
-            type="text"
-            autoFocus
-            value={title}
-            onChange={(e) => setTitle(e.target.value)}
-            onKeyDown={(e) => {
-              if (e.key === 'Enter') {
-                e.preventDefault();
-                void handleSave();
-              }
-            }}
-            placeholder="Thêm tiêu đề"
-            className="w-full px-1 pb-1.5 border-b-2 border-neutral-200 dark:border-neutral-700 focus:border-amber-500 bg-transparent text-base font-extrabold focus:outline-none"
-          />
 
           {/* Date & Time Row */}
           <div className="space-y-2">
@@ -496,6 +516,12 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
               <span>Giữ riêng tư (chỉ người được mời thấy)</span>
             </span>
           </Checkbox>
+
+          {errorMsg && (
+            <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 px-2.5 py-1.5 text-[11.5px] font-semibold text-rose-600 dark:text-rose-300">
+              {errorMsg}
+            </div>
+          )}
         </div>
 
         {/* Footer */}

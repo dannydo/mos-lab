@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Tooltip } from 'antd';
-import { Crown, Eye, Users } from 'lucide-react';
+import { Crown, Eye, Feather, Users } from 'lucide-react';
 import type {
   MosCalendarAttendeeDto,
   MosCalendarAttendeeRole,
@@ -11,37 +11,35 @@ import type {
 } from '@mos-lab/shared';
 import { MosChatAvatar } from '../mos-chat/MosChatAvatar';
 import { StatusTag } from '../ui';
-import { CALENDAR_RSVP_LABELS, CALENDAR_RSVP_STATUS_TYPE } from './calendar-ui-helpers';
+import {
+  CALENDAR_ATTENDEE_ROLE_LABELS,
+  CALENDAR_RSVP_LABELS,
+  CALENDAR_RSVP_STATUS_TYPE,
+  getCalendarAttendeeRole,
+  partitionCalendarAttendees,
+} from './calendar-ui-helpers';
+import {
+  CalendarAttendeeActionPopover,
+  CalendarAttendeeInlineActions,
+  type CalendarAttendeeActionHandlers,
+} from './CalendarAttendeeActionPopover';
 
-export const CALENDAR_ATTENDEE_ROLE_LABELS: Record<MosCalendarAttendeeRole, string> = {
-  HOST: 'Host',
-  INVITED: 'Người được mời',
-  AUDIENCE: 'Khán giả',
-};
+export { CALENDAR_ATTENDEE_ROLE_LABELS, getCalendarAttendeeRole, partitionCalendarAttendees };
+export type { CalendarAttendeeActionHandlers };
 
-export function getCalendarAttendeeRole(att: MosCalendarAttendeeDto): MosCalendarAttendeeRole {
-  if (att.attendeeRole === 'HOST' || att.isOrganizer) return 'HOST';
-  if (att.attendeeRole === 'AUDIENCE') return 'AUDIENCE';
-  return 'INVITED';
-}
+const FEATHER_CHAR = '\u{1FAB6}';
 
-export function partitionCalendarAttendees(attendees: MosCalendarAttendeeDto[]): {
-  hosts: MosCalendarAttendeeDto[];
-  invited: MosCalendarAttendeeDto[];
-  audience: MosCalendarAttendeeDto[];
-} {
-  const hosts: MosCalendarAttendeeDto[] = [];
-  const invited: MosCalendarAttendeeDto[] = [];
-  const audience: MosCalendarAttendeeDto[] = [];
-
-  for (const att of attendees) {
-    const role = getCalendarAttendeeRole(att);
-    if (role === 'HOST') hosts.push(att);
-    else if (role === 'AUDIENCE') audience.push(att);
-    else invited.push(att);
-  }
-
-  return { hosts, invited, audience };
+export function renderTextWithVectorFeather(text: string): React.ReactNode {
+  if (!text || !text.includes(FEATHER_CHAR)) return text;
+  const parts = text.split(FEATHER_CHAR);
+  return parts.map((segment, idx) => (
+    <React.Fragment key={idx}>
+      {segment}
+      {idx < parts.length - 1 && (
+        <Feather size={12} className="inline-block text-amber-500 -mt-0.5 mx-0.5 shrink-0" aria-label="Lông" />
+      )}
+    </React.Fragment>
+  ));
 }
 
 const RSVP_DOT_CLASS: Record<MosCalendarRsvpStatus, string> = {
@@ -66,7 +64,11 @@ function getAvatarRingClass(att: MosCalendarAttendeeDto): string {
   return INVITED_RING_CLASS[att.rsvpStatus] || INVITED_RING_CLASS.PENDING;
 }
 
-function renderAttendeeHoverCard(att: MosCalendarAttendeeDto, staffDirectory?: MosChatStaffMember[]): React.ReactNode {
+function renderAttendeeHoverCard(
+  att: MosCalendarAttendeeDto,
+  staffDirectory?: MosChatStaffMember[],
+  hint?: string
+): React.ReactNode {
   const role = getCalendarAttendeeRole(att);
   const roleLabel = CALENDAR_ATTENDEE_ROLE_LABELS[role];
   const rsvpLabel = CALENDAR_RSVP_LABELS[att.rsvpStatus] || 'Chờ phản hồi';
@@ -81,7 +83,7 @@ function renderAttendeeHoverCard(att: MosCalendarAttendeeDto, staffDirectory?: M
 
   return (
     <div className="flex items-start gap-2.5 p-1 min-w-[185px] max-w-[250px]">
-      <div className={`rounded-full shrink-0 mt-0.5 ${ringClass}`}>
+      <div className={`inline-flex items-center justify-center leading-none rounded-full shrink-0 mt-0.5 ${ringClass}`}>
         <MosChatAvatar
           src={att.staffAvatar}
           name={att.staffName}
@@ -109,6 +111,7 @@ function renderAttendeeHoverCard(att: MosCalendarAttendeeDto, staffDirectory?: M
           </span>
         </div>
         {att.rsvpNote && <div className="text-[10.5px] text-neutral-300 italic truncate">“{att.rsvpNote}”</div>}
+        {hint && <div className="text-[10px] text-amber-300/90 font-medium">{hint}</div>}
       </div>
     </div>
   );
@@ -176,7 +179,6 @@ export const CalendarBlockAvatarStack: React.FC<CalendarBlockAvatarStackProps> =
       data-testid="calendar-block-avatar-stack"
       className="flex items-center gap-1.5 shrink-0 overflow-visible py-0.5 px-0.5 select-none"
     >
-      {/* Hosts: Clean face + Gold glow ring (no clipped icons) */}
       {visibleHosts.length > 0 && (
         <div className="flex items-center -space-x-1.5 shrink-0">
           {visibleHosts.map((att) => (
@@ -203,12 +205,10 @@ export const CalendarBlockAvatarStack: React.FC<CalendarBlockAvatarStackProps> =
         </div>
       )}
 
-      {/* Subtle hairline divider separating Host from Invited */}
       {visibleHosts.length > 0 && (visibleInvited.length > 0 || overflowInvited > 0) && (
         <span aria-hidden="true" className="h-3.5 w-px bg-current opacity-20 shrink-0" />
       )}
 
-      {/* Invited: Clean face + delicate RSVP ring */}
       {(visibleInvited.length > 0 || overflowInvited > 0) && (
         <div className="flex items-center -space-x-1.5 shrink-0">
           {visibleInvited.map((att) => (
@@ -253,7 +253,6 @@ export const CalendarBlockAvatarStack: React.FC<CalendarBlockAvatarStackProps> =
         </div>
       )}
 
-      {/* Audience: Frosted glass pill */}
       {audience.length > 0 && (
         <Tooltip
           title={renderAudienceHoverCard(audience, staffDirectory)}
@@ -280,6 +279,7 @@ export interface CalendarGroupedAttendeesListProps {
   staffDirectory?: MosChatStaffMember[];
   variant?: 'popover' | 'drawer' | 'card';
   maxPerGroup?: number;
+  actionHandlers?: CalendarAttendeeActionHandlers;
 }
 
 export const CalendarGroupedAttendeesList: React.FC<CalendarGroupedAttendeesListProps> = ({
@@ -287,6 +287,7 @@ export const CalendarGroupedAttendeesList: React.FC<CalendarGroupedAttendeesList
   staffDirectory,
   variant = 'popover',
   maxPerGroup = 6,
+  actionHandlers,
 }) => {
   const { hosts, invited, audience } = partitionCalendarAttendees(attendees);
 
@@ -328,8 +329,10 @@ export const CalendarGroupedAttendeesList: React.FC<CalendarGroupedAttendeesList
                     key={att.staffId}
                     className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800 bg-white dark:bg-neutral-900"
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
-                      <div className={`relative shrink-0 rounded-full ${getAvatarRingClass(att)}`}>
+                    <div className="flex items-center gap-2.5 min-w-0 flex-1">
+                      <div
+                        className={`relative inline-flex items-center justify-center leading-none shrink-0 rounded-full ${getAvatarRingClass(att)}`}
+                      >
                         <MosChatAvatar
                           src={att.staffAvatar}
                           name={att.staffName}
@@ -347,45 +350,76 @@ export const CalendarGroupedAttendeesList: React.FC<CalendarGroupedAttendeesList
                         )}
                       </div>
                     </div>
-                    <StatusTag
-                      status={CALENDAR_RSVP_STATUS_TYPE[att.rsvpStatus]}
-                      label={CALENDAR_RSVP_LABELS[att.rsvpStatus]}
-                    />
+                    <div className="flex items-center gap-1.5 shrink-0">
+                      {actionHandlers && (
+                        <CalendarAttendeeInlineActions att={att} staffDirectory={staffDirectory} {...actionHandlers} />
+                      )}
+                      <StatusTag
+                        status={CALENDAR_RSVP_STATUS_TYPE[att.rsvpStatus]}
+                        label={CALENDAR_RSVP_LABELS[att.rsvpStatus]}
+                      />
+                    </div>
                   </div>
                 ))}
               </div>
             ) : (
               <div className="flex flex-wrap gap-1.5">
-                {shown.map((att) => (
-                  <Tooltip
-                    key={att.staffId}
-                    title={renderAttendeeHoverCard(att, staffDirectory)}
-                    mouseEnterDelay={0.15}
-                    styles={{ body: { padding: '6px 8px', borderRadius: '12px' } }}
-                  >
-                    <span
-                      className={`inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full text-[11px] font-medium border transition-colors ${
-                        att.rsvpStatus === 'ACCEPTED'
-                          ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                          : att.rsvpStatus === 'DECLINED'
-                            ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 line-through opacity-70'
-                            : isHostGroup
-                              ? 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200'
-                              : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-white/5 text-neutral-700 dark:text-neutral-300'
-                      }`}
+                {shown.map((att) => {
+                  const isSelf =
+                    actionHandlers?.currentStaffId != null &&
+                    Number(actionHandlers.currentStaffId) === Number(att.staffId);
+                  const canAct = Boolean(actionHandlers && !isSelf);
+                  const pill = (
+                    <Tooltip
+                      title={renderAttendeeHoverCard(
+                        att,
+                        staffDirectory,
+                        canAct ? 'Bấm để Chat · mOS Voice · OmiCall' : undefined
+                      )}
+                      mouseEnterDelay={0.18}
+                      styles={{ body: { padding: '6px 8px', borderRadius: '12px' } }}
                     >
-                      <MosChatAvatar
-                        src={att.staffAvatar}
-                        name={att.staffName}
-                        staffId={att.staffId}
-                        staffDirectory={staffDirectory}
-                        size={19}
-                        className={`rounded-full ${getAvatarRingClass(att)}`}
-                      />
-                      <span className="truncate max-w-[120px]">{att.staffName}</span>
-                    </span>
-                  </Tooltip>
-                ))}
+                      <button
+                        type="button"
+                        data-testid={`calendar-attendee-pill-${att.staffId}`}
+                        className={`inline-flex items-center gap-1.5 pl-0.5 pr-2 py-0.5 rounded-full text-[11px] font-medium border transition-all ${
+                          canAct ? 'cursor-pointer hover:border-amber-500/70 hover:shadow-sm' : 'cursor-default'
+                        } ${
+                          att.rsvpStatus === 'ACCEPTED'
+                            ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
+                            : att.rsvpStatus === 'DECLINED'
+                              ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 line-through opacity-70'
+                              : isHostGroup
+                                ? 'border-amber-500/35 bg-amber-500/10 text-amber-800 dark:text-amber-200'
+                                : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-white/5 text-neutral-700 dark:text-neutral-300'
+                        }`}
+                      >
+                        <MosChatAvatar
+                          src={att.staffAvatar}
+                          name={att.staffName}
+                          staffId={att.staffId}
+                          staffDirectory={staffDirectory}
+                          size={19}
+                          className={`rounded-full ${getAvatarRingClass(att)}`}
+                        />
+                        <span className="truncate max-w-[120px]">{att.staffName}</span>
+                      </button>
+                    </Tooltip>
+                  );
+
+                  return canAct && actionHandlers ? (
+                    <CalendarAttendeeActionPopover
+                      key={att.staffId}
+                      att={att}
+                      staffDirectory={staffDirectory}
+                      {...actionHandlers}
+                    >
+                      {pill}
+                    </CalendarAttendeeActionPopover>
+                  ) : (
+                    <React.Fragment key={att.staffId}>{pill}</React.Fragment>
+                  );
+                })}
                 {remaining > 0 && (
                   <Tooltip
                     title={items

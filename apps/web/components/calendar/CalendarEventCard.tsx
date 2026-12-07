@@ -17,13 +17,14 @@ import {
 import {
   buildGoogleCalendarAddUrl,
   toVnDateParts,
+  type MosCalendarAttendeeDto,
   type MosCalendarEventCardSummary,
   type MosCalendarEventDto,
   type MosCalendarRsvpStatus,
   type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { StatusTag } from '../ui';
-import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
+import { CalendarGroupedAttendeesList, type CalendarAttendeeActionHandlers } from './CalendarAttendeeAvatars';
 import {
   CALENDAR_COLOR_STYLES,
   CALENDAR_RSVP_LABELS,
@@ -36,21 +37,27 @@ import {
 export interface CalendarEventCardProps {
   event: MosCalendarEventCardSummary | MosCalendarEventDto;
   currentStaffId?: number | null;
+  currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   staffDirectory?: MosChatStaffMember[];
   compact?: boolean;
   onOpenDetail?: (eventId: string) => void;
   onRsvp?: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
+  onDirectVoiceCallAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
 }
 
 export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
   event,
   currentStaffId,
+  currentUser,
   staffDirectory,
   compact = false,
   onOpenDetail,
   onRsvp,
   onJoinVoiceCall,
+  onDirectChatAttendee,
+  onDirectVoiceCallAttendee,
 }) => {
   const eventId = 'eventId' in event ? event.eventId : event.id;
   const startParts = toVnDateParts(event.startAt);
@@ -160,6 +167,16 @@ export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
                 staffDirectory={staffDirectory}
                 variant="card"
                 maxPerGroup={compact ? 3 : 5}
+                actionHandlers={
+                  onDirectChatAttendee || onDirectVoiceCallAttendee
+                    ? {
+                        currentStaffId,
+                        currentUser,
+                        onDirectChat: onDirectChatAttendee,
+                        onDirectVoiceCall: onDirectVoiceCallAttendee,
+                      }
+                    : undefined
+                }
               />
             </div>
           )}

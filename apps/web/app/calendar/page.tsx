@@ -2,10 +2,16 @@
 
 import '../../components/layout/dashboard-antd-overrides.css';
 import React, { Suspense, useEffect, useState } from 'react';
+import nextDynamic from 'next/dynamic';
+import { App as AntdApp } from 'antd';
 import { CalendarAppShell } from '../../components/calendar/CalendarAppShell';
 import type { CalendarTopBarCurrentUser } from '../../components/calendar/CalendarTopBar';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
+import { OmiCallProvider, useOmiCall } from '../../context/OmiCallContext';
 import { apiClient } from '../../lib/api-client';
+
+const OmiCallWidget = nextDynamic(() => import('../../components/OmiCallWidget'), { ssr: false });
+const CallLogModal = nextDynamic(() => import('../../components/CallLogModal'), { ssr: false });
 
 export const dynamic = 'force-dynamic';
 
@@ -32,6 +38,7 @@ function StandaloneCalendarContent() {
                 const merged = { ...(prev || {}), ...freshUser };
                 try {
                   window.localStorage.setItem('mos_user', JSON.stringify(merged));
+                  window.dispatchEvent(new Event('mos_user_updated'));
                 } catch {
                   // ignore storage errors
                 }
@@ -49,18 +56,51 @@ function StandaloneCalendarContent() {
   return <CalendarAppShell currentUser={currentUser} />;
 }
 
+function GatedCalendarCallControls() {
+  const {
+    canAccessOmiCall,
+    isAdmin,
+    adminOmiCallEnabled,
+    callState,
+    omicallReady,
+    floatingLauncherVisible,
+    isCallLogModalOpen,
+  } = useOmiCall();
+
+  if (!canAccessOmiCall && !isCallLogModalOpen) {
+    return null;
+  }
+
+  const shouldRenderWidget =
+    canAccessOmiCall &&
+    !(isAdmin && !adminOmiCallEnabled && callState === 'idle') &&
+    (callState !== 'idle' || omicallReady || floatingLauncherVisible);
+
+  return (
+    <>
+      {shouldRenderWidget ? <OmiCallWidget /> : null}
+      {isCallLogModalOpen ? <CallLogModal /> : null}
+    </>
+  );
+}
+
 export default function StandaloneCalendarPage() {
   return (
     <ErrorBoundary fallback={<div className="p-8 text-center text-neutral-400">Không thể tải mOS Calendar</div>}>
-      <Suspense
-        fallback={
-          <div className="h-[100dvh] w-screen flex items-center justify-center bg-white dark:bg-[#0b0f17] text-sm text-neutral-500">
-            Đang mở mOS Calendar...
-          </div>
-        }
-      >
-        <StandaloneCalendarContent />
-      </Suspense>
+      <AntdApp>
+        <OmiCallProvider>
+          <Suspense
+            fallback={
+              <div className="h-[100dvh] w-screen flex items-center justify-center bg-white dark:bg-[#0b0f17] text-sm text-neutral-500">
+                Đang mở mOS Calendar...
+              </div>
+            }
+          >
+            <StandaloneCalendarContent />
+          </Suspense>
+          <GatedCalendarCallControls />
+        </OmiCallProvider>
+      </AntdApp>
     </ErrorBoundary>
   );
 }

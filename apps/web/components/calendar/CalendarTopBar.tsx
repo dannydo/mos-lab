@@ -11,6 +11,8 @@ import { DESKTOP_VIEW_OPTIONS, type CalendarViewMode } from './calendar-types';
 export interface CalendarTopBarCurrentUser {
   id?: number | string;
   role?: string | null;
+  username?: string | null;
+  email?: string | null;
   teamCodes?: readonly string[] | null;
   displayName?: string | null;
 }

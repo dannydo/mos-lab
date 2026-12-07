@@ -93,7 +93,10 @@ export async function registerChatConversationReadPinRoutes(fastify: FastifyInst
           ],
         };
         conversations.unshift(selfConv);
-        await saveConversations(fastify, conversations);
+        await saveConversations(fastify, conversations, {
+          touchedConversation: selfConv,
+          touchedMessage: selfConv.messages[0],
+        });
         return {
           success: true,
           conversation: formatConversationForUser(selfConv, user, staffDirectory),
@@ -162,7 +165,9 @@ export async function registerChatConversationReadPinRoutes(fastify: FastifyInst
         };
 
         conversations.unshift(dmConv);
-        await saveConversations(fastify, conversations);
+        await saveConversations(fastify, conversations, {
+          touchedConversation: dmConv,
+        });
         return {
           success: true,
           conversation: formatConversationForUser(dmConv, user, staffDirectory),
@@ -216,7 +221,9 @@ export async function registerChatConversationReadPinRoutes(fastify: FastifyInst
       };
 
       conversations.unshift(newConv);
-      await saveConversations(fastify, conversations);
+      await saveConversations(fastify, conversations, {
+        touchedConversation: newConv,
+      });
       return { success: true, conversation: newConv };
     }
   );

@@ -56,7 +56,7 @@ export const FLOATING_LAUNCHER_VISIBILITY_KEY = 'mos_omicall_floating_launcher_v
 export function getCurrentStoredUser() {
   if (typeof window === 'undefined') return null;
   try {
-    const raw = localStorage.getItem('mos_user');
+    const raw = localStorage.getItem('mos_user') || localStorage.getItem('user');
     return raw ? JSON.parse(raw) : null;
   } catch {
     return null;

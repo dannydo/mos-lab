@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   buildGoogleCalendarAddUrl,
+  type MosCalendarAttendeeDto,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
   type MosCalendarRsvpStatus,
@@ -28,7 +29,11 @@ import {
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
 import { AdaptiveDrawer, StatusTag } from '../ui';
-import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
+import {
+  CalendarGroupedAttendeesList,
+  renderTextWithVectorFeather,
+  type CalendarAttendeeActionHandlers,
+} from './CalendarAttendeeAvatars';
 import {
   CALENDAR_CATEGORY_LABELS,
   CALENDAR_COLOR_STYLES,
@@ -44,6 +49,7 @@ export interface CalendarEventDetailDrawerProps {
   event: MosCalendarEventDto | null;
   occurrenceDate?: string | null;
   currentStaffId?: number | null;
+  currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   isAdmin: boolean;
   staffDirectory?: MosChatStaffMember[];
   onClose: () => void;
@@ -52,6 +58,8 @@ export interface CalendarEventDetailDrawerProps {
   onCancelEvent: (eventId: string, scope: MosCalendarEditScope, occurrenceDate?: string | null) => Promise<void>;
   onJumpToChat?: (conversationId: string, messageId?: string | null) => void;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
+  onDirectVoiceCallAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
 }
 
 export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps> = ({
@@ -59,6 +67,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   event,
   occurrenceDate,
   currentStaffId,
+  currentUser,
   isAdmin,
   staffDirectory,
   onClose,
@@ -67,6 +76,8 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   onCancelEvent,
   onJumpToChat,
   onJoinVoiceCall,
+  onDirectChatAttendee,
+  onDirectVoiceCallAttendee,
 }) => {
   const [rsvpNote, setRsvpNote] = useState('');
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
@@ -314,6 +325,12 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
               attendees={event.attendees}
               staffDirectory={staffDirectory}
               variant="drawer"
+              actionHandlers={{
+                currentStaffId,
+                currentUser,
+                onDirectChat: onDirectChatAttendee,
+                onDirectVoiceCall: onDirectVoiceCallAttendee,
+              }}
             />
           </div>
         </div>
@@ -348,7 +365,13 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
               className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold border border-neutral-200 dark:border-neutral-700 hover:border-sky-500 cursor-pointer"
             >
               <MessageSquare size={14} />
-              <span>{event.sourceMessageId ? 'Xem tin nhắn gốc' : `Mở #${event.conversationName || 'Chat'}`}</span>
+              <span>
+                {event.sourceMessageId ? (
+                  'Xem tin nhắn gốc'
+                ) : (
+                  <>Mở #{renderTextWithVectorFeather(event.conversationName || 'Chat')}</>
+                )}
+              </span>
             </button>
           )}
         </div>

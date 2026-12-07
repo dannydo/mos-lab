@@ -1,12 +1,45 @@
 import dayjs from 'dayjs';
 import {
   toVnDateParts,
+  type MosCalendarAttendeeDto,
+  type MosCalendarAttendeeRole,
   type MosCalendarCategory,
   type MosCalendarColor,
   type MosCalendarLocationType,
   type MosCalendarRecurrenceFreq,
   type MosCalendarRsvpStatus,
 } from '@mos-lab/shared';
+
+export const CALENDAR_ATTENDEE_ROLE_LABELS: Record<MosCalendarAttendeeRole, string> = {
+  HOST: 'Host',
+  INVITED: 'Người được mời',
+  AUDIENCE: 'Khán giả',
+};
+
+export function getCalendarAttendeeRole(att: MosCalendarAttendeeDto): MosCalendarAttendeeRole {
+  if (att.attendeeRole === 'HOST' || att.isOrganizer) return 'HOST';
+  if (att.attendeeRole === 'AUDIENCE') return 'AUDIENCE';
+  return 'INVITED';
+}
+
+export function partitionCalendarAttendees(attendees: MosCalendarAttendeeDto[]): {
+  hosts: MosCalendarAttendeeDto[];
+  invited: MosCalendarAttendeeDto[];
+  audience: MosCalendarAttendeeDto[];
+} {
+  const hosts: MosCalendarAttendeeDto[] = [];
+  const invited: MosCalendarAttendeeDto[] = [];
+  const audience: MosCalendarAttendeeDto[] = [];
+
+  for (const att of attendees) {
+    const role = getCalendarAttendeeRole(att);
+    if (role === 'HOST') hosts.push(att);
+    else if (role === 'AUDIENCE') audience.push(att);
+    else invited.push(att);
+  }
+
+  return { hosts, invited, audience };
+}
 
 export const CALENDAR_COLOR_STYLES: Record<
   MosCalendarColor,

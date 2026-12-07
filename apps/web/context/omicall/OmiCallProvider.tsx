@@ -37,6 +37,7 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
       setCurrentUser(getCurrentStoredUser());
       setToken(localStorage.getItem('mos_token'));
     };
+    syncUser();
     window.addEventListener('storage', syncUser);
     window.addEventListener('mos_user_updated', syncUser);
     return () => {
@@ -313,7 +314,8 @@ export function OmiCallProvider({ children }: { children: React.ReactNode }) {
 
   const shouldPreloadPoolSdk = isSharedPoolMode && canAccessOmiCall && !isSimulationOnly && Boolean(token);
   const { initOmiCallSdk } = useOmiCallSdkScript({
-    shouldLoadSdk: shouldInit || shouldPreloadPoolSdk,
+    shouldLoadSdk:
+      shouldInit || shouldPreloadPoolSdk || (callState !== 'idle' && canAccessOmiCall && !isSimulationOnly),
     isSdkReadyRef,
     setSdkLoaded,
     setIsSdkReady,

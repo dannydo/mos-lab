@@ -2,6 +2,7 @@
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
+import { App } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { Plus } from 'lucide-react';
 import {
@@ -12,8 +13,11 @@ import {
   type MosCalendarOccurrenceDto,
   type MosCalendarTaskOverlayItem,
 } from '@mos-lab/shared';
+import { useTheme } from '../../context/ThemeContext';
 import { apiClient } from '../../lib/api-client';
 import { useResponsiveTier } from '../../hooks/useResponsiveTier';
+import { MosChatVoiceCallWidget } from '../mos-chat/components/MosChatVoiceCallWidget';
+import { useMosChatVoiceCall } from '../mos-chat/utils/useMosChatVoiceCall';
 import { StatePanel } from '../ui';
 import { CalendarAgendaView } from './CalendarAgendaView';
 import { CalendarEventDetailDrawer } from './CalendarEventDetailDrawer';
@@ -27,6 +31,7 @@ import { CalendarTopBar, type CalendarTopBarCurrentUser } from './CalendarTopBar
 import { CalendarWeekDayGrid } from './CalendarWeekDayGrid';
 import { CalendarYearGrid } from './CalendarYearGrid';
 import { useCalendarAppData } from './useCalendarAppData';
+import { useCalendarDirectContact } from './useCalendarDirectContact';
 import {
   ALL_CALENDAR_CATEGORIES,
   MOBILE_VIEW_OPTIONS,
@@ -39,6 +44,9 @@ export interface CalendarAppShellProps {
 }
 
 export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser }) => {
+  const { message } = App.useApp();
+  const { themeMode } = useTheme();
+  const isDark = themeMode === 'dark';
   const router = useRouter();
   const searchParams = useSearchParams();
   const tier = useResponsiveTier();
@@ -46,6 +54,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
   const isAdmin = isAdminOrSuperAdminRole(currentUser?.role);
   const isCv = isCvRole(currentUser?.role);
   const currentStaffId = currentUser?.id ? Number(currentUser.id) : null;
+  const voiceCall = useMosChatVoiceCall({ currentStaffId, enabled: Boolean(currentStaffId) });
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>('week');
   const [anchorDate, setAnchorDate] = useState<Dayjs>(() => dayjs().startOf('day'));
@@ -265,6 +274,21 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
     router.push(task.sourceMessageId ? `${base}&msgId=${encodeURIComponent(task.sourceMessageId)}` : base);
   };
 
+  const handleCloseContactContainers = useCallback(
+    (closeDrawer?: boolean) => {
+      setQuickView(null);
+      if (closeDrawer) setDetailOpen(false);
+    },
+    [setQuickView]
+  );
+
+  const { handleDirectChatAttendee, handleDirectVoiceCallAttendee } = useCalendarDirectContact({
+    conversations,
+    currentStaffId,
+    startOrJoinVoiceCall: voiceCall.startOrJoinVoiceCall,
+    onCloseContainers: handleCloseContactContainers,
+  });
+
   const sidebarNode = (
     <CalendarMiniSidebar
       anchorDate={anchorDate}
@@ -406,10 +430,13 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
                 tasks={filteredTasks}
                 showTasks={showTasks}
                 currentStaffId={currentStaffId}
+                currentUser={currentUser}
                 staffDirectory={staffDirectory}
                 onSelectEvent={(occ) => handleSelectOccurrence(occ)}
                 onRsvp={handleRsvp}
-                onJoinVoiceCall={(convId) => handleJumpToChat(convId)}
+                onJoinVoiceCall={(convId) => void voiceCall.startOrJoinVoiceCall(convId)}
+                onDirectChatAttendee={handleDirectChatAttendee}
+                onDirectVoiceCallAttendee={handleDirectVoiceCallAttendee}
                 onSelectTask={handleSelectTask}
                 onToggleTaskDone={handleToggleTaskDone}
                 onJumpToTask={handleJumpToTask}
@@ -434,6 +461,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         occurrence={quickView?.occ || null}
         anchorRect={quickView?.anchorRect}
         currentStaffId={currentStaffId}
+        currentUser={currentUser}
         isAdmin={isAdmin}
         staffDirectory={staffDirectory}
         onClose={() => setQuickView(null)}
@@ -455,7 +483,9 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         }}
         onRsvp={handleRsvp}
         onJumpToChat={handleJumpToChat}
-        onJoinVoiceCall={(convId) => handleJumpToChat(convId)}
+        onJoinVoiceCall={(convId) => void voiceCall.startOrJoinVoiceCall(convId)}
+        onDirectChatAttendee={handleDirectChatAttendee}
+        onDirectVoiceCallAttendee={handleDirectVoiceCallAttendee}
       />
 
       <CalendarTaskQuickPopover
@@ -507,6 +537,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         event={detailEvent}
         occurrenceDate={detailOccurrenceDate}
         currentStaffId={currentStaffId}
+        currentUser={currentUser}
         isAdmin={isAdmin}
         staffDirectory={staffDirectory}
         onClose={() => setDetailOpen(false)}
@@ -523,7 +554,26 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
           if (ok) setDetailOpen(false);
         }}
         onJumpToChat={handleJumpToChat}
-        onJoinVoiceCall={(convId) => handleJumpToChat(convId)}
+        onJoinVoiceCall={(convId) => void voiceCall.startOrJoinVoiceCall(convId)}
+        onDirectChatAttendee={handleDirectChatAttendee}
+        onDirectVoiceCallAttendee={handleDirectVoiceCallAttendee}
+      />
+
+      <MosChatVoiceCallWidget
+        currentCall={voiceCall.currentCall}
+        incomingCall={voiceCall.incomingCall}
+        isMuted={voiceCall.isMuted}
+        isSpeakerMuted={voiceCall.isSpeakerMuted}
+        durationSec={voiceCall.durationSec}
+        speakingStaffIds={voiceCall.speakingStaffIds}
+        audioWarning={voiceCall.audioWarning}
+        isConnecting={voiceCall.isConnecting}
+        isDark={isDark}
+        onAcceptIncoming={(callId) => void voiceCall.acceptIncomingCall(callId)}
+        onDeclineIncoming={(callId) => void voiceCall.declineIncomingCall(callId)}
+        onToggleMute={() => void voiceCall.toggleMute()}
+        onToggleSpeakerMute={voiceCall.toggleSpeakerMute}
+        onEndCall={() => void voiceCall.endCurrentCall()}
       />
     </div>
   );
