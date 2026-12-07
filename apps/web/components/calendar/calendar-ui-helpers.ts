@@ -22,7 +22,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Vàng Gold',
     dotClass: 'bg-amber-500',
     blockClass:
-      'bg-amber-500/15 dark:bg-amber-500/20 border-l-4 border-amber-500 text-amber-950 dark:text-amber-100 hover:bg-amber-500/25',
+      'bg-gradient-to-r from-amber-500/[0.15] to-amber-500/[0.07] dark:from-amber-500/[0.22] dark:to-amber-950/55 border border-amber-500/25 dark:border-amber-400/25 border-l-[3.5px] border-l-amber-500 dark:border-l-amber-400 text-amber-950 dark:text-amber-50 hover:from-amber-500/[0.22] hover:to-amber-500/[0.12] dark:hover:from-amber-500/[0.30] dark:hover:to-amber-950/75',
     chipClass: 'bg-amber-500/15 text-amber-700 dark:text-amber-300 border-amber-500/30',
     accentBorderClass: 'border-amber-500/40',
   },
@@ -30,7 +30,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Xanh dương',
     dotClass: 'bg-sky-500',
     blockClass:
-      'bg-sky-500/15 dark:bg-sky-500/20 border-l-4 border-sky-500 text-sky-950 dark:text-sky-100 hover:bg-sky-500/25',
+      'bg-gradient-to-r from-sky-500/[0.15] to-sky-500/[0.07] dark:from-sky-500/[0.22] dark:to-sky-950/55 border border-sky-500/25 dark:border-sky-400/25 border-l-[3.5px] border-l-sky-500 dark:border-l-sky-400 text-sky-950 dark:text-sky-50 hover:from-sky-500/[0.22] hover:to-sky-500/[0.12] dark:hover:from-sky-500/[0.30] dark:hover:to-sky-950/75',
     chipClass: 'bg-sky-500/15 text-sky-700 dark:text-sky-300 border-sky-500/30',
     accentBorderClass: 'border-sky-500/40',
   },
@@ -38,7 +38,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Xanh ngọc',
     dotClass: 'bg-emerald-500',
     blockClass:
-      'bg-emerald-500/15 dark:bg-emerald-500/20 border-l-4 border-emerald-500 text-emerald-950 dark:text-emerald-100 hover:bg-emerald-500/25',
+      'bg-gradient-to-r from-emerald-500/[0.15] to-emerald-500/[0.07] dark:from-emerald-500/[0.22] dark:to-emerald-950/55 border border-emerald-500/25 dark:border-emerald-400/25 border-l-[3.5px] border-l-emerald-500 dark:border-l-emerald-400 text-emerald-950 dark:text-emerald-50 hover:from-emerald-500/[0.22] hover:to-emerald-500/[0.12] dark:hover:from-emerald-500/[0.30] dark:hover:to-emerald-950/75',
     chipClass: 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 border-emerald-500/30',
     accentBorderClass: 'border-emerald-500/40',
   },
@@ -46,7 +46,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Tím AI',
     dotClass: 'bg-violet-500',
     blockClass:
-      'bg-violet-500/15 dark:bg-violet-500/20 border-l-4 border-violet-500 text-violet-950 dark:text-violet-100 hover:bg-violet-500/25',
+      'bg-gradient-to-r from-violet-500/[0.15] to-violet-500/[0.07] dark:from-violet-500/[0.22] dark:to-violet-950/55 border border-violet-500/25 dark:border-violet-400/25 border-l-[3.5px] border-l-violet-500 dark:border-l-violet-400 text-violet-950 dark:text-violet-50 hover:from-violet-500/[0.22] hover:to-violet-500/[0.12] dark:hover:from-violet-500/[0.30] dark:hover:to-violet-950/75',
     chipClass: 'bg-violet-500/15 text-violet-700 dark:text-violet-300 border-violet-500/30',
     accentBorderClass: 'border-violet-500/40',
   },
@@ -54,7 +54,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Hồng đỏ',
     dotClass: 'bg-rose-500',
     blockClass:
-      'bg-rose-500/15 dark:bg-rose-500/20 border-l-4 border-rose-500 text-rose-950 dark:text-rose-100 hover:bg-rose-500/25',
+      'bg-gradient-to-r from-rose-500/[0.15] to-rose-500/[0.07] dark:from-rose-500/[0.22] dark:to-rose-950/55 border border-rose-500/25 dark:border-rose-400/25 border-l-[3.5px] border-l-rose-500 dark:border-l-rose-400 text-rose-950 dark:text-rose-50 hover:from-rose-500/[0.22] hover:to-rose-500/[0.12] dark:hover:from-rose-500/[0.30] dark:hover:to-rose-950/75',
     chipClass: 'bg-rose-500/15 text-rose-700 dark:text-rose-300 border-rose-500/30',
     accentBorderClass: 'border-rose-500/40',
   },
@@ -62,7 +62,7 @@ export const CALENDAR_COLOR_STYLES: Record<
     label: 'Trung tính',
     dotClass: 'bg-slate-500',
     blockClass:
-      'bg-slate-500/15 dark:bg-slate-500/25 border-l-4 border-slate-500 text-slate-900 dark:text-slate-100 hover:bg-slate-500/25',
+      'bg-gradient-to-r from-slate-500/[0.15] to-slate-500/[0.07] dark:from-slate-500/[0.25] dark:to-slate-900/65 border border-slate-500/25 dark:border-slate-400/25 border-l-[3.5px] border-l-slate-500 dark:border-l-slate-400 text-slate-900 dark:text-slate-50 hover:from-slate-500/[0.22] hover:to-slate-500/[0.12] dark:hover:from-slate-500/[0.35] dark:hover:to-slate-900/80',
     chipClass: 'bg-slate-500/15 text-slate-700 dark:text-slate-300 border-slate-500/30',
     accentBorderClass: 'border-slate-500/40',
   },

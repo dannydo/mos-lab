@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import type { Dayjs } from 'dayjs';
-import { CheckCircle2, Circle, PhoneCall, Repeat, Rocket, Video } from 'lucide-react';
+import { CheckCircle2, Circle, Rocket } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
@@ -10,9 +10,9 @@ import {
   type MosCalendarTaskOverlayItem,
   type MosChatStaffMember,
 } from '@mos-lab/shared';
-import { CalendarBlockAvatarStack } from './CalendarAttendeeAvatars';
+import { CalendarWeekEventBlock } from './CalendarWeekEventBlock';
 import type { CalendarAnchorRect } from './calendar-types';
-import { CALENDAR_COLOR_STYLES, formatVnEventTimeRange, VN_WEEKDAY_SHORT } from './calendar-ui-helpers';
+import { CALENDAR_COLOR_STYLES, VN_WEEKDAY_SHORT } from './calendar-ui-helpers';
 
 export interface CalendarWeekDayGridProps {
   days: Dayjs[]; // 1 day (Day), 3 days (Mobile 3-Day), or 7 days (Week)
@@ -496,7 +496,6 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
 
                 {/* Timed Event Blocks */}
                 {positioned.map(({ occ, topPx, heightPx, colIndex, colCount }) => {
-                  const cs = CALENDAR_COLOR_STYLES[occ.color] || CALENDAR_COLOR_STYLES.amber;
                   const widthPct = 100 / colCount;
                   const leftPct = colIndex * widthPct;
                   const isBeingResized = resizing?.occ.occurrenceKey === occ.occurrenceKey;
@@ -507,79 +506,27 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                     : heightPx;
 
                   return (
-                    <div
+                    <CalendarWeekEventBlock
                       key={occ.occurrenceKey}
-                      data-calendar-event-block="true"
-                      draggable={isAdmin && !occ.allDay && !isBeingResized}
+                      occ={occ}
+                      topPx={topPx}
+                      effectiveHeightPx={effectiveHeightPx}
+                      leftPct={leftPct}
+                      widthPct={widthPct}
+                      colCount={colCount}
+                      isAdmin={isAdmin}
+                      isBeingResized={isBeingResized}
+                      resizeTimeLabel={
+                        isBeingResized ? `${formatHm(startMins)} – ${formatHm(resizing.previewEndMins)}` : undefined
+                      }
+                      staffDirectory={staffDirectory}
                       onDragStart={() => setDraggingOcc(occ)}
                       onDragEnd={() => setDraggingOcc(null)}
-                      onClick={(e) => {
-                        e.stopPropagation();
-                        onSelectEvent(occ, e.currentTarget.getBoundingClientRect());
-                      }}
-                      style={{
-                        top: `${topPx + 1}px`,
-                        height: `${effectiveHeightPx - 2}px`,
-                        left: `calc(${leftPct}% + 2px)`,
-                        width: `calc(${widthPct}% - 4px)`,
-                      }}
-                      className={`group absolute z-10 rounded-lg px-2 py-1 shadow-sm overflow-hidden cursor-pointer transition-shadow hover:shadow-md ${cs.blockClass}`}
-                    >
-                      <div className="flex items-center justify-between gap-1 text-[11px] font-bold leading-tight">
-                        <span className="truncate">{occ.title}</span>
-                        <span className="shrink-0 flex items-center gap-1 opacity-90">
-                          {effectiveHeightPx < 46 && occ.attendees.length > 0 && (
-                            <CalendarBlockAvatarStack
-                              attendees={occ.attendees}
-                              staffDirectory={staffDirectory}
-                              compact
-                              maxInvited={2}
-                            />
-                          )}
-                          {occ.recurrenceFreq !== 'NONE' && <Repeat size={10} />}
-                          {occ.locationType === 'MOS_VOICE_CALL' && <PhoneCall size={10} />}
-                          {occ.locationType === 'ONLINE_LINK' && <Video size={10} />}
-                        </span>
-                      </div>
-                      {effectiveHeightPx >= 34 && (
-                        <div className="text-[10px] opacity-85 truncate tabular-nums mt-0.5">
-                          {isBeingResized
-                            ? `${formatHm(startMins)} – ${formatHm(resizing.previewEndMins)}`
-                            : formatVnEventTimeRange(occ.startAt, occ.endAt, occ.allDay)}
-                        </div>
-                      )}
-                      {effectiveHeightPx >= 46 && occ.attendees.length > 0 && (
-                        <div className="mt-1">
-                          <CalendarBlockAvatarStack
-                            attendees={occ.attendees}
-                            staffDirectory={staffDirectory}
-                            compact={effectiveHeightPx < 68}
-                            maxInvited={4}
-                          />
-                        </div>
-                      )}
-                      {isAdmin && (
-                        <div
-                          role="separator"
-                          aria-orientation="horizontal"
-                          title="Kéo cạnh dưới để đổi thời lượng"
-                          onPointerDown={(e) => {
-                            e.stopPropagation();
-                            e.preventDefault();
-                            const endParts = toVnDateParts(occ.endAt);
-                            const origEndMins =
-                              endParts.ymd !== sParts.ymd ? 24 * 60 : endParts.hour * 60 + endParts.minute;
-                            setResizing({
-                              occ,
-                              startY: e.clientY,
-                              origEndMins,
-                              previewEndMins: origEndMins,
-                            });
-                          }}
-                          className="opacity-0 group-hover:opacity-100 absolute bottom-0 left-0 right-0 h-2 bg-black/20 dark:bg-white/25 cursor-ns-resize transition-opacity"
-                        />
-                      )}
-                    </div>
+                      onSelect={(rect) => onSelectEvent(occ, rect)}
+                      onStartResize={(origEndMins, clientY) =>
+                        setResizing({ occ, startY: clientY, origEndMins, previewEndMins: origEndMins })
+                      }
+                    />
                   );
                 })}
 
