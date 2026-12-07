@@ -3,8 +3,10 @@
 import React, { useState } from 'react';
 import { Button, DatePicker, Dropdown } from 'antd';
 import dayjs, { Dayjs } from 'dayjs';
-import { ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
+import { Bell, BellOff, BellRing, ChevronDown, ChevronLeft, ChevronRight, SlidersHorizontal } from 'lucide-react';
 import { AdaptiveDrawer, AppIcon } from '~/components/ui';
+import { PwaPushStatusDrawer } from '~/components/pwa/PwaPushStatusDrawer';
+import { usePwaWebPush } from '~/hooks/usePwaWebPush';
 
 export interface CcMobileTabOption {
   key: string;
@@ -58,11 +60,27 @@ export const CcMobileShellHeader: React.FC<CcMobileShellHeaderProps> = ({
 }) => {
   const [pickerOpen, setPickerOpen] = useState(false);
   const [pickerYear, setPickerYear] = useState(() => referenceDate.year());
+  const [pushDrawerOpen, setPushDrawerOpen] = useState(false);
+  const pwaPush = usePwaWebPush();
 
   const openPeriodSheet = () => {
     setPickerYear(referenceDate.year());
     setPickerOpen(true);
   };
+
+  const handleNotificationButtonClick = () => {
+    if (pwaPush.isSupported && !pwaPush.isSubscribed && pwaPush.permission !== 'denied') {
+      void pwaPush.requestNotificationPermission();
+      return;
+    }
+    setPushDrawerOpen(true);
+  };
+
+  const pushButtonState = pwaPush.isSubscribed
+    ? 'subscribed'
+    : pwaPush.permission === 'denied'
+      ? 'denied'
+      : 'prompt';
 
   return (
     <div className="cc-mobile-apple-header space-y-2.5">
@@ -90,6 +108,42 @@ export const CcMobileShellHeader: React.FC<CcMobileShellHeaderProps> = ({
                 aria-hidden
               />
               <span>VAT 8%</span>
+            </button>
+          )}
+
+          {pwaPush.shouldShowTrigger && (
+            <button
+              type="button"
+              data-ui="cc-push-notification-trigger"
+              data-push-state={pushButtonState}
+              disabled={pwaPush.isLoading}
+              aria-label={
+                pushButtonState === 'subscribed'
+                  ? 'Thông báo PWA đang bật'
+                  : pushButtonState === 'denied'
+                    ? 'Thông báo PWA đang bị chặn'
+                    : 'Bật thông báo cho PWA'
+              }
+              onClick={handleNotificationButtonClick}
+              className={`relative w-8 h-8 rounded-full border flex items-center justify-center transition-all active:scale-95 cursor-pointer disabled:opacity-60 ${
+                pushButtonState === 'subscribed'
+                  ? 'bg-emerald-500/12 border-emerald-500/35 text-emerald-700 dark:text-emerald-300'
+                  : pushButtonState === 'denied'
+                    ? 'bg-rose-500/10 border-rose-500/30 text-rose-600 dark:text-rose-300'
+                    : 'bg-amber-500/10 border-amber-500/35 text-amber-700 dark:text-amber-300'
+              }`}
+            >
+              <AppIcon
+                icon={pushButtonState === 'subscribed' ? BellRing : pushButtonState === 'denied' ? BellOff : Bell}
+                size={14}
+                aria-hidden
+              />
+              {pushButtonState === 'prompt' && (
+                <span
+                  className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 ring-2 ring-white dark:ring-slate-950"
+                  aria-hidden
+                />
+              )}
             </button>
           )}
 
@@ -289,6 +343,23 @@ export const CcMobileShellHeader: React.FC<CcMobileShellHeaderProps> = ({
           </div>
         )}
       </AdaptiveDrawer>
+
+      <PwaPushStatusDrawer
+        open={pushDrawerOpen}
+        onClose={() => setPushDrawerOpen(false)}
+        isSupported={pwaPush.isSupported}
+        isIos={pwaPush.isIos}
+        isStandalonePwa={pwaPush.isStandalonePwa}
+        needsIosHomeScreen={pwaPush.needsIosHomeScreen}
+        permission={pwaPush.permission}
+        isSubscribed={pwaPush.isSubscribed}
+        subscribedCount={pwaPush.subscribedCount}
+        isLoading={pwaPush.isLoading}
+        isTesting={pwaPush.isTesting}
+        onRequestPermission={() => void pwaPush.requestNotificationPermission()}
+        onDisablePush={() => void pwaPush.disablePushNotifications()}
+        onSendTestPush={() => void pwaPush.sendTestNotification('/dashboard/cc')}
+      />
     </div>
   );
 };

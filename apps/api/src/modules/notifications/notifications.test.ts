@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
+import crypto from 'node:crypto';
 import { describe, it } from 'node:test';
-import type { FastifyInstance } from 'fastify';
+import Fastify, { type FastifyInstance } from 'fastify';
 import type {
   MosChatConversation,
   MosChatStaffMember,
@@ -9,8 +10,9 @@ import type {
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
 import { memoryCache } from '../../plugins/cache.js';
+import { clearWebPushCacheForTests } from '../chat/chat-web-push.service.js';
 import { isStaffMentionedInChatText } from '../chat/routes.js';
-import { computeNotificationsFeed, invalidateNotificationsCache } from './routes.js';
+import notificationRoutes, { computeNotificationsFeed, invalidateNotificationsCache } from './routes.js';
 import { collectInboxNotifications } from './service/notification-inbox.collector.js';
 import { getNotificationsCacheKey } from './service/notification-state.js';
 
@@ -477,5 +479,113 @@ describe('mOS Notification Center Privacy & Personal Message Detection (MOS-BUG-
     assert.ok(memoryCache.get(key), 'Cache key should be populated before invalidation');
     invalidateNotificationsCache(4);
     assert.equal(memoryCache.get(key), null, 'Cache key must be cleared after invalidateNotificationsCache');
+  });
+
+  it('registers and unregisters PWA push subscriptions via /notifications/push/config, /notifications/subscribe, and /notifications/unsubscribe (MOS-FEAT-287)', async () => {
+    clearWebPushCacheForTests();
+    const configStore = new Map<string, string>();
+    const app = Fastify();
+    app.decorate('prisma', {
+      crm: {
+        crmStaff: {
+          findUnique: async () => ({ role: 'cc', isActive: true }),
+        },
+        crmConfig: {
+          findUnique: async ({ where }: { where: { key: string } }) =>
+            configStore.has(where.key) ? { key: where.key, value: configStore.get(where.key)! } : null,
+          upsert: async ({ where, create, update }: { where: { key: string }; create: { value: string }; update: { value: string } }) => {
+            const val = configStore.has(where.key) ? update.value : create.value;
+            configStore.set(where.key, val);
+            return { key: where.key, value: val };
+          },
+        },
+      },
+    } as unknown as typeof app.prisma);
+    app.decorateRequest('jwtVerify', async function () {
+      if (!this.headers['x-test-staff-id']) throw new Error('No test session');
+      this.user = {
+        id: Number(this.headers['x-test-staff-id']),
+        username: 'cc.tester@wingslashes.com',
+        displayName: 'CC Tester',
+        role: 'cc',
+      };
+    });
+
+    await app.register(notificationRoutes);
+
+    const ecdh = crypto.createECDH('prime256v1');
+    ecdh.generateKeys();
+    const p256dh = ecdh.getPublicKey().toString('base64url');
+    const auth = crypto.randomBytes(16).toString('base64url');
+    const authHeaders = { 'x-test-staff-id': '88' };
+
+    try {
+      // Unauthenticated request rejected
+      const unauthRes = await app.inject({ method: 'GET', url: '/notifications/push/config' });
+      assert.equal(unauthRes.statusCode, 401);
+
+      // Config returns VAPID key + initial count 0
+      const cfgRes = await app.inject({ method: 'GET', url: '/notifications/push/config', headers: authHeaders });
+      assert.equal(cfgRes.statusCode, 200);
+      const cfgJson = cfgRes.json() as { success: boolean; vapidPublicKey: string; subscribedCount: number };
+      assert.equal(cfgJson.success, true);
+      assert.ok(cfgJson.vapidPublicKey.length > 20);
+      assert.equal(cfgJson.subscribedCount, 0);
+
+      // Missing keys rejected with 400
+      const badRes = await app.inject({
+        method: 'POST',
+        url: '/notifications/subscribe',
+        headers: authHeaders,
+        payload: { endpoint: 'https://web.push.apple.com/empty' },
+      });
+      assert.equal(badRes.statusCode, 400);
+
+      // Wrapped subscription payload succeeds
+      const wrappedEndpoint = 'https://web.push.apple.com/apns-cc-1';
+      const subRes1 = await app.inject({
+        method: 'POST',
+        url: '/notifications/subscribe',
+        headers: authHeaders,
+        payload: {
+          subscription: {
+            endpoint: wrappedEndpoint,
+            expirationTime: null,
+            keys: { p256dh, auth },
+            userAgent: 'iPhone PWA',
+          },
+        },
+      });
+      assert.equal(subRes1.statusCode, 200);
+      assert.equal((subRes1.json() as { subscribedCount: number }).subscribedCount, 1);
+
+      // Flat PushSubscription.toJSON() payload also succeeds
+      const flatEndpoint = 'https://fcm.googleapis.com/fcm/send/cc-2';
+      const subRes2 = await app.inject({
+        method: 'POST',
+        url: '/notifications/subscribe',
+        headers: authHeaders,
+        payload: {
+          endpoint: flatEndpoint,
+          expirationTime: null,
+          keys: { p256dh, auth },
+        },
+      });
+      assert.equal(subRes2.statusCode, 200);
+      assert.equal((subRes2.json() as { subscribedCount: number }).subscribedCount, 2);
+
+      // Unsubscribe reduces count
+      const unsubRes = await app.inject({
+        method: 'POST',
+        url: '/notifications/unsubscribe',
+        headers: authHeaders,
+        payload: { endpoint: wrappedEndpoint },
+      });
+      assert.equal(unsubRes.statusCode, 200);
+      assert.equal((unsubRes.json() as { subscribedCount: number }).subscribedCount, 1);
+    } finally {
+      clearWebPushCacheForTests();
+      await app.close();
+    }
   });
 });
