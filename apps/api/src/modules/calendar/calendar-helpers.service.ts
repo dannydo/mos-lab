@@ -5,6 +5,7 @@ import {
   isAdminOrSuperAdminRole,
   toVnDateParts,
   type MosCalendarAttendeeDto,
+  type MosCalendarAttendeeRole,
   type MosCalendarCategory,
   type MosCalendarColor,
   type MosCalendarEventDto,
@@ -16,6 +17,29 @@ import {
   type SafeAny,
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
+import { loadStaffDirectoryCached } from '../chat/chat-staff-directory.service.js';
+
+export const ATTENDEE_ROLE_ORDER: Record<MosCalendarAttendeeRole, number> = {
+  HOST: 0,
+  INVITED: 1,
+  AUDIENCE: 2,
+};
+
+export function normalizeCalendarAttendeeRole(rawRole?: unknown, isOrganizer?: boolean): MosCalendarAttendeeRole {
+  if (isOrganizer) return 'HOST';
+  if (rawRole === 'HOST') return 'HOST';
+  if (rawRole === 'AUDIENCE') return 'AUDIENCE';
+  return 'INVITED';
+}
+
+export async function loadStaffAvatarMapSafe(fastify: FastifyInstance): Promise<Map<number, string | null>> {
+  try {
+    const staffDirectory = await loadStaffDirectoryCached(fastify);
+    return new Map<number, string | null>(staffDirectory.map((s) => [Number(s.id), s.avatarUrl || null]));
+  } catch {
+    return new Map<number, string | null>();
+  }
+}
 
 export const RSVP_LABELS: Record<MosCalendarRsvpStatus, string> = {
   ACCEPTED: 'Tham gia',
@@ -33,19 +57,34 @@ export function parseReminderMinutes(raw: unknown): number[] {
   return valid.length > 0 ? Array.from(new Set(valid)).sort((a, b) => b - a) : [30, 10];
 }
 
-export function mapPrismaCalendarEventToDto(row: SafeAny): MosCalendarEventDto {
+export function mapPrismaCalendarEventToDto(
+  row: SafeAny,
+  avatarByStaffId?: Map<number, string | null> | number
+): MosCalendarEventDto {
+  const avatarMap = avatarByStaffId instanceof Map ? avatarByStaffId : undefined;
   const attendees: MosCalendarAttendeeDto[] = Array.isArray(row.attendees)
-    ? row.attendees.map((att: SafeAny) => ({
-        staffId: Number(att.staffId),
-        staffName: String(att.staffName || 'Nhân sự'),
-        staffRole: String(att.staffRole || 'staff'),
-        staffAvatar: att.staffAvatar ?? null,
-        staffEmail: att.staffEmail ?? null,
-        rsvpStatus: (att.rsvpStatus || 'PENDING') as MosCalendarRsvpStatus,
-        rsvpNote: att.rsvpNote ?? null,
-        respondedAt: att.respondedAt ? new Date(att.respondedAt).toISOString() : null,
-        isOrganizer: Boolean(att.isOrganizer),
-      }))
+    ? row.attendees
+        .map((att: SafeAny) => {
+          const staffId = Number(att.staffId);
+          const attendeeRole = normalizeCalendarAttendeeRole(att.attendeeRole, att.isOrganizer);
+          const resolvedAvatar = att.staffAvatar || avatarMap?.get(staffId) || null;
+          return {
+            staffId,
+            staffName: String(att.staffName || 'Nhân sự'),
+            staffRole: String(att.staffRole || 'staff'),
+            staffAvatar: resolvedAvatar,
+            staffEmail: att.staffEmail ?? null,
+            rsvpStatus: (att.rsvpStatus || 'PENDING') as MosCalendarRsvpStatus,
+            rsvpNote: att.rsvpNote ?? null,
+            respondedAt: att.respondedAt ? new Date(att.respondedAt).toISOString() : null,
+            isOrganizer: attendeeRole === 'HOST',
+            attendeeRole,
+          };
+        })
+        .sort(
+          (a: MosCalendarAttendeeDto, b: MosCalendarAttendeeDto) =>
+            ATTENDEE_ROLE_ORDER[a.attendeeRole || 'INVITED'] - ATTENDEE_ROLE_ORDER[b.attendeeRole || 'INVITED']
+        )
     : [];
 
   return {
@@ -125,37 +164,61 @@ export function expandEventsForRange(
 export async function resolveAttendeeCreateInputs(
   fastify: FastifyInstance,
   attendeeStaffIds: number[],
-  creatorStaffId: number
+  creatorStaffId: number,
+  options?: {
+    hostStaffIds?: number[];
+    audienceStaffIds?: number[];
+  }
 ) {
-  const uniqueIds = Array.from(
-    new Set([creatorStaffId, ...(attendeeStaffIds || [])].map(Number).filter((id) => Number.isFinite(id) && id > 0))
-  );
+  const toPositiveIds = (ids?: number[]) =>
+    Array.from(new Set((ids || []).map(Number).filter((id) => Number.isFinite(id) && id > 0)));
 
-  const staffRows = await fastify.prisma.crm.crmStaff.findMany({
-    where: { id: { in: uniqueIds } },
-    select: {
-      id: true,
-      displayName: true,
-      username: true,
-      role: true,
-      avatarUrl: true,
-      email: true,
-    },
-  });
+  const explicitHosts = toPositiveIds(options?.hostStaffIds);
+  const hostIds = explicitHosts.length > 0 ? explicitHosts : creatorStaffId > 0 ? [creatorStaffId] : [];
+  const hostSet = new Set(hostIds);
+  const invitedIds = toPositiveIds(attendeeStaffIds).filter((id) => !hostSet.has(id));
+  const invitedSet = new Set(invitedIds);
+  const audienceIds = toPositiveIds(options?.audienceStaffIds).filter((id) => !hostSet.has(id) && !invitedSet.has(id));
+
+  const orderedEntries: Array<{ staffId: number; attendeeRole: MosCalendarAttendeeRole }> = [
+    ...hostIds.map((staffId) => ({ staffId, attendeeRole: 'HOST' as const })),
+    ...invitedIds.map((staffId) => ({ staffId, attendeeRole: 'INVITED' as const })),
+    ...audienceIds.map((staffId) => ({ staffId, attendeeRole: 'AUDIENCE' as const })),
+  ];
+  const uniqueIds = orderedEntries.map((entry) => entry.staffId);
+
+  const [staffRows, directoryAvatarById] = await Promise.all([
+    uniqueIds.length > 0
+      ? fastify.prisma.crm.crmStaff.findMany({
+          where: { id: { in: uniqueIds } },
+          select: {
+            id: true,
+            displayName: true,
+            username: true,
+            role: true,
+            avatarUrl: true,
+            email: true,
+          },
+        })
+      : Promise.resolve([]),
+    loadStaffAvatarMapSafe(fastify),
+  ]);
 
   const rowById = new Map<number, (typeof staffRows)[number]>(staffRows.map((r) => [r.id, r]));
-  return uniqueIds.map((staffId) => {
+  return orderedEntries.map(({ staffId, attendeeRole }) => {
     const row = rowById.get(staffId);
-    const isOrganizer = staffId === creatorStaffId;
+    const isOrganizer = attendeeRole === 'HOST';
+    const isCreator = staffId === creatorStaffId;
     return {
       staffId,
       staffName: row?.displayName || row?.username || `Staff #${staffId}`,
       staffRole: row?.role || 'staff',
-      staffAvatar: row?.avatarUrl ?? null,
+      staffAvatar: row?.avatarUrl ?? directoryAvatarById.get(staffId) ?? null,
       staffEmail: row?.email ?? null,
-      rsvpStatus: isOrganizer ? 'ACCEPTED' : 'PENDING',
-      respondedAt: isOrganizer ? new Date() : null,
+      rsvpStatus: isCreator ? 'ACCEPTED' : 'PENDING',
+      respondedAt: isCreator ? new Date() : null,
       isOrganizer,
+      attendeeRole,
     };
   });
 }

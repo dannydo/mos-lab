@@ -18,6 +18,7 @@ import {
   canUserViewCalendarEvent,
   expandEventsForRange,
   getVnTodayIsoWindow,
+  loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
 } from './calendar-helpers.service.js';
 import {
@@ -86,13 +87,16 @@ export async function listCalendarEventsForUser(
     ],
   };
 
-  const rows = await fastify.prisma.crm.crmCalendarEvent.findMany({
-    where: whereClause,
-    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
-    orderBy: { startAt: 'asc' },
-  });
+  const [rows, avatarMap] = await Promise.all([
+    fastify.prisma.crm.crmCalendarEvent.findMany({
+      where: whereClause,
+      include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+      orderBy: { startAt: 'asc' },
+    }),
+    loadStaffAvatarMapSafe(fastify),
+  ]);
 
-  const dtos = rows.map(mapPrismaCalendarEventToDto);
+  const dtos = rows.map((row: SafeAny) => mapPrismaCalendarEventToDto(row, avatarMap));
   const occurrences = expandEventsForRange(dtos, params.fromIso, params.toIso);
 
   let tasks: MosCalendarTaskOverlayItem[] = [];
@@ -216,12 +220,15 @@ export async function getCalendarEventByIdForUser(
   user: JwtUserPayload,
   eventId: string
 ): Promise<MosCalendarEventDto | null> {
-  const row = await fastify.prisma.crm.crmCalendarEvent.findUnique({
-    where: { id: eventId },
-    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
-  });
+  const [row, avatarMap] = await Promise.all([
+    fastify.prisma.crm.crmCalendarEvent.findUnique({
+      where: { id: eventId },
+      include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
+    }),
+    loadStaffAvatarMapSafe(fastify),
+  ]);
   if (!row) return null;
-  const dto = mapPrismaCalendarEventToDto(row);
+  const dto = mapPrismaCalendarEventToDto(row, avatarMap);
   if (!canUserViewCalendarEvent(dto, user)) {
     throw Object.assign(new Error('Bạn không có quyền xem lịch hẹn này'), { statusCode: 403 });
   }
@@ -234,7 +241,9 @@ export async function checkCalendarConflicts(
 ): Promise<MosCalendarConflictItem[]> {
   const startAt = new Date(body.startAt);
   const endAt = new Date(body.endAt);
-  const attendeeIds = Array.from(new Set((body.attendeeStaffIds || []).map(Number).filter((n) => n > 0)));
+  const attendeeIds = Array.from(
+    new Set([...(body.hostStaffIds || []), ...(body.attendeeStaffIds || [])].map(Number).filter((n) => n > 0))
+  );
   if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || attendeeIds.length === 0) {
     return [];
   }
@@ -243,7 +252,13 @@ export async function checkCalendarConflicts(
     where: {
       status: 'CONFIRMED',
       id: body.excludeEventId ? { not: body.excludeEventId } : undefined,
-      attendees: { some: { staffId: { in: attendeeIds }, rsvpStatus: { not: 'DECLINED' } } },
+      attendees: {
+        some: {
+          staffId: { in: attendeeIds },
+          rsvpStatus: { not: 'DECLINED' },
+          attendeeRole: { not: 'AUDIENCE' },
+        },
+      },
       OR: [
         {
           recurrenceFreq: 'NONE',
@@ -260,7 +275,7 @@ export async function checkCalendarConflicts(
     include: { attendees: true },
   });
 
-  const dtos = candidateRows.map(mapPrismaCalendarEventToDto);
+  const dtos = candidateRows.map((row: SafeAny) => mapPrismaCalendarEventToDto(row));
   const dayStartIso = new Date(startAt.getTime() - 24 * 3600 * 1000).toISOString();
   const dayEndIso = new Date(endAt.getTime() + 24 * 3600 * 1000).toISOString();
   const occurrences = expandEventsForRange(dtos, dayStartIso, dayEndIso);
@@ -276,7 +291,7 @@ export async function checkCalendarConflicts(
     if (occStartMs >= endMs || occEndMs <= startMs) continue;
 
     for (const att of occ.attendees) {
-      if (targetSet.has(att.staffId) && att.rsvpStatus !== 'DECLINED') {
+      if (att.attendeeRole !== 'AUDIENCE' && targetSet.has(att.staffId) && att.rsvpStatus !== 'DECLINED') {
         conflicts.push({
           staffId: att.staffId,
           staffName: att.staffName,

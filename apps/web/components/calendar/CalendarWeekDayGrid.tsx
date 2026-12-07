@@ -8,7 +8,9 @@ import {
   toVnDateParts,
   type MosCalendarOccurrenceDto,
   type MosCalendarTaskOverlayItem,
+  type MosChatStaffMember,
 } from '@mos-lab/shared';
+import { CalendarBlockAvatarStack } from './CalendarAttendeeAvatars';
 import type { CalendarAnchorRect } from './calendar-types';
 import { CALENDAR_COLOR_STYLES, formatVnEventTimeRange, VN_WEEKDAY_SHORT } from './calendar-ui-helpers';
 
@@ -18,6 +20,7 @@ export interface CalendarWeekDayGridProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   isAdmin: boolean;
+  staffDirectory?: MosChatStaffMember[];
   onSelectEvent: (occ: MosCalendarOccurrenceDto, anchorRect?: CalendarAnchorRect) => void;
   onCreateSlot: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
   onMoveOrResizeEvent: (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => void;
@@ -28,7 +31,7 @@ export interface CalendarWeekDayGridProps {
 
 const START_HOUR = 0;
 const END_HOUR = 23;
-const HOUR_HEIGHT_PX = 56;
+const HOUR_HEIGHT_PX = 62;
 const QUARTER_HEIGHT_PX = HOUR_HEIGHT_PX / 4;
 const HOURS = Array.from({ length: END_HOUR - START_HOUR + 1 }, (_, i) => START_HOUR + i);
 
@@ -114,6 +117,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
   tasks,
   showTasks,
   isAdmin,
+  staffDirectory,
   onSelectEvent,
   onCreateSlot,
   onMoveOrResizeEvent,
@@ -523,7 +527,15 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                     >
                       <div className="flex items-center justify-between gap-1 text-[11px] font-bold leading-tight">
                         <span className="truncate">{occ.title}</span>
-                        <span className="shrink-0 flex items-center gap-0.5 opacity-80">
+                        <span className="shrink-0 flex items-center gap-1 opacity-90">
+                          {effectiveHeightPx < 46 && occ.attendees.length > 0 && (
+                            <CalendarBlockAvatarStack
+                              attendees={occ.attendees}
+                              staffDirectory={staffDirectory}
+                              compact
+                              maxInvited={2}
+                            />
+                          )}
                           {occ.recurrenceFreq !== 'NONE' && <Repeat size={10} />}
                           {occ.locationType === 'MOS_VOICE_CALL' && <PhoneCall size={10} />}
                           {occ.locationType === 'ONLINE_LINK' && <Video size={10} />}
@@ -534,6 +546,16 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                           {isBeingResized
                             ? `${formatHm(startMins)} – ${formatHm(resizing.previewEndMins)}`
                             : formatVnEventTimeRange(occ.startAt, occ.endAt, occ.allDay)}
+                        </div>
+                      )}
+                      {effectiveHeightPx >= 46 && occ.attendees.length > 0 && (
+                        <div className="mt-1">
+                          <CalendarBlockAvatarStack
+                            attendees={occ.attendees}
+                            staffDirectory={staffDirectory}
+                            compact={effectiveHeightPx < 68}
+                            maxInvited={4}
+                          />
                         </div>
                       )}
                       {isAdmin && (

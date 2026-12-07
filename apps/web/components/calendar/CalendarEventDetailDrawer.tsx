@@ -24,9 +24,11 @@ import {
   type MosCalendarEditScope,
   type MosCalendarEventDto,
   type MosCalendarRsvpStatus,
+  type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
 import { AdaptiveDrawer, StatusTag } from '../ui';
+import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
 import {
   CALENDAR_CATEGORY_LABELS,
   CALENDAR_COLOR_STYLES,
@@ -43,6 +45,7 @@ export interface CalendarEventDetailDrawerProps {
   occurrenceDate?: string | null;
   currentStaffId?: number | null;
   isAdmin: boolean;
+  staffDirectory?: MosChatStaffMember[];
   onClose: () => void;
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus, note?: string | null) => Promise<void> | void;
   onEdit: (event: MosCalendarEventDto, occurrenceDate?: string | null) => void;
@@ -57,6 +60,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   occurrenceDate,
   currentStaffId,
   isAdmin,
+  staffDirectory,
   onClose,
   onRsvp,
   onEdit,
@@ -305,29 +309,12 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
               chối
             </span>
           </div>
-          <div className="space-y-1.5 max-h-[240px] overflow-y-auto pr-1">
-            {event.attendees.map((att) => (
-              <div
-                key={att.staffId}
-                className="flex items-center justify-between gap-2 px-3 py-2 rounded-xl border border-neutral-100 dark:border-neutral-800 bg-white dark:bg-neutral-900"
-              >
-                <div className="min-w-0">
-                  <div className="text-xs font-bold truncate text-neutral-900 dark:text-neutral-100">
-                    {att.staffName}
-                    {att.isOrganizer && (
-                      <span className="ml-1.5 text-[10px] font-semibold text-amber-600 dark:text-amber-400">
-                        (Người tạo)
-                      </span>
-                    )}
-                  </div>
-                  {att.rsvpNote && <div className="text-[11px] text-neutral-500 truncate mt-0.5">“{att.rsvpNote}”</div>}
-                </div>
-                <StatusTag
-                  status={CALENDAR_RSVP_STATUS_TYPE[att.rsvpStatus]}
-                  label={CALENDAR_RSVP_LABELS[att.rsvpStatus]}
-                />
-              </div>
-            ))}
+          <div className="max-h-[320px] overflow-y-auto pr-1">
+            <CalendarGroupedAttendeesList
+              attendees={event.attendees}
+              staffDirectory={staffDirectory}
+              variant="drawer"
+            />
           </div>
         </div>
 

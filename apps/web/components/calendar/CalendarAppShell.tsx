@@ -360,6 +360,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
               tasks={filteredTasks}
               showTasks={showTasks}
               isAdmin={isAdmin}
+              staffDirectory={staffDirectory}
               onSelectEvent={handleSelectOccurrence}
               onCreateSlot={(s, e, rect) => handleOpenQuickCreate(s, e, rect)}
               onMoveOrResizeEvent={handleMoveOrResize}
@@ -405,6 +406,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
                 tasks={filteredTasks}
                 showTasks={showTasks}
                 currentStaffId={currentStaffId}
+                staffDirectory={staffDirectory}
                 onSelectEvent={(occ) => handleSelectOccurrence(occ)}
                 onRsvp={handleRsvp}
                 onJoinVoiceCall={(convId) => handleJumpToChat(convId)}
@@ -433,6 +435,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         anchorRect={quickView?.anchorRect}
         currentStaffId={currentStaffId}
         isAdmin={isAdmin}
+        staffDirectory={staffDirectory}
         onClose={() => setQuickView(null)}
         onExpandDetail={(occ) => {
           setQuickView(null);
@@ -505,6 +508,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         occurrenceDate={detailOccurrenceDate}
         currentStaffId={currentStaffId}
         isAdmin={isAdmin}
+        staffDirectory={staffDirectory}
         onClose={() => setDetailOpen(false)}
         onRsvp={handleRsvp}
         onEdit={(ev, occDate) => {

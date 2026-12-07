@@ -4149,9 +4149,10 @@ model CrmCalendarAttendee {
   staffEmail  String?   @map("staff_email") @db.VarChar(255)
   rsvpStatus  String    @default("PENDING") @map("rsvp_status") @db.VarChar(20)
   rsvpNote    String?   @map("rsvp_note") @db.VarChar(300)
-  respondedAt DateTime? @map("responded_at") @db.DateTime(0)
-  isOrganizer Boolean   @default(false) @map("is_organizer") @db.TinyInt
-  createdAt   DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  respondedAt  DateTime? @map("responded_at") @db.DateTime(0)
+  isOrganizer  Boolean   @default(false) @map("is_organizer") @db.TinyInt
+  attendeeRole String    @default("INVITED") @map("attendee_role") @db.VarChar(20) // HOST | INVITED | AUDIENCE
+  createdAt    DateTime  @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt   DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
 
   event CrmCalendarEvent @relation(fields: [eventId], references: [id], onDelete: Cascade)

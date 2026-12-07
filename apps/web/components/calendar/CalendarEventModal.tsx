@@ -23,6 +23,7 @@ import {
 import { apiClient } from '../../lib/api-client';
 import { AdaptiveModal, AdaptiveOverlayFooter } from '../ui';
 import { CalendarEventAttendeesSection } from './CalendarEventAttendeesSection';
+import { partitionCalendarAttendees } from './CalendarAttendeeAvatars';
 import {
   CALENDAR_CATEGORY_LABELS,
   CALENDAR_COLOR_STYLES,
@@ -51,6 +52,8 @@ export interface CalendarEventDraft {
   reminderMinutes?: number[];
   sendEmailInvite?: boolean;
   attendeeStaffIds?: number[];
+  hostStaffIds?: number[];
+  audienceStaffIds?: number[];
   parsedConfidence?: 'HIGH' | 'MEDIUM' | 'LOW';
   matchedLabels?: string[];
 }
@@ -112,7 +115,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   const [locationLabel, setLocationLabel] = useState('');
   const [meetingUrl, setMeetingUrl] = useState('');
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [attendeeIds, setAttendeeIds] = useState<number[]>([]);
+  const [hostIds, setHostIds] = useState<number[]>([]);
+  const [invitedIds, setInvitedIds] = useState<number[]>([]);
+  const [audienceIds, setAudienceIds] = useState<number[]>([]);
   const [recurrenceFreq, setRecurrenceFreq] = useState<MosCalendarRecurrenceFreq>('NONE');
   const [recurrenceInterval, setRecurrenceInterval] = useState<number>(1);
   const [recurrenceUntil, setRecurrenceUntil] = useState<Dayjs | null>(null);
@@ -148,7 +153,10 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       setLocationLabel(editingEvent.locationLabel || '');
       setMeetingUrl(editingEvent.meetingUrl || '');
       setConversationId(editingEvent.conversationId || null);
-      setAttendeeIds(editingEvent.attendees.map((a) => a.staffId));
+      const grouped = partitionCalendarAttendees(editingEvent.attendees);
+      setHostIds(grouped.hosts.map((a) => a.staffId));
+      setInvitedIds(grouped.invited.map((a) => a.staffId));
+      setAudienceIds(grouped.audience.map((a) => a.staffId));
       setRecurrenceFreq(editingEvent.recurrenceFreq);
       setRecurrenceInterval(editingEvent.recurrenceInterval || 1);
       setRecurrenceUntil(editingEvent.recurrenceUntil ? isoToVnDayjs(editingEvent.recurrenceUntil) : null);
@@ -170,10 +178,19 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       setLocationLabel(draft?.locationLabel || draft?.conversationName || '');
       setMeetingUrl(draft?.meetingUrl || '');
       setConversationId(draft?.conversationId || null);
-      const initialIds = Array.from(
-        new Set([...(draft?.attendeeStaffIds || []), ...(currentStaffId ? [currentStaffId] : [])])
-      );
-      setAttendeeIds(initialIds);
+      const nextHosts =
+        draft?.hostStaffIds && draft.hostStaffIds.length > 0
+          ? Array.from(new Set(draft.hostStaffIds))
+          : currentStaffId
+            ? [currentStaffId]
+            : [];
+      const hostSet = new Set(nextHosts);
+      const nextInvited = Array.from(new Set((draft?.attendeeStaffIds || []).filter((id) => !hostSet.has(id))));
+      const busySet = new Set([...nextHosts, ...nextInvited]);
+      const nextAudience = Array.from(new Set((draft?.audienceStaffIds || []).filter((id) => !busySet.has(id))));
+      setHostIds(nextHosts);
+      setInvitedIds(nextInvited);
+      setAudienceIds(nextAudience);
       setRecurrenceFreq(draft?.recurrenceFreq || 'NONE');
       setRecurrenceInterval(draft?.recurrenceInterval || 1);
       setRecurrenceUntil(draft?.recurrenceUntil ? isoToVnDayjs(draft.recurrenceUntil) : null);
@@ -200,9 +217,10 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     return Array.from(map.entries()).map(([role, ids]) => ({ role, ids }));
   }, [staffDirectory]);
 
-  // Debounced live conflict check
+  // Debounced live conflict check (HOST + INVITED only — AUDIENCE excluded)
   useEffect(() => {
-    if (!open || attendeeIds.length === 0) {
+    const activeIds = Array.from(new Set([...hostIds, ...invitedIds]));
+    if (!open || activeIds.length === 0) {
       setConflicts([]);
       return;
     }
@@ -220,7 +238,8 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
         .checkConflicts({
           startAt: startIso,
           endAt: endIso,
-          attendeeStaffIds: attendeeIds,
+          hostStaffIds: hostIds,
+          attendeeStaffIds: invitedIds,
           excludeEventId: editingEvent?.id || null,
         })
         .then((res) => setConflicts(res.conflicts || []))
@@ -228,13 +247,26 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     }, 350);
 
     return () => clearTimeout(timer);
-  }, [open, attendeeIds, dateVal, startTime, endTime, allDay, editingEvent]);
+  }, [open, hostIds, invitedIds, dateVal, startTime, endTime, allDay, editingEvent]);
 
-  const handleInviteWholeConversation = () => {
-    if (!linkedConversation) return;
+  const resolveConvMemberIds = () => {
+    if (!linkedConversation) return [];
     const convMembers = (linkedConversation.memberIds || []).map(Number).filter((id) => Number.isFinite(id) && id > 0);
-    const targetIds = convMembers.length > 0 ? convMembers : staffDirectory.map((s) => s.id);
-    setAttendeeIds((prev) => Array.from(new Set([...prev, ...targetIds])));
+    return convMembers.length > 0 ? convMembers : staffDirectory.map((s) => s.id);
+  };
+
+  const handleAddWholeConversationAsAudience = () => {
+    const busySet = new Set([...hostIds, ...invitedIds]);
+    const targetIds = resolveConvMemberIds().filter((id) => !busySet.has(id));
+    setAudienceIds((prev) => Array.from(new Set([...prev, ...targetIds])));
+  };
+
+  const handleAddWholeConversationAsInvited = () => {
+    const hostSet = new Set(hostIds);
+    const targetIds = resolveConvMemberIds().filter((id) => !hostSet.has(id));
+    const targetSet = new Set(targetIds);
+    setInvitedIds((prev) => Array.from(new Set([...prev, ...targetIds])));
+    setAudienceIds((prev) => prev.filter((id) => !targetSet.has(id)));
   };
 
   const handleSubmit = async () => {
@@ -291,7 +323,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           : null,
         reminderMinutes,
         sendEmailInvite,
-        attendeeStaffIds: attendeeIds,
+        attendeeStaffIds: invitedIds,
+        hostStaffIds: hostIds,
+        audienceStaffIds: audienceIds,
       };
 
       const res = editingEvent
@@ -468,13 +502,18 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
         )}
 
         <CalendarEventAttendeesSection
-          attendeeIds={attendeeIds}
-          setAttendeeIds={setAttendeeIds}
+          hostIds={hostIds}
+          setHostIds={setHostIds}
+          invitedIds={invitedIds}
+          setInvitedIds={setInvitedIds}
+          audienceIds={audienceIds}
+          setAudienceIds={setAudienceIds}
           staffDirectory={staffDirectory}
           linkedConversation={linkedConversation}
           uniqueRoles={uniqueRoles}
           conflicts={conflicts}
-          onInviteWholeConversation={handleInviteWholeConversation}
+          onAddWholeConversationAsAudience={handleAddWholeConversationAsAudience}
+          onAddWholeConversationAsInvited={handleAddWholeConversationAsInvited}
         />
 
         {/* Location & Linked Chat Space */}

@@ -20,8 +20,10 @@ import {
   type MosCalendarEventCardSummary,
   type MosCalendarEventDto,
   type MosCalendarRsvpStatus,
+  type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { StatusTag } from '../ui';
+import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
 import {
   CALENDAR_COLOR_STYLES,
   CALENDAR_RSVP_LABELS,
@@ -34,6 +36,7 @@ import {
 export interface CalendarEventCardProps {
   event: MosCalendarEventCardSummary | MosCalendarEventDto;
   currentStaffId?: number | null;
+  staffDirectory?: MosChatStaffMember[];
   compact?: boolean;
   onOpenDetail?: (eventId: string) => void;
   onRsvp?: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
@@ -43,6 +46,7 @@ export interface CalendarEventCardProps {
 export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
   event,
   currentStaffId,
+  staffDirectory,
   compact = false,
   onOpenDetail,
   onRsvp,
@@ -148,6 +152,17 @@ export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
               />
             )}
           </div>
+
+          {event.attendees.length > 0 && (
+            <div className="mt-2 pt-2 border-t border-neutral-100/80 dark:border-neutral-800/80">
+              <CalendarGroupedAttendeesList
+                attendees={event.attendees}
+                staffDirectory={staffDirectory}
+                variant="card"
+                maxPerGroup={compact ? 3 : 5}
+              />
+            </div>
+          )}
         </div>
       </div>
 

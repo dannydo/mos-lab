@@ -23,7 +23,9 @@ import {
   type MosCalendarEventDto,
   type MosCalendarOccurrenceDto,
   type MosCalendarRsvpStatus,
+  type MosChatStaffMember,
 } from '@mos-lab/shared';
+import { CalendarGroupedAttendeesList } from './CalendarAttendeeAvatars';
 import type { CalendarAnchorRect } from './calendar-types';
 import {
   CALENDAR_CATEGORY_LABELS,
@@ -38,6 +40,7 @@ export interface CalendarEventQuickPopoverProps {
   anchorRect?: CalendarAnchorRect | null;
   currentStaffId: number | null;
   isAdmin: boolean;
+  staffDirectory?: MosChatStaffMember[];
   onClose: () => void;
   onExpandDetail: (occ: MosCalendarOccurrenceDto) => void;
   onEdit: (event: MosCalendarEventDto, occurrenceDate?: string | null) => void;
@@ -52,7 +55,7 @@ function computePopoverStyle(anchorRect?: CalendarAnchorRect | null): React.CSSP
     return {};
   }
   const width = 360;
-  const approxHeight = 380;
+  const approxHeight = 430;
   const margin = 12;
   const preferRight = anchorRect.right + width + margin <= window.innerWidth;
   const left = preferRight ? anchorRect.right + margin : Math.max(margin, anchorRect.left - width - margin);
@@ -70,6 +73,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   anchorRect,
   currentStaffId,
   isAdmin,
+  staffDirectory,
   onClose,
   onExpandDetail,
   onEdit,
@@ -271,7 +275,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
         )}
 
         {/* Body */}
-        <div className="p-4 space-y-3 text-xs">
+        <div className="p-4 space-y-3 text-xs max-h-[82vh] overflow-y-auto">
           <div>
             <div className="flex items-start gap-2">
               <span className={`mt-1.5 w-3 h-3 rounded shrink-0 ${colorStyle.dotClass}`} />
@@ -376,27 +380,12 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
             </div>
 
             {occurrence.attendees.length > 0 && (
-              <div className="flex flex-wrap gap-1">
-                {occurrence.attendees.slice(0, 6).map((att) => (
-                  <span
-                    key={att.staffId}
-                    className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-medium border ${
-                      att.rsvpStatus === 'ACCEPTED'
-                        ? 'border-emerald-500/30 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300'
-                        : att.rsvpStatus === 'DECLINED'
-                          ? 'border-rose-500/30 bg-rose-500/10 text-rose-600 dark:text-rose-400 line-through'
-                          : 'border-neutral-200 dark:border-neutral-700 bg-neutral-50 dark:bg-white/5 text-neutral-700 dark:text-neutral-300'
-                    }`}
-                  >
-                    {att.staffName}
-                  </span>
-                ))}
-                {occurrence.attendees.length > 6 && (
-                  <span className="px-1.5 py-0.5 text-[10.5px] font-bold text-neutral-400 tabular-nums">
-                    +{occurrence.attendees.length - 6}
-                  </span>
-                )}
-              </div>
+              <CalendarGroupedAttendeesList
+                attendees={occurrence.attendees}
+                staffDirectory={staffDirectory}
+                variant="popover"
+                maxPerGroup={6}
+              />
             )}
           </div>
 

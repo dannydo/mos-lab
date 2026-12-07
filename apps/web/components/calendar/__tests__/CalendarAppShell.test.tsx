@@ -106,8 +106,9 @@ const MOCK_OCCURRENCES: MosCalendarOccurrenceDto[] = [
         staffId: 1,
         staffName: 'Danny Do',
         staffRole: 'super_admin',
-        staffAvatar: null,
+        staffAvatar: 'https://cdn.wingslashes.com/danny.jpg',
         isOrganizer: true,
+        attendeeRole: 'HOST',
         rsvpStatus: 'ACCEPTED',
         rsvpNote: null,
         respondedAt: null,
@@ -115,15 +116,27 @@ const MOCK_OCCURRENCES: MosCalendarOccurrenceDto[] = [
       {
         staffId: 22,
         staffName: 'Thảo Ly',
-        staffRole: 'cv_plus',
+        staffRole: 'cvl',
         staffAvatar: null,
         isOrganizer: false,
+        attendeeRole: 'INVITED',
         rsvpStatus: 'PENDING',
         rsvpNote: null,
         respondedAt: null,
       },
+      {
+        staffId: 33,
+        staffName: 'Minh Anh',
+        staffRole: 'cc',
+        staffAvatar: null,
+        isOrganizer: false,
+        attendeeRole: 'AUDIENCE',
+        rsvpStatus: 'ACCEPTED',
+        rsvpNote: null,
+        respondedAt: null,
+      },
     ],
-    rsvpSummary: { total: 2, accepted: 1, maybe: 0, declined: 0, pending: 1 },
+    rsvpSummary: { total: 3, accepted: 2, maybe: 0, declined: 0, pending: 1 },
   },
   {
     id: 'evt-train-2',
@@ -263,7 +276,18 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
       expect(screen.getByText('[#401] Fix Calendar Notification')).toBeDefined();
       expect(screen.getByText('Chưa đặt hạn (1)')).toBeDefined();
       expect(screen.getByText('Soạn checklist đào tạo mới')).toBeDefined();
+      expect(screen.getByTestId('calendar-block-avatar-stack')).toBeDefined();
+      expect(screen.getByAltText('Danny Do')).toBeDefined();
     });
+
+    // Click event block to verify 3 grouped attendee sections (Host, Người được mời, Khán giả)
+    fireEvent.click(screen.getByText('Họp CV Lông định kỳ'));
+    const quickPopover = await screen.findByTestId('calendar-quick-view-popover');
+    expect(quickPopover).toBeDefined();
+    expect(screen.getByText('Host (1)')).toBeDefined();
+    expect(screen.getByText('Người được mời (1)')).toBeDefined();
+    expect(screen.getByText('Khán giả (1)')).toBeDefined();
+    expect(screen.getByText('Minh Anh')).toBeDefined();
   });
 
   it('supports inline task done toggle, task quick popover with reschedule & jump-to-chat, and My Tasks filter', async () => {

@@ -7,6 +7,7 @@ import {
   type MosCalendarOccurrenceDto,
   type MosCalendarRsvpStatus,
   type MosCalendarTaskOverlayItem,
+  type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { StatePanel, StatusTag } from '../ui';
 import { CalendarEventCard } from './CalendarEventCard';
@@ -18,6 +19,7 @@ export interface CalendarAgendaViewProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   currentStaffId?: number | null;
+  staffDirectory?: MosChatStaffMember[];
   onSelectEvent: (occ: MosCalendarOccurrenceDto) => void;
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
   onJoinVoiceCall?: (conversationId: string) => void;
@@ -31,6 +33,7 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   tasks,
   showTasks,
   currentStaffId,
+  staffDirectory,
   onSelectEvent,
   onRsvp,
   onJoinVoiceCall,
@@ -101,6 +104,7 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                   key={occ.occurrenceKey}
                   event={occ}
                   currentStaffId={currentStaffId}
+                  staffDirectory={staffDirectory}
                   onOpenDetail={() => onSelectEvent(occ)}
                   onRsvp={onRsvp}
                   onJoinVoiceCall={onJoinVoiceCall}

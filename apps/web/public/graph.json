@@ -3031,7 +3031,7 @@
         "dbSource": "crm",
         "modelName": "CrmCalendarAttendee",
         "tableName": "crm_calendar_attendees",
-        "fieldCount": 14,
+        "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["eventId"],
@@ -33313,6 +33313,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:MosCalendarAttendeeRole",
+      "type": "SharedType",
+      "label": "MosCalendarAttendeeRole",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarAttendeeRole",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MosCalendarAttendeeDto",
       "type": "SharedType",
       "label": "MosCalendarAttendeeDto",
@@ -40533,6 +40545,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "CalendarAppShell",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarAttendeeAvatars",
+      "type": "UIComponent",
+      "label": "<CalendarAttendeeAvatars />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarAttendeeAvatars.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarAttendeeAvatars",
         "isPrimitive": false
       }
     },
@@ -49909,8 +49933,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15991076,
-        "lineCount": 355386,
+        "sizeBytes": 15992495,
+        "lineCount": 355421,
         "ext": ".ts"
       }
     },
@@ -52184,8 +52208,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-helpers.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6363,
-        "lineCount": 171,
+        "sizeBytes": 9138,
+        "lineCount": 234,
         "ext": ".ts"
       }
     },
@@ -52197,8 +52221,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18499,
-        "lineCount": 435,
+        "sizeBytes": 20582,
+        "lineCount": 482,
         "ext": ".ts"
       }
     },
@@ -52275,8 +52299,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7216,
-        "lineCount": 219,
+        "sizeBytes": 11172,
+        "lineCount": 342,
         "ext": ".ts"
       }
     },
@@ -52288,8 +52312,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9576,
-        "lineCount": 294,
+        "sizeBytes": 9999,
+        "lineCount": 309,
         "ext": ".ts"
       }
     },
@@ -86946,8 +86970,8 @@
       "filePath": "packages/shared/src/types/mos-calendar.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6293,
-        "lineCount": 236,
+        "sizeBytes": 6492,
+        "lineCount": 242,
         "ext": ".ts"
       }
     },
@@ -105336,6 +105360,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:MosCalendarAttendeeRole:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarAttendeeRole",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:MosCalendarAttendeeDto:ws:packages/shared",
       "source": "type:@mos-lab/shared:MosCalendarAttendeeDto",
       "target": "ws:packages/shared",
@@ -110294,6 +110325,20 @@
     {
       "id": "edge:uicomp:CalendarAppShell:token:color:primary",
       "source": "uicomp:CalendarAppShell",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarAttendeeAvatars:ws:apps/web",
+      "source": "uicomp:CalendarAttendeeAvatars",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarAttendeeAvatars:token:color:primary",
+      "source": "uicomp:CalendarAttendeeAvatars",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -151418,23 +151463,23 @@
     }
   ],
   "stats": {
-    "totalNodes": 6814,
-    "totalEdges": 9105,
+    "totalNodes": 6816,
+    "totalEdges": 9108,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
       "FastifyRoute": 877,
       "Component": 91,
-      "SharedType": 1840,
+      "SharedType": 1841,
       "DesignToken": 12,
-      "UIComponent": 881,
+      "UIComponent": 882,
       "File": 2911
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2051,
+      "EXPORTS": 2052,
       "HANDLES_ROUTE": 877,
-      "RENDERS": 972,
-      "USES_TOKEN": 883,
+      "RENDERS": 973,
+      "USES_TOKEN": 884,
       "IMPORTS": 1818,
       "QUERIES_MODEL": 693,
       "API_CALL": 1811
@@ -151442,7 +151487,7 @@
     "fastifyRouteCount": 877,
     "prismaModelCount": 199,
     "nextPageCount": 91,
-    "sharedTypeCount": 1840
+    "sharedTypeCount": 1841
   },
   "routes": [
     {
@@ -159084,7 +159129,7 @@
       "dbSource": "crm",
       "modelName": "CrmCalendarAttendee",
       "tableName": "crm_calendar_attendees",
-      "fieldCount": 14,
+      "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["eventId"]

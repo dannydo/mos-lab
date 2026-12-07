@@ -4,6 +4,7 @@ import {
   isAdminOrSuperAdminRole,
   type CancelMosCalendarEventRequest,
   type CreateMosCalendarEventRequest,
+  type MosCalendarAttendeeDto,
   type MosCalendarEventDto,
   type MosCalendarRsvpStatus,
   type SafeAny,
@@ -17,11 +18,25 @@ import {
   postOrUpdateCalendarEventChatCard,
 } from './calendar-notify.service.js';
 import {
+  loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
   parseReminderMinutes,
   resolveAttendeeCreateInputs,
   RSVP_LABELS,
 } from './calendar-helpers.service.js';
+
+function extractRoleIdsFromAttendees(attendees: MosCalendarAttendeeDto[]) {
+  const hostStaffIds: number[] = [];
+  const attendeeStaffIds: number[] = [];
+  const audienceStaffIds: number[] = [];
+  for (const att of attendees) {
+    const role = att.attendeeRole || (att.isOrganizer ? 'HOST' : 'INVITED');
+    if (role === 'HOST') hostStaffIds.push(att.staffId);
+    else if (role === 'AUDIENCE') audienceStaffIds.push(att.staffId);
+    else attendeeStaffIds.push(att.staffId);
+  }
+  return { hostStaffIds, attendeeStaffIds, audienceStaffIds };
+}
 
 export async function createCalendarEventForAdmin(
   fastify: FastifyInstance,
@@ -48,7 +63,10 @@ export async function createCalendarEventForAdmin(
   }
 
   const eventId = `cal-${crypto.randomUUID().slice(0, 10)}`;
-  const attendeesInput = await resolveAttendeeCreateInputs(fastify, body.attendeeStaffIds || [], creatorStaffId);
+  const attendeesInput = await resolveAttendeeCreateInputs(fastify, body.attendeeStaffIds || [], creatorStaffId, {
+    hostStaffIds: body.hostStaffIds,
+    audienceStaffIds: body.audienceStaffIds,
+  });
   const reminderMinutes = parseReminderMinutes(body.reminderMinutes);
 
   const created = await fastify.prisma.crm.crmCalendarEvent.create({
@@ -86,7 +104,8 @@ export async function createCalendarEventForAdmin(
     include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
   });
 
-  const dto = mapPrismaCalendarEventToDto(created);
+  const avatarMap = await loadStaffAvatarMapSafe(fastify);
+  const dto = mapPrismaCalendarEventToDto(created, avatarMap);
   const chatMsgId = await postOrUpdateCalendarEventChatCard(fastify, dto, 'CREATE');
   if (chatMsgId) dto.chatMessageId = chatMsgId;
 
@@ -125,11 +144,18 @@ export async function updateCalendarEventForAdmin(
   const editScope = body.editScope || 'ALL';
   const isRecurringParent = existingDto.recurrenceFreq !== 'NONE' && !existingDto.recurrenceParentId;
 
+  const existingRoles = extractRoleIdsFromAttendees(existingDto.attendees);
+  const nextHostIds = Array.isArray(body.hostStaffIds) ? body.hostStaffIds : existingRoles.hostStaffIds;
+  const nextInvitedIds = Array.isArray(body.attendeeStaffIds) ? body.attendeeStaffIds : existingRoles.attendeeStaffIds;
+  const nextAudienceIds = Array.isArray(body.audienceStaffIds) ? body.audienceStaffIds : existingRoles.audienceStaffIds;
+
   if (isRecurringParent && editScope === 'SINGLE' && body.occurrenceDate) {
     const startAt = body.startAt ? new Date(body.startAt) : new Date(existingRow.startAt);
     const endAt = body.endAt ? new Date(body.endAt) : new Date(existingRow.endAt);
-    const attendeeIds = body.attendeeStaffIds ?? existingDto.attendees.map((a) => a.staffId);
-    const attendeesInput = await resolveAttendeeCreateInputs(fastify, attendeeIds, existingDto.creatorStaffId);
+    const attendeesInput = await resolveAttendeeCreateInputs(fastify, nextInvitedIds, existingDto.creatorStaffId, {
+      hostStaffIds: nextHostIds,
+      audienceStaffIds: nextAudienceIds,
+    });
 
     const existingException = await fastify.prisma.crm.crmCalendarEvent.findFirst({
       where: { recurrenceParentId: eventId, recurrenceExceptionDate: body.occurrenceDate },
@@ -183,7 +209,8 @@ export async function updateCalendarEventForAdmin(
           include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
         });
 
-    const dto = mapPrismaCalendarEventToDto(saved);
+    const avatarMap = await loadStaffAvatarMapSafe(fastify);
+    const dto = mapPrismaCalendarEventToDto(saved, avatarMap);
     broadcastCalendarRealtimeUpsert(dto, actorStaffId);
     void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
     return dto;
@@ -217,7 +244,9 @@ export async function updateCalendarEventForAdmin(
       recurrenceUntil: body.recurrenceUntil !== undefined ? body.recurrenceUntil : existingDto.recurrenceUntil,
       reminderMinutes: body.reminderMinutes ?? existingDto.reminderMinutes,
       sendEmailInvite: body.sendEmailInvite ?? existingDto.sendEmailInvite,
-      attendeeStaffIds: body.attendeeStaffIds ?? existingDto.attendees.map((a) => a.staffId),
+      attendeeStaffIds: nextInvitedIds,
+      hostStaffIds: nextHostIds,
+      audienceStaffIds: nextAudienceIds,
     });
   }
 
@@ -227,13 +256,16 @@ export async function updateCalendarEventForAdmin(
     throw Object.assign(new Error('Thời gian kết thúc phải sau thời gian bắt đầu'), { statusCode: 400 });
   }
 
-  if (Array.isArray(body.attendeeStaffIds)) {
+  if (
+    Array.isArray(body.attendeeStaffIds) ||
+    Array.isArray(body.hostStaffIds) ||
+    Array.isArray(body.audienceStaffIds)
+  ) {
     const existingByStaff = new Map<number, SafeAny>(existingRow.attendees.map((a: SafeAny) => [Number(a.staffId), a]));
-    const attendeesInput = await resolveAttendeeCreateInputs(
-      fastify,
-      body.attendeeStaffIds,
-      existingRow.creatorStaffId
-    );
+    const attendeesInput = await resolveAttendeeCreateInputs(fastify, nextInvitedIds, existingRow.creatorStaffId, {
+      hostStaffIds: nextHostIds,
+      audienceStaffIds: nextAudienceIds,
+    });
     await fastify.prisma.crm.crmCalendarAttendee.deleteMany({ where: { eventId } });
     await fastify.prisma.crm.crmCalendarAttendee.createMany({
       data: attendeesInput.map((att) => {
@@ -281,7 +313,8 @@ export async function updateCalendarEventForAdmin(
     include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
   });
 
-  const dto = mapPrismaCalendarEventToDto(updated);
+  const avatarMap = await loadStaffAvatarMapSafe(fastify);
+  const dto = mapPrismaCalendarEventToDto(updated, avatarMap);
   await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
   void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
@@ -311,10 +344,15 @@ export async function cancelCalendarEventForAdmin(
   const actorName = actorRow?.displayName || user.username || 'Admin';
 
   if (existingRow.recurrenceFreq !== 'NONE' && body.editScope === 'SINGLE' && body.occurrenceDate) {
+    const cancelRoles = extractRoleIdsFromAttendees(mapPrismaCalendarEventToDto(existingRow).attendees);
     const attendeesInput = await resolveAttendeeCreateInputs(
       fastify,
-      existingRow.attendees.map((a: SafeAny) => Number(a.staffId)),
-      existingRow.creatorStaffId
+      cancelRoles.attendeeStaffIds,
+      existingRow.creatorStaffId,
+      {
+        hostStaffIds: cancelRoles.hostStaffIds,
+        audienceStaffIds: cancelRoles.audienceStaffIds,
+      }
     );
     const cancelledRow = await fastify.prisma.crm.crmCalendarEvent.create({
       data: {
@@ -342,7 +380,8 @@ export async function cancelCalendarEventForAdmin(
       },
       include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
     });
-    const dto = mapPrismaCalendarEventToDto(cancelledRow);
+    const avatarMap = await loadStaffAvatarMapSafe(fastify);
+    const dto = mapPrismaCalendarEventToDto(cancelledRow, avatarMap);
     broadcastCalendarRealtimeUpsert(dto, actorStaffId);
     void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
     return dto;
@@ -354,7 +393,8 @@ export async function cancelCalendarEventForAdmin(
     include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
   });
 
-  const dto = mapPrismaCalendarEventToDto(cancelled);
+  const avatarMap = await loadStaffAvatarMapSafe(fastify);
+  const dto = mapPrismaCalendarEventToDto(cancelled, avatarMap);
   await postOrUpdateCalendarEventChatCard(fastify, dto, 'CANCEL');
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
   void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
@@ -409,6 +449,7 @@ export async function updateAttendeeRsvpForUser(
         rsvpNote: rsvpNote ?? null,
         respondedAt: new Date(),
         isOrganizer: false,
+        attendeeRole: 'INVITED',
       },
     });
   }
@@ -417,16 +458,18 @@ export async function updateAttendeeRsvpForUser(
     where: { id: eventId },
     include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
   });
-  const dto = mapPrismaCalendarEventToDto(refreshed);
+  const avatarMap = await loadStaffAvatarMapSafe(fastify);
+  const dto = mapPrismaCalendarEventToDto(refreshed, avatarMap);
   await postOrUpdateCalendarEventChatCard(fastify, dto, 'RSVP');
   broadcastCalendarRealtimeUpsert(dto, staffId);
 
   const actor = dto.attendees.find((a) => a.staffId === staffId);
+  const hostIds = dto.attendees.filter((a) => a.attendeeRole === 'HOST' || a.isOrganizer).map((a) => a.staffId);
   void notifyCalendarEventRecipients(fastify, dto, {
     actorStaffId: staffId,
     actorName: actor?.staffName || user.username || 'Thành viên',
     action: 'RSVP_CHANGED',
-    targetStaffIds: [dto.creatorStaffId],
+    targetStaffIds: hostIds.length > 0 ? hostIds : [dto.creatorStaffId],
     rsvpStatusLabel: RSVP_LABELS[rsvpStatus] || rsvpStatus,
   });
 

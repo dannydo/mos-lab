@@ -12,6 +12,8 @@ export type MosCalendarEditScope = 'SINGLE' | 'FUTURE' | 'ALL';
 
 export type MosCalendarEventStatus = 'CONFIRMED' | 'CANCELLED';
 
+export type MosCalendarAttendeeRole = 'HOST' | 'INVITED' | 'AUDIENCE';
+
 export interface MosCalendarAttendeeDto {
   staffId: number;
   staffName: string;
@@ -22,6 +24,7 @@ export interface MosCalendarAttendeeDto {
   rsvpNote?: string | null;
   respondedAt?: string | null;
   isOrganizer: boolean;
+  attendeeRole?: MosCalendarAttendeeRole;
 }
 
 export interface MosCalendarRsvpSummary {
@@ -125,6 +128,8 @@ export interface CreateMosCalendarEventRequest {
   reminderMinutes?: number[];
   sendEmailInvite?: boolean;
   attendeeStaffIds: number[];
+  hostStaffIds?: number[];
+  audienceStaffIds?: number[];
 }
 
 export interface UpdateMosCalendarEventRequest extends Partial<CreateMosCalendarEventRequest> {
@@ -169,6 +174,7 @@ export interface CheckMosCalendarConflictsRequest {
   startAt: string;
   endAt: string;
   attendeeStaffIds: number[];
+  hostStaffIds?: number[];
   excludeEventId?: string | null;
 }
 

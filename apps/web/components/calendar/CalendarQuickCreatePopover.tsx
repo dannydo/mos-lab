@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { App, Checkbox, DatePicker, Select, Switch, TimePicker } from 'antd';
-import { CalendarPlus, Lock, Sparkles, X } from 'lucide-react';
+import { CalendarPlus, Crown, Eye, Lock, Sparkles, Users, X } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
@@ -88,7 +88,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [color, setColor] = useState<MosCalendarColor>('amber');
   const [category, setCategory] = useState<MosCalendarCategory>('MEETING');
   const [conversationId, setConversationId] = useState<string | null>(null);
-  const [attendeeIds, setAttendeeIds] = useState<number[]>([]);
+  const [hostIds, setHostIds] = useState<number[]>([]);
+  const [invitedIds, setInvitedIds] = useState<number[]>([]);
+  const [audienceIds, setAudienceIds] = useState<number[]>([]);
   const [isPrivate, setIsPrivate] = useState(false);
   const [saving, setSaving] = useState(false);
 
@@ -105,7 +107,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     setColor('amber');
     setCategory('MEETING');
     setConversationId(initialConversationId || null);
-    setAttendeeIds(currentStaffId ? [currentStaffId] : []);
+    setHostIds(currentStaffId ? [currentStaffId] : []);
+    setInvitedIds([]);
+    setAudienceIds([]);
     setIsPrivate(false);
   }, [open, initialStartIso, initialEndIso, initialConversationId, currentStaffId]);
 
@@ -130,8 +134,25 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   }, [open, onClose]);
 
   const floatingStyle = useMemo(() => computeCreatePopoverStyle(anchorRect), [anchorRect]);
+  const linkedConversation = useMemo(
+    () => conversations.find((c) => c.id === conversationId) || null,
+    [conversations, conversationId]
+  );
 
   if (!open) return null;
+
+  const staffOptions = staffDirectory.map((s) => ({
+    value: s.id,
+    label: `${s.displayName} (${s.role})`,
+  }));
+
+  const handleAddConvAsAudience = () => {
+    if (!linkedConversation) return;
+    const convMembers = (linkedConversation.memberIds || []).map(Number).filter((id) => Number.isFinite(id) && id > 0);
+    const pool = convMembers.length > 0 ? convMembers : staffDirectory.map((s) => s.id);
+    const busySet = new Set([...hostIds, ...invitedIds]);
+    setAudienceIds((prev) => Array.from(new Set([...prev, ...pool.filter((id) => !busySet.has(id))])));
+  };
 
   const handleSmartParse = async () => {
     const clean = smartText.trim();
@@ -155,9 +176,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       }
       if (typeof res.allDay === 'boolean') setAllDay(res.allDay);
       if (Array.isArray(res.suggestedAttendeeStaffIds) && res.suggestedAttendeeStaffIds.length > 0) {
-        setAttendeeIds(
-          Array.from(new Set([...res.suggestedAttendeeStaffIds, ...(currentStaffId ? [currentStaffId] : [])]))
-        );
+        const hostSet = new Set(hostIds);
+        setInvitedIds(res.suggestedAttendeeStaffIds.filter((id) => !hostSet.has(id)));
       }
       message.success('Đã tách tự động thông tin lịch hẹn.');
     } catch {
@@ -185,7 +205,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       conversationId,
       conversationName: conv?.name || null,
       isPrivate,
-      attendeeStaffIds: attendeeIds,
+      attendeeStaffIds: invitedIds,
+      hostStaffIds: hostIds,
+      audienceStaffIds: audienceIds,
     };
   };
 
@@ -215,7 +237,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
         conversationName: draft.conversationName || null,
         isPrivate,
         reminderMinutes: [30, 10],
-        attendeeStaffIds: attendeeIds,
+        attendeeStaffIds: invitedIds,
+        hostStaffIds: hostIds,
+        audienceStaffIds: audienceIds,
       });
       onSaved(res.event);
       onClose();
@@ -374,8 +398,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
             />
           </div>
 
-          {/* Chat Room + Attendees */}
-          <div className="space-y-2">
+          {/* Chat Room + Host / Invited / Audience */}
+          <div className="space-y-1.5">
             <Select
               allowClear
               showSearch
@@ -388,22 +412,81 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
               options={conversations.filter((c) => c.type === 'space').map((c) => ({ value: c.id, label: c.name }))}
             />
 
-            <Select
-              mode="multiple"
-              allowClear
-              showSearch
-              size="small"
-              maxTagCount="responsive"
-              filterOption={vietnameseSearchFilter}
-              placeholder="Thêm người tham dự..."
-              value={attendeeIds}
-              onChange={(ids) => setAttendeeIds(ids)}
-              className="w-full"
-              options={staffDirectory.map((s) => ({
-                value: s.id,
-                label: `${s.displayName} (${s.role})`,
-              }))}
-            />
+            <div className="flex items-center gap-1.5">
+              <Crown size={12} className="text-amber-500 shrink-0" />
+              <Select
+                mode="multiple"
+                allowClear
+                showSearch
+                size="small"
+                maxTagCount="responsive"
+                filterOption={vietnameseSearchFilter}
+                placeholder="Host / Chủ trì..."
+                value={hostIds}
+                onChange={(ids: number[]) => {
+                  const s = new Set(ids);
+                  setHostIds(ids);
+                  setInvitedIds((prev) => prev.filter((id) => !s.has(id)));
+                  setAudienceIds((prev) => prev.filter((id) => !s.has(id)));
+                }}
+                className="flex-1"
+                options={staffOptions}
+              />
+            </div>
+
+            <div className="flex items-center gap-1.5">
+              <Users size={12} className="text-sky-500 shrink-0" />
+              <Select
+                mode="multiple"
+                allowClear
+                showSearch
+                size="small"
+                maxTagCount="responsive"
+                filterOption={vietnameseSearchFilter}
+                placeholder="Người được mời..."
+                value={invitedIds}
+                onChange={(ids: number[]) => {
+                  const hostSet = new Set(hostIds);
+                  const clean = ids.filter((id) => !hostSet.has(id));
+                  const cleanSet = new Set(clean);
+                  setInvitedIds(clean);
+                  setAudienceIds((prev) => prev.filter((id) => !cleanSet.has(id)));
+                }}
+                className="flex-1"
+                options={staffOptions.filter((o) => !hostIds.includes(o.value))}
+              />
+            </div>
+
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5">
+                <Eye size={12} className="text-neutral-400 shrink-0" />
+                <Select
+                  mode="multiple"
+                  allowClear
+                  showSearch
+                  size="small"
+                  maxTagCount="responsive"
+                  filterOption={vietnameseSearchFilter}
+                  placeholder="Khán giả (tùy chọn)..."
+                  value={audienceIds}
+                  onChange={(ids: number[]) => {
+                    const busy = new Set([...hostIds, ...invitedIds]);
+                    setAudienceIds(ids.filter((id) => !busy.has(id)));
+                  }}
+                  className="flex-1"
+                  options={staffOptions.filter((o) => !hostIds.includes(o.value) && !invitedIds.includes(o.value))}
+                />
+              </div>
+              {linkedConversation && (
+                <button
+                  type="button"
+                  onClick={handleAddConvAsAudience}
+                  className="ml-4 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
+                >
+                  + Cả nhóm {linkedConversation.name} làm Khán giả
+                </button>
+              )}
+            </div>
           </div>
 
           {/* Private Toggle */}

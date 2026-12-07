@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import Fastify from 'fastify';
 import type { SafeAny } from '@mos-lab/shared';
 import { calendarRoutes } from './calendar.routes.js';
+import { mapPrismaCalendarEventToDto, resolveAttendeeCreateInputs } from './calendar-helpers.service.js';
 import { runCalendarReminderTick } from './calendar-reminder.scheduler.js';
 import { canUserViewCalendarEvent, checkCalendarConflicts, hasSpecificVnTime } from './calendar.service.js';
 
@@ -214,5 +215,134 @@ describe('calendar.service & routes security/scheduling invariants', () => {
     assert.equal(hasSpecificVnTime('2026-12-08T16:59:00.000Z'), false);
     // 2026-12-08 15:00 VN = 2026-12-08T08:00:00Z
     assert.equal(hasSpecificVnTime('2026-12-08T08:00:00.000Z'), true);
+  });
+
+  it('normalizes legacy isOrganizer -> HOST, preserves AUDIENCE, sorts roles, and enriches avatars', () => {
+    const mockRow = createMockEventRow({
+      attendees: [
+        {
+          staffId: 9,
+          staffName: 'Minh Anh',
+          staffRole: 'cc',
+          staffAvatar: null,
+          rsvpStatus: 'ACCEPTED',
+          isOrganizer: false,
+          attendeeRole: 'AUDIENCE',
+        },
+        {
+          staffId: 3,
+          staffName: 'Ngọc Hân',
+          staffRole: 'cvl',
+          staffAvatar: null,
+          rsvpStatus: 'PENDING',
+          isOrganizer: false,
+        },
+        {
+          staffId: 1,
+          staffName: 'Danny Do',
+          staffRole: 'super_admin',
+          staffAvatar: null,
+          rsvpStatus: 'ACCEPTED',
+          isOrganizer: true,
+          attendeeRole: 'INVITED', // legacy default
+        },
+      ],
+    });
+
+    const avatarMap = new Map<number, string | null>([
+      [1, 'https://cdn.wingslashes.com/danny.jpg'],
+      [3, 'https://cdn.wingslashes.com/han.jpg'],
+    ]);
+
+    const dto = mapPrismaCalendarEventToDto(mockRow, avatarMap);
+    assert.deepEqual(
+      dto.attendees.map((a) => [a.staffId, a.attendeeRole, a.isOrganizer, a.staffAvatar]),
+      [
+        [1, 'HOST', true, 'https://cdn.wingslashes.com/danny.jpg'],
+        [3, 'INVITED', false, 'https://cdn.wingslashes.com/han.jpg'],
+        [9, 'AUDIENCE', false, null],
+      ]
+    );
+  });
+
+  it('enforces HOST > INVITED > AUDIENCE deduplication precedence in resolveAttendeeCreateInputs', async () => {
+    const fakeFastify = {
+      prisma: {
+        crm: {
+          crmStaff: {
+            findMany: async () => [
+              {
+                id: 1,
+                displayName: 'Danny',
+                username: 'danny',
+                role: 'super_admin',
+                avatarUrl: '/danny.jpg',
+                email: null,
+              },
+              { id: 2, displayName: 'Co-Host', username: 'cohost', role: 'admin', avatarUrl: null, email: null },
+              { id: 3, displayName: 'Ngọc Hân', username: 'han', role: 'cvl', avatarUrl: null, email: null },
+              { id: 4, displayName: 'Khán Giả', username: 'kg', role: 'cc', avatarUrl: null, email: null },
+            ],
+          },
+        },
+      },
+    } as SafeAny;
+
+    const inputs = await resolveAttendeeCreateInputs(fakeFastify, [1, 2, 3], 1, {
+      hostStaffIds: [1, 2],
+      audienceStaffIds: [2, 3, 4],
+    });
+
+    assert.deepEqual(
+      inputs.map((i) => ({ staffId: i.staffId, attendeeRole: i.attendeeRole, isOrganizer: i.isOrganizer })),
+      [
+        { staffId: 1, attendeeRole: 'HOST', isOrganizer: true },
+        { staffId: 2, attendeeRole: 'HOST', isOrganizer: true },
+        { staffId: 3, attendeeRole: 'INVITED', isOrganizer: false },
+        { staffId: 4, attendeeRole: 'AUDIENCE', isOrganizer: false },
+      ]
+    );
+  });
+
+  it('excludes AUDIENCE attendees from conflict detection while checking HOST and INVITED', async () => {
+    const mockRow = createMockEventRow({
+      attendees: [
+        {
+          staffId: 1,
+          staffName: 'Danny Do',
+          staffRole: 'super_admin',
+          rsvpStatus: 'ACCEPTED',
+          isOrganizer: true,
+          attendeeRole: 'HOST',
+        },
+        {
+          staffId: 3,
+          staffName: 'Ngọc Hân',
+          staffRole: 'cvl',
+          rsvpStatus: 'ACCEPTED',
+          isOrganizer: false,
+          attendeeRole: 'AUDIENCE',
+        },
+      ],
+    });
+    const fakeFastify = {
+      prisma: {
+        crm: {
+          crmCalendarEvent: {
+            findMany: async () => [mockRow],
+          },
+        },
+      },
+    } as SafeAny;
+
+    const conflicts = await checkCalendarConflicts(fakeFastify, {
+      startAt: '2026-12-08T01:00:00.000Z',
+      endAt: '2026-12-08T02:00:00.000Z',
+      hostStaffIds: [1],
+      attendeeStaffIds: [3],
+    });
+
+    assert.equal(conflicts.length, 1);
+    assert.equal(conflicts[0].staffId, 1);
   });
 });
