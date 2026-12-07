@@ -4,7 +4,6 @@ import React, { useState, useMemo } from 'react';
 import { Card, Button, Input, Typography, Row, Col } from 'antd';
 import {
   FlaskConical,
-  Trophy,
   Sparkles,
   ShieldCheck,
   Share2,
@@ -22,7 +21,7 @@ const { Title, Text, Paragraph } = Typography;
 interface LabProduct {
   id: string;
   name: string;
-  category: 'gamification' | 'service_pilot' | 'finance' | 'architecture';
+  category: 'service_pilot' | 'finance' | 'architecture';
   categoryLabel: string;
   statusBadge: string;
   statusType: StatusType;
@@ -38,24 +37,6 @@ interface LabProduct {
 }
 
 const LAB_PRODUCTS: LabProduct[] = [
-  {
-    id: 'career-path',
-    name: 'Career Path (CV → CC → FM → CHO → BOSS)',
-    category: 'gamification',
-    categoryLabel: '🎮 Gamification & HR',
-    statusBadge: 'Alpha · Simulation RPG',
-    statusType: 'purple',
-    icon: <AppIcon icon={Trophy} size="md" className="text-amber-500" />,
-    iconBgClass: 'bg-amber-500/10 text-amber-500',
-    path: '/dashboard/career-path',
-    headline: 'Lộ trình thăng tiến nhân sự mô phỏng hoá theo phong cách Game RPG',
-    description:
-      'Hệ thống game hóa con đường sự nghiệp từ Chuyên Viên (CV) đến Tư Vấn (CC), Quản Lý Sàn (FM), Trưởng Bộ Phận Dịch Vụ (CHO), và BOSS. Tích hợp audio 8-bit, mô phỏng thu nhập theo sliders và ranking danh vọng.',
-    highlights: ['5 Đảo Danh Vọng', 'Web Audio 8-bit RPG', 'Interactive Sliders', 'Simulation Engine'],
-    targetAudience: 'Chuyên Viên (CV) · Tư Vấn (CC) · Quản Lý Sàn',
-    leadMaintainer: 'Danny Do & AI Team',
-    version: 'v0.9.2 Alpha',
-  },
   {
     id: 'pilot-dark-lashes',
     name: 'Pilot Uốn Mi Đề Thám',
@@ -147,7 +128,7 @@ export default function LabsHubPage() {
         <Col xs={12} sm={6}>
           <StatCard
             title="Sản phẩm đang R&D"
-            value="4"
+            value={String(LAB_PRODUCTS.length)}
             subValue="Đang phát triển"
             icon={<AppIcon icon={FlaskConical} size="sm" className="text-emerald-500" />}
             iconBgColor="rgba(16, 185, 129, 0.12)"
@@ -155,11 +136,11 @@ export default function LabsHubPage() {
         </Col>
         <Col xs={12} sm={6}>
           <StatCard
-            title="Gamification & HR"
+            title="Kiến trúc & AI"
             value="1"
-            subValue="Career Path (CV → BOSS)"
-            icon={<AppIcon icon={Trophy} size="sm" className="text-purple-500" />}
-            iconBgColor="rgba(168, 85, 247, 0.12)"
+            subValue="AI Architecture Map"
+            icon={<AppIcon icon={Share2} size="sm" className="text-blue-500" />}
+            iconBgColor="rgba(59, 130, 246, 0.12)"
           />
         </Col>
         <Col xs={12} sm={6}>
@@ -189,7 +170,6 @@ export default function LabsHubPage() {
           <div className="flex flex-wrap gap-2">
             {[
               { key: 'all', label: 'Tất cả sản phẩm' },
-              { key: 'gamification', label: '🎮 Gamification & HR' },
               { key: 'service_pilot', label: '⚡ Pilot Dịch Vụ' },
               { key: 'finance', label: '💳 Tài Chính & Lương' },
               { key: 'architecture', label: '🧠 Kiến Trúc' },

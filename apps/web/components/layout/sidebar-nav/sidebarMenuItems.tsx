@@ -7,7 +7,7 @@ import type { SafeAny } from '@mos-lab/shared';
 import type { SidebarGroupConfig, SidebarItemConfig } from '../../../config/sidebar.config';
 import { AppIcon } from '../../ui/AppIcon';
 import type { PinnedSidebarItemConfig, SidebarMenuItemBuilderContext } from './sidebarNavTypes';
-import { countLeafItems, PINNED_EMPTY_PLACEHOLDER_KEY } from './sidebarNavUtils';
+import { PINNED_DEFAULT_VISIBLE_LIMIT, PINNED_EMPTY_PLACEHOLDER_KEY, sumGroupBadgeCount } from './sidebarNavUtils';
 
 function renderPinnedMenuEntry(
   customItem: PinnedSidebarItemConfig,
@@ -16,6 +16,7 @@ function renderPinnedMenuEntry(
   ctx: SidebarMenuItemBuilderContext
 ): SafeAny {
   const pinnedId = customItem.pinnedId || customItem.key;
+  const hasBadge = (customItem.badgeCount ?? 0) > 0;
 
   return {
     key: customItem.key,
@@ -27,7 +28,9 @@ function renderPinnedMenuEntry(
         : 'sidebar-menu-entry sidebar-menu-entry--nested group/pin',
     label: (
       <span
-        className="sidebar-menu-label sidebar-menu-label--root flex items-center justify-between w-full"
+        className={`sidebar-menu-label sidebar-menu-label--root ${
+          hasBadge ? 'sidebar-menu-label--with-badge' : ''
+        } flex items-center justify-between w-full`}
         draggable
         onDragStart={(e) => ctx.onDragStart(e, pinnedId)}
         onDragOver={ctx.onDragOver}
@@ -38,26 +41,38 @@ function renderPinnedMenuEntry(
           {customItem.isExternal && <AppIcon icon={ExternalLink} size={11} className="text-neutral-400 shrink-0" />}
         </span>
         <span className="inline-flex items-center gap-1 shrink-0">
-          <span
-            className="opacity-0 group-hover/pin:opacity-100 cursor-grab active:cursor-grabbing text-neutral-500 hover:text-neutral-300 transition-opacity p-0.5"
-            title="Kéo thả để sắp xếp"
-          >
-            <AppIcon icon={GripVertical} size={12} />
+          {hasBadge ? (
+            <span
+              className="sidebar-menu-label__badge bg-amber-500 text-white"
+              aria-label={`${customItem.badgeCount} mục chờ xử lý`}
+            >
+              {customItem.badgeCount}
+            </span>
+          ) : null}
+          <span className="inline-flex items-center gap-0.5 opacity-0 group-hover/pin:opacity-100 focus-within:opacity-100 transition-opacity">
+            <span
+              className="cursor-grab active:cursor-grabbing text-neutral-500 hover:text-neutral-300 p-0.5"
+              title="Kéo thả để sắp xếp"
+            >
+              <AppIcon icon={GripVertical} size={12} />
+            </span>
+            <button
+              type="button"
+              aria-label="Bỏ ghim"
+              title="Bỏ ghim liên kết này"
+              onClick={(e) => {
+                e.preventDefault();
+                e.stopPropagation();
+                ctx.unpinLink(pinnedId);
+                message.info(
+                  `Đã bỏ ghim "${typeof customItem.label === 'string' ? customItem.label : customItem.key}"`
+                );
+              }}
+              className="sidebar-pin-btn inline-flex items-center justify-center p-0.5 rounded text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors cursor-pointer"
+            >
+              <AppIcon icon={PinOff} size={13} />
+            </button>
           </span>
-          <button
-            type="button"
-            aria-label="Bỏ ghim"
-            title="Bỏ ghim liên kết này"
-            onClick={(e) => {
-              e.preventDefault();
-              e.stopPropagation();
-              ctx.unpinLink(pinnedId);
-              message.info(`Đã bỏ ghim "${typeof customItem.label === 'string' ? customItem.label : customItem.key}"`);
-            }}
-            className="sidebar-pin-btn inline-flex items-center justify-center p-0.5 rounded text-neutral-400 hover:text-red-400 hover:bg-red-500/10 transition-colors"
-          >
-            <AppIcon icon={PinOff} size={13} />
-          </button>
         </span>
       </span>
     ),
@@ -113,7 +128,7 @@ export function createSidebarMenuItem(item: SidebarItemConfig, depth = 0, ctx: S
   return {
     key: item.key,
     icon: item.icon,
-    title: hasBadge ? `${item.label} — ${item.badgeCount} ticket đang chờ Danny duyệt` : item.label,
+    title: hasBadge ? `${item.label} — ${item.badgeCount} mục đang chờ xử lý` : item.label,
     className:
       depth === 0
         ? 'sidebar-menu-entry sidebar-menu-entry--root group/pin'
@@ -130,7 +145,7 @@ export function createSidebarMenuItem(item: SidebarItemConfig, depth = 0, ctx: S
           {hasBadge ? (
             <span
               className="sidebar-menu-label__badge bg-amber-500 text-white"
-              aria-label={`${item.badgeCount} ticket đang chờ Danny duyệt`}
+              aria-label={`${item.badgeCount} mục đang chờ xử lý`}
             >
               {item.badgeCount}
             </span>
@@ -155,10 +170,10 @@ export function createSidebarMenuItem(item: SidebarItemConfig, depth = 0, ctx: S
                   message.success(`Đã ghim "${typeof item.label === 'string' ? item.label : item.key}" lên đầu menu`);
                 }
               }}
-              className={`sidebar-pin-btn inline-flex items-center justify-center p-1 rounded transition-all duration-150 ${
+              className={`sidebar-pin-btn inline-flex items-center justify-center p-1 rounded transition-all duration-150 cursor-pointer ${
                 isItemPinned
-                  ? 'text-pink-500 hover:text-pink-400 opacity-100'
-                  : 'text-neutral-400 hover:text-pink-500 opacity-0 group-hover/pin:opacity-100 hover:bg-neutral-800/30'
+                  ? 'text-pink-500 hover:text-pink-400 opacity-0 group-hover/pin:opacity-100 focus-visible:opacity-100'
+                  : 'text-neutral-400 hover:text-pink-500 opacity-0 group-hover/pin:opacity-100 focus-visible:opacity-100 hover:bg-neutral-800/30'
               }`}
             >
               <AppIcon icon={Pin} size={13} className={isItemPinned ? 'fill-current' : ''} />
@@ -177,11 +192,20 @@ export function createSidebarMenuItem(item: SidebarItemConfig, depth = 0, ctx: S
   };
 }
 
+export function buildFlatMenuItems(
+  groups: SidebarGroupConfig[],
+  menuContext: SidebarMenuItemBuilderContext
+): SafeAny[] {
+  return groups.flatMap((group) => group.items.map((item) => createSidebarMenuItem(item, 0, menuContext)));
+}
+
 interface BuildExpandedMenuItemsParams {
   groups: SidebarGroupConfig[];
   collapsedGroupKeys: string[];
   collapsed: boolean;
   themeMode: string;
+  showAllPinned?: boolean;
+  onToggleShowAllPinned?: () => void;
   onGroupCollapse: (groupKey: string) => void;
   onOpenAddPinnedModal: () => void;
   menuContext: SidebarMenuItemBuilderContext;
@@ -192,6 +216,8 @@ export function buildExpandedMenuItems({
   collapsedGroupKeys,
   collapsed,
   themeMode,
+  showAllPinned = false,
+  onToggleShowAllPinned,
   onGroupCollapse,
   onOpenAddPinnedModal,
   menuContext,
@@ -200,16 +226,53 @@ export function buildExpandedMenuItems({
 
   return groups.map((group) => {
     const isGroupCollapsed = collapsedGroupKeys.includes(group.groupKey);
-    const isAcademyGroup = group.groupKey === 'grp-academy';
     const isPinnedGroup = group.groupKey === 'grp-pinned';
     const collapseAction = isGroupCollapsed ? 'Mở rộng' : 'Thu gọn';
-    const visibleItemCount = countLeafItems(group.items);
+    const collapsedBadgeCount = isGroupCollapsed && !isPinnedGroup ? sumGroupBadgeCount(group.items) : 0;
 
     const toneClass = isPinnedGroup
       ? 'text-[var(--mos-accent,var(--color-gold))]'
       : isDark
         ? 'text-white/50'
         : 'text-black/55';
+
+    let groupChildren: SafeAny[] = [];
+    if (!isGroupCollapsed) {
+      if (isPinnedGroup && group.items.length === 0) {
+        groupChildren = [
+          {
+            key: PINNED_EMPTY_PLACEHOLDER_KEY,
+            className: 'sidebar-menu-entry sidebar-menu-entry--root opacity-60 pointer-events-none cursor-default',
+            label: (
+              <span className="text-xs text-neutral-400 italic px-2 py-1 select-none flex items-center gap-1.5">
+                <AppIcon icon={Pin} size={11} className="text-pink-500/60" />
+                <span>Rê chuột vào menu để ghim</span>
+              </span>
+            ),
+          },
+        ];
+      } else if (isPinnedGroup && group.items.length > PINNED_DEFAULT_VISIBLE_LIMIT) {
+        const visiblePinned = showAllPinned ? group.items : group.items.slice(0, PINNED_DEFAULT_VISIBLE_LIMIT);
+        const hiddenCount = group.items.length - PINNED_DEFAULT_VISIBLE_LIMIT;
+        groupChildren = [
+          ...visiblePinned.map((item) => createSidebarMenuItem(item, 0, menuContext)),
+          {
+            key: 'pinned-toggle-more',
+            className: 'sidebar-menu-entry sidebar-menu-entry--root',
+            label: (
+              <span className="text-[11px] font-semibold text-amber-500 hover:text-amber-400">
+                {showAllPinned ? 'Thu gọn danh sách ghim' : `Xem thêm (+${hiddenCount})`}
+              </span>
+            ),
+            onClick: () => {
+              onToggleShowAllPinned?.();
+            },
+          },
+        ];
+      } else {
+        groupChildren = group.items.map((item) => createSidebarMenuItem(item, 0, menuContext));
+      }
+    }
 
     return {
       type: 'group',
@@ -233,7 +296,7 @@ export function buildExpandedMenuItems({
             }
           }}
           className={`sidebar-group-title flex w-full items-center justify-between text-left font-bold uppercase transition-colors duration-200 select-none bg-transparent border-0 cursor-pointer ${toneClass} ${
-            isAcademyGroup || isPinnedGroup
+            isPinnedGroup
               ? 'min-h-7 gap-2 rounded-[var(--mos-control-radius)] px-2 hover:bg-[var(--ant-color-fill-quaternary)] focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[var(--mos-focus-ring)]'
               : ''
           } ${collapsed ? 'hidden' : ''}`}
@@ -253,47 +316,26 @@ export function buildExpandedMenuItems({
                   e.stopPropagation();
                   onOpenAddPinnedModal();
                 }}
-                className="inline-flex items-center justify-center h-5 w-5 rounded text-neutral-400 hover:text-pink-500 hover:bg-pink-500/10 transition-colors"
+                className="inline-flex items-center justify-center h-5 w-5 rounded text-neutral-400 hover:text-pink-500 hover:bg-pink-500/10 transition-colors cursor-pointer"
               >
                 <AppIcon icon={Plus} size={13} strokeWidth={2.5} />
               </button>
             )}
             <span
-              className={`sidebar-group-title__meta inline-flex shrink-0 items-center gap-1 leading-none ${
-                isAcademyGroup || isPinnedGroup ? 'text-[var(--ant-color-text-description)]' : ''
-              }`}
+              className="sidebar-group-title__meta inline-flex shrink-0 items-center gap-1 leading-none"
               aria-hidden
             >
-              <span
-                className={`sidebar-group-title__count tabular-nums ${
-                  isAcademyGroup || isPinnedGroup
-                    ? 'inline-flex min-w-4 items-center justify-center rounded-full bg-[var(--ant-color-fill-quaternary)] px-1 text-xs leading-none'
-                    : ''
-                }`}
-              >
-                {visibleItemCount}
-              </span>
+              {collapsedBadgeCount > 0 ? (
+                <span className="sidebar-group-title__count tabular-nums bg-amber-500 text-white font-bold">
+                  {collapsedBadgeCount > 99 ? '99+' : collapsedBadgeCount}
+                </span>
+              ) : null}
               <AppIcon icon={isGroupCollapsed ? ChevronRight : ChevronDown} size="disclosure" />
             </span>
           </div>
         </div>
       ),
-      children: isGroupCollapsed
-        ? []
-        : isPinnedGroup && group.items.length === 0
-          ? [
-              {
-                key: PINNED_EMPTY_PLACEHOLDER_KEY,
-                className: 'sidebar-menu-entry sidebar-menu-entry--root opacity-60 pointer-events-none cursor-default',
-                label: (
-                  <span className="text-xs text-neutral-400 italic px-2 py-1 select-none flex items-center gap-1.5">
-                    <AppIcon icon={Pin} size={11} className="text-pink-500/60" />
-                    <span>Rê chuột vào menu để ghim</span>
-                  </span>
-                ),
-              },
-            ]
-          : group.items.map((item) => createSidebarMenuItem(item, 0, menuContext)),
+      children: groupChildren,
     };
   });
 }

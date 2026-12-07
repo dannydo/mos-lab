@@ -118,10 +118,16 @@ export const MENU_ACCESS_CATEGORY_DEFINITIONS: readonly MenuAccessCategoryDefini
     description: 'Nhân sự, Đội nhóm, Catalog, Kiến trúc và Hệ thống thiết kế.',
   },
   {
+    key: 'career',
+    label: 'Career Path',
+    menuGroupKeys: ['career'],
+    description: 'Lộ trình thăng tiến chính thức toàn hệ thống (CV → CC → FM → CHO → BOSS) và sao kê Chuối.',
+  },
+  {
     key: 'labs',
     label: 'Sản phẩm phát triển (Labs)',
     menuGroupKeys: ['labs'],
-    description: 'Vườn ươm sản phẩm, Career Path (CV -> BOSS) và các tính năng R&D đang thử nghiệm.',
+    description: 'Vườn ươm sản phẩm và các tính năng R&D đang thử nghiệm.',
   },
   {
     key: 'bible',
@@ -391,9 +397,9 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
   },
   {
     key: 'career-path',
-    label: 'Career Path (CV → BOSS)',
-    groupKey: 'labs',
-    groupLabel: 'Sản phẩm phát triển (Labs)',
+    label: 'Career Path',
+    groupKey: 'career',
+    groupLabel: 'Career Path',
     path: '/dashboard/career-path',
   },
   {

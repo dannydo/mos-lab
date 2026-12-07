@@ -42097,6 +42097,18 @@
       }
     },
     {
+      "id": "uicomp:SidebarQuickFilterAndRefactor.test",
+      "type": "UIComponent",
+      "label": "<SidebarQuickFilterAndRefactor.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/__tests__/SidebarQuickFilterAndRefactor.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "SidebarQuickFilterAndRefactor.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:UserProfileDropdown.test",
       "type": "UIComponent",
       "label": "<UserProfileDropdown.test />",
@@ -42121,14 +42133,14 @@
       }
     },
     {
-      "id": "uicomp:SidebarEcosystemSwitcher",
+      "id": "uicomp:SidebarFooterDock",
       "type": "UIComponent",
-      "label": "<SidebarEcosystemSwitcher />",
+      "label": "<SidebarFooterDock />",
       "category": "UI Feature Component",
-      "filePath": "apps/web/components/layout/sidebar-nav/SidebarEcosystemSwitcher.tsx",
+      "filePath": "apps/web/components/layout/sidebar-nav/SidebarFooterDock.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "componentName": "SidebarEcosystemSwitcher",
+        "componentName": "SidebarFooterDock",
         "isPrimitive": false
       }
     },
@@ -42141,6 +42153,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "SidebarPinnedIcon",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:SidebarQuickFilter",
+      "type": "UIComponent",
+      "label": "<SidebarQuickFilter />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/sidebar-nav/SidebarQuickFilter.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "SidebarQuickFilter",
         "isPrimitive": false
       }
     },
@@ -42177,6 +42201,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "sidebarNavUtils",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:sidebarSearchUtils",
+      "type": "UIComponent",
+      "label": "<sidebarSearchUtils />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/layout/sidebar-nav/sidebarSearchUtils.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "sidebarSearchUtils",
         "isPrimitive": false
       }
     },
@@ -58452,8 +58488,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-drilldown.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10062,
-        "lineCount": 235,
+        "sizeBytes": 10641,
+        "lineCount": 243,
         "ext": ".ts"
       }
     },
@@ -58491,8 +58527,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19030,
-        "lineCount": 478,
+        "sizeBytes": 23477,
+        "lineCount": 589,
         "ext": ".ts"
       }
     },
@@ -58517,8 +58553,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-actual-revenue.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9182,
-        "lineCount": 241,
+        "sizeBytes": 9206,
+        "lineCount": 244,
         "ext": ".ts"
       }
     },
@@ -58608,8 +58644,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19599,
-        "lineCount": 541,
+        "sizeBytes": 19789,
+        "lineCount": 553,
         "ext": ".ts"
       }
     },
@@ -68475,8 +68511,8 @@
       "filePath": "apps/web/app/dashboard/cb/__tests__/CbDashboard.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10893,
-        "lineCount": 313,
+        "sizeBytes": 12082,
+        "lineCount": 341,
         "ext": ".tsx"
       }
     },
@@ -68488,8 +68524,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/CbLiveTelemetryWidget.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6064,
-        "lineCount": 179,
+        "sizeBytes": 6115,
+        "lineCount": 181,
         "ext": ".tsx"
       }
     },
@@ -68514,8 +68550,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbDailyAnalysisTableCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10136,
-        "lineCount": 201,
+        "sizeBytes": 10119,
+        "lineCount": 200,
         "ext": ".tsx"
       }
     },
@@ -68527,8 +68563,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbDrilldownDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2369,
-        "lineCount": 63,
+        "sizeBytes": 3119,
+        "lineCount": 67,
         "ext": ".tsx"
       }
     },
@@ -68540,8 +68576,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbFunnelTelemetryRow.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16038,
-        "lineCount": 376,
+        "sizeBytes": 15936,
+        "lineCount": 372,
         "ext": ".tsx"
       }
     },
@@ -68553,8 +68589,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbHeaderControlBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9254,
-        "lineCount": 222,
+        "sizeBytes": 9269,
+        "lineCount": 224,
         "ext": ".tsx"
       }
     },
@@ -68579,8 +68615,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbMonthlyForecastCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9178,
-        "lineCount": 202,
+        "sizeBytes": 9150,
+        "lineCount": 200,
         "ext": ".tsx"
       }
     },
@@ -68670,8 +68706,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/useCbLiveTelemetry.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5966,
-        "lineCount": 177,
+        "sizeBytes": 6315,
+        "lineCount": 183,
         "ext": ".ts"
       }
     },
@@ -68683,8 +68719,8 @@
       "filePath": "apps/web/app/dashboard/cb/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3913,
-        "lineCount": 79,
+        "sizeBytes": 3900,
+        "lineCount": 78,
         "ext": ".tsx"
       }
     },
@@ -69515,8 +69551,8 @@
       "filePath": "apps/web/app/dashboard/cc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23990,
-        "lineCount": 611,
+        "sizeBytes": 23968,
+        "lineCount": 609,
         "ext": ".tsx"
       }
     },
@@ -73194,8 +73230,8 @@
       "filePath": "apps/web/app/dashboard/labs/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19814,
-        "lineCount": 428,
+        "sizeBytes": 18695,
+        "lineCount": 408,
         "ext": ".tsx"
       }
     },
@@ -73207,8 +73243,8 @@
       "filePath": "apps/web/app/dashboard/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14590,
-        "lineCount": 356,
+        "sizeBytes": 14980,
+        "lineCount": 370,
         "ext": ".tsx"
       }
     },
@@ -85895,8 +85931,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14007,
-        "lineCount": 478,
+        "sizeBytes": 14168,
+        "lineCount": 484,
         "ext": ".ts"
       }
     },
@@ -111416,6 +111452,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:SidebarQuickFilterAndRefactor.test:ws:apps/web",
+      "source": "uicomp:SidebarQuickFilterAndRefactor.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:SidebarQuickFilterAndRefactor.test:token:color:primary",
+      "source": "uicomp:SidebarQuickFilterAndRefactor.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:UserProfileDropdown.test:ws:apps/web",
       "source": "uicomp:UserProfileDropdown.test",
       "target": "ws:apps/web",
@@ -111444,15 +111494,15 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
-      "id": "edge:uicomp:SidebarEcosystemSwitcher:ws:apps/web",
-      "source": "uicomp:SidebarEcosystemSwitcher",
+      "id": "edge:uicomp:SidebarFooterDock:ws:apps/web",
+      "source": "uicomp:SidebarFooterDock",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "DECLARED_IN_WEB"
     },
     {
-      "id": "edge:uicomp:SidebarEcosystemSwitcher:token:color:primary",
-      "source": "uicomp:SidebarEcosystemSwitcher",
+      "id": "edge:uicomp:SidebarFooterDock:token:color:primary",
+      "source": "uicomp:SidebarFooterDock",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -111467,6 +111517,20 @@
     {
       "id": "edge:uicomp:SidebarPinnedIcon:token:color:primary",
       "source": "uicomp:SidebarPinnedIcon",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:SidebarQuickFilter:ws:apps/web",
+      "source": "uicomp:SidebarQuickFilter",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:SidebarQuickFilter:token:color:primary",
+      "source": "uicomp:SidebarQuickFilter",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -111509,6 +111573,20 @@
     {
       "id": "edge:uicomp:sidebarNavUtils:token:color:primary",
       "source": "uicomp:sidebarNavUtils",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:sidebarSearchUtils:ws:apps/web",
+      "source": "uicomp:sidebarSearchUtils",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:sidebarSearchUtils:token:color:primary",
+      "source": "uicomp:sidebarSearchUtils",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -148118,8 +148196,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6733,
-    "totalEdges": 8780,
+    "totalNodes": 6736,
+    "totalEdges": 8786,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 196,
@@ -148127,14 +148205,14 @@
       "Component": 89,
       "SharedType": 1814,
       "DesignToken": 12,
-      "UIComponent": 857,
+      "UIComponent": 860,
       "File": 2894
     },
     "edgeTypeCounts": {
       "EXPORTS": 2022,
       "HANDLES_ROUTE": 868,
-      "RENDERS": 946,
-      "USES_TOKEN": 859,
+      "RENDERS": 949,
+      "USES_TOKEN": 862,
       "IMPORTS": 1805,
       "QUERIES_MODEL": 685,
       "API_CALL": 1595

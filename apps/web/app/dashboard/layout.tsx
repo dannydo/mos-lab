@@ -172,6 +172,17 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
     localStorage.setItem('mos_sidebar_collapsed', String(nextVal));
   };
 
+  const expandSidebar = () => {
+    if (isMobileTier) {
+      setIsMobileNavigationOpen(true);
+      return;
+    }
+    if (collapsed) {
+      setCollapsed(false);
+      localStorage.setItem('mos_sidebar_collapsed', 'false');
+    }
+  };
+
   if (loading) {
     return (
       <div
@@ -195,9 +206,12 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
             isMobileNavigationOpen={isMobileNavigationOpen}
             onCloseMobileNavigation={() => setIsMobileNavigationOpen(false)}
             onToggleSidebar={toggleSidebar}
+            onRequestExpandSidebar={expandSidebar}
             themeMode={themeMode}
             user={user}
             mosChatUnreadCount={chatShell.mosChatUnreadCount}
+            bugAttentionCount={bugAttentionCount}
+            isMosChatOpen={chatShell.isMosChatOpen}
             deployedAt={polling.deployedAt}
             onOpenChat={() => chatShell.openChatWithMode()}
           />

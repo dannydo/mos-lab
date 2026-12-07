@@ -7,6 +7,7 @@ export interface SidebarItemConfig {
   badgeCount?: number;
   path?: string;
   allowedRoles?: string[];
+  keywords?: string[];
   children?: SidebarItemConfig[];
 }
 

@@ -16,10 +16,9 @@ import {
   CalendarClock,
   DollarSign,
   FlaskConical,
-  Rocket,
+  QrCode,
   Settings2,
   Sparkles,
-  Trophy,
   Wallet,
   WalletCards,
   Warehouse,
@@ -32,127 +31,116 @@ export function buildAdminAndReportSidebarGroups(params: {
   normalizedRole: string;
   isAdmin: boolean;
   isSuperAdmin: boolean;
-  isCv: boolean;
-  bugInboxApprovalCount: number;
   bkReviewActionCount?: number;
   activeFunds: SafeAny[];
 }): {
-  scheduleGroup: SidebarGroupConfig;
   reportsGroup: SidebarGroupConfig;
   labsGroup: SidebarGroupConfig;
-  financeGroup: SidebarGroupConfig | null;
   systemGroup: SidebarGroupConfig | null;
 } {
-  const {
-    normalizedRole,
-    isAdmin,
-    isSuperAdmin,
-    isCv,
-    bugInboxApprovalCount,
-    bkReviewActionCount = 0,
-    activeFunds,
-  } = params;
+  const { normalizedRole, isAdmin, isSuperAdmin, bkReviewActionCount = 0, activeFunds } = params;
 
-  // Group 6: NHÂN SỰ & LỊCH LÀM VIỆC
-  const scheduleItems: SidebarItemConfig[] = [];
-  if (isAdmin || ['manager', 'hr', 'lead'].includes(normalizedRole)) {
-    scheduleItems.push(
-      {
-        key: 'staff-directory',
-        label: 'Danh sách nhân sự',
-        icon: <SolutionOutlined />,
-        path: '/dashboard/staff',
-      },
-      {
-        key: 'teams',
-        label: 'Cấu hình Đội nhóm',
-        icon: <TeamOutlined />,
-        path: '/dashboard/staff/teams',
-      }
-    );
-  }
-  scheduleItems.push({
-    key: 'holiday-work',
-    label: 'Lịch nghỉ lễ',
-    icon: <AppIcon icon={CalendarClock} size="sm" />,
-    path: '/dashboard/holiday-work',
-  });
-  if (isSuperAdmin) {
-    scheduleItems.push({
-      key: 'menu-access',
-      label: 'Quyền hiển thị menu',
-      icon: <AppIcon icon={Settings2} size="sm" />,
-      path: '/dashboard/staff/menu-access',
+  // Group 5: BÁO CÁO & TÀI CHÍNH (merges Reports/KPI + Finance)
+  const reportAndFinanceItems: SidebarItemConfig[] = [
+    {
+      key: 'kpi',
+      label: 'KPI hiệu suất',
+      icon: <BarChartOutlined />,
+      path: '/dashboard/kpi',
+    },
+    {
+      key: 'cc',
+      label: 'Báo Cáo CC',
+      icon: <AppIcon icon={BarChart3} size="sm" />,
+      path: '/dashboard/cc',
+    },
+    {
+      key: 'cv',
+      label: 'Báo Cáo CV',
+      icon: <AppIcon icon={Wallet} size="sm" />,
+      path: '/dashboard/cv',
+    },
+    {
+      key: 'bk',
+      label: 'Báo Cáo BK',
+      icon: <CalendarOutlined />,
+      badgeCount: isAdmin ? bkReviewActionCount : undefined,
+      path: '/dashboard/bk',
+    },
+    {
+      key: 'cs',
+      label: 'Báo Cáo CS',
+      icon: <CustomerServiceOutlined />,
+      path: '/dashboard/cs',
+    },
+    {
+      key: 'financial-goals',
+      label: 'Mục Tiêu Tài Chính',
+      icon: <AppIcon icon={DollarSign} size="sm" className="text-amber-500" />,
+      path: '/dashboard/financial-goals',
+    },
+  ];
+
+  if (isAdmin || isFmRole(normalizedRole)) {
+    reportAndFinanceItems.push({
+      key: 'finance-cash-float',
+      label: isAdmin ? 'Quỹ tiền mặt & Nộp quỹ' : 'Quỹ Tiền Mặt CN',
+      icon: <AppIcon icon={WalletCards} size="sm" className="text-amber-500" />,
+      path: '/dashboard/finance/cash-float',
     });
   }
 
-  const scheduleGroup: SidebarGroupConfig = {
-    groupKey: 'grp-schedule',
-    groupTitle: 'NHÂN SỰ & LỊCH LÀM VIỆC',
-    items: scheduleItems,
-  };
+  if (isAdmin || ['manager', 'accountant', 'boss', 'cho'].includes(normalizedRole)) {
+    reportAndFinanceItems.push({
+      key: 'finance-cash-flow',
+      label: 'Dự báo dòng tiền',
+      icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
+      path: '/dashboard/finance/cash-flow',
+    });
 
-  // Group 7: BÁO CÁO & KPI
+    const fundChildren: SidebarItemConfig[] = [];
+    if (Array.isArray(activeFunds) && activeFunds.length > 0) {
+      activeFunds.forEach((f: SafeAny) => {
+        fundChildren.push({
+          key: `finance-fund-${f.id || f.code}`,
+          label: f.name,
+          icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
+          path: `/dashboard/funds?fundId=${f.id || f.code}`,
+        });
+      });
+    }
+
+    fundChildren.push({
+      key: 'finance-funds-manage',
+      label: 'Quản lý Quỹ',
+      icon: <AppIcon icon={Settings2} size="sm" />,
+      path: '/dashboard/funds',
+    });
+
+    reportAndFinanceItems.push({
+      key: 'finance-funds-parent',
+      label: 'Quỹ Hoạt Động Nội Bộ',
+      icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
+      children: fundChildren,
+    });
+  }
+
   const reportsGroup: SidebarGroupConfig = {
     groupKey: 'grp-reports',
-    groupTitle: 'BÁO CÁO & KPI',
-    items: [
-      {
-        key: 'kpi',
-        label: 'KPI hiệu suất',
-        icon: <BarChartOutlined />,
-        path: '/dashboard/kpi',
-      },
-      {
-        key: 'cc',
-        label: 'Báo Cáo CC',
-        icon: <AppIcon icon={BarChart3} size="sm" />,
-        path: '/dashboard/cc',
-      },
-      {
-        key: 'cv',
-        label: 'Báo Cáo CV',
-        icon: <AppIcon icon={Wallet} size="sm" />,
-        path: '/dashboard/cv',
-      },
-      {
-        key: 'bk',
-        label: 'Báo Cáo BK',
-        icon: <CalendarOutlined />,
-        badgeCount: isAdmin ? bkReviewActionCount : undefined,
-        path: '/dashboard/bk',
-      },
-      {
-        key: 'financial-goals',
-        label: 'Mục Tiêu Tài Chính',
-        icon: <AppIcon icon={DollarSign} size="sm" className="text-amber-500" />,
-        path: '/dashboard/financial-goals',
-      },
-      {
-        key: 'cs',
-        label: 'Báo Cáo CS',
-        icon: <CustomerServiceOutlined />,
-        path: '/dashboard/cs',
-      },
-    ],
+    groupTitle: 'BÁO CÁO & TÀI CHÍNH',
+    items: reportAndFinanceItems,
   };
 
-  // Dedicated R&D / In-development Lab group (governed by Zero-Trust grants; career-path open by default for CV/CC)
+  // Group 6: mOS LAB · R&D
   const labsGroup: SidebarGroupConfig = {
     groupKey: 'grp-labs',
-    groupTitle: 'mOS LAB · ĐANG PHÁT TRIỂN',
+    groupTitle: 'mOS LAB · R&D',
     items: [
       {
         key: 'labs-hub',
         label: 'Vườn ươm mOS Lab',
         icon: <AppIcon icon={FlaskConical} size="sm" className="text-cyan-500" />,
         path: '/dashboard/labs',
-      },
-      {
-        key: 'career-path',
-        label: 'Career Path (Lộ trình CV)',
-        icon: <AppIcon icon={Trophy} size="sm" />,
-        path: '/dashboard/career-path',
       },
       {
         key: 'pilot-dark-lashes',
@@ -185,17 +173,33 @@ export function buildAdminAndReportSidebarGroups(params: {
     ],
   };
 
-  // Group 8: QUẢN TRỊ HỆ THỐNG & MISSION
+  // Group 7: NHÂN SỰ, KHO & HỆ THỐNG (merges HR/Schedule + Inventory + System)
   const systemGroupItems: SidebarItemConfig[] = [];
-  if (!isCv) {
+  if (isAdmin || ['manager', 'hr', 'lead'].includes(normalizedRole)) {
     systemGroupItems.push({
-      key: 'bug-reports',
-      label: 'mOS Mission',
-      icon: <AppIcon icon={Rocket} size="sm" />,
-      badgeCount: bugInboxApprovalCount,
-      path: '/dashboard/bug-reports',
+      key: 'staff-directory',
+      label: 'Danh sách nhân sự',
+      icon: <SolutionOutlined />,
+      path: '/dashboard/staff',
     });
   }
+
+  systemGroupItems.push({
+    key: 'holiday-work',
+    label: 'Lịch nghỉ lễ',
+    icon: <AppIcon icon={CalendarClock} size="sm" />,
+    path: '/dashboard/holiday-work',
+  });
+
+  if (isAdmin || ['manager', 'hr', 'lead'].includes(normalizedRole)) {
+    systemGroupItems.push({
+      key: 'teams',
+      label: 'Cấu hình Đội nhóm',
+      icon: <TeamOutlined />,
+      path: '/dashboard/staff/teams',
+    });
+  }
+
   if (isAdmin) {
     systemGroupItems.push(
       {
@@ -211,6 +215,12 @@ export function buildAdminAndReportSidebarGroups(params: {
           { key: 'inventory-scan-logs', label: 'Lịch Sử Quét Mã QR', path: '/dashboard/inventory/scan-logs' },
           { key: 'inventory-catalog', label: 'Danh Mục SKU / Thương Hiệu / Kho', path: '/dashboard/inventory/catalog' },
           { key: 'inventory-jobs', label: 'Cron Jobs & Tự Động Hóa', path: '/dashboard/inventory/jobs' },
+          {
+            key: 'inventory-qr-mobile',
+            label: 'Mở Quét Kho Mobile (QR)',
+            icon: <AppIcon icon={QrCode} size="sm" />,
+            path: '/ios-app?role=INVENTORY',
+          },
         ],
       },
       {
@@ -218,7 +228,21 @@ export function buildAdminAndReportSidebarGroups(params: {
         label: 'Quản lý Catalog',
         icon: <ShopOutlined />,
         path: '/dashboard/catalog',
-      },
+      }
+    );
+  }
+
+  if (isSuperAdmin) {
+    systemGroupItems.push({
+      key: 'menu-access',
+      label: 'Quyền hiển thị menu',
+      icon: <AppIcon icon={Settings2} size="sm" />,
+      path: '/dashboard/staff/menu-access',
+    });
+  }
+
+  if (isAdmin) {
+    systemGroupItems.push(
       {
         key: 'architecture',
         label: 'Sơ đồ Kiến trúc AI',
@@ -238,63 +262,10 @@ export function buildAdminAndReportSidebarGroups(params: {
     systemGroupItems.length > 0
       ? {
           groupKey: 'grp-system',
-          groupTitle: 'QUẢN TRỊ HỆ THỐNG',
+          groupTitle: 'NHÂN SỰ, KHO & HỆ THỐNG',
           items: systemGroupItems,
         }
       : null;
 
-  // Group: TÀI CHÍNH
-  const financeItems: SidebarItemConfig[] = [];
-  if (isAdmin || ['manager', 'accountant', 'boss', 'cho'].includes(normalizedRole)) {
-    const fundChildren: SidebarItemConfig[] = [];
-    if (Array.isArray(activeFunds) && activeFunds.length > 0) {
-      activeFunds.forEach((f: SafeAny) => {
-        fundChildren.push({
-          key: `finance-fund-${f.id || f.code}`,
-          label: f.name,
-          icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
-          path: `/dashboard/funds?fundId=${f.id || f.code}`,
-        });
-      });
-    }
-
-    fundChildren.push({
-      key: 'finance-funds-manage',
-      label: 'Quản lý Quỹ',
-      icon: <AppIcon icon={Settings2} size="sm" />,
-      path: '/dashboard/funds',
-    });
-
-    financeItems.push({
-      key: 'finance-funds-parent',
-      label: 'Quỹ Hoạt Động Nội Bộ',
-      icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
-      children: fundChildren,
-    });
-    financeItems.push({
-      key: 'finance-cash-flow',
-      label: 'Dự báo dòng tiền',
-      icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
-      path: '/dashboard/finance/cash-flow',
-    });
-  }
-  if (isAdmin || isFmRole(normalizedRole)) {
-    financeItems.push({
-      key: 'finance-cash-float',
-      label: isAdmin ? 'Quỹ tiền mặt & Nộp quỹ' : 'Quỹ Tiền Mặt CN',
-      icon: <AppIcon icon={WalletCards} size="sm" className="text-amber-500" />,
-      path: '/dashboard/finance/cash-float',
-    });
-  }
-
-  const financeGroup: SidebarGroupConfig | null =
-    financeItems.length > 0
-      ? {
-          groupKey: 'grp-finance',
-          groupTitle: 'TÀI CHÍNH',
-          items: financeItems,
-        }
-      : null;
-
-  return { scheduleGroup, reportsGroup, labsGroup, financeGroup, systemGroup };
+  return { reportsGroup, labsGroup, systemGroup };
 }

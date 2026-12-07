@@ -7,7 +7,6 @@ import {
   PhoneOutlined,
   SafetyCertificateOutlined,
   ShopOutlined,
-  TeamOutlined,
 } from '@ant-design/icons';
 import {
   BookOpen,
@@ -31,152 +30,186 @@ import { canAccessIosConsultationApp, type SafeAny } from '@mos-lab/shared';
 import { AppIcon } from '../../components/ui/AppIcon';
 import type { SidebarGroupConfig, SidebarItemConfig } from './sidebar-types';
 
+const MAX_SIDEBAR_DYNAMIC_CAMPAIGNS = 5;
+
+function pickTopActiveCampaigns(
+  campaigns: SafeAny[],
+  options: {
+    activeSlug?: string | null;
+    isVisible?: (campaign: SafeAny) => boolean;
+  } = {}
+): SafeAny[] {
+  if (!Array.isArray(campaigns) || campaigns.length === 0) return [];
+  const { activeSlug, isVisible } = options;
+
+  const eligibleActive: SafeAny[] = [];
+  let matchedCurrent: SafeAny | undefined;
+
+  for (const campaign of campaigns) {
+    const slug = String(campaign?.slug || '').trim();
+    const name = String(campaign?.name || '').trim();
+    if (!slug || !name) continue;
+    if (campaign?.status === 'DELETED') continue;
+    if (isVisible && !isVisible(campaign)) continue;
+
+    const isActiveStatus = !campaign?.status || String(campaign.status).toUpperCase() === 'ACTIVE';
+    if (activeSlug && slug === activeSlug) {
+      matchedCurrent = campaign;
+    }
+    if (isActiveStatus) {
+      eligibleActive.push(campaign);
+    }
+  }
+
+  const capped = eligibleActive.slice(0, MAX_SIDEBAR_DYNAMIC_CAMPAIGNS);
+  if (matchedCurrent && !capped.some((c) => String(c?.slug || '').trim() === activeSlug)) {
+    return [...capped.slice(0, MAX_SIDEBAR_DYNAMIC_CAMPAIGNS - 1), matchedCurrent];
+  }
+  return capped;
+}
+
+function extractCampaignSlug(pathname: string | undefined, prefix: string): string | null {
+  if (!pathname || !pathname.startsWith(prefix)) return null;
+  const slug = pathname.slice(prefix.length).split('/')[0]?.trim();
+  return slug || null;
+}
+
 export function buildPrimarySidebarGroups(params: {
   normalizedRole: string;
   isAdmin: boolean;
+  isCv: boolean;
   isLocaAllowed: boolean;
   activeCampaigns: SafeAny[];
   showCustomCampaigns: boolean;
   campaignVisibility: Record<string, boolean>;
   academySidebarCampaigns: SafeAny[];
   academyAccess: boolean;
+  bugInboxApprovalCount?: number;
   bkReviewActionCount?: number;
+  currentPathname?: string;
 }): {
   homeGroup: SidebarGroupConfig;
   crmGroup: SidebarGroupConfig;
   academyGroup: SidebarGroupConfig | null;
   operationsGroup: SidebarGroupConfig;
-  qualityGroup: SidebarGroupConfig;
 } {
   const {
     normalizedRole,
     isAdmin,
+    isCv,
     isLocaAllowed,
     activeCampaigns,
     showCustomCampaigns,
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    bugInboxApprovalCount = 0,
     bkReviewActionCount = 0,
+    currentPathname,
   } = params;
 
-  // Group 1: TRANG CHỦ
+  // Group 1: TRANG CHỦ (includes mOS Mission at top level so action badges stay immediately visible)
+  const homeItems: SidebarItemConfig[] = [
+    {
+      key: 'dashboard',
+      label: 'Tổng quan',
+      icon: <AppIcon icon={LayoutDashboard} size="sm" />,
+      path: '/dashboard',
+    },
+    {
+      key: 'today',
+      label: 'Hôm nay',
+      icon: <AppIcon icon={CalendarCheck} size="sm" />,
+      path: '/dashboard/today',
+    },
+    {
+      key: 'schedule-calendar',
+      label: 'Lịch & Công suất',
+      icon: <CalendarOutlined />,
+      path: '/dashboard/schedule-calendar',
+    },
+    {
+      key: 'branches',
+      label: 'Chi nhánh',
+      icon: <ShopOutlined />,
+      path: '/dashboard/branches',
+    },
+  ];
+
+  if (isAdmin || canAccessIosConsultationApp(normalizedRole)) {
+    homeItems.push({
+      key: 'my-cash-float',
+      label: 'Ví Quỹ Cá Nhân',
+      icon: <AppIcon icon={WalletCards} size="sm" />,
+      path: '/dashboard/my-cash-float',
+    });
+  }
+
+  homeItems.push({
+    key: 'career-path',
+    label: 'Career Path',
+    icon: <AppIcon icon={Trophy} size="sm" />,
+    path: '/dashboard/career-path',
+    keywords: ['lo trinh', 'thang cap', 'chuoi', 'banana', 'exp'],
+  });
+
+  if (!isCv) {
+    homeItems.push({
+      key: 'bug-reports',
+      label: 'mOS Mission',
+      icon: <AppIcon icon={Rocket} size="sm" />,
+      badgeCount: bugInboxApprovalCount,
+      path: '/dashboard/bug-reports',
+      keywords: ['nhiem vu', 'bao loi', 'ticket', 'mission'],
+    });
+  }
+
   const homeGroup: SidebarGroupConfig = {
     groupKey: 'grp-home',
     groupTitle: 'TRANG CHỦ',
-    items: [
-      {
-        key: 'dashboard',
-        label: 'Tổng quan',
-        icon: <AppIcon icon={LayoutDashboard} size="sm" />,
-        path: '/dashboard',
-      },
-      {
-        key: 'today',
-        label: 'Hôm nay',
-        icon: <AppIcon icon={CalendarCheck} size="sm" />,
-        path: '/dashboard/today',
-      },
-      {
-        key: 'schedule-calendar',
-        label: 'Lịch & Công suất',
-        icon: <CalendarOutlined />,
-        path: '/dashboard/schedule-calendar',
-      },
-      {
-        key: 'branches',
-        label: 'Chi nhánh',
-        icon: <ShopOutlined />,
-        path: '/dashboard/branches',
-      },
-      ...(isAdmin || canAccessIosConsultationApp(normalizedRole)
-        ? [
-            {
-              key: 'my-cash-float',
-              label: 'Ví Quỹ Cá Nhân',
-              icon: <AppIcon icon={WalletCards} size="sm" />,
-              path: '/dashboard/my-cash-float',
-            },
-          ]
-        : []),
-    ],
+    items: homeItems,
   };
 
-  // Group 2: KHÁCH HÀNG & CHIẾN DỊCH
-  const customerChildren: SidebarItemConfig[] = [];
+  // Group 2: KHÁCH HÀNG & CHIẾN DỊCH (flattened customer entries, capped ACTIVE NYC campaigns)
+  const crmGroupItems: SidebarItemConfig[] = [];
   if (isAdmin) {
-    customerChildren.push({
+    crmGroupItems.push({
       key: 'customers-all',
       label: 'Tất cả KH',
       icon: <AppIcon icon={UsersRound} size="sm" />,
       path: '/dashboard/customers?assignedStaffId=all',
+      keywords: ['khach hang', 'crm'],
     });
   }
-  customerChildren.push(
+  crmGroupItems.push(
     {
       key: 'my-customers',
       label: 'KH của tôi',
       icon: <AppIcon icon={UserRound} size="sm" />,
       // A personal queue must not inherit a prior campaign/bucket tab.
       path: '/dashboard/customers?assignedStaffId=me&tab=ALL',
+      keywords: ['khach hang', 'crm'],
     },
     {
       key: 'referrals',
       label: 'KH giới thiệu',
       icon: <AppIcon icon={UserRoundPlus} size="sm" />,
       path: '/dashboard/referrals',
+    },
+    {
+      // Customer booking work, distinct from internal staff scheduling.
+      key: 'my-appointments',
+      label: 'Lịch hẹn của tôi',
+      icon: <CalendarOutlined />,
+      path: '/dashboard/appointments',
+    },
+    {
+      key: 'cs-hub',
+      label: 'Trung Tâm CSKH',
+      icon: <CustomerServiceOutlined />,
+      path: '/dashboard/cskh',
     }
   );
-
-  const nycChildren: SidebarItemConfig[] = [
-    {
-      key: 'nyc-main',
-      label: 'NYC Chính',
-      icon: <AppIcon icon={Target} size="sm" />,
-      path: '/dashboard/nyc',
-    },
-  ];
-
-  if (showCustomCampaigns && activeCampaigns && activeCampaigns.length > 0) {
-    activeCampaigns.forEach((c: SafeAny) => {
-      const isNotDeleted = c.status !== 'DELETED';
-      const isVisible =
-        isNotDeleted &&
-        campaignVisibility[c.slug] !== false &&
-        (c.id === undefined || campaignVisibility[String(c.id)] !== false);
-      if (isVisible) {
-        nycChildren.push({
-          key: `nyc-campaign-${c.slug}`,
-          label: c.name,
-          icon: <AppIcon icon={Rocket} size="sm" className="text-emerald-500" />,
-          path: `/dashboard/nyc/campaigns/${c.slug}`,
-        });
-      }
-    });
-  }
-
-  nycChildren.push({
-    key: 'nyc-campaigns-mgmt',
-    label: 'Quản lý Chiến dịch',
-    icon: <AppIcon icon={Settings2} size="sm" />,
-    path: '/dashboard/nyc/campaigns',
-  });
-
-  const crmGroupItems: SidebarItemConfig[] = [
-    {
-      key: 'customers-parent',
-      label: 'Khách hàng',
-      icon: <TeamOutlined />,
-      children: customerChildren,
-    },
-  ];
-
-  crmGroupItems.push({
-    key: 'nyc-parent',
-    label: 'Chiến dịch NYC',
-    icon: <ClockCircleOutlined />,
-    children: nycChildren,
-  });
 
   if (isLocaAllowed) {
     crmGroupItems.push({
@@ -187,24 +220,92 @@ export function buildPrimarySidebarGroups(params: {
     });
   }
 
-  crmGroupItems.push({
-    key: 'cs-hub',
-    label: 'Trung Tâm CSKH',
-    icon: <CustomerServiceOutlined />,
-    path: '/dashboard/cskh',
+  const nycChildren: SidebarItemConfig[] = [
+    {
+      key: 'nyc-main',
+      label: 'NYC Chính',
+      icon: <AppIcon icon={Target} size="sm" />,
+      path: '/dashboard/nyc',
+    },
+  ];
+
+  if (showCustomCampaigns) {
+    const activeNycSlug = extractCampaignSlug(currentPathname, '/dashboard/nyc/campaigns/');
+    const visibleNycCampaigns = pickTopActiveCampaigns(activeCampaigns, {
+      activeSlug: activeNycSlug,
+      isVisible: (c) =>
+        campaignVisibility[c.slug] !== false && (c.id === undefined || campaignVisibility[String(c.id)] !== false),
+    });
+
+    visibleNycCampaigns.forEach((c: SafeAny) => {
+      nycChildren.push({
+        key: `nyc-campaign-${c.slug}`,
+        label: c.name,
+        icon: <AppIcon icon={Rocket} size="sm" className="text-emerald-500" />,
+        path: `/dashboard/nyc/campaigns/${c.slug}`,
+      });
+    });
+  }
+
+  nycChildren.push({
+    key: 'nyc-campaigns-mgmt',
+    label: 'Xem tất cả chiến dịch →',
+    icon: <AppIcon icon={Settings2} size="sm" />,
+    path: '/dashboard/nyc/campaigns',
+    keywords: ['quan ly chien dich nyc'],
   });
 
-  // This is customer booking work, not internal staff scheduling.
   crmGroupItems.push({
-    key: 'my-appointments',
-    label: 'Lịch hẹn của tôi',
-    icon: <CalendarOutlined />,
-    path: '/dashboard/appointments',
+    key: 'nyc-parent',
+    label: 'Chiến dịch NYC',
+    icon: <ClockCircleOutlined />,
+    children: nycChildren,
   });
 
+  const crmGroup: SidebarGroupConfig = {
+    groupKey: 'grp-crm',
+    groupTitle: 'KHÁCH HÀNG & CHIẾN DỊCH',
+    items: crmGroupItems,
+  };
+
+  // Group 3: ACADEMY (flattened direct children inside grp-academy, no redundant 'Academy > Academy' wrapper)
   const academyItems: SidebarItemConfig[] = [];
   if (academyAccess) {
-    const academyChildren: SidebarItemConfig[] = [
+    const activeAcademySlug = extractCampaignSlug(currentPathname, '/dashboard/academy-leads/campaigns/');
+    const visibleAcademyCampaigns = pickTopActiveCampaigns(academySidebarCampaigns, {
+      activeSlug: activeAcademySlug,
+    });
+
+    const academyCampaignsEntry: SidebarItemConfig =
+      visibleAcademyCampaigns.length > 0
+        ? {
+            key: 'academy-campaigns-parent',
+            label: 'Chiến dịch',
+            icon: <AppIcon icon={Rocket} size="sm" />,
+            children: [
+              ...visibleAcademyCampaigns.map((campaign: SafeAny) => ({
+                key: `academy-campaign-${String(campaign.slug).trim()}`,
+                label: String(campaign.name).trim(),
+                icon: <AppIcon icon={Rocket} size="sm" className="text-emerald-500" />,
+                path: `/dashboard/academy-leads/campaigns/${String(campaign.slug).trim()}`,
+              })),
+              {
+                key: 'academy-campaigns',
+                label: 'Xem tất cả chiến dịch →',
+                icon: <AppIcon icon={Settings2} size="sm" />,
+                path: '/dashboard/academy-leads/campaigns',
+                keywords: ['chien dich academy'],
+              },
+            ],
+          }
+        : {
+            key: 'academy-campaigns',
+            label: 'Chiến dịch',
+            icon: <AppIcon icon={Rocket} size="sm" />,
+            path: '/dashboard/academy-leads/campaigns',
+          };
+
+    academyItems.push(
       {
         key: 'academy-customers',
         label: 'Học viên',
@@ -217,74 +318,40 @@ export function buildPrimarySidebarGroups(params: {
         icon: <AppIcon icon={GraduationCap} size="sm" />,
         path: '/dashboard/academy-leads/lead-manager',
       },
-      {
-        key: 'academy-campaigns',
-        label: 'Chiến dịch',
-        icon: <AppIcon icon={Rocket} size="sm" />,
-        path: '/dashboard/academy-leads/campaigns',
-      },
+      academyCampaignsEntry,
       {
         key: 'academy-workshops',
         label: 'Workshop OS',
         icon: <AppIcon icon={Presentation} size="sm" />,
         path: '/dashboard/academy-leads/workshops',
       },
-    ];
-
-    academySidebarCampaigns.forEach((campaign: SafeAny) => {
-      const slug = String(campaign?.slug || '').trim();
-      const name = String(campaign?.name || '').trim();
-      if (!slug || !name) return;
-      academyChildren.push({
-        key: `academy-campaign-${slug}`,
-        label: name,
-        icon: <AppIcon icon={Rocket} size="sm" className="text-emerald-500" />,
-        path: `/dashboard/academy-leads/campaigns/${slug}`,
-      });
-    });
-
-    academyChildren.push({
-      key: 'academy-courses',
-      label: 'Khóa học',
-      icon: <AppIcon icon={BookOpen} size="sm" />,
-      path: '/dashboard/academy-leads/courses',
-    });
-
-    academyChildren.push({
-      key: 'academy-payment-management',
-      label: 'Thu học phí',
-      icon: <AppIcon icon={WalletCards} size="sm" />,
-      path: '/dashboard/academy-leads/payments',
-    });
-
-    academyChildren.push({
-      key: 'academy-instructors',
-      label: 'Giảng viên',
-      icon: <AppIcon icon={UserRoundCog} size="sm" />,
-      path: '/dashboard/academy-leads/instructors',
-    });
-
-    academyItems.push({
-      key: 'academy',
-      label: 'Academy',
-      icon: <AppIcon icon={GraduationCap} size="sm" />,
-      children: academyChildren,
-    });
-    academyItems.push({
-      key: 'post-hub',
-      label: 'Chiến Thần',
-      icon: <AppIcon icon={Egg} size="sm" />,
-      path: '/dashboard/post-hub',
-    });
+      {
+        key: 'academy-courses',
+        label: 'Khóa học',
+        icon: <AppIcon icon={BookOpen} size="sm" />,
+        path: '/dashboard/academy-leads/courses',
+      },
+      {
+        key: 'academy-payment-management',
+        label: 'Thu học phí',
+        icon: <AppIcon icon={WalletCards} size="sm" />,
+        path: '/dashboard/academy-leads/payments',
+      },
+      {
+        key: 'academy-instructors',
+        label: 'Giảng viên',
+        icon: <AppIcon icon={UserRoundCog} size="sm" />,
+        path: '/dashboard/academy-leads/instructors',
+      },
+      {
+        key: 'post-hub',
+        label: 'Chiến Thần',
+        icon: <AppIcon icon={Egg} size="sm" />,
+        path: '/dashboard/post-hub',
+      }
+    );
   }
 
-  const crmGroup: SidebarGroupConfig = {
-    groupKey: 'grp-crm',
-    groupTitle: 'KHÁCH HÀNG & CHIẾN DỊCH',
-    items: crmGroupItems,
-  };
-
-  // Academy is a dedicated operating domain, separate from customer campaigns.
   const academyGroup: SidebarGroupConfig | null =
     academyItems.length > 0
       ? {
@@ -294,10 +361,26 @@ export function buildPrimarySidebarGroups(params: {
         }
       : null;
 
-  // Keep call work separate from quality governance and staff scheduling so
-  // each sidebar group answers one operating question.
-  // Group 4: VẬN HÀNH CUỘC GỌI
+  // Group 4: CUỘC GỌI & CHẤT LƯỢNG (merges Telesales Call Operations + QA/QC)
   const operationsItems: SidebarItemConfig[] = [
+    {
+      key: 'plans',
+      label: 'Kế hoạch gọi',
+      icon: <CalendarOutlined />,
+      path: '/dashboard/plans',
+    },
+    {
+      key: 'calls',
+      label: 'Lịch sử cuộc gọi',
+      icon: <PhoneOutlined />,
+      path: '/dashboard/calls',
+    },
+    {
+      key: 'omicall',
+      label: 'Cuộc gọi OmiCall (AI)',
+      icon: <AudioOutlined />,
+      path: '/dashboard/omicall',
+    },
     {
       key: 'telesale-target',
       label: 'Mục Tiêu Telesales T10',
@@ -318,35 +401,6 @@ export function buildPrimarySidebarGroups(params: {
       path: '/dashboard/telesale-competency',
     },
     {
-      key: 'plans',
-      label: 'Kế hoạch gọi',
-      icon: <CalendarOutlined />,
-      path: '/dashboard/plans',
-    },
-    {
-      key: 'calls',
-      label: 'Lịch sử cuộc gọi',
-      icon: <PhoneOutlined />,
-      path: '/dashboard/calls',
-    },
-    {
-      key: 'omicall',
-      label: 'Cuộc gọi OmiCall (AI)',
-      icon: <AudioOutlined />,
-      path: '/dashboard/omicall',
-    },
-  ];
-
-  const operationsGroup: SidebarGroupConfig = {
-    groupKey: 'grp-operations',
-    groupTitle: 'VẬN HÀNH CUỘC GỌI',
-    items: operationsItems,
-  };
-
-  // Group 5: QA/QC. New assessment surfaces for staff and lash technicians
-  // belong here as they are introduced; this remains distinct from call work.
-  const qualityItems: SidebarItemConfig[] = [
-    {
       key: 'qa-shop',
       label: 'QA & QC Shop',
       icon: <SafetyCertificateOutlined />,
@@ -355,7 +409,7 @@ export function buildPrimarySidebarGroups(params: {
   ];
 
   if (['admin', 'manager', 'oc', 'cc'].includes(normalizedRole)) {
-    qualityItems.push({
+    operationsItems.push({
       key: 'fal-control-tower',
       label: 'FAL Control Tower',
       icon: <SafetyCertificateOutlined />,
@@ -363,11 +417,11 @@ export function buildPrimarySidebarGroups(params: {
     });
   }
 
-  const qualityGroup: SidebarGroupConfig = {
-    groupKey: 'grp-quality',
-    groupTitle: 'QA / QC',
-    items: qualityItems,
+  const operationsGroup: SidebarGroupConfig = {
+    groupKey: 'grp-operations',
+    groupTitle: 'CUỘC GỌI & CHẤT LƯỢNG',
+    items: operationsItems,
   };
 
-  return { homeGroup, crmGroup, academyGroup, operationsGroup, qualityGroup };
+  return { homeGroup, crmGroup, academyGroup, operationsGroup };
 }

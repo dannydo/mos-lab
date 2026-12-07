@@ -13,6 +13,9 @@ export interface SidebarNavProps {
   userId?: number | string;
   userIdentity?: { username?: string | null; email?: string | null };
   unreadChatCount?: number;
+  bugAttentionCount?: number;
+  isMosChatOpen?: boolean;
+  onRequestExpandSidebar?: () => void;
   onOpenChat?: () => void;
   onNavigate?: () => void;
 }

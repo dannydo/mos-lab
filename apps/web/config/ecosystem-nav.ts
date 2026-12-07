@@ -77,7 +77,10 @@ export const REPORT_MENU_KEYS = ['kpi', 'cb', 'cc', 'cv', 'bk', 'cs', 'financial
 export const LAB_EXPLICIT_MENU_KEYS = ['labs-hub', 'pilot-dark-lashes', 'cc-payroll-pilot'] as const;
 
 const OPERATIONAL_GENERAL_MENU_KEYS = MENU_ACCESS_DEFINITIONS.filter(
-  (def) => !['reports', 'labs', 'bible'].includes(def.groupKey) && def.key !== 'bug-reports' && def.path.startsWith('/')
+  (def) =>
+    !['reports', 'labs', 'bible', 'career'].includes(def.groupKey) &&
+    def.key !== 'bug-reports' &&
+    def.path.startsWith('/')
 ).map((def) => def.key);
 
 const LAB_ROUTE_BY_KEY: Record<string, string> = {
@@ -106,7 +109,7 @@ export function isMissionPathname(pathname: string): boolean {
 
 export function isLabPathname(pathname: string): boolean {
   const clean = pathname.split('?')[0];
-  return ['/dashboard/labs', '/dashboard/pilot-dark-lashes', '/dashboard/payroll-pilot', '/dashboard/career-path'].some(
+  return ['/dashboard/labs', '/dashboard/pilot-dark-lashes', '/dashboard/payroll-pilot'].some(
     (prefix) => clean === prefix || clean.startsWith(`${prefix}/`)
   );
 }

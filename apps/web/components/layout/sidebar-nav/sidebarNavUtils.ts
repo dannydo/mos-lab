@@ -20,16 +20,16 @@ import type { SidebarGroupConfig, SidebarItemConfig } from '../../../config/side
 import type { MenuItemLookup, PinnedSidebarItemConfig } from './sidebarNavTypes';
 import type React from 'react';
 
-export const SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY = 'mos_sidebar_collapsed_groups_v1';
-export const LEGACY_SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY = 'mos_sidebar_collapsed_groups';
+export const SIDEBAR_COLLAPSED_GROUPS_V2_PREFIX = 'mos_sidebar_collapsed_groups_v2';
 export const SIDEBAR_COLLAPSED_GROUPS_CHANGED_EVENT = 'mos_sidebar_collapsed_groups_changed';
 export const BUG_INBOX_UPDATED_EVENT = 'mos-bug-inbox-updated';
 export const SHOW_CUSTOM_CAMPAIGNS_STORAGE_KEY = 'mos_sidebar_show_custom_campaigns';
 export const CAMPAIGN_VISIBILITY_STORAGE_KEY = 'mos_sidebar_campaign_visibility';
 export const MENU_OPEN_KEYS_STORAGE_KEY = 'mos_menu_openKeys';
 export const PINNED_EMPTY_PLACEHOLDER_KEY = 'pinned-empty-placeholder';
+export const PINNED_DEFAULT_VISIBLE_LIMIT = 5;
 
-const MOBILE_EXCLUDED_GROUP_KEYS = new Set(['grp-system', 'grp-diagrams']);
+const MOBILE_EXCLUDED_GROUP_KEYS = new Set(['grp-diagrams']);
 const MOBILE_EXCLUDED_ITEM_KEYS = new Set([
   'catalog',
   'architecture',
@@ -72,28 +72,28 @@ export function getPinnedIconComponent(iconName?: string): LucideIcon {
   }
 }
 
-export function readCollapsedGroupKeys(): string[] {
+export function getCollapsedGroupsStorageKey(scopeKey?: string): string {
+  return scopeKey ? `${SIDEBAR_COLLAPSED_GROUPS_V2_PREFIX}:${scopeKey}` : SIDEBAR_COLLAPSED_GROUPS_V2_PREFIX;
+}
+
+export function readCollapsedGroupKeys(defaultKeys: string[] = [], scopeKey?: string): string[] {
+  if (typeof window === 'undefined') return defaultKeys;
   try {
-    const currentValue = window.localStorage.getItem(SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY);
-    const raw = currentValue ?? window.localStorage.getItem(LEGACY_SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY);
-    const parsed = raw ? JSON.parse(raw) : [];
-    const keys = Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : [];
-    if (currentValue === null && raw !== null) {
-      try {
-        window.localStorage.setItem(SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY, JSON.stringify(keys));
-      } catch {
-        // Keep the parsed legacy state even when the migration write is unavailable.
-      }
+    const raw = window.localStorage.getItem(getCollapsedGroupsStorageKey(scopeKey));
+    if (raw === null) {
+      return defaultKeys;
     }
-    return keys;
+    const parsed = JSON.parse(raw);
+    return Array.isArray(parsed) ? parsed.filter((key): key is string => typeof key === 'string') : defaultKeys;
   } catch {
-    return [];
+    return defaultKeys;
   }
 }
 
-export function writeCollapsedGroupKeys(keys: string[]): void {
+export function writeCollapsedGroupKeys(keys: string[], scopeKey?: string): void {
+  if (typeof window === 'undefined') return;
   try {
-    window.localStorage.setItem(SIDEBAR_COLLAPSED_GROUPS_STORAGE_KEY, JSON.stringify(keys));
+    window.localStorage.setItem(getCollapsedGroupsStorageKey(scopeKey), JSON.stringify(keys));
   } catch {
     // The in-memory state still works when browser storage is unavailable.
   }
@@ -130,17 +130,11 @@ export function syncOpenKeysForPathname(pathname: string): string[] {
   }
 
   let didOpenActiveParent = false;
-  const legacyAcademyIndex = keys.indexOf('wings-academy');
-  if (legacyAcademyIndex >= 0) {
-    keys[legacyAcademyIndex] = 'academy';
-    didOpenActiveParent = true;
-  }
-
   const routeParentPairs: Array<[string[], string]> = [
-    [['/dashboard/customers', '/dashboard/referrals'], 'customers-parent'],
     [['/dashboard/nyc'], 'nyc-parent'],
-    [['/dashboard/academy-leads'], 'academy'],
-    [['/dashboard/staff'], 'staff'],
+    [['/dashboard/academy-leads/campaigns/'], 'academy-campaigns-parent'],
+    [['/dashboard/inventory'], 'inventory-parent'],
+    [['/dashboard/funds'], 'finance-funds-parent'],
   ];
 
   for (const [segments, parentKey] of routeParentPairs) {
@@ -173,16 +167,43 @@ export function countLeafItems(items: SidebarItemConfig[]): number {
   return items.reduce((total, item) => total + (item.children?.length ? countLeafItems(item.children) : 1), 0);
 }
 
+export function sumGroupBadgeCount(items: SidebarItemConfig[]): number {
+  return items.reduce((total, item) => {
+    const selfCount = typeof item.badgeCount === 'number' && item.badgeCount > 0 ? item.badgeCount : 0;
+    const childCount = item.children?.length ? sumGroupBadgeCount(item.children) : 0;
+    return total + selfCount + childCount;
+  }, 0);
+}
+
 export function containsSelectedItem(item: SidebarItemConfig, selectedKey: string): boolean {
   return item.key === selectedKey || item.children?.some((child) => containsSelectedItem(child, selectedKey)) === true;
 }
 
+export function findActiveGroupKey(groups: SidebarGroupConfig[], selectedKey: string): string | null {
+  for (const group of groups) {
+    if (group.items.some((item) => containsSelectedItem(item, selectedKey))) {
+      return group.groupKey;
+    }
+  }
+  return null;
+}
+
 export function filterMobileSidebarGroups(groups: SidebarGroupConfig[]): SidebarGroupConfig[] {
+  const filterItemList = (items: SidebarItemConfig[]): SidebarItemConfig[] =>
+    items.flatMap((item) => {
+      if (MOBILE_EXCLUDED_ITEM_KEYS.has(item.key)) return [];
+      if (item.children?.length) {
+        const children = filterItemList(item.children);
+        return children.length > 0 ? [{ ...item, children }] : [];
+      }
+      return [item];
+    });
+
   return groups
     .filter((group) => !MOBILE_EXCLUDED_GROUP_KEYS.has(group.groupKey))
     .map((group) => ({
       ...group,
-      items: group.items.filter((item) => !MOBILE_EXCLUDED_ITEM_KEYS.has(item.key)),
+      items: filterItemList(group.items),
     }))
     .filter((group) => group.items.length > 0);
 }
@@ -216,19 +237,29 @@ export function buildMenuItemLookup(groups: SidebarGroupConfig[]): MenuItemLooku
 
 export function buildPinnedGroup(
   pinnedLinks: PinnedLinkItem[],
-  resolveIcon: (item: PinnedLinkItem) => React.ReactNode
+  resolveIcon: (item: PinnedLinkItem) => React.ReactNode,
+  menuItemLookup?: MenuItemLookup
 ): SidebarGroupConfig {
   return {
     groupKey: 'grp-pinned',
     groupTitle: 'ĐÃ GHIM',
-    items: pinnedLinks.map((item): PinnedSidebarItemConfig => ({
-      key: `pinned-${item.id}`,
-      label: item.title === 'mOS Inbox' ? 'mOS Mission' : item.title,
-      path: item.url,
-      icon: resolveIcon(item),
-      isExternal: item.isExternal,
-      pinnedId: item.id,
-      menuKey: item.menuKey,
-    })),
+    items: pinnedLinks.map((item): PinnedSidebarItemConfig => {
+      const matched = menuItemLookup
+        ? (item.menuKey ? menuItemLookup.byKey.get(item.menuKey) : undefined) ||
+          (item.url
+            ? menuItemLookup.byPath.get(item.url) || menuItemLookup.byPath.get(item.url.split('?')[0])
+            : undefined)
+        : undefined;
+      return {
+        key: `pinned-${item.id}`,
+        label: item.title === 'mOS Inbox' ? 'mOS Mission' : item.title,
+        path: item.url,
+        icon: resolveIcon(item),
+        badgeCount: matched?.badgeCount,
+        isExternal: item.isExternal,
+        pinnedId: item.id,
+        menuKey: item.menuKey || matched?.key,
+      };
+    }),
   };
 }

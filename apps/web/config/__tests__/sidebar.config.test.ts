@@ -44,7 +44,6 @@ describe('Sidebar Configuration CV Invariants', () => {
     expect(allItemKeys.has('dashboard')).toBe(false);
 
     // CV must never see customer CRM or campaigns
-    expect(allItemKeys.has('customers-parent')).toBe(false);
     expect(allItemKeys.has('customers-all')).toBe(false);
     expect(allItemKeys.has('my-customers')).toBe(false);
     expect(allItemKeys.has('referrals')).toBe(false);
@@ -96,24 +95,26 @@ describe('Sidebar Configuration CV Invariants', () => {
     expect(allItemKeys.has('bug-reports')).toBe(false);
   });
 
-  it('should show dashboard and customer list for admin and manager roles', () => {
+  it('should show dashboard and flattened customer items for admin and manager roles', () => {
     const adminGroups = getSidebarGroups('admin');
     const adminItems = adminGroups.flatMap((g) => g.items);
     expect(adminItems.some((item) => item.key === 'dashboard')).toBe(true);
-    expect(adminItems.some((item) => item.key === 'customers-parent')).toBe(true);
+    expect(adminItems.some((item) => item.key === 'customers-all')).toBe(true);
+    expect(adminItems.some((item) => item.key === 'my-customers')).toBe(true);
 
     const managerGroups = getSidebarGroups('manager');
     const managerItems = managerGroups.flatMap((g) => g.items);
     expect(managerItems.some((item) => item.key === 'dashboard')).toBe(true);
-    expect(managerItems.some((item) => item.key === 'customers-parent')).toBe(true);
+    expect(managerItems.some((item) => item.key === 'my-customers')).toBe(true);
+    expect(managerItems.some((item) => item.key === 'customers-all')).toBe(false);
   });
 
-  it('should configure internal funds under finance group with parent Quỹ Hoạt Động Nội Bộ and child Quản lý Quỹ (MOS-BUG-174)', () => {
+  it('should configure internal funds under merged reports/finance group with parent Quỹ Hoạt Động Nội Bộ and child Quản lý Quỹ (MOS-BUG-174)', () => {
     const adminGroups = getSidebarGroups('admin');
-    const financeGroup = adminGroups.find((g) => g.groupKey === 'grp-finance');
-    expect(financeGroup).toBeDefined();
+    const reportsGroup = adminGroups.find((g) => g.groupKey === 'grp-reports');
+    expect(reportsGroup).toBeDefined();
 
-    const fundsParent = financeGroup?.items.find((item) => item.key === 'finance-funds-parent');
+    const fundsParent = reportsGroup?.items.find((item) => item.key === 'finance-funds-parent');
     expect(fundsParent).toBeDefined();
     expect(fundsParent?.label).toBe('Quỹ Hoạt Động Nội Bộ');
     expect(fundsParent?.children).toBeDefined();
@@ -133,8 +134,8 @@ describe('Sidebar Configuration CV Invariants', () => {
       { id: 'fund-marketing', code: 'FUND_MARKETING', name: 'Quỹ Marketing' },
     ];
     const adminGroups = getSidebarGroups('admin', [], true, {}, [], false, {}, {}, {}, 0, mockFunds);
-    const financeGroup = adminGroups.find((g) => g.groupKey === 'grp-finance');
-    const fundsParent = financeGroup?.items.find((item) => item.key === 'finance-funds-parent');
+    const reportsGroup = adminGroups.find((g) => g.groupKey === 'grp-reports');
+    const fundsParent = reportsGroup?.items.find((item) => item.key === 'finance-funds-parent');
     expect(fundsParent?.children).toHaveLength(3);
     expect(fundsParent?.children?.[0].key).toBe('finance-fund-fund-telesale');
     expect(fundsParent?.children?.[0].label).toBe('Quỹ Telesale');
@@ -186,5 +187,58 @@ describe('Sidebar Configuration CV Invariants', () => {
     expect(grantedManagerKeys.has('bug-reports')).toBe(true);
     expect(grantedManagerKeys.has('labs-hub')).toBe(true);
     expect(grantedManagerKeys.has('pilot-dark-lashes')).toBe(false);
+  });
+
+  it('caps dynamic NYC and Academy campaigns to max 5 ACTIVE items + view all link', () => {
+    const nycCampaigns = [
+      { id: 1, slug: 'c1', name: 'C1', status: 'ACTIVE' },
+      { id: 2, slug: 'c2', name: 'C2', status: 'PAUSED' },
+      { id: 3, slug: 'c3', name: 'C3', status: 'ACTIVE' },
+      { id: 4, slug: 'c4', name: 'C4', status: 'ACTIVE' },
+      { id: 5, slug: 'c5', name: 'C5', status: 'ACTIVE' },
+      { id: 6, slug: 'c6', name: 'C6', status: 'ACTIVE' },
+      { id: 7, slug: 'c7', name: 'C7', status: 'ACTIVE' },
+    ];
+    const academyCampaigns = nycCampaigns.map((c) => ({ ...c, slug: `ac-${c.slug}`, name: `AC-${c.name}` }));
+
+    const groups = getSidebarGroups('admin', nycCampaigns, true, {}, academyCampaigns, true);
+    const crmGroup = groups.find((g) => g.groupKey === 'grp-crm');
+    const nycChildren = crmGroup?.items.find((i) => i.key === 'nyc-parent')?.children ?? [];
+    const dynamicNyc = nycChildren.filter((c) => c.key.startsWith('nyc-campaign-'));
+    expect(dynamicNyc).toHaveLength(5);
+    expect(dynamicNyc.some((c) => c.key === 'nyc-campaign-c2')).toBe(false);
+    expect(dynamicNyc.some((c) => c.key === 'nyc-campaign-c7')).toBe(false);
+    expect(nycChildren[nycChildren.length - 1]?.label).toBe('Xem tất cả chiến dịch →');
+
+    const academyGroup = groups.find((g) => g.groupKey === 'grp-academy');
+    const academyCampaignChildren =
+      academyGroup?.items.find((i) => i.key === 'academy-campaigns-parent')?.children ?? [];
+    const dynamicAcademy = academyCampaignChildren.filter((c) => c.key.startsWith('academy-campaign-'));
+    expect(dynamicAcademy).toHaveLength(5);
+    expect(academyCampaignChildren[academyCampaignChildren.length - 1]?.label).toBe('Xem tất cả chiến dịch →');
+  });
+
+  it('consolidates sidebar into at most 7 semantic groups and places mOS Mission & Career Path in grp-home', () => {
+    const adminGroups = getSidebarGroups('admin', [], true, {}, [], true, {}, {}, {}, 4);
+    expect(adminGroups.map((g) => g.groupKey)).toEqual([
+      'grp-home',
+      'grp-crm',
+      'grp-academy',
+      'grp-operations',
+      'grp-reports',
+      'grp-labs',
+      'grp-system',
+    ]);
+    const homeGroup = adminGroups.find((g) => g.groupKey === 'grp-home');
+    const labsGroup = adminGroups.find((g) => g.groupKey === 'grp-labs');
+    expect(homeGroup?.items.find((i) => i.key === 'bug-reports')).toMatchObject({
+      label: 'mOS Mission',
+      badgeCount: 4,
+    });
+    expect(homeGroup?.items.find((i) => i.key === 'career-path')).toMatchObject({
+      label: 'Career Path',
+      path: '/dashboard/career-path',
+    });
+    expect(labsGroup?.items.some((i) => i.key === 'career-path')).toBe(false);
   });
 });

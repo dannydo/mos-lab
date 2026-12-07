@@ -44,18 +44,18 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     expect(consultQuickLink).toBeNull();
     expect(screen.queryByText('Tư vấn KH')).toBeNull();
 
-    // 3. Should render "Thu nhập" and "Lộ trình" buttons
+    // 3. Should render "Thu nhập" and "Career Path" buttons
     expect(screen.getByText('Thu nhập')).toBeDefined();
-    expect(screen.getByText('Lộ trình')).toBeDefined();
+    expect(screen.getByText('Career Path')).toBeDefined();
   });
 
-  it('renders "Thu nhập" and "Lộ trình" for CVLL without duplicate "Tư vấn KH"', () => {
+  it('renders "Thu nhập" and "Career Path" for CVLL without duplicate "Tư vấn KH"', () => {
     render(<HeaderRoleQuickSwitch userRole="cv_plus_plus" variant="header-icon" />);
 
     expect(document.querySelector('[data-header-quick-link="consult"]')).toBeNull();
     expect(screen.queryByText('Tư vấn KH')).toBeNull();
     expect(screen.getByText('Thu nhập')).toBeDefined();
-    expect(screen.getByText('Lộ trình')).toBeDefined();
+    expect(screen.getByText('Career Path')).toBeDefined();
   });
 
   it('grants /ios-app quick-switch & CC links to a Manager belonging to the CC team (e.g. Đào Trần Vũ Vy)', () => {
@@ -65,7 +65,7 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     expect(consultIconBtn).not.toBeNull();
     expect(screen.getByText('Hôm nay')).toBeDefined();
     expect(screen.getByText('KPI CC')).toBeDefined();
-    expect(screen.getByText('Lộ trình')).toBeDefined();
+    expect(screen.getByText('Career Path')).toBeDefined();
   });
 
   it('opens unified 9-dot MosAppLauncher with Core Apps and Báo cáo CC for Manager in CC team', () => {

@@ -103,12 +103,11 @@ describe('UI primitives', () => {
     expect(icon).toHaveAttribute('stroke-width', '2');
   });
 
-  it('gives every static customer and NYC submenu entry a semantic AppIcon', () => {
+  it('gives every static customer and NYC entry a semantic AppIcon', () => {
     const crmGroup = getSidebarGroups('admin').find((group) => group.groupKey === 'grp-crm');
-    const customers = crmGroup?.items.find((item) => item.key === 'customers-parent')?.children ?? [];
     const nyc = crmGroup?.items.find((item) => item.key === 'nyc-parent')?.children ?? [];
     const requiredItems = [
-      ...customers.filter((item) => ['customers-all', 'my-customers', 'referrals'].includes(item.key)),
+      ...crmGroup!.items.filter((item) => ['customers-all', 'my-customers', 'referrals'].includes(item.key)),
       ...nyc.filter((item) => ['nyc-main', 'nyc-campaigns-mgmt'].includes(item.key)),
     ];
 
@@ -128,30 +127,31 @@ describe('UI primitives', () => {
   });
 
   it('keeps sensitive menu access configuration exclusive to Super Admin', () => {
-    const scheduleGroup = getSidebarGroups('admin').find((group) => group.groupKey === 'grp-schedule');
-    const superAdminScheduleGroup = getSidebarGroups('super_admin').find((group) => group.groupKey === 'grp-schedule');
+    const adminSystemGroup = getSidebarGroups('admin').find((group) => group.groupKey === 'grp-system');
+    const superAdminSystemGroup = getSidebarGroups('super_admin').find((group) => group.groupKey === 'grp-system');
 
-    expect(scheduleGroup?.items.map((item) => item.key)).toEqual(['staff-directory', 'teams', 'holiday-work']);
-    expect(scheduleGroup?.items.find((item) => item.key === 'teams')?.path).toBe('/dashboard/staff/teams');
-    expect(scheduleGroup?.items.find((item) => item.key === 'menu-access')).toBeUndefined();
-    expect(superAdminScheduleGroup?.items.map((item) => item.key)).toEqual([
-      'staff-directory',
-      'teams',
-      'holiday-work',
-      'menu-access',
-    ]);
+    expect(adminSystemGroup?.items.some((item) => item.key === 'staff-directory')).toBe(true);
+    expect(adminSystemGroup?.items.find((item) => item.key === 'teams')?.path).toBe('/dashboard/staff/teams');
+    expect(adminSystemGroup?.items.some((item) => item.key === 'holiday-work')).toBe(true);
+    expect(adminSystemGroup?.items.find((item) => item.key === 'menu-access')).toBeUndefined();
+    expect(superAdminSystemGroup?.items.some((item) => item.key === 'menu-access')).toBe(true);
+    const homeGroup = getSidebarGroups('admin').find((group) => group.groupKey === 'grp-home');
     const labsGroup = getSidebarGroups('admin').find((group) => group.groupKey === 'grp-labs');
-    expect(labsGroup?.items.some((item) => item.key === 'career-path')).toBe(true);
-    expect(superAdminScheduleGroup?.items.find((item) => item.key === 'menu-access')?.path).toBe(
+    expect(homeGroup?.items.find((item) => item.key === 'career-path')).toMatchObject({
+      label: 'Career Path',
+      path: '/dashboard/career-path',
+    });
+    expect(labsGroup?.items.some((item) => item.key === 'career-path')).toBe(false);
+    expect(superAdminSystemGroup?.items.find((item) => item.key === 'menu-access')?.path).toBe(
       '/dashboard/staff/menu-access'
     );
   });
 
-  it('shows every admin the mOS Mission while preserving Danny’s final-decision badge', () => {
-    const adminSystemGroup = getSidebarGroups('admin', [], true, {}, [], false, {}, {}, {}, 3).find(
-      (group) => group.groupKey === 'grp-system'
+  it('shows every admin the mOS Mission in TRANG CHỦ while preserving Danny’s final-decision badge', () => {
+    const adminHomeGroup = getSidebarGroups('admin', [], true, {}, [], false, {}, {}, {}, 3).find(
+      (group) => group.groupKey === 'grp-home'
     );
-    const superAdminSystemGroup = getSidebarGroups(
+    const superAdminHomeGroup = getSidebarGroups(
       'super_admin',
       [],
       true,
@@ -162,15 +162,15 @@ describe('UI primitives', () => {
       {},
       { email: 'danhdo@gmail.com' },
       3
-    ).find((group) => group.groupKey === 'grp-system');
+    ).find((group) => group.groupKey === 'grp-home');
 
     const expectedInbox = {
       label: 'mOS Mission',
       badgeCount: 3,
       path: '/dashboard/bug-reports',
     };
-    expect(adminSystemGroup?.items.find((item) => item.key === 'bug-reports')).toMatchObject(expectedInbox);
-    expect(superAdminSystemGroup?.items.find((item) => item.key === 'bug-reports')).toMatchObject(expectedInbox);
+    expect(adminHomeGroup?.items.find((item) => item.key === 'bug-reports')).toMatchObject(expectedInbox);
+    expect(superAdminHomeGroup?.items.find((item) => item.key === 'bug-reports')).toMatchObject(expectedInbox);
   });
 
   it('filters restricted leaves while preserving the visible menu hierarchy and role guards', () => {
@@ -180,20 +180,17 @@ describe('UI primitives', () => {
     });
     const academyGroup = groups.find((group) => group.groupKey === 'grp-academy');
     const crmGroup = groups.find((group) => group.groupKey === 'grp-crm');
-    const academyChildren = academyGroup?.items.find((item) => item.key === 'academy')?.children ?? [];
-    const customerChildren = crmGroup?.items.find((item) => item.key === 'customers-parent')?.children ?? [];
 
-    expect(academyChildren.some((item) => item.key === 'academy-lead-manager')).toBe(false);
-    expect(academyChildren.some((item) => item.key === 'academy-customers')).toBe(true);
+    expect(academyGroup?.items.some((item) => item.key === 'academy-lead-manager')).toBe(false);
+    expect(academyGroup?.items.some((item) => item.key === 'academy-customers')).toBe(true);
     // A visibility policy never grants the baseline Admin-only menu.
-    expect(customerChildren.some((item) => item.key === 'customers-all')).toBe(false);
+    expect(crmGroup?.items.some((item) => item.key === 'customers-all')).toBe(false);
   });
 
   it('gives telesales their customer workspace and LoCa campaign entry', () => {
     const crmGroup = getSidebarGroups('telesales').find((group) => group.groupKey === 'grp-crm');
-    const customerChildren = crmGroup?.items.find((item) => item.key === 'customers-parent')?.children ?? [];
 
-    expect(customerChildren.some((item) => item.key === 'my-customers')).toBe(true);
+    expect(crmGroup?.items.some((item) => item.key === 'my-customers')).toBe(true);
     expect(crmGroup?.items.some((item) => item.key === 'loca' && item.path === '/dashboard/loca')).toBe(true);
   });
 
@@ -214,7 +211,7 @@ describe('UI primitives', () => {
       [{ slug: 'summer', name: 'Summer Campaign', status: 'ACTIVE' }],
       true,
       {},
-      [{ slug: 'academy-summer', name: 'Academy Summer' }],
+      [{ slug: 'academy-summer', name: 'Academy Summer', status: 'ACTIVE' }],
       true,
       {},
       { crm: false, academy: false }
@@ -226,53 +223,58 @@ describe('UI primitives', () => {
     expect(academyGroup).toBeUndefined();
   });
 
-  it('keeps Academy as a role-gated dedicated sidebar section', () => {
+  it('keeps Academy as a role-gated flattened sidebar section', () => {
     const groups = getSidebarGroups('telesales', [], true, {}, [], true);
     const academyGroup = groups.find((group) => group.groupKey === 'grp-academy');
     const crmGroup = groups.find((group) => group.groupKey === 'grp-crm');
-    const academy = academyGroup?.items.find((item) => item.key === 'academy');
 
     expect(academyGroup?.groupTitle).toBe('ACADEMY');
     expect(crmGroup?.items.some((item) => item.key === 'post-hub')).toBe(false);
-    expect(academyGroup?.items.map((item) => item.key)).toEqual(['academy', 'post-hub']);
+    expect(academyGroup?.items.map((item) => item.key)).toEqual([
+      'academy-customers',
+      'academy-lead-manager',
+      'academy-campaigns',
+      'academy-workshops',
+      'academy-courses',
+      'academy-payment-management',
+      'academy-instructors',
+      'post-hub',
+    ]);
     expect(academyGroup?.items.find((item) => item.key === 'post-hub')).toMatchObject({
       label: 'Chiến Thần',
       path: '/dashboard/post-hub',
     });
-    expect(academy?.label).toBe('Academy');
-    expect(academy?.path).toBeUndefined();
-    expect(academy?.children).toHaveLength(7);
-    expect(academy?.children?.[0]).toMatchObject({
+    expect(academyGroup?.items[0]).toMatchObject({
       key: 'academy-customers',
       label: 'Học viên',
       path: '/dashboard/academy-leads',
     });
-    expect(academy?.children?.[1]).toMatchObject({
+    expect(academyGroup?.items[1]).toMatchObject({
       key: 'academy-lead-manager',
       label: 'Lead Manager',
       path: '/dashboard/academy-leads/lead-manager',
     });
-    expect(academy?.children?.[2]).toMatchObject({
+    expect(academyGroup?.items[2]).toMatchObject({
       key: 'academy-campaigns',
       label: 'Chiến dịch',
       path: '/dashboard/academy-leads/campaigns',
     });
-    expect(academy?.children?.[3]).toMatchObject({
+    expect(academyGroup?.items[3]).toMatchObject({
       key: 'academy-workshops',
       label: 'Workshop OS',
       path: '/dashboard/academy-leads/workshops',
     });
-    expect(academy?.children?.[4]).toMatchObject({
+    expect(academyGroup?.items[4]).toMatchObject({
       key: 'academy-courses',
       label: 'Khóa học',
       path: '/dashboard/academy-leads/courses',
     });
-    expect(academy?.children?.[5]).toMatchObject({
+    expect(academyGroup?.items[5]).toMatchObject({
       key: 'academy-payment-management',
       label: 'Thu học phí',
       path: '/dashboard/academy-leads/payments',
     });
-    expect(academy?.children?.[6]).toMatchObject({
+    expect(academyGroup?.items[6]).toMatchObject({
       key: 'academy-instructors',
       label: 'Giảng viên',
       path: '/dashboard/academy-leads/instructors',
@@ -286,7 +288,7 @@ describe('UI primitives', () => {
     expect(
       getSidebarGroups('cc')
         .flatMap((group) => group.items)
-        .some((item) => item.key === 'academy')
+        .some((item) => item.key === 'academy-customers')
     ).toBe(false);
   });
 

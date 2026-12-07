@@ -35,6 +35,7 @@ const STRICT_ADMIN_ONLY_KEYS = new Set([
   'inventory-scan-logs',
   'inventory-catalog',
   'inventory-jobs',
+  'inventory-qr-mobile',
 ]);
 
 export function getSidebarGroups(
@@ -49,7 +50,8 @@ export function getSidebarGroups(
   _currentUser: { username?: string | null; email?: string | null; teamCodes?: readonly string[] | null } = {},
   bugInboxApprovalCount: number = 0,
   activeFunds: SafeAny[] = [],
-  bkReviewActionCount: number = 0
+  bkReviewActionCount: number = 0,
+  currentPathname?: string
 ): SidebarGroupConfig[] {
   const normalizedRole = userRole?.toLowerCase() || '';
   const isAdmin = isAdminOrSuperAdminRole(normalizedRole);
@@ -59,36 +61,34 @@ export function getSidebarGroups(
   const isCrmCategoryVisible = categoryVisibility.crm !== false;
   const isAcademyCategoryVisible = categoryVisibility.academy !== false;
 
-  const { homeGroup, crmGroup, academyGroup, operationsGroup, qualityGroup } = buildPrimarySidebarGroups({
+  const { homeGroup, crmGroup, academyGroup, operationsGroup } = buildPrimarySidebarGroups({
     normalizedRole,
     isAdmin,
+    isCv,
     isLocaAllowed,
     activeCampaigns,
     showCustomCampaigns,
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    bugInboxApprovalCount,
     bkReviewActionCount,
+    currentPathname,
   });
 
-  const { scheduleGroup, reportsGroup, labsGroup, financeGroup, systemGroup } = buildAdminAndReportSidebarGroups({
+  const { reportsGroup, labsGroup, systemGroup } = buildAdminAndReportSidebarGroups({
     normalizedRole,
     isAdmin,
     isSuperAdmin,
-    isCv,
-    bugInboxApprovalCount,
     bkReviewActionCount,
     activeFunds,
   });
 
   const groups: SidebarGroupConfig[] = [homeGroup, crmGroup];
-  if (academyGroup) {
+  if (academyGroup && isAcademyCategoryVisible) {
     groups.push(academyGroup);
   }
-  groups.push(operationsGroup, qualityGroup, scheduleGroup, reportsGroup, labsGroup);
-  if (financeGroup) {
-    groups.push(financeGroup);
-  }
+  groups.push(operationsGroup, reportsGroup, labsGroup);
   if (systemGroup) {
     groups.push(systemGroup);
   }
@@ -103,7 +103,7 @@ export function getSidebarGroups(
       // Dynamic campaign links do not have individual static menu keys. Their
       // parent category therefore enforces the category policy for every child.
       if (!isCrmCategoryVisible && item.key === 'nyc-parent') return [];
-      if (!isAcademyCategoryVisible && (item.key === 'academy' || item.key === 'post-hub')) return [];
+      if (!isAcademyCategoryVisible && (item.key.startsWith('academy-') || item.key === 'post-hub')) return [];
       if (item.allowedRoles?.length && !isAdmin && !item.allowedRoles.includes(normalizedRole)) {
         return [];
       }

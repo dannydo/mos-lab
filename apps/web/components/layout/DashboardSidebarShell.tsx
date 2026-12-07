@@ -16,9 +16,12 @@ export interface DashboardSidebarShellProps {
   isMobileNavigationOpen: boolean;
   onCloseMobileNavigation: () => void;
   onToggleSidebar: () => void;
+  onRequestExpandSidebar?: () => void;
   themeMode: 'light' | 'dark';
   user: SafeAny;
   mosChatUnreadCount: number;
+  bugAttentionCount?: number;
+  isMosChatOpen?: boolean;
   deployedAt: string | null;
   onOpenChat: () => void;
 }
@@ -30,9 +33,12 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
   isMobileNavigationOpen,
   onCloseMobileNavigation,
   onToggleSidebar,
+  onRequestExpandSidebar,
   themeMode,
   user,
   mosChatUnreadCount,
+  bugAttentionCount = 0,
+  isMosChatOpen = false,
   deployedAt,
   onOpenChat,
 }) => {
@@ -67,6 +73,9 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
             userId={user?.id}
             userIdentity={{ username: user?.username, email: user?.email }}
             unreadChatCount={mosChatUnreadCount}
+            bugAttentionCount={bugAttentionCount}
+            isMosChatOpen={isMosChatOpen}
+            onRequestExpandSidebar={onRequestExpandSidebar}
             onOpenChat={onOpenChat}
             onNavigate={onCloseMobileNavigation}
           />

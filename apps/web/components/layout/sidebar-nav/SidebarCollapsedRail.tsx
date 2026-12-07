@@ -2,15 +2,8 @@
 
 import React from 'react';
 import { Menu, Popover, Tooltip } from 'antd';
-import { ChevronRight } from 'lucide-react';
+import { ChevronRight, Search } from 'lucide-react';
 import type { PinnedLinkItem } from '@mos-lab/shared';
-import {
-  isInventoryPathname,
-  isLabPathname,
-  isMissionPathname,
-  isReportPathname,
-  isWingsGardenPathname,
-} from '../../../config/ecosystem-nav';
 import type { SidebarGroupConfig } from '../../../config/sidebar.config';
 import { AppIcon } from '../../ui/AppIcon';
 import { createSidebarMenuItem } from './sidebarMenuItems';
@@ -35,6 +28,7 @@ interface SidebarCollapsedRailProps {
   openRailMenuKey: string | null;
   onOpenRailMenuKeyChange: (key: string | null) => void;
   onEcosystemNavigate: EcosystemNavigateHandler;
+  onRequestExpandSearch?: () => void;
   onPrefetchPath: (path: string) => void;
   onNavigateInternal: (path: string) => void;
   menuContext: SidebarMenuItemBuilderContext;
@@ -52,93 +46,37 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
   openRailMenuKey,
   onOpenRailMenuKeyChange,
   onEcosystemNavigate,
+  onRequestExpandSearch,
   onPrefetchPath,
   onNavigateInternal,
   menuContext,
 }) => {
   const isDark = themeMode === 'dark';
+  const bibleAction = ecosystemModel.suiteApps.find((item) => item.key === 'bible');
+  const feedbackAction = ecosystemModel.footerActions?.find((item) => item.key === 'feedback');
+  const utilityActions = [bibleAction, feedbackAction].filter((item): item is NonNullable<typeof item> =>
+    Boolean(item)
+  );
 
   return (
     <nav aria-label="Main Navigation" className="sidebar-nav-container sidebar-compact-nav">
-      <ul className="sidebar-compact-list" role="menu" data-testid="sidebar-ecosystem-switcher">
-        {ecosystemModel.coreApps.map((app) => {
-          const Icon = app.icon;
-          const isActive =
-            app.key === 'general' &&
-            !isReportPathname(pathname) &&
-            !isMissionPathname(pathname) &&
-            !isLabPathname(pathname) &&
-            !isWingsGardenPathname(pathname) &&
-            !isInventoryPathname(pathname);
-          return (
-            <li className="sidebar-compact-item" key={`eco-rail-${app.key}`}>
-              <Tooltip placement="right" title={app.label} mouseEnterDelay={0.2}>
-                <button
-                  type="button"
-                  role="menuitem"
-                  data-sidebar-eco-app={app.key}
-                  aria-label={app.label}
-                  className={`sidebar-rail-action ${isActive ? 'sidebar-rail-action--active' : ''}`}
-                  onClick={() => onEcosystemNavigate(app.key, app.href)}
-                >
-                  <span className="sidebar-rail-action__icon relative" aria-hidden>
-                    <AppIcon icon={Icon} size="sm" />
-                    {app.badgeCount && app.badgeCount > 0 ? (
-                      <span
-                        className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 pointer-events-none"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </span>
-                </button>
-              </Tooltip>
-            </li>
-          );
-        })}
-
-        {[...ecosystemModel.suiteApps, ...(ecosystemModel.footerActions ?? [])].map((suite) => {
-          const Icon = suite.icon;
-          const isActive =
-            !suite.comingSoon &&
-            ((suite.key === 'reports' && isReportPathname(pathname)) ||
-              (suite.key === 'mission' && isMissionPathname(pathname)) ||
-              (suite.key === 'lab' && isLabPathname(pathname)) ||
-              (suite.key === 'wings-garden' && isWingsGardenPathname(pathname)) ||
-              (suite.key === 'inventory' && isInventoryPathname(pathname)));
-          return (
-            <li className="sidebar-compact-item" key={`eco-rail-suite-${suite.key}`}>
-              <Tooltip
-                placement="right"
-                title={suite.comingSoon ? `${suite.label} · Coming soon` : suite.label}
-                mouseEnterDelay={0.2}
-              >
-                <button
-                  type="button"
-                  role="menuitem"
-                  disabled={Boolean(suite.comingSoon)}
-                  aria-disabled={suite.comingSoon || undefined}
-                  data-sidebar-eco-suite={suite.key}
-                  data-coming-soon={suite.comingSoon ? 'true' : undefined}
-                  aria-label={suite.comingSoon ? `${suite.label} · Coming soon` : suite.label}
-                  className={`sidebar-rail-action ${isActive ? 'sidebar-rail-action--active' : ''} ${
-                    suite.comingSoon ? 'opacity-50 cursor-not-allowed' : ''
-                  }`}
-                  onClick={() => onEcosystemNavigate(suite.key, suite.href, suite.action, suite.comingSoon)}
-                >
-                  <span className="sidebar-rail-action__icon relative" aria-hidden>
-                    <AppIcon icon={Icon} size="sm" />
-                    {suite.badgeCount && suite.badgeCount > 0 ? (
-                      <span
-                        className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 pointer-events-none"
-                        aria-hidden
-                      />
-                    ) : null}
-                  </span>
-                </button>
-              </Tooltip>
-            </li>
-          );
-        })}
+      <ul className="sidebar-compact-list" role="menu" data-testid="sidebar-collapsed-rail">
+        <li className="sidebar-compact-item">
+          <Tooltip placement="right" title="Tìm nhanh menu (⌘K)" mouseEnterDelay={0.2}>
+            <button
+              type="button"
+              role="menuitem"
+              data-testid="sidebar-rail-search-btn"
+              aria-label="Tìm nhanh menu (⌘K)"
+              className="sidebar-rail-action"
+              onClick={() => onRequestExpandSearch?.()}
+            >
+              <span className="sidebar-rail-action__icon" aria-hidden>
+                <AppIcon icon={Search} size="sm" />
+              </span>
+            </button>
+          </Tooltip>
+        </li>
 
         <li aria-hidden className="sidebar-rail-divider" role="separator" />
 
@@ -146,7 +84,9 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
           <>
             {pinnedLinks.map((item) => {
               const isActive =
-                pathname === item.url || Boolean(item.url && !item.isExternal && pathname === item.url.split('?')[0]);
+                item.menuKey === selectedKey ||
+                pathname === item.url ||
+                Boolean(item.url && !item.isExternal && pathname === item.url.split('?')[0]);
               const realIcon = resolvePinnedIconNode(item, menuItemLookup, false);
               return (
                 <li className="sidebar-compact-item" key={`rail-pinned-${item.id}`}>
@@ -198,6 +138,7 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
             {group.items.map((item) => {
               const isActive = containsSelectedItem(item, selectedKey);
               const hasChildren = Boolean(item.children?.length);
+              const hasBadge = (item.badgeCount ?? 0) > 0;
               const railAction = (
                 <button
                   type="button"
@@ -218,8 +159,14 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
                         }
                   }
                 >
-                  <span className="sidebar-rail-action__icon" aria-hidden>
+                  <span className="sidebar-rail-action__icon relative" aria-hidden>
                     {item.icon}
+                    {hasBadge ? (
+                      <span
+                        className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-amber-500 pointer-events-none"
+                        aria-hidden
+                      />
+                    ) : null}
                   </span>
                   {hasChildren && (
                     <AppIcon
@@ -279,6 +226,39 @@ export const SidebarCollapsedRail: React.FC<SidebarCollapsedRailProps> = ({
             })}
           </React.Fragment>
         ))}
+
+        {utilityActions.length > 0 && (
+          <>
+            <li aria-hidden className="sidebar-rail-divider" role="separator" />
+            {utilityActions.map((suite) => {
+              const Icon = suite.icon;
+              return (
+                <li className="sidebar-compact-item" key={`rail-footer-${suite.key}`}>
+                  <Tooltip placement="right" title={suite.label} mouseEnterDelay={0.2}>
+                    <button
+                      type="button"
+                      role="menuitem"
+                      data-sidebar-footer-action={suite.key}
+                      aria-label={suite.label}
+                      className="sidebar-rail-action"
+                      onClick={() => onEcosystemNavigate(suite.key, suite.href, suite.action)}
+                    >
+                      <span className="sidebar-rail-action__icon relative" aria-hidden>
+                        <AppIcon icon={Icon} size="sm" />
+                        {suite.badgeCount && suite.badgeCount > 0 ? (
+                          <span
+                            className="absolute -top-0.5 -right-0.5 w-2 h-2 rounded-full bg-rose-500 pointer-events-none"
+                            aria-hidden
+                          />
+                        ) : null}
+                      </span>
+                    </button>
+                  </Tooltip>
+                </li>
+              );
+            })}
+          </>
+        )}
       </ul>
     </nav>
   );
