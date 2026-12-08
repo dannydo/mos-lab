@@ -1,6 +1,6 @@
 'use client';
 import React from 'react';
-import { useSearchParams } from 'next/navigation';
+import { useRouter, useSearchParams } from 'next/navigation';
 import { Button, Select, Space, Tabs, Tooltip, message } from 'antd';
 import {
   CalendarDays,
@@ -12,11 +12,12 @@ import {
   Phone,
   Plus,
   RefreshCw,
+  Settings2,
   Trophy,
+  UserCheck,
   UserRoundPlus,
 } from 'lucide-react';
-import dayjs from 'dayjs';
-import { type AcademyLead, type AcademyLeadStatus, type AcademyTalentAssessment } from '@mos-lab/shared';
+import { type AcademyLead, type AcademyLeadStatus } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
 import {
   AppIcon,
@@ -33,45 +34,35 @@ import { useAcademyAccess } from '../components/AcademyAccessGate';
 import AcademyLeadTalentWorkshopOverlay from '../components/AcademyLeadTalentWorkshopOverlay';
 import { useAcademyTalentLadderConfiguration } from '../components/useAcademyTalentLadderConfiguration';
 import AcademyTestCalendar from '../components/AcademyTestCalendar';
-import { academyTalentCourseSelectionRules } from '../components/academy-talent-workshop.adapter';
-import type { AcademyTalentAssessmentView, AcademyTalentDraft } from '../components/academy-talent-workshop.types';
+import { LeadHandoverModal } from './components/LeadHandoverModal';
+import { LeadTaxonomyConfigModal } from './components/LeadTaxonomyConfigModal';
+import { LeadTaxonomyStatsStrip } from './components/LeadTaxonomyStatsStrip';
 import { useAcademySalesWorkspace } from '../hooks/useAcademySalesWorkspace';
 import { useAcademyTalentResources } from './useAcademyTalentResources';
+import { useTalentWorkshopController } from './useTalentWorkshopController';
 import {
   LeadManagerMetricStrip,
   buildLeadColumns,
-  buildTalentSessions,
   leadMobileCard,
   pipelineTabLabel,
-  talentAssessmentRequest,
-  talentWorkshopView,
   userRole,
 } from './lead-manager.helpers';
 export default function AcademyLeadManagerPage() {
+  const router = useRouter();
   const { canAccess: academyAllowed, canManage, canManageRestricted } = useAcademyAccess();
   const workspace = useAcademySalesWorkspace('lead-manager');
   const searchParams = useSearchParams();
   const [role, setRole] = React.useState('');
   const [selectedLeadId, setSelectedLeadId] = React.useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
+  const [taxonomyOpen, setTaxonomyOpen] = React.useState(false);
+  const [handoverLead, setHandoverLead] = React.useState<AcademyLead | null>(null);
   const [updatingLeadId, setUpdatingLeadId] = React.useState<number | null>(null);
-  const [talentLead, setTalentLead] = React.useState<AcademyLead | null>(null);
-  const [talentOpen, setTalentOpen] = React.useState(false);
-  const [talentAssessments, setTalentAssessments] = React.useState<AcademyTalentAssessment[]>([]);
-  const [talentAssessmentId, setTalentAssessmentId] = React.useState<number | null>(null);
-  const [talentLoading, setTalentLoading] = React.useState(false);
-  const [talentSaving, setTalentSaving] = React.useState(false);
-  const talentLoadVersionRef = React.useRef(0);
-  const talentLaunchRef = React.useRef<string | null>(null);
-  const talentAssessmentIdRef = React.useRef<number | null>(null);
-  const [quickFilter, setQuickFilter] = React.useState<'ALL' | 'HOT' | 'TODAY_SCHEDULE'>('ALL');
+  const [quickFilter, setQuickFilter] = React.useState<'ALL' | 'HOT'>('ALL');
 
   const displayedLeads = React.useMemo(() => {
     if (quickFilter === 'HOT') {
       return workspace.leads.filter((lead) => lead.isHot);
-    }
-    if (quickFilter === 'TODAY_SCHEDULE') {
-      return workspace.leads.filter((lead) => lead.scheduledAt && dayjs(lead.scheduledAt).isSame(dayjs(), 'day'));
     }
     return workspace.leads;
   }, [quickFilter, workspace.leads]);
@@ -80,6 +71,7 @@ export default function AcademyLeadManagerPage() {
 
   const talentLadder = useAcademyTalentLadderConfiguration(academyAllowed);
   const { courses, talentInstructors, saveTalentCourseConfiguration } = useAcademyTalentResources(academyAllowed);
+  const talent = useTalentWorkshopController({ academyAllowed, courses, searchParams });
   const isCalendar = workspace.activeTab === 'CALENDAR';
 
   const openLead = React.useCallback((lead?: AcademyLead) => {
@@ -90,62 +82,6 @@ export default function AcademyLeadManagerPage() {
     setDrawerOpen(false);
     setSelectedLeadId(null);
   }, []);
-  const closeTalentWorkshop = React.useCallback(() => {
-    talentLoadVersionRef.current += 1;
-    setTalentOpen(false);
-    setTalentLead(null);
-    setTalentAssessments([]);
-    talentAssessmentIdRef.current = null;
-    setTalentAssessmentId(null);
-  }, []);
-  const openTalentWorkshop = React.useCallback(async (lead: AcademyLead, requestedAssessmentId?: number | null) => {
-    const version = ++talentLoadVersionRef.current;
-    setTalentLead(lead);
-    setTalentOpen(true);
-    setTalentLoading(true);
-    setTalentAssessments([]);
-    talentAssessmentIdRef.current = null;
-    setTalentAssessmentId(null);
-    try {
-      const response = await apiClient.academySales.listTalentAssessments(lead.id);
-      if (version !== talentLoadVersionRef.current) return;
-      setTalentAssessments(response.data);
-      const requested =
-        requestedAssessmentId && response.data.some((assessment) => assessment.id === requestedAssessmentId)
-          ? requestedAssessmentId
-          : (response.latest?.id ?? null);
-      talentAssessmentIdRef.current = requested;
-      setTalentAssessmentId(requested);
-    } catch (error: any) {
-      if (version !== talentLoadVersionRef.current) return;
-      message.error(error?.response?.data?.message || 'Không thể tải các lần test Tố Chất.');
-    } finally {
-      if (version === talentLoadVersionRef.current) setTalentLoading(false);
-    }
-  }, []);
-
-  React.useEffect(() => {
-    const leadId = Number(searchParams.get('leadId') || 0);
-    const assessmentId = Number(searchParams.get('assessmentId') || 0);
-    const isPaymentFollowUp = searchParams.get('paymentFollowUp') === '1';
-    const isTalentWorkshopLink = searchParams.get('talentWorkshop') === '1';
-    if (!academyAllowed || (!isPaymentFollowUp && !isTalentWorkshopLink) || !Number.isInteger(leadId) || leadId <= 0)
-      return;
-    const launchKey = `${isPaymentFollowUp ? 'payment' : 'workshop'}:${leadId}:${
-      Number.isInteger(assessmentId) && assessmentId > 0 ? assessmentId : ''
-    }`;
-    if (talentLaunchRef.current === launchKey) return;
-    talentLaunchRef.current = launchKey;
-    void apiClient.academySales
-      .getLead(leadId)
-      .then((lead) => openTalentWorkshop(lead, assessmentId > 0 ? assessmentId : null))
-      .catch((error: any) =>
-        message.error(
-          error?.response?.data?.message ||
-            (isPaymentFollowUp ? 'Không thể mở phiếu học phí cần follow-up.' : 'Không thể mở phiên Tố Chất.')
-        )
-      );
-  }, [academyAllowed, openTalentWorkshop, searchParams]);
   const markTested = React.useCallback(
     async (lead: AcademyLead) => {
       try {
@@ -189,116 +125,6 @@ export default function AcademyLeadManagerPage() {
     },
     [workspace]
   );
-  const selectedTalentAssessment = React.useMemo(
-    () => talentAssessments.find((item) => item.id === talentAssessmentId) ?? null,
-    [talentAssessmentId, talentAssessments]
-  );
-  const selectedTalentView = React.useMemo<AcademyTalentAssessmentView | null>(
-    () => (selectedTalentAssessment ? talentWorkshopView(selectedTalentAssessment, talentAssessments) : null),
-    [selectedTalentAssessment, talentAssessments]
-  );
-  const talentSessions = React.useMemo(() => buildTalentSessions(talentAssessments), [talentAssessments]);
-  const upsertTalentAssessment = React.useCallback(
-    (assessment: AcademyTalentAssessment) => {
-      const next = talentAssessments.some((item) => item.id === assessment.id)
-        ? talentAssessments.map((item) => (item.id === assessment.id ? assessment : item))
-        : [assessment, ...talentAssessments];
-      setTalentAssessments(next);
-      talentAssessmentIdRef.current = assessment.id;
-      setTalentAssessmentId(assessment.id);
-      return talentWorkshopView(assessment, next);
-    },
-    [talentAssessments]
-  );
-  const saveTalentDraft = React.useCallback(
-    async (draft: AcademyTalentDraft) => {
-      if (!talentLead) throw new Error('Chưa chọn học viên Academy cho workshop.');
-      setTalentSaving(true);
-      try {
-        const dto = talentAssessmentRequest(draft);
-        const activeAssessmentId = talentAssessmentIdRef.current;
-        const response = activeAssessmentId
-          ? await apiClient.academySales.updateTalentAssessment(activeAssessmentId, dto)
-          : await apiClient.academySales.createTalentAssessment(talentLead.id, dto);
-        return upsertTalentAssessment(response.data);
-      } finally {
-        setTalentSaving(false);
-      }
-    },
-    [talentLead, upsertTalentAssessment]
-  );
-  const previewTalentQuote = React.useCallback(
-    async (draft: AcademyTalentDraft) => {
-      if (!talentLead) throw new Error('Chưa chọn học viên Academy cho workshop.');
-      const response = await apiClient.academySales.previewTalentAssessmentQuote(talentLead.id, {
-        assessmentId: talentAssessmentIdRef.current ?? undefined,
-        eyeScore: draft.eyeScore,
-        handScore: draft.handScore,
-        strands5Min: draft.strands5Min,
-        errorSkin: draft.errors.skin,
-        errorRoot: draft.errors.root,
-        errorStickies: draft.errors.stickies,
-        errorDirection: draft.errors.direction,
-        selectedCourseIds: draft.selectedCourseIds,
-        selectedSampleCourseIds: draft.selectedSampleCourseIds,
-        selectedKitCourseIds: draft.selectedKitCourseIds,
-        selectedInstructorIdsByCourse: draft.selectedInstructorIdsByCourse,
-        paymentMode: draft.paymentMode,
-        ...(draft.depositVnd === null ? {} : { depositVnd: draft.depositVnd }),
-      });
-      return response.data;
-    },
-    [talentLead]
-  );
-  const issueTalentInvoice = React.useCallback(
-    async (draft: AcademyTalentDraft) => {
-      if (selectedTalentAssessment?.payment.status === 'PAID') {
-        setTalentSaving(true);
-        try {
-          const response = await apiClient.academySales.printTalentAssessmentInvoice(selectedTalentAssessment.id);
-          return upsertTalentAssessment(response.data);
-        } finally {
-          setTalentSaving(false);
-        }
-      }
-
-      const saved = await saveTalentDraft(draft);
-      setTalentSaving(true);
-      try {
-        const response = await apiClient.academySales.printTalentAssessmentInvoice(saved.id);
-        return upsertTalentAssessment(response.data);
-      } finally {
-        setTalentSaving(false);
-      }
-    },
-    [saveTalentDraft, selectedTalentAssessment, upsertTalentAssessment]
-  );
-  const recordTalentPayment = React.useCallback(
-    async (assessmentId: number, input: Parameters<typeof apiClient.academySales.recordTalentAssessmentPayment>[1]) => {
-      setTalentSaving(true);
-      try {
-        const response = await apiClient.academySales.recordTalentAssessmentPayment(assessmentId, input);
-        return upsertTalentAssessment(response.data);
-      } finally {
-        setTalentSaving(false);
-      }
-    },
-    [upsertTalentAssessment]
-  );
-  const selectTalentSession = React.useCallback(
-    async (assessmentId: number) => {
-      const assessment = talentAssessments.find((item) => item.id === assessmentId);
-      if (!assessment) throw new Error('Không tìm thấy lần test đã chọn.');
-      talentAssessmentIdRef.current = assessmentId;
-      setTalentAssessmentId(assessmentId);
-      return talentWorkshopView(assessment, talentAssessments);
-    },
-    [talentAssessments]
-  );
-  const startNewTalentSession = React.useCallback(() => {
-    talentAssessmentIdRef.current = null;
-  }, []);
-  const talentCourseRules = React.useMemo(() => academyTalentCourseSelectionRules(courses), [courses]);
 
   const leadColumns = React.useMemo(
     () =>
@@ -307,21 +133,14 @@ export default function AcademyLeadManagerPage() {
         pageSize: workspace.pageSize,
         updatingLeadId,
         onOpenLead: openLead,
-        onOpenTalent: (lead) => void openTalentWorkshop(lead),
+        onOpenTalent: (lead) => void talent.openTalentWorkshop(lead),
+        onOpenHandover: (lead) => setHandoverLead(lead),
+        onViewStudent: (studentId) => router.push(`/dashboard/academy-leads?studentId=${studentId}`),
         onQuickUpdate: quickUpdate,
         onMarkTested: markTested,
         onMarkNoShow: markNoShow,
       }),
-    [
-      markNoShow,
-      markTested,
-      openLead,
-      openTalentWorkshop,
-      quickUpdate,
-      updatingLeadId,
-      workspace.page,
-      workspace.pageSize,
-    ]
+    [markNoShow, markTested, openLead, quickUpdate, router, talent, updatingLeadId, workspace.page, workspace.pageSize]
   );
 
   if (!role) return <StatePanel kind="loading" title="Đang xác thực quyền Lead Manager…" />;
@@ -354,7 +173,18 @@ export default function AcademyLeadManagerPage() {
             />
           </Tooltip>
           {!isCalendar && (
-            <PagePrimaryIconAction title="Tạo lead Academy" icon={<AppIcon icon={Plus} />} onClick={() => openLead()} />
+            <>
+              <Tooltip title="Cài đặt danh mục Nguồn & Thể loại">
+                <Button icon={<AppIcon icon={Settings2} />} onClick={() => setTaxonomyOpen(true)}>
+                  Nguồn &amp; Thể loại
+                </Button>
+              </Tooltip>
+              <PagePrimaryIconAction
+                title="Tạo lead Academy"
+                icon={<AppIcon icon={Plus} />}
+                onClick={() => openLead()}
+              />
+            </>
           )}
         </Space>
       }
@@ -382,15 +212,21 @@ export default function AcademyLeadManagerPage() {
               </Button>
               <Button
                 size="small"
-                type={quickFilter === 'TODAY_SCHEDULE' ? 'primary' : 'default'}
+                type={workspace.scheduledToday ? 'primary' : 'default'}
                 icon={<AppIcon icon={CalendarDays} className="w-3.5 h-3.5" />}
-                onClick={() => setQuickFilter((prev) => (prev === 'TODAY_SCHEDULE' ? 'ALL' : 'TODAY_SCHEDULE'))}
+                onClick={() => workspace.setScheduledToday(!workspace.scheduledToday)}
               >
-                Hẹn hôm nay (
-                {workspace.leads.filter((l) => l.scheduledAt && dayjs(l.scheduledAt).isSame(dayjs(), 'day')).length})
+                Hẹn hôm nay ({(workspace.summary.scheduledTodayCount ?? 0).toLocaleString('vi-VN')})
               </Button>
-              {quickFilter !== 'ALL' && (
-                <Button size="small" type="link" onClick={() => setQuickFilter('ALL')}>
+              {(quickFilter !== 'ALL' || workspace.scheduledToday) && (
+                <Button
+                  size="small"
+                  type="link"
+                  onClick={() => {
+                    setQuickFilter('ALL');
+                    workspace.setScheduledToday(false);
+                  }}
+                >
                   Xóa lọc nhanh
                 </Button>
               )}
@@ -398,16 +234,36 @@ export default function AcademyLeadManagerPage() {
           </div>
         ) : undefined,
         filters: (
-          <Select
-            value={workspace.ownerStaffId}
-            onChange={workspace.setOwnerStaffId}
-            style={{ minWidth: 168 }}
-            options={[
-              { value: 'ALL', label: 'Mọi phụ trách' },
-              { value: 'UNASSIGNED', label: 'Chưa giao' },
-              ...workspace.staff.map((item) => ({ value: item.id, label: item.displayName })),
-            ]}
-          />
+          <Space wrap size={8}>
+            <Select
+              value={workspace.sourceId}
+              onChange={workspace.setSourceId}
+              className="min-w-[168px]"
+              options={[
+                { value: 'ALL', label: 'Mọi Nguồn' },
+                ...workspace.sources.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+            <Select
+              value={workspace.categoryId}
+              onChange={workspace.setCategoryId}
+              className="min-w-[172px]"
+              options={[
+                { value: 'ALL', label: 'Mọi Thể loại' },
+                ...workspace.categories.map((item) => ({ value: item.id, label: item.name })),
+              ]}
+            />
+            <Select
+              value={workspace.ownerStaffId}
+              onChange={workspace.setOwnerStaffId}
+              className="min-w-[162px]"
+              options={[
+                { value: 'ALL', label: 'Mọi phụ trách' },
+                { value: 'UNASSIGNED', label: 'Chưa giao' },
+                ...workspace.staff.map((item) => ({ value: item.id, label: item.displayName })),
+              ]}
+            />
+          </Space>
         ),
         filterTitle: 'Bộ lọc Lead Manager',
         activeFilterCount: workspace.activeFilterCount + (quickFilter !== 'ALL' ? 1 : 0),
@@ -415,11 +271,35 @@ export default function AcademyLeadManagerPage() {
     >
       <LeadManagerMetricStrip summary={workspace.summary} />
 
+      <LeadTaxonomyStatsStrip
+        sourceBreakdown={workspace.summary.sourceBreakdown}
+        categoryBreakdown={workspace.summary.categoryBreakdown}
+        selectedSourceId={workspace.sourceId}
+        selectedCategoryId={workspace.categoryId}
+        onSelectSource={workspace.setSourceId}
+        onSelectCategory={workspace.setCategoryId}
+      />
+
       <Tabs
         size="small"
-        activeKey={workspace.status}
+        activeKey={
+          workspace.handoverState === 'READY'
+            ? 'HANDOVER_READY'
+            : workspace.handoverState === 'HANDED_OVER'
+              ? 'HANDED_OVER'
+              : workspace.status
+        }
         onChange={(key) => {
-          workspace.setStatus(key as AcademyLeadStatus | 'ALL');
+          if (key === 'HANDOVER_READY') {
+            workspace.setStatus('ALL');
+            workspace.setHandoverState('READY');
+          } else if (key === 'HANDED_OVER') {
+            workspace.setStatus('ALL');
+            workspace.setHandoverState('HANDED_OVER');
+          } else {
+            workspace.setHandoverState('ALL');
+            workspace.setStatus(key as AcademyLeadStatus | 'ALL');
+          }
           workspace.setActiveTab('PIPELINE');
         }}
         tabBarExtraContent={
@@ -456,8 +336,20 @@ export default function AcademyLeadManagerPage() {
             label: pipelineTabLabel(<AppIcon icon={CircleCheck} />, 'Đã test', workspace.summary.testedCount),
           },
           {
-            key: 'WON',
-            label: pipelineTabLabel(<AppIcon icon={Trophy} />, 'Đã chốt', workspace.summary.wonCount),
+            key: 'HANDOVER_READY',
+            label: pipelineTabLabel(
+              <AppIcon icon={UserCheck} className="text-amber-600" />,
+              'Đã cọc · Chờ bàn giao',
+              workspace.summary.readyForHandoverCount ?? 0
+            ),
+          },
+          {
+            key: 'HANDED_OVER',
+            label: pipelineTabLabel(
+              <AppIcon icon={Trophy} className="text-emerald-600" />,
+              'Đã bàn giao GV',
+              workspace.summary.handedOverCount ?? 0
+            ),
           },
           {
             key: 'LOST',
@@ -468,7 +360,7 @@ export default function AcademyLeadManagerPage() {
 
       {isCalendar ? (
         <DataSection
-          title={`Lịch test · ${dayjs(`${workspace.calendarMonth}-01`).format('MM/YYYY')}`}
+          title={`Lịch test · ${workspace.calendarMonth.split('-').reverse().join('/')}`}
           extra={
             <span className="tabular-nums opacity-70">
               {workspace.calendarEvents.length.toLocaleString('vi-VN')} khách hàng có lịch
@@ -526,7 +418,7 @@ export default function AcademyLeadManagerPage() {
               revenue: 'tertiary',
               actions: 'primary',
             }}
-            mobileRenderer={(lead) => leadMobileCard(lead, openLead, openTalentWorkshop)}
+            mobileRenderer={(lead) => leadMobileCard(lead, openLead, (l) => void talent.openTalentWorkshop(l))}
             pagination={{
               current: workspace.page,
               pageSize: workspace.pageSize,
@@ -548,32 +440,58 @@ export default function AcademyLeadManagerPage() {
         leadId={selectedLeadId}
         staff={workspace.staff}
         courses={courses}
+        sources={workspace.sources}
+        categories={workspace.categories}
         showSalesScripts
         onClose={closeLead}
         onSaved={workspace.refresh}
       />
 
+      <LeadTaxonomyConfigModal
+        open={taxonomyOpen}
+        sources={workspace.sources}
+        categories={workspace.categories}
+        onClose={() => setTaxonomyOpen(false)}
+        onUpdated={async () => {
+          await workspace.reloadTaxonomy();
+          await workspace.refresh();
+        }}
+      />
+
+      <LeadHandoverModal
+        open={Boolean(handoverLead)}
+        lead={handoverLead}
+        courses={courses}
+        instructors={talentInstructors}
+        onClose={() => setHandoverLead(null)}
+        onSuccess={async (studentId) => {
+          setHandoverLead(null);
+          await workspace.refresh();
+          router.push(`/dashboard/academy-leads?studentId=${studentId}`);
+        }}
+      />
+
       <AcademyLeadTalentWorkshopOverlay
         canManage={canManage}
         canManageRestricted={canManageRestricted}
-        open={talentOpen}
-        lead={talentLead}
+        open={talent.talentOpen}
+        lead={talent.talentLead}
         courses={courses}
-        assessment={selectedTalentView}
-        sessions={talentSessions}
-        loading={talentLoading}
-        saving={talentSaving}
-        courseSelectionRules={talentCourseRules}
+        assessment={talent.selectedTalentView}
+        sessions={talent.talentSessions}
+        loading={talent.talentLoading}
+        saving={talent.talentSaving}
+        courseSelectionRules={talent.talentCourseRules}
         instructors={talentInstructors}
         ladderConfiguration={talentLadder.configuration}
         autoOpenPaymentFollowUp={searchParams.get('paymentFollowUp') === '1'}
-        onClose={closeTalentWorkshop}
-        onPreviewQuote={previewTalentQuote}
-        onSaveDraft={saveTalentDraft}
-        onIssueInvoice={issueTalentInvoice}
-        onRecordPayment={recordTalentPayment}
-        onSelectSession={selectTalentSession}
-        onStartNewSession={startNewTalentSession}
+        onClose={talent.closeTalentWorkshop}
+        onPreviewQuote={talent.previewTalentQuote}
+        onSaveDraft={talent.saveTalentDraft}
+        onIssueInvoice={talent.issueTalentInvoice}
+        onRecordPayment={talent.recordTalentPayment}
+        onSelectSession={talent.selectTalentSession}
+        onStartNewSession={talent.startNewTalentSession}
         onSaveLadderConfiguration={talentLadder.save}
         onSaveCourseConfiguration={saveTalentCourseConfiguration}
         onSaved={workspace.refresh}

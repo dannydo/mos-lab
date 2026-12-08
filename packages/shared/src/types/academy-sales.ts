@@ -1,4 +1,10 @@
 import type { ActionResponse, PageQuery, PageResponse } from './api.js';
+import type {
+  AcademyLeadHandoverCoursePreview,
+  AcademyLeadTaxonomyOption,
+  AcademyLeadTaxonomyStat,
+  AcademyStudentStatus,
+} from './academy-students.js';
 
 export const ACADEMY_LEAD_STATUSES = ['NEW', 'WARM', 'SCHEDULED', 'TESTED', 'WON', 'LOST'] as const;
 export type AcademyLeadStatus = (typeof ACADEMY_LEAD_STATUSES)[number];
@@ -37,6 +43,7 @@ export interface AcademyWorkspaceAccess {
   /** Only Admin and Super Admin may change tuition or instructor configuration. */
   canManageRestricted: boolean;
   scope: 'ADMIN' | 'ACADEMY_TEAM' | null;
+  instructorId?: number | null;
 }
 
 export interface AcademyWorkspaceAccessResponse {
@@ -68,6 +75,11 @@ export interface AcademyLead {
   email: string | null;
   source: string;
   sourceSystem: string;
+  sourceId?: number | null;
+  sourceDetail?: string | null;
+  leadSource?: AcademyLeadTaxonomyOption | null;
+  categoryId?: number | null;
+  leadCategory?: AcademyLeadTaxonomyOption | null;
   pancakeId: string | null;
   facebookPsid: string | null;
   pageId: string | null;
@@ -89,6 +101,14 @@ export interface AcademyLead {
   nextFollowUp: AcademyLeadNextFollowUp | null;
   /** Total pending tasks on this lead, used for compact operational cues. */
   pendingFollowUpCount: number;
+  confirmedPaidVnd?: number;
+  latestAssessmentId?: number | null;
+  latestAssessmentTotalVnd?: number;
+  latestAssessmentScoreSummary?: string | null;
+  latestAssessmentCourses?: AcademyLeadHandoverCoursePreview[];
+  studentId?: number | null;
+  studentStatus?: AcademyStudentStatus | null;
+  canHandoverToInstructor?: boolean;
   createdAt: string;
   updatedAt: string;
 }
@@ -137,12 +157,21 @@ export interface AcademyLeadSummary {
   pendingFollowUps: number;
   overdueFollowUps: number;
   wonToday: number;
+  readyForHandoverCount?: number;
+  handedOverCount?: number;
+  scheduledTodayCount?: number;
+  sourceBreakdown?: AcademyLeadTaxonomyStat[];
+  categoryBreakdown?: AcademyLeadTaxonomyStat[];
 }
 
 export interface ListAcademyLeadsParams extends PageQuery {
   search?: string;
   status?: AcademyLeadStatus | 'ALL';
   ownerStaffId?: number | 'ALL' | 'UNASSIGNED';
+  sourceId?: number | 'ALL';
+  categoryId?: number | 'ALL';
+  handoverState?: 'ALL' | 'READY' | 'HANDED_OVER';
+  scheduledToday?: boolean;
   hotView?: 'ALL' | 'PRIORITY' | 'HOT' | 'WARM' | 'WON_TODAY';
   sortBy?: 'createdAt' | 'updatedAt' | 'hotMarkedAt' | 'scheduledAt';
   sortOrder?: 'asc' | 'desc';
@@ -178,6 +207,9 @@ export interface CreateAcademyLeadRequest {
   phone?: string | null;
   email?: string | null;
   source?: string;
+  sourceId?: number | null;
+  sourceDetail?: string | null;
+  categoryId?: number | null;
   course?: string | null;
   goal?: string | null;
   flightDate?: string | null;

@@ -35,7 +35,16 @@ import {
   visibleStaffIds,
   type AcademyActor,
 } from './academy-sales-helpers.js';
-import { buildLeadFieldAudit, toActivity, toCalendarEvent, toFollowUp, toLead } from './academy-sales-mappers.js';
+import {
+  LEAD_ENRICHED_INCLUDE,
+  buildLeadFieldAudit,
+  computeLeadTaxonomyBreakdown,
+  toActivity,
+  toCalendarEvent,
+  toFollowUp,
+  toLead,
+} from './academy-sales-mappers.js';
+import { ensureDefaultAcademyCategories, ensureDefaultAcademySources } from './academy-taxonomy.service.js';
 
 /** Shared read scope for Academy modules that operate over a lead ledger. */
 export async function getAcademyLeadAccessWhere(
@@ -88,6 +97,26 @@ export async function listAcademyLeads(fastify: FastifyInstance, actor: AcademyA
   const clauses: Prisma.CrmAcademyLeadWhereInput[] = [leadAccess];
   const requestedStatus = params.status && params.status !== 'ALL' ? params.status : null;
   if (requestedStatus) clauses.push({ status: requestedStatus });
+  if (params.sourceId && params.sourceId !== 'ALL') {
+    const sourceId = Number(params.sourceId);
+    if (Number.isInteger(sourceId) && sourceId > 0) clauses.push({ sourceId });
+  }
+  if (params.categoryId && params.categoryId !== 'ALL') {
+    const categoryId = Number(params.categoryId);
+    if (Number.isInteger(categoryId) && categoryId > 0) clauses.push({ categoryId });
+  }
+  if (params.handoverState === 'HANDED_OVER') {
+    clauses.push({ student: { isNot: null } });
+  } else if (params.handoverState === 'READY') {
+    clauses.push({
+      student: { is: null },
+      OR: [
+        { revenueVnd: { gt: 0 } },
+        { talentAssessments: { some: { status: { in: ['DEPOSIT_RECEIVED', 'PAID'] } } } },
+        { talentAssessments: { some: { payments: { some: {} } } } },
+      ],
+    });
+  }
   if (params.ownerStaffId && params.ownerStaffId !== 'ALL') {
     if (params.ownerStaffId === 'UNASSIGNED') clauses.push({ ownerStaffId: null });
     else {
@@ -108,6 +137,7 @@ export async function listAcademyLeads(fastify: FastifyInstance, actor: AcademyA
         { phone: { contains: search } },
         { course: { contains: search } },
         { source: { contains: search } },
+        { sourceDetail: { contains: search } },
         { note: { contains: search } },
       ],
     });
@@ -117,6 +147,9 @@ export async function listAcademyLeads(fastify: FastifyInstance, actor: AcademyA
   const hotStart = new Date(now.getTime() - HOT_WINDOW_HOURS * 60 * 60 * 1000);
   const warmStart = new Date(now.getTime() - WARM_WINDOW_HOURS * 60 * 60 * 1000);
   const today = getAcademyIctDayBounds(now);
+  if (params.scheduledToday) {
+    clauses.push({ scheduledAt: { gte: today.start, lte: today.end } });
+  }
   const wonTodayFilter: Prisma.CrmAcademyLeadWhereInput = {
     status: 'WON',
     activities: { some: { activityType: 'ENROLLMENT', occurredAt: { gte: today.start, lte: today.end } } },
@@ -147,66 +180,113 @@ export async function listAcademyLeads(fastify: FastifyInstance, actor: AcademyA
     [orderByKey]: params.sortOrder === 'asc' ? 'asc' : 'desc',
   } as Prisma.CrmAcademyLeadOrderByWithRelationInput;
 
-  const [rows, total, statusGroups, wonRevenue, hotCount, warmHotCount, wonToday, pendingFollowUps, overdueFollowUps] =
-    await Promise.all([
-      fastify.prisma.crm.crmAcademyLead.findMany({
-        where,
-        orderBy,
-        skip: (page - 1) * limit,
-        take: limit,
-        include: {
-          owner: { select: { id: true, displayName: true, email: true } },
-          // Select only the compact task projection needed by the grid. This
-          // intentionally decouples Lead Manager from future task metadata.
-          followUps: {
-            where: { status: 'PENDING' },
-            orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }],
-            take: 1,
-            select: {
-              id: true,
-              content: true,
-              dueAt: true,
-              assignee: { select: { id: true, displayName: true, email: true } },
-            },
+  const [
+    rows,
+    total,
+    statusGroups,
+    wonRevenue,
+    hotCount,
+    warmHotCount,
+    wonToday,
+    pendingFollowUps,
+    overdueFollowUps,
+    readyForHandoverCount,
+    handedOverCount,
+    scheduledTodayCount,
+    taxonomyLeads,
+  ] = await Promise.all([
+    fastify.prisma.crm.crmAcademyLead.findMany({
+      where,
+      orderBy,
+      skip: (page - 1) * limit,
+      take: limit,
+      include: {
+        ...LEAD_ENRICHED_INCLUDE,
+        // Select only the compact task projection needed by the grid. This
+        // intentionally decouples Lead Manager from future task metadata.
+        followUps: {
+          where: { status: 'PENDING' },
+          orderBy: [{ dueAt: 'asc' }, { createdAt: 'asc' }],
+          take: 1,
+          select: {
+            id: true,
+            content: true,
+            dueAt: true,
+            assignee: { select: { id: true, displayName: true, email: true } },
           },
-          _count: { select: { followUps: { where: { status: 'PENDING' } } } },
         },
-      }),
-      fastify.prisma.crm.crmAcademyLead.count({ where }),
-      fastify.prisma.crm.crmAcademyLead.groupBy({
-        by: ['status'],
-        where: summaryWhere,
-        _count: { _all: true },
-      }),
-      fastify.prisma.crm.crmAcademyLead.aggregate({
-        where: { AND: [summaryWhere, { status: 'WON' }] },
-        _sum: { revenueVnd: true },
-      }),
-      fastify.prisma.crm.crmAcademyLead.count({
-        where: { AND: [summaryWhere, { isHot: true, hotMarkedAt: { gte: hotStart } }] },
-      }),
-      fastify.prisma.crm.crmAcademyLead.count({
-        where: { AND: [summaryWhere, { isHot: true, hotMarkedAt: { gte: warmStart, lt: hotStart } }] },
-      }),
-      fastify.prisma.crm.crmAcademyLead.count({
-        where: {
-          AND: [
-            summaryWhere,
-            {
-              status: 'WON',
-              activities: { some: { activityType: 'ENROLLMENT', occurredAt: { gte: today.start, lte: today.end } } },
-            },
-          ],
-        },
-      }),
-      fastify.prisma.crm.crmAcademyFollowUpTask.count({
-        where: { AND: [taskAccess, { status: 'PENDING' }] },
-      }),
-      fastify.prisma.crm.crmAcademyFollowUpTask.count({
-        where: { AND: [taskAccess, { status: 'PENDING', dueAt: { lt: today.start } }] },
-      }),
-    ]);
+        _count: { select: { followUps: { where: { status: 'PENDING' } } } },
+      },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({ where }),
+    fastify.prisma.crm.crmAcademyLead.groupBy({
+      by: ['status'],
+      where: summaryWhere,
+      _count: { _all: true },
+    }),
+    fastify.prisma.crm.crmAcademyLead.aggregate({
+      where: { AND: [summaryWhere, { status: 'WON' }] },
+      _sum: { revenueVnd: true },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: { AND: [summaryWhere, { isHot: true, hotMarkedAt: { gte: hotStart } }] },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: { AND: [summaryWhere, { isHot: true, hotMarkedAt: { gte: warmStart, lt: hotStart } }] },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: {
+        AND: [
+          summaryWhere,
+          {
+            status: 'WON',
+            activities: { some: { activityType: 'ENROLLMENT', occurredAt: { gte: today.start, lte: today.end } } },
+          },
+        ],
+      },
+    }),
+    fastify.prisma.crm.crmAcademyFollowUpTask.count({
+      where: { AND: [taskAccess, { status: 'PENDING' }] },
+    }),
+    fastify.prisma.crm.crmAcademyFollowUpTask.count({
+      where: { AND: [taskAccess, { status: 'PENDING', dueAt: { lt: today.start } }] },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: {
+        AND: [
+          summaryWhere,
+          {
+            student: { is: null },
+            OR: [
+              { revenueVnd: { gt: 0 } },
+              { talentAssessments: { some: { status: { in: ['DEPOSIT_RECEIVED', 'PAID'] } } } },
+              { talentAssessments: { some: { payments: { some: {} } } } },
+            ],
+          },
+        ],
+      },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: { AND: [summaryWhere, { student: { isNot: null } }] },
+    }),
+    fastify.prisma.crm.crmAcademyLead.count({
+      where: { AND: [summaryWhere, { scheduledAt: { gte: today.start, lte: today.end } }] },
+    }),
+    fastify.prisma.crm.crmAcademyLead.findMany({
+      where: summaryWhere,
+      select: {
+        status: true,
+        revenueVnd: true,
+        source: true,
+        leadSource: { select: { id: true, name: true, tone: true } },
+        leadCategory: { select: { id: true, name: true, tone: true } },
+        student: { select: { id: true } },
+      },
+    }),
+  ]);
   const countByStatus = new Map(statusGroups.map((group) => [group.status, group._count._all]));
+  const { sourceBreakdown, categoryBreakdown } = computeLeadTaxonomyBreakdown(taxonomyLeads);
+
   const summary: AcademyLeadSummary = {
     total: Array.from(countByStatus.values()).reduce((sum, count) => sum + count, 0),
     newCount: countByStatus.get('NEW') || 0,
@@ -221,6 +301,11 @@ export async function listAcademyLeads(fastify: FastifyInstance, actor: AcademyA
     pendingFollowUps,
     overdueFollowUps,
     wonToday,
+    readyForHandoverCount,
+    handedOverCount,
+    scheduledTodayCount,
+    sourceBreakdown,
+    categoryBreakdown,
   };
   return { data: rows.map(toLead), total, page, limit, summary };
 }
@@ -267,7 +352,7 @@ export async function getAcademyLead(
   const lead = await fastify.prisma.crm.crmAcademyLead.findUniqueOrThrow({
     where: { id: leadId },
     include: {
-      owner: { select: { id: true, displayName: true, email: true } },
+      ...LEAD_ENRICHED_INCLUDE,
       activities: {
         orderBy: { occurredAt: 'desc' },
         include: { actor: { select: { id: true, displayName: true, email: true } } },
@@ -298,14 +383,34 @@ export async function createAcademyLead(
   if (visibleIds && !visibleIds.includes(ownerStaffId)) {
     throw new AcademySalesError('Bạn chỉ có thể tạo lead cho thành viên trong phạm vi phụ trách.', 403);
   }
+  await Promise.all([ensureDefaultAcademySources(fastify), ensureDefaultAcademyCategories(fastify)]);
+  const [sourceRow, categoryRow] = await Promise.all([
+    input.sourceId
+      ? fastify.prisma.crm.crmAcademyLeadSource.findUnique({ where: { id: Number(input.sourceId) } })
+      : null,
+    input.categoryId
+      ? fastify.prisma.crm.crmAcademyLeadCategory.findUnique({ where: { id: Number(input.categoryId) } })
+      : null,
+  ]);
+  const resolvedSourceName = input.source?.trim() || sourceRow?.name || 'Manual';
+  const sourceDetail = input.sourceDetail?.trim() || null;
+
   const lead = await fastify.prisma.crm.crmAcademyLead.create({
     data: {
       name,
       phone: input.phone?.trim() || null,
       phoneNormalized: normalizeAcademyPhone(input.phone),
-      searchText: buildAcademyLeadSearchText(input),
+      searchText: buildAcademyLeadSearchText({
+        ...input,
+        source: resolvedSourceName,
+        sourceDetail,
+        category: categoryRow?.name,
+      }),
       email: input.email?.trim() || null,
-      source: input.source?.trim() || 'Manual',
+      source: resolvedSourceName,
+      sourceId: sourceRow?.id ?? null,
+      sourceDetail,
+      categoryId: categoryRow?.id ?? null,
       sourceSystem: 'MANUAL',
       course: input.course?.trim() || null,
       goal: input.goal?.trim() || null,
@@ -324,7 +429,7 @@ export async function createAcademyLead(
         },
       },
     },
-    include: { owner: { select: { id: true, displayName: true, email: true } } },
+    include: LEAD_ENRICHED_INCLUDE,
   });
   return toLead(lead);
 }
@@ -365,6 +470,36 @@ export async function updateAcademyLead(
   }
   if (input.email !== undefined) data.email = input.email?.trim() || null;
   if (input.source !== undefined) data.source = input.source?.trim() || 'Manual';
+  let resolvedSourceText = input.source ?? existing.source;
+  if (input.sourceId !== undefined) {
+    if (input.sourceId === null) {
+      data.leadSource = { disconnect: true };
+    } else {
+      const sourceRow = await fastify.prisma.crm.crmAcademyLeadSource.findUnique({
+        where: { id: Number(input.sourceId) },
+      });
+      if (!sourceRow) throw new AcademySalesError('Nguồn lead không tồn tại.');
+      data.leadSource = { connect: { id: sourceRow.id } };
+      if (input.source === undefined) {
+        data.source = sourceRow.name;
+        resolvedSourceText = sourceRow.name;
+      }
+    }
+  }
+  if (input.sourceDetail !== undefined) data.sourceDetail = input.sourceDetail?.trim() || null;
+  let resolvedCategoryName: string | null = null;
+  if (input.categoryId !== undefined) {
+    if (input.categoryId === null) {
+      data.leadCategory = { disconnect: true };
+    } else {
+      const catRow = await fastify.prisma.crm.crmAcademyLeadCategory.findUnique({
+        where: { id: Number(input.categoryId) },
+      });
+      if (!catRow) throw new AcademySalesError('Thể loại lead không tồn tại.');
+      data.leadCategory = { connect: { id: catRow.id } };
+      resolvedCategoryName = catRow.name;
+    }
+  }
   if (input.course !== undefined) data.course = input.course?.trim() || null;
   if (input.goal !== undefined) data.goal = input.goal?.trim() || null;
   if (input.note !== undefined) data.note = input.note?.trim() || null;
@@ -384,12 +519,18 @@ export async function updateAcademyLead(
     data.isHot = input.isHot;
     data.hotMarkedAt = input.isHot ? existing.hotMarkedAt || new Date() : null;
   }
-  if (['name', 'phone', 'email', 'source', 'course', 'goal', 'note'].some((key) => key in input)) {
+  if (
+    ['name', 'phone', 'email', 'source', 'sourceId', 'sourceDetail', 'categoryId', 'course', 'goal', 'note'].some(
+      (key) => key in input
+    )
+  ) {
     data.searchText = buildAcademyLeadSearchText({
       name: input.name ?? existing.name,
       phone: input.phone ?? existing.phone,
       email: input.email ?? existing.email,
-      source: input.source ?? existing.source,
+      source: resolvedSourceText,
+      sourceDetail: input.sourceDetail ?? existing.sourceDetail,
+      category: resolvedCategoryName,
       course: input.course ?? existing.course,
       goal: input.goal ?? existing.goal,
       note: input.note ?? existing.note,
@@ -400,7 +541,7 @@ export async function updateAcademyLead(
     const lead = await tx.crmAcademyLead.update({
       where: { id: leadId },
       data,
-      include: { owner: { select: { id: true, displayName: true, email: true } } },
+      include: LEAD_ENRICHED_INCLUDE,
     });
     const fieldAudit = buildLeadFieldAudit(existing, lead, input);
     if (fieldAudit.length) {

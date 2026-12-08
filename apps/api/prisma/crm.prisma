@@ -85,6 +85,9 @@ model CrmStaff {
   academyWorkshopDesignTemplates CrmAcademyWorkshopDesignTemplate[] @relation("AcademyDesignTemplateCreator")
   academyWorkshopRewardsFulfilled CrmAcademyWorkshopReward[] @relation("AcademyWorkshopRewardFulfiller")
   academyInstructorBonusesPaid CrmAcademyInstructorBonus[] @relation("AcademyInstructorBonusPayer")
+  academyStudentsHandedOver CrmAcademyStudent[] @relation("AcademyStudentHandedOverBy")
+  academyStudentsConfirmed CrmAcademyStudent[] @relation("AcademyStudentConfirmedBy")
+  academyStudentLogs CrmAcademyStudentLog[] @relation("AcademyStudentLogAuthor")
   bugReportsCreated CrmBugReport[] @relation("BugReportReporter")
   bugReportsApproved CrmBugReport[] @relation("BugReportApprover")
   bugReportAudits CrmBugReportAudit[] @relation("BugReportAuditActor")
@@ -1370,6 +1373,9 @@ model CrmAcademyLead {
   externalKey      String?   @unique @map("external_key") @db.VarChar(191)
   sourceSystem     String    @default("MANUAL") @map("source_system") @db.VarChar(30)
   source           String    @default("Manual") @db.VarChar(100)
+  sourceId         Int?      @map("source_id")
+  sourceDetail     String?   @map("source_detail") @db.VarChar(255)
+  categoryId       Int?      @map("category_id")
   pancakeId        String?   @map("pancake_id") @db.VarChar(100)
   facebookPsid     String?   @map("facebook_psid") @db.VarChar(150)
   pageId           String?   @map("page_id") @db.VarChar(100)
@@ -1399,6 +1405,9 @@ model CrmAcademyLead {
 
   owner      CrmStaff?                  @relation("AcademyLeadOwner", fields: [ownerStaffId], references: [id], onDelete: SetNull)
   createdBy  CrmStaff?                  @relation("AcademyLeadCreator", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  leadSource CrmAcademyLeadSource?      @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  leadCategory CrmAcademyLeadCategory?  @relation(fields: [categoryId], references: [id], onDelete: SetNull)
+  student    CrmAcademyStudent?
   activities CrmAcademyLeadActivity[]
   followUps  CrmAcademyFollowUpTask[]
   campaignMemberships CrmAcademyCampaignLead[]
@@ -1406,6 +1415,8 @@ model CrmAcademyLead {
 
   @@index([status, updatedAt])
   @@index([ownerStaffId, status])
+  @@index([sourceId])
+  @@index([categoryId])
   @@index([phoneNormalized])
   @@index([searchText(length: 191)])
   @@index([pancakeId])
@@ -1499,6 +1510,8 @@ model CrmAcademyCourse {
   createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(0)
 
+  studentCourses CrmAcademyStudentCourse[]
+
   @@index([isActive, sortOrder])
   @@map("crm_academy_courses")
 }
@@ -1522,6 +1535,7 @@ model CrmAcademyInstructor {
   staff CrmStaff? @relation("AcademyInstructorStaff", fields: [staffId], references: [id], onDelete: SetNull)
   workshopParticipants CrmAcademyWorkshopParticipant[]
   workshopBonuses CrmAcademyInstructorBonus[]
+  studentCourses CrmAcademyStudentCourse[]
 
   @@index([isActive, sortOrder])
   @@map("crm_academy_instructors")
@@ -1616,6 +1630,111 @@ model CrmAcademyTalentPayment {
   @@index([assessmentId, receivedAt])
   @@index([confirmedByStaffId, createdAt])
   @@map("crm_academy_talent_payments")
+}
+
+model CrmAcademyLeadSource {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.VarChar(60)
+  name      String   @db.VarChar(120)
+  tone      String   @default("default") @db.VarChar(24)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active") @db.TinyInt
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  leads CrmAcademyLead[]
+
+  @@index([isActive, sortOrder])
+  @@map("crm_academy_lead_sources")
+}
+
+model CrmAcademyLeadCategory {
+  id        Int      @id @default(autoincrement())
+  code      String   @unique @db.VarChar(60)
+  name      String   @db.VarChar(120)
+  tone      String   @default("default") @db.VarChar(24)
+  sortOrder Int      @default(0) @map("sort_order")
+  isActive  Boolean  @default(true) @map("is_active") @db.TinyInt
+  createdAt DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  leads CrmAcademyLead[]
+
+  @@index([isActive, sortOrder])
+  @@map("crm_academy_lead_categories")
+}
+
+/// Enrolled student handed over by Sales to Academy Instructors after deposit or tuition confirmation.
+model CrmAcademyStudent {
+  id                  Int       @id @default(autoincrement())
+  leadId              Int       @unique @map("lead_id")
+  status              String    @default("PENDING_TEACHER") @db.VarChar(30)
+  expectedStartDate   DateTime? @map("expected_start_date") @db.Date
+  handedOverAt        DateTime  @default(now()) @map("handed_over_at") @db.DateTime(0)
+  handedOverByStaffId Int?      @map("handed_over_by_staff_id")
+  confirmedAt         DateTime? @map("confirmed_at") @db.DateTime(0)
+  confirmedByStaffId  Int?      @map("confirmed_by_staff_id")
+  handoverNote        String?   @map("handover_note") @db.Text
+  kitPackageNote      String?   @map("kit_package_note") @db.VarChar(255)
+  talentScoreSummary  String?   @map("talent_score_summary") @db.VarChar(255)
+  teacherFeedback     String?   @map("teacher_feedback") @db.Text
+  tuitionTotalVnd     Int       @default(0) @map("tuition_total_vnd")
+  tuitionPaidVnd      Int       @default(0) @map("tuition_paid_vnd")
+  sourceAssessmentId  Int?      @map("source_assessment_id")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  lead         CrmAcademyLead            @relation(fields: [leadId], references: [id], onDelete: Cascade)
+  handedOverBy CrmStaff?                 @relation("AcademyStudentHandedOverBy", fields: [handedOverByStaffId], references: [id], onDelete: SetNull)
+  confirmedBy  CrmStaff?                 @relation("AcademyStudentConfirmedBy", fields: [confirmedByStaffId], references: [id], onDelete: SetNull)
+  courses      CrmAcademyStudentCourse[]
+  logs         CrmAcademyStudentLog[]
+
+  @@index([status, handedOverAt])
+  @@index([expectedStartDate])
+  @@map("crm_academy_students")
+}
+
+model CrmAcademyStudentCourse {
+  id           Int      @id @default(autoincrement())
+  studentId    Int      @map("student_id")
+  courseId     Int?     @map("course_id")
+  courseName   String   @map("course_name") @db.VarChar(255)
+  instructorId Int?     @map("instructor_id")
+  status       String   @default("PENDING_TEACHER") @db.VarChar(30)
+  lessonsDone  Int      @default(0) @map("lessons_done")
+  lessonsTotal Int      @default(0) @map("lessons_total")
+  modelsDone   Int      @default(0) @map("models_done")
+  modelsTotal  Int      @default(0) @map("models_total")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  student    CrmAcademyStudent      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course     CrmAcademyCourse?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  instructor CrmAcademyInstructor?  @relation(fields: [instructorId], references: [id], onDelete: SetNull)
+  logs       CrmAcademyStudentLog[]
+
+  @@index([studentId, sortOrder])
+  @@index([instructorId, status])
+  @@map("crm_academy_student_courses")
+}
+
+model CrmAcademyStudentLog {
+  id              Int      @id @default(autoincrement())
+  studentId       Int      @map("student_id")
+  studentCourseId Int?     @map("student_course_id")
+  logType         String   @default("LESSON_NOTE") @map("log_type") @db.VarChar(30)
+  content         String   @db.Text
+  authorStaffId   Int?     @map("author_staff_id")
+  createdAt       DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  student       CrmAcademyStudent        @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  studentCourse CrmAcademyStudentCourse? @relation(fields: [studentCourseId], references: [id], onDelete: SetNull)
+  author        CrmStaff?                @relation("AcademyStudentLogAuthor", fields: [authorStaffId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, createdAt])
+  @@map("crm_academy_student_logs")
 }
 
 // ═══════════════════════════════════════════

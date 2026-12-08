@@ -1,0 +1,2592 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Academy Refactor Mockup — Lead Manager &amp; Học viên</title>
+  <style>
+    :root {
+      --bg-app: #f4f6fb;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #eef2f7;
+      --bg-sidebar: #ffffff;
+      --border: #e2e8f0;
+      --border-strong: #cbd5e1;
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+      --accent: #6d28d9;
+      --accent-hover: #5b21b6;
+      --accent-soft: #f3e8ff;
+      --accent-border: #d8b4fe;
+      --blue: #2563eb;
+      --blue-soft: #eff6ff;
+      --emerald: #059669;
+      --emerald-soft: #ecfdf5;
+      --amber: #d97706;
+      --amber-soft: #fffbeb;
+      --amber-border: #fde68a;
+      --rose: #e11d48;
+      --rose-soft: #fff1f2;
+      --cyan: #0891b2;
+      --cyan-soft: #ecfeff;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 8px 24px rgba(15, 23, 42, 0.08);
+      --shadow-lg: 0 20px 50px rgba(15, 23, 42, 0.18);
+      --radius: 12px;
+      --radius-sm: 8px;
+    }
+
+    html.dark-theme {
+      --bg-app: #0b1120;
+      --bg-surface: #111827;
+      --bg-subtle: #162033;
+      --bg-muted: #1e293b;
+      --bg-sidebar: #0f172a;
+      --border: #1e293b;
+      --border-strong: #334155;
+      --text-primary: #f8fafc;
+      --text-secondary: #cbd5e1;
+      --text-muted: #94a3b8;
+      --accent: #a78bfa;
+      --accent-hover: #c4b5fd;
+      --accent-soft: rgba(139, 92, 246, 0.16);
+      --accent-border: rgba(167, 139, 250, 0.35);
+      --blue: #60a5fa;
+      --blue-soft: rgba(59, 130, 246, 0.15);
+      --emerald: #34d399;
+      --emerald-soft: rgba(16, 185, 129, 0.15);
+      --amber: #fbbf24;
+      --amber-soft: rgba(245, 158, 11, 0.15);
+      --amber-border: rgba(251, 191, 36, 0.35);
+      --rose: #fb7185;
+      --rose-soft: rgba(244, 63, 94, 0.16);
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(6, 182, 212, 0.15);
+      --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
+      --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.35);
+      --shadow-lg: 0 24px 60px rgba(0, 0, 0, 0.6);
+    }
+
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg-app);
+      color: var(--text-primary);
+      font-size: 13.5px;
+      line-height: 1.45;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .tabular { font-variant-numeric: tabular-nums; }
+    button, input, select, textarea { font: inherit; color: inherit; }
+
+    /* Shell */
+    .app-shell { display: flex; min-height: 100vh; }
+    .sidebar {
+      width: 244px;
+      flex-shrink: 0;
+      background: var(--bg-sidebar);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      padding: 16px 12px;
+      position: sticky;
+      top: 0;
+      height: 100vh;
+    }
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 8px 16px;
+      border-bottom: 1px solid var(--border);
+      margin-bottom: 14px;
+    }
+    .brand-logo {
+      width: 34px; height: 34px; border-radius: 10px;
+      background: linear-gradient(135deg, #7c3aed, #4f46e5);
+      color: #fff; font-weight: 800; font-size: 14px;
+      display: grid; place-items: center;
+      box-shadow: 0 4px 12px rgba(109, 40, 217, 0.28);
+    }
+    .brand-title { font-weight: 700; font-size: 14px; letter-spacing: -0.01em; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
+
+    .nav-group-title {
+      font-size: 11px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.06em; color: var(--text-muted);
+      padding: 6px 10px;
+    }
+    .nav-item {
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 9px 10px;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: transparent;
+      cursor: pointer;
+      text-align: left;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: all 0.15s ease;
+      margin-bottom: 3px;
+    }
+    .nav-item:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .nav-item.active {
+      background: var(--accent-soft);
+      color: var(--accent);
+      border-color: var(--accent-border);
+      font-weight: 600;
+    }
+    .nav-item.dimmed {
+      opacity: 0.52;
+      cursor: default;
+      font-size: 12.5px;
+      padding: 7px 10px;
+    }
+    .nav-item.dimmed:hover { background: transparent; color: var(--text-secondary); }
+    .nav-left { display: flex; align-items: center; gap: 9px; min-width: 0; }
+    .nav-badges { display: flex; align-items: center; gap: 4px; }
+    .nav-badge {
+      font-size: 11px; font-weight: 700; padding: 1px 6px; border-radius: 999px;
+      background: var(--bg-muted); color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .nav-badge.amber {
+      background: var(--amber-soft); color: var(--amber);
+      border: 1px solid var(--amber-border);
+    }
+    .nav-divider {
+      height: 1px; background: var(--border); margin: 10px 8px;
+    }
+    .sidebar-foot {
+      margin-top: auto;
+      padding: 10px;
+      border-radius: 10px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border);
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
+    /* Main */
+    .main-wrap { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+    .topbar {
+      position: sticky; top: 0; z-index: 20;
+      background: var(--bg-surface);
+      border-bottom: 1px solid var(--border);
+      padding: 12px 22px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+    }
+    .topbar-title-wrap { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+    .topbar-title { font-size: 17px; font-weight: 700; margin: 0; letter-spacing: -0.01em; }
+    .topbar-sub { font-size: 12px; color: var(--text-muted); }
+    .topbar-controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .segmented {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 3px;
+      border-radius: 9px;
+      border: 1px solid var(--border);
+    }
+    .segmented button {
+      border: none; background: transparent;
+      padding: 5px 10px; border-radius: 6px;
+      font-size: 12px; font-weight: 600;
+      color: var(--text-secondary); cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .segmented button.active {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .content { padding: 18px 22px 42px; max-width: 1460px; width: 100%; margin: 0 auto; }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      padding: 7px 12px; border-radius: var(--radius-sm);
+      border: 1px solid var(--border-strong);
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      font-size: 12.5px; font-weight: 600;
+      cursor: pointer; transition: all 0.15s ease;
+      white-space: nowrap;
+    }
+    .btn:hover:not(:disabled) { background: var(--bg-muted); }
+    .btn:disabled { opacity: 0.48; cursor: not-allowed; }
+    .btn-sm { padding: 4px 9px; font-size: 12px; border-radius: 7px; }
+    .btn-xs { padding: 2px 7px; font-size: 11.5px; border-radius: 6px; }
+    .btn-primary {
+      background: var(--accent); border-color: var(--accent); color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) { background: var(--accent-hover); border-color: var(--accent-hover); }
+    .btn-emerald {
+      background: var(--emerald); border-color: var(--emerald); color: #fff;
+    }
+    .btn-emerald:hover:not(:disabled) { filter: brightness(0.95); }
+    .btn-amber-soft {
+      background: var(--amber-soft); border-color: var(--amber-border); color: var(--amber);
+    }
+    .btn-purple-soft {
+      background: var(--accent-soft); border-color: var(--accent-border); color: var(--accent);
+    }
+    .btn-rose-soft {
+      background: var(--rose-soft); border-color: rgba(225, 29, 72, 0.3); color: var(--rose);
+    }
+    .btn-ghost { border-color: transparent; background: transparent; color: var(--text-secondary); }
+    .btn-ghost:hover:not(:disabled) { background: var(--bg-muted); color: var(--text-primary); }
+
+    /* Cards & KPIs */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow-sm);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    .kpi-card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      box-shadow: var(--shadow-sm);
+      transition: border-color 0.15s;
+    }
+    .kpi-card.highlight-amber {
+      border-color: var(--amber-border);
+      background: linear-gradient(180deg, var(--amber-soft), var(--bg-surface) 65%);
+    }
+    .kpi-label { font-size: 12px; color: var(--text-muted); font-weight: 500; display: flex; align-items: center; justify-content: space-between; }
+    .kpi-value { font-size: 23px; font-weight: 800; margin-top: 4px; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+    .kpi-sub { font-size: 11.5px; color: var(--text-muted); margin-top: 3px; }
+
+    /* Banner */
+    .banner {
+      display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+      padding: 10px 14px; border-radius: var(--radius);
+      margin-bottom: 14px; font-size: 13px;
+    }
+    .banner-amber {
+      background: var(--amber-soft); border: 1px solid var(--amber-border); color: var(--text-primary);
+    }
+    .banner-blue {
+      background: var(--blue-soft); border: 1px solid rgba(37, 99, 235, 0.28); color: var(--text-primary);
+    }
+
+    /* Analytics Collapse */
+    .stats-panel { margin-bottom: 14px; overflow: hidden; }
+    .stats-head {
+      padding: 10px 14px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .stats-head:hover { background: var(--bg-subtle); }
+    .stats-body {
+      padding: 12px 14px 14px;
+      border-top: 1px solid var(--border);
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 18px;
+    }
+    .stat-row {
+      display: grid; grid-template-columns: 155px 1fr 90px; align-items: center; gap: 10px;
+      padding: 5px 7px; border-radius: 7px; cursor: pointer; font-size: 12px;
+    }
+    .stat-row:hover { background: var(--bg-muted); }
+    .stat-row.selected { background: var(--accent-soft); outline: 1px solid var(--accent-border); }
+    .bar-track { height: 7px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.25s ease; }
+    .bar-fill.emerald { background: var(--emerald); }
+
+    /* Toolbar & Tabs */
+    .toolbar {
+      display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap;
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+    }
+    .filter-group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; flex: 1; }
+    .input, .select, .textarea {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      padding: 6px 10px;
+      font-size: 12.5px;
+      outline: none;
+      transition: border-color 0.15s;
+    }
+    .input:focus, .select:focus, .textarea:focus { border-color: var(--accent); }
+    .search-wrap { position: relative; min-width: 230px; flex: 1; max-width: 310px; }
+    .search-wrap input { width: 100%; padding-left: 30px; }
+    .search-icon {
+      position: absolute; left: 9px; top: 50%; transform: translateY(-50%);
+      color: var(--text-muted); pointer-events: none;
+    }
+
+    .tabs-bar {
+      display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap;
+      padding: 8px 14px 0;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-subtle);
+    }
+    .tabs-list { display: flex; align-items: center; gap: 4px; overflow-x: auto; padding-bottom: 0; }
+    .tab-btn {
+      border: none; background: transparent; cursor: pointer;
+      padding: 8px 11px 10px; font-size: 12.5px; font-weight: 600;
+      color: var(--text-muted); border-bottom: 2px solid transparent;
+      display: inline-flex; align-items: center; gap: 6px; white-space: nowrap;
+    }
+    .tab-btn:hover { color: var(--text-primary); }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-count {
+      font-size: 11px; padding: 1px 6px; border-radius: 999px;
+      background: var(--bg-muted); color: var(--text-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+    .tab-btn.active .tab-count { background: var(--accent-soft); color: var(--accent); }
+
+    /* Table */
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; min-width: 980px; }
+    th {
+      text-align: left; font-size: 11.5px; font-weight: 700; text-transform: uppercase;
+      letter-spacing: 0.03em; color: var(--text-muted);
+      padding: 10px 12px; background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border);
+    }
+    td {
+      padding: 11px 12px;
+      border-bottom: 1px solid var(--border);
+      vertical-align: middle;
+    }
+    tbody tr { cursor: pointer; transition: background 0.12s ease; }
+    tbody tr:hover { background: var(--bg-subtle); }
+    tbody tr:last-child td { border-bottom: none; }
+
+    /* Tags & Pills */
+    .tag {
+      display: inline-flex; align-items: center; gap: 4px;
+      padding: 2px 8px; border-radius: 999px;
+      font-size: 11.5px; font-weight: 600; white-space: nowrap;
+      border: 1px solid transparent;
+    }
+    .tag-default { background: var(--bg-muted); color: var(--text-secondary); border-color: var(--border); }
+    .tag-blue { background: var(--blue-soft); color: var(--blue); border-color: rgba(37, 99, 235, 0.25); }
+    .tag-purple { background: var(--accent-soft); color: var(--accent); border-color: var(--accent-border); }
+    .tag-emerald { background: var(--emerald-soft); color: var(--emerald); border-color: rgba(5, 150, 105, 0.25); }
+    .tag-amber { background: var(--amber-soft); color: var(--amber); border-color: var(--amber-border); }
+    .tag-rose { background: var(--rose-soft); color: var(--rose); border-color: rgba(225, 29, 72, 0.25); }
+    .tag-cyan { background: var(--cyan-soft); color: var(--cyan); border-color: rgba(8, 145, 178, 0.25); }
+
+    .avatar {
+      width: 34px; height: 34px; border-radius: 50%;
+      background: var(--accent-soft); color: var(--accent);
+      border: 1px solid var(--accent-border);
+      display: grid; place-items: center; font-weight: 700; font-size: 13px; flex-shrink: 0;
+    }
+    .sub-line { font-size: 11.5px; color: var(--text-muted); margin-top: 2px; }
+
+    /* Progress bar inside table */
+    .prog-row { display: flex; align-items: center; gap: 7px; font-size: 11.5px; margin-bottom: 4px; }
+    .prog-row:last-child { margin-bottom: 0; }
+    .prog-track { width: 76px; height: 6px; border-radius: 999px; background: var(--bg-muted); overflow: hidden; }
+    .prog-fill { height: 100%; border-radius: 999px; background: var(--blue); }
+    .prog-fill.purple { background: var(--accent); }
+    .prog-fill.done { background: var(--emerald); }
+
+    /* Drawer */
+    .drawer-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.45);
+      z-index: 60; display: none; justify-content: flex-end;
+      backdrop-filter: blur(2px);
+    }
+    .drawer-backdrop.open { display: flex; }
+    .drawer {
+      width: min(640px, 100vw); height: 100vh;
+      background: var(--bg-surface);
+      border-left: 1px solid var(--border);
+      box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column;
+      animation: slideLeft 0.18s ease-out;
+    }
+    @keyframes slideLeft { from { transform: translateX(24px); opacity: 0; } to { transform: translateX(0); opacity: 1; } }
+    .drawer-header {
+      padding: 14px 18px;
+      border-bottom: 1px solid var(--border);
+      display: flex; align-items: flex-start; justify-content: space-between; gap: 12px;
+    }
+    .drawer-close {
+      width: 32px; height: 32px; border-radius: 8px;
+      border: 1px solid var(--border); background: var(--bg-subtle);
+      cursor: pointer; display: grid; place-items: center;
+      color: var(--text-secondary); flex-shrink: 0;
+    }
+    .drawer-close:hover { background: var(--bg-muted); color: var(--text-primary); }
+    .drawer-body { flex: 1; overflow-y: auto; padding: 16px 18px 28px; }
+    .drawer-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      background: var(--bg-subtle);
+      display: flex; align-items: center; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Modal */
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(15, 23, 42, 0.52);
+      z-index: 80; display: none; align-items: center; justify-content: center; padding: 16px;
+      backdrop-filter: blur(2px);
+    }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: min(560px, 100%); max-height: 90vh;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 14px; box-shadow: var(--shadow-lg);
+      display: flex; flex-direction: column; overflow: hidden;
+    }
+    .modal-header {
+      padding: 14px 18px; border-bottom: 1px solid var(--border);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+    }
+    .modal-body { padding: 16px 18px; overflow-y: auto; }
+    .modal-footer {
+      padding: 12px 18px; border-top: 1px solid var(--border);
+      background: var(--bg-subtle); display: flex; justify-content: flex-end; gap: 8px;
+    }
+
+    /* Form grids */
+    .form-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+    .form-full { grid-column: 1 / -1; }
+    .field label { display: block; font-size: 12px; font-weight: 600; color: var(--text-secondary); margin-bottom: 4px; }
+    .field .input, .field .select, .field .textarea { width: 100%; }
+
+    /* Handover Box */
+    .handover-box {
+      border: 1px solid var(--amber-border);
+      background: var(--amber-soft);
+      border-radius: var(--radius);
+      padding: 13px 15px;
+      margin-bottom: 16px;
+    }
+    .handover-grid {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 14px;
+      margin-top: 10px; font-size: 12.5px;
+    }
+    .course-card {
+      border: 1px solid var(--border);
+      background: var(--bg-subtle);
+      border-radius: var(--radius);
+      padding: 12px 14px;
+      margin-bottom: 10px;
+    }
+    .counter-box {
+      display: inline-flex; align-items: center; gap: 6px;
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: 8px; padding: 3px 6px;
+    }
+
+    /* Flow Diagram View */
+    .flow-compare {
+      display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px;
+      margin-bottom: 18px;
+    }
+    .flow-steps {
+      display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 10px;
+      margin-bottom: 18px;
+    }
+    .flow-step {
+      background: var(--bg-surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 13px; position: relative;
+    }
+    .flow-num {
+      width: 24px; height: 24px; border-radius: 999px;
+      background: var(--accent-soft); color: var(--accent);
+      font-weight: 800; font-size: 12px; display: grid; place-items: center;
+      margin-bottom: 8px;
+    }
+
+    /* Calendar Schedule View */
+    .cal-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 12px;
+      padding: 14px;
+    }
+    .cal-card {
+      border: 1px solid var(--border); background: var(--bg-subtle);
+      border-radius: 10px; padding: 12px; cursor: pointer;
+    }
+    .cal-card:hover { border-color: var(--accent); }
+
+    /* Toast */
+    .toast-wrap {
+      position: fixed; bottom: 20px; right: 20px; z-index: 120;
+      display: flex; flex-direction: column; gap: 8px;
+    }
+    .toast {
+      background: #0f172a; color: #f8fafc;
+      border: 1px solid rgba(255,255,255,0.12);
+      padding: 10px 14px; border-radius: 10px;
+      box-shadow: var(--shadow-lg); font-size: 13px;
+      display: flex; align-items: center; gap: 10px;
+      animation: fadeUp 0.18s ease-out;
+    }
+    @keyframes fadeUp { from { transform: translateY(10px); opacity: 0; } to { transform: translateY(0); opacity: 1; } }
+
+    .empty-state { text-align: center; padding: 38px 16px; color: var(--text-muted); }
+
+    @media (max-width: 1024px) {
+      .sidebar { display: none; }
+      .kpi-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .stats-body, .flow-compare { grid-template-columns: 1fr; }
+      .flow-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+  </style>
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="brand">
+        <div class="brand-logo">W</div>
+        <div>
+          <div class="brand-title">Wings Academy</div>
+          <div class="brand-sub">Refactor Blueprint Mockup</div>
+        </div>
+      </div>
+
+      <div class="nav-group-title">ACADEMY · LUỒNG MỚI</div>
+      <button class="nav-item active" data-view="lead-manager" onclick="switchView('lead-manager')">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+          <span>Lead Manager</span>
+        </span>
+        <span class="nav-badges"><span class="nav-badge" id="nav-lead-count">0</span></span>
+      </button>
+
+      <button class="nav-item" data-view="students" onclick="switchView('students')">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+          <span>Học viên</span>
+        </span>
+        <span class="nav-badges">
+          <span class="nav-badge amber" id="nav-pending-count" title="Chờ Giáo viên nhận">0</span>
+          <span class="nav-badge" id="nav-student-count">0</span>
+        </span>
+      </button>
+
+      <button class="nav-item" data-view="flow" onclick="switchView('flow')">
+        <span class="nav-left">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="6" height="6" rx="1"/><rect x="15" y="3" width="6" height="6" rx="1"/><rect x="9" y="15" width="6" height="6" rx="1"/><path d="M6 9v3a1 1 0 0 0 1 1h10a1 1 0 0 0 1-1V9"/><path d="M12 13v2"/></svg>
+          <span>Sơ đồ luồng</span>
+        </span>
+        <span class="nav-badges"><span class="tag tag-purple" style="padding:1px 6px;font-size:10px;">Mới</span></span>
+      </button>
+
+      <div class="nav-divider"></div>
+      <div class="nav-group-title">CÁC PHÂN HỆ LIÊN QUAN</div>
+      <div class="nav-item dimmed"><span>Chiến dịch</span></div>
+      <div class="nav-item dimmed"><span>Workshop OS</span></div>
+      <div class="nav-item dimmed"><span>Khóa học (Catalog)</span></div>
+      <div class="nav-item dimmed"><span>Thu học phí</span></div>
+      <div class="nav-item dimmed"><span>Giảng viên</span></div>
+
+      <div class="sidebar-foot">
+        <strong>Nguyên tắc 2 giai đoạn:</strong><br/>
+        • <b>Lead Manager</b>: Trước bàn giao (Nguồn, Thể loại, Test, Cọc).<br/>
+        • <b>Học viên</b>: Sau bàn giao cho Giáo viên (Nhận lớp, Buổi/Mẫu, Nhật ký).
+      </div>
+    </aside>
+
+    <!-- Main -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <div class="topbar-title-wrap">
+          <h1 class="topbar-title" id="page-title">Lead Manager</h1>
+          <span class="tag tag-purple">Academy</span>
+          <span class="topbar-sub" id="page-subtitle">Quản lý Leads theo Nguồn &amp; Thể loại trước khi bàn giao Giáo viên</span>
+        </div>
+        <div class="topbar-controls">
+          <button class="btn btn-sm btn-purple-soft" onclick="switchView('flow')">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><path d="M12 16v-4"/><path d="M12 8h.01"/></svg>
+            Sơ đồ luồng (Dễ hiểu)
+          </button>
+
+          <div class="segmented" title="Đổi vai trò để kiểm thử phạm vi hiển thị">
+            <button id="role-admin-btn" class="active" onclick="setRole('ADMIN')">Admin / Sales</button>
+            <button id="role-teacher-btn" onclick="setRole('TEACHER')">Giáo viên: Cô Linh</button>
+          </div>
+
+          <button class="btn btn-sm" id="theme-btn" onclick="toggleTheme()" title="Đổi giao diện Sáng / Tối">
+            🌙 Tối
+          </button>
+        </div>
+      </header>
+
+      <main class="content" id="main-content"></main>
+    </div>
+  </div>
+
+  <!-- Drawer -->
+  <div class="drawer-backdrop" id="drawer-backdrop" onclick="if(event.target===this) closeDrawer()">
+    <div class="drawer" onclick="event.stopPropagation()">
+      <div class="drawer-header">
+        <div>
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <h2 id="drawer-title" style="margin:0;font-size:16px;font-weight:700;">Chi tiết</h2>
+            <span id="drawer-badge"></span>
+          </div>
+          <div id="drawer-subtitle" class="sub-line"></div>
+        </div>
+        <button class="drawer-close" onclick="closeDrawer()" aria-label="Đóng" title="Đóng">✕</button>
+      </div>
+      <div class="drawer-body" id="drawer-body"></div>
+      <div class="drawer-footer" id="drawer-footer"></div>
+    </div>
+  </div>
+
+  <!-- Modal -->
+  <div class="modal-backdrop" id="modal-backdrop" onclick="if(event.target===this) closeModal()">
+    <div class="modal" onclick="event.stopPropagation()">
+      <div class="modal-header">
+        <h3 id="modal-title" style="margin:0;font-size:15px;font-weight:700;">Modal</h3>
+        <button class="drawer-close" onclick="closeModal()" aria-label="Đóng">✕</button>
+      </div>
+      <div class="modal-body" id="modal-body"></div>
+      <div class="modal-footer" id="modal-footer"></div>
+    </div>
+  </div>
+
+  <!-- Toasts -->
+  <div class="toast-wrap" id="toast-wrap"></div>
+
+  <script>
+    // ==============================
+    // 1. STATE & SEED DATA
+    // ==============================
+    const state = {
+      view: 'lead-manager', // 'lead-manager' | 'students' | 'flow'
+      role: 'ADMIN', // 'ADMIN' | 'TEACHER' (Giáo viên: Cô Linh)
+      dark: false,
+      statsOpen: true,
+      leadCalendarMode: false,
+
+      leadFilters: {
+        status: 'ALL',
+        search: '',
+        sourceId: 'ALL',
+        categoryId: 'ALL',
+        owner: 'ALL',
+        hotOnly: false,
+        todayOnly: false,
+      },
+      studentFilters: {
+        status: 'ALL',
+        search: '',
+        instructorId: 'ALL',
+        courseId: 'ALL',
+        tuition: 'ALL',
+        categoryId: 'ALL',
+      },
+
+      sources: [
+        { id: 'fb_ads', name: 'Facebook Ads (Pancake)', tone: 'blue' },
+        { id: 'tiktok_ads', name: 'TikTok Ads (Pancake)', tone: 'purple' },
+        { id: 'zalo_hotline', name: 'Zalo / Hotline', tone: 'cyan' },
+        { id: 'workshop', name: 'Workshop', tone: 'amber' },
+        { id: 'referral', name: 'Học viên cũ giới thiệu', tone: 'emerald' },
+        { id: 'walkin', name: 'Salon Wings / Walk-in', tone: 'default' },
+      ],
+      categories: [
+        { id: 'domestic_new', name: 'Trong nước - Nghề mới', tone: 'blue' },
+        { id: 'overseas', name: 'Việt Kiều / Đi nước ngoài', tone: 'purple' },
+        { id: 'salon_owner', name: 'Chủ tiệm nâng cao', tone: 'amber' },
+        { id: 'workshop_1d', name: 'Workshop 1 ngày', tone: 'cyan' },
+      ],
+      staff: ['Thảo Vy (Sale)', 'Minh Anh (Sale)', 'Ngọc Hân (Sale)'],
+      instructors: [
+        { id: 'gv_linh', name: 'Cô Linh', title: 'Nghệ Nhân Mi' },
+        { id: 'gv_vy', name: 'Cô Vy', title: 'Giảng viên Chính' },
+        { id: 'gv_trang', name: 'Cô Trang', title: 'Chuyên Viên Đào tạo' },
+      ],
+      courses: [
+        { id: 'c_basic', name: 'Nghề Mi Chuyên Nghiệp (Toàn diện)', price: 18000000, lessons: 12, models: 6 },
+        { id: 'c_pro', name: 'Kỹ Thuật Bướm Wings & Tốc Độ', price: 12000000, lessons: 8, models: 4 },
+        { id: 'c_overseas', name: 'Combo Định Cư Nước Ngoài', price: 24000000, lessons: 16, models: 8 },
+        { id: 'c_ws', name: 'Workshop 1 Ngày Tốc Độ', price: 2500000, lessons: 1, models: 1 },
+      ],
+
+      leads: [
+        {
+          id: 101,
+          name: 'Nguyễn Bảo Ngọc',
+          phone: '0908 112 334',
+          sourceId: 'referral',
+          sourceDetail: 'Chị Mỹ Duyên (K18) giới thiệu',
+          categoryId: 'overseas',
+          owner: 'Thảo Vy (Sale)',
+          status: 'DEPOSIT_PAID',
+          courseIds: ['c_overseas'],
+          goal: 'Chuẩn bị qua Úc mở tiệm tại Melbourne',
+          flightDate: '2027-01-18',
+          scheduledAt: '2026-12-06 14:00',
+          isHot: true,
+          depositPaid: 10000000,
+          totalFee: 24000000,
+          talentScore: 'Mắt 9 · Tay 8 · 22 sợi/5p',
+          kitPackage: 'Đủ Cốp Đồ Nghề + 8 Mẫu',
+          note: 'Đã chuyển khoản cọc 10tr qua Vietcombank, muốn học cấp tốc trước ngày bay.',
+          followUps: [
+            { id: 1, content: 'Xác nhận ngày nhập học với Cô Linh', due: '2026-12-08 17:00', done: false },
+          ],
+          activities: [
+            { time: '2026-12-07 15:20', text: 'Thu học phí xác nhận cọc 10.000.000đ (Đủ điều kiện bàn giao GV)' },
+            { time: '2026-12-06 15:10', text: 'Chấm Tố Chất đạt loại Giỏi · Chọn Combo Định Cư' },
+          ],
+        },
+        {
+          id: 102,
+          name: 'Trần Thanh Thúy',
+          phone: '0917 445 890',
+          sourceId: 'fb_ads',
+          sourceDetail: 'Bài Ads "Nghề Mi Thu Nhập 2026"',
+          categoryId: 'domestic_new',
+          owner: 'Minh Anh (Sale)',
+          status: 'DEPOSIT_PAID',
+          courseIds: ['c_basic', 'c_pro'],
+          goal: 'Nghỉ văn phòng chuyển sang nghề mi',
+          flightDate: '',
+          scheduledAt: '2026-12-07 10:00',
+          isHot: true,
+          depositPaid: 30000000,
+          totalFee: 30000000,
+          talentScore: 'Mắt 8 · Tay 8 · 18 sợi/5p',
+          kitPackage: 'Combo Full Kit + 10 Mẫu',
+          note: 'Đóng đủ 100% học phí Combo 2 khóa. Muốn Cô Linh dạy khóa nền tảng, Cô Vy dạy Bướm Wings.',
+          followUps: [],
+          activities: [
+            { time: '2026-12-07 16:40', text: 'Đã đóng đủ 30.000.000đ — sẵn sàng bàn giao Giáo viên' },
+          ],
+        },
+        {
+          id: 103,
+          name: 'Lê Kim Ngân',
+          phone: '0933 778 212',
+          sourceId: 'tiktok_ads',
+          sourceDetail: 'Video tốc độ nối mi 45 phút',
+          categoryId: 'salon_owner',
+          owner: 'Thảo Vy (Sale)',
+          status: 'TESTED',
+          courseIds: ['c_pro'],
+          goal: 'Chủ tiệm ở Bình Dương muốn tăng tốc độ cho nhân sự',
+          flightDate: '',
+          scheduledAt: '2026-12-08 09:30',
+          isHot: true,
+          depositPaid: 0,
+          totalFee: 12000000,
+          talentScore: 'Mắt 8 · Tay 9 · 26 sợi/5p',
+          kitPackage: 'Chỉ khóa học',
+          note: 'Đã test sáng nay, rất thích kỹ thuật Bướm Wings, đang chờ chồng chuyển cọc chiều nay.',
+          followUps: [
+            { id: 2, content: 'Nhắn Zalo gửi QR cọc giữ ưu đãi 48h', due: '2026-12-08 16:30', done: false },
+          ],
+          activities: [
+            { time: '2026-12-08 10:45', text: 'Hoàn thành test Tố Chất — chưa cọc' },
+          ],
+        },
+        {
+          id: 104,
+          name: 'Phạm Hoàng Yến',
+          phone: '0982 654 119',
+          sourceId: 'zalo_hotline',
+          sourceDetail: 'Hotline Q.1',
+          categoryId: 'domestic_new',
+          owner: 'Ngọc Hân (Sale)',
+          status: 'SCHEDULED',
+          courseIds: ['c_basic'],
+          goal: 'Tìm hiểu học nghề từ đầu',
+          flightDate: '',
+          scheduledAt: '2026-12-08 15:30',
+          isHot: false,
+          depositPaid: 0,
+          totalFee: 0,
+          talentScore: '',
+          kitPackage: '',
+          note: 'Hẹn 15h30 hôm nay ghé Academy test tay nghề.',
+          followUps: [
+            { id: 3, content: 'Gọi nhắc lịch hẹn test lúc 14h30', due: '2026-12-08 14:30', done: true },
+          ],
+          activities: [
+            { time: '2026-12-07 11:00', text: 'Đặt lịch hẹn test tại Academy' },
+          ],
+        },
+        {
+          id: 105,
+          name: 'Võ Minh Châu',
+          phone: '0909 551 678',
+          sourceId: 'workshop',
+          sourceDetail: 'Workshop Million Lash T11',
+          categoryId: 'workshop_1d',
+          owner: 'Minh Anh (Sale)',
+          status: 'WARM',
+          courseIds: ['c_ws'],
+          goal: 'Muốn trải nghiệm 1 ngày trước khi học dài hạn',
+          flightDate: '',
+          scheduledAt: '',
+          isHot: false,
+          depositPaid: 0,
+          totalFee: 0,
+          talentScore: '',
+          kitPackage: '',
+          note: 'Đã dự workshop trước, quan tâm lớp cuối tuần.',
+          followUps: [
+            { id: 4, content: 'Gửi lịch Workshop tháng 12', due: '2026-12-09 10:00', done: false },
+          ],
+          activities: [
+            { time: '2026-12-06 09:20', text: 'Gọi tư vấn lần 1 — khách nghe máy, xin suy nghĩ thêm' },
+          ],
+        },
+        {
+          id: 106,
+          name: 'Đặng Quỳnh Nhi',
+          phone: '0977 321 908',
+          sourceId: 'fb_ads',
+          sourceDetail: 'Inbox Pancake Page Academy',
+          categoryId: 'overseas',
+          owner: 'Thảo Vy (Sale)',
+          status: 'NEW',
+          courseIds: ['c_overseas'],
+          goal: 'Sắp sang Canada tháng 3/2027',
+          flightDate: '2027-03-05',
+          scheduledAt: '',
+          isHot: true,
+          depositPaid: 0,
+          totalFee: 0,
+          talentScore: '',
+          kitPackage: '',
+          note: 'Vừa để lại SĐT trên Pancake cách đây 20 phút.',
+          followUps: [],
+          activities: [
+            { time: '2026-12-08 14:50', text: 'Đồng bộ lead mới từ Pancake Facebook' },
+          ],
+        },
+        {
+          id: 107,
+          name: 'Bùi Phương Anh',
+          phone: '0944 889 102',
+          sourceId: 'walkin',
+          sourceDetail: 'Khách làm mi tại Salon Q.3 hỏi học',
+          categoryId: 'salon_owner',
+          owner: 'Ngọc Hân (Sale)',
+          status: 'SCHEDULED',
+          courseIds: ['c_pro'],
+          goal: 'Đã biết nối cơ bản, muốn nâng cấp thiết kế',
+          flightDate: '',
+          scheduledAt: '2026-12-08 17:00',
+          isHot: false,
+          depositPaid: 0,
+          totalFee: 0,
+          talentScore: '',
+          kitPackage: '',
+          note: 'Chiều nay ghé test sau giờ làm.',
+          followUps: [],
+          activities: [],
+        },
+        {
+          id: 108,
+          name: 'Hồ Gia Hân',
+          phone: '0901 234 567',
+          sourceId: 'tiktok_ads',
+          sourceDetail: 'Livestream hỏi học phí',
+          categoryId: 'domestic_new',
+          owner: 'Minh Anh (Sale)',
+          status: 'HANDED_OVER',
+          courseIds: ['c_basic'],
+          goal: 'Học nghề mở tiệm nhỏ tại Cần Thơ',
+          flightDate: '',
+          scheduledAt: '2026-12-04 10:00',
+          isHot: false,
+          depositPaid: 18000000,
+          totalFee: 18000000,
+          talentScore: 'Mắt 9 · Tay 8 · 20 sợi/5p',
+          kitPackage: 'Đủ Cốp + 6 Mẫu',
+          note: 'Đã bàn giao sang Cô Linh.',
+          followUps: [],
+          activities: [
+            { time: '2026-12-05 09:00', text: 'Đã bàn giao cho Cô Linh' },
+          ],
+        },
+        {
+          id: 109,
+          name: 'Lý Thu Thảo',
+          phone: '0912 009 887',
+          sourceId: 'fb_ads',
+          sourceDetail: 'Form Facebook',
+          categoryId: 'domestic_new',
+          owner: 'Ngọc Hân (Sale)',
+          status: 'LOST',
+          courseIds: [],
+          goal: 'Hỏi tham khảo, chưa thu xếp được thời gian',
+          flightDate: '',
+          scheduledAt: '',
+          isHot: false,
+          depositPaid: 0,
+          totalFee: 0,
+          talentScore: '',
+          kitPackage: '',
+          note: 'Khách báo bận chăm con nhỏ đến qua Tết.',
+          followUps: [],
+          activities: [],
+        },
+      ],
+
+      students: [
+        {
+          id: 201,
+          leadId: 108,
+          name: 'Hồ Gia Hân',
+          phone: '0901 234 567',
+          sourceId: 'tiktok_ads',
+          categoryId: 'domestic_new',
+          flightDate: '',
+          status: 'PENDING_TEACHER',
+          tuitionTotal: 18000000,
+          tuitionPaid: 18000000,
+          handover: {
+            bySale: 'Minh Anh (Sale)',
+            at: '2026-12-08 11:20',
+            expectedStartDate: '2026-12-10',
+            talentScore: 'Mắt 9 · Tay 8 · 20 sợi/5p',
+            kitPackage: 'Đủ Cốp + 6 Mẫu',
+            note: 'Học viên ở Cần Thơ lên trọ học liên tục trong 2 tuần, rất chăm chỉ, mong Cô Linh sắp lịch học liền mạch.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_basic',
+              instructorId: 'gv_linh',
+              status: 'PENDING_TEACHER',
+              lessonsDone: 0,
+              lessonsTotal: 12,
+              modelsDone: 0,
+              modelsTotal: 6,
+            },
+          ],
+          logs: [
+            { time: '2026-12-08 11:20', author: 'Minh Anh (Sale)', type: 'Bàn giao', text: 'Sales bàn giao hồ sơ sang Cô Linh, chờ Giáo viên xác nhận nhận lớp.' },
+          ],
+        },
+        {
+          id: 202,
+          leadId: 90,
+          name: 'Nguyễn Ngọc Ánh',
+          phone: '0966 432 108',
+          sourceId: 'zalo_hotline',
+          categoryId: 'salon_owner',
+          flightDate: '',
+          status: 'PENDING_TEACHER',
+          tuitionTotal: 12000000,
+          tuitionPaid: 6000000,
+          handover: {
+            bySale: 'Thảo Vy (Sale)',
+            at: '2026-12-08 13:10',
+            expectedStartDate: '2026-12-12',
+            talentScore: 'Mắt 8 · Tay 9 · 25 sợi/5p',
+            kitPackage: 'Chỉ khóa học',
+            note: 'Chủ tiệm đã cọc 6tr, phần còn lại 6tr đóng vào buổi nhập học đầu tiên.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_pro',
+              instructorId: 'gv_vy',
+              status: 'PENDING_TEACHER',
+              lessonsDone: 0,
+              lessonsTotal: 8,
+              modelsDone: 0,
+              modelsTotal: 4,
+            },
+          ],
+          logs: [
+            { time: '2026-12-08 13:10', author: 'Thảo Vy (Sale)', type: 'Bàn giao', text: 'Đã bàn giao cho Cô Vy, chờ xác nhận.' },
+          ],
+        },
+        {
+          id: 203,
+          leadId: 85,
+          name: 'Trương Mỹ Linh',
+          phone: '0903 998 765',
+          sourceId: 'referral',
+          categoryId: 'overseas',
+          flightDate: '2026-12-28',
+          status: 'ACTIVE',
+          tuitionTotal: 30000000,
+          tuitionPaid: 30000000,
+          handover: {
+            bySale: 'Thảo Vy (Sale)',
+            at: '2026-11-28 10:00',
+            expectedStartDate: '2026-12-01',
+            talentScore: 'Mắt 9 · Tay 8 · 21 sợi/5p',
+            kitPackage: 'Combo Full Kit + 10 Mẫu',
+            note: 'Học Combo 2 khóa chuẩn bị đi Mỹ ngày 28/12. Ưu tiên luyện tốc độ + xử lý gốc.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_basic',
+              instructorId: 'gv_linh',
+              status: 'ACTIVE',
+              lessonsDone: 9,
+              lessonsTotal: 12,
+              modelsDone: 4,
+              modelsTotal: 6,
+            },
+            {
+              courseId: 'c_pro',
+              instructorId: 'gv_vy',
+              status: 'ACTIVE',
+              lessonsDone: 3,
+              lessonsTotal: 8,
+              modelsDone: 1,
+              modelsTotal: 4,
+            },
+          ],
+          logs: [
+            { time: '2026-12-07 17:00', author: 'Cô Linh', type: 'Buổi học', text: 'Hoàn thành mẫu thật số 4, giữ hướng mi đều, cần tăng tốc ở góc mắt trong.' },
+            { time: '2026-12-04 16:30', author: 'Cô Vy', type: 'Buổi học', text: 'Bắt đầu kèm kỹ thuật Bướm Wings, nắm form nhanh.' },
+            { time: '2026-11-28 14:15', author: 'Cô Linh', type: 'Nhận lớp', text: 'Đã xác nhận nhận bàn giao từ Thảo Vy.' },
+          ],
+        },
+        {
+          id: 204,
+          leadId: 82,
+          name: 'Dương Khánh Vy',
+          phone: '0919 882 341',
+          sourceId: 'fb_ads',
+          categoryId: 'domestic_new',
+          flightDate: '',
+          status: 'ACTIVE',
+          tuitionTotal: 18000000,
+          tuitionPaid: 12000000,
+          handover: {
+            bySale: 'Minh Anh (Sale)',
+            at: '2026-12-01 09:30',
+            expectedStartDate: '2026-12-03',
+            talentScore: 'Mắt 8 · Tay 7 · 16 sợi/5p',
+            kitPackage: 'Đủ Cốp + 6 Mẫu',
+            note: 'Học buổi sáng T2-T4-T6. Còn nợ 6tr hẹn đóng trước mẫu số 3.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_basic',
+              instructorId: 'gv_linh',
+              status: 'ACTIVE',
+              lessonsDone: 5,
+              lessonsTotal: 12,
+              modelsDone: 2,
+              modelsTotal: 6,
+            },
+          ],
+          logs: [
+            { time: '2026-12-06 11:45', author: 'Cô Linh', type: 'Buổi học', text: 'Lên mẫu 2 ổn định, hết dính sợi.' },
+          ],
+        },
+        {
+          id: 205,
+          leadId: 81,
+          name: 'Lâm Bảo Trân',
+          phone: '0971 223 445',
+          sourceId: 'tiktok_ads',
+          categoryId: 'overseas',
+          flightDate: '2027-01-10',
+          status: 'ENROLLED_WAITING',
+          tuitionTotal: 24000000,
+          tuitionPaid: 24000000,
+          handover: {
+            bySale: 'Ngọc Hân (Sale)',
+            at: '2026-12-06 16:00',
+            expectedStartDate: '2026-12-11',
+            talentScore: 'Mắt 9 · Tay 9 · 24 sợi/5p',
+            kitPackage: 'Full Kit Định Cư + 8 Mẫu',
+            note: 'Cô Trang đã nhận lớp, đợi học viên bay từ Đà Nẵng vào nhập học 11/12.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_overseas',
+              instructorId: 'gv_trang',
+              status: 'ENROLLED_WAITING',
+              lessonsDone: 0,
+              lessonsTotal: 16,
+              modelsDone: 0,
+              modelsTotal: 8,
+            },
+          ],
+          logs: [
+            { time: '2026-12-06 17:10', author: 'Cô Trang', type: 'Nhận lớp', text: 'Đã xác nhận nhận lớp, hẹn gặp bạn ngày 11/12.' },
+          ],
+        },
+        {
+          id: 206,
+          leadId: 74,
+          name: 'Huỳnh Tố Uyên',
+          phone: '0938 500 600',
+          sourceId: 'workshop',
+          categoryId: 'salon_owner',
+          flightDate: '',
+          status: 'GRADUATED',
+          tuitionTotal: 12000000,
+          tuitionPaid: 12000000,
+          handover: {
+            bySale: 'Thảo Vy (Sale)',
+            at: '2026-11-10 10:00',
+            expectedStartDate: '2026-11-12',
+            talentScore: 'Mắt 9 · Tay 9 · 27 sợi/5p',
+            kitPackage: 'Chỉ khóa học',
+            note: 'Hoàn thành xuất sắc.',
+            teacherFeedback: '',
+          },
+          enrollments: [
+            {
+              courseId: 'c_pro',
+              instructorId: 'gv_linh',
+              status: 'GRADUATED',
+              lessonsDone: 8,
+              lessonsTotal: 8,
+              modelsDone: 4,
+              modelsTotal: 4,
+            },
+          ],
+          logs: [
+            { time: '2026-12-02 17:30', author: 'Cô Linh', type: 'Tốt nghiệp', text: 'Hoàn thành đủ 8/8 buổi và 4/4 mẫu thật. Tốc độ đạt 50 phút/bộ.' },
+          ],
+        },
+      ],
+    };
+
+    // ==============================
+    // 2. HELPERS & LABELS
+    // ==============================
+    const LEAD_STATUS = {
+      ALL: { label: 'Tất cả', tone: 'default' },
+      NEW: { label: 'Mới', tone: 'default' },
+      WARM: { label: 'Đang tư vấn', tone: 'amber' },
+      SCHEDULED: { label: 'Hẹn test', tone: 'blue' },
+      TESTED: { label: 'Đã test', tone: 'purple' },
+      DEPOSIT_PAID: { label: 'Đã cọc / Chốt', tone: 'emerald' },
+      HANDED_OVER: { label: 'Đã bàn giao', tone: 'cyan' },
+      LOST: { label: 'Không phù hợp', tone: 'rose' },
+    };
+
+    const STUDENT_STATUS = {
+      ALL: { label: 'Tất cả', tone: 'default' },
+      PENDING_TEACHER: { label: 'Chờ GV nhận', tone: 'amber' },
+      ENROLLED_WAITING: { label: 'Chờ nhập học', tone: 'blue' },
+      ACTIVE: { label: 'Đang học', tone: 'purple' },
+      GRADUATED: { label: 'Tốt nghiệp', tone: 'emerald' },
+      PAUSED: { label: 'Bảo lưu', tone: 'rose' },
+    };
+
+    function normVi(str) {
+      return String(str || '')
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '')
+        .replace(/đ/g, 'd')
+        .replace(/Đ/g, 'D')
+        .toLowerCase()
+        .trim();
+    }
+
+    function fmtVnd(n) {
+      if (!n || n <= 0) return '0đ';
+      return Number(n).toLocaleString('vi-VN') + 'đ';
+    }
+
+    function esc(s) {
+      return String(s ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function getSource(id) {
+      return state.sources.find((s) => s.id === id) || { id, name: id || 'Khác', tone: 'default' };
+    }
+    function getCategory(id) {
+      return state.categories.find((c) => c.id === id) || { id, name: id || 'Chưa phân loại', tone: 'default' };
+    }
+    function getCourse(id) {
+      return state.courses.find((c) => c.id === id) || { id, name: id, price: 0, lessons: 1, models: 0 };
+    }
+    function getInstructor(id) {
+      return state.instructors.find((i) => i.id === id) || { id, name: 'Chưa gán', title: '' };
+    }
+
+    function tagHtml(tone, label) {
+      return `<span class="tag tag-${tone}">${esc(label)}</span>`;
+    }
+
+    function toast(msg, actionLabel, actionFnName) {
+      const wrap = document.getElementById('toast-wrap');
+      const el = document.createElement('div');
+      el.className = 'toast';
+      el.innerHTML = `<span>${esc(msg)}</span>${
+        actionLabel ? `<button class="btn btn-xs btn-primary" onclick="${actionFnName};this.closest('.toast').remove()">${esc(actionLabel)}</button>` : ''
+      }`;
+      wrap.appendChild(el);
+      setTimeout(() => { if (el.parentNode) el.remove(); }, 4200);
+    }
+
+    function studentTotals(stu) {
+      const lessonsDone = stu.enrollments.reduce((s, e) => s + e.lessonsDone, 0);
+      const lessonsTotal = stu.enrollments.reduce((s, e) => s + e.lessonsTotal, 0);
+      const modelsDone = stu.enrollments.reduce((s, e) => s + e.modelsDone, 0);
+      const modelsTotal = stu.enrollments.reduce((s, e) => s + e.modelsTotal, 0);
+      const debt = Math.max(0, (stu.tuitionTotal || 0) - (stu.tuitionPaid || 0));
+      return { lessonsDone, lessonsTotal, modelsDone, modelsTotal, debt };
+    }
+
+    function visibleStudentsForRole() {
+      if (state.role === 'TEACHER') {
+        return state.students.filter((s) => s.enrollments.some((e) => e.instructorId === 'gv_linh'));
+      }
+      return state.students;
+    }
+
+    // ==============================
+    // 3. TOP-LEVEL NAVIGATION & THEME
+    // ==============================
+    function switchView(view) {
+      state.view = view;
+      closeDrawer();
+      document.querySelectorAll('.nav-item[data-view]').forEach((btn) => {
+        btn.classList.toggle('active', btn.dataset.view === view);
+      });
+      render();
+    }
+
+    function setRole(role) {
+      state.role = role;
+      document.getElementById('role-admin-btn').classList.toggle('active', role === 'ADMIN');
+      document.getElementById('role-teacher-btn').classList.toggle('active', role === 'TEACHER');
+      if (role === 'TEACHER' && state.view === 'lead-manager') {
+        switchView('students');
+        toast('Đã chuyển sang góc nhìn Giáo viên (Cô Linh) tại trang Học viên.');
+      } else {
+        render();
+      }
+    }
+
+    function toggleTheme() {
+      state.dark = !state.dark;
+      document.documentElement.classList.toggle('dark-theme', state.dark);
+      document.getElementById('theme-btn').textContent = state.dark ? '☀️ Sáng' : '🌙 Tối';
+    }
+
+    function updateNavBadges() {
+      document.getElementById('nav-lead-count').textContent = state.leads.length;
+      const scopedStudents = visibleStudentsForRole();
+      const pending = scopedStudents.filter((s) => s.status === 'PENDING_TEACHER').length;
+      document.getElementById('nav-student-count').textContent = scopedStudents.length;
+      const pendingEl = document.getElementById('nav-pending-count');
+      pendingEl.textContent = pending;
+      pendingEl.style.display = pending > 0 ? 'inline-block' : 'none';
+    }
+
+    // ==============================
+    // 4. LEAD MANAGER VIEW
+    // ==============================
+    function filteredLeads() {
+      const f = state.leadFilters;
+      const q = normVi(f.search);
+      return state.leads.filter((l) => {
+        if (f.status !== 'ALL' && l.status !== f.status) return false;
+        if (f.sourceId !== 'ALL' && l.sourceId !== f.sourceId) return false;
+        if (f.categoryId !== 'ALL' && l.categoryId !== f.categoryId) return false;
+        if (f.owner !== 'ALL' && l.owner !== f.owner) return false;
+        if (f.hotOnly && !l.isHot) return false;
+        if (f.todayOnly && !(l.scheduledAt && l.scheduledAt.startsWith('2026-12-08'))) return false;
+        if (q) {
+          const hay = normVi(
+            `${l.name} ${l.phone} ${l.sourceDetail} ${getSource(l.sourceId).name} ${getCategory(l.categoryId).name} ${l.goal} ${l.courseIds.map((c) => getCourse(c).name).join(' ')}`
+          );
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderLeadManager() {
+      document.getElementById('page-title').textContent = 'Lead Manager';
+      document.getElementById('page-subtitle').textContent =
+        'Pipeline Sales trước bàn giao: phân loại Nguồn & Thể loại → Test Tố Chất → Xác nhận cọc → Bàn giao Giáo viên';
+
+      const total = state.leads.length;
+      const scheduledToday = state.leads.filter((l) => l.scheduledAt && l.scheduledAt.startsWith('2026-12-08')).length;
+      const readyHandover = state.leads.filter((l) => l.status === 'DEPOSIT_PAID').length;
+      const handedOver = state.leads.filter((l) => l.status === 'HANDED_OVER').length;
+      const wonRate = total ? Math.round(((readyHandover + handedOver) / total) * 100) : 0;
+
+      // Stats by Source & Category
+      const sourceStats = state.sources.map((src) => {
+        const list = state.leads.filter((l) => l.sourceId === src.id);
+        const won = list.filter((l) => l.status === 'DEPOSIT_PAID' || l.status === 'HANDED_OVER').length;
+        const rate = list.length ? Math.round((won / list.length) * 100) : 0;
+        return { ...src, count: list.length, won, rate };
+      });
+      const catStats = state.categories.map((cat) => {
+        const list = state.leads.filter((l) => l.categoryId === cat.id);
+        const won = list.filter((l) => l.status === 'DEPOSIT_PAID' || l.status === 'HANDED_OVER').length;
+        const rate = list.length ? Math.round((won / list.length) * 100) : 0;
+        return { ...cat, count: list.length, won, rate };
+      });
+      const maxSrc = Math.max(1, ...sourceStats.map((s) => s.count));
+      const maxCat = Math.max(1, ...catStats.map((c) => c.count));
+
+      const rows = filteredLeads();
+      const statusKeys = Object.keys(LEAD_STATUS);
+
+      return `
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tổng Lead đang quản lý</span><span>📋</span></div>
+            <div class="kpi-value">${total}</div>
+            <div class="kpi-sub">${state.leads.filter((l) => l.isHot).length} lead Hot cần ưu tiên</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Lịch hẹn test hôm nay</span><span>📅</span></div>
+            <div class="kpi-value">${scheduledToday}</div>
+            <div class="kpi-sub">Ngày 08/12/2026</div>
+          </div>
+          <div class="kpi-card highlight-amber">
+            <div class="kpi-label"><span>Đã cọc · Sẵn sàng bàn giao</span><span>🤝</span></div>
+            <div class="kpi-value" style="color:var(--amber);">${readyHandover}</div>
+            <div class="kpi-sub">Đã xác nhận cọc / học phí từ Tố Chất</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Đã bàn giao GV · Tỷ lệ chốt</span><span>🎓</span></div>
+            <div class="kpi-value" style="color:var(--emerald);">${handedOver} <span style="font-size:14px;font-weight:700;">(${wonRate}%)</span></div>
+            <div class="kpi-sub">Tính cả đã cọc &amp; đã bàn giao</div>
+          </div>
+        </div>
+
+        <div class="card stats-panel">
+          <div class="stats-head" onclick="state.statsOpen=!state.statsOpen;render()">
+            <div style="display:flex;align-items:center;gap:8px;font-weight:700;font-size:13px;">
+              <span>📊 Thống kê Nguồn &amp; Thể loại (Click vào dòng để lọc nhanh)</span>
+              ${(state.leadFilters.sourceId !== 'ALL' || state.leadFilters.categoryId !== 'ALL')
+                ? `<button class="btn btn-xs" onclick="event.stopPropagation();state.leadFilters.sourceId='ALL';state.leadFilters.categoryId='ALL';render()">Xóa lọc biểu đồ</button>`
+                : ''}
+            </div>
+            <span style="font-size:12px;color:var(--text-muted);">${state.statsOpen ? 'Thu gọn ▲' : 'Mở rộng ▼'}</span>
+          </div>
+          ${state.statsOpen ? `
+            <div class="stats-body">
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">THEO NGUỒN LEAD</div>
+                ${sourceStats.map((s) => `
+                  <div class="stat-row ${state.leadFilters.sourceId === s.id ? 'selected' : ''}" onclick="toggleSourceFilter('${s.id}')">
+                    <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(s.name)}</span>
+                    <div class="bar-track"><div class="bar-fill" style="width:${Math.round((s.count / maxSrc) * 100)}%"></div></div>
+                    <span class="tabular" style="text-align:right;color:var(--text-secondary);"><b>${s.count}</b> · ${s.rate}% chốt</span>
+                  </div>
+                `).join('')}
+              </div>
+              <div>
+                <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">THEO THỂ LOẠI HỌC VIÊN</div>
+                ${catStats.map((c) => `
+                  <div class="stat-row ${state.leadFilters.categoryId === c.id ? 'selected' : ''}" onclick="toggleCategoryFilter('${c.id}')">
+                    <span style="font-weight:600;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${esc(c.name)}</span>
+                    <div class="bar-track"><div class="bar-fill emerald" style="width:${Math.round((c.count / maxCat) * 100)}%"></div></div>
+                    <span class="tabular" style="text-align:right;color:var(--text-secondary);"><b>${c.count}</b> · ${c.rate}% chốt</span>
+                  </div>
+                `).join('')}
+              </div>
+            </div>
+          ` : ''}
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input class="input" placeholder="Tìm tên, SĐT, nguồn, mục tiêu không dấu..." value="${esc(state.leadFilters.search)}" oninput="state.leadFilters.search=this.value;renderLeadBodyOnly()" />
+              </div>
+              <select class="select" onchange="state.leadFilters.sourceId=this.value;render()">
+                <option value="ALL">Mọi Nguồn</option>
+                ${state.sources.map((s) => `<option value="${s.id}" ${state.leadFilters.sourceId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="state.leadFilters.categoryId=this.value;render()">
+                <option value="ALL">Mọi Thể loại</option>
+                ${state.categories.map((c) => `<option value="${c.id}" ${state.leadFilters.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="state.leadFilters.owner=this.value;render()">
+                <option value="ALL">Mọi Sale</option>
+                ${state.staff.map((st) => `<option value="${esc(st)}" ${state.leadFilters.owner === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+              </select>
+              <button class="btn btn-sm ${state.leadFilters.hotOnly ? 'btn-rose-soft' : ''}" onclick="state.leadFilters.hotOnly=!state.leadFilters.hotOnly;render()">🔥 Hot</button>
+              <button class="btn btn-sm ${state.leadFilters.todayOnly ? 'btn-purple-soft' : ''}" onclick="state.leadFilters.todayOnly=!state.leadFilters.todayOnly;render()">📅 Hẹn hôm nay</button>
+            </div>
+            <div style="display:flex;align-items:center;gap:8px;">
+              <button class="btn btn-sm ${state.leadCalendarMode ? 'btn-purple-soft' : ''}" onclick="state.leadCalendarMode=!state.leadCalendarMode;render()">
+                ${state.leadCalendarMode ? '📋 Xem bảng' : '📅 Lịch test'}
+              </button>
+              <button class="btn btn-sm" onclick="openTaxonomyModal()">⚙️ Nguồn &amp; Thể loại</button>
+              <button class="btn btn-sm btn-primary" onclick="openCreateLeadModal()">+ Tạo Lead</button>
+            </div>
+          </div>
+
+          <div class="tabs-bar">
+            <div class="tabs-list">
+              ${statusKeys.map((k) => {
+                const count = k === 'ALL' ? state.leads.length : state.leads.filter((l) => l.status === k).length;
+                return `<button class="tab-btn ${state.leadFilters.status === k ? 'active' : ''}" onclick="state.leadFilters.status='${k}';state.leadCalendarMode=false;render()">
+                  <span>${LEAD_STATUS[k].label}</span>
+                  <span class="tab-count">${count}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div id="lead-data-body">
+            ${state.leadCalendarMode ? renderLeadCalendar(rows) : renderLeadTable(rows)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderLeadBodyOnly() {
+      const container = document.getElementById('lead-data-body');
+      if (!container) return;
+      const rows = filteredLeads();
+      container.innerHTML = state.leadCalendarMode ? renderLeadCalendar(rows) : renderLeadTable(rows);
+    }
+
+    function renderLeadCalendar(rows) {
+      const scheduled = rows.filter((l) => l.scheduledAt);
+      if (!scheduled.length) {
+        return `<div class="empty-state">Chưa có lịch hẹn test nào khớp bộ lọc.</div>`;
+      }
+      return `<div class="cal-grid">
+        ${scheduled.map((l) => {
+          const cat = getCategory(l.categoryId);
+          return `<div class="cal-card" onclick="openLeadDrawer(${l.id})">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;">
+              <span class="tabular" style="font-weight:700;color:var(--accent);">📅 ${esc(l.scheduledAt)}</span>
+              ${tagHtml(LEAD_STATUS[l.status].tone, LEAD_STATUS[l.status].label)}
+            </div>
+            <div style="font-weight:700;font-size:14px;margin-top:6px;">${esc(l.name)}</div>
+            <div class="sub-line">${esc(l.phone)} · ${esc(l.owner)}</div>
+            <div style="margin-top:8px;display:flex;gap:5px;flex-wrap:wrap;">
+              ${tagHtml(cat.tone, cat.name)}
+              ${l.courseIds.map((c) => tagHtml('default', getCourse(c).name)).join('')}
+            </div>
+          </div>`;
+        }).join('')}
+      </div>`;
+    }
+
+    function renderLeadTable(rows) {
+      if (!rows.length) {
+        return `<div class="empty-state">Không tìm thấy Lead nào phù hợp bộ lọc hiện tại.</div>`;
+      }
+      return `<div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Khách hàng</th>
+              <th>Nguồn</th>
+              <th>Thể loại</th>
+              <th>Trạng thái &amp; Sale</th>
+              <th>Khóa quan tâm &amp; Mục tiêu</th>
+              <th>Lịch test / Cọc</th>
+              <th style="text-align:right;">Tác vụ nhanh</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((l) => {
+              const src = getSource(l.sourceId);
+              const cat = getCategory(l.categoryId);
+              const st = LEAD_STATUS[l.status];
+              const canHandover = l.status === 'DEPOSIT_PAID';
+              const isHandedOver = l.status === 'HANDED_OVER';
+              return `<tr onclick="openLeadDrawer(${l.id})">
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar">${esc(l.name.trim().split(' ').pop().charAt(0))}</div>
+                    <div>
+                      <div style="display:flex;align-items:center;gap:6px;">
+                        <span style="font-weight:700;">${esc(l.name)}</span>
+                        ${l.isHot ? '<span class="tag tag-rose" style="padding:0 6px;font-size:10px;">HOT</span>' : ''}
+                      </div>
+                      <div class="sub-line tabular">${esc(l.phone || 'Chưa có SĐT')}</div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  ${tagHtml(src.tone, src.name)}
+                  ${l.sourceDetail ? `<div class="sub-line" style="max-width:170px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(l.sourceDetail)}">${esc(l.sourceDetail)}</div>` : ''}
+                </td>
+                <td>${tagHtml(cat.tone, cat.name)}</td>
+                <td>
+                  <div>${tagHtml(st.tone, st.label)}</div>
+                  <div class="sub-line">${esc(l.owner)}</div>
+                </td>
+                <td style="max-width:230px;">
+                  <div style="display:flex;gap:4px;flex-wrap:wrap;">
+                    ${l.courseIds.length ? l.courseIds.map((id) => tagHtml('blue', getCourse(id).name)).join('') : '<span class="sub-line">Chưa chọn khóa</span>'}
+                  </div>
+                  <div class="sub-line" style="overflow:hidden;text-overflow:ellipsis;white-space:nowrap;" title="${esc(l.goal)}">
+                    ${l.flightDate ? `<span class="tabular" style="color:var(--accent);font-weight:600;">✈️ Bay ${esc(l.flightDate)} · </span>` : ''}${esc(l.goal || '')}
+                  </div>
+                </td>
+                <td class="tabular">
+                  ${l.depositPaid > 0
+                    ? `<div style="font-weight:700;color:var(--emerald);">Đã thu ${fmtVnd(l.depositPaid)}</div>
+                       <div class="sub-line">${l.depositPaid >= l.totalFee ? 'Đủ 100% học phí' : `Còn ${fmtVnd(l.totalFee - l.depositPaid)}`}</div>`
+                    : l.scheduledAt
+                      ? `<div style="font-weight:600;">📅 ${esc(l.scheduledAt)}</div><div class="sub-line">${l.talentScore ? esc(l.talentScore) : 'Chờ chấm Tố Chất'}</div>`
+                      : `<span class="sub-line">Chưa hẹn test</span>`}
+                </td>
+                <td style="text-align:right;" onclick="event.stopPropagation()">
+                  <div style="display:inline-flex;align-items:center;gap:6px;">
+                    <button class="btn btn-xs btn-purple-soft" onclick="openTalentModal(${l.id})" title="Chấm điểm Tố Chất &amp; xác nhận cọc">🏆 Tố Chất</button>
+                    ${isHandedOver
+                      ? `<button class="btn btn-xs" onclick="viewHandedStudent(${l.id})">Xem Học viên →</button>`
+                      : `<button class="btn btn-xs ${canHandover ? 'btn-emerald' : ''}" ${canHandover ? '' : 'disabled title="Cần xác nhận cọc / học phí từ Tố Chất trước khi bàn giao"'} onclick="openHandoverModal(${l.id})">🤝 Bàn giao GV</button>`
+                    }
+                  </div>
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    function toggleSourceFilter(id) {
+      state.leadFilters.sourceId = state.leadFilters.sourceId === id ? 'ALL' : id;
+      render();
+    }
+    function toggleCategoryFilter(id) {
+      state.leadFilters.categoryId = state.leadFilters.categoryId === id ? 'ALL' : id;
+      render();
+    }
+
+    // ==============================
+    // 5. STUDENTS VIEW (HỌC VIÊN)
+    // ==============================
+    function filteredStudents() {
+      const f = state.studentFilters;
+      const q = normVi(f.search);
+      return visibleStudentsForRole().filter((s) => {
+        if (f.status !== 'ALL' && s.status !== f.status) return false;
+        if (f.categoryId !== 'ALL' && s.categoryId !== f.categoryId) return false;
+        if (f.instructorId !== 'ALL' && !s.enrollments.some((e) => e.instructorId === f.instructorId)) return false;
+        if (f.courseId !== 'ALL' && !s.enrollments.some((e) => e.courseId === f.courseId)) return false;
+        const { debt } = studentTotals(s);
+        if (f.tuition === 'PAID' && debt > 0) return false;
+        if (f.tuition === 'DEBT' && debt <= 0) return false;
+        if (q) {
+          const hay = normVi(
+            `${s.name} ${s.phone} ${getCategory(s.categoryId).name} ${s.enrollments.map((e) => `${getCourse(e.courseId).name} ${getInstructor(e.instructorId).name}`).join(' ')}`
+          );
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+    }
+
+    function renderStudentsView() {
+      const isTeacher = state.role === 'TEACHER';
+      document.getElementById('page-title').textContent = 'Học viên';
+      document.getElementById('page-subtitle').textContent = isTeacher
+        ? 'Góc nhìn Giáo viên (Cô Linh) — Chỉ hiển thị học viên được bàn giao cho bạn'
+        : 'Học viên đã được Sales bàn giao cho Giáo viên · Theo dõi nhận lớp, tiến độ buổi/mẫu & công nợ';
+
+      const scoped = visibleStudentsForRole();
+      const pendingCount = scoped.filter((s) => s.status === 'PENDING_TEACHER').length;
+      const activeCount = scoped.filter((s) => s.status === 'ACTIVE').length;
+      const debtStudents = scoped.filter((s) => studentTotals(s).debt > 0);
+      const totalDebt = debtStudents.reduce((sum, s) => sum + studentTotals(s).debt, 0);
+
+      const rows = filteredStudents();
+      const statusKeys = Object.keys(STUDENT_STATUS);
+
+      return `
+        ${isTeacher ? `
+          <div class="banner banner-blue">
+            <div><strong>👩‍🏫 Đang bật góc nhìn Giáo viên: Cô Linh</strong> — Hệ thống tự động lọc chỉ hiển thị các học viên có khóa do Cô Linh đứng lớp.</div>
+            <button class="btn btn-sm" onclick="setRole('ADMIN')">Quay lại góc nhìn Admin / Sales</button>
+          </div>
+        ` : ''}
+
+        ${pendingCount > 0 ? `
+          <div class="banner banner-amber">
+            <div><strong>🔔 Có ${pendingCount} học viên mới được Sales bàn giao đang Chờ Giáo viên nhận lớp.</strong> Kiểm tra phiếu bàn giao &amp; bấm xác nhận để bắt đầu đào tạo.</div>
+            <button class="btn btn-sm btn-amber-soft" onclick="state.studentFilters.status='PENDING_TEACHER';render()">Lọc Chờ GV nhận (${pendingCount})</button>
+          </div>
+        ` : ''}
+
+        <div class="kpi-grid">
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Tổng Học viên ${isTeacher ? '(Cô Linh)' : ''}</span><span>🎓</span></div>
+            <div class="kpi-value">${scoped.length}</div>
+            <div class="kpi-sub">Mỗi học viên 1 hồ sơ duy nhất</div>
+          </div>
+          <div class="kpi-card ${pendingCount > 0 ? 'highlight-amber' : ''}">
+            <div class="kpi-label"><span>Chờ Giáo viên nhận</span><span>⏳</span></div>
+            <div class="kpi-value" style="color:${pendingCount > 0 ? 'var(--amber)' : 'inherit'};">${pendingCount}</div>
+            <div class="kpi-sub">Bàn giao 2 bước cần xác nhận</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Đang học</span><span>✨</span></div>
+            <div class="kpi-value" style="color:var(--accent);">${activeCount}</div>
+            <div class="kpi-sub">Đang cập nhật buổi &amp; mẫu thực hành</div>
+          </div>
+          <div class="kpi-card">
+            <div class="kpi-label"><span>Còn công nợ học phí</span><span>💳</span></div>
+            <div class="kpi-value tabular" style="color:${totalDebt > 0 ? 'var(--rose)' : 'var(--emerald)'};">${fmtVnd(totalDebt)}</div>
+            <div class="kpi-sub">${debtStudents.length} học viên cần nhắc đóng tiếp</div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div class="toolbar">
+            <div class="filter-group">
+              <div class="search-wrap">
+                <span class="search-icon">🔍</span>
+                <input class="input" placeholder="Tìm học viên, SĐT, giáo viên, khóa học..." value="${esc(state.studentFilters.search)}" oninput="state.studentFilters.search=this.value;renderStudentBodyOnly()" />
+              </div>
+              ${!isTeacher ? `
+                <select class="select" onchange="state.studentFilters.instructorId=this.value;render()">
+                  <option value="ALL">Mọi Giáo viên</option>
+                  ${state.instructors.map((i) => `<option value="${i.id}" ${state.studentFilters.instructorId === i.id ? 'selected' : ''}>${esc(i.name)}</option>`).join('')}
+                </select>
+              ` : ''}
+              <select class="select" onchange="state.studentFilters.courseId=this.value;render()">
+                <option value="ALL">Mọi Khóa học</option>
+                ${state.courses.map((c) => `<option value="${c.id}" ${state.studentFilters.courseId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+              <select class="select" onchange="state.studentFilters.tuition=this.value;render()">
+                <option value="ALL" ${state.studentFilters.tuition === 'ALL' ? 'selected' : ''}>Tất cả học phí</option>
+                <option value="PAID" ${state.studentFilters.tuition === 'PAID' ? 'selected' : ''}>Đã đóng đủ</option>
+                <option value="DEBT" ${state.studentFilters.tuition === 'DEBT' ? 'selected' : ''}>Còn nợ</option>
+              </select>
+              <select class="select" onchange="state.studentFilters.categoryId=this.value;render()">
+                <option value="ALL">Mọi Thể loại</option>
+                ${state.categories.map((c) => `<option value="${c.id}" ${state.studentFilters.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+              </select>
+            </div>
+          </div>
+
+          <div class="tabs-bar">
+            <div class="tabs-list">
+              ${statusKeys.map((k) => {
+                const count = k === 'ALL' ? scoped.length : scoped.filter((s) => s.status === k).length;
+                return `<button class="tab-btn ${state.studentFilters.status === k ? 'active' : ''}" onclick="state.studentFilters.status='${k}';render()">
+                  <span>${STUDENT_STATUS[k].label}</span>
+                  <span class="tab-count">${count}</span>
+                </button>`;
+              }).join('')}
+            </div>
+          </div>
+
+          <div id="student-data-body">
+            ${renderStudentTable(rows)}
+          </div>
+        </div>
+      `;
+    }
+
+    function renderStudentBodyOnly() {
+      const container = document.getElementById('student-data-body');
+      if (!container) return;
+      container.innerHTML = renderStudentTable(filteredStudents());
+    }
+
+    function renderStudentTable(rows) {
+      if (!rows.length) {
+        return `<div class="empty-state">Không có học viên nào khớp bộ lọc.</div>`;
+      }
+      return `<div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>Học viên</th>
+              <th>Khóa học &amp; Giáo viên đứng lớp</th>
+              <th>Trạng thái</th>
+              <th>Tiến độ (Buổi · Mẫu)</th>
+              <th>Học phí (Thu học phí)</th>
+              <th>Bàn giao từ Sales</th>
+              <th style="text-align:right;">Tác vụ</th>
+            </tr>
+          </thead>
+          <tbody>
+            ${rows.map((s) => {
+              const cat = getCategory(s.categoryId);
+              const st = STUDENT_STATUS[s.status];
+              const totals = studentTotals(s);
+              const lessonPct = totals.lessonsTotal ? Math.round((totals.lessonsDone / totals.lessonsTotal) * 100) : 0;
+              const modelPct = totals.modelsTotal ? Math.round((totals.modelsDone / totals.modelsTotal) * 100) : 0;
+              const isPending = s.status === 'PENDING_TEACHER';
+
+              return `<tr onclick="openStudentDrawer(${s.id})">
+                <td>
+                  <div style="display:flex;align-items:center;gap:10px;">
+                    <div class="avatar">${esc(s.name.trim().split(' ').pop().charAt(0))}</div>
+                    <div>
+                      <div style="font-weight:700;">${esc(s.name)}</div>
+                      <div class="sub-line tabular">${esc(s.phone)}</div>
+                      <div style="margin-top:3px;display:flex;gap:4px;flex-wrap:wrap;">
+                        ${tagHtml(cat.tone, cat.name)}
+                        ${s.flightDate ? `<span class="tag tag-purple tabular">✈️ Bay ${esc(s.flightDate)}</span>` : ''}
+                      </div>
+                    </div>
+                  </div>
+                </td>
+                <td>
+                  <div style="display:flex;flex-direction:column;gap:4px;">
+                    ${s.enrollments.map((e) => `
+                      <div style="display:flex;align-items:center;gap:6px;flex-wrap:wrap;">
+                        <span class="tag tag-blue">${esc(getCourse(e.courseId).name)}</span>
+                        <span style="font-size:12px;font-weight:600;color:var(--text-secondary);">👩‍🏫 ${esc(getInstructor(e.instructorId).name)}</span>
+                      </div>
+                    `).join('')}
+                  </div>
+                </td>
+                <td>${tagHtml(st.tone, st.label)}</td>
+                <td class="tabular">
+                  <div class="prog-row">
+                    <div class="prog-track"><div class="prog-fill ${lessonPct >= 100 ? 'done' : ''}" style="width:${lessonPct}%"></div></div>
+                    <span><b>${totals.lessonsDone}/${totals.lessonsTotal}</b> buổi</span>
+                  </div>
+                  <div class="prog-row">
+                    <div class="prog-track"><div class="prog-fill purple ${modelPct >= 100 ? 'done' : ''}" style="width:${modelPct}%"></div></div>
+                    <span><b>${totals.modelsDone}/${totals.modelsTotal}</b> mẫu</span>
+                  </div>
+                </td>
+                <td class="tabular">
+                  ${totals.debt <= 0
+                    ? `${tagHtml('emerald', 'Đã đóng đủ')}<div class="sub-line">${fmtVnd(s.tuitionTotal)}</div>`
+                    : `${tagHtml('rose', `Còn nợ ${fmtVnd(totals.debt)}`)}<div class="sub-line">Đã đóng ${fmtVnd(s.tuitionPaid)} / ${fmtVnd(s.tuitionTotal)}</div>`}
+                </td>
+                <td>
+                  <div style="font-weight:600;font-size:12.5px;">${esc(s.handover.bySale)}</div>
+                  <div class="sub-line tabular">Nhập học: ${esc(s.handover.expectedStartDate)}</div>
+                </td>
+                <td style="text-align:right;" onclick="event.stopPropagation()">
+                  ${isPending
+                    ? `<button class="btn btn-xs btn-emerald" onclick="confirmStudentHandover(${s.id})">✓ Xác nhận nhận lớp</button>`
+                    : `<button class="btn btn-xs" onclick="openStudentDrawer(${s.id})">Chi tiết / Điểm danh</button>`}
+                </td>
+              </tr>`;
+            }).join('')}
+          </tbody>
+        </table>
+      </div>`;
+    }
+
+    // ==============================
+    // 6. FLOW EXPLANATION VIEW (SƠ ĐỒ LUỒNG)
+    // ==============================
+    function renderFlowView() {
+      document.getElementById('page-title').textContent = 'Sơ đồ luồng Academy (Sau Refactor)';
+      document.getElementById('page-subtitle').textContent = 'Tách rạch ròi 2 giai đoạn: Sales chốt Lead → Bàn giao 2 bước → Giáo viên đào tạo Học viên';
+
+      return `
+        <div class="flow-compare">
+          <div class="card" style="padding:16px;border-color:rgba(225,29,72,0.28);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              ${tagHtml('rose', 'Trước đây (Bị trùng lặp)')}
+            </div>
+            <ul style="margin:0;padding-left:18px;color:var(--text-secondary);line-height:1.7;">
+              <li>2 trang <b>Học viên</b> và <b>Lead Manager</b> đọc chung 1 bảng <code>crm_academy_leads</code>.</li>
+              <li>Nguồn lead lưu chữ tự do (<i>Manual, Pancake...</i>), chưa có trường <b>Thể loại</b> để phân khúc.</li>
+              <li>Chưa có khái niệm bàn giao từ Sales sang Giáo viên, Giáo viên không có chỗ xác nhận nhận lớp và ghi tiến độ buổi/mẫu.</li>
+            </ul>
+          </div>
+          <div class="card" style="padding:16px;border-color:rgba(5,150,105,0.35);">
+            <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;">
+              ${tagHtml('emerald', 'Sau Refactor (Rạch ròi &amp; Tự động)')}
+            </div>
+            <ul style="margin:0;padding-left:18px;color:var(--text-secondary);line-height:1.7;">
+              <li><b>Lead Manager</b>: Chuyên cho Sales lọc <b>Nguồn</b> + <b>Thể loại</b>, theo dõi follow-up, hẹn test Tố Chất &amp; chốt cọc.</li>
+              <li><b>Học viên</b>: Chỉ chứa người đã đóng cọc/học phí và được Sales bấm <b>Bàn giao cho Giáo viên</b>.</li>
+              <li><b>Bàn giao 2 bước</b>: Sales bàn giao → <code>Chờ GV nhận</code> → Giáo viên xác nhận nhận lớp → Cập nhật Buổi/Mẫu &amp; Nhật ký đào tạo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <h3 style="margin:0 0 10px;font-size:14px;">Luồng vận hành 6 bước từ lúc có Lead đến khi Tốt nghiệp</h3>
+        <div class="flow-steps">
+          <div class="flow-step">
+            <div class="flow-num">1</div>
+            <div style="font-weight:700;margin-bottom:4px;">Thu Lead &amp; Gắn nhãn</div>
+            <div class="sub-line">Pancake / Nhập tay đổ vào <b>Lead Manager</b>. Chuẩn hóa <b>Nguồn</b> (+ chi tiết) &amp; <b>Thể loại</b>.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">2</div>
+            <div style="font-weight:700;margin-bottom:4px;">Tư vấn &amp; Hẹn test</div>
+            <div class="sub-line">Sale chăm sóc, ghi Follow-up, sử dụng Kịch bản theo Thể loại, đặt lịch hẹn test.</div>
+          </div>
+          <div class="flow-step">
+            <div class="flow-num">3</div>
+            <div style="font-weight:700;margin-bottom:4px;">Test Tố Chất &amp; Cọc</div>
+            <div class="sub-line">Chấm điểm Tố Chất, chọn Khóa/Combo, xác nhận thu cọc hoặc đóng đủ học phí.</div>
+          </div>
+          <div class="flow-step" style="border-color:var(--amber-border);">
+            <div class="flow-num" style="background:var(--amber-soft);color:var(--amber);">4</div>
+            <div style="font-weight:700;margin-bottom:4px;">Sales Bàn giao GV</div>
+            <div class="sub-line">Nút <b>Bàn giao GV</b> mở khóa: chọn Giáo viên từng khóa, ngày nhập học, ghi chú bàn giao.</div>
+          </div>
+          <div class="flow-step" style="border-color:var(--accent-border);">
+            <div class="flow-num">5</div>
+            <div style="font-weight:700;margin-bottom:4px;">GV Xác nhận nhận lớp</div>
+            <div class="sub-line">Hồ sơ qua trang <b>Học viên</b> (<code>Chờ GV nhận</code>). Giáo viên xem phiếu bàn giao &amp; bấm nhận lớp.</div>
+          </div>
+          <div class="flow-step" style="border-color:rgba(5,150,105,0.35);">
+            <div class="flow-num" style="background:var(--emerald-soft);color:var(--emerald);">6</div>
+            <div style="font-weight:700;margin-bottom:4px;">Đào tạo &amp; Tốt nghiệp</div>
+            <div class="sub-line">Theo dõi tiến độ <b>Buổi / Mẫu</b> từng khóa, nhật ký học, công nợ → <b>Tốt nghiệp</b>.</div>
+          </div>
+        </div>
+
+        <div class="card" style="padding:16px;">
+          <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:10px;margin-bottom:10px;">
+            <strong style="font-size:14px;">Kiến trúc Bảng Dữ liệu Mới (Chuẩn bị cho bước Code thật)</strong>
+            <div style="display:flex;gap:8px;">
+              <button class="btn btn-sm btn-primary" onclick="switchView('lead-manager')">Thử ngay Lead Manager →</button>
+              <button class="btn btn-sm btn-emerald" onclick="switchView('students')">Thử ngay Học viên →</button>
+            </div>
+          </div>
+          <div class="form-grid" style="grid-template-columns:repeat(3,minmax(0,1fr));">
+            <div class="course-card" style="margin:0;">
+              <div style="font-weight:700;margin-bottom:4px;">1. Danh mục Nguồn &amp; Thể loại</div>
+              <div class="sub-line"><code>crm_academy_lead_sources</code><br/><code>crm_academy_lead_categories</code><br/>Admin thêm/sửa động, gắn vào Lead để lọc &amp; đo tỷ lệ chốt.</div>
+            </div>
+            <div class="course-card" style="margin:0;">
+              <div style="font-weight:700;margin-bottom:4px;">2. Hồ sơ Học viên &amp; Bàn giao</div>
+              <div class="sub-line"><code>crm_academy_students</code><br/>1 hồ sơ duy nhất cho mỗi học viên, lưu trạng thái nhận lớp, ngày nhập học, ghi chú bàn giao từ Sales.</div>
+            </div>
+            <div class="course-card" style="margin:0;">
+              <div style="font-weight:700;margin-bottom:4px;">3. Khóa học &amp; Nhật ký Giáo viên</div>
+              <div class="sub-line"><code>crm_academy_student_courses</code><br/><code>crm_academy_student_logs</code><br/>Hỗ trợ Combo nhiều khóa nhiều GV, đếm buổi/mẫu độc lập.</div>
+            </div>
+          </div>
+        </div>
+      `;
+    }
+
+    // ==============================
+    // 7. LEAD DRAWER & MODALS
+    // ==============================
+    let activeLeadDrawerId = null;
+    let activeLeadDrawerTab = 'profile';
+
+    function openLeadDrawer(leadId, tab = 'profile') {
+      activeLeadDrawerId = leadId;
+      activeLeadDrawerTab = tab;
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+
+      document.getElementById('drawer-title').textContent = l.name;
+      document.getElementById('drawer-badge').innerHTML =
+        tagHtml(LEAD_STATUS[l.status].tone, LEAD_STATUS[l.status].label) +
+        (l.isHot ? ' ' + tagHtml('rose', 'HOT') : '');
+      document.getElementById('drawer-subtitle').textContent = `${l.phone || 'Chưa có SĐT'} · Phụ trách: ${l.owner}`;
+
+      const body = document.getElementById('drawer-body');
+      body.innerHTML = `
+        <div class="segmented" style="margin-bottom:14px;">
+          <button class="${tab === 'profile' ? 'active' : ''}" onclick="openLeadDrawer(${l.id},'profile')">Hồ sơ &amp; Phân loại</button>
+          <button class="${tab === 'followups' ? 'active' : ''}" onclick="openLeadDrawer(${l.id},'followups')">Follow-up &amp; Lịch sử (${l.followUps.filter((f) => !f.done).length})</button>
+          <button class="${tab === 'scripts' ? 'active' : ''}" onclick="openLeadDrawer(${l.id},'scripts')">Kịch bản Sales</button>
+        </div>
+        ${tab === 'profile' ? renderLeadDrawerProfile(l) : tab === 'followups' ? renderLeadDrawerFollowUps(l) : renderLeadDrawerScripts(l)}
+      `;
+
+      const canHandover = l.status === 'DEPOSIT_PAID';
+      document.getElementById('drawer-footer').innerHTML = `
+        <button class="btn" onclick="closeDrawer()">Đóng</button>
+        ${tab === 'profile' ? `<button class="btn btn-primary" onclick="saveLeadDrawerProfile(${l.id})">Lưu thay đổi</button>` : ''}
+        ${l.status === 'HANDED_OVER'
+          ? `<button class="btn btn-emerald" onclick="viewHandedStudent(${l.id})">Xem bên Học viên →</button>`
+          : `<button class="btn ${canHandover ? 'btn-emerald' : ''}" ${canHandover ? '' : 'disabled title="Xác nhận cọc từ Tố Chất để mở khóa bàn giao"'} onclick="closeDrawer();openHandoverModal(${l.id})">🤝 Bàn giao cho GV</button>`
+        }
+      `;
+
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+
+    function renderLeadDrawerProfile(l) {
+      return `
+        <div class="form-grid">
+          <div class="field">
+            <label>Nguồn Lead</label>
+            <select class="select" id="ld-source">
+              ${state.sources.map((s) => `<option value="${s.id}" ${l.sourceId === s.id ? 'selected' : ''}>${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Chi tiết nguồn (Tên người GT / Bài Ads)</label>
+            <input class="input" id="ld-source-detail" value="${esc(l.sourceDetail)}" />
+          </div>
+          <div class="field">
+            <label>Thể loại học viên</label>
+            <select class="select" id="ld-category">
+              ${state.categories.map((c) => `<option value="${c.id}" ${l.categoryId === c.id ? 'selected' : ''}>${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Sale phụ trách</label>
+            <select class="select" id="ld-owner">
+              ${state.staff.map((st) => `<option value="${esc(st)}" ${l.owner === st ? 'selected' : ''}>${esc(st)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Trạng thái Pipeline</label>
+            <select class="select" id="ld-status">
+              ${Object.keys(LEAD_STATUS).filter((k) => k !== 'ALL').map((k) => `<option value="${k}" ${l.status === k ? 'selected' : ''}>${LEAD_STATUS[k].label}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Ngày bay dự kiến (nếu Việt Kiều)</label>
+            <input type="date" class="input" id="ld-flight" value="${esc(l.flightDate)}" />
+          </div>
+          <div class="field form-full">
+            <label>Mục tiêu học viên</label>
+            <input class="input" id="ld-goal" value="${esc(l.goal)}" />
+          </div>
+          <div class="field form-full">
+            <label>Ghi chú tư vấn</label>
+            <textarea class="textarea" rows="3" id="ld-note">${esc(l.note)}</textarea>
+          </div>
+        </div>
+      `;
+    }
+
+    function saveLeadDrawerProfile(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+      l.sourceId = document.getElementById('ld-source').value;
+      l.sourceDetail = document.getElementById('ld-source-detail').value.trim();
+      l.categoryId = document.getElementById('ld-category').value;
+      l.owner = document.getElementById('ld-owner').value;
+      l.status = document.getElementById('ld-status').value;
+      l.flightDate = document.getElementById('ld-flight').value;
+      l.goal = document.getElementById('ld-goal').value.trim();
+      l.note = document.getElementById('ld-note').value.trim();
+      render();
+      openLeadDrawer(leadId, 'profile');
+      toast('Đã lưu hồ sơ Lead.');
+    }
+
+    function renderLeadDrawerFollowUps(l) {
+      return `
+        <div style="display:flex;gap:8px;margin-bottom:14px;">
+          <input class="input" id="new-fu-text" style="flex:1;" placeholder="Thêm việc cần follow-up (VD: Gọi nhắc cọc trước 17h)..." />
+          <button class="btn btn-primary" onclick="addLeadFollowUp(${l.id})">+ Thêm</button>
+        </div>
+        <div style="margin-bottom:16px;">
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">FOLLOW-UP CẦN LÀM</div>
+          ${l.followUps.length ? l.followUps.map((f) => `
+            <div class="course-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px 12px;">
+              <div>
+                <div style="font-weight:600;${f.done ? 'text-decoration:line-through;opacity:0.55;' : ''}">${esc(f.content)}</div>
+                <div class="sub-line tabular">Hạn: ${esc(f.due)}</div>
+              </div>
+              <button class="btn btn-xs ${f.done ? '' : 'btn-emerald'}" onclick="toggleLeadFollowUp(${l.id},${f.id})">${f.done ? 'Đã xong' : 'Hoàn thành'}</button>
+            </div>
+          `).join('') : '<div class="sub-line">Chưa có follow-up nào.</div>'}
+        </div>
+        <div>
+          <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:8px;">NHẬT KÝ HOẠT ĐỘNG</div>
+          ${l.activities.length ? l.activities.map((a) => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+              <div class="sub-line tabular">${esc(a.time)}</div>
+              <div>${esc(a.text)}</div>
+            </div>
+          `).join('') : '<div class="sub-line">Chưa có lịch sử.</div>'}
+        </div>
+      `;
+    }
+
+    function addLeadFollowUp(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      const val = document.getElementById('new-fu-text').value.trim();
+      if (!l || !val) return;
+      l.followUps.unshift({ id: Date.now(), content: val, due: '2026-12-09 10:00', done: false });
+      openLeadDrawer(leadId, 'followups');
+    }
+
+    function toggleLeadFollowUp(leadId, fuId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      const fu = l?.followUps.find((x) => x.id === fuId);
+      if (!fu) return;
+      fu.done = !fu.done;
+      openLeadDrawer(leadId, 'followups');
+    }
+
+    function renderLeadDrawerScripts(l) {
+      const cat = getCategory(l.categoryId);
+      const scripts = [
+        {
+          title: `Kịch bản mở đầu cho nhóm "${cat.name}"`,
+          body: `Chào ${l.name}, em là ${l.owner.split(' ')[0]} từ Wings Academy. Em thấy mình đang quan tâm khóa học cho mục tiêu "${l.goal || 'làm nghề chuyên nghiệp'}". Bên em có buổi test Tố Chất miễn phí 30 phút để đo độ khéo tay và lên lộ trình phù hợp nhất cho mình nhé!`,
+        },
+        {
+          title: 'Kịch bản chốt cọc giữ ưu đãi học bổng 48h',
+          body: `Với điểm Tố Chất vừa test, chị được áp dụng mức học bổng ưu đãi trong 48 giờ. Mình chỉ cần cọc giữ suất trước để bên em sắp Giáo viên đứng lớp riêng theo lịch của chị ạ.`,
+        },
+      ];
+      return scripts.map((sc, idx) => `
+        <div class="course-card">
+          <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+            <strong>${esc(sc.title)}</strong>
+            <button class="btn btn-xs" onclick="navigator.clipboard?.writeText(document.getElementById('sc-${idx}').innerText);toast('Đã copy kịch bản!')">Copy</button>
+          </div>
+          <div id="sc-${idx}" style="color:var(--text-secondary);font-size:12.5px;">${esc(sc.body)}</div>
+        </div>
+      `).join('');
+    }
+
+    // Create Lead Modal
+    function openCreateLeadModal() {
+      document.getElementById('modal-title').textContent = 'Tạo Lead Academy mới';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="form-grid">
+          <div class="field">
+            <label>Tên khách hàng *</label>
+            <input class="input" id="cl-name" placeholder="VD: Nguyễn Thu Trang" />
+          </div>
+          <div class="field">
+            <label>Số điện thoại</label>
+            <input class="input" id="cl-phone" placeholder="09xx xxx xxx" />
+          </div>
+          <div class="field">
+            <label>Nguồn Lead *</label>
+            <select class="select" id="cl-source">
+              ${state.sources.map((s) => `<option value="${s.id}">${esc(s.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Chi tiết nguồn</label>
+            <input class="input" id="cl-source-detail" placeholder="Tên người GT / Tên bài Ads..." />
+          </div>
+          <div class="field">
+            <label>Thể loại *</label>
+            <select class="select" id="cl-cat">
+              ${state.categories.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Sale phụ trách</label>
+            <select class="select" id="cl-owner">
+              ${state.staff.map((st) => `<option value="${esc(st)}">${esc(st)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Khóa quan tâm</label>
+            <select class="select" id="cl-course">
+              ${state.courses.map((c) => `<option value="${c.id}">${esc(c.name)}</option>`).join('')}
+            </select>
+          </div>
+          <div class="field">
+            <label>Ngày bay dự kiến (nếu có)</label>
+            <input type="date" class="input" id="cl-flight" />
+          </div>
+          <div class="field form-full">
+            <label>Mục tiêu học viên</label>
+            <input class="input" id="cl-goal" placeholder="VD: Học từ đầu để mở tiệm / Nâng cao tốc độ..." />
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-footer').innerHTML = `
+        <button class="btn" onclick="closeModal()">Hủy</button>
+        <button class="btn btn-primary" onclick="submitCreateLead()">Tạo Lead</button>
+      `;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function submitCreateLead() {
+      const name = document.getElementById('cl-name').value.trim();
+      if (!name) { toast('Vui lòng nhập tên khách hàng.'); return; }
+      const newLead = {
+        id: Date.now(),
+        name,
+        phone: document.getElementById('cl-phone').value.trim(),
+        sourceId: document.getElementById('cl-source').value,
+        sourceDetail: document.getElementById('cl-source-detail').value.trim(),
+        categoryId: document.getElementById('cl-cat').value,
+        owner: document.getElementById('cl-owner').value,
+        status: 'NEW',
+        courseIds: [document.getElementById('cl-course').value],
+        goal: document.getElementById('cl-goal').value.trim(),
+        flightDate: document.getElementById('cl-flight').value,
+        scheduledAt: '',
+        isHot: false,
+        depositPaid: 0,
+        totalFee: 0,
+        talentScore: '',
+        kitPackage: '',
+        note: '',
+        followUps: [],
+        activities: [{ time: 'Vừa xong', text: 'Tạo Lead mới trong Lead Manager' }],
+      };
+      state.leads.unshift(newLead);
+      closeModal();
+      render();
+      toast(`Đã tạo Lead "${name}".`);
+    }
+
+    // Taxonomy Modal (Nguồn & Thể loại)
+    function openTaxonomyModal() {
+      document.getElementById('modal-title').textContent = 'Cài đặt Danh mục Nguồn & Thể loại';
+      document.getElementById('modal-body').innerHTML = `
+        <div class="form-grid">
+          <div class="course-card" style="margin:0;">
+            <strong style="display:block;margin-bottom:8px;">Danh mục Nguồn</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${state.sources.map((s) => tagHtml(s.tone, s.name)).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input class="input" id="new-src-name" placeholder="Tên nguồn mới..." style="flex:1;" />
+              <button class="btn btn-sm btn-primary" onclick="addSourceItem()">+ Thêm</button>
+            </div>
+          </div>
+          <div class="course-card" style="margin:0;">
+            <strong style="display:block;margin-bottom:8px;">Danh mục Thể loại</strong>
+            <div style="display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px;">
+              ${state.categories.map((c) => tagHtml(c.tone, c.name)).join('')}
+            </div>
+            <div style="display:flex;gap:6px;">
+              <input class="input" id="new-cat-name" placeholder="Tên thể loại mới..." style="flex:1;" />
+              <button class="btn btn-sm btn-primary" onclick="addCategoryItem()">+ Thêm</button>
+            </div>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-footer').innerHTML = `<button class="btn btn-primary" onclick="closeModal()">Xong</button>`;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function addSourceItem() {
+      const name = document.getElementById('new-src-name').value.trim();
+      if (!name) return;
+      state.sources.push({ id: 'src_' + Date.now(), name, tone: 'blue' });
+      openTaxonomyModal();
+      render();
+      toast(`Đã thêm nguồn "${name}".`);
+    }
+
+    function addCategoryItem() {
+      const name = document.getElementById('new-cat-name').value.trim();
+      if (!name) return;
+      state.categories.push({ id: 'cat_' + Date.now(), name, tone: 'purple' });
+      openTaxonomyModal();
+      render();
+      toast(`Đã thêm thể loại "${name}".`);
+    }
+
+    // Talent Assessment Quick Modal (Simulates confirming deposit)
+    function openTalentModal(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+      const defaultCourseId = l.courseIds[0] || 'c_basic';
+      const fee = l.totalFee || getCourse(defaultCourseId).price;
+      document.getElementById('modal-title').textContent = `Tố Chất & Xác nhận cọc — ${l.name}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="form-grid">
+          <div class="field">
+            <label>Điểm Tố Chất</label>
+            <input class="input" id="tm-score" value="${esc(l.talentScore || 'Mắt 8 · Tay 8 · 20 sợi/5p')}" />
+          </div>
+          <div class="field">
+            <label>Gói Kit / Mẫu</label>
+            <input class="input" id="tm-kit" value="${esc(l.kitPackage || 'Đủ Cốp + 6 Mẫu')}" />
+          </div>
+          <div class="field">
+            <label>Tổng học phí (VND)</label>
+            <input type="number" class="input tabular" id="tm-total" value="${fee}" />
+          </div>
+          <div class="field">
+            <label>Số tiền đã xác nhận thu (Cọc / Đủ)</label>
+            <input type="number" class="input tabular" id="tm-paid" value="${l.depositPaid || Math.round(fee * 0.4)}" />
+          </div>
+        </div>
+        <div class="sub-line" style="margin-top:10px;">
+          * Sau khi bấm <b>Xác nhận đã thu cọc</b>, Lead chuyển sang trạng thái <b>Đã cọc / Chốt</b> và mở khóa nút <b>Bàn giao cho Giáo viên</b>.
+        </div>
+      `;
+      document.getElementById('modal-footer').innerHTML = `
+        <button class="btn" onclick="closeModal()">Đóng</button>
+        <button class="btn btn-emerald" onclick="confirmTalentDeposit(${l.id})">✓ Xác nhận đã thu cọc / học phí</button>
+      `;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function confirmTalentDeposit(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+      l.talentScore = document.getElementById('tm-score').value.trim();
+      l.kitPackage = document.getElementById('tm-kit').value.trim();
+      l.totalFee = Number(document.getElementById('tm-total').value) || 0;
+      l.depositPaid = Number(document.getElementById('tm-paid').value) || 0;
+      if (!l.courseIds.length) l.courseIds = ['c_basic'];
+      if (l.status !== 'HANDED_OVER') l.status = 'DEPOSIT_PAID';
+      l.activities.unshift({ time: 'Vừa xong', text: `Xác nhận thu ${fmtVnd(l.depositPaid)} — mở khóa Bàn giao Giáo viên` });
+      closeModal();
+      render();
+      toast(`Đã xác nhận cọc cho ${l.name}. Có thể bấm "🤝 Bàn giao GV" ngay!`);
+    }
+
+    // Handover Modal (Lead -> Student)
+    function openHandoverModal(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+      const courses = l.courseIds.length ? l.courseIds : ['c_basic'];
+      document.getElementById('modal-title').textContent = `Bàn giao Học viên cho Giáo viên — ${l.name}`;
+      document.getElementById('modal-body').innerHTML = `
+        <div class="handover-box" style="margin-bottom:12px;">
+          <div style="font-weight:700;">Thông tin tài chính &amp; Tố Chất đã xác nhận</div>
+          <div class="sub-line tabular">
+            Đã đóng: <b>${fmtVnd(l.depositPaid)}</b> / ${fmtVnd(l.totalFee)} · Tố Chất: <b>${esc(l.talentScore || 'Đạt')}</b> · Kit: <b>${esc(l.kitPackage || 'Theo khóa')}</b>
+          </div>
+        </div>
+
+        <div style="font-size:12px;font-weight:700;color:var(--text-muted);margin-bottom:6px;">PHÂN CÔNG GIÁO VIÊN THEO TỪNG KHÓA ĐĂNG KÝ</div>
+        ${courses.map((cid, idx) => {
+          const c = getCourse(cid);
+          return `<div class="course-card" style="display:flex;align-items:center;justify-content:space-between;gap:10px;">
+            <div>
+              <div style="font-weight:700;">${esc(c.name)}</div>
+              <div class="sub-line tabular">${c.lessons} buổi · ${c.models} mẫu thực hành</div>
+            </div>
+            <select class="select" id="ho-gv-${idx}">
+              ${state.instructors.map((inst, i) => `<option value="${inst.id}" ${i === idx % state.instructors.length ? 'selected' : ''}>${esc(inst.name)} (${esc(inst.title)})</option>`).join('')}
+            </select>
+          </div>`;
+        }).join('')}
+
+        <div class="form-grid" style="margin-top:10px;">
+          <div class="field">
+            <label>Ngày nhập học dự kiến *</label>
+            <input type="date" class="input" id="ho-start" value="2026-12-12" />
+          </div>
+          <div class="field">
+            <label>Gói Kit / Mẫu bàn giao</label>
+            <input class="input" id="ho-kit" value="${esc(l.kitPackage || 'Đủ Cốp + Mẫu theo khóa')}" />
+          </div>
+          <div class="field form-full">
+            <label>Ghi chú bàn giao gửi Giáo viên *</label>
+            <textarea class="textarea" rows="3" id="ho-note">${esc(l.note || 'Học viên đã đóng cọc, nhờ Cô tiếp nhận và xếp lịch học.')}</textarea>
+          </div>
+        </div>
+      `;
+      document.getElementById('modal-footer').innerHTML = `
+        <button class="btn" onclick="closeModal()">Hủy</button>
+        <button class="btn btn-emerald" onclick="submitHandover(${l.id})">✓ Xác nhận Bàn giao cho Giáo viên</button>
+      `;
+      document.getElementById('modal-backdrop').classList.add('open');
+    }
+
+    function submitHandover(leadId) {
+      const l = state.leads.find((x) => x.id === leadId);
+      if (!l) return;
+      const courses = l.courseIds.length ? l.courseIds : ['c_basic'];
+      const enrollments = courses.map((cid, idx) => {
+        const c = getCourse(cid);
+        const instructorId = document.getElementById(`ho-gv-${idx}`).value;
+        return {
+          courseId: cid,
+          instructorId,
+          status: 'PENDING_TEACHER',
+          lessonsDone: 0,
+          lessonsTotal: c.lessons,
+          modelsDone: 0,
+          modelsTotal: c.models,
+        };
+      });
+
+      const start = document.getElementById('ho-start').value || '2026-12-12';
+      const kit = document.getElementById('ho-kit').value.trim();
+      const note = document.getElementById('ho-note').value.trim();
+
+      const newStudent = {
+        id: Date.now(),
+        leadId: l.id,
+        name: l.name,
+        phone: l.phone,
+        sourceId: l.sourceId,
+        categoryId: l.categoryId,
+        flightDate: l.flightDate,
+        status: 'PENDING_TEACHER',
+        tuitionTotal: l.totalFee || courses.reduce((s, cid) => s + getCourse(cid).price, 0),
+        tuitionPaid: l.depositPaid,
+        handover: {
+          bySale: l.owner,
+          at: 'Vừa xong',
+          expectedStartDate: start,
+          talentScore: l.talentScore || 'Đạt chuẩn',
+          kitPackage: kit,
+          note,
+          teacherFeedback: '',
+        },
+        enrollments,
+        logs: [
+          {
+            time: 'Vừa xong',
+            author: l.owner,
+            type: 'Bàn giao',
+            text: `Sales bàn giao sang ${enrollments.map((e) => getInstructor(e.instructorId).name).join(', ')}. Trạng thái: Chờ GV nhận.`,
+          },
+        ],
+      };
+
+      state.students.unshift(newStudent);
+      l.status = 'HANDED_OVER';
+      l.activities.unshift({ time: 'Vừa xong', text: 'Đã bàn giao sang trang Học viên (Chờ GV nhận)' });
+
+      closeModal();
+      render();
+      toast(`Đã bàn giao "${l.name}" sang Học viên!`, 'Xem bên Học viên →', `switchView('students');state.studentFilters.status='PENDING_TEACHER';render()`);
+    }
+
+    function viewHandedStudent(leadId) {
+      const stu = state.students.find((s) => s.leadId === leadId);
+      switchView('students');
+      if (stu) openStudentDrawer(stu.id);
+    }
+
+    // ==============================
+    // 8. STUDENT DRAWER & ACTIONS
+    // ==============================
+    function confirmStudentHandover(studentId) {
+      const s = state.students.find((x) => x.id === studentId);
+      if (!s) return;
+      s.status = 'ENROLLED_WAITING';
+      s.enrollments.forEach((e) => { if (e.status === 'PENDING_TEACHER') e.status = 'ENROLLED_WAITING'; });
+      s.logs.unshift({
+        time: 'Vừa xong',
+        author: state.role === 'TEACHER' ? 'Cô Linh' : 'Admin / Giáo viên',
+        type: 'Nhận lớp',
+        text: 'Đã xác nhận nhận học viên và hồ sơ bàn giao từ Sales.',
+      });
+      render();
+      if (document.getElementById('drawer-backdrop').classList.contains('open')) {
+        openStudentDrawer(studentId);
+      }
+      toast(`Đã xác nhận nhận lớp cho "${s.name}".`);
+    }
+
+    function openStudentDrawer(studentId) {
+      const s = state.students.find((x) => x.id === studentId);
+      if (!s) return;
+      const totals = studentTotals(s);
+      const st = STUDENT_STATUS[s.status];
+      const cat = getCategory(s.categoryId);
+
+      document.getElementById('drawer-title').textContent = s.name;
+      document.getElementById('drawer-badge').innerHTML =
+        tagHtml(st.tone, st.label) + ' ' + tagHtml(cat.tone, cat.name);
+      document.getElementById('drawer-subtitle').textContent =
+        `${s.phone} · Nguồn: ${getSource(s.sourceId).name}${s.flightDate ? ` · ✈️ Bay ${s.flightDate}` : ''}`;
+
+      const isPending = s.status === 'PENDING_TEACHER';
+      const isTeacher = state.role === 'TEACHER';
+
+      document.getElementById('drawer-body').innerHTML = `
+        <div class="handover-box">
+          <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;">
+            <strong>📋 Phiếu bàn giao từ Sales (${esc(s.handover.bySale)})</strong>
+            <span class="sub-line tabular">${esc(s.handover.at)}</span>
+          </div>
+          <div class="handover-grid">
+            <div><span class="sub-line">Ngày nhập học:</span> <b class="tabular">${esc(s.handover.expectedStartDate)}</b></div>
+            <div><span class="sub-line">Điểm Tố Chất:</span> <b>${esc(s.handover.talentScore)}</b></div>
+            <div><span class="sub-line">Gói Kit / Mẫu:</span> <b>${esc(s.handover.kitPackage)}</b></div>
+            <div><span class="sub-line">Học phí:</span> <b class="tabular" style="color:${totals.debt > 0 ? 'var(--rose)' : 'var(--emerald)'};">${totals.debt > 0 ? `Đã thu ${fmtVnd(s.tuitionPaid)} · Nợ ${fmtVnd(totals.debt)}` : `Đã đóng đủ ${fmtVnd(s.tuitionTotal)}`}</b></div>
+          </div>
+          <div style="margin-top:8px;padding-top:8px;border-top:1px dashed var(--amber-border);font-size:12.5px;">
+            <b>Ghi chú của Sales:</b> ${esc(s.handover.note)}
+          </div>
+          ${s.handover.teacherFeedback ? `
+            <div style="margin-top:6px;color:var(--rose);font-size:12px;"><b>Phản hồi GV:</b> ${esc(s.handover.teacherFeedback)}</div>
+          ` : ''}
+          ${isPending ? `
+            <div style="margin-top:12px;display:flex;gap:8px;flex-wrap:wrap;">
+              <button class="btn btn-sm btn-emerald" onclick="confirmStudentHandover(${s.id})">✓ Xác nhận nhận học viên</button>
+              <button class="btn btn-sm" onclick="sendHandoverFeedback(${s.id})">↩️ Phản hồi Sales thiếu thông tin</button>
+            </div>
+          ` : ''}
+        </div>
+
+        <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:8px;">
+          <strong style="font-size:13.5px;">Các khóa đã đăng ký (${s.enrollments.length})</strong>
+          <div style="display:flex;align-items:center;gap:6px;">
+            <span class="sub-line">Trạng thái chung:</span>
+            <select class="select" style="padding:4px 8px;font-size:12px;" onchange="changeStudentStatus(${s.id},this.value)">
+              ${Object.keys(STUDENT_STATUS).filter((k) => k !== 'ALL').map((k) => `<option value="${k}" ${s.status === k ? 'selected' : ''}>${STUDENT_STATUS[k].label}</option>`).join('')}
+            </select>
+          </div>
+        </div>
+
+        ${s.enrollments.map((e, idx) => {
+          const c = getCourse(e.courseId);
+          return `<div class="course-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:8px;">
+              <div>
+                <div style="font-weight:700;font-size:13.5px;">${esc(c.name)}</div>
+                <div class="sub-line">Giáo viên đứng lớp:
+                  ${isTeacher ? `<b>${esc(getInstructor(e.instructorId).name)}</b>` : `
+                    <select class="select" style="padding:2px 6px;font-size:12px;margin-left:4px;" onchange="changeEnrollmentInstructor(${s.id},${idx},this.value)">
+                      ${state.instructors.map((inst) => `<option value="${inst.id}" ${e.instructorId === inst.id ? 'selected' : ''}>${esc(inst.name)}</option>`).join('')}
+                    </select>
+                  `}
+                </div>
+              </div>
+              ${tagHtml(STUDENT_STATUS[e.status]?.tone || 'default', STUDENT_STATUS[e.status]?.label || e.status)}
+            </div>
+
+            <div style="display:flex;align-items:center;gap:14px;flex-wrap:wrap;">
+              <div class="counter-box tabular">
+                <span style="font-size:12px;color:var(--text-muted);">Buổi học:</span>
+                <button class="btn btn-xs" onclick="stepProgress(${s.id},${idx},'lessons',-1)">−</button>
+                <b>${e.lessonsDone}/${e.lessonsTotal}</b>
+                <button class="btn btn-xs btn-primary" onclick="stepProgress(${s.id},${idx},'lessons',1)">+1 buổi</button>
+              </div>
+              <div class="counter-box tabular">
+                <span style="font-size:12px;color:var(--text-muted);">Mẫu thực hành:</span>
+                <button class="btn btn-xs" onclick="stepProgress(${s.id},${idx},'models',-1)">−</button>
+                <b>${e.modelsDone}/${e.modelsTotal}</b>
+                <button class="btn btn-xs btn-purple-soft" onclick="stepProgress(${s.id},${idx},'models',1)">+1 mẫu</button>
+              </div>
+            </div>
+          </div>`;
+        }).join('')}
+
+        <div style="margin-top:16px;">
+          <strong style="font-size:13.5px;display:block;margin-bottom:8px;">Nhật ký buổi học (Giáo viên)</strong>
+          <div style="display:flex;gap:8px;margin-bottom:10px;">
+            <input class="input" id="stu-log-text" style="flex:1;" placeholder="Ghi nhận tiến bộ tay nghề, lỗi cần chỉnh ở buổi học..." />
+            <button class="btn btn-primary" onclick="addStudentLog(${s.id})">+ Ghi nhật ký</button>
+          </div>
+          ${s.logs.map((lg) => `
+            <div style="padding:8px 0;border-bottom:1px solid var(--border);">
+              <div style="display:flex;align-items:center;gap:6px;">
+                <span class="tag tag-default" style="font-size:10.5px;">${esc(lg.type)}</span>
+                <b style="font-size:12px;">${esc(lg.author)}</b>
+                <span class="sub-line tabular">· ${esc(lg.time)}</span>
+              </div>
+              <div style="margin-top:3px;color:var(--text-secondary);">${esc(lg.text)}</div>
+            </div>
+          `).join('')}
+        </div>
+      `;
+
+      document.getElementById('drawer-footer').innerHTML = `<button class="btn btn-primary" onclick="closeDrawer()">Xong</button>`;
+      document.getElementById('drawer-backdrop').classList.add('open');
+    }
+
+    function sendHandoverFeedback(studentId) {
+      const s = state.students.find((x) => x.id === studentId);
+      if (!s) return;
+      const reason = prompt('Nhập thông tin cần Sales bổ sung / xác nhận lại:', 'Nhờ Sales xác nhận lại ngày lên mẫu đầu tiên của học viên.');
+      if (!reason) return;
+      s.handover.teacherFeedback = reason;
+      s.logs.unshift({ time: 'Vừa xong', author: 'Giáo viên', type: 'Phản hồi bàn giao', text: reason });
+      openStudentDrawer(studentId);
+      toast('Đã gửi phản hồi lại cho Sales.');
+    }
+
+    function changeStudentStatus(studentId, nextStatus) {
+      const s = state.students.find((x) => x.id === studentId);
+      if (!s) return;
+      s.status = nextStatus;
+      s.enrollments.forEach((e) => { e.status = nextStatus; });
+      render();
+      openStudentDrawer(studentId);
+      toast(`Đã cập nhật trạng thái sang "${STUDENT_STATUS[nextStatus].label}".`);
+    }
+
+    function changeEnrollmentInstructor(studentId, idx, instructorId) {
+      const s = state.students.find((x) => x.id === studentId);
+      if (!s || !s.enrollments[idx]) return;
+      s.enrollments[idx].instructorId = instructorId;
+      s.logs.unshift({ time: 'Vừa xong', author: 'Admin', type: 'Đổi GV', text: `Chuyển lớp ${getCourse(s.enrollments[idx].courseId).name} sang ${getInstructor(instructorId).name}.` });
+      render();
+      openStudentDrawer(studentId);
+    }
+
+    function stepProgress(studentId, idx, kind, delta) {
+      const s = state.students.find((x) => x.id === studentId);
+      const e = s?.enrollments[idx];
+      if (!s || !e) return;
+      if (kind === 'lessons') {
+        e.lessonsDone = Math.max(0, Math.min(e.lessonsTotal, e.lessonsDone + delta));
+      } else {
+        e.modelsDone = Math.max(0, Math.min(e.modelsTotal, e.modelsDone + delta));
+      }
+      if ((e.lessonsDone > 0 || e.modelsDone > 0) && (s.status === 'ENROLLED_WAITING' || s.status === 'PENDING_TEACHER')) {
+        s.status = 'ACTIVE';
+        e.status = 'ACTIVE';
+      }
+      render();
+      openStudentDrawer(studentId);
+    }
+
+    function addStudentLog(studentId) {
+      const s = state.students.find((x) => x.id === studentId);
+      const text = document.getElementById('stu-log-text').value.trim();
+      if (!s || !text) return;
+      s.logs.unshift({
+        time: 'Vừa xong',
+        author: state.role === 'TEACHER' ? 'Cô Linh' : 'Giáo viên / Admin',
+        type: 'Buổi học',
+        text,
+      });
+      openStudentDrawer(studentId);
+    }
+
+    // ==============================
+    // 9. OVERLAYS & RENDER LOOP
+    // ==============================
+    function closeDrawer() {
+      document.getElementById('drawer-backdrop').classList.remove('open');
+    }
+    function closeModal() {
+      document.getElementById('modal-backdrop').classList.remove('open');
+    }
+
+    function render() {
+      updateNavBadges();
+      const main = document.getElementById('main-content');
+      if (state.view === 'lead-manager') {
+        main.innerHTML = renderLeadManager();
+      } else if (state.view === 'students') {
+        main.innerHTML = renderStudentsView();
+      } else {
+        main.innerHTML = renderFlowView();
+      }
+    }
+
+    render();
+  </script>
+</body>
+</html>

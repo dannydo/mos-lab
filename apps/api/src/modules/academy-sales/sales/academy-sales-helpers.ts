@@ -76,18 +76,33 @@ export function canManageAcademyRestricted(actor: AcademyActor) {
  * Department team determines whether the workspace is visible or reachable.
  */
 export async function getAcademyWorkspaceAccess(fastify: FastifyInstance, actor: AcademyActor) {
+  const instructorRow = fastify.prisma?.crm?.crmAcademyInstructor?.findFirst
+    ? await fastify.prisma.crm.crmAcademyInstructor.findFirst({
+        where: { staffId: actor.id, isActive: true },
+        select: { id: true },
+      })
+    : null;
+  const instructorExtra = instructorRow ? { instructorId: instructorRow.id } : {};
+
   if (isAdminOrSuperAdminRole(actor.role)) {
-    return { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' as const };
+    return { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' as const, ...instructorExtra };
   }
 
   const isAcademyTeamMember =
     (await TeamService.isActiveCrmStaffMemberInDepartment(fastify, ACADEMY_DEPARTMENT_CODE, actor.id)) ||
-    (await TeamService.isActiveCrmStaffMember(fastify, ACADEMY_TEAM_CODE, actor.id, ACADEMY_TEAM_FALLBACK_CONFIG_KEY));
+    (await TeamService.isActiveCrmStaffMember(
+      fastify,
+      ACADEMY_TEAM_CODE,
+      actor.id,
+      ACADEMY_TEAM_FALLBACK_CONFIG_KEY
+    )) ||
+    Boolean(instructorRow);
   return {
     canAccess: isAcademyTeamMember,
     canManage: isAcademyTeamMember,
     canManageRestricted: false,
     scope: isAcademyTeamMember ? ('ACADEMY_TEAM' as const) : null,
+    ...instructorExtra,
   };
 }
 
@@ -177,12 +192,24 @@ export function buildAcademyLeadSearchText(values: {
   phone?: unknown;
   email?: unknown;
   source?: unknown;
+  sourceDetail?: unknown;
+  category?: unknown;
   course?: unknown;
   goal?: unknown;
   note?: unknown;
 }) {
   return removeVietnameseTones(
-    [values.name, values.phone, values.email, values.source, values.course, values.goal, values.note]
+    [
+      values.name,
+      values.phone,
+      values.email,
+      values.source,
+      values.sourceDetail,
+      values.category,
+      values.course,
+      values.goal,
+      values.note,
+    ]
       .filter((value) => value !== null && value !== undefined)
       .join(' ')
   ).slice(0, 1000);

@@ -43,7 +43,7 @@
         "dbSource": "crm",
         "modelName": "CrmStaff",
         "tableName": "crm_staff",
-        "fieldCount": 84,
+        "fieldCount": 87,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -1015,10 +1015,10 @@
         "dbSource": "crm",
         "modelName": "CrmAcademyLead",
         "tableName": "crm_academy_leads",
-        "fieldCount": 37,
+        "fieldCount": 43,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": [],
+        "relations": ["sourceId", "categoryId"],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1087,7 +1087,7 @@
         "dbSource": "crm",
         "modelName": "CrmAcademyCourse",
         "tableName": "crm_academy_courses",
-        "fieldCount": 23,
+        "fieldCount": 24,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -1105,7 +1105,7 @@
         "dbSource": "crm",
         "modelName": "CrmAcademyInstructor",
         "tableName": "crm_academy_instructors",
-        "fieldCount": 14,
+        "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -1163,6 +1163,96 @@
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["assessmentId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAcademyLeadSource",
+      "type": "PrismaModel",
+      "label": "crm.CrmAcademyLeadSource",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAcademyLeadSource",
+        "tableName": "crm_academy_lead_sources",
+        "fieldCount": 9,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAcademyLeadCategory",
+      "type": "PrismaModel",
+      "label": "crm.CrmAcademyLeadCategory",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAcademyLeadCategory",
+        "tableName": "crm_academy_lead_categories",
+        "fieldCount": 9,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAcademyStudent",
+      "type": "PrismaModel",
+      "label": "crm.CrmAcademyStudent",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAcademyStudent",
+        "tableName": "crm_academy_students",
+        "fieldCount": 22,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["leadId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAcademyStudentCourse",
+      "type": "PrismaModel",
+      "label": "crm.CrmAcademyStudentCourse",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAcademyStudentCourse",
+        "tableName": "crm_academy_student_courses",
+        "fieldCount": 17,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["studentId", "courseId", "instructorId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAcademyStudentLog",
+      "type": "PrismaModel",
+      "label": "crm.CrmAcademyStudentLog",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAcademyStudentLog",
+        "tableName": "crm_academy_student_logs",
+        "fieldCount": 10,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["studentId", "studentCourseId"],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -4117,6 +4207,202 @@
         "module": "academy-sales",
         "handler": "inlineHandler",
         "line": 244
+      }
+    },
+    {
+      "id": "route:GET:/api/academy-sales/lead-sources",
+      "type": "FastifyRoute",
+      "label": "GET /api/academy-sales/lead-sources",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/academy-sales/lead-sources",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 33
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/lead-sources",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/lead-sources",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/lead-sources",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 41
+      }
+    },
+    {
+      "id": "route:PUT:/api/academy-sales/lead-sources/:id",
+      "type": "FastifyRoute",
+      "label": "PUT /api/academy-sales/lead-sources/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/academy-sales/lead-sources/:id",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 54
+      }
+    },
+    {
+      "id": "route:GET:/api/academy-sales/lead-categories",
+      "type": "FastifyRoute",
+      "label": "GET /api/academy-sales/lead-categories",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/academy-sales/lead-categories",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 70
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/lead-categories",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/lead-categories",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/lead-categories",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 78
+      }
+    },
+    {
+      "id": "route:PUT:/api/academy-sales/lead-categories/:id",
+      "type": "FastifyRoute",
+      "label": "PUT /api/academy-sales/lead-categories/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/academy-sales/lead-categories/:id",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 91
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/leads/:id/handover",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/leads/:id/handover",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/leads/:id/handover",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 107
+      }
+    },
+    {
+      "id": "route:GET:/api/academy-sales/students",
+      "type": "FastifyRoute",
+      "label": "GET /api/academy-sales/students",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/academy-sales/students",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 127
+      }
+    },
+    {
+      "id": "route:GET:/api/academy-sales/students/:id",
+      "type": "FastifyRoute",
+      "label": "GET /api/academy-sales/students/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/academy-sales/students/:id",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 137
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/students/:id/confirm-handover",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/students/:id/confirm-handover",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/students/:id/confirm-handover",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 148
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/students/:id/feedback",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/students/:id/feedback",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/students/:id/feedback",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 163
+      }
+    },
+    {
+      "id": "route:PUT:/api/academy-sales/students/:id",
+      "type": "FastifyRoute",
+      "label": "PUT /api/academy-sales/students/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/academy-sales/students/:id",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 178
+      }
+    },
+    {
+      "id": "route:PUT:/api/academy-sales/students/:id/courses/:courseRowId",
+      "type": "FastifyRoute",
+      "label": "PUT /api/academy-sales/students/:id/courses/:courseRowId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/academy-sales/students/:id/courses/:courseRowId",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 193
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-sales/students/:id/logs",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-sales/students/:id/logs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-sales/students/:id/logs",
+        "module": "academy-sales",
+        "handler": "inlineHandler",
+        "line": 209
       }
     },
     {
@@ -16139,17 +16425,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/page.tsx",
       "metadata": {
         "routePath": "/dashboard/academy-leads/lead-manager",
-        "apiCallsCount": 8,
-        "apiCalls": [
-          "academySales.listTalentAssessments",
-          "academySales.updateLead",
-          "academySales.recordNoShow",
-          "academySales.updateTalentAssessment",
-          "academySales.createTalentAssessment",
-          "academySales.previewTalentAssessmentQuote",
-          "academySales.printTalentAssessmentInvoice",
-          "academySales.recordTalentAssessmentPayment"
-        ]
+        "apiCallsCount": 2,
+        "apiCalls": ["academySales.updateLead", "academySales.recordNoShow"]
       }
     },
     {
@@ -16160,8 +16437,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/page.tsx",
       "metadata": {
         "routePath": "/dashboard/academy-leads",
-        "apiCallsCount": 2,
-        "apiCalls": ["academySales.syncPancake", "academySales.updateFollowUp"]
+        "apiCallsCount": 1,
+        "apiCalls": ["academySales.confirmStudentHandover"]
       }
     },
     {
@@ -17781,6 +18058,282 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "AcademyLeadActionResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentStatus",
+      "type": "SharedType",
+      "label": "AcademyStudentStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentLogType",
+      "type": "SharedType",
+      "label": "AcademyStudentLogType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentLogType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyTaxonomyTone",
+      "type": "SharedType",
+      "label": "AcademyTaxonomyTone",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyTaxonomyTone",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentStaffRef",
+      "type": "SharedType",
+      "label": "AcademyStudentStaffRef",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentStaffRef",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyLeadTaxonomyOption",
+      "type": "SharedType",
+      "label": "AcademyLeadTaxonomyOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyLeadTaxonomyOption",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpsertAcademyLeadTaxonomyRequest",
+      "type": "SharedType",
+      "label": "UpsertAcademyLeadTaxonomyRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpsertAcademyLeadTaxonomyRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyLeadTaxonomyStat",
+      "type": "SharedType",
+      "label": "AcademyLeadTaxonomyStat",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyLeadTaxonomyStat",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyLeadHandoverCoursePreview",
+      "type": "SharedType",
+      "label": "AcademyLeadHandoverCoursePreview",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyLeadHandoverCoursePreview",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentCourseItem",
+      "type": "SharedType",
+      "label": "AcademyStudentCourseItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentCourseItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentLogItem",
+      "type": "SharedType",
+      "label": "AcademyStudentLogItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentLogItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudent",
+      "type": "SharedType",
+      "label": "AcademyStudent",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudent",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentDetail",
+      "type": "SharedType",
+      "label": "AcademyStudentDetail",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentDetail",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentSummary",
+      "type": "SharedType",
+      "label": "AcademyStudentSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ListAcademyStudentsParams",
+      "type": "SharedType",
+      "label": "ListAcademyStudentsParams",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ListAcademyStudentsParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ListAcademyStudentsResponse",
+      "type": "SharedType",
+      "label": "ListAcademyStudentsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ListAcademyStudentsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:HandoverAcademyLeadRequest",
+      "type": "SharedType",
+      "label": "HandoverAcademyLeadRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "HandoverAcademyLeadRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ConfirmAcademyStudentHandoverRequest",
+      "type": "SharedType",
+      "label": "ConfirmAcademyStudentHandoverRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ConfirmAcademyStudentHandoverRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SendAcademyStudentFeedbackRequest",
+      "type": "SharedType",
+      "label": "SendAcademyStudentFeedbackRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SendAcademyStudentFeedbackRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateAcademyStudentRequest",
+      "type": "SharedType",
+      "label": "UpdateAcademyStudentRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateAcademyStudentRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateAcademyStudentCourseRequest",
+      "type": "SharedType",
+      "label": "UpdateAcademyStudentCourseRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateAcademyStudentCourseRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateAcademyStudentLogRequest",
+      "type": "SharedType",
+      "label": "CreateAcademyStudentLogRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateAcademyStudentLogRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyStudentActionResponse",
+      "type": "SharedType",
+      "label": "AcademyStudentActionResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyStudentActionResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AcademyLeadTaxonomyActionResponse",
+      "type": "SharedType",
+      "label": "AcademyLeadTaxonomyActionResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AcademyLeadTaxonomyActionResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -50161,8 +50714,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15992495,
-        "lineCount": 355421,
+        "sizeBytes": 16615051,
+        "lineCount": 368096,
         "ext": ".ts"
       }
     },
@@ -50401,6 +50954,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/academy-sales/academy-students.service.test.ts",
+      "type": "File",
+      "label": "academy-students.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/academy-students.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9384,
+        "lineCount": 320,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/academy-sales/academy-talent-assessment.routes.test.ts",
       "type": "File",
       "label": "academy-talent-assessment.routes.test.ts",
@@ -50583,6 +51149,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "type": "File",
+      "label": "academy-students-and-taxonomy.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8683,
+        "lineCount": 224,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/academy-sales/routes/academy-talent.routes.ts",
       "type": "File",
       "label": "academy-talent.routes.ts",
@@ -50603,8 +51182,8 @@
       "filePath": "apps/api/src/modules/academy-sales/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 825,
-        "lineCount": 16,
+        "sizeBytes": 985,
+        "lineCount": 18,
         "ext": ".ts"
       }
     },
@@ -50629,8 +51208,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-leads.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19548,
-        "lineCount": 507,
+        "sizeBytes": 23989,
+        "lineCount": 648,
         "ext": ".ts"
       }
     },
@@ -50642,8 +51221,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11071,
-        "lineCount": 316,
+        "sizeBytes": 11622,
+        "lineCount": 338,
         "ext": ".ts"
       }
     },
@@ -50655,8 +51234,47 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-sales-mappers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6669,
-        "lineCount": 184,
+        "sizeBytes": 12456,
+        "lineCount": 318,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts",
+      "type": "File",
+      "label": "academy-students-mappers.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5876,
+        "lineCount": 142,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "type": "File",
+      "label": "academy-students.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21521,
+        "lineCount": 599,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts",
+      "type": "File",
+      "label": "academy-taxonomy.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6308,
+        "lineCount": 182,
         "ext": ".ts"
       }
     },
@@ -50668,8 +51286,8 @@
       "filePath": "apps/api/src/modules/academy-sales/talent-assessment/talent-assessment-billing.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12642,
-        "lineCount": 292,
+        "sizeBytes": 13260,
+        "lineCount": 312,
         "ext": ".ts"
       }
     },
@@ -52488,8 +53106,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-parser.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21392,
-        "lineCount": 537,
+        "sizeBytes": 21396,
+        "lineCount": 536,
         "ext": ".ts"
       }
     },
@@ -52514,7 +53132,7 @@
       "filePath": "apps/api/src/modules/calendar/calendar-saved-locations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6542,
+        "sizeBytes": 6544,
         "lineCount": 185,
         "ext": ".ts"
       }
@@ -65098,8 +65716,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/components/AcademyLeadDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19718,
-        "lineCount": 497,
+        "sizeBytes": 21585,
+        "lineCount": 536,
         "ext": ".tsx"
       }
     },
@@ -66424,8 +67042,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/hooks/useAcademySalesWorkspace.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10744,
-        "lineCount": 312,
+        "sizeBytes": 12758,
+        "lineCount": 379,
         "ext": ".ts"
       }
     },
@@ -66456,6 +67074,45 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadHandoverModal.tsx",
+      "type": "File",
+      "label": "LeadHandoverModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/components/LeadHandoverModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10421,
+        "lineCount": 286,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyConfigModal.tsx",
+      "type": "File",
+      "label": "LeadTaxonomyConfigModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyConfigModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6445,
+        "lineCount": 179,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyStatsStrip.tsx",
+      "type": "File",
+      "label": "LeadTaxonomyStatsStrip.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyStatsStrip.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7541,
+        "lineCount": 155,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/LeadInlineCells.tsx",
       "type": "File",
       "label": "LeadInlineCells.tsx",
@@ -66476,7 +67133,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/LeadManagerSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3978,
+        "sizeBytes": 4192,
         "lineCount": 107,
         "ext": ".tsx"
       }
@@ -66502,8 +67159,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/leadManagerColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15096,
-        "lineCount": 387,
+        "sizeBytes": 17252,
+        "lineCount": 444,
         "ext": ".tsx"
       }
     },
@@ -66541,8 +67198,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23535,
-        "lineCount": 584,
+        "sizeBytes": 19321,
+        "lineCount": 515,
         "ext": ".tsx"
       }
     },
@@ -66560,6 +67217,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/academy-leads/lead-manager/useTalentWorkshopController.ts",
+      "type": "File",
+      "label": "useTalentWorkshopController.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/useTalentWorkshopController.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9148,
+        "lineCount": 225,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/academy-leads/page.tsx",
       "type": "File",
       "label": "page.tsx",
@@ -66567,8 +67237,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7631,
-        "lineCount": 207,
+        "sizeBytes": 12409,
+        "lineCount": 338,
         "ext": ".tsx"
       }
     },
@@ -66712,6 +67382,71 @@
       "metadata": {
         "sizeBytes": 5194,
         "lineCount": 162,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx",
+      "type": "File",
+      "label": "StudentDetailDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 17948,
+        "lineCount": 434,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx",
+      "type": "File",
+      "label": "StudentMetricStrip.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2972,
+        "lineCount": 76,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/student-utils.ts",
+      "type": "File",
+      "label": "student-utils.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/student-utils.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1444,
+        "lineCount": 45,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/studentColumns.tsx",
+      "type": "File",
+      "label": "studentColumns.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/studentColumns.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9640,
+        "lineCount": 254,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/useAcademyStudentsWorkspace.ts",
+      "type": "File",
+      "label": "useAcademyStudentsWorkspace.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/useAcademyStudentsWorkspace.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6686,
+        "lineCount": 218,
         "ext": ".ts"
       }
     },
@@ -84643,6 +85378,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/academy/students-and-taxonomy.api.ts",
+      "type": "File",
+      "label": "students-and-taxonomy.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/academy/students-and-taxonomy.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4646,
+        "lineCount": 119,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/academy/workshop-operations.api.ts",
       "type": "File",
       "label": "workshop-operations.api.ts",
@@ -84689,8 +85437,8 @@
       "filePath": "apps/web/lib/api/academy.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 626,
-        "lineCount": 18,
+        "sizeBytes": 749,
+        "lineCount": 20,
         "ext": ".ts"
       }
     },
@@ -86080,8 +86828,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4247,
-        "lineCount": 115,
+        "sizeBytes": 4292,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -86223,8 +86971,21 @@
       "filePath": "packages/shared/src/types/academy-sales.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9027,
-        "lineCount": 328,
+        "sizeBytes": 10159,
+        "lineCount": 360,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/academy-students.ts",
+      "type": "File",
+      "label": "academy-students.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 4955,
+        "lineCount": 199,
         "ext": ".ts"
       }
     },
@@ -88531,6 +89292,41 @@
       "label": "DEFINED_IN"
     },
     {
+      "id": "edge:prisma:crm:CrmAcademyLeadSource:ws:apps/api",
+      "source": "prisma:crm:CrmAcademyLeadSource",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmAcademyLeadCategory:ws:apps/api",
+      "source": "prisma:crm:CrmAcademyLeadCategory",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmAcademyStudent:ws:apps/api",
+      "source": "prisma:crm:CrmAcademyStudent",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmAcademyStudentCourse:ws:apps/api",
+      "source": "prisma:crm:CrmAcademyStudentCourse",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmAcademyStudentLog:ws:apps/api",
+      "source": "prisma:crm:CrmAcademyStudentLog",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
       "id": "edge:prisma:crm:CrmAcademyCampaign:ws:apps/api",
       "source": "prisma:crm:CrmAcademyCampaign",
       "target": "ws:apps/api",
@@ -89730,6 +90526,104 @@
     {
       "id": "edge:route:POST:/api/academy-sales/sync/pancake:ws:apps/api",
       "source": "route:POST:/api/academy-sales/sync/pancake",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/academy-sales/lead-sources:ws:apps/api",
+      "source": "route:GET:/api/academy-sales/lead-sources",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/lead-sources:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/lead-sources",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/academy-sales/lead-sources/:id:ws:apps/api",
+      "source": "route:PUT:/api/academy-sales/lead-sources/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/academy-sales/lead-categories:ws:apps/api",
+      "source": "route:GET:/api/academy-sales/lead-categories",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/lead-categories:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/lead-categories",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/academy-sales/lead-categories/:id:ws:apps/api",
+      "source": "route:PUT:/api/academy-sales/lead-categories/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/leads/:id/handover:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/leads/:id/handover",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/academy-sales/students:ws:apps/api",
+      "source": "route:GET:/api/academy-sales/students",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/academy-sales/students/:id:ws:apps/api",
+      "source": "route:GET:/api/academy-sales/students/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/students/:id/confirm-handover:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/students/:id/confirm-handover",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/students/:id/feedback:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/students/:id/feedback",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/academy-sales/students/:id:ws:apps/api",
+      "source": "route:PUT:/api/academy-sales/students/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/academy-sales/students/:id/courses/:courseRowId:ws:apps/api",
+      "source": "route:PUT:/api/academy-sales/students/:id/courses/:courseRowId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-sales/students/:id/logs:ws:apps/api",
+      "source": "route:POST:/api/academy-sales/students/:id/logs",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -96674,6 +97568,167 @@
     {
       "id": "edge:type:@mos-lab/shared:AcademyLeadActionResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:AcademyLeadActionResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentLogType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentLogType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyTaxonomyTone:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyTaxonomyTone",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentStaffRef:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentStaffRef",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyLeadTaxonomyOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyLeadTaxonomyOption",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpsertAcademyLeadTaxonomyRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpsertAcademyLeadTaxonomyRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyLeadTaxonomyStat:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyLeadTaxonomyStat",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyLeadHandoverCoursePreview:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyLeadHandoverCoursePreview",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentCourseItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentCourseItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentLogItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentLogItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudent:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudent",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentDetail:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentDetail",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ListAcademyStudentsParams:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ListAcademyStudentsParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ListAcademyStudentsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ListAcademyStudentsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:HandoverAcademyLeadRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:HandoverAcademyLeadRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ConfirmAcademyStudentHandoverRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ConfirmAcademyStudentHandoverRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SendAcademyStudentFeedbackRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SendAcademyStudentFeedbackRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateAcademyStudentRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateAcademyStudentRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateAcademyStudentCourseRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateAcademyStudentCourseRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateAcademyStudentLogRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateAcademyStudentLogRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyStudentActionResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyStudentActionResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AcademyLeadTaxonomyActionResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AcademyLeadTaxonomyActionResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -121844,6 +122899,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/academy-sales/routes/academy-talent.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/academy-sales/routes/academy-talent.routes.ts",
       "target": "ws:packages/shared",
@@ -121874,6 +122936,27 @@
     {
       "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-sales-mappers.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/academy-sales/sales/academy-sales-mappers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -127885,6 +128968,27 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadHandoverModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadHandoverModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyConfigModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyConfigModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyStatsStrip.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/components/LeadTaxonomyStatsStrip.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/LeadManagerSummary.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/LeadManagerSummary.tsx",
       "target": "ws:packages/shared",
@@ -127922,6 +129026,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/useAcademyTalentResources.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/useAcademyTalentResources.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/lead-manager/useTalentWorkshopController.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/lead-manager/useTalentWorkshopController.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -127992,6 +129103,41 @@
     {
       "id": "edge:file:apps/web/app/dashboard/academy-leads/payments/payments-page-modules/usePaymentManagementData.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/academy-leads/payments/payments-page-modules/usePaymentManagementData.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/student-utils.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/student-utils.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/studentColumns.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/studentColumns.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/useAcademyStudentsWorkspace.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/useAcademyStudentsWorkspace.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -134248,6 +135394,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/academy/students-and-taxonomy.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/academy/students-and-taxonomy.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/academy/workshop-operations.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/academy/workshop-operations.api.ts",
       "target": "ws:packages/shared",
@@ -134738,6 +135891,20 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-leads.service.ts:prisma:crm:CrmAcademyLeadSource",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-leads.service.ts",
+      "target": "prisma:crm:CrmAcademyLeadSource",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-leads.service.ts:prisma:crm:CrmAcademyLeadCategory",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-leads.service.ts",
+      "target": "prisma:crm:CrmAcademyLeadCategory",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
       "target": "prisma:crm:CrmStaff",
@@ -134748,6 +135915,55 @@
       "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts:prisma:crm:CrmTeamMember",
       "source": "file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
       "target": "prisma:crm:CrmTeamMember",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts:prisma:crm:CrmAcademyInstructor",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
+      "target": "prisma:crm:CrmAcademyInstructor",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts:prisma:crm:CrmAcademyLead",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "target": "prisma:crm:CrmAcademyLead",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts:prisma:crm:CrmAcademyCourse",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "target": "prisma:crm:CrmAcademyCourse",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts:prisma:crm:CrmAcademyStudent",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "target": "prisma:crm:CrmAcademyStudent",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts:prisma:crm:CrmAcademyStudentLog",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
+      "target": "prisma:crm:CrmAcademyStudentLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts:prisma:crm:CrmAcademyLeadSource",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts",
+      "target": "prisma:crm:CrmAcademyLeadSource",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts:prisma:crm:CrmAcademyLeadCategory",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-taxonomy.service.ts",
+      "target": "prisma:crm:CrmAcademyLeadCategory",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -142865,6 +144081,13 @@
       "label": "CALLS academySales.updateCourse"
     },
     {
+      "id": "edge:page:/dashboard/academy-leads/courses:route:PUT:/api/academy-sales/students/:id/courses/:courseRowId",
+      "source": "page:/dashboard/academy-leads/courses",
+      "target": "route:PUT:/api/academy-sales/students/:id/courses/:courseRowId",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateCourse"
+    },
+    {
       "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/academy-sales/campaigns/:id/leads",
       "source": "page:/dashboard/academy-leads/lead-manager",
       "target": "route:GET:/api/academy-sales/campaigns/:id/leads",
@@ -142931,6 +144154,55 @@
       "id": "edge:page:/dashboard/academy-leads/lead-manager:route:POST:/api/academy-sales/leads/:id/no-show",
       "source": "page:/dashboard/academy-leads/lead-manager",
       "target": "route:POST:/api/academy-sales/leads/:id/no-show",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/academy-sales/lead-sources",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:GET:/api/academy-sales/lead-sources",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:POST:/api/academy-sales/lead-sources",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:POST:/api/academy-sales/lead-sources",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:PUT:/api/academy-sales/lead-sources/:id",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:PUT:/api/academy-sales/lead-sources/:id",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/academy-sales/lead-categories",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:GET:/api/academy-sales/lead-categories",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:POST:/api/academy-sales/lead-categories",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:POST:/api/academy-sales/lead-categories",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:PUT:/api/academy-sales/lead-categories/:id",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:PUT:/api/academy-sales/lead-categories/:id",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:POST:/api/academy-sales/leads/:id/handover",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:POST:/api/academy-sales/leads/:id/handover",
       "type": "API_CALL",
       "label": "CALLS academySales.updateLead"
     },
@@ -152099,31 +153371,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6846,
-    "totalEdges": 9144,
+    "totalNodes": 6904,
+    "totalEdges": 9217,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 199,
-      "FastifyRoute": 883,
+      "PrismaModel": 204,
+      "FastifyRoute": 897,
       "Component": 91,
-      "SharedType": 1847,
+      "SharedType": 1870,
       "DesignToken": 12,
       "UIComponent": 888,
-      "File": 2923
+      "File": 2939
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2058,
-      "HANDLES_ROUTE": 883,
+      "EXPORTS": 2086,
+      "HANDLES_ROUTE": 897,
       "RENDERS": 979,
       "USES_TOKEN": 890,
-      "IMPORTS": 1826,
-      "QUERIES_MODEL": 697,
-      "API_CALL": 1811
+      "IMPORTS": 1840,
+      "QUERIES_MODEL": 706,
+      "API_CALL": 1819
     },
-    "fastifyRouteCount": 883,
-    "prismaModelCount": 199,
+    "fastifyRouteCount": 897,
+    "prismaModelCount": 204,
     "nextPageCount": 91,
-    "sharedTypeCount": 1847
+    "sharedTypeCount": 1870
   },
   "routes": [
     {
@@ -152375,6 +153647,104 @@
       "method": "POST",
       "path": "/api/academy-sales/sync/pancake",
       "filePath": "apps/api/src/modules/academy-sales/routes/academy-leads-and-catalog.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "GET",
+      "path": "/api/academy-sales/lead-sources",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/lead-sources",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academy-sales/lead-sources/:id",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "GET",
+      "path": "/api/academy-sales/lead-categories",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/lead-categories",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academy-sales/lead-categories/:id",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/leads/:id/handover",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "GET",
+      "path": "/api/academy-sales/students",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "GET",
+      "path": "/api/academy-sales/students/:id",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/students/:id/confirm-handover",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/students/:id/feedback",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academy-sales/students/:id",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/academy-sales/students/:id/courses/:courseRowId",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-sales"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-sales/students/:id/logs",
+      "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "academy-sales"
     },
@@ -158313,7 +159683,7 @@
       "dbSource": "crm",
       "modelName": "CrmStaff",
       "tableName": "crm_staff",
-      "fieldCount": 84,
+      "fieldCount": 87,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -158799,10 +160169,10 @@
       "dbSource": "crm",
       "modelName": "CrmAcademyLead",
       "tableName": "crm_academy_leads",
-      "fieldCount": 37,
+      "fieldCount": 43,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": []
+      "relations": ["sourceId", "categoryId"]
     },
     {
       "dbSource": "crm",
@@ -158835,7 +160205,7 @@
       "dbSource": "crm",
       "modelName": "CrmAcademyCourse",
       "tableName": "crm_academy_courses",
-      "fieldCount": 23,
+      "fieldCount": 24,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -158844,7 +160214,7 @@
       "dbSource": "crm",
       "modelName": "CrmAcademyInstructor",
       "tableName": "crm_academy_instructors",
-      "fieldCount": 14,
+      "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -158875,6 +160245,51 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["assessmentId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAcademyLeadSource",
+      "tableName": "crm_academy_lead_sources",
+      "fieldCount": 9,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAcademyLeadCategory",
+      "tableName": "crm_academy_lead_categories",
+      "fieldCount": 9,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAcademyStudent",
+      "tableName": "crm_academy_students",
+      "fieldCount": 22,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["leadId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAcademyStudentCourse",
+      "tableName": "crm_academy_student_courses",
+      "fieldCount": 17,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["studentId", "courseId", "instructorId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAcademyStudentLog",
+      "tableName": "crm_academy_student_logs",
+      "fieldCount": 10,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["studentId", "studentCourseId"]
     },
     {
       "dbSource": "crm",

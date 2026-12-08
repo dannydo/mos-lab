@@ -8,6 +8,7 @@ import {
   type AcademyLead,
   type AcademyLeadStatus,
   type AcademyLeadSummary,
+  type AcademyLeadTaxonomyOption,
   type AcademyPlaybook,
   type AcademyStaffOption,
 } from '@mos-lab/shared';
@@ -65,6 +66,10 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
   const [search, setSearchState] = useState('');
   const [status, setStatusState] = useState<AcademyLeadStatus | 'ALL'>('ALL');
   const [ownerStaffId, setOwnerStaffIdState] = useState<number | 'ALL' | 'UNASSIGNED'>('ALL');
+  const [sourceId, setSourceIdState] = useState<number | 'ALL'>('ALL');
+  const [categoryId, setCategoryIdState] = useState<number | 'ALL'>('ALL');
+  const [handoverState, setHandoverStateState] = useState<'ALL' | 'READY' | 'HANDED_OVER'>('ALL');
+  const [scheduledToday, setScheduledTodayState] = useState(false);
   const [hotView, setHotViewState] = useState<'PRIORITY' | 'HOT' | 'WARM' | 'WON_TODAY'>('PRIORITY');
   const [followUpBucket, setFollowUpBucketState] = useState<'ALL' | 'OVERDUE' | 'TODAY' | 'UPCOMING' | 'UNDATED'>(
     'ALL'
@@ -78,6 +83,8 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
   const [staff, setStaff] = useState<AcademyStaffOption[]>([]);
   const [playbooks, setPlaybooks] = useState<AcademyPlaybook[]>([]);
   const [courses, setCourses] = useState<AcademyCourse[]>([]);
+  const [sources, setSources] = useState<AcademyLeadTaxonomyOption[]>([]);
+  const [categories, setCategories] = useState<AcademyLeadTaxonomyOption[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const deferredSearch = useDeferredValue(search);
@@ -120,6 +127,22 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     setOwnerStaffIdState(next);
     setPageState(1);
   }, []);
+  const setSourceId = useCallback((next: number | 'ALL') => {
+    setSourceIdState(next);
+    setPageState(1);
+  }, []);
+  const setCategoryId = useCallback((next: number | 'ALL') => {
+    setCategoryIdState(next);
+    setPageState(1);
+  }, []);
+  const setHandoverState = useCallback((next: 'ALL' | 'READY' | 'HANDED_OVER') => {
+    setHandoverStateState(next);
+    setPageState(1);
+  }, []);
+  const setScheduledToday = useCallback((next: boolean) => {
+    setScheduledTodayState(next);
+    setPageState(1);
+  }, []);
   const setHotView = useCallback((next: 'PRIORITY' | 'HOT' | 'WARM' | 'WON_TODAY') => {
     setHotViewState(next);
     setPageState(1);
@@ -145,6 +168,15 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     setCourses(result);
   }, []);
 
+  const reloadTaxonomy = useCallback(async () => {
+    const [nextSources, nextCategories] = await Promise.all([
+      apiClient.academySales.listLeadSources(),
+      apiClient.academySales.listLeadCategories(),
+    ]);
+    setSources(nextSources);
+    setCategories(nextCategories);
+  }, []);
+
   const loadLeads = useCallback(async () => {
     const version = ++requestVersionRef.current;
     setLoading(true);
@@ -155,6 +187,10 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
         search: deferredSearch || undefined,
         status,
         ownerStaffId,
+        sourceId,
+        categoryId,
+        handoverState,
+        scheduledToday: scheduledToday || undefined,
         hotView: activeTab === 'HOT' ? hotView : 'ALL',
       });
       if (version !== requestVersionRef.current) return;
@@ -168,7 +204,19 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     } finally {
       if (version === requestVersionRef.current) setLoading(false);
     }
-  }, [activeTab, deferredSearch, hotView, ownerStaffId, page, pageSize, status]);
+  }, [
+    activeTab,
+    categoryId,
+    deferredSearch,
+    handoverState,
+    hotView,
+    ownerStaffId,
+    page,
+    pageSize,
+    scheduledToday,
+    sourceId,
+    status,
+  ]);
 
   const loadSummary = useCallback(async () => {
     try {
@@ -257,7 +305,11 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     if (!hydrated) return;
     void loadStaff().catch(() => setStaff([]));
     void loadCourses().catch(() => setCourses([]));
-  }, [hydrated, loadCourses, loadStaff]);
+    void reloadTaxonomy().catch(() => {
+      setSources([]);
+      setCategories([]);
+    });
+  }, [hydrated, loadCourses, loadStaff, reloadTaxonomy]);
 
   useEffect(() => {
     if (!hydrated) return;
@@ -270,10 +322,25 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
         activeTab !== 'CALENDAR' && search.trim(),
         activeTab !== 'CALENDAR' && status !== 'ALL',
         ownerStaffId !== 'ALL',
+        sourceId !== 'ALL',
+        categoryId !== 'ALL',
+        handoverState !== 'ALL',
+        scheduledToday,
         activeTab === 'HOT' && hotView !== 'PRIORITY',
         followUpBucket !== 'ALL',
       ].filter(Boolean).length,
-    [activeTab, followUpBucket, hotView, ownerStaffId, search, status]
+    [
+      activeTab,
+      categoryId,
+      followUpBucket,
+      handoverState,
+      hotView,
+      ownerStaffId,
+      scheduledToday,
+      search,
+      sourceId,
+      status,
+    ]
   );
 
   return {
@@ -289,6 +356,14 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     setStatus,
     ownerStaffId,
     setOwnerStaffId,
+    sourceId,
+    setSourceId,
+    categoryId,
+    setCategoryId,
+    handoverState,
+    setHandoverState,
+    scheduledToday,
+    setScheduledToday,
     hotView,
     setHotView,
     followUpBucket,
@@ -303,6 +378,9 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     staff,
     playbooks,
     courses,
+    sources,
+    categories,
+    reloadTaxonomy,
     loading,
     error,
     refresh,

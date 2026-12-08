@@ -3,6 +3,7 @@ import { requireAcademyWorkspaceAccess } from './routes/academy-sales-route-help
 import { registerAcademyCampaignRoutes } from './routes/academy-campaigns.routes.js';
 import { registerAcademyTalentRoutes } from './routes/academy-talent.routes.js';
 import { registerAcademyLeadAndCatalogRoutes } from './routes/academy-leads-and-catalog.routes.js';
+import { registerAcademyStudentAndTaxonomyRoutes } from './routes/academy-students-and-taxonomy.routes.js';
 
 export async function academySalesRoutes(fastify: FastifyInstance) {
   // This plugin owns the complete /academy-sales surface. Guarding it here
@@ -12,4 +13,5 @@ export async function academySalesRoutes(fastify: FastifyInstance) {
   registerAcademyCampaignRoutes(fastify);
   registerAcademyTalentRoutes(fastify);
   registerAcademyLeadAndCatalogRoutes(fastify);
+  registerAcademyStudentAndTaxonomyRoutes(fastify);
 }

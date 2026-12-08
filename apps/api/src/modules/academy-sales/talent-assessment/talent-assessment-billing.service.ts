@@ -254,6 +254,26 @@ export async function recordTalentPayment(
       data: { status: nextStatus },
       include: ASSESSMENT_RELATION_INCLUDE,
     });
+    const currentLead = await tx.crmAcademyLead.findUnique({
+      where: { id: existing.leadId },
+      select: { revenueVnd: true },
+    });
+    await tx.crmAcademyLead.update({
+      where: { id: existing.leadId },
+      data: {
+        status: 'WON',
+        isHot: false,
+        hotMarkedAt: null,
+        revenueVnd: Math.max(Math.round(Number(currentLead?.revenueVnd) || 0), totalAfterVnd),
+      },
+    });
+    await tx.crmAcademyStudent.updateMany({
+      where: { leadId: existing.leadId },
+      data: {
+        tuitionTotalVnd: quote.finalPriceVnd,
+        tuitionPaidVnd: totalAfterVnd,
+      },
+    });
     await tx.crmAcademyLeadActivity.create({
       data: {
         leadId: existing.leadId,

@@ -17,10 +17,12 @@ import {
   Plane,
   Trophy,
   User,
+  UserCheck,
 } from 'lucide-react';
 import type { AcademyLead, AcademyLeadStatus, SafeAny } from '@mos-lab/shared';
 import { AppIcon, CopyPhoneButton, StatusTag } from '~/components/ui';
 import { formatVND } from '~/lib/format-utils';
+import { mapTaxonomyToneToStatus } from '../components/LeadTaxonomyConfigModal';
 import { STATUS_LABELS, STATUS_TONES, followUpLabel, statusOptionsFor } from './lead-manager-utils';
 
 export interface BuildLeadColumnsParams {
@@ -29,6 +31,8 @@ export interface BuildLeadColumnsParams {
   updatingLeadId: number | null;
   onOpenLead: (lead: AcademyLead) => void;
   onOpenTalent: (lead: AcademyLead) => void;
+  onOpenHandover: (lead: AcademyLead) => void;
+  onViewStudent: (studentId: number) => void;
   onQuickUpdate: (
     lead: AcademyLead,
     payload: { status?: AcademyLeadStatus; isHot?: boolean },
@@ -99,6 +103,8 @@ export function buildLeadColumns({
   updatingLeadId,
   onOpenLead,
   onOpenTalent,
+  onOpenHandover,
+  onViewStudent,
   onQuickUpdate,
   onMarkTested,
   onMarkNoShow,
@@ -176,11 +182,6 @@ export function buildLeadColumns({
               ) : (
                 <span className="italic opacity-60">Chưa có SĐT</span>
               )}
-              {lead.source && (
-                <span className="text-[11px] px-1.5 py-0.2 rounded bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 truncate max-w-[85px]">
-                  {lead.source}
-                </span>
-              )}
               {lead.facebookChatLink && (
                 <Tooltip title="Mở chat Facebook / Pancake">
                   <a
@@ -197,6 +198,32 @@ export function buildLeadColumns({
               )}
             </div>
           </div>
+        </div>
+      ),
+    },
+    {
+      key: 'taxonomy',
+      title: 'Nguồn & Thể loại',
+      width: 195,
+      render: (_, lead) => (
+        <div className="flex flex-col gap-1 items-start">
+          <div className="flex items-center gap-1 flex-wrap">
+            {lead.leadSource ? (
+              <StatusTag status={mapTaxonomyToneToStatus(lead.leadSource.tone)} label={lead.leadSource.name} />
+            ) : (
+              <StatusTag status="default" label={lead.source || 'Manual'} />
+            )}
+            {lead.leadCategory && (
+              <StatusTag status={mapTaxonomyToneToStatus(lead.leadCategory.tone)} label={lead.leadCategory.name} />
+            )}
+          </div>
+          {lead.sourceDetail && (
+            <Tooltip title={lead.sourceDetail}>
+              <span className="text-[11px] text-slate-500 dark:text-slate-400 truncate max-w-[180px]">
+                {lead.sourceDetail}
+              </span>
+            </Tooltip>
+          )}
         </div>
       ),
     },
@@ -331,24 +358,31 @@ export function buildLeadColumns({
     {
       key: 'revenue',
       title: 'Tiền cọc / Doanh thu',
-      width: 130,
+      width: 145,
       align: 'right',
-      render: (_, lead) => (
-        <div className="text-right">
-          {lead.revenueVnd && lead.revenueVnd > 0 ? (
-            <span className="font-semibold text-sm tabular-nums text-emerald-600 dark:text-emerald-400">
-              {formatVND(lead.revenueVnd)}
-            </span>
-          ) : (
-            <span className="text-xs text-slate-400 dark:text-slate-600 tabular-nums">—</span>
-          )}
-        </div>
-      ),
+      render: (_, lead) => {
+        const paid = lead.confirmedPaidVnd ?? lead.revenueVnd ?? 0;
+        const total = lead.latestAssessmentTotalVnd ?? 0;
+        return (
+          <div className="text-right tabular-nums">
+            {paid > 0 ? (
+              <div>
+                <span className="font-semibold text-sm text-emerald-600 dark:text-emerald-400">{formatVND(paid)}</span>
+                {total > paid && (
+                  <div className="text-[11px] text-slate-400 dark:text-slate-500">Tổng: {formatVND(total)}</div>
+                )}
+              </div>
+            ) : (
+              <span className="text-xs text-slate-400 dark:text-slate-600">—</span>
+            )}
+          </div>
+        );
+      },
     },
     {
       key: 'actions',
       title: 'Tác vụ',
-      width: 150,
+      width: 245,
       align: 'center',
       render: (_, lead) => {
         const actionItems = buildRowActionItems(lead, onOpenLead, onMarkTested, onMarkNoShow);
@@ -365,6 +399,29 @@ export function buildLeadColumns({
                 Tố Chất
               </Button>
             </Tooltip>
+            {lead.studentId ? (
+              <Button size="small" onClick={() => onViewStudent(lead.studentId!)}>
+                Học viên →
+              </Button>
+            ) : (
+              <Tooltip
+                title={
+                  lead.canHandoverToInstructor
+                    ? 'Bàn giao học viên cho Giáo viên'
+                    : 'Cần xác nhận đã thu cọc hoặc học phí trước khi bàn giao'
+                }
+              >
+                <Button
+                  size="small"
+                  type={lead.canHandoverToInstructor ? 'primary' : 'default'}
+                  disabled={!lead.canHandoverToInstructor}
+                  icon={<AppIcon icon={UserCheck} className="w-3.5 h-3.5" />}
+                  onClick={() => onOpenHandover(lead)}
+                >
+                  Bàn giao
+                </Button>
+              </Tooltip>
+            )}
             <Dropdown menu={{ items: actionItems }} trigger={['click']}>
               <Button
                 size="small"

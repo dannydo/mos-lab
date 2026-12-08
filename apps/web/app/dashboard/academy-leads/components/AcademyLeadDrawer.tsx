@@ -22,6 +22,7 @@ import { buildAcademyCourseSelectOptions, matchesAcademyCourseOption } from '@mo
 import type {
   AcademyLeadDetail,
   AcademyLeadStatus,
+  AcademyLeadTaxonomyOption,
   AcademyCourse,
   AcademyStaffOption,
   CreateAcademyActivityRequest,
@@ -57,6 +58,9 @@ type LeadFormValues = {
   phone?: string;
   email?: string;
   source?: string;
+  sourceId?: number | null;
+  sourceDetail?: string;
+  categoryId?: number | null;
   course?: string;
   goal?: string;
   scheduledAt?: dayjs.Dayjs;
@@ -81,6 +85,8 @@ export interface AcademyLeadDrawerProps {
   leadId: number | null;
   staff: AcademyStaffOption[];
   courses?: AcademyCourse[];
+  sources?: AcademyLeadTaxonomyOption[];
+  categories?: AcademyLeadTaxonomyOption[];
   showSalesScripts?: boolean;
   onClose: () => void;
   onSaved: () => void | Promise<void>;
@@ -100,6 +106,8 @@ export function AcademyLeadDrawer({
   leadId,
   staff,
   courses = [],
+  sources = [],
+  categories = [],
   showSalesScripts = false,
   onClose,
   onSaved,
@@ -135,6 +143,9 @@ export function AcademyLeadDrawer({
         phone: detail.phone ?? undefined,
         email: detail.email ?? undefined,
         source: detail.source,
+        sourceId: detail.sourceId ?? null,
+        sourceDetail: detail.sourceDetail ?? undefined,
+        categoryId: detail.categoryId ?? null,
         course: detail.course ?? undefined,
         goal: detail.goal ?? undefined,
         ownerStaffId: detail.owner?.id ?? null,
@@ -278,9 +289,37 @@ export function AcademyLeadDrawer({
                     <EntityFormField label="Số điện thoại" name="phone">
                       <Input inputMode="tel" placeholder="0xxx…" />
                     </EntityFormField>
-                    <EntityFormField label="Nguồn" name="source">
-                      <Input placeholder="Facebook, TikTok, POS…" />
+                    {sources.length > 0 ? (
+                      <EntityFormField label="Nguồn chuẩn hóa" name="sourceId">
+                        <Select
+                          allowClear
+                          showSearch
+                          optionFilterProp="label"
+                          placeholder="Chọn nguồn Lead"
+                          options={sources.map((s) => ({ value: s.id, label: s.name }))}
+                          getPopupContainer={(n) => n.parentElement || document.body}
+                        />
+                      </EntityFormField>
+                    ) : (
+                      <EntityFormField label="Nguồn" name="source">
+                        <Input placeholder="Facebook, TikTok, POS…" />
+                      </EntityFormField>
+                    )}
+                    <EntityFormField label="Chi tiết nguồn" name="sourceDetail">
+                      <Input placeholder="Tên người giới thiệu / Tên bài Ads…" />
                     </EntityFormField>
+                    {categories.length > 0 && (
+                      <EntityFormField label="Thể loại" name="categoryId">
+                        <Select
+                          allowClear
+                          showSearch
+                          optionFilterProp="label"
+                          placeholder="Chọn phân khúc / thể loại"
+                          options={categories.map((c) => ({ value: c.id, label: c.name }))}
+                          getPopupContainer={(n) => n.parentElement || document.body}
+                        />
+                      </EntityFormField>
+                    )}
                     <EntityFormField label="Khóa học quan tâm" name="course">
                       <Select
                         allowClear
