@@ -382,8 +382,27 @@ export interface IosCustomerLookupCandidate {
   lastVisitDate?: string | null;
   hasActiveCombo: boolean;
   comboName?: string | null;
+  comboServiceId?: number | null;
+  comboServiceKey?: string | null;
   remainingSessions?: number;
   naturalLashRecorded: boolean;
+  dateOfBirth?: string | null;
+}
+
+export interface IosBookingAssignableStaffOption {
+  staffId: number;
+  displayName: string;
+  tier: 'CV' | 'CVL' | 'CVLL' | 'CC';
+  storeId?: number;
+  avatar?: string;
+}
+
+export interface IosStaffOverlapConflictItem {
+  bookingId: number;
+  orderNumber: string;
+  customerName: string;
+  timeSlot: string;
+  serviceName: string;
 }
 
 export interface IosBookingServiceCatalogItem {
@@ -411,6 +430,8 @@ export interface IosCreateBookingRequest {
   existingCustomerId?: number;
   customerName?: string;
   customerPhone?: string;
+  customerDateOfBirth?: string;
+  referrerPhone?: string;
   serviceId?: number;
   serviceName?: string;
   servicePrice?: number;
@@ -418,9 +439,11 @@ export interface IosCreateBookingRequest {
   serviceType?: 'Normal' | 'Retain' | 'Removal' | 'Log';
   isPackageSaleOnly?: boolean;
   attributes?: Partial<IosBookingAttributes>;
-  assignedStaffId?: number;
+  assignedStaffId?: number | null;
+  bookingChannel?: 'WalkIn' | 'CC' | 'Hotline' | 'Zalo' | string;
   bookingNote?: string;
   storeId?: number;
+  rejectDuplicatePhone?: boolean;
 }
 
 export interface IosCreateBookingResponse {
@@ -429,6 +452,7 @@ export interface IosCreateBookingResponse {
   booking?: IosBookingItem;
   bookingId?: number;
   customerId?: number;
+  duplicateCustomer?: IosCustomerLookupCandidate;
   error?: string;
 }
 

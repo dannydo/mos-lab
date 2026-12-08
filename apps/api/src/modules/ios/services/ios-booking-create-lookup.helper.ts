@@ -5,6 +5,7 @@ import {
   IOS_SIM_BOOKING_ID_MIN,
   IosBookingServiceCatalogItem,
   IosCustomerLookupCandidate,
+  normalizeCustomerDateOfBirth,
 } from '@mos-lab/shared';
 import { getLegacyPool } from './db-pools.js';
 import { IosAuthContext } from './ios-auth.service.js';
@@ -67,11 +68,46 @@ export const FALLBACK_SERVICE_CATALOG: IosBookingServiceCatalogItem[] = [
     price: 100000,
     durationMinute: 30,
   },
-  { serviceId: 1, serviceName: 'Classic 1D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 550000, durationMinute: 90 },
-  { serviceId: 2, serviceName: 'Flawless Mink 1D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 880000, durationMinute: 70 },
-  { serviceId: 3, serviceName: 'HyperLight 3X', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 660000, durationMinute: 70 },
-  { serviceId: 4, serviceName: 'HyperLight 4X', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 770000, durationMinute: 70 },
-  { serviceId: 5, serviceName: 'UltraLight 3D', serviceGroup: 'LashesTop', serviceType: 'Normal', price: 550000, durationMinute: 60 },
+  {
+    serviceId: 1,
+    serviceName: 'Classic 1D',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Normal',
+    price: 550000,
+    durationMinute: 90,
+  },
+  {
+    serviceId: 2,
+    serviceName: 'Flawless Mink 1D',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Normal',
+    price: 880000,
+    durationMinute: 70,
+  },
+  {
+    serviceId: 3,
+    serviceName: 'HyperLight 3X',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Normal',
+    price: 660000,
+    durationMinute: 70,
+  },
+  {
+    serviceId: 4,
+    serviceName: 'HyperLight 4X',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Normal',
+    price: 770000,
+    durationMinute: 70,
+  },
+  {
+    serviceId: 5,
+    serviceName: 'UltraLight 3D',
+    serviceGroup: 'LashesTop',
+    serviceType: 'Normal',
+    price: 550000,
+    durationMinute: 60,
+  },
   {
     serviceId: 127,
     serviceName: 'Flawless Under Mink 390K (Mi Dưới Mới)',
@@ -112,12 +148,15 @@ export async function lookupIosCustomersForBooking(
 
   try {
     const likePattern = `%${q}%`;
+    const digitsOnly = q.replace(/\D/g, '');
+    const normalizedPhonePattern = digitsOnly.length >= 3 ? `%${digitsOnly}%` : likePattern;
     const numericId = /^\d+$/.test(q) ? Number(q) : -1;
     const [rows] = await pool.query<mysql.RowDataPacket[]>(
       `SELECT
          u.id AS customerId,
          up.full_name AS fullName,
          up.last_order_booking AS lastVisitDate,
+         DATE_FORMAT(u.date_of_birth, '%Y-%m-%d') AS dateOfBirth,
          (
            SELECT uc.phone_number
            FROM user_contact uc
@@ -132,19 +171,24 @@ export async function lookupIosCustomersForBooking(
          ) AS customerVisits
        FROM user u
        INNER JOIN user_profile up ON up.user_id = u.id
-       WHERE up.provider = 'Customer'
+       WHERE up.provider IN ('Customer', 'Client')
          AND up.is_disabled = 0
          AND (
            up.full_name LIKE ?
            OR u.id = ?
            OR EXISTS (
              SELECT 1 FROM user_contact uc2
-             WHERE uc2.user_id = u.id AND uc2.is_disabled = 0 AND uc2.phone_number LIKE ?
+             WHERE uc2.user_id = u.id
+               AND uc2.is_disabled = 0
+               AND (
+                 uc2.phone_number LIKE ?
+                 OR REPLACE(REPLACE(REPLACE(uc2.phone_number, '.', ''), '-', ''), ' ', '') LIKE ?
+               )
            )
          )
        ORDER BY up.last_order_booking DESC, u.id DESC
        LIMIT 15`,
-      [likePattern, numericId, likePattern]
+      [likePattern, numericId, likePattern, normalizedPhonePattern]
     );
 
     if (rows.length === 0) return [];
@@ -152,6 +196,8 @@ export async function lookupIosCustomersForBooking(
     const [balanceRows] = await pool.query<mysql.RowDataPacket[]>(
       `SELECT
          usb.user_id,
+         usb.service_id AS combo_service_id,
+         s.service_key AS combo_service_key,
          (usb.normal_count + usb.retain_count) AS remaining_sessions,
          COALESCE(sl.service_name, s.service_key, 'Gói Combo Mi') AS combo_name
        FROM user_service_balance usb
@@ -164,13 +210,18 @@ export async function lookupIosCustomersForBooking(
       customerIds
     );
 
-    const balanceByCust = new Map<number, { comboName: string; remainingSessions: number }>();
+    const balanceByCust = new Map<
+      number,
+      { comboName: string; remainingSessions: number; comboServiceId: number | null; comboServiceKey: string | null }
+    >();
     for (const br of balanceRows) {
       const uid = Number(br.user_id);
       if (!balanceByCust.has(uid)) {
         balanceByCust.set(uid, {
           comboName: String(br.combo_name || 'Combo Mi'),
           remainingSessions: Number(br.remaining_sessions || 0),
+          comboServiceId: br.combo_service_id ? Number(br.combo_service_id) : null,
+          comboServiceKey: br.combo_service_key ? String(br.combo_service_key) : null,
         });
       }
     }
@@ -189,8 +240,11 @@ export async function lookupIosCustomersForBooking(
         lastVisitDate: lastVisitRaw,
         hasActiveCombo: Boolean(combo),
         comboName: combo?.comboName || null,
+        comboServiceId: combo?.comboServiceId ?? null,
+        comboServiceKey: combo?.comboServiceKey ?? null,
         remainingSessions: combo?.remainingSessions,
         naturalLashRecorded: Boolean(nlMap[String(cid)]),
+        dateOfBirth: normalizeCustomerDateOfBirth(r.dateOfBirth),
       };
     });
   } catch {

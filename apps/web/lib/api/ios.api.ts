@@ -20,6 +20,8 @@ import type {
   IosProductCatalogItem,
   IosCreateBookingRequest,
   IosCreateBookingResponse,
+  IosBookingAssignableStaffOption,
+  IosStaffOverlapConflictItem,
   IosSimulationMenteeOption,
   IosSimulationAttemptSummary,
   IosUpdateSimulationAttemptRequest,
@@ -162,6 +164,44 @@ export const iosApi = {
         priority: options?.priority,
         timeout: options?.timeout,
       });
+      return res.data;
+    },
+
+    async getAssignableStaff(
+      storeId?: number,
+      options?: ApiRequestOptions
+    ): Promise<{
+      success: boolean;
+      staff: IosBookingAssignableStaffOption[];
+    }> {
+      const res = await api.get<{ success: boolean; staff: IosBookingAssignableStaffOption[] }>(
+        '/ios/staff/assignable',
+        {
+          params: storeId ? { storeId } : undefined,
+          signal: options?.signal,
+          priority: options?.priority,
+          timeout: options?.timeout,
+        }
+      );
+      return res.data;
+    },
+
+    async checkStaffConflicts(
+      params: { storeId: number; staffId: number; date: string; timeSlot: string; duration?: number },
+      options?: ApiRequestOptions
+    ): Promise<{
+      success: boolean;
+      conflicts: IosStaffOverlapConflictItem[];
+    }> {
+      const res = await api.get<{ success: boolean; conflicts: IosStaffOverlapConflictItem[] }>(
+        '/ios/staff/conflicts',
+        {
+          params,
+          signal: options?.signal,
+          priority: options?.priority,
+          timeout: options?.timeout,
+        }
+      );
       return res.data;
     },
 

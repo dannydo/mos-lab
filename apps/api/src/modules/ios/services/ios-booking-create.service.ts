@@ -1,4 +1,3 @@
-import mysql from 'mysql2/promise';
 import { FastifyInstance } from 'fastify';
 import {
   canAccessIosConsultationApp,
@@ -13,12 +12,9 @@ import {
   resolveAssignedSalonStoreId,
   SafeAny,
 } from '@mos-lab/shared';
-import { getLegacyPool } from './db-pools.js';
 import { IosAuthContext } from './ios-auth.service.js';
 import { CrmConfigStoreAdapter, defaultIosOverrideRepo } from './ios-overrides.service.js';
 import { formatPhoneNumberDots } from './ios-bookings-formatters.js';
-import { fetchCustomerEnrichmentContext } from './ios-customer-enrichment.service.js';
-import { getSimulationOverrideRepository, saveSimulationCustomBooking } from './ios-simulation.service.js';
 import { CustomerCreationService } from '../../customers/services/customer-creation.service.js';
 import { BookingSaleClassificationService } from '../../customers/services/booking-sale-classification.service.js';
 import { UserServiceTypeService } from '../../customers/services/user-service-type.service.js';
@@ -28,13 +24,23 @@ import {
   fetchIosBookingServiceCatalog,
   formatSqlDateTimeRange,
   lookupIosCustomersForBooking,
-  nextSyntheticBookingId,
-  nextSyntheticCustomerId,
   normalizeTimeHm,
   to12hFormat,
 } from './ios-booking-create-lookup.helper.js';
+import {
+  checkIosStaffScheduleConflicts,
+  listIosAssignableSpecialists,
+  normalizeIosBookingChannel,
+  resolveLegacyStaffDisplayName,
+} from './ios-booking-create-staff.helper.js';
+import { createSimulationDraftBooking } from './ios-booking-create-sim.helper.js';
 
-export { fetchIosBookingServiceCatalog, lookupIosCustomersForBooking };
+export {
+  checkIosStaffScheduleConflicts,
+  fetchIosBookingServiceCatalog,
+  listIosAssignableSpecialists,
+  lookupIosCustomersForBooking,
+};
 
 export async function createIosDualModeBooking(
   fastify: FastifyInstance | null,
@@ -65,190 +71,94 @@ export async function createIosDualModeBooking(
   const storeId =
     isAdmin && Number.isFinite(requestedStoreId) && requestedStoreId > 0 ? requestedStoreId : assignedStoreId;
 
-  const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType: input.serviceType, isPackageSaleOnly: input.isPackageSaleOnly });
+  const isPackageSaleLog = isPackageSaleOnlyBooking({
+    serviceType: input.serviceType,
+    isPackageSaleOnly: input.isPackageSaleOnly,
+  });
   const catalog = await fetchIosBookingServiceCatalog(fastify);
-  const removalCatalog = catalog.find((s) => s.serviceType === 'Removal' || s.serviceId === 8) || FALLBACK_SERVICE_CATALOG[0];
+  const removalCatalog =
+    catalog.find((s) => s.serviceType === 'Removal' || s.serviceId === 8) || FALLBACK_SERVICE_CATALOG[0];
+  const nonRemovalDefault =
+    catalog.find((s) => s.serviceType !== 'Removal' && s.serviceId !== 8) ||
+    FALLBACK_SERVICE_CATALOG.find((s) => s.serviceId !== 8) ||
+    FALLBACK_SERVICE_CATALOG[0];
   const requestedRemoval = !isPackageSaleLog && isRemovalOnlyBooking(input);
-  const preferredLogFallback = catalog.find((s) => s.serviceId === 77) || catalog[0] || FALLBACK_SERVICE_CATALOG[0];
+  const preferredLogFallback = catalog.find((s) => s.serviceId === 77) || nonRemovalDefault;
   const matchedService = requestedRemoval
     ? removalCatalog
     : catalog.find((s) => Number(s.serviceId) === Number(input.serviceId)) ||
-      (isPackageSaleLog ? preferredLogFallback : catalog[0] || FALLBACK_SERVICE_CATALOG[0]);
-  const isRemovalBooking = !isPackageSaleLog && (requestedRemoval || matchedService.serviceType === 'Removal' || matchedService.serviceId === 8);
+      (isPackageSaleLog ? preferredLogFallback : nonRemovalDefault);
+  const isRemovalBooking =
+    !isPackageSaleLog &&
+    (requestedRemoval || matchedService.serviceType === 'Removal' || matchedService.serviceId === 8);
 
   const finalServiceId = Number(
-    (isPackageSaleLog && Number(input.serviceId || 0) <= 1 ? preferredLogFallback.serviceId : isRemovalBooking ? matchedService.serviceId : input.serviceId) ||
+    (isPackageSaleLog && Number(input.serviceId || 0) <= 1
+      ? preferredLogFallback.serviceId
+      : isRemovalBooking
+        ? matchedService.serviceId
+        : input.serviceId) ||
       matchedService.serviceId ||
       1
   );
   const finalServiceName = isPackageSaleLog
     ? String(input.serviceName || 'Lịch Log Bán Gói (Không làm mi)')
-    : String(input.serviceName || matchedService.serviceName || (isRemovalBooking ? 'Tháo Mi (Removal)' : 'Classic 1D'));
-  const finalServicePrice = isPackageSaleLog ? 0 : Number(input.servicePrice ?? matchedService.price ?? (isRemovalBooking ? 100000 : 550000));
-  const finalServiceDuration = isPackageSaleLog ? 15 : Number(input.serviceDuration || matchedService.durationMinute || (isRemovalBooking ? 30 : 75));
+    : String(
+        input.serviceName || matchedService.serviceName || (isRemovalBooking ? 'Tháo Mi (Removal)' : 'Classic 1D')
+      );
+  const finalServicePrice = isPackageSaleLog
+    ? 0
+    : Number(input.servicePrice ?? matchedService.price ?? (isRemovalBooking ? 100000 : 550000));
+  const finalServiceDuration = isPackageSaleLog
+    ? 15
+    : Number(input.serviceDuration || matchedService.durationMinute || (isRemovalBooking ? 30 : 75));
   const resolvedBookingServiceType = isPackageSaleLog
     ? 'Log'
     : isRemovalBooking
       ? 'Removal'
       : input.serviceType || matchedService.serviceType || (finalServiceId === 128 ? 'Retain' : 'Normal');
 
-  // Enforce UI-010: CVL may only create bookings assigned to themselves
+  // Enforce UI-010: CVL may only create bookings assigned to themselves;
+  // CC/CVLL/ADMIN default to Đầu tua (0) unless explicitly assigned (or Log sale).
+  const rawAssignedStaff = input.assignedStaffId;
   const effectiveAssignedStaffId = isCvl
     ? actorStaffId
-    : input.assignedStaffId !== undefined
-      ? Number(input.assignedStaffId || 0)
-      : actorStaffId;
-  const effectiveAssignedStaffName =
-    effectiveAssignedStaffId === actorStaffId
-      ? actorStaffName
-      : effectiveAssignedStaffId > 0
-        ? `CV #${effectiveAssignedStaffId}`
-        : 'Chờ phân công (Đầu tua)';
+    : rawAssignedStaff === 0 || rawAssignedStaff === null
+      ? 0
+      : rawAssignedStaff !== undefined && Number(rawAssignedStaff) > 0
+        ? Number(rawAssignedStaff)
+        : isPackageSaleLog
+          ? actorStaffId
+          : 0;
+
+  let effectiveAssignedStaffName = 'Chờ phân công (Đầu tua)';
+  if (effectiveAssignedStaffId === actorStaffId) {
+    effectiveAssignedStaffName = actorStaffName;
+  } else if (effectiveAssignedStaffId > 0) {
+    effectiveAssignedStaffName =
+      (await resolveLegacyStaffDisplayName(fastify, effectiveAssignedStaffId)) ||
+      `Chuyên Viên #${effectiveAssignedStaffId}`;
+  }
 
   if (isSimulationMode) {
-    const syntheticBookingId = nextSyntheticBookingId();
-    let finalCustomerId = Number(input.existingCustomerId || 0);
-    let finalCustomerName = String(input.customerName || '').trim();
-    let rawPhone = String(input.customerPhone || '').trim();
-    let customerVisits = 1;
-    let lastVisitDate: string | undefined;
-    let customerDateOfBirth: string | null = null;
-    let comboLiveStatus: IosBookingItem['comboLiveStatus'];
-    let underMinkComboStatus: IosBookingItem['underMinkComboStatus'];
-    let comboWallets: IosBookingItem['comboWallets'];
-    let lashHistory: IosBookingItem['lashHistory'];
-    let diamondBalance = 0;
-
-    if (input.customerMode === 'EXISTING') {
-      if (!finalCustomerId || finalCustomerId <= 0) {
-        return {
-          statusCode: 400,
-          payload: {
-            success: false,
-            simulationMode: true,
-            error: 'Vui lòng chọn một khách hàng quay lại từ danh sách tìm kiếm.',
-          },
-        };
-      }
-      try {
-        const pool = getLegacyPool();
-        const [[custRow]] = await pool.query<mysql.RowDataPacket[]>(
-          `SELECT up.full_name, up.last_order_booking,
-             DATE_FORMAT(u.date_of_birth, '%Y-%m-%d') AS customer_dob,
-             (SELECT uc.phone_number FROM user_contact uc WHERE uc.user_id = up.user_id AND uc.is_disabled = 0 ORDER BY uc.id DESC LIMIT 1) AS phone_number,
-             (SELECT COUNT(*) FROM \`order\` o WHERE o.user_id = up.user_id AND o.order_state NOT IN ('Cancel','Deleted')) AS visits
-           FROM user_profile up
-           LEFT JOIN user u ON u.id = up.user_id
-           WHERE up.user_id = ?
-           LIMIT 1`,
-          [finalCustomerId]
-        );
-        if (custRow) {
-          finalCustomerName = String(custRow.full_name || finalCustomerName || `Khách #${finalCustomerId}`);
-          rawPhone = String(custRow.phone_number || rawPhone || '');
-          customerVisits = Math.max(1, Number(custRow.visits || 1));
-          lastVisitDate = custRow.last_order_booking ? String(custRow.last_order_booking).slice(0, 10) : undefined;
-          customerDateOfBirth = normalizeCustomerDateOfBirth(custRow.customer_dob);
-        }
-        const enrichment = await fetchCustomerEnrichmentContext(pool, [finalCustomerId]);
-        comboLiveStatus = enrichment.comboBalanceMap.get(finalCustomerId);
-        underMinkComboStatus = enrichment.underMinkComboMap.get(finalCustomerId);
-        comboWallets = enrichment.comboWalletsMap.get(finalCustomerId);
-        lashHistory = enrichment.lashHistoryMap.get(finalCustomerId);
-        diamondBalance = enrichment.diamondBalanceMap.get(finalCustomerId) || 0;
-      } catch {
-        finalCustomerName = finalCustomerName || `Khách #${finalCustomerId}`;
-        customerVisits = 2;
-      }
-    } else {
-      if (!finalCustomerName) {
-        return {
-          statusCode: 400,
-          payload: {
-            success: false,
-            simulationMode: true,
-            error: 'Vui lòng nhập họ tên khách hàng mới.',
-          },
-        };
-      }
-      finalCustomerId = nextSyntheticCustomerId();
-      customerVisits = 1;
-    }
-
-    const simRepo = getSimulationOverrideRepository(actorStaffId, baseStore);
-    const existingNl = await simRepo.loadCustomerNaturalLashProfile(finalCustomerId);
-    const mergedSimAttrs =
-      existingNl || input.attributes
-        ? ({ ...(existingNl || {}), ...(input.attributes || {}) } as IosBookingItem['attributes'])
-        : undefined;
-
-    const draftBooking: IosBookingItem = {
-      id: syntheticBookingId,
-      orderNumber: `SIM-${String(syntheticBookingId).slice(-5)}`,
-      customerName: finalCustomerName,
-      customerPhone: formatPhoneNumberDots(rawPhone || '0900000000', isCvl),
-      customerId: finalCustomerId,
-      customerDateOfBirth,
-      customerVisits,
-      customerNote:
-        String(input.bookingNote || '').trim() ||
-        (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : 'Đặt lịch trong Phòng Tập Luyện Mô Phỏng'),
-      timeSlot: `${timeHm} (${finalServiceDuration}m)`,
-      time12h: to12hFormat(timeHm),
-      serviceName: finalServiceName,
-      serviceType: resolvedBookingServiceType,
-      ...(isPackageSaleLog ? { isPackageSaleOnly: true } : {}),
-      servicePrice: finalServicePrice,
-      serviceDuration: finalServiceDuration,
-      originalBookedServiceName: finalServiceName,
-      originalBookedServicePrice: finalServicePrice,
-      bookerName: actorStaffName,
-      assignedStaffId: isPackageSaleLog ? effectiveAssignedStaffId || actorStaffId : effectiveAssignedStaffId,
-      assignedStaffName: isPackageSaleLog && !effectiveAssignedStaffId ? actorStaffName : effectiveAssignedStaffName,
-      assignedStaffTier: isCvl ? 'CVL' : authUser.careerTier || 'CC',
-      ...(isPackageSaleLog
-        ? {
-            checkInStaffId: actorStaffId,
-            checkInStaffName: actorStaffName,
-            checkInStaffTier: authUser.careerTier || 'CVL',
-            status: 'SERVICING' as const,
-            orderState: 'Check-in',
-            progress: { currentStep: 12, elapsedSeconds: 0, timerRunning: false },
-          }
-        : {
-            isUnassignedQueue: !effectiveAssignedStaffId,
-            isBookedInAdvance: effectiveAssignedStaffId > 0,
-            bookingAccessTag:
-              effectiveAssignedStaffId > 0 ? ('MY_BOOKED_CUSTOMER' as const) : ('NEXT_QUEUE_CUSTOMER' as const),
-            status: 'INCOMING' as const,
-            orderState: 'Confirmed',
-          }),
-      comboLiveStatus,
-      underMinkComboStatus,
-      comboWallets,
-      diamondBalance,
+    return createSimulationDraftBooking({
+      authUser,
+      input,
+      baseStore,
+      actorStaffId,
+      actorStaffName,
+      isCvl,
+      targetDate,
+      timeHm,
       storeId,
-      lastVisitDate,
-      lashHistory,
-      attributes: mergedSimAttrs,
-      isSimulationBooking: true,
-      isSimulationDraftBooking: true,
-      simulationAttemptCount: 0,
-      simulationFastForwardUnlocked: false,
-    };
-
-    await saveSimulationCustomBooking(actorStaffId, targetDate, draftBooking, baseStore);
-
-    return {
-      statusCode: 200,
-      payload: {
-        success: true,
-        simulationMode: true,
-        bookingId: syntheticBookingId,
-        customerId: finalCustomerId,
-        booking: draftBooking,
-      },
-    };
+      isPackageSaleLog,
+      finalServiceName,
+      finalServicePrice,
+      finalServiceDuration,
+      resolvedBookingServiceType,
+      effectiveAssignedStaffId,
+      effectiveAssignedStaffName,
+    });
   }
 
   // LIVE MODE: Persist real customer & legacy MySQL order
@@ -267,7 +177,7 @@ export async function createIosDualModeBooking(
     let finalCustomerId = Number(input.existingCustomerId || 0);
     let finalCustomerName = String(input.customerName || '').trim();
     let finalCustomerPhone = String(input.customerPhone || '').trim();
-    let finalCustomerDob: string | null = null;
+    let finalCustomerDob: string | null = normalizeCustomerDateOfBirth(input.customerDateOfBirth);
 
     if (input.customerMode === 'EXISTING') {
       if (!finalCustomerId || finalCustomerId <= 0) {
@@ -292,7 +202,7 @@ export async function createIosDualModeBooking(
       if (existingRows.length > 0) {
         finalCustomerName = String(existingRows[0].full_name || finalCustomerName || `Khách #${finalCustomerId}`);
         finalCustomerPhone = String(existingRows[0].phone_number || finalCustomerPhone || '');
-        finalCustomerDob = normalizeCustomerDateOfBirth(existingRows[0].customer_dob);
+        finalCustomerDob = normalizeCustomerDateOfBirth(existingRows[0].customer_dob) || finalCustomerDob;
       }
     } else {
       if (!finalCustomerName || !finalCustomerPhone) {
@@ -307,7 +217,29 @@ export async function createIosDualModeBooking(
       }
       const existingByPhone = await CustomerCreationService.findCustomerIdByPhone(fastify, finalCustomerPhone);
       if (existingByPhone) {
+        if (input.rejectDuplicatePhone) {
+          const matches = await lookupIosCustomersForBooking(fastify, authUser, finalCustomerPhone);
+          return {
+            statusCode: 409,
+            payload: {
+              success: false,
+              simulationMode: false,
+              duplicateCustomer: matches[0],
+              error: `Số điện thoại đã tồn tại trên hệ thống${matches[0] ? ` (${matches[0].fullName})` : ''}. Vui lòng chọn khách quen.`,
+            },
+          };
+        }
         finalCustomerId = existingByPhone;
+        const dupRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          `SELECT up.full_name, DATE_FORMAT(u.date_of_birth, '%Y-%m-%d') AS customer_dob
+           FROM user_profile up LEFT JOIN user u ON u.id = up.user_id
+           WHERE up.user_id = ? LIMIT 1`,
+          existingByPhone
+        );
+        if (dupRows.length > 0) {
+          finalCustomerName = String(dupRows[0].full_name || finalCustomerName);
+          finalCustomerDob = normalizeCustomerDateOfBirth(dupRows[0].customer_dob) || finalCustomerDob;
+        }
       } else {
         const created = await CustomerCreationService.create(
           fastify,
@@ -315,7 +247,13 @@ export async function createIosDualModeBooking(
             id: Number(authUser.id || 0),
             displayName: actorStaffName,
           },
-          { name: finalCustomerName, phone: finalCustomerPhone }
+          {
+            name: finalCustomerName,
+            phone: finalCustomerPhone,
+            storeId,
+            dateOfBirth: finalCustomerDob || undefined,
+            referrerPhone: input.referrerPhone?.trim() || undefined,
+          }
         );
         finalCustomerId = created.customer.id;
         finalCustomerName = created.customer.name;
@@ -346,6 +284,7 @@ export async function createIosDualModeBooking(
     const techIdOrNull = liveAssignedStaffId > 0 ? liveAssignedStaffId : null;
     const finalNote =
       String(input.bookingNote || '').trim() || (isPackageSaleLog ? 'Lịch log bán gói (khách không làm mi)' : '');
+    const bookingChannel = normalizeIosBookingChannel(input.bookingChannel, isCvl ? 'WalkIn' : 'CC');
 
     await fastify.prisma.legacy.$executeRawUnsafe(
       `INSERT INTO \`order\` (
@@ -362,7 +301,7 @@ export async function createIosDualModeBooking(
       finalCustomerId,
       1,
       finalNote,
-      isCvl ? 'WalkIn' : 'CC',
+      bookingChannel,
       finalServiceDuration,
       mysqlStart,
       mysqlEnd,
@@ -479,8 +418,10 @@ export async function createIosDualModeBooking(
       newData: {
         source: 'ios-app',
         customerMode: input.customerMode,
+        bookingChannel,
         serviceId: finalServiceId,
         serviceType: resolvedServiceType,
+        assignedStaffId: liveAssignedStaffId,
       },
     });
 
@@ -512,6 +453,9 @@ export async function createIosDualModeBooking(
             : {}),
           assignedStaffId: liveAssignedStaffId,
           assignedStaffName: liveAssignedStaffName,
+          isUnassignedQueue: !liveAssignedStaffId,
+          isBookedInAdvance: liveAssignedStaffId > 0,
+          bookingAccessTag: liveAssignedStaffId > 0 ? 'MY_BOOKED_CUSTOMER' : 'NEXT_QUEUE_CUSTOMER',
           ...(isPackageSaleLog
             ? {
                 checkInStaffId: actorStaffId,
@@ -523,6 +467,7 @@ export async function createIosDualModeBooking(
               }
             : { status: 'INCOMING' as const, orderState: 'Confirmed' }),
           storeId,
+          bookingDateYmd: targetDate,
         },
       },
     };

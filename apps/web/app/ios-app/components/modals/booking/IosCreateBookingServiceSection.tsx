@@ -5,6 +5,7 @@ import { Scissors, Search } from 'lucide-react';
 import { ComboIcon } from '~/components/ui';
 import { removeVietnameseTones, type IosBookingServiceCatalogItem } from '@mos-lab/shared';
 import type { IosCreateBookingKind } from './IosCreateBookingSheet';
+import { filterLashServicesExcludingRemoval } from './iosCreateBookingHelpers';
 
 interface IosCreateBookingServiceSectionProps {
   isDark: boolean;
@@ -14,6 +15,8 @@ interface IosCreateBookingServiceSectionProps {
   onSelectService: (svc: IosBookingServiceCatalogItem) => void;
   serviceSearch: string;
   onChangeServiceSearch: (val: string) => void;
+  suggestedServiceId?: number;
+  suggestedReasonLabel?: string;
 }
 
 export function IosCreateBookingServiceSection({
@@ -24,6 +27,8 @@ export function IosCreateBookingServiceSection({
   onSelectService,
   serviceSearch,
   onChangeServiceSearch,
+  suggestedServiceId,
+  suggestedReasonLabel,
 }: IosCreateBookingServiceSectionProps) {
   if (bookingKind === 'PACKAGE_SALE_LOG') {
     return (
@@ -77,14 +82,15 @@ export function IosCreateBookingServiceSection({
   }
 
   const normalizedQuery = removeVietnameseTones(serviceSearch);
-  const filteredServices = services
+  const lashOnlyServices = filterLashServicesExcludingRemoval(services);
+  const filteredServices = lashOnlyServices
     .filter((svc) => !normalizedQuery || removeVietnameseTones(svc.serviceName).includes(normalizedQuery))
     .slice(0, normalizedQuery ? 60 : 40);
 
   return (
     <div className="space-y-1.5">
       <label className="block text-[11px] font-extrabold uppercase tracking-wider opacity-70">
-        Dịch vụ nối mi / tháo mi dự kiến
+        Dịch vụ nối mi dự kiến
       </label>
       <div className="relative">
         <Search className="w-3.5 h-3.5 absolute left-2.5 top-1/2 -translate-y-1/2 text-neutral-400" />
@@ -92,7 +98,7 @@ export function IosCreateBookingServiceSection({
           type="text"
           value={serviceSearch}
           onChange={(e) => onChangeServiceSearch(e.target.value)}
-          placeholder="Tìm dịch vụ (vd: Tháo mi, HyperLight, Classic...)"
+          placeholder="Tìm dịch vụ (vd: HyperLight, Classic, Flawless Mink...)"
           className={`w-full pl-8 pr-2.5 py-1.5 rounded-xl border text-[12px] font-medium focus:outline-none focus:border-amber-500 ${
             isDark
               ? 'bg-neutral-900 border-neutral-800 text-white placeholder-neutral-500'
@@ -100,11 +106,11 @@ export function IosCreateBookingServiceSection({
           }`}
         />
       </div>
-      <div className="max-h-44 overflow-y-auto grid grid-cols-1 gap-1.5 pr-0.5">
+      <div className="max-h-40 overflow-y-auto grid grid-cols-1 gap-1.5 pr-0.5">
         {filteredServices.map((svc) => {
           const active = selectedService.serviceId === svc.serviceId;
           const isUnderOnly = svc.serviceGroup === 'LashesUnder' || /chỉ\s*mi\s*dưới|mi\s*dưới/i.test(svc.serviceName);
-          const isRemovalSvc = svc.serviceType === 'Removal' || svc.serviceId === 8;
+          const isSuggested = suggestedServiceId === svc.serviceId && Boolean(suggestedReasonLabel);
           return (
             <button
               key={svc.serviceId}
@@ -121,11 +127,11 @@ export function IosCreateBookingServiceSection({
               }`}
             >
               <div className="min-w-0">
-                <div className="flex items-center gap-1.5">
+                <div className="flex items-center gap-1.5 flex-wrap">
                   <span className="text-[12px] font-bold truncate">{svc.serviceName}</span>
-                  {isRemovalSvc && (
-                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-rose-500/15 text-rose-400 shrink-0">
-                      Tháo Mi
+                  {isSuggested && (
+                    <span className="px-1.5 py-0.5 rounded-full text-[9px] font-black bg-emerald-500/20 text-emerald-500 shrink-0">
+                      {suggestedReasonLabel}
                     </span>
                   )}
                   {isUnderOnly && (

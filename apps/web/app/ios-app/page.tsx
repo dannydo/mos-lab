@@ -467,6 +467,8 @@ function IosAppInner() {
                 ? () => state.openAddUnderMinkModal({ mode: 'CREATE_NEW_BOOKING' })
                 : undefined
             }
+            onOpenRebook={!state.isReadOnlyMentorView ? () => state.openRebookModal(currentBooking) : undefined}
+            rebookedNextSummary={state.rebookedSummaryByBookingId[currentBooking.id] || null}
             simulationReplaySlot={
               state.isSimulationMode ? (
                 <SimulationReceiptReplayBar
@@ -552,13 +554,10 @@ function IosAppInner() {
               activeTab={state.activeTab}
               onTabChange={handleTabChange}
               onCenterPlusClick={() => {
-                if (state.isSimulationMode && !state.activeServicingBooking) {
-                  state.setIsCreateBookingOpen(true);
-                } else if (state.activeServicingBooking) {
+                if (state.activeServicingBooking) {
                   state.handleResumeServicing(state.activeServicingBooking.id);
-                } else {
-                  state.setActiveTab('booking');
-                  state.setCurrentStep(IOS_STEPS.CONSULTATION);
+                } else if (!state.isReadOnlyMentorView) {
+                  state.openCreateBookingModal('LASH_SERVICE');
                 }
               }}
               badgeCounts={{

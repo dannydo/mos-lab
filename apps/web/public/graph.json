@@ -7364,7 +7364,7 @@
         "path": "/api/calendar/events",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 50
+        "line": 56
       }
     },
     {
@@ -7378,7 +7378,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 78
+        "line": 84
       }
     },
     {
@@ -7392,7 +7392,7 @@
         "path": "/api/calendar/events/:id/ics",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 93
+        "line": 99
       }
     },
     {
@@ -7406,7 +7406,7 @@
         "path": "/api/calendar/events",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 112
+        "line": 118
       }
     },
     {
@@ -7420,7 +7420,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 130
+        "line": 136
       }
     },
     {
@@ -7434,7 +7434,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 149
+        "line": 155
       }
     },
     {
@@ -7448,7 +7448,7 @@
         "path": "/api/calendar/events/:id/rsvp",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 168
+        "line": 174
       }
     },
     {
@@ -7462,7 +7462,7 @@
         "path": "/api/calendar/parse-message",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 190
+        "line": 196
       }
     },
     {
@@ -7476,7 +7476,49 @@
         "path": "/api/calendar/conflicts",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 219
+        "line": 225
+      }
+    },
+    {
+      "id": "route:GET:/api/calendar/locations",
+      "type": "FastifyRoute",
+      "label": "GET /api/calendar/locations",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/calendar/locations",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 239
+      }
+    },
+    {
+      "id": "route:POST:/api/calendar/locations",
+      "type": "FastifyRoute",
+      "label": "POST /api/calendar/locations",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/calendar/locations",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 251
+      }
+    },
+    {
+      "id": "route:DELETE:/api/calendar/locations/:id",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/calendar/locations/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/calendar/locations/:id",
+        "module": "calendar",
+        "handler": "inlineHandler",
+        "line": 264
       }
     },
     {
@@ -11652,6 +11694,76 @@
       }
     },
     {
+      "id": "route:GET:/api/ios/customers/lookup",
+      "type": "FastifyRoute",
+      "label": "GET /api/ios/customers/lookup",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/ios/customers/lookup",
+        "module": "ios",
+        "handler": "inlineHandler",
+        "line": 14
+      }
+    },
+    {
+      "id": "route:GET:/api/ios/services/catalog",
+      "type": "FastifyRoute",
+      "label": "GET /api/ios/services/catalog",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/ios/services/catalog",
+        "module": "ios",
+        "handler": "inlineHandler",
+        "line": 30
+      }
+    },
+    {
+      "id": "route:GET:/api/ios/staff/assignable",
+      "type": "FastifyRoute",
+      "label": "GET /api/ios/staff/assignable",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/ios/staff/assignable",
+        "module": "ios",
+        "handler": "inlineHandler",
+        "line": 45
+      }
+    },
+    {
+      "id": "route:GET:/api/ios/staff/conflicts",
+      "type": "FastifyRoute",
+      "label": "GET /api/ios/staff/conflicts",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/ios/staff/conflicts",
+        "module": "ios",
+        "handler": "inlineHandler",
+        "line": 62
+      }
+    },
+    {
+      "id": "route:POST:/api/ios/bookings/create",
+      "type": "FastifyRoute",
+      "label": "POST /api/ios/bookings/create",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/ios/bookings/create",
+        "module": "ios",
+        "handler": "inlineHandler",
+        "line": 86
+      }
+    },
+    {
       "id": "route:GET:/api/ios/photos/:filename",
       "type": "FastifyRoute",
       "label": "GET /api/ios/photos/:filename",
@@ -11662,7 +11774,7 @@
         "path": "/api/ios/photos/:filename",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 43
+        "line": 39
       }
     },
     {
@@ -11676,7 +11788,7 @@
         "path": "/api/ios/bookings",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 48
+        "line": 44
       }
     },
     {
@@ -11690,35 +11802,7 @@
         "path": "/api/ios/bookings",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 85
-      }
-    },
-    {
-      "id": "route:GET:/api/ios/customers/lookup",
-      "type": "FastifyRoute",
-      "label": "GET /api/ios/customers/lookup",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/ios/customers/lookup",
-        "module": "ios",
-        "handler": "inlineHandler",
-        "line": 117
-      }
-    },
-    {
-      "id": "route:GET:/api/ios/services/catalog",
-      "type": "FastifyRoute",
-      "label": "GET /api/ios/services/catalog",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/ios/services/catalog",
-        "module": "ios",
-        "handler": "inlineHandler",
-        "line": 133
+        "line": 81
       }
     },
     {
@@ -11732,21 +11816,7 @@
         "path": "/api/ios/products/catalog",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 148
-      }
-    },
-    {
-      "id": "route:POST:/api/ios/bookings/create",
-      "type": "FastifyRoute",
-      "label": "POST /api/ios/bookings/create",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/ios/bookings/create",
-        "module": "ios",
-        "handler": "inlineHandler",
-        "line": 165
+        "line": 115
       }
     },
     {
@@ -11760,7 +11830,7 @@
         "path": "/api/ios/simulation/mentees",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 184
+        "line": 134
       }
     },
     {
@@ -11774,7 +11844,7 @@
         "path": "/api/ios/simulation/attempts",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 200
+        "line": 150
       }
     },
     {
@@ -11788,7 +11858,7 @@
         "path": "/api/ios/simulation/attempts/:attemptId",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 230
+        "line": 180
       }
     },
     {
@@ -11802,7 +11872,7 @@
         "path": "/api/ios/staff/checkout-eligible",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 263
+        "line": 213
       }
     },
     {
@@ -11816,7 +11886,7 @@
         "path": "/api/ios/promotions",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 291
+        "line": 241
       }
     },
     {
@@ -11830,7 +11900,7 @@
         "path": "/api/ios/customers/:customerId/history",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 331
+        "line": 281
       }
     },
     {
@@ -11844,7 +11914,7 @@
         "path": "/api/ios/customers/:customerId/notes",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 358
+        "line": 308
       }
     },
     {
@@ -11858,7 +11928,7 @@
         "path": "/api/ios/combo-balances/expiry",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 378
+        "line": 328
       }
     },
     {
@@ -11872,7 +11942,7 @@
         "path": "/api/ios/products/scan",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 396
+        "line": 346
       }
     },
     {
@@ -11886,7 +11956,7 @@
         "path": "/api/ios/print-receipt",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 422
+        "line": 372
       }
     },
     {
@@ -11900,7 +11970,7 @@
         "path": "/api/ios/referrer/lookup",
         "module": "ios",
         "handler": "inlineHandler",
-        "line": 459
+        "line": 409
       }
     },
     {
@@ -13486,6 +13556,20 @@
       }
     },
     {
+      "id": "route:GET:/api/notifications/push/config",
+      "type": "FastifyRoute",
+      "label": "GET /api/notifications/push/config",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/notifications/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/notifications/push/config",
+        "module": "notifications",
+        "handler": "inlineHandler",
+        "line": 31
+      }
+    },
+    {
       "id": "route:GET:/api/notifications",
       "type": "FastifyRoute",
       "label": "GET /api/notifications",
@@ -13496,7 +13580,7 @@
         "path": "/api/notifications",
         "module": "notifications",
         "handler": "inlineHandler",
-        "line": 16
+        "line": 151
       }
     },
     {
@@ -13510,7 +13594,7 @@
         "path": "/api/notifications/read",
         "module": "notifications",
         "handler": "inlineHandler",
-        "line": 31
+        "line": 166
       }
     },
     {
@@ -31657,6 +31741,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:IosBookingAssignableStaffOption",
+      "type": "SharedType",
+      "label": "IosBookingAssignableStaffOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "IosBookingAssignableStaffOption",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:IosStaffOverlapConflictItem",
+      "type": "SharedType",
+      "label": "IosStaffOverlapConflictItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "IosStaffOverlapConflictItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:IosBookingServiceCatalogItem",
       "type": "SharedType",
       "label": "IosBookingServiceCatalogItem",
@@ -33549,6 +33657,54 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "MosCalendarReminderAlertPayload",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarSavedLocation",
+      "type": "SharedType",
+      "label": "MosCalendarSavedLocation",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarSavedLocation",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosCalendarSavedLocationsResponse",
+      "type": "SharedType",
+      "label": "MosCalendarSavedLocationsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosCalendarSavedLocationsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveMosCalendarLocationRequest",
+      "type": "SharedType",
+      "label": "SaveMosCalendarLocationRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveMosCalendarLocationRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveMosCalendarLocationResponse",
+      "type": "SharedType",
+      "label": "SaveMosCalendarLocationResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-calendar.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveMosCalendarLocationResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -40809,6 +40965,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "useCalendarDirectContact",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:useCalendarSavedLocations",
+      "type": "UIComponent",
+      "label": "<useCalendarSavedLocations />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/useCalendarSavedLocations.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "useCalendarSavedLocations",
         "isPrimitive": false
       }
     },
@@ -48241,6 +48409,18 @@
       }
     },
     {
+      "id": "uicomp:PwaPushStatusDrawer",
+      "type": "UIComponent",
+      "label": "<PwaPushStatusDrawer />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/pwa/PwaPushStatusDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "PwaPushStatusDrawer",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:AISatisfactionPanel",
       "type": "UIComponent",
       "label": "<AISatisfactionPanel />",
@@ -52269,8 +52449,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20566,
-        "lineCount": 478,
+        "sizeBytes": 20997,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -52327,6 +52507,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/calendar/calendar-saved-locations.service.ts",
+      "type": "File",
+      "label": "calendar-saved-locations.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-saved-locations.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6542,
+        "lineCount": 185,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-saved-locations.test.ts",
+      "type": "File",
+      "label": "calendar-saved-locations.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-saved-locations.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3187,
+        "lineCount": 83,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/calendar/calendar.routes.ts",
       "type": "File",
       "label": "calendar.routes.ts",
@@ -52334,8 +52540,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9040,
-        "lineCount": 232,
+        "sizeBytes": 11007,
+        "lineCount": 276,
         "ext": ".ts"
       }
     },
@@ -53920,8 +54126,8 @@
       "filePath": "apps/api/src/modules/chat/chat-web-push.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5893,
-        "lineCount": 190,
+        "sizeBytes": 5965,
+        "lineCount": 192,
         "ext": ".ts"
       }
     },
@@ -54401,8 +54607,8 @@
       "filePath": "apps/api/src/modules/chat/web-push/web-push-store.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7628,
-        "lineCount": 247,
+        "sizeBytes": 8915,
+        "lineCount": 275,
         "ext": ".ts"
       }
     },
@@ -56994,6 +57200,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/__tests__/ios-booking-create-workflow.test.ts",
+      "type": "File",
+      "label": "ios-booking-create-workflow.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/ios-booking-create-workflow.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5503,
+        "lineCount": 170,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/__tests__/ios-customer-lash-portfolio.test.ts",
       "type": "File",
       "label": "ios-customer-lash-portfolio.test.ts",
@@ -57120,6 +57339,19 @@
       "metadata": {
         "sizeBytes": 7010,
         "lineCount": 232,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "type": "File",
+      "label": "ios-booking-create.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5095,
+        "lineCount": 104,
         "ext": ".ts"
       }
     },
@@ -57274,8 +57506,8 @@
       "filePath": "apps/api/src/modules/ios/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22733,
-        "lineCount": 521,
+        "sizeBytes": 20264,
+        "lineCount": 471,
         "ext": ".ts"
       }
     },
@@ -57404,8 +57636,34 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9819,
-        "lineCount": 257,
+        "sizeBytes": 10776,
+        "lineCount": 276,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-booking-create-sim.helper.ts",
+      "type": "File",
+      "label": "ios-booking-create-sim.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-booking-create-sim.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7898,
+        "lineCount": 206,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
+      "type": "File",
+      "label": "ios-booking-create-staff.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9505,
+        "lineCount": 255,
         "ext": ".ts"
       }
     },
@@ -57417,8 +57675,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22034,
-        "lineCount": 540,
+        "sizeBytes": 18628,
+        "lineCount": 481,
         "ext": ".ts"
       }
     },
@@ -60225,8 +60483,8 @@
       "filePath": "apps/api/src/modules/notifications/notifications.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17427,
-        "lineCount": 482,
+        "sizeBytes": 21779,
+        "lineCount": 592,
         "ext": ".ts"
       }
     },
@@ -60238,8 +60496,8 @@
       "filePath": "apps/api/src/modules/notifications/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3878,
-        "lineCount": 102,
+        "sizeBytes": 8569,
+        "lineCount": 237,
         "ext": ".ts"
       }
     },
@@ -69832,8 +70090,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcMobileShellHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10865,
-        "lineCount": 295,
+        "sizeBytes": 13924,
+        "lineCount": 366,
         "ext": ".tsx"
       }
     },
@@ -69938,6 +70196,19 @@
       "metadata": {
         "sizeBytes": 3486,
         "lineCount": 123,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cc/components/__tests__/CcMobileShellHeaderPush.test.tsx",
+      "type": "File",
+      "label": "CcMobileShellHeaderPush.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cc/components/__tests__/CcMobileShellHeaderPush.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7924,
+        "lineCount": 244,
         "ext": ".tsx"
       }
     },
@@ -80388,8 +80659,8 @@
       "filePath": "apps/web/app/ios-app/components/IosAppGlobalOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7096,
-        "lineCount": 183,
+        "sizeBytes": 7973,
+        "lineCount": 206,
         "ext": ".tsx"
       }
     },
@@ -80524,6 +80795,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx",
+      "type": "File",
+      "label": "IosCreateBookingCustomerSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 19635,
+        "lineCount": 455,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx",
+      "type": "File",
+      "label": "IosCreateBookingScheduleSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 14697,
+        "lineCount": 365,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
       "type": "File",
       "label": "IosCreateBookingServiceSection.tsx",
@@ -80531,8 +80828,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6481,
-        "lineCount": 149,
+        "sizeBytes": 6791,
+        "lineCount": 155,
         "ext": ".tsx"
       }
     },
@@ -80544,9 +80841,35 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25301,
-        "lineCount": 625,
+        "sizeBytes": 23525,
+        "lineCount": 634,
         "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/modals/booking/__tests__/IosCreateBookingWorkflow.test.tsx",
+      "type": "File",
+      "label": "IosCreateBookingWorkflow.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/modals/booking/__tests__/IosCreateBookingWorkflow.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 12728,
+        "lineCount": 376,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts",
+      "type": "File",
+      "label": "iosCreateBookingHelpers.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 12325,
+        "lineCount": 307,
+        "ext": ".ts"
       }
     },
     {
@@ -80908,8 +81231,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24848,
-        "lineCount": 570,
+        "sizeBytes": 27371,
+        "lineCount": 630,
         "ext": ".tsx"
       }
     },
@@ -83300,8 +83623,8 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23473,
-        "lineCount": 605,
+        "sizeBytes": 23552,
+        "lineCount": 606,
         "ext": ".tsx"
       }
     },
@@ -83690,8 +84013,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSimulationMode.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16882,
-        "lineCount": 499,
+        "sizeBytes": 20169,
+        "lineCount": 574,
         "ext": ".ts"
       }
     },
@@ -84444,8 +84767,8 @@
       "filePath": "apps/web/lib/api/calendar.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3932,
-        "lineCount": 116,
+        "sizeBytes": 5013,
+        "lineCount": 144,
         "ext": ".ts"
       }
     },
@@ -84665,8 +84988,8 @@
       "filePath": "apps/web/lib/api/ios.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9635,
-        "lineCount": 310,
+        "sizeBytes": 10825,
+        "lineCount": 350,
         "ext": ".ts"
       }
     },
@@ -84691,8 +85014,8 @@
       "filePath": "apps/web/lib/api/notifications.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1680,
-        "lineCount": 44,
+        "sizeBytes": 3438,
+        "lineCount": 94,
         "ext": ".ts"
       }
     },
@@ -86849,8 +87172,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13823,
-        "lineCount": 497,
+        "sizeBytes": 14472,
+        "lineCount": 521,
         "ext": ".ts"
       }
     },
@@ -87031,8 +87354,8 @@
       "filePath": "packages/shared/src/types/mos-calendar.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6514,
-        "lineCount": 242,
+        "sizeBytes": 7095,
+        "lineCount": 269,
         "ext": ".ts"
       }
     },
@@ -87083,8 +87406,8 @@
       "filePath": "packages/shared/src/types/mos-chat/voice-push-workspace.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5035,
-        "lineCount": 199,
+        "sizeBytes": 5132,
+        "lineCount": 207,
         "ext": ".ts"
       }
     },
@@ -91092,6 +91415,27 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/calendar/locations:ws:apps/api",
+      "source": "route:GET:/api/calendar/locations",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/calendar/locations:ws:apps/api",
+      "source": "route:POST:/api/calendar/locations",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/calendar/locations/:id:ws:apps/api",
+      "source": "route:DELETE:/api/calendar/locations/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:POST:/api/calls:ws:apps/api",
       "source": "route:POST:/api/calls",
       "target": "ws:apps/api",
@@ -93178,6 +93522,41 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/ios/customers/lookup:ws:apps/api",
+      "source": "route:GET:/api/ios/customers/lookup",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/ios/services/catalog:ws:apps/api",
+      "source": "route:GET:/api/ios/services/catalog",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/ios/staff/assignable:ws:apps/api",
+      "source": "route:GET:/api/ios/staff/assignable",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/ios/staff/conflicts:ws:apps/api",
+      "source": "route:GET:/api/ios/staff/conflicts",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/ios/bookings/create:ws:apps/api",
+      "source": "route:POST:/api/ios/bookings/create",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/ios/photos/:filename:ws:apps/api",
       "source": "route:GET:/api/ios/photos/:filename",
       "target": "ws:apps/api",
@@ -93199,29 +93578,8 @@
       "label": "REGISTERED_IN"
     },
     {
-      "id": "edge:route:GET:/api/ios/customers/lookup:ws:apps/api",
-      "source": "route:GET:/api/ios/customers/lookup",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/ios/services/catalog:ws:apps/api",
-      "source": "route:GET:/api/ios/services/catalog",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
       "id": "edge:route:GET:/api/ios/products/catalog:ws:apps/api",
       "source": "route:GET:/api/ios/products/catalog",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/ios/bookings/create:ws:apps/api",
-      "source": "route:POST:/api/ios/bookings/create",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -94090,6 +94448,13 @@
     {
       "id": "edge:route:GET:/api/menu-access/inspect:ws:apps/api",
       "source": "route:GET:/api/menu-access/inspect",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/notifications/push/config:ws:apps/api",
+      "source": "route:GET:/api/notifications/push/config",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -104455,6 +104820,20 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:IosBookingAssignableStaffOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:IosBookingAssignableStaffOption",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:IosStaffOverlapConflictItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:IosStaffOverlapConflictItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:IosBookingServiceCatalogItem:ws:packages/shared",
       "source": "type:@mos-lab/shared:IosBookingServiceCatalogItem",
       "target": "ws:packages/shared",
@@ -105556,6 +105935,34 @@
     {
       "id": "edge:type:@mos-lab/shared:MosCalendarReminderAlertPayload:ws:packages/shared",
       "source": "type:@mos-lab/shared:MosCalendarReminderAlertPayload",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarSavedLocation:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarSavedLocation",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosCalendarSavedLocationsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosCalendarSavedLocationsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveMosCalendarLocationRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveMosCalendarLocationRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveMosCalendarLocationResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveMosCalendarLocationResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -110694,6 +111101,20 @@
     {
       "id": "edge:uicomp:useCalendarDirectContact:token:color:primary",
       "source": "uicomp:useCalendarDirectContact",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:useCalendarSavedLocations:ws:apps/web",
+      "source": "uicomp:useCalendarSavedLocations",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:useCalendarSavedLocations:token:color:primary",
+      "source": "uicomp:useCalendarSavedLocations",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -119365,6 +119786,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:PwaPushStatusDrawer:ws:apps/web",
+      "source": "uicomp:PwaPushStatusDrawer",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:PwaPushStatusDrawer:token:color:primary",
+      "source": "uicomp:PwaPushStatusDrawer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:AISatisfactionPanel:ws:apps/web",
       "source": "uicomp:AISatisfactionPanel",
       "target": "ws:apps/web",
@@ -122207,6 +122642,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-saved-locations.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-saved-locations.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/calendar/calendar.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/calendar/calendar.routes.ts",
       "target": "ws:packages/shared",
@@ -124265,6 +124707,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/ios-booking-create.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/ios-combo-expiry.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/ios-combo-expiry.test.ts",
       "target": "ws:packages/shared",
@@ -124379,6 +124828,20 @@
     {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-sim.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-booking-create-sim.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -132658,6 +133121,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingServiceSection.tsx",
       "target": "ws:packages/shared",
@@ -132667,6 +133144,20 @@
     {
       "id": "edge:file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/modals/booking/__tests__/IosCreateBookingWorkflow.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/modals/booking/__tests__/IosCreateBookingWorkflow.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -135010,6 +135501,13 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-saved-locations.service.ts:prisma:crm:CrmConfig",
+      "source": "file:apps/api/src/modules/calendar/calendar-saved-locations.service.ts",
+      "target": "prisma:crm:CrmConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/calendar/calendar.service.ts:prisma:crm:CrmBugReport",
       "source": "file:apps/api/src/modules/calendar/calendar.service.ts",
       "target": "prisma:crm:CrmBugReport",
@@ -137189,6 +137687,27 @@
     {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-auth.service.ts:prisma:legacy:user_profile",
       "source": "file:apps/api/src/modules/ios/services/ios-auth.service.ts",
+      "target": "prisma:legacy:user_profile",
+      "type": "QUERIES_MODEL",
+      "label": "READS_LEGACY_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts:prisma:crm:CrmCareerProgression",
+      "source": "file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
+      "target": "prisma:crm:CrmCareerProgression",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts:prisma:legacy:user_profile",
+      "source": "file:apps/api/src/modules/ios/services/ios-booking-create-staff.helper.ts",
       "target": "prisma:legacy:user_profile",
       "type": "QUERIES_MODEL",
       "label": "READS_LEGACY_MODEL"
@@ -140022,16 +140541,16 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/calendar:route:GET:/api/ios/photos/:filename",
+      "id": "edge:page:/calendar:route:GET:/api/ios/customers/lookup",
       "source": "page:/calendar",
-      "target": "route:GET:/api/ios/photos/:filename",
+      "target": "route:GET:/api/ios/customers/lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/calendar:route:GET:/api/ios/customers/lookup",
+      "id": "edge:page:/calendar:route:GET:/api/ios/photos/:filename",
       "source": "page:/calendar",
-      "target": "route:GET:/api/ios/customers/lookup",
+      "target": "route:GET:/api/ios/photos/:filename",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -141506,16 +142025,16 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/chat:route:GET:/api/ios/photos/:filename",
+      "id": "edge:page:/chat:route:GET:/api/ios/customers/lookup",
       "source": "page:/chat",
-      "target": "route:GET:/api/ios/photos/:filename",
+      "target": "route:GET:/api/ios/customers/lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/chat:route:GET:/api/ios/customers/lookup",
+      "id": "edge:page:/chat:route:GET:/api/ios/photos/:filename",
       "source": "page:/chat",
-      "target": "route:GET:/api/ios/customers/lookup",
+      "target": "route:GET:/api/ios/photos/:filename",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -144971,16 +145490,16 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/architecture:route:GET:/api/ios/photos/:filename",
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/ios/customers/lookup",
       "source": "page:/dashboard/architecture",
-      "target": "route:GET:/api/ios/photos/:filename",
+      "target": "route:GET:/api/ios/customers/lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/architecture:route:GET:/api/ios/customers/lookup",
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/ios/photos/:filename",
       "source": "page:/dashboard/architecture",
-      "target": "route:GET:/api/ios/customers/lookup",
+      "target": "route:GET:/api/ios/photos/:filename",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -149661,16 +150180,16 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/ios/photos/:filename",
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/ios/customers/lookup",
       "source": "page:/dashboard/staff/menu-access",
-      "target": "route:GET:/api/ios/photos/:filename",
+      "target": "route:GET:/api/ios/customers/lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/ios/customers/lookup",
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/ios/photos/:filename",
       "source": "page:/dashboard/staff/menu-access",
-      "target": "route:GET:/api/ios/customers/lookup",
+      "target": "route:GET:/api/ios/photos/:filename",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -151187,16 +151706,16 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/wings-garden:route:GET:/api/ios/photos/:filename",
+      "id": "edge:page:/wings-garden:route:GET:/api/ios/customers/lookup",
       "source": "page:/wings-garden",
-      "target": "route:GET:/api/ios/photos/:filename",
+      "target": "route:GET:/api/ios/customers/lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/wings-garden:route:GET:/api/ios/customers/lookup",
+      "id": "edge:page:/wings-garden:route:GET:/api/ios/photos/:filename",
       "source": "page:/wings-garden",
-      "target": "route:GET:/api/ios/customers/lookup",
+      "target": "route:GET:/api/ios/photos/:filename",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -151580,31 +152099,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6821,
-    "totalEdges": 9116,
+    "totalNodes": 6846,
+    "totalEdges": 9144,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
-      "FastifyRoute": 877,
+      "FastifyRoute": 883,
       "Component": 91,
-      "SharedType": 1841,
+      "SharedType": 1847,
       "DesignToken": 12,
-      "UIComponent": 886,
-      "File": 2912
+      "UIComponent": 888,
+      "File": 2923
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2052,
-      "HANDLES_ROUTE": 877,
-      "RENDERS": 977,
-      "USES_TOKEN": 888,
-      "IMPORTS": 1818,
-      "QUERIES_MODEL": 693,
+      "EXPORTS": 2058,
+      "HANDLES_ROUTE": 883,
+      "RENDERS": 979,
+      "USES_TOKEN": 890,
+      "IMPORTS": 1826,
+      "QUERIES_MODEL": 697,
       "API_CALL": 1811
     },
-    "fastifyRouteCount": 877,
+    "fastifyRouteCount": 883,
     "prismaModelCount": 199,
     "nextPageCount": 91,
-    "sharedTypeCount": 1841
+    "sharedTypeCount": 1847
   },
   "routes": [
     {
@@ -153535,6 +154054,27 @@
     {
       "method": "POST",
       "path": "/api/calendar/conflicts",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "GET",
+      "path": "/api/calendar/locations",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "POST",
+      "path": "/api/calendar/locations",
+      "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "calendar"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/calendar/locations/:id",
       "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "calendar"
@@ -155627,6 +156167,41 @@
     },
     {
       "method": "GET",
+      "path": "/api/ios/customers/lookup",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ios"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ios/services/catalog",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ios"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ios/staff/assignable",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ios"
+    },
+    {
+      "method": "GET",
+      "path": "/api/ios/staff/conflicts",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ios"
+    },
+    {
+      "method": "POST",
+      "path": "/api/ios/bookings/create",
+      "filePath": "apps/api/src/modules/ios/ios-booking-create.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ios"
+    },
+    {
+      "method": "GET",
       "path": "/api/ios/photos/:filename",
       "filePath": "apps/api/src/modules/ios/routes.ts",
       "handler": "inlineHandler",
@@ -155648,28 +156223,7 @@
     },
     {
       "method": "GET",
-      "path": "/api/ios/customers/lookup",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "ios"
-    },
-    {
-      "method": "GET",
-      "path": "/api/ios/services/catalog",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "ios"
-    },
-    {
-      "method": "GET",
       "path": "/api/ios/products/catalog",
-      "filePath": "apps/api/src/modules/ios/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "ios"
-    },
-    {
-      "method": "POST",
-      "path": "/api/ios/bookings/create",
       "filePath": "apps/api/src/modules/ios/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "ios"
@@ -156541,6 +157095,13 @@
       "filePath": "apps/api/src/modules/menu-access/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "menu-access"
+    },
+    {
+      "method": "GET",
+      "path": "/api/notifications/push/config",
+      "filePath": "apps/api/src/modules/notifications/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "notifications"
     },
     {
       "method": "GET",

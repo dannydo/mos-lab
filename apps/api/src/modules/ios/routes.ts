@@ -27,11 +27,7 @@ import {
   resolveSimulationContextActor,
   updateSimulationAttempt,
 } from './services/ios-simulation.service.js';
-import {
-  createIosDualModeBooking,
-  fetchIosBookingServiceCatalog,
-  lookupIosCustomersForBooking,
-} from './services/ios-booking-create.service.js';
+import { registerIosBookingCreateRoutes } from './ios-booking-create.routes.js';
 
 export { hasAnyNaturalLashAttribute, hasCompleteNaturalLashAttributes, validateNaturalLashConsultationSave };
 export type { NaturalLashConsultationAttributes };
@@ -113,36 +109,7 @@ export async function iosRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // GET /api/ios/customers/lookup
-  fastify.get('/ios/customers/lookup', async (request, reply) => {
-    try {
-      const authUser = await resolveIosAuth(fastify, request);
-      if (!authUser) return reply.status(401).send({ success: false, customers: [], error: 'Unauthorized' });
-      if (!canAccessIosConsultationApp(authUser.careerTier || authUser.role)) {
-        return reply.status(403).send({ success: false, customers: [], error: 'Forbidden' });
-      }
-      const query = request.query as Record<string, string | undefined>;
-      const customers = await lookupIosCustomersForBooking(fastify, authUser, String(query.q || ''));
-      return reply.send({ success: true, customers });
-    } catch (error: SafeAny) {
-      return reply.status(500).send({ success: false, customers: [], error: error?.message || 'Lookup failed' });
-    }
-  });
-
-  // GET /api/ios/services/catalog
-  fastify.get('/ios/services/catalog', async (request, reply) => {
-    try {
-      const authUser = await resolveIosAuth(fastify, request);
-      if (!authUser) return reply.status(401).send({ success: false, services: [], error: 'Unauthorized' });
-      if (!canAccessIosConsultationApp(authUser.careerTier || authUser.role)) {
-        return reply.status(403).send({ success: false, services: [], error: 'Forbidden' });
-      }
-      const services = await fetchIosBookingServiceCatalog(fastify);
-      return reply.send({ success: true, services });
-    } catch (error: SafeAny) {
-      return reply.status(500).send({ success: false, services: [], error: error?.message || 'Catalog failed' });
-    }
-  });
+  registerIosBookingCreateRoutes(fastify);
 
   // GET /api/ios/products/catalog
   fastify.get('/ios/products/catalog', async (request, reply) => {
@@ -161,24 +128,7 @@ export async function iosRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // POST /api/ios/bookings/create
-  fastify.post('/ios/bookings/create', async (request, reply) => {
-    try {
-      const authUser = await resolveIosAuth(fastify, request);
-      if (!authUser) return reply.status(401).send({ success: false, simulationMode: false, error: 'Unauthorized' });
-      if (!canAccessIosConsultationApp(authUser.careerTier || authUser.role)) {
-        return reply.status(403).send({ success: false, simulationMode: false, error: 'Forbidden' });
-      }
-      const result = await createIosDualModeBooking(fastify, authUser, request.body as SafeAny);
-      return reply.status(result.statusCode).send(result.payload);
-    } catch (error: SafeAny) {
-      return reply.status(500).send({
-        success: false,
-        simulationMode: Boolean((request.body as SafeAny)?.simulationMode),
-        error: error?.message || 'Create booking failed',
-      });
-    }
-  });
+  // Products catalog & simulation mentees
 
   // GET /api/ios/simulation/mentees
   fastify.get('/ios/simulation/mentees', async (request, reply) => {
@@ -494,7 +444,7 @@ export async function iosRoutes(fastify: FastifyInstance) {
           REPLACE(REPLACE(uc.phone_number, '.', ''), '-', '') = ${normalizedPhone}
           OR uc.phone_number = ${phone.trim()}
         )
-        AND up.provider = 'Customer'
+        AND up.provider IN ('Customer', 'Client')
         LIMIT 1
       `;
 

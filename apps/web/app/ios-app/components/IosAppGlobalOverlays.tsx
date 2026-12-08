@@ -116,7 +116,9 @@ export function IosAppGlobalOverlays({
         menteesList={state.menteesList}
         selectedMenteeStaffId={state.selectedMenteeStaffId}
         onSelectMentee={state.selectMenteeStaffId}
-        onOpenCreateBooking={!state.isReadOnlyMentorView ? () => state.setIsCreateBookingOpen(true) : undefined}
+        onOpenCreateBooking={
+          !state.isReadOnlyMentorView ? () => state.openCreateBookingModal('LASH_SERVICE') : undefined
+        }
         onRoleChange={(r) => {
           state.setRole(r);
           setIsProfileSheetOpen(false);
@@ -130,16 +132,39 @@ export function IosAppGlobalOverlays({
         onLogout={handleLogout}
       />
 
+      {state.bookingCreatedToast && (
+        <div
+          role="status"
+          className="fixed top-4 left-1/2 -translate-x-1/2 z-[80] px-4 py-2 rounded-full bg-emerald-600 text-white text-[12px] font-black shadow-xl flex items-center gap-2 max-w-[90vw] truncate"
+        >
+          <span className="truncate">{state.bookingCreatedToast}</span>
+          <button
+            type="button"
+            onClick={() => state.setBookingCreatedToast(null)}
+            className="text-white/80 hover:text-white cursor-pointer text-[11px]"
+          >
+            ✕
+          </button>
+        </div>
+      )}
+
       {state.isCreateBookingOpen && (
         <IosCreateBookingSheet
           isOpen={state.isCreateBookingOpen}
           initialBookingKind={state.createBookingKind}
-          onClose={() => state.setIsCreateBookingOpen(false)}
+          onClose={() => {
+            state.setIsCreateBookingOpen(false);
+            state.setRebookSourceBooking(null);
+          }}
           isSimulationMode={state.isSimulationMode}
           selectedStoreId={state.selectedStoreId}
           branchName={state.currentBranch?.name}
           targetDate={state.targetDateStr}
           actorStaffId={state.actor?.staffId}
+          actorStaffName={state.actor?.name}
+          actorRole={state.role}
+          existingBookings={state.bookings}
+          rebookFromBooking={state.rebookSourceBooking}
           onCreated={state.handleBookingCreated}
         />
       )}

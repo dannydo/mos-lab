@@ -13,7 +13,8 @@ import {
   summarizeIosPromotionVatImpact,
 } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
-import { ChevronLeft, Heart, Gem } from 'lucide-react';
+import { ChevronLeft, Heart, Gem, CalendarPlus, CheckCircle2 } from 'lucide-react';
+import { formatYmdShortVi } from '../modals/booking/iosCreateBookingHelpers';
 import { BookingItem } from '../../state/mockData';
 import { ActiveActorProfile } from '../../state/useIosAppState';
 import { resolveDisplayServiceName } from './LashMaterialConstraintMatrix';
@@ -50,6 +51,14 @@ interface Screen14ThermalReceiptDoneProps {
   onFinishOrder: () => void;
   onBack?: () => void;
   onOpenAddUnderMink?: () => void;
+  onOpenRebook?: () => void;
+  rebookedNextSummary?: {
+    bookingId: number;
+    dateYmd: string;
+    timeSlot: string;
+    serviceName: string;
+    staffName: string;
+  } | null;
   simulationReplaySlot?: React.ReactNode;
 }
 
@@ -64,6 +73,8 @@ export function Screen14ThermalReceiptDone({
   onFinishOrder,
   onBack,
   onOpenAddUnderMink,
+  onOpenRebook,
+  rebookedNextSummary,
   simulationReplaySlot,
 }: Screen14ThermalReceiptDoneProps) {
   const { themeMode } = useTheme();
@@ -154,7 +165,8 @@ export function Screen14ThermalReceiptDone({
   });
   const fixedVoucherFaceTotal = sumFixedAmountPromotionFaceValues([
     {
-      promotion: booking?.servicePromotion ?? (!cartProducts.some((p) => p.appliedPromotion) ? booking?.appliedPromotion : null),
+      promotion:
+        booking?.servicePromotion ?? (!cartProducts.some((p) => p.appliedPromotion) ? booking?.appliedPromotion : null),
       appliedDiscount: promotionDiscountAmount,
     },
     ...cartProducts.map((p) => ({
@@ -527,6 +539,55 @@ export function Screen14ThermalReceiptDone({
             onClick={() => setIsPostCheckoutOpen(true)}
             onOpenTipQr={() => setIsPostCheckoutOpen(true)}
           />
+        )}
+
+        {rebookedNextSummary ? (
+          <div
+            data-testid="rebook-confirmed-banner"
+            className={`w-full p-3 rounded-2xl border flex items-center justify-between gap-2 ${
+              isDark
+                ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+            }`}
+          >
+            <div className="min-w-0 flex items-start gap-2">
+              <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
+              <div className="text-[11.5px] leading-snug">
+                <div className="font-black">
+                  Đã đặt lịch hẹn kế tiếp: {formatYmdShortVi(rebookedNextSummary.dateYmd)} lúc{' '}
+                  {String(rebookedNextSummary.timeSlot || '').split(' ')[0]}
+                </div>
+                <div className="opacity-85 truncate">
+                  {rebookedNextSummary.serviceName} · {rebookedNextSummary.staffName}
+                </div>
+              </div>
+            </div>
+            {onOpenRebook && (
+              <button
+                type="button"
+                onClick={onOpenRebook}
+                className="px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-500/20 text-emerald-500 shrink-0 cursor-pointer"
+              >
+                Đặt thêm
+              </button>
+            )}
+          </div>
+        ) : (
+          onOpenRebook && (
+            <button
+              type="button"
+              data-testid="rebook-next-visit-cta-receipt"
+              onClick={onOpenRebook}
+              className={`w-full py-3 px-4 rounded-2xl border font-bold text-[13.5px] transition-all flex items-center justify-center gap-2 cursor-pointer active:scale-98 ${
+                isDark
+                  ? 'bg-amber-950/35 border-amber-600/60 text-amber-200 hover:bg-amber-950/55'
+                  : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+              }`}
+            >
+              <CalendarPlus className="w-4 h-4 text-amber-500 shrink-0" />
+              <span>Đặt lịch hẹn kế tiếp (Re-book)</span>
+            </button>
+          )
         )}
 
         {onOpenAddUnderMink && (

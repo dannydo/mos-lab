@@ -22,6 +22,8 @@ import {
   type IosSimMaterialCheckItem,
 } from './iosSandboxPresetConfig';
 import { useIosSimulationAttempts } from './simulation/useIosSimulationAttempts';
+import type { IosBookingCreatedOptions } from '../components/modals/booking/IosCreateBookingSheet';
+import { formatYmdShortVi } from '../components/modals/booking/iosCreateBookingHelpers';
 
 export const IOS_SIM_MODE_SESSION_KEY = 'mos_ios_simulation_mode_active';
 export type { IosSandboxPresetMode, IosSimMaterialCheckItem };
@@ -90,14 +92,35 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
 
   const [menteesList, setMenteesList] = useState<IosSimulationMenteeOption[]>([]);
   const [isCreateBookingOpen, setIsCreateBookingOpen] = useState<boolean>(false);
-  const [createBookingKind, setCreateBookingKind] = useState<'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG'>('LASH_SERVICE');
+  const [createBookingKind, setCreateBookingKind] = useState<'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG'>(
+    'LASH_SERVICE'
+  );
+  const [rebookSourceBooking, setRebookSourceBooking] = useState<IosBookingItem | null>(null);
+  const [rebookedSummaryByBookingId, setRebookedSummaryByBookingId] = useState<
+    Record<number, { bookingId: number; dateYmd: string; timeSlot: string; serviceName: string; staffName: string }>
+  >({});
+  const [bookingCreatedToast, setBookingCreatedToast] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!bookingCreatedToast) return;
+    const timer = setTimeout(() => setBookingCreatedToast(null), 4000);
+    return () => clearTimeout(timer);
+  }, [bookingCreatedToast]);
+
   const openCreateBookingModal = useCallback(
     (kind: 'LASH_SERVICE' | 'REMOVAL' | 'PACKAGE_SALE_LOG' = 'LASH_SERVICE') => {
+      setRebookSourceBooking(null);
       setCreateBookingKind(kind);
       setIsCreateBookingOpen(true);
     },
     []
   );
+
+  const openRebookModal = useCallback((sourceBooking: IosBookingItem) => {
+    setRebookSourceBooking(sourceBooking);
+    setCreateBookingKind('LASH_SERVICE');
+    setIsCreateBookingOpen(true);
+  }, []);
   const [simActionError, setSimActionError] = useState<string | null>(null);
   const [isSimActionBusy, setIsSimActionBusy] = useState<boolean>(false);
   const { simPresetMode, selectSimPresetMode, simMaterialsChecklist, toggleSimMaterialCheck } = useIosSandboxPresets();
@@ -445,19 +468,74 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
   );
 
   const handleBookingCreated = useCallback(
-    (createdBooking?: IosBookingItem) => {
+    (createdBooking?: IosBookingItem, options?: IosBookingCreatedOptions) => {
+      const sourceBookingId = rebookSourceBooking?.id || activeBooking?.id;
       setIsCreateBookingOpen(false);
-      if (createdBooking) {
+      setRebookSourceBooking(null);
+
+      if (options?.postAction === 'STAY_RECEIPT' && createdBooking && sourceBookingId) {
+        setRebookedSummaryByBookingId((prev) => ({
+          ...prev,
+          [sourceBookingId]: {
+            bookingId: createdBooking.id,
+            dateYmd: options.targetDateYmd || createdBooking.bookingDateYmd || targetDate,
+            timeSlot: createdBooking.timeSlot || '',
+            serviceName: createdBooking.serviceName || '',
+            staffName: createdBooking.assignedStaffName || 'Chờ phân công (Đầu tua)',
+          },
+        }));
+        setBookingCreatedToast(
+          `✓ Đã đặt lịch hẹn kế tiếp ngày ${formatYmdShortVi(options.targetDateYmd || targetDate)} lúc ${String(createdBooking.timeSlot || '').split(' ')[0]}`
+        );
+        void refreshDb();
+        return;
+      }
+
+      const isLogSale = isPackageSaleOnlyBooking(createdBooking);
+      if (isLogSale && createdBooking) {
+        setBookings((prev) => [createdBooking, ...prev.filter((b) => b.id !== createdBooking.id)]);
+        setActiveBookingId(createdBooking.id);
+        setBookingSegment('SERVICING');
+        setActiveTab('booking');
+        setCurrentStep(12);
+        void refreshDb();
+        return;
+      }
+
+      if (options?.postAction === 'CHECKIN_NOW' && createdBooking) {
+        setBookings((prev) => [createdBooking, ...prev.filter((b) => b.id !== createdBooking.id)]);
+        setActiveBookingId(createdBooking.id);
+        setBookingSegment('INCOMING');
+        setActiveTab('booking');
+        setCurrentStep(2);
+        void refreshDb();
+        return;
+      }
+
+      const isSameDate = !options?.targetDateYmd || options.targetDateYmd === targetDate;
+      if (createdBooking && isSameDate) {
         setBookings((prev) => [createdBooking, ...prev.filter((b) => b.id !== createdBooking.id)]);
         setActiveBookingId(createdBooking.id);
       }
-      const isLogSale = isPackageSaleOnlyBooking(createdBooking);
-      setBookingSegment(isLogSale ? 'SERVICING' : 'INCOMING');
+      setBookingSegment('INCOMING');
       setActiveTab('booking');
-      setCurrentStep(isLogSale ? 12 : 1);
+      setCurrentStep(1);
+      const dateMsg = options?.targetDateYmd ? ` ngày ${formatYmdShortVi(options.targetDateYmd)}` : '';
+      const timeMsg = createdBooking?.timeSlot ? ` lúc ${String(createdBooking.timeSlot).split(' ')[0]}` : '';
+      setBookingCreatedToast(`✓ Đã lưu lịch hẹn${dateMsg}${timeMsg}`);
       void refreshDb();
     },
-    [refreshDb, setActiveBookingId, setActiveTab, setBookingSegment, setBookings, setCurrentStep]
+    [
+      activeBooking?.id,
+      rebookSourceBooking?.id,
+      refreshDb,
+      setActiveBookingId,
+      setActiveTab,
+      setBookingSegment,
+      setBookings,
+      setCurrentStep,
+      targetDate,
+    ]
   );
 
   return {
@@ -468,7 +546,13 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
     isCreateBookingOpen,
     setIsCreateBookingOpen,
     createBookingKind,
+    rebookSourceBooking,
+    setRebookSourceBooking,
+    rebookedSummaryByBookingId,
+    bookingCreatedToast,
+    setBookingCreatedToast,
     openCreateBookingModal,
+    openRebookModal,
     isHistorySheetOpen,
     setIsHistorySheetOpen,
     historyBookingId,
