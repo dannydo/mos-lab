@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { PhoneCall, Repeat, Video } from 'lucide-react';
+import { MapPin, PhoneCall, Repeat, Video } from 'lucide-react';
 import { toVnDateParts, type MosCalendarOccurrenceDto, type MosChatStaffMember } from '@mos-lab/shared';
 import { CalendarBlockAvatarStack } from './CalendarAttendeeAvatars';
 import type { CalendarAnchorRect } from './calendar-types';
@@ -75,6 +75,7 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
                   {occ.recurrenceFreq !== 'NONE' && <Repeat size={11} />}
                   {occ.locationType === 'MOS_VOICE_CALL' && <PhoneCall size={11} />}
                   {occ.locationType === 'ONLINE_LINK' && <Video size={11} />}
+                  {(occ.locationType === 'PHYSICAL_LOCATION' || occ.locationType === 'BRANCH') && <MapPin size={11} />}
                 </span>
               )}
             </div>
@@ -105,6 +106,7 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
               {occ.recurrenceFreq !== 'NONE' && <Repeat size={10} />}
               {occ.locationType === 'MOS_VOICE_CALL' && <PhoneCall size={10} />}
               {occ.locationType === 'ONLINE_LINK' && <Video size={10} />}
+              {(occ.locationType === 'PHYSICAL_LOCATION' || occ.locationType === 'BRANCH') && <MapPin size={10} />}
             </span>
           </div>
           {effectiveHeightPx >= 34 && (

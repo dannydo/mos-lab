@@ -12,6 +12,7 @@ import {
   type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { MosChatAvatar } from '../mos-chat/MosChatAvatar';
+import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
 
 function isoToVnDayjs(iso: string): Dayjs {
   const p = toVnDateParts(iso);
@@ -195,7 +196,7 @@ export const CalendarEventAttendeesSection: React.FC<CalendarEventAttendeesSecti
                 onClick={onAddWholeConversationAsAudience}
                 className="px-2 py-0.5 rounded-md text-[11px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
               >
-                + Cả nhóm {linkedConversation.name} làm Khán giả
+                + Cả nhóm {renderTextWithVectorFeather(linkedConversation.name)} làm Khán giả
               </button>
             )}
             <Select

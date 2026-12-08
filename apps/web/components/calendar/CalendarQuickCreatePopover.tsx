@@ -3,9 +3,10 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { App, Checkbox, DatePicker, Select, Switch, TimePicker } from 'antd';
-import { CalendarPlus, Crown, Eye, Lock, Sparkles, Users, X } from 'lucide-react';
+import { CalendarPlus, Crown, Eye, Lock, MapPin, Sparkles, Users, X } from 'lucide-react';
 import {
   fromVnDateParts,
+  isCalendarHttpUrl,
   toVnDateParts,
   vietnameseSearchFilter,
   type MosCalendarCategory,
@@ -15,6 +16,7 @@ import {
   type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
+import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
 import type { CalendarEventDraft } from './CalendarEventModal';
 import type { CalendarAnchorRect } from './calendar-types';
 import { CALENDAR_CATEGORY_LABELS, CALENDAR_COLOR_STYLES } from './calendar-ui-helpers';
@@ -94,6 +96,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [invitedIds, setInvitedIds] = useState<number[]>([]);
   const [audienceIds, setAudienceIds] = useState<number[]>([]);
   const [isPrivate, setIsPrivate] = useState(false);
+  const [locationInput, setLocationInput] = useState('');
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -114,6 +117,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     setInvitedIds([]);
     setAudienceIds([]);
     setIsPrivate(false);
+    setLocationInput('');
   }, [open, initialStartIso, initialEndIso, initialConversationId, currentStaffId]);
 
   useEffect(() => {
@@ -199,6 +203,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       : combineVnDateAndTime(dateVal, endTime);
     const conv = conversations.find((c) => c.id === conversationId);
     const resolvedTitle = title.trim() || smartText.trim();
+    const rawLocation = locationInput.trim();
+    const locationIsUrl = isCalendarHttpUrl(rawLocation);
     return {
       title: resolvedTitle,
       startAt,
@@ -206,6 +212,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       allDay,
       color,
       category,
+      locationType: rawLocation ? 'PHYSICAL_LOCATION' : conversationId ? 'MOS_VOICE_CALL' : 'NONE',
+      locationLabel: rawLocation ? (locationIsUrl ? null : rawLocation) : conversationId ? 'mOS Voice Call' : null,
+      meetingUrl: rawLocation && locationIsUrl ? rawLocation : null,
       conversationId,
       conversationName: conv?.name || null,
       isPrivate,
@@ -241,8 +250,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
         allDay,
         color,
         category,
-        locationType: conversationId ? 'MOS_VOICE_CALL' : 'NONE',
-        locationLabel: conversationId ? 'mOS Voice Call' : null,
+        locationType: draft.locationType || 'NONE',
+        locationLabel: draft.locationLabel ?? null,
+        meetingUrl: draft.meetingUrl ?? null,
         conversationId,
         conversationName: draft.conversationName || null,
         isPrivate,
@@ -418,8 +428,20 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
             />
           </div>
 
-          {/* Chat Room + Host / Invited / Audience */}
+          {/* Chat Room + Physical Location + Host / Invited / Audience */}
           <div className="space-y-1.5">
+            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent px-2 py-1">
+              <MapPin size={12} className="text-rose-500 shrink-0" />
+              <input
+                type="text"
+                data-testid="calendar-quick-location-input"
+                value={locationInput}
+                onChange={(e) => setLocationInput(e.target.value)}
+                placeholder="Địa điểm / link Google Maps (tùy chọn)..."
+                className="flex-1 bg-transparent text-xs focus:outline-none placeholder:text-neutral-400"
+              />
+            </div>
+
             <Select
               allowClear
               showSearch
@@ -503,7 +525,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
                   onClick={handleAddConvAsAudience}
                   className="ml-4 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
                 >
-                  + Cả nhóm {linkedConversation.name} làm Khán giả
+                  + Cả nhóm {renderTextWithVectorFeather(linkedConversation.name)} làm Khán giả
                 </button>
               )}
             </div>

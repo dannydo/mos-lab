@@ -2,7 +2,7 @@ export type MosCalendarRsvpStatus = 'PENDING' | 'ACCEPTED' | 'MAYBE' | 'DECLINED
 
 export type MosCalendarRecurrenceFreq = 'NONE' | 'DAILY' | 'WEEKLY' | 'MONTHLY';
 
-export type MosCalendarLocationType = 'NONE' | 'MOS_VOICE_CALL' | 'ONLINE_LINK' | 'BRANCH';
+export type MosCalendarLocationType = 'NONE' | 'MOS_VOICE_CALL' | 'ONLINE_LINK' | 'PHYSICAL_LOCATION' | 'BRANCH';
 
 export type MosCalendarCategory = 'MEETING' | 'CVL_SESSION' | 'TRAINING' | 'OPERATION' | 'PERSONAL';
 

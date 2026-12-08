@@ -113,6 +113,7 @@ export const CALENDAR_LOCATION_LABELS: Record<MosCalendarLocationType, string> =
   NONE: 'Không có địa điểm',
   MOS_VOICE_CALL: 'mOS Voice Call (Phòng chat)',
   ONLINE_LINK: 'Link họp Online (Meet / Zoom)',
+  PHYSICAL_LOCATION: 'Địa điểm trực tiếp (Google Maps)',
   BRANCH: 'Chi nhánh Wings',
 };
 

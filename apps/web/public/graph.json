@@ -9156,7 +9156,7 @@
         "path": "/api/chat/conversations/:id/read",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 225
+        "line": 232
       }
     },
     {
@@ -9170,7 +9170,7 @@
         "path": "/api/chat/conversations/:id/threads/:messageId/read",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 309
+        "line": 316
       }
     },
     {
@@ -9184,7 +9184,7 @@
         "path": "/api/chat/conversations/:id/unread",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 369
+        "line": 376
       }
     },
     {
@@ -9198,7 +9198,7 @@
         "path": "/api/chat/conversations/:id/pin",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 413
+        "line": 420
       }
     },
     {
@@ -40549,6 +40549,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarAttendeeActionPopover",
+      "type": "UIComponent",
+      "label": "<CalendarAttendeeActionPopover />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarAttendeeActionPopover.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarAttendeeActionPopover",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarAttendeeAvatars",
       "type": "UIComponent",
       "label": "<CalendarAttendeeAvatars />",
@@ -40593,6 +40605,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "CalendarEventDetailDrawer",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CalendarEventLocationFields",
+      "type": "UIComponent",
+      "label": "<CalendarEventLocationFields />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarEventLocationFields.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarEventLocationFields",
         "isPrimitive": false
       }
     },
@@ -40705,6 +40729,18 @@
       }
     },
     {
+      "id": "uicomp:CalendarWeekEventBlock",
+      "type": "UIComponent",
+      "label": "<CalendarWeekEventBlock />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/CalendarWeekEventBlock.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CalendarWeekEventBlock",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:CalendarYearGrid",
       "type": "UIComponent",
       "label": "<CalendarYearGrid />",
@@ -40761,6 +40797,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "useCalendarAppData",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:useCalendarDirectContact",
+      "type": "UIComponent",
+      "label": "<useCalendarDirectContact />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/calendar/useCalendarDirectContact.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "useCalendarDirectContact",
         "isPrimitive": false
       }
     },
@@ -52208,7 +52256,7 @@
       "filePath": "apps/api/src/modules/calendar/calendar-helpers.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9138,
+        "sizeBytes": 9129,
         "lineCount": 234,
         "ext": ".ts"
       }
@@ -52221,8 +52269,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20582,
-        "lineCount": 482,
+        "sizeBytes": 20566,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -52234,7 +52282,7 @@
       "filePath": "apps/api/src/modules/calendar/calendar-notify.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10557,
+        "sizeBytes": 10623,
         "lineCount": 290,
         "ext": ".ts"
       }
@@ -52299,8 +52347,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11172,
-        "lineCount": 342,
+        "sizeBytes": 11283,
+        "lineCount": 349,
         "ext": ".ts"
       }
     },
@@ -53371,6 +53419,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/chat/chat-create-conversation.test.ts",
+      "type": "File",
+      "label": "chat-create-conversation.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/chat-create-conversation.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4021,
+        "lineCount": 134,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/chat/chat-delete-restore.test.ts",
       "type": "File",
       "label": "chat-delete-restore.test.ts",
@@ -54145,8 +54206,8 @@
       "filePath": "apps/api/src/modules/chat/routes/conversations-read-pin.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20920,
-        "lineCount": 497,
+        "sizeBytes": 21123,
+        "lineCount": 504,
         "ext": ".ts"
       }
     },
@@ -64376,8 +64437,8 @@
       "filePath": "apps/web/app/calendar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2210,
-        "lineCount": 67,
+        "sizeBytes": 3415,
+        "lineCount": 107,
         "ext": ".tsx"
       }
     },
@@ -86970,7 +87031,7 @@
       "filePath": "packages/shared/src/types/mos-calendar.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6492,
+        "sizeBytes": 6514,
         "lineCount": 242,
         "ext": ".ts"
       }
@@ -87464,8 +87525,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4767,
-        "lineCount": 133,
+        "sizeBytes": 6178,
+        "lineCount": 166,
         "ext": ".ts"
       }
     },
@@ -87477,8 +87538,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14560,
-        "lineCount": 432,
+        "sizeBytes": 15486,
+        "lineCount": 460,
         "ext": ".ts"
       }
     },
@@ -110330,6 +110391,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarAttendeeActionPopover:ws:apps/web",
+      "source": "uicomp:CalendarAttendeeActionPopover",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarAttendeeActionPopover:token:color:primary",
+      "source": "uicomp:CalendarAttendeeActionPopover",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarAttendeeAvatars:ws:apps/web",
       "source": "uicomp:CalendarAttendeeAvatars",
       "target": "ws:apps/web",
@@ -110381,6 +110456,20 @@
     {
       "id": "edge:uicomp:CalendarEventDetailDrawer:token:color:primary",
       "source": "uicomp:CalendarEventDetailDrawer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventLocationFields:ws:apps/web",
+      "source": "uicomp:CalendarEventLocationFields",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarEventLocationFields:token:color:primary",
+      "source": "uicomp:CalendarEventLocationFields",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -110512,6 +110601,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:CalendarWeekEventBlock:ws:apps/web",
+      "source": "uicomp:CalendarWeekEventBlock",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CalendarWeekEventBlock:token:color:primary",
+      "source": "uicomp:CalendarWeekEventBlock",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:CalendarYearGrid:ws:apps/web",
       "source": "uicomp:CalendarYearGrid",
       "target": "ws:apps/web",
@@ -110577,6 +110680,20 @@
     {
       "id": "edge:uicomp:useCalendarAppData:token:color:primary",
       "source": "uicomp:useCalendarAppData",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:useCalendarDirectContact:ws:apps/web",
+      "source": "uicomp:useCalendarDirectContact",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:useCalendarDirectContact:token:color:primary",
+      "source": "uicomp:useCalendarDirectContact",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -151463,8 +151580,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6816,
-    "totalEdges": 9108,
+    "totalNodes": 6821,
+    "totalEdges": 9116,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 199,
@@ -151472,14 +151589,14 @@
       "Component": 91,
       "SharedType": 1841,
       "DesignToken": 12,
-      "UIComponent": 882,
-      "File": 2911
+      "UIComponent": 886,
+      "File": 2912
     },
     "edgeTypeCounts": {
       "EXPORTS": 2052,
       "HANDLES_ROUTE": 877,
-      "RENDERS": 973,
-      "USES_TOKEN": 884,
+      "RENDERS": 977,
+      "USES_TOKEN": 888,
       "IMPORTS": 1818,
       "QUERIES_MODEL": 693,
       "API_CALL": 1811

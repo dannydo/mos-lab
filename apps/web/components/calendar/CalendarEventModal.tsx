@@ -3,11 +3,11 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { Alert, Checkbox, DatePicker, Input, Radio, Select, Switch, TimePicker } from 'antd';
-import { Bell, CalendarPlus, Clock, Lock, Mail, MapPin, Repeat, Sparkles } from 'lucide-react';
+import { Bell, CalendarPlus, Clock, Lock, Mail, Repeat, Sparkles } from 'lucide-react';
 import {
   fromVnDateParts,
+  isCalendarHttpUrl,
   toVnDateParts,
-  vietnameseSearchFilter,
   type CreateMosCalendarEventRequest,
   type MosCalendarCategory,
   type MosCalendarColor,
@@ -23,13 +23,9 @@ import {
 import { apiClient } from '../../lib/api-client';
 import { AdaptiveModal, AdaptiveOverlayFooter } from '../ui';
 import { CalendarEventAttendeesSection } from './CalendarEventAttendeesSection';
+import { CalendarEventLocationFields } from './CalendarEventLocationFields';
 import { partitionCalendarAttendees } from './CalendarAttendeeAvatars';
-import {
-  CALENDAR_CATEGORY_LABELS,
-  CALENDAR_COLOR_STYLES,
-  CALENDAR_LOCATION_LABELS,
-  CALENDAR_REMINDER_OPTIONS,
-} from './calendar-ui-helpers';
+import { CALENDAR_CATEGORY_LABELS, CALENDAR_COLOR_STYLES, CALENDAR_REMINDER_OPTIONS } from './calendar-ui-helpers';
 
 export interface CalendarEventDraft {
   title?: string;
@@ -291,6 +287,20 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     setSaving(true);
     setErrorMsg(null);
     try {
+      const rawLabel = locationLabel.trim();
+      const rawUrl = meetingUrl.trim();
+      const labelIsUrl = locationType === 'PHYSICAL_LOCATION' && isCalendarHttpUrl(rawLabel) && !rawUrl;
+      const resolvedLabel =
+        locationType === 'NONE'
+          ? null
+          : labelIsUrl
+            ? null
+            : rawLabel || (locationType === 'MOS_VOICE_CALL' ? 'mOS Voice Call' : null);
+      const resolvedUrl =
+        locationType === 'ONLINE_LINK' || locationType === 'PHYSICAL_LOCATION'
+          ? rawUrl || (labelIsUrl ? rawLabel : null)
+          : null;
+
       const payloadBase: CreateMosCalendarEventRequest = {
         title: cleanTitle,
         description: description.trim() || null,
@@ -300,11 +310,8 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
         color,
         category,
         locationType,
-        locationLabel:
-          locationType === 'NONE'
-            ? null
-            : locationLabel.trim() || (locationType === 'MOS_VOICE_CALL' ? 'mOS Voice Call' : null),
-        meetingUrl: locationType === 'ONLINE_LINK' ? meetingUrl.trim() || null : null,
+        locationLabel: resolvedLabel,
+        meetingUrl: resolvedUrl,
         conversationId,
         conversationName: linkedConversation?.name || draft?.conversationName || editingEvent?.conversationName || null,
         sourceMessageId: draft?.sourceMessageId || editingEvent?.sourceMessageId || null,
@@ -516,61 +523,17 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           onAddWholeConversationAsInvited={handleAddWholeConversationAsInvited}
         />
 
-        {/* Location & Linked Chat Space */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-          <div>
-            <div className="text-xs font-semibold text-neutral-500 mb-1 flex items-center gap-1">
-              <MapPin size={12} />
-              <span>Hình thức / Địa điểm</span>
-            </div>
-            <Select
-              value={locationType}
-              onChange={(v) => setLocationType(v)}
-              className="w-full"
-              getPopupContainer={(n) => n.parentElement || document.body}
-              options={(Object.keys(CALENDAR_LOCATION_LABELS) as MosCalendarLocationType[]).map((k) => ({
-                value: k,
-                label: CALENDAR_LOCATION_LABELS[k],
-              }))}
-            />
-          </div>
-
-          <div>
-            <div className="text-xs font-semibold text-neutral-500 mb-1">Gắn phòng mOS Chat</div>
-            <Select
-              allowClear
-              showSearch
-              filterOption={vietnameseSearchFilter}
-              value={conversationId || undefined}
-              onChange={(val) => setConversationId(val || null)}
-              placeholder="Chọn nhóm chat (tuỳ chọn)"
-              className="w-full"
-              getPopupContainer={(n) => n.parentElement || document.body}
-              options={conversations.filter((c) => c.type === 'space').map((c) => ({ value: c.id, label: c.name }))}
-            />
-          </div>
-        </div>
-
-        {locationType !== 'NONE' && (
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <Input
-              value={locationLabel}
-              onChange={(e) => setLocationLabel(e.target.value)}
-              placeholder={
-                locationType === 'BRANCH'
-                  ? 'Tên chi nhánh (vd: Đề Thám, Thảo Điền...)'
-                  : 'Tên phòng họp / ghi chú địa điểm'
-              }
-            />
-            {locationType === 'ONLINE_LINK' && (
-              <Input
-                value={meetingUrl}
-                onChange={(e) => setMeetingUrl(e.target.value)}
-                placeholder="https://meet.google.com/..."
-              />
-            )}
-          </div>
-        )}
+        <CalendarEventLocationFields
+          locationType={locationType}
+          setLocationType={setLocationType}
+          locationLabel={locationLabel}
+          setLocationLabel={setLocationLabel}
+          meetingUrl={meetingUrl}
+          setMeetingUrl={setMeetingUrl}
+          conversationId={conversationId}
+          setConversationId={setConversationId}
+          conversations={conversations}
+        />
 
         {/* Reminders & Category & Color */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">

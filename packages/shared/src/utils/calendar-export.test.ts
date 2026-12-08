@@ -1,7 +1,13 @@
 import { describe, it } from 'node:test';
 import assert from 'node:assert/strict';
 import type { MosCalendarEventDto } from '../types/mos-calendar.js';
-import { buildCalendarIcsContent, buildGoogleCalendarAddUrl, expandCalendarOccurrences } from './calendar-export.js';
+import {
+  buildCalendarIcsContent,
+  buildGoogleCalendarAddUrl,
+  expandCalendarOccurrences,
+  isCalendarHttpUrl,
+  resolvePhysicalLocationMapUrl,
+} from './calendar-export.js';
 
 function makeBaseEvent(overrides: Partial<MosCalendarEventDto> = {}): MosCalendarEventDto {
   return {
@@ -128,5 +134,32 @@ describe('calendar-export utilities', () => {
       monthlyOccs.map((o) => o.occurrenceDate),
       ['2026-12-08', '2027-01-08', '2027-02-08']
     );
+  });
+
+  it('resolves physical location Google Maps URLs and labels Bản đồ in Google Calendar & ICS exports', () => {
+    const gmapsShort = 'https://maps.app.goo.gl/F43rxDoWZ6F9pZo99';
+    assert.equal(isCalendarHttpUrl(gmapsShort), true);
+    assert.equal(isCalendarHttpUrl('Highlands Coffee, Q1'), false);
+
+    assert.equal(resolvePhysicalLocationMapUrl('Highlands Coffee', gmapsShort), gmapsShort);
+    assert.equal(resolvePhysicalLocationMapUrl(gmapsShort, null), gmapsShort);
+    assert.equal(
+      resolvePhysicalLocationMapUrl('123 Đề Thám, Q1', null),
+      'https://www.google.com/maps/search/?api=1&query=123%20%C4%90%E1%BB%81%20Th%C3%A1m%2C%20Q1'
+    );
+    assert.equal(resolvePhysicalLocationMapUrl(null, null), null);
+
+    const physicalEvent = makeBaseEvent({
+      locationType: 'PHYSICAL_LOCATION',
+      locationLabel: 'Highlands Coffee Q1',
+      meetingUrl: gmapsShort,
+    });
+    const gcalUrl = new URL(buildGoogleCalendarAddUrl(physicalEvent));
+    assert.equal(gcalUrl.searchParams.get('location'), 'Highlands Coffee Q1');
+    assert.ok(gcalUrl.searchParams.get('details')?.includes(`Bản đồ: ${gmapsShort}`));
+
+    const ics = buildCalendarIcsContent(physicalEvent);
+    assert.ok(ics.includes('LOCATION:Highlands Coffee Q1'));
+    assert.ok(ics.replace(/\r\n /g, '').includes(`Bản đồ: ${gmapsShort}`));
   });
 });

@@ -16,6 +16,7 @@ import {
 } from 'lucide-react';
 import {
   buildGoogleCalendarAddUrl,
+  resolvePhysicalLocationMapUrl,
   toVnDateParts,
   type MosCalendarAttendeeDto,
   type MosCalendarEventCardSummary,
@@ -75,7 +76,13 @@ export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
       ? event.locationLabel || 'mOS Voice Call'
       : event.locationType === 'ONLINE_LINK'
         ? event.locationLabel || 'Họp Online'
-        : event.locationLabel || null;
+        : event.locationType === 'PHYSICAL_LOCATION'
+          ? event.locationLabel || 'Địa điểm trực tiếp'
+          : event.locationLabel || null;
+  const physicalMapUrl =
+    event.locationType === 'PHYSICAL_LOCATION' || event.locationType === 'BRANCH'
+      ? resolvePhysicalLocationMapUrl(event.locationLabel, event.meetingUrl)
+      : null;
 
   return (
     <div
@@ -236,6 +243,17 @@ export const CalendarEventCard: React.FC<CalendarEventCardProps> = ({
               <PhoneCall size={11} />
               <span>Vào họp</span>
             </button>
+          )}
+          {physicalMapUrl && !isCancelled && (
+            <a
+              href={physicalMapUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[11px] font-bold bg-rose-500/15 text-rose-700 dark:text-rose-300 hover:bg-rose-500/25 transition-colors"
+            >
+              <MapPin size={11} />
+              <span>Maps</span>
+            </a>
           )}
           <a
             href={googleCalUrl}

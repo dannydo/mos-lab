@@ -21,6 +21,7 @@ import {
 } from 'lucide-react';
 import {
   buildGoogleCalendarAddUrl,
+  resolvePhysicalLocationMapUrl,
   type MosCalendarAttendeeDto,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
@@ -187,41 +188,67 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
             {formatVnEventTimeRange(event.startAt, event.endAt, event.allDay)} (GMT+7)
           </div>
 
-          {event.locationType !== 'NONE' && (
-            <div className="pt-2 border-t border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 min-w-0">
-                {event.locationType === 'MOS_VOICE_CALL' ? (
-                  <PhoneCall size={15} className="text-emerald-500 shrink-0" />
-                ) : event.locationType === 'ONLINE_LINK' ? (
-                  <Video size={15} className="text-sky-500 shrink-0" />
-                ) : (
-                  <MapPin size={15} className="text-rose-500 shrink-0" />
-                )}
-                <span className="truncate font-medium">{event.locationLabel || event.meetingUrl || 'Phòng họp'}</span>
-              </div>
+          {event.locationType !== 'NONE' &&
+            (() => {
+              const mapUrl =
+                event.locationType === 'PHYSICAL_LOCATION' || event.locationType === 'BRANCH'
+                  ? resolvePhysicalLocationMapUrl(event.locationLabel, event.meetingUrl)
+                  : null;
+              return (
+                <div className="pt-2 border-t border-neutral-200/70 dark:border-neutral-800 flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2 text-xs text-neutral-700 dark:text-neutral-300 min-w-0">
+                    {event.locationType === 'MOS_VOICE_CALL' ? (
+                      <PhoneCall size={15} className="text-emerald-500 shrink-0" />
+                    ) : event.locationType === 'ONLINE_LINK' ? (
+                      <Video size={15} className="text-sky-500 shrink-0" />
+                    ) : (
+                      <MapPin size={15} className="text-rose-500 shrink-0" />
+                    )}
+                    <span className="truncate font-medium">
+                      {event.locationLabel ||
+                        (event.locationType === 'PHYSICAL_LOCATION'
+                          ? 'Địa điểm trực tiếp'
+                          : event.meetingUrl || 'Phòng họp')}
+                    </span>
+                  </div>
 
-              {event.locationType === 'MOS_VOICE_CALL' && event.conversationId && onJoinVoiceCall && !isCancelled && (
-                <button
-                  type="button"
-                  onClick={() => onJoinVoiceCall(event.conversationId as string)}
-                  className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-black text-xs font-bold hover:bg-emerald-400 cursor-pointer"
-                >
-                  Vào Voice Call
-                </button>
-              )}
-              {event.locationType === 'ONLINE_LINK' && event.meetingUrl && !isCancelled && (
-                <a
-                  href={event.meetingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 text-white text-xs font-bold hover:bg-sky-400"
-                >
-                  <span>Mở Meet</span>
-                  <ExternalLink size={11} />
-                </a>
-              )}
-            </div>
-          )}
+                  {event.locationType === 'MOS_VOICE_CALL' &&
+                    event.conversationId &&
+                    onJoinVoiceCall &&
+                    !isCancelled && (
+                      <button
+                        type="button"
+                        onClick={() => onJoinVoiceCall(event.conversationId as string)}
+                        className="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-500 text-black text-xs font-bold hover:bg-emerald-400 cursor-pointer"
+                      >
+                        Vào Voice Call
+                      </button>
+                    )}
+                  {event.locationType === 'ONLINE_LINK' && event.meetingUrl && !isCancelled && (
+                    <a
+                      href={event.meetingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-sky-500 text-white text-xs font-bold hover:bg-sky-400"
+                    >
+                      <span>Mở Meet</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                  {mapUrl && !isCancelled && (
+                    <a
+                      href={mapUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="shrink-0 inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-rose-500 text-white text-xs font-bold hover:bg-rose-400"
+                    >
+                      <span>Mở Google Maps</span>
+                      <ExternalLink size={11} />
+                    </a>
+                  )}
+                </div>
+              );
+            })()}
 
           {event.reminderMinutes?.length > 0 && (
             <div className="pt-1 flex items-center gap-2 text-xs text-neutral-500 dark:text-neutral-400 tabular-nums">

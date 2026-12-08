@@ -276,7 +276,7 @@ export async function notifyCalendarEventRecipients(
               <p><strong>Sự kiện:</strong> ${event.title}<br/>
               <strong>Thời gian:</strong> ${rangeLabel} (Asia/Ho_Chi_Minh)<br/>
               ${event.locationLabel ? `<strong>Địa điểm:</strong> ${event.locationLabel}<br/>` : ''}
-              ${event.meetingUrl ? `<strong>Link họp:</strong> <a href="${event.meetingUrl}">${event.meetingUrl}</a><br/>` : ''}
+              ${event.meetingUrl ? `<strong>${event.locationType === 'PHYSICAL_LOCATION' ? 'Bản đồ' : 'Link họp'}:</strong> <a href="${event.meetingUrl}">${event.meetingUrl}</a><br/>` : ''}
               <strong>Người tạo:</strong> ${event.creatorName}</p>
               ${event.description ? `<p>${event.description.replace(/\n/g, '<br/>')}</p>` : ''}
               <p style="font-size: 12px; color: #6b7280;">File lịch .ics được đính kèm để bạn thêm nhanh vào Google Calendar hoặc Apple Calendar.</p>

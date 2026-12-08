@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import {
   buildGoogleCalendarAddUrl,
+  resolvePhysicalLocationMapUrl,
   type MosCalendarAttendeeDto,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
@@ -328,39 +329,60 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
             </p>
           )}
 
-          {/* Location / Voice Call / Meeting URL */}
-          {(occurrence.locationType !== 'NONE' || occurrence.locationLabel || occurrence.meetingUrl) && (
-            <div className="flex flex-wrap items-center gap-2 pt-0.5">
-              {occurrence.locationType === 'MOS_VOICE_CALL' && occurrence.conversationId ? (
-                <button
-                  type="button"
-                  onClick={() => {
-                    onClose();
-                    onJoinVoiceCall?.(occurrence.conversationId!);
-                  }}
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer"
-                >
-                  <PhoneCall size={13} />
-                  <span>Tham gia Voice Call</span>
-                </button>
-              ) : occurrence.locationType === 'ONLINE_LINK' && occurrence.meetingUrl ? (
-                <a
-                  href={occurrence.meetingUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 font-bold text-xs"
-                >
-                  <Video size={13} />
-                  <span>Mở link họp Online</span>
-                </a>
-              ) : (
-                <div className="inline-flex items-center gap-1.5 text-neutral-600 dark:text-neutral-300">
-                  <MapPin size={13} className="text-neutral-400 shrink-0" />
-                  <span>{occurrence.locationLabel}</span>
+          {/* Location / Voice Call / Meeting URL / Physical Google Maps */}
+          {(occurrence.locationType !== 'NONE' || occurrence.locationLabel || occurrence.meetingUrl) &&
+            (() => {
+              const mapUrl =
+                occurrence.locationType === 'PHYSICAL_LOCATION' || occurrence.locationType === 'BRANCH'
+                  ? resolvePhysicalLocationMapUrl(occurrence.locationLabel, occurrence.meetingUrl)
+                  : null;
+              return (
+                <div className="flex flex-wrap items-center gap-2 pt-0.5">
+                  {occurrence.locationType === 'MOS_VOICE_CALL' && occurrence.conversationId ? (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        onClose();
+                        onJoinVoiceCall?.(occurrence.conversationId!);
+                      }}
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-extrabold text-xs cursor-pointer"
+                    >
+                      <PhoneCall size={13} />
+                      <span>Tham gia Voice Call</span>
+                    </button>
+                  ) : occurrence.locationType === 'ONLINE_LINK' && occurrence.meetingUrl ? (
+                    <a
+                      href={occurrence.meetingUrl}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-sky-500/15 text-sky-600 dark:text-sky-300 hover:bg-sky-500/25 font-bold text-xs"
+                    >
+                      <Video size={13} />
+                      <span>Mở link họp Online</span>
+                    </a>
+                  ) : (
+                    <div className="flex flex-wrap items-center gap-2">
+                      <div className="inline-flex items-center gap-1.5 text-neutral-700 dark:text-neutral-200 font-medium">
+                        <MapPin size={13} className="text-rose-500 shrink-0" />
+                        <span>{occurrence.locationLabel || 'Địa điểm trực tiếp'}</span>
+                      </div>
+                      {mapUrl && (
+                        <a
+                          href={mapUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          data-testid="calendar-open-maps-link"
+                          className="inline-flex items-center gap-1 px-2.5 py-1 rounded-xl bg-rose-500/15 text-rose-600 dark:text-rose-300 hover:bg-rose-500/25 font-bold text-[11.5px]"
+                        >
+                          <ExternalLink size={11} />
+                          <span>Mở Google Maps</span>
+                        </a>
+                      )}
+                    </div>
+                  )}
                 </div>
-              )}
-            </div>
-          )}
+              );
+            })()}
 
           {/* Linked Chat Room */}
           {occurrence.conversationId && (

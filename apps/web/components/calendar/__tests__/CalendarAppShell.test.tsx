@@ -169,9 +169,9 @@ const MOCK_OCCURRENCES: MosCalendarOccurrenceDto[] = [
     timezone: 'Asia/Ho_Chi_Minh',
     color: 'violet',
     category: 'TRAINING',
-    locationType: 'NONE',
-    locationLabel: null,
-    meetingUrl: null,
+    locationType: 'PHYSICAL_LOCATION',
+    locationLabel: 'Highlands Coffee Q1',
+    meetingUrl: 'https://maps.app.goo.gl/F43rxDoWZ6F9pZo99',
     conversationId: null,
     conversationName: null,
     sourceMessageId: null,
@@ -362,6 +362,12 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
       expect(mockCreateConversation).toHaveBeenCalledTimes(1);
       expect(mockPush).toHaveBeenCalledWith('/chat?convId=dm-22');
     });
+
+    // Click physical location event to verify clickable Google Maps link
+    fireEvent.click(screen.getByText('Đào tạo kỹ thuật mới'));
+    const mapsLink = (await screen.findByTestId('calendar-open-maps-link')) as HTMLAnchorElement;
+    expect(mapsLink.href).toBe('https://maps.app.goo.gl/F43rxDoWZ6F9pZo99');
+    expect(screen.getByText('Highlands Coffee Q1')).toBeDefined();
   });
 
   it('supports inline task done toggle, task quick popover with reschedule & jump-to-chat, and My Tasks filter', async () => {

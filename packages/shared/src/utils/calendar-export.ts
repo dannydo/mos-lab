@@ -78,6 +78,27 @@ export function formatUtcIcsDateTime(dateInput: Date | string): string {
   );
 }
 
+export function isCalendarHttpUrl(value?: string | null): boolean {
+  const trimmed = String(value || '').trim();
+  if (!trimmed) return false;
+  return /^https?:\/\/[^\s/$.?#].[^\s]*$/i.test(trimmed);
+}
+
+export function resolvePhysicalLocationMapUrl(
+  locationLabel?: string | null,
+  meetingUrl?: string | null
+): string | null {
+  if (isCalendarHttpUrl(meetingUrl)) {
+    return String(meetingUrl).trim();
+  }
+  if (isCalendarHttpUrl(locationLabel)) {
+    return String(locationLabel).trim();
+  }
+  const cleanLabel = String(locationLabel || '').trim();
+  if (!cleanLabel) return null;
+  return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(cleanLabel)}`;
+}
+
 export function computeCalendarRsvpSummary(attendees: readonly MosCalendarAttendeeDto[]): MosCalendarRsvpSummary {
   let accepted = 0;
   let maybe = 0;
@@ -106,6 +127,7 @@ export function buildGoogleCalendarAddUrl(
     | 'startAt'
     | 'endAt'
     | 'allDay'
+    | 'locationType'
     | 'locationLabel'
     | 'meetingUrl'
     | 'recurrenceFreq'
@@ -130,7 +152,10 @@ export function buildGoogleCalendarAddUrl(
 
   const detailsParts: string[] = [];
   if (event.description) detailsParts.push(event.description);
-  if (event.meetingUrl) detailsParts.push(`Link họp: ${event.meetingUrl}`);
+  if (event.meetingUrl) {
+    const urlPrefix = event.locationType === 'PHYSICAL_LOCATION' ? 'Bản đồ' : 'Link họp';
+    detailsParts.push(`${urlPrefix}: ${event.meetingUrl}`);
+  }
   if (detailsParts.length > 0) {
     queryEntries.push(['details', detailsParts.join('\n\n')]);
   }
@@ -236,7 +261,10 @@ export function buildCalendarIcsContent(
 
   const descParts: string[] = [];
   if (event.description) descParts.push(event.description);
-  if (event.meetingUrl) descParts.push(`Link họp: ${event.meetingUrl}`);
+  if (event.meetingUrl) {
+    const urlPrefix = event.locationType === 'PHYSICAL_LOCATION' ? 'Bản đồ' : 'Link họp';
+    descParts.push(`${urlPrefix}: ${event.meetingUrl}`);
+  }
   if (event.conversationName) descParts.push(`Nhóm mOS Chat: ${event.conversationName}`);
   if (descParts.length > 0) {
     lines.push(`DESCRIPTION:${escapeIcsText(descParts.join('\n'))}`);

@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { BellRing, Calendar, Clock, ExternalLink, PhoneCall, X } from 'lucide-react';
+import { BellRing, Calendar, Clock, ExternalLink, MapPin, PhoneCall, X } from 'lucide-react';
 import { Tooltip } from 'antd';
-import type { MosCalendarReminderAlertPayload } from '@mos-lab/shared';
+import { resolvePhysicalLocationMapUrl, type MosCalendarReminderAlertPayload } from '@mos-lab/shared';
+import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
 import { formatVnEventTimeRange } from './calendar-ui-helpers';
 
 export interface CalendarReminderAlertProps {
@@ -31,6 +32,11 @@ export const CalendarReminderAlert: React.FC<CalendarReminderAlertProps> = ({
         ? `CÒN ${Math.round(alert.minutesBefore / 60)} GIỜ`
         : `CÒN ${alert.minutesBefore} PHÚT`;
 
+  const mapUrl =
+    alert.locationType === 'PHYSICAL_LOCATION' || alert.locationType === 'BRANCH'
+      ? resolvePhysicalLocationMapUrl(alert.locationLabel, alert.meetingUrl)
+      : null;
+
   return (
     <div
       role="alert"
@@ -56,7 +62,7 @@ export const CalendarReminderAlert: React.FC<CalendarReminderAlertProps> = ({
       <div className="text-[11.5px] text-neutral-500 dark:text-neutral-400 mb-3 tabular-nums flex flex-wrap items-center gap-x-2">
         <span>{timeRange}</span>
         {alert.locationLabel && <span>· {alert.locationLabel}</span>}
-        {alert.conversationName && <span>· #{alert.conversationName}</span>}
+        {alert.conversationName && <span>· #{renderTextWithVectorFeather(alert.conversationName)}</span>}
       </div>
 
       <div className="flex items-center gap-1.5">
@@ -72,6 +78,17 @@ export const CalendarReminderAlert: React.FC<CalendarReminderAlertProps> = ({
             <PhoneCall size={14} />
             <span>Vào họp ngay</span>
           </button>
+        ) : alert.locationType === 'PHYSICAL_LOCATION' && mapUrl ? (
+          <a
+            href={mapUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            onClick={onDismiss}
+            className="flex-1 h-8 rounded-xl bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-[12px] inline-flex items-center justify-center gap-1.5"
+          >
+            <MapPin size={14} />
+            <span>Mở Google Maps</span>
+          </a>
         ) : alert.meetingUrl ? (
           <a
             href={alert.meetingUrl}
