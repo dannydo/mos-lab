@@ -21,6 +21,7 @@ import {
   loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
 } from './calendar-helpers.service.js';
+import { checkCalendarConflictsAndAvailability, computeSuggestedFreeSlots } from './calendar-availability.service.js';
 import {
   cancelCalendarEventForAdmin,
   createCalendarEventForAdmin,
@@ -31,6 +32,8 @@ import {
 export {
   canUserViewCalendarEvent,
   cancelCalendarEventForAdmin,
+  checkCalendarConflictsAndAvailability,
+  computeSuggestedFreeSlots,
   createCalendarEventForAdmin,
   expandEventsForRange,
   getVnTodayIsoWindow,
@@ -237,72 +240,9 @@ export async function getCalendarEventByIdForUser(
 
 export async function checkCalendarConflicts(
   fastify: FastifyInstance,
-  body: CheckMosCalendarConflictsRequest
+  body: CheckMosCalendarConflictsRequest,
+  viewer?: Pick<JwtUserPayload, 'id' | 'role'> | null
 ): Promise<MosCalendarConflictItem[]> {
-  const startAt = new Date(body.startAt);
-  const endAt = new Date(body.endAt);
-  const attendeeIds = Array.from(
-    new Set([...(body.hostStaffIds || []), ...(body.attendeeStaffIds || [])].map(Number).filter((n) => n > 0))
-  );
-  if (Number.isNaN(startAt.getTime()) || Number.isNaN(endAt.getTime()) || attendeeIds.length === 0) {
-    return [];
-  }
-
-  const candidateRows = await fastify.prisma.crm.crmCalendarEvent.findMany({
-    where: {
-      status: 'CONFIRMED',
-      id: body.excludeEventId ? { not: body.excludeEventId } : undefined,
-      attendees: {
-        some: {
-          staffId: { in: attendeeIds },
-          rsvpStatus: { not: 'DECLINED' },
-          attendeeRole: { not: 'AUDIENCE' },
-        },
-      },
-      OR: [
-        {
-          recurrenceFreq: 'NONE',
-          startAt: { lt: endAt },
-          endAt: { gt: startAt },
-        },
-        {
-          recurrenceFreq: { not: 'NONE' },
-          startAt: { lt: endAt },
-          OR: [{ recurrenceUntil: null }, { recurrenceUntil: { gte: startAt } }],
-        },
-      ],
-    },
-    include: { attendees: true },
-  });
-
-  const dtos = candidateRows.map((row: SafeAny) => mapPrismaCalendarEventToDto(row));
-  const dayStartIso = new Date(startAt.getTime() - 24 * 3600 * 1000).toISOString();
-  const dayEndIso = new Date(endAt.getTime() + 24 * 3600 * 1000).toISOString();
-  const occurrences = expandEventsForRange(dtos, dayStartIso, dayEndIso);
-
-  const targetSet = new Set(attendeeIds);
-  const startMs = startAt.getTime();
-  const endMs = endAt.getTime();
-  const conflicts: MosCalendarConflictItem[] = [];
-
-  for (const occ of occurrences) {
-    const occStartMs = new Date(occ.startAt).getTime();
-    const occEndMs = new Date(occ.endAt).getTime();
-    if (occStartMs >= endMs || occEndMs <= startMs) continue;
-
-    for (const att of occ.attendees) {
-      if (att.attendeeRole !== 'AUDIENCE' && targetSet.has(att.staffId) && att.rsvpStatus !== 'DECLINED') {
-        conflicts.push({
-          staffId: att.staffId,
-          staffName: att.staffName,
-          conflictingEventId: occ.id,
-          conflictingTitle: occ.title,
-          startAt: occ.startAt,
-          endAt: occ.endAt,
-        });
-      }
-    }
-  }
-
-  return conflicts;
+  const result = await checkCalendarConflictsAndAvailability(fastify, body, viewer);
+  return result.conflicts;
 }

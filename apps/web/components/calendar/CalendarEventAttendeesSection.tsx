@@ -1,26 +1,19 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import dayjs, { type Dayjs } from 'dayjs';
 import { Select } from 'antd';
-import { AlertTriangle, Crown, Eye, Users } from 'lucide-react';
+import { Crown, Eye, Users } from 'lucide-react';
 import {
-  toVnDateParts,
   vietnameseSearchFilter,
+  type MosCalendarAttendeeAvailability,
   type MosCalendarConflictItem,
+  type MosCalendarSuggestedSlot,
   type MosChatConversation,
   type MosChatStaffMember,
 } from '@mos-lab/shared';
 import { MosChatAvatar } from '../mos-chat/MosChatAvatar';
 import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
-
-function isoToVnDayjs(iso: string): Dayjs {
-  const p = toVnDateParts(iso);
-  return dayjs(
-    `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`,
-    'YYYY-MM-DD HH:mm'
-  );
-}
+import { CalendarAvailabilityPanel } from './CalendarAvailabilityPanel';
 
 export interface CalendarEventAttendeesSectionProps {
   hostIds: number[];
@@ -32,7 +25,14 @@ export interface CalendarEventAttendeesSectionProps {
   staffDirectory: MosChatStaffMember[];
   linkedConversation: MosChatConversation | null;
   uniqueRoles: Array<{ role: string; ids: number[] }>;
+  checkingConflicts?: boolean;
   conflicts: MosCalendarConflictItem[];
+  attendeeAvailability?: MosCalendarAttendeeAvailability[];
+  suggestedSlots?: MosCalendarSuggestedSlot[];
+  requestedStartAt?: string | null;
+  requestedEndAt?: string | null;
+  allDay?: boolean;
+  onSelectSuggestedSlot?: (slot: MosCalendarSuggestedSlot) => void;
   onAddWholeConversationAsAudience: () => void;
   onAddWholeConversationAsInvited: () => void;
 }
@@ -47,7 +47,14 @@ export const CalendarEventAttendeesSection: React.FC<CalendarEventAttendeesSecti
   staffDirectory,
   linkedConversation,
   uniqueRoles,
+  checkingConflicts,
   conflicts,
+  attendeeAvailability = [],
+  suggestedSlots = [],
+  requestedStartAt,
+  requestedEndAt,
+  allDay,
+  onSelectSuggestedSlot,
   onAddWholeConversationAsAudience,
   onAddWholeConversationAsInvited,
 }) => {
@@ -239,21 +246,17 @@ export const CalendarEventAttendeesSection: React.FC<CalendarEventAttendeesSecti
         </div>
       </div>
 
-      {/* Conflict warnings for Host + Người được mời */}
-      {conflicts.length > 0 && (
-        <div className="rounded-xl border border-rose-500/40 bg-rose-500/10 p-2.5 text-xs text-rose-700 dark:text-rose-300 space-y-1">
-          <div className="flex items-center gap-1.5 font-bold">
-            <AlertTriangle size={14} className="shrink-0" />
-            <span>Cảnh báo trùng lịch ({conflicts.length}):</span>
-          </div>
-          {conflicts.slice(0, 3).map((c, idx) => (
-            <div key={`${c.staffId}-${c.conflictingEventId}-${idx}`} className="pl-5 tabular-nums">
-              • <strong>{c.staffName}</strong> trùng với “{c.conflictingTitle}” (
-              {isoToVnDayjs(c.startAt).format('HH:mm')}–{isoToVnDayjs(c.endAt).format('HH:mm')})
-            </div>
-          ))}
-        </div>
-      )}
+      {/* Free/Busy Availability, Conflict Warnings & Suggested Slots */}
+      <CalendarAvailabilityPanel
+        checking={checkingConflicts}
+        conflicts={conflicts}
+        attendeeAvailability={attendeeAvailability}
+        suggestedSlots={suggestedSlots}
+        requestedStartAt={requestedStartAt}
+        requestedEndAt={requestedEndAt}
+        allDay={allDay}
+        onSelectSuggestedSlot={onSelectSuggestedSlot}
+      />
     </div>
   );
 };

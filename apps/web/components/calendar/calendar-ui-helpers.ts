@@ -1,5 +1,6 @@
-import dayjs from 'dayjs';
+import dayjs, { type Dayjs } from 'dayjs';
 import {
+  fromVnDateParts,
   toVnDateParts,
   type MosCalendarAttendeeDto,
   type MosCalendarAttendeeRole,
@@ -9,6 +10,52 @@ import {
   type MosCalendarRecurrenceFreq,
   type MosCalendarRsvpStatus,
 } from '@mos-lab/shared';
+import type { CalendarAnchorRect } from './calendar-types';
+
+export function isoToVnDayjs(iso?: string | null): Dayjs {
+  if (!iso) return dayjs();
+  const p = toVnDateParts(iso);
+  return dayjs(
+    `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`,
+    'YYYY-MM-DD HH:mm'
+  );
+}
+
+export function combineVnDateAndTime(dateVal: Dayjs, timeVal: Dayjs): string {
+  return fromVnDateParts(
+    dateVal.year(),
+    dateVal.month() + 1,
+    dateVal.date(),
+    timeVal.hour(),
+    timeVal.minute(),
+    0
+  ).toISOString();
+}
+
+export function computeCreatePopoverStyle(
+  anchorRect?: CalendarAnchorRect | null,
+  measuredHeight = 470
+): React.CSSProperties {
+  if (typeof window === 'undefined' || !anchorRect || window.innerWidth < 768) {
+    return {};
+  }
+  const width = 410;
+  const margin = 12;
+  const maxViewportHeight = Math.max(280, window.innerHeight - margin * 2);
+  const effectiveHeight = Math.min(measuredHeight || 470, maxViewportHeight);
+  const preferRight = anchorRect.right + width + margin <= window.innerWidth;
+  const left = preferRight
+    ? Math.min(anchorRect.right + margin, window.innerWidth - width - margin)
+    : Math.max(margin, anchorRect.left - width - margin);
+  const maxTop = Math.max(margin, window.innerHeight - effectiveHeight - margin);
+  const top = Math.max(margin, Math.min(anchorRect.top, maxTop));
+  return {
+    position: 'fixed',
+    top,
+    left,
+    width,
+  };
+}
 
 export const CALENDAR_ATTENDEE_ROLE_LABELS: Record<MosCalendarAttendeeRole, string> = {
   HOST: 'Host',

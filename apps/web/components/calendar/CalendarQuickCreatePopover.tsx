@@ -1,27 +1,34 @@
 'use client';
 
-import React, { useEffect, useMemo, useRef, useState } from 'react';
-import dayjs, { type Dayjs } from 'dayjs';
+import React, { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { type Dayjs } from 'dayjs';
 import { App, Checkbox, DatePicker, Select, Switch, TimePicker } from 'antd';
-import { BookmarkPlus, CalendarPlus, Crown, Eye, Lock, MapPin, Sparkles, Users, X } from 'lucide-react';
+import { CalendarPlus, Lock, Sparkles, X } from 'lucide-react';
 import {
   fromVnDateParts,
   isCalendarHttpUrl,
-  toVnDateParts,
-  vietnameseSearchFilter,
   type MosCalendarCategory,
   type MosCalendarColor,
   type MosCalendarEventDto,
   type MosCalendarSavedLocation,
+  type MosCalendarSuggestedSlot,
   type MosChatConversation,
   type MosChatStaffMember,
   type SaveMosCalendarLocationRequest,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
-import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
+import { CalendarAvailabilityPanel } from './CalendarAvailabilityPanel';
+import { CalendarQuickCreateExtras } from './CalendarQuickCreateExtras';
 import type { CalendarEventDraft } from './CalendarEventModal';
+import { confirmCalendarConflictSave, useCalendarConflictCheck } from './useCalendarConflictCheck';
 import type { CalendarAnchorRect } from './calendar-types';
-import { CALENDAR_CATEGORY_LABELS, CALENDAR_COLOR_STYLES } from './calendar-ui-helpers';
+import {
+  CALENDAR_CATEGORY_LABELS,
+  CALENDAR_COLOR_STYLES,
+  combineVnDateAndTime,
+  computeCreatePopoverStyle,
+  isoToVnDayjs,
+} from './calendar-ui-helpers';
 
 export interface CalendarQuickCreatePopoverProps {
   open: boolean;
@@ -39,35 +46,6 @@ export interface CalendarQuickCreatePopoverProps {
   onSaved: (event: MosCalendarEventDto) => void;
 }
 
-function isoToVnDayjs(iso: string): Dayjs {
-  const p = toVnDateParts(iso);
-  return dayjs(
-    `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`
-  );
-}
-
-function combineVnDateAndTime(d: Dayjs, t: Dayjs): string {
-  return fromVnDateParts(d.year(), d.month() + 1, d.date(), t.hour(), t.minute(), 0).toISOString();
-}
-
-function computeCreatePopoverStyle(anchorRect?: CalendarAnchorRect | null): React.CSSProperties {
-  if (typeof window === 'undefined' || !anchorRect || window.innerWidth < 768) {
-    return {};
-  }
-  const width = 410;
-  const approxHeight = 470;
-  const margin = 12;
-  const preferRight = anchorRect.right + width + margin <= window.innerWidth;
-  const left = preferRight ? anchorRect.right + margin : Math.max(margin, anchorRect.left - width - margin);
-  const top = Math.max(60, Math.min(anchorRect.top, window.innerHeight - approxHeight - margin));
-  return {
-    position: 'fixed',
-    top,
-    left,
-    width,
-  };
-}
-
 export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProps> = ({
   open,
   initialStartIso,
@@ -83,7 +61,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   onOpenFullModal,
   onSaved,
 }) => {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
   const cardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
 
@@ -91,9 +69,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [parsing, setParsing] = useState(false);
   const [title, setTitle] = useState('');
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
-  const [dateVal, setDateVal] = useState<Dayjs>(() => dayjs());
-  const [startTime, setStartTime] = useState<Dayjs>(() => dayjs());
-  const [endTime, setEndTime] = useState<Dayjs>(() => dayjs().add(1, 'hour'));
+  const [dateVal, setDateVal] = useState<Dayjs>(() => isoToVnDayjs());
+  const [startTime, setStartTime] = useState<Dayjs>(() => isoToVnDayjs());
+  const [endTime, setEndTime] = useState<Dayjs>(() => isoToVnDayjs().add(1, 'hour'));
   const [allDay, setAllDay] = useState(false);
   const [color, setColor] = useState<MosCalendarColor>('amber');
   const [category, setCategory] = useState<MosCalendarCategory>('MEETING');
@@ -104,8 +82,11 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [isPrivate, setIsPrivate] = useState(false);
   const [locationInput, setLocationInput] = useState('');
   const [selectedSavedMapUrl, setSelectedSavedMapUrl] = useState<string | null>(null);
-  const [savingLocation, setSavingLocation] = useState(false);
   const [saving, setSaving] = useState(false);
+  const [popoverSize, setPopoverSize] = useState<{ height: number; viewportVersion: number }>({
+    height: 560,
+    viewportVersion: 0,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -137,8 +118,15 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     const handleMouseDown = (e: MouseEvent) => {
       const target = e.target as HTMLElement;
       if (cardRef.current?.contains(target)) return;
-      // Do not dismiss when interacting with Antd dropdown portals (DatePicker/TimePicker/Select)
-      if (target.closest('.ant-picker-dropdown') || target.closest('.ant-select-dropdown')) return;
+      // Do not dismiss when interacting with Antd dropdowns or confirmation modal portals
+      if (
+        target.closest('.ant-picker-dropdown') ||
+        target.closest('.ant-select-dropdown') ||
+        target.closest('.ant-modal-root') ||
+        target.closest('.ant-modal-wrap')
+      ) {
+        return;
+      }
       onClose();
     };
     window.addEventListener('keydown', handleKey);
@@ -149,7 +137,56 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     };
   }, [open, onClose]);
 
-  const floatingStyle = useMemo(() => computeCreatePopoverStyle(anchorRect), [anchorRect]);
+  useLayoutEffect(() => {
+    if (!open) return;
+    const measure = () => {
+      const h = cardRef.current?.getBoundingClientRect().height || 0;
+      if (h > 0) {
+        setPopoverSize((prev) => (Math.abs(prev.height - h) < 2 ? prev : { ...prev, height: Math.round(h) }));
+      }
+    };
+    measure();
+    const ro = typeof ResizeObserver !== 'undefined' && cardRef.current ? new ResizeObserver(measure) : null;
+    if (ro && cardRef.current) ro.observe(cardRef.current);
+    const onResize = () => {
+      setPopoverSize((prev) => ({ ...prev, viewportVersion: prev.viewportVersion + 1 }));
+      measure();
+    };
+    window.addEventListener('resize', onResize);
+    return () => {
+      ro?.disconnect();
+      window.removeEventListener('resize', onResize);
+    };
+  }, [open]);
+
+  const currentStartIso = useMemo(
+    () =>
+      allDay
+        ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 0, 0, 0).toISOString()
+        : combineVnDateAndTime(dateVal, startTime),
+    [allDay, dateVal, startTime]
+  );
+  const currentEndIso = useMemo(
+    () =>
+      allDay
+        ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 23, 59, 0).toISOString()
+        : combineVnDateAndTime(dateVal, endTime),
+    [allDay, dateVal, endTime]
+  );
+
+  const { checking, conflicts, attendeeAvailability, suggestedSlots } = useCalendarConflictCheck({
+    open,
+    startAt: currentStartIso,
+    endAt: currentEndIso,
+    allDay,
+    hostStaffIds: hostIds,
+    attendeeStaffIds: invitedIds,
+  });
+
+  const floatingStyle = useMemo(() => {
+    void popoverSize.viewportVersion;
+    return computeCreatePopoverStyle(anchorRect, popoverSize.height);
+  }, [anchorRect, popoverSize]);
   const linkedConversation = useMemo(
     () => conversations.find((c) => c.id === conversationId) || null,
     [conversations, conversationId]
@@ -161,14 +198,6 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     value: s.id,
     label: `${s.displayName} (${s.role})`,
   }));
-
-  const handleAddConvAsAudience = () => {
-    if (!linkedConversation) return;
-    const convMembers = (linkedConversation.memberIds || []).map(Number).filter((id) => Number.isFinite(id) && id > 0);
-    const pool = convMembers.length > 0 ? convMembers : staffDirectory.map((s) => s.id);
-    const busySet = new Set([...hostIds, ...invitedIds]);
-    setAudienceIds((prev) => Array.from(new Set([...prev, ...pool.filter((id) => !busySet.has(id))])));
-  };
 
   const handleSmartParse = async () => {
     const clean = smartText.trim();
@@ -234,22 +263,14 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     };
   };
 
-  const handleSave = async () => {
-    const cleanTitle = title.trim() || smartText.trim();
-    if (!cleanTitle) {
-      const msg = 'Vui lòng nhập tiêu đề lịch hẹn.';
-      setErrorMsg(msg);
-      message.warning(msg);
-      titleInputRef.current?.focus();
-      return;
-    }
-    const draft = buildCurrentDraft();
-    if (new Date(draft.endAt!).getTime() <= new Date(draft.startAt!).getTime()) {
-      const msg = 'Giờ kết thúc phải sau giờ bắt đầu.';
-      setErrorMsg(msg);
-      message.warning(msg);
-      return;
-    }
+  const applySuggestedSlot = (slot: MosCalendarSuggestedSlot) => {
+    setAllDay(false);
+    setDateVal(isoToVnDayjs(slot.startAt));
+    setStartTime(isoToVnDayjs(slot.startAt));
+    setEndTime(isoToVnDayjs(slot.endAt));
+  };
+
+  const performCreateEvent = async (cleanTitle: string, draft: CalendarEventDraft) => {
     setErrorMsg(null);
     setSaving(true);
     try {
@@ -283,6 +304,36 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     }
   };
 
+  const handleSave = async () => {
+    const cleanTitle = title.trim() || smartText.trim();
+    if (!cleanTitle) {
+      const msg = 'Vui lòng nhập tiêu đề lịch hẹn.';
+      setErrorMsg(msg);
+      message.warning(msg);
+      titleInputRef.current?.focus();
+      return;
+    }
+    const draft = buildCurrentDraft();
+    if (new Date(draft.endAt!).getTime() <= new Date(draft.startAt!).getTime()) {
+      const msg = 'Giờ kết thúc phải sau giờ bắt đầu.';
+      setErrorMsg(msg);
+      message.warning(msg);
+      return;
+    }
+    if (conflicts.length > 0) {
+      confirmCalendarConflictSave({
+        modal,
+        conflicts,
+        suggestedSlots,
+        actionLabel: 'Vẫn tạo lịch trùng',
+        onApplySlot: applySuggestedSlot,
+        onConfirmProceed: () => performCreateEvent(cleanTitle, draft),
+      });
+      return;
+    }
+    await performCreateEvent(cleanTitle, draft);
+  };
+
   const isMobileOverlay = Object.keys(floatingStyle).length === 0;
 
   return (
@@ -299,10 +350,10 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
         aria-label="Tạo nhanh lịch hẹn"
         data-testid="calendar-quick-create-popover"
         style={floatingStyle}
-        className="pointer-events-auto w-full max-w-[410px] rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl overflow-hidden text-neutral-900 dark:text-neutral-100"
+        className="pointer-events-auto flex flex-col max-h-[calc(100vh-24px)] w-full max-w-[410px] rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl overflow-hidden text-neutral-900 dark:text-neutral-100"
       >
         {/* Header */}
-        <div className="px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/70 dark:bg-white/[0.03]">
+        <div className="shrink-0 px-3.5 py-2.5 border-b border-neutral-100 dark:border-neutral-800 flex items-center justify-between bg-neutral-50/70 dark:bg-white/[0.03]">
           <div className="flex items-center gap-1.5 text-xs font-extrabold">
             <CalendarPlus size={14} className="text-amber-500" />
             <span>Tạo nhanh lịch hẹn</span>
@@ -317,7 +368,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
           </button>
         </div>
 
-        <div className="p-3.5 space-y-3 text-xs">
+        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain p-3.5 space-y-3 text-xs">
           {/* Primary Title Input */}
           <input
             ref={titleInputRef}
@@ -439,164 +490,39 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
           </div>
 
           {/* Chat Room + Physical Location + Host / Invited / Audience */}
-          <div className="space-y-1.5">
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent px-2 py-1">
-                <MapPin size={12} className="text-rose-500 shrink-0" />
-                <input
-                  type="text"
-                  data-testid="calendar-quick-location-input"
-                  value={locationInput}
-                  onChange={(e) => {
-                    setLocationInput(e.target.value);
-                    setSelectedSavedMapUrl(null);
-                  }}
-                  placeholder="Địa điểm / link Google Maps (tùy chọn)..."
-                  className="flex-1 bg-transparent text-xs focus:outline-none placeholder:text-neutral-400"
-                />
-                {onSaveLocation && locationInput.trim() && !selectedSavedMapUrl && (
-                  <button
-                    type="button"
-                    disabled={savingLocation}
-                    title="Lưu vào địa điểm thường đến"
-                    onClick={() => {
-                      const val = locationInput.trim();
-                      setSavingLocation(true);
-                      void onSaveLocation({
-                        label: isCalendarHttpUrl(val) ? '' : val,
-                        mapUrl: isCalendarHttpUrl(val) ? val : null,
-                      })
-                        .then((saved) => {
-                          if (saved) {
-                            setLocationInput(saved.label);
-                            setSelectedSavedMapUrl(saved.mapUrl || null);
-                          }
-                        })
-                        .finally(() => setSavingLocation(false));
-                    }}
-                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-bold hover:bg-amber-500/25 cursor-pointer shrink-0"
-                  >
-                    <BookmarkPlus size={10} />
-                    <span>Lưu</span>
-                  </button>
-                )}
-              </div>
+          <CalendarQuickCreateExtras
+            locationInput={locationInput}
+            setLocationInput={setLocationInput}
+            selectedSavedMapUrl={selectedSavedMapUrl}
+            setSelectedSavedMapUrl={setSelectedSavedMapUrl}
+            savedLocations={savedLocations}
+            onSaveLocation={onSaveLocation}
+            conversationId={conversationId}
+            setConversationId={setConversationId}
+            conversations={conversations}
+            linkedConversation={linkedConversation}
+            staffOptions={staffOptions}
+            staffDirectory={staffDirectory}
+            hostIds={hostIds}
+            setHostIds={setHostIds}
+            invitedIds={invitedIds}
+            setInvitedIds={setInvitedIds}
+            audienceIds={audienceIds}
+            setAudienceIds={setAudienceIds}
+          />
 
-              {savedLocations.length > 0 && (
-                <div className="flex flex-wrap items-center gap-1">
-                  {savedLocations.slice(0, 5).map((loc) => {
-                    const active = locationInput.trim() === loc.label;
-                    return (
-                      <button
-                        key={loc.id}
-                        type="button"
-                        onClick={() => {
-                          setLocationInput(loc.label);
-                          setSelectedSavedMapUrl(loc.mapUrl || null);
-                        }}
-                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border cursor-pointer transition-colors ${
-                          active
-                            ? 'bg-rose-500/15 border-rose-500/50 text-rose-700 dark:text-rose-300'
-                            : 'bg-neutral-50 dark:bg-white/5 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-rose-400'
-                        }`}
-                      >
-                        <MapPin size={9} className="text-rose-500 shrink-0" />
-                        <span className="truncate max-w-[140px]">{loc.label}</span>
-                      </button>
-                    );
-                  })}
-                </div>
-              )}
-            </div>
-
-            <Select
-              allowClear
-              showSearch
-              size="small"
-              filterOption={vietnameseSearchFilter}
-              placeholder="Gắn nhóm mOS Chat (tùy chọn)"
-              value={conversationId || undefined}
-              onChange={(v) => setConversationId(v || null)}
-              className="w-full"
-              options={conversations.filter((c) => c.type === 'space').map((c) => ({ value: c.id, label: c.name }))}
-            />
-
-            <div className="flex items-center gap-1.5">
-              <Crown size={12} className="text-amber-500 shrink-0" />
-              <Select
-                mode="multiple"
-                allowClear
-                showSearch
-                size="small"
-                maxTagCount="responsive"
-                filterOption={vietnameseSearchFilter}
-                placeholder="Host / Chủ trì..."
-                value={hostIds}
-                onChange={(ids: number[]) => {
-                  const s = new Set(ids);
-                  setHostIds(ids);
-                  setInvitedIds((prev) => prev.filter((id) => !s.has(id)));
-                  setAudienceIds((prev) => prev.filter((id) => !s.has(id)));
-                }}
-                className="flex-1"
-                options={staffOptions}
-              />
-            </div>
-
-            <div className="flex items-center gap-1.5">
-              <Users size={12} className="text-sky-500 shrink-0" />
-              <Select
-                mode="multiple"
-                allowClear
-                showSearch
-                size="small"
-                maxTagCount="responsive"
-                filterOption={vietnameseSearchFilter}
-                placeholder="Người được mời..."
-                value={invitedIds}
-                onChange={(ids: number[]) => {
-                  const hostSet = new Set(hostIds);
-                  const clean = ids.filter((id) => !hostSet.has(id));
-                  const cleanSet = new Set(clean);
-                  setInvitedIds(clean);
-                  setAudienceIds((prev) => prev.filter((id) => !cleanSet.has(id)));
-                }}
-                className="flex-1"
-                options={staffOptions.filter((o) => !hostIds.includes(o.value))}
-              />
-            </div>
-
-            <div className="space-y-1">
-              <div className="flex items-center gap-1.5">
-                <Eye size={12} className="text-neutral-400 shrink-0" />
-                <Select
-                  mode="multiple"
-                  allowClear
-                  showSearch
-                  size="small"
-                  maxTagCount="responsive"
-                  filterOption={vietnameseSearchFilter}
-                  placeholder="Khán giả (tùy chọn)..."
-                  value={audienceIds}
-                  onChange={(ids: number[]) => {
-                    const busy = new Set([...hostIds, ...invitedIds]);
-                    setAudienceIds(ids.filter((id) => !busy.has(id)));
-                  }}
-                  className="flex-1"
-                  options={staffOptions.filter((o) => !hostIds.includes(o.value) && !invitedIds.includes(o.value))}
-                />
-              </div>
-              {linkedConversation && (
-                <button
-                  type="button"
-                  onClick={handleAddConvAsAudience}
-                  className="ml-4 px-2 py-0.5 rounded-md text-[10.5px] font-bold bg-amber-500/15 text-amber-700 dark:text-amber-300 hover:bg-amber-500/25 cursor-pointer"
-                >
-                  + Cả nhóm {renderTextWithVectorFeather(linkedConversation.name)} làm Khán giả
-                </button>
-              )}
-            </div>
-          </div>
+          {/* Live Free/Busy Availability + Suggested Times */}
+          <CalendarAvailabilityPanel
+            compact
+            checking={checking}
+            conflicts={conflicts}
+            attendeeAvailability={attendeeAvailability}
+            suggestedSlots={suggestedSlots}
+            requestedStartAt={currentStartIso}
+            requestedEndAt={currentEndIso}
+            allDay={allDay}
+            onSelectSuggestedSlot={applySuggestedSlot}
+          />
 
           {/* Private Toggle */}
           <Checkbox checked={isPrivate} onChange={(e) => setIsPrivate(e.target.checked)}>
@@ -613,8 +539,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
           )}
         </div>
 
-        {/* Footer */}
-        <div className="px-3.5 py-2.5 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/70 dark:bg-white/[0.03] flex items-center justify-between gap-2">
+        {/* Sticky Footer */}
+        <div className="shrink-0 px-3.5 py-2.5 border-t border-neutral-100 dark:border-neutral-800 bg-neutral-50/70 dark:bg-white/[0.03] flex items-center justify-between gap-2">
           <button
             type="button"
             onClick={() => {
@@ -631,9 +557,13 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
             type="button"
             disabled={saving}
             onClick={() => void handleSave()}
-            className="px-4 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-extrabold text-xs shadow-sm cursor-pointer disabled:opacity-60"
+            className={`px-4 py-1.5 rounded-xl font-extrabold text-xs shadow-sm cursor-pointer disabled:opacity-60 ${
+              conflicts.length > 0
+                ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                : 'bg-amber-500 hover:bg-amber-400 text-black'
+            }`}
           >
-            {saving ? 'Đang lưu...' : 'Lưu'}
+            {saving ? 'Đang lưu...' : conflicts.length > 0 ? `Vẫn tạo lịch trùng (${conflicts.length})` : 'Lưu'}
           </button>
         </div>
       </div>

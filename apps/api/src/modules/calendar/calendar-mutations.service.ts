@@ -12,6 +12,7 @@ import {
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
 import { loadChatState } from '../chat/chat-state-store.js';
+import { checkCalendarConflictsAndAvailability } from './calendar-availability.service.js';
 import {
   broadcastCalendarRealtimeUpsert,
   notifyCalendarEventRecipients,
@@ -37,6 +38,43 @@ function extractRoleIdsFromAttendees(attendees: MosCalendarAttendeeDto[]) {
     else attendeeStaffIds.push(att.staffId);
   }
   return { hostStaffIds, attendeeStaffIds, audienceStaffIds };
+}
+
+async function resolveConflictedStaffIdsSafe(fastify: FastifyInstance, dto: MosCalendarEventDto): Promise<number[]> {
+  if (dto.allDay) return [];
+  try {
+    const roles = extractRoleIdsFromAttendees(dto.attendees);
+    if (roles.hostStaffIds.length === 0 && roles.attendeeStaffIds.length === 0) return [];
+    const res = await checkCalendarConflictsAndAvailability(fastify, {
+      startAt: dto.startAt,
+      endAt: dto.endAt,
+      allDay: dto.allDay,
+      hostStaffIds: roles.hostStaffIds,
+      attendeeStaffIds: roles.attendeeStaffIds,
+      excludeEventId: dto.id,
+    });
+    return Array.from(new Set(res.conflicts.map((c) => c.staffId)));
+  } catch {
+    return [];
+  }
+}
+
+function notifyWithConflictAlert(
+  fastify: FastifyInstance,
+  dto: MosCalendarEventDto,
+  actorStaffId: number,
+  actorName: string,
+  action: 'CREATED' | 'UPDATED'
+): void {
+  void (async () => {
+    const conflictedStaffIds = await resolveConflictedStaffIdsSafe(fastify, dto);
+    await notifyCalendarEventRecipients(fastify, dto, {
+      actorStaffId,
+      actorName,
+      action,
+      conflictedStaffIds,
+    });
+  })().catch(() => {});
 }
 
 export async function createCalendarEventForAdmin(
@@ -111,11 +149,7 @@ export async function createCalendarEventForAdmin(
   if (chatMsgId) dto.chatMessageId = chatMsgId;
 
   broadcastCalendarRealtimeUpsert(dto, creatorStaffId);
-  void notifyCalendarEventRecipients(fastify, dto, {
-    actorStaffId: creatorStaffId,
-    actorName: creatorName,
-    action: 'CREATED',
-  });
+  notifyWithConflictAlert(fastify, dto, creatorStaffId, creatorName, 'CREATED');
   if (dto.locationType === 'PHYSICAL_LOCATION') {
     void bumpSavedLocationUsageIfMatched(fastify, creatorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
   }
@@ -216,7 +250,7 @@ export async function updateCalendarEventForAdmin(
     const avatarMap = await loadStaffAvatarMapSafe(fastify);
     const dto = mapPrismaCalendarEventToDto(saved, avatarMap);
     broadcastCalendarRealtimeUpsert(dto, actorStaffId);
-    void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
+    notifyWithConflictAlert(fastify, dto, actorStaffId, actorName, 'UPDATED');
     return dto;
   }
 
@@ -321,7 +355,7 @@ export async function updateCalendarEventForAdmin(
   const dto = mapPrismaCalendarEventToDto(updated, avatarMap);
   await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
-  void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
+  notifyWithConflictAlert(fastify, dto, actorStaffId, actorName, 'UPDATED');
   if (dto.locationType === 'PHYSICAL_LOCATION') {
     void bumpSavedLocationUsageIfMatched(fastify, actorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
   }

@@ -188,6 +188,7 @@ export async function notifyCalendarEventRecipients(
     actorName: string;
     action: 'CREATED' | 'UPDATED' | 'CANCELLED' | 'RSVP_CHANGED';
     targetStaffIds?: number[];
+    conflictedStaffIds?: number[];
     rsvpStatusLabel?: string;
   }
 ): Promise<void> {
@@ -208,6 +209,9 @@ export async function notifyCalendarEventRecipients(
 
   if (recipientIds.length === 0) return;
 
+  const conflictedSet = new Set(
+    (params.conflictedStaffIds || []).map(Number).filter((id) => Number.isFinite(id) && id > 0)
+  );
   const rangeLabel = formatVnRangeLabel(event);
   let title = `📅 Lịch mới: ${event.title}`;
   let body = `${params.actorName} đã mời bạn · ${rangeLabel}`;
@@ -224,24 +228,54 @@ export async function notifyCalendarEventRecipients(
   }
 
   const targetUrl = `/dashboard/calendar?eventId=${encodeURIComponent(event.id)}`;
+  const canHighlightConflict = params.action === 'CREATED' || params.action === 'UPDATED';
+  const conflictedRecipients = canHighlightConflict ? recipientIds.filter((id) => conflictedSet.has(id)) : [];
+  const normalRecipients = canHighlightConflict ? recipientIds.filter((id) => !conflictedSet.has(id)) : recipientIds;
 
-  await sendWebPushToStaffIds(fastify, recipientIds.map(String), {
-    title,
-    body,
-    icon: '/apple-touch-icon.png',
-    badge: '/icon-192.png',
-    tag: `mos-cal-${event.id}-${params.action}`,
-    renotify: true,
-    requireInteraction: params.action === 'CREATED',
-    vibrate: [200, 100, 200],
-    data: {
-      type: 'CHAT_MENTION',
-      url: targetUrl,
-      conversationId: event.conversationId ?? undefined,
-    },
-  }).catch((err) => {
-    fastify.log?.warn?.({ err }, 'Calendar web push error');
-  });
+  const pushPromises: Promise<unknown>[] = [];
+  if (normalRecipients.length > 0) {
+    pushPromises.push(
+      sendWebPushToStaffIds(fastify, normalRecipients.map(String), {
+        title,
+        body,
+        icon: '/apple-touch-icon.png',
+        badge: '/icon-192.png',
+        tag: `mos-cal-${event.id}-${params.action}`,
+        renotify: true,
+        requireInteraction: params.action === 'CREATED',
+        vibrate: [200, 100, 200],
+        data: {
+          type: 'CHAT_MENTION',
+          url: targetUrl,
+          conversationId: event.conversationId ?? undefined,
+        },
+      }).catch((err) => {
+        fastify.log?.warn?.({ err }, 'Calendar web push error');
+      })
+    );
+  }
+  if (conflictedRecipients.length > 0) {
+    pushPromises.push(
+      sendWebPushToStaffIds(fastify, conflictedRecipients.map(String), {
+        title: `⚠️ Trùng lịch · ${title}`,
+        body: `${body} · Trùng với lịch sẵn có của bạn`,
+        icon: '/apple-touch-icon.png',
+        badge: '/icon-192.png',
+        tag: `mos-cal-${event.id}-${params.action}-conflict`,
+        renotify: true,
+        requireInteraction: true,
+        vibrate: [200, 100, 200],
+        data: {
+          type: 'CHAT_MENTION',
+          url: targetUrl,
+          conversationId: event.conversationId ?? undefined,
+        },
+      }).catch((err) => {
+        fastify.log?.warn?.({ err }, 'Calendar conflict web push error');
+      })
+    );
+  }
+  await Promise.all(pushPromises);
 
   if (
     event.sendEmailInvite &&
@@ -249,7 +283,7 @@ export async function notifyCalendarEventRecipients(
   ) {
     const method = params.action === 'CANCELLED' ? 'CANCEL' : 'REQUEST';
     const icsContent = buildCalendarIcsContent(event, { method, sequence: event.sequence });
-    const emailSubject =
+    const baseSubject =
       params.action === 'CANCELLED'
         ? `[mOS Calendar] Đã hủy: ${event.title}`
         : params.action === 'UPDATED'
@@ -261,8 +295,13 @@ export async function notifyCalendarEventRecipients(
     );
 
     await Promise.allSettled(
-      emailTargets.map((att) =>
-        mailService.sendCalendarInviteEmail({
+      emailTargets.map((att) => {
+        const isConflicted = canHighlightConflict && conflictedSet.has(att.staffId);
+        const emailSubject = isConflicted ? `⚠️ [Trùng lịch] ${baseSubject}` : baseSubject;
+        const conflictBannerHtml = isConflicted
+          ? `<div style="margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; font-weight: 600;">⚠️ Lưu ý: Khung giờ này đang trùng với một lịch hẹn khác của bạn trên mOS Calendar. Bạn có thể mở lịch để Từ chối hoặc đề xuất giờ khác.</div>`
+          : '';
+        return mailService.sendCalendarInviteEmail({
           to: att.staffEmail as string,
           recipientName: att.staffName,
           subject: emailSubject,
@@ -271,6 +310,7 @@ export async function notifyCalendarEventRecipients(
           fileName: `mos-event-${event.id}.ics`,
           html: `
             <div style="font-family: Arial, sans-serif; color: #1f2937; line-height: 1.5;">
+              ${conflictBannerHtml}
               <h2 style="margin: 0 0 8px;">${event.status === 'CANCELLED' ? '❌ Đã hủy lịch hẹn' : '📅 Lời mời lịch hẹn mOS'}</h2>
               <p>Chào <strong>${att.staffName}</strong>,</p>
               <p><strong>Sự kiện:</strong> ${event.title}<br/>
@@ -282,8 +322,8 @@ export async function notifyCalendarEventRecipients(
               <p style="font-size: 12px; color: #6b7280;">File lịch .ics được đính kèm để bạn thêm nhanh vào Google Calendar hoặc Apple Calendar.</p>
             </div>
           `,
-        })
-      )
+        });
+      })
     );
   }
 }

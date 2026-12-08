@@ -19,6 +19,7 @@ import {
 import { apiClient } from '../../lib/api-client';
 import type { CalendarAnchorRect, CalendarViewMode } from './calendar-types';
 import { getVnMondayOfWeek } from './calendar-ui-helpers';
+import { confirmCalendarConflictSave } from './useCalendarConflictCheck';
 
 export interface UseCalendarAppDataParams {
   viewMode: CalendarViewMode;
@@ -47,7 +48,7 @@ export function useCalendarAppData({
   isCv,
   currentStaffId,
 }: UseCalendarAppDataParams) {
-  const { message } = App.useApp();
+  const { message, modal } = App.useApp();
 
   const [occurrences, setOccurrences] = useState<MosCalendarOccurrenceDto[]>([]);
   const [tasks, setTasks] = useState<MosCalendarTaskOverlayItem[]>([]);
@@ -242,20 +243,66 @@ export function useCalendarAppData({
   const handleMoveOrResize = useCallback(
     async (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => {
       if (!isAdmin) return;
-      try {
-        await apiClient.calendar.updateEvent(occ.seriesMasterId || occ.id, {
-          startAt: nextStartIso,
-          endAt: nextEndIso,
-          editScope: occ.isRecurringInstance ? 'SINGLE' : 'ALL',
-          occurrenceDate: occ.occurrenceDate,
-        });
-        message.success('Đã cập nhật thời gian lịch hẹn.');
-        void fetchCalendarData();
-      } catch {
-        message.error('Không thể cập nhật giờ lịch hẹn.');
+      const targetId = occ.seriesMasterId || occ.id;
+      const performMove = async (startAt: string, endAt: string) => {
+        try {
+          await apiClient.calendar.updateEvent(targetId, {
+            startAt,
+            endAt,
+            editScope: occ.isRecurringInstance ? 'SINGLE' : 'ALL',
+            occurrenceDate: occ.occurrenceDate,
+          });
+          message.success('Đã cập nhật thời gian lịch hẹn.');
+          void fetchCalendarData();
+        } catch {
+          message.error('Không thể cập nhật giờ lịch hẹn.');
+        }
+      };
+
+      if (!occ.allDay && occ.attendees.length > 0) {
+        const hostStaffIds = occ.attendees
+          .filter((a) => (a.attendeeRole === 'HOST' || a.isOrganizer) && a.rsvpStatus !== 'DECLINED')
+          .map((a) => a.staffId);
+        const attendeeStaffIds = occ.attendees
+          .filter(
+            (a) =>
+              a.attendeeRole !== 'HOST' &&
+              !a.isOrganizer &&
+              a.attendeeRole !== 'AUDIENCE' &&
+              a.rsvpStatus !== 'DECLINED'
+          )
+          .map((a) => a.staffId);
+
+        if (hostStaffIds.length > 0 || attendeeStaffIds.length > 0) {
+          try {
+            const res = await apiClient.calendar.checkConflicts({
+              startAt: nextStartIso,
+              endAt: nextEndIso,
+              allDay: false,
+              hostStaffIds,
+              attendeeStaffIds,
+              excludeEventId: targetId,
+            });
+            if (res.conflicts && res.conflicts.length > 0) {
+              confirmCalendarConflictSave({
+                modal,
+                conflicts: res.conflicts,
+                suggestedSlots: res.suggestedSlots || [],
+                actionLabel: 'Vẫn dời lịch trùng',
+                onApplySlot: (slot) => void performMove(slot.startAt, slot.endAt),
+                onConfirmProceed: () => performMove(nextStartIso, nextEndIso),
+              });
+              return;
+            }
+          } catch {
+            // If pre-check fails, proceed with move cleanly
+          }
+        }
       }
+
+      await performMove(nextStartIso, nextEndIso);
     },
-    [isAdmin, message, fetchCalendarData]
+    [isAdmin, message, modal, fetchCalendarData]
   );
 
   const handleCancelEvent = async (

@@ -2,21 +2,20 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
-import { Alert, Checkbox, DatePicker, Input, Radio, Select, Switch, TimePicker } from 'antd';
+import { Alert, App, Checkbox, DatePicker, Input, Radio, Select, Switch, TimePicker } from 'antd';
 import { Bell, CalendarPlus, Clock, Lock, Mail, Repeat, Sparkles } from 'lucide-react';
 import {
   fromVnDateParts,
   isCalendarHttpUrl,
-  toVnDateParts,
   type CreateMosCalendarEventRequest,
   type MosCalendarCategory,
   type MosCalendarColor,
-  type MosCalendarConflictItem,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
   type MosCalendarLocationType,
   type MosCalendarRecurrenceFreq,
   type MosCalendarSavedLocation,
+  type MosCalendarSuggestedSlot,
   type MosChatConversation,
   type MosChatStaffMember,
   type SaveMosCalendarLocationRequest,
@@ -27,7 +26,14 @@ import { AdaptiveModal, AdaptiveOverlayFooter } from '../ui';
 import { CalendarEventAttendeesSection } from './CalendarEventAttendeesSection';
 import { CalendarEventLocationFields } from './CalendarEventLocationFields';
 import { partitionCalendarAttendees } from './CalendarAttendeeAvatars';
-import { CALENDAR_CATEGORY_LABELS, CALENDAR_COLOR_STYLES, CALENDAR_REMINDER_OPTIONS } from './calendar-ui-helpers';
+import { confirmCalendarConflictSave, useCalendarConflictCheck } from './useCalendarConflictCheck';
+import {
+  CALENDAR_CATEGORY_LABELS,
+  CALENDAR_COLOR_STYLES,
+  CALENDAR_REMINDER_OPTIONS,
+  combineVnDateAndTime,
+  isoToVnDayjs,
+} from './calendar-ui-helpers';
 
 export interface CalendarEventDraft {
   title?: string;
@@ -73,26 +79,6 @@ export interface CalendarEventModalProps {
 
 const COLORS: MosCalendarColor[] = ['amber', 'blue', 'emerald', 'violet', 'rose', 'slate'];
 
-function isoToVnDayjs(iso?: string | null): Dayjs {
-  if (!iso) return dayjs();
-  const p = toVnDateParts(iso);
-  return dayjs(
-    `${p.year}-${String(p.month).padStart(2, '0')}-${String(p.day).padStart(2, '0')} ${String(p.hour).padStart(2, '0')}:${String(p.minute).padStart(2, '0')}`,
-    'YYYY-MM-DD HH:mm'
-  );
-}
-
-function combineVnDateAndTime(dateVal: Dayjs, timeVal: Dayjs): string {
-  return fromVnDateParts(
-    dateVal.year(),
-    dateVal.month() + 1,
-    dateVal.date(),
-    timeVal.hour(),
-    timeVal.minute(),
-    0
-  ).toISOString();
-}
-
 export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   open,
   editingEvent,
@@ -107,6 +93,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   onClose,
   onSaved,
 }) => {
+  const { modal } = App.useApp();
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dateVal, setDateVal] = useState<Dayjs>(() => dayjs());
@@ -130,7 +117,6 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   const [sendEmailInvite, setSendEmailInvite] = useState(false);
   const [editScope, setEditScope] = useState<MosCalendarEditScope>('ALL');
 
-  const [conflicts, setConflicts] = useState<MosCalendarConflictItem[]>([]);
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -221,37 +207,42 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     return Array.from(map.entries()).map(([role, ids]) => ({ role, ids }));
   }, [staffDirectory]);
 
-  // Debounced live conflict check (HOST + INVITED only — AUDIENCE excluded)
-  useEffect(() => {
-    const activeIds = Array.from(new Set([...hostIds, ...invitedIds]));
-    if (!open || activeIds.length === 0) {
-      setConflicts([]);
-      return;
-    }
-    const startIso = allDay
-      ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 0, 0, 0).toISOString()
-      : combineVnDateAndTime(dateVal, startTime);
-    const endIso = allDay
-      ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 23, 59, 0).toISOString()
-      : combineVnDateAndTime(dateVal, endTime);
+  const currentStartIso = useMemo(
+    () =>
+      allDay
+        ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 0, 0, 0).toISOString()
+        : combineVnDateAndTime(dateVal, startTime),
+    [allDay, dateVal, startTime]
+  );
+  const currentEndIso = useMemo(
+    () =>
+      allDay
+        ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 23, 59, 0).toISOString()
+        : combineVnDateAndTime(dateVal, endTime),
+    [allDay, dateVal, endTime]
+  );
 
-    if (new Date(endIso).getTime() <= new Date(startIso).getTime()) return;
+  const {
+    checking: checkingConflicts,
+    conflicts,
+    attendeeAvailability,
+    suggestedSlots,
+  } = useCalendarConflictCheck({
+    open,
+    startAt: currentStartIso,
+    endAt: currentEndIso,
+    allDay,
+    hostStaffIds: hostIds,
+    attendeeStaffIds: invitedIds,
+    excludeEventId: editingEvent?.id || null,
+  });
 
-    const timer = setTimeout(() => {
-      apiClient.calendar
-        .checkConflicts({
-          startAt: startIso,
-          endAt: endIso,
-          hostStaffIds: hostIds,
-          attendeeStaffIds: invitedIds,
-          excludeEventId: editingEvent?.id || null,
-        })
-        .then((res) => setConflicts(res.conflicts || []))
-        .catch(() => setConflicts([]));
-    }, 350);
-
-    return () => clearTimeout(timer);
-  }, [open, hostIds, invitedIds, dateVal, startTime, endTime, allDay, editingEvent]);
+  const applySuggestedSlot = (slot: MosCalendarSuggestedSlot) => {
+    setAllDay(false);
+    setDateVal(isoToVnDayjs(slot.startAt));
+    setStartTime(isoToVnDayjs(slot.startAt));
+    setEndTime(isoToVnDayjs(slot.endAt));
+  };
 
   const resolveConvMemberIds = () => {
     if (!linkedConversation) return [];
@@ -273,76 +264,10 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     setAudienceIds((prev) => prev.filter((id) => !targetSet.has(id)));
   };
 
-  const handleSubmit = async () => {
-    const cleanTitle = title.trim();
-    if (!cleanTitle) {
-      setErrorMsg('Vui lòng nhập tiêu đề lịch hẹn.');
-      return;
-    }
-
-    const startAt = allDay
-      ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 0, 0, 0).toISOString()
-      : combineVnDateAndTime(dateVal, startTime);
-    const endAt = allDay
-      ? fromVnDateParts(dateVal.year(), dateVal.month() + 1, dateVal.date(), 23, 59, 0).toISOString()
-      : combineVnDateAndTime(dateVal, endTime);
-
-    if (new Date(endAt).getTime() <= new Date(startAt).getTime()) {
-      setErrorMsg('Giờ kết thúc phải sau giờ bắt đầu.');
-      return;
-    }
-
+  const performSave = async (payloadBase: CreateMosCalendarEventRequest) => {
     setSaving(true);
     setErrorMsg(null);
     try {
-      const rawLabel = locationLabel.trim();
-      const rawUrl = meetingUrl.trim();
-      const labelIsUrl = locationType === 'PHYSICAL_LOCATION' && isCalendarHttpUrl(rawLabel) && !rawUrl;
-      const resolvedLabel =
-        locationType === 'NONE'
-          ? null
-          : labelIsUrl
-            ? null
-            : rawLabel || (locationType === 'MOS_VOICE_CALL' ? 'mOS Voice Call' : null);
-      const resolvedUrl =
-        locationType === 'ONLINE_LINK' || locationType === 'PHYSICAL_LOCATION'
-          ? rawUrl || (labelIsUrl ? rawLabel : null)
-          : null;
-
-      const payloadBase: CreateMosCalendarEventRequest = {
-        title: cleanTitle,
-        description: description.trim() || null,
-        startAt,
-        endAt,
-        allDay,
-        color,
-        category,
-        locationType,
-        locationLabel: resolvedLabel,
-        meetingUrl: resolvedUrl,
-        conversationId,
-        conversationName: linkedConversation?.name || draft?.conversationName || editingEvent?.conversationName || null,
-        sourceMessageId: draft?.sourceMessageId || editingEvent?.sourceMessageId || null,
-        isPrivate,
-        recurrenceFreq,
-        recurrenceInterval,
-        recurrenceUntil: recurrenceUntil
-          ? fromVnDateParts(
-              recurrenceUntil.year(),
-              recurrenceUntil.month() + 1,
-              recurrenceUntil.date(),
-              23,
-              59,
-              59
-            ).toISOString()
-          : null,
-        reminderMinutes,
-        sendEmailInvite,
-        attendeeStaffIds: invitedIds,
-        hostStaffIds: hostIds,
-        audienceStaffIds: audienceIds,
-      };
-
       const res = editingEvent
         ? await apiClient.calendar.updateEvent(editingEvent.id, {
             ...payloadBase,
@@ -359,6 +284,82 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
     } finally {
       setSaving(false);
     }
+  };
+
+  const handleSubmit = async () => {
+    const cleanTitle = title.trim();
+    if (!cleanTitle) {
+      setErrorMsg('Vui lòng nhập tiêu đề lịch hẹn.');
+      return;
+    }
+
+    const startAt = currentStartIso;
+    const endAt = currentEndIso;
+    if (new Date(endAt).getTime() <= new Date(startAt).getTime()) {
+      setErrorMsg('Giờ kết thúc phải sau giờ bắt đầu.');
+      return;
+    }
+
+    const rawLabel = locationLabel.trim();
+    const rawUrl = meetingUrl.trim();
+    const labelIsUrl = locationType === 'PHYSICAL_LOCATION' && isCalendarHttpUrl(rawLabel) && !rawUrl;
+    const resolvedLabel =
+      locationType === 'NONE'
+        ? null
+        : labelIsUrl
+          ? null
+          : rawLabel || (locationType === 'MOS_VOICE_CALL' ? 'mOS Voice Call' : null);
+    const resolvedUrl =
+      locationType === 'ONLINE_LINK' || locationType === 'PHYSICAL_LOCATION'
+        ? rawUrl || (labelIsUrl ? rawLabel : null)
+        : null;
+
+    const payloadBase: CreateMosCalendarEventRequest = {
+      title: cleanTitle,
+      description: description.trim() || null,
+      startAt,
+      endAt,
+      allDay,
+      color,
+      category,
+      locationType,
+      locationLabel: resolvedLabel,
+      meetingUrl: resolvedUrl,
+      conversationId,
+      conversationName: linkedConversation?.name || draft?.conversationName || editingEvent?.conversationName || null,
+      sourceMessageId: draft?.sourceMessageId || editingEvent?.sourceMessageId || null,
+      isPrivate,
+      recurrenceFreq,
+      recurrenceInterval,
+      recurrenceUntil: recurrenceUntil
+        ? fromVnDateParts(
+            recurrenceUntil.year(),
+            recurrenceUntil.month() + 1,
+            recurrenceUntil.date(),
+            23,
+            59,
+            59
+          ).toISOString()
+        : null,
+      reminderMinutes,
+      sendEmailInvite,
+      attendeeStaffIds: invitedIds,
+      hostStaffIds: hostIds,
+      audienceStaffIds: audienceIds,
+    };
+
+    if (conflicts.length > 0) {
+      confirmCalendarConflictSave({
+        modal,
+        conflicts,
+        suggestedSlots,
+        actionLabel: editingEvent ? 'Vẫn lưu lịch trùng' : 'Vẫn tạo lịch trùng',
+        onApplySlot: applySuggestedSlot,
+        onConfirmProceed: () => performSave(payloadBase),
+      });
+      return;
+    }
+    await performSave(payloadBase);
   };
 
   return (
@@ -387,9 +388,21 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
             type="button"
             disabled={saving}
             onClick={() => void handleSubmit()}
-            className="h-9 px-4 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-black text-xs font-extrabold cursor-pointer"
+            className={`h-9 px-4 rounded-xl disabled:opacity-60 text-xs font-extrabold cursor-pointer ${
+              conflicts.length > 0
+                ? 'bg-rose-500 hover:bg-rose-400 text-white'
+                : 'bg-amber-500 hover:bg-amber-400 text-black'
+            }`}
           >
-            {saving ? 'Đang lưu...' : editingEvent ? 'Lưu thay đổi' : 'Tạo lịch & Thông báo'}
+            {saving
+              ? 'Đang lưu...'
+              : conflicts.length > 0
+                ? editingEvent
+                  ? `Vẫn lưu lịch trùng (${conflicts.length})`
+                  : `Vẫn tạo lịch trùng (${conflicts.length})`
+                : editingEvent
+                  ? 'Lưu thay đổi'
+                  : 'Tạo lịch & Thông báo'}
           </button>
         </AdaptiveOverlayFooter>
       }
@@ -526,7 +539,14 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           staffDirectory={staffDirectory}
           linkedConversation={linkedConversation}
           uniqueRoles={uniqueRoles}
+          checkingConflicts={checkingConflicts}
           conflicts={conflicts}
+          attendeeAvailability={attendeeAvailability}
+          suggestedSlots={suggestedSlots}
+          requestedStartAt={currentStartIso}
+          requestedEndAt={currentEndIso}
+          allDay={allDay}
+          onSelectSuggestedSlot={applySuggestedSlot}
           onAddWholeConversationAsAudience={handleAddWholeConversationAsAudience}
           onAddWholeConversationAsInvited={handleAddWholeConversationAsInvited}
         />

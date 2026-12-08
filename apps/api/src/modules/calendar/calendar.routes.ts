@@ -22,7 +22,7 @@ import {
 } from './calendar-saved-locations.service.js';
 import {
   cancelCalendarEventForAdmin,
-  checkCalendarConflicts,
+  checkCalendarConflictsAndAvailability,
   createCalendarEventForAdmin,
   getCalendarEventByIdForUser,
   getVnTodayIsoWindow,
@@ -228,8 +228,8 @@ export async function calendarRoutes(fastify: FastifyInstance) {
     const body = (request.body || {}) as CheckMosCalendarConflictsRequest;
 
     try {
-      const conflicts = await checkCalendarConflicts(fastify, body);
-      return reply.send({ success: true, conflicts });
+      const result = await checkCalendarConflictsAndAvailability(fastify, body, user);
+      return reply.send({ success: true, ...result });
     } catch (err) {
       return sendCalendarError(reply, err, 'Không thể kiểm tra trùng lịch');
     }

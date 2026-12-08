@@ -173,6 +173,7 @@ export interface ParseMosCalendarMessageResponse {
 export interface CheckMosCalendarConflictsRequest {
   startAt: string;
   endAt: string;
+  allDay?: boolean;
   attendeeStaffIds: number[];
   hostStaffIds?: number[];
   excludeEventId?: string | null;
@@ -185,11 +186,38 @@ export interface MosCalendarConflictItem {
   conflictingTitle: string;
   startAt: string;
   endAt: string;
+  isPrivateMasked?: boolean;
+}
+
+export interface MosCalendarBusyBlock {
+  startAt: string;
+  endAt: string;
+  title: string;
+  conflictingEventId: string;
+  isPrivateMasked?: boolean;
+  isConflicting?: boolean;
+}
+
+export interface MosCalendarAttendeeAvailability {
+  staffId: number;
+  staffName: string;
+  status: 'FREE' | 'BUSY';
+  conflictingCount: number;
+  busyBlocks: MosCalendarBusyBlock[];
+}
+
+export interface MosCalendarSuggestedSlot {
+  startAt: string;
+  endAt: string;
+  label: string;
+  isSameDay: boolean;
 }
 
 export interface CheckMosCalendarConflictsResponse {
   success: boolean;
   conflicts: MosCalendarConflictItem[];
+  attendeeAvailability?: MosCalendarAttendeeAvailability[];
+  suggestedSlots?: MosCalendarSuggestedSlot[];
 }
 
 export type MosCalendarTaskSource = 'CHAT_TASK' | 'MOS_MISSION';
