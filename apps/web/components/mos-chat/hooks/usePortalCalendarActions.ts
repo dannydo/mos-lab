@@ -142,11 +142,13 @@ export function usePortalCalendarActions({
       setEditingCalendarEvent(null);
       setCalendarOccurrenceDate(null);
 
+      const normalizedMsgText = (msg.text || '').normalize('NFC').trim();
+
       try {
         const parsed = await apiClient.calendar.parseMessage({
           conversationId: targetConvId,
           messageId: msg.id,
-          text: msg.text || '',
+          text: normalizedMsgText,
           senderStaffId: Number(msg.senderId) || null,
           senderName: msg.senderName,
           referenceDateIso: msg.createdAt,
@@ -154,6 +156,7 @@ export function usePortalCalendarActions({
 
         setCalendarDraft({
           title: parsed.title,
+          description: normalizedMsgText && normalizedMsgText !== parsed.title ? normalizedMsgText : null,
           startAt: parsed.startAt,
           endAt: parsed.endAt,
           allDay: parsed.allDay,
@@ -167,8 +170,16 @@ export function usePortalCalendarActions({
           matchedLabels: parsed.matchedLabels,
         });
       } catch {
+        const fallbackTitle =
+          normalizedMsgText.length <= 120
+            ? normalizedMsgText || 'Lịch họp mới'
+            : normalizedMsgText
+                .slice(0, 120)
+                .replace(/\s+\S*$/, '')
+                .trim();
         setCalendarDraft({
-          title: (msg.text || '').slice(0, 80) || 'Lịch họp mới',
+          title: fallbackTitle || 'Lịch họp mới',
+          description: normalizedMsgText && normalizedMsgText !== fallbackTitle ? normalizedMsgText : null,
           conversationId: targetConvId,
           conversationName: conv?.name || null,
           sourceMessageId: msg.id,

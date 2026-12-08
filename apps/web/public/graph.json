@@ -52475,8 +52475,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-parser.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3569,
-        "lineCount": 89,
+        "sizeBytes": 7181,
+        "lineCount": 169,
         "ext": ".ts"
       }
     },
@@ -52488,8 +52488,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-parser.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16971,
-        "lineCount": 436,
+        "sizeBytes": 21392,
+        "lineCount": 537,
         "ext": ".ts"
       }
     },
@@ -57636,8 +57636,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create-lookup.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10776,
-        "lineCount": 276,
+        "sizeBytes": 10911,
+        "lineCount": 311,
         "ext": ".ts"
       }
     },
@@ -57675,8 +57675,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-booking-create.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18628,
-        "lineCount": 481,
+        "sizeBytes": 18654,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -80659,8 +80659,8 @@
       "filePath": "apps/web/app/ios-app/components/IosAppGlobalOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7973,
-        "lineCount": 206,
+        "sizeBytes": 7993,
+        "lineCount": 208,
         "ext": ".tsx"
       }
     },
@@ -80802,8 +80802,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19635,
-        "lineCount": 455,
+        "sizeBytes": 19599,
+        "lineCount": 453,
         "ext": ".tsx"
       }
     },
@@ -80815,8 +80815,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14697,
-        "lineCount": 365,
+        "sizeBytes": 14637,
+        "lineCount": 350,
         "ext": ".tsx"
       }
     },
@@ -80841,8 +80841,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23525,
-        "lineCount": 634,
+        "sizeBytes": 23450,
+        "lineCount": 623,
         "ext": ".tsx"
       }
     },
@@ -80854,8 +80854,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/__tests__/IosCreateBookingWorkflow.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12728,
-        "lineCount": 376,
+        "sizeBytes": 12678,
+        "lineCount": 370,
         "ext": ".tsx"
       }
     },
@@ -80867,8 +80867,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12325,
-        "lineCount": 307,
+        "sizeBytes": 12440,
+        "lineCount": 338,
         "ext": ".ts"
       }
     },
@@ -81231,8 +81231,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27371,
-        "lineCount": 630,
+        "sizeBytes": 27379,
+        "lineCount": 631,
         "ext": ".tsx"
       }
     },
@@ -83623,8 +83623,8 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23552,
-        "lineCount": 606,
+        "sizeBytes": 23524,
+        "lineCount": 604,
         "ext": ".tsx"
       }
     },
@@ -84013,8 +84013,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSimulationMode.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20169,
-        "lineCount": 574,
+        "sizeBytes": 20220,
+        "lineCount": 583,
         "ext": ".ts"
       }
     },

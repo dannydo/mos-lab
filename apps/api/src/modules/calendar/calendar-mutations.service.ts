@@ -17,6 +17,7 @@ import {
   notifyCalendarEventRecipients,
   postOrUpdateCalendarEventChatCard,
 } from './calendar-notify.service.js';
+import { bumpSavedLocationUsageIfMatched } from './calendar-saved-locations.service.js';
 import {
   loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
@@ -115,6 +116,9 @@ export async function createCalendarEventForAdmin(
     actorName: creatorName,
     action: 'CREATED',
   });
+  if (dto.locationType === 'PHYSICAL_LOCATION') {
+    void bumpSavedLocationUsageIfMatched(fastify, creatorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
+  }
 
   return dto;
 }
@@ -318,6 +322,9 @@ export async function updateCalendarEventForAdmin(
   await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
   void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'UPDATED' });
+  if (dto.locationType === 'PHYSICAL_LOCATION') {
+    void bumpSavedLocationUsageIfMatched(fastify, actorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
+  }
 
   return dto;
 }

@@ -7,6 +7,7 @@ import {
   type CreateMosCalendarEventRequest,
   type ParseMosCalendarMessageRequest,
   type SafeAny,
+  type SaveMosCalendarLocationRequest,
   type UpdateMosCalendarEventRequest,
   type UpdateMosCalendarRsvpRequest,
 } from '@mos-lab/shared';
@@ -14,6 +15,11 @@ import { requireAuth, type JwtUserPayload } from '../../middlewares/auth.js';
 import { loadStaffDirectoryCached } from '../chat/chat-staff-directory.service.js';
 import { loadChatState } from '../chat/chat-state-store.js';
 import { parseMessageWithOptionalAi } from './calendar-parser.service.js';
+import {
+  deleteSavedLocationForUser,
+  listSavedLocationsForUser,
+  upsertSavedLocationForUser,
+} from './calendar-saved-locations.service.js';
 import {
   cancelCalendarEventForAdmin,
   checkCalendarConflicts,
@@ -226,6 +232,44 @@ export async function calendarRoutes(fastify: FastifyInstance) {
       return reply.send({ success: true, conflicts });
     } catch (err) {
       return sendCalendarError(reply, err, 'Không thể kiểm tra trùng lịch');
+    }
+  });
+
+  // GET /api/calendar/locations (Admin only — saved/frequent physical locations)
+  fastify.get('/calendar/locations', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!assertAdmin(user, reply)) return;
+    try {
+      const locations = await listSavedLocationsForUser(fastify, Number(user.id));
+      return reply.send({ success: true, locations });
+    } catch (err) {
+      return sendCalendarError(reply, err, 'Không thể tải danh sách địa điểm thường đến');
+    }
+  });
+
+  // POST /api/calendar/locations (Admin only — save or update frequent physical location)
+  fastify.post('/calendar/locations', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!assertAdmin(user, reply)) return;
+    const body = (request.body || {}) as SaveMosCalendarLocationRequest;
+    try {
+      const res = await upsertSavedLocationForUser(fastify, Number(user.id), body);
+      return reply.status(201).send({ success: true, ...res });
+    } catch (err) {
+      return sendCalendarError(reply, err, 'Không thể lưu địa điểm thường đến');
+    }
+  });
+
+  // DELETE /api/calendar/locations/:id (Admin only)
+  fastify.delete('/calendar/locations/:id', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    if (!assertAdmin(user, reply)) return;
+    const { id } = request.params as { id: string };
+    try {
+      const locations = await deleteSavedLocationForUser(fastify, Number(user.id), id);
+      return reply.send({ success: true, locations });
+    } catch (err) {
+      return sendCalendarError(reply, err, 'Không thể xóa địa điểm đã lưu');
     }
   });
 }

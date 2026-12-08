@@ -10,16 +10,29 @@ import {
 } from '@mos-lab/shared';
 import { CalendarAppShell } from '../CalendarAppShell';
 
-const { mockPush, mockListEvents, mockGetEvent, mockUpdateTask, mockMakeCall, mockCreateConversation, mockStartCall } =
-  vi.hoisted(() => ({
-    mockPush: vi.fn(),
-    mockListEvents: vi.fn(),
-    mockGetEvent: vi.fn(),
-    mockUpdateTask: vi.fn(),
-    mockMakeCall: vi.fn(),
-    mockCreateConversation: vi.fn(),
-    mockStartCall: vi.fn(),
-  }));
+const {
+  mockPush,
+  mockListEvents,
+  mockGetEvent,
+  mockUpdateTask,
+  mockMakeCall,
+  mockCreateConversation,
+  mockStartCall,
+  mockListSavedLocations,
+  mockSaveLocation,
+  mockDeleteSavedLocation,
+} = vi.hoisted(() => ({
+  mockPush: vi.fn(),
+  mockListEvents: vi.fn(),
+  mockGetEvent: vi.fn(),
+  mockUpdateTask: vi.fn(),
+  mockMakeCall: vi.fn(),
+  mockCreateConversation: vi.fn(),
+  mockStartCall: vi.fn(),
+  mockListSavedLocations: vi.fn(),
+  mockSaveLocation: vi.fn(),
+  mockDeleteSavedLocation: vi.fn(),
+}));
 
 vi.mock('../../../context/OmiCallContext', () => ({
   useOmiCall: () => ({
@@ -53,6 +66,9 @@ vi.mock('../../../lib/api-client', () => ({
       parseMessage: vi.fn().mockResolvedValue({ success: true, title: 'Họp nhanh' }),
       checkConflicts: vi.fn().mockResolvedValue({ success: true, conflicts: [] }),
       getIcsDownloadUrl: (id: string) => `/api/calendar/events/${id}/ics`,
+      listSavedLocations: (...args: unknown[]) => mockListSavedLocations(...args),
+      saveLocation: (...args: unknown[]) => mockSaveLocation(...args),
+      deleteSavedLocation: (...args: unknown[]) => mockDeleteSavedLocation(...args),
     },
     chat: {
       bootstrap: vi.fn().mockResolvedValue({
@@ -266,6 +282,35 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
     mockPush.mockReset();
     mockMakeCall.mockReset();
     mockCreateConversation.mockReset().mockResolvedValue({ success: true, conversation: { id: 'dm-22', type: 'dm' } });
+    mockListSavedLocations.mockReset().mockResolvedValue({
+      success: true,
+      locations: [
+        {
+          id: 'loc-1',
+          label: 'Highlands Coffee Estella',
+          mapUrl: 'https://maps.app.goo.gl/SavedEstella',
+          useCount: 4,
+          lastUsedAt: new Date().toISOString(),
+          createdAt: new Date().toISOString(),
+        },
+      ],
+    });
+    mockSaveLocation.mockReset().mockImplementation(async (payload: { label?: string; mapUrl?: string | null }) => {
+      const saved = {
+        id: 'loc-2',
+        label: payload.label || 'Địa điểm mới',
+        mapUrl: payload.mapUrl || null,
+        useCount: 1,
+        lastUsedAt: new Date().toISOString(),
+        createdAt: new Date().toISOString(),
+      };
+      return {
+        success: true,
+        location: saved,
+        locations: [saved],
+      };
+    });
+    mockDeleteSavedLocation.mockReset().mockResolvedValue({ success: true, locations: [] });
     mockStartCall.mockReset().mockResolvedValue({
       success: true,
       call: {
@@ -363,11 +408,30 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
       expect(mockPush).toHaveBeenCalledWith('/chat?convId=dm-22');
     });
 
-    // Click physical location event to verify clickable Google Maps link
+    // Click physical location event to verify clickable Google Maps link & saved frequent locations in edit modal
     fireEvent.click(screen.getByText('Đào tạo kỹ thuật mới'));
     const mapsLink = (await screen.findByTestId('calendar-open-maps-link')) as HTMLAnchorElement;
     expect(mapsLink.href).toBe('https://maps.app.goo.gl/F43rxDoWZ6F9pZo99');
     expect(screen.getByText('Highlands Coffee Q1')).toBeDefined();
+
+    // Open Edit modal -> verify saved location chip fills label/mapUrl and Lưu thường đến calls API
+    fireEvent.click(screen.getByLabelText('Chỉnh sửa lịch hẹn'));
+    const savedChip = await screen.findByTestId('saved-location-chip-loc-1');
+    fireEvent.click(savedChip);
+    const labelInput = screen.getByTestId('calendar-location-label-input') as HTMLInputElement;
+    const urlInput = screen.getByTestId('calendar-location-url-input') as HTMLInputElement;
+    expect(labelInput.value).toBe('Highlands Coffee Estella');
+    expect(urlInput.value).toBe('https://maps.app.goo.gl/SavedEstella');
+
+    fireEvent.change(labelInput, { target: { value: 'The Coffee House Q3' } });
+    fireEvent.change(urlInput, { target: { value: 'https://maps.app.goo.gl/TchQ3' } });
+    fireEvent.click(await screen.findByTestId('calendar-save-location-btn'));
+    await waitFor(() => {
+      expect(mockSaveLocation).toHaveBeenCalledWith({
+        label: 'The Coffee House Q3',
+        mapUrl: 'https://maps.app.goo.gl/TchQ3',
+      });
+    });
   });
 
   it('supports inline task done toggle, task quick popover with reschedule & jump-to-chat, and My Tasks filter', async () => {

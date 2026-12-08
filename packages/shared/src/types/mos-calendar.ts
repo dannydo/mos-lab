@@ -239,3 +239,30 @@ export interface MosCalendarReminderAlertPayload {
   conversationName?: string | null;
   creatorName: string;
 }
+
+export interface MosCalendarSavedLocation {
+  id: string;
+  label: string;
+  mapUrl?: string | null;
+  note?: string | null;
+  useCount: number;
+  lastUsedAt: string;
+  createdAt: string;
+}
+
+export interface MosCalendarSavedLocationsResponse {
+  success: boolean;
+  locations: MosCalendarSavedLocation[];
+}
+
+export interface SaveMosCalendarLocationRequest {
+  label: string;
+  mapUrl?: string | null;
+  note?: string | null;
+}
+
+export interface SaveMosCalendarLocationResponse {
+  success: boolean;
+  location: MosCalendarSavedLocation;
+  locations: MosCalendarSavedLocation[];
+}

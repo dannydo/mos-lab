@@ -18,12 +18,46 @@ export interface ParseCalendarMessageInput {
   staffDirectory: MosChatStaffMember[];
 }
 
-const WEEKDAY_REGEX = /\b(th[uứ]\s*[2-7]|t[2-7]|ch[uủ]\s*nh[aậ]t|cn)\b/gi;
-const EXPLICIT_DATE_REGEX = /\b(\d{1,2})[/-](\d{1,2})(?:[/-](\d{2,4}))?\b/;
-const TIME_RANGE_REGEX =
-  /\b(\d{1,2})(?:[:hg](\d{1,2})?)?\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?\s*(?:-|–|—|[đd][eế]n|to)\s*(\d{1,2})(?:[:hg](\d{1,2})?)?\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?\b/i;
-const SINGLE_TIME_REGEX =
-  /\b(\d{1,2})(?:[:hg](\d{1,2})|\s*(?:gi[oờ]|g|h))\s*(?:(\d{1,2}))?\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?\b/i;
+const UWB_START = '(?<![\\p{L}\\p{N}])';
+const UWB_END = '(?![\\p{L}\\p{N}])';
+
+const WEEKDAY_REGEX = new RegExp(`${UWB_START}(th[uứ]\\s*[2-7]|t[2-7]|ch[uủ]\\s*nh[aậ]t|cn)${UWB_END}`, 'giu');
+const EXPLICIT_DATE_REGEX = new RegExp(`${UWB_START}(\\d{1,2})[/-](\\d{1,2})(?:[/-](\\d{2,4}))?${UWB_END}`, 'u');
+const TIME_RANGE_REGEX = new RegExp(
+  `${UWB_START}(\\d{1,2})(?:[:hg](\\d{1,2})?)?\\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?\\s*(?:-|–|—|[đd][eế]n|to)\\s*(\\d{1,2})(?:[:hg](\\d{1,2})?)?\\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?${UWB_END}`,
+  'iu'
+);
+const SINGLE_TIME_REGEX = new RegExp(
+  `${UWB_START}(\\d{1,2})(?:[:hg](\\d{1,2})|\\s*(?:gi[oờ]|g|h))\\s*(?:(\\d{1,2}))?\\s*(s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i|am|pm)?${UWB_END}`,
+  'iu'
+);
+const DAY_AFTER_TOMORROW_REGEX = new RegExp(`${UWB_START}(?:ng[aà]y\\s+m[oố]t|m[oố]t)${UWB_END}`, 'iu');
+
+const TIME_PREP = '(?:v[aà]o\\s+l[uú]c|v[aà]o|l[uú]c|t[uừ])';
+const PERIOD_PREFIX = '(?:bu[oổ]i\\s+)?(?:s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i)';
+const RELATIVE_DAY_SUFFIX = `(?:\\s+(?:h[oô]m\\s+nay|ng[aà]y\\s+mai|ng[aà]y\\s+m[oố]t|nay|mai|m[oố]t)${UWB_END})?`;
+const STRIP_TIME_RANGE_REGEX = new RegExp(
+  `(?:${TIME_PREP}\\s+)?${TIME_RANGE_REGEX.source}${RELATIVE_DAY_SUFFIX}`,
+  'giu'
+);
+const STRIP_SINGLE_TIME_REGEX = new RegExp(
+  `(?:${TIME_PREP}\\s+)?${SINGLE_TIME_REGEX.source}${RELATIVE_DAY_SUFFIX}`,
+  'giu'
+);
+const STRIP_WEEKDAY_REGEX = new RegExp(`(?:${TIME_PREP}\\s+)?(?:${PERIOD_PREFIX}\\s+)?${WEEKDAY_REGEX.source}`, 'giu');
+const STRIP_EXPLICIT_DATE_REGEX = new RegExp(
+  `(?:${TIME_PREP}\\s+)?(?:${PERIOD_PREFIX}\\s+)?${EXPLICIT_DATE_REGEX.source}`,
+  'giu'
+);
+const STRIP_RELATIVE_DAY_REGEX = new RegExp(
+  `(?:${TIME_PREP}\\s+)?${UWB_START}(?:h[oô]m\\s+nay|ng[aà]y\\s+mai|ng[aà]y\\s+m[oố]t|tu[aầ]n\\s+sau|tu[aầ]n\\s+t[oớ]i|(?:bu[oổ]i\\s+)?(?:s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i)\\s+(?:nay|mai|m[oố]t)|bu[oổ]i\\s+(?:s[aá]ng|tr[uư]a|chi[eề]u|t[oố]i))${UWB_END}`,
+  'giu'
+);
+const DISCOURSE_FILLER_REGEX = new RegExp(`${UWB_START}(?:d[aạ]|ạ|nh[eé]|nha)${UWB_END}`, 'giu');
+const TRAILING_TIME_PREP_REGEX = new RegExp(`\\s*${UWB_START}${TIME_PREP}${UWB_END}$`, 'iu');
+const LEADING_TIME_PREP_REGEX = new RegExp(`^${TIME_PREP}${UWB_END}\\s*`, 'iu');
+const SCHEDULING_TAIL_REGEX = /^(?:c[uù]ng|v[oớ]i)(?![\p{L}\p{N}])/iu;
+const HOP_EXTRACT_REGEX = new RegExp(`${UWB_START}(h[oọ]p\\s+[^\\n\\r,;:.!?🕐⏰📅]{2,80})`, 'iu');
 
 function adjustHourByPeriod(hour: number, period?: string | null): number {
   const p = removeVietnameseTones(period || '');
@@ -79,7 +113,7 @@ function resolveTargetDate(
     const tomorrow = toVnDateParts(new Date(refDate.getTime() + DAY_MS));
     return { year: tomorrow.year, month: tomorrow.month, day: tomorrow.day, confidenceBoost: 2 };
   }
-  if (/\bngay mot\b|\bmot\b/.test(normText)) {
+  if (DAY_AFTER_TOMORROW_REGEX.test(text)) {
     const dayAfter = toVnDateParts(new Date(refDate.getTime() + 2 * DAY_MS));
     return { year: dayAfter.year, month: dayAfter.month, day: dayAfter.day, confidenceBoost: 2 };
   }
@@ -211,11 +245,12 @@ function matchStaffByTextMentions(
     }
   }
 
-  // 2. Match Vietnamese honorific + name ("chị Hân", "anh Khải", "em Linh", "bạn Vy")
+  // 2. Match Vietnamese honorific + name ("chị Hân", "anh Khải", "em Linh", "bạn Vy", "cùng HR Bảo Hân")
   const wb = '(?=$|[\\s,;:.!?])';
+  const rolePrefix = '(?:(?:hr|cvl|cvll|cv|cc|lt|ql|manager|teacher|s[eế]p|team)\\s+)?';
   const nameWord = `(?!ch[iị]${wb}|anh${wb}|em${wb}|b[aạ]n${wb}|c[oô]${wb}|b[eé]${wb}|v[oớ]i${wb}|c[uù]ng${wb}|v[aà]${wb}|đ[aă]ng${wb}|h[oọ]p${wb}|l[uú]c${wb}|ng[aà]y${wb}|th[uứ]${wb})[\\p{L}]{2,}`;
   const honorificRegex = new RegExp(
-    `(?<=^|[\\s,;:(])(?:ch[iị]|anh|em|b[aạ]n|c[oô]|b[eé]|c[uù]ng|v[oớ]i)\\s+(${nameWord}(?:\\s+${nameWord})?)`,
+    `(?<=^|[\\s,;:(])(?:ch[iị]|anh|em|b[aạ]n|c[oô]|b[eé]|c[uù]ng|v[oớ]i)\\s+${rolePrefix}(${nameWord}(?:\\s+${nameWord})?)`,
     'giu'
   );
   let match: RegExpExecArray | null;
@@ -269,47 +304,110 @@ function matchStaffByTextMentions(
   };
 }
 
-function extractCleanTitle(text: string, matchedLabels: string[]): string {
-  // Prefer the clause containing meeting/event keywords
-  const cleaned = text
-    .replace(/[\u{1F300}-\u{1FAFF}]/gu, ' ')
-    .replace(/@[\p{L}\p{N}._-]+(?:\s+[\p{L}\p{N}._-]+)?/gu, (m) => {
-      const norm = removeVietnameseTones(m.slice(1));
-      for (const lbl of matchedLabels) {
-        if (removeVietnameseTones(lbl).startsWith(norm) || norm.startsWith(removeVietnameseTones(lbl))) {
-          return ' ';
-        }
+function truncateAtWordBoundary(value: string, maxLen = 140): string {
+  const trimmed = value.trim();
+  if (trimmed.length <= maxLen) return trimmed;
+  const slice = trimmed.slice(0, maxLen);
+  const lastSpace = slice.lastIndexOf(' ');
+  const cut = lastSpace >= Math.floor(maxLen * 0.5) ? slice.slice(0, lastSpace) : slice;
+  return cut.replace(/[,:;.\-–—\s]+$/u, '').trim();
+}
+
+function formatTitleCase(value: string): string {
+  const trimmed = value.trim();
+  if (!trimmed) return 'Lịch họp mới';
+  return trimmed.charAt(0).toLocaleUpperCase('vi-VN') + trimmed.slice(1);
+}
+
+const EMOJI_STRIP_REGEX = /(?:[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]|\u{FE0F})/gu;
+
+function cleanTitleSegment(segment: string, matchedLabels: string[]): { cleaned: string; hadDateTime: boolean } {
+  const withoutEmojis = segment.replace(EMOJI_STRIP_REGEX, ' ');
+  const withoutMentions = withoutEmojis.replace(/@[\p{L}\p{N}._-]+(?:\s+[\p{L}\p{N}._-]+)?/gu, (m) => {
+    const norm = removeVietnameseTones(m.slice(1));
+    for (const lbl of matchedLabels) {
+      if (removeVietnameseTones(lbl).startsWith(norm) || norm.startsWith(removeVietnameseTones(lbl))) {
+        return ' ';
       }
-      return ' ';
-    })
-    .replace(TIME_RANGE_REGEX, ' ')
-    .replace(SINGLE_TIME_REGEX, ' ')
-    .replace(WEEKDAY_REGEX, ' ')
-    .replace(EXPLICIT_DATE_REGEX, ' ')
-    .replace(/\b(hôm nay|ngày mai|ngày mốt|tuần sau|tuần tới|sáng|trưa|chiều|tối)\b/gi, ' ')
-    .replace(/\b(dạ|em với|cùng với|với|anh|chị|em|bạn)\s+[\p{L}]{2,}\b/giu, ' ')
-    .replace(/\b(dạ|ạ|nhé|nha|nhờ|giúp|em|mình)\b/gi, ' ')
-    .replace(/đăng\s*ký/gi, ' ')
+    }
+    return ' ';
+  });
+
+  const withoutTimeRange = withoutMentions.replace(STRIP_TIME_RANGE_REGEX, ' ');
+  const withoutSingleTime = withoutTimeRange.replace(STRIP_SINGLE_TIME_REGEX, ' ');
+  const withoutWeekday = withoutSingleTime.replace(STRIP_WEEKDAY_REGEX, ' ');
+  const withoutExplicitDate = withoutWeekday.replace(STRIP_EXPLICIT_DATE_REGEX, ' ');
+  const withoutRelativeDay = withoutExplicitDate.replace(STRIP_RELATIVE_DAY_REGEX, ' ');
+  const hadDateTime = withoutRelativeDay !== withoutMentions;
+
+  let cleaned = withoutRelativeDay
+    .replace(DISCOURSE_FILLER_REGEX, ' ')
     .replace(/[:;,\n\r]+/g, ' ')
     .replace(/\s+/g, ' ')
     .trim();
 
-  // Check if original text clearly contains "họp ..."
-  const hopMatch = text.match(/\b(h[oọ]p\s+[^\n\r,;:.!?🕐⏰📅]{2,60})/iu);
-  if (hopMatch) {
+  if (hadDateTime) {
+    cleaned = cleaned.replace(LEADING_TIME_PREP_REGEX, '').trim();
+  }
+
+  cleaned = cleaned
+    .replace(TRAILING_TIME_PREP_REGEX, '')
+    .replace(/^(?:(?:em|mình)\s+với\s+(?:anh|chị|em|bạn|cô|bé)\s+[\p{L}]{2,}\s+|(?:nhờ|giúp)\s+)/iu, '')
+    .replace(/^đăng\s*ký\s+(?=h[oọ]p(?![\p{L}\p{N}]))/iu, '')
+    .replace(/^[.,:;\-–—\s]+|[.,:;\-–—\s]+$/gu, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+
+  return { cleaned, hadDateTime };
+}
+
+function extractCleanTitle(text: string, matchedLabels: string[]): string {
+  const segments = text
+    .split(/(?:\r?\n)+|(?<=[.!?])\s+/)
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+  const keptSegments: string[] = [];
+  for (let i = 0; i < segments.length; i += 1) {
+    const { cleaned, hadDateTime } = cleanTitleSegment(segments[i]!, matchedLabels);
+    if (!cleaned) continue;
+
+    const currentTopic = keptSegments.join(' ').trim();
+    const isTrailingTail =
+      i > 0 &&
+      hadDateTime &&
+      currentTopic.length >= 15 &&
+      (cleaned.length === 0 || (cleaned.length <= 45 && SCHEDULING_TAIL_REGEX.test(cleaned)));
+
+    if (isTrailingTail) continue;
+    keptSegments.push(cleaned);
+  }
+
+  const combined = keptSegments.join(' ').replace(/\s+/g, ' ').trim();
+
+  // Check if original text clearly starts a "họp ..." clause
+  const hopMatch = text.match(HOP_EXTRACT_REGEX);
+  if (hopMatch && combined.length < 30) {
     const hopClean = hopMatch[1]
-      .replace(WEEKDAY_REGEX, '')
-      .replace(SINGLE_TIME_REGEX, '')
-      .replace(/[\u{1F300}-\u{1FAFF}]/gu, '')
+      .replace(EMOJI_STRIP_REGEX, '')
+      .replace(STRIP_TIME_RANGE_REGEX, ' ')
+      .replace(STRIP_SINGLE_TIME_REGEX, ' ')
+      .replace(STRIP_WEEKDAY_REGEX, ' ')
+      .replace(STRIP_EXPLICIT_DATE_REGEX, ' ')
+      .replace(STRIP_RELATIVE_DAY_REGEX, ' ')
       .replace(/\s+/g, ' ')
+      .trim()
+      .replace(LEADING_TIME_PREP_REGEX, '')
+      .replace(TRAILING_TIME_PREP_REGEX, '')
+      .replace(/[.,:;\-–—\s]+$/gu, '')
       .trim();
     if (hopClean.length >= 4) {
-      return hopClean.charAt(0).toUpperCase() + hopClean.slice(1);
+      return formatTitleCase(truncateAtWordBoundary(hopClean, 140));
     }
   }
 
-  if (cleaned.length >= 3) {
-    return cleaned.charAt(0).toUpperCase() + cleaned.slice(1, 100);
+  if (combined.length >= 3) {
+    return formatTitleCase(truncateAtWordBoundary(combined, 140));
   }
   return 'Lịch họp mới';
 }
@@ -317,7 +415,9 @@ function extractCleanTitle(text: string, matchedLabels: string[]): string {
 export function parseVietnameseCalendarMessage(input: ParseCalendarMessageInput): ParseMosCalendarMessageResponse {
   const refDate = input.referenceDateIso ? new Date(input.referenceDateIso) : new Date();
   const safeRefDate = Number.isNaN(refDate.getTime()) ? new Date() : refDate;
-  const rawText = String(input.text || '').trim();
+  const rawText = String(input.text || '')
+    .normalize('NFC')
+    .trim();
 
   const timeRange = resolveTimeRange(rawText);
   const targetDate = resolveTargetDate(rawText, safeRefDate, timeRange.startHour, timeRange.startMinute);

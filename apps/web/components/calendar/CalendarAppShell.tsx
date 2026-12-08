@@ -32,6 +32,7 @@ import { CalendarWeekDayGrid } from './CalendarWeekDayGrid';
 import { CalendarYearGrid } from './CalendarYearGrid';
 import { useCalendarAppData } from './useCalendarAppData';
 import { useCalendarDirectContact } from './useCalendarDirectContact';
+import { useCalendarSavedLocations } from './useCalendarSavedLocations';
 import {
   ALL_CALENDAR_CATEGORIES,
   MOBILE_VIEW_OPTIONS,
@@ -55,6 +56,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
   const isCv = isCvRole(currentUser?.role);
   const currentStaffId = currentUser?.id ? Number(currentUser.id) : null;
   const voiceCall = useMosChatVoiceCall({ currentStaffId, enabled: Boolean(currentStaffId) });
+  const { savedLocations, saveLocation, deleteSavedLocation } = useCalendarSavedLocations(isAdmin);
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>('week');
   const [anchorDate, setAnchorDate] = useState<Dayjs>(() => dayjs().startOf('day'));
@@ -506,6 +508,8 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         staffDirectory={staffDirectory}
         conversations={conversations}
         currentStaffId={currentStaffId}
+        savedLocations={savedLocations}
+        onSaveLocation={saveLocation}
         onClose={() => setQuickCreate(null)}
         onOpenFullModal={(nextDraft) => {
           setEditingEvent(null);
@@ -526,6 +530,9 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         staffDirectory={staffDirectory}
         conversations={conversations}
         currentStaffId={currentStaffId}
+        savedLocations={savedLocations}
+        onSaveLocation={saveLocation}
+        onDeleteSavedLocation={deleteSavedLocation}
         onClose={() => setModalOpen(false)}
         onSaved={() => {
           void fetchCalendarData();

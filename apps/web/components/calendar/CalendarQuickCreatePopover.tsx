@@ -3,7 +3,7 @@
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
 import { App, Checkbox, DatePicker, Select, Switch, TimePicker } from 'antd';
-import { CalendarPlus, Crown, Eye, Lock, MapPin, Sparkles, Users, X } from 'lucide-react';
+import { BookmarkPlus, CalendarPlus, Crown, Eye, Lock, MapPin, Sparkles, Users, X } from 'lucide-react';
 import {
   fromVnDateParts,
   isCalendarHttpUrl,
@@ -12,8 +12,10 @@ import {
   type MosCalendarCategory,
   type MosCalendarColor,
   type MosCalendarEventDto,
+  type MosCalendarSavedLocation,
   type MosChatConversation,
   type MosChatStaffMember,
+  type SaveMosCalendarLocationRequest,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
 import { renderTextWithVectorFeather } from './CalendarAttendeeAvatars';
@@ -30,6 +32,8 @@ export interface CalendarQuickCreatePopoverProps {
   staffDirectory: MosChatStaffMember[];
   conversations: MosChatConversation[];
   currentStaffId: number | null;
+  savedLocations?: MosCalendarSavedLocation[];
+  onSaveLocation?: (payload: SaveMosCalendarLocationRequest) => Promise<MosCalendarSavedLocation | null>;
   onClose: () => void;
   onOpenFullModal: (draft: CalendarEventDraft) => void;
   onSaved: (event: MosCalendarEventDto) => void;
@@ -73,6 +77,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   staffDirectory,
   conversations,
   currentStaffId,
+  savedLocations = [],
+  onSaveLocation,
   onClose,
   onOpenFullModal,
   onSaved,
@@ -97,6 +103,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [audienceIds, setAudienceIds] = useState<number[]>([]);
   const [isPrivate, setIsPrivate] = useState(false);
   const [locationInput, setLocationInput] = useState('');
+  const [selectedSavedMapUrl, setSelectedSavedMapUrl] = useState<string | null>(null);
+  const [savingLocation, setSavingLocation] = useState(false);
   const [saving, setSaving] = useState(false);
 
   useEffect(() => {
@@ -118,6 +126,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     setAudienceIds([]);
     setIsPrivate(false);
     setLocationInput('');
+    setSelectedSavedMapUrl(null);
   }, [open, initialStartIso, initialEndIso, initialConversationId, currentStaffId]);
 
   useEffect(() => {
@@ -205,6 +214,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     const resolvedTitle = title.trim() || smartText.trim();
     const rawLocation = locationInput.trim();
     const locationIsUrl = isCalendarHttpUrl(rawLocation);
+    const resolvedMapUrl = locationIsUrl ? rawLocation : selectedSavedMapUrl;
     return {
       title: resolvedTitle,
       startAt,
@@ -214,7 +224,7 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       category,
       locationType: rawLocation ? 'PHYSICAL_LOCATION' : conversationId ? 'MOS_VOICE_CALL' : 'NONE',
       locationLabel: rawLocation ? (locationIsUrl ? null : rawLocation) : conversationId ? 'mOS Voice Call' : null,
-      meetingUrl: rawLocation && locationIsUrl ? rawLocation : null,
+      meetingUrl: rawLocation && resolvedMapUrl ? resolvedMapUrl : null,
       conversationId,
       conversationName: conv?.name || null,
       isPrivate,
@@ -430,16 +440,73 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
 
           {/* Chat Room + Physical Location + Host / Invited / Audience */}
           <div className="space-y-1.5">
-            <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent px-2 py-1">
-              <MapPin size={12} className="text-rose-500 shrink-0" />
-              <input
-                type="text"
-                data-testid="calendar-quick-location-input"
-                value={locationInput}
-                onChange={(e) => setLocationInput(e.target.value)}
-                placeholder="Địa điểm / link Google Maps (tùy chọn)..."
-                className="flex-1 bg-transparent text-xs focus:outline-none placeholder:text-neutral-400"
-              />
+            <div className="space-y-1">
+              <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent px-2 py-1">
+                <MapPin size={12} className="text-rose-500 shrink-0" />
+                <input
+                  type="text"
+                  data-testid="calendar-quick-location-input"
+                  value={locationInput}
+                  onChange={(e) => {
+                    setLocationInput(e.target.value);
+                    setSelectedSavedMapUrl(null);
+                  }}
+                  placeholder="Địa điểm / link Google Maps (tùy chọn)..."
+                  className="flex-1 bg-transparent text-xs focus:outline-none placeholder:text-neutral-400"
+                />
+                {onSaveLocation && locationInput.trim() && !selectedSavedMapUrl && (
+                  <button
+                    type="button"
+                    disabled={savingLocation}
+                    title="Lưu vào địa điểm thường đến"
+                    onClick={() => {
+                      const val = locationInput.trim();
+                      setSavingLocation(true);
+                      void onSaveLocation({
+                        label: isCalendarHttpUrl(val) ? '' : val,
+                        mapUrl: isCalendarHttpUrl(val) ? val : null,
+                      })
+                        .then((saved) => {
+                          if (saved) {
+                            setLocationInput(saved.label);
+                            setSelectedSavedMapUrl(saved.mapUrl || null);
+                          }
+                        })
+                        .finally(() => setSavingLocation(false));
+                    }}
+                    className="inline-flex items-center gap-0.5 px-1.5 py-0.5 rounded bg-amber-500/15 text-amber-700 dark:text-amber-300 text-[10.5px] font-bold hover:bg-amber-500/25 cursor-pointer shrink-0"
+                  >
+                    <BookmarkPlus size={10} />
+                    <span>Lưu</span>
+                  </button>
+                )}
+              </div>
+
+              {savedLocations.length > 0 && (
+                <div className="flex flex-wrap items-center gap-1">
+                  {savedLocations.slice(0, 5).map((loc) => {
+                    const active = locationInput.trim() === loc.label;
+                    return (
+                      <button
+                        key={loc.id}
+                        type="button"
+                        onClick={() => {
+                          setLocationInput(loc.label);
+                          setSelectedSavedMapUrl(loc.mapUrl || null);
+                        }}
+                        className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10.5px] font-semibold border cursor-pointer transition-colors ${
+                          active
+                            ? 'bg-rose-500/15 border-rose-500/50 text-rose-700 dark:text-rose-300'
+                            : 'bg-neutral-50 dark:bg-white/5 border-neutral-200 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300 hover:border-rose-400'
+                        }`}
+                      >
+                        <MapPin size={9} className="text-rose-500 shrink-0" />
+                        <span className="truncate max-w-[140px]">{loc.label}</span>
+                      </button>
+                    );
+                  })}
+                </div>
+              )}
             </div>
 
             <Select

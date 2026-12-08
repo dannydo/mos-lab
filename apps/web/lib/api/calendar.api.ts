@@ -6,8 +6,11 @@ import type {
   MosCalendarEventDto,
   MosCalendarListResponse,
   MosCalendarMutationResponse,
+  MosCalendarSavedLocationsResponse,
   ParseMosCalendarMessageRequest,
   ParseMosCalendarMessageResponse,
+  SaveMosCalendarLocationRequest,
+  SaveMosCalendarLocationResponse,
   UpdateMosCalendarEventRequest,
   UpdateMosCalendarRsvpRequest,
 } from '@mos-lab/shared';
@@ -110,6 +113,31 @@ export const calendarApi = {
     getIcsDownloadUrl: (eventId: string): string => {
       const base = resolveApiBaseUrl();
       return `${base}/calendar/events/${encodeURIComponent(eventId)}/ics`;
+    },
+
+    listSavedLocations: async (options?: ApiRequestOptions): Promise<MosCalendarSavedLocationsResponse> => {
+      return dedupeApiGet<MosCalendarSavedLocationsResponse>('/calendar/locations', undefined, 1500, options);
+    },
+
+    saveLocation: async (
+      payload: SaveMosCalendarLocationRequest,
+      options?: ApiRequestOptions
+    ): Promise<SaveMosCalendarLocationResponse> => {
+      const res = await api.post<SaveMosCalendarLocationResponse>('/calendar/locations', payload, options);
+      invalidateApiGetCache(['/calendar/locations']);
+      return res.data;
+    },
+
+    deleteSavedLocation: async (
+      locationId: string,
+      options?: ApiRequestOptions
+    ): Promise<MosCalendarSavedLocationsResponse> => {
+      const res = await api.delete<MosCalendarSavedLocationsResponse>(
+        `/calendar/locations/${encodeURIComponent(locationId)}`,
+        options
+      );
+      invalidateApiGetCache(['/calendar/locations']);
+      return res.data;
     },
   },
 };

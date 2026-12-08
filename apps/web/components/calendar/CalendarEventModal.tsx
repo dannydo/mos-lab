@@ -16,8 +16,10 @@ import {
   type MosCalendarEventDto,
   type MosCalendarLocationType,
   type MosCalendarRecurrenceFreq,
+  type MosCalendarSavedLocation,
   type MosChatConversation,
   type MosChatStaffMember,
+  type SaveMosCalendarLocationRequest,
   type UpdateMosCalendarEventRequest,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
@@ -62,6 +64,9 @@ export interface CalendarEventModalProps {
   staffDirectory: MosChatStaffMember[];
   conversations?: MosChatConversation[];
   currentStaffId?: number | null;
+  savedLocations?: MosCalendarSavedLocation[];
+  onSaveLocation?: (payload: SaveMosCalendarLocationRequest) => Promise<MosCalendarSavedLocation | null>;
+  onDeleteSavedLocation?: (id: string) => Promise<void>;
   onClose: () => void;
   onSaved: (event: MosCalendarEventDto) => void;
 }
@@ -96,6 +101,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   staffDirectory,
   conversations = [],
   currentStaffId,
+  savedLocations = [],
+  onSaveLocation,
+  onDeleteSavedLocation,
   onClose,
   onSaved,
 }) => {
@@ -533,6 +541,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           conversationId={conversationId}
           setConversationId={setConversationId}
           conversations={conversations}
+          savedLocations={savedLocations}
+          onSaveLocation={onSaveLocation}
+          onDeleteSavedLocation={onDeleteSavedLocation}
         />
 
         {/* Reminders & Category & Color */}
