@@ -340,11 +340,11 @@ export async function calculateCvPlusRewardsForStaff(
     const sortedItems = [...group].sort((a, b) => Number(b.total_price || 0) - Number(a.total_price || 0));
     const comboItems = sortedItems.map((item: SafeAny) => ({
       comboName: String(item.combo_name),
-      price: Number(item.total_price || 0),
+      price: Math.max(0, Math.round(Number(item.total_price || 0) - Number(item.tax_amount || 0))),
     }));
-    const grossPrice = comboItems.reduce((sum, item) => sum + item.price, 0);
+    const grossPrice = sortedItems.reduce((sum, item: SafeAny) => sum + Number(item.total_price || 0), 0);
     const totalTax = sortedItems.reduce((sum, item: SafeAny) => sum + Number(item.tax_amount || 0), 0);
-    const { actualCollected, deductedDebt } = computeCashCollectedComboAmount(
+    const { actualCollected, deductedDebt, deductedDebtNet, netComboFull } = computeCashCollectedComboAmount(
       grossPrice,
       Number(first.unpaid_debt_amount || 0),
       totalTax
@@ -358,8 +358,11 @@ export async function calculateCvPlusRewardsForStaff(
       customerName: first.client_name ? String(first.client_name) : undefined,
       comboName: comboItems.map((item) => item.comboName).join(' + '),
       price: actualCollected,
-      ...(deductedDebt > 0 || totalTax > 0 ? { grossPrice } : {}),
-      ...(deductedDebt > 0 ? { unpaidDebtAmount: deductedDebt } : {}),
+      ...(deductedDebt > 0
+        ? { grossPrice: netComboFull, unpaidDebtAmount: deductedDebtNet }
+        : totalTax > 0
+          ? { grossPrice }
+          : {}),
       bonus,
       shareFactor,
       consultRole,

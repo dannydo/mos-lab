@@ -9,6 +9,8 @@ import {
   computeNetUpgradeAmount,
 } from '@mos-lab/shared';
 import { calculateCvlSerumLineBonus } from './career-service/career-cvl-debt-rewards.helper.js';
+import { calculateCvPlusRewardsForStaff } from './career-service/career-cvl-rewards.service.js';
+import { CvlTrainingMentorshipService } from '../kpi/services/cvl-training-mentorship.service.js';
 
 test('Net reward base for paid-in-full combo with VAT 8% and Diamond (#340857)', () => {
   // #340857: 3,520,000 pre-VAT + 281,600 VAT - 225,000 KC (225 units) = 3,576,600 gross paid
@@ -156,4 +158,118 @@ test('iOS preview bonuses deduct Combo/Product promotion discounts and Diamonds'
   });
   assert.equal(preview.comboBonus, 50_000);
   assert.equal(preview.serumBonus, 100_000);
+});
+
+test('calculateCvPlusRewardsForStaff outputs ex-VAT comboItems and consistent net debt sub-labels', async () => {
+  CvlTrainingMentorshipService.clearCache();
+  const fakeFastify = {
+    log: { warn() {}, error() {}, info() {} },
+    prisma: {
+      crm: {
+        crmStaff: {
+          findFirst: async () => ({
+            id: 100,
+            legacyStaffId: 55002,
+            displayName: 'Khanh Cao',
+            phone: null,
+            role: 'cv_plus',
+          }),
+        },
+        crmCareerProgression: { findUnique: async () => ({ currentRole: 'CV_PLUS' }) },
+        crmConfig: { findUnique: async () => null },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('FROM user_profile up')) {
+            return [{ full_name: 'Khanh Cao', client_store_id: 6, phone_number: null }];
+          }
+          if (sql.includes('SELECT os.id as order_service_id')) {
+            return [
+              { order_service_id: 1, order_id: 770001, client_id: 10, booking_date_start: '2026-11-11 10:00:00' },
+              { order_service_id: 2, order_id: 770002, client_id: 11, booking_date_start: '2026-11-19 10:00:00' },
+            ];
+          }
+          if (sql.includes('hasLiveComboAtBooking')) {
+            return [
+              { orderId: 770001, hasLiveComboAtBooking: 0 },
+              { orderId: 770002, hasLiveComboAtBooking: 0 },
+            ];
+          }
+          if (sql.includes('FROM order_service_combo osc')) {
+            return [
+              // Multi-combo with VAT (Tâm: 7.7M + 3.9M = 11.6M ex-VAT)
+              {
+                id: 1,
+                order_id: 770001,
+                total_price: 8_316_000,
+                tax_amount: 616_000,
+                unpaid_debt_amount: 0,
+                order_code: 770001,
+                booking_date_start: '2026-11-11 10:00:00',
+                assigned_staff_id: 55002,
+                check_in_staff_id: 55002,
+                check_out_staff_id: 55002,
+                client_name: 'Tâm',
+                combo_name: 'Flawless Mink 770',
+              },
+              {
+                id: 2,
+                order_id: 770001,
+                total_price: 4_212_000,
+                tax_amount: 312_000,
+                unpaid_debt_amount: 0,
+                order_code: 770001,
+                booking_date_start: '2026-11-11 10:00:00',
+                assigned_staff_id: 55002,
+                check_in_staff_id: 55002,
+                check_out_staff_id: 55002,
+                client_name: 'Tâm',
+                combo_name: 'Flawless Under Mink 390',
+              },
+              // Debt combo with VAT (Thảo: 2.376M incl 176K VAT, 1.188M debt => 2.2M - 1.1M = 1.1M)
+              {
+                id: 3,
+                order_id: 770002,
+                total_price: 2_376_000,
+                tax_amount: 176_000,
+                unpaid_debt_amount: 1_188_000,
+                order_code: 770002,
+                booking_date_start: '2026-11-19 10:00:00',
+                assigned_staff_id: 55002,
+                check_in_staff_id: 55002,
+                check_out_staff_id: 55002,
+                client_name: 'Thảo',
+                combo_name: 'Classic 550',
+              },
+            ];
+          }
+          if (sql.includes('COUNT(DISTINCT DATE(o.booking_date_start)) as work_days')) {
+            return [{ work_days: 2 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as Parameters<typeof calculateCvPlusRewardsForStaff>[0];
+
+  const snap = await calculateCvPlusRewardsForStaff(
+    fakeFastify,
+    55002,
+    { startStr: '2026-11-01 00:00:00', endStr: '2026-11-30 23:59:59' },
+    false,
+    { mode: 'ACTUAL_PAYROLL' }
+  );
+
+  const multiDetail = snap.comboDetails[0];
+  assert.equal(multiDetail.price, 11_600_000);
+  assert.deepEqual(
+    multiDetail.comboItems?.map((i) => i.price),
+    [7_700_000, 3_900_000]
+  );
+
+  const debtDetail = snap.comboDetails[1];
+  assert.equal(debtDetail.grossPrice, 2_200_000);
+  assert.equal(debtDetail.unpaidDebtAmount, 1_100_000);
+  assert.equal(debtDetail.price, 1_100_000);
+  assert.equal((debtDetail.grossPrice ?? 0) - (debtDetail.unpaidDebtAmount ?? 0), debtDetail.price);
 });
