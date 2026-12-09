@@ -14,12 +14,13 @@ import {
   ThunderboltOutlined,
   TrophyOutlined,
 } from '@ant-design/icons';
+import { Megaphone } from 'lucide-react';
 import dayjs, { Dayjs } from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import dynamic from 'next/dynamic';
 import { useTheme } from '../../../context/ThemeContext';
 import { apiClient } from '../../../lib/api-client';
-import { CcLeaderboardEntry, CcXoayRecord, CcXoayReportResponse } from '@mos-lab/shared';
+import { CcLeaderboardEntry, CcXoayRecord, CcXoayReportResponse, isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { formatCompactVND } from '~/lib/format-utils';
 
 import CcLeaderboardCard from './components/CcLeaderboardCard';
@@ -29,7 +30,7 @@ import { computeCcElapsedRatioPercent } from './components/CcPeriodComparison';
 import { aggregateConsultants, computeProjectedBonus } from './components/cc-xoay-tab/cc-xoay-utils';
 import { CcXoayMobileDetailSheet } from './components/cc-leaderboard/CcXoayMobileDetailSheet';
 import { useCcMobilePortrait } from './components/useCcMobilePortrait';
-import { ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
+import { AppIcon, ReportPeriodNavigator, TableSettingsTrigger, ToolbarToggle } from '../../../components/ui';
 
 const renderTabSpin = () => (
   <div className="p-8 text-center">
@@ -43,6 +44,7 @@ const CcGameTab = dynamic(() => import('./components/CcGameTab'), { ssr: false, 
 const CcTipTab = dynamic(() => import('./components/CcTipTab'), { ssr: false, loading: renderTabSpin });
 const CcDiamondTab = dynamic(() => import('./components/CcDiamondTab'), { ssr: false, loading: renderTabSpin });
 const CcThuNhapTab = dynamic(() => import('./components/CcThuNhapTab'), { ssr: false, loading: renderTabSpin });
+const CcCampaignTab = dynamic(() => import('./components/CcCampaignTab'), { ssr: false, loading: renderTabSpin });
 const CcThuongConfigModal = dynamic(() => import('./components/CcThuongConfigModal'), { ssr: false });
 const CbLiveTelemetryWidget = dynamic(() => import('../cb/components/CbLiveTelemetryWidget'), {
   ssr: false,
@@ -68,6 +70,24 @@ export default function CcDashboardPage() {
   const router = useRouter();
   const { tier: responsiveTier, showMobilePortrait } = useCcMobilePortrait();
   const [mobileXoayDetail, setMobileXoayDetail] = useState<CcLeaderboardEntry | null>(null);
+  const [currentUserRole, setCurrentUserRole] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (typeof window === 'undefined') return;
+    const stored = localStorage.getItem('mos_user');
+    if (!stored) {
+      setCurrentUserRole('');
+      return;
+    }
+    try {
+      const parsed = JSON.parse(stored) as { role?: string };
+      setCurrentUserRole(String(parsed?.role || ''));
+    } catch {
+      setCurrentUserRole('');
+    }
+  }, []);
+
+  const canManageCcCampaigns = isAdminOrSuperAdminRole(currentUserRole);
 
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>(() => {
     if (typeof window !== 'undefined') {
@@ -126,7 +146,7 @@ export default function CcDashboardPage() {
       const tabParam = urlParams.get('tab');
       const savedTab = localStorage.getItem('cc_active_tab');
       const initialTab = tabParam || savedTab;
-      if (initialTab && ['xoay', 'thuong', 'game', 'tip', 'diamond', 'thunhap', 'cb'].includes(initialTab)) {
+      if (initialTab && ['xoay', 'thuong', 'game', 'tip', 'diamond', 'thunhap', 'cb', 'campaign'].includes(initialTab)) {
         return initialTab;
       }
     }
@@ -142,6 +162,12 @@ export default function CcDashboardPage() {
   const latestCcReportKeyRef = useRef<string | null>(null);
   const viewModeRef = useRef(viewMode);
   viewModeRef.current = viewMode;
+
+  useEffect(() => {
+    if (currentUserRole !== null && !canManageCcCampaigns && activeTab === 'campaign') {
+      setActiveTab('thuong');
+    }
+  }, [currentUserRole, canManageCcCampaigns, activeTab]);
 
   // Sync state changes to localStorage
   useEffect(() => {
@@ -492,6 +518,15 @@ export default function CcDashboardPage() {
           <CcThuNhapTab dateRange={dateRange} selectedStore={selectedStore} comparisonMode={viewMode} />
         ) : null,
     },
+    ...(canManageCcCampaigns
+      ? [
+          {
+            key: 'campaign',
+            label: <CcTabLabel icon={<AppIcon icon={Megaphone} size="disclosure" />}>Chiến dịch</CcTabLabel>,
+            children: activeTab === 'campaign' ? <CcCampaignTab dateRange={dateRange} /> : null,
+          },
+        ]
+      : []),
   ];
 
   const mobileTabOptions = [
@@ -502,6 +537,9 @@ export default function CcDashboardPage() {
     { key: 'diamond', label: 'Kim Cương', icon: <SketchOutlined /> },
     { key: 'game', label: 'Game', icon: <TrophyOutlined /> },
     { key: 'thunhap', label: 'Thu Nhập', icon: <AccountBookOutlined /> },
+    ...(canManageCcCampaigns
+      ? [{ key: 'campaign', label: 'Chiến dịch', icon: <AppIcon icon={Megaphone} size="disclosure" /> }]
+      : []),
   ];
 
   const activeTabContent = tabItems.find((item) => item.key === activeTab)?.children ?? null;
@@ -521,7 +559,7 @@ export default function CcDashboardPage() {
           onNavigate={handleNavigate}
           onValueChange={handleValueChange}
           onIncludeVatChange={setIncludeVat}
-          hideVatToggle={activeTab === 'cb'}
+          hideVatToggle={activeTab === 'cb' || activeTab === 'campaign'}
           onTabChange={handleTabChange}
           onOpenBonusConfig={() => setCcBonusConfigOpen(true)}
           onOpenTeamManagement={() => router.push('/dashboard/staff/teams?selected=CC')}
@@ -548,7 +586,7 @@ export default function CcDashboardPage() {
               onRangeChange={handleRangeChange}
               className="cc-report-period"
             />
-            {activeTab !== 'cb' && (
+            {activeTab !== 'cb' && activeTab !== 'campaign' && (
               <div className="cc-toolbar-filter-cluster" aria-label="Bộ lọc báo cáo CC">
                 <ToolbarToggle
                   label="VAT 8%"

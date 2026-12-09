@@ -4753,6 +4753,97 @@ model CrmBkReviewStaffEntry {
   @@map("crm_bk_review_staff_entries")
 }
 
+// ═══════════════════════════════════════════
+// CC Campaigns: Partner Outreach & Counter Gift Matrix (MOS-FEAT-289)
+// ═══════════════════════════════════════════
+
+model CrmCcCampaign {
+  id                Int       @id @default(autoincrement())
+  code              String    @unique @db.VarChar(60)
+  name              String    @db.VarChar(180)
+  campaignType      String    @map("campaign_type") @db.VarChar(40) // PARTNER_OUTREACH | COUNTER_GIFT_MATRIX
+  status            String    @default("DRAFT") @db.VarChar(30) // DRAFT | ACTIVE | PAUSED | COMPLETED | ARCHIVED
+  periodMonth       String?   @map("period_month") @db.VarChar(7)
+  startDate         DateTime? @map("start_date") @db.Date
+  endDate           DateTime? @map("end_date") @db.Date
+  description       String?   @db.Text
+  partnerConfigJson String?   @map("partner_config_json") @db.LongText
+  counterConfigJson String?   @map("counter_config_json") @db.LongText
+  createdByStaffId  Int?      @map("created_by_staff_id")
+  createdByName     String?   @map("created_by_name") @db.VarChar(120)
+  updatedByStaffId  Int?      @map("updated_by_staff_id")
+  deletedAt         DateTime? @map("deleted_at") @db.DateTime(0)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt         DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  giftTiers CrmCcCampaignGiftTier[]
+  logs      CrmCcCampaignLog[]
+
+  @@index([campaignType, status], map: "cc_campaign_type_status_idx")
+  @@index([startDate, endDate], map: "cc_campaign_dates_idx")
+  @@index([deletedAt], map: "cc_campaign_deleted_idx")
+  @@map("crm_cc_campaigns")
+}
+
+model CrmCcCampaignGiftTier {
+  id                       Int      @id @default(autoincrement())
+  campaignId               Int      @map("campaign_id")
+  tierOrder                Int      @default(1) @map("tier_order")
+  thresholdAmount          Float    @map("threshold_amount")
+  thresholdLabel           String?  @map("threshold_label") @db.VarChar(50)
+  existingPackageGiftLabel String   @map("existing_package_gift_label") @db.VarChar(255)
+  existingGiftCardTier     String?  @map("existing_gift_card_tier") @db.VarChar(80)
+  existingBuddyTicketCount Int      @default(0) @map("existing_buddy_ticket_count")
+  existingVoucherLabel     String?  @map("existing_voucher_label") @db.VarChar(100)
+  walkInGiftLabel          String   @map("walk_in_gift_label") @db.VarChar(255)
+  walkInGiftCardTier       String?  @map("walk_in_gift_card_tier") @db.VarChar(80)
+  walkInBuddyTicketCount   Int      @default(0) @map("walk_in_buddy_ticket_count")
+  walkInVoucherLabel       String?  @map("walk_in_voucher_label") @db.VarChar(100)
+  createdAt                DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, thresholdAmount], map: "cc_campaign_tier_threshold_idx")
+  @@map("crm_cc_campaign_gift_tiers")
+}
+
+model CrmCcCampaignLog {
+  id                       Int      @id @default(autoincrement())
+  campaignId               Int      @map("campaign_id")
+  logType                  String   @map("log_type") @db.VarChar(40) // COUNTER_GIFT_ISSUE | PARTNER_OUTREACH_ACTIVITY
+  occurredAt               DateTime @map("occurred_at") @db.Date
+  customerName             String?  @map("customer_name") @db.VarChar(120)
+  customerPhone            String?  @map("customer_phone") @db.VarChar(30)
+  invoiceCode              String?  @map("invoice_code") @db.VarChar(80)
+  customerGroup            String?  @map("customer_group") @db.VarChar(40) // EXISTING_PACKAGE | WALK_IN_NEW_PACKAGE
+  paymentAmount            Float    @default(0) @map("payment_amount")
+  matchedTierId            Int?     @map("matched_tier_id")
+  matchedThreshold         Float?   @map("matched_threshold")
+  resolvedGiftSummary      String?  @map("resolved_gift_summary") @db.VarChar(255)
+  resolvedGiftCardTier     String?  @map("resolved_gift_card_tier") @db.VarChar(80)
+  resolvedBuddyTicketCount Int      @default(0) @map("resolved_buddy_ticket_count")
+  resolvedVoucherLabel     String?  @map("resolved_voucher_label") @db.VarChar(100)
+  partnerActivityType      String?  @map("partner_activity_type") @db.VarChar(40)
+  reachCount               Int      @default(0) @map("reach_count")
+  conversionCount          Int      @default(0) @map("conversion_count")
+  revenueAmount            Float    @default(0) @map("revenue_amount")
+  staffId                  Int?     @map("staff_id")
+  staffName                String?  @map("staff_name") @db.VarChar(120)
+  note                     String?  @db.Text
+  createdByStaffId         Int?     @map("created_by_staff_id")
+  createdByName            String?  @map("created_by_name") @db.VarChar(120)
+  createdAt                DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt                DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, occurredAt], map: "cc_campaign_log_camp_date_idx")
+  @@index([logType, occurredAt], map: "cc_campaign_log_type_date_idx")
+  @@index([occurredAt], map: "cc_campaign_log_date_idx")
+  @@map("crm_cc_campaign_logs")
+}
+
 
 
 
