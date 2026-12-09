@@ -1,7 +1,8 @@
 import { FastifyInstance } from 'fastify';
-import { SafeAny } from '@mos-lab/shared';
+import { IosNoteAuthorRole, SafeAny } from '@mos-lab/shared';
 import { ComboRecognitionService } from '../../services/combo-recognition.service.js';
 import { LashSpecificationService } from '../../services/lash-specification.service.js';
+import { resolveCrmStaffNoteRolesBatch } from '../customer-notes.helper.js';
 import { repairCustomerNotesIntegrity } from '../customer-notes.routes.js';
 
 export async function fetchCustomerDetailedBookingsNotesAndCalls(
@@ -300,6 +301,7 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
       un.note_field_key as noteFieldKey,
       un.is_sticky as isSticky,
       un.is_issue as isIssue,
+      un.created_staff_id as staffId,
       un.date_created as dateCreated,
       COALESCE(up.full_name, 'System') as staffName,
       up.avatar as staffAvatar
@@ -309,6 +311,9 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
     ORDER BY un.date_created DESC
   `;
   const notesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(notesSql, resolvedCustomerId);
+  const noteStaffIds = notesRaw.map((n) => Number(n.staffId || 0)).filter((id) => id > 0);
+  const staffRolesMap = await resolveCrmStaffNoteRolesBatch(fastify, noteStaffIds);
+
   const formattedNotes = notesRaw.map((n) => {
     let safeIsoDate: string | null = null;
     if (n.dateCreated) {
@@ -322,11 +327,18 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
         safeIsoDate = isNaN(parsed.getTime()) ? null : parsed.toISOString();
       }
     }
+    const noteFieldKey = n.noteFieldKey || 'note';
+    const sid = n.staffId ? Number(n.staffId) : 0;
+    const authorRole: IosNoteAuthorRole | null =
+      (sid ? staffRolesMap.get(sid) : undefined) ??
+      (noteFieldKey === 'cvl_note' ? 'CVL' : noteFieldKey === 'order_note' ? 'CC' : null);
+
     return {
       id: Number(n.id),
       orderId: n.orderId ? Number(n.orderId) : null,
       note: n.note || '',
-      noteFieldKey: n.noteFieldKey || 'note',
+      noteFieldKey,
+      ...(authorRole ? { authorRole } : {}),
       isSticky: Boolean(n.isSticky),
       isIssue: Boolean(n.isIssue),
       dateCreated: safeIsoDate,
@@ -335,7 +347,10 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
     };
   });
 
-  const ccNoteByOrderId = new Map<number, { note: string; staffName: string | null; dateCreated: string | null }>();
+  const ccNoteByOrderId = new Map<
+    number,
+    { note: string; staffName: string | null; dateCreated: string | null; authorRole: IosNoteAuthorRole | null }
+  >();
   for (const n of formattedNotes) {
     if (n.noteFieldKey !== 'order_note' || !n.orderId) continue;
     const noteText = String(n.note || '').trim();
@@ -344,6 +359,7 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
       note: noteText,
       staffName: n.staffName || null,
       dateCreated: n.dateCreated || null,
+      authorRole: n.authorRole || null,
     });
   }
   for (const b of formattedBookings) {
@@ -354,6 +370,9 @@ export async function fetchCustomerDetailedBookingsNotesAndCalls(
       (b as SafeAny).ccNote = ccNoteEntry.note;
       (b as SafeAny).ccNoteStaffName = ccNoteEntry.staffName;
       (b as SafeAny).ccNoteDate = ccNoteEntry.dateCreated;
+      if (ccNoteEntry.authorRole) {
+        (b as SafeAny).ccNoteAuthorRole = ccNoteEntry.authorRole;
+      }
     }
   }
 

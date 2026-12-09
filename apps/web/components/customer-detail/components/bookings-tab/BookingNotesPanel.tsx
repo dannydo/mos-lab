@@ -19,6 +19,8 @@ export const BookingNotesPanel: React.FC<BookingNotesPanelProps> = ({
   const hasBookingNote = Boolean(cleanNoteText && cleanNoteText.trim() !== '');
   const isCompleted = isBookingCompleted(booking?.orderState);
   const directCcNote = isCompleted ? String(booking?.ccNote || '').trim() : '';
+  const isDirectCvl = booking?.ccNoteAuthorRole === 'CVL' || booking?.ccNoteAuthorRole === 'CVLL';
+  const directBadgeLabel = isDirectCvl ? (booking?.ccNoteAuthorRole === 'CVLL' ? 'CVLL' : 'CVL') : 'CC';
 
   const filteredAttachedNotes = attachedNotes.filter(
     (n: SafeAny) => !hasBookingNote || (n.note || '').trim() !== (booking.bookingNote || '').trim()
@@ -71,21 +73,31 @@ export const BookingNotesPanel: React.FC<BookingNotesPanelProps> = ({
         <div
           data-testid={`drawer-cc-note-${booking.id}`}
           className={`flex items-start gap-1.5 rounded border px-2 py-1.5 text-[13px] ${
-            isDark
-              ? 'border-indigo-500/30 bg-indigo-950/30 text-slate-200'
-              : 'border-indigo-200 bg-indigo-50/70 text-slate-700'
+            isDirectCvl
+              ? isDark
+                ? 'border-amber-500/35 bg-amber-950/25 text-slate-200'
+                : 'border-amber-200 bg-amber-50/75 text-slate-700'
+              : isDark
+                ? 'border-indigo-500/30 bg-indigo-950/30 text-slate-200'
+                : 'border-indigo-200 bg-indigo-50/70 text-slate-700'
           }`}
         >
           <span
             className={`mt-0.5 shrink-0 rounded-[3px] px-1.5 py-px text-[10px] font-bold ${
-              isDark ? 'bg-indigo-500/25 text-indigo-300' : 'bg-indigo-100 text-indigo-700'
+              isDirectCvl
+                ? isDark
+                  ? 'bg-amber-500/25 text-amber-300'
+                  : 'bg-amber-100 text-amber-800'
+                : isDark
+                  ? 'bg-indigo-500/25 text-indigo-300'
+                  : 'bg-indigo-100 text-indigo-700'
             }`}
           >
-            CC
+            {directBadgeLabel}
           </span>
           <div className="min-w-0 flex-1">
             <strong className={isDark ? 'text-slate-100' : 'text-slate-800'}>
-              Ghi chú CC / Tư vấn viên
+              {isDirectCvl ? `Ghi chú ${directBadgeLabel}` : 'Ghi chú CC / Tư vấn viên'}
               {booking.ccNoteStaffName ? ` (${booking.ccNoteStaffName})` : ''}:
             </strong>
             <div
@@ -100,40 +112,54 @@ export const BookingNotesPanel: React.FC<BookingNotesPanelProps> = ({
       )}
 
       {filteredAttachedNotes.map((n: SafeAny) => {
-        const isCcNote = n.noteFieldKey === 'order_note';
-        const isCvlNote = n.noteFieldKey === 'cvl_note';
+        const isOrderNote = n.noteFieldKey === 'order_note';
+        const isCvlNote = n.noteFieldKey === 'cvl_note' || n.authorRole === 'CVL' || n.authorRole === 'CVLL';
+        const isCcNote = isOrderNote && !isCvlNote;
         const isPinned = Boolean(n.isSticky);
-        const badgeLabel = isCcNote ? 'CC' : isCvlNote ? 'CVL' : isPinned ? 'Note' : 'CS';
+        const cvlLabel = n.authorRole === 'CVLL' ? 'CVLL' : 'CVL';
+        const badgeLabel = isCvlNote ? cvlLabel : isCcNote ? 'CC' : isPinned ? 'Note' : 'CS';
         const staffAuthor = isCcNote
           ? `Ghi chú CC / Tư vấn viên${n.staffName && n.staffName !== 'System' ? ` (${n.staffName})` : ''}`
-          : n.staffName || 'Nhân viên';
+          : isCvlNote && isOrderNote
+            ? `Ghi chú ${cvlLabel}${n.staffName && n.staffName !== 'System' ? ` (${n.staffName})` : ''}`
+            : n.staffName || 'Nhân viên';
         const parsedNDate = safeParseDate(n.dateCreated);
 
         const badgeClasses = isPinned
           ? isDark
             ? 'bg-red-500/20 text-red-400'
             : 'bg-rose-50 text-red-600'
-          : isCcNote
+          : isCvlNote
             ? isDark
-              ? 'bg-indigo-500/20 text-indigo-400'
-              : 'bg-indigo-100 text-indigo-700'
+              ? 'bg-amber-500/25 text-amber-300'
+              : 'bg-amber-100 text-amber-800'
+            : isCcNote
+              ? isDark
+                ? 'bg-indigo-500/20 text-indigo-400'
+                : 'bg-indigo-100 text-indigo-700'
+              : isDark
+                ? 'bg-emerald-500/20 text-emerald-400'
+                : 'bg-emerald-100 text-emerald-700';
+
+        const containerClasses = isCcNote
+          ? isDark
+            ? 'rounded border border-indigo-500/30 bg-indigo-950/30 px-2 py-1.5 text-slate-200'
+            : 'rounded border border-indigo-200 bg-indigo-50/70 px-2 py-1.5 text-slate-700'
+          : isCvlNote && isOrderNote
+            ? isDark
+              ? 'rounded border border-amber-500/35 bg-amber-950/25 px-2 py-1.5 text-slate-200'
+              : 'rounded border border-amber-200 bg-amber-50/75 px-2 py-1.5 text-slate-700'
             : isDark
-              ? 'bg-emerald-500/20 text-emerald-400'
-              : 'bg-emerald-100 text-emerald-700';
+              ? 'text-slate-300'
+              : 'text-gray-600';
 
         return (
           <div
             key={n.id}
-            data-testid={isCcNote ? `drawer-cc-note-attached-${booking.id}-${n.id}` : undefined}
-            className={`flex items-start gap-1.5 text-[13px] ${
-              isCcNote
-                ? isDark
-                  ? 'rounded border border-indigo-500/30 bg-indigo-950/30 px-2 py-1.5 text-slate-200'
-                  : 'rounded border border-indigo-200 bg-indigo-50/70 px-2 py-1.5 text-slate-700'
-                : isDark
-                  ? 'text-slate-300'
-                  : 'text-gray-600'
-            }`}
+            data-testid={
+              isCcNote || (isCvlNote && isOrderNote) ? `drawer-cc-note-attached-${booking.id}-${n.id}` : undefined
+            }
+            className={`flex items-start gap-1.5 text-[13px] ${containerClasses}`}
           >
             <span className={`mt-0.5 shrink-0 rounded-[3px] px-1.5 py-px text-[10px] font-bold ${badgeClasses}`}>
               {badgeLabel}
@@ -150,7 +176,7 @@ export const BookingNotesPanel: React.FC<BookingNotesPanelProps> = ({
               </strong>
               <div
                 className={`mt-0.5 whitespace-pre-line break-words touch-pan-y leading-normal ${
-                  isCcNote ? '' : 'italic '
+                  isOrderNote ? '' : 'italic '
                 }${isDark ? 'text-slate-200' : 'text-slate-700'}`}
               >
                 {n.note}

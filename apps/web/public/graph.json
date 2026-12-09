@@ -33298,6 +33298,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:IosNoteAuthorRole",
+      "type": "SharedType",
+      "label": "IosNoteAuthorRole",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/customer-history.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "IosNoteAuthorRole",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:IosCustomerNoteItem",
       "type": "SharedType",
       "label": "IosCustomerNoteItem",
@@ -56649,8 +56661,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9078,
-        "lineCount": 277,
+        "sizeBytes": 10798,
+        "lineCount": 323,
         "ext": ".ts"
       }
     },
@@ -56935,8 +56947,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dashboard/dashboard-today-data.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19396,
-        "lineCount": 494,
+        "sizeBytes": 19980,
+        "lineCount": 505,
         "ext": ".ts"
       }
     },
@@ -57013,8 +57025,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-detailed-bookings.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15989,
-        "lineCount": 398,
+        "sizeBytes": 16813,
+        "lineCount": 417,
         "ext": ".ts"
       }
     },
@@ -58618,6 +58630,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/__tests__/ios-customer-notes-backfill.test.ts",
+      "type": "File",
+      "label": "ios-customer-notes-backfill.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/ios-customer-notes-backfill.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4810,
+        "lineCount": 144,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/__tests__/ios-customer-notes.test.ts",
       "type": "File",
       "label": "ios-customer-notes.test.ts",
@@ -58625,8 +58650,8 @@
       "filePath": "apps/api/src/modules/ios/__tests__/ios-customer-notes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10896,
-        "lineCount": 323,
+        "sizeBytes": 10320,
+        "lineCount": 282,
         "ext": ".ts"
       }
     },
@@ -58731,6 +58756,19 @@
       "metadata": {
         "sizeBytes": 7010,
         "lineCount": 232,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/__tests__/notes-mock-pool.helper.ts",
+      "type": "File",
+      "label": "notes-mock-pool.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/__tests__/notes-mock-pool.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9919,
+        "lineCount": 249,
         "ext": ".ts"
       }
     },
@@ -59184,8 +59222,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-history.mapper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17498,
-        "lineCount": 486,
+        "sizeBytes": 18023,
+        "lineCount": 500,
         "ext": ".ts"
       }
     },
@@ -59197,8 +59235,34 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-history.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16638,
-        "lineCount": 448,
+        "sizeBytes": 16982,
+        "lineCount": 456,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-customer-notes-backfill.service.ts",
+      "type": "File",
+      "label": "ios-customer-notes-backfill.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-customer-notes-backfill.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6700,
+        "lineCount": 204,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-customer-notes.helper.ts",
+      "type": "File",
+      "label": "ios-customer-notes.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9102,
+        "lineCount": 244,
         "ext": ".ts"
       }
     },
@@ -59210,8 +59274,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18363,
-        "lineCount": 504,
+        "sizeBytes": 19850,
+        "lineCount": 529,
         "ext": ".ts"
       }
     },
@@ -81622,8 +81686,8 @@
       "filePath": "apps/web/app/dashboard/today/__tests__/TodayBookingNotesCell.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2770,
-        "lineCount": 69,
+        "sizeBytes": 4038,
+        "lineCount": 109,
         "ext": ".tsx"
       }
     },
@@ -81739,8 +81803,8 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayBookingNotesCell.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2104,
-        "lineCount": 63,
+        "sizeBytes": 2923,
+        "lineCount": 85,
         "ext": ".tsx"
       }
     },
@@ -81752,8 +81816,8 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayBookingsTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18147,
-        "lineCount": 530,
+        "sizeBytes": 18257,
+        "lineCount": 532,
         "ext": ".tsx"
       }
     },
@@ -81778,8 +81842,8 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayComingTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16577,
-        "lineCount": 498,
+        "sizeBytes": 16687,
+        "lineCount": 500,
         "ext": ".tsx"
       }
     },
@@ -82194,8 +82258,8 @@
       "filePath": "apps/web/app/dashboard/today/hooks/use-today-data/todayDataTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4412,
-        "lineCount": 178,
+        "sizeBytes": 4514,
+        "lineCount": 180,
         "ext": ".ts"
       }
     },
@@ -83169,8 +83233,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/PostCheckoutCvlNotes.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7132,
-        "lineCount": 222,
+        "sizeBytes": 7754,
+        "lineCount": 240,
         "ext": ".tsx"
       }
     },
@@ -84378,8 +84442,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5918,
-        "lineCount": 153,
+        "sizeBytes": 6543,
+        "lineCount": 165,
         "ext": ".tsx"
       }
     },
@@ -84937,8 +85001,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CvlCustomerNotesBanner.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2113,
-        "lineCount": 53,
+        "sizeBytes": 2701,
+        "lineCount": 65,
         "ext": ".tsx"
       }
     },
@@ -85210,8 +85274,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/__tests__/CustomerHistoryAndSpendingSheet.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16947,
-        "lineCount": 487,
+        "sizeBytes": 17973,
+        "lineCount": 521,
         "ext": ".tsx"
       }
     },
@@ -85314,8 +85378,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/customer-history/CustomerHistoryCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12930,
-        "lineCount": 324,
+        "sizeBytes": 14466,
+        "lineCount": 360,
         "ext": ".tsx"
       }
     },
@@ -85340,8 +85404,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/customer-history/CustomerNotesTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5143,
-        "lineCount": 128,
+        "sizeBytes": 5461,
+        "lineCount": 132,
         "ext": ".tsx"
       }
     },
@@ -89071,8 +89135,8 @@
       "filePath": "packages/shared/src/types/ios-app/customer-history.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 3735,
-        "lineCount": 150,
+        "sizeBytes": 3879,
+        "lineCount": 154,
         "ext": ".ts"
       }
     },
@@ -107568,6 +107632,13 @@
     {
       "id": "edge:type:@mos-lab/shared:IosCustomerNoteSource:ws:packages/shared",
       "source": "type:@mos-lab/shared:IosCustomerNoteSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:IosNoteAuthorRole:ws:packages/shared",
+      "source": "type:@mos-lab/shared:IosNoteAuthorRole",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -127595,6 +127666,13 @@
     {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-customer-history.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-customer-history.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-customer-notes.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-customer-notes.helper.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -155230,31 +155308,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6992,
-    "totalEdges": 9320,
+    "totalNodes": 6997,
+    "totalEdges": 9322,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 207,
       "FastifyRoute": 910,
       "Component": 91,
-      "SharedType": 1897,
+      "SharedType": 1898,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2977
+      "File": 2981
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2116,
+      "EXPORTS": 2117,
       "HANDLES_ROUTE": 910,
       "RENDERS": 986,
       "USES_TOKEN": 897,
-      "IMPORTS": 1866,
+      "IMPORTS": 1867,
       "QUERIES_MODEL": 708,
       "API_CALL": 1837
     },
     "fastifyRouteCount": 910,
     "prismaModelCount": 207,
     "nextPageCount": 91,
-    "sharedTypeCount": 1897
+    "sharedTypeCount": 1898
   },
   "routes": [
     {

@@ -7,6 +7,7 @@ import type {
   IosCustomerHistorySummary,
   IosCustomerHistoryVisitItem,
   IosCustomerNoteItem,
+  IosNoteAuthorRole,
   SafeAny,
 } from '@mos-lab/shared';
 import { maskPhoneNumber, normalizeCustomerDateOfBirth } from '@mos-lab/shared';
@@ -166,6 +167,7 @@ export function buildCustomerHistoryPayload(params: {
   productRows: mysql.RowDataPacket[];
   diamondTxnRows: mysql.RowDataPacket[];
   orderCcNoteRows?: mysql.RowDataPacket[];
+  orderNoteStaffRoles?: Map<number, IosNoteAuthorRole>;
   lashHydrationByOrder?: Map<number, OrderHistoryLashHydration>;
   notes?: IosCustomerNoteItem[];
   now: Date;
@@ -184,6 +186,7 @@ export function buildCustomerHistoryPayload(params: {
     productRows,
     diamondTxnRows,
     orderCcNoteRows,
+    orderNoteStaffRoles,
     lashHydrationByOrder,
     notes,
     now,
@@ -329,16 +332,23 @@ export function buildCustomerHistoryPayload(params: {
     });
   }
 
-  const ccNoteByOrder = new Map<number, { note: string; staffName: string | null; dateDisplay: string | null }>();
+  const ccNoteByOrder = new Map<
+    number,
+    { note: string; staffName: string | null; dateDisplay: string | null; authorRole: IosNoteAuthorRole | null }
+  >();
   for (const row of orderCcNoteRows || []) {
     const oid = Number(row.order_id || 0);
     const noteText = String(row.note || '').trim();
     if (!oid || !noteText || ccNoteByOrder.has(oid)) continue;
     const parts = toVnDateParts(row.date_created);
+    const sid = row.created_staff_id ? Number(row.created_staff_id) : 0;
+    const authorRole =
+      (row.author_role as IosNoteAuthorRole | undefined) ?? (sid ? orderNoteStaffRoles?.get(sid) : undefined) ?? null;
     ccNoteByOrder.set(oid, {
       note: noteText,
       staffName: row.staff_name ? String(row.staff_name).trim() : null,
       dateDisplay: parts.dateDisplay !== '--/--/----' ? parts.dateDisplay : null,
+      authorRole,
     });
   }
   for (const n of notes || []) {
@@ -350,6 +360,7 @@ export function buildCustomerHistoryPayload(params: {
       note: noteText,
       staffName: n.staffName ? String(n.staffName).trim() : null,
       dateDisplay: n.dateDisplay || null,
+      authorRole: n.authorRole || null,
     });
   }
 
@@ -397,6 +408,7 @@ export function buildCustomerHistoryPayload(params: {
       ccNote: ccNoteEntry?.note || null,
       ...(ccNoteEntry?.staffName ? { ccNoteStaffName: ccNoteEntry.staffName } : {}),
       ...(ccNoteEntry?.dateDisplay ? { ccNoteDate: ccNoteEntry.dateDisplay } : {}),
+      ...(ccNoteEntry?.authorRole ? { ccNoteAuthorRole: ccNoteEntry.authorRole } : {}),
       branchId: o.client_store_id ? Number(o.client_store_id) : null,
       branchName: String(o.branch_name || '').trim() || 'Wings Store',
       staffNames: staffRefs.map((s) => s.name),

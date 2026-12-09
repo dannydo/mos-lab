@@ -3,6 +3,7 @@
 import React from 'react';
 import { Gem, MapPin, User, Wrench } from 'lucide-react';
 import type { IosCustomerDiamondTxnItem, IosCustomerHistoryVisitItem } from '@mos-lab/shared';
+import { CvFeather1Badge, CvFeather2Badge } from '../CvFeatherLabels';
 
 const formatVnd = (val: number) => `${Math.round(val || 0).toLocaleString('vi-VN')} đ`;
 
@@ -175,32 +176,67 @@ export function CustomerHistoryVisitCard({
         </div>
       )}
 
-      {item.statusTone === 'completed' && item.ccNote && item.ccNote.trim() !== '' && (
-        <div
-          data-testid={`history-cc-note-${item.orderId}`}
-          className={`mt-1.5 rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
-            isDark
-              ? 'border-indigo-500/30 bg-indigo-950/35 text-slate-200'
-              : 'border-indigo-200/80 bg-indigo-50/75 text-slate-700'
-          }`}
-        >
-          <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
-            <span
-              className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${
-                isDark ? 'bg-indigo-500/25 text-indigo-300' : 'bg-indigo-100 text-indigo-700'
+      {item.statusTone === 'completed' &&
+        item.ccNote &&
+        item.ccNote.trim() !== '' &&
+        (() => {
+          const isCvlAuthor = item.ccNoteAuthorRole === 'CVL' || item.ccNoteAuthorRole === 'CVLL';
+          return (
+            <div
+              data-testid={`history-cc-note-${item.orderId}`}
+              className={`mt-1.5 rounded-lg border px-2.5 py-2 text-[11px] leading-relaxed ${
+                isCvlAuthor
+                  ? isDark
+                    ? 'border-amber-500/35 bg-amber-950/25 text-slate-200'
+                    : 'border-amber-300/80 bg-amber-50/75 text-slate-700'
+                  : isDark
+                    ? 'border-indigo-500/30 bg-indigo-950/35 text-slate-200'
+                    : 'border-indigo-200/80 bg-indigo-50/75 text-slate-700'
               }`}
             >
-              Ghi chú CC / Tư vấn viên
-            </span>
-            {item.ccNoteStaffName && (
-              <span className={`text-[10px] font-medium ${isDark ? 'text-indigo-300/80' : 'text-indigo-700/80'}`}>
-                {item.ccNoteStaffName}
-              </span>
-            )}
-          </div>
-          <div className="whitespace-pre-line break-words touch-pan-y select-text">{item.ccNote}</div>
-        </div>
-      )}
+              <div className="mb-1 flex flex-wrap items-center justify-between gap-1.5">
+                {isCvlAuthor ? (
+                  <span
+                    className={`inline-flex items-center gap-1 rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                      isDark ? 'bg-amber-500/20 text-amber-300' : 'bg-amber-100 text-amber-800'
+                    }`}
+                  >
+                    {item.ccNoteAuthorRole === 'CVLL' ? (
+                      <CvFeather2Badge className="text-[9.5px]" />
+                    ) : (
+                      <CvFeather1Badge className="text-[9.5px]" />
+                    )}
+                    <span>Ghi chú CVL</span>
+                  </span>
+                ) : (
+                  <span
+                    className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-bold leading-none ${
+                      isDark ? 'bg-indigo-500/25 text-indigo-300' : 'bg-indigo-100 text-indigo-700'
+                    }`}
+                  >
+                    Ghi chú CC / Tư vấn viên
+                  </span>
+                )}
+                {item.ccNoteStaffName && (
+                  <span
+                    className={`text-[10px] font-medium ${
+                      isCvlAuthor
+                        ? isDark
+                          ? 'text-amber-300/85'
+                          : 'text-amber-800/85'
+                        : isDark
+                          ? 'text-indigo-300/80'
+                          : 'text-indigo-700/80'
+                    }`}
+                  >
+                    {item.ccNoteStaffName}
+                  </span>
+                )}
+              </div>
+              <div className="whitespace-pre-line break-words touch-pan-y select-text">{item.ccNote}</div>
+            </div>
+          );
+        })()}
 
       <div
         className={`mt-2 flex flex-wrap items-center justify-between gap-2 text-[11px] tabular-nums ${

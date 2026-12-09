@@ -16,6 +16,7 @@ import {
 } from './ios-customer-history.mapper.js';
 import { fetchOrderLashPhotosAndSpecsBatch, OverrideBatchReader } from './ios-customer-history-lashes.helper.js';
 import { evaluateCvlCustomerNoteScope, listIosCustomerAllNotes } from './ios-customer-notes.service.js';
+import { resolveStaffNoteRolesBatch } from './ios-customer-notes.helper.js';
 import type { CrmConfigStoreAdapter } from './ios-overrides.service.js';
 
 export { formatDaysAgoLabel, mapOrderStateDisplay };
@@ -317,6 +318,7 @@ export async function getIosCustomerHistory(
               `SELECT
                un.order_id,
                un.note,
+               un.created_staff_id,
                un.date_created,
                COALESCE(up.full_name, 'Tư vấn viên') AS staff_name
              FROM user_note un
@@ -409,7 +411,9 @@ export async function getIosCustomerHistory(
     }
   }
 
-  const [lashHydrationByOrder, notes] = await Promise.all([
+  const orderCcNoteStaffIds = orderCcNoteResult[0].map((r) => Number(r.created_staff_id || 0)).filter((id) => id > 0);
+
+  const [lashHydrationByOrder, notes, orderNoteStaffRoles] = await Promise.all([
     fetchOrderLashPhotosAndSpecsBatch(pool, orderIds, mergedServiceRows, deps?.overrideRepo),
     listIosCustomerAllNotes(
       pool,
@@ -421,6 +425,7 @@ export async function getIosCustomerHistory(
       },
       { simStore: deps?.simStore }
     ),
+    resolveStaffNoteRolesBatch(orderCcNoteStaffIds),
   ]);
 
   return {
@@ -439,6 +444,7 @@ export async function getIosCustomerHistory(
       productRows: productResult[0],
       diamondTxnRows: diamondTxnResult[0],
       orderCcNoteRows: orderCcNoteResult[0],
+      orderNoteStaffRoles,
       lashHydrationByOrder,
       notes,
       now,

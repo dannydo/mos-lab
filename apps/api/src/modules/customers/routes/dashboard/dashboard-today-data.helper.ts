@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
-import { SafeAny, maskPhoneNumber } from '@mos-lab/shared';
+import { IosNoteAuthorRole, SafeAny, maskPhoneNumber } from '@mos-lab/shared';
 import { TeamService } from '../../../teams/team.service.js';
+import { resolveCrmStaffNoteRolesBatch } from '../customer-notes.helper.js';
 
 interface FetchDashboardTodayBaseParams {
   fastify: FastifyInstance;
@@ -157,7 +158,7 @@ export async function fetchAndBuildDashboardTodayBase({
       : Promise.resolve([]),
     allOrderIds.length > 0
       ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
-          SELECT un.order_id as orderId, un.note, up.full_name as staffName
+          SELECT un.order_id as orderId, un.note, un.created_staff_id as staffId, up.full_name as staffName
           FROM \`user_note\` un
           LEFT JOIN \`user_profile\` up ON un.created_staff_id = up.user_id
           WHERE un.order_id IN (${allOrderIds.join(',')})
@@ -167,14 +168,23 @@ export async function fetchAndBuildDashboardTodayBase({
       : Promise.resolve([]),
   ]);
 
-  const ccNoteByOrderId = new Map<number, { note: string; staffName: string | null }>();
+  const orderNoteStaffIds = orderCcNotesRaw.map((r) => Number(r.staffId || 0)).filter((id) => id > 0);
+  const orderNoteRolesMap = await resolveCrmStaffNoteRolesBatch(fastify, orderNoteStaffIds);
+
+  const ccNoteByOrderId = new Map<
+    number,
+    { note: string; staffName: string | null; authorRole: IosNoteAuthorRole | null }
+  >();
   for (const row of orderCcNotesRaw) {
     const orderId = Number(row.orderId || 0);
     const noteText = String(row.note || '').trim();
     if (!orderId || !noteText || ccNoteByOrderId.has(orderId)) continue;
+    const sid = row.staffId ? Number(row.staffId) : 0;
+    const authorRole = (sid ? orderNoteRolesMap.get(sid) : undefined) ?? 'CC';
     ccNoteByOrderId.set(orderId, {
       note: noteText,
       staffName: row.staffName ? String(row.staffName).trim() : null,
+      authorRole,
     });
   }
 
@@ -423,6 +433,7 @@ export async function fetchAndBuildDashboardTodayBase({
       bookingNote: o.booking_note || '',
       ccNote: ccNoteEntry?.note || '',
       ccNoteStaffName: ccNoteEntry?.staffName || null,
+      ccNoteAuthorRole: ccNoteEntry?.authorRole || null,
       createdTime: new Date(o.date_created).toLocaleTimeString('vi-VN', {
         timeZone: 'UTC',
         hour: '2-digit',

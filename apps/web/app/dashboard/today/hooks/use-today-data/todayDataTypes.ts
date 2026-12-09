@@ -48,6 +48,7 @@ export interface BookingData {
   bookingNote?: string;
   ccNote?: string;
   ccNoteStaffName?: string | null;
+  ccNoteAuthorRole?: 'CVL' | 'CVLL' | 'CC' | null;
   status?: 'completed' | 'serving' | 'arrived' | 'confirmed' | 'pending' | 'late';
 }
 
@@ -70,6 +71,7 @@ export interface ComingClientData {
   bookingNote?: string;
   ccNote?: string;
   ccNoteStaffName?: string | null;
+  ccNoteAuthorRole?: 'CVL' | 'CVLL' | 'CC' | null;
   status: 'completed' | 'serving' | 'arrived' | 'confirmed' | 'pending' | 'late';
   avatarColor?: string;
   code?: string;

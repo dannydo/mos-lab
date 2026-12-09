@@ -65,4 +65,44 @@ describe('TodayBookingNotesCell & BookingNotesPanel [MOS-FEAT-249]', () => {
     expect(screen.getAllByText(/cb 5N 29\/12\/26/)).toHaveLength(1);
     expect(screen.getByText(/Ghi chú CC \/ Tư vấn viên/)).toBeInTheDocument();
   });
+
+  it('distinguishes CVL/CVLL order_note author badges from CC in TodayBookingNotesCell and BookingNotesPanel', () => {
+    render(
+      <>
+        <TodayBookingNotesCell
+          bookingNote="Khách quen"
+          ccNote="💎225 cb 15N"
+          ccNoteStaffName="HânEmBé"
+          ccNoteAuthorRole="CVL"
+          status="completed"
+        />
+        <BookingNotesPanel
+          booking={{
+            id: 339800,
+            orderState: 'Completed',
+            bookingNote: 'Khách quen',
+            ccNote: '💎225 cb 15N',
+            ccNoteStaffName: 'HânEmBé',
+            ccNoteAuthorRole: 'CVL',
+          }}
+          cleanNoteText="Khách quen"
+          attachedNotes={[
+            {
+              id: 702800,
+              noteFieldKey: 'order_note',
+              authorRole: 'CVLL',
+              note: 'Bổ sung lưu ý CVLL',
+              staffName: 'Tuyết Nhi',
+              dateCreated: '2026-12-08T10:04:00.000Z',
+            },
+          ]}
+          themeMode="light"
+        />
+      </>
+    );
+
+    expect(screen.getAllByText('Ghi chú CVL').length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText('CVLL')).toBeInTheDocument();
+    expect(screen.getByText(/Ghi chú CVLL \(Tuyết Nhi\)/)).toBeInTheDocument();
+  });
 });

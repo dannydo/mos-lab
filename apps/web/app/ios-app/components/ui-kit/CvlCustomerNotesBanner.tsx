@@ -3,7 +3,7 @@
 import React from 'react';
 import type { IosCustomerNoteItem } from '@mos-lab/shared';
 import { PenLine, Pin } from 'lucide-react';
-import { CvFeather1Badge } from './CvFeatherLabels';
+import { CvFeather1Badge, CvFeather2Badge } from './CvFeatherLabels';
 
 export interface CvlCustomerNotesBannerProps {
   notes?: IosCustomerNoteItem[];
@@ -21,7 +21,7 @@ export function CvlCustomerNotesBanner({ notes, isDark, compact = false, maxItem
     <div data-testid="cvl-customer-notes-banner" className="space-y-1.5">
       <div className="flex items-center gap-1.5 px-1 text-[10.5px] font-bold uppercase tracking-wider text-amber-500">
         <PenLine className="w-3 h-3 shrink-0" strokeWidth={1.8} />
-        <span>Lưu ý CVL ({notes.length})</span>
+        <span>Ghi chú lần trước ({notes.length})</span>
       </div>
 
       <div
@@ -35,7 +35,19 @@ export function CvlCustomerNotesBanner({ notes, isDark, compact = false, maxItem
           <div key={item.id} className={compact ? 'px-3 py-2 space-y-0.5' : 'px-3 py-2.5 space-y-1'}>
             <div className="flex items-center justify-between gap-2 text-[10.5px]">
               <div className="flex items-center gap-1.5 font-semibold min-w-0">
-                <CvFeather1Badge className="text-[9.5px]" />
+                {item.authorRole === 'CVLL' ? (
+                  <CvFeather2Badge className="text-[9.5px]" />
+                ) : item.authorRole === 'CVL' || item.source === 'CVL' ? (
+                  <CvFeather1Badge className="text-[9.5px]" />
+                ) : (
+                  <span
+                    className={`inline-flex items-center rounded px-1 py-px text-[9px] font-bold leading-none ${
+                      isDark ? 'bg-indigo-500/25 text-indigo-300' : 'bg-indigo-100 text-indigo-700'
+                    }`}
+                  >
+                    CC
+                  </span>
+                )}
                 <span className="truncate">{item.staffName}</span>
                 {item.isSticky && <Pin className="w-3 h-3 text-amber-500 shrink-0" strokeWidth={2} />}
               </div>

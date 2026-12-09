@@ -4,6 +4,8 @@ import {
   IosCreateCustomerNotePayload,
   IosCreateCustomerNoteResponse,
   IosCustomerNoteItem,
+  IosCustomerNoteSource,
+  IosNoteAuthorRole,
   isAdminOrSuperAdminRole,
   SafeAny,
 } from '@mos-lab/shared';
@@ -11,15 +13,28 @@ import { getLegacyPool } from './db-pools.js';
 import type { IosAuthContext } from './ios-auth.service.js';
 import { resolveStaffAvatar } from './ios-bookings-formatters.js';
 import { formatDaysAgoLabel, toVnDateParts } from './ios-customer-history.mapper.js';
+import {
+  appendNoteText,
+  CVL_NOTE_FIELD_KEY,
+  ensureOrderNoteBookingAttributes,
+  evaluateCvlCustomerNoteScope,
+  getSimCustomerNotesKey,
+  loadSimulationCustomerNotes,
+  ORDER_NOTE_FIELD_KEY,
+  resolveAuthorRoleFromTier,
+  resolveStaffNoteRolesBatch,
+  SIM_CUSTOMER_NOTES_KEY_PREFIX,
+  verifyCvlScopeForCreateNote,
+} from './ios-customer-notes.helper.js';
 import { CrmConfigStoreAdapter, createMysqlConfigStore, defaultIosOverrideRepo } from './ios-overrides.service.js';
 
-export const SIM_CUSTOMER_NOTES_KEY_PREFIX = 'IOS_SIM_CUST_NOTES:';
-export const CVL_NOTE_FIELD_KEY = 'cvl_note';
+export { CVL_NOTE_FIELD_KEY, evaluateCvlCustomerNoteScope, ORDER_NOTE_FIELD_KEY, SIM_CUSTOMER_NOTES_KEY_PREFIX };
 
 export interface CustomerNotesServiceDeps {
   getPool?: () => mysql.Pool;
   overrideRepo?: Pick<typeof defaultIosOverrideRepo, 'loadBookingOverride'>;
   simStore?: CrmConfigStoreAdapter;
+  resolveStaffRoles?: (staffIds: number[]) => Promise<Map<number, IosNoteAuthorRole>>;
   now?: () => Date;
 }
 
@@ -28,14 +43,19 @@ export interface CreateCustomerNoteResult {
   payload: IosCreateCustomerNoteResponse;
 }
 
-function getSimCustomerNotesKey(staffId: number, customerId: number): string {
-  return `${SIM_CUSTOMER_NOTES_KEY_PREFIX}${staffId}:${customerId}`;
-}
-
-export function mapRawUserNoteRow(row: mysql.RowDataPacket, now: Date = new Date()): IosCustomerNoteItem {
+export function mapRawUserNoteRow(
+  row: mysql.RowDataPacket,
+  now: Date = new Date(),
+  staffRolesMap?: Map<number, IosNoteAuthorRole>
+): IosCustomerNoteItem {
   const vnParts = toVnDateParts(row.date_created);
   const noteFieldKey = String(row.note_field_key || 'note');
-  const source = noteFieldKey === CVL_NOTE_FIELD_KEY ? 'CVL' : 'CRM';
+  const staffId = row.created_staff_id ? Number(row.created_staff_id) : undefined;
+  const authorRole: IosNoteAuthorRole | null =
+    (staffId ? staffRolesMap?.get(staffId) : null) ??
+    (noteFieldKey === CVL_NOTE_FIELD_KEY ? 'CVL' : noteFieldKey === ORDER_NOTE_FIELD_KEY ? 'CC' : null);
+  const source: IosCustomerNoteSource =
+    noteFieldKey === CVL_NOTE_FIELD_KEY || authorRole === 'CVL' || authorRole === 'CVLL' ? 'CVL' : 'CRM';
   const rawAvatar = row.staff_avatar ? String(row.staff_avatar) : null;
 
   return {
@@ -44,13 +64,14 @@ export function mapRawUserNoteRow(row: mysql.RowDataPacket, now: Date = new Date
     note: String(row.note || '').trim(),
     noteFieldKey,
     source,
+    ...(authorRole ? { authorRole } : {}),
     isSticky: Boolean(Number(row.is_sticky || 0)),
     isIssue: Boolean(Number(row.is_issue || 0)),
     dateCreated: vnParts.iso,
     dateDisplay: vnParts.dateDisplay,
     timeDisplay: vnParts.timeDisplay,
     daysAgoLabel: vnParts.dateKey ? formatDaysAgoLabel(vnParts.dateKey, now) : '',
-    staffId: row.created_staff_id ? Number(row.created_staff_id) : undefined,
+    staffId,
     staffName: String(row.staff_name || (source === 'CVL' ? 'Chuyên Viên' : 'System')).trim(),
     staffAvatar: resolveStaffAvatar(rawAvatar) || rawAvatar || null,
     branchName: row.branch_name ? String(row.branch_name).trim() : null,
@@ -60,73 +81,14 @@ export function mapRawUserNoteRow(row: mysql.RowDataPacket, now: Date = new Date
 }
 
 /**
- * Check UI-010 scope for a CVL specialist accessing/adding notes for a customer.
- * Allowed when the CVL served any visit of the customer, is assigned/checked-in/out on the booking
- * (in DB or atomic override), or the booking is an unassigned active lobby queue item (Đầu tua).
- */
-export function evaluateCvlCustomerNoteScope(params: {
-  actorStaffId: number;
-  requestedBookingId?: number;
-  isSim?: boolean;
-  orderRows: mysql.RowDataPacket[];
-  serviceRows: mysql.RowDataPacket[];
-  bookingOverride?: Record<string, SafeAny> | null;
-}): boolean {
-  const { actorStaffId, requestedBookingId, isSim, orderRows, serviceRows, bookingOverride } = params;
-  const hasStaffTouch = (row: mysql.RowDataPacket) =>
-    Number(row.assigned_staff_id || 0) === actorStaffId ||
-    Number(row.check_in_staff_id || 0) === actorStaffId ||
-    Number(row.check_out_staff_id || 0) === actorStaffId;
-
-  if (requestedBookingId && requestedBookingId > 0) {
-    if (bookingOverride) {
-      const ovAssigned = Number(bookingOverride.assignedStaffId || 0);
-      const ovIn = Number(bookingOverride.checkInStaffId || 0);
-      const ovOut = Number(bookingOverride.checkOutStaffId || 0);
-      if (ovAssigned === actorStaffId || ovIn === actorStaffId || ovOut === actorStaffId) {
-        return true;
-      }
-    }
-
-    const targetOrder = orderRows.find((r) => Number(r.order_id) === requestedBookingId);
-    const targetServices = serviceRows.filter((s) => Number(s.order_id) === requestedBookingId);
-    if (targetOrder) {
-      const state = String(targetOrder.order_state || '').toLowerCase();
-      const assignedOnOrder = Number(targetOrder.order_assigned_staff_id || 0);
-      const assignedOnService = targetServices.some((s) => Number(s.assigned_staff_id || 0) > 0);
-      const touchedByActor = assignedOnOrder === actorStaffId || targetServices.some(hasStaffTouch);
-      const isUnassignedActive =
-        assignedOnOrder === 0 &&
-        !assignedOnService &&
-        (state === 'new' || state === 'confirmed' || state === 'checkin');
-      return touchedByActor || isUnassignedActive;
-    }
-    return Boolean(isSim);
-  }
-
-  const touchedBefore =
-    orderRows.some((r) => Number(r.order_assigned_staff_id || 0) === actorStaffId) || serviceRows.some(hasStaffTouch);
-
-  const hasUnassignedActive = orderRows.some((r) => {
-    const oid = Number(r.order_id);
-    const state = String(r.order_state || '').toLowerCase();
-    if (state !== 'new' && state !== 'confirmed' && state !== 'checkin') return false;
-    const orderAssigned = Number(r.order_assigned_staff_id || 0);
-    const svcAssigned = serviceRows.some((s) => Number(s.order_id) === oid && Number(s.assigned_staff_id || 0) > 0);
-    return orderAssigned === 0 && !svcAssigned;
-  });
-
-  return touchedBefore || hasUnassignedActive;
-}
-
-/**
- * Batch-load recent CVL notes (`note_field_key = 'cvl_note'`) for a list of customers.
- * Prioritizes `is_sticky DESC, date_created DESC` and caps at 5 items per customer.
+ * Batch-load recent handover notes (`order_note` + legacy active `cvl_note`) for a list of customers.
+ * Prioritizes `is_sticky DESC, COALESCE(date_updated, date_created) DESC` and caps at 5 items per customer.
  */
 export async function listIosCustomerCvlNotesBatch(
   pool: mysql.Pool,
   customerIds: number[],
-  now: Date = new Date()
+  now: Date = new Date(),
+  deps?: Pick<CustomerNotesServiceDeps, 'resolveStaffRoles'>
 ): Promise<Map<number, IosCustomerNoteItem[]>> {
   const result = new Map<number, IosCustomerNoteItem[]>();
   const uniqueIds = Array.from(new Set(customerIds.filter((id) => Number.isFinite(id) && id > 0)));
@@ -146,6 +108,7 @@ export async function listIosCustomerCvlNotesBatch(
          un.is_issue,
          un.created_staff_id,
          un.date_created,
+         un.date_updated,
          COALESCE(up.full_name, 'Chuyên Viên') AS staff_name,
          up.avatar AS staff_avatar,
          csl.client_store_name AS branch_name
@@ -156,18 +119,23 @@ export async function listIosCustomerCvlNotesBatch(
          ON csl.client_store_id = COALESCE(o.client_store_id, up.client_store_id)
         AND csl.language_id = 1
        WHERE un.user_id IN (${placeholders})
-         AND un.note_field_key = ?
-         AND un.is_disabled = 0
-       ORDER BY un.is_sticky DESC, un.date_created DESC, un.id DESC`,
-      [...uniqueIds, CVL_NOTE_FIELD_KEY]
+         AND (
+           un.note_field_key = ?
+           OR (un.note_field_key = ? AND un.is_disabled = 0)
+         )
+       ORDER BY un.is_sticky DESC, COALESCE(un.date_updated, un.date_created) DESC, un.id DESC`,
+      [...uniqueIds, ORDER_NOTE_FIELD_KEY, CVL_NOTE_FIELD_KEY]
     );
+
+    const staffIds = rows.map((r) => Number(r.created_staff_id || 0)).filter((id) => id > 0);
+    const staffRolesMap = await (deps?.resolveStaffRoles || resolveStaffNoteRolesBatch)(staffIds);
 
     for (const row of rows) {
       const uid = Number(row.user_id || 0);
       if (!uid) continue;
       const list = result.get(uid) || [];
       if (list.length >= 5) continue;
-      const mapped = mapRawUserNoteRow(row, now);
+      const mapped = mapRawUserNoteRow(row, now, staffRolesMap);
       if (mapped.note) {
         list.push(mapped);
         result.set(uid, list);
@@ -180,22 +148,6 @@ export async function listIosCustomerCvlNotesBatch(
   return result;
 }
 
-async function loadSimulationCustomerNotes(
-  store: CrmConfigStoreAdapter,
-  staffId: number,
-  customerId: number
-): Promise<IosCustomerNoteItem[]> {
-  if (!staffId || !customerId) return [];
-  try {
-    const raw = await store.getOne(getSimCustomerNotesKey(staffId, customerId));
-    if (!raw) return [];
-    const parsed = JSON.parse(raw);
-    return Array.isArray(parsed) ? (parsed as IosCustomerNoteItem[]) : [];
-  } catch {
-    return [];
-  }
-}
-
 /**
  * Load all notes (`cvl_note`, `note`, `order_note`) for a customer in CustomerHistoryAndSpendingSheet.
  */
@@ -203,7 +155,7 @@ export async function listIosCustomerAllNotes(
   pool: mysql.Pool,
   customerId: number,
   options?: { sim?: boolean; actorStaffId?: number; now?: Date },
-  deps?: { simStore?: CrmConfigStoreAdapter }
+  deps?: Pick<CustomerNotesServiceDeps, 'simStore' | 'resolveStaffRoles'>
 ): Promise<IosCustomerNoteItem[]> {
   if (!Number.isFinite(customerId) || customerId <= 0) return [];
   const now = options?.now || new Date();
@@ -242,7 +194,9 @@ export async function listIosCustomerAllNotes(
        LIMIT 100`,
       [customerId]
     );
-    dbNotes = rows.map((r) => mapRawUserNoteRow(r, now)).filter((item) => item.note.length > 0);
+    const staffIds = rows.map((r) => Number(r.created_staff_id || 0)).filter((id) => id > 0);
+    const staffRolesMap = await (deps?.resolveStaffRoles || resolveStaffNoteRolesBatch)(staffIds);
+    dbNotes = rows.map((r) => mapRawUserNoteRow(r, now, staffRolesMap)).filter((item) => item.note.length > 0);
   } catch {
     dbNotes = [];
   }
@@ -252,57 +206,6 @@ export async function listIosCustomerAllNotes(
     const ta = a.dateCreated ? new Date(a.dateCreated).getTime() : 0;
     const tb = b.dateCreated ? new Date(b.dateCreated).getTime() : 0;
     return tb - ta;
-  });
-}
-
-async function verifyCvlScopeForCreateNote(
-  pool: mysql.Pool,
-  actorStaffId: number,
-  customerId: number,
-  bookingId: number | undefined,
-  isSim: boolean,
-  overrideRepo: Pick<typeof defaultIosOverrideRepo, 'loadBookingOverride'>
-): Promise<boolean> {
-  const bookingOverride =
-    bookingId && bookingId > 0 ? await overrideRepo.loadBookingOverride(bookingId).catch(() => null) : null;
-
-  const [orderRows] = await pool.query<mysql.RowDataPacket[]>(
-    `SELECT o.id AS order_id, o.order_state, o.assigned_staff_id AS order_assigned_staff_id
-     FROM \`order\` o
-     WHERE o.user_id = ?
-     ORDER BY o.id DESC
-     LIMIT 200`,
-    [customerId]
-  );
-
-  const orderIds = orderRows.map((r) => Number(r.order_id)).filter((id) => id > 0);
-  let serviceRows: mysql.RowDataPacket[] = [];
-  if (orderIds.length > 0) {
-    const placeholders = orderIds.map(() => '?').join(',');
-    const [liveSvcRows] = await pool.query<mysql.RowDataPacket[]>(
-      `SELECT os.order_id, os.assigned_staff_id, os.check_in_staff_id, os.check_out_staff_id
-       FROM order_service os
-       WHERE os.order_id IN (${placeholders})`,
-      orderIds
-    );
-    const [reportSvcRows] = await pool
-      .query<mysql.RowDataPacket[]>(
-        `SELECT ros.order_id, ros.assigned_staff_id, ros.check_in_staff_id, ros.check_out_staff_id
-         FROM report_order_service ros
-         WHERE ros.order_id IN (${placeholders})`,
-        orderIds
-      )
-      .catch(() => [[] as mysql.RowDataPacket[], []] as unknown as [mysql.RowDataPacket[], mysql.FieldPacket[]]);
-    serviceRows = [...liveSvcRows, ...reportSvcRows];
-  }
-
-  return evaluateCvlCustomerNoteScope({
-    actorStaffId,
-    requestedBookingId: bookingId,
-    isSim,
-    orderRows,
-    serviceRows,
-    bookingOverride,
   });
 }
 
@@ -377,6 +280,8 @@ export async function createIosCustomerNote(
   const vnParts = toVnDateParts(now);
   const isSticky = Boolean(payload?.isSticky);
   const staffName = authUser.displayName || 'Chuyên Viên';
+  const actorAuthorRole: IosNoteAuthorRole = resolveAuthorRoleFromTier(authUser.careerTier, authUser.role) ?? 'CVL';
+  const actorSource: IosCustomerNoteSource = actorAuthorRole === 'CVL' || actorAuthorRole === 'CVLL' ? 'CVL' : 'CRM';
   const BRANCH_FALLBACK_NAMES: Record<number, string> = {
     1: 'CMT8',
     2: 'PXL',
@@ -392,12 +297,37 @@ export async function createIosCustomerNote(
     const branchName = resolveBranchName(resolvedStoreId);
     const simStore = deps?.simStore || createMysqlConfigStore();
     const existingSim = await loadSimulationCustomerNotes(simStore, actorStaffId, customerId);
+    const simOrderId = payload?.bookingId && Number(payload.bookingId) > 0 ? Number(payload.bookingId) : undefined;
+    const simFieldKey = simOrderId ? ORDER_NOTE_FIELD_KEY : CVL_NOTE_FIELD_KEY;
+    const existingMatchIdx = simOrderId
+      ? existingSim.findIndex((item) => item.orderId === simOrderId && item.noteFieldKey === ORDER_NOTE_FIELD_KEY)
+      : -1;
+
+    if (existingMatchIdx >= 0) {
+      const existingItem = existingSim[existingMatchIdx];
+      const mergedSim: IosCustomerNoteItem = {
+        ...existingItem,
+        note: appendNoteText(existingItem.note, trimmedNote),
+        isSticky: Boolean(existingItem.isSticky) || isSticky,
+        source: actorSource,
+        authorRole: actorAuthorRole,
+        dateCreated: vnParts.iso,
+        dateDisplay: vnParts.dateDisplay,
+        timeDisplay: vnParts.timeDisplay,
+        daysAgoLabel: 'Hôm Nay',
+      };
+      const nextSim = [mergedSim, ...existingSim.filter((_, idx) => idx !== existingMatchIdx)].slice(0, 50);
+      await simStore.upsert(getSimCustomerNotesKey(actorStaffId, customerId), JSON.stringify(nextSim));
+      return { statusCode: 200, payload: { success: true, note: mergedSim } };
+    }
+
     const simNote: IosCustomerNoteItem = {
       id: Date.now(),
       customerId,
       note: trimmedNote,
-      noteFieldKey: CVL_NOTE_FIELD_KEY,
-      source: 'CVL',
+      noteFieldKey: simFieldKey,
+      source: actorSource,
+      authorRole: actorAuthorRole,
       isSticky,
       isIssue: false,
       dateCreated: vnParts.iso,
@@ -408,7 +338,7 @@ export async function createIosCustomerNote(
       staffName,
       staffAvatar: null,
       branchName,
-      ...(payload?.bookingId ? { orderId: Number(payload.bookingId) } : {}),
+      ...(simOrderId ? { orderId: simOrderId } : {}),
     };
     const nextSim = [simNote, ...existingSim].slice(0, 50);
     await simStore.upsert(getSimCustomerNotesKey(actorStaffId, customerId), JSON.stringify(nextSim));
@@ -446,13 +376,106 @@ export async function createIosCustomerNote(
 
     const branchName = resolveBranchName(resolvedStoreId);
 
+    if (validOrderId !== null) {
+      const [existingRows] = await conn.query<mysql.RowDataPacket[]>(
+        `SELECT id, note, is_sticky, attribute_group_key, created_staff_id, date_created
+         FROM user_note
+         WHERE order_id = ? AND note_field_key = ?
+         ORDER BY id ASC
+         LIMIT 1
+         FOR UPDATE`,
+        [validOrderId, ORDER_NOTE_FIELD_KEY]
+      );
+
+      if (existingRows.length > 0) {
+        const existing = existingRows[0];
+        const existingId = Number(existing.id);
+        const mergedNote = appendNoteText(existing.note, trimmedNote);
+        const mergedSticky = Number(existing.is_sticky || 0) === 1 || isSticky ? 1 : 0;
+        const effectiveGroupKey = existing.attribute_group_key ? String(existing.attribute_group_key) : groupKey;
+
+        await conn.query(
+          `UPDATE user_note
+           SET note = ?, is_sticky = ?, is_disabled = 1, attribute_group_key = ?, date_updated = NOW()
+           WHERE id = ?`,
+          [mergedNote, mergedSticky, effectiveGroupKey, existingId]
+        );
+        await ensureOrderNoteBookingAttributes(conn, existingId, effectiveGroupKey);
+        await conn.commit();
+
+        const updatedItem: IosCustomerNoteItem = {
+          id: existingId,
+          customerId,
+          note: mergedNote,
+          noteFieldKey: ORDER_NOTE_FIELD_KEY,
+          source: actorSource,
+          authorRole: actorAuthorRole,
+          isSticky: Boolean(mergedSticky),
+          isIssue: false,
+          dateCreated: vnParts.iso,
+          dateDisplay: vnParts.dateDisplay,
+          timeDisplay: vnParts.timeDisplay,
+          daysAgoLabel: 'Hôm Nay',
+          staffId: validStaffId ?? (actorStaffId || undefined),
+          staffName,
+          staffAvatar: null,
+          branchName,
+          orderId: validOrderId,
+        };
+        return { statusCode: 200, payload: { success: true, note: updatedItem } };
+      }
+
+      const [insertResult] = await conn.query<mysql.ResultSetHeader>(
+        `INSERT INTO user_note (
+           client_id, client_business_id, user_id, order_id, created_staff_id,
+           note_field_key, note, attribute_group_key, is_sticky, is_issue, is_disabled,
+           date_created, date_updated
+         ) VALUES (11, 1, ?, ?, ?, ?, ?, ?, ?, 0, 1, NOW(), NOW())`,
+        [customerId, validOrderId, validStaffId, ORDER_NOTE_FIELD_KEY, trimmedNote, groupKey, isSticky ? 1 : 0]
+      );
+      const newNoteId = Number(insertResult.insertId || 0);
+      if (newNoteId > 0) {
+        await conn.query(
+          `INSERT INTO item_attribute_value (
+             client_id, client_business_id, type, item_id, attribute_id,
+             attribute_option_id, attribute_option_value, group_key, date_created
+           ) VALUES
+           (11, 1, 'user-note-attribute', ?, 23, 116, 'Normal', ?, NOW()),
+           (11, 1, 'user-note-attribute', ?, 24, 120, 'Booking', ?, NOW())`,
+          [newNoteId, groupKey, newNoteId, groupKey]
+        );
+      }
+      await conn.commit();
+
+      const createdOrderNote: IosCustomerNoteItem = {
+        id: newNoteId,
+        customerId,
+        note: trimmedNote,
+        noteFieldKey: ORDER_NOTE_FIELD_KEY,
+        source: actorSource,
+        authorRole: actorAuthorRole,
+        isSticky,
+        isIssue: false,
+        dateCreated: vnParts.iso,
+        dateDisplay: vnParts.dateDisplay,
+        timeDisplay: vnParts.timeDisplay,
+        daysAgoLabel: 'Hôm Nay',
+        staffId: validStaffId ?? (actorStaffId || undefined),
+        staffName,
+        staffAvatar: null,
+        branchName,
+        orderId: validOrderId,
+      };
+      return { statusCode: 200, payload: { success: true, note: createdOrderNote } };
+    }
+
     const [insertResult] = await conn.query<mysql.ResultSetHeader>(
       `INSERT INTO user_note (
          client_id, client_business_id, user_id, order_id, created_staff_id,
          note_field_key, note, attribute_group_key, is_sticky, is_issue, is_disabled,
          date_created, date_updated
        ) VALUES (11, 1, ?, ?, ?, ?, ?, ?, ?, 0, 0, NOW(), NOW())`,
-      [customerId, validOrderId, validStaffId, CVL_NOTE_FIELD_KEY, trimmedNote, groupKey, isSticky ? 1 : 0]
+      [customerId, null, validStaffId, CVL_NOTE_FIELD_KEY, trimmedNote, groupKey, isSticky ? 1 : 0]
     );
     const newNoteId = Number(insertResult.insertId || 0);
     if (newNoteId > 0) {
@@ -473,7 +496,8 @@ export async function createIosCustomerNote(
       customerId,
       note: trimmedNote,
       noteFieldKey: CVL_NOTE_FIELD_KEY,
-      source: 'CVL',
+      source: actorSource,
+      authorRole: actorAuthorRole,
       isSticky,
       isIssue: false,
       dateCreated: vnParts.iso,
@@ -484,7 +508,6 @@ export async function createIosCustomerNote(
       staffName,
       staffAvatar: null,
       branchName,
-      ...(validOrderId ? { orderId: validOrderId } : {}),
     };
     return { statusCode: 200, payload: { success: true, note: createdItem } };
   } catch (err: SafeAny) {

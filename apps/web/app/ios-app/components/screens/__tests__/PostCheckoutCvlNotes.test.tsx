@@ -179,7 +179,7 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
     });
   });
 
-  it('CvlCustomerNotesBanner renders sticky CVL notes first for next visit screens', () => {
+  it('CvlCustomerNotesBanner renders sticky notes first and distinguishes CVL/CVLL/CC author badges', () => {
     render(
       <CvlCustomerNotesBanner
         isDark={false}
@@ -188,8 +188,9 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
             id: 1,
             customerId: 33732,
             note: 'Note thường',
-            noteFieldKey: 'cvl_note',
+            noteFieldKey: 'order_note',
             source: 'CVL',
+            authorRole: 'CVL',
             isSticky: false,
             dateCreated: '2026-11-01T08:00:00.000Z',
             dateDisplay: '01/11/2026',
@@ -201,8 +202,9 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
             id: 2,
             customerId: 33732,
             note: 'Note quan trọng',
-            noteFieldKey: 'cvl_note',
+            noteFieldKey: 'order_note',
             source: 'CVL',
+            authorRole: 'CVLL',
             isSticky: true,
             dateCreated: '2026-10-20T08:00:00.000Z',
             dateDisplay: '20/10/2026',
@@ -210,12 +212,28 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
             daysAgoLabel: '30 ngày trước',
             staffName: 'Khanh Cao',
           },
+          {
+            id: 3,
+            customerId: 33732,
+            note: 'CC nhắc hẹn',
+            noteFieldKey: 'order_note',
+            source: 'CRM',
+            authorRole: 'CC',
+            isSticky: false,
+            dateCreated: '2026-10-15T08:00:00.000Z',
+            dateDisplay: '15/10/2026',
+            timeDisplay: '09:00',
+            daysAgoLabel: '35 ngày trước',
+            staffName: 'CC Linh',
+          },
         ]}
       />
     );
 
     const banner = screen.getByTestId('cvl-customer-notes-banner');
     const text = banner.textContent || '';
+    expect(text).toContain('Ghi chú lần trước (3)');
+    expect(text).toContain('CC');
     expect(text.indexOf('Note quan trọng')).toBeLessThan(text.indexOf('Note thường'));
   });
 });

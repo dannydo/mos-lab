@@ -1,18 +1,14 @@
 import { FastifyInstance } from 'fastify';
-import { SafeAny } from '@mos-lab/shared';
+import { IosNoteAuthorRole, normalizeCvFeatherRole, SafeAny } from '@mos-lab/shared';
 
-export type CustomerNoteSource =
-  | 'user_note'
-  | 'loca_touchpoint'
-  | 'campaign_touchpoint'
-  | 'call_log'
-  | 'booking_note';
+export type CustomerNoteSource = 'user_note' | 'loca_touchpoint' | 'campaign_touchpoint' | 'call_log' | 'booking_note';
 
 export interface CustomerNoteItem {
   id: number;
   orderId?: number | null;
   note: string;
   noteFieldKey: string;
+  authorRole?: IosNoteAuthorRole | null;
   isSticky: boolean;
   isIssue: boolean;
   dateCreated: string | null;
@@ -57,6 +53,42 @@ export function toSafeNoteIsoDate(value: unknown, treatAsVnLocal = false): strin
   return treatAsVnLocal ? iso.replace('Z', '+07:00') : iso;
 }
 
+export async function resolveCrmStaffNoteRolesBatch(
+  fastify: FastifyInstance,
+  staffIds: number[]
+): Promise<Map<number, IosNoteAuthorRole>> {
+  const roleMap = new Map<number, IosNoteAuthorRole>();
+  const uniqueIds = Array.from(new Set(staffIds.map((id) => Number(id)).filter((id) => Number.isFinite(id) && id > 0)));
+  if (uniqueIds.length === 0 || !fastify.prisma?.crm?.crmStaff?.findMany) {
+    return roleMap;
+  }
+
+  try {
+    const staffRows = await fastify.prisma.crm.crmStaff.findMany({
+      where: { legacyStaffId: { in: uniqueIds } },
+      select: { legacyStaffId: true, role: true },
+    });
+    for (const s of staffRows) {
+      const legacyId = Number(s.legacyStaffId || 0);
+      if (!legacyId) continue;
+      const feather = normalizeCvFeatherRole(s.role);
+      if (feather) {
+        roleMap.set(legacyId, feather);
+      } else if (
+        String(s.role || '')
+          .trim()
+          .toLowerCase() === 'cc'
+      ) {
+        roleMap.set(legacyId, 'CC');
+      }
+    }
+  } catch {
+    // Non-blocking fallback when crmStaff table is unavailable
+  }
+
+  return roleMap;
+}
+
 export async function fetchLegacyUserNotes(fastify: FastifyInstance, customerId: number): Promise<CustomerNoteItem[]> {
   const notesSql = `
     SELECT 
@@ -66,6 +98,7 @@ export async function fetchLegacyUserNotes(fastify: FastifyInstance, customerId:
       un.note_field_key as noteFieldKey,
       un.is_sticky as isSticky,
       un.is_issue as isIssue,
+      un.created_staff_id as staffId,
       un.date_created as dateCreated,
       COALESCE(up.full_name, 'System') as staffName,
       up.avatar as staffAvatar
@@ -76,18 +109,30 @@ export async function fetchLegacyUserNotes(fastify: FastifyInstance, customerId:
   `;
 
   const notesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(notesSql, customerId);
-  return notesRaw.map((n) => ({
-    id: Number(n.id),
-    orderId: n.orderId ? Number(n.orderId) : null,
-    note: n.note || '',
-    noteFieldKey: n.noteFieldKey || 'note',
-    isSticky: Boolean(n.isSticky),
-    isIssue: Boolean(n.isIssue),
-    dateCreated: toSafeNoteIsoDate(n.dateCreated),
-    staffName: n.staffName,
-    staffAvatar: n.staffAvatar || null,
-    source: 'user_note',
-  }));
+  const staffIds = notesRaw.map((n) => Number(n.staffId || 0)).filter((id) => id > 0);
+  const staffRolesMap = await resolveCrmStaffNoteRolesBatch(fastify, staffIds);
+
+  return notesRaw.map((n) => {
+    const noteFieldKey = n.noteFieldKey || 'note';
+    const staffId = n.staffId ? Number(n.staffId) : 0;
+    const authorRole: IosNoteAuthorRole | null =
+      (staffId ? staffRolesMap.get(staffId) : undefined) ??
+      (noteFieldKey === 'cvl_note' ? 'CVL' : noteFieldKey === 'order_note' ? 'CC' : null);
+
+    return {
+      id: Number(n.id),
+      orderId: n.orderId ? Number(n.orderId) : null,
+      note: n.note || '',
+      noteFieldKey,
+      ...(authorRole ? { authorRole } : {}),
+      isSticky: Boolean(n.isSticky),
+      isIssue: Boolean(n.isIssue),
+      dateCreated: toSafeNoteIsoDate(n.dateCreated),
+      staffName: n.staffName,
+      staffAvatar: n.staffAvatar || null,
+      source: 'user_note',
+    };
+  });
 }
 
 export async function fetchLocaTouchpointNotes(

@@ -412,9 +412,7 @@ describe('CustomerHistoryAndSpendingSheet (MOS-FEAT-235)', () => {
     // Booking note appears right before the CC note block inside the same card
     const card8001 = screen.getByTestId('history-row-ALL-8001');
     const bookingNoteEl = screen.getByTestId('history-booking-note-8001');
-    expect(
-      Boolean(bookingNoteEl.compareDocumentPosition(ccNoteBox) & Node.DOCUMENT_POSITION_FOLLOWING)
-    ).toBe(true);
+    expect(Boolean(bookingNoteEl.compareDocumentPosition(ccNoteBox) & Node.DOCUMENT_POSITION_FOLLOWING)).toBe(true);
     expect(card8001.innerHTML).not.toContain('line-clamp');
 
     // Upcoming booking must NOT render CC note block
@@ -467,7 +465,9 @@ describe('CustomerHistoryAndSpendingSheet (MOS-FEAT-235)', () => {
       canViewTipHistory: false,
     });
 
-    render(<CustomerHistoryAndSpendingSheet isOpen={true} initialTab="PAYMENTS" onClose={vi.fn()} booking={SAMPLE_BOOKING} />);
+    render(
+      <CustomerHistoryAndSpendingSheet isOpen={true} initialTab="PAYMENTS" onClose={vi.fn()} booking={SAMPLE_BOOKING} />
+    );
 
     await waitFor(() => {
       expect(screen.getByTestId('history-row-PAYMENTS-8002')).toBeDefined();
@@ -482,5 +482,39 @@ describe('CustomerHistoryAndSpendingSheet (MOS-FEAT-235)', () => {
 
     window.localStorage.removeItem('mos_user');
     window.localStorage.removeItem('mos_ios_selected_role');
+  });
+
+  it('renders Ghi chú CVL badge when visit ccNoteAuthorRole is CVL', async () => {
+    vi.mocked(apiClient.ios.getCustomerHistory).mockResolvedValueOnce({
+      ...MOCK_HISTORY_RESPONSE,
+      visits: [
+        {
+          ...MOCK_HISTORY_RESPONSE.visits[1],
+          orderId: 8010,
+          orderNumber: '#8010',
+          ccNote: '💎225 cb 15N\nchị còn 1 duo 19/4/27',
+          ccNoteStaffName: 'HânEmBé',
+          ccNoteAuthorRole: 'CVL',
+        },
+      ],
+    });
+
+    render(
+      <CustomerHistoryAndSpendingSheet
+        isOpen={true}
+        initialTab="ALL"
+        isSimulationMode={true}
+        onClose={vi.fn()}
+        booking={SAMPLE_BOOKING}
+      />
+    );
+
+    await waitFor(() => {
+      expect(screen.getByTestId('history-cc-note-8010')).toBeDefined();
+    });
+    const box = screen.getByTestId('history-cc-note-8010');
+    expect(box.textContent).toContain('Ghi chú CVL');
+    expect(box.textContent).toContain('HânEmBé');
+    expect(box.textContent).toContain('💎225 cb 15N');
   });
 });

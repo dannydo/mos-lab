@@ -210,10 +210,11 @@ export function buildProcessedTimelineGroups(params: {
       }
     }
 
+    const isCvlAuthor = n.authorRole === 'CVL' || n.authorRole === 'CVLL';
     const item: TimelineNoteItem = {
       id: `cc-${n.id}`,
-      department: 'CC',
-      staffName: n.staffName || 'CC Staff',
+      department: isCvlAuthor ? 'CVL' : 'CC',
+      staffName: n.staffName || (isCvlAuthor ? 'Chuyên Viên' : 'CC Staff'),
       note: n.note,
       date: n.dateCreated ? new Date(n.dateCreated) : new Date(),
       formattedTime: n.dateCreated

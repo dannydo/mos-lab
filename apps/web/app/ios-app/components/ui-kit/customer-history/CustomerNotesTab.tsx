@@ -3,7 +3,7 @@
 import React, { useMemo, useState } from 'react';
 import type { IosCustomerNoteItem } from '@mos-lab/shared';
 import { PenLine, Pin, Plus } from 'lucide-react';
-import { CvFeather1Badge } from '../CvFeatherLabels';
+import { CvFeather1Badge, CvFeather2Badge } from '../CvFeatherLabels';
 
 export interface CustomerNotesTabProps {
   notes: IosCustomerNoteItem[];
@@ -97,8 +97,12 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
               <div key={`${item.source}-${item.id}`} className={`rounded-2xl border p-3 space-y-1 ${stickyCls}`}>
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 font-semibold min-w-0">
-                    {item.source === 'CVL' ? (
+                    {item.authorRole === 'CVLL' ? (
+                      <CvFeather2Badge className="text-[10px]" />
+                    ) : item.authorRole === 'CVL' || item.source === 'CVL' ? (
                       <CvFeather1Badge className="text-[10px]" />
+                    ) : item.noteFieldKey === 'order_note' ? (
+                      <span className="text-[10px] font-bold text-indigo-500">CC</span>
                     ) : (
                       <span className="text-[10px] font-bold text-sky-500">CRM</span>
                     )}

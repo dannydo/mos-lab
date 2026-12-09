@@ -287,6 +287,7 @@ const TodayComingTable = React.memo(function TodayComingTable({
           bookingNote={note}
           ccNote={record.ccNote}
           ccNoteStaffName={record.ccNoteStaffName}
+          ccNoteAuthorRole={record.ccNoteAuthorRole}
           status={record.status}
         />
       ),
@@ -463,6 +464,7 @@ const TodayComingTable = React.memo(function TodayComingTable({
               bookingNote={record.bookingNote}
               ccNote={record.ccNote}
               ccNoteStaffName={record.ccNoteStaffName}
+              ccNoteAuthorRole={record.ccNoteAuthorRole}
               status={record.status}
               isMobile
             />

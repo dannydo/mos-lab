@@ -4,12 +4,15 @@ export type IosCustomerHistoryTab = 'LASH_PHOTOS' | 'ALL' | 'PAYMENTS' | 'FIX' |
 
 export type IosCustomerNoteSource = 'CVL' | 'CRM';
 
+export type IosNoteAuthorRole = 'CVL' | 'CVLL' | 'CC';
+
 export interface IosCustomerNoteItem {
   id: number;
   customerId: number;
   note: string;
   noteFieldKey: string;
   source: IosCustomerNoteSource;
+  authorRole?: IosNoteAuthorRole | null;
   isSticky: boolean;
   isIssue?: boolean;
   dateCreated: string;
@@ -83,6 +86,7 @@ export interface IosCustomerHistoryVisitItem {
   ccNote?: string | null;
   ccNoteStaffName?: string | null;
   ccNoteDate?: string | null;
+  ccNoteAuthorRole?: IosNoteAuthorRole | null;
   branchId: number | null;
   branchName: string;
   staffNames: string[];
