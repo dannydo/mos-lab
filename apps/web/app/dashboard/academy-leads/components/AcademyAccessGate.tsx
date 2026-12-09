@@ -10,6 +10,8 @@ type AcademyAccessContextValue = {
   canManage: boolean;
   canManageRestricted: boolean;
   scope: 'ADMIN' | 'ACADEMY_TEAM' | null;
+  instructorId?: number | null;
+  canManageAllCourses?: boolean;
 };
 
 const AcademyAccessContext = React.createContext<AcademyAccessContextValue>({
@@ -17,6 +19,8 @@ const AcademyAccessContext = React.createContext<AcademyAccessContextValue>({
   canManage: false,
   canManageRestricted: false,
   scope: null,
+  instructorId: null,
+  canManageAllCourses: false,
 });
 
 export function useAcademyAccess() {

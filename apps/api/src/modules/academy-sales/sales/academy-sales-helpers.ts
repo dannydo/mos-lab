@@ -10,6 +10,8 @@ export type AcademyActor = {
   email?: string;
   academyAccess?: boolean;
   academyCrudAccess?: boolean;
+  academyFullAccess?: boolean;
+  instructorId?: number | null;
 };
 
 const MANAGER_ROLES = new Set(['admin', 'super_admin', 'manager']);
@@ -71,6 +73,23 @@ export function canManageAcademyRestricted(actor: AcademyActor) {
 }
 
 /**
+ * Pure instructors (not Admin and not Academy Department/Team staff) may view
+ * sibling courses on a student for context, but may only mutate/confirm
+ * courses assigned to themselves or unassigned.
+ */
+export function canManageAllAcademyStudentCourses(actor: AcademyActor, currentInstructorId: number | null) {
+  if (canManageAcademyRestricted(actor)) return true;
+  if (actor.academyFullAccess === true) return true;
+  if (actor.academyFullAccess === false) return false;
+  const role = String(actor.role || '')
+    .trim()
+    .toLowerCase();
+  if (MANAGER_ROLES.has(role)) return true;
+  if (currentInstructorId !== null) return false;
+  return canManageAcademySales(actor);
+}
+
+/**
  * Authoritative workspace gate. Role names only determine what an approved
  * Academy user can do inside the workspace; active membership in an Academy
  * Department team determines whether the workspace is visible or reachable.
@@ -82,21 +101,17 @@ export async function getAcademyWorkspaceAccess(fastify: FastifyInstance, actor:
         select: { id: true },
       })
     : null;
-  const instructorExtra = instructorRow ? { instructorId: instructorRow.id } : {};
 
   if (isAdminOrSuperAdminRole(actor.role)) {
-    return { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' as const, ...instructorExtra };
+    const adminExtra = instructorRow ? { instructorId: instructorRow.id, canManageAllCourses: true } : {};
+    return { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' as const, ...adminExtra };
   }
 
-  const isAcademyTeamMember =
+  const isAcademyStaff =
     (await TeamService.isActiveCrmStaffMemberInDepartment(fastify, ACADEMY_DEPARTMENT_CODE, actor.id)) ||
-    (await TeamService.isActiveCrmStaffMember(
-      fastify,
-      ACADEMY_TEAM_CODE,
-      actor.id,
-      ACADEMY_TEAM_FALLBACK_CONFIG_KEY
-    )) ||
-    Boolean(instructorRow);
+    (await TeamService.isActiveCrmStaffMember(fastify, ACADEMY_TEAM_CODE, actor.id, ACADEMY_TEAM_FALLBACK_CONFIG_KEY));
+  const isAcademyTeamMember = isAcademyStaff || Boolean(instructorRow);
+  const instructorExtra = instructorRow ? { instructorId: instructorRow.id, canManageAllCourses: isAcademyStaff } : {};
   return {
     canAccess: isAcademyTeamMember,
     canManage: isAcademyTeamMember,

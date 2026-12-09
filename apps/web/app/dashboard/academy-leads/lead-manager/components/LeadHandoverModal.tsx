@@ -101,6 +101,8 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
     ]);
   };
 
+  const isAddWave = Boolean(lead.studentId);
+
   const handleSubmit = async () => {
     if (rows.length === 0) {
       message.warning('Vui lòng chọn ít nhất một khóa học để bàn giao.');
@@ -122,7 +124,11 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
           modelsTotal: r.modelsTotal,
         })),
       });
-      message.success(`Đã bàn giao ${lead.name} sang Học viên (Chờ GV nhận lớp).`);
+      message.success(
+        isAddWave
+          ? `Đã bàn giao thêm khóa cho học viên ${lead.name}.`
+          : `Đã bàn giao ${lead.name} sang Học viên (Chờ GV nhận lớp).`
+      );
       if (res.data) await onSuccess(res.data.id);
     } catch (error: any) {
       message.error(error?.response?.data?.message || 'Không thể bàn giao học viên.');
@@ -138,7 +144,9 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
       intent="form"
       open={open}
       onCancel={onClose}
-      title={`Bàn giao Học viên cho Giáo viên · ${lead.name}`}
+      title={
+        isAddWave ? `Bàn giao thêm khóa cho Học viên · ${lead.name}` : `Bàn giao Học viên cho Giáo viên · ${lead.name}`
+      }
       zIndex={1050}
       footer={
         <div className="flex items-center justify-end gap-2">
@@ -149,7 +157,7 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
             icon={<AppIcon icon={UserCheck} className="w-4 h-4" />}
             onClick={() => void handleSubmit()}
           >
-            Xác nhận bàn giao cho Giáo viên
+            {isAddWave ? 'Xác nhận bàn giao thêm khóa' : 'Xác nhận bàn giao cho Giáo viên'}
           </Button>
         </div>
       }
@@ -165,6 +173,12 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
             ? `Tố Chất: ${lead.latestAssessmentScoreSummary}`
             : 'Đã đủ điều kiện bàn giao'}
         </div>
+        {isAddWave && (
+          <div className="text-purple-700 dark:text-purple-300 mt-1.5 font-medium">
+            Học viên đã có hồ sơ lớp học. Các khóa mới sẽ được gộp vào hồ sơ hiện tại và cộng dồn học phí, không tạo
+            trùng học viên.
+          </div>
+        )}
       </div>
 
       <div className="flex items-center justify-between mb-2">

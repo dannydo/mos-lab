@@ -67,6 +67,14 @@ export interface AcademyStudentCourseItem {
   lessonsTotal: number;
   modelsDone: number;
   modelsTotal: number;
+  expectedStartDate?: string | null;
+  kitPackageNote?: string | null;
+  handoverNote?: string | null;
+  sourceAssessmentId?: number | null;
+  handedOverAt?: string | null;
+  handedOverBy?: AcademyStudentStaffRef | null;
+  confirmedAt?: string | null;
+  confirmedBy?: AcademyStudentStaffRef | null;
   sortOrder: number;
 }
 
@@ -74,6 +82,7 @@ export interface AcademyStudentLogItem {
   id: number;
   studentId: number;
   studentCourseId: number | null;
+  courseName?: string | null;
   logType: AcademyStudentLogType;
   content: string;
   author: AcademyStudentStaffRef | null;
@@ -155,10 +164,14 @@ export interface HandoverAcademyLeadRequest {
     instructorId?: number | null;
     lessonsTotal?: number;
     modelsTotal?: number;
+    expectedStartDate?: string | null;
+    kitPackageNote?: string | null;
+    handoverNote?: string | null;
   }>;
 }
 
 export interface ConfirmAcademyStudentHandoverRequest {
+  studentCourseId?: number | null;
   nextStatus?: 'ENROLLED_WAITING' | 'ACTIVE';
   note?: string | null;
 }
@@ -183,6 +196,9 @@ export interface CreateAcademyStudentCourseRequest {
   lessonsTotal?: number;
   modelsDone?: number;
   modelsTotal?: number;
+  expectedStartDate?: string | null;
+  kitPackageNote?: string | null;
+  handoverNote?: string | null;
 }
 
 export interface UpdateAcademyStudentCourseRequest {
@@ -194,6 +210,9 @@ export interface UpdateAcademyStudentCourseRequest {
   lessonsTotal?: number;
   modelsDone?: number;
   modelsTotal?: number;
+  expectedStartDate?: string | null;
+  kitPackageNote?: string | null;
+  handoverNote?: string | null;
 }
 
 export interface CreateAcademyStudentLogRequest {

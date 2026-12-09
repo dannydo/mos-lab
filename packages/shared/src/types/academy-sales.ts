@@ -44,6 +44,7 @@ export interface AcademyWorkspaceAccess {
   canManageRestricted: boolean;
   scope: 'ADMIN' | 'ACADEMY_TEAM' | null;
   instructorId?: number | null;
+  canManageAllCourses?: boolean;
 }
 
 export interface AcademyWorkspaceAccessResponse {
@@ -109,6 +110,7 @@ export interface AcademyLead {
   studentId?: number | null;
   studentStatus?: AcademyStudentStatus | null;
   canHandoverToInstructor?: boolean;
+  canHandoverMoreCourses?: boolean;
   createdAt: string;
   updatedAt: string;
 }

@@ -87,6 +87,8 @@ model CrmStaff {
   academyInstructorBonusesPaid CrmAcademyInstructorBonus[] @relation("AcademyInstructorBonusPayer")
   academyStudentsHandedOver CrmAcademyStudent[] @relation("AcademyStudentHandedOverBy")
   academyStudentsConfirmed CrmAcademyStudent[] @relation("AcademyStudentConfirmedBy")
+  academyStudentCoursesHandedOver CrmAcademyStudentCourse[] @relation("AcademyStudentCourseHandedOverBy")
+  academyStudentCoursesConfirmed CrmAcademyStudentCourse[] @relation("AcademyStudentCourseConfirmedBy")
   academyStudentLogs CrmAcademyStudentLog[] @relation("AcademyStudentLogAuthor")
   bugReportsCreated CrmBugReport[] @relation("BugReportReporter")
   bugReportsApproved CrmBugReport[] @relation("BugReportApprover")
@@ -1696,27 +1698,38 @@ model CrmAcademyStudent {
 }
 
 model CrmAcademyStudentCourse {
-  id           Int      @id @default(autoincrement())
-  studentId    Int      @map("student_id")
-  courseId     Int?     @map("course_id")
-  courseName   String   @map("course_name") @db.VarChar(255)
-  instructorId Int?     @map("instructor_id")
-  status       String   @default("PENDING_TEACHER") @db.VarChar(30)
-  lessonsDone  Int      @default(0) @map("lessons_done")
-  lessonsTotal Int      @default(0) @map("lessons_total")
-  modelsDone   Int      @default(0) @map("models_done")
-  modelsTotal  Int      @default(0) @map("models_total")
-  sortOrder    Int      @default(0) @map("sort_order")
-  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(0)
-  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+  id                  Int       @id @default(autoincrement())
+  studentId           Int       @map("student_id")
+  courseId            Int?      @map("course_id")
+  courseName          String    @map("course_name") @db.VarChar(255)
+  instructorId        Int?      @map("instructor_id")
+  status              String    @default("PENDING_TEACHER") @db.VarChar(30)
+  lessonsDone         Int       @default(0) @map("lessons_done")
+  lessonsTotal        Int       @default(0) @map("lessons_total")
+  modelsDone          Int       @default(0) @map("models_done")
+  modelsTotal         Int       @default(0) @map("models_total")
+  expectedStartDate   DateTime? @map("expected_start_date") @db.Date
+  kitPackageNote      String?   @map("kit_package_note") @db.VarChar(255)
+  handoverNote        String?   @map("handover_note") @db.Text
+  sourceAssessmentId  Int?      @map("source_assessment_id")
+  handedOverAt        DateTime? @map("handed_over_at") @db.DateTime(0)
+  handedOverByStaffId Int?      @map("handed_over_by_staff_id")
+  confirmedAt         DateTime? @map("confirmed_at") @db.DateTime(0)
+  confirmedByStaffId  Int?      @map("confirmed_by_staff_id")
+  sortOrder           Int       @default(0) @map("sort_order")
+  createdAt           DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
 
-  student    CrmAcademyStudent      @relation(fields: [studentId], references: [id], onDelete: Cascade)
-  course     CrmAcademyCourse?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
-  instructor CrmAcademyInstructor?  @relation(fields: [instructorId], references: [id], onDelete: SetNull)
-  logs       CrmAcademyStudentLog[]
+  student      CrmAcademyStudent      @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  course       CrmAcademyCourse?      @relation(fields: [courseId], references: [id], onDelete: SetNull)
+  instructor   CrmAcademyInstructor?  @relation(fields: [instructorId], references: [id], onDelete: SetNull)
+  handedOverBy CrmStaff?              @relation("AcademyStudentCourseHandedOverBy", fields: [handedOverByStaffId], references: [id], onDelete: SetNull)
+  confirmedBy  CrmStaff?              @relation("AcademyStudentCourseConfirmedBy", fields: [confirmedByStaffId], references: [id], onDelete: SetNull)
+  logs         CrmAcademyStudentLog[]
 
   @@index([studentId, sortOrder])
   @@index([instructorId, status])
+  @@index([sourceAssessmentId])
   @@map("crm_academy_student_courses")
 }
 

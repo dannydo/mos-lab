@@ -11,13 +11,21 @@ import { broadcastAcademyTalentAssessmentState } from '../../academy-workshops/a
 
 export function actorFrom(request: FastifyRequest): AcademyActor {
   const user = request.user;
+  const scoped = request as FastifyRequest & {
+    academyAccess?: boolean;
+    academyCrudAccess?: boolean;
+    academyFullAccess?: boolean;
+    academyInstructorId?: number | null;
+  };
   return {
     id: user.id,
     role: user.role,
     displayName: user.displayName,
     email: user.email,
-    academyAccess: (request as FastifyRequest & { academyAccess?: boolean }).academyAccess,
-    academyCrudAccess: (request as FastifyRequest & { academyCrudAccess?: boolean }).academyCrudAccess,
+    academyAccess: scoped.academyAccess,
+    academyCrudAccess: scoped.academyCrudAccess,
+    academyFullAccess: scoped.academyFullAccess,
+    instructorId: scoped.academyInstructorId ?? null,
   };
 }
 
@@ -37,8 +45,17 @@ export async function requireAcademyWorkspaceAccess(request: FastifyRequest, rep
       message: 'Chỉ Admin hoặc thành viên đang hoạt động của Department Academy được truy cập khu vực này.',
     });
   }
-  (request as FastifyRequest & { academyAccess?: boolean }).academyAccess = true;
-  (request as FastifyRequest & { academyCrudAccess?: boolean }).academyCrudAccess = access.canManage;
+  const scoped = request as FastifyRequest & {
+    academyAccess?: boolean;
+    academyCrudAccess?: boolean;
+    academyFullAccess?: boolean;
+    academyInstructorId?: number | null;
+  };
+  scoped.academyAccess = true;
+  scoped.academyCrudAccess = access.canManage;
+  const typedAccess = access as { instructorId?: number | null; canManageAllCourses?: boolean };
+  scoped.academyInstructorId = typedAccess.instructorId ?? null;
+  scoped.academyFullAccess = access.scope === 'ADMIN' || typedAccess.canManageAllCourses !== false;
 }
 
 export function parseId(value: string, label: string) {

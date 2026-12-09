@@ -43,7 +43,7 @@
         "dbSource": "crm",
         "modelName": "CrmStaff",
         "tableName": "crm_staff",
-        "fieldCount": 87,
+        "fieldCount": 89,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -1231,7 +1231,7 @@
         "dbSource": "crm",
         "modelName": "CrmAcademyStudentCourse",
         "tableName": "crm_academy_student_courses",
-        "fieldCount": 17,
+        "fieldCount": 27,
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["studentId", "courseId", "instructorId"],
@@ -51346,8 +51346,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16851159,
-        "lineCount": 373830,
+        "sizeBytes": 17010282,
+        "lineCount": 376008,
         "ext": ".ts"
       }
     },
@@ -51556,6 +51556,19 @@
       "metadata": {
         "sizeBytes": 15526,
         "lineCount": 409,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/academy-multi-course.service.test.ts",
+      "type": "File",
+      "label": "academy-multi-course.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/academy-multi-course.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12473,
+        "lineCount": 382,
         "ext": ".ts"
       }
     },
@@ -51775,8 +51788,8 @@
       "filePath": "apps/api/src/modules/academy-sales/routes/academy-sales-route-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3637,
-        "lineCount": 88,
+        "sizeBytes": 4166,
+        "lineCount": 105,
         "ext": ".ts"
       }
     },
@@ -51853,8 +51866,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11652,
-        "lineCount": 343,
+        "sizeBytes": 12587,
+        "lineCount": 365,
         "ext": ".ts"
       }
     },
@@ -51866,8 +51879,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-sales-mappers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12492,
-        "lineCount": 321,
+        "sizeBytes": 12583,
+        "lineCount": 322,
         "ext": ".ts"
       }
     },
@@ -51879,8 +51892,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-student-courses.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12679,
-        "lineCount": 333,
+        "sizeBytes": 15456,
+        "lineCount": 415,
         "ext": ".ts"
       }
     },
@@ -51892,8 +51905,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5876,
-        "lineCount": 142,
+        "sizeBytes": 8551,
+        "lineCount": 215,
         "ext": ".ts"
       }
     },
@@ -51905,8 +51918,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17892,
-        "lineCount": 514,
+        "sizeBytes": 22710,
+        "lineCount": 617,
         "ext": ".ts"
       }
     },
@@ -51931,8 +51944,8 @@
       "filePath": "apps/api/src/modules/academy-sales/talent-assessment/talent-assessment-billing.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13260,
-        "lineCount": 312,
+        "sizeBytes": 14691,
+        "lineCount": 345,
         "ext": ".ts"
       }
     },
@@ -66452,8 +66465,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/components/AcademyAccessGate.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2214,
-        "lineCount": 72,
+        "sizeBytes": 2331,
+        "lineCount": 76,
         "ext": ".tsx"
       }
     },
@@ -67843,8 +67856,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/components/LeadHandoverModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11906,
-        "lineCount": 318,
+        "sizeBytes": 12502,
+        "lineCount": 329,
         "ext": ".tsx"
       }
     },
@@ -67921,8 +67934,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/lead-manager-helpers/leadManagerColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17252,
-        "lineCount": 444,
+        "sizeBytes": 17722,
+        "lineCount": 459,
         "ext": ".tsx"
       }
     },
@@ -67999,8 +68012,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12390,
-        "lineCount": 335,
+        "sizeBytes": 12638,
+        "lineCount": 343,
         "ext": ".tsx"
       }
     },
@@ -68155,8 +68168,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentAddCoursePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7460,
-        "lineCount": 211,
+        "sizeBytes": 9256,
+        "lineCount": 246,
         "ext": ".tsx"
       }
     },
@@ -68168,8 +68181,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15532,
-        "lineCount": 421,
+        "sizeBytes": 19971,
+        "lineCount": 509,
         "ext": ".tsx"
       }
     },
@@ -68181,8 +68194,21 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15298,
-        "lineCount": 402,
+        "sizeBytes": 15693,
+        "lineCount": 412,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentLessonLogSection.tsx",
+      "type": "File",
+      "label": "StudentLessonLogSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentLessonLogSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5383,
+        "lineCount": 146,
         "ext": ".tsx"
       }
     },
@@ -68220,8 +68246,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/studentColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9640,
-        "lineCount": 254,
+        "sizeBytes": 9980,
+        "lineCount": 257,
         "ext": ".tsx"
       }
     },
@@ -87863,8 +87889,8 @@
       "filePath": "packages/shared/src/types/academy-sales.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10159,
-        "lineCount": 360,
+        "sizeBytes": 10228,
+        "lineCount": 362,
         "ext": ".ts"
       }
     },
@@ -87876,8 +87902,8 @@
       "filePath": "packages/shared/src/types/academy-students.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5295,
-        "lineCount": 213,
+        "sizeBytes": 5960,
+        "lineCount": 226,
         "ext": ".ts"
       }
     },
@@ -130515,6 +130541,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/StudentLessonLogSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/StudentLessonLogSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/academy-leads/students/StudentMetricStrip.tsx",
       "target": "ws:packages/shared",
@@ -154960,8 +154993,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6976,
-    "totalEdges": 9311,
+    "totalNodes": 6978,
+    "totalEdges": 9312,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 207,
@@ -154970,14 +155003,14 @@
       "SharedType": 1896,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2962
+      "File": 2964
     },
     "edgeTypeCounts": {
       "EXPORTS": 2115,
       "HANDLES_ROUTE": 910,
       "RENDERS": 986,
       "USES_TOKEN": 897,
-      "IMPORTS": 1858,
+      "IMPORTS": 1859,
       "QUERIES_MODEL": 708,
       "API_CALL": 1837
     },
@@ -161363,7 +161396,7 @@
       "dbSource": "crm",
       "modelName": "CrmStaff",
       "tableName": "crm_staff",
-      "fieldCount": 87,
+      "fieldCount": 89,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -161957,7 +161990,7 @@
       "dbSource": "crm",
       "modelName": "CrmAcademyStudentCourse",
       "tableName": "crm_academy_student_courses",
-      "fieldCount": 17,
+      "fieldCount": 27,
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["studentId", "courseId", "instructorId"]
