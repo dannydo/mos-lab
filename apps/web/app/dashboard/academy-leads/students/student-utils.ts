@@ -31,6 +31,7 @@ export const STUDENT_LOG_TYPE_LABELS: Record<string, string> = {
   CONFIRMED: 'Nhận lớp',
   FEEDBACK: 'Phản hồi',
   INSTRUCTOR_CHANGED: 'Đổi GV',
+  COURSE_UPDATED: 'Khóa học',
   LESSON_NOTE: 'Buổi học',
   STATUS_CHANGE: 'Trạng thái',
 };

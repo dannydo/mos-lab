@@ -324,6 +324,7 @@ export default function AcademyStudentsPage() {
         open={drawerOpen}
         studentId={selectedStudentId}
         canManage={canManage}
+        courses={workspace.courses}
         instructors={workspace.instructors}
         onClose={closeStudent}
         onUpdated={workspace.refresh}

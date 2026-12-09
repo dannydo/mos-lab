@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Button, DatePicker, Input, Select, message } from 'antd';
+import { Button, DatePicker, Input, InputNumber, Select, message } from 'antd';
 import dayjs from 'dayjs';
 import { Plus, Trash2, UserCheck } from 'lucide-react';
 import type { AcademyCourse, AcademyLead, AcademyTalentInstructor } from '@mos-lab/shared';
@@ -206,8 +206,45 @@ export function LeadHandoverModal({ open, lead, courses, instructors, onClose, o
                   }
                 />
               )}
-              <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1 tabular-nums">
-                {row.lessonsTotal} buổi · {row.modelsTotal} mẫu thực hành
+              <div className="flex items-center gap-3 flex-wrap mt-1.5 text-[11px] text-slate-500 dark:text-slate-400 tabular-nums">
+                <label className="inline-flex items-center gap-1.5">
+                  <span>Buổi:</span>
+                  <InputNumber
+                    size="small"
+                    min={0}
+                    precision={0}
+                    className="w-20 tabular-nums"
+                    value={row.lessonsTotal}
+                    onChange={(val) =>
+                      setRows((prev) =>
+                        prev.map((r) =>
+                          r.key === row.key
+                            ? { ...r, lessonsTotal: typeof val === 'number' ? Math.max(0, Math.round(val)) : 0 }
+                            : r
+                        )
+                      )
+                    }
+                  />
+                </label>
+                <label className="inline-flex items-center gap-1.5">
+                  <span>Mẫu:</span>
+                  <InputNumber
+                    size="small"
+                    min={0}
+                    precision={0}
+                    className="w-20 tabular-nums"
+                    value={row.modelsTotal}
+                    onChange={(val) =>
+                      setRows((prev) =>
+                        prev.map((r) =>
+                          r.key === row.key
+                            ? { ...r, modelsTotal: typeof val === 'number' ? Math.max(0, Math.round(val)) : 0 }
+                            : r
+                        )
+                      )
+                    }
+                  />
+                </label>
               </div>
             </div>
 
