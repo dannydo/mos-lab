@@ -15,6 +15,7 @@ import {
   MoreHorizontal,
   Pencil,
   Plane,
+  Plus,
   Trophy,
   User,
   UserCheck,
@@ -45,10 +46,24 @@ export interface BuildLeadColumnsParams {
 function buildRowActionItems(
   lead: AcademyLead,
   onOpenLead: (lead: AcademyLead) => void,
+  onOpenHandover: (lead: AcademyLead) => void,
   onMarkTested: (lead: AcademyLead) => Promise<void>,
   onMarkNoShow: (lead: AcademyLead) => Promise<void>
 ): NonNullable<MenuProps['items']> {
   return [
+    ...(lead.studentId && lead.canHandoverMoreCourses
+      ? [
+          {
+            key: 'handover-more',
+            label: 'Bàn giao thêm khóa',
+            icon: <AppIcon icon={Plus} className="text-purple-500" />,
+            onClick: (e: SafeAny) => {
+              e?.domEvent?.stopPropagation?.();
+              onOpenHandover(lead);
+            },
+          },
+        ]
+      : []),
     ...(lead.scheduledAt
       ? [
           {
@@ -385,7 +400,7 @@ export function buildLeadColumns({
       width: 245,
       align: 'center',
       render: (_, lead) => {
-        const actionItems = buildRowActionItems(lead, onOpenLead, onMarkTested, onMarkNoShow);
+        const actionItems = buildRowActionItems(lead, onOpenLead, onOpenHandover, onMarkTested, onMarkNoShow);
 
         return (
           <div className="flex items-center justify-center gap-1.5" onClick={(e) => e.stopPropagation()}>

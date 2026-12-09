@@ -32,7 +32,13 @@ import { buildStudentColumns, studentMobileCard } from './students/studentColumn
 import { useAcademyStudentsWorkspace } from './students/useAcademyStudentsWorkspace';
 
 export default function AcademyStudentsPage() {
-  const { canAccess: academyAllowed, canManage } = useAcademyAccess();
+  const {
+    canAccess: academyAllowed,
+    canManage,
+    scope,
+    instructorId: accessInstructorId,
+    canManageAllCourses,
+  } = useAcademyAccess();
   const searchParams = useSearchParams();
   const workspace = useAcademyStudentsWorkspace(academyAllowed);
   const [selectedStudentId, setSelectedStudentId] = React.useState<number | null>(null);
@@ -324,6 +330,8 @@ export default function AcademyStudentsPage() {
         open={drawerOpen}
         studentId={selectedStudentId}
         canManage={canManage}
+        canManageAllCourses={scope === 'ADMIN' || canManageAllCourses !== false}
+        currentInstructorId={accessInstructorId ?? workspace.currentInstructorId}
         courses={workspace.courses}
         instructors={workspace.instructors}
         onClose={closeStudent}

@@ -27,6 +27,7 @@ import {
   parseJson,
   toScores,
 } from './talent-assessment-quote-and-validators.js';
+import { aggregateLeadAssessmentsTuition } from '../sales/academy-students-mappers.js';
 import { readAccessibleAssessment, resolveAcademyTalentRecommendation } from './talent-assessment-workflow.service.js';
 
 export async function printTalentInvoice(
@@ -258,20 +259,52 @@ export async function recordTalentPayment(
       where: { id: existing.leadId },
       select: { revenueVnd: true },
     });
+    const currentLeadRevenue = Math.round(Number(currentLead?.revenueVnd) || 0);
+    let studentTuitionTotalVnd = quote.finalPriceVnd;
+    let studentTuitionPaidVnd = totalAfterVnd;
+    if (typeof tx.crmAcademyTalentAssessment?.findMany === 'function') {
+      const leadAssessments = await tx.crmAcademyTalentAssessment.findMany({
+        where: { leadId: existing.leadId },
+        select: {
+          id: true,
+          status: true,
+          quoteSnapshotJson: true,
+          payments: { select: { amountVnd: true } },
+        },
+      });
+      const existingStudent =
+        typeof tx.crmAcademyStudent?.findUnique === 'function'
+          ? await tx.crmAcademyStudent.findUnique({
+              where: { leadId: existing.leadId },
+              select: {
+                sourceAssessmentId: true,
+                courses: { select: { sourceAssessmentId: true } },
+              },
+            })
+          : null;
+      const linkedAssessmentIds = [
+        assessmentId,
+        existingStudent?.sourceAssessmentId,
+        ...(existingStudent?.courses?.map((c) => c.sourceAssessmentId) ?? []),
+      ];
+      const aggregated = aggregateLeadAssessmentsTuition(leadAssessments, linkedAssessmentIds, currentLeadRevenue);
+      studentTuitionTotalVnd = aggregated.tuitionTotalVnd;
+      studentTuitionPaidVnd = aggregated.tuitionPaidVnd;
+    }
     await tx.crmAcademyLead.update({
       where: { id: existing.leadId },
       data: {
         status: 'WON',
         isHot: false,
         hotMarkedAt: null,
-        revenueVnd: Math.max(Math.round(Number(currentLead?.revenueVnd) || 0), totalAfterVnd),
+        revenueVnd: Math.max(currentLeadRevenue, studentTuitionPaidVnd),
       },
     });
     await tx.crmAcademyStudent.updateMany({
       where: { leadId: existing.leadId },
       data: {
-        tuitionTotalVnd: quote.finalPriceVnd,
-        tuitionPaidVnd: totalAfterVnd,
+        tuitionTotalVnd: studentTuitionTotalVnd,
+        tuitionPaidVnd: studentTuitionPaidVnd,
       },
     });
     await tx.crmAcademyLeadActivity.create({

@@ -160,6 +160,7 @@ export function toLead(row: SafeAny): AcademyLead {
     studentId,
     studentStatus,
     canHandoverToInstructor: !studentId && (confirmedPaidVnd > 0 || hasPaidStatus),
+    canHandoverMoreCourses: Boolean(studentId) && (confirmedPaidVnd > 0 || hasPaidStatus),
     createdAt: row.createdAt.toISOString(),
     updatedAt: row.updatedAt.toISOString(),
   };

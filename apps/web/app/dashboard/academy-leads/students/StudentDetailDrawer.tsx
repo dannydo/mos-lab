@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button, Input, Select, message } from 'antd';
-import { CheckCircle2, ExternalLink, MessageSquarePlus, Plus } from 'lucide-react';
+import { CheckCircle2, ExternalLink, Plus } from 'lucide-react';
 import type {
   AcademyCourse,
   AcademyStudentActionResponse,
@@ -19,8 +19,8 @@ import { formatVND } from '~/lib/format-utils';
 import { mapTaxonomyToneToStatus } from '../lead-manager/components/LeadTaxonomyConfigModal';
 import { StudentAddCoursePanel } from './StudentAddCoursePanel';
 import { StudentCourseCard } from './StudentCourseCard';
+import { StudentLessonLogSection } from './StudentLessonLogSection';
 import {
-  STUDENT_LOG_TYPE_LABELS,
   STUDENT_STATUS_LABELS,
   STUDENT_STATUS_OPTIONS,
   STUDENT_STATUS_TONES,
@@ -32,6 +32,8 @@ export interface StudentDetailDrawerProps {
   open: boolean;
   studentId: number | null;
   canManage: boolean;
+  canManageAllCourses: boolean;
+  currentInstructorId: number | null;
   courses: AcademyCourse[];
   instructors: AcademyTalentInstructor[];
   onClose: () => void;
@@ -42,6 +44,8 @@ export function StudentDetailDrawer({
   open,
   studentId,
   canManage,
+  canManageAllCourses,
+  currentInstructorId,
   courses,
   instructors,
   onClose,
@@ -53,7 +57,6 @@ export function StudentDetailDrawer({
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [feedbackText, setFeedbackText] = React.useState('');
   const [addingCourse, setAddingCourse] = React.useState(false);
-  const [logText, setLogText] = React.useState('');
 
   const loadDetail = React.useCallback(async () => {
     if (!studentId) {
@@ -76,7 +79,6 @@ export function StudentDetailDrawer({
       setFeedbackOpen(false);
       setFeedbackText('');
       setAddingCourse(false);
-      setLogText('');
       void loadDetail();
     }
   }, [loadDetail, open]);
@@ -150,14 +152,47 @@ export function StudentDetailDrawer({
     );
   };
 
-  const handleAddLog = () => {
-    if (!student || !logText.trim()) return;
-    void applyMutation(
-      'log',
-      () => apiClient.academySales.addStudentLog(student.id, { content: logText.trim(), logType: 'LESSON_NOTE' }),
-      'Đã lưu nhật ký buổi học.'
-    ).then(() => setLogText(''));
+  const canEditSpecificCourse = (course: AcademyStudentCourseItem) => {
+    if (!canManage) return false;
+    if (canManageAllCourses) return true;
+    return course.instructorId === null || course.instructorId === currentInstructorId;
   };
+
+  const handleConfirmCourse = (courseId: number) => {
+    if (!student) return Promise.resolve(false);
+    return applyMutation(
+      `course-${courseId}`,
+      () =>
+        apiClient.academySales.confirmStudentHandover(student.id, {
+          studentCourseId: courseId,
+          nextStatus: 'ENROLLED_WAITING',
+        }),
+      'Đã xác nhận nhận lớp cho khóa học.'
+    );
+  };
+
+  const handleAddLog = (content: string, studentCourseId: number | null) => {
+    if (!student || !content.trim()) return Promise.resolve(false);
+    return applyMutation(
+      'log',
+      () =>
+        apiClient.academySales.addStudentLog(student.id, {
+          content: content.trim(),
+          studentCourseId,
+          logType: 'LESSON_NOTE',
+        }),
+      'Đã lưu nhật ký buổi học.'
+    );
+  };
+
+  const pendingConfirmableCourses = student
+    ? student.courses.filter((c) => c.status === 'PENDING_TEACHER' && canEditSpecificCourse(c))
+    : [];
+  const hasAnyPendingCourse = Boolean(student?.courses.some((c) => c.status === 'PENDING_TEACHER'));
+  const editableActiveCourses = student
+    ? student.courses.filter((c) => canEditSpecificCourse(c) && c.status !== 'GRADUATED')
+    : [];
+  const defaultLogCourseId = editableActiveCourses.length === 1 ? editableActiveCourses[0].id : null;
 
   return (
     <AdaptiveDrawer
@@ -257,18 +292,22 @@ export function StudentDetailDrawer({
               </div>
             )}
 
-            {student.status === 'PENDING_TEACHER' && (
+            {hasAnyPendingCourse && (
               <div className="mt-3 flex flex-col gap-2">
                 <div className="flex items-center gap-2 flex-wrap">
-                  <Button
-                    type="primary"
-                    size="small"
-                    loading={busyKey === 'confirm'}
-                    icon={<AppIcon icon={CheckCircle2} className="w-3.5 h-3.5" />}
-                    onClick={handleConfirmHandover}
-                  >
-                    Xác nhận nhận học viên
-                  </Button>
+                  {pendingConfirmableCourses.length > 0 && (
+                    <Button
+                      type="primary"
+                      size="small"
+                      loading={busyKey === 'confirm'}
+                      icon={<AppIcon icon={CheckCircle2} className="w-3.5 h-3.5" />}
+                      onClick={handleConfirmHandover}
+                    >
+                      {pendingConfirmableCourses.length > 1
+                        ? `Xác nhận tất cả khóa chờ (${pendingConfirmableCourses.length})`
+                        : 'Xác nhận nhận lớp'}
+                    </Button>
+                  )}
                   <Button size="small" onClick={() => setFeedbackOpen((prev) => !prev)}>
                     Phản hồi Sales bổ sung thông tin
                   </Button>
@@ -335,6 +374,8 @@ export function StudentDetailDrawer({
               <StudentAddCoursePanel
                 courses={courses}
                 instructors={instructors}
+                canAssignInstructor={canManageAllCourses}
+                defaultInstructorId={!canManageAllCourses ? currentInstructorId : null}
                 busy={busyKey === 'add-course'}
                 onSubmit={handleAddCourse}
                 onCancel={() => setAddingCourse(false)}
@@ -348,52 +389,25 @@ export function StudentDetailDrawer({
                   course={course}
                   courses={courses}
                   instructors={instructors}
-                  canManage={canManage}
-                  canDelete={student.courses.length > 1}
+                  canEditCourse={canEditSpecificCourse(course)}
+                  canAssignInstructor={canManageAllCourses}
+                  canDelete={student.courses.length > 1 && canEditSpecificCourse(course)}
                   busy={busyKey === `course-${course.id}`}
                   onUpdate={(patch) => handleCoursePatch(course, patch)}
+                  onConfirmCourse={() => handleConfirmCourse(course.id)}
                   onDelete={() => handleDeleteCourse(course)}
                 />
               ))}
             </div>
           </div>
 
-          <div>
-            <strong className="text-sm block mb-2">Nhật ký buổi học (Giáo viên)</strong>
-            <div className="flex gap-2 mb-3">
-              <Input
-                value={logText}
-                onChange={(e) => setLogText(e.target.value)}
-                placeholder="Ghi nhận tiến bộ tay nghề, lưu ý buổi học..."
-                onPressEnter={handleAddLog}
-              />
-              <Button
-                type="primary"
-                loading={busyKey === 'log'}
-                disabled={!logText.trim()}
-                icon={<AppIcon icon={MessageSquarePlus} className="w-4 h-4" />}
-                onClick={handleAddLog}
-              >
-                Ghi nhật ký
-              </Button>
-            </div>
-            <div className="flex flex-col divide-y divide-slate-200/80 dark:divide-slate-800">
-              {student.logs.map((log) => (
-                <div key={log.id} className="py-2 text-xs">
-                  <div className="flex items-center gap-2 flex-wrap mb-0.5">
-                    <StatusTag status="default" label={STUDENT_LOG_TYPE_LABELS[log.logType] || log.logType} />
-                    <strong className="text-slate-700 dark:text-slate-200">
-                      {log.author?.displayName || 'Hệ thống'}
-                    </strong>
-                    <span className="text-slate-400 dark:text-slate-500 tabular-nums">
-                      · {formatDateTime(log.createdAt)}
-                    </span>
-                  </div>
-                  <div className="text-slate-600 dark:text-slate-300">{log.content}</div>
-                </div>
-              ))}
-            </div>
-          </div>
+          <StudentLessonLogSection
+            courses={student.courses}
+            logs={student.logs}
+            busy={busyKey === 'log'}
+            defaultCourseId={defaultLogCourseId}
+            onAddLog={handleAddLog}
+          />
         </div>
       )}
     </AdaptiveDrawer>

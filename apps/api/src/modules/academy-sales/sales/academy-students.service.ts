@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { Prisma } from '../../../generated/crm-client/index.js';
 import {
+  type AcademyStudent,
   type AcademyStudentDetail,
   type AcademyStudentStatus,
   type AcademyStudentSummary,
@@ -9,6 +10,7 @@ import {
   type HandoverAcademyLeadRequest,
   type ListAcademyStudentsParams,
   type ListAcademyStudentsResponse,
+  type SafeAny,
   type SendAcademyStudentFeedbackRequest,
   type UpdateAcademyStudentRequest,
   removeVietnameseTones,
@@ -16,14 +18,21 @@ import {
 import {
   AcademySalesError,
   assertAcademyAccess,
-  canManageAcademyRestricted,
-  canManageAcademySales,
+  canManageAllAcademyStudentCourses,
   clampPagination,
   parseAcademyIctDate,
   parseJson,
   type AcademyActor,
 } from './academy-sales-helpers.js';
-import { STUDENT_INCLUDE, isValidStudentStatus, toStudent, toStudentLog } from './academy-students-mappers.js';
+import {
+  STUDENT_INCLUDE,
+  STUDENT_LOGS_INCLUDE,
+  aggregateLeadAssessmentsTuition,
+  deriveStudentStatusFromCourses,
+  isValidStudentStatus,
+  toStudent,
+  toStudentLog,
+} from './academy-students-mappers.js';
 import { getAccessibleAcademyLead } from './academy-leads.service.js';
 
 export async function resolveActorInstructorId(fastify: FastifyInstance, actorId: number): Promise<number | null> {
@@ -41,10 +50,7 @@ export async function loadStudentDetailInTx(tx: Prisma.TransactionClient, studen
     where: { id: studentId },
     include: {
       ...STUDENT_INCLUDE,
-      logs: {
-        orderBy: { createdAt: 'desc' },
-        include: { author: { select: { id: true, displayName: true, email: true } } },
-      },
+      logs: STUDENT_LOGS_INCLUDE,
     },
   });
 }
@@ -52,22 +58,16 @@ export async function loadStudentDetailInTx(tx: Prisma.TransactionClient, studen
 export async function getAccessibleStudentRow(fastify: FastifyInstance, actor: AcademyActor, studentId: number) {
   assertAcademyAccess(actor);
   const currentInstructorId = await resolveActorInstructorId(fastify, actor.id);
-  const isAdmin = canManageAcademyRestricted(actor);
-  const isSalesOrManager = canManageAcademySales(actor);
+  const fullAccess = canManageAllAcademyStudentCourses(actor, currentInstructorId);
 
   const row = await fastify.prisma.crm.crmAcademyStudent.findFirst({
     where: {
       id: studentId,
-      ...(!isAdmin && !isSalesOrManager && currentInstructorId
-        ? { courses: { some: { instructorId: currentInstructorId } } }
-        : {}),
+      ...(!fullAccess && currentInstructorId ? { courses: { some: { instructorId: currentInstructorId } } } : {}),
     },
     include: {
       ...STUDENT_INCLUDE,
-      logs: {
-        orderBy: { createdAt: 'desc' },
-        include: { author: { select: { id: true, displayName: true, email: true } } },
-      },
+      logs: STUDENT_LOGS_INCLUDE,
     },
   });
 
@@ -87,18 +87,20 @@ export async function handoverAcademyLeadToStudent(
   const lead = await fastify.prisma.crm.crmAcademyLead.findUniqueOrThrow({
     where: { id: leadId },
     include: {
-      student: { select: { id: true } },
+      student: {
+        include: {
+          courses: {
+            select: { id: true, status: true, sortOrder: true, sourceAssessmentId: true },
+          },
+        },
+      },
       talentAssessments: {
         orderBy: { createdAt: 'desc' },
-        take: 5,
+        take: 50,
         include: { payments: { select: { amountVnd: true } } },
       },
     },
   });
-
-  if (lead.student) {
-    throw new AcademySalesError('Lead này đã được bàn giao cho Giáo viên trước đó.', 409);
-  }
 
   const assessments = Array.isArray(lead.talentAssessments) ? lead.talentAssessments : [];
   const totalLedgerPaid = assessments.reduce(
@@ -149,13 +151,28 @@ export async function handoverAcademyLeadToStudent(
     return sum + Math.max(0, Number(matched?.promoPriceVnd || matched?.listPriceVnd || 0));
   }, 0);
 
-  const tuitionPaidVnd = Math.max(totalLedgerPaid, leadRevenue);
+  const existingStudent = lead.student ?? null;
+  const linkedAssessmentIds = [
+    primaryAssessment?.id,
+    existingStudent?.sourceAssessmentId,
+    ...(existingStudent?.courses?.map((c: SafeAny) => c.sourceAssessmentId) ?? []),
+  ];
+  const aggregatedTuition = aggregateLeadAssessmentsTuition(
+    assessments,
+    linkedAssessmentIds,
+    leadRevenue,
+    existingStudent?.tuitionTotalVnd ?? 0,
+    existingStudent?.tuitionPaidVnd ?? 0
+  );
+
+  const tuitionPaidVnd = aggregatedTuition.tuitionPaidVnd;
   const tuitionTotalVnd = Math.max(
-    tuitionPaidVnd,
+    aggregatedTuition.tuitionTotalVnd,
     Math.round(Number(assessmentQuote?.finalPriceVnd) || 0),
     catalogPriceTotal
   );
 
+  const now = new Date();
   const expectedStartDate = parseAcademyIctDate(input.expectedStartDate);
   const handoverNote = input.handoverNote?.trim() || lead.note || null;
   const kitPackageNote = input.kitPackageNote?.trim() || null;
@@ -165,54 +182,110 @@ export async function handoverAcademyLeadToStudent(
       ? `Mắt ${primaryAssessment.eyeScore} · Tay ${primaryAssessment.handScore} · ${primaryAssessment.strands5Min} sợi/5p`
       : null);
 
-  const created = await fastify.prisma.crm.$transaction(async (tx) => {
-    const student = await tx.crmAcademyStudent.create({
-      data: {
-        leadId,
-        status: 'PENDING_TEACHER',
-        expectedStartDate,
-        handedOverAt: new Date(),
-        handedOverByStaffId: actor.id,
-        handoverNote,
-        kitPackageNote,
-        talentScoreSummary,
-        tuitionTotalVnd,
-        tuitionPaidVnd,
-        sourceAssessmentId: primaryAssessment?.id ?? null,
-        courses: {
-          create: requestedCourses.map((item, idx) => {
-            const matched = item.courseId ? courseMap.get(item.courseId) : null;
-            return {
-              courseId: item.courseId ?? null,
-              courseName: String(item.courseName || matched?.name || 'Khóa học Academy').trim(),
-              instructorId: item.instructorId ?? null,
-              status: 'PENDING_TEACHER',
-              lessonsDone: 0,
-              lessonsTotal: Math.max(0, Math.round(Number(item.lessonsTotal ?? matched?.lessonCount ?? 0))),
-              modelsDone: 0,
-              modelsTotal: Math.max(0, Math.round(Number(item.modelsTotal ?? matched?.lashModelCount ?? 0))),
-              sortOrder: idx,
-            } as Prisma.CrmAcademyStudentCourseCreateWithoutStudentInput;
-          }),
+  const buildCoursePayload = (item: HandoverAcademyLeadRequest['courses'][number], sortOrder: number) => {
+    const matched = item.courseId ? courseMap.get(item.courseId) : null;
+    return {
+      courseId: item.courseId ?? null,
+      courseName: String(item.courseName || matched?.name || 'Khóa học Academy').trim(),
+      instructorId: item.instructorId ?? null,
+      status: 'PENDING_TEACHER',
+      lessonsDone: 0,
+      lessonsTotal: Math.max(0, Math.round(Number(item.lessonsTotal ?? matched?.lessonCount ?? 0))),
+      modelsDone: 0,
+      modelsTotal: Math.max(0, Math.round(Number(item.modelsTotal ?? matched?.lashModelCount ?? 0))),
+      expectedStartDate:
+        item.expectedStartDate !== undefined ? parseAcademyIctDate(item.expectedStartDate) : expectedStartDate,
+      kitPackageNote: item.kitPackageNote !== undefined ? item.kitPackageNote?.trim() || null : kitPackageNote,
+      handoverNote: item.handoverNote !== undefined ? item.handoverNote?.trim() || null : handoverNote,
+      sourceAssessmentId: primaryAssessment?.id ?? null,
+      handedOverAt: now,
+      handedOverByStaffId: actor.id,
+      sortOrder,
+    };
+  };
+
+  const courseNamesList = requestedCourses.map((c) => c.courseName).join(', ');
+
+  const resultStudent = await fastify.prisma.crm.$transaction(async (tx) => {
+    let savedStudent: SafeAny;
+    if (existingStudent) {
+      const existingCourses = Array.isArray(existingStudent.courses) ? existingStudent.courses : [];
+      const baseSortOrder =
+        existingCourses.reduce((max: number, c: SafeAny) => Math.max(max, Number(c.sortOrder) || 0), -1) + 1;
+
+      for (let idx = 0; idx < requestedCourses.length; idx += 1) {
+        await tx.crmAcademyStudentCourse.create({
+          data: {
+            studentId: existingStudent.id,
+            ...buildCoursePayload(requestedCourses[idx], baseSortOrder + idx),
+          },
+        });
+      }
+
+      const nextStudentStatus = deriveStudentStatusFromCourses(
+        [...existingCourses, ...requestedCourses.map(() => ({ status: 'PENDING_TEACHER' }))],
+        'PENDING_TEACHER'
+      );
+
+      await tx.crmAcademyStudent.update({
+        where: { id: existingStudent.id },
+        data: {
+          status: nextStudentStatus,
+          tuitionTotalVnd,
+          tuitionPaidVnd,
+          sourceAssessmentId: primaryAssessment?.id ?? existingStudent.sourceAssessmentId,
+          expectedStartDate: existingStudent.expectedStartDate ?? expectedStartDate,
+          handoverNote: existingStudent.handoverNote ?? handoverNote,
+          kitPackageNote: existingStudent.kitPackageNote ?? kitPackageNote,
+          talentScoreSummary: existingStudent.talentScoreSummary ?? talentScoreSummary,
         },
-        logs: {
-          create: {
-            logType: 'HANDOVER',
-            content: `Sales bàn giao hồ sơ (${requestedCourses.map((c) => c.courseName).join(', ')}).${handoverNote ? ` Ghi chú: ${handoverNote}` : ''}`,
-            authorStaffId: actor.id,
+      });
+
+      await tx.crmAcademyStudentLog.create({
+        data: {
+          studentId: existingStudent.id,
+          logType: 'HANDOVER',
+          content: `Sales bàn giao thêm khóa (${courseNamesList}).${handoverNote ? ` Ghi chú: ${handoverNote}` : ''}`,
+          authorStaffId: actor.id,
+        },
+      });
+
+      savedStudent = await loadStudentDetailInTx(tx, existingStudent.id);
+    } else {
+      savedStudent = await tx.crmAcademyStudent.create({
+        data: {
+          leadId,
+          status: 'PENDING_TEACHER',
+          expectedStartDate,
+          handedOverAt: now,
+          handedOverByStaffId: actor.id,
+          handoverNote,
+          kitPackageNote,
+          talentScoreSummary,
+          tuitionTotalVnd,
+          tuitionPaidVnd,
+          sourceAssessmentId: primaryAssessment?.id ?? null,
+          courses: {
+            create: requestedCourses.map(
+              (item, idx) => buildCoursePayload(item, idx) as Prisma.CrmAcademyStudentCourseCreateWithoutStudentInput
+            ),
+          },
+          logs: {
+            create: {
+              logType: 'HANDOVER',
+              content: `Sales bàn giao hồ sơ (${courseNamesList}).${handoverNote ? ` Ghi chú: ${handoverNote}` : ''}`,
+              authorStaffId: actor.id,
+            },
           },
         },
-      },
-      include: {
-        ...STUDENT_INCLUDE,
-        logs: {
-          orderBy: { createdAt: 'desc' },
-          include: { author: { select: { id: true, displayName: true, email: true } } },
+        include: {
+          ...STUDENT_INCLUDE,
+          logs: STUDENT_LOGS_INCLUDE,
         },
-      },
-    });
+      });
+    }
 
-    if (lead.status !== 'WON') {
+    if (lead.status !== 'WON' || leadRevenue < tuitionPaidVnd) {
       await tx.crmAcademyLead.update({
         where: { id: leadId },
         data: { status: 'WON', isHot: false, hotMarkedAt: null, revenueVnd: Math.max(leadRevenue, tuitionPaidVnd) },
@@ -223,19 +296,34 @@ export async function handoverAcademyLeadToStudent(
       data: {
         leadId,
         activityType: 'ENROLLMENT',
-        content: `Đã bàn giao học viên sang Giáo viên (${requestedCourses.map((c) => c.courseName).join(', ')}).`,
+        content: existingStudent
+          ? `Đã bàn giao thêm khóa cho học viên (${courseNamesList}).`
+          : `Đã bàn giao học viên sang Giáo viên (${courseNamesList}).`,
         actorStaffId: actor.id,
-        occurredAt: new Date(),
+        occurredAt: now,
       },
     });
 
-    return student;
+    return savedStudent;
   });
 
   return {
-    ...toStudent(created),
-    logs: created.logs.map(toStudentLog),
+    ...toStudent(resultStudent),
+    logs: resultStudent.logs.map(toStudentLog),
   };
+}
+
+function matchesStudentStatus(
+  student: AcademyStudent,
+  targetStatus: AcademyStudentStatus,
+  scopeInstructorId: number | null
+) {
+  const relevantCourses = scopeInstructorId
+    ? student.courses.filter((c) => c.instructorId === scopeInstructorId)
+    : student.courses;
+  if (relevantCourses.length === 0) return student.status === targetStatus;
+  if (targetStatus === 'GRADUATED') return relevantCourses.every((c) => c.status === 'GRADUATED');
+  return relevantCourses.some((c) => c.status === targetStatus);
 }
 
 export async function listAcademyStudents(
@@ -247,12 +335,13 @@ export async function listAcademyStudents(
   const page = clampPagination(params.page, 1, 100000);
   const limit = clampPagination(params.limit, 20, 100);
   const currentInstructorId = await resolveActorInstructorId(fastify, actor.id);
-  const isAdmin = canManageAcademyRestricted(actor);
-  const isManagerOrSales = canManageAcademySales(actor);
+  const fullAccess = canManageAllAcademyStudentCourses(actor, currentInstructorId);
+  const scopeInstructorId =
+    (!fullAccess && currentInstructorId) || (params.mineOnly && currentInstructorId) ? currentInstructorId : null;
 
   const baseClauses: Prisma.CrmAcademyStudentWhereInput[] = [];
-  if ((!isAdmin && !isManagerOrSales && currentInstructorId) || (params.mineOnly && currentInstructorId)) {
-    baseClauses.push({ courses: { some: { instructorId: currentInstructorId } } });
+  if (scopeInstructorId) {
+    baseClauses.push({ courses: { some: { instructorId: scopeInstructorId } } });
   }
 
   const baseWhere: Prisma.CrmAcademyStudentWhereInput = baseClauses.length ? { AND: baseClauses } : {};
@@ -267,18 +356,21 @@ export async function listAcademyStudents(
 
   const summary: AcademyStudentSummary = {
     total: mappedAll.length,
-    pendingTeacherCount: mappedAll.filter((s) => s.status === 'PENDING_TEACHER').length,
-    enrolledWaitingCount: mappedAll.filter((s) => s.status === 'ENROLLED_WAITING').length,
-    activeCount: mappedAll.filter((s) => s.status === 'ACTIVE').length,
-    graduatedCount: mappedAll.filter((s) => s.status === 'GRADUATED').length,
-    pausedCount: mappedAll.filter((s) => s.status === 'PAUSED').length,
+    pendingTeacherCount: mappedAll.filter((s) => matchesStudentStatus(s, 'PENDING_TEACHER', scopeInstructorId)).length,
+    enrolledWaitingCount: mappedAll.filter((s) => matchesStudentStatus(s, 'ENROLLED_WAITING', scopeInstructorId))
+      .length,
+    activeCount: mappedAll.filter((s) => matchesStudentStatus(s, 'ACTIVE', scopeInstructorId)).length,
+    graduatedCount: mappedAll.filter((s) => matchesStudentStatus(s, 'GRADUATED', scopeInstructorId)).length,
+    pausedCount: mappedAll.filter((s) => matchesStudentStatus(s, 'PAUSED', scopeInstructorId)).length,
     debtStudentCount: mappedAll.filter((s) => s.tuitionDebtVnd > 0).length,
     totalDebtVnd: mappedAll.reduce((sum, s) => sum + s.tuitionDebtVnd, 0),
   };
 
   const searchNormalized = removeVietnameseTones(String(params.search || ''));
   const filtered = mappedAll.filter((student) => {
-    if (params.status && params.status !== 'ALL' && student.status !== params.status) return false;
+    if (params.status && params.status !== 'ALL' && !matchesStudentStatus(student, params.status, scopeInstructorId)) {
+      return false;
+    }
     if (params.instructorId && params.instructorId !== 'ALL') {
       const targetId = Number(params.instructorId);
       if (!student.courses.some((c) => c.instructorId === targetId)) return false;
@@ -342,41 +434,68 @@ export async function confirmAcademyStudentHandover(
   studentId: number,
   input: ConfirmAcademyStudentHandoverRequest
 ): Promise<AcademyStudentDetail> {
-  await getAccessibleStudentRow(fastify, actor, studentId);
+  const row = await getAccessibleStudentRow(fastify, actor, studentId);
+  const currentInstructorId = await resolveActorInstructorId(fastify, actor.id);
+  const fullAccess = canManageAllAcademyStudentCourses(actor, currentInstructorId);
   const nextStatus: AcademyStudentStatus = input.nextStatus === 'ACTIVE' ? 'ACTIVE' : 'ENROLLED_WAITING';
   const note = input.note?.trim();
+  const now = new Date();
+  const courses: SafeAny[] = Array.isArray(row.courses) ? row.courses : [];
+
+  let targetCourses: SafeAny[];
+  if (input.studentCourseId) {
+    const found = courses.find((c) => c.id === input.studentCourseId);
+    if (!found) {
+      throw new AcademySalesError('Không tìm thấy khóa học của học viên này.', 404);
+    }
+    if (!fullAccess && found.instructorId !== null && found.instructorId !== currentInstructorId) {
+      throw new AcademySalesError('Bạn chỉ có thể nhận lớp cho khóa học do mình phụ trách.', 403);
+    }
+    targetCourses = [found];
+  } else {
+    const pendingCourses = courses.filter((c) => c.status === 'PENDING_TEACHER');
+    targetCourses = fullAccess
+      ? pendingCourses
+      : pendingCourses.filter((c) => c.instructorId === null || c.instructorId === currentInstructorId);
+    if (pendingCourses.length > 0 && targetCourses.length === 0 && !fullAccess) {
+      throw new AcademySalesError('Bạn không có khóa học đang chờ nhận trên học viên này.', 403);
+    }
+  }
+
+  const targetIds = new Set(targetCourses.map((c) => c.id));
+  const updatedCourses = courses.map((c) => (targetIds.has(c.id) ? { ...c, status: nextStatus } : c));
+  const nextStudentStatus = deriveStudentStatusFromCourses(updatedCourses, nextStatus);
 
   const updated = await fastify.prisma.crm.$transaction(async (tx) => {
+    if (targetCourses.length > 0) {
+      await tx.crmAcademyStudentCourse.updateMany({
+        where: { id: { in: targetCourses.map((c) => c.id) } },
+        data: { status: nextStatus, confirmedAt: now, confirmedByStaffId: actor.id },
+      });
+    }
     await tx.crmAcademyStudent.update({
       where: { id: studentId },
       data: {
-        status: nextStatus,
-        confirmedAt: new Date(),
-        confirmedByStaffId: actor.id,
+        status: nextStudentStatus,
+        confirmedAt: row.confirmedAt ?? now,
+        confirmedByStaffId: row.confirmedByStaffId ?? actor.id,
       },
     });
-    await tx.crmAcademyStudentCourse.updateMany({
-      where: { studentId, status: 'PENDING_TEACHER' },
-      data: { status: nextStatus },
-    });
+    const courseLabel = targetCourses.map((c) => `"${c.courseName}"`).join(', ');
     await tx.crmAcademyStudentLog.create({
       data: {
         studentId,
+        studentCourseId: targetCourses.length === 1 ? targetCourses[0].id : null,
         logType: 'CONFIRMED',
-        content: note || 'Giáo viên đã kiểm tra phiếu bàn giao và xác nhận nhận lớp.',
+        content:
+          note ||
+          (courseLabel
+            ? `Giáo viên đã xác nhận nhận lớp (${courseLabel}).`
+            : 'Giáo viên đã kiểm tra phiếu bàn giao và xác nhận nhận lớp.'),
         authorStaffId: actor.id,
       },
     });
-    return tx.crmAcademyStudent.findUniqueOrThrow({
-      where: { id: studentId },
-      include: {
-        ...STUDENT_INCLUDE,
-        logs: {
-          orderBy: { createdAt: 'desc' },
-          include: { author: { select: { id: true, displayName: true, email: true } } },
-        },
-      },
-    });
+    return loadStudentDetailInTx(tx, studentId);
   });
 
   return {
@@ -417,16 +536,7 @@ export async function sendAcademyStudentFeedback(
         occurredAt: new Date(),
       },
     });
-    return tx.crmAcademyStudent.findUniqueOrThrow({
-      where: { id: studentId },
-      include: {
-        ...STUDENT_INCLUDE,
-        logs: {
-          orderBy: { createdAt: 'desc' },
-          include: { author: { select: { id: true, displayName: true, email: true } } },
-        },
-      },
-    });
+    return loadStudentDetailInTx(tx, studentId);
   });
 
   return {
@@ -465,16 +575,7 @@ export async function updateAcademyStudent(
         },
       });
     }
-    return tx.crmAcademyStudent.findUniqueOrThrow({
-      where: { id: studentId },
-      include: {
-        ...STUDENT_INCLUDE,
-        logs: {
-          orderBy: { createdAt: 'desc' },
-          include: { author: { select: { id: true, displayName: true, email: true } } },
-        },
-      },
-    });
+    return loadStudentDetailInTx(tx, studentId);
   });
 
   return {
@@ -495,14 +596,18 @@ export async function addAcademyStudentLog(
   studentId: number,
   input: CreateAcademyStudentLogRequest
 ): Promise<AcademyStudentDetail> {
-  await getAccessibleStudentRow(fastify, actor, studentId);
+  const row = await getAccessibleStudentRow(fastify, actor, studentId);
   const content = String(input.content || '').trim();
   if (!content) throw new AcademySalesError('Nội dung nhật ký học viên là bắt buộc.');
+  const studentCourseId =
+    input.studentCourseId && row.courses.some((c: SafeAny) => c.id === input.studentCourseId)
+      ? input.studentCourseId
+      : null;
 
   await fastify.prisma.crm.crmAcademyStudentLog.create({
     data: {
       studentId,
-      studentCourseId: input.studentCourseId ?? null,
+      studentCourseId,
       logType: input.logType || 'LESSON_NOTE',
       content,
       authorStaffId: actor.id,

@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
-import { Button, Input, InputNumber, Popconfirm, Select, Tooltip } from 'antd';
-import { CheckCheck, Minus, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { Button, DatePicker, Input, InputNumber, Popconfirm, Select, Tooltip } from 'antd';
+import dayjs from 'dayjs';
+import { CheckCheck, CheckCircle2, Lock, Minus, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import type {
   AcademyCourse,
   AcademyStudentCourseItem,
@@ -10,8 +11,8 @@ import type {
   AcademyTalentInstructor,
   UpdateAcademyStudentCourseRequest,
 } from '@mos-lab/shared';
-import { AppIcon } from '~/components/ui';
-import { STUDENT_STATUS_OPTIONS } from './student-utils';
+import { AppIcon, StatusTag } from '~/components/ui';
+import { STUDENT_STATUS_LABELS, STUDENT_STATUS_OPTIONS, STUDENT_STATUS_TONES, formatShortDate } from './student-utils';
 
 interface ProgressStepperProps {
   label: string;
@@ -103,10 +104,12 @@ export interface StudentCourseCardProps {
   course: AcademyStudentCourseItem;
   courses: AcademyCourse[];
   instructors: AcademyTalentInstructor[];
-  canManage: boolean;
+  canEditCourse: boolean;
+  canAssignInstructor: boolean;
   canDelete: boolean;
   busy: boolean;
   onUpdate: (patch: UpdateAcademyStudentCourseRequest) => Promise<boolean>;
+  onConfirmCourse?: () => Promise<boolean>;
   onDelete: () => Promise<boolean>;
 }
 
@@ -114,10 +117,12 @@ export function StudentCourseCard({
   course,
   courses,
   instructors,
-  canManage,
+  canEditCourse,
+  canAssignInstructor,
   canDelete,
   busy,
   onUpdate,
+  onConfirmCourse,
   onDelete,
 }: StudentCourseCardProps) {
   const [editing, setEditing] = React.useState(false);
@@ -126,6 +131,11 @@ export function StudentCourseCard({
   const [draftLessonsTotal, setDraftLessonsTotal] = React.useState(course.lessonsTotal);
   const [draftModelsTotal, setDraftModelsTotal] = React.useState(course.modelsTotal);
   const [draftInstructorId, setDraftInstructorId] = React.useState<number | null>(course.instructorId);
+  const [draftExpectedStartDate, setDraftExpectedStartDate] = React.useState<dayjs.Dayjs | null>(
+    course.expectedStartDate ? dayjs(course.expectedStartDate) : null
+  );
+  const [draftKitPackageNote, setDraftKitPackageNote] = React.useState(course.kitPackageNote || '');
+  const [draftHandoverNote, setDraftHandoverNote] = React.useState(course.handoverNote || '');
 
   const openEditor = () => {
     setDraftCourseId(course.courseId);
@@ -133,6 +143,9 @@ export function StudentCourseCard({
     setDraftLessonsTotal(course.lessonsTotal);
     setDraftModelsTotal(course.modelsTotal);
     setDraftInstructorId(course.instructorId);
+    setDraftExpectedStartDate(course.expectedStartDate ? dayjs(course.expectedStartDate) : null);
+    setDraftKitPackageNote(course.kitPackageNote || '');
+    setDraftHandoverNote(course.handoverNote || '');
     setEditing(true);
   };
 
@@ -174,10 +187,15 @@ export function StudentCourseCard({
       courseName: trimmedName,
       lessonsTotal: Math.max(0, Math.round(draftLessonsTotal || 0)),
       modelsTotal: Math.max(0, Math.round(draftModelsTotal || 0)),
-      instructorId: draftInstructorId,
+      ...(canAssignInstructor ? { instructorId: draftInstructorId } : {}),
+      expectedStartDate: draftExpectedStartDate ? draftExpectedStartDate.format('YYYY-MM-DD') : null,
+      kitPackageNote: draftKitPackageNote.trim() || null,
+      handoverNote: draftHandoverNote.trim() || null,
     });
     if (ok) setEditing(false);
   };
+
+  const hasPerCourseMeta = Boolean(course.expectedStartDate || course.kitPackageNote || course.handoverNote);
 
   return (
     <div className="rounded-xl border border-slate-200 dark:border-slate-800 p-3 bg-slate-50/70 dark:bg-slate-900/50">
@@ -195,10 +213,16 @@ export function StudentCourseCard({
                 Đã tùy chỉnh
               </span>
             )}
+            {!canEditCourse && (
+              <span className="inline-flex items-center gap-1 text-[11px] px-1.5 py-0.5 rounded bg-slate-200/80 dark:bg-slate-800 text-slate-600 dark:text-slate-300">
+                <AppIcon icon={Lock} className="w-3 h-3" />
+                GV khác phụ trách (chỉ xem)
+              </span>
+            )}
           </div>
           <div className="text-xs text-slate-500 dark:text-slate-400 mt-1 flex items-center gap-1.5">
             <span>Giáo viên:</span>
-            {canManage ? (
+            {canEditCourse && canAssignInstructor ? (
               <Select
                 size="small"
                 className="min-w-[165px]"
@@ -214,19 +238,49 @@ export function StudentCourseCard({
               <strong>{course.instructorName || 'Chưa gán GV'}</strong>
             )}
           </div>
+          {hasPerCourseMeta && (
+            <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-1.5 flex items-center gap-2 flex-wrap tabular-nums">
+              {course.expectedStartDate && (
+                <span>
+                  Nhập học: <strong>{formatShortDate(course.expectedStartDate)}</strong>
+                </span>
+              )}
+              {course.kitPackageNote && (
+                <span>
+                  · Kit: <strong>{course.kitPackageNote}</strong>
+                </span>
+              )}
+              {course.handoverNote && <span>· Ghi chú: {course.handoverNote}</span>}
+            </div>
+          )}
         </div>
 
-        <div className="flex items-center gap-1.5">
-          <Select
-            size="small"
-            value={course.status}
-            disabled={busy}
-            className="min-w-[135px]"
-            options={STUDENT_STATUS_OPTIONS}
-            getPopupContainer={(n) => n.parentElement || document.body}
-            onChange={(nextStatus: AcademyStudentStatus) => void onUpdate({ status: nextStatus })}
-          />
-          {canManage && (
+        <div className="flex items-center gap-1.5 flex-wrap">
+          {course.status === 'PENDING_TEACHER' && canEditCourse && onConfirmCourse && (
+            <Button
+              size="small"
+              type="primary"
+              loading={busy}
+              icon={<AppIcon icon={CheckCircle2} className="w-3.5 h-3.5" />}
+              onClick={() => void onConfirmCourse()}
+            >
+              Nhận lớp
+            </Button>
+          )}
+          {canEditCourse ? (
+            <Select
+              size="small"
+              value={course.status}
+              disabled={busy}
+              className="min-w-[135px]"
+              options={STUDENT_STATUS_OPTIONS}
+              getPopupContainer={(n) => n.parentElement || document.body}
+              onChange={(nextStatus: AcademyStudentStatus) => void onUpdate({ status: nextStatus })}
+            />
+          ) : (
+            <StatusTag status={STUDENT_STATUS_TONES[course.status]} label={STUDENT_STATUS_LABELS[course.status]} />
+          )}
+          {canEditCourse && (
             <Button
               size="small"
               type={editing ? 'primary' : 'default'}
@@ -241,7 +295,7 @@ export function StudentCourseCard({
         </div>
       </div>
 
-      {editing && (
+      {editing && canEditCourse && (
         <div className="mb-3 rounded-lg border border-purple-200/80 dark:border-purple-800/70 bg-white dark:bg-slate-950 p-3 flex flex-col gap-2.5">
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
             <div>
@@ -311,12 +365,50 @@ export function StudentCourseCard({
               <Select
                 size="small"
                 className="w-full"
-                allowClear
+                allowClear={canAssignInstructor}
+                disabled={!canAssignInstructor}
                 placeholder="Chọn Giáo viên"
                 value={draftInstructorId ?? undefined}
                 options={instructors.map((inst) => ({ value: inst.id, label: inst.displayName }))}
                 getPopupContainer={(n) => n.parentElement || document.body}
                 onChange={(val) => setDraftInstructorId(val ? Number(val) : null)}
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Ngày nhập học dự kiến
+              </label>
+              <DatePicker
+                size="small"
+                className="w-full"
+                format="DD/MM/YYYY"
+                value={draftExpectedStartDate}
+                onChange={setDraftExpectedStartDate}
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Gói Kit / Mẫu
+              </label>
+              <Input
+                size="small"
+                value={draftKitPackageNote}
+                onChange={(e) => setDraftKitPackageNote(e.target.value)}
+                placeholder="VD: Đủ cốp + 6 mẫu"
+              />
+            </div>
+            <div>
+              <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+                Ghi chú khóa
+              </label>
+              <Input
+                size="small"
+                value={draftHandoverNote}
+                onChange={(e) => setDraftHandoverNote(e.target.value)}
+                placeholder="Lịch học, lưu ý tay nghề..."
               />
             </div>
           </div>
@@ -406,7 +498,7 @@ export function StudentCourseCard({
           unitLabel="buổi"
           done={course.lessonsDone}
           total={course.lessonsTotal}
-          busy={busy}
+          busy={busy || !canEditCourse}
           primaryPlus
           onCommit={(nextDone) => onUpdate({ lessonsDone: nextDone })}
         />
@@ -415,7 +507,7 @@ export function StudentCourseCard({
           unitLabel="mẫu"
           done={course.modelsDone}
           total={course.modelsTotal}
-          busy={busy}
+          busy={busy || !canEditCourse}
           onCommit={(nextDone) => onUpdate({ modelsDone: nextDone })}
         />
       </div>

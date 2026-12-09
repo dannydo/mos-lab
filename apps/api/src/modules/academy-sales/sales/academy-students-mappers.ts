@@ -25,7 +25,7 @@ export const STUDENT_INCLUDE = {
       leadCategory: true,
       talentAssessments: {
         orderBy: { createdAt: 'desc' as const },
-        take: 3,
+        take: 50,
         select: {
           id: true,
           status: true,
@@ -41,7 +41,17 @@ export const STUDENT_INCLUDE = {
     orderBy: [{ sortOrder: 'asc' as const }, { id: 'asc' as const }],
     include: {
       instructor: { select: { id: true, displayName: true } },
+      handedOverBy: { select: { id: true, displayName: true, email: true } },
+      confirmedBy: { select: { id: true, displayName: true, email: true } },
     },
+  },
+};
+
+export const STUDENT_LOGS_INCLUDE = {
+  orderBy: { createdAt: 'desc' as const },
+  include: {
+    author: { select: { id: true, displayName: true, email: true } },
+    studentCourse: { select: { id: true, courseName: true } },
   },
 };
 
@@ -49,30 +59,79 @@ export function isValidStudentStatus(value: string): value is AcademyStudentStat
   return (ACADEMY_STUDENT_STATUSES as readonly string[]).includes(value);
 }
 
-export function resolveLiveTuition(row: SafeAny) {
-  let tuitionTotalVnd = Math.max(0, Math.round(Number(row.tuitionTotalVnd) || 0));
-  let tuitionPaidVnd = Math.max(0, Math.round(Number(row.tuitionPaidVnd) || 0));
+export function deriveStudentStatusFromCourses(
+  courses: Array<{ status?: string | null }>,
+  fallback: AcademyStudentStatus = 'ENROLLED_WAITING'
+): AcademyStudentStatus {
+  const validStatuses = courses
+    .map((c) => String(c.status || ''))
+    .filter((status): status is AcademyStudentStatus => isValidStudentStatus(status));
+  if (validStatuses.length === 0) return fallback;
+  if (validStatuses.includes('ACTIVE')) return 'ACTIVE';
+  if (validStatuses.includes('PENDING_TEACHER')) return 'PENDING_TEACHER';
+  if (validStatuses.includes('ENROLLED_WAITING')) return 'ENROLLED_WAITING';
+  if (validStatuses.includes('PAUSED')) return 'PAUSED';
+  if (validStatuses.every((status) => status === 'GRADUATED')) return 'GRADUATED';
+  return fallback;
+}
 
-  const assessments: SafeAny[] = Array.isArray(row.lead?.talentAssessments) ? row.lead.talentAssessments : [];
-  const linked =
-    (row.sourceAssessmentId && assessments.find((item) => item.id === row.sourceAssessmentId)) || assessments[0];
+export function aggregateLeadAssessmentsTuition(
+  assessments: SafeAny[],
+  linkedAssessmentIds: Array<number | null | undefined>,
+  leadRevenueVnd: number,
+  fallbackTotalVnd = 0,
+  fallbackPaidVnd = 0
+) {
+  const linkedSet = new Set(linkedAssessmentIds.map((id) => Number(id)).filter((id) => Number.isInteger(id) && id > 0));
+  const safeAssessments = Array.isArray(assessments) ? assessments : [];
 
-  if (linked) {
-    const quote = parseJson<{ finalPriceVnd?: number } | null>(linked.quoteSnapshotJson, null);
-    const quoteTotal = Math.max(0, Math.round(Number(quote?.finalPriceVnd) || 0));
-    const ledgerPaid = Array.isArray(linked.payments)
-      ? linked.payments.reduce((sum: number, p: SafeAny) => sum + Math.max(0, Math.round(Number(p.amountVnd) || 0)), 0)
+  let assessmentsTotalVnd = 0;
+  let assessmentsPaidVnd = 0;
+
+  for (const item of safeAssessments) {
+    const ledgerPaid = Array.isArray(item.payments)
+      ? item.payments.reduce((sum: number, p: SafeAny) => sum + Math.max(0, Math.round(Number(p.amountVnd) || 0)), 0)
       : 0;
-    if (quoteTotal > 0) tuitionTotalVnd = Math.max(tuitionTotalVnd, quoteTotal);
-    if (ledgerPaid > 0) tuitionPaidVnd = Math.max(tuitionPaidVnd, ledgerPaid);
+    assessmentsPaidVnd += ledgerPaid;
+
+    const isConfirmed =
+      item.status === 'DEPOSIT_RECEIVED' || item.status === 'PAID' || ledgerPaid > 0 || linkedSet.has(Number(item.id));
+    if (isConfirmed) {
+      const quote = parseJson<{ finalPriceVnd?: number } | null>(item.quoteSnapshotJson, null);
+      assessmentsTotalVnd += Math.max(0, Math.round(Number(quote?.finalPriceVnd) || 0));
+    }
   }
 
-  const leadRev = Math.max(0, Math.round(Number(row.lead?.revenueVnd) || 0));
-  if (tuitionPaidVnd === 0 && leadRev > 0) tuitionPaidVnd = leadRev;
-  if (tuitionTotalVnd === 0 && tuitionPaidVnd > 0) tuitionTotalVnd = tuitionPaidVnd;
-
+  const tuitionPaidVnd = Math.max(
+    assessmentsPaidVnd,
+    Math.max(0, Math.round(Number(leadRevenueVnd) || 0)),
+    Math.max(0, Math.round(Number(fallbackPaidVnd) || 0))
+  );
+  const tuitionTotalVnd = Math.max(
+    assessmentsTotalVnd,
+    tuitionPaidVnd,
+    Math.max(0, Math.round(Number(fallbackTotalVnd) || 0))
+  );
   const tuitionDebtVnd = Math.max(0, tuitionTotalVnd - tuitionPaidVnd);
+
   return { tuitionTotalVnd, tuitionPaidVnd, tuitionDebtVnd };
+}
+
+export function resolveLiveTuition(row: SafeAny) {
+  const assessments: SafeAny[] = Array.isArray(row.lead?.talentAssessments) ? row.lead.talentAssessments : [];
+  const linkedIds: Array<number | null | undefined> = [
+    row.sourceAssessmentId,
+    ...(Array.isArray(row.courses) ? row.courses.map((c: SafeAny) => c.sourceAssessmentId) : []),
+  ];
+  const fallbackPaidVnd = Math.max(0, Math.round(Number(row.tuitionPaidVnd) || 0));
+  const leadRev = Math.max(0, Math.round(Number(row.lead?.revenueVnd) || 0));
+  return aggregateLeadAssessmentsTuition(
+    assessments,
+    linkedIds,
+    fallbackPaidVnd === 0 ? leadRev : 0,
+    Math.round(Number(row.tuitionTotalVnd) || 0),
+    fallbackPaidVnd
+  );
 }
 
 export function toStudent(row: SafeAny): AcademyStudent {
@@ -88,6 +147,14 @@ export function toStudent(row: SafeAny): AcademyStudent {
     lessonsTotal: Math.max(0, Number(course.lessonsTotal) || 0),
     modelsDone: Math.max(0, Number(course.modelsDone) || 0),
     modelsTotal: Math.max(0, Number(course.modelsTotal) || 0),
+    expectedStartDate: course.expectedStartDate ? course.expectedStartDate.toISOString() : null,
+    kitPackageNote: course.kitPackageNote ?? null,
+    handoverNote: course.handoverNote ?? null,
+    sourceAssessmentId: course.sourceAssessmentId ?? null,
+    handedOverAt: course.handedOverAt ? course.handedOverAt.toISOString() : null,
+    handedOverBy: course.handedOverBy ? toOwner(course.handedOverBy) : null,
+    confirmedAt: course.confirmedAt ? course.confirmedAt.toISOString() : null,
+    confirmedBy: course.confirmedBy ? toOwner(course.confirmedBy) : null,
     sortOrder: Math.max(0, Number(course.sortOrder) || 0),
   }));
 
@@ -133,6 +200,7 @@ export function toStudentLog(row: SafeAny): AcademyStudentLogItem {
     id: row.id,
     studentId: row.studentId,
     studentCourseId: row.studentCourseId ?? null,
+    courseName: row.studentCourse?.courseName ?? null,
     logType: (row.logType || 'LESSON_NOTE') as AcademyStudentLogType,
     content: row.content,
     author: toOwner(row.author),

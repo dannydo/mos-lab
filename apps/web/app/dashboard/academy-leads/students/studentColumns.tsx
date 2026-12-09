@@ -41,7 +41,7 @@ export function studentMobileCard(
           {student.totalModelsTotal}
         </div>
       </button>
-      {student.status === 'PENDING_TEACHER' && (
+      {student.courses.some((c) => c.status === 'PENDING_TEACHER') && (
         <div className="mt-2.5 pt-2 border-t border-inherit">
           <Button
             size="small"
@@ -112,12 +112,12 @@ export function buildStudentColumns({
     {
       key: 'courses',
       title: 'Khóa học & Giáo viên đứng lớp',
-      width: 270,
+      width: 280,
       render: (_, student) => (
         <div className="flex flex-col gap-1">
           {student.courses.map((course) => (
             <div key={course.id} className="flex items-center gap-1.5 flex-wrap">
-              <StatusTag status="processing" label={course.courseName} />
+              <StatusTag status={STUDENT_STATUS_TONES[course.status]} label={course.courseName} />
               <span className="text-xs font-medium text-slate-600 dark:text-slate-300 whitespace-nowrap">
                 {course.instructorName || 'Chưa gán GV'}
               </span>
@@ -137,50 +137,53 @@ export function buildStudentColumns({
     {
       key: 'progress',
       title: 'Tiến độ (Buổi · Mẫu)',
-      width: 185,
+      width: 220,
       render: (_, student) => {
-        const lessonPct = student.totalLessonsTotal
-          ? Math.min(100, Math.round((student.totalLessonsDone / student.totalLessonsTotal) * 100))
-          : 0;
-        const modelPct = student.totalModelsTotal
-          ? Math.min(100, Math.round((student.totalModelsDone / student.totalModelsTotal) * 100))
-          : 0;
+        const activeCourses = student.courses.filter((c) => c.status !== 'GRADUATED');
+        const graduatedCount = student.courses.length - activeCourses.length;
+        const coursesToShow = activeCourses.length > 0 ? activeCourses : student.courses;
         return (
           <div className="flex flex-col gap-1.5 text-xs tabular-nums">
-            <div className="flex items-center gap-2">
-              <progress
-                max={100}
-                value={lessonPct}
-                className={`w-16 h-1.5 block rounded-full overflow-hidden appearance-none [&::-webkit-progress-bar]:bg-slate-200 dark:[&::-webkit-progress-bar]:bg-slate-800 [&::-webkit-progress-value]:rounded-full ${
-                  lessonPct >= 100
-                    ? '[&::-webkit-progress-value]:bg-emerald-500 [&::-moz-progress-bar]:bg-emerald-500'
-                    : '[&::-webkit-progress-value]:bg-blue-500 [&::-moz-progress-bar]:bg-blue-500'
-                }`}
-              />
-              <span>
-                <strong>
-                  {student.totalLessonsDone}/{student.totalLessonsTotal}
-                </strong>{' '}
-                buổi
+            {coursesToShow.map((course) => {
+              const pct = course.lessonsTotal
+                ? Math.min(100, Math.round((course.lessonsDone / course.lessonsTotal) * 100))
+                : 0;
+              return (
+                <div key={course.id} className="flex flex-col gap-0.5">
+                  {student.courses.length > 1 && (
+                    <span className="text-[11px] font-medium text-slate-600 dark:text-slate-300 truncate max-w-[200px]">
+                      {course.courseName}
+                    </span>
+                  )}
+                  <div className="flex items-center gap-1.5">
+                    <progress
+                      max={100}
+                      value={pct}
+                      className={`w-12 h-1.5 block rounded-full overflow-hidden appearance-none [&::-webkit-progress-bar]:bg-slate-200 dark:[&::-webkit-progress-bar]:bg-slate-800 [&::-webkit-progress-value]:rounded-full ${
+                        pct >= 100 || course.status === 'GRADUATED'
+                          ? '[&::-webkit-progress-value]:bg-emerald-500 [&::-moz-progress-bar]:bg-emerald-500'
+                          : '[&::-webkit-progress-value]:bg-blue-500 [&::-moz-progress-bar]:bg-blue-500'
+                      }`}
+                    />
+                    <span className="whitespace-nowrap">
+                      <strong>
+                        {course.lessonsDone}/{course.lessonsTotal}
+                      </strong>{' '}
+                      buổi ·{' '}
+                      <strong>
+                        {course.modelsDone}/{course.modelsTotal}
+                      </strong>{' '}
+                      mẫu
+                    </span>
+                  </div>
+                </div>
+              );
+            })}
+            {activeCourses.length > 0 && graduatedCount > 0 && (
+              <span className="text-[11px] font-medium text-emerald-600 dark:text-emerald-400">
+                ✓ Tốt nghiệp {graduatedCount} khóa
               </span>
-            </div>
-            <div className="flex items-center gap-2">
-              <progress
-                max={100}
-                value={modelPct}
-                className={`w-16 h-1.5 block rounded-full overflow-hidden appearance-none [&::-webkit-progress-bar]:bg-slate-200 dark:[&::-webkit-progress-bar]:bg-slate-800 [&::-webkit-progress-value]:rounded-full ${
-                  modelPct >= 100
-                    ? '[&::-webkit-progress-value]:bg-emerald-500 [&::-moz-progress-bar]:bg-emerald-500'
-                    : '[&::-webkit-progress-value]:bg-purple-500 [&::-moz-progress-bar]:bg-purple-500'
-                }`}
-              />
-              <span>
-                <strong>
-                  {student.totalModelsDone}/{student.totalModelsTotal}
-                </strong>{' '}
-                mẫu
-              </span>
-            </div>
+            )}
           </div>
         );
       },
@@ -231,7 +234,7 @@ export function buildStudentColumns({
       align: 'right',
       render: (_, student) => (
         <div className="flex justify-end" onClick={(e) => e.stopPropagation()}>
-          {student.status === 'PENDING_TEACHER' ? (
+          {student.courses.some((c) => c.status === 'PENDING_TEACHER') ? (
             <Button
               size="small"
               type="primary"

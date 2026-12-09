@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { Button, Input, InputNumber, Select } from 'antd';
+import { Button, DatePicker, Input, InputNumber, Select } from 'antd';
+import type dayjs from 'dayjs';
 import { Plus } from 'lucide-react';
 import type { AcademyCourse, AcademyTalentInstructor, CreateAcademyStudentCourseRequest } from '@mos-lab/shared';
 import { AppIcon } from '~/components/ui';
@@ -9,20 +10,35 @@ import { AppIcon } from '~/components/ui';
 export interface StudentAddCoursePanelProps {
   courses: AcademyCourse[];
   instructors: AcademyTalentInstructor[];
+  canAssignInstructor?: boolean;
+  defaultInstructorId?: number | null;
   busy: boolean;
   onSubmit: (dto: CreateAcademyStudentCourseRequest) => Promise<boolean>;
   onCancel: () => void;
 }
 
-export function StudentAddCoursePanel({ courses, instructors, busy, onSubmit, onCancel }: StudentAddCoursePanelProps) {
+export function StudentAddCoursePanel({
+  courses,
+  instructors,
+  canAssignInstructor = true,
+  defaultInstructorId = null,
+  busy,
+  onSubmit,
+  onCancel,
+}: StudentAddCoursePanelProps) {
   const defaultCourse = courses[0] ?? null;
   const [courseId, setCourseId] = React.useState<number | null>(defaultCourse?.id ?? null);
   const [courseName, setCourseName] = React.useState(defaultCourse?.name ?? '');
-  const [instructorId, setInstructorId] = React.useState<number | null>(instructors[0]?.id ?? null);
+  const [instructorId, setInstructorId] = React.useState<number | null>(
+    defaultInstructorId ?? instructors[0]?.id ?? null
+  );
   const [lessonsTotal, setLessonsTotal] = React.useState<number>(defaultCourse?.lessonCount ?? 0);
   const [lessonsDone, setLessonsDone] = React.useState<number>(0);
   const [modelsTotal, setModelsTotal] = React.useState<number>(defaultCourse?.lashModelCount ?? 0);
   const [modelsDone, setModelsDone] = React.useState<number>(0);
+  const [expectedStartDate, setExpectedStartDate] = React.useState<dayjs.Dayjs | null>(null);
+  const [kitPackageNote, setKitPackageNote] = React.useState('');
+  const [handoverNote, setHandoverNote] = React.useState('');
 
   const handleSelectCourse = (nextId: number | undefined) => {
     if (!nextId) {
@@ -54,6 +70,9 @@ export function StudentAddCoursePanel({ courses, instructors, busy, onSubmit, on
       lessonsDone: Math.max(0, Math.round(lessonsDone || 0)),
       modelsTotal: Math.max(0, Math.round(modelsTotal || 0)),
       modelsDone: Math.max(0, Math.round(modelsDone || 0)),
+      expectedStartDate: expectedStartDate ? expectedStartDate.format('YYYY-MM-DD') : null,
+      kitPackageNote: kitPackageNote.trim() || null,
+      handoverNote: handoverNote.trim() || null,
     });
     if (ok) onCancel();
   };
@@ -158,12 +177,50 @@ export function StudentAddCoursePanel({ courses, instructors, busy, onSubmit, on
           <Select
             size="small"
             className="w-full"
-            allowClear
+            allowClear={canAssignInstructor}
+            disabled={!canAssignInstructor}
             placeholder="Chọn GV"
             value={instructorId ?? undefined}
             options={instructors.map((inst) => ({ value: inst.id, label: inst.displayName }))}
             getPopupContainer={(n) => n.parentElement || document.body}
             onChange={(val) => setInstructorId(val ? Number(val) : null)}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Ngày nhập học dự kiến
+          </label>
+          <DatePicker
+            size="small"
+            className="w-full"
+            format="DD/MM/YYYY"
+            value={expectedStartDate}
+            onChange={setExpectedStartDate}
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Gói Kit / Mẫu
+          </label>
+          <Input
+            size="small"
+            value={kitPackageNote}
+            onChange={(e) => setKitPackageNote(e.target.value)}
+            placeholder="VD: Đủ cốp + 6 mẫu"
+          />
+        </div>
+        <div>
+          <label className="block text-[11px] font-semibold text-slate-500 dark:text-slate-400 mb-1">
+            Ghi chú khóa
+          </label>
+          <Input
+            size="small"
+            value={handoverNote}
+            onChange={(e) => setHandoverNote(e.target.value)}
+            placeholder="Lưu ý tay nghề, lịch học..."
           />
         </div>
       </div>
