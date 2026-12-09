@@ -1,7 +1,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {
+  addAcademyStudentCourse,
   confirmAcademyStudentHandover,
+  deleteAcademyStudentCourse,
   handoverAcademyLeadToStudent,
   updateAcademyStudentCourse,
 } from './sales/academy-students.service.js';
@@ -330,4 +332,260 @@ test('incrementing lessonsDone auto-activates ENROLLED_WAITING student to ACTIVE
   assert.equal(parentStatusUpdated, 'ACTIVE');
   assert.equal(result.status, 'ACTIVE');
   assert.equal(result.totalLessonsDone, 1);
+});
+
+test('addAcademyStudentCourse auto-fills catalog totals, honors overrides, clamps initial progress, and logs COURSE_UPDATED', async () => {
+  const existing = makeStudentRow({ status: 'ENROLLED_WAITING' });
+  const createdCoursePayload: Record<string, unknown>[] = [];
+  const createdLogs: Array<Record<string, unknown>> = [];
+
+  const afterAdd = makeStudentRow({
+    status: 'ACTIVE',
+    courses: [
+      ...existing.courses,
+      {
+        id: 702,
+        studentId: 501,
+        courseId: 20,
+        courseName: 'Combo Tự Chọn (30 buổi -> 20)',
+        instructorId: 4,
+        instructor: { id: 4, displayName: 'Cô Vy' },
+        status: 'ACTIVE',
+        lessonsDone: 20,
+        lessonsTotal: 20,
+        modelsDone: 10,
+        modelsTotal: 15,
+        sortOrder: 1,
+      },
+    ],
+  });
+
+  const fastify = {
+    prisma: {
+      crm: {
+        crmAcademyInstructor: { findFirst: async () => null },
+        crmAcademyStudent: { findFirst: async () => existing },
+        crmAcademyCourse: {
+          findUnique: async () => ({
+            id: 20,
+            name: 'Combo Chuẩn Danh Mục',
+            lessonCount: 30,
+            lashModelCount: 29,
+          }),
+        },
+        $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            crmAcademyStudentCourse: {
+              create: async (args: { data: Record<string, unknown> }) => {
+                createdCoursePayload.push(args.data);
+                return { id: 702 };
+              },
+            },
+            crmAcademyStudent: {
+              update: async () => afterAdd,
+              findUniqueOrThrow: async () => afterAdd,
+            },
+            crmAcademyStudentLog: {
+              create: async (args: { data: Record<string, unknown> }) => {
+                createdLogs.push(args.data);
+                return { id: 903 };
+              },
+            },
+          }),
+      },
+    },
+  };
+
+  const result = await addAcademyStudentCourse(fastify as never, adminActor, 501, {
+    courseId: 20,
+    courseName: 'Combo Tự Chọn (30 buổi -> 20)',
+    lessonsTotal: 20,
+    lessonsDone: 25,
+    modelsTotal: 15,
+    modelsDone: 10,
+    instructorId: 4,
+  });
+
+  assert.equal(createdCoursePayload.length, 1);
+  assert.equal(createdCoursePayload[0].courseId, 20);
+  assert.equal(createdCoursePayload[0].courseName, 'Combo Tự Chọn (30 buổi -> 20)');
+  assert.equal(createdCoursePayload[0].lessonsTotal, 20);
+  assert.equal(createdCoursePayload[0].lessonsDone, 20);
+  assert.equal(createdCoursePayload[0].modelsTotal, 15);
+  assert.equal(createdCoursePayload[0].modelsDone, 10);
+  assert.equal(createdLogs.length, 1);
+  assert.equal(createdLogs[0].logType, 'COURSE_UPDATED');
+  assert.equal(result.courses.length, 2);
+});
+
+test('updateAcademyStudentCourse switches course with catalog auto-fill, clamps done counts, preserves tuition, and logs', async () => {
+  const existing = makeStudentRow({
+    status: 'ACTIVE',
+    tuitionTotalVnd: 29900000,
+    tuitionPaidVnd: 5000000,
+    courses: [
+      {
+        id: 701,
+        studentId: 501,
+        courseId: 10,
+        courseName: 'Combo 4 Khóa Nối Mi',
+        instructorId: 3,
+        instructor: { id: 3, displayName: 'Cô Linh' },
+        status: 'ACTIVE',
+        lessonsDone: 25,
+        lessonsTotal: 30,
+        modelsDone: 12,
+        modelsTotal: 29,
+        sortOrder: 0,
+      },
+    ],
+  });
+
+  const updatedPayloads: Array<Record<string, unknown>> = [];
+  const createdLogs: Array<Record<string, unknown>> = [];
+
+  const updatedRow = makeStudentRow({
+    status: 'ACTIVE',
+    tuitionTotalVnd: 29900000,
+    tuitionPaidVnd: 5000000,
+    courses: [
+      {
+        id: 701,
+        studentId: 501,
+        courseId: 15,
+        courseName: 'Khóa Thiết Kế Chuyên Sâu',
+        instructorId: 3,
+        instructor: { id: 3, displayName: 'Cô Linh' },
+        status: 'ACTIVE',
+        lessonsDone: 18,
+        lessonsTotal: 18,
+        modelsDone: 10,
+        modelsTotal: 10,
+        sortOrder: 0,
+      },
+    ],
+  });
+
+  const fastify = {
+    prisma: {
+      crm: {
+        crmAcademyInstructor: { findFirst: async () => null },
+        crmAcademyStudent: { findFirst: async () => existing },
+        crmAcademyCourse: {
+          findUnique: async () => ({
+            id: 15,
+            name: 'Khóa Thiết Kế Chuyên Sâu',
+            lessonCount: 18,
+            lashModelCount: 10,
+          }),
+        },
+        $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            crmAcademyStudentCourse: {
+              update: async (args: { data: Record<string, unknown> }) => {
+                updatedPayloads.push(args.data);
+                return updatedRow.courses[0];
+              },
+            },
+            crmAcademyStudent: {
+              findUniqueOrThrow: async () => updatedRow,
+            },
+            crmAcademyStudentLog: {
+              create: async (args: { data: Record<string, unknown> }) => {
+                createdLogs.push(args.data);
+                return { id: 904 };
+              },
+            },
+          }),
+      },
+    },
+  };
+
+  const result = await updateAcademyStudentCourse(fastify as never, adminActor, 501, 701, {
+    courseId: 15,
+  });
+
+  assert.equal(updatedPayloads.length, 1);
+  assert.equal(updatedPayloads[0].courseName, 'Khóa Thiết Kế Chuyên Sâu');
+  assert.equal(updatedPayloads[0].lessonsTotal, 18);
+  assert.equal(updatedPayloads[0].lessonsDone, 18);
+  assert.equal(updatedPayloads[0].modelsTotal, 10);
+  assert.equal(updatedPayloads[0].modelsDone, 10);
+  assert.equal(createdLogs.length, 1);
+  assert.equal(createdLogs[0].logType, 'COURSE_UPDATED');
+  assert.equal(result.tuitionTotalVnd, 29900000);
+  assert.equal(result.tuitionPaidVnd, 5000000);
+  assert.equal(result.tuitionDebtVnd, 24900000);
+});
+
+test('deleteAcademyStudentCourse deletes extra course and blocks deleting the last remaining course', async () => {
+  const singleCourseStudent = makeStudentRow();
+  const singleFastify = {
+    prisma: {
+      crm: {
+        crmAcademyInstructor: { findFirst: async () => null },
+        crmAcademyStudent: { findFirst: async () => singleCourseStudent },
+      },
+    },
+  };
+
+  await assert.rejects(
+    () => deleteAcademyStudentCourse(singleFastify as never, adminActor, 501, 701),
+    (err: unknown) => err instanceof AcademySalesError && err.statusCode === 400
+  );
+
+  const twoCourseStudent = makeStudentRow({
+    courses: [
+      ...singleCourseStudent.courses,
+      {
+        id: 702,
+        studentId: 501,
+        courseId: 11,
+        courseName: 'Kỹ Thuật Bướm Wings',
+        instructorId: 4,
+        instructor: { id: 4, displayName: 'Cô Vy' },
+        status: 'ACTIVE',
+        lessonsDone: 2,
+        lessonsTotal: 8,
+        modelsDone: 1,
+        modelsTotal: 4,
+        sortOrder: 1,
+      },
+    ],
+  });
+
+  let deletedId: number | null = null;
+  const createdLogs: Array<Record<string, unknown>> = [];
+  const fastify = {
+    prisma: {
+      crm: {
+        crmAcademyInstructor: { findFirst: async () => null },
+        crmAcademyStudent: { findFirst: async () => twoCourseStudent },
+        $transaction: async (fn: (tx: unknown) => Promise<unknown>) =>
+          fn({
+            crmAcademyStudentCourse: {
+              delete: async (args: { where: { id: number } }) => {
+                deletedId = args.where.id;
+                return { id: deletedId };
+              },
+            },
+            crmAcademyStudentLog: {
+              create: async (args: { data: Record<string, unknown> }) => {
+                createdLogs.push(args.data);
+                return { id: 905 };
+              },
+            },
+            crmAcademyStudent: {
+              findUniqueOrThrow: async () => singleCourseStudent,
+            },
+          }),
+      },
+    },
+  };
+
+  const result = await deleteAcademyStudentCourse(fastify as never, adminActor, 501, 702);
+  assert.equal(deletedId, 702);
+  assert.equal(createdLogs.length, 1);
+  assert.equal(createdLogs[0].logType, 'COURSE_UPDATED');
+  assert.equal(result.courses.length, 1);
 });

@@ -4,6 +4,7 @@ import type {
   AcademyStudentActionResponse,
   AcademyStudentDetail,
   ConfirmAcademyStudentHandoverRequest,
+  CreateAcademyStudentCourseRequest,
   CreateAcademyStudentLogRequest,
   HandoverAcademyLeadRequest,
   ListAcademyStudentsParams,
@@ -91,6 +92,14 @@ export const academyStudentsAndTaxonomyApi = {
     invalidateAcademySalesReadCache();
     return res.data;
   },
+  addStudentCourse: async (
+    studentId: number,
+    dto: CreateAcademyStudentCourseRequest
+  ): Promise<AcademyStudentActionResponse> => {
+    const res = await api.post<AcademyStudentActionResponse>(`/academy-sales/students/${studentId}/courses`, dto);
+    invalidateAcademySalesReadCache();
+    return res.data;
+  },
   updateStudentCourse: async (
     studentId: number,
     courseRowId: number,
@@ -99,6 +108,13 @@ export const academyStudentsAndTaxonomyApi = {
     const res = await api.put<AcademyStudentActionResponse>(
       `/academy-sales/students/${studentId}/courses/${courseRowId}`,
       dto
+    );
+    invalidateAcademySalesReadCache();
+    return res.data;
+  },
+  deleteStudentCourse: async (studentId: number, courseRowId: number): Promise<AcademyStudentActionResponse> => {
+    const res = await api.delete<AcademyStudentActionResponse>(
+      `/academy-sales/students/${studentId}/courses/${courseRowId}`
     );
     invalidateAcademySalesReadCache();
     return res.data;

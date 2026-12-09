@@ -11,7 +11,7 @@ export const ACADEMY_STUDENT_STATUSES = [
 export type AcademyStudentStatus = (typeof ACADEMY_STUDENT_STATUSES)[number];
 
 export type AcademyStudentLogType =
-  'HANDOVER' | 'CONFIRMED' | 'FEEDBACK' | 'INSTRUCTOR_CHANGED' | 'LESSON_NOTE' | 'STATUS_CHANGE';
+  'HANDOVER' | 'CONFIRMED' | 'FEEDBACK' | 'INSTRUCTOR_CHANGED' | 'COURSE_UPDATED' | 'LESSON_NOTE' | 'STATUS_CHANGE';
 
 export type AcademyTaxonomyTone = 'default' | 'blue' | 'purple' | 'emerald' | 'amber' | 'rose' | 'cyan';
 
@@ -174,7 +174,20 @@ export interface UpdateAcademyStudentRequest {
   kitPackageNote?: string | null;
 }
 
+export interface CreateAcademyStudentCourseRequest {
+  courseId?: number | null;
+  courseName?: string;
+  instructorId?: number | null;
+  status?: AcademyStudentStatus;
+  lessonsDone?: number;
+  lessonsTotal?: number;
+  modelsDone?: number;
+  modelsTotal?: number;
+}
+
 export interface UpdateAcademyStudentCourseRequest {
+  courseId?: number | null;
+  courseName?: string;
   instructorId?: number | null;
   status?: AcademyStudentStatus;
   lessonsDone?: number;

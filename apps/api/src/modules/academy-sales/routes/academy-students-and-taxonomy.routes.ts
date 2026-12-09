@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type {
   ConfirmAcademyStudentHandoverRequest,
+  CreateAcademyStudentCourseRequest,
   CreateAcademyStudentLogRequest,
   HandoverAcademyLeadRequest,
   ListAcademyStudentsParams,
@@ -17,8 +18,10 @@ import {
   upsertAcademyLeadSource,
 } from '../sales/academy-taxonomy.service.js';
 import {
+  addAcademyStudentCourse,
   addAcademyStudentLog,
   confirmAcademyStudentHandover,
+  deleteAcademyStudentCourse,
   getAcademyStudent,
   handoverAcademyLeadToStudent,
   listAcademyStudents,
@@ -194,6 +197,21 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
     }
   });
 
+  fastify.post('/academy-sales/students/:id/courses', { preHandler: [requireAuth] }, async (request, reply) => {
+    try {
+      const { id } = request.params as { id: string };
+      const student = await addAcademyStudentCourse(
+        fastify,
+        actorFrom(request),
+        parseId(id, 'Học viên ID'),
+        (request.body || {}) as CreateAcademyStudentCourseRequest
+      );
+      return reply.status(201).send({ success: true, data: student, message: 'Đã thêm khóa học cho học viên.' });
+    } catch (error) {
+      return sendError(fastify, reply, error, 'Add Academy student course error');
+    }
+  });
+
   fastify.put(
     '/academy-sales/students/:id/courses/:courseRowId',
     { preHandler: [requireAuth] },
@@ -210,6 +228,25 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
         return reply.send({ success: true, data: student, message: 'Đã cập nhật tiến độ khóa học.' });
       } catch (error) {
         return sendError(fastify, reply, error, 'Update Academy student course error');
+      }
+    }
+  );
+
+  fastify.delete(
+    '/academy-sales/students/:id/courses/:courseRowId',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      try {
+        const { id, courseRowId } = request.params as { id: string; courseRowId: string };
+        const student = await deleteAcademyStudentCourse(
+          fastify,
+          actorFrom(request),
+          parseId(id, 'Học viên ID'),
+          parseId(courseRowId, 'Khóa học viên ID')
+        );
+        return reply.send({ success: true, data: student, message: 'Đã xóa khóa học khỏi hồ sơ học viên.' });
+      } catch (error) {
+        return sendError(fastify, reply, error, 'Delete Academy student course error');
       }
     }
   );

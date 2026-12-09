@@ -9,9 +9,7 @@ import {
   type HandoverAcademyLeadRequest,
   type ListAcademyStudentsParams,
   type ListAcademyStudentsResponse,
-  type SafeAny,
   type SendAcademyStudentFeedbackRequest,
-  type UpdateAcademyStudentCourseRequest,
   type UpdateAcademyStudentRequest,
   removeVietnameseTones,
 } from '@mos-lab/shared';
@@ -38,7 +36,20 @@ export async function resolveActorInstructorId(fastify: FastifyInstance, actorId
   return row?.id ?? null;
 }
 
-async function getAccessibleStudentRow(fastify: FastifyInstance, actor: AcademyActor, studentId: number) {
+export async function loadStudentDetailInTx(tx: Prisma.TransactionClient, studentId: number) {
+  return tx.crmAcademyStudent.findUniqueOrThrow({
+    where: { id: studentId },
+    include: {
+      ...STUDENT_INCLUDE,
+      logs: {
+        orderBy: { createdAt: 'desc' },
+        include: { author: { select: { id: true, displayName: true, email: true } } },
+      },
+    },
+  });
+}
+
+export async function getAccessibleStudentRow(fastify: FastifyInstance, actor: AcademyActor, studentId: number) {
   assertAcademyAccess(actor);
   const currentInstructorId = await resolveActorInstructorId(fastify, actor.id);
   const isAdmin = canManageAcademyRestricted(actor);
@@ -472,124 +483,11 @@ export async function updateAcademyStudent(
   };
 }
 
-export async function updateAcademyStudentCourse(
-  fastify: FastifyInstance,
-  actor: AcademyActor,
-  studentId: number,
-  studentCourseId: number,
-  input: UpdateAcademyStudentCourseRequest
-): Promise<AcademyStudentDetail> {
-  const student = await getAccessibleStudentRow(fastify, actor, studentId);
-  const existingCourse = student.courses.find((c: SafeAny) => c.id === studentCourseId);
-  if (!existingCourse) {
-    throw new AcademySalesError('Không tìm thấy khóa học của học viên này.', 404);
-  }
-
-  const data: Prisma.CrmAcademyStudentCourseUpdateInput = {};
-  if (input.instructorId !== undefined) {
-    if (!canManageAcademySales(actor) && !canManageAcademyRestricted(actor)) {
-      throw new AcademySalesError('Bạn không có quyền đổi Giáo viên đứng lớp.', 403);
-    }
-    data.instructor = input.instructorId ? { connect: { id: input.instructorId } } : { disconnect: true };
-  }
-  const nextLessonsTotal =
-    input.lessonsTotal !== undefined
-      ? Math.max(0, Math.round(Number(input.lessonsTotal) || 0))
-      : existingCourse.lessonsTotal;
-  const nextModelsTotal =
-    input.modelsTotal !== undefined
-      ? Math.max(0, Math.round(Number(input.modelsTotal) || 0))
-      : existingCourse.modelsTotal;
-  const nextLessonsDone =
-    input.lessonsDone !== undefined
-      ? Math.max(
-          0,
-          nextLessonsTotal > 0
-            ? Math.min(nextLessonsTotal, Math.round(Number(input.lessonsDone) || 0))
-            : Math.round(Number(input.lessonsDone) || 0)
-        )
-      : existingCourse.lessonsDone;
-  const nextModelsDone =
-    input.modelsDone !== undefined
-      ? Math.max(
-          0,
-          nextModelsTotal > 0
-            ? Math.min(nextModelsTotal, Math.round(Number(input.modelsDone) || 0))
-            : Math.round(Number(input.modelsDone) || 0)
-        )
-      : existingCourse.modelsDone;
-
-  data.lessonsTotal = nextLessonsTotal;
-  data.modelsTotal = nextModelsTotal;
-  data.lessonsDone = nextLessonsDone;
-  data.modelsDone = nextModelsDone;
-
-  let nextCourseStatus = existingCourse.status as AcademyStudentStatus;
-  if (input.status !== undefined) {
-    if (!isValidStudentStatus(input.status)) throw new AcademySalesError('Trạng thái khóa học không hợp lệ.');
-    nextCourseStatus = input.status;
-  } else if (
-    (nextLessonsDone > 0 || nextModelsDone > 0) &&
-    (existingCourse.status === 'PENDING_TEACHER' || existingCourse.status === 'ENROLLED_WAITING')
-  ) {
-    nextCourseStatus = 'ACTIVE';
-  }
-  data.status = nextCourseStatus;
-
-  const updated = await fastify.prisma.crm.$transaction(async (tx) => {
-    await tx.crmAcademyStudentCourse.update({ where: { id: studentCourseId }, data });
-
-    if (
-      nextCourseStatus === 'ACTIVE' &&
-      (student.status === 'PENDING_TEACHER' || student.status === 'ENROLLED_WAITING')
-    ) {
-      await tx.crmAcademyStudent.update({
-        where: { id: studentId },
-        data: {
-          status: 'ACTIVE',
-          confirmedAt: student.confirmedAt ?? new Date(),
-          confirmedByStaffId: student.confirmedByStaffId ?? actor.id,
-        },
-      });
-    } else if (input.status === 'GRADUATED') {
-      const siblingCourses = await tx.crmAcademyStudentCourse.findMany({
-        where: { studentId },
-        select: { status: true },
-      });
-      if (siblingCourses.length > 0 && siblingCourses.every((c) => c.status === 'GRADUATED')) {
-        await tx.crmAcademyStudent.update({ where: { id: studentId }, data: { status: 'GRADUATED' } });
-      }
-    }
-
-    if (input.instructorId !== undefined && input.instructorId !== existingCourse.instructorId) {
-      await tx.crmAcademyStudentLog.create({
-        data: {
-          studentId,
-          studentCourseId,
-          logType: 'INSTRUCTOR_CHANGED',
-          content: `Cập nhật Giáo viên phụ trách khóa "${existingCourse.courseName}".`,
-          authorStaffId: actor.id,
-        },
-      });
-    }
-
-    return tx.crmAcademyStudent.findUniqueOrThrow({
-      where: { id: studentId },
-      include: {
-        ...STUDENT_INCLUDE,
-        logs: {
-          orderBy: { createdAt: 'desc' },
-          include: { author: { select: { id: true, displayName: true, email: true } } },
-        },
-      },
-    });
-  });
-
-  return {
-    ...toStudent(updated),
-    logs: updated.logs.map(toStudentLog),
-  };
-}
+export {
+  addAcademyStudentCourse,
+  deleteAcademyStudentCourse,
+  updateAcademyStudentCourse,
+} from './academy-student-courses.service.js';
 
 export async function addAcademyStudentLog(
   fastify: FastifyInstance,
