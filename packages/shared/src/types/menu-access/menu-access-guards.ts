@@ -283,6 +283,11 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
+  // 2.56. Admin-Only CC Campaigns (Plan, Gift Matrix & Partner Outreach - Điều răn UI-010 Zero-Trust)
+  if (clean.startsWith('/cc/campaigns') || clean.startsWith('/kpi/cc-campaigns')) {
+    return ['__ADMIN_ONLY_DEFAULT__'];
+  }
+
   // 2.6. Staff Personal Cash Float endpoints (system config & scheduler remain strictly Admin-only)
   if (clean.startsWith('/cash-float/admin/settings') || clean.startsWith('/cash-float/admin/scheduler')) {
     return ['__ADMIN_ONLY_DEFAULT__'];
