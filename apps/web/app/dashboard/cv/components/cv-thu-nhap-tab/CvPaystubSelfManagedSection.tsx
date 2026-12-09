@@ -261,8 +261,9 @@ export function CvPaystubSelfManagedSection({ breakdown }: CvPaystubSelfManagedS
                         )}
                         {(item.unpaidDebtAmount || 0) > 0 && (
                           <div className="text-[10px] text-amber-600 dark:text-amber-400 tabular-nums mt-0.5">
-                            Tổng gói {formatVND(item.grossPrice || item.price + (item.unpaidDebtAmount || 0))} · Nợ{' '}
-                            {formatVND(item.unpaidDebtAmount || 0)} ➔ Thực thu {formatVND(item.price)}
+                            Tổng ròng {formatVND(item.grossPrice || item.price + (item.unpaidDebtAmount || 0))} − Nợ
+                            ròng {formatVND(item.unpaidDebtAmount || 0)} ➔ Thực thu {formatVND(item.price)} (đã trừ VAT
+                            8%)
                           </div>
                         )}
                       </td>

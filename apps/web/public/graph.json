@@ -7900,7 +7900,7 @@
         "path": "/api/calls",
         "module": "calls",
         "handler": "preHandler",
-        "line": 53
+        "line": 54
       }
     },
     {
@@ -7914,7 +7914,7 @@
         "path": "/api/calls/daily",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 241
+        "line": 242
       }
     },
     {
@@ -7928,7 +7928,7 @@
         "path": "/api/calls/:customerId",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 461
+        "line": 442
       }
     },
     {
@@ -11372,7 +11372,7 @@
         "path": "/api/customers/:id",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 12
+        "line": 16
       }
     },
     {
@@ -11386,7 +11386,7 @@
         "path": "/api/customers/bulk-delete",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 83
+        "line": 87
       }
     },
     {
@@ -11400,7 +11400,7 @@
         "path": "/api/customers/:id/restore",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 160
+        "line": 164
       }
     },
     {
@@ -11414,7 +11414,7 @@
         "path": "/api/customers/:id",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 232
+        "line": 236
       }
     },
     {
@@ -11428,7 +11428,7 @@
         "path": "/api/customers/:id/history",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 354
+        "line": 353
       }
     },
     {
@@ -11442,7 +11442,7 @@
         "path": "/api/customers/:id",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 403
+        "line": 402
       }
     },
     {
@@ -11498,7 +11498,7 @@
         "path": "/api/customers/:id/summary",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 16
+        "line": 20
       }
     },
     {
@@ -11526,7 +11526,7 @@
         "path": "/api/customers/random-ids",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 19
+        "line": 23
       }
     },
     {
@@ -15194,7 +15194,7 @@
         "path": "/api/plans",
         "module": "plans",
         "handler": "inlineHandler",
-        "line": 8
+        "line": 9
       }
     },
     {
@@ -15208,7 +15208,7 @@
         "path": "/api/plans/today",
         "module": "plans",
         "handler": "inlineHandler",
-        "line": 119
+        "line": 115
       }
     },
     {
@@ -15222,7 +15222,7 @@
         "path": "/api/plans/:id/confirm",
         "module": "plans",
         "handler": "inlineHandler",
-        "line": 154
+        "line": 150
       }
     },
     {
@@ -15236,7 +15236,7 @@
         "path": "/api/plans/suggest",
         "module": "plans",
         "handler": "inlineHandler",
-        "line": 10
+        "line": 15
       }
     },
     {
@@ -15250,7 +15250,7 @@
         "path": "/api/plans/weekly",
         "module": "plans",
         "handler": "inlineHandler",
-        "line": 8
+        "line": 12
       }
     },
     {
@@ -52671,8 +52671,8 @@
       "filePath": "apps/api/src/modules/ai/live-customer-context.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3571,
-        "lineCount": 99,
+        "sizeBytes": 3665,
+        "lineCount": 100,
         "ext": ".ts"
       }
     },
@@ -53893,8 +53893,8 @@
       "filePath": "apps/api/src/modules/calls/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17922,
-        "lineCount": 511,
+        "sizeBytes": 17313,
+        "lineCount": 492,
         "ext": ".ts"
       }
     },
@@ -54348,8 +54348,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-rewards.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22656,
-        "lineCount": 590,
+        "sizeBytes": 22802,
+        "lineCount": 593,
         "ext": ".ts"
       }
     },
@@ -54530,8 +54530,8 @@
       "filePath": "apps/api/src/modules/career/net-reward-base.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5536,
-        "lineCount": 160,
+        "sizeBytes": 9879,
+        "lineCount": 270,
         "ext": ".ts"
       }
     },
@@ -56779,8 +56779,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-default-view.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5103,
-        "lineCount": 152,
+        "sizeBytes": 5306,
+        "lineCount": 156,
         "ext": ".ts"
       }
     },
@@ -56844,8 +56844,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-scope.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11089,
-        "lineCount": 319,
+        "sizeBytes": 11151,
+        "lineCount": 317,
         "ext": ".ts"
       }
     },
@@ -57013,8 +57013,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-crud.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20232,
-        "lineCount": 533,
+        "sizeBytes": 20174,
+        "lineCount": 532,
         "ext": ".ts"
       }
     },
@@ -57026,8 +57026,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-detailed-balances.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22838,
-        "lineCount": 545,
+        "sizeBytes": 22808,
+        "lineCount": 544,
         "ext": ".ts"
       }
     },
@@ -57078,8 +57078,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19459,
-        "lineCount": 440,
+        "sizeBytes": 19401,
+        "lineCount": 439,
         "ext": ".ts"
       }
     },
@@ -57130,8 +57130,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17714,
-        "lineCount": 478,
+        "sizeBytes": 18785,
+        "lineCount": 504,
         "ext": ".ts"
       }
     },
@@ -57182,8 +57182,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18328,
-        "lineCount": 484,
+        "sizeBytes": 18370,
+        "lineCount": 488,
         "ext": ".ts"
       }
     },
@@ -57208,8 +57208,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22029,
-        "lineCount": 512,
+        "sizeBytes": 22071,
+        "lineCount": 516,
         "ext": ".ts"
       }
     },
@@ -57435,6 +57435,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.test.ts",
+      "type": "File",
+      "label": "customer-bucket-sql.helper.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-bucket-sql.helper.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10952,
+        "lineCount": 247,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.ts",
+      "type": "File",
+      "label": "customer-bucket-sql.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-bucket-sql.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7177,
+        "lineCount": 165,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/services/customer-combo-filter.service.test.ts",
       "type": "File",
       "label": "customer-combo-filter.service.test.ts",
@@ -57455,8 +57481,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7695,
-        "lineCount": 212,
+        "sizeBytes": 7883,
+        "lineCount": 215,
         "ext": ".ts"
       }
     },
@@ -61290,8 +61316,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/debt-collection-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3151,
-        "lineCount": 72,
+        "sizeBytes": 3153,
+        "lineCount": 73,
         "ext": ".ts"
       }
     },
@@ -63032,8 +63058,8 @@
       "filePath": "apps/api/src/modules/plans/routes/plan-crud.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7560,
-        "lineCount": 237,
+        "sizeBytes": 7403,
+        "lineCount": 233,
         "ext": ".ts"
       }
     },
@@ -63045,8 +63071,8 @@
       "filePath": "apps/api/src/modules/plans/routes/plan-suggest.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11956,
-        "lineCount": 297,
+        "sizeBytes": 11451,
+        "lineCount": 286,
         "ext": ".ts"
       }
     },
@@ -63058,8 +63084,8 @@
       "filePath": "apps/api/src/modules/plans/routes/plan-weekly.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8861,
-        "lineCount": 243,
+        "sizeBytes": 8899,
+        "lineCount": 247,
         "ext": ".ts"
       }
     },
@@ -73965,7 +73991,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-thu-nhap-tab/CvPaystubSelfManagedSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20874,
+        "sizeBytes": 20902,
         "lineCount": 365,
         "ext": ".tsx"
       }
@@ -82909,8 +82935,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen13CheckoutTip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13033,
-        "lineCount": 278,
+        "sizeBytes": 13028,
+        "lineCount": 275,
         "ext": ".tsx"
       }
     },
@@ -82922,8 +82948,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28107,
-        "lineCount": 638,
+        "sizeBytes": 28102,
+        "lineCount": 635,
         "ext": ".tsx"
       }
     },
@@ -126883,6 +126909,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-bucket-sql.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/services/customer-combo-filter.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/customer-combo-filter.service.ts",
       "target": "ws:packages/shared",
@@ -155283,8 +155323,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6995,
-    "totalEdges": 9322,
+    "totalNodes": 6997,
+    "totalEdges": 9324,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 207,
@@ -155293,14 +155333,14 @@
       "SharedType": 1897,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2980
+      "File": 2982
     },
     "edgeTypeCounts": {
       "EXPORTS": 2116,
       "HANDLES_ROUTE": 910,
       "RENDERS": 986,
       "USES_TOKEN": 897,
-      "IMPORTS": 1868,
+      "IMPORTS": 1870,
       "QUERIES_MODEL": 708,
       "API_CALL": 1837
     },
