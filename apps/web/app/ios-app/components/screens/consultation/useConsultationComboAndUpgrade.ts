@@ -28,12 +28,7 @@ import {
   resolveDefaultUnderTodayUsageMode,
   resolveDefaultUpperTodayUsageMode,
 } from './comboExpiryConsultHelpers';
-import {
-  buildConsultationSpecsSummary,
-  computeIsSameAsComboService,
-  computeSingleUpgradeDiff,
-  resolveComboBasePrices,
-} from './consultationComboPricingHelpers';
+import { buildConsultationSpecsSummary, computeConsultationUpgradeMetrics } from './consultationComboPricingHelpers';
 import type { PendingUpgradeConfirmationState } from './ConsultationTypes';
 import type { useLashDesignSelection } from './useLashDesignSelection';
 
@@ -481,119 +476,58 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     ]
   );
 
-  const comboCatalogPricing = useMemo(() => {
-    const normal = calculateLashPricingAndCvPoints({
-      materialId: autoComboSpec.materialId,
-      volumeStr: autoComboSpec.volume,
-      countStr: autoComboSpec.count,
-      serviceType: 'Normal',
-    });
-    const retain = calculateLashPricingAndCvPoints({
-      materialId: autoComboSpec.materialId,
-      volumeStr: autoComboSpec.volume,
-      countStr: autoComboSpec.count,
-      serviceType: 'Retain',
-    });
-    return {
-      newPrice: normal.skuPrice,
-      refillPrice: retain.skuPrice,
-    };
-  }, [autoComboSpec]);
-
-  const bookingServicePrice = booking?.servicePrice;
-  const { comboBaseServicePrice, comboBaseRetainPrice } = useMemo(
+  const {
+    comboBaseServicePrice,
+    comboBaseRetainPrice,
+    singleUpgradeDiff,
+    normalUpgradeDiff,
+    retainUpgradeDiff,
+    totalUpgradeAmount,
+  } = useMemo(
     () =>
-      resolveComboBasePrices({
-        catalogNewPrice: comboCatalogPricing.newPrice,
-        catalogRefillPrice: comboCatalogPricing.refillPrice,
+      computeConsultationUpgradeMetrics({
+        autoComboSpec,
         comboName,
-        bookingServicePrice,
-      }),
-    [comboCatalogPricing.newPrice, comboCatalogPricing.refillPrice, comboName, bookingServicePrice]
-  );
-
-  const isSameAsComboService = useMemo(
-    () =>
-      computeIsSameAsComboService({
+        bookingServicePrice: booking?.servicePrice,
         isComboLive,
         currentMaterialSpec,
-        autoComboSpec,
-        selectedCount,
+        selectedMaterial,
         selectedVolume,
-      }),
-    [isComboLive, currentMaterialSpec, autoComboSpec, selectedCount, selectedVolume]
-  );
-
-  const singleUpgradeDiff = useMemo(
-    () =>
-      computeSingleUpgradeDiff({
-        isComboLive,
-        isSameAsComboService,
-        serviceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
+        selectedCount,
+        serviceType,
         isAlwaysFullSet,
         hasComboNormalRemaining,
         hasComboRetainRemaining,
         retainUpgradeMode,
-        comboBaseServicePrice,
-        comboBaseRetainPrice,
         skuPrice: livePricingAndCvPoints.skuPrice,
         upgradePrice: livePricingAndCvPoints.upgradePrice,
+        upgradeScope,
+        comboRemainingSessions,
+        comboNormalRemaining,
+        comboRetainRemaining,
       }),
     [
+      autoComboSpec,
+      comboName,
+      booking?.servicePrice,
       isComboLive,
-      isSameAsComboService,
+      currentMaterialSpec,
+      selectedMaterial,
+      selectedVolume,
+      selectedCount,
       serviceType,
       isAlwaysFullSet,
-      retainUpgradeMode,
       hasComboNormalRemaining,
       hasComboRetainRemaining,
+      retainUpgradeMode,
       livePricingAndCvPoints.skuPrice,
       livePricingAndCvPoints.upgradePrice,
-      comboBaseServicePrice,
-      comboBaseRetainPrice,
+      upgradeScope,
+      comboRemainingSessions,
+      comboNormalRemaining,
+      comboRetainRemaining,
     ]
   );
-
-  const normalUpgradeDiff = useMemo(() => {
-    const targetNormalPrice = calculateLashPricingAndCvPoints({
-      materialId: selectedMaterial,
-      volumeStr: selectedVolume,
-      countStr: selectedCount,
-      serviceType: 'Normal',
-    }).skuPrice;
-    return Math.max(0, targetNormalPrice - comboBaseServicePrice);
-  }, [selectedMaterial, selectedVolume, selectedCount, comboBaseServicePrice]);
-
-  const retainUpgradeDiff = useMemo(() => {
-    const targetRetainPrice = calculateLashPricingAndCvPoints({
-      materialId: selectedMaterial,
-      volumeStr: selectedVolume,
-      countStr: selectedCount,
-      serviceType: 'Retain',
-    }).skuPrice;
-    return Math.max(0, targetRetainPrice - comboBaseRetainPrice);
-  }, [selectedMaterial, selectedVolume, selectedCount, comboBaseRetainPrice]);
-
-  const totalUpgradeAmount = useMemo(() => {
-    if (serviceType === 'Removal') return 0;
-    if (!isComboLive) return singleUpgradeDiff;
-    if (upgradeScope === 'ALL' && comboRemainingSessions > 1) {
-      const totalNormalDiff = normalUpgradeDiff * comboNormalRemaining;
-      const totalRetainDiff = retainUpgradeDiff * comboRetainRemaining;
-      return totalNormalDiff + totalRetainDiff;
-    }
-    return singleUpgradeDiff;
-  }, [
-    serviceType,
-    isComboLive,
-    upgradeScope,
-    comboRemainingSessions,
-    singleUpgradeDiff,
-    normalUpgradeDiff,
-    retainUpgradeDiff,
-    comboNormalRemaining,
-    comboRetainRemaining,
-  ]);
 
   return {
     upgradeScope,

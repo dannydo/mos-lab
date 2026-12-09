@@ -6,7 +6,7 @@ import {
   type MatchedComboPackageOption,
 } from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
-import type { LashMaterialSpec } from '../LashMaterialConstraintMatrix';
+import { calculateLashPricingAndCvPoints, type LashMaterialSpec } from '../LashMaterialConstraintMatrix';
 import { mergeExpiryIntoRemainingWallet } from './comboExpiryConsultHelpers';
 
 export interface AutoComboSpecShape {
@@ -314,4 +314,103 @@ export function computeSingleUpgradeDiff({
   }
 
   return Math.max(0, skuPrice - comboBaseRetainPrice);
+}
+
+export function computeConsultationUpgradeMetrics(params: {
+  autoComboSpec: AutoComboSpecShape;
+  comboName: string;
+  bookingServicePrice?: number;
+  isComboLive: boolean;
+  currentMaterialSpec: LashMaterialSpec;
+  selectedMaterial: string;
+  selectedVolume: string;
+  selectedCount: string;
+  serviceType: string;
+  isAlwaysFullSet: boolean;
+  hasComboNormalRemaining: boolean;
+  hasComboRetainRemaining: boolean;
+  retainUpgradeMode: 'DEDUCT_NORMAL' | 'PAY_DIFF';
+  skuPrice: number;
+  upgradePrice: number;
+  upgradeScope: 'SINGLE' | 'ALL';
+  comboRemainingSessions: number;
+  comboNormalRemaining: number;
+  comboRetainRemaining: number;
+}): {
+  comboBaseServicePrice: number;
+  comboBaseRetainPrice: number;
+  singleUpgradeDiff: number;
+  normalUpgradeDiff: number;
+  retainUpgradeDiff: number;
+  totalUpgradeAmount: number;
+} {
+  const normalCatalog = calculateLashPricingAndCvPoints({
+    materialId: params.autoComboSpec.materialId,
+    volumeStr: params.autoComboSpec.volume,
+    countStr: params.autoComboSpec.count,
+    serviceType: 'Normal',
+  });
+  const retainCatalog = calculateLashPricingAndCvPoints({
+    materialId: params.autoComboSpec.materialId,
+    volumeStr: params.autoComboSpec.volume,
+    countStr: params.autoComboSpec.count,
+    serviceType: 'Retain',
+  });
+  const { comboBaseServicePrice, comboBaseRetainPrice } = resolveComboBasePrices({
+    catalogNewPrice: normalCatalog.skuPrice,
+    catalogRefillPrice: retainCatalog.skuPrice,
+    comboName: params.comboName,
+    bookingServicePrice: params.bookingServicePrice,
+  });
+  const isSameAsComboService = computeIsSameAsComboService({
+    isComboLive: params.isComboLive,
+    currentMaterialSpec: params.currentMaterialSpec,
+    autoComboSpec: params.autoComboSpec,
+    selectedCount: params.selectedCount,
+    selectedVolume: params.selectedVolume,
+  });
+  const singleUpgradeDiff = computeSingleUpgradeDiff({
+    isComboLive: params.isComboLive,
+    isSameAsComboService,
+    serviceType: params.serviceType === 'Retain' ? 'Retain' : 'Normal',
+    isAlwaysFullSet: params.isAlwaysFullSet,
+    hasComboNormalRemaining: params.hasComboNormalRemaining,
+    hasComboRetainRemaining: params.hasComboRetainRemaining,
+    retainUpgradeMode: params.retainUpgradeMode,
+    comboBaseServicePrice,
+    comboBaseRetainPrice,
+    skuPrice: params.skuPrice,
+    upgradePrice: params.upgradePrice,
+  });
+  const targetNormalPrice = calculateLashPricingAndCvPoints({
+    materialId: params.selectedMaterial,
+    volumeStr: params.selectedVolume,
+    countStr: params.selectedCount,
+    serviceType: 'Normal',
+  }).skuPrice;
+  const normalUpgradeDiff = Math.max(0, targetNormalPrice - comboBaseServicePrice);
+  const targetRetainPrice = calculateLashPricingAndCvPoints({
+    materialId: params.selectedMaterial,
+    volumeStr: params.selectedVolume,
+    countStr: params.selectedCount,
+    serviceType: 'Retain',
+  }).skuPrice;
+  const retainUpgradeDiff = Math.max(0, targetRetainPrice - comboBaseRetainPrice);
+  const totalUpgradeAmount =
+    params.serviceType === 'Removal'
+      ? 0
+      : !params.isComboLive
+        ? singleUpgradeDiff
+        : params.upgradeScope === 'ALL' && params.comboRemainingSessions > 1
+          ? normalUpgradeDiff * params.comboNormalRemaining + retainUpgradeDiff * params.comboRetainRemaining
+          : singleUpgradeDiff;
+
+  return {
+    comboBaseServicePrice,
+    comboBaseRetainPrice,
+    singleUpgradeDiff,
+    normalUpgradeDiff,
+    retainUpgradeDiff,
+    totalUpgradeAmount,
+  };
 }
