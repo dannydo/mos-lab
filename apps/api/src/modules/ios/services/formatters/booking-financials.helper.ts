@@ -1,8 +1,7 @@
 import {
   calculateActorTipBreakdown,
-  calculateCvSerumTierBonus,
   calculateIosItemizedPromotionDiscounts,
-  calculateMultiComboTierBonus,
+  calculateIosPreviewCartBonuses,
   IosCartProductItem,
   IosPromotionOption,
   IosSettlementStatus,
@@ -166,12 +165,27 @@ export function computeBookingFinancials(params: {
       ? Number(overrideTipRaw)
       : legacyTipFallback;
 
-  const multiCombo = calculateMultiComboTierBonus(normalizedUpperCombos, normalizedUnderCombos);
-  const comboBonus = multiCombo.totalBonus;
-  const serumBonus = cartProducts.reduce(
-    (sum, p) => sum + calculateCvSerumTierBonus(Number(p.price || 0), Number(p.quantity || 1)),
-    0
-  );
+  const serviceDiscountAmount = hasAnyPromotionObject
+    ? itemizedPromo.serviceDiscount
+    : (overrideBilling?.serviceDiscountAmount ?? 0);
+  const comboDiscountAmount = hasAnyPromotionObject
+    ? itemizedPromo.comboDiscount + itemizedPromo.underComboDiscount
+    : (overrideBilling?.comboDiscountAmount ?? 0);
+  const productDiscountAmount = hasAnyPromotionObject
+    ? itemizedPromo.totalProductDiscount
+    : (overrideBilling?.productDiscountAmount ?? 0);
+
+  const { comboBonus, serumBonus } = calculateIosPreviewCartBonuses({
+    comboTotal,
+    productTotal,
+    serviceTotal: effectiveServiceTotal,
+    comboDiscountAmount,
+    productDiscountAmount,
+    serviceDiscountAmount,
+    diamondDiscountAmount,
+    cartProducts,
+    productDiscounts: hasAnyPromotionObject ? itemizedPromo.productDiscounts : undefined,
+  });
 
   const effectiveCheckInId = checkInStaffId || assignedStaffId;
   const effectiveCheckOutId = checkOutStaffId || assignedStaffId;
@@ -226,15 +240,9 @@ export function computeBookingFinancials(params: {
           ? undefined
           : (appliedPromotion?.name ?? overrideBilling?.promotionName ?? undefined)),
       promotionDiscountAmount: effectivePromotionDiscount,
-      serviceDiscountAmount: hasAnyPromotionObject
-        ? itemizedPromo.serviceDiscount
-        : (overrideBilling?.serviceDiscountAmount ?? 0),
-      comboDiscountAmount: hasAnyPromotionObject
-        ? itemizedPromo.comboDiscount + itemizedPromo.underComboDiscount
-        : (overrideBilling?.comboDiscountAmount ?? 0),
-      productDiscountAmount: hasAnyPromotionObject
-        ? itemizedPromo.totalProductDiscount
-        : (overrideBilling?.productDiscountAmount ?? 0),
+      serviceDiscountAmount,
+      comboDiscountAmount,
+      productDiscountAmount,
       diamondUsed,
       diamondDiscountAmount,
       serviceTotal: effectiveServiceTotal,

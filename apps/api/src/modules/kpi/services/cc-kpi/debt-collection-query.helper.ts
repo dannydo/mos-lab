@@ -1,7 +1,11 @@
+import { computeNetDebtCollectedAmount, computeNetVndFromGross } from '@mos-lab/shared';
 import { isLegacyPhantomDebtPayment } from '../../../career/career-service/career-cvl-debt-rewards.helper.js';
 
+export { computeNetDebtCollectedAmount, computeNetVndFromGross };
+
 /** Canonical timestamp expression for recognizing a `user_debt_payment` collection shift. */
-export const DEBT_COLLECTION_DATE_EXPR = 'COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created)';
+export const DEBT_COLLECTION_DATE_EXPR =
+  'COALESCE(ro.actual_booking_date_start, o.booking_date_start, udp.date_created)';
 
 /**
  * Canonical SQL filter for real `user_debt_payment` rows.
@@ -41,9 +45,28 @@ export function filterValidDebtPaymentRows<T extends DebtPaymentFilterCandidate>
   );
 }
 
-/** Converts a gross VND debt payment (`user_debt_payment.paid_amount`, incl. 8% VAT) to pre-VAT Net VND. */
-export function computeNetVndFromGross(grossAmount: number | string | null | undefined): number {
-  const gross = Number(grossAmount || 0);
-  if (!Number.isFinite(gross) || gross <= 0) return 0;
-  return Math.round(gross / 1.08);
+/** SQL subquery aggregating active unpaid debt per order_id to prevent row duplication. */
+export function buildUnpaidDebtAggJoin(orderIdExpr: string): string {
+  return `LEFT JOIN (
+        SELECT order_id, SUM(GREATEST(0, COALESCE(debt_amount, 0))) AS unpaid_debt_amount
+        FROM \`user_debt\`
+        WHERE date_cancelled IS NULL
+        GROUP BY order_id
+      ) ud_agg ON ud_agg.order_id = ${orderIdExpr}`;
+}
+
+/**
+ * SQL subquery aggregating active unpaid debt only for orders without Combo purchases,
+ * so combo debt stays on the Combo line and is never double-deducted from Product/Upgrade/Single lines.
+ */
+export function buildNonComboUnpaidDebtAggJoin(orderIdExpr: string): string {
+  return `LEFT JOIN (
+        SELECT ud.order_id, SUM(GREATEST(0, COALESCE(ud.debt_amount, 0))) AS unpaid_debt_amount
+        FROM \`user_debt\` ud
+        WHERE ud.date_cancelled IS NULL
+          AND NOT EXISTS (
+            SELECT 1 FROM \`order_service_combo\` osc_d WHERE osc_d.order_id = ud.order_id
+          )
+        GROUP BY ud.order_id
+      ) ud_agg ON ud_agg.order_id = ${orderIdExpr}`;
 }

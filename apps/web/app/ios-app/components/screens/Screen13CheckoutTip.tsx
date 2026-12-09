@@ -1,16 +1,11 @@
 'use client';
 
 import React, { useState } from 'react';
-import { resolveActiveBookingComboWallets } from '@mos-lab/shared';
+import { calculateIosPreviewCartBonuses, resolveActiveBookingComboWallets } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { BookingItem } from '../../state/mockData';
 import { ActiveActorProfile } from '../../state/useIosAppState';
-import {
-  calculateActorTipBreakdown,
-  calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
-  resolveEffectiveServiceTotal,
-} from '../../state/useIosBillingCheckout';
+import { calculateActorTipBreakdown, resolveEffectiveServiceTotal } from '../../state/useIosBillingCheckout';
 import type { CvToCvPlusRequirements } from '../../state/useIosBillingCheckout';
 import { CvFeather1Badge, FeatherSvg } from '../ui-kit/CvFeatherLabels';
 
@@ -54,22 +49,6 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
   const comboTotal =
     (booking?.selectedCombo ? Number(booking.selectedCombo.price || 0) : 0) +
     (booking?.selectedUnderCombo ? Number(booking.selectedUnderCombo.price || 0) : 0);
-  const dualComboBonus = calculateDualComboTierBonus(
-    booking?.selectedCombo ? Number(booking.selectedCombo.price || 0) : 0,
-    booking?.selectedUnderCombo ? Number(booking.selectedUnderCombo.price || 0) : 0,
-    cvPlusRules
-  );
-  const comboBonus = isCheckoutStaffCc ? 0 : dualComboBonus.totalBonus;
-  const serumBonus = isCheckoutStaffCc
-    ? 0
-    : (booking?.cartProducts || []).reduce(
-        (s, p) =>
-          s +
-          (p.cvBonus !== undefined
-            ? p.cvBonus * p.quantity
-            : calculateCvSerumTierBonus(p.price, p.quantity, cvPlusRules)),
-        0
-      );
   const productTotal = (booking?.cartProducts || []).reduce((s, p) => s + p.price * p.quantity, 0);
   const resolvedWallets = resolveActiveBookingComboWallets(booking || {});
   const fallbackEffectiveService = resolveEffectiveServiceTotal({
@@ -89,6 +68,19 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
   const vatAmount = booking?.billing?.vatAmount ?? Math.round(subtotal * vatRate);
   const diamondDiscountAmount = booking?.billing?.diamondDiscountAmount ?? (booking?.billing?.diamondUsed || 0) * 1000;
   const grandTotalWithVatAndTip = Math.max(0, subtotal + vatAmount + tip - diamondDiscountAmount);
+  const previewBonuses = calculateIosPreviewCartBonuses({
+    comboTotal,
+    productTotal,
+    serviceTotal: fallbackEffectiveService,
+    comboDiscountAmount: booking?.billing?.comboDiscountAmount,
+    productDiscountAmount: booking?.billing?.productDiscountAmount,
+    serviceDiscountAmount: booking?.billing?.serviceDiscountAmount,
+    diamondDiscountAmount,
+    cartProducts: booking?.cartProducts || [],
+    rules: cvPlusRules,
+  });
+  const comboBonus = isCheckoutStaffCc ? 0 : previewBonuses.comboBonus;
+  const serumBonus = isCheckoutStaffCc ? 0 : previewBonuses.serumBonus;
 
   return (
     <div className="flex-1 flex flex-col justify-end bg-black/85 select-none overflow-y-auto">

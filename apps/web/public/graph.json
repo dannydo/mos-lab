@@ -9664,7 +9664,7 @@
         "path": "/api/chat/conversations/:id/members/:staffId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 118
+        "line": 122
       }
     },
     {
@@ -9678,7 +9678,7 @@
         "path": "/api/chat/conversations/:id/nickname",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 193
+        "line": 201
       }
     },
     {
@@ -9692,7 +9692,7 @@
         "path": "/api/chat/conversations/:id",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 299
+        "line": 298
       }
     },
     {
@@ -10042,7 +10042,7 @@
         "path": "/api/chat/missions/:reportId/action",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 125
+        "line": 123
       }
     },
     {
@@ -10056,7 +10056,7 @@
         "path": "/api/chat/missions/share",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 194
+        "line": 210
       }
     },
     {
@@ -10070,7 +10070,7 @@
         "path": "/api/chat/missions/:reportId/preview",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 285
+        "line": 301
       }
     },
     {
@@ -10154,7 +10154,7 @@
         "path": "/api/chat/tasks",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 26
+        "line": 28
       }
     },
     {
@@ -10168,7 +10168,7 @@
         "path": "/api/chat/tasks/:taskId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 21
+        "line": 23
       }
     },
     {
@@ -10182,7 +10182,7 @@
         "path": "/api/chat/tasks/:taskId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 371
+        "line": 391
       }
     },
     {
@@ -10280,7 +10280,7 @@
         "path": "/api/chat/workflows/instances/:instanceId/action",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 240
+        "line": 243
       }
     },
     {
@@ -10294,7 +10294,7 @@
         "path": "/api/chat/workflows/templates/from-thread",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 417
+        "line": 434
       }
     },
     {
@@ -11750,7 +11750,7 @@
         "path": "/api/gamification/daily-sales-bonus/transactions",
         "module": "gamification",
         "handler": "inlineHandler",
-        "line": 24
+        "line": 25
       }
     },
     {
@@ -54335,8 +54335,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-debt-rewards.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13152,
-        "lineCount": 337,
+        "sizeBytes": 13782,
+        "lineCount": 355,
         "ext": ".ts"
       }
     },
@@ -54348,8 +54348,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-rewards.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22363,
-        "lineCount": 585,
+        "sizeBytes": 22656,
+        "lineCount": 590,
         "ext": ".ts"
       }
     },
@@ -54517,8 +54517,21 @@
       "filePath": "apps/api/src/modules/career/cv-plus-rewards.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 26000,
+        "sizeBytes": 26069,
         "lineCount": 694,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/career/net-reward-base.test.ts",
+      "type": "File",
+      "label": "net-reward-base.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/career/net-reward-base.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5536,
+        "lineCount": 160,
         "ext": ".ts"
       }
     },
@@ -55258,8 +55271,8 @@
       "filePath": "apps/api/src/modules/chat/chat-realtime.hub.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8933,
-        "lineCount": 275,
+        "sizeBytes": 9031,
+        "lineCount": 276,
         "ext": ".ts"
       }
     },
@@ -55375,8 +55388,8 @@
       "filePath": "apps/api/src/modules/chat/chat-state-store.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18351,
-        "lineCount": 532,
+        "sizeBytes": 19366,
+        "lineCount": 561,
         "ext": ".ts"
       }
     },
@@ -55416,6 +55429,19 @@
       "metadata": {
         "sizeBytes": 8906,
         "lineCount": 255,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/chat-task-write-through.test.ts",
+      "type": "File",
+      "label": "chat-task-write-through.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/chat-task-write-through.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8714,
+        "lineCount": 243,
         "ext": ".ts"
       }
     },
@@ -55713,8 +55739,8 @@
       "filePath": "apps/api/src/modules/chat/repository/repo-bot-append.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15481,
-        "lineCount": 416,
+        "sizeBytes": 16136,
+        "lineCount": 431,
         "ext": ".ts"
       }
     },
@@ -55726,8 +55752,8 @@
       "filePath": "apps/api/src/modules/chat/repository/repo-bulk-sync.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9667,
-        "lineCount": 259,
+        "sizeBytes": 10870,
+        "lineCount": 278,
         "ext": ".ts"
       }
     },
@@ -55791,8 +55817,8 @@
       "filePath": "apps/api/src/modules/chat/routes/conversations-members-config.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15996,
-        "lineCount": 413,
+        "sizeBytes": 16074,
+        "lineCount": 417,
         "ext": ".ts"
       }
     },
@@ -55869,8 +55895,8 @@
       "filePath": "apps/api/src/modules/chat/routes/missions.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11778,
-        "lineCount": 325,
+        "sizeBytes": 12631,
+        "lineCount": 341,
         "ext": ".ts"
       }
     },
@@ -55908,8 +55934,8 @@
       "filePath": "apps/api/src/modules/chat/routes/tasks-create.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12819,
-        "lineCount": 323,
+        "sizeBytes": 14707,
+        "lineCount": 361,
         "ext": ".ts"
       }
     },
@@ -55921,8 +55947,8 @@
       "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18625,
-        "lineCount": 421,
+        "sizeBytes": 20018,
+        "lineCount": 451,
         "ext": ".ts"
       }
     },
@@ -55934,8 +55960,8 @@
       "filePath": "apps/api/src/modules/chat/routes/threads.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16659,
-        "lineCount": 412,
+        "sizeBytes": 17358,
+        "lineCount": 423,
         "ext": ".ts"
       }
     },
@@ -55960,8 +55986,8 @@
       "filePath": "apps/api/src/modules/chat/routes/workflows.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21178,
-        "lineCount": 516,
+        "sizeBytes": 21907,
+        "lineCount": 533,
         "ext": ".ts"
       }
     },
@@ -58040,8 +58066,8 @@
       "filePath": "apps/api/src/modules/gamification/routes/daily-sales-bonus-queries-core.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20828,
-        "lineCount": 419,
+        "sizeBytes": 21223,
+        "lineCount": 423,
         "ext": ".ts"
       }
     },
@@ -58053,8 +58079,8 @@
       "filePath": "apps/api/src/modules/gamification/routes/daily-sales-bonus-queries-service-debt.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15191,
-        "lineCount": 297,
+        "sizeBytes": 15524,
+        "lineCount": 301,
         "ext": ".ts"
       }
     },
@@ -58066,8 +58092,8 @@
       "filePath": "apps/api/src/modules/gamification/routes/daily-sales-bonus-transactions.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6246,
-        "lineCount": 149,
+        "sizeBytes": 5950,
+        "lineCount": 137,
         "ext": ".ts"
       }
     },
@@ -58950,8 +58976,8 @@
       "filePath": "apps/api/src/modules/ios/services/formatters/booking-financials.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13134,
-        "lineCount": 319,
+        "sizeBytes": 13253,
+        "lineCount": 327,
         "ext": ".ts"
       }
     },
@@ -59665,8 +59691,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-staff-stats.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19263,
-        "lineCount": 492,
+        "sizeBytes": 22229,
+        "lineCount": 572,
         "ext": ".ts"
       }
     },
@@ -61199,8 +61225,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-daily-sales.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24855,
-        "lineCount": 598,
+        "sizeBytes": 25447,
+        "lineCount": 609,
         "ext": ".ts"
       }
     },
@@ -61264,8 +61290,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/debt-collection-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2235,
-        "lineCount": 50,
+        "sizeBytes": 3151,
+        "lineCount": 72,
         "ext": ".ts"
       }
     },
@@ -82883,8 +82909,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen13CheckoutTip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13074,
-        "lineCount": 283,
+        "sizeBytes": 13033,
+        "lineCount": 278,
         "ext": ".tsx"
       }
     },
@@ -82896,8 +82922,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27843,
-        "lineCount": 636,
+        "sizeBytes": 28107,
+        "lineCount": 638,
         "ext": ".tsx"
       }
     },
@@ -87433,7 +87459,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/hydrate-career-commandments.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 23208,
+        "sizeBytes": 23309,
         "lineCount": 233,
         "ext": ".ts"
       }
@@ -87459,7 +87485,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/rewards-and-payroll.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 61757,
+        "sizeBytes": 62460,
         "lineCount": 635,
         "ext": ".ts"
       }
@@ -87901,8 +87927,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4332,
-        "lineCount": 117,
+        "sizeBytes": 4376,
+        "lineCount": 118,
         "ext": ".ts"
       }
     },
@@ -89110,8 +89136,8 @@
       "filePath": "packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 20312,
-        "lineCount": 520,
+        "sizeBytes": 22842,
+        "lineCount": 570,
         "ext": ".ts"
       }
     },
@@ -89918,6 +89944,19 @@
       "metadata": {
         "sizeBytes": 8342,
         "lineCount": 243,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/utils/net-reward-base.ts",
+      "type": "File",
+      "label": "net-reward-base.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/utils/net-reward-base.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 5800,
+        "lineCount": 156,
         "ext": ".ts"
       }
     },
@@ -125598,6 +125637,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/career/net-reward-base.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/career/net-reward-base.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/cash-float/cash-float-access.helper.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cash-float/cash-float-access.helper.ts",
       "target": "ws:packages/shared",
@@ -128526,6 +128572,13 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-xoay.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-xoay.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/cc-kpi/debt-collection-query.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/cc-kpi/debt-collection-query.helper.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -155230,8 +155283,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 6992,
-    "totalEdges": 9320,
+    "totalNodes": 6995,
+    "totalEdges": 9322,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 207,
@@ -155240,14 +155293,14 @@
       "SharedType": 1897,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2977
+      "File": 2980
     },
     "edgeTypeCounts": {
       "EXPORTS": 2116,
       "HANDLES_ROUTE": 910,
       "RENDERS": 986,
       "USES_TOKEN": 897,
-      "IMPORTS": 1866,
+      "IMPORTS": 1868,
       "QUERIES_MODEL": 708,
       "API_CALL": 1837
     },

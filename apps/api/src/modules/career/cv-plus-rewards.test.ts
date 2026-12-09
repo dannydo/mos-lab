@@ -192,14 +192,14 @@ test('isLegacyPhantomDebtPayment filters legacy VAT/voucher false debt entries w
 });
 
 test('computeCashCollectedComboAmount prevents double-rewarding unpaid combo debt & clamps legacy anomalies', () => {
-  // #338981: Combo 2,376,000đ with 1,188,000đ debt -> 1,188,000đ actual collected (<2M -> 50K)
-  const case1 = computeCashCollectedComboAmount(2_376_000, 1_188_000);
-  assert.equal(case1.actualCollected, 1_188_000);
+  // #338981: Combo 2,200,000đ + 176,000đ VAT = 2,376,000đ with 1,188,000đ debt (1,100,000đ ex-VAT) -> 1,100,000đ actual collected (<2M -> 50K)
+  const case1 = computeCashCollectedComboAmount(2_376_000, 1_188_000, 176_000);
+  assert.equal(case1.actualCollected, 1_100_000);
   assert.equal(case1.deductedDebt, 1_188_000);
   assert.equal(calculateComboBonus(case1.actualCollected), 50_000);
 
   // Legacy anomaly where user_debt.debt_amount > gross combo price -> clamp actualCollected to 0
-  const case2 = computeCashCollectedComboAmount(3_250_800, 15_532_400);
+  const case2 = computeCashCollectedComboAmount(3_250_800, 15_532_400, 240_800);
   assert.equal(case2.actualCollected, 0);
   assert.equal(case2.deductedDebt, 3_250_800);
   assert.equal(calculateComboBonus(case2.actualCollected), 0);

@@ -2,7 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import {
-  calculateMultiComboTierBonus,
+  calculateIosPreviewCartBonuses,
   canAdjustDoneBookingPostCheckout,
   countSelectedComboUnits,
   formatIosPaymentMethodLabel,
@@ -30,11 +30,7 @@ import { ThermalReceiptComboItemsSection, ThermalServiceComboSubnote } from './c
 import { ThermalReceiptFooterStatusBlocks } from './checkout/ThermalReceiptFooterStatusBlocks';
 import { ThermalReceiptStaffRewardsBox } from './checkout/ThermalReceiptStaffRewardsBox';
 import { formatCartProductDisplayName } from './upsell/upsellCheckoutHelpers';
-import {
-  calculateCvSerumTierBonus,
-  resolveEffectiveServiceTotal,
-  calculateActorTipBreakdown,
-} from '../../state/useIosBillingCheckout';
+import { resolveEffectiveServiceTotal, calculateActorTipBreakdown } from '../../state/useIosBillingCheckout';
 import type { CvToCvPlusRequirements } from '../../state/useIosBillingCheckout';
 import { PostCheckoutCvlNoteCard } from './post-checkout/PostCheckoutCvlNoteCard';
 import { PostCheckoutComboSheet } from './post-checkout/PostCheckoutComboSheet';
@@ -186,19 +182,22 @@ export function Screen14ThermalReceiptDone({
       : Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount);
 
   const isCheckoutStaffCc = actor?.tier === 'CC' || booking?.checkOutStaffTier === 'CC';
-  const multiComboBonus = calculateMultiComboTierBonus(selectedCombos, selectedUnderCombos, cvPlusRules);
+  const comboTotal = sumSelectedCombosPrice(selectedCombos) + sumSelectedCombosPrice(selectedUnderCombos);
+  const productTotal = cartProducts.reduce((s, p) => s + p.price * p.quantity, 0);
+  const previewBonuses = calculateIosPreviewCartBonuses({
+    comboTotal,
+    productTotal,
+    serviceTotal: effectiveServiceCharge,
+    comboDiscountAmount: booking?.billing?.comboDiscountAmount,
+    productDiscountAmount: booking?.billing?.productDiscountAmount,
+    serviceDiscountAmount: booking?.billing?.serviceDiscountAmount,
+    diamondDiscountAmount,
+    cartProducts,
+    rules: cvPlusRules,
+  });
   const totalComboUnits = countSelectedComboUnits(selectedCombos) + countSelectedComboUnits(selectedUnderCombos);
-  const comboBonus = isCheckoutStaffCc ? 0 : multiComboBonus.totalBonus;
-  const serumBonus = isCheckoutStaffCc
-    ? 0
-    : cartProducts.reduce(
-        (s, p) =>
-          s +
-          (p.cvBonus !== undefined
-            ? p.cvBonus * p.quantity
-            : calculateCvSerumTierBonus(p.price, p.quantity, cvPlusRules)),
-        0
-      );
+  const comboBonus = isCheckoutStaffCc ? 0 : previewBonuses.comboBonus;
+  const serumBonus = isCheckoutStaffCc ? 0 : previewBonuses.serumBonus;
   const settlementStatus = booking?.billing?.settlementStatus;
   const isPendingCounter = settlementStatus === 'PENDING_COUNTER_SETTLEMENT';
   const actorTipBreakdown = calculateActorTipBreakdown(booking, actor, tipAmount);

@@ -266,6 +266,7 @@ export async function calculateCvPlusRewardsForStaff(
         osc.id,
         osc.order_id,
         osc.total_price,
+        COALESCE(osc.tax_amount, 0) AS tax_amount,
         COALESCE(ud_agg.unpaid_debt_amount, 0) AS unpaid_debt_amount,
         o.id as order_code,
         DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i:%s') as booking_date_start,
@@ -342,9 +343,11 @@ export async function calculateCvPlusRewardsForStaff(
       price: Number(item.total_price || 0),
     }));
     const grossPrice = comboItems.reduce((sum, item) => sum + item.price, 0);
+    const totalTax = sortedItems.reduce((sum, item: SafeAny) => sum + Number(item.tax_amount || 0), 0);
     const { actualCollected, deductedDebt } = computeCashCollectedComboAmount(
       grossPrice,
-      Number(first.unpaid_debt_amount || 0)
+      Number(first.unpaid_debt_amount || 0),
+      totalTax
     );
     const fullBonus = calculateComboBonus(actualCollected, activeCvReq);
     const bonus = Math.round(fullBonus * shareFactor);
@@ -355,7 +358,8 @@ export async function calculateCvPlusRewardsForStaff(
       customerName: first.client_name ? String(first.client_name) : undefined,
       comboName: comboItems.map((item) => item.comboName).join(' + '),
       price: actualCollected,
-      ...(deductedDebt > 0 ? { grossPrice, unpaidDebtAmount: deductedDebt } : {}),
+      ...(deductedDebt > 0 || totalTax > 0 ? { grossPrice } : {}),
+      ...(deductedDebt > 0 ? { unpaidDebtAmount: deductedDebt } : {}),
       bonus,
       shareFactor,
       consultRole,
@@ -476,6 +480,7 @@ export async function calculateCvPlusRewardsForStaff(
           op.id,
           op.order_id,
           op.total_price,
+          COALESCE(op.tax_amount, 0) AS tax_amount,
           op.quantity,
           DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i:%s') as booking_date_start,
           os.assigned_staff_id,
@@ -521,7 +526,7 @@ export async function calculateCvPlusRewardsForStaff(
       });
       if (shareFactor <= 0) continue;
 
-      const { qty, lineBonus } = calculateCvlSerumLineBonus(pr.total_price, pr.quantity, cvReq);
+      const { qty, lineBonus } = calculateCvlSerumLineBonus(pr.total_price, pr.quantity, cvReq, pr.tax_amount);
       serumsSoldCount += Math.round(qty * shareFactor * 100) / 100;
       rawProductBonusTotal += Math.round(lineBonus * shareFactor);
     }
