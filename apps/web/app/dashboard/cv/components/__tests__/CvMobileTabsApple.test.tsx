@@ -156,10 +156,10 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('cv-xoay-mobile-summary')).toBeInTheDocument();
+      expect(screen.getByText('Ngọc Anh')).toBeInTheDocument();
     });
 
     expect(screen.queryByText('Bảng Báo Cáo Chi Tiết Ca Làm Chuyên Viên (CV Xoay)')).toBeNull();
-    expect(screen.getByText('Ngọc Anh')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Ngọc Anh').closest('button')!);
     await waitFor(() => {
@@ -297,10 +297,9 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('cv-income-mobile-summary')).toBeInTheDocument();
+      expect(container.querySelector('[data-cvl-combo-rate="20"]')?.textContent).toBe('20%/15%');
+      expect(screen.getByText('✓ Mở khóa +2k/h & gói')).toBeInTheDocument();
     });
-
-    expect(container.querySelector('[data-cvl-combo-rate="20"]')?.textContent).toBe('20%/15%');
-    expect(screen.getByText('✓ Mở khóa +2k/h & gói')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('Thảo Ly').closest('button')!);
     await waitFor(() => {
@@ -383,10 +382,10 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
 
     await waitFor(() => {
       expect(screen.getByTestId('cv-discipline-mobile-summary')).toBeInTheDocument();
+      expect(screen.getByText('Khanh Cao')).toBeInTheDocument();
     });
 
     expect(container.textContent).not.toContain('🪶');
-    expect(screen.getByText('Khanh Cao')).toBeInTheDocument();
   });
 
   it('renders Desktop tables instead of Portrait cards on iPhone Landscape (844x390)', async () => {
