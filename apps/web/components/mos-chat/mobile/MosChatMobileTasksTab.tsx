@@ -25,6 +25,8 @@ import { useMosChat } from '../context/MosChatContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { MosChatAvatar } from '../MosChatAvatar';
 import { resolveMissionActionFlags } from '../shared/missions/mission-action-flags';
+import { filterMobileSubtasks, isSubtaskAssignedToUser } from '../utils/portal-task-selectors';
+import { MosChatMobileSubtasksSection } from './MosChatMobileSubtasksSection';
 
 dayjs.extend(relativeTime);
 dayjs.locale('vi');
@@ -43,7 +45,8 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
 }) => {
   const { themeMode = 'dark' } = useTheme();
   const isDark = themeMode === 'dark';
-  const { tasks, toggleTaskDone, activeConvId, currentUser, activeConversation, staffDirectory } = useMosChat();
+  const { tasks, toggleTaskDone, updateTask, activeConvId, currentUser, activeConversation, staffDirectory } =
+    useMosChat();
 
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [scopeFilter, setScopeFilter] = useState<MosChatTaskScope>('all');
@@ -52,6 +55,15 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
   const myName =
     currentUser?.displayName || currentUser?.fullName || currentUser?.name || currentUser?.username || 'Danny Do';
   const myId = currentUser?.id ? String(currentUser.id) : '';
+  const currentUserStaffMember = useMemo(
+    () =>
+      staffDirectory.find(
+        (s) =>
+          (myId && String(s.id) === myId) ||
+          (myName && s.displayName?.trim().toLowerCase() === myName.trim().toLowerCase())
+      ),
+    [staffDirectory, myId, myName]
+  );
 
   // Filter tasks based on scope, status, and search query
   const filteredTasks = useMemo(() => {
@@ -137,6 +149,20 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
     });
   }, [filteredTasks, activeConvId]);
 
+  const filteredSubtasks = useMemo(
+    () =>
+      filterMobileSubtasks({
+        tasks,
+        scopeFilter,
+        statusFilter,
+        searchQuery,
+        activeConvId,
+        currentUser,
+        currentUserStaffMember,
+      }),
+    [tasks, scopeFilter, statusFilter, searchQuery, activeConvId, currentUser, currentUserStaffMember]
+  );
+
   // Counts for pills
   const counts = useMemo(() => {
     const spaceTasks = tasks.filter((t) => !t.conversationId || t.conversationId === activeConvId);
@@ -150,6 +176,15 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
         (t.assignerName && t.assignerName.toLowerCase().includes(myName.toLowerCase()));
       return isAssigned || isCreated;
     });
+    let mineSubtasks = 0;
+    for (const t of tasks) {
+      if (t.archived || !Array.isArray(t.checklist)) continue;
+      for (const item of t.checklist) {
+        if (!item.done && isSubtaskAssignedToUser(item, t, currentUser, currentUserStaffMember)) {
+          mineSubtasks++;
+        }
+      }
+    }
 
     const pendingCount = tasks.filter((t) => !t.done && !t.archived).length;
     const overdueCount = tasks.filter((t) => {
@@ -162,13 +197,14 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
     return {
       all: tasks.filter((t) => !t.archived).length,
       mine: myTasks.filter((t) => !t.archived).length,
+      mineSubtasks,
       channel: spaceTasks.filter((t) => !t.archived).length,
       pending: pendingCount,
       overdue: overdueCount,
       completed: completedCount,
       archived: archivedCount,
     };
-  }, [tasks, activeConvId, myId, myName]);
+  }, [tasks, activeConvId, myId, myName, currentUser, currentUserStaffMember]);
 
   return (
     <div className="flex-1 flex flex-col h-full bg-[var(--background)] text-[var(--mos-text)] overflow-hidden select-none">
@@ -239,7 +275,8 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
               : 'text-[var(--mos-text-muted)] bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] hover:text-[var(--mos-text)]'
           }`}
         >
-          Của tôi ({counts.mine})
+          Của tôi ({counts.mine}
+          {counts.mineSubtasks > 0 ? ` · ${counts.mineSubtasks} subtask` : ''})
         </button>
         <button
           type="button"
@@ -315,7 +352,7 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
 
       {/* Task List */}
       <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3 space-y-2.5">
-        {sortedTasks.length === 0 ? (
+        {sortedTasks.length === 0 && filteredSubtasks.length === 0 ? (
           <div className="flex flex-col items-center justify-center p-8 text-center text-[var(--mos-text-muted)] mt-8">
             <CheckCircle2 className="w-12 h-12 opacity-40 mb-2" />
             <p className="text-sm font-medium text-[var(--mos-text)]">
@@ -544,6 +581,19 @@ export const MosChatMobileTasksTab: React.FC<MosChatMobileTasksTabProps> = ({
               </div>
             );
           })
+        )}
+
+        {(filteredSubtasks.length > 0 || scopeFilter === 'mine') && (
+          <MosChatMobileSubtasksSection
+            subtasks={filteredSubtasks}
+            isMineScope={scopeFilter === 'mine'}
+            isDark={isDark}
+            staffDirectory={staffDirectory}
+            onToggleSubtaskDone={(taskId, checklistItemId) =>
+              void updateTask(taskId, { checklistAction: 'toggle', checklistItemId })
+            }
+            onSelectParentTask={onSelectTask}
+          />
         )}
       </div>
     </div>

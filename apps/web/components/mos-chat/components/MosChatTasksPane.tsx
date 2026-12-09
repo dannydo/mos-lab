@@ -14,7 +14,9 @@ import {
   AlarmClock,
 } from 'lucide-react';
 import { Tooltip } from 'antd';
-import type { MosChatConversation, MosChatMessage, MosChatTaskItem } from '@mos-lab/shared';
+import type { MosChatConversation, MosChatMessage, MosChatTaskItem, SafeAny } from '@mos-lab/shared';
+import type { PortalSubtaskEntry } from '../utils/portal-task-selectors';
+import { MosChatSubtasksSection } from './MosChatSubtasksSection';
 
 export interface MosChatTasksPaneProps {
   activeConversation: MosChatConversation | null;
@@ -26,6 +28,7 @@ export interface MosChatTasksPaneProps {
   uniqueTasks: MosChatTaskItem[];
   taskCounts: {
     mine: number;
+    mineSubtasks?: number;
     space: number;
     active: number;
     overdue: number;
@@ -42,11 +45,19 @@ export interface MosChatTasksPaneProps {
   currentSpaceTasks: MosChatTaskItem[];
   otherSpaceTasks: MosChatTaskItem[];
   filteredTasks: MosChatTaskItem[];
+  filteredSubtasks?: PortalSubtaskEntry[];
   conversations: MosChatConversation[];
   collapseOtherSpaces: boolean;
   setCollapseOtherSpaces: React.Dispatch<React.SetStateAction<boolean>>;
+  collapseSubtasks?: boolean;
+  setCollapseSubtasks?: React.Dispatch<React.SetStateAction<boolean>>;
   triggerTaskReminderAlert: (task: MosChatTaskItem) => void;
   openTaskModalFromMessage: (msg: MosChatMessage | null) => void;
+  onToggleSubtaskDone?: (taskId: string, checklistItemId: string) => void;
+  onOpenParentTask?: (task: MosChatTaskItem) => void;
+  onSelectConversation?: (convId: string) => void;
+  onOpenThread?: (msgId: string, convId?: string, opts?: { autoFocus?: boolean }) => void;
+  renderUserAvatarNode?: (props: SafeAny) => React.ReactNode;
   renderTaskCard: (
     t: MosChatTaskItem,
     sourceMsg: MosChatMessage | null,
@@ -74,14 +85,27 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
     currentSpaceTasks,
     otherSpaceTasks,
     filteredTasks,
+    filteredSubtasks = [],
     conversations,
     collapseOtherSpaces,
     setCollapseOtherSpaces,
+    collapseSubtasks = false,
+    setCollapseSubtasks,
     triggerTaskReminderAlert,
     openTaskModalFromMessage,
+    onToggleSubtaskDone,
+    onOpenParentTask,
+    onSelectConversation,
+    onOpenThread,
+    renderUserAvatarNode,
     renderTaskCard,
     renderLiveMissionCard,
   }) => {
+    const [localCollapseSubtasks, setLocalCollapseSubtasks] = React.useState(false);
+    const effectiveCollapseSubtasks = setCollapseSubtasks ? collapseSubtasks : localCollapseSubtasks;
+    const effectiveSetCollapseSubtasks = setCollapseSubtasks || setLocalCollapseSubtasks;
+    const isMineFilterActive = taskFilter === 'MINE' || taskScopeFilter === 'MINE';
+    const showSubtasksSection = filteredSubtasks.length > 0 || isMineFilterActive;
     return (
       <div className="flex-1 overflow-y-auto p-4 space-y-3">
         {/* Header: Title + Space Indicator + Quick Actions */}
@@ -209,7 +233,12 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
             <span className="text-[11px] font-bold text-slate-400 shrink-0 mr-1">Trạng thái:</span>
             {[
               { key: 'ACTIVE', label: `Đang làm (${taskCounts.active})` },
-              { key: 'MINE', label: `Của tôi (${taskCounts.mine})` },
+              {
+                key: 'MINE',
+                label: `Của tôi (${taskCounts.mine}${
+                  taskCounts.mineSubtasks ? ` · ${taskCounts.mineSubtasks} subtask` : ''
+                })`,
+              },
               { key: 'OVERDUE', label: `Quá hạn (${taskCounts.overdue})` },
               { key: 'DONE', label: `Đã xong (${taskCounts.done})` },
               { key: 'ARCHIVED', label: `Lưu trữ (${taskCounts.archived})` },
@@ -342,7 +371,27 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
           </div>
         )}
 
-        {filteredTasks.length === 0 && (
+        {showSubtasksSection && (
+          <MosChatSubtasksSection
+            subtasks={filteredSubtasks}
+            isMineFilterActive={isMineFilterActive}
+            isDark={isDark}
+            surfaceRaised={surfaceRaised}
+            borderColor={borderColor}
+            token={token}
+            activeConversation={activeConversation}
+            conversations={conversations}
+            collapseSubtasks={effectiveCollapseSubtasks}
+            setCollapseSubtasks={effectiveSetCollapseSubtasks}
+            onToggleSubtaskDone={(taskId, checklistItemId) => onToggleSubtaskDone?.(taskId, checklistItemId)}
+            onOpenParentTask={onOpenParentTask}
+            onSelectConversation={onSelectConversation}
+            onOpenThread={onOpenThread}
+            renderUserAvatarNode={renderUserAvatarNode}
+          />
+        )}
+
+        {filteredTasks.length === 0 && filteredSubtasks.length === 0 && (
           <div className="py-12 flex flex-col items-center justify-center text-center text-slate-400">
             <div className="w-12 h-12 rounded-full flex items-center justify-center bg-amber-500/10 text-amber-500 mb-3">
               <AlarmClock size={24} />

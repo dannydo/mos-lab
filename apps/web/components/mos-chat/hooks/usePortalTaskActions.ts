@@ -20,6 +20,7 @@ import { playWebAudioReminderChime } from '../utils/chat-helpers';
 import { applyOptimisticAutoSummarizeTask, resolveTaskReminderSchedule } from '../utils/portal-task-helpers';
 import {
   computeTaskCounts,
+  filterPortalSubtasks,
   filterPortalTasks,
   isTaskAssignedToUser,
   partitionSpaceTasks,
@@ -82,6 +83,7 @@ export function usePortalTaskActions({
   const [taskScopeFilter, setTaskScopeFilter] = useState<'ALL' | 'MINE' | 'SPACE'>('ALL');
   const [taskSearchQuery, setTaskSearchQuery] = useState('');
   const [collapseOtherSpaces, setCollapseOtherSpaces] = useState(false);
+  const [collapseSubtasks, setCollapseSubtasks] = useState(false);
 
   const triggerTaskReminderAlert = useCallback(
     async (task: MosChatTaskItem) => {
@@ -129,8 +131,8 @@ export function usePortalTaskActions({
   );
 
   const taskCounts = useMemo(
-    () => computeTaskCounts(uniqueTasks, isMyTask, activeConversation),
-    [uniqueTasks, isMyTask, activeConversation]
+    () => computeTaskCounts(uniqueTasks, isMyTask, activeConversation, currentUser, currentUserStaffMember),
+    [uniqueTasks, isMyTask, activeConversation, currentUser, currentUserStaffMember]
   );
 
   const filteredTasks = useMemo(
@@ -144,6 +146,20 @@ export function usePortalTaskActions({
         activeConversation,
       }),
     [uniqueTasks, taskFilter, taskScopeFilter, taskSearchQuery, isMyTask, activeConversation]
+  );
+
+  const filteredSubtasks = useMemo(
+    () =>
+      filterPortalSubtasks({
+        uniqueTasks,
+        taskFilter,
+        taskScopeFilter,
+        taskSearchQuery,
+        currentUser,
+        currentUserStaffMember,
+        activeConversation,
+      }),
+    [uniqueTasks, taskFilter, taskScopeFilter, taskSearchQuery, currentUser, currentUserStaffMember, activeConversation]
   );
 
   const { currentSpaceTasks, otherSpaceTasks } = useMemo(
@@ -537,8 +553,11 @@ export function usePortalTaskActions({
     setTaskSearchQuery,
     collapseOtherSpaces,
     setCollapseOtherSpaces,
+    collapseSubtasks,
+    setCollapseSubtasks,
     taskCounts,
     filteredTasks,
+    filteredSubtasks,
     currentSpaceTasks,
     otherSpaceTasks,
     handleToggleArchiveTask,
