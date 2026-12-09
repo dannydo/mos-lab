@@ -6,6 +6,7 @@ import {
   resolveCounterGiftTier,
   validateCounterGiftTiers,
 } from './cc-campaign.js';
+import { evaluateCampaignLaunchReadiness } from './marketing-hub.js';
 import { resolveMenuKeysForApiPath } from './menu-access.js';
 
 describe('CC Campaign gift matrix and Zero-Trust guard', () => {
@@ -63,10 +64,46 @@ describe('CC Campaign gift matrix and Zero-Trust guard', () => {
     assert.equal(computeTargetCompletionPct(100_000, 0), 0);
   });
 
-  it('locks /api/cc/campaigns endpoints to __ADMIN_ONLY_DEFAULT__', () => {
+  it('locks /api/cc/campaigns and /api/marketing-hub endpoints to __ADMIN_ONLY_DEFAULT__', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cc/campaigns'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cc/campaigns/report'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cc/campaigns/12/logs'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/kpi/cc-campaigns'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/marketing-hub/overview'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/marketing-hub/partners'), ['__ADMIN_ONLY_DEFAULT__']);
+  });
+
+  it('blocks LIVE launch transition unless launch readiness criteria pass', () => {
+    const blocked = evaluateCampaignLaunchReadiness({
+      campaign: {
+        name: 'Test Launch',
+        campaignType: 'COUNTER_GIFT_MATRIX',
+        ownerName: '',
+        businessGoal: '',
+        description: '',
+        startDate: null,
+        endDate: null,
+        counterConfig: DEFAULT_WINGS_CHRISTMAS_PRESET,
+      },
+      tasks: [{ title: 'In standee', status: 'TODO', isLaunchBlocker: true }],
+    });
+    assert.equal(blocked.ready, false);
+    assert.ok(blocked.missingRequirements.length >= 4);
+
+    const ready = evaluateCampaignLaunchReadiness({
+      campaign: {
+        name: 'Wings Christmas',
+        campaignType: 'COUNTER_GIFT_MATRIX',
+        ownerName: 'Nguyễn Quang Khải',
+        businessGoal: 'Tăng renew combo tháng 12',
+        description: null,
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+        counterConfig: DEFAULT_WINGS_CHRISTMAS_PRESET,
+      },
+      tasks: [{ title: 'In standee', status: 'DONE', isLaunchBlocker: true }],
+    });
+    assert.equal(ready.ready, true);
+    assert.deepEqual(ready.missingRequirements, []);
   });
 });

@@ -5,6 +5,8 @@ import {
   type CcPartnerEmailStatus,
   type CreateCcCampaignDto,
   type CreateCcCampaignLogDto,
+  type MarketingCampaignHealth,
+  type MarketingCampaignLifecycleStage,
   type UpdateCcCampaignDto,
 } from '@mos-lab/shared';
 import { requireAuth } from '../../middlewares/auth.js';
@@ -39,11 +41,18 @@ export async function ccCampaignRoutes(fastify: FastifyInstance) {
       const query = request.query as {
         type?: string;
         status?: string;
+        lifecycleStage?: string;
+        healthStatus?: string;
+        partnerId?: string;
         dateFrom?: string;
         dateTo?: string;
         search?: string;
       };
-      const campaigns = await CcCampaignService.listCampaigns(fastify.prisma.crm, query);
+      const partnerId = query.partnerId ? Number(query.partnerId) : undefined;
+      const campaigns = await CcCampaignService.listCampaigns(fastify.prisma.crm, {
+        ...query,
+        partnerId: partnerId && Number.isInteger(partnerId) && partnerId > 0 ? partnerId : undefined,
+      });
       return { campaigns };
     } catch (err) {
       return sendError(request, reply, err, 'Không thể tải danh sách chiến dịch CC.');
@@ -92,6 +101,50 @@ export async function ccCampaignRoutes(fastify: FastifyInstance) {
       return { success: true, campaign, message: 'Đã cập nhật chiến dịch CC!' };
     } catch (err) {
       return sendError(request, reply, err, 'Không thể cập nhật chiến dịch CC.');
+    }
+  });
+
+  fastify.get('/cc/campaigns/:id/detail', { preHandler: adminPreHandler }, async (request, reply) => {
+    const id = Number((request.params as { id: string }).id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ.' });
+    }
+    try {
+      const detail = await CcCampaignService.getCampaignDetail(fastify.prisma.crm, id);
+      return { detail };
+    } catch (err) {
+      return sendError(request, reply, err, 'Không thể tải chi tiết chiến dịch.');
+    }
+  });
+
+  fastify.post('/cc/campaigns/:id/clone', { preHandler: adminPreHandler }, async (request, reply) => {
+    const id = Number((request.params as { id: string }).id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ.' });
+    }
+    try {
+      const campaign = await CcCampaignService.cloneCampaign(fastify.prisma.crm, id, request.user);
+      return { success: true, campaign, message: 'Đã nhân bản chiến dịch thành bản nháp mới!' };
+    } catch (err) {
+      return sendError(request, reply, err, 'Không thể nhân bản chiến dịch.');
+    }
+  });
+
+  fastify.patch('/cc/campaigns/:id/lifecycle', { preHandler: adminPreHandler }, async (request, reply) => {
+    const id = Number((request.params as { id: string }).id);
+    if (!Number.isInteger(id) || id <= 0) {
+      return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ.' });
+    }
+    try {
+      const body = request.body as {
+        lifecycleStage?: MarketingCampaignLifecycleStage;
+        healthStatus?: MarketingCampaignHealth;
+        status?: CcCampaignStatus;
+      };
+      const campaign = await CcCampaignService.transitionLifecycle(fastify.prisma.crm, id, body, request.user);
+      return { success: true, campaign, message: 'Đã cập nhật lifecycle chiến dịch.' };
+    } catch (err) {
+      return sendError(request, reply, err, 'Không thể cập nhật lifecycle chiến dịch.');
     }
   });
 

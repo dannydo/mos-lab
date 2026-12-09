@@ -6,11 +6,14 @@ import dayjs from 'dayjs';
 import { Gift, Handshake, Save, Sparkles } from 'lucide-react';
 import {
   CC_CAMPAIGN_STATUS_LABELS,
+  CC_CAMPAIGN_TYPE_LABELS,
   DEFAULT_PARTNER_IKONIC_PRESET,
+  DEFAULT_PROJECT_OWNER_NAME,
   DEFAULT_WINGS_CHRISTMAS_PRESET,
   validateCounterGiftTiers,
   type CcCampaignDto,
   type CcCampaignStatus,
+  type CcCampaignTemplateDto,
   type CcCampaignType,
   type CcCounterGiftMatrixConfig,
   type CcPartnerOutreachConfig,
@@ -20,6 +23,7 @@ import { AppIcon, EntityFormDrawer } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
 import { CcCampaignCounterMatrixSection } from './CcCampaignCounterMatrixSection';
 import { CcCampaignPartnerFormSection } from './CcCampaignPartnerFormSection';
+import { CcCampaignPlanV11Fields, type CcCampaignPlanV11State } from './CcCampaignPlanV11Fields';
 
 interface CcCampaignPlanDrawerProps {
   open: boolean;
@@ -48,6 +52,18 @@ export function CcCampaignPlanDrawer({
 
   const [partner, setPartner] = useState<CcPartnerOutreachConfig>(DEFAULT_PARTNER_IKONIC_PRESET);
   const [counter, setCounter] = useState<CcCounterGiftMatrixConfig>(DEFAULT_WINGS_CHRISTMAS_PRESET);
+  const [v11, setV11] = useState<CcCampaignPlanV11State>({
+    templateId: null,
+    partnerId: null,
+    lifecycleStage: 'PLANNING',
+    healthStatus: 'ON_TRACK',
+    ownerName: DEFAULT_PROJECT_OWNER_NAME,
+    businessGoal: '',
+    targetAudience: '',
+    branchCodes: [],
+    channels: ['Quầy Salon (CC)'],
+    budgetPlanned: 0,
+  });
 
   useEffect(() => {
     if (!open) return;
@@ -61,15 +77,39 @@ export function CcCampaignPlanDrawer({
       setDescription(editingCampaign.description || '');
       setPartner(editingCampaign.partnerConfig || DEFAULT_PARTNER_IKONIC_PRESET);
       setCounter(editingCampaign.counterConfig || DEFAULT_WINGS_CHRISTMAS_PRESET);
+      setV11({
+        templateId: editingCampaign.templateId ?? null,
+        partnerId: editingCampaign.partnerId ?? null,
+        lifecycleStage: editingCampaign.lifecycleStage || 'PLANNING',
+        healthStatus: editingCampaign.healthStatus || 'ON_TRACK',
+        ownerName: editingCampaign.ownerName || DEFAULT_PROJECT_OWNER_NAME,
+        businessGoal: editingCampaign.businessGoal || '',
+        targetAudience: editingCampaign.targetAudience || '',
+        branchCodes: editingCampaign.branchCodes || [],
+        channels: editingCampaign.channels || [],
+        budgetPlanned: editingCampaign.budgetPlanned || 0,
+      });
       return;
     }
 
     setCode('');
     setCampaignType(initialType);
-    setStatus('ACTIVE');
+    setStatus('DRAFT');
     setStartDate(dayjs().startOf('month'));
     setEndDate(dayjs().endOf('month'));
     setDescription('');
+    setV11({
+      templateId: null,
+      partnerId: null,
+      lifecycleStage: 'PLANNING',
+      healthStatus: 'ON_TRACK',
+      ownerName: DEFAULT_PROJECT_OWNER_NAME,
+      businessGoal: '',
+      targetAudience: '',
+      branchCodes: ['ALL'],
+      channels: [initialType === 'COUNTER_GIFT_MATRIX' ? 'Quầy Salon (CC)' : 'Đối tác bên ngoài'],
+      budgetPlanned: 0,
+    });
     if (initialType === 'COUNTER_GIFT_MATRIX') {
       setName(`THÁNG ${dayjs().format('MM')} – WINGS CAMPAIGN`);
       setCounter(DEFAULT_WINGS_CHRISTMAS_PRESET);
@@ -79,14 +119,30 @@ export function CcCampaignPlanDrawer({
     }
   }, [open, editingCampaign, initialType]);
 
+  const handleApplyTemplate = (tpl: CcCampaignTemplateDto) => {
+    setCampaignType(tpl.campaignType);
+    if (!editingCampaign && !name.trim()) {
+      setName(tpl.name);
+    }
+    if (tpl.defaultCounterConfig) {
+      setCounter(tpl.defaultCounterConfig);
+    }
+    if (tpl.defaultPartnerConfig) {
+      setPartner(tpl.defaultPartnerConfig);
+    }
+    if (!v11.businessGoal.trim() && tpl.description) {
+      setV11((prev) => ({ ...prev, businessGoal: tpl.description || '', templateId: tpl.id }));
+    }
+  };
+
   const handleSubmit = async () => {
     if (!name.trim()) {
       message.error('Vui lòng nhập tên chiến dịch.');
       return;
     }
-    if (campaignType === 'PARTNER_OUTREACH') {
+    if (campaignType !== 'COUNTER_GIFT_MATRIX') {
       if (!partner.partnerName.trim() || !partner.offerSummary.trim()) {
-        message.error('Vui lòng nhập tên đối tác và mức ưu đãi.');
+        message.error('Vui lòng nhập tên đối tác / chiến dịch và nội dung ưu đãi.');
         return;
       }
     } else {
@@ -106,8 +162,18 @@ export function CcCampaignPlanDrawer({
       startDate: startDate ? startDate.format('YYYY-MM-DD') : null,
       endDate: endDate ? endDate.format('YYYY-MM-DD') : null,
       description: description.trim() || null,
-      partnerConfig: campaignType === 'PARTNER_OUTREACH' ? partner : null,
+      partnerConfig: campaignType !== 'COUNTER_GIFT_MATRIX' ? partner : null,
       counterConfig: campaignType === 'COUNTER_GIFT_MATRIX' ? counter : null,
+      templateId: v11.templateId,
+      partnerId: v11.partnerId,
+      lifecycleStage: v11.lifecycleStage,
+      healthStatus: v11.healthStatus,
+      ownerName: v11.ownerName.trim() || DEFAULT_PROJECT_OWNER_NAME,
+      businessGoal: v11.businessGoal.trim() || null,
+      targetAudience: v11.targetAudience.trim() || null,
+      branchCodes: v11.branchCodes,
+      channels: v11.channels,
+      budgetPlanned: v11.budgetPlanned,
     };
 
     setSaving(true);
@@ -208,10 +274,7 @@ export function CcCampaignPlanDrawer({
                 onChange={(val) => setCampaignType(val)}
                 className="w-full"
                 getPopupContainer={(n) => n.parentElement || document.body}
-                options={[
-                  { value: 'COUNTER_GIFT_MATRIX', label: 'Tặng quà mở gói tại quầy' },
-                  { value: 'PARTNER_OUTREACH', label: 'Đối tác bên ngoài' },
-                ]}
+                options={Object.entries(CC_CAMPAIGN_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v }))}
               />
             </div>
             <div>
@@ -262,7 +325,16 @@ export function CcCampaignPlanDrawer({
           </div>
         </div>
 
-        {campaignType === 'PARTNER_OUTREACH' ? (
+        <CcCampaignPlanV11Fields
+          open={open}
+          isEditing={Boolean(editingCampaign)}
+          campaignType={campaignType}
+          value={v11}
+          onChange={setV11}
+          onApplyTemplate={handleApplyTemplate}
+        />
+
+        {campaignType !== 'COUNTER_GIFT_MATRIX' ? (
           <CcCampaignPartnerFormSection partner={partner} setPartner={setPartner} />
         ) : (
           <CcCampaignCounterMatrixSection counter={counter} setCounter={setCounter} />

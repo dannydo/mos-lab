@@ -20,7 +20,31 @@ function createInMemoryCrmMock() {
   const tiers: SafeAny[] = [];
   const logs: SafeAny[] = [];
 
+  const partners: SafeAny[] = [];
+  const activities: SafeAny[] = [];
+  let partnerSeq = 1;
+  let activitySeq = 1;
+
   const crm: SafeAny = {
+    crmMarketingPartner: {
+      findFirst: async ({ where }: SafeAny) =>
+        partners.find((p) => p.deletedAt === null && (!where?.name || p.name === where.name) && (!where?.id || p.id === where.id)) || null,
+      create: async ({ data }: SafeAny) => {
+        const row = { id: partnerSeq++, ...data, deletedAt: null, createdAt: new Date(), updatedAt: new Date() };
+        partners.push(row);
+        return row;
+      },
+    },
+    crmMarketingCampaignActivity: {
+      create: async ({ data }: SafeAny) => {
+        const row = { id: activitySeq++, ...data, createdAt: new Date() };
+        activities.push(row);
+        return row;
+      },
+    },
+    crmMarketingCampaignAsset: {
+      create: async ({ data }: SafeAny) => ({ id: 1, ...data, createdAt: new Date(), updatedAt: new Date() }),
+    },
     crmStaff: {
       findUnique: async () => ({ role: 'admin', isActive: true }),
       update: async () => ({}),

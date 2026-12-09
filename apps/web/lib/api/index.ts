@@ -29,6 +29,7 @@ import { dashboardShellApi } from './dashboard-shell.api';
 import { bkReviewApi } from './bk-review.api';
 import { calendarApi } from './calendar.api';
 import { ccCampaignsApi } from './cc-campaigns.api';
+import { marketingHubApi } from './marketing-hub.api';
 
 export * from './base';
 export * from './dashboard-shell.api';
@@ -51,6 +52,7 @@ export * from './fm-maps.api';
 export * from './bk-review.api';
 export * from './calendar.api';
 export * from './cc-campaigns.api';
+export * from './marketing-hub.api';
 
 export const apiClient = {
   ...payrollApi,
@@ -84,6 +86,7 @@ export const apiClient = {
   ...bkReviewApi,
   ...calendarApi,
   ...ccCampaignsApi,
+  ...marketingHubApi,
   cs: {
     ...telecomApi.cs,
     ...kpiApi.cs,

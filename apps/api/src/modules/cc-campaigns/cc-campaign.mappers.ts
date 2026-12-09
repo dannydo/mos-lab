@@ -1,8 +1,10 @@
 import {
   computeTargetCompletionPct,
+  mapOperationalStatusToLifecycle,
   validateCounterGiftTiers,
   type CcCampaignDto,
   type CcCampaignLogDto,
+  type CcCampaignMemberDto,
   type CcCampaignMetricsSummary,
   type CcCampaignStatus,
   type CcCampaignType,
@@ -10,6 +12,8 @@ import {
   type CcGiftMatrixTierDto,
   type CcPartnerEmailStatus,
   type CcPartnerOutreachConfig,
+  type MarketingCampaignHealth,
+  type MarketingCampaignLifecycleStage,
   type SafeAny,
 } from '@mos-lab/shared';
 
@@ -23,9 +27,36 @@ export class CcCampaignError extends Error {
   }
 }
 
-export const VALID_TYPES = new Set<CcCampaignType>(['PARTNER_OUTREACH', 'COUNTER_GIFT_MATRIX']);
-export const VALID_STATUSES = new Set<CcCampaignStatus>(['DRAFT', 'ACTIVE', 'PAUSED', 'COMPLETED', 'ARCHIVED']);
+export const VALID_TYPES = new Set<CcCampaignType>([
+  'PARTNER_OUTREACH',
+  'COUNTER_GIFT_MATRIX',
+  'ACQUISITION',
+  'REFERRAL',
+  'RETENTION',
+  'REACTIVATION',
+  'UPSELL',
+  'PRODUCT_LAUNCH',
+]);
+export const VALID_STATUSES = new Set<CcCampaignStatus>([
+  'DRAFT',
+  'ACTIVE',
+  'PAUSED',
+  'CANCELLED',
+  'COMPLETED',
+  'ARCHIVED',
+]);
 export const VALID_EMAIL_STATUSES = new Set<CcPartnerEmailStatus>(['NOT_SENT', 'DRAFTED', 'SENT', 'CONFIRMED']);
+export const VALID_LIFECYCLES = new Set<MarketingCampaignLifecycleStage>([
+  'IDEA',
+  'PLANNING',
+  'PRODUCTION',
+  'APPROVAL',
+  'READY_TO_LAUNCH',
+  'LIVE',
+  'REVIEW',
+  'CLOSED',
+]);
+export const VALID_HEALTH_STATUSES = new Set<MarketingCampaignHealth>(['ON_TRACK', 'AT_RISK', 'BLOCKED']);
 
 export function toIsoDate(value: Date | string | null | undefined): string | null {
   if (!value) return null;
@@ -64,7 +95,17 @@ export function generateCampaignCode(campaignType: CcCampaignType, rawCode?: str
     .toUpperCase()
     .replace(/[^A-Z0-9_-]+/g, '-');
   if (cleaned) return cleaned.slice(0, 58);
-  const prefix = campaignType === 'PARTNER_OUTREACH' ? 'CC-PRT' : 'CC-GIFT';
+  const prefixMap: Record<CcCampaignType, string> = {
+    PARTNER_OUTREACH: 'CC-PRT',
+    COUNTER_GIFT_MATRIX: 'CC-GIFT',
+    ACQUISITION: 'MKT-ACQ',
+    REFERRAL: 'MKT-REF',
+    RETENTION: 'MKT-RET',
+    REACTIVATION: 'MKT-REA',
+    UPSELL: 'MKT-UPS',
+    PRODUCT_LAUNCH: 'MKT-NEW',
+  };
+  const prefix = prefixMap[campaignType] || 'MKT-CMP';
   const suffix = Date.now().toString(36).toUpperCase().slice(-5);
   return `${prefix}-${suffix}`;
 }
@@ -256,13 +297,38 @@ export function buildMetricsSummary(
 export function mapCampaignRow(row: SafeAny, logs: SafeAny[] = []): CcCampaignDto {
   const campaignType = row.campaignType as CcCampaignType;
   const partnerConfig =
-    campaignType === 'PARTNER_OUTREACH' ? safeJsonParse<CcPartnerOutreachConfig>(row.partnerConfigJson) : null;
+    campaignType === 'PARTNER_OUTREACH' || row.partnerConfigJson
+      ? safeJsonParse<CcPartnerOutreachConfig>(row.partnerConfigJson)
+      : null;
   const parsedCounter =
-    campaignType === 'COUNTER_GIFT_MATRIX' ? safeJsonParse<CcCounterGiftMatrixConfig>(row.counterConfigJson) : null;
+    campaignType === 'COUNTER_GIFT_MATRIX' || row.counterConfigJson
+      ? safeJsonParse<CcCounterGiftMatrixConfig>(row.counterConfigJson)
+      : null;
   const tiers = Array.isArray(row.giftTiers)
     ? [...row.giftTiers].sort((a, b) => Number(a.thresholdAmount) - Number(b.thresholdAmount)).map(mapTierRecord)
     : parsedCounter?.tiers || [];
   const counterConfig = parsedCounter ? { ...parsedCounter, ruleMode: 'HIGHEST_TIER_ONLY' as const, tiers } : null;
+
+  const tasks = Array.isArray(row.tasks) ? row.tasks : [];
+  const todayStr = new Date().toISOString().slice(0, 10);
+  const taskStats = {
+    total: tasks.length,
+    done: tasks.filter((t: SafeAny) => t.status === 'DONE').length,
+    overdue: tasks.filter((t: SafeAny) => t.status !== 'DONE' && t.dueDate && toIsoDate(t.dueDate)! < todayStr).length,
+  };
+  const budgetItems = Array.isArray(row.budgetItems) ? row.budgetItems : [];
+  const budgetSpent = budgetItems.reduce((acc: number, item: SafeAny) => acc + Number(item.actualAmount || 0), 0);
+
+  const rawLifecycle = String(row.lifecycleStage || '').trim();
+  const lifecycleStage: MarketingCampaignLifecycleStage = VALID_LIFECYCLES.has(
+    rawLifecycle as MarketingCampaignLifecycleStage
+  )
+    ? (rawLifecycle as MarketingCampaignLifecycleStage)
+    : mapOperationalStatusToLifecycle(row.status);
+  const rawHealth = String(row.healthStatus || 'ON_TRACK').trim();
+  const healthStatus: MarketingCampaignHealth = VALID_HEALTH_STATUSES.has(rawHealth as MarketingCampaignHealth)
+    ? (rawHealth as MarketingCampaignHealth)
+    : 'ON_TRACK';
 
   return {
     id: Number(row.id),
@@ -280,6 +346,24 @@ export function mapCampaignRow(row: SafeAny, logs: SafeAny[] = []): CcCampaignDt
     createdByName: row.createdByName ?? null,
     createdAt: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
     updatedAt: row.updatedAt instanceof Date ? row.updatedAt.toISOString() : String(row.updatedAt),
+    templateId: row.templateId != null ? Number(row.templateId) : null,
+    partnerId: row.partnerId != null ? Number(row.partnerId) : null,
+    partnerName: row.partner?.name ?? partnerConfig?.partnerName ?? null,
+    lifecycleStage,
+    healthStatus,
+    ownerStaffId: row.ownerStaffId != null ? Number(row.ownerStaffId) : null,
+    ownerName: row.ownerName ?? row.createdByName ?? null,
+    businessGoal: row.businessGoal ?? null,
+    targetAudience: row.targetAudience ?? null,
+    branchCodes: safeJsonParse<string[]>(row.branchCodesJson) || [],
+    channels: safeJsonParse<string[]>(row.channelsJson) || [],
+    members: safeJsonParse<CcCampaignMemberDto[]>(row.membersJson) || [],
+    budgetPlanned: Number(row.budgetPlanned || 0),
+    budgetSpent,
+    policyVersion: Number(row.policyVersion || 1),
+    clonedFromId: row.clonedFromId != null ? Number(row.clonedFromId) : null,
+    taskStats,
+    assetCount: Array.isArray(row.assets) ? row.assets.length : 0,
     metrics: buildMetricsSummary(row, logs, counterConfig, partnerConfig),
   };
 }

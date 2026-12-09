@@ -1,6 +1,14 @@
-export type CcCampaignType = 'PARTNER_OUTREACH' | 'COUNTER_GIFT_MATRIX';
+export type CcCampaignType =
+  | 'PARTNER_OUTREACH'
+  | 'COUNTER_GIFT_MATRIX'
+  | 'ACQUISITION'
+  | 'REFERRAL'
+  | 'RETENTION'
+  | 'REACTIVATION'
+  | 'UPSELL'
+  | 'PRODUCT_LAUNCH';
 
-export type CcCampaignStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'COMPLETED' | 'ARCHIVED';
+export type CcCampaignStatus = 'DRAFT' | 'ACTIVE' | 'PAUSED' | 'CANCELLED' | 'COMPLETED' | 'ARCHIVED';
 
 export type CcPartnerEmailStatus = 'NOT_SENT' | 'DRAFTED' | 'SENT' | 'CONFIRMED';
 
@@ -91,6 +99,32 @@ export interface CcCampaignDto {
   createdByName?: string | null;
   createdAt: string;
   updatedAt: string;
+  templateId?: number | null;
+  partnerId?: number | null;
+  partnerName?: string | null;
+  lifecycleStage?:
+    | 'IDEA'
+    | 'PLANNING'
+    | 'PRODUCTION'
+    | 'APPROVAL'
+    | 'READY_TO_LAUNCH'
+    | 'LIVE'
+    | 'REVIEW'
+    | 'CLOSED';
+  healthStatus?: 'ON_TRACK' | 'AT_RISK' | 'BLOCKED';
+  ownerStaffId?: number | null;
+  ownerName?: string | null;
+  businessGoal?: string | null;
+  targetAudience?: string | null;
+  branchCodes?: string[];
+  channels?: string[];
+  members?: Array<{ staffId?: number | null; name: string; role: string }>;
+  budgetPlanned?: number;
+  budgetSpent?: number;
+  policyVersion?: number;
+  clonedFromId?: number | null;
+  taskStats?: { total: number; done: number; overdue: number };
+  assetCount?: number;
   metrics: CcCampaignMetricsSummary;
 }
 
@@ -135,6 +169,27 @@ export interface CreateCcCampaignDto {
   description?: string | null;
   partnerConfig?: CcPartnerOutreachConfig | null;
   counterConfig?: CcCounterGiftMatrixConfig | null;
+  templateId?: number | null;
+  partnerId?: number | null;
+  lifecycleStage?:
+    | 'IDEA'
+    | 'PLANNING'
+    | 'PRODUCTION'
+    | 'APPROVAL'
+    | 'READY_TO_LAUNCH'
+    | 'LIVE'
+    | 'REVIEW'
+    | 'CLOSED';
+  healthStatus?: 'ON_TRACK' | 'AT_RISK' | 'BLOCKED';
+  ownerStaffId?: number | null;
+  ownerName?: string | null;
+  businessGoal?: string | null;
+  targetAudience?: string | null;
+  branchCodes?: string[];
+  channels?: string[];
+  members?: Array<{ staffId?: number | null; name: string; role: string }>;
+  budgetPlanned?: number;
+  policyVersion?: number;
 }
 
 export type UpdateCcCampaignDto = Partial<CreateCcCampaignDto>;
@@ -255,12 +310,19 @@ export interface ResolvedCounterGiftMatch {
 export const CC_CAMPAIGN_TYPE_LABELS: Record<CcCampaignType, string> = {
   COUNTER_GIFT_MATRIX: 'Tặng quà & mở gói tại quầy',
   PARTNER_OUTREACH: 'Đối tác bên ngoài',
+  ACQUISITION: 'Thu hút khách mới (Acquisition)',
+  REFERRAL: 'Giới thiệu bạn bè (Referral)',
+  RETENTION: 'Giữ chân khách hàng (Retention)',
+  REACTIVATION: 'Kích hoạt lại khách cũ (Reactivation)',
+  UPSELL: 'Nâng cấp gói / Upsell',
+  PRODUCT_LAUNCH: 'Ra mắt dịch vụ / Sản phẩm mới',
 };
 
 export const CC_CAMPAIGN_STATUS_LABELS: Record<CcCampaignStatus, string> = {
   DRAFT: 'Nháp (Plan)',
   ACTIVE: 'Đang chạy',
   PAUSED: 'Tạm dừng',
+  CANCELLED: 'Đã hủy',
   COMPLETED: 'Hoàn thành',
   ARCHIVED: 'Lưu trữ',
 };

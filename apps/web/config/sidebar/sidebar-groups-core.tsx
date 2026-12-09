@@ -15,6 +15,7 @@ import {
   Egg,
   GraduationCap,
   LayoutDashboard,
+  Megaphone,
   Presentation,
   Rocket,
   Settings2,
@@ -268,6 +269,16 @@ export function buildPrimarySidebarGroups(params: {
     icon: <ClockCircleOutlined />,
     children: nycChildren,
   });
+
+  if (isAdmin) {
+    crmGroupItems.push({
+      key: 'marketing-hub',
+      label: 'Marketing & Sales Hub',
+      icon: <AppIcon icon={Megaphone} size="sm" />,
+      path: '/dashboard/marketing-hub',
+      keywords: ['marketing', 'sales', 'campaign', 'chien dich', 'doi tac', 'partner'],
+    });
+  }
 
   const crmGroup: SidebarGroupConfig = {
     groupKey: 'grp-crm',

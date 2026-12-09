@@ -1,11 +1,16 @@
 'use client';
 
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { Button, Popconfirm, Segmented, Select, Space, message } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
 import type { Dayjs } from 'dayjs';
 import {
   BarChart3,
+  Copy,
   Edit3,
+  ExternalLink,
+  Eye,
   Gift,
   Handshake,
   MailCheck,
@@ -19,15 +24,19 @@ import {
   CC_CAMPAIGN_STATUS_LABELS,
   CC_CAMPAIGN_TYPE_LABELS,
   CC_PARTNER_EMAIL_STATUS_LABELS,
+  MARKETING_HEALTH_LABELS,
+  MARKETING_LIFECYCLE_LABELS,
   type CcCampaignDto,
   type CcCampaignReportResponse,
   type CcCampaignStatus,
   type CcCampaignType,
+  type CcGiftMatrixTierDto,
   type CcPartnerEmailStatus,
 } from '@mos-lab/shared';
 import {
   AppIcon,
   CollapsibleSearchField,
+  DataTable,
   SectionCard,
   StatCard,
   StatePanel,
@@ -35,6 +44,7 @@ import {
 } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
+import { MarketingCampaignDetailDrawer } from '../../marketing-hub/components/MarketingCampaignDetailDrawer';
 import { CcCampaignLogDrawer } from './cc-campaign-tab/CcCampaignLogDrawer';
 import { CcCampaignPlanDrawer } from './cc-campaign-tab/CcCampaignPlanDrawer';
 import { CcCampaignPosterPreview } from './cc-campaign-tab/CcCampaignPosterPreview';
@@ -60,6 +70,8 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
 
   const [logDrawerOpen, setLogDrawerOpen] = useState(false);
   const [loggingCampaign, setLoggingCampaign] = useState<CcCampaignDto | null>(null);
+  const [detailCampaignId, setDetailCampaignId] = useState<number | null>(null);
+  const [detailDrawerOpen, setDetailDrawerOpen] = useState(false);
 
   const dateFrom = dateRange?.[0]?.format('YYYY-MM-DD');
   const dateTo = dateRange?.[1]?.format('YYYY-MM-DD');
@@ -151,6 +163,55 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
     }
   };
 
+  const handleCloneCampaign = async (id: number) => {
+    try {
+      await apiClient.ccCampaigns.clone(id);
+      message.success('Đã nhân bản chiến dịch thành bản nháp mới!');
+      void fetchAll();
+    } catch {
+      message.error('Không thể nhân bản chiến dịch.');
+    }
+  };
+
+  const matrixTierColumns: ColumnsType<CcGiftMatrixTierDto> = useMemo(
+    () => [
+      {
+        title: 'Mốc',
+        dataIndex: 'thresholdAmount',
+        key: 'thresholdAmount',
+        width: 80,
+        render: (amt: number, rec) => (
+          <span className="font-bold text-amber-600 dark:text-amber-400 tabular-nums">
+            {rec.thresholdLabel || formatCompactVND(amt)}
+          </span>
+        ),
+      },
+      {
+        title: 'Khách còn gói (Renew)',
+        dataIndex: 'existingPackageGiftLabel',
+        key: 'existingPackageGiftLabel',
+        render: (v: string, rec) => (
+          <div className="text-[11px]">
+            <div className="font-semibold text-emerald-700 dark:text-emerald-300">{v}</div>
+            {rec.existingVoucherLabel ? <div className="text-slate-500">+ {rec.existingVoucherLabel}</div> : null}
+          </div>
+        ),
+      },
+      {
+        title: 'Khách lẻ (Mở gói)',
+        dataIndex: 'walkInGiftLabel',
+        key: 'walkInGiftLabel',
+        render: (v: string, rec) => (
+          <div className="text-[11px]">
+            <div className="font-semibold text-sky-700 dark:text-sky-300">{v}</div>
+            {rec.walkInVoucherLabel ? <div className="text-slate-500">+ {rec.walkInVoucherLabel}</div> : null}
+          </div>
+        ),
+      },
+    ],
+    []
+  );
+
   const overview = report?.overview;
 
   return (
@@ -207,9 +268,8 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                   onChange={setTypeFilter}
                   className="w-48"
                   options={[
-                    { value: 'ALL', label: 'Tất cả 2 dạng campaign' },
-                    { value: 'COUNTER_GIFT_MATRIX', label: CC_CAMPAIGN_TYPE_LABELS.COUNTER_GIFT_MATRIX },
-                    { value: 'PARTNER_OUTREACH', label: CC_CAMPAIGN_TYPE_LABELS.PARTNER_OUTREACH },
+                    {value: 'ALL', label: 'Tất cả dạng campaign'},
+                    ...Object.entries(CC_CAMPAIGN_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v })),
                   ]}
                 />
                 <Select<'ALL' | CcCampaignStatus>
@@ -235,6 +295,11 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
           </div>
 
           <Space wrap>
+            <Link href="/dashboard/marketing-hub">
+              <Button icon={<AppIcon icon={ExternalLink} size="disclosure" />}>
+                Marketing & Sales Hub
+              </Button>
+            </Link>
             <Button
               icon={<AppIcon icon={RefreshCw} size="disclosure" />}
               onClick={() => void fetchAll()}
@@ -313,6 +378,16 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                 extra={
                   <div className="flex flex-wrap items-center gap-1.5">
                     <StatusTag status={isCounter ? 'gold' : 'processing'} label={CC_CAMPAIGN_TYPE_LABELS[campaign.campaignType]} />
+                    <StatusTag
+                      status={campaign.lifecycleStage === 'LIVE' ? 'success' : 'default'}
+                      label={MARKETING_LIFECYCLE_LABELS[campaign.lifecycleStage || 'PLANNING']}
+                    />
+                    {campaign.healthStatus && campaign.healthStatus !== 'ON_TRACK' ? (
+                      <StatusTag
+                        status={campaign.healthStatus === 'BLOCKED' ? 'error' : 'warning'}
+                        label={MARKETING_HEALTH_LABELS[campaign.healthStatus]}
+                      />
+                    ) : null}
                     <StatusTag status={statusTone} label={CC_CAMPAIGN_STATUS_LABELS[campaign.status]} />
                   </div>
                 }
@@ -365,15 +440,13 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                         </div>
                       </div>
 
-                      <div className="flex flex-wrap gap-1.5">
-                        {campaign.counterConfig.tiers.map((tier) => (
-                          <StatusTag
-                            key={tier.thresholdAmount}
-                            status="default"
-                            label={`${tier.thresholdLabel || formatCompactVND(tier.thresholdAmount)}: ${tier.existingGiftCardTier || tier.existingPackageGiftLabel}`}
-                          />
-                        ))}
-                      </div>
+                      <DataTable
+                        rowKey={(r) => String(r.thresholdAmount)}
+                        size="small"
+                        dataSource={campaign.counterConfig.tiers}
+                        columns={matrixTierColumns}
+                        pagination={false}
+                      />
                     </div>
                   ) : campaign.partnerConfig ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
@@ -421,7 +494,24 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                     >
                       Nhập phát sinh
                     </Button>
-                    <Space size="small">
+                    <Space size="small" wrap>
+                      <Button
+                        size="small"
+                        icon={<AppIcon icon={Eye} size="disclosure" />}
+                        onClick={() => {
+                          setDetailCampaignId(campaign.id);
+                          setDetailDrawerOpen(true);
+                        }}
+                      >
+                        Chi tiết
+                      </Button>
+                      <Button
+                        size="small"
+                        icon={<AppIcon icon={Copy} size="disclosure" />}
+                        onClick={() => void handleCloneCampaign(campaign.id)}
+                      >
+                        Nhân bản
+                      </Button>
                       <Button
                         size="small"
                         icon={<AppIcon icon={Edit3} size="disclosure" />}
@@ -456,6 +546,21 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
         campaign={loggingCampaign}
         onClose={() => setLogDrawerOpen(false)}
         onSaved={() => void fetchAll()}
+      />
+
+      <MarketingCampaignDetailDrawer
+        open={detailDrawerOpen}
+        campaignId={detailCampaignId}
+        onClose={() => setDetailDrawerOpen(false)}
+        onChanged={() => void fetchAll()}
+        onOpenEdit={(c) => {
+          setDetailDrawerOpen(false);
+          handleOpenEdit(c);
+        }}
+        onOpenLog={(c) => {
+          setDetailDrawerOpen(false);
+          handleOpenLog(c);
+        }}
       />
     </div>
   );

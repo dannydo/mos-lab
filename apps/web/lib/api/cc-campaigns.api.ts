@@ -6,23 +6,52 @@ import type {
   CcPartnerEmailStatus,
   CreateCcCampaignDto,
   CreateCcCampaignLogDto,
+  MarketingCampaignDetailDto,
+  MarketingCampaignHealth,
+  MarketingCampaignLifecycleStage,
   UpdateCcCampaignDto,
 } from '@mos-lab/shared';
 import api from '../api';
 import { dedupeApiGet, invalidateApiGetCache } from './base';
 
-const CC_CAMPAIGN_CACHE_PREFIXES = ['/cc/campaigns', '/cc/campaigns/report'];
+const CC_CAMPAIGN_CACHE_PREFIXES = ['/cc/campaigns', '/cc/campaigns/report', '/marketing-hub'];
 
 export const ccCampaignsApi = {
   ccCampaigns: {
     list: async (params?: {
       type?: string;
       status?: string;
+      lifecycleStage?: string;
+      healthStatus?: string;
+      partnerId?: number;
       dateFrom?: string;
       dateTo?: string;
       search?: string;
     }): Promise<{ campaigns: CcCampaignDto[] }> => {
       return dedupeApiGet<{ campaigns: CcCampaignDto[] }>('/cc/campaigns', params, 3_000);
+    },
+
+    getDetail: async (id: number): Promise<{ detail: MarketingCampaignDetailDto }> => {
+      return dedupeApiGet<{ detail: MarketingCampaignDetailDto }>(`/cc/campaigns/${id}/detail`, undefined, 2_000);
+    },
+
+    clone: async (id: number): Promise<{ success: boolean; campaign: CcCampaignDto; message?: string }> => {
+      const res = await api.post(`/cc/campaigns/${id}/clone`);
+      invalidateApiGetCache(CC_CAMPAIGN_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    transitionLifecycle: async (
+      id: number,
+      payload: {
+        lifecycleStage?: MarketingCampaignLifecycleStage;
+        healthStatus?: MarketingCampaignHealth;
+        status?: CcCampaignStatus;
+      }
+    ): Promise<{ success: boolean; campaign: CcCampaignDto; message?: string }> => {
+      const res = await api.patch(`/cc/campaigns/${id}/lifecycle`, payload);
+      invalidateApiGetCache(CC_CAMPAIGN_CACHE_PREFIXES);
+      return res.data;
     },
 
     getReport: async (params?: {

@@ -4774,14 +4774,30 @@ model CrmCcCampaign {
   id                Int       @id @default(autoincrement())
   code              String    @unique @db.VarChar(60)
   name              String    @db.VarChar(180)
-  campaignType      String    @map("campaign_type") @db.VarChar(40) // PARTNER_OUTREACH | COUNTER_GIFT_MATRIX
-  status            String    @default("DRAFT") @db.VarChar(30) // DRAFT | ACTIVE | PAUSED | COMPLETED | ARCHIVED
+  campaignType      String    @map("campaign_type") @db.VarChar(40) // PARTNER_OUTREACH | COUNTER_GIFT_MATRIX | ACQUISITION | REFERRAL | RETENTION | REACTIVATION | UPSELL | PRODUCT_LAUNCH
+  status            String    @default("DRAFT") @db.VarChar(30) // DRAFT | ACTIVE | PAUSED | CANCELLED | COMPLETED | ARCHIVED
   periodMonth       String?   @map("period_month") @db.VarChar(7)
   startDate         DateTime? @map("start_date") @db.Date
   endDate           DateTime? @map("end_date") @db.Date
   description       String?   @db.Text
   partnerConfigJson String?   @map("partner_config_json") @db.LongText
   counterConfigJson String?   @map("counter_config_json") @db.LongText
+  // Marketing & Sales Hub V1.1 Project Management Extensions
+  templateId        Int?      @map("template_id")
+  partnerId         Int?      @map("partner_id")
+  lifecycleStage    String    @default("PLANNING") @map("lifecycle_stage") @db.VarChar(30) // IDEA | PLANNING | PRODUCTION | APPROVAL | READY_TO_LAUNCH | LIVE | REVIEW | CLOSED
+  healthStatus      String    @default("ON_TRACK") @map("health_status") @db.VarChar(20) // ON_TRACK | AT_RISK | BLOCKED
+  ownerStaffId      Int?      @map("owner_staff_id")
+  ownerName         String?   @map("owner_name") @db.VarChar(120)
+  businessGoal      String?   @map("business_goal") @db.Text
+  targetAudience    String?   @map("target_audience") @db.Text
+  branchCodesJson   String?   @map("branch_codes_json") @db.Text
+  channelsJson      String?   @map("channels_json") @db.Text
+  membersJson       String?   @map("members_json") @db.LongText
+  kpiConfigJson     String?   @map("kpi_config_json") @db.LongText
+  budgetPlanned     Float     @default(0) @map("budget_planned")
+  policyVersion     Int       @default(1) @map("policy_version")
+  clonedFromId      Int?      @map("cloned_from_id")
   createdByStaffId  Int?      @map("created_by_staff_id")
   createdByName     String?   @map("created_by_name") @db.VarChar(120)
   updatedByStaffId  Int?      @map("updated_by_staff_id")
@@ -4789,10 +4805,19 @@ model CrmCcCampaign {
   createdAt         DateTime  @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt         DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
 
-  giftTiers CrmCcCampaignGiftTier[]
-  logs      CrmCcCampaignLog[]
+  template    CrmCcCampaignTemplate?            @relation(fields: [templateId], references: [id], onDelete: SetNull)
+  partner     CrmMarketingPartner?              @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+  giftTiers   CrmCcCampaignGiftTier[]
+  logs        CrmCcCampaignLog[]
+  tasks       CrmMarketingCampaignTask[]
+  assets      CrmMarketingCampaignAsset[]
+  budgetItems CrmMarketingCampaignBudgetItem[]
+  activities  CrmMarketingCampaignActivity[]
 
   @@index([campaignType, status], map: "cc_campaign_type_status_idx")
+  @@index([lifecycleStage, healthStatus], map: "cc_campaign_lifecycle_health_idx")
+  @@index([partnerId], map: "cc_campaign_partner_idx")
+  @@index([templateId], map: "cc_campaign_template_idx")
   @@index([startDate, endDate], map: "cc_campaign_dates_idx")
   @@index([deletedAt], map: "cc_campaign_deleted_idx")
   @@map("crm_cc_campaigns")
@@ -4855,6 +4880,162 @@ model CrmCcCampaignLog {
   @@index([logType, occurredAt], map: "cc_campaign_log_type_date_idx")
   @@index([occurredAt], map: "cc_campaign_log_date_idx")
   @@map("crm_cc_campaign_logs")
+}
+
+// ═══════════════════════════════════════════
+// Marketing & Sales Hub V1.1 Extensions (MOS-FEAT-289)
+// ═══════════════════════════════════════════
+
+model CrmCcCampaignTemplate {
+  id                     Int       @id @default(autoincrement())
+  code                   String    @unique @db.VarChar(60)
+  name                   String    @db.VarChar(150)
+  campaignType           String    @map("campaign_type") @db.VarChar(40)
+  description            String?   @db.Text
+  isSystem               Boolean   @default(false) @map("is_system") @db.TinyInt
+  isActive               Boolean   @default(true) @map("is_active") @db.TinyInt
+  defaultCounterJson     String?   @map("default_counter_json") @db.LongText
+  defaultPartnerJson     String?   @map("default_partner_json") @db.LongText
+  defaultChecklistJson   String?   @map("default_checklist_json") @db.LongText
+  createdByStaffId       Int?      @map("created_by_staff_id")
+  createdByName          String?   @map("created_by_name") @db.VarChar(120)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt              DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaigns CrmCcCampaign[]
+
+  @@index([campaignType, isActive], map: "cc_template_type_active_idx")
+  @@map("crm_cc_campaign_templates")
+}
+
+model CrmMarketingPartner {
+  id                  Int       @id @default(autoincrement())
+  code                String    @unique @db.VarChar(60)
+  name                String    @db.VarChar(160)
+  industry            String?   @db.VarChar(100)
+  website             String?   @db.VarChar(300)
+  contactPerson       String?   @map("contact_person") @db.VarChar(120)
+  contactEmail        String?   @map("contact_email") @db.VarChar(150)
+  contactPhone        String?   @map("contact_phone") @db.VarChar(30)
+  contactChannel      String?   @map("contact_channel") @db.VarChar(80)
+  pipelineStage       String    @default("LEAD") @map("pipeline_stage") @db.VarChar(30) // LEAD | CONTACTED | NEGOTIATING | ACTIVE | PAUSED | CLOSED
+  defaultOfferSummary String?   @map("default_offer_summary") @db.Text
+  notes               String?   @db.Text
+  ownerStaffId        Int?      @map("owner_staff_id")
+  ownerName           String?   @map("owner_name") @db.VarChar(120)
+  deletedAt           DateTime? @map("deleted_at") @db.DateTime(0)
+  createdAt           DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt           DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaigns   CrmCcCampaign[]
+  partnerLogs CrmMarketingPartnerLog[]
+  assets      CrmMarketingCampaignAsset[]
+
+  @@index([pipelineStage, deletedAt], map: "mkt_partner_stage_idx")
+  @@map("crm_marketing_partners")
+}
+
+model CrmMarketingPartnerLog {
+  id             Int      @id @default(autoincrement())
+  partnerId      Int      @map("partner_id")
+  campaignId     Int?     @map("campaign_id")
+  logType        String   @map("log_type") @db.VarChar(40)
+  summary        String   @db.Text
+  deliverableRef String?  @map("deliverable_ref") @db.VarChar(300)
+  occurredAt     DateTime @default(now()) @map("occurred_at") @db.DateTime(0)
+  actorStaffId   Int?     @map("actor_staff_id")
+  actorName      String?  @map("actor_name") @db.VarChar(120)
+  createdAt      DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  partner CrmMarketingPartner @relation(fields: [partnerId], references: [id], onDelete: Cascade)
+
+  @@index([partnerId, occurredAt], map: "mkt_partner_log_idx")
+  @@map("crm_marketing_partner_logs")
+}
+
+model CrmMarketingCampaignTask {
+  id              Int       @id @default(autoincrement())
+  campaignId      Int       @map("campaign_id")
+  title           String    @db.VarChar(200)
+  description     String?   @db.Text
+  status          String    @default("TODO") @db.VarChar(30) // TODO | IN_PROGRESS | REVIEW | DONE
+  priority        String    @default("MEDIUM") @db.VarChar(20) // LOW | MEDIUM | HIGH | URGENT
+  assigneeStaffId Int?      @map("assignee_staff_id")
+  assigneeName    String?   @map("assignee_name") @db.VarChar(120)
+  dueDate         DateTime? @map("due_date") @db.Date
+  isMilestone     Boolean   @default(false) @map("is_milestone") @db.TinyInt
+  isLaunchBlocker Boolean   @default(false) @map("is_launch_blocker") @db.TinyInt
+  completedAt     DateTime? @map("completed_at") @db.DateTime(0)
+  createdByStaffId Int?     @map("created_by_staff_id")
+  createdByName   String?   @map("created_by_name") @db.VarChar(120)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt       DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, status], map: "mkt_task_camp_status_idx")
+  @@index([dueDate], map: "mkt_task_due_idx")
+  @@map("crm_marketing_campaign_tasks")
+}
+
+model CrmMarketingCampaignAsset {
+  id                Int      @id @default(autoincrement())
+  campaignId        Int?     @map("campaign_id")
+  partnerId         Int?     @map("partner_id")
+  title             String   @db.VarChar(180)
+  assetType         String   @map("asset_type") @db.VarChar(40) // POSTER | BRIEF | EMAIL_TEMPLATE | LANDING_LINK | POLICY_DOC | OTHER
+  fileName          String?  @map("file_name") @db.VarChar(200)
+  assetUrl          String   @map("asset_url") @db.VarChar(500)
+  mimeType          String?  @map("mime_type") @db.VarChar(80)
+  sizeBytes         Int?     @map("size_bytes")
+  approvalStatus    String   @default("DRAFT") @map("approval_status") @db.VarChar(30) // DRAFT | REVIEW | APPROVED | REJECTED
+  notes             String?  @db.Text
+  uploadedByStaffId Int?     @map("uploaded_by_staff_id")
+  uploadedByName    String?  @map("uploaded_by_name") @db.VarChar(120)
+  createdAt         DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt         DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign?       @relation(fields: [campaignId], references: [id], onDelete: SetNull)
+  partner  CrmMarketingPartner? @relation(fields: [partnerId], references: [id], onDelete: SetNull)
+
+  @@index([campaignId], map: "mkt_asset_camp_idx")
+  @@index([partnerId], map: "mkt_asset_partner_idx")
+  @@map("crm_marketing_campaign_assets")
+}
+
+model CrmMarketingCampaignBudgetItem {
+  id            Int       @id @default(autoincrement())
+  campaignId    Int       @map("campaign_id")
+  category      String    @db.VarChar(40) // GIFT_COST | PARTNER_FEE | DESIGN_PRODUCTION | ADS_MEDIA | EVENT_ACTIVATION | OTHER
+  title         String    @db.VarChar(180)
+  plannedAmount Float     @default(0) @map("planned_amount")
+  actualAmount  Float     @default(0) @map("actual_amount")
+  spentAt       DateTime? @map("spent_at") @db.Date
+  note          String?   @db.Text
+  createdByName String?   @map("created_by_name") @db.VarChar(120)
+  createdAt     DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt     DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId], map: "mkt_budget_camp_idx")
+  @@map("crm_marketing_campaign_budget_items")
+}
+
+model CrmMarketingCampaignActivity {
+  id            Int      @id @default(autoincrement())
+  campaignId    Int      @map("campaign_id")
+  action        String   @db.VarChar(60)
+  detail        String   @db.Text
+  policyVersion Int      @default(1) @map("policy_version")
+  actorStaffId  Int?     @map("actor_staff_id")
+  actorName     String?  @map("actor_name") @db.VarChar(120)
+  createdAt     DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  campaign CrmCcCampaign @relation(fields: [campaignId], references: [id], onDelete: Cascade)
+
+  @@index([campaignId, createdAt], map: "mkt_activity_camp_idx")
+  @@map("crm_marketing_campaign_activities")
 }
 
 

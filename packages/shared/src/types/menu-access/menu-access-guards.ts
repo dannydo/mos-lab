@@ -283,8 +283,12 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
-  // 2.56. Admin-Only CC Campaigns (Plan, Gift Matrix & Partner Outreach - Điều răn UI-010 Zero-Trust)
-  if (clean.startsWith('/cc/campaigns') || clean.startsWith('/kpi/cc-campaigns')) {
+  // 2.56. Admin-Only CC Campaigns & Marketing Hub V1.1 (Điều răn UI-010 Zero-Trust)
+  if (
+    clean.startsWith('/cc/campaigns') ||
+    clean.startsWith('/kpi/cc-campaigns') ||
+    clean.startsWith('/marketing-hub')
+  ) {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
