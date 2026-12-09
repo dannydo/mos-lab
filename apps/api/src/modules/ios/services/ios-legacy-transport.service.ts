@@ -24,6 +24,56 @@ export type LegacyPhpEndpointCaller = (
 
 export const DEMO_BOOKING_IDS = new Set<number>(INITIAL_BOOKINGS.map((b) => Number(b.id)));
 
+function parseIpv4Octets(host: string): number[] | null {
+  const parts = host.trim().split('.');
+  if (parts.length !== 4) return null;
+  const nums = parts.map((p) => (/^\d+$/.test(p) ? Number(p) : NaN));
+  if (nums.some((n) => !Number.isInteger(n) || n < 0 || n > 255)) return null;
+  return nums;
+}
+
+function isLoopbackHost(host: string): boolean {
+  const normalized = host.trim().toLowerCase();
+  return normalized === '127.0.0.1' || normalized === 'localhost' || normalized === '::1' || normalized === '[::1]';
+}
+
+function isTailscaleHost(host: string): boolean {
+  const octets = parseIpv4Octets(host);
+  return octets !== null && octets[0] === 100 && octets[1] >= 64 && octets[1] <= 127;
+}
+
+function isPrivateLanHost(host: string): boolean {
+  const octets = parseIpv4Octets(host);
+  if (!octets) return false;
+  if (octets[0] === 10) return true;
+  if (octets[0] === 172 && octets[1] >= 16 && octets[1] <= 31) return true;
+  if (octets[0] === 192 && octets[1] === 168) return true;
+  return false;
+}
+
+function isLocalOrPrivateHost(host: string): boolean {
+  return Boolean(host) && (isLoopbackHost(host) || isTailscaleHost(host) || isPrivateLanHost(host));
+}
+
+function assertNotAccidentalProductionLegacyPhp(baseUrl: string, dbHost: string): void {
+  let hostname = '';
+  try {
+    hostname = new URL(baseUrl).hostname.toLowerCase();
+  } catch {
+    return;
+  }
+
+  if (
+    hostname === 'api.wingslashes.com' &&
+    (process.env.NODE_ENV !== 'production' || isLocalOrPrivateHost(dbHost)) &&
+    process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV !== 'true'
+  ) {
+    throw new Error(
+      `Refusing to route Legacy PHP requests to production (${baseUrl}) from non-production environment (NODE_ENV=${process.env.NODE_ENV || 'unset'}, dbHost=${dbHost || 'unset'}). Set LEGACY_PHP_API_URL to your local/Tailscale Legacy Nginx endpoint or set ALLOW_PROD_LEGACY_PHP_FROM_DEV=true explicitly.`
+    );
+  }
+}
+
 export function resolveLegacyPhpApiConfig(): {
   baseUrl: string;
   hostHeader?: string;
@@ -31,11 +81,20 @@ export function resolveLegacyPhpApiConfig(): {
 } {
   const explicit = String(process.env.LEGACY_PHP_API_URL || '').trim();
   const explicitHost = String(process.env.LEGACY_PHP_HOST_HEADER || '').trim();
+  const dbUrl = String(process.env.LEGACY_DATABASE_URL || '');
+  const hostMatch = dbUrl.match(/@([^:/?#]+)/);
+  const dbHost = hostMatch?.[1] || '';
+
   if (explicit) {
     const baseUrl = explicit.replace(/\/+$/, '');
     try {
       const parsed = new URL(baseUrl);
-      if (parsed.protocol === 'http:' && (parsed.hostname === '127.0.0.1' || parsed.hostname === 'localhost')) {
+      if (
+        parsed.protocol === 'http:' &&
+        (isLoopbackHost(parsed.hostname) ||
+          isTailscaleHost(parsed.hostname) ||
+          (isPrivateLanHost(parsed.hostname) && !parsed.hostname.startsWith('192.168.')))
+      ) {
         const effectiveHost = explicitHost || 'api.wingslashes.com';
         return {
           baseUrl,
@@ -46,17 +105,14 @@ export function resolveLegacyPhpApiConfig(): {
     } catch {
       // Fall through if explicit URL is malformed
     }
+    assertNotAccidentalProductionLegacyPhp(baseUrl, dbHost);
     return {
       baseUrl,
       ...(explicitHost ? { hostHeader: explicitHost } : {}),
     };
   }
 
-  const dbUrl = String(process.env.LEGACY_DATABASE_URL || '');
-  const hostMatch = dbUrl.match(/@([^:/?#]+)/);
-  const dbHost = hostMatch?.[1] || '';
-
-  if (dbHost === '127.0.0.1' || dbHost === 'localhost') {
+  if (isLoopbackHost(dbHost)) {
     return {
       baseUrl: 'http://127.0.0.1/1',
       hostHeader: 'api.wingslashes.com',
@@ -71,7 +127,17 @@ export function resolveLegacyPhpApiConfig(): {
     };
   }
 
-  return { baseUrl: 'https://api.wingslashes.com/1' };
+  if (isTailscaleHost(dbHost) || isPrivateLanHost(dbHost)) {
+    return {
+      baseUrl: `http://${dbHost}/1`,
+      hostHeader: 'api.wingslashes.com',
+      extraHeaders: { 'X-Forwarded-Proto': 'https' },
+    };
+  }
+
+  const productionFallback = 'https://api.wingslashes.com/1';
+  assertNotAccidentalProductionLegacyPhp(productionFallback, dbHost);
+  return { baseUrl: productionFallback };
 }
 
 export async function defaultCallLegacyPhpEndpoint(

@@ -591,10 +591,14 @@ test('Loopback PHP config injects Host: api.wingslashes.com and X-Forwarded-Prot
   const prevPhpUrl = process.env.LEGACY_PHP_API_URL;
   const prevPhpHost = process.env.LEGACY_PHP_HOST_HEADER;
   const prevDbUrl = process.env.LEGACY_DATABASE_URL;
+  const prevNodeEnv = process.env.NODE_ENV;
+  const prevAllowProd = process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV;
 
   try {
     delete process.env.LEGACY_PHP_API_URL;
     delete process.env.LEGACY_PHP_HOST_HEADER;
+    delete process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV;
+    process.env.NODE_ENV = 'development';
     process.env.LEGACY_DATABASE_URL = 'mysql://root:pass@127.0.0.1:3306/management';
     assert.deepEqual(resolveLegacyPhpApiConfig(), {
       baseUrl: 'http://127.0.0.1/1',
@@ -622,6 +626,39 @@ test('Loopback PHP config injects Host: api.wingslashes.com and X-Forwarded-Prot
       baseUrl: 'http://192.168.139.33/1',
       hostHeader: 'api.orb',
     });
+
+    // Tailscale CGNAT DB host (e.g. Mac dev connecting to Win AG shared infra) must route to Win AG Nginx, never Production
+    process.env.LEGACY_DATABASE_URL = 'mysql://root:pass@100.125.211.109:3306/management';
+    assert.deepEqual(resolveLegacyPhpApiConfig(), {
+      baseUrl: 'http://100.125.211.109/1',
+      hostHeader: 'api.wingslashes.com',
+      extraHeaders: { 'X-Forwarded-Proto': 'https' },
+    });
+
+    // Non-production environment with remote/unknown DB host or explicit prod URL must fail closed
+    process.env.LEGACY_DATABASE_URL = 'mysql://root:pass@db.example.com:3306/management';
+    assert.throws(() => resolveLegacyPhpApiConfig(), /Refusing to route Legacy PHP requests to production/);
+
+    process.env.LEGACY_PHP_API_URL = 'https://api.wingslashes.com/1';
+    assert.throws(() => resolveLegacyPhpApiConfig(), /Refusing to route Legacy PHP requests to production/);
+
+    // Explicit opt-in flag or production NODE_ENV with remote DB host permits production endpoint
+    process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV = 'true';
+    assert.deepEqual(resolveLegacyPhpApiConfig(), {
+      baseUrl: 'https://api.wingslashes.com/1',
+    });
+
+    delete process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV;
+    delete process.env.LEGACY_PHP_API_URL;
+    process.env.NODE_ENV = 'production';
+    assert.deepEqual(resolveLegacyPhpApiConfig(), {
+      baseUrl: 'https://api.wingslashes.com/1',
+    });
+
+    // Even if NODE_ENV=production, a local/Tailscale DB host must never silently route to api.wingslashes.com
+    process.env.LEGACY_PHP_API_URL = 'https://api.wingslashes.com/1';
+    process.env.LEGACY_DATABASE_URL = 'mysql://root:pass@100.125.211.109:3306/management';
+    assert.throws(() => resolveLegacyPhpApiConfig(), /Refusing to route Legacy PHP requests to production/);
   } finally {
     if (prevPhpUrl !== undefined) process.env.LEGACY_PHP_API_URL = prevPhpUrl;
     else delete process.env.LEGACY_PHP_API_URL;
@@ -629,6 +666,10 @@ test('Loopback PHP config injects Host: api.wingslashes.com and X-Forwarded-Prot
     else delete process.env.LEGACY_PHP_HOST_HEADER;
     if (prevDbUrl !== undefined) process.env.LEGACY_DATABASE_URL = prevDbUrl;
     else delete process.env.LEGACY_DATABASE_URL;
+    if (prevNodeEnv !== undefined) process.env.NODE_ENV = prevNodeEnv;
+    else delete process.env.NODE_ENV;
+    if (prevAllowProd !== undefined) process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV = prevAllowProd;
+    else delete process.env.ALLOW_PROD_LEGACY_PHP_FROM_DEV;
   }
 });
 
