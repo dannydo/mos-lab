@@ -23,6 +23,7 @@ import type { usePortalMessageMutations } from '../hooks/usePortalMessageMutatio
 import type { usePortalMessageSending } from '../hooks/usePortalMessageSending';
 import type { usePortalMissionActions } from '../hooks/usePortalMissionActions';
 import type { usePortalNavigationAndShortcuts } from '../hooks/usePortalNavigationAndShortcuts';
+import type { usePortalReadSync } from '../hooks/usePortalReadSync';
 import type { usePortalSidebarActions } from '../hooks/usePortalSidebarActions';
 import type { usePortalSidebarPrefs } from '../hooks/usePortalSidebarPrefs';
 import type { usePortalSpacesAndDockActions } from '../hooks/usePortalSpacesAndDockActions';
@@ -68,6 +69,7 @@ export interface MosChatDesktopMainColumnProps {
   sidebarActions: ReturnType<typeof usePortalSidebarActions>;
   attachments: ReturnType<typeof usePortalAttachmentsAndPaste>;
   realtime: ReturnType<typeof usePortalBootstrapAndRealtime>;
+  readSync?: ReturnType<typeof usePortalReadSync>;
   navActions: ReturnType<typeof usePortalNavigationAndShortcuts>;
   msgMutations: ReturnType<typeof usePortalMessageMutations>;
   mentions: ReturnType<typeof usePortalMentionAutocomplete>;
@@ -110,6 +112,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
   sidebarActions,
   attachments,
   realtime,
+  readSync,
   navActions,
   msgMutations,
   mentions,
@@ -441,11 +444,21 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
         currentSpaceTasks={taskActions.currentSpaceTasks}
         otherSpaceTasks={taskActions.otherSpaceTasks}
         filteredTasks={taskActions.filteredTasks}
+        filteredSubtasks={taskActions.filteredSubtasks}
         conversations={conversations}
         collapseOtherSpaces={taskActions.collapseOtherSpaces}
         setCollapseOtherSpaces={taskActions.setCollapseOtherSpaces}
+        collapseSubtasks={taskActions.collapseSubtasks}
+        setCollapseSubtasks={taskActions.setCollapseSubtasks}
         triggerTaskReminderAlert={taskActions.triggerTaskReminderAlert}
         openTaskModalFromMessage={taskModals.openTaskModalFromMessage}
+        onToggleSubtaskDone={(taskId, checklistItemId) =>
+          void taskActions.handleUpdateTask(taskId, { checklistAction: 'toggle', checklistItemId })
+        }
+        onOpenParentTask={taskModals.openEditTaskModal}
+        onSelectConversation={readSync?.selectConversation}
+        onOpenThread={navActions.handleOpenThread}
+        renderUserAvatarNode={avatarPresence.renderUserAvatarNode}
         renderTaskCard={uiAdapters.renderTaskCard}
         renderLiveMissionCard={uiAdapters.renderLiveMissionCard}
       />
