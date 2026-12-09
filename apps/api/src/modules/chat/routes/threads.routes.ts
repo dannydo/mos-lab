@@ -358,11 +358,22 @@ export async function registerChatThreadRoutes(fastify: FastifyInstance) {
         await ChatMissionBridgeService.syncLinkedMissionsIntoChatState(fastify, conversations, tasks);
       }
 
+      const touchedMessagesWithThreads = [moveResult.targetMessage, moveResult.promotedMessage]
+        .filter((m): m is NonNullable<typeof m> => Boolean(m))
+        .map((message) => ({ conversation: conv, message }));
+
       await saveConversations(fastify, conversations, {
+        ...(touchedMessagesWithThreads.length > 0 ? { touchedMessagesWithThreads } : { touchedConversation: conv }),
         deletedMessageIds: moveResult.deletedMessageIds,
       });
       if (moveResult.tasksChanged || moveResult.targetMessage?.missionId) {
-        await saveTasks(fastify, tasks);
+        const touchedTasks = tasks.filter(
+          (t) =>
+            t.conversationId === conv.id &&
+            (t.sourceMessageId === moveResult.targetMessage?.id ||
+              (moveResult.targetMessage?.missionId && t.missionId === moveResult.targetMessage.missionId))
+        );
+        await saveTasks(fastify, tasks, touchedTasks.length > 0 ? { touchedTasks } : { bulkBackground: true });
       }
 
       const userPrefKey = resolveUserPrefKey(user, staffDirectory);

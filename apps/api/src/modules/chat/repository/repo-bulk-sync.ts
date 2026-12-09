@@ -87,78 +87,91 @@ export async function syncConversationsToRelationalDb(
         },
       });
 
-      for (const msg of messages || []) {
-        const { thread, ...msgMeta } = msg;
-        await crm.crmChatMessage.upsert({
-          where: { id: msg.id },
-          create: {
-            id: msg.id,
-            conversationId: conv.id,
-            parentMessageId: null,
-            senderId: String(msg.senderId),
-            senderName: msg.senderName || 'Nhân sự',
-            senderRole: msg.senderRole || 'STAFF',
-            senderAvatar: msg.senderAvatar ?? null,
-            roleColor: msg.roleColor ?? null,
-            text: msg.text || '',
-            timeLabel: msg.timeLabel || '',
-            pinned: Boolean(msg.pinned),
-            isDeleted: Boolean(msg.isDeleted),
-            taskId: msg.taskId ?? null,
-            missionId: msg.missionId ?? null,
-            missionKey: msg.missionKey ?? null,
-            workflowInstanceId: msg.workflowInstanceId ?? null,
-            entityType: msg.entityContext?.entityType ?? null,
-            entityId: msg.entityContext?.entityId != null ? String(msg.entityContext.entityId) : null,
-            metadataJson: msgMeta as SafeAny,
-            createdAt: parseSafeDate(msg.createdAt),
-          },
-          update: {
-            conversationId: conv.id,
-            parentMessageId: null,
-            text: msg.text || '',
-            pinned: Boolean(msg.pinned),
-            isDeleted: Boolean(msg.isDeleted),
-            taskId: msg.taskId ?? null,
-            missionId: msg.missionId ?? null,
-            missionKey: msg.missionKey ?? null,
-            workflowInstanceId: msg.workflowInstanceId ?? null,
-            entityType: msg.entityContext?.entityType ?? null,
-            entityId: msg.entityContext?.entityId != null ? String(msg.entityContext.entityId) : null,
-            metadataJson: msgMeta as SafeAny,
-          },
-        });
+      const msgList = messages || [];
+      const CHUNK_SIZE = 10;
+      for (let i = 0; i < msgList.length; i += CHUNK_SIZE) {
+        const msgChunk = msgList.slice(i, i + CHUNK_SIZE);
+        await Promise.all(
+          msgChunk.map(async (msg) => {
+            const { thread, ...msgMeta } = msg;
+            await crm.crmChatMessage.upsert({
+              where: { id: msg.id },
+              create: {
+                id: msg.id,
+                conversationId: conv.id,
+                parentMessageId: null,
+                senderId: String(msg.senderId),
+                senderName: msg.senderName || 'Nhân sự',
+                senderRole: msg.senderRole || 'STAFF',
+                senderAvatar: msg.senderAvatar ?? null,
+                roleColor: msg.roleColor ?? null,
+                text: msg.text || '',
+                timeLabel: msg.timeLabel || '',
+                pinned: Boolean(msg.pinned),
+                isDeleted: Boolean(msg.isDeleted),
+                taskId: msg.taskId ?? null,
+                missionId: msg.missionId ?? null,
+                missionKey: msg.missionKey ?? null,
+                workflowInstanceId: msg.workflowInstanceId ?? null,
+                entityType: msg.entityContext?.entityType ?? null,
+                entityId: msg.entityContext?.entityId != null ? String(msg.entityContext.entityId) : null,
+                metadataJson: msgMeta as SafeAny,
+                createdAt: parseSafeDate(msg.createdAt),
+              },
+              update: {
+                conversationId: conv.id,
+                parentMessageId: null,
+                text: msg.text || '',
+                pinned: Boolean(msg.pinned),
+                isDeleted: Boolean(msg.isDeleted),
+                taskId: msg.taskId ?? null,
+                missionId: msg.missionId ?? null,
+                missionKey: msg.missionKey ?? null,
+                workflowInstanceId: msg.workflowInstanceId ?? null,
+                entityType: msg.entityContext?.entityType ?? null,
+                entityId: msg.entityContext?.entityId != null ? String(msg.entityContext.entityId) : null,
+                metadataJson: msgMeta as SafeAny,
+              },
+            });
 
-        for (const reply of thread || []) {
-          await crm.crmChatMessage.upsert({
-            where: { id: reply.id },
-            create: {
-              id: reply.id,
-              conversationId: conv.id,
-              parentMessageId: msg.id,
-              senderId: String(reply.senderId),
-              senderName: reply.senderName || 'Nhân sự',
-              senderRole: reply.senderRole || 'STAFF',
-              senderAvatar: reply.senderAvatar ?? null,
-              roleColor: reply.roleColor ?? null,
-              text: reply.text || '',
-              timeLabel: reply.timeLabel || '',
-              pinned: false,
-              isDeleted: Boolean(reply.isDeleted),
-              missionId: reply.missionId ?? null,
-              metadataJson: reply as SafeAny,
-              createdAt: parseSafeDate(reply.createdAt),
-            },
-            update: {
-              conversationId: conv.id,
-              parentMessageId: msg.id,
-              text: reply.text || '',
-              isDeleted: Boolean(reply.isDeleted),
-              missionId: reply.missionId ?? null,
-              metadataJson: reply as SafeAny,
-            },
-          });
-        }
+            const replies = thread || [];
+            for (let j = 0; j < replies.length; j += CHUNK_SIZE) {
+              const replyChunk = replies.slice(j, j + CHUNK_SIZE);
+              await Promise.all(
+                replyChunk.map((reply) =>
+                  crm.crmChatMessage.upsert({
+                    where: { id: reply.id },
+                    create: {
+                      id: reply.id,
+                      conversationId: conv.id,
+                      parentMessageId: msg.id,
+                      senderId: String(reply.senderId),
+                      senderName: reply.senderName || 'Nhân sự',
+                      senderRole: reply.senderRole || 'STAFF',
+                      senderAvatar: reply.senderAvatar ?? null,
+                      roleColor: reply.roleColor ?? null,
+                      text: reply.text || '',
+                      timeLabel: reply.timeLabel || '',
+                      pinned: false,
+                      isDeleted: Boolean(reply.isDeleted),
+                      missionId: reply.missionId ?? null,
+                      metadataJson: reply as SafeAny,
+                      createdAt: parseSafeDate(reply.createdAt),
+                    },
+                    update: {
+                      conversationId: conv.id,
+                      parentMessageId: msg.id,
+                      text: reply.text || '',
+                      isDeleted: Boolean(reply.isDeleted),
+                      missionId: reply.missionId ?? null,
+                      metadataJson: reply as SafeAny,
+                    },
+                  })
+                )
+              );
+            }
+          })
+        );
       }
     }
     if (removedIdsToDelete.length > 0) {
@@ -184,45 +197,51 @@ export async function syncTasksToRelationalDb(fastify: FastifyInstance, tasks: M
         where: { id: { notIn: activeIds } },
       });
     }
-    for (const task of tasks) {
-      await crm.crmChatTask.upsert({
-        where: { id: task.id },
-        create: {
-          id: task.id,
-          conversationId: task.conversationId,
-          conversationName: task.conversationName || task.conversationId,
-          sourceMessageId: task.sourceMessageId ?? null,
-          title: task.title,
-          assigneeId: task.assigneeId != null ? String(task.assigneeId) : null,
-          assigneeName: task.assigneeName || 'Nhân sự',
-          creatorName: task.creatorName || 'Hệ thống',
-          priority: task.priority || 'HIGH',
-          remindAt: parseSafeDate(task.remindAt),
-          dueAt: task.dueAt ? parseSafeDate(task.dueAt) : null,
-          deadline: task.deadline ? parseSafeDate(task.deadline) : null,
-          done: Boolean(task.done),
-          archived: Boolean(task.archived),
-          missionId: task.missionId ?? null,
-          payloadJson: task as SafeAny,
-          createdAt: parseSafeDate(task.createdAt),
-        },
-        update: {
-          conversationId: task.conversationId,
-          conversationName: task.conversationName || task.conversationId,
-          sourceMessageId: task.sourceMessageId ?? null,
-          title: task.title,
-          assigneeId: task.assigneeId != null ? String(task.assigneeId) : null,
-          assigneeName: task.assigneeName || 'Nhân sự',
-          priority: task.priority || 'HIGH',
-          remindAt: parseSafeDate(task.remindAt),
-          dueAt: task.dueAt ? parseSafeDate(task.dueAt) : null,
-          deadline: task.deadline ? parseSafeDate(task.deadline) : null,
-          done: Boolean(task.done),
-          archived: Boolean(task.archived),
-          missionId: task.missionId ?? null,
-          payloadJson: task as SafeAny,
-        },
-      });
+    const TASK_CHUNK_SIZE = 10;
+    for (let i = 0; i < tasks.length; i += TASK_CHUNK_SIZE) {
+      const taskChunk = tasks.slice(i, i + TASK_CHUNK_SIZE);
+      await Promise.all(
+        taskChunk.map((task) =>
+          crm.crmChatTask.upsert({
+            where: { id: task.id },
+            create: {
+              id: task.id,
+              conversationId: task.conversationId,
+              conversationName: task.conversationName || task.conversationId,
+              sourceMessageId: task.sourceMessageId ?? null,
+              title: task.title,
+              assigneeId: task.assigneeId != null ? String(task.assigneeId) : null,
+              assigneeName: task.assigneeName || 'Nhân sự',
+              creatorName: task.creatorName || 'Hệ thống',
+              priority: task.priority || 'HIGH',
+              remindAt: parseSafeDate(task.remindAt),
+              dueAt: task.dueAt ? parseSafeDate(task.dueAt) : null,
+              deadline: task.deadline ? parseSafeDate(task.deadline) : null,
+              done: Boolean(task.done),
+              archived: Boolean(task.archived),
+              missionId: task.missionId ?? null,
+              payloadJson: task as SafeAny,
+              createdAt: parseSafeDate(task.createdAt),
+            },
+            update: {
+              conversationId: task.conversationId,
+              conversationName: task.conversationName || task.conversationId,
+              sourceMessageId: task.sourceMessageId ?? null,
+              title: task.title,
+              assigneeId: task.assigneeId != null ? String(task.assigneeId) : null,
+              assigneeName: task.assigneeName || 'Nhân sự',
+              priority: task.priority || 'HIGH',
+              remindAt: parseSafeDate(task.remindAt),
+              dueAt: task.dueAt ? parseSafeDate(task.dueAt) : null,
+              deadline: task.deadline ? parseSafeDate(task.deadline) : null,
+              done: Boolean(task.done),
+              archived: Boolean(task.archived),
+              missionId: task.missionId ?? null,
+              payloadJson: task as SafeAny,
+            },
+          })
+        )
+      );
     }
   } catch (err) {
     fastify.log?.warn?.({ err }, 'syncTasksToRelationalDb warning');

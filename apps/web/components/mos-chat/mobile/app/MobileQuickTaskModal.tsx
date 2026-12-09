@@ -15,6 +15,7 @@ interface MobileQuickTaskModalProps {
   taskAssigneeId: string | undefined;
   taskDueAt: string | null;
   taskPriority: MosChatTaskPriority;
+  confirmLoading?: boolean;
   assigneeOptions: MobileTaskAssigneeOption[];
   staffDirectory: MosChatStaffMember[];
   onCancel: () => void;
@@ -33,6 +34,7 @@ export const MobileQuickTaskModal: React.FC<MobileQuickTaskModalProps> = ({
   taskAssigneeId,
   taskDueAt,
   taskPriority,
+  confirmLoading = false,
   assigneeOptions,
   staffDirectory,
   onCancel,
@@ -51,6 +53,7 @@ export const MobileQuickTaskModal: React.FC<MobileQuickTaskModalProps> = ({
       title={editingTaskForModal ? 'Cập nhật Main Task' : inThread ? 'Giao việc cho Main Task' : 'Giao việc & Hạn chót'}
       okText={editingTaskForModal ? 'Lưu thay đổi' : 'Tạo công việc'}
       cancelText="Hủy"
+      confirmLoading={confirmLoading}
       centered
       width="calc(100vw - 24px)"
       style={{ maxWidth: 440, margin: '0 auto' }}

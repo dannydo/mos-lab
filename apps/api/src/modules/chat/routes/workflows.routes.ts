@@ -209,8 +209,11 @@ export async function registerChatWorkflowRoutes(fastify: FastifyInstance) {
         const nextInstances = [instance, ...wfState.instances];
         await Promise.all([
           saveWorkflowInstances(fastify, nextInstances),
-          saveConversations(fastify, conversations),
-          saveTasks(fastify, tasks),
+          saveConversations(fastify, conversations, {
+            touchedConversation: conv,
+            touchedMessage: newMessage,
+          }),
+          createdTask ? saveTasks(fastify, tasks, { touchedTask: createdTask }) : Promise.resolve(),
         ]);
 
         const userPrefKey = resolveUserPrefKey(user, staffDirectory);
@@ -387,8 +390,22 @@ export async function registerChatWorkflowRoutes(fastify: FastifyInstance) {
 
         await Promise.all([
           saveWorkflowInstances(fastify, wfState.instances),
-          saveConversations(fastify, conversations),
-          saveTasks(fastify, tasks),
+          conv
+            ? saveConversations(fastify, conversations, {
+                touchedConversation: conv,
+                ...(targetMsg ? { touchedMessage: targetMsg } : {}),
+                ...(targetMsg && threadReply
+                  ? {
+                      touchedReply: {
+                        conversationId: conv.id,
+                        parentMessageId: targetMsg.id,
+                        reply: threadReply,
+                      },
+                    }
+                  : {}),
+              })
+            : Promise.resolve(),
+          updatedTask ? saveTasks(fastify, tasks, { touchedTask: updatedTask }) : Promise.resolve(),
         ]);
 
         const userPrefKey = resolveUserPrefKey(user, staffDirectory);

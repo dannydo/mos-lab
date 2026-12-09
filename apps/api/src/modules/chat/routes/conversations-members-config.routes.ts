@@ -1,6 +1,6 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
-import type { UpdateMosChatNicknameRequest, UpdateMosChatSpaceConfigRequest } from '@mos-lab/shared';
+import type { MosChatMessage, UpdateMosChatNicknameRequest, UpdateMosChatSpaceConfigRequest } from '@mos-lab/shared';
 import { requireAuth, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { isDannyOrSuperAdminUser, resolveUserStaffId, canUserAccessConversation } from '../chat-access.service.js';
 import { formatTimeLabel } from '../chat-format.service.js';
@@ -92,7 +92,7 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
               .map((s) => s.displayName || s.username)
               .join(', ')}${staffList.length > 3 ? '...' : ''})`;
 
-      conv.messages.push({
+      const sysMsg: MosChatMessage = {
         id: `msg-${crypto.randomUUID().slice(0, 8)}`,
         conversationId: conv.id,
         senderId: 'system',
@@ -106,10 +106,14 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
         reactions: {},
         thread: [],
         isSystemReminder: true,
-      });
+      };
+      conv.messages.push(sysMsg);
       conv.updatedAt = now.toISOString();
 
-      await saveConversations(fastify, conversations);
+      await saveConversations(fastify, conversations, {
+        touchedConversation: conv,
+        touchedMessage: sysMsg,
+      });
       return { success: true, conversation: conv };
     }
   );
@@ -165,7 +169,7 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
       const operatorName = user.username || 'Quản trị viên';
       const removedName = staff?.displayName || staff?.username || `ID ${staffId}`;
 
-      conv.messages.push({
+      const sysMsg: MosChatMessage = {
         id: `msg-${crypto.randomUUID().slice(0, 8)}`,
         conversationId: conv.id,
         senderId: 'system',
@@ -179,10 +183,14 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
         reactions: {},
         thread: [],
         isSystemReminder: true,
-      });
+      };
+      conv.messages.push(sysMsg);
       conv.updatedAt = now.toISOString();
 
-      await saveConversations(fastify, conversations);
+      await saveConversations(fastify, conversations, {
+        touchedConversation: conv,
+        touchedMessage: sysMsg,
+      });
       return { success: true, conversation: conv };
     }
   );
@@ -242,51 +250,42 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
       const rawNick = typeof body.nickname === 'string' ? body.nickname.trim() : '';
 
       const now = new Date();
+      const sysMsg: MosChatMessage = {
+        id: `msg-${crypto.randomUUID().slice(0, 8)}`,
+        conversationId: conv.id,
+        senderId: 'system',
+        senderName: 'Hệ thống mOS',
+        senderRole: 'Hệ thống',
+        senderAvatar: '🏷️',
+        roleColor: '#3b82f6',
+        text: '',
+        timeLabel: formatTimeLabel(now),
+        createdAt: now.toISOString(),
+        reactions: {},
+        thread: [],
+        isSystemReminder: true,
+      };
       if (!rawNick) {
         // Gỡ bỏ biệt danh
         delete conv.memberNicknames[String(targetStaffId)];
-        conv.messages.push({
-          id: `msg-${crypto.randomUUID().slice(0, 8)}`,
-          conversationId: conv.id,
-          senderId: 'system',
-          senderName: 'Hệ thống mOS',
-          senderRole: 'Hệ thống',
-          senderAvatar: '🏷️',
-          roleColor: '#3b82f6',
-          text: isSelf
-            ? `${operatorName} đã gỡ biệt danh của mình trong nhóm.`
-            : `${operatorName} đã gỡ biệt danh của ${targetName} trong nhóm.`,
-          timeLabel: formatTimeLabel(now),
-          createdAt: now.toISOString(),
-          reactions: {},
-          thread: [],
-          isSystemReminder: true,
-        });
+        sysMsg.text = isSelf
+          ? `${operatorName} đã gỡ biệt danh của mình trong nhóm.`
+          : `${operatorName} đã gỡ biệt danh của ${targetName} trong nhóm.`;
       } else {
         // Đặt biệt danh mới (tối đa 40 ký tự)
         const sanitizedNick = rawNick.slice(0, 40);
         conv.memberNicknames[String(targetStaffId)] = sanitizedNick;
-        conv.messages.push({
-          id: `msg-${crypto.randomUUID().slice(0, 8)}`,
-          conversationId: conv.id,
-          senderId: 'system',
-          senderName: 'Hệ thống mOS',
-          senderRole: 'Hệ thống',
-          senderAvatar: '🏷️',
-          roleColor: '#3b82f6',
-          text: isSelf
-            ? `${operatorName} đã đổi biệt danh của mình thành "${sanitizedNick}".`
-            : `${operatorName} đã đặt biệt danh cho ${targetName} là "${sanitizedNick}".`,
-          timeLabel: formatTimeLabel(now),
-          createdAt: now.toISOString(),
-          reactions: {},
-          thread: [],
-          isSystemReminder: true,
-        });
+        sysMsg.text = isSelf
+          ? `${operatorName} đã đổi biệt danh của mình thành "${sanitizedNick}".`
+          : `${operatorName} đã đặt biệt danh cho ${targetName} là "${sanitizedNick}".`;
       }
+      conv.messages.push(sysMsg);
       conv.updatedAt = now.toISOString();
 
-      await saveConversations(fastify, conversations);
+      await saveConversations(fastify, conversations, {
+        touchedConversation: conv,
+        touchedMessage: sysMsg,
+      });
       return {
         success: true,
         conversation: conv,
@@ -382,10 +381,11 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
       conv.updatedAt = now.toISOString();
 
       // Nếu có thay đổi, ghi system message vào luồng chat của Space
+      let sysMsg: MosChatMessage | undefined;
       if (changes.length > 0) {
         const operatorStaff = staffDirectory.find((s) => s.id === myStaffId);
         const operatorName = operatorStaff?.displayName || user.displayName || user.username || 'Thành viên';
-        conv.messages.push({
+        sysMsg = {
           id: `msg-${crypto.randomUUID().slice(0, 8)}`,
           conversationId: conv.id,
           senderId: 'system',
@@ -399,10 +399,14 @@ export async function registerChatConversationMemberConfigRoutes(fastify: Fastif
           reactions: {},
           thread: [],
           isSystemReminder: true,
-        });
+        };
+        conv.messages.push(sysMsg);
       }
 
-      await saveConversations(fastify, conversations);
+      await saveConversations(fastify, conversations, {
+        touchedConversation: conv,
+        ...(sysMsg ? { touchedMessage: sysMsg } : {}),
+      });
       return {
         success: true,
         conversation: conv,

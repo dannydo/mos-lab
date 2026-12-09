@@ -80,14 +80,12 @@ export async function registerChatMissionRoutes(fastify: FastifyInstance) {
               touchedConversation: conv,
               touchedMessage: result.message,
             }),
-            saveTasks(fastify, tasks, {
-              touchedTask: result.task || undefined,
-            }),
+            result.task ? saveTasks(fastify, tasks, { touchedTask: result.task }) : Promise.resolve(),
           ]);
         } else {
           if (result.task) {
             await saveTasks(fastify, tasks, {
-              touchedTask: result.task || undefined,
+              touchedTask: result.task,
             });
           }
         }
@@ -151,11 +149,29 @@ export async function registerChatMissionRoutes(fastify: FastifyInstance) {
           tasks
         );
 
+        const targetConvId = result.message?.conversationId || result.mission.conversationId || body.conversationId;
+        const matchedConv = targetConvId ? conversations.find((c) => c.id === targetConvId) : undefined;
         await Promise.all([
-          saveConversations(fastify, conversations),
-          saveTasks(fastify, tasks, {
-            touchedTask: result.task || undefined,
-          }),
+          saveConversations(
+            fastify,
+            conversations,
+            matchedConv
+              ? {
+                  touchedConversation: matchedConv,
+                  ...(result.message ? { touchedMessage: result.message } : {}),
+                  ...(result.message && result.systemReply
+                    ? {
+                        touchedReply: {
+                          conversationId: matchedConv.id,
+                          parentMessageId: result.message.id,
+                          reply: result.systemReply,
+                        },
+                      }
+                    : {}),
+                }
+              : { bulkBackground: true }
+          ),
+          saveTasks(fastify, tasks, result.task ? { touchedTask: result.task } : { bulkBackground: true }),
         ]);
 
         chatRealtimeHub.publish({

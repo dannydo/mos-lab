@@ -132,6 +132,7 @@ interface MobileAppModalsAndSheetsProps {
     setTaskDueAt: (val: string | null) => void;
     taskPriority: MosChatTaskPriority;
     setTaskPriority: (val: MosChatTaskPriority) => void;
+    isSubmittingTask?: boolean;
     assigneeOptions: MobileTaskAssigneeOption[];
     openCreateTaskModal: (initialTitle?: string, sourceMsg?: MosChatMessage | null) => void;
     handleCreateTaskFromMsg: (msg: MosChatMessage) => void;
@@ -376,6 +377,7 @@ export const MobileAppModalsAndSheets: React.FC<MobileAppModalsAndSheetsProps> =
         taskAssigneeId={taskWorkflow.taskAssigneeId}
         taskDueAt={taskWorkflow.taskDueAt}
         taskPriority={taskWorkflow.taskPriority}
+        confirmLoading={taskWorkflow.isSubmittingTask}
         assigneeOptions={taskWorkflow.assigneeOptions}
         staffDirectory={staffDirectory}
         onCancel={taskWorkflow.closeTaskModal}

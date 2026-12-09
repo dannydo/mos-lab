@@ -1,6 +1,7 @@
 import crypto from 'crypto';
 import type { FastifyInstance } from 'fastify';
 import {
+  type MosChatMessage,
   type MosChatTaskChecklistItem,
   type MosChatTaskActivityAction,
   type UpdateMosChatTaskRequest,
@@ -12,6 +13,7 @@ import {
 import { requireAuth, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { canUserAccessConversation } from '../chat-access.service.js';
 import { formatTimeLabel } from '../chat-format.service.js';
+import { chatRealtimeHub } from '../chat-realtime.hub.js';
 import { withTaskMutationLock } from '../chat-thread-task-helpers.js';
 import { loadStaffDirectoryCached } from '../chat-staff-directory.service.js';
 import { loadChatState, saveConversations, saveTasks } from '../chat-state-store.js';
@@ -207,6 +209,8 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
 
         // Smart 2-Way Sync between Checklist & Main Task
         if (typeof body.done === 'boolean') {
+          const prevDone = Boolean(task.done);
+          let anyChecklistChanged = false;
           task.done = body.done;
           if (body.done && task.checklist.length > 0) {
             for (const item of task.checklist) {
@@ -214,11 +218,14 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
                 item.done = true;
                 item.completedAt = now.toISOString();
                 item.completedByName = actorName;
+                anyChecklistChanged = true;
               }
             }
           }
-          activityAction = body.done ? 'COMPLETE_TASK' : 'REOPEN_TASK';
-          activityDescription = body.done ? 'Đánh dấu hoàn thành toàn bộ công việc' : 'Mở lại công việc';
+          if (prevDone !== body.done || anyChecklistChanged) {
+            activityAction = body.done ? 'COMPLETE_TASK' : 'REOPEN_TASK';
+            activityDescription = body.done ? 'Đánh dấu hoàn thành toàn bộ công việc' : 'Mở lại công việc';
+          }
         } else if (task.checklist.length > 0) {
           const allDone = task.checklist.every((c) => c.done);
           if (allDone && !task.done) {
@@ -246,6 +253,7 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
           if (conv && task.sourceMessageId) {
             const sourceMsg = conv.messages.find((m) => m.id === task.sourceMessageId);
             if (sourceMsg && sourceMsg.thread) {
+              const beforeThreadLen = sourceMsg.thread.length;
               // Also collapse any existing consecutive duplicate [Checklist] system replies
               sourceMsg.thread = sourceMsg.thread.filter((reply, idx, arr) => {
                 if (idx === 0) return true;
@@ -259,6 +267,7 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
                 }
                 return true;
               });
+              const collapsedDuplicates = sourceMsg.thread.length !== beforeThreadLen;
 
               const logText = `[Checklist] ${actorName}: ${activityDescription}`;
               const lastReply = sourceMsg.thread[sourceMsg.thread.length - 1];
@@ -267,7 +276,7 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
                 lastReply.text === logText &&
                 (!lastReply.createdAt || now.getTime() - new Date(lastReply.createdAt).getTime() < 15_000);
               if (!isDuplicateLog) {
-                sourceMsg.thread.push({
+                const addedReply = {
                   id: `reply-chk-${crypto.randomUUID().slice(0, 8)}`,
                   senderId: 'mOS Checklist System',
                   senderName: '📋 mOS Task Assistant',
@@ -277,18 +286,23 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
                   text: logText,
                   timeLabel: formatTimeLabel(now),
                   createdAt: now.toISOString(),
+                };
+                sourceMsg.thread.push(addedReply);
+                conv.updatedAt = now.toISOString();
+                await saveConversations(fastify, conversations, {
+                  touchedConversation: conv,
+                  touchedReply: {
+                    conversationId: conv.id,
+                    parentMessageId: sourceMsg.id,
+                    reply: addedReply,
+                  },
+                });
+              } else if (collapsedDuplicates) {
+                conv.updatedAt = now.toISOString();
+                await saveConversations(fastify, conversations, {
+                  touchedMessagesWithThreads: [{ conversation: conv, message: sourceMsg }],
                 });
               }
-              conv.updatedAt = now.toISOString();
-              const addedReply = sourceMsg.thread[sourceMsg.thread.length - 1];
-              await saveConversations(fastify, conversations, {
-                touchedConversation: conv,
-                touchedReply: {
-                  conversationId: conv.id,
-                  parentMessageId: sourceMsg.id,
-                  reply: addedReply,
-                },
-              });
             }
           }
         }
@@ -363,6 +377,12 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
         task.updatedAt = now.toISOString();
 
         await saveTasks(fastify, tasks, { touchedTask: task });
+        chatRealtimeHub.publish({
+          type: 'TASK_UPDATED',
+          conversationId: task.conversationId,
+          actorStaffId: user.id,
+          payload: { task },
+        });
         return { success: true, task };
       })
   );
@@ -373,48 +393,58 @@ export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
     {
       preHandler: [requireAuth],
     },
-    async (request, reply) => {
-      const { taskId } = request.params as { taskId: string };
-      const user = request.user as JwtUserPayload;
-      const [{ tasks, conversations }, staffDirectory] = await Promise.all([
-        loadChatState(fastify),
-        loadStaffDirectoryCached(fastify),
-      ]);
-      const taskIndex = tasks.findIndex((t) => t.id === taskId);
-      if (taskIndex === -1) {
-        return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy công việc' });
-      }
+    async (request, reply) =>
+      withTaskMutationLock(async () => {
+        const { taskId } = request.params as { taskId: string };
+        const user = request.user as JwtUserPayload;
+        const [{ tasks, conversations }, staffDirectory] = await Promise.all([
+          loadChatState(fastify),
+          loadStaffDirectoryCached(fastify),
+        ]);
+        const taskIndex = tasks.findIndex((t) => t.id === taskId);
+        if (taskIndex === -1) {
+          return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy công việc' });
+        }
 
-      const deletedTask = tasks[taskIndex];
-      const conv = conversations.find((c) => c.id === deletedTask.conversationId);
-      if (conv && !canUserAccessConversation(conv, user, staffDirectory)) {
-        return reply.status(403).send({ error: 'Forbidden', message: 'Bạn không có quyền xoá công việc này' });
-      }
-      tasks.splice(taskIndex, 1);
+        const deletedTask = tasks[taskIndex];
+        const conv = conversations.find((c) => c.id === deletedTask.conversationId);
+        if (conv && !canUserAccessConversation(conv, user, staffDirectory)) {
+          return reply.status(403).send({ error: 'Forbidden', message: 'Bạn không có quyền xoá công việc này' });
+        }
+        tasks.splice(taskIndex, 1);
 
-      // Clean up taskId link in conversations messages if present
-      let convChanged = false;
-      if (deletedTask.sourceMessageId || deletedTask.conversationId) {
-        for (const c of conversations) {
-          if (c.id === deletedTask.conversationId) {
-            for (const m of c.messages) {
-              if (m.taskId === taskId) {
-                delete m.taskId;
-                convChanged = true;
-              }
+        // Clean up taskId link in conversations messages if present
+        const unlinkedMessages: MosChatMessage[] = [];
+        if (conv && (deletedTask.sourceMessageId || deletedTask.conversationId)) {
+          for (const m of conv.messages) {
+            if (m.taskId === taskId) {
+              delete m.taskId;
+              unlinkedMessages.push(m);
             }
           }
         }
-      }
 
-      await Promise.all([
-        saveTasks(fastify, tasks, { deletedTaskId: taskId }),
-        convChanged
-          ? saveConversations(fastify, conversations, conv ? { touchedConversation: conv } : undefined)
-          : Promise.resolve(),
-      ]);
+        await Promise.all([
+          saveTasks(fastify, tasks, { deletedTaskId: taskId }),
+          unlinkedMessages.length > 0 && conv
+            ? saveConversations(
+                fastify,
+                conversations,
+                unlinkedMessages.length === 1
+                  ? { touchedConversation: conv, touchedMessage: unlinkedMessages[0] }
+                  : { touchedMessagesWithThreads: unlinkedMessages.map((message) => ({ conversation: conv, message })) }
+              )
+            : Promise.resolve(),
+        ]);
 
-      return { success: true, taskId, message: 'Đã xoá công việc thành công' };
-    }
+        chatRealtimeHub.publish({
+          type: 'TASK_UPDATED',
+          conversationId: deletedTask.conversationId,
+          actorStaffId: user.id,
+          payload: { taskId, deleted: true },
+        });
+
+        return { success: true, taskId, message: 'Đã xoá công việc thành công' };
+      })
   );
 }

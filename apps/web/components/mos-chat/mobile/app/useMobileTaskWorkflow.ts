@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useMemo, useRef, useState } from 'react';
 import { message as antdMessage } from 'antd';
 import dayjs from 'dayjs';
 import type {
@@ -91,6 +91,8 @@ export function useMobileTaskWorkflow({
   const [taskDueAt, setTaskDueAt] = useState<string | null>(null);
   const [taskPriority, setTaskPriority] = useState<MosChatTaskPriority>('NORMAL');
   const [taskSourceMsg, setTaskSourceMsg] = useState<MosChatMessage | null>(null);
+  const [isSubmittingTask, setIsSubmittingTask] = useState<boolean>(false);
+  const submittingTaskRef = useRef<boolean>(false);
 
   const currentStaff = useMemo(() => {
     if (!currentUser) return undefined;
@@ -223,83 +225,91 @@ export function useMobileTaskWorkflow({
   };
 
   const handleConfirmCreateTask = async () => {
+    if (submittingTaskRef.current) return;
     const trimmed = taskTitle.trim();
     if (!trimmed) {
       antdMessage.warning('Vui lòng nhập tên công việc');
       return;
     }
 
-    const myId = currentStaff?.id || Number(currentUser?.id) || 0;
-    const resolvedId = taskAssigneeId || (myId > 0 ? String(myId) : undefined);
-    const assignee = staffDirectory.find((s) => String(s.id) === String(resolvedId)) || currentStaff;
+    submittingTaskRef.current = true;
+    setIsSubmittingTask(true);
+    try {
+      const myId = currentStaff?.id || Number(currentUser?.id) || 0;
+      const resolvedId = taskAssigneeId || (myId > 0 ? String(myId) : undefined);
+      const assignee = staffDirectory.find((s) => String(s.id) === String(resolvedId)) || currentStaff;
 
-    const resolvedAssigneeId = assignee ? String(assignee.id) : resolvedId;
-    const resolvedAssigneeName =
-      assignee?.displayName ||
-      assignee?.username ||
-      currentUser?.displayName ||
-      currentUser?.fullName ||
-      currentUser?.name ||
-      'Danny Do';
+      const resolvedAssigneeId = assignee ? String(assignee.id) : resolvedId;
+      const resolvedAssigneeName =
+        assignee?.displayName ||
+        assignee?.username ||
+        currentUser?.displayName ||
+        currentUser?.fullName ||
+        currentUser?.name ||
+        'Danny Do';
 
-    const isThreadContext = taskThreadContext?.inThread && activeThreadMsg;
+      const isThreadContext = taskThreadContext?.inThread && activeThreadMsg;
 
-    if (editingTaskForModal) {
-      const success = await updateTask(editingTaskForModal.id, {
-        title: trimmed,
-        assigneeId: resolvedAssigneeId,
-        assigneeName: resolvedAssigneeName,
-        dueAt: taskDueAt,
-        deadline: taskDueAt,
-        priority: taskPriority,
-      });
+      if (editingTaskForModal) {
+        const success = await updateTask(editingTaskForModal.id, {
+          title: trimmed,
+          assigneeId: resolvedAssigneeId,
+          assigneeName: resolvedAssigneeName,
+          dueAt: taskDueAt,
+          deadline: taskDueAt,
+          priority: taskPriority,
+        });
 
-      if (success) {
-        antdMessage.success(`Đã cập nhật Main Task cho ${resolvedAssigneeName}`);
-        if (isThreadContext) {
-          const dueFormatted = taskDueAt ? dayjs(taskDueAt).format('HH:mm DD/MM') : 'Không có';
-          await sendThreadReply(
-            `📌 Đã cập nhật Main Task: "${trimmed}" · Người nhận: @${resolvedAssigneeName} · Hạn chót: ${dueFormatted}`
-          );
+        if (success) {
+          antdMessage.success(`Đã cập nhật Main Task cho ${resolvedAssigneeName}`);
+          if (isThreadContext) {
+            const dueFormatted = taskDueAt ? dayjs(taskDueAt).format('HH:mm DD/MM') : 'Không có';
+            await sendThreadReply(
+              `📌 Đã cập nhật Main Task: "${trimmed}" · Người nhận: @${resolvedAssigneeName} · Hạn chót: ${dueFormatted}`
+            );
+          }
+          closeTaskModal();
+          setTaskTitle('');
+          setTaskAssigneeId(undefined);
+          setTaskDueAt(null);
+          setTaskSourceMsg(null);
+        } else {
+          antdMessage.error('Không thể cập nhật công việc, vui lòng thử lại');
         }
-        closeTaskModal();
-        setTaskTitle('');
-        setTaskAssigneeId(undefined);
-        setTaskDueAt(null);
-        setTaskSourceMsg(null);
       } else {
-        antdMessage.error('Không thể cập nhật công việc, vui lòng thử lại');
-      }
-    } else {
-      const success = await createTask(trimmed, {
-        assigneeStaffId: resolvedAssigneeId,
-        assigneeName: resolvedAssigneeName,
-        dueAt: taskDueAt,
-        priority: taskPriority,
-        sourceMessageId: taskSourceMsg?.id,
-      });
+        const success = await createTask(trimmed, {
+          assigneeStaffId: resolvedAssigneeId,
+          assigneeName: resolvedAssigneeName,
+          dueAt: taskDueAt,
+          priority: taskPriority,
+          sourceMessageId: taskSourceMsg?.id,
+        });
 
-      if (success) {
-        const isSelf = String(resolvedAssigneeId) === String(myId);
-        antdMessage.success(
-          isSelf
-            ? `Đã tạo việc cho chính mình (${resolvedAssigneeName})`
-            : `Đã giao việc thành công cho ${resolvedAssigneeName}`
-        );
-        if (isThreadContext) {
-          const dueFormatted = taskDueAt ? dayjs(taskDueAt).format('HH:mm DD/MM') : 'Không có';
-          await sendThreadReply(
-            `📌 Đã giao việc cho Main Task: "${trimmed}" · Người nhận: @${resolvedAssigneeName} · Hạn chót: ${dueFormatted}`
+        if (success) {
+          const isSelf = String(resolvedAssigneeId) === String(myId);
+          antdMessage.success(
+            isSelf
+              ? `Đã tạo việc cho chính mình (${resolvedAssigneeName})`
+              : `Đã giao việc thành công cho ${resolvedAssigneeName}`
           );
+          if (isThreadContext) {
+            const dueFormatted = taskDueAt ? dayjs(taskDueAt).format('HH:mm DD/MM') : 'Không có';
+            await sendThreadReply(
+              `📌 Đã giao việc cho Main Task: "${trimmed}" · Người nhận: @${resolvedAssigneeName} · Hạn chót: ${dueFormatted}`
+            );
+          }
+          closeTaskModal();
+          setTaskTitle('');
+          setTaskAssigneeId(undefined);
+          setTaskDueAt(null);
+          setTaskSourceMsg(null);
+        } else {
+          antdMessage.error('Không thể tạo việc, vui lòng thử lại');
         }
-        closeTaskModal();
-        setTaskTitle('');
-        setTaskAssigneeId(undefined);
-        setTaskDueAt(null);
-        setTaskSourceMsg(null);
-      } else {
-        antdMessage.error('Không thể tạo việc, vui lòng thử lại');
       }
+    } finally {
+      submittingTaskRef.current = false;
+      setIsSubmittingTask(false);
     }
   };
 
@@ -389,6 +399,7 @@ export function useMobileTaskWorkflow({
     setTaskDueAt,
     taskPriority,
     setTaskPriority,
+    isSubmittingTask,
     assigneeOptions,
     openCreateTaskModal,
     openTaskModalForThread,

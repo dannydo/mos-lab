@@ -1,6 +1,6 @@
 'use client';
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { Dayjs } from 'dayjs';
 import { App } from 'antd';
 import {
@@ -66,6 +66,11 @@ export function useCalendarAppData({
     anchorRect?: CalendarAnchorRect | null;
   } | null>(null);
   const [detailEvent, setDetailEvent] = useState<MosCalendarEventDto | null>(null);
+  const togglingTaskIdsRef = useRef<Set<string>>(new Set());
+  const tasksRef = useRef<MosCalendarTaskOverlayItem[]>(tasks);
+  const unscheduledTasksRef = useRef<MosCalendarTaskOverlayItem[]>(unscheduledTasks);
+  tasksRef.current = tasks;
+  unscheduledTasksRef.current = unscheduledTasks;
 
   const { rangeFromIso, rangeToIso, weekDays, headerTitle } = useMemo(() => {
     const monday = getVnMondayOfWeek(anchorDate);
@@ -140,25 +145,32 @@ export function useCalendarAppData({
     };
   }, [anchorDate, viewMode]);
 
-  const fetchCalendarData = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiClient.calendar.listEvents({
-        from: rangeFromIso,
-        to: rangeToIso,
-        conversationId: selectedConversationId || undefined,
-        includeTasks: showTasks,
-        includeMissions: showMissions && !isCv,
-      });
-      setOccurrences(res.occurrences || []);
-      setTasks(res.tasks || []);
-      setUnscheduledTasks(res.unscheduledTasks || []);
-    } catch {
-      message.error('Không thể tải dữ liệu lịch hẹn.');
-    } finally {
-      setLoading(false);
-    }
-  }, [rangeFromIso, rangeToIso, selectedConversationId, showTasks, showMissions, isCv, message]);
+  const fetchCalendarData = useCallback(
+    async (opts?: { silent?: boolean }) => {
+      if (!opts?.silent) {
+        setLoading(true);
+      }
+      try {
+        const res = await apiClient.calendar.listEvents({
+          from: rangeFromIso,
+          to: rangeToIso,
+          conversationId: selectedConversationId || undefined,
+          includeTasks: showTasks,
+          includeMissions: showMissions && !isCv,
+        });
+        setOccurrences(res.occurrences || []);
+        setTasks(res.tasks || []);
+        setUnscheduledTasks(res.unscheduledTasks || []);
+      } catch {
+        message.error('Không thể tải dữ liệu lịch hẹn.');
+      } finally {
+        if (!opts?.silent) {
+          setLoading(false);
+        }
+      }
+    },
+    [rangeFromIso, rangeToIso, selectedConversationId, showTasks, showMissions, isCv, message]
+  );
 
   useEffect(() => {
     void fetchCalendarData();
@@ -328,16 +340,40 @@ export function useCalendarAppData({
   const handleToggleTaskDone = useCallback(
     async (task: MosCalendarTaskOverlayItem) => {
       if (task.source === 'MOS_MISSION') return;
-      const nextDone = !task.done;
+      if (togglingTaskIdsRef.current.has(task.id)) return;
+      togglingTaskIdsRef.current.add(task.id);
+
+      const prevTasks = tasksRef.current;
+      const prevUnscheduled = unscheduledTasksRef.current;
+      const prevDone = Boolean(task.done);
+      const nextDone = !prevDone;
+
+      setTasks((prev) => prev.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t)));
+      setUnscheduledTasks((prev) =>
+        nextDone
+          ? prev.filter((t) => t.id !== task.id)
+          : prev.map((t) => (t.id === task.id ? { ...t, done: nextDone } : t))
+      );
+      setQuickTask((prev) =>
+        prev && prev.task.id === task.id ? { ...prev, task: { ...prev.task, done: nextDone } } : prev
+      );
+
       try {
         await apiClient.chat.updateTask(task.id, { done: nextDone });
-        setQuickTask((prev) =>
-          prev && prev.task.id === task.id ? { ...prev, task: { ...prev.task, done: nextDone } } : prev
-        );
         message.success(nextDone ? 'Đã đánh dấu hoàn thành công việc.' : 'Đã mở lại công việc.');
-        void fetchCalendarData();
-      } catch {
-        message.error('Không thể cập nhật trạng thái công việc.');
+        void fetchCalendarData({ silent: true });
+      } catch (err) {
+        setTasks(prevTasks);
+        setUnscheduledTasks(prevUnscheduled);
+        setQuickTask((prev) =>
+          prev && prev.task.id === task.id ? { ...prev, task: { ...prev.task, done: prevDone } } : prev
+        );
+        const errMsg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Không thể cập nhật trạng thái công việc.';
+        message.error(errMsg);
+      } finally {
+        togglingTaskIdsRef.current.delete(task.id);
       }
     },
     [message, fetchCalendarData]
@@ -346,20 +382,58 @@ export function useCalendarAppData({
   const handleRescheduleTask = useCallback(
     async (task: MosCalendarTaskOverlayItem, nextDueIso: string | null) => {
       if (task.source === 'MOS_MISSION') return;
+      const prevTasks = tasksRef.current;
+      const prevUnscheduled = unscheduledTasksRef.current;
+      const prevDueAt = task.dueAt;
+      const prevHasSpecificTime = task.hasSpecificTime;
+
+      const updatedItem: MosCalendarTaskOverlayItem = {
+        ...task,
+        dueAt: nextDueIso,
+        hasSpecificTime: Boolean(nextDueIso),
+      };
+      if (nextDueIso) {
+        setUnscheduledTasks((prev) => prev.filter((t) => t.id !== task.id));
+        setTasks((prev) =>
+          prev.some((t) => t.id === task.id)
+            ? prev.map((t) => (t.id === task.id ? updatedItem : t))
+            : [...prev, updatedItem]
+        );
+      } else {
+        setTasks((prev) => prev.filter((t) => t.id !== task.id));
+        if (!task.done) {
+          setUnscheduledTasks((prev) =>
+            prev.some((t) => t.id === task.id)
+              ? prev.map((t) => (t.id === task.id ? updatedItem : t))
+              : [updatedItem, ...prev]
+          );
+        }
+      }
+      setQuickTask((prev) =>
+        prev && prev.task.id === task.id
+          ? { ...prev, task: { ...prev.task, dueAt: nextDueIso, hasSpecificTime: Boolean(nextDueIso) } }
+          : prev
+      );
+
       try {
         await apiClient.chat.updateTask(task.id, {
           deadline: nextDueIso,
           dueAt: nextDueIso,
         });
+        message.success(nextDueIso ? 'Đã cập nhật hạn hoàn thành.' : 'Đã bỏ hạn hoàn thành.');
+        void fetchCalendarData({ silent: true });
+      } catch (err) {
+        setTasks(prevTasks);
+        setUnscheduledTasks(prevUnscheduled);
         setQuickTask((prev) =>
           prev && prev.task.id === task.id
-            ? { ...prev, task: { ...prev.task, dueAt: nextDueIso, hasSpecificTime: Boolean(nextDueIso) } }
+            ? { ...prev, task: { ...prev.task, dueAt: prevDueAt, hasSpecificTime: prevHasSpecificTime } }
             : prev
         );
-        message.success(nextDueIso ? 'Đã cập nhật hạn hoàn thành.' : 'Đã bỏ hạn hoàn thành.');
-        void fetchCalendarData();
-      } catch {
-        message.error('Không thể cập nhật hạn công việc.');
+        const errMsg =
+          (err as { response?: { data?: { message?: string } } })?.response?.data?.message ||
+          'Không thể cập nhật hạn công việc.';
+        message.error(errMsg);
       }
     },
     [message, fetchCalendarData]

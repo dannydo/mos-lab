@@ -542,4 +542,58 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
       expect(screen.getByText('Họp CV Lông định kỳ')).toBeDefined();
     });
   });
+
+  it('optimistically updates popover done state, deduplicates rapid clicks, and rolls back on failure', async () => {
+    let resolvePatch!: (v: unknown) => void;
+    let rejectPatch!: (e: Error) => void;
+    mockUpdateTask
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolvePatch = resolve;
+          })
+      )
+      .mockImplementationOnce(
+        () =>
+          new Promise((_resolve, reject) => {
+            rejectPatch = reject;
+          })
+      );
+
+    renderShell({ id: 1, role: 'super_admin', displayName: 'Danny Do' });
+    await waitFor(() => {
+      expect(screen.getByText('Gửi báo cáo KPI CVL')).toBeDefined();
+    });
+
+    fireEvent.click(screen.getByText('Gửi báo cáo KPI CVL'));
+    await screen.findByTestId('calendar-task-quick-popover');
+
+    const toggleBtn = screen.getByRole('button', { name: 'Đánh dấu hoàn thành' });
+    fireEvent.click(toggleBtn);
+    fireEvent.click(toggleBtn); // rapid duplicate click while pending
+
+    expect(mockUpdateTask).toHaveBeenCalledTimes(1);
+    expect(mockUpdateTask).toHaveBeenCalledWith('task-15h', { done: true });
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Mở lại công việc' })).toBeDefined();
+    });
+
+    resolvePatch({ success: true, task: { id: 'task-15h', done: true } });
+
+    await waitFor(() => {
+      const reopenBtn = screen.getByRole('button', { name: 'Mở lại công việc' }) as HTMLButtonElement;
+      expect(reopenBtn.disabled).toBe(false);
+    });
+
+    // Second click fails -> must roll back back to "Mở lại công việc"
+    fireEvent.click(screen.getByRole('button', { name: 'Mở lại công việc' }));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Đánh dấu hoàn thành' })).toBeDefined();
+    });
+
+    rejectPatch(new Error('Network error'));
+    await waitFor(() => {
+      expect(screen.getByRole('button', { name: 'Mở lại công việc' })).toBeDefined();
+    });
+  });
 });

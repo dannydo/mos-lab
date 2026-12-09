@@ -250,9 +250,10 @@ export function computeDeltaFromSnapshot(
 
   for (const task of input.tasks) {
     const taskCreatedMs = task.createdAt ? new Date(task.createdAt).getTime() : 0;
+    const taskUpdatedMs = task.updatedAt ? new Date(task.updatedAt).getTime() : 0;
     const taskMissionMs = task.mission?.updatedAt ? new Date(task.mission.updatedAt).getTime() : 0;
     const taskNegotiatedMs = (task as SafeAny).negotiatedAt ? new Date((task as SafeAny).negotiatedAt).getTime() : 0;
-    const effectiveTaskMs = Math.max(taskCreatedMs, taskMissionMs, taskNegotiatedMs);
+    const effectiveTaskMs = Math.max(taskCreatedMs, taskUpdatedMs, taskMissionMs, taskNegotiatedMs);
 
     // Tasks list is lightweight; include all if no cursor or recently touched/has mission
     if (!isValidSince || effectiveTaskMs > sinceMs || !sinceIso) {

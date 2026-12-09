@@ -3,6 +3,11 @@ import type { FastifyInstance } from 'fastify';
 import type { MosChatConversation, MosChatMessage, MosChatThreadReply, SafeAny } from '@mos-lab/shared';
 import { withChatMutationLock } from './repo-schema-and-lock.js';
 import { syncConversationsToRelationalDb } from './repo-bulk-sync.js';
+import {
+  upsertSingleConversationHeaderToRelationalDb,
+  upsertSingleMessageToRelationalDb,
+  upsertSingleThreadReplyToRelationalDb,
+} from './repo-single-upsert.js';
 
 /**
  * Append an AI bot message directly into a chat conversation in both JSON state and relational DB.
@@ -82,7 +87,10 @@ export async function appendBotMessageToChatConversation(
           data: { value: JSON.stringify(convs) },
         });
         try {
-          await syncConversationsToRelationalDb(fastify, convs);
+          await Promise.all([
+            upsertSingleConversationHeaderToRelationalDb(fastify, conv),
+            upsertSingleMessageToRelationalDb(fastify, conv.id, existingPrematureBotMsg),
+          ]);
         } catch {
           // non-blocking relational sync
         }
@@ -157,7 +165,10 @@ export async function appendBotMessageToChatConversation(
 
       // Also sync to relational DB if available
       try {
-        await syncConversationsToRelationalDb(fastify, convs);
+        await Promise.all([
+          upsertSingleConversationHeaderToRelationalDb(fastify, conv),
+          upsertSingleMessageToRelationalDb(fastify, conv.id, newMsg),
+        ]);
       } catch {
         // non-blocking relational sync
       }
@@ -290,7 +301,11 @@ export async function appendBotThreadReplyToChatConversation(
       });
 
       try {
-        await syncConversationsToRelationalDb(fastify, convs);
+        const targetReply = msg.thread[msg.thread.length - 1];
+        await Promise.all([
+          upsertSingleConversationHeaderToRelationalDb(fastify, conv),
+          ...(targetReply ? [upsertSingleThreadReplyToRelationalDb(fastify, conv.id, msg.id, targetReply)] : []),
+        ]);
       } catch {
         // non-blocking relational sync
       }

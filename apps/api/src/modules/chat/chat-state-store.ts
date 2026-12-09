@@ -65,6 +65,24 @@ export function getMemoryChatVersion(): number | undefined {
   return memoryChatCache?.version;
 }
 
+export function resetChatStateStoreForTests(): void {
+  memoryChatCache = null;
+  writeChain = Promise.resolve();
+  jsonBackupChain = Promise.resolve();
+  bulkConversationsSyncRunner = null;
+  bulkTasksSyncRunner = null;
+  latestConversationsSnapshot = null;
+  latestTasksSnapshot = null;
+  if (conversationsJsonPersistTimeout) {
+    clearTimeout(conversationsJsonPersistTimeout);
+    conversationsJsonPersistTimeout = null;
+  }
+  if (tasksJsonPersistTimeout) {
+    clearTimeout(tasksJsonPersistTimeout);
+    tasksJsonPersistTimeout = null;
+  }
+}
+
 export function getUnreadSummaryCacheForFastify(fastify: FastifyInstance) {
   let cache = unreadSummaryCacheByFastify.get(fastify);
   if (!cache) {
@@ -428,7 +446,14 @@ export async function saveConversations(
   invalidateNotificationsCache();
   // Keep relational DB O(1) upserts on the critical request path and debounce the 2.5MB crmConfig snapshot backup asynchronously.
   scheduleConversationsJsonPersist(fastify, trimmed);
-  if (hint?.bulkBackground) {
+  const hasTargetedHint = Boolean(
+    hint?.deletedMessageIds?.length ||
+    hint?.touchedMessagesWithThreads?.length ||
+    hint?.touchedReply ||
+    hint?.touchedMessage ||
+    hint?.touchedConversation
+  );
+  if (hint?.bulkBackground || !hasTargetedHint) {
     scheduleBulkConversationsSync(fastify);
     return;
   }
@@ -481,7 +506,6 @@ export async function saveConversations(
         await upsertSingleConversationHeaderToRelationalDb(fastify, hint.touchedConversation);
         return;
       }
-      await syncConversationsToRelationalDb(fastify, trimmed);
     })
     .catch((err) => {
       fastify.log.error(err, 'saveConversations error:');
@@ -494,6 +518,7 @@ export async function saveTasks(
   tasks: MosChatTaskItem[],
   hint?: {
     touchedTask?: MosChatTaskItem;
+    touchedTasks?: MosChatTaskItem[];
     deletedTaskId?: string;
     /** Persist the full relational re-sync in the background lane (does not block or queue behind user writes). */
     bulkBackground?: boolean;
@@ -508,7 +533,8 @@ export async function saveTasks(
   }
   invalidateNotificationsCache();
   scheduleTasksJsonPersist(fastify, trimmed);
-  if (hint?.bulkBackground) {
+  const hasTargetedHint = Boolean(hint?.deletedTaskId || hint?.touchedTask || hint?.touchedTasks?.length);
+  if (hint?.bulkBackground || !hasTargetedHint) {
     scheduleBulkTasksSync(fastify);
     return;
   }
@@ -522,7 +548,10 @@ export async function saveTasks(
         await upsertSingleTaskToRelationalDb(fastify, hint.touchedTask);
         return;
       }
-      await syncTasksToRelationalDb(fastify, trimmed);
+      if (hint?.touchedTasks && hint.touchedTasks.length > 0) {
+        await Promise.all(hint.touchedTasks.map((t) => upsertSingleTaskToRelationalDb(fastify, t)));
+        return;
+      }
     })
     .catch((err) => {
       fastify.log.error(err, 'saveTasks error:');
