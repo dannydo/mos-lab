@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { SafeAny, classifyAgNodeFromProvisionerId } from '@mos-lab/shared';
+import { SafeAny, classifyAgNodeFromProvisionerId, findAgModelOption } from '@mos-lab/shared';
 import { AgChatBridgeService } from '../ag-chat-bridge.service.js';
 import { updateRemoteAgModels, type LiveCascadeModelInput } from '../ag-models-registry.js';
 import { InboxWorkerStatusService } from '../../bug-reports/inbox-worker-status.service.js';
@@ -67,6 +67,15 @@ export function registerAgTaskBridgeRoutes(fastify: FastifyInstance) {
     // When ok is true, the active in-flight AiAssistantService.sendMessage is awaiting this job and will deliver the response.
     if (!ok && !archivedJob?.delivered && response?.content) {
       try {
+        const trimmedContent = response.content.trim();
+        const modelLabel = archivedJob?.model
+          ? findAgModelOption(archivedJob.model)?.label || archivedJob.model
+          : 'Antigravity';
+        const formattedText =
+          archivedJob?.debugMode && !trimmedContent.startsWith('🛠️ **AG Debug**')
+            ? `🛠️ **AG Debug** · \`${modelLabel}\`\n\n${trimmedContent}`
+            : response.content;
+
         if (archivedJob?.targetChatConvId) {
           if (archivedJob.targetChatThreadId) {
             await appendBotThreadReplyToChatConversation(
@@ -74,7 +83,7 @@ export function registerAgTaskBridgeRoutes(fastify: FastifyInstance) {
               archivedJob.targetChatConvId,
               archivedJob.targetChatThreadId,
               {
-                text: response.content,
+                text: formattedText,
                 thinking: response.thinking,
                 suggestedAction: response.suggestedAction,
                 recipientName: archivedJob.userName,
@@ -82,7 +91,7 @@ export function registerAgTaskBridgeRoutes(fastify: FastifyInstance) {
             );
           } else {
             await appendBotMessageToChatConversation(fastify, archivedJob.targetChatConvId, {
-              text: response.content,
+              text: formattedText,
               thinking: response.thinking,
               suggestedAction: response.suggestedAction,
               recipientName: archivedJob.userName,

@@ -11,10 +11,12 @@ import {
   type MosCalendarRsvpStatus,
   type MosChatConversation,
   type MosChatMessage,
+  type MosChatRealtimeEvent,
   type SafeAny,
 } from '@mos-lab/shared';
 import { apiClient, resolveApiBaseUrl } from '../../../lib/api-client';
 import type { CalendarEventDraft } from '../../calendar/CalendarEventModal';
+import { applyRealtimeEventToConversations } from '../store/useChatRealtimeSync';
 
 export interface UsePortalCalendarActionsParams {
   currentUser?: SafeAny;
@@ -95,10 +97,10 @@ export function usePortalCalendarActions({
       // Only attach when browser allows same-origin/cookie or token query
       const url = `${base}/chat/stream?token=${encodeURIComponent(token)}`;
       source = new EventSource(url, { withCredentials: true });
-      source.onmessage = (evt) => {
+      const handleSseMessage = (evt: MessageEvent) => {
         if (closed || !evt.data) return;
         try {
-          const parsed = JSON.parse(evt.data) as { type?: string; payload?: SafeAny };
+          const parsed = JSON.parse(evt.data) as MosChatRealtimeEvent & { payload?: SafeAny };
           if (parsed.type === 'CALENDAR_REMINDER_ALERT' && parsed.payload) {
             setActiveCalendarReminderAlert(parsed.payload as MosCalendarReminderAlertPayload);
           } else if (parsed.type === 'CALENDAR_EVENT_UPSERT' && parsed.payload?.cardSummary) {
@@ -112,11 +114,29 @@ export function usePortalCalendarActions({
               }))
             );
             setCalendarRefreshTick((t) => t + 1);
+          } else if (
+            parsed.type === 'MESSAGE_CREATED' ||
+            parsed.type === 'THREAD_REPLY_CREATED' ||
+            parsed.type === 'MESSAGE_UPDATED' ||
+            parsed.type === 'MESSAGE_DELETED'
+          ) {
+            setConversations((prev) => applyRealtimeEventToConversations(prev, parsed));
           }
         } catch {
           // ignore malformed SSE chunk
         }
       };
+      source.onmessage = handleSseMessage;
+      for (const evtType of [
+        'CALENDAR_REMINDER_ALERT',
+        'CALENDAR_EVENT_UPSERT',
+        'MESSAGE_CREATED',
+        'THREAD_REPLY_CREATED',
+        'MESSAGE_UPDATED',
+        'MESSAGE_DELETED',
+      ]) {
+        source.addEventListener(evtType, handleSseMessage as EventListener);
+      }
     } catch {
       // ignore SSE setup error
     }

@@ -61,6 +61,10 @@ export function hasMemoryChatCache(): boolean {
   return memoryChatCache !== null;
 }
 
+export function resetChatStateCacheForTests(): void {
+  memoryChatCache = null;
+}
+
 export function getMemoryChatVersion(): number | undefined {
   return memoryChatCache?.version;
 }

@@ -233,7 +233,7 @@ export function useMosChatMessageSendAndMedia({
               });
               await fetchBootstrap();
             } catch {
-              // ignore
+              void fetchBootstrap();
             } finally {
               setIsAiThinking(false);
             }
@@ -350,7 +350,7 @@ export function useMosChatMessageSendAndMedia({
               });
               await fetchBootstrap();
             } catch {
-              // ignore
+              void fetchBootstrap();
             } finally {
               setIsAiThinking(false);
             }

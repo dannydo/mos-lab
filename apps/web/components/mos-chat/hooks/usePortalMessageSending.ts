@@ -245,7 +245,9 @@ export function usePortalMessageSending({
         notifyLivePeers();
         scrollToChatBottom('main', 'smooth');
       } catch {
-        // ignore space AI error
+        // Recover space message if proxy timed out at 60s while backend/bridge finished later
+        void fetchBootstrap(true);
+        notifyLivePeers();
       } finally {
         setAiThinkingActive(false);
       }
@@ -498,7 +500,9 @@ export function usePortalMessageSending({
         notifyLivePeers();
         scrollToChatBottom('thread', 'smooth');
       } catch {
-        // ignore thread AI error
+        // Recover thread reply if proxy timed out at 60s while backend/bridge finished later
+        void fetchBootstrap(true);
+        notifyLivePeers();
       } finally {
         setAiThinkingActive(false);
       }
