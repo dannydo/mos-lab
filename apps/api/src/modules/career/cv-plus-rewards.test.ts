@@ -415,10 +415,30 @@ test('MOS-BUG-271: calculateCvPlusRewardsForStaff credits 100% TRAINING combos/s
           // Completed orders assigned to Thảo Ly (4 orders, 0 with pre-existing combo_live -> 4 notComboLiveOrders)
           if (sql.includes('SELECT os.id as order_service_id')) {
             return [
-              { order_service_id: 1, order_id: 990001, client_id: 11, booking_date_start: new Date('2026-11-01T13:30:00Z') },
-              { order_service_id: 2, order_id: 990002, client_id: 12, booking_date_start: new Date('2026-11-06T09:00:00Z') },
-              { order_service_id: 3, order_id: 990003, client_id: 13, booking_date_start: new Date('2026-11-15T14:00:00Z') },
-              { order_service_id: 4, order_id: 990004, client_id: 14, booking_date_start: new Date('2026-11-20T16:00:00Z') },
+              {
+                order_service_id: 1,
+                order_id: 990001,
+                client_id: 11,
+                booking_date_start: new Date('2026-11-01T13:30:00Z'),
+              },
+              {
+                order_service_id: 2,
+                order_id: 990002,
+                client_id: 12,
+                booking_date_start: new Date('2026-11-06T09:00:00Z'),
+              },
+              {
+                order_service_id: 3,
+                order_id: 990003,
+                client_id: 13,
+                booking_date_start: new Date('2026-11-15T14:00:00Z'),
+              },
+              {
+                order_service_id: 4,
+                order_id: 990004,
+                client_id: 14,
+                booking_date_start: new Date('2026-11-20T16:00:00Z'),
+              },
             ];
           }
           // ComboRecognitionService batch checks
@@ -526,4 +546,148 @@ test('MOS-BUG-271: calculateCvPlusRewardsForStaff credits 100% TRAINING combos/s
   } finally {
     CvlTrainingMentorshipService.clearCache();
   }
+});
+
+test('CVL multi-combo order (2 Upper + 1 Under): sums all combos for 1 tier bonus and counts 3 * shareFactor in comboSoldCount', async () => {
+  CvlTrainingMentorshipService.clearCache();
+  const fakeFastify = {
+    log: {
+      warn() {},
+      error() {},
+      info() {},
+    },
+    prisma: {
+      crm: {
+        crmStaff: {
+          findFirst: async () => ({
+            id: 100,
+            legacyStaffId: 55001,
+            displayName: 'Khanh Cao',
+            phone: null,
+            role: 'cv_plus',
+          }),
+        },
+        crmCareerProgression: {
+          findUnique: async () => ({ currentRole: 'CV_PLUS' }),
+        },
+        crmConfig: {
+          findUnique: async () => null,
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('FROM user_profile up')) {
+            return [{ full_name: 'Khanh Cao', client_store_id: 6, phone_number: null }];
+          }
+          if (sql.includes('SELECT os.id as order_service_id')) {
+            return [
+              { order_service_id: 1, order_id: 880001, client_id: 10, booking_date_start: '2026-12-09 10:00:00' },
+              { order_service_id: 2, order_id: 880002, client_id: 11, booking_date_start: '2026-12-09 12:00:00' },
+              { order_service_id: 3, order_id: 880003, client_id: 12, booking_date_start: '2026-12-09 14:00:00' },
+              { order_service_id: 4, order_id: 880004, client_id: 13, booking_date_start: '2026-12-09 16:00:00' },
+              { order_service_id: 5, order_id: 880005, client_id: 14, booking_date_start: '2026-12-09 18:00:00' },
+            ];
+          }
+          if (sql.includes('hasLiveComboAtBooking')) {
+            return [
+              { orderId: 880001, hasLiveComboAtBooking: 0 },
+              { orderId: 880002, hasLiveComboAtBooking: 0 },
+              { orderId: 880003, hasLiveComboAtBooking: 0 },
+              { orderId: 880004, hasLiveComboAtBooking: 0 },
+              { orderId: 880005, hasLiveComboAtBooking: 0 },
+            ];
+          }
+          if (sql.includes('FROM order_service_combo osc')) {
+            return [
+              // Order 880001: self IN&OUT (shareFactor 1.0) with 2 Upper + 1 Under = 6,293,600đ gross, 500,000đ debt => 5,793,600đ collected -> 250K bonus, 3 combos
+              {
+                id: 101,
+                order_id: 880001,
+                total_price: 2_304_400,
+                unpaid_debt_amount: 500_000,
+                order_code: 880001,
+                booking_date_start: '2026-12-09 10:00:00',
+                assigned_staff_id: 55001,
+                check_in_staff_id: 55001,
+                check_out_staff_id: 55001,
+                client_name: 'Khách Multi 1',
+                combo_name: 'Hyperlight 770',
+              },
+              {
+                id: 102,
+                order_id: 880001,
+                total_price: 2_304_400,
+                unpaid_debt_amount: 500_000,
+                order_code: 880001,
+                booking_date_start: '2026-12-09 10:00:00',
+                assigned_staff_id: 55001,
+                check_in_staff_id: 55001,
+                check_out_staff_id: 55001,
+                client_name: 'Khách Multi 1',
+                combo_name: 'Hyperlight 770',
+              },
+              {
+                id: 103,
+                order_id: 880001,
+                total_price: 1_684_800,
+                unpaid_debt_amount: 500_000,
+                order_code: 880001,
+                booking_date_start: '2026-12-09 10:00:00',
+                assigned_staff_id: 55001,
+                check_in_staff_id: 55001,
+                check_out_staff_id: 55001,
+                client_name: 'Khách Multi 1',
+                combo_name: 'Under Mink 390',
+              },
+              // Order 880002: 50% split OUT only (shareFactor 0.5) with 2 Upper = 3,000,000đ -> 150K * 0.5 = 75K bonus, +1.0 comboSoldCount
+              {
+                id: 104,
+                order_id: 880002,
+                total_price: 1_500_000,
+                unpaid_debt_amount: 0,
+                order_code: 880002,
+                booking_date_start: '2026-12-09 12:00:00',
+                assigned_staff_id: 55001,
+                check_in_staff_id: 37790,
+                check_out_staff_id: 55001,
+                client_name: 'Khách Multi 2',
+                combo_name: 'Classic 1D',
+              },
+              {
+                id: 105,
+                order_id: 880002,
+                total_price: 1_500_000,
+                unpaid_debt_amount: 0,
+                order_code: 880002,
+                booking_date_start: '2026-12-09 12:00:00',
+                assigned_staff_id: 55001,
+                check_in_staff_id: 37790,
+                check_out_staff_id: 55001,
+                client_name: 'Khách Multi 2',
+                combo_name: 'Classic 1D',
+              },
+            ];
+          }
+          if (sql.includes('COUNT(DISTINCT DATE(o.booking_date_start)) as work_days')) {
+            return [{ work_days: 5 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as Parameters<typeof calculateCvPlusRewardsForStaff>[0];
+
+  const snap = await calculateCvPlusRewardsForStaff(
+    fakeFastify,
+    55001,
+    { startStr: '2026-12-01 00:00:00', endStr: '2026-12-31 23:59:59' },
+    false,
+    { mode: 'ACTUAL_PAYROLL' }
+  );
+
+  // Order 880001: 3 * 1.0 = 3; Order 880002: 2 * 0.5 = 1 => comboSoldCount = 4
+  assert.equal(snap.comboSoldCount, 4);
+  assert.equal(snap.comboBonusTotal, 250_000 + 75_000);
+  assert.equal(snap.comboDetails[0]?.comboCount, 3);
+  assert.equal(snap.comboDetails[1]?.comboCount, 2);
 });

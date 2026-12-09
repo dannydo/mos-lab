@@ -135,9 +135,11 @@ class ThermalPrinterService {
 
     // Danh sách dịch vụ
     for (const item of receipt.services) {
+      const displayName =
+        item.qty && item.qty > 1 && !/(\bx|×)\s*\d+/i.test(item.name) ? `${item.name} x${item.qty}` : item.name;
       const priceStr = new Intl.NumberFormat('vi-VN').format(item.price) + 'd';
-      const spaces = Math.max(1, colWidth - item.name.length - priceStr.length);
-      const line = `${item.name}${' '.repeat(spaces)}${priceStr}\n`;
+      const spaces = Math.max(1, colWidth - displayName.length - priceStr.length);
+      const line = `${displayName}${' '.repeat(spaces)}${priceStr}\n`;
       commands.push(...new TextEncoder().encode(line));
     }
 

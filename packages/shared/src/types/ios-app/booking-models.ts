@@ -169,6 +169,7 @@ export interface IosSelectedCombo {
   id: string;
   name: string;
   price: number;
+  quantity?: number;
   bonus: number;
   sessions: number;
   ruleName?: string;
@@ -200,6 +201,7 @@ export interface IosSelectedUnderCombo {
   id: string;
   name: string;
   price: number;
+  quantity?: number;
   bonus: number;
   sessions: number;
   ruleName?: string;

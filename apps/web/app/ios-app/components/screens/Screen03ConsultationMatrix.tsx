@@ -170,6 +170,14 @@ export function Screen03ConsultationMatrix({
               setSelectedNewComboPkg={pricing.setSelectedNewComboPkg}
               selectedUnderComboPkg={pricing.selectedUnderComboPkg}
               setSelectedUnderComboPkg={pricing.setSelectedUnderComboPkg}
+              upperComboCart={pricing.upperComboCart}
+              underComboCart={pricing.underComboCart}
+              selectedCombos={pricing.selectedCombos}
+              selectedUnderCombos={pricing.selectedUnderCombos}
+              onChangeUpperComboQty={pricing.handleChangeUpperComboQty}
+              onRemoveUpperCombo={pricing.handleRemoveUpperCombo}
+              onChangeUnderComboQty={pricing.handleChangeUnderComboQty}
+              onRemoveUnderCombo={pricing.handleRemoveUnderCombo}
               comboLiveStatus={design.resolvedWallets.effectiveComboLiveStatus}
               resolvedWallets={design.resolvedWallets}
               onSelectComboWallet={onSelectComboWallet}
@@ -346,7 +354,12 @@ export function Screen03ConsultationMatrix({
               serviceName: pricing.livePricingAndCvPoints.skuName,
               serviceType: design.serviceType,
               attributes: {
-                ...(booking?.attributes || { style: design.selectedStyle, curl: design.selectedCurl, length: design.selectedLength, thickness: design.selectedThickness }),
+                ...(booking?.attributes || {
+                  style: design.selectedStyle,
+                  curl: design.selectedCurl,
+                  length: design.selectedLength,
+                  thickness: design.selectedThickness,
+                }),
                 hasUnderMink: design.hasUnderMink,
                 underMinkServiceType: design.underMinkServiceType,
               },
@@ -359,7 +372,9 @@ export function Screen03ConsultationMatrix({
               skipUnderCombo: design.resolvedWallets.skipUnderCombo,
               cartProducts: booking?.cartProducts,
               selectedCombo: pricing.selectedComboObject,
+              selectedCombos: pricing.selectedCombos,
               selectedUnderCombo: pricing.selectedUnderComboObject,
+              selectedUnderCombos: pricing.selectedUnderCombos,
               comboRedemption: design.resolvedWallets.skipUpperCombo ? null : booking?.comboRedemption,
               promotionId: booking?.promotionId,
               appliedPromotion: booking?.appliedPromotion,
@@ -420,6 +435,9 @@ export function Screen03ConsultationMatrix({
         setSelectedNewComboPkg={pricing.setSelectedNewComboPkg}
         selectedUnderComboPkg={pricing.selectedUnderComboPkg}
         setSelectedUnderComboPkg={pricing.setSelectedUnderComboPkg}
+        upperComboCart={pricing.upperComboCart}
+        underComboCart={pricing.underComboCart}
+        onApplyComboCarts={pricing.handleApplyComboCarts}
         todaySingleServicePrice={booking?.servicePrice || 770000}
         existingUpperExpirySnapshot={pricing.existingUpperExpirySnapshot}
         existingUnderExpirySnapshot={pricing.existingUnderExpirySnapshot}

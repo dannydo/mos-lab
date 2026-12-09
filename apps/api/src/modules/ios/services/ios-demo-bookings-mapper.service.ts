@@ -6,6 +6,8 @@ import {
   isPackageSaleOnlyBooking,
   NaturalLashConsultationAttributes,
   normalizeCustomerDateOfBirth,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   resolveEffectiveUpgradePrice,
 } from '@mos-lab/shared';
@@ -69,9 +71,17 @@ export function buildDemoModeBookings(params: {
     });
     const servicePrice = isDemoPackageSaleLog ? 0 : Number(override.servicePrice ?? mock.servicePrice) || 550000;
     const rawUpgradePrice = Number(override.upgradePrice ?? mock.upgradePrice ?? 0);
-    const selectedCombo = override.selectedCombo !== undefined ? override.selectedCombo : (mock.selectedCombo ?? null);
-    const selectedUnderCombo =
-      override.selectedUnderCombo !== undefined ? override.selectedUnderCombo : (mock.selectedUnderCombo ?? null);
+    const selectedCombos = normalizeSelectedUpperCombos({
+      selectedCombo: override.selectedCombo !== undefined ? override.selectedCombo : (mock.selectedCombo ?? null),
+      selectedCombos: override.selectedCombos,
+    });
+    const selectedUnderCombos = normalizeSelectedUnderCombos({
+      selectedUnderCombo:
+        override.selectedUnderCombo !== undefined ? override.selectedUnderCombo : (mock.selectedUnderCombo ?? null),
+      selectedUnderCombos: override.selectedUnderCombos,
+    });
+    const selectedCombo = selectedCombos[0] ?? null;
+    const selectedUnderCombo = selectedUnderCombos[0] ?? null;
     const comboRedemption =
       override.comboRedemption !== undefined ? override.comboRedemption : (mock.comboRedemption ?? null);
     const rawDemoCartProducts: IosCartProductItem[] = Array.isArray(override.cartProducts)
@@ -150,7 +160,9 @@ export function buildDemoModeBookings(params: {
       underMinkServiceType: effectiveAttrs?.underMinkServiceType,
       hasUnderMinkCombo: !isDemoPackageSaleLog && hasUnderMinkComboMock,
       selectedCombo,
+      selectedCombos,
       selectedUnderCombo,
+      selectedUnderCombos,
       comboRedemption,
       cartProducts,
       overrideBilling: override.billing ?? mock.billing,
@@ -207,7 +219,9 @@ export function buildDemoModeBookings(params: {
       checkOutStaffName,
       checkOutStaffTier,
       selectedCombo,
+      selectedCombos,
       selectedUnderCombo,
+      selectedUnderCombos,
       comboRedemption,
       attributes: hydrateSavedNaturalLashAttributes(
         (() => {

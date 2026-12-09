@@ -13,6 +13,7 @@ import {
   SafeAny,
 } from '@mos-lab/shared';
 import { IosAuthContext } from './ios-auth.service.js';
+import { extractMultiComboOverridePatch } from './ios-action-wallet.helper.js';
 import { SettleLegacyOrderBridgeDeps } from './ios-legacy-bridge.service.js';
 import { BookingOverrideRecord, createOverrideRepository } from './ios-overrides.service.js';
 import { reconcileAndSettlePostCheckoutOrderWithLegacyPhp } from './ios-post-checkout-bridge.service.js';
@@ -275,16 +276,13 @@ export async function executePostCheckoutAdjustmentAction(params: {
           (targetCheckOutStaffId === actorStaffId ? actorStaffTier : previousCheckOutStaffTier)
       );
 
-  const nextSelectedCombo = isApproveAction
-    ? pendingDraft!.selectedCombo
-    : body?.selectedCombo !== undefined
-      ? body.selectedCombo
-      : (current.selectedCombo ?? null);
-  const nextSelectedUnderCombo = isApproveAction
-    ? pendingDraft!.selectedUnderCombo
-    : body?.selectedUnderCombo !== undefined
-      ? body.selectedUnderCombo
-      : (current.selectedUnderCombo ?? null);
+  const comboPatch = isApproveAction
+    ? extractMultiComboOverridePatch(pendingDraft, current)
+    : extractMultiComboOverridePatch(body, current);
+  const nextSelectedCombo = comboPatch.selectedCombo ?? null;
+  const nextSelectedUnderCombo = comboPatch.selectedUnderCombo ?? null;
+  const nextSelectedCombos = comboPatch.selectedCombos || [];
+  const nextSelectedUnderCombos = comboPatch.selectedUnderCombos || [];
   const nextComboRedemption = isApproveAction
     ? pendingDraft!.comboRedemption
     : body?.comboRedemption !== undefined
@@ -349,7 +347,9 @@ export async function executePostCheckoutAdjustmentAction(params: {
   const afterDraftOverride: BookingOverrideRecord = {
     ...current,
     selectedCombo: nextSelectedCombo,
+    selectedCombos: nextSelectedCombos,
     selectedUnderCombo: nextSelectedUnderCombo,
+    selectedUnderCombos: nextSelectedUnderCombos,
     comboRedemption: nextSkipUpperCombo ? null : nextComboRedemption,
     selectedUpperComboBalanceId: nextSelectedUpperComboBalanceId,
     selectedUnderComboBalanceId: nextSelectedUnderComboBalanceId,
@@ -442,7 +442,9 @@ export async function executePostCheckoutAdjustmentAction(params: {
       targetCheckOutStaffName,
       targetCheckOutStaffTier,
       selectedCombo: nextSelectedCombo,
+      selectedCombos: nextSelectedCombos,
       selectedUnderCombo: nextSelectedUnderCombo,
+      selectedUnderCombos: nextSelectedUnderCombos,
       comboRedemption: nextSkipUpperCombo ? null : nextComboRedemption,
       selectedUpperComboBalanceId: nextSelectedUpperComboBalanceId,
       selectedUnderComboBalanceId: nextSelectedUnderComboBalanceId,
@@ -527,7 +529,9 @@ export async function executePostCheckoutAdjustmentAction(params: {
     checkOutStaffName: targetCheckOutStaffName,
     checkOutStaffTier: targetCheckOutStaffTier,
     selectedCombo: nextSelectedCombo,
+    selectedCombos: nextSelectedCombos,
     selectedUnderCombo: nextSelectedUnderCombo,
+    selectedUnderCombos: nextSelectedUnderCombos,
     comboRedemption: nextSkipUpperCombo ? null : nextComboRedemption,
     selectedUpperComboBalanceId: nextSelectedUpperComboBalanceId,
     selectedUnderComboBalanceId: nextSelectedUnderComboBalanceId,

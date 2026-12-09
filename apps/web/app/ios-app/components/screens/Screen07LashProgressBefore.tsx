@@ -6,6 +6,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { LashServicingStepper } from '../ui-kit/LashServicingStepper';
 import { IosCloudSyncBadge } from '../ui-kit/IosCloudSyncBadge';
+import { IosPhotoZoomModal } from '../ui-kit/IosPhotoZoomModal';
 import { ServicingRoundHeaderPill } from './servicing/ServicingRoundHeaderPill';
 import { CustomerPortfolioTriggerButton } from '../ui-kit/CustomerPortfolioTriggerButton';
 import { BookingItem } from '../../state/mockData';
@@ -27,6 +28,7 @@ import {
   CloudCheck,
   CloudOff,
   ClipboardList,
+  Maximize2,
 } from 'lucide-react';
 
 interface Screen07LashProgressBeforeProps {
@@ -48,6 +50,7 @@ export function Screen07LashProgressBefore({
   const isSelectingRef = useRef<boolean>(false);
   const [autoSavedToast, setAutoSavedToast] = useState<string | null>(null);
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'uploading' | 'synced' | 'offline'>('idle');
+  const [zoomPhoto, setZoomPhoto] = useState<{ url: string; title: string } | null>(null);
 
   // Khôi phục ảnh đã chụp/lưu theo vòng (Mi Trên hoặc Mi Dưới)
   const bookingId = booking?.id;
@@ -87,6 +90,7 @@ export function Screen07LashProgressBefore({
     setDeclineReason(declined ? saved.replace('DECLINED:', '') : 'Khách nhạy cảm riêng tư');
     setCloudSyncStatus('idle');
     setAutoSavedToast(null);
+    setZoomPhoto(null);
   }, [bookingId, photoField]);
 
   // Tự động khôi phục ảnh từ IndexedDB và đồng bộ currentStep = 7
@@ -245,6 +249,8 @@ export function Screen07LashProgressBefore({
         onChange={handleFileChange}
       />
 
+      <IosPhotoZoomModal zoomPhoto={zoomPhoto} onClose={() => setZoomPhoto(null)} />
+
       {/* 2. Steps Subheader (Gom thành 1 thanh ngang Segmented Stepper chuẩn iOS) */}
       <LashServicingStepper activeStep={1} />
 
@@ -401,16 +407,52 @@ export function Screen07LashProgressBefore({
         <div
           className={`bg-[var(--mos-surface)] border-[var(--mos-surface-border)] rounded-2xl p-4 shadow-sm border space-y-3.5`}
         >
-          <div className="relative w-full aspect-[4/3] rounded-2xl bg-[#1C1C1E] flex flex-col items-center justify-center overflow-hidden border border-neutral-800 shadow-inner group">
+          <div
+            data-testid="before-photo-viewfinder"
+            role="button"
+            tabIndex={0}
+            aria-label={photoPreview ? 'Phóng to ảnh Before' : 'Chạm để chụp ảnh Before bằng Camera'}
+            onClick={() => {
+              if (photoPreview) {
+                setZoomPhoto({
+                  url: photoPreview,
+                  title: isUnderRound ? 'Ảnh 1 (Vòng 2): Mắt Mộc Mi Dưới (Before)' : 'Ảnh 1: Mắt Mộc Ban Đầu (Before)',
+                });
+              } else {
+                cameraInputRef.current?.click();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (photoPreview) {
+                  setZoomPhoto({
+                    url: photoPreview,
+                    title: isUnderRound
+                      ? 'Ảnh 1 (Vòng 2): Mắt Mộc Mi Dưới (Before)'
+                      : 'Ảnh 1: Mắt Mộc Ban Đầu (Before)',
+                  });
+                } else {
+                  cameraInputRef.current?.click();
+                }
+              }
+            }}
+            className="relative w-full aspect-[4/3] rounded-2xl bg-[#1C1C1E] flex flex-col items-center justify-center overflow-hidden border border-neutral-800 shadow-inner group cursor-pointer active:scale-[0.99] transition-transform"
+          >
             {photoPreview ? (
-              <img
-                src={photoPreview}
-                alt="Before photo preview"
-                className="w-full h-full object-cover animate-in fade-in duration-200"
-              />
+              <>
+                <img
+                  src={photoPreview}
+                  alt="Before photo preview"
+                  className="w-full h-full object-cover animate-in fade-in duration-200"
+                />
+                <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/65 border border-white/20 flex items-center justify-center text-white shadow-sm pointer-events-none">
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </div>
+              </>
             ) : (
               <div className="flex flex-col items-center justify-center p-4 text-center">
-                <div className="w-16 h-16 rounded-full bg-[#FFB400]/20 flex items-center justify-center mb-3 shadow-xs">
+                <div className="w-16 h-16 rounded-full bg-[#FFB400]/20 flex items-center justify-center mb-3 shadow-xs group-hover:scale-105 group-active:scale-95 transition-transform">
                   <Eye className="w-9 h-9 text-[#FFB400]" />
                 </div>
                 <div className="text-white font-black text-[15px]">

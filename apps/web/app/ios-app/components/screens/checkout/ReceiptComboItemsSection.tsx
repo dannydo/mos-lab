@@ -1,12 +1,20 @@
 'use client';
 
 import React from 'react';
-import { isPackageSaleOnlyBooking, type ComboTodayUsageMode, type IosPromotionOption } from '@mos-lab/shared';
-import { Plus, RefreshCw, Sparkles, X } from 'lucide-react';
+import {
+  isPackageSaleOnlyBooking,
+  normalizeComboQuantity,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
+  type ComboTodayUsageMode,
+  type IosPromotionOption,
+} from '@mos-lab/shared';
+import { Minus, Plus, RefreshCw, Sparkles, X } from 'lucide-react';
 import type { BookingItem } from '../../../state/mockData';
 import type { CheckoutComboSelectionController } from '../../../state/useCheckoutComboSelection';
 import { FeatherSvg } from '../../ui-kit/CvFeatherLabels';
 import { ReceiptComboExpiryLine } from './ReceiptComboExpiryLine';
+import { ReceiptExtraComboRows } from './ReceiptExtraComboRows';
 
 function cleanComboTitle(name?: string | null): string {
   if (!name) return '';
@@ -19,6 +27,7 @@ export interface ReceiptComboItemsSectionProps {
   selectedCombo: BookingItem['selectedCombo'] | null;
   selectedUnderCombo: BookingItem['selectedUnderCombo'] | null;
   hasBothCombos: boolean;
+  totalComboUnitCount?: number;
   comboTotalRevenue: number;
   totalComboBonus: number;
   upperComboBonus?: number;
@@ -36,6 +45,7 @@ export function ReceiptComboItemsSection({
   selectedCombo,
   selectedUnderCombo,
   hasBothCombos,
+  totalComboUnitCount: totalComboUnitCountProp,
   comboTotalRevenue,
   totalComboBonus,
   upperComboBonus = 0,
@@ -57,6 +67,21 @@ export function ReceiptComboItemsSection({
     (selectedUnderCombo?.todaySingleServiceWaived ? 'USE_NEW_COMBO' : 'RETAIL_OR_VOUCHER');
   const isExistingUpperLive = Boolean(comboSelection?.isExistingUpperComboLive);
   const hasPromoContext = Boolean(rememberedServicePromo || booking?.servicePromotion || booking?.appliedPromotion);
+  const upperCombosList =
+    comboSelection?.selectedCombos && comboSelection.selectedCombos.length > 0
+      ? comboSelection.selectedCombos
+      : normalizeSelectedUpperCombos(booking);
+  const effectiveUpperCombos = upperCombosList.length > 0 ? upperCombosList : selectedCombo ? [selectedCombo] : [];
+  const underCombosList =
+    comboSelection?.selectedUnderCombos && comboSelection.selectedUnderCombos.length > 0
+      ? comboSelection.selectedUnderCombos
+      : normalizeSelectedUnderCombos(booking);
+  const effectiveUnderCombos =
+    underCombosList.length > 0 ? underCombosList : selectedUnderCombo ? [selectedUnderCombo] : [];
+  const totalUnits =
+    totalComboUnitCountProp ??
+    effectiveUpperCombos.reduce((s, c) => s + normalizeComboQuantity(c.quantity), 0) +
+      effectiveUnderCombos.reduce((s, c) => s + normalizeComboQuantity(c.quantity), 0);
 
   return (
     <>
@@ -114,9 +139,49 @@ export function ReceiptComboItemsSection({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[13px] font-black text-[var(--mos-text)] tracking-tight">
                   {cleanComboTitle(selectedCombo.name)}
+                  {normalizeComboQuantity(selectedCombo.quantity) > 1
+                    ? ` ×${normalizeComboQuantity(selectedCombo.quantity)}`
+                    : ''}
                 </span>
                 {canEditCombo && comboSelection && (
                   <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      data-testid="checkout-dec-upper-combo-qty-btn"
+                      aria-label="Giảm số lượng gói Mi Trên"
+                      onClick={() =>
+                        comboSelection.handleChangeComboQuantity(
+                          selectedCombo.id,
+                          normalizeComboQuantity(selectedCombo.quantity) - 1,
+                          false
+                        )
+                      }
+                      className={`inline-flex items-center justify-center w-5 h-5 rounded-md border cursor-pointer active:scale-95 ${
+                        isDark
+                          ? 'bg-neutral-800 border-neutral-700 text-neutral-300'
+                          : 'bg-white border-neutral-200 text-neutral-700'
+                      }`}
+                    >
+                      <Minus className="w-2.5 h-2.5" />
+                    </button>
+                    <span className="min-w-[18px] text-center text-[11px] font-black tabular-nums text-[var(--mos-text)]">
+                      ×{normalizeComboQuantity(selectedCombo.quantity)}
+                    </span>
+                    <button
+                      type="button"
+                      data-testid="checkout-inc-upper-combo-qty-btn"
+                      aria-label="Tăng số lượng gói Mi Trên"
+                      onClick={() =>
+                        comboSelection.handleChangeComboQuantity(
+                          selectedCombo.id,
+                          normalizeComboQuantity(selectedCombo.quantity) + 1,
+                          false
+                        )
+                      }
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#FFB400] text-black cursor-pointer active:scale-95"
+                    >
+                      <Plus className="w-2.5 h-2.5" />
+                    </button>
                     <button
                       type="button"
                       data-testid="checkout-change-upper-combo-btn"
@@ -176,7 +241,7 @@ export function ReceiptComboItemsSection({
               />
             </div>
             <span className="text-[13px] text-[var(--mos-text)] font-black tabular-nums whitespace-nowrap shrink-0">
-              {selectedCombo.price.toLocaleString('vi-VN')}đ
+              {(selectedCombo.price * normalizeComboQuantity(selectedCombo.quantity)).toLocaleString('vi-VN')}đ
             </span>
           </div>
 
@@ -242,8 +307,19 @@ export function ReceiptComboItemsSection({
                   </button>
                 </div>
               )}
-              {!selectedUnderCombo && (
-                <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
+                  type="button"
+                  data-testid="checkout-add-more-upper-combo-btn"
+                  onClick={comboSelection.openUpperComboModal}
+                  className={`inline-flex items-center gap-1 text-[10.5px] font-bold cursor-pointer ${
+                    isDark ? 'text-amber-300 hover:text-amber-200' : 'text-amber-700 hover:text-amber-900'
+                  }`}
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Thêm gói Mi Trên khác</span>
+                </button>
+                {!selectedUnderCombo && (
                   <button
                     type="button"
                     data-testid="checkout-add-under-combo-btn"
@@ -255,12 +331,20 @@ export function ReceiptComboItemsSection({
                     <Plus className="w-3 h-3" />
                     <span>Mua kèm gói Mi Dưới</span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
         </div>
       )}
+
+      <ReceiptExtraComboRows
+        isDark={isDark}
+        items={effectiveUpperCombos.slice(1)}
+        variant="combo"
+        canEditCombo={canEditCombo}
+        comboSelection={comboSelection}
+      />
 
       {selectedUnderCombo && (
         <div
@@ -272,9 +356,47 @@ export function ReceiptComboItemsSection({
               <div className="flex items-center gap-1.5 flex-wrap">
                 <span className="text-[13px] font-black text-[var(--mos-text)] tracking-tight">
                   {cleanComboTitle(selectedUnderCombo.name)}
+                  {normalizeComboQuantity(selectedUnderCombo.quantity) > 1
+                    ? ` ×${normalizeComboQuantity(selectedUnderCombo.quantity)}`
+                    : ''}
                 </span>
                 {canEditCombo && comboSelection && (
                   <div className="inline-flex items-center gap-1">
+                    <button
+                      type="button"
+                      aria-label="Giảm số lượng gói Mi Dưới"
+                      onClick={() =>
+                        comboSelection.handleChangeComboQuantity(
+                          selectedUnderCombo.id,
+                          normalizeComboQuantity(selectedUnderCombo.quantity) - 1,
+                          true
+                        )
+                      }
+                      className={`inline-flex items-center justify-center w-5 h-5 rounded-md border cursor-pointer active:scale-95 ${
+                        isDark
+                          ? 'bg-neutral-800 border-neutral-700 text-neutral-300'
+                          : 'bg-white border-neutral-200 text-neutral-700'
+                      }`}
+                    >
+                      <Minus className="w-2.5 h-2.5" />
+                    </button>
+                    <span className="min-w-[18px] text-center text-[11px] font-black tabular-nums text-[var(--mos-text)]">
+                      ×{normalizeComboQuantity(selectedUnderCombo.quantity)}
+                    </span>
+                    <button
+                      type="button"
+                      aria-label="Tăng số lượng gói Mi Dưới"
+                      onClick={() =>
+                        comboSelection.handleChangeComboQuantity(
+                          selectedUnderCombo.id,
+                          normalizeComboQuantity(selectedUnderCombo.quantity) + 1,
+                          true
+                        )
+                      }
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-purple-500 text-white cursor-pointer active:scale-95"
+                    >
+                      <Plus className="w-2.5 h-2.5" />
+                    </button>
                     <button
                       type="button"
                       data-testid="checkout-change-under-combo-btn"
@@ -332,7 +454,8 @@ export function ReceiptComboItemsSection({
               />
             </div>
             <span className="text-[13px] text-[var(--mos-text)] font-black tabular-nums whitespace-nowrap shrink-0">
-              {selectedUnderCombo.price.toLocaleString('vi-VN')}đ
+              {(selectedUnderCombo.price * normalizeComboQuantity(selectedUnderCombo.quantity)).toLocaleString('vi-VN')}
+              đ
             </span>
           </div>
 
@@ -373,8 +496,19 @@ export function ReceiptComboItemsSection({
                   </button>
                 </div>
               )}
-              {!selectedCombo && (
-                <div>
+              <div className="flex items-center gap-3 flex-wrap">
+                <button
+                  type="button"
+                  data-testid="checkout-add-more-under-combo-btn"
+                  onClick={comboSelection.openUnderComboModal}
+                  className={`inline-flex items-center gap-1 text-[10.5px] font-bold cursor-pointer ${
+                    isDark ? 'text-purple-300 hover:text-purple-200' : 'text-purple-700 hover:text-purple-900'
+                  }`}
+                >
+                  <Plus className="w-3 h-3" />
+                  <span>Thêm gói Mi Dưới khác</span>
+                </button>
+                {!selectedCombo && (
                   <button
                     type="button"
                     data-testid="checkout-add-combo-btn"
@@ -386,12 +520,20 @@ export function ReceiptComboItemsSection({
                     <Plus className="w-3 h-3" />
                     <span>Mua kèm gói Mi Trên</span>
                   </button>
-                </div>
-              )}
+                )}
+              </div>
             </div>
           )}
         </div>
       )}
+
+      <ReceiptExtraComboRows
+        isDark={isDark}
+        items={effectiveUnderCombos.slice(1)}
+        variant="under"
+        canEditCombo={canEditCombo}
+        comboSelection={comboSelection}
+      />
 
       {hasBothCombos && showStaffRewards && !isCheckoutStaffCc && (
         <div
@@ -404,7 +546,7 @@ export function ReceiptComboItemsSection({
           <div className="flex items-center gap-1.5 min-w-0 flex-1">
             <Sparkles className="w-3.5 h-3.5 text-amber-500 shrink-0" />
             <span className="font-bold truncate">
-              Thưởng gộp 2 gói mua cùng lúc ({comboTotalRevenue.toLocaleString('vi-VN')}đ):
+              Thưởng gộp {totalUnits} gói mua cùng lúc ({comboTotalRevenue.toLocaleString('vi-VN')}đ):
             </span>
           </div>
           <span

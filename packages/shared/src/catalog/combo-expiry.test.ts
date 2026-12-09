@@ -3,6 +3,7 @@ import assert from 'node:assert/strict';
 import {
   addMonthsAndDaysYmd,
   calculateComboPurchaseExpiry,
+  calculateMultiComboPurchaseExpiry,
   diffDaysYmd,
   evaluateComboWalletStatus,
   formatExpiryDateDdMmYyyy,
@@ -223,5 +224,57 @@ describe('Canonical Combo Expiry & Revival Engine (COMBO-004)', () => {
       commandments.some((c) => c.id === 'COMBO-004'),
       true
     );
+  });
+
+  it('stacks validity months within the same wallet and computes separate expiry for different lash lines', () => {
+    const result = calculateMultiComboPurchaseExpiry({
+      todayDate: '2026-12-09',
+      upperPackages: [
+        {
+          id: 'FlawlessMink:4_tặng_1:770',
+          categoryId: 'FlawlessMink',
+          volume: 770,
+          quantity: 2,
+          validityMonths: 3,
+          normalCount: 4,
+          retainCount: 1,
+        },
+        {
+          id: 'Classic_1D:4_tặng_1:100',
+          categoryId: 'Classic_1D',
+          volume: 100,
+          quantity: 1,
+          validityMonths: 3,
+          normalCount: 4,
+          retainCount: 1,
+        },
+      ],
+      underPackages: [
+        {
+          id: 'FlawlessMink:4_tặng_1:under_390',
+          categoryId: 'FlawlessMink',
+          volume: 'under',
+          quantity: 2,
+          validityMonths: 3,
+          normalCount: 4,
+          retainCount: 1,
+        },
+      ],
+      primaryUpperUsageMode: 'USE_NEW_COMBO',
+      primaryUnderUsageMode: 'RETAIL_OR_VOUCHER',
+    });
+
+    // Primary Mink 770 x2 (3M * 2 = 6M, USE_NEW_COMBO -> 2027-06-09, 10 sessions - 1 today = 9)
+    assert.equal(result.upperGroupResults.length, 2);
+    assert.equal(result.primaryUpperExpiry?.dateExpired, '2027-06-09');
+    assert.equal(result.primaryUpperExpiry?.combinedTotalAfterToday, 9);
+
+    // Secondary Classic 1D x1 (3M + 21D RETAIL_OR_VOUCHER -> 2027-03-30, full 5 sessions)
+    assert.equal(result.upperGroupResults[1]?.expiryResult.dateExpired, '2027-03-30');
+    assert.equal(result.upperGroupResults[1]?.expiryResult.combinedTotalAfterToday, 5);
+
+    // Under Mink x2 (3M * 2 = 6M + 21D RETAIL_OR_VOUCHER -> 2027-06-30, full 10 sessions)
+    assert.equal(result.primaryUnderExpiry?.dateExpired, '2027-06-30');
+    assert.equal(result.primaryUnderExpiry?.combinedTotalAfterToday, 10);
   });
 });

@@ -17,6 +17,7 @@ import { LashDesignZoomModal } from '../LashDesignZoomModal';
 import { EyeShapeCompareModal } from '../EyeShapeCompareModal';
 import { LashConsultationInfoModal, type InfoModalType } from '../LashConsultationInfoModal';
 import type { LashMaterialSpec } from '../LashMaterialConstraintMatrix';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import type {
   ConsultationInfoModalPayload,
   PendingOverrideState,
@@ -69,6 +70,9 @@ interface ConsultationModalsClusterProps {
   setSelectedNewComboPkg: (pkg: MatchedComboPackageOption | null) => void;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
   setSelectedUnderComboPkg: (pkg: MatchedComboPackageOption | null) => void;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  onApplyComboCarts?: (payload: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => void;
   todaySingleServicePrice: number;
   existingUpperExpirySnapshot?: ExistingComboSnapshotForExpiry | null;
   existingUnderExpirySnapshot?: ExistingComboSnapshotForExpiry | null;
@@ -126,6 +130,9 @@ export function ConsultationModalsCluster({
   setSelectedNewComboPkg,
   selectedUnderComboPkg,
   setSelectedUnderComboPkg,
+  upperComboCart,
+  underComboCart,
+  onApplyComboCarts,
   todaySingleServicePrice,
   existingUpperExpirySnapshot,
   existingUnderExpirySnapshot,
@@ -289,7 +296,9 @@ export function ConsultationModalsCluster({
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-1.5">
                 <Info className={`w-4 h-4 ${isDark ? 'text-[#FFB400]' : 'text-amber-600'}`} />
-                <h4 className="text-[13px] font-black uppercase text-[var(--mos-text)] tracking-wide">{activeInfoModal.title}</h4>
+                <h4 className="text-[13px] font-black uppercase text-[var(--mos-text)] tracking-wide">
+                  {activeInfoModal.title}
+                </h4>
               </div>
               <button
                 type="button"
@@ -301,15 +310,21 @@ export function ConsultationModalsCluster({
             </div>
 
             {activeInfoModal.badge && (
-              <span className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border ${isDark ? 'bg-[#FFB400]/20 text-[#FFB400] border-[#FFB400]/30' : 'bg-amber-100 text-amber-800 border-amber-300'}`}>
+              <span
+                className={`inline-block text-[10px] font-bold px-2 py-0.5 rounded-md border ${isDark ? 'bg-[#FFB400]/20 text-[#FFB400] border-[#FFB400]/30' : 'bg-amber-100 text-amber-800 border-amber-300'}`}
+              >
                 {activeInfoModal.badge}
               </span>
             )}
 
-            <p className="text-[12px] text-[var(--mos-text-muted)] leading-relaxed font-medium">{activeInfoModal.content}</p>
+            <p className="text-[12px] text-[var(--mos-text-muted)] leading-relaxed font-medium">
+              {activeInfoModal.content}
+            </p>
 
             {activeInfoModal.advice && (
-              <div className={`rounded-xl p-2.5 border text-[11px] leading-relaxed font-medium ${isDark ? 'bg-[var(--mos-surface-muted)] border-amber-400/20 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-950'}`}>
+              <div
+                className={`rounded-xl p-2.5 border text-[11px] leading-relaxed font-medium ${isDark ? 'bg-[var(--mos-surface-muted)] border-amber-400/20 text-amber-200' : 'bg-amber-50 border-amber-200 text-amber-950'}`}
+              >
                 💡 <strong>Quy chuẩn Wings:</strong> {activeInfoModal.advice}
               </div>
             )}
@@ -331,14 +346,20 @@ export function ConsultationModalsCluster({
           <div className="bg-[var(--mos-surface)] text-[var(--mos-text)] rounded-3xl w-full max-w-[390px] p-4 border border-emerald-500/50 shadow-2xl space-y-3.5 relative overflow-hidden">
             <div className="flex items-start justify-between">
               <div className="flex items-center gap-2.5">
-                <div className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 border ${isDark ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}>
+                <div
+                  className={`w-9 h-9 rounded-2xl flex items-center justify-center shrink-0 border ${isDark ? 'bg-emerald-500/20 text-emerald-400 border-emerald-500/30' : 'bg-emerald-100 text-emerald-700 border-emerald-200'}`}
+                >
                   <Sparkles className="w-5 h-5 stroke-[2.2]" />
                 </div>
                 <div>
-                  <h4 className={`text-[14px] font-black uppercase tracking-wide ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  <h4
+                    className={`text-[14px] font-black uppercase tracking-wide ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}
+                  >
                     Xác Nhận Nâng Cấp Dịch Vụ
                   </h4>
-                  <span className="text-[11px] text-[var(--mos-text-muted)] font-medium">Từ Gói Combo Đang Sử Dụng</span>
+                  <span className="text-[11px] text-[var(--mos-text-muted)] font-medium">
+                    Từ Gói Combo Đang Sử Dụng
+                  </span>
                 </div>
               </div>
               <button
@@ -353,7 +374,9 @@ export function ConsultationModalsCluster({
             <div className="space-y-2">
               <div className="bg-[var(--mos-surface-raised)] rounded-xl p-2.5 border border-[var(--mos-surface-border)] space-y-1">
                 <div className="flex items-center justify-between text-[10.5px]">
-                  <span className="text-[var(--mos-text-muted)] font-bold uppercase tracking-wider">1. Gói Combo gốc</span>
+                  <span className="text-[var(--mos-text-muted)] font-bold uppercase tracking-wider">
+                    1. Gói Combo gốc
+                  </span>
                   <span className="text-[var(--mos-text-muted)] tabular-nums font-semibold">
                     {pendingUpgradeConfirmation.serviceType === 'Normal' ? '✦ Suất Nối Mới' : '↻ Suất Dặm'}
                   </span>
@@ -368,9 +391,13 @@ export function ConsultationModalsCluster({
                 </div>
               </div>
 
-              <div className={`bg-gradient-to-r from-amber-500/10 to-amber-500/5 rounded-xl p-2.5 border space-y-1 ${isDark ? 'border-amber-500/40' : 'border-amber-300'}`}>
+              <div
+                className={`bg-gradient-to-r from-amber-500/10 to-amber-500/5 rounded-xl p-2.5 border space-y-1 ${isDark ? 'border-amber-500/40' : 'border-amber-300'}`}
+              >
                 <div className="flex items-center justify-between text-[10.5px]">
-                  <span className={`font-bold uppercase tracking-wider flex items-center gap-1 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+                  <span
+                    className={`font-bold uppercase tracking-wider flex items-center gap-1 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}
+                  >
                     <Sparkles className={`w-3 h-3 shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
                     <span>2. Nâng cấp hôm nay</span>
                   </span>
@@ -381,10 +408,14 @@ export function ConsultationModalsCluster({
                   )}
                 </div>
                 <div className="flex items-center justify-between gap-2">
-                  <span className={`text-[13px] font-black leading-snug ${isDark ? 'text-amber-300' : 'text-amber-900'}`}>
+                  <span
+                    className={`text-[13px] font-black leading-snug ${isDark ? 'text-amber-300' : 'text-amber-900'}`}
+                  >
                     {pendingUpgradeConfirmation.targetName}
                   </span>
-                  <span className={`text-[13px] font-black tabular-nums shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+                  <span
+                    className={`text-[13px] font-black tabular-nums shrink-0 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}
+                  >
                     {pendingUpgradeConfirmation.targetPrice.toLocaleString('vi-VN')} đ
                   </span>
                 </div>
@@ -450,14 +481,18 @@ export function ConsultationModalsCluster({
                       (Trừ 1 suất {pendingUpgradeConfirmation.serviceType === 'Normal' ? 'Mới' : 'Dặm'} trong gói)
                     </span>
                   </div>
-                  <span className={`text-[17px] font-black tabular-nums tracking-tight ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  <span
+                    className={`text-[17px] font-black tabular-nums tracking-tight ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}
+                  >
                     +{pendingUpgradeConfirmation.totalAmount.toLocaleString('vi-VN')} đ
                   </span>
                 </div>
               </div>
             </div>
 
-            <div className={`rounded-xl p-2.5 border text-[11px] leading-snug ${isDark ? 'bg-emerald-950/60 border-emerald-500/30 text-emerald-200/90' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`}>
+            <div
+              className={`rounded-xl p-2.5 border text-[11px] leading-snug ${isDark ? 'bg-emerald-950/60 border-emerald-500/30 text-emerald-200/90' : 'bg-emerald-50 border-emerald-200 text-emerald-900'}`}
+            >
               ℹ️ Khoản phụ thu này sẽ được tự động cộng vào hóa đơn tại quầy Thu Ngân khi khách làm xong và Checkout.
             </div>
 
@@ -494,6 +529,10 @@ export function ConsultationModalsCluster({
         selectedPackageId={comboCatalogTarget === 'under' ? selectedUnderComboPkg?.id : selectedNewComboPkg?.id}
         initialSelectedUpperPkg={selectedNewComboPkg}
         initialSelectedUnderPkg={selectedUnderComboPkg}
+        initialUpperComboCart={upperComboCart}
+        initialUnderComboCart={underComboCart}
+        multiSelectMode
+        onApplyComboCarts={onApplyComboCarts}
         todaySingleServicePrice={todaySingleServicePrice}
         existingUpperExpirySnapshot={existingUpperExpirySnapshot}
         existingUnderExpirySnapshot={existingUnderExpirySnapshot}

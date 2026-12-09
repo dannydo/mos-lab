@@ -9,6 +9,7 @@ import type {
   ResolveActiveBookingComboWalletsResult,
 } from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import { ComboSessionBadge } from '../../ui-kit/ComboSessionBadge';
 import { ComboExpiryStatusBadge } from '../../ui-kit/ComboExpiryStatusBadge';
 import { ComboWalletSelectorList } from '../../ui-kit/ComboWalletSelectorList';
@@ -75,6 +76,14 @@ interface ConsultationServiceAndUpgradeCardProps {
   setSelectedNewComboPkg: (pkg: MatchedComboPackageOption | null) => void;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
   setSelectedUnderComboPkg: (pkg: MatchedComboPackageOption | null) => void;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  selectedCombos?: BookingItem['selectedCombos'];
+  selectedUnderCombos?: BookingItem['selectedUnderCombos'];
+  onChangeUpperComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUpperCombo?: (pkgId: string) => void;
+  onChangeUnderComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUnderCombo?: (pkgId: string) => void;
   comboLiveStatus?: BookingItem['comboLiveStatus'];
   onOpenWalletModal?: () => void;
   upperTodayUsageMode?: ComboTodayUsageMode;
@@ -151,6 +160,14 @@ export function ConsultationServiceAndUpgradeCard({
   setSelectedNewComboPkg,
   selectedUnderComboPkg,
   setSelectedUnderComboPkg,
+  upperComboCart,
+  underComboCart,
+  selectedCombos,
+  selectedUnderCombos,
+  onChangeUpperComboQty,
+  onRemoveUpperCombo,
+  onChangeUnderComboQty,
+  onRemoveUnderCombo,
   comboLiveStatus,
   onOpenWalletModal,
   upperTodayUsageMode,
@@ -268,7 +285,9 @@ export function ConsultationServiceAndUpgradeCard({
               <Scissors className="w-3.5 h-3.5 text-rose-500 shrink-0" />
               <span>Tháo Mi (Removal) · Chỉ tháo mi</span>
             </div>
-            <div className="text-[11px] opacity-80 mt-0.5 tabular-nums">30 phút · Không nối mới · Không trừ suất Combo</div>
+            <div className="text-[11px] opacity-80 mt-0.5 tabular-nums">
+              30 phút · Không nối mới · Không trừ suất Combo
+            </div>
           </div>
           <span className="text-[12.5px] font-black text-rose-500 tabular-nums shrink-0">100.000đ</span>
         </div>
@@ -296,8 +315,8 @@ export function ConsultationServiceAndUpgradeCard({
                 className={`text-[11px] font-semibold truncate mt-0.5 tabular-nums ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}
               >
                 {selectedStyle.replace(/sexy\s*\/?\s*cat|cat\s*\/?\s*sexy/gi, 'Natural')} ·{' '}
-                {selectedCurl.replace(/^Cong\s+/i, '')} · {selectedThickness.replace(/\s*mm/gi, '').replace(/\s+/g, '')} ·{' '}
-                {selectedLength.replace(/\s*mm/gi, '').replace(/\s+/g, '')}
+                {selectedCurl.replace(/^Cong\s+/i, '')} · {selectedThickness.replace(/\s*mm/gi, '').replace(/\s+/g, '')}{' '}
+                · {selectedLength.replace(/\s*mm/gi, '').replace(/\s+/g, '')}
               </div>
             </div>
 
@@ -484,6 +503,14 @@ export function ConsultationServiceAndUpgradeCard({
         setSelectedNewComboPkg={setSelectedNewComboPkg}
         selectedUnderComboPkg={selectedUnderComboPkg}
         setSelectedUnderComboPkg={setSelectedUnderComboPkg}
+        upperComboCart={upperComboCart}
+        underComboCart={underComboCart}
+        selectedCombos={selectedCombos}
+        selectedUnderCombos={selectedUnderCombos}
+        onChangeUpperComboQty={onChangeUpperComboQty}
+        onRemoveUpperCombo={onRemoveUpperCombo}
+        onChangeUnderComboQty={onChangeUnderComboQty}
+        onRemoveUnderCombo={onRemoveUnderCombo}
         showStaffRewards={showStaffRewards}
         setShowStaffRewards={setShowStaffRewards}
         handleOpenComboModal={handleOpenComboModal}

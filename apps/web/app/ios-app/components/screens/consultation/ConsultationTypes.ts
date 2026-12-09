@@ -56,7 +56,9 @@ export interface Screen03ConsultationMatrixProps {
     skuPricing?: ConsultationSkuPricingPayload | null,
     targetBookingId?: number,
     selectedUnderCombo?: BookingItem['selectedUnderCombo'] | null,
-    assignmentMode?: 'SELF_SERVICE' | 'ASSIGN_OTHER'
+    assignmentMode?: 'SELF_SERVICE' | 'ASSIGN_OTHER',
+    selectedCombos?: BookingItem['selectedCombos'],
+    selectedUnderCombos?: BookingItem['selectedUnderCombos']
   ) => void;
   onUpdateAvatar?: (avatarUrl: string, targetBookingId?: number) => Promise<any> | void;
   onAutoSaveDraft?: (
@@ -65,7 +67,9 @@ export interface Screen03ConsultationMatrixProps {
     skuPricing?: any,
     targetBookingId?: number,
     selectedUnderCombo?: BookingItem['selectedUnderCombo'] | null,
-    notes?: string
+    notes?: string,
+    selectedCombos?: BookingItem['selectedCombos'],
+    selectedUnderCombos?: BookingItem['selectedUnderCombos']
   ) => Promise<any> | void;
   isSimulationMode?: boolean;
   isReadOnlyMentorView?: boolean;

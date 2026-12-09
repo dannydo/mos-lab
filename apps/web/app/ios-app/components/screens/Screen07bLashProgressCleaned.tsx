@@ -6,6 +6,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { LashServicingStepper } from '../ui-kit/LashServicingStepper';
 import { IosCloudSyncBadge } from '../ui-kit/IosCloudSyncBadge';
+import { IosPhotoZoomModal } from '../ui-kit/IosPhotoZoomModal';
 import { ServicingRoundHeaderPill } from './servicing/ServicingRoundHeaderPill';
 import { CustomerPortfolioTriggerButton } from '../ui-kit/CustomerPortfolioTriggerButton';
 import { BookingItem } from '../../state/mockData';
@@ -19,7 +20,7 @@ import { compressLashImage } from '../../utils/imageCompressor';
 import { CleanedCustomerAndSpecHeader } from './servicing/CleanedCustomerAndSpecHeader';
 import { RetainLashCounterSection } from './servicing/RetainLashCounterSection';
 import { getClientTrainingSamplePhoto } from '../simulation/IosSimulationWorkspaceBar';
-import { EyeOff, Camera, Sparkles } from 'lucide-react';
+import { EyeOff, Camera, Sparkles, Maximize2 } from 'lucide-react';
 
 interface Screen07bLashProgressCleanedProps {
   booking?: BookingItem;
@@ -40,6 +41,7 @@ export function Screen07bLashProgressCleaned({
   const isSelectingRef = useRef<boolean>(false);
   const [cloudSyncStatus, setCloudSyncStatus] = useState<'idle' | 'uploading' | 'synced' | 'offline'>('idle');
   const [validationError, setValidationError] = useState<string | null>(null);
+  const [zoomPhoto, setZoomPhoto] = useState<{ url: string; title: string } | null>(null);
 
   const bookingId = booking?.id;
   const hasUnderMink = bookingRequiresUnderLashRound(booking);
@@ -135,6 +137,7 @@ export function Screen07bLashProgressCleaned({
     setManualRefillMode(null);
     setValidationError(null);
     setCloudSyncStatus('idle');
+    setZoomPhoto(null);
     setPhotoPreview(saved && !declined ? saved : null);
     setIsPhotoDeclined(declined);
     setDeclineReason(declined ? saved.replace('DECLINED:', '') : 'Khách nhạy cảm riêng tư');
@@ -358,6 +361,8 @@ export function Screen07bLashProgressCleaned({
         onChange={handleFileChange}
       />
 
+      <IosPhotoZoomModal zoomPhoto={zoomPhoto} onClose={() => setZoomPhoto(null)} />
+
       {/* 2. Steps Subheader (Gom thành 1 thanh ngang Segmented Stepper chuẩn iOS) */}
       <LashServicingStepper activeStep={2} />
 
@@ -403,12 +408,46 @@ export function Screen07bLashProgressCleaned({
         <div
           className={`bg-[var(--mos-surface)] border-[var(--mos-surface-border)] rounded-2xl p-3.5 shadow-sm border space-y-3`}
         >
-          <div className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#1C1C1E] flex flex-col items-center justify-center border border-neutral-800 shadow-inner group">
+          <div
+            data-testid="cleaned-photo-viewfinder"
+            role="button"
+            tabIndex={0}
+            aria-label={photoPreview ? 'Phóng to ảnh Vệ sinh mi' : 'Chạm để chụp ảnh Vệ sinh mi bằng Camera'}
+            onClick={() => {
+              if (photoPreview) {
+                setZoomPhoto({
+                  url: photoPreview,
+                  title: isUnderRound ? 'Ảnh 2 (Vòng 2): Vệ Sinh Mi Dưới' : 'Ảnh 2: Vệ Sinh Mi & Dán Gel Pad',
+                });
+              } else {
+                cameraInputRef.current?.click();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (photoPreview) {
+                  setZoomPhoto({
+                    url: photoPreview,
+                    title: isUnderRound ? 'Ảnh 2 (Vòng 2): Vệ Sinh Mi Dưới' : 'Ảnh 2: Vệ Sinh Mi & Dán Gel Pad',
+                  });
+                } else {
+                  cameraInputRef.current?.click();
+                }
+              }
+            }}
+            className="relative aspect-[4/3] rounded-xl overflow-hidden bg-[#1C1C1E] flex flex-col items-center justify-center border border-neutral-800 shadow-inner group cursor-pointer active:scale-[0.99] transition-transform"
+          >
             {photoPreview ? (
-              <img src={photoPreview} alt="Lash Cleaned Preview" className="w-full h-full object-cover" />
+              <>
+                <img src={photoPreview} alt="Lash Cleaned Preview" className="w-full h-full object-cover" />
+                <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-black/65 border border-white/20 flex items-center justify-center text-white shadow-sm pointer-events-none">
+                  <Maximize2 className="w-3.5 h-3.5" />
+                </div>
+              </>
             ) : (
               <div className="flex flex-col items-center justify-center text-center p-4">
-                <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center text-amber-400 mb-3 shadow-md">
+                <div className="w-16 h-16 rounded-full bg-neutral-900 border border-neutral-700 flex items-center justify-center text-amber-400 mb-3 shadow-md group-hover:scale-105 group-active:scale-95 transition-transform">
                   <EyeOff className="w-8 h-8" />
                 </div>
                 <div className="text-white font-extrabold text-[15px] mb-1">

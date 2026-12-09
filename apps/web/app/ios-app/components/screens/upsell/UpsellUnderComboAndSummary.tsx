@@ -12,7 +12,9 @@ import {
   type IosPromotionOption,
 } from '@mos-lab/shared';
 import { BookingItem, SERUM_TIERS_CVL } from '../../../state/mockData';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import { FeatherSvg } from '../../ui-kit/CvFeatherLabels';
+import { SelectedComboCartList } from '../../ui-kit/SelectedComboCartList';
 import { WingsUnifiedComboCard, type ComboExpiryPreviewItem } from '../../ui-kit/WingsUnifiedComboCard';
 
 type RedemptionAccountingResult = ReturnType<typeof calculateComboRedemptionAccounting>;
@@ -29,6 +31,11 @@ export interface UpsellUnderComboAndSummaryProps {
   onSetSelectedUnderComboId: React.Dispatch<React.SetStateAction<string>>;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
   selectedNewComboPkg: MatchedComboPackageOption | null;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  onChangeUnderComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUnderCombo?: (pkgId: string) => void;
+  onOpenConsultModal?: () => void;
   deductTodayIntoCombo: boolean;
   upperTodayUsageMode?: ComboTodayUsageMode;
   activeBookingPromotion?: IosPromotionOption | null;
@@ -42,6 +49,7 @@ export interface UpsellUnderComboAndSummaryProps {
   underComboTotal: number;
   totalComboPrice: number;
   totalComboBonus: number;
+  totalComboUnitCount?: number;
   hasBothCombos: boolean;
   upperComboStandaloneBonus: number;
   underComboStandaloneBonus: number;
@@ -68,6 +76,11 @@ export function UpsellUnderComboAndSummary({
   onSetSelectedUnderComboId,
   selectedUnderComboPkg,
   selectedNewComboPkg,
+  upperComboCart = [],
+  underComboCart = [],
+  onChangeUnderComboQty,
+  onRemoveUnderCombo,
+  onOpenConsultModal,
   deductTodayIntoCombo,
   upperTodayUsageMode,
   activeBookingPromotion,
@@ -81,6 +94,7 @@ export function UpsellUnderComboAndSummary({
   underComboTotal,
   totalComboPrice,
   totalComboBonus,
+  totalComboUnitCount = 0,
   hasBothCombos,
   upperComboStandaloneBonus,
   underComboStandaloneBonus,
@@ -167,14 +181,43 @@ export function UpsellUnderComboAndSummary({
                 dimmed={selectedUnderComboId === 'NONE'}
                 showStaffRewards={showStaffRewards}
                 expiryPreviewByPkgId={underExpiryPreviewMap}
+                cartCountsByPkgId={Object.fromEntries(underComboCart.map((c) => [c.pkg.id, c.quantity]))}
                 onSelectPackage={(pkg) => {
-                  onSetSelectedUnderComboId((prev) => (prev === pkg.id ? 'NONE' : pkg.id));
+                  onSetSelectedUnderComboId((prev) =>
+                    prev === pkg.id && underComboCart.length <= 1 ? 'NONE' : pkg.id
+                  );
                 }}
                 onSelectLocked={onOpenLockedWelcomeModal}
               />
             )}
 
-            {/* Combined 2-Combo Bonus Tier Banner (Khi khách chọn cả 2 gói) */}
+            {underComboCart.length > 0 && onChangeUnderComboQty && onRemoveUnderCombo && (
+              <SelectedComboCartList
+                isDark={isDark}
+                title={`Giỏ Mi Dưới (${underComboCart.reduce((s, c) => s + c.quantity, 0)} gói)`}
+                items={underComboCart.map((c, idx) => ({
+                  id: c.pkg.id,
+                  name: `Mi Dưới 390 · ${c.pkg.ruleName}`,
+                  ruleName: c.pkg.ruleName,
+                  sessions: c.pkg.totalSessions,
+                  unitPrice: c.pkg.comboPrice,
+                  quantity: c.quantity,
+                  dateExpiredDisplay: idx === 0 ? selectedUnderExpiry?.dateExpiredDisplay : undefined,
+                  isUnder: true,
+                  todayWaived: idx === 0 && deductTodayIntoCombo,
+                }))}
+                allUpperForBonus={upperComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity }))}
+                allUnderForBonus={underComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity }))}
+                showStaffRewards={showStaffRewards}
+                onChangeQuantity={(id, nextQty) => onChangeUnderComboQty(id, nextQty)}
+                onRemoveItem={(id) => onRemoveUnderCombo(id)}
+                onAddAnotherCombo={onOpenConsultModal}
+                addAnotherLabel="+ Thêm gói Mi Dưới khác"
+                compact
+              />
+            )}
+
+            {/* Combined Multi-Combo Bonus Tier Banner (Khi khách mua >= 2 gói) */}
             {hasBothCombos && showStaffRewards && (
               <div
                 className={`mt-2 p-2.5 rounded-xl border ${
@@ -187,7 +230,10 @@ export function UpsellUnderComboAndSummary({
                   <Sparkles className="w-4 h-4 text-amber-500 shrink-0" />
                   <div className="min-w-0">
                     <div className="text-[12px] font-black flex items-center gap-1.5 flex-wrap">
-                      <span>Thưởng Combo (Gom 2 gói · {totalComboPrice.toLocaleString('vi-VN')}đ):</span>
+                      <span>
+                        Thưởng Combo (Gom {Math.max(2, totalComboUnitCount)} gói ·{' '}
+                        {totalComboPrice.toLocaleString('vi-VN')}đ):
+                      </span>
                     </div>
                     <p className={`text-[10.5px] ${isDark ? 'text-neutral-300' : 'text-neutral-600'} mt-0.5`}>
                       Gom doanh số đạt bậc {Math.floor(totalComboPrice / 1000000)}M (Thưởng vượt trội thay vì tính lẻ)
@@ -269,18 +315,24 @@ export function UpsellUnderComboAndSummary({
           </div>
         )}
 
-        {/* Row 2: Gói Combo đã chọn */}
-        {selectedNewComboPkg && (
-          <div className="space-y-0.5">
+        {/* Row 2: Gói Combo đã chọn (hỗ trợ nhiều gói Mi Trên) */}
+        {(upperComboCart.length > 0
+          ? upperComboCart
+          : selectedNewComboPkg
+            ? [{ pkg: selectedNewComboPkg, quantity: 1 }]
+            : []
+        ).map((entry, idx) => (
+          <div key={entry.pkg.id} className="space-y-0.5">
             <div className="flex items-center justify-between text-[12.5px]">
               <span className={`${isDark ? 'text-neutral-300' : 'text-gray-700'} font-medium`}>
-                Gói {selectedNewComboPkg.shortRuleLabel || selectedNewComboPkg.ruleName}:
+                Gói {entry.pkg.categoryName} {entry.pkg.shortRuleLabel || entry.pkg.ruleName}
+                {entry.quantity > 1 ? ` ×${entry.quantity}` : ''}:
               </span>
               <span className={`text-[var(--mos-text)] font-bold tabular-nums`}>
-                {newComboTotal.toLocaleString('vi-VN')}đ
+                {(entry.pkg.comboPrice * entry.quantity).toLocaleString('vi-VN')}đ
               </span>
             </div>
-            {selectedUpperExpiry && (
+            {idx === 0 && selectedUpperExpiry && (
               <div className={`text-[10.5px] font-bold tabular-nums ${isDark ? 'text-amber-300' : 'text-amber-800'}`}>
                 HSD: {selectedUpperExpiry.dateExpiredDisplay}
                 {selectedUpperExpiry.revivedExpiredSessions > 0 &&
@@ -288,19 +340,38 @@ export function UpsellUnderComboAndSummary({
               </div>
             )}
           </div>
-        )}
+        ))}
 
-        {/* Row 2B: Gói Mi Dưới nếu có */}
-        {selectedUnderComboPkg && (
+        {/* Row 2B: Gói Mi Dưới nếu có (hỗ trợ nhiều gói) */}
+        {(underComboCart.length > 0
+          ? underComboCart
+          : selectedUnderComboPkg
+            ? [{ pkg: selectedUnderComboPkg, quantity: 1 }]
+            : []
+        ).length > 0 && (
           <div className="space-y-0.5">
-            <div className="flex items-center justify-between text-[12.5px]">
-              <span className={`${isDark ? 'text-neutral-300' : 'text-gray-700'} font-medium`}>
-                Gói Mi Dưới ({selectedUnderComboPkg.shortRuleLabel || selectedUnderComboPkg.ruleName}):
-              </span>
-              <span className={`text-[var(--mos-text)] font-bold tabular-nums`}>
-                {underComboTotal.toLocaleString('vi-VN')}đ
-              </span>
-            </div>
+            {underComboCart.length > 1 ? (
+              underComboCart.map((entry) => (
+                <div key={entry.pkg.id} className="flex items-center justify-between text-[12.5px]">
+                  <span className={`${isDark ? 'text-neutral-300' : 'text-gray-700'} font-medium`}>
+                    Gói Mi Dưới ({entry.pkg.shortRuleLabel || entry.pkg.ruleName}) ×{entry.quantity}:
+                  </span>
+                  <span className={`text-[var(--mos-text)] font-bold tabular-nums`}>
+                    {(entry.pkg.comboPrice * entry.quantity).toLocaleString('vi-VN')}đ
+                  </span>
+                </div>
+              ))
+            ) : (
+              <div className="flex items-center justify-between text-[12.5px]">
+                <span className={`${isDark ? 'text-neutral-300' : 'text-gray-700'} font-medium`}>
+                  Gói Mi Dưới ({selectedUnderComboPkg?.shortRuleLabel || selectedUnderComboPkg?.ruleName})
+                  {(underComboCart[0]?.quantity ?? 1) > 1 ? ` ×${underComboCart[0].quantity}` : ''}:
+                </span>
+                <span className={`text-[var(--mos-text)] font-bold tabular-nums`}>
+                  {underComboTotal.toLocaleString('vi-VN')}đ
+                </span>
+              </div>
+            )}
             {selectedUnderExpiry && (
               <div className={`text-[10.5px] font-bold tabular-nums ${isDark ? 'text-purple-300' : 'text-purple-800'}`}>
                 HSD Mi Dưới: {selectedUnderExpiry.dateExpiredDisplay}
@@ -383,7 +454,10 @@ export function UpsellUnderComboAndSummary({
               >
                 {hasBothCombos ? (
                   <div className="flex justify-between items-center">
-                    <span>• Thưởng chốt Combo (Gom 2 gói · {totalComboPrice.toLocaleString('vi-VN')}đ):</span>
+                    <span>
+                      • Thưởng chốt Combo (Gom {Math.max(2, totalComboUnitCount)} gói ·{' '}
+                      {totalComboPrice.toLocaleString('vi-VN')}đ):
+                    </span>
                     <span className="font-bold tabular-nums text-amber-400 inline-flex items-center gap-0.5">
                       +{Math.round(totalComboBonus / 1000)}
                       <FeatherSvg className="w-2.5 h-2.5 text-amber-500" />

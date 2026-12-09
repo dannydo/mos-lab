@@ -5,6 +5,9 @@ import { CalendarClock } from 'lucide-react';
 import {
   formatExpiryDateDdMmYyyy,
   isPackageSaleOnlyBooking,
+  normalizeComboQuantity,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   type ResolveActiveBookingComboWalletsResult,
 } from '@mos-lab/shared';
@@ -94,76 +97,91 @@ export function ThermalReceiptComboItemsSection({
     resolvedWallets.underWallets.length >= 2 && activeUnderWallet && activeUnderWallet.balanceId > 0
       ? ` (#${activeUnderWallet.balanceId})`
       : '';
+  const rawUpperList = normalizeSelectedUpperCombos(booking);
+  const upperCombos = rawUpperList.length > 0 ? rawUpperList : selectedCombo ? [selectedCombo] : [];
+  const rawUnderList = normalizeSelectedUnderCombos(booking);
+  const underCombos = rawUnderList.length > 0 ? rawUnderList : selectedUnderCombo ? [selectedUnderCombo] : [];
+
   return (
     <>
-      {selectedCombo && (
-        <div className="space-y-1">
-          <div className={`flex justify-between items-baseline gap-2 ${isDark ? 'text-neutral-200' : 'text-black'}`}>
-            <span className="font-bold text-[12.5px] flex-1 min-w-0">
-              {comboRedemption ? '2. Mua thêm: ' : '2. '}
-              {cleanComboTitle(selectedCombo.name)}
-            </span>
-            <span
-              className={`tabular-nums text-[var(--mos-text)] font-extrabold whitespace-nowrap shrink-0 text-[12.5px]`}
-            >
-              {selectedCombo.price.toLocaleString('vi-VN')} đ
-            </span>
-          </div>
-          {selectedCombo.remainingAfterToday && (
-            <div
-              className={`text-[10px] ${isDark ? 'text-indigo-300 bg-indigo-950/50 border-indigo-800' : 'text-indigo-900 bg-indigo-50/80 border-indigo-200'} px-2 py-1 rounded-md border tabular-nums`}
-            >
-              ✨ Combo Mi Trên: ✦{' '}
-              <strong>{selectedCombo.remainingAfterToday.paidNew + selectedCombo.remainingAfterToday.bonusNew}</strong>{' '}
-              · ↻{' '}
-              <strong>
-                {selectedCombo.remainingAfterToday.paidRefill + selectedCombo.remainingAfterToday.bonusRefill}
-              </strong>{' '}
-              (Đủ {selectedCombo.remainingAfterToday.totalRemaining} buổi)
+      {upperCombos.map((comboItem, idx) => {
+        const qty = normalizeComboQuantity(comboItem.quantity);
+        const lineTotal = Number(comboItem.price || 0) * qty;
+        return (
+          <div key={`upper-${comboItem.id}-${idx}`} className="space-y-1">
+            <div className={`flex justify-between items-baseline gap-2 ${isDark ? 'text-neutral-200' : 'text-black'}`}>
+              <span className="font-bold text-[12.5px] flex-1 min-w-0">
+                {idx === 0 && comboRedemption ? '2. Mua thêm: ' : idx === 0 ? '2. ' : `2.${idx + 1}. `}
+                {cleanComboTitle(comboItem.name)}
+                {qty > 1 ? ` ×${qty}` : ''}
+              </span>
+              <span
+                className={`tabular-nums text-[var(--mos-text)] font-extrabold whitespace-nowrap shrink-0 text-[12.5px]`}
+              >
+                {lineTotal.toLocaleString('vi-VN')} đ
+              </span>
             </div>
-          )}
-          <ReceiptComboExpiryLine
-            dateExpired={selectedCombo.dateExpired}
-            dateExpiredDisplay={selectedCombo.dateExpiredDisplay}
-            expiryFormulaSummary={selectedCombo.expiryFormulaSummary}
-            revivedExpiredSessions={selectedCombo.revivedExpiredSessions}
-            isDark={isDark}
-            variant="combo"
-            showFormula
-          />
-        </div>
-      )}
+            {idx === 0 && comboItem.remainingAfterToday && (
+              <div
+                className={`text-[10px] ${isDark ? 'text-indigo-300 bg-indigo-950/50 border-indigo-800' : 'text-indigo-900 bg-indigo-50/80 border-indigo-200'} px-2 py-1 rounded-md border tabular-nums`}
+              >
+                ✨ Combo Mi Trên: ✦{' '}
+                <strong>{comboItem.remainingAfterToday.paidNew + comboItem.remainingAfterToday.bonusNew}</strong> · ↻{' '}
+                <strong>{comboItem.remainingAfterToday.paidRefill + comboItem.remainingAfterToday.bonusRefill}</strong>{' '}
+                (Đủ {comboItem.remainingAfterToday.totalRemaining} buổi)
+              </div>
+            )}
+            <ReceiptComboExpiryLine
+              dateExpired={comboItem.dateExpired}
+              dateExpiredDisplay={comboItem.dateExpiredDisplay}
+              expiryFormulaSummary={comboItem.expiryFormulaSummary}
+              revivedExpiredSessions={comboItem.revivedExpiredSessions}
+              isDark={isDark}
+              variant="combo"
+              showFormula={idx === 0}
+            />
+          </div>
+        );
+      })}
 
-      {selectedUnderCombo && (
-        <div className="space-y-1">
-          <div className={`flex justify-between items-baseline gap-2 ${isDark ? 'text-neutral-200' : 'text-black'}`}>
-            <span className="font-bold text-[12.5px] flex-1 min-w-0">
-              {selectedCombo ? '2B. ' : '2. '}
-              {cleanComboTitle(selectedUnderCombo.name)}
-            </span>
-            <span
-              className={`tabular-nums text-[var(--mos-text)] font-extrabold whitespace-nowrap shrink-0 text-[12.5px]`}
-            >
-              {selectedUnderCombo.price.toLocaleString('vi-VN')} đ
-            </span>
+      {underCombos.map((underItem, idx) => {
+        const qty = normalizeComboQuantity(underItem.quantity);
+        const lineTotal = Number(underItem.price || 0) * qty;
+        return (
+          <div key={`under-${underItem.id}-${idx}`} className="space-y-1">
+            <div className={`flex justify-between items-baseline gap-2 ${isDark ? 'text-neutral-200' : 'text-black'}`}>
+              <span className="font-bold text-[12.5px] flex-1 min-w-0">
+                {idx === 0 ? (upperCombos.length > 0 ? '2B. ' : '2. ') : `2B.${idx + 1}. `}
+                {cleanComboTitle(underItem.name)}
+                {qty > 1 ? ` ×${qty}` : ''}
+              </span>
+              <span
+                className={`tabular-nums text-[var(--mos-text)] font-extrabold whitespace-nowrap shrink-0 text-[12.5px]`}
+              >
+                {lineTotal.toLocaleString('vi-VN')} đ
+              </span>
+            </div>
+            {idx === 0 && (
+              <div
+                className={`text-[10px] ${isDark ? 'text-purple-300 bg-purple-950/50 border-purple-800' : 'text-purple-900 bg-purple-50/80 border-purple-200'} px-2 py-1 rounded-md border tabular-nums`}
+              >
+                ✨ Combo Mi Dưới:{' '}
+                {underItem.remainingAfterToday
+                  ? `Còn ${underItem.remainingAfterToday.totalRemaining} buổi sau ca hôm nay (Gói ${underItem.sessions || 5} buổi)`
+                  : `Đủ ${underItem.sessions || 5} buổi (Mi Dưới)`}
+              </div>
+            )}
+            <ReceiptComboExpiryLine
+              dateExpired={underItem.dateExpired}
+              dateExpiredDisplay={underItem.dateExpiredDisplay}
+              expiryFormulaSummary={underItem.expiryFormulaSummary}
+              revivedExpiredSessions={underItem.revivedExpiredSessions}
+              isDark={isDark}
+              variant="under"
+            />
           </div>
-          <div
-            className={`text-[10px] ${isDark ? 'text-purple-300 bg-purple-950/50 border-purple-800' : 'text-purple-900 bg-purple-50/80 border-purple-200'} px-2 py-1 rounded-md border tabular-nums`}
-          >
-            ✨ Combo Mi Dưới:{' '}
-            {selectedUnderCombo.remainingAfterToday
-              ? `Còn ${selectedUnderCombo.remainingAfterToday.totalRemaining} buổi sau ca hôm nay (Gói ${selectedUnderCombo.sessions || 5} buổi)`
-              : `Đủ ${selectedUnderCombo.sessions || 5} buổi (Mi Dưới)`}
-          </div>
-          <ReceiptComboExpiryLine
-            dateExpired={selectedUnderCombo.dateExpired}
-            dateExpiredDisplay={selectedUnderCombo.dateExpiredDisplay}
-            revivedExpiredSessions={selectedUnderCombo.revivedExpiredSessions}
-            isDark={isDark}
-            variant="under"
-          />
-        </div>
-      )}
+        );
+      })}
 
       {comboRedemption && (
         <div

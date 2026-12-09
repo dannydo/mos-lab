@@ -15,11 +15,19 @@ import {
   type ComboTodayUsageMode,
   type ExistingComboSnapshotForExpiry,
 } from '@mos-lab/shared';
-import { X, Sparkles, Eye, Lock, Info, Leaf, Zap, Crown, Check, Layers, Feather } from 'lucide-react';
+import { X, Sparkles, Eye, Lock, Check } from 'lucide-react';
 import { ComboIcon } from '~/components/ui';
 import { WingsUnifiedComboCard } from '../ui-kit/WingsUnifiedComboCard';
 import { useTheme } from '../../../../context/ThemeContext';
 import { buildPackagesExpiryPreviewMap } from './consultation/comboExpiryConsultHelpers';
+import { ComboModalMultiCartBar } from './combo-modal/ComboModalMultiCartBar';
+import { LASH_FAMILIES, formatCompactVnd } from './combo-modal/ComboModalLashFamilies';
+import {
+  addPkgToComboCart,
+  removePkgFromComboCart,
+  setComboCartQty,
+  type ComboCartEntry,
+} from '../../state/iosComboCartHelpers';
 
 export interface ComboCatalogConsultModalProps {
   open: boolean;
@@ -42,90 +50,13 @@ export interface ComboCatalogConsultModalProps {
     upperPkg: MatchedComboPackageOption | null;
     underPkg: MatchedComboPackageOption | null;
   }) => void;
+  initialUpperComboCart?: ComboCartEntry[];
+  initialUnderComboCart?: ComboCartEntry[];
+  onApplyComboCarts?: (payload: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => void;
+  multiSelectMode?: boolean;
   customerName?: string;
   customerPhone?: string;
   customerAvatar?: string;
-}
-
-// 7 Họ Mi & Gói của Wings: Classic -> Volume -> Mink -> IvyLight -> HyperLight -> UltraLight -> VVIP
-const LASH_FAMILIES: Array<{
-  familyKey: string;
-  name: string;
-  renderIcon: (active: boolean) => React.ReactNode;
-  defaultCategory: WingsComboCategoryId;
-  categories: WingsComboCategoryId[];
-}> = [
-  {
-    familyKey: 'Classic',
-    name: 'Classic',
-    renderIcon: (active) => <Eye className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-blue-500' : 'text-neutral-500'}`} />,
-    defaultCategory: 'Classic_1D',
-    categories: ['Classic_1D', 'Classic_Volume'],
-  },
-  {
-    familyKey: 'Volume',
-    name: 'Volume',
-    renderIcon: (active) => (
-      <Layers className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-teal-500' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'Volume_2D',
-    categories: ['Volume_2D', 'Volume_3D'],
-  },
-  {
-    familyKey: 'Mink',
-    name: 'Mink 𝓜',
-    renderIcon: (active) => (
-      <Sparkles className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-400' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'FlawlessMink',
-    categories: ['FlawlessMink'],
-  },
-  {
-    familyKey: 'IvyLight',
-    name: 'IvyLight',
-    renderIcon: (active) => (
-      <Leaf className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-emerald-600' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'IvyLight_4L',
-    categories: ['IvyLight_3L', 'IvyLight_4L', 'IvyLight_5L'],
-  },
-  {
-    familyKey: 'HyperLight',
-    name: 'HyperLight',
-    renderIcon: (active) => (
-      <Zap className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-500' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'HyperLight_4X',
-    categories: ['HyperLight_2X', 'HyperLight_3X', 'HyperLight_4X', 'HyperLight_5X'],
-  },
-  {
-    familyKey: 'UltraLight',
-    name: 'UltraLight',
-    renderIcon: (active) => (
-      <Feather className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-500' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'UltraLight_4D',
-    categories: ['UltraLight_3D', 'UltraLight_4D', 'UltraLight_5D'],
-  },
-  {
-    familyKey: 'VVIP',
-    name: 'VVIP',
-    renderIcon: (active) => (
-      <Crown className={`w-3.5 h-3.5 shrink-0 ${active ? 'text-amber-500' : 'text-neutral-500'}`} />
-    ),
-    defaultCategory: 'VVIP',
-    categories: ['VVIP'],
-  },
-];
-
-function formatCompactVnd(amount: number): string {
-  if (!amount || amount <= 0) return '0đ';
-  if (amount >= 1_000_000) {
-    const millions = amount / 1_000_000;
-    const formatted = millions % 1 === 0 ? millions.toFixed(0) : millions.toFixed(2).replace(/\.?0+$/, '');
-    return `${formatted}M`;
-  }
-  return `${Math.round(amount / 1_000)}K`;
 }
 
 export function ComboCatalogConsultModal({
@@ -146,12 +77,17 @@ export function ComboCatalogConsultModal({
   initialSelectedUpperPkg,
   initialSelectedUnderPkg,
   onApplyPackages,
+  initialUpperComboCart,
+  initialUnderComboCart,
+  onApplyComboCarts,
+  multiSelectMode = false,
   customerName,
   customerPhone,
   customerAvatar,
 }: ComboCatalogConsultModalProps) {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
+  const isMulti = Boolean(multiSelectMode || onApplyComboCarts);
 
   const [activeCategoryId, setActiveCategoryId] = useState<WingsComboCategoryId>(
     initialVolume === 'under' ? 'FlawlessMink' : initialCategoryId
@@ -162,11 +98,25 @@ export function ComboCatalogConsultModal({
   );
   const [includeVat, setIncludeVat] = useState<boolean>(false);
   const [lockedModalOpen, setLockedModalOpen] = useState<boolean>(false);
-  const [tempSelectedUpper, setTempSelectedUpper] = useState<MatchedComboPackageOption | null>(
-    initialSelectedUpperPkg || null
+  const [tempUpperCart, setTempUpperCart] = useState<ComboCartEntry[]>(() =>
+    initialUpperComboCart?.length
+      ? initialUpperComboCart
+      : initialSelectedUpperPkg
+        ? [{ pkg: initialSelectedUpperPkg, quantity: 1 }]
+        : []
   );
-  const [tempSelectedUnder, setTempSelectedUnder] = useState<MatchedComboPackageOption | null>(
-    initialSelectedUnderPkg || null
+  const [tempUnderCart, setTempUnderCart] = useState<ComboCartEntry[]>(() =>
+    initialUnderComboCart?.length
+      ? initialUnderComboCart
+      : initialSelectedUnderPkg
+        ? [{ pkg: initialSelectedUnderPkg, quantity: 1 }]
+        : []
+  );
+  const [focusedUpperPkg, setFocusedUpperPkg] = useState<MatchedComboPackageOption | null>(
+    initialUpperComboCart?.[0]?.pkg || initialSelectedUpperPkg || null
+  );
+  const [focusedUnderPkg, setFocusedUnderPkg] = useState<MatchedComboPackageOption | null>(
+    initialUnderComboCart?.[0]?.pkg || initialSelectedUnderPkg || null
   );
 
   // Sync khi modal mở
@@ -178,10 +128,30 @@ export function ComboCatalogConsultModal({
         setSavedUpperCategory(initialCategoryId);
       }
       setActiveVolume(initialVolume);
-      setTempSelectedUpper(initialSelectedUpperPkg || null);
-      setTempSelectedUnder(initialSelectedUnderPkg || null);
+      const nextUpper = initialUpperComboCart?.length
+        ? initialUpperComboCart
+        : initialSelectedUpperPkg
+          ? [{ pkg: initialSelectedUpperPkg, quantity: 1 }]
+          : [];
+      const nextUnder = initialUnderComboCart?.length
+        ? initialUnderComboCart
+        : initialSelectedUnderPkg
+          ? [{ pkg: initialSelectedUnderPkg, quantity: 1 }]
+          : [];
+      setTempUpperCart(nextUpper);
+      setTempUnderCart(nextUnder);
+      setFocusedUpperPkg(nextUpper[0]?.pkg || null);
+      setFocusedUnderPkg(nextUnder[0]?.pkg || null);
     }
-  }, [open, initialCategoryId, initialVolume, initialSelectedUpperPkg, initialSelectedUnderPkg]);
+  }, [
+    open,
+    initialCategoryId,
+    initialVolume,
+    initialSelectedUpperPkg,
+    initialSelectedUnderPkg,
+    initialUpperComboCart,
+    initialUnderComboCart,
+  ]);
 
   const currentCategory = useMemo(() => getWingsComboCategory(activeCategoryId), [activeCategoryId]);
 
@@ -258,19 +228,27 @@ export function ComboCatalogConsultModal({
   };
 
   const isUnderTab = effectiveVolume === 'under';
+  const tempSelectedUpper = tempUpperCart[0]?.pkg || null;
+  const tempSelectedUnder = tempUnderCart[0]?.pkg || null;
+  const rawFocused = isUnderTab ? focusedUnderPkg : focusedUpperPkg;
+  const focusedPkg =
+    (rawFocused ? packages.find((p) => p.id === rawFocused.id) : null) ||
+    packages.find((p) => !p.isLocked) ||
+    packages[0] ||
+    null;
   const currentSelectedPkgId = isUnderTab
-    ? tempSelectedUnder?.id || null
-    : tempSelectedUpper?.id || selectedPackageId || null;
+    ? focusedPkg?.id || tempSelectedUnder?.id || null
+    : focusedPkg?.id || tempSelectedUpper?.id || selectedPackageId || null;
 
-  const selectedPkgsList = [tempSelectedUpper, tempSelectedUnder].filter(Boolean) as MatchedComboPackageOption[];
-  const totalSelectedCount = selectedPkgsList.length;
-  const totalSelectedPrice = selectedPkgsList.reduce((acc, p) => {
-    const price = includeVat ? p.comboPriceWithVat : p.comboPrice;
-    return acc + price;
-  }, 0);
+  const cartCountsByPkgId: Record<string, number> = {};
+  for (const item of isUnderTab ? tempUnderCart : tempUpperCart) {
+    cartCountsByPkgId[item.pkg.id] = item.quantity;
+  }
 
   const handleApply = () => {
-    if (onApplyPackages) {
+    if (onApplyComboCarts) {
+      onApplyComboCarts({ upperCart: tempUpperCart, underCart: tempUnderCart });
+    } else if (onApplyPackages) {
       onApplyPackages({
         upperPkg: tempSelectedUpper,
         underPkg: tempSelectedUnder,
@@ -280,6 +258,27 @@ export function ComboCatalogConsultModal({
       else if (tempSelectedUnder) onSelectPackage(tempSelectedUnder);
     }
     onClose();
+  };
+
+  const handleSelectCardPkg = (pkg: MatchedComboPackageOption) => {
+    const isUnder = pkg.volume === 'under';
+    if (!isMulti) {
+      if (isUnder) {
+        setTempUnderCart((prev) => (prev[0]?.pkg.id === pkg.id ? [] : [{ pkg, quantity: 1 }]));
+        setFocusedUnderPkg((prev) => (prev?.id === pkg.id ? null : pkg));
+      } else {
+        setTempUpperCart((prev) => (prev[0]?.pkg.id === pkg.id ? [] : [{ pkg, quantity: 1 }]));
+        setFocusedUpperPkg((prev) => (prev?.id === pkg.id ? null : pkg));
+      }
+      return;
+    }
+    if (isUnder) {
+      setFocusedUnderPkg(pkg);
+      setTempUnderCart((prev) => (prev.some((c) => c.pkg.id === pkg.id) ? prev : addPkgToComboCart(prev, pkg)));
+    } else {
+      setFocusedUpperPkg(pkg);
+      setTempUpperCart((prev) => (prev.some((c) => c.pkg.id === pkg.id) ? prev : addPkgToComboCart(prev, pkg)));
+    }
   };
 
   return (
@@ -515,13 +514,8 @@ export function ComboCatalogConsultModal({
               selectedPackageId={currentSelectedPkgId}
               includeVat={includeVat}
               expiryPreviewByPkgId={expiryPreviewByPkgId}
-              onSelectPackage={(pkg) => {
-                if (pkg.volume === 'under') {
-                  setTempSelectedUnder((prev) => (prev?.id === pkg.id ? null : pkg));
-                } else {
-                  setTempSelectedUpper((prev) => (prev?.id === pkg.id ? null : pkg));
-                }
-              }}
+              cartCountsByPkgId={isMulti ? cartCountsByPkgId : undefined}
+              onSelectPackage={handleSelectCardPkg}
               onSelectLocked={() => {
                 setLockedModalOpen(true);
               }}
@@ -529,59 +523,38 @@ export function ComboCatalogConsultModal({
           </div>
         </div>
 
-        {/* Floating Bottom Action Bar */}
-        <div className="sticky bottom-0 bg-[var(--mos-surface)]/95 backdrop-blur-md border-t border-[var(--mos-surface-border)] px-4 py-3 flex items-center justify-between z-30 shrink-0 shadow-2xl">
-          <div className="flex flex-col font-variant-numeric tabular-nums min-w-0 pr-2">
-            <div className="text-[11px] font-bold text-[var(--mos-text-muted)] truncate flex items-center gap-1.5">
-              {totalSelectedCount > 0 ? (
-                <>
-                  <span>
-                    Đã chọn <strong className="text-[var(--mos-text)]">{totalSelectedCount}</strong> gói:
-                  </span>
-                  {tempSelectedUpper && (
-                    <span
-                      className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-amber-300' : 'text-amber-700'}`}
-                    >
-                      <Eye className={`w-3 h-3 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
-                      <span>Trên</span>
-                    </span>
-                  )}
-                  {tempSelectedUnder && (
-                    <span
-                      className={`inline-flex items-center gap-0.5 font-extrabold text-[10.5px] ${isDark ? 'text-purple-300' : 'text-purple-700'}`}
-                    >
-                      <Sparkles className={`w-3 h-3 ${isDark ? 'text-purple-400' : 'text-purple-600'}`} />
-                      <span>Dưới</span>
-                    </span>
-                  )}
-                </>
-              ) : (
-                <span>Chưa chọn gói nào</span>
-              )}
-            </div>
-            <div
-              className={`text-[16px] font-black leading-tight mt-0.5 flex items-baseline gap-1.5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}
-            >
-              <span>{totalSelectedPrice.toLocaleString('vi-VN')}đ</span>
-              {includeVat && (
-                <span className={`text-[9.5px] font-bold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
-                  (Đã gồm 8% VAT)
-                </span>
-              )}
-            </div>
-          </div>
-
-          <div className="flex items-center gap-2 shrink-0">
-            <button
-              type="button"
-              onClick={handleApply}
-              className="px-5 py-2.5 rounded-full bg-[var(--mos-accent)] text-[var(--mos-accent-contrast)] text-[13px] font-black flex items-center gap-1.5 shadow-md active:scale-95 transition-transform cursor-pointer"
-            >
-              <Check className="w-4 h-4 stroke-[2.5]" />
-              <span>Áp Dụng</span>
-            </button>
-          </div>
-        </div>
+        <ComboModalMultiCartBar
+          isDark={isDark}
+          includeVat={includeVat}
+          upperCart={tempUpperCart}
+          underCart={tempUnderCart}
+          activePreviewPkgId={focusedPkg?.id || packages[0]?.id || null}
+          activePreviewPkgName={focusedPkg?.displayName || packages[0]?.displayName}
+          activePreviewPkgPrice={
+            includeVat ? (focusedPkg || packages[0])?.comboPriceWithVat : (focusedPkg || packages[0])?.comboPrice
+          }
+          activePreviewIsLocked={Boolean((focusedPkg || packages[0])?.isLocked)}
+          activePreviewIsUnder={isUnderTab}
+          multiSelectMode={isMulti}
+          onAddFocusedPackage={() => {
+            const target = focusedPkg || packages.find((p) => !p.isLocked);
+            if (!target) return;
+            if (target.volume === 'under') {
+              setTempUnderCart((prev) => addPkgToComboCart(prev, target));
+            } else {
+              setTempUpperCart((prev) => addPkgToComboCart(prev, target));
+            }
+          }}
+          onChangeQty={(pkgId, nextQty, isUnder) => {
+            if (isUnder) setTempUnderCart((prev) => setComboCartQty(prev, pkgId, nextQty));
+            else setTempUpperCart((prev) => setComboCartQty(prev, pkgId, nextQty));
+          }}
+          onRemoveItem={(pkgId, isUnder) => {
+            if (isUnder) setTempUnderCart((prev) => removePkgFromComboCart(prev, pkgId));
+            else setTempUpperCart((prev) => removePkgFromComboCart(prev, pkgId));
+          }}
+          onApply={handleApply}
+        />
       </div>
 
       {/* Modal giải thích gói Welcome 2 tặng 1 bị khóa (khi click vào icon Lock) */}

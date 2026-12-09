@@ -183,14 +183,23 @@ export function isPackageSaleOnlyBooking(
 ): boolean {
   if (!booking) return false;
   if (booking.isPackageSaleOnly === true) return true;
-  return String(booking.serviceType || '').trim().toLowerCase() === 'log';
+  return (
+    String(booking.serviceType || '')
+      .trim()
+      .toLowerCase() === 'log'
+  );
 }
 
 export function isRemovalOnlyBooking(
   booking?: { serviceId?: number | null; serviceType?: string | null; serviceName?: string | null } | null
 ): boolean {
   if (!booking) return false;
-  if (String(booking.serviceType || '').trim().toLowerCase() === 'removal') return true;
+  if (
+    String(booking.serviceType || '')
+      .trim()
+      .toLowerCase() === 'removal'
+  )
+    return true;
   if (Number(booking.serviceId) === 8) return true;
   const normalizedName = String(booking.serviceName || '').trim();
   return /^(?:tháo\s*mi(?:\s*\(\s*removal\s*\))?|removal)$/i.test(normalizedName);
@@ -323,6 +332,14 @@ export function resolveBookingEffectiveUpgradePrice(
       !isLogSale &&
       (booking.hasUnderMinkCombo || (booking.underMinkComboStatus?.hasUnderCombo && !booking.skipUnderCombo))
     );
+  const effectiveSelectedCombo =
+    overrides?.selectedCombo !== undefined
+      ? overrides.selectedCombo
+      : (booking.selectedCombos?.[0] ?? booking.selectedCombo);
+  const effectiveSelectedUnderCombo =
+    overrides?.selectedUnderCombo !== undefined
+      ? overrides.selectedUnderCombo
+      : (booking.selectedUnderCombos?.[0] ?? booking.selectedUnderCombo);
   return resolveEffectiveUpgradePrice({
     servicePrice: overrides?.servicePrice ?? booking.servicePrice,
     upgradePrice: booking.upgradePrice,
@@ -338,9 +355,8 @@ export function resolveBookingEffectiveUpgradePrice(
       : overrides?.comboRedemption !== undefined
         ? overrides.comboRedemption
         : booking.comboRedemption,
-    selectedCombo: overrides?.selectedCombo !== undefined ? overrides.selectedCombo : booking.selectedCombo,
-    selectedUnderCombo:
-      overrides?.selectedUnderCombo !== undefined ? overrides.selectedUnderCombo : booking.selectedUnderCombo,
+    selectedCombo: effectiveSelectedCombo,
+    selectedUnderCombo: effectiveSelectedUnderCombo,
   });
 }
 

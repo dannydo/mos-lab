@@ -229,7 +229,11 @@ export function CheckoutBillingOverlays({
           onSelectPackage={comboSelection.handleSelectSinglePackage}
           initialSelectedUpperPkg={comboSelection.hydratedSelectedUpperPkg}
           initialSelectedUnderPkg={comboSelection.hydratedSelectedUnderPkg}
+          initialUpperComboCart={comboSelection.upperComboCart}
+          initialUnderComboCart={comboSelection.underComboCart}
+          multiSelectMode
           onApplyPackages={comboSelection.handleApplyPackages}
+          onApplyComboCarts={comboSelection.handleApplyComboCarts}
           customerName={customerName}
           customerPhone={customerPhone}
           customerAvatar={booking?.customerAvatar}

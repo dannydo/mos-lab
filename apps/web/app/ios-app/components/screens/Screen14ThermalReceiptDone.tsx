@@ -2,14 +2,19 @@
 
 import React, { useEffect, useState } from 'react';
 import {
+  calculateMultiComboTierBonus,
   canAdjustDoneBookingPostCheckout,
+  countSelectedComboUnits,
   formatIosPaymentMethodLabel,
   getVietnamDateYmd,
   isDoneBookingPendingPostCheckoutAdjustment,
   isPackageSaleOnlyBooking,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   resolveBookingEffectiveUpgradePrice,
   sumFixedAmountPromotionFaceValues,
+  sumSelectedCombosPrice,
   summarizeIosPromotionVatImpact,
 } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
@@ -27,7 +32,6 @@ import { ThermalReceiptStaffRewardsBox } from './checkout/ThermalReceiptStaffRew
 import { formatCartProductDisplayName } from './upsell/upsellCheckoutHelpers';
 import {
   calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
   resolveEffectiveServiceTotal,
   calculateActorTipBreakdown,
 } from '../../state/useIosBillingCheckout';
@@ -108,8 +112,10 @@ export function Screen14ThermalReceiptDone({
   const isLogSale = isPackageSaleOnlyBooking(booking);
   const serviceName = resolveDisplayServiceName(booking);
   const servicePrice = isLogSale ? 0 : booking?.servicePrice || 770000;
-  const selectedCombo = booking?.selectedCombo || null;
-  const selectedUnderCombo = booking?.selectedUnderCombo || null;
+  const selectedCombos = normalizeSelectedUpperCombos(booking);
+  const selectedUnderCombos = normalizeSelectedUnderCombos(booking);
+  const selectedCombo = selectedCombos[0] ?? booking?.selectedCombo ?? null;
+  const selectedUnderCombo = selectedUnderCombos[0] ?? booking?.selectedUnderCombo ?? null;
   const comboRedemption = booking?.comboRedemption || null;
   const cartProducts = booking?.cartProducts || [];
   const tipAmount = booking?.billing?.tipAmount ?? 0;
@@ -140,8 +146,8 @@ export function Screen14ThermalReceiptDone({
     booking?.billing?.subtotal !== undefined
       ? booking.billing.subtotal
       : effectiveServiceCharge +
-        (selectedCombo ? selectedCombo.price : 0) +
-        (selectedUnderCombo ? selectedUnderCombo.price : 0) +
+        sumSelectedCombosPrice(selectedCombos) +
+        sumSelectedCombosPrice(selectedUnderCombos) +
         cartProducts.reduce((s, p) => s + p.price * p.quantity, 0);
   const activePromoNames = Array.from(
     new Set(
@@ -180,12 +186,9 @@ export function Screen14ThermalReceiptDone({
       : Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount);
 
   const isCheckoutStaffCc = actor?.tier === 'CC' || booking?.checkOutStaffTier === 'CC';
-  const dualComboBonus = calculateDualComboTierBonus(
-    selectedCombo ? Number(selectedCombo.price || 0) : 0,
-    selectedUnderCombo ? Number(selectedUnderCombo.price || 0) : 0,
-    cvPlusRules
-  );
-  const comboBonus = isCheckoutStaffCc ? 0 : dualComboBonus.totalBonus;
+  const multiComboBonus = calculateMultiComboTierBonus(selectedCombos, selectedUnderCombos, cvPlusRules);
+  const totalComboUnits = countSelectedComboUnits(selectedCombos) + countSelectedComboUnits(selectedUnderCombos);
+  const comboBonus = isCheckoutStaffCc ? 0 : multiComboBonus.totalBonus;
   const serumBonus = isCheckoutStaffCc
     ? 0
     : cartProducts.reduce(
@@ -383,7 +386,8 @@ export function Screen14ThermalReceiptDone({
               className={`flex justify-between items-center ${isDark ? 'text-neutral-300' : 'text-gray-800'}`}
             >
               <span>
-                {selectedCombo ? idx + 3 : idx + 2}. {formatCartProductDisplayName(p.productName)} (x{p.quantity})
+                {selectedCombos.length + selectedUnderCombos.length + idx + 2}.{' '}
+                {formatCartProductDisplayName(p.productName)} (x{p.quantity})
               </span>
               <span className={`tabular-nums font-bold text-[var(--mos-text)]`}>
                 {(p.price * p.quantity).toLocaleString('vi-VN')} đ
@@ -508,8 +512,9 @@ export function Screen14ThermalReceiptDone({
             tipEarned={tipEarned}
             comboBonus={comboBonus}
             serumBonus={serumBonus}
-            hasSelectedCombo={Boolean(selectedCombo)}
-            hasSelectedUnderCombo={Boolean(selectedUnderCombo)}
+            hasSelectedCombo={selectedCombos.length > 0 || Boolean(selectedCombo)}
+            hasSelectedUnderCombo={selectedUnderCombos.length > 0 || Boolean(selectedUnderCombo)}
+            totalComboUnits={totalComboUnits}
           />
         )}
       </div>

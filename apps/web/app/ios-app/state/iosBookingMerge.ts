@@ -109,9 +109,19 @@ export function mergeServerBookingsWithLocalState(
           status: 'INCOMING',
           progress: undefined,
           selectedCombo: resolveComboField(existing?.selectedCombo, incoming.selectedCombo, preferLocalComboAndPricing),
+          selectedCombos: resolveComboField(
+            existing?.selectedCombos,
+            incoming.selectedCombos,
+            preferLocalComboAndPricing
+          ),
           selectedUnderCombo: resolveComboField(
             existing?.selectedUnderCombo,
             incoming.selectedUnderCombo,
+            preferLocalComboAndPricing
+          ),
+          selectedUnderCombos: resolveComboField(
+            existing?.selectedUnderCombos,
+            incoming.selectedUnderCombos,
             preferLocalComboAndPricing
           ),
           comboRedemption: resolveComboField(
@@ -192,7 +202,7 @@ export function mergeServerBookingsWithLocalState(
             : existing?.serviceName || incoming.serviceName,
         servicePrice: preferLocalComboAndPricing
           ? existing?.servicePrice || incoming.servicePrice
-          : incoming.servicePrice ?? existing?.servicePrice,
+          : (incoming.servicePrice ?? existing?.servicePrice),
         serviceType: preferLocalComboAndPricing
           ? existing?.serviceType || incoming.serviceType
           : incoming.serviceType || existing?.serviceType,
@@ -201,9 +211,19 @@ export function mergeServerBookingsWithLocalState(
           : (incoming.upgradePrice ?? existing?.upgradePrice),
         attributes: mergedAttributes,
         selectedCombo: resolveComboField(existing?.selectedCombo, incoming.selectedCombo, preferLocalComboAndPricing),
+        selectedCombos: resolveComboField(
+          existing?.selectedCombos,
+          incoming.selectedCombos,
+          preferLocalComboAndPricing
+        ),
         selectedUnderCombo: resolveComboField(
           existing?.selectedUnderCombo,
           incoming.selectedUnderCombo,
+          preferLocalComboAndPricing
+        ),
+        selectedUnderCombos: resolveComboField(
+          existing?.selectedUnderCombos,
+          incoming.selectedUnderCombos,
           preferLocalComboAndPricing
         ),
         comboRedemption: resolveComboField(
@@ -231,10 +251,14 @@ export function mergeServerBookingsWithLocalState(
           preferLocalComboAndPricing && existing?.cartProducts
             ? existing.cartProducts
             : (incoming.cartProducts ?? existing?.cartProducts),
-        billing: preferLocalComboAndPricing ? existing?.billing || incoming.billing : incoming.billing ?? existing?.billing,
+        billing: preferLocalComboAndPricing
+          ? existing?.billing || incoming.billing
+          : (incoming.billing ?? existing?.billing),
         survey: existing?.survey || incoming.survey,
         checkInStaffId:
-          (!preferLocalComboAndPricing && incoming.checkInStaffId) || existing?.checkInStaffId || incoming.checkInStaffId,
+          (!preferLocalComboAndPricing && incoming.checkInStaffId) ||
+          existing?.checkInStaffId ||
+          incoming.checkInStaffId,
         checkInStaffName:
           (!preferLocalComboAndPricing && incoming.checkInStaffName) ||
           existing?.checkInStaffName ||
@@ -312,9 +336,19 @@ export function mergeServerBookingsWithLocalState(
               }
             : undefined,
           selectedCombo: resolveComboField(existing.selectedCombo, incoming.selectedCombo, preferLocalComboAndPricing),
+          selectedCombos: resolveComboField(
+            existing.selectedCombos,
+            incoming.selectedCombos,
+            preferLocalComboAndPricing
+          ),
           selectedUnderCombo: resolveComboField(
             existing.selectedUnderCombo,
             incoming.selectedUnderCombo,
+            preferLocalComboAndPricing
+          ),
+          selectedUnderCombos: resolveComboField(
+            existing.selectedUnderCombos,
+            incoming.selectedUnderCombos,
             preferLocalComboAndPricing
           ),
           comboRedemption: resolveComboField(
@@ -435,7 +469,11 @@ export function buildBookingsResponseSignature(data: IosBookingListResponse): st
         b.upgradePrice ?? '',
         b.comboRedemption?.totalCustomerPayToday ?? '',
         b.selectedCombo?.price ?? '',
+        Array.isArray(b.selectedCombos) ? b.selectedCombos.map((c: any) => `${c.id}:${c.quantity || 1}`).join(',') : '',
         b.selectedUnderCombo?.price ?? '',
+        Array.isArray(b.selectedUnderCombos)
+          ? b.selectedUnderCombos.map((c: any) => `${c.id}:${c.quantity || 1}`).join(',')
+          : '',
         b.assignedStaffId || '',
         b.checkInStaffId || '',
         b.comboLiveStatus?.remainingSessions ?? '',

@@ -8,6 +8,7 @@ import {
   SafeAny,
 } from '@mos-lab/shared';
 import { executeIosBookingAction } from './services/ios-actions.service.js';
+import type { IosAuthContext } from './services/ios-auth.service.js';
 import { createInMemoryConfigStore, createOverrideRepository } from './services/ios-overrides.service.js';
 import { reconcileAndSettlePostCheckoutOrderWithLegacyPhp } from './services/ios-post-checkout-bridge.service.js';
 import { LegacyOrderCatalogSnapshot } from './services/ios-legacy-payload.mapper.js';
@@ -589,4 +590,96 @@ test('P4: reconcileAndSettlePostCheckoutOrderWithLegacyPhp reverses wallet/ledge
   assert.ok(joinedSql.includes('UPDATE report_order_service SET check_out_staff_id = ? WHERE order_id = ?'));
   assert.equal(phpCalls.filter((c) => c.path === '/order/payment/update').length, 1);
   assert.equal(phpCalls.filter((c) => c.path === '/order/booking/generate/report').length, 1);
+});
+
+test('Post-checkout supports adding multiple upper combos (2x same + 1 different) and sums combined CVL bonus', async () => {
+  const store = createInMemoryConfigStore();
+  const repo = createOverrideRepository(store);
+  await repo.saveBookingOverride(770999, {
+    status: 'DONE',
+    orderState: 'Completed',
+    bookingDateYmd: '2026-12-09',
+    servicePrice: 550000,
+    serviceName: 'HyperLight 550',
+    assignedStaffId: 46272,
+    checkInStaffId: 46272,
+    checkOutStaffId: 46272,
+    checkOutStaffName: 'Thảo Ly',
+    checkOutStaffTier: 'CVL',
+    billing: {
+      subtotal: 550000,
+      vatAmount: 44000,
+      grandTotal: 594000,
+      tipAmount: 0,
+      diamondUsed: 0,
+      paymentMethod: 'VIETQR',
+      settlementStatus: 'SETTLED_COMPLETED',
+    },
+  });
+
+  const actor: IosAuthContext = {
+    id: 46272,
+    username: 'thaoly',
+    displayName: 'Thảo Ly',
+    role: 'CVL',
+    careerTier: 'CVL',
+    legacyStaffId: 46272,
+    clientStoreId: 6,
+  };
+
+  const res = await executeIosBookingAction(
+    actor,
+    {
+      bookingId: 770999,
+      action: 'SUBMIT_POST_CHECKOUT_ADJUSTMENT',
+      bookingDateYmd: '2026-12-09',
+      paymentMode: 'TOP_UP',
+      deltaPaymentMethod: 'VIETQR',
+      selectedCombos: [
+        {
+          id: 'HyperLight_4X:4_tặng_1:550',
+          name: 'HyperLight 550 (4+1)',
+          price: 2_200_000,
+          quantity: 2,
+          bonus: 0,
+          sessions: 5,
+          todaySingleServiceWaived: true,
+        },
+        {
+          id: 'Classic_1D:4_tặng_1:100',
+          name: 'Classic 1D (4+1)',
+          price: 1_500_000,
+          quantity: 1,
+          bonus: 0,
+          sessions: 5,
+          todaySingleServiceWaived: false,
+        },
+      ],
+      selectedUnderCombos: [],
+      cartProducts: [],
+      tipAmount: 0,
+      diamondUsed: 0,
+      simBookingMeta: {
+        isLiveCompleted: true,
+        servicePrice: 550000,
+        serviceName: 'HyperLight 550',
+        assignedStaffId: 46272,
+      },
+    },
+    repo,
+    {
+      getPool: () => {
+        throw new Error('offline');
+      },
+    }
+  );
+
+  assert.equal(res.statusCode, 200);
+  const override = res.payload.updatedOverride as Record<string, SafeAny>;
+  assert.equal(override.selectedCombos.length, 2);
+  const latestAdj = override.postCheckoutAdjustments[0];
+  assert.equal(latestAdj.afterSnapshot.selectedComboCount, 3);
+  assert.equal(latestAdj.afterSnapshot.selectedComboPrice, 5_900_000);
+  // 5,900,000đ -> 5M-<6M bracket -> 250,000đ single combined CVL bonus
+  assert.equal(latestAdj.afterSnapshot.comboBonusAmount, 250_000);
 });

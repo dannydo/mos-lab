@@ -20,6 +20,7 @@ export interface WingsTierOption {
   discountPct?: number;
   expiryDateDisplay?: string;
   expiryBonusBadge?: string;
+  cartQuantity?: number;
   isActive: boolean;
   isLocked: boolean;
   onSelect: () => void;

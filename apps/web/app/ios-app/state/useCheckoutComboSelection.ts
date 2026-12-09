@@ -5,17 +5,32 @@ import {
   checkWelcomeComboEligibility,
   isPackageSaleOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
+  normalizeComboQuantity,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveMatchedUnderComboFromSaved,
   resolveMatchedUpperComboFromSaved,
   resolveServicePriceSplit,
   type ComboTodayUsageMode,
   type CvToCvPlusRequirements,
   type ExistingComboSnapshotForExpiry,
+  type IosSelectedCombo,
+  type IosSelectedUnderCombo,
   type MatchedComboPackageOption,
   type WelcomeComboEligibilityResult,
   type WingsComboCategoryId,
 } from '@mos-lab/shared';
 import type { BookingItem } from './mockData';
+import {
+  buildSelectedCombosFromCart,
+  hydrateUnderComboCartFromBooking,
+  hydrateUpperComboCartFromBooking,
+  removePkgFromComboCart,
+  resolveCheckoutServiceFallbackPrice,
+  scaleManualComboQuantityUpdate,
+  setComboCartQty,
+  type ComboCartEntry,
+} from './iosComboCartHelpers';
 import { getWingsMenuDetail } from '../components/screens/LashMaterialConstraintMatrix';
 import {
   buildSelectedComboObjectsFromPackages,
@@ -27,21 +42,13 @@ import {
 
 export function resolveCheckoutBaseServicePrice(booking?: BookingItem | null, resolvedServiceName?: string): number {
   if (isPackageSaleOnlyBooking(booking)) return 0;
-  if (booking?.servicePrice && booking.servicePrice > 0) return booking.servicePrice;
   const serviceName = resolvedServiceName || booking?.serviceName || '';
   const menuDetail = getWingsMenuDetail(
     booking?.attributes?.material || serviceName || '',
     booking?.attributes?.count || '',
     booking?.attributes?.volume || ''
   );
-  if (menuDetail) {
-    const isRetainSvc =
-      String(booking?.serviceType || '').toLowerCase() === 'retain' ||
-      serviceName.toLowerCase().includes('dặm') ||
-      serviceName.toLowerCase().includes('refill');
-    return isRetainSvc ? menuDetail.refillPrice : menuDetail.newPrice;
-  }
-  return 770000;
+  return resolveCheckoutServiceFallbackPrice(booking, menuDetail, serviceName);
 }
 
 export interface UseCheckoutComboSelectionParams {
@@ -51,14 +58,20 @@ export interface UseCheckoutComboSelectionParams {
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   onUpdateCombos?: (payload: {
     selectedCombo: BookingItem['selectedCombo'];
+    selectedCombos?: BookingItem['selectedCombos'];
     selectedUnderCombo: BookingItem['selectedUnderCombo'];
+    selectedUnderCombos?: BookingItem['selectedUnderCombos'];
     comboRedemption?: BookingItem['comboRedemption'];
   }) => void;
 }
 
 export interface CheckoutComboSelectionController {
   selectedCombo: BookingItem['selectedCombo'];
+  selectedCombos: IosSelectedCombo[];
   selectedUnderCombo: BookingItem['selectedUnderCombo'];
+  selectedUnderCombos: IosSelectedUnderCombo[];
+  upperComboCart: ComboCartEntry[];
+  underComboCart: ComboCartEntry[];
   comboRedemption: BookingItem['comboRedemption'];
   comboModalTarget: 'upper' | 'under' | null;
   openUpperComboModal: () => void;
@@ -85,6 +98,9 @@ export interface CheckoutComboSelectionController {
   handleChangeUnderUsageMode: (mode: ComboTodayUsageMode) => void;
   handleRemoveUpperCombo: () => void;
   handleRemoveUnderCombo: () => void;
+  handleApplyComboCarts: (payload: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => void;
+  handleChangeComboQuantity: (pkgId: string, nextQty: number, isUnder?: boolean) => void;
+  handleRemoveComboItem: (pkgId: string, isUnder?: boolean) => void;
 }
 
 export function useCheckoutComboSelection({
@@ -95,23 +111,26 @@ export function useCheckoutComboSelection({
   onUpdateCombos,
 }: UseCheckoutComboSelectionParams): CheckoutComboSelectionController {
   const [comboModalTarget, setComboModalTarget] = useState<'upper' | 'under' | null>(null);
-  const [localSelectedCombo, setLocalSelectedCombo] = useState<BookingItem['selectedCombo']>(
-    () => booking?.selectedCombo ?? null
+  const [localSelectedCombos, setLocalSelectedCombos] = useState<IosSelectedCombo[]>(() =>
+    normalizeSelectedUpperCombos(booking)
   );
-  const [localSelectedUnderCombo, setLocalSelectedUnderCombo] = useState<BookingItem['selectedUnderCombo']>(
-    () => booking?.selectedUnderCombo ?? null
+  const [localSelectedUnderCombos, setLocalSelectedUnderCombos] = useState<IosSelectedUnderCombo[]>(() =>
+    normalizeSelectedUnderCombos(booking)
   );
   const [localComboRedemption, setLocalComboRedemption] = useState<BookingItem['comboRedemption']>(
     () => booking?.comboRedemption ?? null
   );
 
-  useEffect(() => {
-    setLocalSelectedCombo(booking?.selectedCombo ?? null);
-  }, [booking?.id, booking?.selectedCombo]);
+  const localSelectedCombo = localSelectedCombos[0] ?? null;
+  const localSelectedUnderCombo = localSelectedUnderCombos[0] ?? null;
 
   useEffect(() => {
-    setLocalSelectedUnderCombo(booking?.selectedUnderCombo ?? null);
-  }, [booking?.id, booking?.selectedUnderCombo]);
+    setLocalSelectedCombos(normalizeSelectedUpperCombos(booking));
+  }, [booking?.id, booking?.selectedCombo, booking?.selectedCombos]);
+
+  useEffect(() => {
+    setLocalSelectedUnderCombos(normalizeSelectedUnderCombos(booking));
+  }, [booking?.id, booking?.selectedUnderCombo, booking?.selectedUnderCombos]);
 
   useEffect(() => {
     setLocalComboRedemption(booking?.comboRedemption ?? null);
@@ -123,11 +142,20 @@ export function useCheckoutComboSelection({
         ? {
             ...booking,
             selectedCombo: localSelectedCombo,
+            selectedCombos: localSelectedCombos,
             selectedUnderCombo: localSelectedUnderCombo,
+            selectedUnderCombos: localSelectedUnderCombos,
             comboRedemption: localComboRedemption,
           }
         : undefined,
-    [booking, localSelectedCombo, localSelectedUnderCombo, localComboRedemption]
+    [
+      booking,
+      localSelectedCombo,
+      localSelectedCombos,
+      localSelectedUnderCombo,
+      localSelectedUnderCombos,
+      localComboRedemption,
+    ]
   );
 
   const autoMatched = useMemo(
@@ -228,20 +256,203 @@ export function useCheckoutComboSelection({
     [localSelectedUnderCombo, welcomeEligibility]
   );
 
+  const upperComboCart = useMemo(
+    () =>
+      hydrateUpperComboCartFromBooking(
+        { selectedCombo: localSelectedCombo, selectedCombos: localSelectedCombos },
+        welcomeEligibility,
+        { categoryId: autoMatched.categoryId, volume: autoMatched.volume }
+      ),
+    [localSelectedCombo, localSelectedCombos, welcomeEligibility, autoMatched.categoryId, autoMatched.volume]
+  );
+
+  const underComboCart = useMemo(
+    () =>
+      hydrateUnderComboCartFromBooking(
+        { selectedUnderCombo: localSelectedUnderCombo, selectedUnderCombos: localSelectedUnderCombos },
+        welcomeEligibility
+      ),
+    [localSelectedUnderCombo, localSelectedUnderCombos, welcomeEligibility]
+  );
+
   const commitComboPayload = useCallback(
     (payload: {
       selectedCombo: BookingItem['selectedCombo'];
+      selectedCombos?: BookingItem['selectedCombos'];
       selectedUnderCombo: BookingItem['selectedUnderCombo'];
+      selectedUnderCombos?: BookingItem['selectedUnderCombos'];
       comboRedemption?: BookingItem['comboRedemption'];
     }) => {
-      setLocalSelectedCombo(payload.selectedCombo ?? null);
-      setLocalSelectedUnderCombo(payload.selectedUnderCombo ?? null);
+      const nextCombos =
+        payload.selectedCombos !== undefined
+          ? payload.selectedCombos || []
+          : payload.selectedCombo
+            ? [payload.selectedCombo]
+            : [];
+      const nextUnderCombos =
+        payload.selectedUnderCombos !== undefined
+          ? payload.selectedUnderCombos || []
+          : payload.selectedUnderCombo
+            ? [payload.selectedUnderCombo]
+            : [];
+      setLocalSelectedCombos(nextCombos);
+      setLocalSelectedUnderCombos(nextUnderCombos);
       if (payload.comboRedemption !== undefined) {
         setLocalComboRedemption(payload.comboRedemption ?? null);
       }
-      onUpdateCombos?.(payload);
+      onUpdateCombos?.({
+        selectedCombo: nextCombos[0] ?? null,
+        selectedCombos: nextCombos,
+        selectedUnderCombo: nextUnderCombos[0] ?? null,
+        selectedUnderCombos: nextUnderCombos,
+        ...(payload.comboRedemption !== undefined ? { comboRedemption: payload.comboRedemption } : {}),
+      });
     },
     [onUpdateCombos]
+  );
+
+  const handleApplyComboCarts = useCallback(
+    ({
+      upperCart,
+      underCart,
+      upperModeOverride,
+      underModeOverride,
+    }: {
+      upperCart: ComboCartEntry[];
+      underCart: ComboCartEntry[];
+      upperModeOverride?: ComboTodayUsageMode;
+      underModeOverride?: ComboTodayUsageMode;
+    }) => {
+      const nextUpperMode = upperModeOverride ?? upperTodayUsageMode;
+      const nextUnderMode = underModeOverride ?? underTodayUsageMode;
+      const built = buildSelectedCombosFromCart({
+        upperCart,
+        underCart,
+        todaySingleUpperPrice: todaySingleUpperPrice || servicePrice,
+        todaySingleUnderPrice,
+        primaryUpperUsageMode: nextUpperMode,
+        primaryUnderUsageMode: nextUnderMode,
+        todayServiceType,
+        underServiceType,
+        isPackageSaleOnly: isLogSale,
+        existingPrimaryUpperWallet: existingUpperExpirySnapshot,
+        existingPrimaryUnderWallet: existingUnderExpirySnapshot,
+        allCustomerWallets: booking?.comboWallets || [],
+        cvPlusRules,
+      });
+      const fallbackSingle = buildSelectedComboObjectsFromPackages({
+        upperPkg: upperCart[0]?.pkg ?? null,
+        underPkg: underCart[0]?.pkg ?? null,
+        upperTodayUsageMode: nextUpperMode,
+        underTodayUsageMode: nextUnderMode,
+        booking: effectiveBookingForCombos,
+        upperServicePrice: todaySingleUpperPrice || servicePrice,
+        underServicePrice: todaySingleUnderPrice,
+        autoMatchedCategoryId: autoMatched.categoryId,
+        autoMatchedVolume: autoMatched.volume,
+        cvPlusRules,
+      });
+      commitComboPayload({
+        selectedCombo: built.selectedCombo ?? fallbackSingle.selectedCombo,
+        selectedCombos: built.selectedCombos,
+        selectedUnderCombo: built.selectedUnderCombo ?? fallbackSingle.selectedUnderCombo,
+        selectedUnderCombos: built.selectedUnderCombos,
+        comboRedemption:
+          nextUpperMode === 'USE_OLD_COMBO' ? (fallbackSingle.comboRedemption ?? localComboRedemption) : null,
+      });
+    },
+    [
+      upperTodayUsageMode,
+      underTodayUsageMode,
+      todaySingleUpperPrice,
+      servicePrice,
+      todaySingleUnderPrice,
+      todayServiceType,
+      underServiceType,
+      isLogSale,
+      existingUpperExpirySnapshot,
+      existingUnderExpirySnapshot,
+      booking?.comboWallets,
+      cvPlusRules,
+      effectiveBookingForCombos,
+      autoMatched.categoryId,
+      autoMatched.volume,
+      commitComboPayload,
+      localComboRedemption,
+    ]
+  );
+
+  const handleChangeComboQuantity = useCallback(
+    (pkgId: string, nextQty: number, isUnder = false) => {
+      if (isUnder) {
+        const nextUnderCart = setComboCartQty(underComboCart, pkgId, nextQty);
+        if (nextUnderCart.length > 0 || underComboCart.length > 0) {
+          handleApplyComboCarts({ upperCart: upperComboCart, underCart: nextUnderCart });
+          return;
+        }
+      } else {
+        const nextUpperCart = setComboCartQty(upperComboCart, pkgId, nextQty);
+        if (nextUpperCart.length > 0 || upperComboCart.length > 0) {
+          handleApplyComboCarts({ upperCart: nextUpperCart, underCart: underComboCart });
+          return;
+        }
+      }
+      commitComboPayload(
+        scaleManualComboQuantityUpdate({
+          isUnder,
+          pkgId,
+          nextQty,
+          selectedCombos: localSelectedCombos,
+          selectedUnderCombos: localSelectedUnderCombos,
+          comboRedemption: localComboRedemption,
+          cvPlusRules,
+        })
+      );
+    },
+    [
+      upperComboCart,
+      underComboCart,
+      handleApplyComboCarts,
+      localSelectedCombos,
+      localSelectedUnderCombos,
+      localComboRedemption,
+      cvPlusRules,
+      commitComboPayload,
+    ]
+  );
+
+  const handleRemoveComboItem = useCallback(
+    (pkgId: string, isUnder = false) => {
+      if (isUnder && underComboCart.length > 0) {
+        handleApplyComboCarts({ upperCart: upperComboCart, underCart: removePkgFromComboCart(underComboCart, pkgId) });
+        return;
+      }
+      if (!isUnder && upperComboCart.length > 0) {
+        handleApplyComboCarts({ upperCart: removePkgFromComboCart(upperComboCart, pkgId), underCart: underComboCart });
+        return;
+      }
+      commitComboPayload(
+        scaleManualComboQuantityUpdate({
+          isUnder,
+          pkgId,
+          nextQty: 0,
+          selectedCombos: localSelectedCombos,
+          selectedUnderCombos: localSelectedUnderCombos,
+          comboRedemption: localComboRedemption,
+          cvPlusRules,
+        })
+      );
+    },
+    [
+      upperComboCart,
+      underComboCart,
+      handleApplyComboCarts,
+      localSelectedCombos,
+      localSelectedUnderCombos,
+      localComboRedemption,
+      cvPlusRules,
+      commitComboPayload,
+    ]
   );
 
   const handleApplyPackages = useCallback(
@@ -297,96 +508,78 @@ export function useCheckoutComboSelection({
 
   const handleChangeUpperUsageMode = useCallback(
     (mode: ComboTodayUsageMode) => {
-      if (hydratedSelectedUpperPkg) {
-        const payload = buildSelectedComboObjectsFromPackages({
-          upperPkg: hydratedSelectedUpperPkg,
-          underPkg: hydratedSelectedUnderPkg,
-          upperTodayUsageMode: mode,
-          underTodayUsageMode,
-          booking: effectiveBookingForCombos,
-          upperServicePrice: todaySingleUpperPrice || servicePrice,
-          underServicePrice: todaySingleUnderPrice,
-          autoMatchedCategoryId: autoMatched.categoryId,
-          autoMatchedVolume: autoMatched.volume,
-          cvPlusRules,
+      if (upperComboCart.length > 0) {
+        handleApplyComboCarts({
+          upperCart: upperComboCart,
+          underCart: underComboCart,
+          upperModeOverride: mode,
         });
-        commitComboPayload(payload);
         return;
       }
       if (!localSelectedCombo) return;
       const shouldWaive = mode === 'USE_NEW_COMBO';
+      const updated = localSelectedCombos.map((c, idx) =>
+        idx === 0 ? { ...c, todayUsageMode: mode, todaySingleServiceWaived: shouldWaive } : c
+      );
       commitComboPayload({
-        selectedCombo: {
-          ...localSelectedCombo,
-          todayUsageMode: mode,
-          todaySingleServiceWaived: shouldWaive,
-        },
+        selectedCombo: updated[0] ?? null,
+        selectedCombos: updated,
         selectedUnderCombo: localSelectedUnderCombo,
+        selectedUnderCombos: localSelectedUnderCombos,
         comboRedemption: mode === 'USE_OLD_COMBO' ? localComboRedemption : null,
       });
     },
     [
-      hydratedSelectedUpperPkg,
-      hydratedSelectedUnderPkg,
-      underTodayUsageMode,
-      effectiveBookingForCombos,
-      todaySingleUpperPrice,
-      servicePrice,
-      todaySingleUnderPrice,
-      autoMatched.categoryId,
-      autoMatched.volume,
-      cvPlusRules,
-      commitComboPayload,
+      upperComboCart,
+      underComboCart,
+      handleApplyComboCarts,
       localSelectedCombo,
+      localSelectedCombos,
       localSelectedUnderCombo,
+      localSelectedUnderCombos,
+      commitComboPayload,
       localComboRedemption,
     ]
   );
 
   const handleChangeUnderUsageMode = useCallback(
     (mode: ComboTodayUsageMode) => {
-      if (hydratedSelectedUnderPkg) {
-        const payload = buildSelectedComboObjectsFromPackages({
-          upperPkg: hydratedSelectedUpperPkg,
-          underPkg: hydratedSelectedUnderPkg,
-          upperTodayUsageMode,
-          underTodayUsageMode: mode,
-          booking: effectiveBookingForCombos,
-          upperServicePrice: todaySingleUpperPrice || servicePrice,
-          underServicePrice: todaySingleUnderPrice,
-          autoMatchedCategoryId: autoMatched.categoryId,
-          autoMatchedVolume: autoMatched.volume,
-          cvPlusRules,
+      if (underComboCart.length > 0) {
+        handleApplyComboCarts({
+          upperCart: upperComboCart,
+          underCart: underComboCart,
+          underModeOverride: mode,
         });
-        commitComboPayload(payload);
         return;
       }
       if (!localSelectedUnderCombo) return;
+      const updated = localSelectedUnderCombos.map((c, idx) =>
+        idx === 0
+          ? {
+              ...c,
+              todayUsageMode: mode,
+              todaySingleServiceWaived: Boolean(booking?.attributes?.hasUnderMink && mode === 'USE_NEW_COMBO'),
+            }
+          : c
+      );
       commitComboPayload({
         selectedCombo: localSelectedCombo,
-        selectedUnderCombo: {
-          ...localSelectedUnderCombo,
-          todayUsageMode: mode,
-          todaySingleServiceWaived: Boolean(booking?.attributes?.hasUnderMink && mode === 'USE_NEW_COMBO'),
-        },
+        selectedCombos: localSelectedCombos,
+        selectedUnderCombo: updated[0] ?? null,
+        selectedUnderCombos: updated,
         comboRedemption: localComboRedemption,
       });
     },
     [
-      hydratedSelectedUnderPkg,
-      hydratedSelectedUpperPkg,
-      upperTodayUsageMode,
-      effectiveBookingForCombos,
-      todaySingleUpperPrice,
-      servicePrice,
-      todaySingleUnderPrice,
-      autoMatched.categoryId,
-      autoMatched.volume,
-      cvPlusRules,
-      commitComboPayload,
+      underComboCart,
+      upperComboCart,
+      handleApplyComboCarts,
       localSelectedUnderCombo,
+      localSelectedUnderCombos,
       localSelectedCombo,
+      localSelectedCombos,
       booking?.attributes?.hasUnderMink,
+      commitComboPayload,
       localComboRedemption,
     ]
   );
@@ -469,7 +662,11 @@ export function useCheckoutComboSelection({
 
   return {
     selectedCombo: localSelectedCombo,
+    selectedCombos: localSelectedCombos,
     selectedUnderCombo: localSelectedUnderCombo,
+    selectedUnderCombos: localSelectedUnderCombos,
+    upperComboCart,
+    underComboCart,
     comboRedemption: localComboRedemption,
     comboModalTarget,
     openUpperComboModal: useCallback(() => setComboModalTarget('upper'), []),
@@ -493,5 +690,8 @@ export function useCheckoutComboSelection({
     handleChangeUnderUsageMode,
     handleRemoveUpperCombo,
     handleRemoveUnderCombo,
+    handleApplyComboCarts,
+    handleChangeComboQuantity,
+    handleRemoveComboItem,
   };
 }

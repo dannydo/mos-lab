@@ -1,5 +1,6 @@
 import {
   calculateComboRedemptionAccounting,
+  calculateMultiComboTierBonus,
   isPackageSaleOnlyBooking,
   isRemovalOnlyBooking,
   resolveActiveBookingComboWallets,
@@ -7,7 +8,8 @@ import {
   WingsComboCategoryId,
 } from '@mos-lab/shared';
 import { BookingItem } from '../../../state/mockData';
-import { calculateCvComboTierBonus, resolveEffectiveServiceTotal } from '../../../state/useIosBillingCheckout';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
+import { resolveEffectiveServiceTotal } from '../../../state/useIosBillingCheckout';
 import { isYeppeumProductItem } from './upsellCheckoutHelpers';
 
 export interface ComputeRedemptionAccountingParams {
@@ -70,6 +72,8 @@ export interface ComputeUpsellTotalsParams {
   selectedSerumTier: { price: number; cvBonus: number };
   selectedNewComboPkg: MatchedComboPackageOption | null;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
   servicePrice: number;
   shouldUseOldUpperComboToday: boolean;
   hasUnderMinkComboActive: boolean;
@@ -85,6 +89,8 @@ export function computeUpsellTotals({
   selectedSerumTier,
   selectedNewComboPkg,
   selectedUnderComboPkg,
+  upperComboCart,
+  underComboCart,
   servicePrice,
   shouldUseOldUpperComboToday,
   hasUnderMinkComboActive,
@@ -98,16 +104,32 @@ export function computeUpsellTotals({
     .filter((p) => !isYeppeumProductItem(p))
     .reduce((sum, p) => sum + Number(p.price || 0) * Math.max(0, Number(p.quantity || 0)), 0);
 
-  const newComboTotal = selectedNewComboPkg ? selectedNewComboPkg.comboPrice : 0;
-  const underComboTotal = selectedUnderComboPkg ? selectedUnderComboPkg.comboPrice : 0;
-  const totalComboPrice = newComboTotal + underComboTotal;
-  const totalComboBonus = calculateCvComboTierBonus(totalComboPrice);
-  const hasBothCombos = Boolean(selectedNewComboPkg && selectedUnderComboPkg && totalComboPrice > 0);
+  const effectiveUpperCart: ComboCartEntry[] =
+    upperComboCart && upperComboCart.length > 0
+      ? upperComboCart
+      : selectedNewComboPkg
+        ? [{ pkg: selectedNewComboPkg, quantity: 1 }]
+        : [];
+  const effectiveUnderCart: ComboCartEntry[] =
+    underComboCart && underComboCart.length > 0
+      ? underComboCart
+      : selectedUnderComboPkg
+        ? [{ pkg: selectedUnderComboPkg, quantity: 1 }]
+        : [];
 
-  const upperComboStandaloneBonus = selectedNewComboPkg ? calculateCvComboTierBonus(selectedNewComboPkg.comboPrice) : 0;
-  const underComboStandaloneBonus = selectedUnderComboPkg
-    ? calculateCvComboTierBonus(selectedUnderComboPkg.comboPrice)
-    : 0;
+  const newComboTotal = effectiveUpperCart.reduce((s, c) => s + c.pkg.comboPrice * c.quantity, 0);
+  const underComboTotal = effectiveUnderCart.reduce((s, c) => s + c.pkg.comboPrice * c.quantity, 0);
+  const totalComboPrice = newComboTotal + underComboTotal;
+  const multiBonus = calculateMultiComboTierBonus(
+    effectiveUpperCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity })),
+    effectiveUnderCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity }))
+  );
+  const totalComboBonus = multiBonus.totalBonus;
+  const totalComboUnitCount = multiBonus.totalComboCount;
+  const hasBothCombos = Boolean(totalComboUnitCount > 1 && totalComboPrice > 0);
+
+  const upperComboStandaloneBonus = multiBonus.upperBonus;
+  const underComboStandaloneBonus = multiBonus.underBonus;
 
   const newComboBonus = hasBothCombos ? totalComboBonus : upperComboStandaloneBonus;
   const underComboBonus = hasBothCombos ? 0 : underComboStandaloneBonus;
@@ -152,6 +174,7 @@ export function computeUpsellTotals({
     underComboTotal,
     totalComboPrice,
     totalComboBonus,
+    totalComboUnitCount,
     hasBothCombos,
     upperComboStandaloneBonus,
     underComboStandaloneBonus,

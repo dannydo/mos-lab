@@ -316,7 +316,9 @@ export async function syncSettledComboExpiryInLegacyDb(
     customerUserId: number;
     staffId: number;
     selectedCombo?: SafeAny;
+    selectedCombos?: SafeAny[];
     selectedUnderCombo?: SafeAny;
+    selectedUnderCombos?: SafeAny[];
     comboRedemption?: SafeAny;
     selectedUpperComboBalanceId?: number | null;
     selectedUnderComboBalanceId?: number | null;
@@ -324,6 +326,7 @@ export async function syncSettledComboExpiryInLegacyDb(
     skipUnderCombo?: boolean;
     hasUnderMinkComboRedemption?: boolean;
     upperComboCatalogServiceId?: number | null;
+    upperComboCatalogServiceIds?: number[];
     underComboCatalogServiceId?: number | null;
   }
 ): Promise<void> {
@@ -331,7 +334,9 @@ export async function syncSettledComboExpiryInLegacyDb(
     customerUserId,
     staffId,
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption,
     selectedUpperComboBalanceId,
     selectedUnderComboBalanceId,
@@ -339,6 +344,7 @@ export async function syncSettledComboExpiryInLegacyDb(
     skipUnderCombo,
     hasUnderMinkComboRedemption,
     upperComboCatalogServiceId,
+    upperComboCatalogServiceIds,
     underComboCatalogServiceId,
   } = params;
   if (!customerUserId || customerUserId <= 0) return;
@@ -433,8 +439,24 @@ export async function syncSettledComboExpiryInLegacyDb(
 
   try {
     const effectiveUpperBalanceId = Number(selectedUpperComboBalanceId || comboRedemption?.balanceId || 0);
-    if (selectedCombo?.dateExpired) {
-      await syncWalletGroup(false, selectedCombo, upperComboCatalogServiceId, effectiveUpperBalanceId || null);
+    const upperComboList: SafeAny[] =
+      Array.isArray(selectedCombos) && selectedCombos.length > 0
+        ? selectedCombos
+        : selectedCombo
+          ? [selectedCombo]
+          : [];
+    const upperWithExpiry = upperComboList.filter((c) => Boolean(c?.dateExpired));
+    if (upperWithExpiry.length > 0) {
+      const syncedWalletKeys = new Set<string>();
+      for (let idx = 0; idx < upperComboList.length; idx += 1) {
+        const comboItem = upperComboList[idx];
+        if (!comboItem?.dateExpired) continue;
+        const catalogSvcId = upperComboCatalogServiceIds?.[idx] ?? (idx === 0 ? upperComboCatalogServiceId : null);
+        const walletSyncKey = `${catalogSvcId || 'primary'}:${String(comboItem.dateExpired)}`;
+        if (syncedWalletKeys.has(walletSyncKey)) continue;
+        syncedWalletKeys.add(walletSyncKey);
+        await syncWalletGroup(false, comboItem, catalogSvcId, idx === 0 ? effectiveUpperBalanceId || null : null);
+      }
     } else if (!skipUpperCombo && (comboRedemption || effectiveUpperBalanceId > 0)) {
       // Chỉ mở băng ĐÚNG ví Bảo lưu được chọn dùng hôm nay (tuyệt đối không mở băng nhầm các ví Bảo lưu khác)
       if (effectiveUpperBalanceId > 0) {
@@ -469,8 +491,11 @@ export async function syncSettledComboExpiryInLegacyDb(
     }
 
     const effectiveUnderBalanceId = Number(selectedUnderComboBalanceId || 0);
-    if (selectedUnderCombo?.dateExpired) {
-      await syncWalletGroup(true, selectedUnderCombo, underComboCatalogServiceId, effectiveUnderBalanceId || null);
+    const primaryUnderWithExpiry =
+      (Array.isArray(selectedUnderCombos) && selectedUnderCombos.find((c) => Boolean(c?.dateExpired))) ||
+      (selectedUnderCombo?.dateExpired ? selectedUnderCombo : null);
+    if (primaryUnderWithExpiry?.dateExpired) {
+      await syncWalletGroup(true, primaryUnderWithExpiry, underComboCatalogServiceId, effectiveUnderBalanceId || null);
     } else if (!skipUnderCombo && (hasUnderMinkComboRedemption || effectiveUnderBalanceId > 0)) {
       if (effectiveUnderBalanceId > 0) {
         await pool.query(

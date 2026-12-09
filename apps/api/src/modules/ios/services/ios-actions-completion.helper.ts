@@ -23,7 +23,7 @@ import {
 import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
 import { grantReferralDiamond } from './ios-referral-diamond.service.js';
 import { persistProgressPhotoToCloud } from './ios-photos.service.js';
-import { syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
+import { extractMultiComboOverridePatch, syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
 import { hasActiveCashFloatWallet, recordOrderCashIn } from '../../cash-float/cash-float-wallet.service.js';
 
 type IosOverrideRepository = ReturnType<typeof createOverrideRepository>;
@@ -164,8 +164,7 @@ export async function executeCompleteOrderTransition(params: {
     checkOutStaffName,
     checkOutStaffTier,
     cartProducts: resolvedPromos.cartProducts,
-    selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
-    selectedUnderCombo: body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
+    ...extractMultiComboOverridePatch(body, current),
     comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
     ...(body.hasUnderMinkCombo !== undefined ? { hasUnderMinkCombo: Boolean(body.hasUnderMinkCombo) } : {}),
     promotionId: resolvedPromos.promotionId,

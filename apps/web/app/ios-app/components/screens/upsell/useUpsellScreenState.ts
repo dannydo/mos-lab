@@ -12,8 +12,6 @@ import {
   isRemovalOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   resolveActiveBookingComboWallets,
-  resolveMatchedUnderComboFromSaved,
-  resolveMatchedUpperComboFromSaved,
   resolveServicePriceSplit,
   resolveValidVolumeForCategory,
   type IosScannedProductCatalogMatch,
@@ -22,6 +20,14 @@ import {
 } from '@mos-lab/shared';
 import { BookingItem, SERUM_TIERS_CVL } from '../../../state/mockData';
 import type { ActiveActorProfile } from '../../../state/useIosAppState';
+import {
+  addPkgToComboCart,
+  hydrateUnderComboCartFromBooking,
+  hydrateUpperComboCartFromBooking,
+  removePkgFromComboCart,
+  setComboCartQty,
+  type ComboCartEntry,
+} from '../../../state/iosComboCartHelpers';
 import { parseDaysSinceLastVisit } from '../LashMaterialConstraintMatrix';
 import { hasBookingPreattachedOrServicePromotion } from '../consultation/comboExpiryConsultHelpers';
 import { computeUpsellRedemptionAccounting, computeUpsellTotals } from './upsellAccountingHelpers';
@@ -33,14 +39,15 @@ import {
   removeScannedUnitFromCartProducts,
   resolveInitialSerumSelection,
   resolveUpsellAutoAndPreferredSpec,
-  resolveValidSelectedNewComboId,
 } from './upsellCheckoutHelpers';
 import { useUpsellComboExpiry } from './useUpsellComboExpiry';
 
 export type UpsellGoToBillingPayload = {
   cartProducts?: NonNullable<BookingItem['cartProducts']>;
   selectedCombo?: NonNullable<BookingItem['selectedCombo']> | null;
+  selectedCombos?: NonNullable<BookingItem['selectedCombos']>;
   selectedUnderCombo?: NonNullable<BookingItem['selectedUnderCombo']> | null;
+  selectedUnderCombos?: NonNullable<BookingItem['selectedUnderCombos']>;
   comboRedemption?: NonNullable<BookingItem['comboRedemption']> | null;
   selectedUpperComboBalanceId?: number | null;
   selectedUnderComboBalanceId?: number | null;
@@ -146,7 +153,12 @@ export function useUpsellScreenState({
   const isExistingComboLive = !isPackageSaleLog && !isRemovalOnly && resolvedWallets.isRedeemingUpperToday;
   const remainingSessions = effectiveUpperStatus.remainingSessions ?? 0;
 
-  const hasPreselectedAnyCombo = Boolean(booking?.selectedCombo || booking?.selectedUnderCombo);
+  const hasPreselectedAnyCombo = Boolean(
+    booking?.selectedCombo ||
+    (booking?.selectedCombos?.length || 0) > 0 ||
+    booking?.selectedUnderCombo ||
+    (booking?.selectedUnderCombos?.length || 0) > 0
+  );
   const activeBookingPromotion = booking?.servicePromotion ?? booking?.appliedPromotion ?? null;
   const shouldAutoExpandRenewal = Boolean(
     isPackageSaleLog ||
@@ -163,40 +175,61 @@ export function useUpsellScreenState({
     setShowNewComboSection(!shouldCollapseNewComboByDefault);
   }, [shouldCollapseNewComboByDefault]);
 
-  const hydratedUpperComboPkg = useMemo(
+  const hydratedUpperComboCart = useMemo<ComboCartEntry[]>(
     () =>
-      resolveMatchedUpperComboFromSaved(booking?.selectedCombo, welcomeEligibility, {
+      hydrateUpperComboCartFromBooking(booking, welcomeEligibility, {
         categoryId: activeCategoryId,
         volume: activeVolume,
       }),
-    [booking?.selectedCombo, welcomeEligibility, activeCategoryId, activeVolume]
+    [booking?.selectedCombo, booking?.selectedCombos, welcomeEligibility, activeCategoryId, activeVolume]
   );
-  const defaultNewComboSelection = hydratedUpperComboPkg?.id || 'NONE';
 
-  const [manualUpperComboEdit, setManualUpperComboEdit] = useState<{
+  const [manualUpperCartEdit, setManualUpperCartEdit] = useState<{
     bookingId: number | undefined;
-    comboId: string;
+    cart: ComboCartEntry[];
   } | null>(null);
 
-  const rawSelectedNewComboId =
-    manualUpperComboEdit && manualUpperComboEdit.bookingId === booking?.id
-      ? manualUpperComboEdit.comboId
-      : defaultNewComboSelection;
+  const upperComboCart =
+    manualUpperCartEdit && manualUpperCartEdit.bookingId === booking?.id
+      ? manualUpperCartEdit.cart
+      : hydratedUpperComboCart;
 
-  const selectedNewComboId = useMemo(
-    () => resolveValidSelectedNewComboId(rawSelectedNewComboId, matchedPackages, defaultNewComboSelection),
-    [rawSelectedNewComboId, matchedPackages, defaultNewComboSelection]
+  const selectedNewComboId = upperComboCart[0]?.pkg.id || 'NONE';
+
+  const updateUpperComboCart = useCallback(
+    (updater: (prev: ComboCartEntry[]) => ComboCartEntry[]) => {
+      setManualUpperCartEdit((prev) => {
+        const current = prev && prev.bookingId === booking?.id ? prev.cart : hydratedUpperComboCart;
+        return { bookingId: booking?.id, cart: updater(current) };
+      });
+    },
+    [booking?.id, hydratedUpperComboCart]
   );
 
   const setSelectedNewComboId: Dispatch<SetStateAction<string>> = useCallback(
     (next) => {
-      setManualUpperComboEdit((prev) => {
-        const current = prev && prev.bookingId === booking?.id ? prev.comboId : selectedNewComboId;
-        const resolved = typeof next === 'function' ? next(current) : next;
-        return { bookingId: booking?.id, comboId: resolved };
+      updateUpperComboCart((current) => {
+        const currentId = current[0]?.pkg.id || 'NONE';
+        const resolved = typeof next === 'function' ? next(currentId) : next;
+        if (!resolved || resolved === 'NONE') return [];
+        const pkg = matchedPackages.find((p) => p.id === resolved && !p.isLocked);
+        if (!pkg) return current;
+        if (current.length <= 1 && (!current[0] || current[0].quantity === 1)) {
+          return [{ pkg, quantity: 1 }];
+        }
+        return addPkgToComboCart(current, pkg);
       });
     },
-    [booking?.id, selectedNewComboId]
+    [matchedPackages, updateUpperComboCart]
+  );
+
+  const handleChangeUpperComboQty = useCallback(
+    (pkgId: string, nextQty: number) => updateUpperComboCart((prev) => setComboCartQty(prev, pkgId, nextQty)),
+    [updateUpperComboCart]
+  );
+  const handleRemoveUpperCombo = useCallback(
+    (pkgId: string) => updateUpperComboCart((prev) => removePkgFromComboCart(prev, pkgId)),
+    [updateUpperComboCart]
   );
 
   const [showStaffRewards, setShowStaffRewards] = useState<boolean>(false);
@@ -208,12 +241,13 @@ export function useUpsellScreenState({
   const currentCategory = useMemo(() => getWingsComboCategory(activeCategoryId), [activeCategoryId]);
   const selectedSerumTier = SERUM_TIERS_CVL.find((t) => t.id === selectedSerumTierId) || SERUM_TIERS_CVL[0];
   const selectedNewComboPkg: MatchedComboPackageOption | null = useMemo(
-    () => matchedPackages.find((c) => c.id === selectedNewComboId && !c.isLocked) || null,
-    [matchedPackages, selectedNewComboId]
+    () => upperComboCart[0]?.pkg || matchedPackages.find((c) => c.id === selectedNewComboId && !c.isLocked) || null,
+    [upperComboCart, matchedPackages, selectedNewComboId]
   );
 
   const servicePrice = isPackageSaleLog ? 0 : booking?.servicePrice || 770000;
-  const serviceName = booking?.serviceName || (isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : 'Flawless Mink 770');
+  const serviceName =
+    booking?.serviceName || (isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : 'Flawless Mink 770');
   const hasUnderMinkComboActive = !isPackageSaleLog && resolvedWallets.isRedeemingUnderToday;
   const { upperServicePrice, underServicePrice } = useMemo(
     () =>
@@ -252,36 +286,75 @@ export function useUpsellScreenState({
   );
 
   const underLashPackages = useMemo(() => getUnderLashComboPackages(welcomeEligibility), [welcomeEligibility]);
-  const hydratedUnderComboPkg = useMemo(
-    () => resolveMatchedUnderComboFromSaved(booking?.selectedUnderCombo, welcomeEligibility),
-    [booking?.selectedUnderCombo, welcomeEligibility]
+  const hydratedUnderComboCart = useMemo<ComboCartEntry[]>(
+    () => hydrateUnderComboCartFromBooking(booking, welcomeEligibility),
+    [booking?.selectedUnderCombo, booking?.selectedUnderCombos, welcomeEligibility]
   );
-  const defaultUnderComboSelection = hydratedUnderComboPkg?.id || 'NONE';
 
-  const [manualUnderComboEdit, setManualUnderComboEdit] = useState<{
+  const [manualUnderCartEdit, setManualUnderCartEdit] = useState<{
     bookingId: number | undefined;
-    comboId: string;
+    cart: ComboCartEntry[];
   } | null>(null);
 
-  const selectedUnderComboId =
-    manualUnderComboEdit && manualUnderComboEdit.bookingId === booking?.id
-      ? manualUnderComboEdit.comboId
-      : defaultUnderComboSelection;
+  const underComboCart =
+    manualUnderCartEdit && manualUnderCartEdit.bookingId === booking?.id
+      ? manualUnderCartEdit.cart
+      : hydratedUnderComboCart;
+
+  const selectedUnderComboId = underComboCart[0]?.pkg.id || 'NONE';
+
+  const updateUnderComboCart = useCallback(
+    (updater: (prev: ComboCartEntry[]) => ComboCartEntry[]) => {
+      setManualUnderCartEdit((prev) => {
+        const current = prev && prev.bookingId === booking?.id ? prev.cart : hydratedUnderComboCart;
+        return { bookingId: booking?.id, cart: updater(current) };
+      });
+    },
+    [booking?.id, hydratedUnderComboCart]
+  );
 
   const setSelectedUnderComboId: Dispatch<SetStateAction<string>> = useCallback(
     (next) => {
-      setManualUnderComboEdit((prev) => {
-        const current = prev && prev.bookingId === booking?.id ? prev.comboId : selectedUnderComboId;
-        const resolved = typeof next === 'function' ? next(current) : next;
-        return { bookingId: booking?.id, comboId: resolved };
+      updateUnderComboCart((current) => {
+        const currentId = current[0]?.pkg.id || 'NONE';
+        const resolved = typeof next === 'function' ? next(currentId) : next;
+        if (!resolved || resolved === 'NONE') return [];
+        const pkg = underLashPackages.find((p) => p.id === resolved && !p.isLocked);
+        if (!pkg) return current;
+        if (current.length <= 1 && (!current[0] || current[0].quantity === 1)) {
+          return [{ pkg, quantity: 1 }];
+        }
+        return addPkgToComboCart(current, pkg);
       });
     },
-    [booking?.id, selectedUnderComboId]
+    [underLashPackages, updateUnderComboCart]
+  );
+
+  const handleChangeUnderComboQty = useCallback(
+    (pkgId: string, nextQty: number) => updateUnderComboCart((prev) => setComboCartQty(prev, pkgId, nextQty)),
+    [updateUnderComboCart]
+  );
+  const handleRemoveUnderCombo = useCallback(
+    (pkgId: string) => updateUnderComboCart((prev) => removePkgFromComboCart(prev, pkgId)),
+    [updateUnderComboCart]
+  );
+  const handleApplyComboCarts = useCallback(
+    ({ upperCart, underCart }: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => {
+      setManualUpperCartEdit({ bookingId: booking?.id, cart: upperCart });
+      setManualUnderCartEdit({ bookingId: booking?.id, cart: underCart });
+      if (upperCart[0]?.pkg) {
+        setActiveCategoryAndVolume(upperCart[0].pkg.categoryId, upperCart[0].pkg.volume);
+      }
+      if (upperCart.length > 0 || underCart.length > 0) {
+        setShowNewComboSection(true);
+      }
+    },
+    [booking?.id, setActiveCategoryAndVolume]
   );
 
   const selectedUnderComboPkg: MatchedComboPackageOption | null = useMemo(
-    () => underLashPackages.find((p) => p.id === selectedUnderComboId && !p.isLocked) || null,
-    [underLashPackages, selectedUnderComboId]
+    () => underComboCart[0]?.pkg || underLashPackages.find((p) => p.id === selectedUnderComboId && !p.isLocked) || null,
+    [underComboCart, underLashPackages, selectedUnderComboId]
   );
   const underPurchaseAccounting = useMemo(
     () =>
@@ -382,6 +455,8 @@ export function useUpsellScreenState({
     selectedSerumTier,
     selectedNewComboPkg,
     selectedUnderComboPkg,
+    upperComboCart,
+    underComboCart,
     servicePrice,
     shouldUseOldUpperComboToday: comboExpiryState.shouldUseOldUpperComboToday,
     hasUnderMinkComboActive,
@@ -392,8 +467,8 @@ export function useUpsellScreenState({
 
   const handleCollapseNewComboSection = () => {
     setShowNewComboSection(false);
-    setSelectedNewComboId('NONE');
-    setSelectedUnderComboId('NONE');
+    setManualUpperCartEdit({ bookingId: booking?.id, cart: [] });
+    setManualUnderCartEdit({ bookingId: booking?.id, cart: [] });
   };
 
   const handleConfirmCheckout = () => {
@@ -426,6 +501,12 @@ export function useUpsellScreenState({
         skipUpperCombo: resolvedWallets.skipUpperCombo,
         skipUnderCombo: resolvedWallets.skipUnderCombo,
         isPackageSaleOnly: isPackageSaleLog,
+        upperComboCart,
+        underComboCart,
+        underServicePrice,
+        existingPrimaryUpperWallet: comboExpiryState.existingUpperExpirySnapshot,
+        existingPrimaryUnderWallet: comboExpiryState.existingUnderExpirySnapshot,
+        allCustomerWallets: booking?.comboWallets || [],
       })
     );
   };
@@ -473,6 +554,13 @@ export function useUpsellScreenState({
     selectedUnderComboId,
     setSelectedUnderComboId,
     selectedUnderComboPkg,
+    upperComboCart,
+    underComboCart,
+    handleChangeUpperComboQty,
+    handleRemoveUpperCombo,
+    handleChangeUnderComboQty,
+    handleRemoveUnderCombo,
+    handleApplyComboCarts,
     comboExpiryState,
     simulateOnlyRefillLeft,
     setSimulateOnlyRefillLeft,

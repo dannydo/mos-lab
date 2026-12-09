@@ -365,7 +365,11 @@ export async function calculateCvPlusRewardsForStaff(
   }
 
   const rawComboBonusTotal = comboDetails.reduce((sum, c) => sum + c.bonus, 0);
-  const comboSoldCount = Math.round(comboDetails.reduce((sum, c) => sum + (c.shareFactor ?? 1), 0) * 100) / 100;
+  // Kinh Thánh mOS CV-002 (v2.14.0): Tử số tỷ lệ chốt Combo đếm theo tổng số gói bán được (mọi dòng Combo Mi Trên + Mi Dưới có total_price > 0) × tỷ trọng IN/OUT
+  const comboSoldCount =
+    Math.round(
+      comboDetails.reduce((sum, c) => sum + (c.comboCount ?? c.comboItems?.length ?? 1) * (c.shareFactor ?? 1), 0) * 100
+    ) / 100;
 
   // 4.5. Query Combo Debt Collections (user_debt_payment) — không cộng vào tử số comboSoldCount
   const debtSummary = await queryCvlDebtCollectionDetails({

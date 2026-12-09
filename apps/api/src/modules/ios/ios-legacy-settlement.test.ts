@@ -11,6 +11,7 @@ import {
 import { buildCheckoutAttributionSqlCondition, resolveCvTipSplitFromRows } from '../career/career.service.js';
 import { executeIosBookingAction } from './services/ios-actions.service.js';
 import { settleIosOrderWithLegacyPhp } from './services/ios-legacy-bridge.service.js';
+import { reconcileMissingMultiCombosInLegacyDb } from './services/ios-legacy-multi-combo-fallback.service.js';
 import {
   buildLegacyOrderPayloads,
   buildUnderLashAttributeMap,
@@ -1204,4 +1205,138 @@ test('MOS-BUG-282: Dặm Classic 1D 390K (110 sợi) resolves to new-classic-660
 
   assert.equal(catalog.upperService.serviceId, 93);
   assert.equal(catalog.upperService.singlePriceAmount, 390000);
+});
+
+test('Multi-combo payload & fallback: 2x same upper + 1 different upper + 2x under sets order_service_index, VAT 8%, grandTotal, and inserts missing rows idempotently', async () => {
+  const catalog = createMockCatalogSnapshot({
+    upperCombos: [
+      { serviceId: 115, servicePriceId: 9115, comboPriceAmount: 4_190_000 },
+      { serviceId: 115, servicePriceId: 9115, comboPriceAmount: 4_190_000 },
+      { serviceId: 93, servicePriceId: 9093, comboPriceAmount: 1_500_000 },
+    ],
+    underCombos: [
+      { serviceId: 127, servicePriceId: 9127, comboPriceAmount: 780_000 },
+      { serviceId: 127, servicePriceId: 9127, comboPriceAmount: 780_000 },
+    ],
+  });
+
+  const built = buildLegacyOrderPayloads({
+    orderId: 140282,
+    assignedStaffId: 46272,
+    serviceName: 'HyperLight 4X 770',
+    servicePrice: 770000,
+    hasUnderMink: true,
+    underMinkServiceType: 'Normal',
+    selectedCombos: [
+      {
+        id: 'HyperLight_4X:7_tặng_3:770',
+        name: 'HyperLight 770 (7+3)',
+        price: 4_190_000,
+        quantity: 2,
+        bonus: 0,
+        sessions: 10,
+        todaySingleServiceWaived: true,
+      },
+      {
+        id: 'Classic_1D:4_tặng_1:100',
+        name: 'Classic 1D (4+1)',
+        price: 1_500_000,
+        quantity: 1,
+        bonus: 0,
+        sessions: 5,
+        todaySingleServiceWaived: false,
+      },
+    ],
+    selectedUnderCombos: [
+      {
+        id: 'FlawlessMink:2_tặng_1:under_390',
+        name: 'Mi Dưới (2+1)',
+        price: 780_000,
+        quantity: 2,
+        bonus: 0,
+        sessions: 3,
+        todaySingleServiceWaived: true,
+      },
+    ],
+    cartProducts: [],
+    billing: { paymentMethod: 'VIETQR', tipAmount: 0 },
+    catalog,
+  });
+
+  // 3 upper + 2 under = 5 entries
+  assert.equal(built.selectedServiceCombo.length, 5);
+  assert.equal(built.selectedServiceCombo[0]?.service_price_id, '9115');
+  assert.equal(built.selectedServiceCombo[1]?.service_price_id, '9127');
+  assert.equal(built.selectedServiceCombo[2]?.service_price_id, '9115');
+  assert.equal(built.selectedServiceCombo[2]?.order_service_index, 0);
+  assert.equal(built.selectedServiceCombo[3]?.service_price_id, '9093');
+  assert.equal(built.selectedServiceCombo[3]?.order_service_index, 0);
+  assert.equal(built.selectedServiceCombo[4]?.service_price_id, '9127');
+  assert.equal(built.selectedServiceCombo[4]?.order_service_index, 1);
+
+  const expectedSubtotal = 4_190_000 * 2 + 1_500_000 + 780_000 * 2; // 11,440,000
+  const expectedVat = Math.round(expectedSubtotal * 0.08);
+  assert.equal(built.subtotal, expectedSubtotal);
+  assert.equal(built.vatAmount, expectedVat);
+  assert.equal(built.grandTotal, expectedSubtotal + expectedVat);
+
+  // Test fallback reconciler when PHP only wrote 2 rows (1 upper + 1 under)
+  const queries: Array<{ sql: string; params: SafeAny[] }> = [];
+  const fakePool = {
+    query: async (sql: string, params: SafeAny[] = []) => {
+      queries.push({ sql, params });
+      if (sql.includes('FROM order_service_combo WHERE order_id = ?')) {
+        return [
+          [
+            { id: 1, order_service_id: 501001, service_id: 115, service_price_id: 9115 },
+            { id: 2, order_service_id: 501002, service_id: 127, service_price_id: 9127 },
+          ],
+          [],
+        ];
+      }
+      if (sql.includes('FROM service_price sp')) {
+        const spId = Number(params[0]);
+        return [
+          [
+            {
+              id: spId,
+              service_id: spId === 9093 ? 93 : spId === 9127 ? 127 : 115,
+              service_price: spId === 9093 ? 1_500_000 : spId === 9127 ? 780_000 : 4_190_000,
+              service_price_group: 'Combo',
+              normal_count: 4,
+              retain_count: 1,
+              per_normal_price: 500_000,
+              per_retain_price: 300_000,
+              expiry_after_day: 90,
+              service_group: spId === 9127 ? 'LashesUnder' : 'LashesTop',
+              parent_service_id: null,
+            },
+          ],
+          [],
+        ];
+      }
+      if (sql.includes('FROM user_service_balance')) {
+        return [[{ id: 7001 }], []];
+      }
+      return [{ insertId: 7002 }, []];
+    },
+  } as unknown as mysql.Pool;
+
+  const fallbackRes = await reconcileMissingMultiCombosInLegacyDb(fakePool, {
+    bookingId: 140282,
+    customerUserId: 88991,
+    clientStoreId: 6,
+    checkInStaffId: 46272,
+    checkOutStaffId: 46272,
+    activeOrderServiceIds: [501001, 501002],
+    selectedServiceCombo: built.selectedServiceCombo,
+  });
+
+  // 5 expected - 2 existing = 3 missing rows inserted
+  assert.equal(fallbackRes.insertedCount, 3);
+  const comboInserts = queries.filter((q) => q.sql.includes('INSERT INTO order_service_combo'));
+  assert.equal(comboInserts.length, 3);
+  const balUpdates = queries.filter((q) => q.sql.includes('UPDATE user_service_balance'));
+  assert.equal(balUpdates.length, 3);
+  assert.ok(queries.some((q) => q.sql.includes('UPDATE `order` o')));
 });

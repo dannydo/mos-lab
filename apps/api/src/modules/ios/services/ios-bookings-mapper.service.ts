@@ -7,6 +7,8 @@ import {
   isPackageSaleOnlyBooking,
   NaturalLashConsultationAttributes,
   normalizeCustomerDateOfBirth,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   resolveEffectiveUpgradePrice,
   resolveIosCustomerTypeIcon,
@@ -186,8 +188,10 @@ export function mapLiveOrdersToBookings(params: {
     const comboInfo = resolvedWallets.effectiveComboLiveStatus;
     const underComboStatus = resolvedWallets.effectiveUnderMinkComboStatus;
 
-    const selectedCombo = override.selectedCombo || null;
-    const selectedUnderCombo = override.selectedUnderCombo || null;
+    const selectedCombos = normalizeSelectedUpperCombos(override);
+    const selectedUnderCombos = normalizeSelectedUnderCombos(override);
+    const selectedCombo = selectedCombos[0] ?? null;
+    const selectedUnderCombo = selectedUnderCombos[0] ?? null;
     const comboRedemption = override.comboRedemption || null;
     const rawCartProducts: IosCartProductItem[] = Array.isArray(override.cartProducts) ? override.cartProducts : [];
     const promoState = resolveItemizedBookingPromotions(
@@ -239,7 +243,9 @@ export function mapLiveOrdersToBookings(params: {
       underMinkServiceType: overrideAttrs?.underMinkServiceType ?? actualSpecs?.underMinkServiceType,
       hasUnderMinkCombo: !isPackageSaleLog && hasUnderMinkComboActive,
       selectedCombo,
+      selectedCombos,
       selectedUnderCombo,
+      selectedUnderCombos,
       comboRedemption,
       cartProducts,
       overrideBilling: override.billing,
@@ -447,7 +453,9 @@ export function mapLiveOrdersToBookings(params: {
       lashHistory: customerHistory,
       cvlNotes: customerContext.cvlNotesMap?.get(customerId) || [],
       selectedCombo,
+      selectedCombos,
       selectedUnderCombo,
+      selectedUnderCombos,
       comboRedemption,
       attributes: resolvedAttributes,
       progress: mergeHydratedBookingProgress(r.legacy_progress, override.progress),

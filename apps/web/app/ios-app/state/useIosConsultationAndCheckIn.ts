@@ -6,10 +6,11 @@ import {
   hasCompleteNaturalLashAttributes,
   resolveActiveBookingComboWallets,
   resolveEffectiveServiceTotal,
+  sumSelectedCombosPrice,
 } from '@mos-lab/shared';
 import { BookingItem } from './mockData';
 import type { IosUserRole, ActiveActorProfile } from './iosActorProfile';
-import { computeFreshBillingLineTotals } from './iosBillingMath';
+import { applyComboWalletPatchToBooking, resolveConsultationComboLists } from './iosComboCartHelpers';
 import { saveLocalProgressSnapshot, setActiveServicingBookingId } from './offlineSync';
 
 export interface UseIosConsultationAndCheckInParams {
@@ -182,7 +183,9 @@ export function useIosConsultationAndCheckIn({
       } | null,
       targetBookingId?: number,
       selectedUnderCombo?: BookingItem['selectedUnderCombo'] | null,
-      assignmentMode?: 'SELF_SERVICE' | 'ASSIGN_OTHER'
+      assignmentMode?: 'SELF_SERVICE' | 'ASSIGN_OTHER',
+      selectedCombos?: BookingItem['selectedCombos'],
+      selectedUnderCombos?: BookingItem['selectedUnderCombos']
     ) => {
       const targetId = targetBookingId !== undefined ? Number(targetBookingId) : activeBookingId;
       setActiveBookingId(targetId);
@@ -239,8 +242,13 @@ export function useIosConsultationAndCheckIn({
             }
             return b;
           }
-          const nextCombo = selectedCombo !== undefined ? selectedCombo : b.selectedCombo || null;
-          const nextUnderCombo = selectedUnderCombo !== undefined ? selectedUnderCombo : b.selectedUnderCombo || null;
+          const { nextCombos, nextUnderCombos, nextCombo, nextUnderCombo } = resolveConsultationComboLists({
+            selectedCombo,
+            selectedCombos,
+            selectedUnderCombo,
+            selectedUnderCombos,
+            fallbackSource: b,
+          });
           const nextServiceName =
             skuPricing?.skuName ||
             (b.serviceName && !b.serviceName.toLowerCase().includes('any') ? b.serviceName : 'HyperLight 550');
@@ -264,7 +272,7 @@ export function useIosConsultationAndCheckIn({
           });
           const isClientComboLive = resolvedWallets.isRedeemingUpperToday;
           const hasUnderMinkComboActive = resolvedWallets.isRedeemingUnderToday;
-          const comboPrice = (nextCombo ? nextCombo.price : 0) + (nextUnderCombo ? nextUnderCombo.price : 0);
+          const comboPrice = sumSelectedCombosPrice(nextCombos) + sumSelectedCombosPrice(nextUnderCombos);
           const effectiveServiceTotal = resolveEffectiveServiceTotal({
             servicePrice: nextServicePrice,
             upgradePrice: nextUpgradePrice,
@@ -327,7 +335,9 @@ export function useIosConsultationAndCheckIn({
             cvRotationPoints: skuPricing?.cvPoints ?? b.cvRotationPoints,
             cvRotationBreakdown: skuPricing?.cvBreakdown ?? b.cvRotationBreakdown,
             selectedCombo: nextCombo,
+            selectedCombos: nextCombos,
             selectedUnderCombo: nextUnderCombo,
+            selectedUnderCombos: nextUnderCombos,
             _localComboUpdatedAt: Date.now(),
             checkInStaffId: b.checkInStaffId || actor.staffId,
             checkInStaffName: b.checkInStaffName || actor.name,
@@ -360,14 +370,22 @@ export function useIosConsultationAndCheckIn({
         })
       );
 
+      const saveComboLists = resolveConsultationComboLists({
+        selectedCombo,
+        selectedCombos,
+        selectedUnderCombo,
+        selectedUnderCombos,
+        fallbackSource: targetBooking,
+      });
       void postAction('SAVE_CONSULTATION', {
         bookingId: targetId,
         customerId: targetCustomerId || undefined,
         customerVisits: targetBooking?.customerVisits,
         attributes: mergedAttributes,
-        selectedCombo: selectedCombo !== undefined ? selectedCombo : targetBooking.selectedCombo || null,
-        selectedUnderCombo:
-          selectedUnderCombo !== undefined ? selectedUnderCombo : targetBooking.selectedUnderCombo || null,
+        selectedCombo: saveComboLists.nextCombo,
+        selectedCombos: saveComboLists.nextCombos,
+        selectedUnderCombo: saveComboLists.nextUnderCombo,
+        selectedUnderCombos: saveComboLists.nextUnderCombos,
         selectedUpperComboBalanceId: targetBooking?.selectedUpperComboBalanceId ?? null,
         selectedUnderComboBalanceId: targetBooking?.selectedUnderComboBalanceId ?? null,
         skipUpperCombo: Boolean(targetBooking?.skipUpperCombo),
@@ -418,7 +436,9 @@ export function useIosConsultationAndCheckIn({
       skuPricing?: Record<string, any> | null,
       targetBookingId?: number,
       selectedUnderCombo?: BookingItem['selectedUnderCombo'] | null,
-      notes?: string
+      notes?: string,
+      selectedCombos?: BookingItem['selectedCombos'],
+      selectedUnderCombos?: BookingItem['selectedUnderCombos']
     ) => {
       const targetId = targetBookingId !== undefined ? Number(targetBookingId) : activeBookingIdRef.current;
       const targetBooking = bookingsRef.current.find((b) => Number(b.id) === targetId);
@@ -427,12 +447,21 @@ export function useIosConsultationAndCheckIn({
       setBookings((prev) =>
         prev.map((b) => {
           if (Number(b.id) === targetId) {
+            const draftLists = resolveConsultationComboLists({
+              selectedCombo,
+              selectedCombos,
+              selectedUnderCombo,
+              selectedUnderCombos,
+              fallbackSource: b,
+            });
             return {
               ...b,
               attributes: { ...(b.attributes || {}), ...attributes } as BookingItem['attributes'],
               customerNote: notes !== undefined ? notes : b.customerNote,
-              selectedCombo: selectedCombo !== undefined ? selectedCombo : b.selectedCombo,
-              selectedUnderCombo: selectedUnderCombo !== undefined ? selectedUnderCombo : b.selectedUnderCombo,
+              selectedCombo: draftLists.nextCombo,
+              selectedCombos: draftLists.nextCombos,
+              selectedUnderCombo: draftLists.nextUnderCombo,
+              selectedUnderCombos: draftLists.nextUnderCombos,
               _localComboUpdatedAt: Date.now(),
             };
           }
@@ -448,7 +477,9 @@ export function useIosConsultationAndCheckIn({
           attributes,
           notes,
           selectedCombo,
+          selectedCombos,
           selectedUnderCombo,
+          selectedUnderCombos,
           selectedUpperComboBalanceId: targetBooking?.selectedUpperComboBalanceId ?? null,
           selectedUnderComboBalanceId: targetBooking?.selectedUnderComboBalanceId ?? null,
           skipUpperCombo: Boolean(targetBooking?.skipUpperCombo),
@@ -480,89 +511,7 @@ export function useIosConsultationAndCheckIn({
       const targetBooking = bookingsRef.current.find((b) => Number(b.id) === targetId);
 
       setBookings((prev) =>
-        prev.map((b) => {
-          if (Number(b.id) !== targetId) return b;
-          const nextUpperId =
-            params.selectedUpperComboBalanceId !== undefined
-              ? params.selectedUpperComboBalanceId
-              : (b.selectedUpperComboBalanceId ?? null);
-          const nextUnderId =
-            params.selectedUnderComboBalanceId !== undefined
-              ? params.selectedUnderComboBalanceId
-              : (b.selectedUnderComboBalanceId ?? null);
-          const nextSkipUpper =
-            params.skipUpperCombo !== undefined ? Boolean(params.skipUpperCombo) : Boolean(b.skipUpperCombo);
-          const nextSkipUnder =
-            params.skipUnderCombo !== undefined ? Boolean(params.skipUnderCombo) : Boolean(b.skipUnderCombo);
-          const nextServiceName = params.serviceName !== undefined ? params.serviceName : b.serviceName;
-          const nextServicePrice = params.servicePrice !== undefined ? params.servicePrice : b.servicePrice;
-          const nextServiceType = params.serviceType !== undefined ? params.serviceType : b.serviceType;
-          const nextUpgradePrice = params.upgradePrice !== undefined ? params.upgradePrice : b.upgradePrice;
-          const nextComboRedemption = nextSkipUpper
-            ? null
-            : params.comboRedemption !== undefined
-              ? params.comboRedemption
-              : b.comboRedemption;
-
-          const resolved = resolveActiveBookingComboWallets({
-            comboWallets: b.comboWallets,
-            comboLiveStatus: b.comboLiveStatus,
-            underMinkComboStatus: b.underMinkComboStatus,
-            selectedUpperComboBalanceId: nextUpperId,
-            selectedUnderComboBalanceId: nextUnderId,
-            skipUpperCombo: nextSkipUpper,
-            skipUnderCombo: nextSkipUnder,
-            bookedServiceName: nextServiceName,
-          });
-
-          const nextDraft: BookingItem = {
-            ...b,
-            serviceName: nextServiceName,
-            servicePrice: nextServicePrice,
-            serviceType: nextServiceType,
-            upgradePrice: nextUpgradePrice,
-            comboLiveStatus: resolved.effectiveComboLiveStatus,
-            underMinkComboStatus: resolved.effectiveUnderMinkComboStatus,
-            comboWallets: resolved.allWallets.length > 0 ? resolved.allWallets : b.comboWallets,
-            selectedUpperComboBalanceId: resolved.selectedUpperComboBalanceId,
-            selectedUnderComboBalanceId: resolved.selectedUnderComboBalanceId,
-            skipUpperCombo: resolved.skipUpperCombo,
-            skipUnderCombo: resolved.skipUnderCombo,
-            comboRedemption: nextComboRedemption,
-            _localComboUpdatedAt: Date.now(),
-          };
-
-          if (!nextDraft.billing) {
-            return nextDraft;
-          }
-
-          const totals = computeFreshBillingLineTotals(nextDraft);
-          const tipAmount = nextDraft.billing.tipAmount ?? 0;
-          const diamondDiscountAmount = totals.isFullCreditLocked
-            ? 0
-            : (nextDraft.billing.diamondDiscountAmount ?? (nextDraft.billing.diamondUsed ?? 0) * 1000);
-          return {
-            ...nextDraft,
-            billing: {
-              ...nextDraft.billing,
-              subtotal: totals.subtotal,
-              serviceTotal: totals.serviceTotal,
-              comboTotal: totals.comboTotal,
-              productTotal: totals.productTotal,
-              promotionDiscountAmount: totals.promotionDiscountAmount,
-              serviceDiscountAmount: totals.serviceDiscountAmount,
-              comboDiscountAmount: totals.comboDiscountAmount,
-              productDiscountAmount: totals.productDiscountAmount,
-              vatRate: totals.vatRate,
-              vatAmount: totals.vatAmount,
-              ...(totals.isFullCreditLocked ? { diamondUsed: 0, diamondDiscountAmount: 0 } : {}),
-              grandTotal: Math.max(
-                0,
-                totals.subtotalAfterDiscount + totals.vatAmount + tipAmount - diamondDiscountAmount
-              ),
-            },
-          };
-        })
+        prev.map((b) => (Number(b.id) === targetId ? applyComboWalletPatchToBooking(b, params) : b))
       );
 
       void postAction('SELECT_COMBO_WALLET', {

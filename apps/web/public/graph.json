@@ -190,7 +190,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["staffId"],
+        "relations": [
+          "staffId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -226,7 +228,9 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["activationId"],
+        "relations": [
+          "activationId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -244,7 +248,9 @@
         "fieldCount": 7,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["activationId"],
+        "relations": [
+          "activationId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -280,7 +286,9 @@
         "fieldCount": 7,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["decisionId"],
+        "relations": [
+          "decisionId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -298,7 +306,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["staffId"],
+        "relations": [
+          "staffId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -496,7 +506,9 @@
         "fieldCount": 17,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["departmentId"],
+        "relations": [
+          "departmentId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -514,7 +526,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["teamId"],
+        "relations": [
+          "teamId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -550,7 +564,9 @@
         "fieldCount": 6,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["policyId"],
+        "relations": [
+          "policyId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -604,7 +620,9 @@
         "fieldCount": 23,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -622,7 +640,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["batchId"],
+        "relations": [
+          "batchId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -730,7 +750,9 @@
         "fieldCount": 28,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -748,7 +770,10 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId", "campaignCustomerId"],
+        "relations": [
+          "campaignId",
+          "campaignCustomerId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -766,7 +791,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -784,7 +811,9 @@
         "fieldCount": 14,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -802,7 +831,10 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignCustomerId", "touchpointId"],
+        "relations": [
+          "campaignCustomerId",
+          "touchpointId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -838,7 +870,9 @@
         "fieldCount": 22,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["happyCallTaskId"],
+        "relations": [
+          "happyCallTaskId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -856,7 +890,10 @@
         "fieldCount": 24,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["surveyRatingId", "happyCallTaskId"],
+        "relations": [
+          "surveyRatingId",
+          "happyCallTaskId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -874,7 +911,9 @@
         "fieldCount": 23,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["ticketId"],
+        "relations": [
+          "ticketId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -892,7 +931,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["ticketId"],
+        "relations": [
+          "ticketId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -928,7 +969,9 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1018,7 +1061,10 @@
         "fieldCount": 43,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["sourceId", "categoryId"],
+        "relations": [
+          "sourceId",
+          "categoryId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1036,7 +1082,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["leadId"],
+        "relations": [
+          "leadId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1054,7 +1102,9 @@
         "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["leadId"],
+        "relations": [
+          "leadId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1126,7 +1176,10 @@
         "fieldCount": 38,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["leadId", "workshopParticipantId"],
+        "relations": [
+          "leadId",
+          "workshopParticipantId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1162,7 +1215,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["assessmentId"],
+        "relations": [
+          "assessmentId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1216,7 +1271,9 @@
         "fieldCount": 22,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["leadId"],
+        "relations": [
+          "leadId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1234,7 +1291,11 @@
         "fieldCount": 17,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["studentId", "courseId", "instructorId"],
+        "relations": [
+          "studentId",
+          "courseId",
+          "instructorId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1252,7 +1313,10 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["studentId", "studentCourseId"],
+        "relations": [
+          "studentId",
+          "studentCourseId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1288,7 +1352,10 @@
         "fieldCount": 14,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId", "leadId"],
+        "relations": [
+          "campaignId",
+          "leadId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1306,7 +1373,10 @@
         "fieldCount": 55,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId", "agendaTemplateId"],
+        "relations": [
+          "campaignId",
+          "agendaTemplateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1342,7 +1412,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templateId"],
+        "relations": [
+          "templateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1360,7 +1432,11 @@
         "fieldCount": 41,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "campaignLeadId", "primaryInstructorId"],
+        "relations": [
+          "workshopId",
+          "campaignLeadId",
+          "primaryInstructorId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1378,7 +1454,9 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId"],
+        "relations": [
+          "workshopId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1414,7 +1492,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templateId"],
+        "relations": [
+          "templateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1432,7 +1512,10 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["participantId", "menuItemId"],
+        "relations": [
+          "participantId",
+          "menuItemId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1450,7 +1533,9 @@
         "fieldCount": 14,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId"],
+        "relations": [
+          "workshopId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1468,7 +1553,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["equipmentPackageId"],
+        "relations": [
+          "equipmentPackageId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1504,7 +1591,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templateId"],
+        "relations": [
+          "templateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1522,7 +1611,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templatePackageId"],
+        "relations": [
+          "templatePackageId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1540,7 +1631,10 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["participantId", "equipmentPackageId"],
+        "relations": [
+          "participantId",
+          "equipmentPackageId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1558,7 +1652,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId"],
+        "relations": [
+          "workshopId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1576,7 +1672,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["designItemId"],
+        "relations": [
+          "designItemId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1612,7 +1710,9 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templateId"],
+        "relations": [
+          "templateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1630,7 +1730,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["templateItemId"],
+        "relations": [
+          "templateItemId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1648,7 +1750,10 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["participantId", "designItemId"],
+        "relations": [
+          "participantId",
+          "designItemId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1666,7 +1771,10 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "participantId"],
+        "relations": [
+          "workshopId",
+          "participantId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1684,7 +1792,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["participantId"],
+        "relations": [
+          "participantId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1702,7 +1812,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["participantId"],
+        "relations": [
+          "participantId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1720,7 +1832,9 @@
         "fieldCount": 20,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId"],
+        "relations": [
+          "workshopId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1738,7 +1852,10 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "agendaItemId"],
+        "relations": [
+          "workshopId",
+          "agendaItemId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1756,7 +1873,9 @@
         "fieldCount": 22,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId"],
+        "relations": [
+          "workshopId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1774,7 +1893,9 @@
         "fieldCount": 17,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["quizId"],
+        "relations": [
+          "quizId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1792,7 +1913,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["questionId"],
+        "relations": [
+          "questionId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1810,7 +1933,13 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "participantId", "quizId", "questionId", "optionId"],
+        "relations": [
+          "workshopId",
+          "participantId",
+          "quizId",
+          "questionId",
+          "optionId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1828,7 +1957,12 @@
         "fieldCount": 19,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "participantId", "quizId", "questionId"],
+        "relations": [
+          "workshopId",
+          "participantId",
+          "quizId",
+          "questionId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1846,7 +1980,12 @@
         "fieldCount": 18,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workshopId", "participantId", "assessmentId", "instructorId"],
+        "relations": [
+          "workshopId",
+          "participantId",
+          "assessmentId",
+          "instructorId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1864,7 +2003,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1882,7 +2023,10 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignLeadId", "touchpointId"],
+        "relations": [
+          "campaignLeadId",
+          "touchpointId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1918,7 +2062,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["payrollPeriodId"],
+        "relations": [
+          "payrollPeriodId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1936,7 +2082,9 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["payrollPeriodId"],
+        "relations": [
+          "payrollPeriodId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1954,7 +2102,9 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["payrollPeriodId"],
+        "relations": [
+          "payrollPeriodId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -1972,7 +2122,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["settlementId"],
+        "relations": [
+          "settlementId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2008,7 +2160,9 @@
         "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["caseId"],
+        "relations": [
+          "caseId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2026,7 +2180,10 @@
         "fieldCount": 21,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["caseId", "snapshotId"],
+        "relations": [
+          "caseId",
+          "snapshotId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2044,7 +2201,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["caseId"],
+        "relations": [
+          "caseId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2080,7 +2239,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId"],
+        "relations": [
+          "holidayId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2098,7 +2259,9 @@
         "fieldCount": 23,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId"],
+        "relations": [
+          "holidayId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2116,7 +2279,9 @@
         "fieldCount": 19,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId"],
+        "relations": [
+          "holidayId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2152,7 +2317,10 @@
         "fieldCount": 32,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId", "rosterId"],
+        "relations": [
+          "holidayId",
+          "rosterId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2170,7 +2338,10 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId", "ledgerId"],
+        "relations": [
+          "holidayId",
+          "ledgerId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2188,7 +2359,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["holidayId"],
+        "relations": [
+          "holidayId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2224,7 +2397,9 @@
         "fieldCount": 13,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2242,7 +2417,9 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2260,7 +2437,10 @@
         "fieldCount": 11,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId", "commentId"],
+        "relations": [
+          "reportId",
+          "commentId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2278,7 +2458,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2296,7 +2478,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2332,7 +2516,9 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["jobId"],
+        "relations": [
+          "jobId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2386,7 +2572,9 @@
         "fieldCount": 7,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["workerId"],
+        "relations": [
+          "workerId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2422,7 +2610,9 @@
         "fieldCount": 6,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["conversationId"],
+        "relations": [
+          "conversationId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2440,7 +2630,9 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2458,7 +2650,9 @@
         "fieldCount": 19,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2476,7 +2670,9 @@
         "fieldCount": 45,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["reportId"],
+        "relations": [
+          "reportId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2584,7 +2780,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["gameId"],
+        "relations": [
+          "gameId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2602,7 +2800,10 @@
         "fieldCount": 21,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["gameId", "teamId"],
+        "relations": [
+          "gameId",
+          "teamId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2620,7 +2821,9 @@
         "fieldCount": 22,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["gameId"],
+        "relations": [
+          "gameId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2638,7 +2841,9 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["gameId"],
+        "relations": [
+          "gameId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2656,7 +2861,9 @@
         "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["gameId"],
+        "relations": [
+          "gameId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2692,7 +2899,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["sessionId"],
+        "relations": [
+          "sessionId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2746,7 +2955,9 @@
         "fieldCount": 10,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["materialId"],
+        "relations": [
+          "materialId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2764,7 +2975,10 @@
         "fieldCount": 12,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["sessionId", "materialId"],
+        "relations": [
+          "sessionId",
+          "materialId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -2800,7 +3014,10 @@
         "fieldCount": 14,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["sessionId", "stepTemplateId"],
+        "relations": [
+          "sessionId",
+          "stepTemplateId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3124,7 +3341,9 @@
         "fieldCount": 15,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["eventId"],
+        "relations": [
+          "eventId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3142,7 +3361,9 @@
         "fieldCount": 7,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["eventId"],
+        "relations": [
+          "eventId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3178,7 +3399,9 @@
         "fieldCount": 8,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["fundId"],
+        "relations": [
+          "fundId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3196,7 +3419,9 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["fundId"],
+        "relations": [
+          "fundId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3214,7 +3439,9 @@
         "fieldCount": 25,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["fundId"],
+        "relations": [
+          "fundId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3232,7 +3459,11 @@
         "fieldCount": 21,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["fundId", "periodId", "proposalId"],
+        "relations": [
+          "fundId",
+          "periodId",
+          "proposalId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3250,7 +3481,9 @@
         "fieldCount": 22,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["fundId"],
+        "relations": [
+          "fundId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3358,7 +3591,9 @@
         "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["groupId"],
+        "relations": [
+          "groupId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3430,7 +3665,9 @@
         "fieldCount": 32,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["snapshotId"],
+        "relations": [
+          "snapshotId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3466,7 +3703,9 @@
         "fieldCount": 16,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3484,7 +3723,9 @@
         "fieldCount": 27,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": ["campaignId"],
+        "relations": [
+          "campaignId"
+        ],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -16508,7 +16749,10 @@
       "metadata": {
         "routePath": "/academy/workshops/display/[code]",
         "apiCallsCount": 2,
-        "apiCalls": ["academyWorkshopsPublic.redeemDisplay", "academyWorkshopsPublic.getState"]
+        "apiCalls": [
+          "academyWorkshopsPublic.redeemDisplay",
+          "academyWorkshopsPublic.getState"
+        ]
       }
     },
     {
@@ -16520,7 +16764,9 @@
       "metadata": {
         "routePath": "/academy/workshops/join/[token]",
         "apiCallsCount": 1,
-        "apiCalls": ["academyWorkshopsPublic.redeemQr"]
+        "apiCalls": [
+          "academyWorkshopsPublic.redeemQr"
+        ]
       }
     },
     {
@@ -16572,7 +16818,9 @@
       "metadata": {
         "routePath": "/calendar",
         "apiCallsCount": 1,
-        "apiCalls": ["auth.me"]
+        "apiCalls": [
+          "auth.me"
+        ]
       }
     },
     {
@@ -16596,7 +16844,9 @@
       "metadata": {
         "routePath": "/chat",
         "apiCallsCount": 1,
-        "apiCalls": ["auth.me"]
+        "apiCalls": [
+          "auth.me"
+        ]
       }
     },
     {
@@ -16620,7 +16870,11 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads/campaigns",
         "apiCallsCount": 3,
-        "apiCalls": ["academySales.campaigns", "academySales.listStaff", "academySales.listCourses"]
+        "apiCalls": [
+          "academySales.campaigns",
+          "academySales.listStaff",
+          "academySales.listCourses"
+        ]
       }
     },
     {
@@ -16632,7 +16886,11 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads/courses",
         "apiCallsCount": 3,
-        "apiCalls": ["academySales.listCourses", "academySales.updateCourse", "academySales.createCourse"]
+        "apiCalls": [
+          "academySales.listCourses",
+          "academySales.updateCourse",
+          "academySales.createCourse"
+        ]
       }
     },
     {
@@ -16662,7 +16920,10 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads/lead-manager",
         "apiCallsCount": 2,
-        "apiCalls": ["academySales.updateLead", "academySales.recordNoShow"]
+        "apiCalls": [
+          "academySales.updateLead",
+          "academySales.recordNoShow"
+        ]
       }
     },
     {
@@ -16674,7 +16935,9 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads",
         "apiCallsCount": 1,
-        "apiCalls": ["academySales.confirmStudentHandover"]
+        "apiCalls": [
+          "academySales.confirmStudentHandover"
+        ]
       }
     },
     {
@@ -16710,7 +16973,9 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads/workshops/[slug]",
         "apiCallsCount": 1,
-        "apiCalls": ["academySales.workshops"]
+        "apiCalls": [
+          "academySales.workshops"
+        ]
       }
     },
     {
@@ -16722,7 +16987,9 @@
       "metadata": {
         "routePath": "/dashboard/academy-leads/workshops",
         "apiCallsCount": 1,
-        "apiCalls": ["academySales.workshops"]
+        "apiCalls": [
+          "academySales.workshops"
+        ]
       }
     },
     {
@@ -16746,7 +17013,9 @@
       "metadata": {
         "routePath": "/dashboard/architecture",
         "apiCallsCount": 1,
-        "apiCalls": ["auth.me"]
+        "apiCalls": [
+          "auth.me"
+        ]
       }
     },
     {
@@ -16782,7 +17051,10 @@
       "metadata": {
         "routePath": "/dashboard/bug-reports",
         "apiCallsCount": 2,
-        "apiCalls": ["experienceJournal.list", "experienceJournal.triage"]
+        "apiCalls": [
+          "experienceJournal.list",
+          "experienceJournal.triage"
+        ]
       }
     },
     {
@@ -16854,7 +17126,10 @@
       "metadata": {
         "routePath": "/dashboard/cc",
         "apiCallsCount": 2,
-        "apiCalls": ["kpi.getCcXoayReport", "kpi.getCcLeaderboard"]
+        "apiCalls": [
+          "kpi.getCcXoayReport",
+          "kpi.getCcLeaderboard"
+        ]
       }
     },
     {
@@ -17000,7 +17275,10 @@
       "metadata": {
         "routePath": "/dashboard/financial-goals",
         "apiCallsCount": 2,
-        "apiCalls": ["financialGoals.getMonths", "financialGoals.getOverview"]
+        "apiCalls": [
+          "financialGoals.getMonths",
+          "financialGoals.getOverview"
+        ]
       }
     },
     {
@@ -17024,7 +17302,9 @@
       "metadata": {
         "routePath": "/dashboard/funds",
         "apiCallsCount": 1,
-        "apiCalls": ["funds.list"]
+        "apiCalls": [
+          "funds.list"
+        ]
       }
     },
     {
@@ -17048,7 +17328,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/assets",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getWarehouseItems"]
+        "apiCalls": [
+          "inventory.getWarehouseItems"
+        ]
       }
     },
     {
@@ -17060,7 +17342,10 @@
       "metadata": {
         "routePath": "/dashboard/inventory/assign",
         "apiCallsCount": 2,
-        "apiCalls": ["inventory.getWarehouseItems", "inventory.assignItem"]
+        "apiCalls": [
+          "inventory.getWarehouseItems",
+          "inventory.assignItem"
+        ]
       }
     },
     {
@@ -17091,7 +17376,10 @@
       "metadata": {
         "routePath": "/dashboard/inventory/items",
         "apiCallsCount": 2,
-        "apiCalls": ["inventory.getLifecycle", "inventory.regenerateStateReport"]
+        "apiCalls": [
+          "inventory.getLifecycle",
+          "inventory.regenerateStateReport"
+        ]
       }
     },
     {
@@ -17103,7 +17391,10 @@
       "metadata": {
         "routePath": "/dashboard/inventory/jobs",
         "apiCallsCount": 2,
-        "apiCalls": ["inventory.getJobsStatus", "inventory.runJob"]
+        "apiCalls": [
+          "inventory.getJobsStatus",
+          "inventory.runJob"
+        ]
       }
     },
     {
@@ -17115,7 +17406,10 @@
       "metadata": {
         "routePath": "/dashboard/inventory/limits",
         "apiCallsCount": 2,
-        "apiCalls": ["inventory.getLimits", "inventory.saveLimit"]
+        "apiCalls": [
+          "inventory.getLimits",
+          "inventory.saveLimit"
+        ]
       }
     },
     {
@@ -17167,7 +17461,11 @@
       "metadata": {
         "routePath": "/dashboard/inventory/orders",
         "apiCallsCount": 3,
-        "apiCalls": ["inventory.getOrders", "inventory.cancelOrder", "inventory.triggerAutoOrder"]
+        "apiCalls": [
+          "inventory.getOrders",
+          "inventory.cancelOrder",
+          "inventory.triggerAutoOrder"
+        ]
       }
     },
     {
@@ -17191,7 +17489,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/print/check/[checkId]",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getCheckPrintData"]
+        "apiCalls": [
+          "inventory.getCheckPrintData"
+        ]
       }
     },
     {
@@ -17203,7 +17503,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/print/items-labels",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getItemPrintLabels"]
+        "apiCalls": [
+          "inventory.getItemPrintLabels"
+        ]
       }
     },
     {
@@ -17215,7 +17517,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/print/order/[orderId]/labels",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getOrderPrintLabels"]
+        "apiCalls": [
+          "inventory.getOrderPrintLabels"
+        ]
       }
     },
     {
@@ -17227,7 +17531,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/print/order/[orderId]",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getOrderDetail"]
+        "apiCalls": [
+          "inventory.getOrderDetail"
+        ]
       }
     },
     {
@@ -17239,7 +17545,9 @@
       "metadata": {
         "routePath": "/dashboard/inventory/print/warehouse-report",
         "apiCallsCount": 1,
-        "apiCalls": ["inventory.getWarehouseReportPrint"]
+        "apiCalls": [
+          "inventory.getWarehouseReportPrint"
+        ]
       }
     },
     {
@@ -17251,7 +17559,10 @@
       "metadata": {
         "routePath": "/dashboard/inventory/scan-logs",
         "apiCallsCount": 2,
-        "apiCalls": ["inventory.getScanLogs", "inventory.getScanMediaUrl"]
+        "apiCalls": [
+          "inventory.getScanLogs",
+          "inventory.getScanMediaUrl"
+        ]
       }
     },
     {
@@ -17299,7 +17610,10 @@
       "metadata": {
         "routePath": "/dashboard/my-cash-float",
         "apiCallsCount": 2,
-        "apiCalls": ["cashFloat.getMyWallet", "cashFloat.downloadMyCsv"]
+        "apiCalls": [
+          "cashFloat.getMyWallet",
+          "cashFloat.downloadMyCsv"
+        ]
       }
     },
     {
@@ -17359,7 +17673,10 @@
       "metadata": {
         "routePath": "/dashboard",
         "apiCallsCount": 2,
-        "apiCalls": ["dashboard.getToday", "dashboard.getRevenueHourly"]
+        "apiCalls": [
+          "dashboard.getToday",
+          "dashboard.getRevenueHourly"
+        ]
       }
     },
     {
@@ -17371,7 +17688,10 @@
       "metadata": {
         "routePath": "/dashboard/payroll-pilot",
         "apiCallsCount": 2,
-        "apiCalls": ["payrollLedger.ccPilotDashboard", "payrollLedger.openCurrentCcPilotPeriod"]
+        "apiCalls": [
+          "payrollLedger.ccPilotDashboard",
+          "payrollLedger.openCurrentCcPilotPeriod"
+        ]
       }
     },
     {
@@ -17449,7 +17769,9 @@
       "metadata": {
         "routePath": "/dashboard/referrals",
         "apiCallsCount": 1,
-        "apiCalls": ["customers.getReferrals"]
+        "apiCalls": [
+          "customers.getReferrals"
+        ]
       }
     },
     {
@@ -17473,7 +17795,11 @@
       "metadata": {
         "routePath": "/dashboard/staff/menu-access",
         "apiCallsCount": 3,
-        "apiCalls": ["menuAccess.getConfiguration", "auth.me", "menuAccess.updatePolicy"]
+        "apiCalls": [
+          "menuAccess.getConfiguration",
+          "auth.me",
+          "menuAccess.updatePolicy"
+        ]
       }
     },
     {
@@ -17538,7 +17864,10 @@
       "metadata": {
         "routePath": "/dashboard/telesale-target",
         "apiCallsCount": 2,
-        "apiCalls": ["telesaleTarget.getMonths", "telesaleTarget.getOverview"]
+        "apiCalls": [
+          "telesaleTarget.getMonths",
+          "telesaleTarget.getOverview"
+        ]
       }
     },
     {
@@ -17646,7 +17975,11 @@
       "metadata": {
         "routePath": "/wings-garden",
         "apiCallsCount": 3,
-        "apiCalls": ["auth.me", "wingsGarden.getState", "wingsGarden.executeAction"]
+        "apiCalls": [
+          "auth.me",
+          "wingsGarden.getState",
+          "wingsGarden.executeAction"
+        ]
       }
     },
     {
@@ -33414,6 +33747,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "IosCustomerHistoryResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MultiComboTierBonusResult",
+      "type": "SharedType",
+      "label": "MultiComboTierBonusResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/multi-combo.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MultiComboTierBonusResult",
         "package": "@mos-lab/shared"
       }
     },
@@ -54323,8 +54668,8 @@
       "filePath": "apps/api/src/modules/career/career-service/career-cvl-rewards.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22101,
-        "lineCount": 581,
+        "sizeBytes": 22363,
+        "lineCount": 585,
         "ext": ".ts"
       }
     },
@@ -54388,7 +54733,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-progression-metrics.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22671,
+        "sizeBytes": 22659,
         "lineCount": 586,
         "ext": ".ts"
       }
@@ -54414,7 +54759,7 @@
       "filePath": "apps/api/src/modules/career/career-service/career-staff-list-queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16193,
+        "sizeBytes": 16181,
         "lineCount": 409,
         "ext": ".ts"
       }
@@ -54492,8 +54837,8 @@
       "filePath": "apps/api/src/modules/career/cv-plus-rewards.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20031,
-        "lineCount": 530,
+        "sizeBytes": 26000,
+        "lineCount": 694,
         "ext": ".ts"
       }
     },
@@ -58769,8 +59114,8 @@
       "filePath": "apps/api/src/modules/ios/ios-legacy-settlement.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 44760,
-        "lineCount": 1208,
+        "sizeBytes": 49799,
+        "lineCount": 1343,
         "ext": ".ts"
       }
     },
@@ -58795,8 +59140,8 @@
       "filePath": "apps/api/src/modules/ios/ios-post-checkout-adjustment.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19869,
-        "lineCount": 593,
+        "sizeBytes": 22527,
+        "lineCount": 686,
         "ext": ".ts"
       }
     },
@@ -58925,8 +59270,8 @@
       "filePath": "apps/api/src/modules/ios/services/formatters/booking-financials.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12689,
-        "lineCount": 312,
+        "sizeBytes": 13134,
+        "lineCount": 319,
         "ext": ".ts"
       }
     },
@@ -58938,8 +59283,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-action-wallet.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5318,
-        "lineCount": 116,
+        "sizeBytes": 6782,
+        "lineCount": 155,
         "ext": ".ts"
       }
     },
@@ -58951,8 +59296,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-actions-completion.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13358,
-        "lineCount": 365,
+        "sizeBytes": 13228,
+        "lineCount": 364,
         "ext": ".ts"
       }
     },
@@ -58964,8 +59309,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-actions.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21397,
-        "lineCount": 545,
+        "sizeBytes": 21079,
+        "lineCount": 542,
         "ext": ".ts"
       }
     },
@@ -59068,8 +59413,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20146,
-        "lineCount": 470,
+        "sizeBytes": 20437,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -59107,8 +59452,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-combo-expiry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19159,
-        "lineCount": 494,
+        "sizeBytes": 20382,
+        "lineCount": 519,
         "ext": ".ts"
       }
     },
@@ -59120,7 +59465,7 @@
       "filePath": "apps/api/src/modules/ios/services/ios-complete-order.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5598,
+        "sizeBytes": 5516,
         "lineCount": 150,
         "ext": ".ts"
       }
@@ -59224,8 +59569,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-demo-bookings-mapper.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11940,
-        "lineCount": 257,
+        "sizeBytes": 12451,
+        "lineCount": 271,
         "ext": ".ts"
       }
     },
@@ -59276,8 +59621,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-bridge.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20322,
-        "lineCount": 522,
+        "sizeBytes": 21402,
+        "lineCount": 547,
         "ext": ".ts"
       }
     },
@@ -59302,8 +59647,21 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-catalog.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18977,
-        "lineCount": 510,
+        "sizeBytes": 19847,
+        "lineCount": 538,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-legacy-multi-combo-fallback.service.ts",
+      "type": "File",
+      "label": "ios-legacy-multi-combo-fallback.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-legacy-multi-combo-fallback.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 19392,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -59315,8 +59673,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-payload.mapper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21367,
-        "lineCount": 547,
+        "sizeBytes": 19719,
+        "lineCount": 518,
         "ext": ".ts"
       }
     },
@@ -59354,8 +59712,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-legacy-step-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20806,
-        "lineCount": 571,
+        "sizeBytes": 21046,
+        "lineCount": 575,
         "ext": ".ts"
       }
     },
@@ -59419,8 +59777,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-post-checkout-adjustment.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24308,
-        "lineCount": 637,
+        "sizeBytes": 24683,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -59445,8 +59803,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-post-checkout-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19593,
-        "lineCount": 458,
+        "sizeBytes": 20085,
+        "lineCount": 469,
         "ext": ".ts"
       }
     },
@@ -59575,8 +59933,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-simulation-attempts.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18833,
-        "lineCount": 519,
+        "sizeBytes": 19547,
+        "lineCount": 533,
         "ext": ".ts"
       }
     },
@@ -59588,8 +59946,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-simulation-enrichment.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12487,
-        "lineCount": 311,
+        "sizeBytes": 13162,
+        "lineCount": 333,
         "ext": ".ts"
       }
     },
@@ -68155,8 +68513,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentAddCoursePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7460,
-        "lineCount": 211,
+        "sizeBytes": 7306,
+        "lineCount": 189,
         "ext": ".tsx"
       }
     },
@@ -68168,8 +68526,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15532,
-        "lineCount": 421,
+        "sizeBytes": 15731,
+        "lineCount": 425,
         "ext": ".tsx"
       }
     },
@@ -82494,8 +82852,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/ComboCatalogConsultModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27048,
-        "lineCount": 626,
+        "sizeBytes": 26020,
+        "lineCount": 599,
         "ext": ".tsx"
       }
     },
@@ -82689,8 +83047,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen03ConsultationMatrix.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24368,
-        "lineCount": 473,
+        "sizeBytes": 25231,
+        "lineCount": 491,
         "ext": ".tsx"
       }
     },
@@ -82741,8 +83099,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen07LashProgressBefore.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24272,
-        "lineCount": 544,
+        "sizeBytes": 26184,
+        "lineCount": 586,
         "ext": ".tsx"
       }
     },
@@ -82754,8 +83112,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen07bLashProgressCleaned.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26185,
-        "lineCount": 574,
+        "sizeBytes": 28026,
+        "lineCount": 613,
         "ext": ".tsx"
       }
     },
@@ -82780,8 +83138,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen09LashProgressAfter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24405,
-        "lineCount": 550,
+        "sizeBytes": 24324,
+        "lineCount": 548,
         "ext": ".tsx"
       }
     },
@@ -82806,8 +83164,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen11ProductUpsell.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15848,
-        "lineCount": 402,
+        "sizeBytes": 16701,
+        "lineCount": 423,
         "ext": ".tsx"
       }
     },
@@ -82845,8 +83203,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27379,
-        "lineCount": 631,
+        "sizeBytes": 27843,
+        "lineCount": 636,
         "ext": ".tsx"
       }
     },
@@ -83072,6 +83430,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/screens/__tests__/MultiUpperComboFlow.test.tsx",
+      "type": "File",
+      "label": "MultiUpperComboFlow.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/__tests__/MultiUpperComboFlow.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 12106,
+        "lineCount": 336,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/screens/__tests__/PackageSaleLogFlow.test.tsx",
       "type": "File",
       "label": "PackageSaleLogFlow.test.tsx",
@@ -83185,6 +83556,19 @@
       "metadata": {
         "sizeBytes": 15359,
         "lineCount": 390,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/__tests__/ServicingViewfinderCameraTap.test.tsx",
+      "type": "File",
+      "label": "ServicingViewfinderCameraTap.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/__tests__/ServicingViewfinderCameraTap.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5533,
+        "lineCount": 130,
         "ext": ".tsx"
       }
     },
@@ -83352,8 +83736,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutBillingOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8440,
-        "lineCount": 241,
+        "sizeBytes": 8661,
+        "lineCount": 245,
         "ext": ".tsx"
       }
     },
@@ -83469,8 +83853,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptComboExpiryLine.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16038,
-        "lineCount": 401,
+        "sizeBytes": 17139,
+        "lineCount": 419,
         "ext": ".tsx"
       }
     },
@@ -83482,8 +83866,21 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptComboItemsSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20478,
-        "lineCount": 425,
+        "sizeBytes": 27526,
+        "lineCount": 567,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/checkout/ReceiptExtraComboRows.tsx",
+      "type": "File",
+      "label": "ReceiptExtraComboRows.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptExtraComboRows.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4847,
+        "lineCount": 117,
         "ext": ".tsx"
       }
     },
@@ -83560,8 +83957,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ThermalReceiptStaffRewardsBox.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5078,
-        "lineCount": 131,
+        "sizeBytes": 5264,
+        "lineCount": 136,
         "ext": ".tsx"
       }
     },
@@ -83573,9 +83970,35 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20369,
-        "lineCount": 584,
+        "sizeBytes": 21084,
+        "lineCount": 608,
         "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/combo-modal/ComboModalLashFamilies.tsx",
+      "type": "File",
+      "label": "ComboModalLashFamilies.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/combo-modal/ComboModalLashFamilies.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2727,
+        "lineCount": 86,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/components/screens/combo-modal/ComboModalMultiCartBar.tsx",
+      "type": "File",
+      "label": "ComboModalMultiCartBar.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/screens/combo-modal/ComboModalMultiCartBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9301,
+        "lineCount": 213,
+        "ext": ".tsx"
       }
     },
     {
@@ -83586,8 +84009,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationComboSelectorSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24367,
-        "lineCount": 501,
+        "sizeBytes": 22059,
+        "lineCount": 477,
         "ext": ".tsx"
       }
     },
@@ -83625,8 +84048,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationModalsCluster.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24898,
-        "lineCount": 516,
+        "sizeBytes": 25864,
+        "lineCount": 555,
         "ext": ".tsx"
       }
     },
@@ -83651,8 +84074,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationServiceAndUpgradeCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20268,
-        "lineCount": 495,
+        "sizeBytes": 21331,
+        "lineCount": 522,
         "ext": ".tsx"
       }
     },
@@ -83664,8 +84087,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3674,
-        "lineCount": 122,
+        "sizeBytes": 3902,
+        "lineCount": 126,
         "ext": ".ts"
       }
     },
@@ -83937,8 +84360,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useConsultationComboAndUpgrade.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21232,
-        "lineCount": 603,
+        "sizeBytes": 22921,
+        "lineCount": 653,
         "ext": ".ts"
       }
     },
@@ -83950,8 +84373,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useConsultationPricingAndSave.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17265,
-        "lineCount": 548,
+        "sizeBytes": 18401,
+        "lineCount": 583,
         "ext": ".ts"
       }
     },
@@ -84236,8 +84659,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutComboFormSections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22830,
-        "lineCount": 527,
+        "sizeBytes": 26345,
+        "lineCount": 604,
         "ext": ".tsx"
       }
     },
@@ -84249,8 +84672,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutComboSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10596,
-        "lineCount": 282,
+        "sizeBytes": 12600,
+        "lineCount": 329,
         "ext": ".tsx"
       }
     },
@@ -84327,8 +84750,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/postCheckoutWalletHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6236,
-        "lineCount": 151,
+        "sizeBytes": 7007,
+        "lineCount": 171,
         "ext": ".ts"
       }
     },
@@ -84340,8 +84763,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/usePostCheckoutComboSheetState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21458,
-        "lineCount": 567,
+        "sizeBytes": 24042,
+        "lineCount": 633,
         "ext": ".ts"
       }
     },
@@ -84496,8 +84919,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellMainComboSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21987,
-        "lineCount": 459,
+        "sizeBytes": 24034,
+        "lineCount": 496,
         "ext": ".tsx"
       }
     },
@@ -84522,8 +84945,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5668,
-        "lineCount": 170,
+        "sizeBytes": 6148,
+        "lineCount": 181,
         "ext": ".tsx"
       }
     },
@@ -84548,8 +84971,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellUnderComboAndSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20569,
-        "lineCount": 453,
+        "sizeBytes": 24266,
+        "lineCount": 527,
         "ext": ".tsx"
       }
     },
@@ -84561,8 +84984,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/upsellAccountingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6216,
-        "lineCount": 164,
+        "sizeBytes": 7004,
+        "lineCount": 187,
         "ext": ".ts"
       }
     },
@@ -84574,8 +84997,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/upsellCheckoutHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19784,
-        "lineCount": 471,
+        "sizeBytes": 22350,
+        "lineCount": 533,
         "ext": ".ts"
       }
     },
@@ -84600,8 +85023,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/useUpsellScreenState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17912,
-        "lineCount": 488,
+        "sizeBytes": 21331,
+        "lineCount": 576,
         "ext": ".ts"
       }
     },
@@ -84931,6 +85354,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/ui-kit/IosPhotoZoomModal.tsx",
+      "type": "File",
+      "label": "IosPhotoZoomModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/ui-kit/IosPhotoZoomModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1737,
+        "lineCount": 58,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/ui-kit/IosProfileMenuSheet.tsx",
       "type": "File",
       "label": "IosProfileMenuSheet.tsx",
@@ -85009,6 +85445,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/components/ui-kit/SelectedComboCartList.tsx",
+      "type": "File",
+      "label": "SelectedComboCartList.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/components/ui-kit/SelectedComboCartList.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11189,
+        "lineCount": 264,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/components/ui-kit/WingsComboCard.tsx",
       "type": "File",
       "label": "WingsComboCard.tsx",
@@ -85016,8 +85465,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/WingsComboCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16535,
-        "lineCount": 448,
+        "sizeBytes": 16560,
+        "lineCount": 449,
         "ext": ".tsx"
       }
     },
@@ -85029,8 +85478,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/WingsUnifiedComboCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5228,
-        "lineCount": 149,
+        "sizeBytes": 5344,
+        "lineCount": 152,
         "ext": ".tsx"
       }
     },
@@ -85120,8 +85569,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/combo-card/ComboCardBodySections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20597,
-        "lineCount": 574,
+        "sizeBytes": 21147,
+        "lineCount": 589,
         "ext": ".tsx"
       }
     },
@@ -85250,8 +85699,8 @@
       "filePath": "apps/web/app/ios-app/services/thermalPrinterService.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6980,
-        "lineCount": 234,
+        "sizeBytes": 7124,
+        "lineCount": 236,
         "ext": ".ts"
       }
     },
@@ -85341,8 +85790,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingCheckoutBuilders.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16544,
-        "lineCount": 438,
+        "sizeBytes": 17744,
+        "lineCount": 458,
         "ext": ".ts"
       }
     },
@@ -85354,8 +85803,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingMath.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24317,
-        "lineCount": 647,
+        "sizeBytes": 24848,
+        "lineCount": 650,
         "ext": ".ts"
       }
     },
@@ -85367,8 +85816,21 @@
       "filePath": "apps/web/app/ios-app/state/iosBookingMerge.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19351,
-        "lineCount": 448,
+        "sizeBytes": 20722,
+        "lineCount": 486,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/iosComboCartHelpers.ts",
+      "type": "File",
+      "label": "iosComboCartHelpers.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/iosComboCartHelpers.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 19188,
+        "lineCount": 509,
         "ext": ".ts"
       }
     },
@@ -85471,8 +85933,8 @@
       "filePath": "apps/web/app/ios-app/state/useCheckoutComboSelection.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17469,
-        "lineCount": 498,
+        "sizeBytes": 24234,
+        "lineCount": 698,
         "ext": ".ts"
       }
     },
@@ -85536,8 +85998,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosBillingCheckout.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14303,
-        "lineCount": 411,
+        "sizeBytes": 14485,
+        "lineCount": 415,
         "ext": ".ts"
       }
     },
@@ -85575,8 +86037,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosConsultationAndCheckIn.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26323,
-        "lineCount": 629,
+        "sizeBytes": 23345,
+        "lineCount": 578,
         "ext": ".ts"
       }
     },
@@ -87213,8 +87675,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 37451,
-        "lineCount": 444,
+        "sizeBytes": 38439,
+        "lineCount": 445,
         "ext": ".ts"
       }
     },
@@ -87291,7 +87753,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/rewards-and-payroll.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 61519,
+        "sizeBytes": 61757,
         "lineCount": 635,
         "ext": ".ts"
       }
@@ -87362,6 +87824,19 @@
       }
     },
     {
+      "id": "file:packages/shared/src/catalog/combo-expiry/multi-combo-expiry.ts",
+      "type": "File",
+      "label": "multi-combo-expiry.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/catalog/combo-expiry/multi-combo-expiry.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 10033,
+        "lineCount": 260,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/catalog/combo-expiry.test.ts",
       "type": "File",
       "label": "combo-expiry.test.ts",
@@ -87369,8 +87844,8 @@
       "filePath": "packages/shared/src/catalog/combo-expiry.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8436,
-        "lineCount": 228,
+        "sizeBytes": 10351,
+        "lineCount": 281,
         "ext": ".ts"
       }
     },
@@ -87382,8 +87857,8 @@
       "filePath": "packages/shared/src/catalog/combo-expiry.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 420,
-        "lineCount": 11,
+        "sizeBytes": 474,
+        "lineCount": 12,
         "ext": ".ts"
       }
     },
@@ -87876,8 +88351,8 @@
       "filePath": "packages/shared/src/types/academy-students.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5295,
-        "lineCount": 213,
+        "sizeBytes": 5281,
+        "lineCount": 207,
         "ext": ".ts"
       }
     },
@@ -88864,8 +89339,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14472,
-        "lineCount": 521,
+        "sizeBytes": 14641,
+        "lineCount": 525,
         "ext": ".ts"
       }
     },
@@ -88877,8 +89352,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-models.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9428,
-        "lineCount": 354,
+        "sizeBytes": 9470,
+        "lineCount": 356,
         "ext": ".ts"
       }
     },
@@ -88896,6 +89371,32 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/ios-app/multi-combo.test.ts",
+      "type": "File",
+      "label": "multi-combo.test.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/ios-app/multi-combo.test.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 2470,
+        "lineCount": 62,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/ios-app/multi-combo.ts",
+      "type": "File",
+      "label": "multi-combo.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/ios-app/multi-combo.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 6151,
+        "lineCount": 189,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "type": "File",
       "label": "pricing-and-tips.ts",
@@ -88903,8 +89404,8 @@
       "filePath": "packages/shared/src/types/ios-app/pricing-and-tips.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 20041,
-        "lineCount": 504,
+        "sizeBytes": 20312,
+        "lineCount": 520,
         "ext": ".ts"
       }
     },
@@ -88929,8 +89430,8 @@
       "filePath": "packages/shared/src/types/ios-app.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 276,
-        "lineCount": 7,
+        "sizeBytes": 318,
+        "lineCount": 8,
         "ext": ".ts"
       }
     },
@@ -88942,8 +89443,8 @@
       "filePath": "packages/shared/src/types/ios-post-checkout.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11275,
-        "lineCount": 327,
+        "sizeBytes": 11444,
+        "lineCount": 331,
         "ext": ".ts"
       }
     },
@@ -107431,6 +107932,13 @@
     {
       "id": "edge:type:@mos-lab/shared:IosCustomerHistoryResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:IosCustomerHistoryResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MultiComboTierBonusResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MultiComboTierBonusResult",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -127449,6 +127957,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-legacy-multi-combo-fallback.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-legacy-multi-combo-fallback.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-legacy-payload.mapper.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-legacy-payload.mapper.ts",
       "target": "ws:packages/shared",
@@ -135884,6 +136399,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/screens/__tests__/MultiUpperComboFlow.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/screens/__tests__/MultiUpperComboFlow.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/screens/__tests__/PostCheckoutComboFlow.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/screens/__tests__/PostCheckoutComboFlow.test.tsx",
       "target": "ws:packages/shared",
@@ -135996,6 +136518,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/screens/checkout/ReceiptExtraComboRows.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/screens/checkout/ReceiptExtraComboRows.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/screens/checkout/ReceiptItemPromotionBadge.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/screens/checkout/ReceiptItemPromotionBadge.tsx",
       "target": "ws:packages/shared",
@@ -136026,6 +136555,13 @@
     {
       "id": "edge:file:apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/components/screens/combo-modal/ComboModalLashFamilies.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/screens/combo-modal/ComboModalLashFamilies.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -136465,6 +137001,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/components/ui-kit/SelectedComboCartList.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/components/ui-kit/SelectedComboCartList.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/components/ui-kit/WingsComboCard.tsx:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/components/ui-kit/WingsComboCard.tsx",
       "target": "ws:packages/shared",
@@ -136579,6 +137122,13 @@
     {
       "id": "edge:file:apps/web/app/ios-app/state/iosBookingMerge.ts:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/state/iosBookingMerge.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/state/iosComboCartHelpers.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/iosComboCartHelpers.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -154960,31 +155510,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6976,
-    "totalEdges": 9311,
+    "totalNodes": 6989,
+    "totalEdges": 9318,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 207,
       "FastifyRoute": 910,
       "Component": 91,
-      "SharedType": 1896,
+      "SharedType": 1897,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2962
+      "File": 2974
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2115,
+      "EXPORTS": 2116,
       "HANDLES_ROUTE": 910,
       "RENDERS": 986,
       "USES_TOKEN": 897,
-      "IMPORTS": 1858,
+      "IMPORTS": 1864,
       "QUERIES_MODEL": 708,
       "API_CALL": 1837
     },
     "fastifyRouteCount": 910,
     "prismaModelCount": 207,
     "nextPageCount": 91,
-    "sharedTypeCount": 1896
+    "sharedTypeCount": 1897
   },
   "routes": [
     {
@@ -161438,7 +161988,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["staffId"]
+      "relations": [
+        "staffId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161456,7 +162008,9 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["activationId"]
+      "relations": [
+        "activationId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161465,7 +162019,9 @@
       "fieldCount": 7,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["activationId"]
+      "relations": [
+        "activationId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161483,7 +162039,9 @@
       "fieldCount": 7,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["decisionId"]
+      "relations": [
+        "decisionId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161492,7 +162050,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["staffId"]
+      "relations": [
+        "staffId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161591,7 +162151,9 @@
       "fieldCount": 17,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["departmentId"]
+      "relations": [
+        "departmentId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161600,7 +162162,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["teamId"]
+      "relations": [
+        "teamId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161618,7 +162182,9 @@
       "fieldCount": 6,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["policyId"]
+      "relations": [
+        "policyId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161645,7 +162211,9 @@
       "fieldCount": 23,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161654,7 +162222,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["batchId"]
+      "relations": [
+        "batchId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161708,7 +162278,9 @@
       "fieldCount": 28,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161717,7 +162289,10 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId", "campaignCustomerId"]
+      "relations": [
+        "campaignId",
+        "campaignCustomerId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161726,7 +162301,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161735,7 +162312,9 @@
       "fieldCount": 14,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161744,7 +162323,10 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignCustomerId", "touchpointId"]
+      "relations": [
+        "campaignCustomerId",
+        "touchpointId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161762,7 +162344,9 @@
       "fieldCount": 22,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["happyCallTaskId"]
+      "relations": [
+        "happyCallTaskId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161771,7 +162355,10 @@
       "fieldCount": 24,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["surveyRatingId", "happyCallTaskId"]
+      "relations": [
+        "surveyRatingId",
+        "happyCallTaskId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161780,7 +162367,9 @@
       "fieldCount": 23,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["ticketId"]
+      "relations": [
+        "ticketId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161789,7 +162378,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["ticketId"]
+      "relations": [
+        "ticketId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161807,7 +162398,9 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161852,7 +162445,10 @@
       "fieldCount": 43,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["sourceId", "categoryId"]
+      "relations": [
+        "sourceId",
+        "categoryId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161861,7 +162457,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["leadId"]
+      "relations": [
+        "leadId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161870,7 +162468,9 @@
       "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["leadId"]
+      "relations": [
+        "leadId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161906,7 +162506,10 @@
       "fieldCount": 38,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["leadId", "workshopParticipantId"]
+      "relations": [
+        "leadId",
+        "workshopParticipantId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161924,7 +162527,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["assessmentId"]
+      "relations": [
+        "assessmentId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161951,7 +162556,9 @@
       "fieldCount": 22,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["leadId"]
+      "relations": [
+        "leadId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161960,7 +162567,11 @@
       "fieldCount": 17,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["studentId", "courseId", "instructorId"]
+      "relations": [
+        "studentId",
+        "courseId",
+        "instructorId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161969,7 +162580,10 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["studentId", "studentCourseId"]
+      "relations": [
+        "studentId",
+        "studentCourseId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161987,7 +162601,10 @@
       "fieldCount": 14,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId", "leadId"]
+      "relations": [
+        "campaignId",
+        "leadId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -161996,7 +162613,10 @@
       "fieldCount": 55,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId", "agendaTemplateId"]
+      "relations": [
+        "campaignId",
+        "agendaTemplateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162014,7 +162634,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templateId"]
+      "relations": [
+        "templateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162023,7 +162645,11 @@
       "fieldCount": 41,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "campaignLeadId", "primaryInstructorId"]
+      "relations": [
+        "workshopId",
+        "campaignLeadId",
+        "primaryInstructorId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162032,7 +162658,9 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId"]
+      "relations": [
+        "workshopId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162050,7 +162678,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templateId"]
+      "relations": [
+        "templateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162059,7 +162689,10 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["participantId", "menuItemId"]
+      "relations": [
+        "participantId",
+        "menuItemId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162068,7 +162701,9 @@
       "fieldCount": 14,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId"]
+      "relations": [
+        "workshopId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162077,7 +162712,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["equipmentPackageId"]
+      "relations": [
+        "equipmentPackageId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162095,7 +162732,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templateId"]
+      "relations": [
+        "templateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162104,7 +162743,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templatePackageId"]
+      "relations": [
+        "templatePackageId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162113,7 +162754,10 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["participantId", "equipmentPackageId"]
+      "relations": [
+        "participantId",
+        "equipmentPackageId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162122,7 +162766,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId"]
+      "relations": [
+        "workshopId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162131,7 +162777,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["designItemId"]
+      "relations": [
+        "designItemId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162149,7 +162797,9 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templateId"]
+      "relations": [
+        "templateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162158,7 +162808,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["templateItemId"]
+      "relations": [
+        "templateItemId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162167,7 +162819,10 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["participantId", "designItemId"]
+      "relations": [
+        "participantId",
+        "designItemId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162176,7 +162831,10 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "participantId"]
+      "relations": [
+        "workshopId",
+        "participantId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162185,7 +162843,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["participantId"]
+      "relations": [
+        "participantId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162194,7 +162854,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["participantId"]
+      "relations": [
+        "participantId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162203,7 +162865,9 @@
       "fieldCount": 20,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId"]
+      "relations": [
+        "workshopId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162212,7 +162876,10 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "agendaItemId"]
+      "relations": [
+        "workshopId",
+        "agendaItemId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162221,7 +162888,9 @@
       "fieldCount": 22,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId"]
+      "relations": [
+        "workshopId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162230,7 +162899,9 @@
       "fieldCount": 17,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["quizId"]
+      "relations": [
+        "quizId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162239,7 +162910,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["questionId"]
+      "relations": [
+        "questionId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162248,7 +162921,13 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "participantId", "quizId", "questionId", "optionId"]
+      "relations": [
+        "workshopId",
+        "participantId",
+        "quizId",
+        "questionId",
+        "optionId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162257,7 +162936,12 @@
       "fieldCount": 19,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "participantId", "quizId", "questionId"]
+      "relations": [
+        "workshopId",
+        "participantId",
+        "quizId",
+        "questionId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162266,7 +162950,12 @@
       "fieldCount": 18,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workshopId", "participantId", "assessmentId", "instructorId"]
+      "relations": [
+        "workshopId",
+        "participantId",
+        "assessmentId",
+        "instructorId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162275,7 +162964,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162284,7 +162975,10 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignLeadId", "touchpointId"]
+      "relations": [
+        "campaignLeadId",
+        "touchpointId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162302,7 +162996,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["payrollPeriodId"]
+      "relations": [
+        "payrollPeriodId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162311,7 +163007,9 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["payrollPeriodId"]
+      "relations": [
+        "payrollPeriodId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162320,7 +163018,9 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["payrollPeriodId"]
+      "relations": [
+        "payrollPeriodId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162329,7 +163029,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["settlementId"]
+      "relations": [
+        "settlementId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162347,7 +163049,9 @@
       "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["caseId"]
+      "relations": [
+        "caseId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162356,7 +163060,10 @@
       "fieldCount": 21,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["caseId", "snapshotId"]
+      "relations": [
+        "caseId",
+        "snapshotId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162365,7 +163072,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["caseId"]
+      "relations": [
+        "caseId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162383,7 +163092,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId"]
+      "relations": [
+        "holidayId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162392,7 +163103,9 @@
       "fieldCount": 23,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId"]
+      "relations": [
+        "holidayId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162401,7 +163114,9 @@
       "fieldCount": 19,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId"]
+      "relations": [
+        "holidayId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162419,7 +163134,10 @@
       "fieldCount": 32,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId", "rosterId"]
+      "relations": [
+        "holidayId",
+        "rosterId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162428,7 +163146,10 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId", "ledgerId"]
+      "relations": [
+        "holidayId",
+        "ledgerId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162437,7 +163158,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["holidayId"]
+      "relations": [
+        "holidayId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162455,7 +163178,9 @@
       "fieldCount": 13,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162464,7 +163189,9 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162473,7 +163200,10 @@
       "fieldCount": 11,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId", "commentId"]
+      "relations": [
+        "reportId",
+        "commentId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162482,7 +163212,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162491,7 +163223,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162509,7 +163243,9 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["jobId"]
+      "relations": [
+        "jobId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162536,7 +163272,9 @@
       "fieldCount": 7,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["workerId"]
+      "relations": [
+        "workerId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162554,7 +163292,9 @@
       "fieldCount": 6,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["conversationId"]
+      "relations": [
+        "conversationId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162563,7 +163303,9 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162572,7 +163314,9 @@
       "fieldCount": 19,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162581,7 +163325,9 @@
       "fieldCount": 45,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["reportId"]
+      "relations": [
+        "reportId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162635,7 +163381,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["gameId"]
+      "relations": [
+        "gameId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162644,7 +163392,10 @@
       "fieldCount": 21,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["gameId", "teamId"]
+      "relations": [
+        "gameId",
+        "teamId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162653,7 +163404,9 @@
       "fieldCount": 22,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["gameId"]
+      "relations": [
+        "gameId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162662,7 +163415,9 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["gameId"]
+      "relations": [
+        "gameId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162671,7 +163426,9 @@
       "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["gameId"]
+      "relations": [
+        "gameId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162689,7 +163446,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["sessionId"]
+      "relations": [
+        "sessionId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162716,7 +163475,9 @@
       "fieldCount": 10,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["materialId"]
+      "relations": [
+        "materialId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162725,7 +163486,10 @@
       "fieldCount": 12,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["sessionId", "materialId"]
+      "relations": [
+        "sessionId",
+        "materialId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162743,7 +163507,10 @@
       "fieldCount": 14,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["sessionId", "stepTemplateId"]
+      "relations": [
+        "sessionId",
+        "stepTemplateId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162905,7 +163672,9 @@
       "fieldCount": 15,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["eventId"]
+      "relations": [
+        "eventId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162914,7 +163683,9 @@
       "fieldCount": 7,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["eventId"]
+      "relations": [
+        "eventId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162932,7 +163703,9 @@
       "fieldCount": 8,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["fundId"]
+      "relations": [
+        "fundId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162941,7 +163714,9 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["fundId"]
+      "relations": [
+        "fundId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162950,7 +163725,9 @@
       "fieldCount": 25,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["fundId"]
+      "relations": [
+        "fundId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162959,7 +163736,11 @@
       "fieldCount": 21,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["fundId", "periodId", "proposalId"]
+      "relations": [
+        "fundId",
+        "periodId",
+        "proposalId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -162968,7 +163749,9 @@
       "fieldCount": 22,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["fundId"]
+      "relations": [
+        "fundId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -163022,7 +163805,9 @@
       "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["groupId"]
+      "relations": [
+        "groupId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -163058,7 +163843,9 @@
       "fieldCount": 32,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["snapshotId"]
+      "relations": [
+        "snapshotId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -163076,7 +163863,9 @@
       "fieldCount": 16,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "crm",
@@ -163085,7 +163874,9 @@
       "fieldCount": 27,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": ["campaignId"]
+      "relations": [
+        "campaignId"
+      ]
     },
     {
       "dbSource": "legacy",

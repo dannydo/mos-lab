@@ -6,8 +6,6 @@ import {
   matchComboCategoryAndVolumeFromBooking,
   getComboPackagesForCategoryAndVolume,
   getUnderLashComboPackages,
-  resolveMatchedUpperComboFromSaved,
-  resolveMatchedUnderComboFromSaved,
   resolveServicePriceSplit,
   type ComboTodayUsageMode,
   type MatchedComboPackageOption,
@@ -16,7 +14,15 @@ import type { BookingItem } from '../../../state/mockData';
 import { getLocalProgressSnapshot } from '../../../state/offlineSync';
 import { calculateLashPricingAndCvPoints } from '../LashMaterialConstraintMatrix';
 import {
-  computePackageExpiry,
+  addPkgToComboCart,
+  buildSelectedCombosFromCart,
+  hydrateConsultationComboCarts,
+  removePkgFromComboCart,
+  setComboCartQty,
+  sumComboCartPrice,
+  type ComboCartEntry,
+} from '../../../state/iosComboCartHelpers';
+import {
   extractExistingUnderExpirySnapshot,
   extractExistingUpperExpirySnapshot,
   resolveDefaultUnderTodayUsageMode,
@@ -24,8 +30,6 @@ import {
 } from './comboExpiryConsultHelpers';
 import {
   buildConsultationSpecsSummary,
-  buildSelectedUnderComboObject,
-  buildSelectedUpperComboObject,
   computeIsSameAsComboService,
   computeSingleUpgradeDiff,
   resolveComboBasePrices,
@@ -115,70 +119,135 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
 
   const bookingId = booking?.id;
   const savedSelectedCombo = booking?.selectedCombo;
+  const savedSelectedCombos = booking?.selectedCombos;
   const savedSelectedUnderCombo = booking?.selectedUnderCombo;
+  const savedSelectedUnderCombos = booking?.selectedUnderCombos;
 
-  const hydratedUpperComboPkg = useMemo(() => {
-    if (savedSelectedCombo) {
-      return resolveMatchedUpperComboFromSaved(savedSelectedCombo, welcomeEligibility, autoMatchedCombo);
-    }
-    if (bookingId) {
-      const snap = getLocalProgressSnapshot(bookingId);
-      const draftUpper = snap?.consultationDraft?.selectedNewComboPkg;
-      if (draftUpper) {
-        return resolveMatchedUpperComboFromSaved(draftUpper, welcomeEligibility, autoMatchedCombo);
-      }
-    }
-    return null;
-  }, [bookingId, savedSelectedCombo, welcomeEligibility, autoMatchedCombo]);
+  const { upperCart: hydratedUpperComboCart, underCart: hydratedUnderComboCart } = useMemo(() => {
+    const snap = bookingId ? getLocalProgressSnapshot(bookingId) : null;
+    return hydrateConsultationComboCarts({
+      booking: {
+        selectedCombo: savedSelectedCombo,
+        selectedCombos: savedSelectedCombos,
+        selectedUnderCombo: savedSelectedUnderCombo,
+        selectedUnderCombos: savedSelectedUnderCombos,
+      },
+      draft: snap?.consultationDraft,
+      welcomeEligibility,
+      autoMatchedCombo,
+    });
+  }, [
+    bookingId,
+    savedSelectedCombo,
+    savedSelectedCombos,
+    savedSelectedUnderCombo,
+    savedSelectedUnderCombos,
+    welcomeEligibility,
+    autoMatchedCombo,
+  ]);
 
-  const hydratedUnderComboPkg = useMemo(() => {
-    if (savedSelectedUnderCombo) {
-      return resolveMatchedUnderComboFromSaved(savedSelectedUnderCombo, welcomeEligibility);
-    }
-    if (bookingId) {
-      const snap = getLocalProgressSnapshot(bookingId);
-      const draftUnder = snap?.consultationDraft?.selectedUnderComboPkg;
-      if (draftUnder) {
-        return resolveMatchedUnderComboFromSaved(draftUnder, welcomeEligibility);
-      }
-    }
-    return null;
-  }, [bookingId, savedSelectedUnderCombo, welcomeEligibility]);
-
-  const [manualUpperEdit, setManualUpperEdit] = useState<{
+  const [manualUpperCartEdit, setManualUpperCartEdit] = useState<{
     bookingId: number | undefined;
-    pkg: MatchedComboPackageOption | null;
+    cart: ComboCartEntry[];
   } | null>(null);
-  const [manualUnderEdit, setManualUnderEdit] = useState<{
+  const [manualUnderCartEdit, setManualUnderCartEdit] = useState<{
     bookingId: number | undefined;
-    pkg: MatchedComboPackageOption | null;
+    cart: ComboCartEntry[];
   } | null>(null);
 
-  const selectedNewComboPkg =
-    manualUpperEdit && manualUpperEdit.bookingId === booking?.id ? manualUpperEdit.pkg : hydratedUpperComboPkg;
-  const selectedUnderComboPkg =
-    manualUnderEdit && manualUnderEdit.bookingId === booking?.id ? manualUnderEdit.pkg : hydratedUnderComboPkg;
+  const upperComboCart =
+    manualUpperCartEdit && manualUpperCartEdit.bookingId === booking?.id
+      ? manualUpperCartEdit.cart
+      : hydratedUpperComboCart;
+  const underComboCart =
+    manualUnderCartEdit && manualUnderCartEdit.bookingId === booking?.id
+      ? manualUnderCartEdit.cart
+      : hydratedUnderComboCart;
+
+  const selectedNewComboPkg = upperComboCart[0]?.pkg ?? null;
+  const selectedUnderComboPkg = underComboCart[0]?.pkg ?? null;
+
+  const updateUpperComboCart = useCallback(
+    (updater: (prev: ComboCartEntry[]) => ComboCartEntry[]) => {
+      setManualUpperCartEdit((prev) => {
+        const current = prev && prev.bookingId === booking?.id ? prev.cart : hydratedUpperComboCart;
+        return { bookingId: booking?.id, cart: updater(current) };
+      });
+    },
+    [booking?.id, hydratedUpperComboCart]
+  );
+
+  const updateUnderComboCart = useCallback(
+    (updater: (prev: ComboCartEntry[]) => ComboCartEntry[]) => {
+      setManualUnderCartEdit((prev) => {
+        const current = prev && prev.bookingId === booking?.id ? prev.cart : hydratedUnderComboCart;
+        return { bookingId: booking?.id, cart: updater(current) };
+      });
+    },
+    [booking?.id, hydratedUnderComboCart]
+  );
 
   const setSelectedNewComboPkg = useCallback(
     (next: SetStateAction<MatchedComboPackageOption | null>) => {
-      setManualUpperEdit((prev) => {
-        const current = prev && prev.bookingId === booking?.id ? prev.pkg : hydratedUpperComboPkg;
-        const resolved = typeof next === 'function' ? next(current) : next;
-        return { bookingId: booking?.id, pkg: resolved };
+      updateUpperComboCart((current) => {
+        const resolved = typeof next === 'function' ? next(current[0]?.pkg ?? null) : next;
+        if (!resolved) return [];
+        const existingQty = current.find((c) => c.pkg.id === resolved.id)?.quantity ?? 1;
+        return [{ pkg: resolved, quantity: existingQty }, ...current.filter((c) => c.pkg.id !== resolved.id)];
       });
     },
-    [booking?.id, hydratedUpperComboPkg]
+    [updateUpperComboCart]
   );
 
   const setSelectedUnderComboPkg = useCallback(
     (next: SetStateAction<MatchedComboPackageOption | null>) => {
-      setManualUnderEdit((prev) => {
-        const current = prev && prev.bookingId === booking?.id ? prev.pkg : hydratedUnderComboPkg;
-        const resolved = typeof next === 'function' ? next(current) : next;
-        return { bookingId: booking?.id, pkg: resolved };
+      updateUnderComboCart((current) => {
+        const resolved = typeof next === 'function' ? next(current[0]?.pkg ?? null) : next;
+        if (!resolved) return [];
+        const existingQty = current.find((c) => c.pkg.id === resolved.id)?.quantity ?? 1;
+        return [{ pkg: resolved, quantity: existingQty }, ...current.filter((c) => c.pkg.id !== resolved.id)];
       });
     },
-    [booking?.id, hydratedUnderComboPkg]
+    [updateUnderComboCart]
+  );
+
+  const handleChangeUpperComboQty = useCallback(
+    (pkgId: string, nextQty: number) => {
+      updateUpperComboCart((prev) => setComboCartQty(prev, pkgId, nextQty));
+    },
+    [updateUpperComboCart]
+  );
+
+  const handleRemoveUpperCombo = useCallback(
+    (pkgId: string) => {
+      updateUpperComboCart((prev) => removePkgFromComboCart(prev, pkgId));
+    },
+    [updateUpperComboCart]
+  );
+
+  const handleChangeUnderComboQty = useCallback(
+    (pkgId: string, nextQty: number) => {
+      updateUnderComboCart((prev) => setComboCartQty(prev, pkgId, nextQty));
+    },
+    [updateUnderComboCart]
+  );
+
+  const handleRemoveUnderCombo = useCallback(
+    (pkgId: string) => {
+      updateUnderComboCart((prev) => removePkgFromComboCart(prev, pkgId));
+    },
+    [updateUnderComboCart]
+  );
+
+  const handleApplyComboCarts = useCallback(
+    ({ upperCart, underCart }: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => {
+      setManualUpperCartEdit({ bookingId: booking?.id, cart: upperCart });
+      setManualUnderCartEdit({ bookingId: booking?.id, cart: underCart });
+      if (underCart.length > 0) {
+        setHasUnderMink(true);
+      }
+    },
+    [booking?.id, setHasUnderMink]
   );
 
   const quickUpperPackages = useMemo(() => {
@@ -201,10 +270,10 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
 
   const handleSelectComboPackage = (pkg: MatchedComboPackageOption) => {
     if (pkg.volume === 'under') {
-      setSelectedUnderComboPkg(pkg);
+      updateUnderComboCart((prev) => addPkgToComboCart(prev, pkg));
       setHasUnderMink(true);
     } else {
-      setSelectedNewComboPkg(pkg);
+      updateUpperComboCart((prev) => addPkgToComboCart(prev, pkg));
     }
   };
 
@@ -234,7 +303,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     hasUnderMinkCombo,
   ]);
 
-  const comboPurchaseTotal = (selectedNewComboPkg?.comboPrice || 0) + (selectedUnderComboPkg?.comboPrice || 0);
+  const comboPurchaseTotal = sumComboCartPrice(upperComboCart) + sumComboCartPrice(underComboCart);
 
   const { upperServicePrice, underServicePrice } = useMemo(
     () =>
@@ -310,76 +379,46 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
 
   const isRemovalService = serviceType === 'Removal';
 
-  const selectedUpperExpiry = useMemo(() => {
-    if (!selectedNewComboPkg) return null;
-    return computePackageExpiry({
-      pkg: selectedNewComboPkg,
-      todayUsageMode: isRemovalService ? 'RETAIL_OR_VOUCHER' : upperTodayUsageMode,
-      todayServiceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
-      existingCombo: existingUpperExpirySnapshot,
-      isPackageSaleOnly: isRemovalService,
-    });
-  }, [selectedNewComboPkg, upperTodayUsageMode, serviceType, existingUpperExpirySnapshot, isRemovalService]);
-
-  const selectedUnderExpiry = useMemo(() => {
-    if (!selectedUnderComboPkg) return null;
-    return computePackageExpiry({
-      pkg: selectedUnderComboPkg,
-      todayUsageMode: underTodayUsageMode,
-      todayServiceType: underMinkServiceType,
-      existingCombo: existingUnderExpirySnapshot,
-      isPackageSaleOnly: isRemovalService,
-    });
-  }, [selectedUnderComboPkg, underTodayUsageMode, underMinkServiceType, existingUnderExpirySnapshot, isRemovalService]);
-
-  const selectedComboObject: NonNullable<BookingItem['selectedCombo']> | null = useMemo(() => {
-    const obj = buildSelectedUpperComboObject({
-      selectedNewComboPkg,
-      selectedUnderComboPkg,
-      comboPurchaseTotal,
-      upperTodayUsageMode: isRemovalService ? 'RETAIL_OR_VOUCHER' : upperTodayUsageMode,
-      selectedUpperExpiry,
-      isComboLive: !isRemovalService && isComboLive,
-      upperServicePrice,
-      autoMatchedCategoryId,
-    });
-    if (obj && isRemovalService) {
-      return { ...obj, todaySingleServiceWaived: false, todayUsageMode: 'RETAIL_OR_VOUCHER' };
-    }
-    return obj;
-  }, [
-    selectedNewComboPkg,
-    selectedUnderComboPkg,
-    comboPurchaseTotal,
-    upperTodayUsageMode,
-    selectedUpperExpiry,
-    isComboLive,
-    upperServicePrice,
-    autoMatchedCategoryId,
-    isRemovalService,
-  ]);
-
-  const selectedUnderComboObject: NonNullable<BookingItem['selectedUnderCombo']> | null = useMemo(
+  const builtComboSelection = useMemo(
     () =>
-      buildSelectedUnderComboObject({
-        selectedUnderComboPkg,
-        selectedNewComboPkg,
-        comboPurchaseTotal,
-        underServicePrice,
-        hasUnderMink,
-        underTodayUsageMode,
-        selectedUnderExpiry,
+      buildSelectedCombosFromCart({
+        upperCart: upperComboCart,
+        underCart: underComboCart,
+        todaySingleUpperPrice: upperServicePrice,
+        todaySingleUnderPrice: underServicePrice,
+        primaryUpperUsageMode: isRemovalService ? 'RETAIL_OR_VOUCHER' : upperTodayUsageMode,
+        primaryUnderUsageMode: underTodayUsageMode,
+        todayServiceType: serviceType === 'Retain' ? 'Retain' : 'Normal',
+        underServiceType: underMinkServiceType,
+        isPackageSaleOnly: isRemovalService,
+        existingPrimaryUpperWallet: existingUpperExpirySnapshot,
+        existingPrimaryUnderWallet: existingUnderExpirySnapshot,
+        allCustomerWallets: booking?.comboWallets || [],
       }),
     [
-      selectedUnderComboPkg,
-      selectedNewComboPkg,
-      comboPurchaseTotal,
+      upperComboCart,
+      underComboCart,
+      upperServicePrice,
       underServicePrice,
-      hasUnderMink,
+      isRemovalService,
+      upperTodayUsageMode,
       underTodayUsageMode,
-      selectedUnderExpiry,
+      serviceType,
+      underMinkServiceType,
+      existingUpperExpirySnapshot,
+      existingUnderExpirySnapshot,
+      booking?.comboWallets,
     ]
   );
+
+  const selectedUpperExpiry = builtComboSelection.multiExpiry.primaryUpperExpiry;
+  const selectedUnderExpiry = builtComboSelection.multiExpiry.primaryUnderExpiry;
+  const multiComboExpiry = builtComboSelection.multiExpiry;
+  const selectedCombos = builtComboSelection.selectedCombos;
+  const selectedUnderCombos = builtComboSelection.selectedUnderCombos;
+  const selectedComboObject = builtComboSelection.selectedCombo;
+  const selectedUnderComboObject = builtComboSelection.selectedUnderCombo;
+  const comboBonusSummary = builtComboSelection.bonusSummary;
 
   const prevBookingIdForRetainModeRef = useRef<number | undefined>(booking?.id);
   const prevBalanceIdForRetainModeRef = useRef<number | null | undefined>(
@@ -574,13 +613,24 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     setSelectedNewComboPkg,
     selectedUnderComboPkg,
     setSelectedUnderComboPkg,
+    upperComboCart,
+    underComboCart,
+    handleChangeUpperComboQty,
+    handleRemoveUpperCombo,
+    handleChangeUnderComboQty,
+    handleRemoveUnderCombo,
+    handleApplyComboCarts,
     quickUpperPackages,
     quickUnderPackages,
     handleOpenComboModal,
     handleSelectComboPackage,
     comboPurchaseTotal,
+    selectedCombos,
+    selectedUnderCombos,
     selectedComboObject,
     selectedUnderComboObject,
+    multiComboExpiry,
+    comboBonusSummary,
     existingUpperExpirySnapshot,
     existingUnderExpirySnapshot,
     upperTodayUsageMode,

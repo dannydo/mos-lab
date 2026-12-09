@@ -20,6 +20,7 @@ export interface WingsUnifiedComboCardProps {
   includeVat?: boolean;
   showStaffRewards?: boolean;
   expiryPreviewByPkgId?: Record<string, ComboExpiryPreviewItem>;
+  cartCountsByPkgId?: Record<string, number>;
   onSelectPackage: (pkg: MatchedComboPackageOption) => void;
   onSelectLocked?: () => void;
 }
@@ -39,6 +40,7 @@ export function WingsUnifiedComboCard({
   includeVat = false,
   showStaffRewards = false,
   expiryPreviewByPkgId,
+  cartCountsByPkgId,
   onSelectPackage,
   onSelectLocked,
 }: WingsUnifiedComboCardProps) {
@@ -105,6 +107,7 @@ export function WingsUnifiedComboCard({
       discountPct: typeof pkg.discountPct === 'number' && pkg.discountPct > 0 ? pkg.discountPct : undefined,
       expiryDateDisplay: preview?.dateExpiredDisplay,
       expiryBonusBadge: preview?.bonusBadge,
+      cartQuantity: cartCountsByPkgId?.[pkg.id],
       isActive:
         selectedPackageId !== undefined
           ? Boolean(selectedPackageId && selectedPackageId === pkg.id)

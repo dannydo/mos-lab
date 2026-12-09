@@ -15,6 +15,8 @@ import {
   type IosPromotionOption,
 } from '@mos-lab/shared';
 import { BookingItem } from '../../../state/mockData';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
+import { SelectedComboCartList } from '../../ui-kit/SelectedComboCartList';
 import { WingsUnifiedComboCard, type ComboExpiryPreviewItem } from '../../ui-kit/WingsUnifiedComboCard';
 import { ComboExpiryStatusBadge } from '../../ui-kit/ComboExpiryStatusBadge';
 import { UpsellComboWalletAccountingCard } from './UpsellComboWalletAccountingCard';
@@ -48,6 +50,10 @@ export interface UpsellMainComboSelectorProps {
   selectedNewComboId: string;
   onSetSelectedNewComboId: React.Dispatch<React.SetStateAction<string>>;
   selectedNewComboPkg: MatchedComboPackageOption | null;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  onChangeUpperComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUpperCombo?: (pkgId: string) => void;
   purchaseAccounting: PurchaseAccountingResult | null;
   deductTodayIntoCombo: boolean;
   onSetDeductTodayIntoCombo: (deduct: boolean) => void;
@@ -86,6 +92,10 @@ export function UpsellMainComboSelector({
   selectedNewComboId,
   onSetSelectedNewComboId,
   selectedNewComboPkg,
+  upperComboCart = [],
+  underComboCart = [],
+  onChangeUpperComboQty,
+  onRemoveUpperCombo,
   purchaseAccounting,
   deductTodayIntoCombo,
   onSetDeductTodayIntoCombo,
@@ -428,11 +438,38 @@ export function UpsellMainComboSelector({
             dimmed={selectedNewComboId === 'NONE'}
             showStaffRewards={showStaffRewards}
             expiryPreviewByPkgId={upperExpiryPreviewMap}
+            cartCountsByPkgId={Object.fromEntries(upperComboCart.map((c) => [c.pkg.id, c.quantity]))}
             onSelectPackage={(pkg) => {
-              onSetSelectedNewComboId((prev) => (prev === pkg.id ? 'NONE' : pkg.id));
+              onSetSelectedNewComboId((prev) => (prev === pkg.id && upperComboCart.length <= 1 ? 'NONE' : pkg.id));
             }}
             onSelectLocked={onOpenLockedWelcomeModal}
           />
+
+          {upperComboCart.length > 0 && onChangeUpperComboQty && onRemoveUpperCombo && (
+            <SelectedComboCartList
+              isDark={isDark}
+              title={`Giỏ Gói Mi Trên (${upperComboCart.reduce((s, c) => s + c.quantity, 0)} gói)`}
+              items={upperComboCart.map((c, idx) => ({
+                id: c.pkg.id,
+                name: `${c.pkg.categoryName} ${c.pkg.volume !== 'under' ? c.pkg.volume : ''} · ${c.pkg.ruleName}`.trim(),
+                ruleName: c.pkg.ruleName,
+                sessions: c.pkg.totalSessions,
+                unitPrice: c.pkg.comboPrice,
+                quantity: c.quantity,
+                dateExpiredDisplay: idx === 0 ? selectedUpperExpiry?.dateExpiredDisplay : undefined,
+                isUnder: false,
+                todayWaived: idx === 0 && upperTodayUsageMode === 'USE_NEW_COMBO',
+              }))}
+              allUpperForBonus={upperComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity }))}
+              allUnderForBonus={underComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity }))}
+              showStaffRewards={showStaffRewards}
+              onChangeQuantity={(id, nextQty) => onChangeUpperComboQty(id, nextQty)}
+              onRemoveItem={(id) => onRemoveUpperCombo(id)}
+              onAddAnotherCombo={onOpenConsultModal}
+              addAnotherLabel="+ Thêm gói Mi Trên khác (cùng / khác dòng mi)"
+              compact
+            />
+          )}
 
           <UpsellComboWalletAccountingCard
             isDark={isDark}

@@ -5,6 +5,7 @@ import { CvlTrainingMentorshipService } from '../../kpi/services/cvl-training-me
 import { BookingOverrideRecord, LegacySettlementReceipt } from './ios-overrides.service.js';
 import { syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
 import { syncSettledComboExpiryInLegacyDb } from './ios-combo-expiry.service.js';
+import { runPostPaymentMultiComboFallbackAndExpirySync } from './ios-legacy-multi-combo-fallback.service.js';
 import {
   buildLegacyWalletReconciliationPlan,
   findAvailableTxForBalanceId,
@@ -183,7 +184,9 @@ export async function settleIosOrderWithLegacyPhp(
           hasUnderMink: mergedOverride.attributes?.hasUnderMink,
           underMinkServiceType: mergedOverride.attributes?.underMinkServiceType,
           selectedCombo: mergedOverride.selectedCombo,
+          selectedCombos: mergedOverride.selectedCombos,
           selectedUnderCombo: mergedOverride.selectedUnderCombo,
+          selectedUnderCombos: mergedOverride.selectedUnderCombos,
           cartProducts: mergedOverride.cartProducts,
         });
 
@@ -265,7 +268,9 @@ export async function settleIosOrderWithLegacyPhp(
       isComboLive: walletFlags.effectiveRedeemUpper,
       hasUnderMinkCombo: walletFlags.effectiveRedeemUnder,
       selectedCombo: mergedOverride.selectedCombo,
+      selectedCombos: mergedOverride.selectedCombos,
       selectedUnderCombo: mergedOverride.selectedUnderCombo,
+      selectedUnderCombos: mergedOverride.selectedUnderCombos,
       comboRedemption: effectiveComboRedemption,
       cartProducts: mergedOverride.cartProducts,
       servicePrice: mergedOverride.servicePrice,
@@ -358,7 +363,9 @@ export async function settleIosOrderWithLegacyPhp(
       customerUserId: catalog.customerUserId,
       staffId: checkOutStaffId || checkInStaffId || assignedStaffId,
       selectedCombo: mergedOverride.selectedCombo,
+      selectedCombos: mergedOverride.selectedCombos,
       selectedUnderCombo: mergedOverride.selectedUnderCombo,
+      selectedUnderCombos: mergedOverride.selectedUnderCombos,
       comboRedemption: effectiveComboRedemption,
       selectedUpperComboBalanceId: walletFlags.selectedUpperBalanceId,
       selectedUnderComboBalanceId: walletFlags.selectedUnderBalanceId,
@@ -366,6 +373,7 @@ export async function settleIosOrderWithLegacyPhp(
       skipUnderCombo: walletFlags.skipUnderCombo,
       hasUnderMinkComboRedemption: walletFlags.effectiveRedeemUnder,
       upperComboCatalogServiceId: catalog.upperCombo?.serviceId ?? null,
+      upperComboCatalogServiceIds: (catalog.upperCombos || []).map((c) => c.serviceId),
       underComboCatalogServiceId: catalog.underCombo?.serviceId ?? null,
     });
 
@@ -444,6 +452,23 @@ export async function settleIosOrderWithLegacyPhp(
         idempotentHit: false,
         warning: paymentRes.message || `Legacy payment/update returned code ${paymentRes.code}`,
       };
+    }
+
+    if (!deps.callEndpoint && built.selectedServiceCombo.length > 1) {
+      await runPostPaymentMultiComboFallbackAndExpirySync(pool, {
+        bookingId,
+        customerUserId: catalog.customerUserId,
+        clientStoreId: catalog.clientStoreId,
+        checkInStaffId,
+        checkOutStaffId,
+        assignedStaffId,
+        activeOrderServiceIds,
+        selectedServiceCombo: built.selectedServiceCombo,
+        mergedOverride,
+        effectiveComboRedemption,
+        walletFlags,
+        catalog,
+      });
     }
 
     const { targetWalletSlots, skippedOrderServiceIds } = buildLegacyWalletReconciliationPlan({

@@ -6,6 +6,7 @@ import { settleIosOrderWithLegacyPhp, SettleLegacyOrderBridgeDeps } from './ios-
 import { resolveCheckoutOverridePromotions } from './ios-promotions.service.js';
 import { invalidateStaffStatsCache } from './ios-staff-stats.service.js';
 import { grantReferralDiamond } from './ios-referral-diamond.service.js';
+import { extractMultiComboOverridePatch } from './ios-action-wallet.helper.js';
 
 type IosOverrideRepository = ReturnType<typeof createOverrideRepository>;
 
@@ -61,8 +62,7 @@ export async function executeCompleteOrderOverride(params: {
     checkOutStaffName,
     checkOutStaffTier,
     cartProducts: resolvedPromos.cartProducts,
-    selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
-    selectedUnderCombo: body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
+    ...extractMultiComboOverridePatch(body, current),
     comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
     ...(body.hasUnderMinkCombo !== undefined ? { hasUnderMinkCombo: Boolean(body.hasUnderMinkCombo) } : {}),
     promotionId: resolvedPromos.promotionId,

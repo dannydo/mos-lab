@@ -95,6 +95,13 @@ export function Screen11ProductUpsell({
     selectedUnderComboId,
     setSelectedUnderComboId,
     selectedUnderComboPkg,
+    upperComboCart,
+    underComboCart,
+    handleChangeUpperComboQty,
+    handleRemoveUpperCombo,
+    handleChangeUnderComboQty,
+    handleRemoveUnderCombo,
+    handleApplyComboCarts,
     comboExpiryState,
     simulateOnlyRefillLeft,
     setSimulateOnlyRefillLeft,
@@ -137,6 +144,7 @@ export function Screen11ProductUpsell({
     underComboTotal,
     totalComboPrice,
     totalComboBonus,
+    totalComboUnitCount,
     hasBothCombos,
     upperComboStandaloneBonus,
     underComboStandaloneBonus,
@@ -257,6 +265,10 @@ export function Screen11ProductUpsell({
           selectedNewComboId={selectedNewComboId}
           onSetSelectedNewComboId={setSelectedNewComboId}
           selectedNewComboPkg={selectedNewComboPkg}
+          upperComboCart={upperComboCart}
+          underComboCart={underComboCart}
+          onChangeUpperComboQty={handleChangeUpperComboQty}
+          onRemoveUpperCombo={handleRemoveUpperCombo}
           purchaseAccounting={purchaseAccounting}
           deductTodayIntoCombo={deductTodayIntoCombo}
           onSetDeductTodayIntoCombo={setDeductTodayIntoCombo}
@@ -301,6 +313,11 @@ export function Screen11ProductUpsell({
           onSetSelectedUnderComboId={setSelectedUnderComboId}
           selectedUnderComboPkg={selectedUnderComboPkg}
           selectedNewComboPkg={selectedNewComboPkg}
+          upperComboCart={upperComboCart}
+          underComboCart={underComboCart}
+          onChangeUnderComboQty={handleChangeUnderComboQty}
+          onRemoveUnderCombo={handleRemoveUnderCombo}
+          onOpenConsultModal={() => setIsConsultModalOpen(true)}
           deductTodayIntoCombo={deductTodayIntoCombo}
           upperTodayUsageMode={upperTodayUsageMode}
           activeBookingPromotion={activeBookingPromotion}
@@ -314,6 +331,7 @@ export function Screen11ProductUpsell({
           underComboTotal={underComboTotal}
           totalComboPrice={totalComboPrice}
           totalComboBonus={totalComboBonus}
+          totalComboUnitCount={totalComboUnitCount}
           hasBothCombos={hasBothCombos}
           upperComboStandaloneBonus={upperComboStandaloneBonus}
           underComboStandaloneBonus={underComboStandaloneBonus}
@@ -343,6 +361,9 @@ export function Screen11ProductUpsell({
         welcomeEligibility={welcomeEligibility}
         selectedNewComboPkg={selectedNewComboPkg}
         selectedUnderComboPkg={selectedUnderComboPkg}
+        upperComboCart={upperComboCart}
+        underComboCart={underComboCart}
+        onApplyComboCarts={handleApplyComboCarts}
         todaySingleServicePrice={effectiveUpperSinglePrice}
         existingUpperExpirySnapshot={existingUpperExpirySnapshot}
         existingUnderExpirySnapshot={existingUnderExpirySnapshot}

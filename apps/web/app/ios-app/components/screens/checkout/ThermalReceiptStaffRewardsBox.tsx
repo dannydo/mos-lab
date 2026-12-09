@@ -14,6 +14,7 @@ interface ThermalReceiptStaffRewardsBoxProps {
   serumBonus: number;
   hasSelectedCombo: boolean;
   hasSelectedUnderCombo: boolean;
+  totalComboUnits?: number;
 }
 
 export function ThermalReceiptStaffRewardsBox({
@@ -26,7 +27,11 @@ export function ThermalReceiptStaffRewardsBox({
   serumBonus,
   hasSelectedCombo,
   hasSelectedUnderCombo,
+  totalComboUnits,
 }: ThermalReceiptStaffRewardsBoxProps) {
+  const effectiveUnits =
+    totalComboUnits ??
+    (hasSelectedCombo && hasSelectedUnderCombo ? 2 : hasSelectedCombo || hasSelectedUnderCombo ? 1 : 0);
   return (
     <div
       className={`rounded-xl border transition-all overflow-hidden ${
@@ -75,7 +80,7 @@ export function ThermalReceiptStaffRewardsBox({
           )}
           {comboBonus > 0 && (
             <div className="flex justify-between items-center">
-              <span>Thưởng chốt Combo ({hasSelectedCombo && hasSelectedUnderCombo ? '2 gói độc lập' : '1 gói'}):</span>
+              <span>Thưởng chốt Combo ({effectiveUnits > 1 ? `${effectiveUnits} gói gộp` : '1 gói'}):</span>
               <span className="font-bold tabular-nums inline-flex items-center gap-0.5 text-amber-400">
                 +{Math.round(comboBonus / 1000)}
                 <FeatherSvg className="w-2.5 h-2.5 text-amber-500" />

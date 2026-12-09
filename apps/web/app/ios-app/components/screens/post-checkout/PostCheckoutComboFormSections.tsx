@@ -12,8 +12,10 @@ import {
 import { ArrowRightLeft, Check, Gem, Heart, Minus, Plus, Sparkles, XCircle } from 'lucide-react';
 import { ComboIcon } from '~/components/ui';
 import { SERUM_TIERS_CVL } from '../../../state/mockData';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import { ComboWalletSelectorList } from '../../ui-kit/ComboWalletSelectorList';
 import { CvFeather1Badge, CvFeather2Badge } from '../../ui-kit/CvFeatherLabels';
+import { SelectedComboCartList } from '../../ui-kit/SelectedComboCartList';
 
 interface PostCheckoutComboFormSectionsProps {
   isDark: boolean;
@@ -32,6 +34,14 @@ interface PostCheckoutComboFormSectionsProps {
   underPackages: MatchedComboPackageOption[];
   selectedUnderComboId: string;
   onSelectUnderComboId: (comboId: string) => void;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  onChangeUpperComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUpperCombo?: (pkgId: string) => void;
+  onChangeUnderComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUnderCombo?: (pkgId: string) => void;
+  onOpenMultiComboModal?: () => void;
+  showStaffRewards?: boolean;
   todaySingleServiceWaived: boolean;
   onSetTodaySingleServiceWaived: (waive: boolean) => void;
   yeppeumCount: number;
@@ -68,6 +78,14 @@ export function PostCheckoutComboFormSections({
   underPackages,
   selectedUnderComboId,
   onSelectUnderComboId,
+  upperComboCart = [],
+  underComboCart = [],
+  onChangeUpperComboQty,
+  onRemoveUpperCombo,
+  onChangeUnderComboQty,
+  onRemoveUnderCombo,
+  onOpenMultiComboModal,
+  showStaffRewards = false,
   todaySingleServiceWaived,
   onSetTodaySingleServiceWaived,
   yeppeumCount,
@@ -180,18 +198,37 @@ export function PostCheckoutComboFormSections({
             <ComboIcon className="w-3.5 h-3.5" tone="inherit" />
             2. Gói Combo Mi Trên & Mi Dưới
           </span>
-          {selectedUpperComboId && (
-            <button
-              type="button"
-              onClick={() => onSelectUpperComboId('')}
-              className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold cursor-pointer ${
-                isDark ? 'bg-rose-950/50 border-rose-700/60 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-700'
-              }`}
-            >
-              <XCircle className="w-3 h-3" />
-              <span>Hủy gói Mi Trên</span>
-            </button>
-          )}
+          <div className="flex items-center gap-1.5">
+            {onOpenMultiComboModal && (
+              <button
+                type="button"
+                data-testid="post-checkout-open-multi-combo-modal-btn"
+                onClick={onOpenMultiComboModal}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold cursor-pointer ${
+                  isDark
+                    ? 'bg-amber-950/50 border-amber-600/60 text-amber-300'
+                    : 'bg-amber-50 border-amber-300 text-amber-800'
+                }`}
+              >
+                <Plus className="w-3 h-3" />
+                <span>Chọn / Thêm nhiều gói</span>
+              </button>
+            )}
+            {selectedUpperComboId && (
+              <button
+                type="button"
+                onClick={() => onSelectUpperComboId('')}
+                className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-lg border text-[10px] font-bold cursor-pointer ${
+                  isDark
+                    ? 'bg-rose-950/50 border-rose-700/60 text-rose-300'
+                    : 'bg-rose-50 border-rose-200 text-rose-700'
+                }`}
+              >
+                <XCircle className="w-3 h-3" />
+                <span>Hủy gói Mi Trên</span>
+              </button>
+            )}
+          </div>
         </div>
 
         {resolvedWallets &&
@@ -358,41 +395,81 @@ export function PostCheckoutComboFormSections({
         </div>
 
         {/* Toggle Trừ buổi hôm nay vào Buổi 1 gói mới */}
-        {(selectedUpperComboId || selectedUnderComboId) && (
-          <div className="pt-1.5 border-t border-dashed border-neutral-700/40 flex gap-1.5">
-            <button
-              type="button"
-              data-testid="post-checkout-waive-today-btn"
-              onClick={() => onSetTodaySingleServiceWaived(true)}
-              className={`flex-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold cursor-pointer transition-all ${
-                todaySingleServiceWaived
-                  ? isDark
-                    ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200'
-                    : 'bg-emerald-50 border-emerald-500 text-emerald-900'
-                  : isDark
-                    ? 'bg-neutral-900 border-neutral-700 text-neutral-400'
-                    : 'bg-white border-gray-200 text-gray-600'
-              }`}
-            >
-              ✓ Trừ buổi hôm nay vào Gói mới
-            </button>
-            <button
-              type="button"
-              data-testid="post-checkout-keep-retail-btn"
-              onClick={() => onSetTodaySingleServiceWaived(false)}
-              className={`flex-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold cursor-pointer transition-all ${
-                !todaySingleServiceWaived
-                  ? isDark
-                    ? 'bg-indigo-950/70 border-indigo-400 text-indigo-200'
-                    : 'bg-indigo-50 border-indigo-500 text-indigo-900'
-                  : isDark
-                    ? 'bg-neutral-900 border-neutral-700 text-neutral-400'
-                    : 'bg-white border-gray-200 text-gray-600'
-              }`}
-            >
-              Giữ buổi lẻ · Cất trọn gói
-            </button>
-          </div>
+        {(selectedUpperComboId || selectedUnderComboId || upperComboCart.length > 0 || underComboCart.length > 0) && (
+          <>
+            {(upperComboCart.length > 0 || underComboCart.length > 0) &&
+              onChangeUpperComboQty &&
+              onRemoveUpperCombo &&
+              onChangeUnderComboQty &&
+              onRemoveUnderCombo && (
+                <SelectedComboCartList
+                  isDark={isDark}
+                  title="Giỏ gói Combo điều chỉnh"
+                  items={[
+                    ...upperComboCart.map((c) => ({
+                      id: c.pkg.id,
+                      name: `${c.pkg.categoryName} ${c.pkg.volume !== 'under' ? c.pkg.volume : ''} · ${c.pkg.ruleName}`.trim(),
+                      ruleName: c.pkg.ruleName,
+                      sessions: c.pkg.totalSessions,
+                      unitPrice: c.pkg.comboPrice,
+                      quantity: c.quantity,
+                      isUnder: false,
+                    })),
+                    ...underComboCart.map((c) => ({
+                      id: c.pkg.id,
+                      name: `Mi Dưới 390 · ${c.pkg.ruleName}`,
+                      ruleName: c.pkg.ruleName,
+                      sessions: c.pkg.totalSessions,
+                      unitPrice: c.pkg.comboPrice,
+                      quantity: c.quantity,
+                      isUnder: true,
+                    })),
+                  ]}
+                  showStaffRewards={showStaffRewards}
+                  onChangeQuantity={(id, nextQty, isUnder) =>
+                    isUnder ? onChangeUnderComboQty(id, nextQty) : onChangeUpperComboQty(id, nextQty)
+                  }
+                  onRemoveItem={(id, isUnder) => (isUnder ? onRemoveUnderCombo(id) : onRemoveUpperCombo(id))}
+                  onAddAnotherCombo={onOpenMultiComboModal}
+                  addAnotherLabel="+ Thêm gói Combo khác"
+                  compact
+                />
+              )}
+            <div className="pt-1.5 border-t border-dashed border-neutral-700/40 flex gap-1.5">
+              <button
+                type="button"
+                data-testid="post-checkout-waive-today-btn"
+                onClick={() => onSetTodaySingleServiceWaived(true)}
+                className={`flex-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold cursor-pointer transition-all ${
+                  todaySingleServiceWaived
+                    ? isDark
+                      ? 'bg-emerald-950/70 border-emerald-500 text-emerald-200'
+                      : 'bg-emerald-50 border-emerald-500 text-emerald-900'
+                    : isDark
+                      ? 'bg-neutral-900 border-neutral-700 text-neutral-400'
+                      : 'bg-white border-gray-200 text-gray-600'
+                }`}
+              >
+                ✓ Trừ buổi hôm nay vào Gói mới
+              </button>
+              <button
+                type="button"
+                data-testid="post-checkout-keep-retail-btn"
+                onClick={() => onSetTodaySingleServiceWaived(false)}
+                className={`flex-1 py-1.5 px-2 rounded-xl border text-[10.5px] font-bold cursor-pointer transition-all ${
+                  !todaySingleServiceWaived
+                    ? isDark
+                      ? 'bg-indigo-950/70 border-indigo-400 text-indigo-200'
+                      : 'bg-indigo-50 border-indigo-500 text-indigo-900'
+                    : isDark
+                      ? 'bg-neutral-900 border-neutral-700 text-neutral-400'
+                      : 'bg-white border-gray-200 text-gray-600'
+                }`}
+              >
+                Giữ buổi lẻ · Cất trọn gói
+              </button>
+            </div>
+          </>
         )}
       </div>
 

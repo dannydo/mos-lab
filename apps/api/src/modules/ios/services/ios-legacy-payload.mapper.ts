@@ -11,6 +11,10 @@ import {
   SafeAny,
 } from '@mos-lab/shared';
 import { LegacyOrderCatalogSnapshot } from './ios-legacy-catalog.service.js';
+import {
+  buildSelectedServiceComboPayload,
+  resolveLegacyMultiComboPricingInputs,
+} from './ios-legacy-multi-combo-fallback.service.js';
 import { buildLegacySelectedProductsForPayment } from './ios-legacy-product-mapper.service.js';
 import { resolveLegacyPromotionDiscountsAndCredits } from './ios-promotions.service.js';
 import {
@@ -54,7 +58,9 @@ export interface BuildLegacyPaymentPayloadInput {
   isComboLive?: boolean;
   hasUnderMinkCombo?: boolean;
   selectedCombo?: SafeAny;
+  selectedCombos?: SafeAny[];
   selectedUnderCombo?: SafeAny;
+  selectedUnderCombos?: SafeAny[];
   comboRedemption?: SafeAny;
   cartProducts?: IosCartProductItem[];
   servicePrice?: number;
@@ -152,7 +158,9 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     isComboLive = false,
     hasUnderMinkCombo = false,
     selectedCombo = null,
+    selectedCombos,
     selectedUnderCombo = null,
+    selectedUnderCombos,
     comboRedemption = null,
     cartProducts = [],
     servicePrice = 0,
@@ -164,58 +172,47 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   } = input;
 
   const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType, isPackageSaleOnly });
-  const isRemovalBooking = !isPackageSaleLog && isRemovalOnlyBooking({ serviceId: catalog.upperService.serviceId, serviceType, serviceName });
+  const isRemovalBooking =
+    !isPackageSaleLog && isRemovalOnlyBooking({ serviceId: catalog.upperService.serviceId, serviceType, serviceName });
   const upgradePrice = isPackageSaleLog || isRemovalBooking ? 0 : rawUpgradePrice;
-  const isPureUnderLogComboOnly = Boolean(
-    isPackageSaleLog &&
-    !selectedCombo &&
-    selectedUnderCombo &&
-    Number(selectedUnderCombo.price || 0) > 0 &&
-    (catalog.upperService.serviceId === 127 || catalog.upperService.serviceId === 128) &&
-    catalog.upperCombo
-  );
-
-  const hasUpperComboPurchase = Boolean(
-    (selectedCombo && Number(selectedCombo.price || 0) > 0 && catalog.upperCombo) || isPureUnderLogComboOnly
-  );
-  const hasUnderComboPurchase = Boolean(
-    !isPureUnderLogComboOnly &&
-    selectedUnderCombo &&
-    Number(selectedUnderCombo.price || 0) > 0 &&
-    catalog.underCombo
-  );
-  const includeUnderServiceSlot = Boolean(
-    !isPureUnderLogComboOnly &&
-    ((!isPackageSaleLog && hasUnderMink) || hasUnderComboPurchase) &&
-    catalog.underService
-  );
-
-  const upperUsesBalancePackage =
-    !isPackageSaleLog &&
-    !isRemovalBooking &&
-    Boolean(
-      comboRedemption?.redeemSession ||
-      (isComboLive && !hasUpperComboPurchase) ||
-      (hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false)
-    );
-
-  const underUsesBalancePackage =
-    !isPackageSaleLog &&
-    Boolean(hasUnderMinkCombo || (hasUnderComboPurchase && selectedUnderCombo?.todaySingleServiceWaived !== false));
-
+  const {
+    primarySelectedCombo,
+    primarySelectedUnderCombo,
+    catalogUpperCombos,
+    catalogUnderCombos,
+    isPureUnderLogComboOnly,
+    hasUpperComboPurchase,
+    hasUnderComboPurchase,
+    includeUnderServiceSlot,
+    upperUsesBalancePackage: rawUpperUsesBalance,
+    underUsesBalancePackage,
+    upperComboPrice,
+    underComboPrice,
+    comboTotal,
+  } = resolveLegacyMultiComboPricingInputs({
+    isPackageSaleLog,
+    hasUnderMink,
+    isComboLive,
+    hasUnderMinkCombo,
+    selectedCombo,
+    selectedCombos,
+    selectedUnderCombo,
+    selectedUnderCombos,
+    comboRedemption,
+    catalog,
+  });
+  const upperUsesBalancePackage = !isRemovalBooking && rawUpperUsesBalance;
   const upperPriceId = isPackageSaleLog
     ? catalog.upperService.logPriceId || catalog.upperService.singlePriceId
     : upperUsesBalancePackage
       ? catalog.upperService.balancePriceId || catalog.upperService.singlePriceId
       : catalog.upperService.singlePriceId;
-
-  const normalizedUpperCombo = selectedCombo
-    ? { todaySingleServiceWaived: !isPackageSaleLog, ...selectedCombo }
+  const normalizedUpperCombo = primarySelectedCombo
+    ? { todaySingleServiceWaived: !isPackageSaleLog, ...primarySelectedCombo }
     : null;
-  const normalizedUnderCombo = selectedUnderCombo
-    ? { todaySingleServiceWaived: !isPackageSaleLog, ...selectedUnderCombo }
+  const normalizedUnderCombo = primarySelectedUnderCombo
+    ? { todaySingleServiceWaived: !isPackageSaleLog, ...primarySelectedUnderCombo }
     : null;
-
   const effectiveServiceTotal = resolveEffectiveServiceTotal({
     servicePrice: Number(servicePrice || catalog.upperService.singlePriceAmount || 0),
     upgradePrice: Number(upgradePrice || 0),
@@ -230,16 +227,6 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     selectedUnderCombo: normalizedUnderCombo,
     comboRedemption,
   });
-
-  const upperComboPrice = isPureUnderLogComboOnly
-    ? Number(selectedUnderCombo?.price || catalog.upperCombo?.comboPriceAmount || 0)
-    : hasUpperComboPurchase
-      ? Number(selectedCombo?.price || catalog.upperCombo?.comboPriceAmount || 0)
-      : 0;
-  const underComboPrice = hasUnderComboPurchase
-    ? Number(selectedUnderCombo?.price || catalog.underCombo?.comboPriceAmount || 0)
-    : 0;
-  const comboTotal = upperComboPrice + underComboPrice;
   const productTotal = cartProducts.reduce((sum, p) => sum + Number(p.price || 0) * Number(p.quantity || 1), 0);
 
   const rawPromoId =
@@ -385,33 +372,17 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
       ? Math.max(0, comboDiscount - upperComboDiscount)
       : 0;
 
-  const selectedServiceCombo: Array<Record<string, SafeAny>> = [];
-  if (hasUpperComboPurchase && catalog.upperCombo) {
-    selectedServiceCombo.push({
-      service_id: String(catalog.upperCombo.serviceId),
-      service_price_id: String(catalog.upperCombo.servicePriceId),
-      service_price_ids: [String(catalog.upperCombo.servicePriceId)],
-      ...(resolvedUpperComboPromoId && upperComboDiscount > 0
-        ? { promotion_id: String(resolvedUpperComboPromoId) }
-        : {}),
-      discount_amount: String(upperComboDiscount),
-    });
-  } else if (hasUnderComboPurchase && includeUnderServiceSlot) {
-    // Giữ chỗ {} ở index 0 để OrderServiceCombo::saveOrderService gắn đúng gói Mi Dưới vào $orderServices[1]
-    selectedServiceCombo.push({});
-  }
-
-  if (hasUnderComboPurchase && catalog.underCombo && includeUnderServiceSlot) {
-    selectedServiceCombo.push({
-      service_id: String(catalog.underCombo.serviceId),
-      service_price_id: String(catalog.underCombo.servicePriceId),
-      service_price_ids: [String(catalog.underCombo.servicePriceId)],
-      ...(resolvedUnderComboPromoId && underComboDiscount > 0
-        ? { promotion_id: String(resolvedUnderComboPromoId) }
-        : {}),
-      discount_amount: String(underComboDiscount),
-    });
-  }
+  const selectedServiceCombo = buildSelectedServiceComboPayload({
+    hasUpperComboPurchase,
+    hasUnderComboPurchase,
+    includeUnderServiceSlot,
+    upperCombos: catalogUpperCombos,
+    underCombos: catalogUnderCombos,
+    resolvedUpperComboPromoId,
+    upperComboDiscount,
+    resolvedUnderComboPromoId,
+    underComboDiscount,
+  });
 
   const subtotal = Math.round(Number(billing?.subtotal ?? effectiveServiceTotal + comboTotal + productTotal));
   const subtotalAfterDiscount = Math.max(0, subtotal - orderDiscountTotal);
@@ -464,7 +435,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     catalog.upperService.serviceId === 128;
   const upperAttrMap = isPureUnderSlotZero
     ? buildUnderLashAttributeMap(attributes)
-    : buildUpperLashAttributeMap({ attributes, serviceName, selectedCombo });
+    : buildUpperLashAttributeMap({ attributes, serviceName, selectedCombo: primarySelectedCombo });
   const underAttrMap = buildUnderLashAttributeMap(attributes);
   const upperGroupKey = catalog.upperService.serviceGroup || 'LashesTop';
   const underGroupKey = catalog.underService?.serviceGroup || 'LashesUnder';

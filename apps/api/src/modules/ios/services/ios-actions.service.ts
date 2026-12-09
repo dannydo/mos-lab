@@ -13,6 +13,7 @@ import { persistProgressPhotoToCloud } from './ios-photos.service.js';
 import {
   MUTATIVE_ACTIONS_AFTER_SETTLE,
   extractComboWalletSelectionPatch,
+  extractMultiComboOverridePatch,
   buildSelectComboWalletOverride,
   buildSaveUpsellOverride,
 } from './ios-action-wallet.helper.js';
@@ -191,9 +192,7 @@ export async function executeIosBookingAction(
         ...walletSelectionPatch,
         attributes: mergedDraftAttrs,
         notes: body.notes !== undefined ? body.notes : current.notes,
-        selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
-        selectedUnderCombo:
-          body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
+        ...extractMultiComboOverridePatch(body, current),
         comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
         serviceName: body.skuPricing?.skuName || current.serviceName,
         servicePrice: body.skuPricing?.skuPrice ?? current.servicePrice,
@@ -258,9 +257,7 @@ export async function executeIosBookingAction(
             ? current.assignedStaffName
             : actorStaffName,
         attributes: mergedAttrs,
-        selectedCombo: body.selectedCombo !== undefined ? body.selectedCombo : current.selectedCombo,
-        selectedUnderCombo:
-          body.selectedUnderCombo !== undefined ? body.selectedUnderCombo : current.selectedUnderCombo,
+        ...extractMultiComboOverridePatch(body, current),
         comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
         serviceName: body.skuPricing?.skuName || current.serviceName,
         servicePrice: body.skuPricing?.skuPrice ?? current.servicePrice,

@@ -1,8 +1,10 @@
 import {
   calculateActorTipBreakdown,
   calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
+  calculateMultiComboTierBonus,
   canDirectlySettleCounterPayment,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveBookingEffectiveUpgradePrice,
   resolveNormalizedPaymentBreakdown,
 } from '@mos-lab/shared';
@@ -20,7 +22,9 @@ import { computeFreshBillingLineTotals, type CartProductItem } from './iosBillin
 export interface UpsellPayload {
   cartProducts?: CartProductItem[];
   selectedCombo?: NonNullable<BookingItem['selectedCombo']> | null;
+  selectedCombos?: NonNullable<BookingItem['selectedCombos']>;
   selectedUnderCombo?: NonNullable<BookingItem['selectedUnderCombo']> | null;
+  selectedUnderCombos?: NonNullable<BookingItem['selectedUnderCombos']>;
   comboRedemption?: NonNullable<BookingItem['comboRedemption']> | null;
   selectedUpperComboBalanceId?: number | null;
   selectedUnderComboBalanceId?: number | null;
@@ -76,12 +80,20 @@ export function buildGoToBillingBookingUpdate(
 } {
   const nextProducts: CartProductItem[] =
     upsellPayload?.cartProducts !== undefined ? upsellPayload.cartProducts : prev.cartProducts || [];
-  const nextCombo =
-    upsellPayload?.selectedCombo !== undefined ? upsellPayload.selectedCombo : prev.selectedCombo || null;
-  const nextUnderCombo =
-    upsellPayload?.selectedUnderCombo !== undefined
-      ? upsellPayload.selectedUnderCombo
-      : prev.selectedUnderCombo || null;
+  const nextCombos =
+    upsellPayload?.selectedCombos !== undefined
+      ? normalizeSelectedUpperCombos({ selectedCombos: upsellPayload.selectedCombos })
+      : upsellPayload?.selectedCombo !== undefined
+        ? normalizeSelectedUpperCombos({ selectedCombo: upsellPayload.selectedCombo })
+        : normalizeSelectedUpperCombos(prev);
+  const nextUnderCombos =
+    upsellPayload?.selectedUnderCombos !== undefined
+      ? normalizeSelectedUnderCombos({ selectedUnderCombos: upsellPayload.selectedUnderCombos })
+      : upsellPayload?.selectedUnderCombo !== undefined
+        ? normalizeSelectedUnderCombos({ selectedUnderCombo: upsellPayload.selectedUnderCombo })
+        : normalizeSelectedUnderCombos(prev);
+  const nextCombo = nextCombos[0] ?? null;
+  const nextUnderCombo = nextUnderCombos[0] ?? null;
   const nextRedemption =
     upsellPayload?.comboRedemption !== undefined ? upsellPayload.comboRedemption : prev.comboRedemption || null;
   const nextUpperBalanceId =
@@ -118,7 +130,9 @@ export function buildGoToBillingBookingUpdate(
     ...prev,
     cartProducts: nextProducts,
     selectedCombo: nextCombo,
+    selectedCombos: nextCombos,
     selectedUnderCombo: nextUnderCombo,
+    selectedUnderCombos: nextUnderCombos,
     comboRedemption: nextSkipUpper ? null : nextRedemption,
     selectedUpperComboBalanceId: nextUpperBalanceId,
     selectedUnderComboBalanceId: nextUnderBalanceId,
@@ -141,12 +155,8 @@ export function buildGoToBillingBookingUpdate(
 
   const isActorCc = actor.tier === 'CC';
   const isTrainingMenteeOrder = Boolean(prev.isTrainingCvlOrder);
-  const dualBonus = calculateDualComboTierBonus(
-    nextCombo ? Number(nextCombo.price || 0) : 0,
-    nextUnderCombo ? Number(nextUnderCombo.price || 0) : 0,
-    cvPlusRules
-  );
-  const comboBonusAmount = isActorCc ? 0 : dualBonus.totalBonus;
+  const multiBonus = calculateMultiComboTierBonus(nextCombos, nextUnderCombos, cvPlusRules);
+  const comboBonusAmount = isActorCc ? 0 : multiBonus.totalBonus;
   const serumBonusAmount = isActorCc
     ? 0
     : nextProducts.reduce(
@@ -159,17 +169,23 @@ export function buildGoToBillingBookingUpdate(
       );
 
   const shouldCreditComboToTech = !isActorCc || isTrainingMenteeOrder;
-  const resolvedNextCombo = nextCombo
-    ? { ...nextCombo, bonus: shouldCreditComboToTech ? dualBonus.upperBonus : 0 }
-    : null;
-  const resolvedNextUnderCombo = nextUnderCombo
-    ? { ...nextUnderCombo, bonus: shouldCreditComboToTech ? dualBonus.underBonus : 0 }
-    : null;
+  const resolvedNextCombos = nextCombos.map((c, idx) => ({
+    ...c,
+    bonus: shouldCreditComboToTech && idx === 0 ? multiBonus.upperBonus : 0,
+  }));
+  const resolvedNextUnderCombos = nextUnderCombos.map((c, idx) => ({
+    ...c,
+    bonus: shouldCreditComboToTech && idx === 0 ? multiBonus.underBonus : 0,
+  }));
+  const resolvedNextCombo = resolvedNextCombos[0] ?? null;
+  const resolvedNextUnderCombo = resolvedNextUnderCombos[0] ?? null;
 
   const postActionPayload: Record<string, any> = {
     cartProducts: nextProducts,
     selectedCombo: resolvedNextCombo,
+    selectedCombos: resolvedNextCombos,
     selectedUnderCombo: resolvedNextUnderCombo,
+    selectedUnderCombos: resolvedNextUnderCombos,
     comboRedemption: nextSkipUpper ? null : nextRedemption,
     selectedUpperComboBalanceId: nextUpperBalanceId,
     selectedUnderComboBalanceId: nextUnderBalanceId,
@@ -202,7 +218,9 @@ export function buildGoToBillingBookingUpdate(
     checkOutStaffTier: actor.tier,
     cartProducts: nextProducts,
     selectedCombo: resolvedNextCombo,
+    selectedCombos: resolvedNextCombos,
     selectedUnderCombo: resolvedNextUnderCombo,
+    selectedUnderCombos: resolvedNextUnderCombos,
     comboRedemption: nextSkipUpper ? null : nextRedemption,
     selectedUpperComboBalanceId: nextUpperBalanceId,
     selectedUnderComboBalanceId: nextUnderBalanceId,
@@ -358,7 +376,9 @@ export function buildChoosePaymentBookingUpdate(
     underComboPromotion: nextBookingDraft.underComboPromotion ?? null,
     cartProducts: nextBookingDraft.cartProducts,
     selectedCombo: nextBookingDraft.selectedCombo ?? null,
+    selectedCombos: normalizeSelectedUpperCombos(nextBookingDraft),
     selectedUnderCombo: nextBookingDraft.selectedUnderCombo ?? null,
+    selectedUnderCombos: normalizeSelectedUnderCombos(nextBookingDraft),
     comboRedemption: nextBookingDraft.comboRedemption ?? null,
   };
 

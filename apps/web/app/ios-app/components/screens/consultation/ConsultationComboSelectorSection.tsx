@@ -10,8 +10,8 @@ import {
   type MatchedComboPackageOption,
 } from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
-import { FeatherSvg } from '../../ui-kit/CvFeatherLabels';
-import { calculateCvComboTierBonus } from '../../../state/useIosBillingCheckout';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
+import { SelectedComboCartList, type SelectedComboCartItemView } from '../../ui-kit/SelectedComboCartList';
 
 interface ConsultationComboSelectorSectionProps {
   isDark: boolean;
@@ -31,6 +31,14 @@ interface ConsultationComboSelectorSectionProps {
   setSelectedNewComboPkg: (pkg: MatchedComboPackageOption | null) => void;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
   setSelectedUnderComboPkg: (pkg: MatchedComboPackageOption | null) => void;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  selectedCombos?: BookingItem['selectedCombos'];
+  selectedUnderCombos?: BookingItem['selectedUnderCombos'];
+  onChangeUpperComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUpperCombo?: (pkgId: string) => void;
+  onChangeUnderComboQty?: (pkgId: string, nextQty: number) => void;
+  onRemoveUnderCombo?: (pkgId: string) => void;
   showStaffRewards: boolean;
   setShowStaffRewards: (show: boolean) => void;
   handleOpenComboModal: (target: 'upper' | 'under') => void;
@@ -55,6 +63,14 @@ export function ConsultationComboSelectorSection({
   setSelectedNewComboPkg,
   selectedUnderComboPkg,
   setSelectedUnderComboPkg,
+  upperComboCart,
+  underComboCart,
+  selectedCombos,
+  selectedUnderCombos,
+  onChangeUpperComboQty,
+  onRemoveUpperCombo,
+  onChangeUnderComboQty,
+  onRemoveUnderCombo,
   showStaffRewards,
   setShowStaffRewards,
   handleOpenComboModal,
@@ -62,6 +78,75 @@ export function ConsultationComboSelectorSection({
 }: ConsultationComboSelectorSectionProps) {
   const isOldUpperExpired = Boolean(comboLiveStatus?.isExpired && (comboLiveStatus?.remainingSessions || 0) > 0);
   const expiredDateLabel = formatExpiryDateDdMmYyyy(comboLiveStatus?.dateExpired);
+  const hasAnySelectedCombo =
+    (upperComboCart && upperComboCart.length > 0) ||
+    (underComboCart && underComboCart.length > 0) ||
+    Boolean(selectedNewComboPkg || selectedUnderComboPkg);
+
+  const cartItems: SelectedComboCartItemView[] = [
+    ...(upperComboCart && upperComboCart.length > 0
+      ? upperComboCart.map((entry, idx) => ({
+          id: entry.pkg.id,
+          name: `Combo ${entry.pkg.ruleName} · ${entry.pkg.categoryName} ${entry.pkg.volume !== 'under' ? entry.pkg.volume : ''}`.trim(),
+          ruleName: entry.pkg.ruleName,
+          sessions: entry.pkg.totalSessions,
+          unitPrice: entry.pkg.comboPrice,
+          quantity: entry.quantity,
+          dateExpiredDisplay:
+            selectedCombos?.find((c) => c.id === entry.pkg.id)?.dateExpiredDisplay ||
+            (idx === 0 ? selectedUpperExpiry?.dateExpiredDisplay : undefined),
+          isUnder: false,
+          todayWaived:
+            selectedCombos?.find((c) => c.id === entry.pkg.id)?.todaySingleServiceWaived ??
+            (idx === 0 && upperTodayUsageMode === 'USE_NEW_COMBO'),
+        }))
+      : selectedNewComboPkg
+        ? [
+            {
+              id: selectedNewComboPkg.id,
+              name: `Combo ${selectedNewComboPkg.ruleName} · ${selectedNewComboPkg.categoryName} ${selectedNewComboPkg.volume}`,
+              ruleName: selectedNewComboPkg.ruleName,
+              sessions: selectedNewComboPkg.totalSessions,
+              unitPrice: selectedNewComboPkg.comboPrice,
+              quantity: 1,
+              dateExpiredDisplay: selectedUpperExpiry?.dateExpiredDisplay,
+              isUnder: false,
+              todayWaived: upperTodayUsageMode === 'USE_NEW_COMBO',
+            },
+          ]
+        : []),
+    ...(underComboCart && underComboCart.length > 0
+      ? underComboCart.map((entry, idx) => ({
+          id: entry.pkg.id,
+          name: `Combo ${entry.pkg.ruleName} · Mi Dưới`,
+          ruleName: entry.pkg.ruleName,
+          sessions: entry.pkg.totalSessions,
+          unitPrice: entry.pkg.comboPrice,
+          quantity: entry.quantity,
+          dateExpiredDisplay:
+            selectedUnderCombos?.find((c) => c.id === entry.pkg.id)?.dateExpiredDisplay ||
+            (idx === 0 ? selectedUnderExpiry?.dateExpiredDisplay : undefined),
+          isUnder: true,
+          todayWaived:
+            selectedUnderCombos?.find((c) => c.id === entry.pkg.id)?.todaySingleServiceWaived ??
+            (idx === 0 && underTodayUsageMode === 'USE_NEW_COMBO'),
+        }))
+      : selectedUnderComboPkg
+        ? [
+            {
+              id: selectedUnderComboPkg.id,
+              name: `Combo ${selectedUnderComboPkg.ruleName} · Mi Dưới 390`,
+              ruleName: selectedUnderComboPkg.ruleName,
+              sessions: selectedUnderComboPkg.totalSessions,
+              unitPrice: selectedUnderComboPkg.comboPrice,
+              quantity: 1,
+              dateExpiredDisplay: selectedUnderExpiry?.dateExpiredDisplay,
+              isUnder: true,
+              todayWaived: underTodayUsageMode === 'USE_NEW_COMBO',
+            },
+          ]
+        : []),
+  ];
 
   return (
     <>
@@ -102,7 +187,7 @@ export function ConsultationComboSelectorSection({
       )}
 
       {/* NÚT MUA THÊM GÓI COMBO — iOS Inset Grouped Cell */}
-      {!selectedNewComboPkg && !selectedUnderComboPkg && (
+      {!hasAnySelectedCombo && (
         <div className={`pt-2 border-t border-[var(--mos-surface-border)]`}>
           <button
             type="button"
@@ -135,323 +220,214 @@ export function ConsultationComboSelectorSection({
         </div>
       )}
 
-      {/* KHỐI COMBO ĐÃ CHỌN — iOS Inset Grouped Card */}
-      {(selectedNewComboPkg || selectedUnderComboPkg) && (
-        <div
-          className={`rounded-2xl shadow-2xs overflow-hidden border ${
-            isDark ? 'bg-[#18181A] border-neutral-800' : 'bg-white border-neutral-200/90'
-          }`}
-        >
-          {/* Card Header */}
+      {/* KHỐI COMBO ĐÃ CHỌN — Hỗ trợ mua nhiều gói & cộng dồn CVL/CVLL */}
+      {hasAnySelectedCombo && (
+        <div className="space-y-2">
+          <SelectedComboCartList
+            isDark={isDark}
+            title="Combo Đã Chọn"
+            items={cartItems}
+            allUpperForBonus={selectedCombos || undefined}
+            allUnderForBonus={selectedUnderCombos || undefined}
+            showStaffRewards={showStaffRewards}
+            onChangeQuantity={(id, nextQty, isUnder) => {
+              if (isUnder) {
+                if (onChangeUnderComboQty) onChangeUnderComboQty(id, nextQty);
+                else if (nextQty <= 0) setSelectedUnderComboPkg(null);
+              } else {
+                if (onChangeUpperComboQty) onChangeUpperComboQty(id, nextQty);
+                else if (nextQty <= 0) setSelectedNewComboPkg(null);
+              }
+            }}
+            onRemoveItem={(id, isUnder) => {
+              if (isUnder) {
+                if (onRemoveUnderCombo) onRemoveUnderCombo(id);
+                else setSelectedUnderComboPkg(null);
+              } else {
+                if (onRemoveUpperCombo) onRemoveUpperCombo(id);
+                else setSelectedNewComboPkg(null);
+              }
+            }}
+            onAddAnotherCombo={() => handleOpenComboModal('upper')}
+            addAnotherLabel="+ Thêm gói Mi Trên / Dưới khác"
+            totalAmountPrefix="+"
+            compact
+          />
+
           <div
-            className={`px-3.5 py-2.5 border-b flex items-center justify-between ${
-              isDark ? 'bg-[#141416] border-neutral-800' : 'bg-neutral-50/80 border-neutral-150'
+            className={`rounded-2xl shadow-2xs overflow-hidden border divide-y text-[12px] ${
+              isDark
+                ? 'bg-[#18181A] border-neutral-800 divide-neutral-800'
+                : 'bg-white border-neutral-200/90 divide-neutral-100'
             }`}
           >
-            <span className="text-[10.5px] font-black text-neutral-400 uppercase tracking-wider flex items-center gap-1.5">
-              <ComboIcon className="w-3 h-3" />
-              <span>Combo Đã Chọn</span>
-            </span>
-            <div className="flex items-center gap-2">
-              <span
-                className={`text-[11px] font-black px-2 py-0.5 rounded-full tabular-nums border ${
-                  isDark
-                    ? 'text-emerald-300 bg-emerald-950/60 border-emerald-800'
-                    : 'text-emerald-700 bg-emerald-50 border-emerald-200'
-                }`}
-              >
-                +{comboPurchaseTotal.toLocaleString('vi-VN')}đ
-              </span>
-              <button
-                type="button"
-                onClick={() => handleOpenComboModal('upper')}
-                className={`text-[11px] font-bold flex items-center gap-0.5 cursor-pointer active:opacity-75 transition-opacity ${
-                  isDark ? 'text-[#FFB400] hover:text-amber-300' : 'text-amber-600 hover:text-amber-800'
-                }`}
-              >
-                <span>Đổi</span>
-                <ChevronRight className="w-3 h-3" />
-              </button>
-            </div>
-          </div>
-
-          {/* Items List */}
-          <div className={`divide-y text-[12px] ${isDark ? 'divide-neutral-800' : 'divide-neutral-100'}`}>
-            {selectedNewComboPkg && (
+            {selectedNewComboPkg && setUpperTodayUsageMode && (
               <div className="p-3 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`font-extrabold text-[13px] tracking-tight truncate ${
-                      isDark ? 'text-white' : 'text-neutral-900'
+                <div className="text-[11px] font-extrabold text-[var(--mos-text-muted)]">
+                  Trạng thái trừ buổi hôm nay (Mi Trên):
+                </div>
+                <div className="pt-1.5 space-y-1.5">
+                  <div
+                    className={`grid ${isComboLive ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl border ${
+                      isDark ? 'bg-[#121214] border-neutral-800' : 'bg-neutral-100/80 border-neutral-200/80'
                     }`}
                   >
-                    Combo {selectedNewComboPkg.ruleName}
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0 font-variant-numeric tabular-nums">
-                    <span className={`font-black text-[13px] text-[var(--mos-text)]`}>
-                      {selectedNewComboPkg.comboPrice.toLocaleString('vi-VN')}đ
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedNewComboPkg(null)}
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-colors cursor-pointer ${
-                        isDark
-                          ? 'bg-neutral-800 hover:bg-rose-950 text-neutral-400 hover:text-rose-400'
-                          : 'bg-neutral-100 hover:bg-rose-100 text-neutral-400 hover:text-rose-600'
-                      }`}
-                      title="Bỏ chọn gói Mi Trên"
-                      aria-label="Xóa gói Mi Trên"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-
-                <div className={`text-[12px] font-bold truncate ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
-                  {selectedNewComboPkg.categoryName}{' '}
-                  {selectedNewComboPkg.volume !== 'under' ? selectedNewComboPkg.volume : 'Mi Dưới 390'}
-                </div>
-
-                <div
-                  className={`text-[10.5px] font-semibold tabular-nums ${isDark ? 'text-neutral-500' : 'text-neutral-400'}`}
-                >
-                  ✦ {selectedNewComboPkg.comboNewCount + selectedNewComboPkg.bonusNewCount} Mới · ↻{' '}
-                  {selectedNewComboPkg.comboRefillCount + selectedNewComboPkg.bonusRefillCount} Dặm (
-                  {selectedNewComboPkg.totalSessions} buổi)
-                </div>
-
-                {setUpperTodayUsageMode && (
-                  <div className="pt-1.5 space-y-1.5">
-                    <div
-                      className={`grid ${isComboLive ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl border ${
-                        isDark ? 'bg-[#121214] border-neutral-800' : 'bg-neutral-100/80 border-neutral-200/80'
-                      }`}
-                    >
-                      {isComboLive ? (
-                        <>
-                          {(
-                            [
-                              { mode: 'USE_OLD_COMBO' as const, label: 'Trừ gói cũ (+1T)' },
-                              { mode: 'USE_NEW_COMBO' as const, label: 'Trừ gói mới' },
-                              { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ (+1T+21N)' },
-                            ] as const
-                          ).map((opt) => {
-                            const active = upperTodayUsageMode === opt.mode;
-                            return (
-                              <button
-                                key={opt.mode}
-                                type="button"
-                                onClick={() => setUpperTodayUsageMode(opt.mode)}
-                                className={`py-1.5 px-1.5 rounded-lg text-[10px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                                  active
-                                    ? 'bg-[#FFB400] text-black shadow-2xs'
-                                    : isDark
-                                      ? 'text-neutral-400 hover:text-neutral-200'
-                                      : 'text-neutral-600 hover:text-neutral-900'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </>
-                      ) : (
-                        <>
-                          {(
-                            [
-                              { mode: 'USE_NEW_COMBO' as const, label: 'Trừ vào gói (0đ)' },
-                              { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ / Voucher (+21N)' },
-                            ] as const
-                          ).map((opt) => {
-                            const active = upperTodayUsageMode === opt.mode;
-                            return (
-                              <button
-                                key={opt.mode}
-                                type="button"
-                                onClick={() => setUpperTodayUsageMode(opt.mode)}
-                                className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                                  active
-                                    ? 'bg-[#FFB400] text-black shadow-2xs'
-                                    : isDark
-                                      ? 'text-neutral-400 hover:text-neutral-200'
-                                      : 'text-neutral-600 hover:text-neutral-900'
-                                }`}
-                              >
-                                {opt.label}
-                              </button>
-                            );
-                          })}
-                        </>
-                      )}
-                    </div>
-
-                    {selectedUpperExpiry && (
-                      <div
-                        className={`rounded-xl px-2.5 py-2 border text-[11px] space-y-0.5 tabular-nums ${
-                          selectedUpperExpiry.revivedExpiredSessions > 0
-                            ? isDark
-                              ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
-                              : 'bg-emerald-50 border-emerald-300 text-emerald-900'
-                            : isDark
-                              ? 'bg-neutral-900/90 border-neutral-800 text-neutral-200'
-                              : 'bg-amber-50/60 border-amber-200/80 text-neutral-800'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2">
-                          <span className="inline-flex items-center gap-1 font-extrabold">
-                            <CalendarClock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-                            <span>HSD mới: {selectedUpperExpiry.dateExpiredDisplay}</span>
-                          </span>
-                          <span className="text-[10px] font-black text-amber-500">
-                            Combo Mi Trên: {selectedUpperExpiry.combinedTotalAfterToday} buổi
-                          </span>
-                        </div>
-                        <div
-                          className={`text-[10px] font-medium leading-snug ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
-                        >
-                          {selectedUpperExpiry.formulaSummaryVi}
-                        </div>
-                      </div>
-                    )}
-                  </div>
-                )}
-              </div>
-            )}
-
-            {selectedUnderComboPkg && (
-              <div className="p-3 space-y-1">
-                <div className="flex items-center justify-between gap-2">
-                  <span
-                    className={`font-extrabold text-[13px] tracking-tight truncate ${
-                      isDark ? 'text-white' : 'text-neutral-900'
-                    }`}
-                  >
-                    Combo {selectedUnderComboPkg.ruleName} · Mi Dưới
-                  </span>
-                  <div className="flex items-center gap-1.5 shrink-0 font-variant-numeric tabular-nums">
-                    <span className={`font-black text-[13px] text-[var(--mos-text)]`}>
-                      {selectedUnderComboPkg.comboPrice.toLocaleString('vi-VN')}đ
-                    </span>
-                    <button
-                      type="button"
-                      onClick={() => setSelectedUnderComboPkg(null)}
-                      className={`w-5 h-5 rounded-full flex items-center justify-center text-[10px] font-black transition-colors cursor-pointer ${
-                        isDark
-                          ? 'bg-neutral-800 hover:bg-rose-950 text-neutral-400 hover:text-rose-400'
-                          : 'bg-neutral-100 hover:bg-rose-100 text-neutral-400 hover:text-rose-600'
-                      }`}
-                      title="Bỏ chọn gói Mi Dưới"
-                      aria-label="Xóa gói Mi Dưới"
-                    >
-                      ✕
-                    </button>
-                  </div>
-                </div>
-
-                <div className={`text-[12px] font-bold truncate ${isDark ? 'text-neutral-300' : 'text-neutral-600'}`}>
-                  {selectedUnderComboPkg.categoryName} · Mi Dưới 390
-                </div>
-
-                <div
-                  className={`text-[10.5px] font-semibold tabular-nums ${isDark ? 'text-neutral-500' : 'text-neutral-400'}`}
-                >
-                  ✦ {selectedUnderComboPkg.comboNewCount + selectedUnderComboPkg.bonusNewCount} Mới · ↻{' '}
-                  {selectedUnderComboPkg.comboRefillCount + selectedUnderComboPkg.bonusRefillCount} Dặm (
-                  {selectedUnderComboPkg.totalSessions} buổi)
-                </div>
-
-                {setUnderTodayUsageMode && (
-                  <div className="pt-1.5 space-y-1.5">
-                    <div
-                      className={`grid ${hasUnderMinkCombo ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl border ${
-                        isDark ? 'bg-[#121214] border-neutral-800' : 'bg-neutral-100/80 border-neutral-200/80'
-                      }`}
-                    >
-                      {(hasUnderMinkCombo
-                        ? [
+                    {isComboLive ? (
+                      <>
+                        {(
+                          [
                             { mode: 'USE_OLD_COMBO' as const, label: 'Trừ gói cũ (+1T)' },
                             { mode: 'USE_NEW_COMBO' as const, label: 'Trừ gói mới' },
                             { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ (+1T+21N)' },
-                          ]
-                        : [
+                          ] as const
+                        ).map((opt) => {
+                          const active = upperTodayUsageMode === opt.mode;
+                          return (
+                            <button
+                              key={opt.mode}
+                              type="button"
+                              onClick={() => setUpperTodayUsageMode(opt.mode)}
+                              className={`py-1.5 px-1.5 rounded-lg text-[10px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
+                                active
+                                  ? 'bg-[#FFB400] text-black shadow-2xs'
+                                  : isDark
+                                    ? 'text-neutral-400 hover:text-neutral-200'
+                                    : 'text-neutral-600 hover:text-neutral-900'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </>
+                    ) : (
+                      <>
+                        {(
+                          [
                             { mode: 'USE_NEW_COMBO' as const, label: 'Trừ vào gói (0đ)' },
                             { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ / Voucher (+21N)' },
-                          ]
-                      ).map((opt) => {
-                        const active = underTodayUsageMode === opt.mode;
-                        return (
-                          <button
-                            key={opt.mode}
-                            type="button"
-                            onClick={() => setUnderTodayUsageMode(opt.mode)}
-                            className={`py-1.5 px-1.5 rounded-lg text-[10px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
-                              active
-                                ? 'bg-purple-500 text-white shadow-2xs'
-                                : isDark
-                                  ? 'text-neutral-400 hover:text-neutral-200'
-                                  : 'text-neutral-600 hover:text-neutral-900'
-                            }`}
-                          >
-                            {opt.label}
-                          </button>
-                        );
-                      })}
-                    </div>
-
-                    {selectedUnderExpiry && (
-                      <div
-                        className={`rounded-xl px-2.5 py-1.5 border text-[10.5px] space-y-0.5 tabular-nums ${
-                          isDark
-                            ? 'bg-neutral-900/90 border-neutral-800 text-neutral-200'
-                            : 'bg-purple-50/60 border-purple-200/80 text-neutral-800'
-                        }`}
-                      >
-                        <div className="flex items-center justify-between gap-2 font-extrabold">
-                          <span>HSD Mi Dưới: {selectedUnderExpiry.dateExpiredDisplay}</span>
-                          <span className="text-[10px] text-purple-400">
-                            Combo Mi Dưới: {selectedUnderExpiry.combinedTotalAfterToday} buổi
-                          </span>
-                        </div>
-                        <div
-                          className={`text-[10px] font-medium leading-snug ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
-                        >
-                          {selectedUnderExpiry.formulaSummaryVi}
-                        </div>
-                      </div>
+                          ] as const
+                        ).map((opt) => {
+                          const active = upperTodayUsageMode === opt.mode;
+                          return (
+                            <button
+                              key={opt.mode}
+                              type="button"
+                              onClick={() => setUpperTodayUsageMode(opt.mode)}
+                              className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
+                                active
+                                  ? 'bg-[#FFB400] text-black shadow-2xs'
+                                  : isDark
+                                    ? 'text-neutral-400 hover:text-neutral-200'
+                                    : 'text-neutral-600 hover:text-neutral-900'
+                              }`}
+                            >
+                              {opt.label}
+                            </button>
+                          );
+                        })}
+                      </>
                     )}
                   </div>
-                )}
+
+                  {selectedUpperExpiry && (
+                    <div
+                      className={`rounded-xl px-2.5 py-2 border text-[11px] space-y-0.5 tabular-nums ${
+                        selectedUpperExpiry.revivedExpiredSessions > 0
+                          ? isDark
+                            ? 'bg-emerald-950/40 border-emerald-700/60 text-emerald-200'
+                            : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                          : isDark
+                            ? 'bg-neutral-900/90 border-neutral-800 text-neutral-200'
+                            : 'bg-amber-50/60 border-amber-200/80 text-neutral-800'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="inline-flex items-center gap-1 font-extrabold">
+                          <CalendarClock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
+                          <span>HSD mới: {selectedUpperExpiry.dateExpiredDisplay}</span>
+                        </span>
+                        <span className="text-[10px] font-black text-amber-500">
+                          Combo Mi Trên: {selectedUpperExpiry.combinedTotalAfterToday} buổi
+                        </span>
+                      </div>
+                      <div
+                        className={`text-[10px] font-medium leading-snug ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
+                      >
+                        {selectedUpperExpiry.formulaSummaryVi}
+                      </div>
+                    </div>
+                  )}
+                </div>
               </div>
             )}
 
-            {/* Bottom Row: Thưởng Chuyên Viên (Chỉ hiển thị khi bật Con mắt trên Header) */}
-            {showStaffRewards &&
-              calculateCvComboTierBonus(
-                (selectedNewComboPkg?.comboPrice || 0) + (selectedUnderComboPkg?.comboPrice || 0)
-              ) > 0 && (
-                <div
-                  className={`px-3 py-2 flex items-center justify-between text-[11px] ${
-                    isDark ? 'bg-[#141416] text-neutral-400' : 'bg-neutral-50/50 text-neutral-500'
-                  }`}
-                >
-                  <span className="font-medium">Thưởng chuyên viên:</span>
-                  <span
-                    className={`inline-flex items-center gap-0.5 font-black px-2 py-0.5 rounded-full tabular-nums border ${
-                      isDark
-                        ? 'text-emerald-300 bg-emerald-950/60 border-emerald-800'
-                        : 'text-emerald-700 bg-emerald-50 border-emerald-200'
+            {selectedUnderComboPkg && setUnderTodayUsageMode && (
+              <div className="p-3 space-y-1">
+                <div className="text-[11px] font-extrabold text-[var(--mos-text-muted)]">
+                  Trạng thái trừ buổi hôm nay (Mi Dưới):
+                </div>
+                <div className="pt-1.5 space-y-1.5">
+                  <div
+                    className={`grid ${hasUnderMinkCombo ? 'grid-cols-3' : 'grid-cols-2'} gap-1 p-1 rounded-xl border ${
+                      isDark ? 'bg-[#121214] border-neutral-800' : 'bg-neutral-100/80 border-neutral-200/80'
                     }`}
                   >
-                    +
-                    {Math.round(
-                      calculateCvComboTierBonus(
-                        (selectedNewComboPkg?.comboPrice || 0) + (selectedUnderComboPkg?.comboPrice || 0)
-                      ) / 1000
-                    )}
-                    <FeatherSvg className="w-2.5 h-2.5 text-amber-500" />
-                  </span>
+                    {(hasUnderMinkCombo
+                      ? [
+                          { mode: 'USE_OLD_COMBO' as const, label: 'Trừ gói cũ (+1T)' },
+                          { mode: 'USE_NEW_COMBO' as const, label: 'Trừ gói mới' },
+                          { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ (+1T+21N)' },
+                        ]
+                      : [
+                          { mode: 'USE_NEW_COMBO' as const, label: 'Trừ vào gói (0đ)' },
+                          { mode: 'RETAIL_OR_VOUCHER' as const, label: 'Đi lẻ / Voucher (+21N)' },
+                        ]
+                    ).map((opt) => {
+                      const active = underTodayUsageMode === opt.mode;
+                      return (
+                        <button
+                          key={opt.mode}
+                          type="button"
+                          onClick={() => setUnderTodayUsageMode(opt.mode)}
+                          className={`py-1.5 px-1.5 rounded-lg text-[10px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
+                            active
+                              ? 'bg-purple-500 text-white shadow-2xs'
+                              : isDark
+                                ? 'text-neutral-400 hover:text-neutral-200'
+                                : 'text-neutral-600 hover:text-neutral-900'
+                          }`}
+                        >
+                          {opt.label}
+                        </button>
+                      );
+                    })}
+                  </div>
+
+                  {selectedUnderExpiry && (
+                    <div
+                      className={`rounded-xl px-2.5 py-1.5 border text-[10.5px] space-y-0.5 tabular-nums ${
+                        isDark
+                          ? 'bg-neutral-900/90 border-neutral-800 text-neutral-200'
+                          : 'bg-purple-50/60 border-purple-200/80 text-neutral-800'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2 font-extrabold">
+                        <span>HSD Mi Dưới: {selectedUnderExpiry.dateExpiredDisplay}</span>
+                        <span className="text-[10px] text-purple-400">
+                          Combo Mi Dưới: {selectedUnderExpiry.combinedTotalAfterToday} buổi
+                        </span>
+                      </div>
+                      <div
+                        className={`text-[10px] font-medium leading-snug ${isDark ? 'text-neutral-400' : 'text-neutral-600'}`}
+                      >
+                        {selectedUnderExpiry.formulaSummaryVi}
+                      </div>
+                    </div>
+                  )}
                 </div>
-              )}
+              </div>
+            )}
           </div>
         </div>
       )}

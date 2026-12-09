@@ -28,8 +28,10 @@ export interface IosPostCheckoutSnapshot {
   checkOutStaffTier?: string;
   selectedComboName?: string | null;
   selectedComboPrice: number;
+  selectedComboCount?: number;
   selectedUnderComboName?: string | null;
   selectedUnderComboPrice: number;
+  selectedUnderComboCount?: number;
   selectedUpperComboBalanceId?: number | null;
   selectedUnderComboBalanceId?: number | null;
   skipUpperCombo?: boolean;
@@ -64,7 +66,9 @@ export interface IosPostCheckoutPendingDraft {
   targetCheckOutStaffName: string;
   targetCheckOutStaffTier: string;
   selectedCombo: IosSelectedCombo | null;
+  selectedCombos?: IosSelectedCombo[] | null;
   selectedUnderCombo: IosSelectedUnderCombo | null;
+  selectedUnderCombos?: IosSelectedUnderCombo[] | null;
   comboRedemption: IosComboRedemption | null;
   selectedUpperComboBalanceId?: number | null;
   selectedUnderComboBalanceId?: number | null;

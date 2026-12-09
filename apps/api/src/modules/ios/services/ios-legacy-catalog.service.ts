@@ -1,6 +1,7 @@
 import mysql from 'mysql2/promise';
 import { IosCartProductItem, isRemovalOnlyBooking, SafeAny } from '@mos-lab/shared';
 import { inferComboTotalSessions, inferLegacyUpperServiceKeyCandidates } from './ios-legacy-catalog-keys.helper.js';
+import { resolveMultiComboCatalogMatches } from './ios-legacy-multi-combo-fallback.service.js';
 
 export { inferComboTotalSessions, inferLegacyUpperServiceKeyCandidates };
 
@@ -51,7 +52,9 @@ export interface LegacyOrderCatalogSnapshot {
   upperService: LegacyCatalogServiceMatch;
   underService?: LegacyCatalogServiceMatch;
   upperCombo?: LegacyCatalogComboMatch;
+  upperCombos?: LegacyCatalogComboMatch[];
   underCombo?: LegacyCatalogComboMatch;
+  underCombos?: LegacyCatalogComboMatch[];
   products: LegacyCatalogProductMatch[];
   staffFiveStarSurveyAnswers: LegacySurveyAnswerPayload;
   customerHappySurveyAnswers: LegacySurveyAnswerPayload;
@@ -66,7 +69,9 @@ export interface ResolveLegacyCatalogParams {
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
   selectedCombo?: SafeAny;
+  selectedCombos?: SafeAny[];
   selectedUnderCombo?: SafeAny;
+  selectedUnderCombos?: SafeAny[];
   cartProducts?: IosCartProductItem[];
 }
 
@@ -79,8 +84,13 @@ async function resolveUpperServiceId(
     return existingServiceId;
   }
 
-  const isLogSale = String(params.serviceType || '').trim().toLowerCase() === 'log';
-  if (isLogSale && !params.selectedCombo && params.selectedUnderCombo) {
+  const isLogSale =
+    String(params.serviceType || '')
+      .trim()
+      .toLowerCase() === 'log';
+  const primaryUpper = params.selectedCombos?.[0] ?? params.selectedCombo;
+  const primaryUnder = params.selectedUnderCombos?.[0] ?? params.selectedUnderCombo;
+  if (isLogSale && !primaryUpper && primaryUnder) {
     return 127;
   }
 
@@ -135,8 +145,7 @@ async function resolveUpperServiceId(
       const rawPrice = Math.round(Number(params.servicePrice || 0));
       const underAddon = params.hasUnderMink ? (params.underMinkServiceType === 'Retain' ? 250_000 : 390_000) : 0;
       const approxUpperPrice = rawPrice > underAddon ? rawPrice - underAddon : rawPrice;
-      const shouldVerifyPrice =
-        approxUpperPrice >= 100_000 && !params.selectedCombo && lineSlug !== 'ivylight';
+      const shouldVerifyPrice = approxUpperPrice >= 100_000 && !params.selectedCombo && lineSlug !== 'ivylight';
 
       if (shouldVerifyPrice) {
         for (const key of candidateKeys) {
@@ -293,7 +302,17 @@ export async function resolveLegacyOrderCatalogSnapshot(
   pool: mysql.Pool,
   params: ResolveLegacyCatalogParams
 ): Promise<LegacyOrderCatalogSnapshot> {
-  const { orderId, servicePrice = 0, underMinkServiceType = 'Normal', selectedCombo, selectedUnderCombo } = params;
+  const {
+    orderId,
+    servicePrice = 0,
+    underMinkServiceType = 'Normal',
+    selectedCombo,
+    selectedCombos,
+    selectedUnderCombo,
+    selectedUnderCombos,
+  } = params;
+  const primarySelectedCombo = selectedCombos?.[0] ?? selectedCombo;
+  const primarySelectedUnderCombo = selectedUnderCombos?.[0] ?? selectedUnderCombo;
 
   const [orderRows] = await pool.query<mysql.RowDataPacket[]>(
     `SELECT id, user_id, client_store_id, order_state, promotion_id, user_url_id,
@@ -342,7 +361,7 @@ export async function resolveLegacyOrderCatalogSnapshot(
     upperService.serviceGroup === 'LashesUnder' || upperService.serviceId === 127 || upperService.serviceId === 128;
 
   let underService: LegacyCatalogServiceMatch | undefined;
-  if (!isPureUnderOrder && (params.hasUnderMink || selectedUnderCombo || osRows.length > 1)) {
+  if (!isPureUnderOrder && (params.hasUnderMink || primarySelectedUnderCombo || osRows.length > 1)) {
     let underServiceId = Number(osRows?.[1]?.service_id || 0);
     const targetUnderId = underMinkServiceType === 'Retain' ? 128 : 127;
     if (underServiceId <= 1 || underServiceId === 127 || underServiceId === 128) {
@@ -362,19 +381,26 @@ export async function resolveLegacyOrderCatalogSnapshot(
 
   const isPureUnderLogComboOnly =
     isPureUnderOrder &&
-    String(params.serviceType || '').trim().toLowerCase() === 'log' &&
-    !selectedCombo &&
-    Boolean(selectedUnderCombo);
+    String(params.serviceType || '')
+      .trim()
+      .toLowerCase() === 'log' &&
+    !primarySelectedCombo &&
+    Boolean(primarySelectedUnderCombo);
 
-  const upperCombo = selectedCombo
-    ? await resolveComboPriceRow(pool, upperService.serviceId, selectedCombo)
-    : isPureUnderLogComboOnly
-      ? await resolveComboPriceRow(pool, upperService.serviceId, selectedUnderCombo)
-      : undefined;
-  const underCombo =
-    !isPureUnderLogComboOnly && selectedUnderCombo && underService
-      ? await resolveComboPriceRow(pool, underService.serviceId, selectedUnderCombo)
-      : undefined;
+  const { upperCombos, underCombos } = await resolveMultiComboCatalogMatches({
+    pool,
+    upperServiceId: upperService.serviceId,
+    underServiceId: underService?.serviceId,
+    isPureUnderLogComboOnly,
+    selectedCombo: primarySelectedCombo,
+    selectedCombos,
+    selectedUnderCombo: primarySelectedUnderCombo,
+    selectedUnderCombos,
+    resolveUpperUnitServiceId: (unit) => resolveUpperServiceId(pool, 0, { orderId, selectedCombo: unit }),
+    resolveComboPriceRow: (prefSvcId, unit) => resolveComboPriceRow(pool, prefSvcId, unit),
+  });
+  const upperCombo = upperCombos[0];
+  const underCombo = underCombos[0];
 
   const products: LegacyCatalogProductMatch[] = [];
   for (const item of params.cartProducts || []) {
@@ -501,7 +527,9 @@ export async function resolveLegacyOrderCatalogSnapshot(
     upperService,
     underService,
     upperCombo,
+    upperCombos,
     underCombo,
+    underCombos,
     products,
     staffFiveStarSurveyAnswers,
     customerHappySurveyAnswers: {},

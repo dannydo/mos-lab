@@ -1,6 +1,8 @@
 import mysql from 'mysql2/promise';
 import { FastifyInstance } from 'fastify';
 import {
+  countSelectedComboUnits,
+  formatSelectedCombosSummary,
   getVietnamDateYmd,
   IosCheckoutStaffOption,
   IosPaymentBreakdown,
@@ -11,8 +13,11 @@ import {
   isCcRole,
   isIosSyntheticSimBookingId,
   normalizeCvFeatherRole,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveNormalizedPaymentBreakdown,
   SafeAny,
+  sumSelectedCombosPrice,
 } from '@mos-lab/shared';
 import { INITIAL_BOOKINGS } from '../mock-data.js';
 import { getLegacyPool } from './db-pools.js';
@@ -279,6 +284,8 @@ export function buildSnapshot(params: {
   const { override } = params;
   const resolvedPromos = resolveCheckoutOverridePromotions(override, {});
   const resolvedCartProducts = resolvedPromos.cartProducts || [];
+  const upperCombos = normalizeSelectedUpperCombos(override);
+  const underCombos = normalizeSelectedUnderCombos(override);
   const financials = computeBookingFinancials({
     servicePrice: params.servicePrice,
     upgradePrice: params.upgradePrice,
@@ -287,8 +294,10 @@ export function buildSnapshot(params: {
     hasUnderMink: params.hasUnderMink,
     underMinkServiceType: params.underMinkServiceType,
     hasUnderMinkCombo: params.hasUnderMinkCombo,
-    selectedCombo: override.selectedCombo ?? null,
-    selectedUnderCombo: override.selectedUnderCombo ?? null,
+    selectedCombo: upperCombos[0] ?? override.selectedCombo ?? null,
+    selectedCombos: upperCombos,
+    selectedUnderCombo: underCombos[0] ?? override.selectedUnderCombo ?? null,
+    selectedUnderCombos: underCombos,
     comboRedemption: override.comboRedemption ?? null,
     cartProducts: resolvedCartProducts,
     overrideBilling: {
@@ -318,10 +327,12 @@ export function buildSnapshot(params: {
     checkOutStaffId: params.checkOutStaffId,
     checkOutStaffName: params.checkOutStaffName,
     checkOutStaffTier: params.checkOutStaffTier,
-    selectedComboName: override.selectedCombo?.name || null,
-    selectedComboPrice: Number(override.selectedCombo?.price || 0),
-    selectedUnderComboName: override.selectedUnderCombo?.name || null,
-    selectedUnderComboPrice: Number(override.selectedUnderCombo?.price || 0),
+    selectedComboName: formatSelectedCombosSummary(upperCombos),
+    selectedComboPrice: sumSelectedCombosPrice(upperCombos),
+    selectedComboCount: countSelectedComboUnits(upperCombos),
+    selectedUnderComboName: formatSelectedCombosSummary(underCombos),
+    selectedUnderComboPrice: sumSelectedCombosPrice(underCombos),
+    selectedUnderComboCount: countSelectedComboUnits(underCombos),
     selectedUpperComboBalanceId: override.selectedUpperComboBalanceId ?? null,
     selectedUnderComboBalanceId: override.selectedUnderComboBalanceId ?? null,
     skipUpperCombo: Boolean(override.skipUpperCombo),

@@ -9,9 +9,11 @@ import {
   resolveValidVolumeForCategory,
   type ComboPurchaseExpiryResult,
   type ComboTodayUsageMode,
+  type ExistingComboSnapshotForExpiry,
   type IosScannedProductCatalogMatch,
   type IosScannedProductUnit,
 } from '@mos-lab/shared';
+import { buildSelectedCombosFromCart, type ComboCartEntry } from '../../../state/iosComboCartHelpers';
 
 export function resolvePreferredUpperComboSpec(
   savedCombo: BookingItem['selectedCombo'] | null | undefined,
@@ -285,6 +287,12 @@ export interface BuildUpsellCheckoutPayloadParams {
   skipUpperCombo?: boolean;
   skipUnderCombo?: boolean;
   isPackageSaleOnly?: boolean;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  underServicePrice?: number;
+  existingPrimaryUpperWallet?: ExistingComboSnapshotForExpiry | null;
+  existingPrimaryUnderWallet?: ExistingComboSnapshotForExpiry | null;
+  allCustomerWallets?: BookingItem['comboWallets'];
 }
 
 export function buildUpsellCheckoutPayload({
@@ -315,11 +323,18 @@ export function buildUpsellCheckoutPayload({
   skipUpperCombo,
   skipUnderCombo,
   isPackageSaleOnly = false,
+  upperComboCart,
+  underComboCart,
+  underServicePrice,
+  existingPrimaryUpperWallet,
+  existingPrimaryUnderWallet,
+  allCustomerWallets,
 }: BuildUpsellCheckoutPayloadParams) {
   const cartProducts = upsertYeppeumInCartProducts(existingCartProducts, yeppeumCount, selectedSerumTier);
 
   const effectiveUseOldComboToday =
-    !isPackageSaleOnly && (shouldUseOldUpperComboToday !== undefined ? shouldUseOldUpperComboToday : isExistingComboLive);
+    !isPackageSaleOnly &&
+    (shouldUseOldUpperComboToday !== undefined ? shouldUseOldUpperComboToday : isExistingComboLive);
   const waiveByNewUpperCombo =
     !isPackageSaleOnly &&
     (upperTodayUsageMode ? upperTodayUsageMode === 'USE_NEW_COMBO' : !isExistingComboLive && deductTodayIntoCombo);
@@ -457,10 +472,57 @@ export function buildUpsellCheckoutPayload({
         }
       : null;
 
+  const effectiveUpperCart: ComboCartEntry[] =
+    upperComboCart && upperComboCart.length > 0
+      ? upperComboCart
+      : selectedNewComboPkg
+        ? [{ pkg: selectedNewComboPkg, quantity: 1 }]
+        : [];
+  const effectiveUnderCart: ComboCartEntry[] =
+    underComboCart && underComboCart.length > 0
+      ? underComboCart
+      : selectedUnderComboPkg
+        ? [{ pkg: selectedUnderComboPkg, quantity: 1 }]
+        : [];
+
+  const multiBuilt =
+    effectiveUpperCart.length > 0 || effectiveUnderCart.length > 0
+      ? buildSelectedCombosFromCart({
+          upperCart: effectiveUpperCart,
+          underCart: effectiveUnderCart,
+          todaySingleUpperPrice: servicePrice,
+          todaySingleUnderPrice: underServicePrice || 390_000,
+          primaryUpperUsageMode: isPackageSaleOnly
+            ? 'USE_NEW_COMBO'
+            : upperTodayUsageMode ||
+              (waiveByNewUpperCombo
+                ? 'USE_NEW_COMBO'
+                : effectiveUseOldComboToday
+                  ? 'USE_OLD_COMBO'
+                  : 'RETAIL_OR_VOUCHER'),
+          primaryUnderUsageMode: isPackageSaleOnly
+            ? 'USE_NEW_COMBO'
+            : underTodayUsageMode || (effectiveDeductUnder ? 'USE_NEW_COMBO' : 'RETAIL_OR_VOUCHER'),
+          isPackageSaleOnly,
+          existingPrimaryUpperWallet,
+          existingPrimaryUnderWallet,
+          allCustomerWallets: allCustomerWallets || [],
+        })
+      : null;
+
+  const finalSelectedCombos = (multiBuilt?.selectedCombos || []).map((item, idx) =>
+    idx === 0 && selectedCombo ? { ...selectedCombo, quantity: item.quantity } : item
+  );
+  const finalSelectedUnderCombos = (multiBuilt?.selectedUnderCombos || []).map((item, idx) =>
+    idx === 0 && selectedUnderCombo ? { ...selectedUnderCombo, quantity: item.quantity } : item
+  );
+
   return {
     cartProducts,
-    selectedCombo,
-    selectedUnderCombo,
+    selectedCombo: finalSelectedCombos[0] ?? selectedCombo,
+    selectedCombos: finalSelectedCombos,
+    selectedUnderCombo: finalSelectedUnderCombos[0] ?? selectedUnderCombo,
+    selectedUnderCombos: finalSelectedUnderCombos,
     comboRedemption,
     ...(selectedUpperComboBalanceId !== undefined ? { selectedUpperComboBalanceId } : {}),
     ...(selectedUnderComboBalanceId !== undefined ? { selectedUnderComboBalanceId } : {}),

@@ -152,7 +152,9 @@ export function useCheckoutBillingState({
     onUpdateCombos,
   });
   const selectedCombo = comboSelection.selectedCombo;
+  const selectedCombos = comboSelection.selectedCombos;
   const selectedUnderCombo = comboSelection.selectedUnderCombo;
+  const selectedUnderCombos = comboSelection.selectedUnderCombos;
   const comboRedemption = comboSelection.comboRedemption;
   const isLogSale = isPackageSaleOnlyBooking(booking);
   const isComboLive = Boolean(
@@ -176,11 +178,22 @@ export function useCheckoutBillingState({
             upgradePrice,
             cartProducts: localCartProducts,
             selectedCombo,
+            selectedCombos,
             selectedUnderCombo,
+            selectedUnderCombos,
             comboRedemption,
           }
         : undefined,
-    [booking, upgradePrice, localCartProducts, selectedCombo, selectedUnderCombo, comboRedemption]
+    [
+      booking,
+      upgradePrice,
+      localCartProducts,
+      selectedCombo,
+      selectedCombos,
+      selectedUnderCombo,
+      selectedUnderCombos,
+      comboRedemption,
+    ]
   );
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
     servicePrice,
@@ -200,8 +213,14 @@ export function useCheckoutBillingState({
     () => calculateActorTipBreakdown(booking, actor, tipAmount),
     [booking, actor, tipAmount]
   );
-  const upperComboPrice = selectedCombo ? selectedCombo.price : 0;
-  const underComboPrice = selectedUnderCombo ? selectedUnderCombo.price : 0;
+  const upperComboPrice = selectedCombos.reduce(
+    (s, c) => s + Number(c.price || 0) * Math.max(1, Math.trunc(Number(c.quantity ?? 1) || 1)),
+    0
+  );
+  const underComboPrice = selectedUnderCombos.reduce(
+    (s, c) => s + Number(c.price || 0) * Math.max(1, Math.trunc(Number(c.quantity ?? 1) || 1)),
+    0
+  );
   const comboTotal = upperComboPrice + underComboPrice;
   const vatRate = booking?.billing?.vatRate ?? 0.08;
 
@@ -272,7 +291,10 @@ export function useCheckoutBillingState({
   const comboTotalRevenue = upperComboPrice + underComboPrice;
   const dualComboBonus = calculateDualComboTierBonus(upperComboPrice, underComboPrice, cvPlusRules);
   const totalComboBonus = isCheckoutStaffCc ? 0 : dualComboBonus.totalBonus;
-  const hasBothCombos = Boolean(selectedCombo && selectedUnderCombo && comboTotalRevenue > 0);
+  const totalComboUnitCount =
+    selectedCombos.reduce((s, c) => s + Math.max(1, Math.trunc(Number(c.quantity ?? 1) || 1)), 0) +
+    selectedUnderCombos.reduce((s, c) => s + Math.max(1, Math.trunc(Number(c.quantity ?? 1) || 1)), 0);
+  const hasBothCombos = Boolean(totalComboUnitCount > 1 && comboTotalRevenue > 0);
 
   const customerDiamondBalance = booking?.diamondBalance ?? 0;
   const isSettled =
@@ -519,7 +541,9 @@ export function useCheckoutBillingState({
     resolvedWallets,
     comboSelection,
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption,
     bookingWithLocalSelections,
     isComboLive,

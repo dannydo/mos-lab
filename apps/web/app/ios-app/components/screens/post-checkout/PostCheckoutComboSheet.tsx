@@ -10,6 +10,7 @@ import { IosStaffVisibilityToggle } from '../../ui-kit/IosStaffVisibilityToggle'
 import { PostCheckoutComboFormSections } from './PostCheckoutComboFormSections';
 import { PostCheckoutPendingPanel, PostCheckoutReconciliationCard } from './PostCheckoutReconciliationCard';
 import { PostCheckoutQrModalCluster } from './PostCheckoutQrModalCluster';
+import { ComboCatalogConsultModal } from '../ComboCatalogConsultModal';
 import { usePostCheckoutComboSheetState } from './usePostCheckoutComboSheetState';
 
 export interface PostCheckoutComboSheetProps {
@@ -51,6 +52,20 @@ export function PostCheckoutComboSheet({
     underPackages,
     selectedUnderComboId,
     setSelectedUnderComboId,
+    upperComboCart,
+    underComboCart,
+    onChangeUpperComboQty,
+    onRemoveUpperCombo,
+    onChangeUnderComboQty,
+    onRemoveUnderCombo,
+    onApplyComboCarts,
+    isComboCatalogModalOpen,
+    setIsComboCatalogModalOpen,
+    welcomeEligibility,
+    existingUpperExpiry,
+    existingUnderExpiry,
+    todayServiceType,
+    underServiceType,
     todaySingleServiceWaived,
     setTodaySingleServiceWaived,
     yeppeumCount,
@@ -197,6 +212,14 @@ export function PostCheckoutComboSheet({
                 underPackages={underPackages}
                 selectedUnderComboId={selectedUnderComboId}
                 onSelectUnderComboId={setSelectedUnderComboId}
+                upperComboCart={upperComboCart}
+                underComboCart={underComboCart}
+                onChangeUpperComboQty={onChangeUpperComboQty}
+                onRemoveUpperCombo={onRemoveUpperCombo}
+                onChangeUnderComboQty={onChangeUnderComboQty}
+                onRemoveUnderCombo={onRemoveUnderCombo}
+                onOpenMultiComboModal={() => setIsComboCatalogModalOpen(true)}
+                showStaffRewards={showStaffRewards}
                 todaySingleServiceWaived={todaySingleServiceWaived}
                 onSetTodaySingleServiceWaived={setTodaySingleServiceWaived}
                 yeppeumCount={yeppeumCount}
@@ -276,6 +299,30 @@ export function PostCheckoutComboSheet({
         onClose={() => setIsQrModalOpen(false)}
         onConfirmProofs={(proofs) => setQrProofs(proofs)}
       />
+
+      {isComboCatalogModalOpen && (
+        <ComboCatalogConsultModal
+          open={isComboCatalogModalOpen}
+          onClose={() => setIsComboCatalogModalOpen(false)}
+          initialCategoryId={activeCategoryId}
+          initialVolume={activeVolume}
+          welcomeEligibility={welcomeEligibility}
+          customerName={booking.customerName}
+          customerPhone={booking.customerPhone}
+          customerAvatar={booking.customerAvatar}
+          todaySingleServicePrice={Number(booking.servicePrice || 770000)}
+          existingUpperExpirySnapshot={existingUpperExpiry}
+          existingUnderExpirySnapshot={existingUnderExpiry}
+          upperTodayUsageMode={todaySingleServiceWaived ? 'USE_NEW_COMBO' : 'RETAIL_OR_VOUCHER'}
+          underTodayUsageMode={todaySingleServiceWaived ? 'USE_NEW_COMBO' : 'RETAIL_OR_VOUCHER'}
+          todayServiceType={todayServiceType}
+          underServiceType={underServiceType}
+          initialUpperComboCart={upperComboCart}
+          initialUnderComboCart={underComboCart}
+          multiSelectMode
+          onApplyComboCarts={onApplyComboCarts}
+        />
+      )}
     </div>
   );
 }

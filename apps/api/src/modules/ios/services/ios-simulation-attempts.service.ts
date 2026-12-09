@@ -4,12 +4,18 @@ import {
   calculateActorTipBreakdown,
   calculateCvSerumTierBonus,
   calculateDualComboTierBonus,
+  calculateMultiComboTierBonus,
+  countSelectedComboUnits,
+  formatSelectedCombosSummary,
   IosCartProductItem,
   IosSimulationAttemptSourceAction,
   IosSimulationAttemptSummary,
   IosUpdateSimulationAttemptRequest,
   isYeppeumSerumProduct,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   SafeAny,
+  sumSelectedCombosPrice,
   YEPPEUM_PRODUCT_ID,
 } from '@mos-lab/shared';
 
@@ -300,7 +306,9 @@ export async function updateSimulationAttempt(
 export function hasAttemptWorthySimulationWork(override: BookingOverrideRecord): boolean {
   return Boolean(
     override.selectedCombo ||
+    (Array.isArray(override.selectedCombos) && override.selectedCombos.length > 0) ||
     override.selectedUnderCombo ||
+    (Array.isArray(override.selectedUnderCombos) && override.selectedUnderCombos.length > 0) ||
     override.comboRedemption ||
     (Array.isArray(override.cartProducts) && override.cartProducts.length > 0) ||
     override.billing ||
@@ -347,8 +355,10 @@ export function buildSimulationAttemptSnapshot(params: {
 }): Omit<IosSimulationAttemptSummary, 'attemptNumber'> {
   const { sourceAction, bookingId, actorStaffId, actorStaffName, override, meta } = params;
   const cartProducts: IosCartProductItem[] = Array.isArray(override.cartProducts) ? override.cartProducts : [];
-  const selectedCombo = override.selectedCombo || null;
-  const selectedUnderCombo = override.selectedUnderCombo || null;
+  const selectedCombos = normalizeSelectedUpperCombos(override);
+  const selectedUnderCombos = normalizeSelectedUnderCombos(override);
+  const selectedCombo = selectedCombos[0] ?? null;
+  const selectedUnderCombo = selectedUnderCombos[0] ?? null;
 
   const financials = computeBookingFinancials({
     servicePrice: meta.servicePrice,
@@ -359,7 +369,9 @@ export function buildSimulationAttemptSnapshot(params: {
     underMinkServiceType: override.attributes?.underMinkServiceType,
     hasUnderMinkCombo: meta.hasUnderMinkCombo,
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption: override.comboRedemption || null,
     cartProducts,
     overrideBilling: override.billing || {},
@@ -432,10 +444,12 @@ export function buildSimulationAttemptSnapshot(params: {
     serviceName: meta.serviceName,
     servicePrice: meta.servicePrice,
     selectedStyle: override.attributes?.style,
-    selectedComboName: selectedCombo?.name || null,
-    selectedComboPrice: Number(selectedCombo?.price || 0),
-    selectedUnderComboName: selectedUnderCombo?.name || null,
-    selectedUnderComboPrice: Number(selectedUnderCombo?.price || 0),
+    selectedComboName: formatSelectedCombosSummary(selectedCombos),
+    selectedComboPrice: sumSelectedCombosPrice(selectedCombos),
+    selectedComboCount: countSelectedComboUnits(selectedCombos),
+    selectedUnderComboName: formatSelectedCombosSummary(selectedUnderCombos),
+    selectedUnderComboPrice: sumSelectedCombosPrice(selectedUnderCombos),
+    selectedUnderComboCount: countSelectedComboUnits(selectedUnderCombos),
     upsellProducts,
     upsellTotal,
     promotionName: financials.billing.promotionName || null,

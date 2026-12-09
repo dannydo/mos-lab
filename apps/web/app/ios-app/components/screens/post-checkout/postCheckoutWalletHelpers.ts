@@ -2,6 +2,7 @@ import {
   calculateComboPurchaseAccounting,
   matchComboCategoryAndVolumeFromBooking,
   type ComboPurchaseExpiryResult,
+  type ExistingComboSnapshotForExpiry,
   type IosCheckoutStaffOption,
   type MatchedComboPackageOption,
   type ResolveActiveBookingComboWalletsResult,
@@ -11,6 +12,7 @@ import {
 type PurchaseAccountingResult = ReturnType<typeof calculateComboPurchaseAccounting>;
 import type { ActiveActorProfile } from '../../../state/iosActorProfile';
 import { computeFreshBillingLineTotals } from '../../../state/iosBillingMath';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import type { BookingItem, SERUM_TIERS_CVL } from '../../../state/mockData';
 import { parseDaysSinceLastVisit } from '../LashMaterialConstraintMatrix';
 import { computeUpsellRedemptionAccounting } from '../upsell/upsellAccountingHelpers';
@@ -50,6 +52,11 @@ export function computePostCheckoutDraftAndTotals(params: {
   selectedSerumTier: SerumTierItem;
   selectedUpperPkg: MatchedComboPackageOption | null;
   selectedUnderPkg: MatchedComboPackageOption | null;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  existingPrimaryUpperWallet?: ExistingComboSnapshotForExpiry | null;
+  existingPrimaryUnderWallet?: ExistingComboSnapshotForExpiry | null;
+  underServicePrice?: number;
   todaySingleServiceWaived: boolean;
   selectedUpperExpiry: ComboPurchaseExpiryResult | null;
   selectedUnderExpiry: ComboPurchaseExpiryResult | null;
@@ -69,6 +76,11 @@ export function computePostCheckoutDraftAndTotals(params: {
     selectedSerumTier,
     selectedUpperPkg,
     selectedUnderPkg,
+    upperComboCart,
+    underComboCart,
+    existingPrimaryUpperWallet,
+    existingPrimaryUnderWallet,
+    underServicePrice,
     todaySingleServiceWaived,
     selectedUpperExpiry,
     selectedUnderExpiry,
@@ -128,6 +140,12 @@ export function computePostCheckoutDraftAndTotals(params: {
     selectedUnderComboBalanceId: resolvedWallets.selectedUnderComboBalanceId,
     skipUpperCombo: resolvedWallets.skipUpperCombo,
     skipUnderCombo: resolvedWallets.skipUnderCombo,
+    upperComboCart,
+    underComboCart,
+    underServicePrice,
+    existingPrimaryUpperWallet,
+    existingPrimaryUnderWallet,
+    allCustomerWallets: booking.comboWallets || [],
   });
 
   const effectiveComboRedemption = resolvedWallets.skipUpperCombo
@@ -137,7 +155,9 @@ export function computePostCheckoutDraftAndTotals(params: {
   const lineTotals = computeFreshBillingLineTotals({
     ...effectiveBookingForWallets,
     selectedCombo: draftPayload.selectedCombo,
+    selectedCombos: draftPayload.selectedCombos,
     selectedUnderCombo: draftPayload.selectedUnderCombo,
+    selectedUnderCombos: draftPayload.selectedUnderCombos,
     comboRedemption: effectiveComboRedemption,
     selectedUpperComboBalanceId: resolvedWallets.selectedUpperComboBalanceId,
     selectedUnderComboBalanceId: resolvedWallets.selectedUnderComboBalanceId,

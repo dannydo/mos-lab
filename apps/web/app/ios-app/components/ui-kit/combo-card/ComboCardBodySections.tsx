@@ -140,6 +140,21 @@ export function ComboCardBodySections({
                 >
                   {tier.label}
                 </span>
+                {tier.cartQuantity && tier.cartQuantity > 0 && (
+                  <span
+                    style={{
+                      fontSize: 9.5,
+                      fontWeight: 900,
+                      color: '#1A1102',
+                      background: '#FFB400',
+                      padding: '1px 5px',
+                      borderRadius: 999,
+                      fontVariantNumeric: 'tabular-nums',
+                    }}
+                  >
+                    ×{tier.cartQuantity}
+                  </span>
+                )}
                 {tier.discountPct && tier.discountPct > 0 && (
                   <span
                     style={{

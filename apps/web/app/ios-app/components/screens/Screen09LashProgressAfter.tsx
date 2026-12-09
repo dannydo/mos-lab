@@ -11,6 +11,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { LashServicingStepper } from '../ui-kit/LashServicingStepper';
 import { IosCloudSyncBadge } from '../ui-kit/IosCloudSyncBadge';
+import { IosPhotoZoomModal } from '../ui-kit/IosPhotoZoomModal';
 import { ServicingRoundHeaderPill } from './servicing/ServicingRoundHeaderPill';
 import { AfterRoundComparisonStrip } from './servicing/AfterRoundComparisonStrip';
 import { AfterTimeReportCard } from './servicing/AfterTimeReportCard';
@@ -278,42 +279,7 @@ export function Screen09LashProgressAfter({
       />
 
       {/* Lightbox Zoom Modal */}
-      {zoomPhoto && (
-        <div
-          className="fixed inset-0 z-50 bg-black/95 flex flex-col items-center justify-between p-4 animate-in fade-in duration-200"
-          onClick={() => setZoomPhoto(null)}
-        >
-          <div
-            className="w-full flex items-center justify-between text-white pt-2 px-2"
-            onClick={(e) => e.stopPropagation()}
-          >
-            <span className="text-[14px] font-black">{zoomPhoto.title}</span>
-            <button
-              type="button"
-              onClick={() => setZoomPhoto(null)}
-              className="w-8 h-8 rounded-full bg-neutral-800 text-white flex items-center justify-center font-bold text-sm cursor-pointer hover:bg-neutral-700"
-            >
-              ✕
-            </button>
-          </div>
-          <div className="flex-1 w-full flex items-center justify-center py-4" onClick={(e) => e.stopPropagation()}>
-            <img
-              src={zoomPhoto.url}
-              alt="Zoomed lash"
-              className="max-w-full max-h-[75vh] object-contain rounded-2xl shadow-2xl border border-neutral-800"
-            />
-          </div>
-          <div className="w-full pb-4 px-4 text-center">
-            <button
-              type="button"
-              onClick={() => setZoomPhoto(null)}
-              className="py-3 px-6 rounded-full bg-white text-black font-black text-[13px] shadow-lg cursor-pointer"
-            >
-              ✕ Đóng Ảnh Phóng To
-            </button>
-          </div>
-        </div>
-      )}
+      <IosPhotoZoomModal zoomPhoto={zoomPhoto} onClose={() => setZoomPhoto(null)} />
 
       {/* 2. Steps Subheader (Gom thành 1 thanh ngang Segmented Stepper chuẩn iOS) */}
       <LashServicingStepper activeStep={4} elapsedMinutes={actualMinutes} />
@@ -346,16 +312,48 @@ export function Screen09LashProgressAfter({
           </div>
 
           {/* Viewfinder chụp ảnh After */}
-          <div className="relative w-full aspect-[4/3] rounded-xl bg-[#1C1C1E] flex flex-col items-center justify-center overflow-hidden border border-emerald-500/30 shadow-inner group">
+          <div
+            data-testid="after-photo-viewfinder"
+            role="button"
+            tabIndex={0}
+            aria-label={
+              isDisplayablePhoto(afterPhotoPreview) ? 'Phóng to ảnh After' : 'Chạm để chụp ảnh After bằng Camera'
+            }
+            onClick={() => {
+              if (isDisplayablePhoto(afterPhotoPreview)) {
+                setZoomPhoto({
+                  url: afterPhotoPreview!,
+                  title: isUnderRound
+                    ? 'Ảnh 3 (Vòng 2): Mi Dưới Hoàn Thiện (After)'
+                    : 'Ảnh 3: Mi Hoàn Thiện Sau Nối (After)',
+                });
+              } else {
+                cameraInputRef.current?.click();
+              }
+            }}
+            onKeyDown={(e) => {
+              if (e.key === 'Enter' || e.key === ' ') {
+                e.preventDefault();
+                if (isDisplayablePhoto(afterPhotoPreview)) {
+                  setZoomPhoto({
+                    url: afterPhotoPreview!,
+                    title: isUnderRound
+                      ? 'Ảnh 3 (Vòng 2): Mi Dưới Hoàn Thiện (After)'
+                      : 'Ảnh 3: Mi Hoàn Thiện Sau Nối (After)',
+                  });
+                } else {
+                  cameraInputRef.current?.click();
+                }
+              }
+            }}
+            className="relative w-full aspect-[4/3] rounded-xl bg-[#1C1C1E] flex flex-col items-center justify-center overflow-hidden border border-emerald-500/30 shadow-inner group cursor-pointer active:scale-[0.99] transition-transform"
+          >
             {isDisplayablePhoto(afterPhotoPreview) ? (
               <>
                 <img
                   src={afterPhotoPreview!}
                   alt="After"
-                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-102 cursor-pointer"
-                  onClick={() =>
-                    setZoomPhoto({ url: afterPhotoPreview!, title: 'Ảnh 3: Mi Hoàn Thiện Sau Nối (After)' })
-                  }
+                  className="w-full h-full object-cover transition-transform duration-200 group-hover:scale-102"
                 />
                 <div className="absolute top-2.5 right-2.5 w-7 h-7 rounded-full bg-emerald-600 flex items-center justify-center text-white shadow-sm pointer-events-none">
                   <Maximize2 className="w-3.5 h-3.5" />
@@ -363,7 +361,7 @@ export function Screen09LashProgressAfter({
               </>
             ) : (
               <div className="p-4 text-center flex flex-col items-center justify-center">
-                <div className="w-14 h-14 rounded-full bg-[#22C55E]/20 mb-2 flex items-center justify-center text-[#22C55E] shadow-xs">
+                <div className="w-14 h-14 rounded-full bg-[#22C55E]/20 mb-2 flex items-center justify-center text-[#22C55E] shadow-xs group-hover:scale-105 group-active:scale-95 transition-transform">
                   <Camera className="w-7 h-7" />
                 </div>
                 <span className="text-white font-black text-[14px]">Ảnh Mi Hoàn Thiện Sau Nối</span>

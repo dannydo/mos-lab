@@ -114,8 +114,8 @@ export async function fetchBulkStaffCareerMetrics(
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT 
             os.assigned_staff_id,
-            COUNT(DISTINCT CASE WHEN o.booking_date_start >= ${periodConfig.periodStartSql} AND o.booking_date_start < ${periodConfig.periodEndSql} THEN osc.order_id END) as combo_orders_period,
-            COUNT(DISTINCT CASE WHEN o.booking_date_start >= ${periodConfig.orders90dStartSql} AND o.booking_date_start < ${periodConfig.orders90dEndSql} THEN osc.order_id END) as combo_orders_90d
+            COUNT(DISTINCT CASE WHEN o.booking_date_start >= ${periodConfig.periodStartSql} AND o.booking_date_start < ${periodConfig.periodEndSql} THEN osc.id END) as combo_orders_period,
+            COUNT(DISTINCT CASE WHEN o.booking_date_start >= ${periodConfig.orders90dStartSql} AND o.booking_date_start < ${periodConfig.orders90dEndSql} THEN osc.id END) as combo_orders_90d
           FROM order_service os
           JOIN \`order\` o ON o.id = os.order_id
           JOIN order_service_combo osc ON osc.order_id = os.order_id

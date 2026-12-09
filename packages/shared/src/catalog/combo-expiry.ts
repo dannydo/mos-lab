@@ -7,4 +7,5 @@
 
 export * from './combo-expiry/combo-expiry-date-wallet.js';
 export * from './combo-expiry/combo-purchase-expiry.js';
+export * from './combo-expiry/multi-combo-expiry.js';
 export * from './combo-expiry/combo-wallet-resolver.js';

@@ -1,22 +1,23 @@
 import {
   calculateActorTipBreakdown,
   calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
   calculateIosItemizedPromotionDiscounts,
+  calculateMultiComboTierBonus,
   canDirectlySettleCounterPayment,
   isPackageSaleOnlyBooking,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   resolveBookingEffectiveUpgradePrice,
   resolveEffectiveServiceTotal,
+  sumSelectedCombosPrice,
   type CvToCvPlusRequirements,
   type IosActiveActorProfile,
-} from '@mos-lab/shared';
-import type {
-  IosPaymentBreakdown,
-  IosPaymentMethod,
-  IosPromotionOption,
-  IosPromotionTargetScope,
-  IosSettlementStatus,
+  type IosPaymentBreakdown,
+  type IosPaymentMethod,
+  type IosPromotionOption,
+  type IosPromotionTargetScope,
+  type IosSettlementStatus,
 } from '@mos-lab/shared';
 import type { BookingItem } from './mockData';
 
@@ -50,7 +51,9 @@ export function computeFreshBillingLineTotals(
     | 'skipUnderCombo'
     | 'cartProducts'
     | 'selectedCombo'
+    | 'selectedCombos'
     | 'selectedUnderCombo'
+    | 'selectedUnderCombos'
     | 'comboRedemption'
     | 'promotionId'
     | 'appliedPromotion'
@@ -99,6 +102,10 @@ export function computeFreshBillingLineTotals(
       booking.selectedCombo.todayUsageMode === 'USE_OLD_COMBO')
   );
   const isLogSale = isPackageSaleOnlyBooking(booking);
+  const normalizedUpperCombos = normalizeSelectedUpperCombos(booking);
+  const normalizedUnderCombos = normalizeSelectedUnderCombos(booking);
+  const primaryUpperCombo = normalizedUpperCombos[0] ?? booking.selectedCombo ?? null;
+  const primaryUnderCombo = normalizedUnderCombos[0] ?? booking.selectedUnderCombo ?? null;
   const serviceTotal = resolveEffectiveServiceTotal({
     servicePrice: booking.servicePrice,
     upgradePrice: booking.upgradePrice,
@@ -109,18 +116,18 @@ export function computeFreshBillingLineTotals(
     hasUnderMink: booking.attributes?.hasUnderMink,
     underMinkServiceType: booking.attributes?.underMinkServiceType,
     hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
-    selectedCombo: booking.selectedCombo,
-    selectedUnderCombo: booking.selectedUnderCombo,
+    selectedCombo: primaryUpperCombo,
+    selectedUnderCombo: primaryUnderCombo,
     comboRedemption: booking.comboRedemption,
   });
   const productTotal = (booking.cartProducts || []).reduce((sum, p) => sum + p.price * p.quantity, 0);
-  const upperComboTotal = booking.selectedCombo ? booking.selectedCombo.price : 0;
-  const underComboTotal = booking.selectedUnderCombo ? booking.selectedUnderCombo.price : 0;
+  const upperComboTotal = sumSelectedCombosPrice(normalizedUpperCombos);
+  const underComboTotal = sumSelectedCombosPrice(normalizedUnderCombos);
   const comboTotal = upperComboTotal + underComboTotal;
   const subtotal = serviceTotal + comboTotal + productTotal;
   const vatRate = booking.billing?.vatRate ?? 0.08;
   const isSessionWaivedIntoNewCombo = Boolean(
-    !isLogSale && booking.selectedCombo && booking.selectedCombo.todaySingleServiceWaived !== false
+    !isLogSale && primaryUpperCombo && primaryUpperCombo.todaySingleServiceWaived !== false
   );
   const effectiveUpgradePrice = resolveBookingEffectiveUpgradePrice(booking, {
     hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,
@@ -316,35 +323,45 @@ export function applyCombosUpdateToBookingDraft(
   prev: BookingItem,
   payload: {
     selectedCombo: BookingItem['selectedCombo'];
+    selectedCombos?: BookingItem['selectedCombos'];
     selectedUnderCombo: BookingItem['selectedUnderCombo'];
+    selectedUnderCombos?: BookingItem['selectedUnderCombos'];
     comboRedemption?: BookingItem['comboRedemption'];
   },
   actorTier?: string,
   cvPlusRules?: Partial<CvToCvPlusRequirements>
 ): BookingItem {
-  const dualBonus = calculateDualComboTierBonus(
-    payload.selectedCombo?.price ?? 0,
-    payload.selectedUnderCombo?.price ?? 0,
-    cvPlusRules
-  );
+  const upperList = normalizeSelectedUpperCombos({
+    selectedCombo: payload.selectedCombo,
+    selectedCombos: payload.selectedCombos,
+  });
+  const underList = normalizeSelectedUnderCombos({
+    selectedUnderCombo: payload.selectedUnderCombo,
+    selectedUnderCombos: payload.selectedUnderCombos,
+  });
+  const multiBonus = calculateMultiComboTierBonus(upperList, underList, cvPlusRules);
   const isActorCc = actorTier === 'CC';
   const shouldCreditComboToTech = !isActorCc || Boolean(prev.isTrainingCvlOrder);
-  const resolvedCombo = payload.selectedCombo
-    ? { ...payload.selectedCombo, bonus: shouldCreditComboToTech ? dualBonus.upperBonus : 0 }
-    : null;
-  const resolvedUnderCombo = payload.selectedUnderCombo
-    ? { ...payload.selectedUnderCombo, bonus: shouldCreditComboToTech ? dualBonus.underBonus : 0 }
-    : null;
+  const resolvedCombos = upperList.map((c, idx) => ({
+    ...c,
+    bonus: shouldCreditComboToTech && idx === 0 ? multiBonus.upperBonus : 0,
+  }));
+  const resolvedUnderCombos = underList.map((c, idx) => ({
+    ...c,
+    bonus: shouldCreditComboToTech && idx === 0 ? multiBonus.underBonus : 0,
+  }));
 
   const draft: BookingItem = {
     ...prev,
-    selectedCombo: resolvedCombo,
-    selectedUnderCombo: resolvedUnderCombo,
+    selectedCombo: resolvedCombos[0] ?? null,
+    selectedCombos: resolvedCombos,
+    selectedUnderCombo: resolvedUnderCombos[0] ?? null,
+    selectedUnderCombos: resolvedUnderCombos,
     comboRedemption: payload.comboRedemption !== undefined ? payload.comboRedemption : prev.comboRedemption,
     _localComboUpdatedAt: Date.now(),
   };
   const nextBilling = buildRecomputedCheckoutBilling(draft);
-  const comboBonusAmount = shouldCreditComboToTech ? dualBonus.totalBonus : 0;
+  const comboBonusAmount = shouldCreditComboToTech ? multiBonus.totalBonus : 0;
   const serumBonusAmount = prev.cvRewardBreakdown?.serumBonusAmount ?? 0;
   return {
     ...draft,
@@ -570,19 +587,15 @@ export function buildPreCheckoutBillingSnapshot(
 
   if (totalPrepaid > 0 && payload.preCheckoutNote !== undefined) {
     const trimmed = payload.preCheckoutNote.trim();
-    if (trimmed) {
-      nextBilling.preCheckoutNote = trimmed;
-    } else {
-      delete nextBilling.preCheckoutNote;
-    }
+    if (trimmed) nextBilling.preCheckoutNote = trimmed;
+    else delete nextBilling.preCheckoutNote;
   }
-
   return nextBilling;
 }
 
 export function mergePromotionSelectionIntoBookingDraft(
   prev: BookingItem,
-  promotionSelection?: {
+  p?: {
     promotionId?: number | null;
     appliedPromotion?: IosPromotionOption | null;
     servicePromotionId?: number | null;
@@ -594,30 +607,18 @@ export function mergePromotionSelectionIntoBookingDraft(
     cartProducts?: CartProductItem[];
   }
 ): BookingItem {
+  if (!p) return prev;
   return {
     ...prev,
-    promotionId: promotionSelection?.promotionId !== undefined ? promotionSelection.promotionId : prev.promotionId,
-    appliedPromotion:
-      promotionSelection?.appliedPromotion !== undefined ? promotionSelection.appliedPromotion : prev.appliedPromotion,
-    servicePromotionId:
-      promotionSelection?.servicePromotionId !== undefined
-        ? promotionSelection.servicePromotionId
-        : prev.servicePromotionId,
-    servicePromotion:
-      promotionSelection?.servicePromotion !== undefined ? promotionSelection.servicePromotion : prev.servicePromotion,
-    comboPromotionId:
-      promotionSelection?.comboPromotionId !== undefined ? promotionSelection.comboPromotionId : prev.comboPromotionId,
-    comboPromotion:
-      promotionSelection?.comboPromotion !== undefined ? promotionSelection.comboPromotion : prev.comboPromotion,
-    underComboPromotionId:
-      promotionSelection?.underComboPromotionId !== undefined
-        ? promotionSelection.underComboPromotionId
-        : prev.underComboPromotionId,
-    underComboPromotion:
-      promotionSelection?.underComboPromotion !== undefined
-        ? promotionSelection.underComboPromotion
-        : prev.underComboPromotion,
-    cartProducts: promotionSelection?.cartProducts !== undefined ? promotionSelection.cartProducts : prev.cartProducts,
+    promotionId: p.promotionId !== undefined ? p.promotionId : prev.promotionId,
+    appliedPromotion: p.appliedPromotion !== undefined ? p.appliedPromotion : prev.appliedPromotion,
+    servicePromotionId: p.servicePromotionId !== undefined ? p.servicePromotionId : prev.servicePromotionId,
+    servicePromotion: p.servicePromotion !== undefined ? p.servicePromotion : prev.servicePromotion,
+    comboPromotionId: p.comboPromotionId !== undefined ? p.comboPromotionId : prev.comboPromotionId,
+    comboPromotion: p.comboPromotion !== undefined ? p.comboPromotion : prev.comboPromotion,
+    underComboPromotionId: p.underComboPromotionId !== undefined ? p.underComboPromotionId : prev.underComboPromotionId,
+    underComboPromotion: p.underComboPromotion !== undefined ? p.underComboPromotion : prev.underComboPromotion,
+    cartProducts: p.cartProducts !== undefined ? p.cartProducts : prev.cartProducts,
   };
 }
 
@@ -640,7 +641,9 @@ export function buildPromoActionSnapshot(
     underComboPromotion: nextBookingDraft.underComboPromotion ?? null,
     cartProducts: nextBookingDraft.cartProducts,
     selectedCombo: nextBookingDraft.selectedCombo ?? null,
+    selectedCombos: nextBookingDraft.selectedCombos,
     selectedUnderCombo: nextBookingDraft.selectedUnderCombo ?? null,
+    selectedUnderCombos: nextBookingDraft.selectedUnderCombos,
     comboRedemption: nextBookingDraft.comboRedemption ?? null,
   };
 }

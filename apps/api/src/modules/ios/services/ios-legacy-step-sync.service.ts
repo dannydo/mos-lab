@@ -199,7 +199,9 @@ export async function syncIosStepWithLegacyPhp(
           hasUnderMink: mergedOverride.attributes?.hasUnderMink,
           underMinkServiceType: mergedOverride.attributes?.underMinkServiceType,
           selectedCombo: mergedOverride.selectedCombo,
+          selectedCombos: mergedOverride.selectedCombos,
           selectedUnderCombo: mergedOverride.selectedUnderCombo,
+          selectedUnderCombos: mergedOverride.selectedUnderCombos,
           cartProducts: mergedOverride.cartProducts,
         });
 
@@ -255,7 +257,9 @@ export async function syncIosStepWithLegacyPhp(
       isComboLive: walletFlags.effectiveRedeemUpper,
       hasUnderMinkCombo: walletFlags.effectiveRedeemUnder,
       selectedCombo: mergedOverride.selectedCombo,
+      selectedCombos: mergedOverride.selectedCombos,
       selectedUnderCombo: mergedOverride.selectedUnderCombo,
+      selectedUnderCombos: mergedOverride.selectedUnderCombos,
       comboRedemption: walletFlags.skipUpperCombo ? null : mergedOverride.comboRedemption,
       cartProducts: mergedOverride.cartProducts,
       servicePrice: mergedOverride.servicePrice,

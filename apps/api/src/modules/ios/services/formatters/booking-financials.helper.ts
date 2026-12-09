@@ -1,14 +1,17 @@
 import {
   calculateActorTipBreakdown,
   calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
   calculateIosItemizedPromotionDiscounts,
+  calculateMultiComboTierBonus,
   IosCartProductItem,
   IosPromotionOption,
   IosSettlementStatus,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveEffectiveServiceTotal,
   resolveNormalizedPaymentBreakdown,
   SafeAny,
+  sumSelectedCombosPrice,
 } from '@mos-lab/shared';
 
 export function computeBookingFinancials(params: {
@@ -22,7 +25,9 @@ export function computeBookingFinancials(params: {
   underMinkServiceType?: 'Normal' | 'Retain';
   hasUnderMinkCombo?: boolean;
   selectedCombo: SafeAny;
+  selectedCombos?: SafeAny[];
   selectedUnderCombo: SafeAny;
+  selectedUnderCombos?: SafeAny[];
   comboRedemption: SafeAny;
   cartProducts: IosCartProductItem[];
   overrideBilling: SafeAny;
@@ -50,7 +55,9 @@ export function computeBookingFinancials(params: {
     underMinkServiceType,
     hasUnderMinkCombo,
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption,
     cartProducts,
     overrideBilling,
@@ -68,19 +75,22 @@ export function computeBookingFinancials(params: {
   } = params;
 
   const productTotal = cartProducts.reduce((sum, p) => sum + Number(p.price || 0) * Number(p.quantity || 1), 0);
-  const upperComboTotal = selectedCombo ? Number(selectedCombo.price || 0) : 0;
-  const underComboTotal = selectedUnderCombo ? Number(selectedUnderCombo.price || 0) : 0;
+  const normalizedUpperCombos = normalizeSelectedUpperCombos({ selectedCombo, selectedCombos });
+  const normalizedUnderCombos = normalizeSelectedUnderCombos({ selectedUnderCombo, selectedUnderCombos });
+  const primaryUpper = normalizedUpperCombos[0] ?? null;
+  const primaryUnder = normalizedUnderCombos[0] ?? null;
+  const upperComboTotal = sumSelectedCombosPrice(normalizedUpperCombos);
+  const underComboTotal = sumSelectedCombosPrice(normalizedUnderCombos);
   const comboTotal = upperComboTotal + underComboTotal;
 
   const isLogSale = Boolean(
-    isPackageSaleOnly || String(serviceType || '').trim().toLowerCase() === 'log'
+    isPackageSaleOnly ||
+    String(serviceType || '')
+      .trim()
+      .toLowerCase() === 'log'
   );
-  const normalizedSelectedCombo = selectedCombo
-    ? { todaySingleServiceWaived: !isLogSale, ...selectedCombo }
-    : null;
-  const normalizedSelectedUnderCombo = selectedUnderCombo
-    ? { todaySingleServiceWaived: !isLogSale, ...selectedUnderCombo }
-    : null;
+  const normalizedSelectedCombo = primaryUpper ? { todaySingleServiceWaived: !isLogSale, ...primaryUpper } : null;
+  const normalizedSelectedUnderCombo = primaryUnder ? { todaySingleServiceWaived: !isLogSale, ...primaryUnder } : null;
 
   const effectiveServiceTotal = resolveEffectiveServiceTotal({
     servicePrice,
@@ -156,11 +166,8 @@ export function computeBookingFinancials(params: {
       ? Number(overrideTipRaw)
       : legacyTipFallback;
 
-  const dualCombo = calculateDualComboTierBonus(
-    Number(selectedCombo?.price || 0),
-    Number(selectedUnderCombo?.price || 0)
-  );
-  const comboBonus = dualCombo.totalBonus;
+  const multiCombo = calculateMultiComboTierBonus(normalizedUpperCombos, normalizedUnderCombos);
+  const comboBonus = multiCombo.totalBonus;
   const serumBonus = cartProducts.reduce(
     (sum, p) => sum + calculateCvSerumTierBonus(Number(p.price || 0), Number(p.quantity || 1)),
     0

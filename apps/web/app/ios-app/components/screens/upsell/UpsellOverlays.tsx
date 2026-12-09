@@ -10,6 +10,7 @@ import type {
   WingsComboCategoryId,
 } from '@mos-lab/shared';
 import { BookingItem } from '../../../state/mockData';
+import type { ComboCartEntry } from '../../../state/iosComboCartHelpers';
 import { ComboCatalogConsultModal } from '../ComboCatalogConsultModal';
 import { ComboWalletDetailModal } from '../../ui-kit/ComboWalletDetailModal';
 import { ProductQrScannerModal } from '../../modals/ProductQrScannerModal';
@@ -28,6 +29,9 @@ export interface UpsellOverlaysProps {
   welcomeEligibility: any;
   selectedNewComboPkg: MatchedComboPackageOption | null;
   selectedUnderComboPkg: MatchedComboPackageOption | null;
+  upperComboCart?: ComboCartEntry[];
+  underComboCart?: ComboCartEntry[];
+  onApplyComboCarts?: (payload: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => void;
   todaySingleServicePrice: number;
   existingUpperExpirySnapshot: any;
   existingUnderExpirySnapshot: any;
@@ -71,6 +75,9 @@ export function UpsellOverlays({
   welcomeEligibility,
   selectedNewComboPkg,
   selectedUnderComboPkg,
+  upperComboCart,
+  underComboCart,
+  onApplyComboCarts,
   todaySingleServicePrice,
   existingUpperExpirySnapshot,
   existingUnderExpirySnapshot,
@@ -116,8 +123,12 @@ export function UpsellOverlays({
           underServiceType={underServiceType}
           initialSelectedUpperPkg={selectedNewComboPkg}
           initialSelectedUnderPkg={selectedUnderComboPkg}
+          initialUpperComboCart={upperComboCart}
+          initialUnderComboCart={underComboCart}
+          multiSelectMode
           onSelectPackage={onSelectComboPackage}
           onApplyPackages={onApplyComboPackages}
+          onApplyComboCarts={onApplyComboCarts}
         />
       )}
 

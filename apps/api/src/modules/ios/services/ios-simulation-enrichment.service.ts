@@ -3,6 +3,8 @@ import {
   IosBookingItem,
   IosCartProductItem,
   NaturalLashConsultationAttributes,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
 } from '@mos-lab/shared';
 import { computeBookingFinancials } from './ios-bookings-formatters.js';
@@ -27,7 +29,9 @@ export function applySimulationDraftOverride(
       checkOutStaffName: undefined,
       checkOutStaffTier: undefined,
       selectedCombo: null,
+      selectedCombos: [],
       selectedUnderCombo: null,
+      selectedUnderCombos: [],
       comboRedemption: null,
       cartProducts: [],
       promotionId: null,
@@ -61,9 +65,17 @@ export function applySimulationDraftOverride(
   const assignedStaffId = Number(override.assignedStaffId || draft.assignedStaffId || targetStaffId);
   const checkInStaffId = override.checkInStaffId ? Number(override.checkInStaffId) : draft.checkInStaffId;
   const checkOutStaffId = override.checkOutStaffId ? Number(override.checkOutStaffId) : draft.checkOutStaffId;
-  const selectedCombo = override.selectedCombo !== undefined ? override.selectedCombo : draft.selectedCombo;
-  const selectedUnderCombo =
-    override.selectedUnderCombo !== undefined ? override.selectedUnderCombo : draft.selectedUnderCombo;
+  const selectedCombos = normalizeSelectedUpperCombos({
+    selectedCombo: override.selectedCombo !== undefined ? override.selectedCombo : draft.selectedCombo,
+    selectedCombos: override.selectedCombos,
+  });
+  const selectedUnderCombos = normalizeSelectedUnderCombos({
+    selectedUnderCombo:
+      override.selectedUnderCombo !== undefined ? override.selectedUnderCombo : draft.selectedUnderCombo,
+    selectedUnderCombos: override.selectedUnderCombos,
+  });
+  const selectedCombo = selectedCombos[0] ?? null;
+  const selectedUnderCombo = selectedUnderCombos[0] ?? null;
   const comboRedemption = override.comboRedemption !== undefined ? override.comboRedemption : draft.comboRedemption;
   const upgradePrice = Number(override.upgradePrice ?? draft.upgradePrice ?? 0);
 
@@ -89,7 +101,9 @@ export function applySimulationDraftOverride(
     underMinkServiceType: mergedAttributes?.underMinkServiceType,
     hasUnderMinkCombo: resolvedSimWallets.isRedeemingUnderToday,
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption,
     cartProducts,
     overrideBilling: override.billing,
@@ -130,7 +144,9 @@ export function applySimulationDraftOverride(
     assignedBed: override.assignedBed || draft.assignedBed,
     attributes: mergedAttributes as IosBookingItem['attributes'],
     selectedCombo,
+    selectedCombos,
     selectedUnderCombo,
+    selectedUnderCombos,
     comboRedemption,
     cartProducts,
     promotionId: override.promotionId ?? null,
@@ -145,7 +161,11 @@ export function applySimulationDraftOverride(
     progress: override.progress || draft.progress,
     cvRewardBreakdown: financials.cvRewardBreakdown,
     billing:
-      override.billing || override.status === 'DONE' || cartProducts.length > 0 || selectedCombo
+      override.billing ||
+      override.status === 'DONE' ||
+      cartProducts.length > 0 ||
+      selectedCombos.length > 0 ||
+      selectedUnderCombos.length > 0
         ? financials.billing
         : undefined,
     isSimulationBooking: true,
@@ -187,7 +207,9 @@ export function enrichSimulationBookings(params: {
         checkOutStaffName: undefined,
         checkOutStaffTier: undefined,
         selectedCombo: null,
+        selectedCombos: [],
         selectedUnderCombo: null,
+        selectedUnderCombos: [],
         comboRedemption: null,
         cartProducts: [],
         promotionId: null,

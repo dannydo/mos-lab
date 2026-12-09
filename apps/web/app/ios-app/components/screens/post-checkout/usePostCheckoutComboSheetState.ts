@@ -5,7 +5,7 @@ import {
   calculateActorTipBreakdown,
   calculateComboPurchaseAccounting,
   calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
+  calculateMultiComboTierBonus,
   canDirectlySettleCounterPayment,
   checkWelcomeComboEligibility,
   computePostCheckoutFinancialDelta,
@@ -14,8 +14,6 @@ import {
   getWingsComboCategory,
   matchComboCategoryAndVolumeFromBooking,
   resolveActiveBookingComboWallets,
-  resolveMatchedUnderComboFromSaved,
-  resolveMatchedUpperComboFromSaved,
   resolveServicePriceSplit,
   resolveValidVolumeForCategory,
   type CvToCvPlusRequirements,
@@ -28,6 +26,14 @@ import {
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../../lib/api-client';
 import type { ActiveActorProfile } from '../../../state/iosActorProfile';
+import {
+  addPkgToComboCart,
+  hydrateUnderComboCartFromBooking,
+  hydrateUpperComboCartFromBooking,
+  removePkgFromComboCart,
+  setComboCartQty,
+  type ComboCartEntry,
+} from '../../../state/iosComboCartHelpers';
 import { type BookingItem, SERUM_TIERS_CVL } from '../../../state/mockData';
 import {
   computePackageExpiry,
@@ -106,8 +112,11 @@ export function usePostCheckoutComboSheetState({
   );
   const [activeCategoryId, setActiveCategoryId] = useState<WingsComboCategoryId>(initialCategoryAndVolume.categoryId);
   const [activeVolume, setActiveVolume] = useState<number | 'under'>(initialCategoryAndVolume.volume);
-  const [selectedUpperComboId, setSelectedUpperComboId] = useState<string>('');
-  const [selectedUnderComboId, setSelectedUnderComboId] = useState<string>('');
+  const [upperComboCart, setUpperComboCart] = useState<ComboCartEntry[]>([]);
+  const [underComboCart, setUnderComboCart] = useState<ComboCartEntry[]>([]);
+  const [isComboCatalogModalOpen, setIsComboCatalogModalOpen] = useState<boolean>(false);
+  const selectedUpperComboId = upperComboCart[0]?.pkg.id || '';
+  const selectedUnderComboId = underComboCart[0]?.pkg.id || '';
   const initialWallets = useMemo(() => resolveActiveBookingComboWallets(booking), [booking]);
   const [selectedUpperComboBalanceId, setSelectedUpperComboBalanceId] = useState<number | null>(
     initialWallets.selectedUpperComboBalanceId
@@ -149,19 +158,16 @@ export function usePostCheckoutComboSheetState({
 
   useEffect(() => {
     if (!open) return;
-    const upperPkg = resolveMatchedUpperComboFromSaved(booking.selectedCombo, welcomeEligibility, {
-      categoryId: initialCategoryAndVolume.categoryId,
-      volume: initialCategoryAndVolume.volume,
-    });
-    const underPkg = resolveMatchedUnderComboFromSaved(booking.selectedUnderCombo, welcomeEligibility);
+    const nextUpperCart = hydrateUpperComboCartFromBooking(booking, welcomeEligibility, initialCategoryAndVolume);
+    const nextUnderCart = hydrateUnderComboCartFromBooking(booking, welcomeEligibility);
     const serum = resolveInitialSerumSelection(booking.cartProducts);
     const resetWallets = resolveActiveBookingComboWallets(booking);
     setStaffOptions(seededStaff);
     setSelectedCheckOutStaffId(Number(booking.checkOutStaffId || actor?.staffId || booking.assignedStaffId || 0));
     setActiveCategoryId(initialCategoryAndVolume.categoryId);
     setActiveVolume(initialCategoryAndVolume.volume);
-    setSelectedUpperComboId(upperPkg?.id || '');
-    setSelectedUnderComboId(underPkg?.id || '');
+    setUpperComboCart(nextUpperCart);
+    setUnderComboCart(nextUnderCart);
     setSelectedUpperComboBalanceId(resetWallets.selectedUpperComboBalanceId);
     setSelectedUnderComboBalanceId(resetWallets.selectedUnderComboBalanceId);
     setSkipUpperCombo(resetWallets.skipUpperCombo);
@@ -218,13 +224,37 @@ export function usePostCheckoutComboSheetState({
   const underPackages = useMemo(() => getUnderLashComboPackages(welcomeEligibility), [welcomeEligibility]);
 
   const selectedUpperPkg: MatchedComboPackageOption | null = useMemo(
-    () => upperPackages.find((p) => p.id === selectedUpperComboId && !p.isLocked) || null,
-    [upperPackages, selectedUpperComboId]
+    () => upperComboCart[0]?.pkg || upperPackages.find((p) => p.id === selectedUpperComboId && !p.isLocked) || null,
+    [upperComboCart, upperPackages, selectedUpperComboId]
   );
   const selectedUnderPkg: MatchedComboPackageOption | null = useMemo(
-    () => underPackages.find((p) => p.id === selectedUnderComboId && !p.isLocked) || null,
-    [underPackages, selectedUnderComboId]
+    () => underComboCart[0]?.pkg || underPackages.find((p) => p.id === selectedUnderComboId && !p.isLocked) || null,
+    [underComboCart, underPackages, selectedUnderComboId]
   );
+
+  const setSelectedUpperComboId = (comboId: string) => {
+    if (!comboId) {
+      setUpperComboCart([]);
+      return;
+    }
+    const pkg = upperPackages.find((p) => p.id === comboId && !p.isLocked);
+    if (!pkg) return;
+    setUpperComboCart((prev) =>
+      prev.length <= 1 && (!prev[0] || prev[0].quantity === 1) ? [{ pkg, quantity: 1 }] : addPkgToComboCart(prev, pkg)
+    );
+  };
+
+  const setSelectedUnderComboId = (comboId: string) => {
+    if (!comboId) {
+      setUnderComboCart([]);
+      return;
+    }
+    const pkg = underPackages.find((p) => p.id === comboId && !p.isLocked);
+    if (!pkg) return;
+    setUnderComboCart((prev) =>
+      prev.length <= 1 && (!prev[0] || prev[0].quantity === 1) ? [{ pkg, quantity: 1 }] : addPkgToComboCart(prev, pkg)
+    );
+  };
 
   const effectiveBookingForWallets = useMemo<BookingItem>(
     () => ({
@@ -273,8 +303,12 @@ export function usePostCheckoutComboSheetState({
   );
   const dualBonus = useMemo(
     () =>
-      calculateDualComboTierBonus(selectedUpperPkg?.comboPrice || 0, selectedUnderPkg?.comboPrice || 0, cvPlusRules),
-    [selectedUpperPkg, selectedUnderPkg, cvPlusRules]
+      calculateMultiComboTierBonus(
+        upperComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity })),
+        underComboCart.map((c) => ({ price: c.pkg.comboPrice, quantity: c.quantity })),
+        cvPlusRules
+      ),
+    [upperComboCart, underComboCart, cvPlusRules]
   );
 
   const existingUpperExpiry = useMemo(
@@ -285,8 +319,9 @@ export function usePostCheckoutComboSheetState({
     () => extractExistingUnderExpirySnapshot(effectiveBookingForWallets),
     [effectiveBookingForWallets]
   );
-  const todayServiceType = booking.serviceType === 'Retain' ? 'Retain' : 'Normal';
-  const underServiceType = booking.attributes?.underMinkServiceType === 'Retain' ? 'Retain' : 'Normal';
+  const todayServiceType: 'Normal' | 'Retain' = booking.serviceType === 'Retain' ? 'Retain' : 'Normal';
+  const underServiceType: 'Normal' | 'Retain' =
+    booking.attributes?.underMinkServiceType === 'Retain' ? 'Retain' : 'Normal';
 
   const selectedUpperExpiry = useMemo(
     () =>
@@ -323,6 +358,11 @@ export function usePostCheckoutComboSheetState({
         selectedSerumTier,
         selectedUpperPkg,
         selectedUnderPkg,
+        upperComboCart,
+        underComboCart,
+        existingPrimaryUpperWallet: existingUpperExpiry,
+        existingPrimaryUnderWallet: existingUnderExpiry,
+        underServicePrice,
         todaySingleServiceWaived,
         selectedUpperExpiry,
         selectedUnderExpiry,
@@ -342,6 +382,11 @@ export function usePostCheckoutComboSheetState({
       selectedSerumTier,
       selectedUpperPkg,
       selectedUnderPkg,
+      upperComboCart,
+      underComboCart,
+      existingUpperExpiry,
+      existingUnderExpiry,
+      underServicePrice,
       todaySingleServiceWaived,
       selectedUpperExpiry,
       selectedUnderExpiry,
@@ -439,7 +484,9 @@ export function usePostCheckoutComboSheetState({
         targetCheckOutStaffName: selectedStaff?.name || originalCheckOutStaffName,
         targetCheckOutStaffTier: selectedStaff?.tier || 'CVL',
         selectedCombo: draftPayload.selectedCombo,
+        selectedCombos: draftPayload.selectedCombos,
         selectedUnderCombo: draftPayload.selectedUnderCombo,
+        selectedUnderCombos: draftPayload.selectedUnderCombos,
         comboRedemption: effectiveComboRedemption,
         selectedUpperComboBalanceId: resolvedWallets.selectedUpperComboBalanceId,
         selectedUnderComboBalanceId: resolvedWallets.selectedUnderComboBalanceId,
@@ -515,6 +562,25 @@ export function usePostCheckoutComboSheetState({
     underPackages,
     selectedUnderComboId,
     setSelectedUnderComboId,
+    upperComboCart,
+    underComboCart,
+    onChangeUpperComboQty: (pkgId: string, nextQty: number) =>
+      setUpperComboCart((prev) => setComboCartQty(prev, pkgId, nextQty)),
+    onRemoveUpperCombo: (pkgId: string) => setUpperComboCart((prev) => removePkgFromComboCart(prev, pkgId)),
+    onChangeUnderComboQty: (pkgId: string, nextQty: number) =>
+      setUnderComboCart((prev) => setComboCartQty(prev, pkgId, nextQty)),
+    onRemoveUnderCombo: (pkgId: string) => setUnderComboCart((prev) => removePkgFromComboCart(prev, pkgId)),
+    onApplyComboCarts: ({ upperCart, underCart }: { upperCart: ComboCartEntry[]; underCart: ComboCartEntry[] }) => {
+      setUpperComboCart(upperCart);
+      setUnderComboCart(underCart);
+    },
+    isComboCatalogModalOpen,
+    setIsComboCatalogModalOpen,
+    welcomeEligibility,
+    existingUpperExpiry,
+    existingUnderExpiry,
+    todayServiceType,
+    underServiceType,
     todaySingleServiceWaived,
     setTodaySingleServiceWaived,
     yeppeumCount,

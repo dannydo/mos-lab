@@ -130,7 +130,9 @@ export interface IosBookingItem {
   simulationFastForwardUnlocked?: boolean;
   simulationReadOnly?: boolean;
   selectedCombo?: IosSelectedCombo | null;
+  selectedCombos?: IosSelectedCombo[] | null;
   selectedUnderCombo?: IosSelectedUnderCombo | null;
+  selectedUnderCombos?: IosSelectedUnderCombo[] | null;
   comboRedemption?: IosComboRedemption | null;
   _localComboUpdatedAt?: number;
   attributes?: IosBookingAttributes;
@@ -333,8 +335,10 @@ export interface IosSimulationAttemptSummary {
   selectedStyle?: string;
   selectedComboName?: string | null;
   selectedComboPrice: number;
+  selectedComboCount?: number;
   selectedUnderComboName?: string | null;
   selectedUnderComboPrice: number;
+  selectedUnderComboCount?: number;
   upsellProducts: IosSimulationUpsellProductItem[];
   upsellTotal: number;
   promotionName?: string | null;

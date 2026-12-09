@@ -5,6 +5,7 @@ import {
   calculateCvComboTierBonus,
   calculateCvSerumTierBonus,
   calculateDualComboTierBonus,
+  calculateMultiComboTierBonus,
   resolveEffectiveServiceTotal,
   resolveServicePriceSplit,
   resolveCheckoutTipBaseAmount,
@@ -49,6 +50,7 @@ export {
   calculateCvComboTierBonus,
   calculateCvSerumTierBonus,
   calculateDualComboTierBonus,
+  calculateMultiComboTierBonus,
   resolveEffectiveServiceTotal,
   resolveServicePriceSplit,
   resolveCheckoutTipBaseAmount,
@@ -211,7 +213,9 @@ export function useIosBillingCheckout({
   const handleUpdateCombos = useCallback(
     (payload: {
       selectedCombo: BookingItem['selectedCombo'];
+      selectedCombos?: BookingItem['selectedCombos'];
       selectedUnderCombo: BookingItem['selectedUnderCombo'];
+      selectedUnderCombos?: BookingItem['selectedUnderCombos'];
       comboRedemption?: BookingItem['comboRedemption'];
     }) => {
       updateActiveBooking((prev) => applyCombosUpdateToBookingDraft(prev, payload, actor.tier, cvPlusRules));
