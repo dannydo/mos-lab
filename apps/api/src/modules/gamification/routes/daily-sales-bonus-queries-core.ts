@@ -1,5 +1,9 @@
 import { CvlTrainingMentorshipPair } from '@mos-lab/shared';
 import { buildExcludeTrainingCvlOrderSql } from '../../kpi/services/cvl-training-mentorship.service.js';
+import {
+  buildNonComboUnpaidDebtAggJoin,
+  buildUnpaidDebtAggJoin,
+} from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -72,8 +76,8 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
             'Combo' as item_type,
             osc.quantity * 0.5 as quantity,
             osc.total_price * 0.5 as gross_value,
-            GREATEST(0, (osc.total_price - osc.tax_amount - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (osc.total_price - COALESCE(osc.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_in_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -83,7 +87,7 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
           JOIN \`order_service_combo\` osc ON osc.order_id = fo.orderId
           JOIN \`order_service\` os ON os.id = osc.order_service_id
           LEFT JOIN \`service_language\` sl ON sl.service_id = osc.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -103,8 +107,8 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
             'Combo' as item_type,
             osc.quantity * 0.5 as quantity,
             osc.total_price * 0.5 as gross_value,
-            GREATEST(0, (osc.total_price - osc.tax_amount - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (osc.total_price - COALESCE(osc.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_out_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -114,7 +118,7 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
           JOIN \`order_service_combo\` osc ON osc.order_id = fo.orderId
           JOIN \`order_service\` os ON os.id = osc.order_service_id
           LEFT JOIN \`service_language\` sl ON sl.service_id = osc.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -134,8 +138,8 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
             'Combo' as item_type,
             osc.quantity * 1.0 as quantity,
             osc.total_price * 1.0 as gross_value,
-            GREATEST(0, (osc.total_price - osc.tax_amount - COALESCE(ud.debt_amount, 0))) * 1.0 as net_value,
-            COALESCE(ud.debt_amount, 0) * 1.0 as debt_amount,
+            GREATEST(0, (osc.total_price - COALESCE(osc.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 1.0 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 1.0 as debt_amount,
             0 as is_split,
             COALESCE(
               os.check_in_staff_id,
@@ -151,7 +155,7 @@ export function buildComboTransactionQuery(filteredOrdersCte: string, subStaffFi
           JOIN \`order_service_combo\` osc ON osc.order_id = fo.orderId
           JOIN \`order_service\` os ON os.id = osc.order_service_id
           LEFT JOIN \`service_language\` sl ON sl.service_id = osc.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -193,8 +197,8 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
             'Product' as item_type,
             op.quantity * 0.5 as quantity,
             op.total_price * 0.5 as gross_value,
-            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_in_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -208,7 +212,7 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
               AND (os_sub.check_in_staff_id IS NOT NULL OR os_sub.check_out_staff_id IS NOT NULL) 
             LIMIT 1
           )
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`product_language\` pl ON pl.product_id = op.product_id AND pl.language_id = 1
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
@@ -231,8 +235,8 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
             'Product' as item_type,
             op.quantity * 0.5 as quantity,
             op.total_price * 0.5 as gross_value,
-            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_out_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -246,7 +250,7 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
               AND (os_sub.check_in_staff_id IS NOT NULL OR os_sub.check_out_staff_id IS NOT NULL) 
             LIMIT 1
           )
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`product_language\` pl ON pl.product_id = op.product_id AND pl.language_id = 1
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
@@ -269,8 +273,8 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
             'Product' as item_type,
             op.quantity * 1.0 as quantity,
             op.total_price * 1.0 as gross_value,
-            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 1.0 as net_value,
-            COALESCE(ud.debt_amount, 0) * 1.0 as debt_amount,
+            GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 1.0 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 1.0 as debt_amount,
             0 as is_split,
             COALESCE(
               os.check_in_staff_id,
@@ -290,7 +294,7 @@ export function buildProductTransactionQuery(filteredOrdersCte: string, subStaff
               AND (os_sub.check_in_staff_id IS NOT NULL OR os_sub.check_out_staff_id IS NOT NULL) 
             LIMIT 1
           )
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`product_language\` pl ON pl.product_id = op.product_id AND pl.language_id = 1
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
@@ -333,8 +337,8 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
             'Combo' as item_type,
             0.5 as quantity,
             os.upgrade_price * 0.5 as gross_value,
-            GREATEST(0, (os.upgrade_price - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, LEAST(os.upgrade_price, GREATEST(0, os.total_price - COALESCE(os.tax_amount, 0))) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_in_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -343,7 +347,7 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -364,8 +368,8 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
             'Combo' as item_type,
             0.5 as quantity,
             os.upgrade_price * 0.5 as gross_value,
-            GREATEST(0, (os.upgrade_price - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, LEAST(os.upgrade_price, GREATEST(0, os.total_price - COALESCE(os.tax_amount, 0))) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_out_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -374,7 +378,7 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -395,8 +399,8 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
             'Combo' as item_type,
             1.0 as quantity,
             os.upgrade_price * 1.0 as gross_value,
-            GREATEST(0, (os.upgrade_price - COALESCE(ud.debt_amount, 0))) * 1.0 as net_value,
-            COALESCE(ud.debt_amount, 0) * 1.0 as debt_amount,
+            GREATEST(0, LEAST(os.upgrade_price, GREATEST(0, os.total_price - COALESCE(os.tax_amount, 0))) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 1.0 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 1.0 as debt_amount,
             0 as is_split,
             COALESCE(os.check_in_staff_id, os.check_out_staff_id, os.assigned_staff_id, o.created_staff_id) as staff_id,
             up_in.full_name as cc_in_name,
@@ -405,7 +409,7 @@ export function buildComboUpgradeTransactionQuery(filteredOrdersCte: string, sub
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id

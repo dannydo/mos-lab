@@ -3,6 +3,7 @@ import {
   calculateCvComboTierBonus,
   calculateCvSerumTierBonus,
   calculateDualComboTierBonus,
+  computeNetComboCollectedAmount,
   CvlTrainingMentorshipPair,
   CvToCvPlusRequirements,
   DEFAULT_CAREER_PROGRESSION_CONFIG,
@@ -16,7 +17,14 @@ import {
   buildIsMenteeTrainingWindowSql,
   createMysqlPoolTipExecutor,
   CvlTrainingMentorshipService,
+  formatLegacyDateTimeString,
 } from '../../kpi/services/cvl-training-mentorship.service.js';
+import {
+  buildCheckoutAttributionSqlCondition,
+  computeCvlConsultShareFactor,
+} from '../../career/career-service/career-helpers.js';
+import { calculateCvlSerumLineBonus } from '../../career/career-service/career-cvl-debt-rewards.helper.js';
+import { buildUnpaidDebtAggJoin } from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
 import { getCrmPool } from './db-pools.js';
 import { invalidateCvSelfSpeedCache } from './ios-cv-self-speed.service.js';
 import { resolveBookingCvRotationPointsBackend } from './ios-cv-points.helper.js';
@@ -335,21 +343,26 @@ export async function fetchLiveStaffMonthlyStats(
       tipParams
     );
 
+    const checkoutAttrSql = buildCheckoutAttributionSqlCondition('ACTUAL_PAYROLL');
     const comboAndProductStaffParams: Array<string | number> =
       menteePairs.length > 0
-        ? [activeStaffId, activeStaffId, activeStaffId, monthStart, monthEnd]
-        : [activeStaffId, activeStaffId, monthStart, monthEnd];
+        ? [activeStaffId, activeStaffId, activeStaffId, activeStaffId, monthStart, monthEnd]
+        : [activeStaffId, activeStaffId, activeStaffId, monthStart, monthEnd];
 
     const comboRowsPromise = pool.query<mysql.RowDataPacket[]>(
-      `SELECT osc.id, osc.order_id, osc.total_price, o.booking_date_start
+      `SELECT osc.id, osc.order_id, osc.total_price,
+              COALESCE(osc.tax_amount, 0) AS tax_amount,
+              COALESCE(ud_agg.unpaid_debt_amount, 0) AS unpaid_debt_amount,
+              o.booking_date_start,
+              os.assigned_staff_id, os.check_in_staff_id, os.check_out_staff_id
        FROM order_service_combo osc
        JOIN \`order\` o ON o.id = osc.order_id
        JOIN order_service os ON os.order_id = osc.order_id
          AND (
-           os.check_out_staff_id = ?
-           OR ((os.check_out_staff_id IS NULL OR os.check_out_staff_id = 0) AND os.assigned_staff_id = ?)
+           ${checkoutAttrSql}
            ${menteePairs.length > 0 ? `OR (os.assigned_staff_id = ? AND ${menteeWindowSql})` : ''}
          )
+       ${buildUnpaidDebtAggJoin('osc.order_id')}
        WHERE o.order_state = 'Completed'
          AND o.booking_date_start >= ? AND o.booking_date_start < ?
          AND osc.total_price > 0
@@ -359,13 +372,14 @@ export async function fetchLiveStaffMonthlyStats(
     );
 
     const productRowsPromise = pool.query<mysql.RowDataPacket[]>(
-      `SELECT op.id, op.total_price, op.quantity, o.booking_date_start
+      `SELECT op.id, op.total_price, COALESCE(op.tax_amount, 0) AS tax_amount, op.quantity,
+              o.booking_date_start,
+              os.assigned_staff_id, os.check_in_staff_id, os.check_out_staff_id
        FROM order_product op
        JOIN \`order\` o ON o.id = op.order_id
        JOIN order_service os ON os.order_id = op.order_id
          AND (
-           os.check_out_staff_id = ?
-           OR ((os.check_out_staff_id IS NULL OR os.check_out_staff_id = 0) AND os.assigned_staff_id = ?)
+           ${checkoutAttrSql}
            ${menteePairs.length > 0 ? `OR (os.assigned_staff_id = ? AND ${menteeWindowSql})` : ''}
          )
        WHERE o.order_state = 'Completed'
@@ -404,24 +418,72 @@ export async function fetchLiveStaffMonthlyStats(
     const totalEval = Number(relRows?.[0]?.totalEval || 0);
     const satRate = totalEval > 0 ? (unhappy === 0 ? 100 : Math.round((happy / totalEval) * 100)) : 100;
 
-    // Cộng gộp tổng tiền các gói Combo mua cùng 1 lúc trong cùng 1 đơn (order_id) trước khi tính thưởng (Điều răn CV-002 v2.8.0)
-    const comboOrdersMap = new Map<number, { totalPrice: number; bookingDate: string }>();
+    // Cộng gộp tổng tiền thực thu (trừ VAT 8%, KC & nợ) các gói Combo mua cùng 1 đơn + chia 50/50 IN/OUT (CV-002)
+    const comboOrdersMap = new Map<
+      number,
+      {
+        totalPrice: number;
+        taxTotal: number;
+        unpaidDebtAmount: number;
+        bookingDate: string;
+        bookingDateTimeStr: string;
+        assignedStaffId: SafeAny;
+        checkInStaffId: SafeAny;
+        checkOutStaffId: SafeAny;
+      }
+    >();
     for (const row of comboRows || []) {
       const orderId = Number(row.order_id || row.id || 0);
       const existing = comboOrdersMap.get(orderId);
       const rowPrice = Number(row.total_price || 0);
-      const bDate = String(row.booking_date_start || '').slice(0, 10);
+      const rowTax = Number(row.tax_amount || 0);
+      const bDateTimeStr = formatLegacyDateTimeString(row.booking_date_start);
+      const bDate = bDateTimeStr.slice(0, 10);
       if (existing) {
         existing.totalPrice += rowPrice;
+        existing.taxTotal += rowTax;
       } else {
-        comboOrdersMap.set(orderId, { totalPrice: rowPrice, bookingDate: bDate });
+        comboOrdersMap.set(orderId, {
+          totalPrice: rowPrice,
+          taxTotal: rowTax,
+          unpaidDebtAmount: Number(row.unpaid_debt_amount || 0),
+          bookingDate: bDate,
+          bookingDateTimeStr: bDateTimeStr,
+          assignedStaffId: row.assigned_staff_id,
+          checkInStaffId: row.check_in_staff_id,
+          checkOutStaffId: row.check_out_staff_id,
+        });
       }
     }
 
     let comboBonusMonthOnly = 0;
     let comboBonusToday = 0;
     for (const orderCombo of comboOrdersMap.values()) {
-      const bonus = calculateCvComboTierBonus(orderCombo.totalPrice, cvPlusRules);
+      const isInMenteeTrainingWindow =
+        Number(orderCombo.assignedStaffId || 0) === activeStaffId &&
+        Boolean(
+          CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
+            menteePairs,
+            orderCombo.assignedStaffId,
+            orderCombo.bookingDateTimeStr
+          )
+        );
+      const { shareFactor } = computeCvlConsultShareFactor({
+        staffId: activeStaffId,
+        assignedStaffId: orderCombo.assignedStaffId,
+        checkInStaffId: orderCombo.checkInStaffId,
+        checkOutStaffId: orderCombo.checkOutStaffId,
+        isInMenteeTrainingWindow,
+        mode: 'ACTUAL_PAYROLL',
+      });
+      if (shareFactor <= 0) continue;
+
+      const { actualCollectedNet } = computeNetComboCollectedAmount({
+        grossPrice: orderCombo.totalPrice,
+        taxAmount: orderCombo.taxTotal,
+        unpaidDebtGross: orderCombo.unpaidDebtAmount,
+      });
+      const bonus = Math.round(calculateCvComboTierBonus(actualCollectedNet, cvPlusRules) * shareFactor);
       comboBonusMonthOnly += bonus;
       if (orderCombo.bookingDate === dayStr) {
         comboBonusToday += bonus;
@@ -431,12 +493,30 @@ export async function fetchLiveStaffMonthlyStats(
     let serumBonusMonthOnly = 0;
     let serumBonusToday = 0;
     for (const row of productRows || []) {
-      const qty = Math.max(1, Number(row.quantity || 1));
-      const unitPrice = Math.round(Number(row.total_price || 0) / qty);
-      const bonus = calculateCvSerumTierBonus(unitPrice, qty, cvPlusRules);
+      const bDateTimeStr = formatLegacyDateTimeString(row.booking_date_start);
+      const isInMenteeTrainingWindow =
+        Number(row.assigned_staff_id || 0) === activeStaffId &&
+        Boolean(
+          CvlTrainingMentorshipService.findMatchingTrainingPairForOrder(
+            menteePairs,
+            row.assigned_staff_id,
+            bDateTimeStr
+          )
+        );
+      const { shareFactor } = computeCvlConsultShareFactor({
+        staffId: activeStaffId,
+        assignedStaffId: row.assigned_staff_id,
+        checkInStaffId: row.check_in_staff_id,
+        checkOutStaffId: row.check_out_staff_id,
+        isInMenteeTrainingWindow,
+        mode: 'ACTUAL_PAYROLL',
+      });
+      if (shareFactor <= 0) continue;
+
+      const { lineBonus } = calculateCvlSerumLineBonus(row.total_price, row.quantity, cvPlusRules, row.tax_amount);
+      const bonus = Math.round(lineBonus * shareFactor);
       serumBonusMonthOnly += bonus;
-      const bDate = String(row.booking_date_start || '').slice(0, 10);
-      if (bDate === dayStr) {
+      if (bDateTimeStr.slice(0, 10) === dayStr) {
         serumBonusToday += bonus;
       }
     }

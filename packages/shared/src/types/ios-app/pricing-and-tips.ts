@@ -1,4 +1,5 @@
 import { calculateComboBonus, type CvToCvPlusRequirements } from '../career-progression.js';
+import { allocateOrderDiamondForIosPreview } from '../../utils/net-reward-base.js';
 import type {
   IosActiveActorProfile,
   IosComboRedemption,
@@ -121,6 +122,55 @@ export function calculateCvSerumTierBonus(
   const perUnit =
     unitPrice >= 1000000 ? origBonus : unitPrice > 550000 ? discBonus : unitPrice > 0 ? deepDiscBonus : freeBonus;
   return perUnit * quantity;
+}
+
+export function calculateIosPreviewCartBonuses(params: {
+  comboTotal: number;
+  productTotal: number;
+  serviceTotal: number;
+  comboDiscountAmount?: number;
+  productDiscountAmount?: number;
+  serviceDiscountAmount?: number;
+  diamondDiscountAmount?: number;
+  cartProducts: Array<{ price?: number; quantity?: number; cvBonus?: number }>;
+  productDiscounts?: number[];
+  rules?: Partial<CvToCvPlusRequirements> | null;
+}): { comboBonus: number; serumBonus: number } {
+  const comboDisc = Math.max(0, Math.round(Number(params.comboDiscountAmount || 0)));
+  const prodDisc = Math.max(0, Math.round(Number(params.productDiscountAmount || 0)));
+  const svcDisc = Math.max(0, Math.round(Number(params.serviceDiscountAmount || 0)));
+  const diamondVnd = Math.max(0, Math.round(Number(params.diamondDiscountAmount || 0)));
+  const alloc = allocateOrderDiamondForIosPreview({
+    comboNetAfterDiscount: Math.max(0, Math.round(Number(params.comboTotal || 0)) - comboDisc),
+    productNetAfterDiscount: Math.max(0, Math.round(Number(params.productTotal || 0)) - prodDisc),
+    serviceNetAfterDiscount: Math.max(0, Math.round(Number(params.serviceTotal || 0)) - svcDisc),
+    diamondDiscountVnd: diamondVnd,
+  });
+
+  const comboBonus = calculateComboBonus(alloc.comboNetForBonus, params.rules);
+  let remainingProdDiamond = alloc.productDiamond;
+  const prodTotal = Math.max(0, Math.round(Number(params.productTotal || 0)));
+  const serumBonus = params.cartProducts.reduce((sum, p, idx) => {
+    const qty = Math.max(1, Number(p.quantity || 1));
+    const lineGross = Math.max(0, Math.round(Number(p.price || 0) * qty));
+    const explicitDisc = params.productDiscounts?.[idx];
+    const lineDisc =
+      explicitDisc !== undefined
+        ? Math.max(0, Math.round(Number(explicitDisc || 0)))
+        : prodTotal > 0 && prodDisc > 0
+          ? Math.min(lineGross, Math.round((prodDisc * lineGross) / prodTotal))
+          : 0;
+    const lineAfterDisc = Math.max(0, lineGross - lineDisc);
+    const lineDiamond = Math.min(lineAfterDisc, remainingProdDiamond);
+    remainingProdDiamond = Math.max(0, remainingProdDiamond - lineDiamond);
+    if (p.cvBonus !== undefined && lineDisc === 0 && lineDiamond === 0) {
+      return sum + p.cvBonus * qty;
+    }
+    const unitNet = Math.round(Math.max(0, lineAfterDisc - lineDiamond) / qty);
+    return sum + calculateCvSerumTierBonus(unitNet, qty, params.rules);
+  }, 0);
+
+  return { comboBonus, serumBonus };
 }
 
 export const YEPPEUM_PRODUCT_ID = 36;

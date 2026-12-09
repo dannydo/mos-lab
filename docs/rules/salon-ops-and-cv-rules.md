@@ -45,7 +45,10 @@
   3. **Lookup Daily Tier Rate**: `<5M: 0.5%` | `5-10M: 1%` | `10-15M: 1.5%` | `15-20M: 2%` | `≥20M: 2.5%`.
   4. **Compute Bonus**: `daily_bonus = Math.round((total_sales * tier_rate) / 100)`.
   - _Warning_: Do NOT copy WingsLashes PHP (`generate-staff-payroll-user-group.php` L348-350), which adds raw `check_in_amount + check_out_amount` and double-counts when `CC IN = CC OUT`.
-- **Cash-Based Combo & Debt Collection**: New combo revenue with debt (`user_debt.debt_amount > 0`) counts only actual cash collected (`net_price - unpaid_debt_amount`). Subsequent payments in `user_debt_payment` credit **Debt Collection** for the CC IN/OUT of that collection shift (split 50/50 if different).
+- **Net Cash-Collected Base (All 4 Categories — Ex-VAT 8%, Ex-Diamond, Ex-Discount, Ex-Debt)**: Reward base strictly reflects actual net cash received after excluding 8% VAT, promotion discounts, Diamond redemptions (`KC × 1.000đ`), and unpaid debt (`user_debt.debt_amount`).
+  - **Paid-in-full Combo / Product**: `MAX(0, total_price - tax_amount - ROUND(unpaid_debt / 1.08))`.
+  - **Combo Upgrade (`upgrade_price`)**: `MAX(0, LEAST(upgrade_price, GREATEST(0, os.total_price - os.tax_amount)) - ROUND(unpaid_debt / 1.08))` (zeroes out 100%-discounted and 100%-diamond-paid upgrades).
+  - **Debt Collection (`user_debt_payment`)**: Split 8% VAT evenly across initial sale and debt collection (`MAX(0, ROUND(paid_amount / 1.08) - op.paid_credit_amount * 1000)`), crediting the CC IN/OUT of that collection shift (50/50 split if different).
 - **Combo Package JOIN Rule (`order_service_combo`)**: 99.3% of `order_service_combo.check_in_staff_id` / `check_out_staff_id` rows are `NULL` in legacy DB. Always `JOIN order_service os ON os.id = osc.order_service_id` and read `os.check_in_staff_id` / `os.check_out_staff_id`.
 - **CC Xoay (Wheel Bonus) 1.5x Hardcap**: Total monthly Wheel/Minigame bonus cannot exceed $1.5 \times \text{monthlyDailyBonus}$. Always compute via `calculateWheelBonusCap(monthlyDailyBonus, rawWheelBonus)` in `packages/shared/src/utils/wheel-cap.ts` (`NORMAL < 80%`, `WARNING 80–99% ⚠️`, `HARDCAPPED ≥ 100% ⛔`).
 

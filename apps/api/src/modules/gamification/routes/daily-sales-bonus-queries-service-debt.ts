@@ -1,6 +1,7 @@
 import {
   DEBT_COLLECTION_DATE_EXPR,
   DEBT_COLLECTION_VALID_WHERE,
+  buildNonComboUnpaidDebtAggJoin,
 } from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
 
 // Query Single Services (Exclude Combo Upgrades) with 50/50 Split for CC IN != CC OUT
@@ -34,8 +35,8 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
             'Service' as item_type,
             os.quantity * 0.5 as quantity,
             os.total_price * 0.5 as gross_value,
-            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_in_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -44,7 +45,7 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -70,8 +71,8 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
             'Service' as item_type,
             os.quantity * 0.5 as quantity,
             os.total_price * 0.5 as gross_value,
-            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 0.5 as net_value,
-            COALESCE(ud.debt_amount, 0) * 0.5 as debt_amount,
+            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 0.5 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 0.5 as debt_amount,
             1 as is_split,
             os.check_out_staff_id as staff_id,
             up_in.full_name as cc_in_name,
@@ -80,7 +81,7 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -106,8 +107,8 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
             'Service' as item_type,
             os.quantity * 1.0 as quantity,
             os.total_price * 1.0 as gross_value,
-            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) * 1.0 as net_value,
-            COALESCE(ud.debt_amount, 0) * 1.0 as debt_amount,
+            GREATEST(0, (os.total_price - COALESCE(os.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) * 1.0 as net_value,
+            COALESCE(ud_agg.unpaid_debt_amount, 0) * 1.0 as debt_amount,
             0 as is_split,
             COALESCE(os.check_in_staff_id, os.check_out_staff_id, os.assigned_staff_id, o.created_staff_id) as staff_id,
             up_in.full_name as cc_in_name,
@@ -116,7 +117,7 @@ export function buildSingleServiceTransactionQuery(filteredOrdersCte: string, su
           JOIN \`order\` o ON o.id = fo.orderId
           JOIN \`order_service\` os ON os.order_id = fo.orderId
           LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
-          LEFT JOIN \`user_debt\` ud ON ud.order_id = fo.orderId AND ud.debt_amount > 0
+          ${buildNonComboUnpaidDebtAggJoin('fo.orderId')}
           LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
           LEFT JOIN \`user_profile\` up_in ON up_in.user_id = os.check_in_staff_id
           LEFT JOIN \`user_profile\` up_out ON up_out.user_id = os.check_out_staff_id
@@ -150,7 +151,7 @@ export function buildDebtPaymentTransactionQuery(params: {
           sub.item_type,
           sub.quantity,
           sub.gross_value,
-          sub.net_value,
+          GREATEST(0, ROUND(sub.paid_amount / 1.08) - sub.max_op_credit_amount * 1000) * sub.share_factor as net_value,
           sub.debt_amount,
           sub.is_split,
           sub.cc_in_name,
@@ -171,8 +172,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             'Thu Nợ Khoản Nợ Cũ' as item_title,
             'Combo' as item_type,
             0.5 as quantity,
+            0.5 as share_factor,
             udp.paid_amount * 0.5 as gross_value,
-            udp.paid_amount * 0.5 as net_value,
             0 as debt_amount,
             1 as is_split,
             os.check_in_staff_id as staff_id,
@@ -182,7 +183,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             udp.is_completed,
             COALESCE(ud.debt_amount, 0) as orig_debt_amount,
             MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
-            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount,
+            MAX(COALESCE(op.paid_credit_amount, 0)) as max_op_credit_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id
@@ -215,8 +217,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             'Thu Nợ Khoản Nợ Cũ' as item_title,
             'Combo' as item_type,
             0.5 as quantity,
+            0.5 as share_factor,
             udp.paid_amount * 0.5 as gross_value,
-            udp.paid_amount * 0.5 as net_value,
             0 as debt_amount,
             1 as is_split,
             os.check_out_staff_id as staff_id,
@@ -226,7 +228,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             udp.is_completed,
             COALESCE(ud.debt_amount, 0) as orig_debt_amount,
             MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
-            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount,
+            MAX(COALESCE(op.paid_credit_amount, 0)) as max_op_credit_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id
@@ -259,8 +262,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             'Thu Nợ Khoản Nợ Cũ' as item_title,
             'Combo' as item_type,
             1.0 as quantity,
+            1.0 as share_factor,
             udp.paid_amount * 1.0 as gross_value,
-            udp.paid_amount * 1.0 as net_value,
             0 as debt_amount,
             0 as is_split,
             COALESCE(os.check_in_staff_id, os.check_out_staff_id, udp.created_staff_id, ud.user_debt_payment_staff_id, ud.created_staff_id) as staff_id,
@@ -270,7 +273,8 @@ export function buildDebtPaymentTransactionQuery(params: {
             udp.is_completed,
             COALESCE(ud.debt_amount, 0) as orig_debt_amount,
             MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
-            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount
+            MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount,
+            MAX(COALESCE(op.paid_credit_amount, 0)) as max_op_credit_amount
           FROM \`user_debt_payment\` udp
           JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
           LEFT JOIN \`order\` o ON o.id = udp.order_id

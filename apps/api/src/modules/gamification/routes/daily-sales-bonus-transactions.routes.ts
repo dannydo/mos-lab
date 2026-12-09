@@ -17,6 +17,7 @@ import {
   buildSingleServiceTransactionQuery,
 } from './daily-sales-bonus-queries-service-debt.js';
 import { filterValidDebtPaymentRows } from '../../kpi/services/cc-kpi/debt-collection-query.helper.js';
+import { resolveCcDailyBonusTierRate } from '../../kpi/services/cc-kpi/cc-kpi-helpers.js';
 import { CcKpiService } from '../../kpi/services/cc-kpi.service.js';
 
 export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstance): void {
@@ -93,20 +94,7 @@ export function registerDailySalesBonusTransactionsRoutes(fastify: FastifyInstan
         allRows.reduce((sum, r) => sum + (r.item_type !== 'Service' ? Number(r.net_value || 0) : 0), 0)
       );
 
-      const matchedTierRate =
-        totalQualifyingSales >= 30000000
-          ? 3.0
-          : totalQualifyingSales >= 25000000
-            ? 2.5
-            : totalQualifyingSales >= 20000000
-              ? 2.5
-              : totalQualifyingSales >= 15000000
-                ? 2.0
-                : totalQualifyingSales >= 10000000
-                  ? 1.5
-                  : totalQualifyingSales >= 5000000
-                    ? 1.0
-                    : 0.5;
+      const matchedTierRate = resolveCcDailyBonusTierRate(totalQualifyingSales);
 
       const transactions: DailySalesBonusTransaction[] = allRows.map((r) => {
         const item_type = r.item_type as 'Combo' | 'Product' | 'Service';

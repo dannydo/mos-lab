@@ -2,6 +2,9 @@ import type { FastifyInstance } from 'fastify';
 import {
   DEFAULT_COMBO_MIN_COLLECTED_AMOUNT,
   calculateComboDebtBonus,
+  computeNetComboCollectedAmount,
+  computeNetDebtCollectedAmount,
+  computeNetProductAmount,
   type ComboDebtBonusMode,
   type CvPlusDebtCollectionDetail,
   type CvlTrainingMentorshipPair,
@@ -62,10 +65,15 @@ export interface SerumBonusConfigSlice {
 export function calculateCvlSerumLineBonus(
   totalPrice: number | string | null | undefined,
   quantity: number | string | null | undefined,
-  config?: SerumBonusConfigSlice | null
+  config?: SerumBonusConfigSlice | null,
+  taxAmount?: number | string | null
 ): { qty: number; pricePerUnit: number; lineBonus: number } {
   const qty = Math.max(1, Math.round(Number(quantity) || 1));
-  const pricePerUnit = Math.round((Number(totalPrice) || 0) / qty);
+  const netTotal = computeNetProductAmount({
+    totalPrice: Number(totalPrice || 0),
+    taxAmount: Number(taxAmount || 0),
+  });
+  const pricePerUnit = Math.round(netTotal / qty);
   const serumOrigBonus = config?.serumOriginalPriceBonus ?? 100_000;
   const serumDiscBonus = config?.serumDiscountedPriceBonus ?? 50_000;
   const serumDeepDiscBonus = config?.serumDeepDiscountPriceBonus ?? 10_000;
@@ -88,18 +96,24 @@ export function calculateCvlSerumLineBonus(
 }
 
 /**
- * Tính số tiền thực thu trong ca bán gói Combo mới sau khi trừ phần nợ chưa thu (`user_debt.debt_amount`).
+ * Tính số tiền thực thu (đã trừ VAT 8%, giảm giá, Kim Cương và phần nợ chưa thu `user_debt.debt_amount`).
  * Cả `osc.total_price` lẫn `user_debt.debt_amount` trong DB legacy đều đã bao gồm VAT 8%.
  */
 export function computeCashCollectedComboAmount(
   grossPrice: number,
-  unpaidDebtAmount: number
-): { actualCollected: number; deductedDebt: number } {
-  const safeGross = Math.max(0, Math.round(Number(grossPrice || 0)));
-  const safeDebt = Math.min(safeGross, Math.max(0, Math.round(Number(unpaidDebtAmount || 0))));
+  unpaidDebtAmount: number,
+  taxAmount = 0
+): { actualCollected: number; deductedDebt: number; deductedDebtNet: number; netComboFull: number } {
+  const res = computeNetComboCollectedAmount({
+    grossPrice,
+    taxAmount,
+    unpaidDebtGross: unpaidDebtAmount,
+  });
   return {
-    actualCollected: Math.max(0, safeGross - safeDebt),
-    deductedDebt: safeDebt,
+    actualCollected: res.actualCollectedNet,
+    deductedDebt: res.deductedDebtGross,
+    deductedDebtNet: res.deductedDebtNet,
+    netComboFull: res.netComboFull,
   };
 }
 
@@ -192,6 +206,7 @@ export async function queryCvlDebtCollectionDetails(
         COALESCE(ud.debt_amount, 0) AS orig_debt_amount,
         MAX(COALESCE(op.debt_amount, 0)) AS max_op_debt_amount,
         MAX(COALESCE(op.discount_amount, 0)) AS max_op_discount_amount,
+        MAX(COALESCE(op.paid_credit_amount, 0)) AS max_op_credit_amount,
         DATE_FORMAT(${dateAnchorExpr}, '%Y-%m-%d %H:%i:%s') AS collected_at,
         o.order_key AS order_code,
         os.assigned_staff_id,
@@ -265,9 +280,12 @@ export async function queryCvlDebtCollectionDetails(
   const debtCollectionDetails: CvPlusDebtCollectionDetail[] = [];
   for (const group of groupedByOrder.values()) {
     const first = group[0];
-    const collectedAmount = Math.round(
-      group.reduce((sum, item) => sum + Math.max(0, Number(item.paid_amount || 0)), 0)
-    );
+    const rawPaidGross = Math.round(group.reduce((sum, item) => sum + Math.max(0, Number(item.paid_amount || 0)), 0));
+    const diamondCreditUnits = Number(first.max_op_credit_amount || 0);
+    const collectedAmount = computeNetDebtCollectedAmount({
+      paidAmountGross: rawPaidGross,
+      diamondCreditUnits,
+    }).actualCollectedNet;
     if (collectedAmount <= 0 || collectedAmount < minCollected) continue;
 
     const collectedAtStr = formatLegacyDateTimeString(first.collected_at);

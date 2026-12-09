@@ -8,6 +8,9 @@ import { loadCanonicalActualRevenueAllocations } from './cc-kpi-actual-revenue.h
 import {
   DEBT_COLLECTION_DATE_EXPR,
   DEBT_COLLECTION_VALID_WHERE,
+  buildNonComboUnpaidDebtAggJoin,
+  buildUnpaidDebtAggJoin,
+  computeNetDebtCollectedAmount,
   filterValidDebtPaymentRows,
 } from './debt-collection-query.helper.js';
 import {
@@ -162,6 +165,8 @@ export async function getCcDailySalesBonusCanonical(
   });
 
   // === RAW PER-ORDER QUERIES: Return both check_in & check_out staff IDs for 50/50 split ===
+  const unpaidDebtJoin = buildUnpaidDebtAggJoin('eo.order_id');
+  const nonComboUnpaidDebtJoin = buildNonComboUnpaidDebtAggJoin('eo.order_id');
 
   const comboSalesQuery = `
       ${eligibleOrdersCte}
@@ -173,7 +178,7 @@ export async function getCcDailySalesBonusCanonical(
         COALESCE(osc.check_out_staff_id,
           (SELECT os2.check_out_staff_id FROM \`order_service\` os2 WHERE os2.order_id = osc.order_id AND os2.check_out_staff_id IS NOT NULL LIMIT 1)
         ) as cc_out_id,
-        GREATEST(0, (COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0) - COALESCE(ud.debt_amount, 0))) as combo_sales,
+        GREATEST(0, (osc.total_price - COALESCE(osc.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) as combo_sales,
         COALESCE(osc.quantity, 1) as combo_count,
         CASE WHEN COALESCE(eo.combo_sale_required, 0) <> 0 THEN 1 ELSE 0 END as is_green_visit,
         UPPER(cs.client_store_key) as store_code
@@ -181,7 +186,7 @@ export async function getCcDailySalesBonusCanonical(
       JOIN \`order_service_combo\` osc ON osc.order_id = eo.order_id
       LEFT JOIN \`service_price\` sp ON sp.id = osc.service_price_id
       LEFT JOIN \`service_language\` sl ON sl.service_id = osc.service_id AND sl.language_id = 1
-      LEFT JOIN \`user_debt\` ud ON ud.order_id = eo.order_id AND ud.debt_amount > 0
+      ${unpaidDebtJoin}
       LEFT JOIN \`client_store\` cs ON cs.id = eo.client_store_id
       WHERE ${buildComboBalanceExistsSql('eo')}
         AND (sp.service_price_package_key IS NULL OR (
@@ -202,11 +207,12 @@ export async function getCcDailySalesBonusCanonical(
         DATE_FORMAT(eo.sale_at, '%Y-%m-%d') as sale_date,
         os.check_in_staff_id as cc_in_id,
         os.check_out_staff_id as cc_out_id,
-        os.upgrade_price as combo_sales,
+        GREATEST(0, LEAST(os.upgrade_price, GREATEST(0, os.total_price - COALESCE(os.tax_amount, 0))) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) as combo_sales,
         0 as combo_count,
         UPPER(cs.client_store_key) as store_code
       FROM eligible_orders eo
       JOIN \`order_service\` os ON os.order_id = eo.order_id
+      ${nonComboUnpaidDebtJoin}
       LEFT JOIN \`client_store\` cs ON cs.id = eo.client_store_id
       WHERE os.upgrade_price > 0
     `;
@@ -217,11 +223,12 @@ export async function getCcDailySalesBonusCanonical(
         DATE_FORMAT(eo.sale_at, '%Y-%m-%d') as sale_date,
         (SELECT os2.check_in_staff_id FROM \`order_service\` os2 WHERE os2.order_id = op.order_id AND os2.check_in_staff_id IS NOT NULL LIMIT 1) as cc_in_id,
         (SELECT os2.check_out_staff_id FROM \`order_service\` os2 WHERE os2.order_id = op.order_id AND os2.check_out_staff_id IS NOT NULL LIMIT 1) as cc_out_id,
-        GREATEST(0, op.total_price - COALESCE(op.tax_amount, 0)) as product_sales,
+        GREATEST(0, (op.total_price - COALESCE(op.tax_amount, 0)) - ROUND(COALESCE(ud_agg.unpaid_debt_amount, 0) / 1.08)) as product_sales,
         op.quantity as product_count,
         UPPER(cs.client_store_key) as store_code
       FROM eligible_orders eo
       JOIN \`order_product\` op ON op.order_id = eo.order_id
+      ${nonComboUnpaidDebtJoin}
       LEFT JOIN \`client_store\` cs ON cs.id = eo.client_store_id
     `;
 
@@ -290,6 +297,7 @@ export async function getCcDailySalesBonusCanonical(
         COALESCE(ud.debt_amount, 0) as orig_debt_amount,
         MAX(COALESCE(op.debt_amount, 0)) as max_op_debt_amount,
         MAX(COALESCE(op.discount_amount, 0)) as max_op_discount_amount,
+        MAX(COALESCE(op.paid_credit_amount, 0)) as max_op_credit_amount,
         UPPER(COALESCE(cs_order.client_store_key, cs_debt.client_store_key, 'MOS')) as store_code
       FROM \`user_debt_payment\` udp
       JOIN \`user_debt\` ud ON ud.id = udp.user_debt_id
@@ -448,7 +456,10 @@ export async function getCcDailySalesBonusCanonical(
   // Process debt collection rows (per-payment, 50/50 split if CC IN != CC OUT; excludes legacy phantom rows)
   filterValidDebtPaymentRows(debtRows).forEach((r) => {
     const splits = splitCcShares(r.cc_in_id, r.cc_out_id, targetStaffIds);
-    const sales = Math.round(Number(r.debt_collected) || 0);
+    const sales = computeNetDebtCollectedAmount({
+      paidAmountGross: Number(r.debt_collected) || 0,
+      diamondCreditUnits: Number(r.max_op_credit_amount) || 0,
+    }).actualCollectedNet;
     const dateStr = String(r.sale_date);
     const storeCode = String(r.store_code || 'MOS');
 
