@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../customers/services/customer-access.service.js';
+import { buildCustomerBucketCaseSql } from '../../customers/services/customer-bucket-sql.helper.js';
 
 export function registerPlanCrudRoutes(fastify: FastifyInstance): void {
   // POST /api/plans
@@ -46,13 +47,8 @@ export function registerPlanCrudRoutes(fastify: FastifyInstance): void {
       const customerRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
         `
         SELECT 
-          CASE
-            WHEN usb.id IS NULL THEN 'SINGLE'
-            WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-            ELSE 'COMBO_DEAD'
-          END as bucket
+          ${buildCustomerBucketCaseSql('u.id')} as bucket
         FROM user u
-        LEFT JOIN user_service_balance usb ON u.id = usb.user_id
         WHERE u.id = ?
         LIMIT 1
       `,

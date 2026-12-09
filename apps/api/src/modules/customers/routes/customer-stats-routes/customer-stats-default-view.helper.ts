@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { hasActiveComboFilter } from '../../services/customer-combo-filter.service.js';
+import { buildRealComboUsersUnionSql } from '../../services/customer-bucket-sql.helper.js';
 import { CustomerStatsQuery, CustomerStatsResult } from './customer-stats.types.js';
 
 export interface DefaultViewCheckInput {
@@ -109,10 +110,9 @@ export async function computeDefaultViewStats(
         AND (usb.date_expired IS NULL OR usb.date_expired > NOW())
       GROUP BY usb.user_id
     `),
-    fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
-      SELECT COUNT(DISTINCT usb.user_id) as totalComboUsers
-      FROM user_service_balance usb
-      JOIN user_profile up ON up.user_id = usb.user_id AND ${deletedFilter}
+    fastify.prisma.legacy.$queryRawUnsafe<Array<{ user_id: number | bigint }>>(`
+      SELECT real_combo_users.user_id
+      FROM (${buildRealComboUsersUnionSql({ deletedFilter })}) real_combo_users
     `),
   ]);
 
@@ -121,11 +121,15 @@ export async function computeDefaultViewStats(
   const comboElsa = elsaUserIds.size;
 
   const liveUsers = (liveRows as SafeAny[]) || [];
+  const liveUserIdSet = new Set(liveUsers.map((r) => Number(r.user_id)));
   const activeLiveUsers = liveUsers.filter((r) => !elsaUserIds.has(Number(r.user_id)));
   const comboLive = activeLiveUsers.length;
 
-  const totalComboUsers = Number(totalComboRows[0]?.totalComboUsers || 0);
-  const comboDead = Math.max(0, totalComboUsers - liveUsers.length);
+  const deadComboUsers = (totalComboRows || []).filter((r) => {
+    const uid = Number(r.user_id);
+    return !elsaUserIds.has(uid) && !liveUserIdSet.has(uid);
+  });
+  const comboDead = deadComboUsers.length;
   const single = Math.max(0, total - comboLive - comboDead - comboElsa);
 
   let hsd30 = 0;

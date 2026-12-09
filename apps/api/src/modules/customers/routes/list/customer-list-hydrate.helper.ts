@@ -2,6 +2,11 @@ import { FastifyInstance } from 'fastify';
 import { BucketType, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
+import {
+  buildNonLashesUnderSql,
+  buildRealBucketUsbRowCondition,
+  resolveCustomerBucket,
+} from '../../services/customer-bucket-sql.helper.js';
 import { daysSinceVisit } from '../../../projections/customer-visit-projection.service.js';
 import { fetchNewLocaComboMap } from './customer-list-new-loca.helper.js';
 
@@ -85,6 +90,7 @@ export async function hydrateCustomerListRows({
     pageOrderMetrics,
     pageReferralMetrics,
     pageBalanceMetrics,
+    pageComboOrderUsers,
     elsaReservations,
   ] = await Promise.all([
     customerIds.length > 0
@@ -209,12 +215,27 @@ export async function hydrateCustomerListRows({
                WHEN (normal_count + retain_count) > 0 AND (service_group IS NULL OR service_group != 'LashesUnder') AND (date_expired IS NULL OR date_expired > NOW()) THEN 1
                ELSE 0
              END) as live_count,
+             SUM(CASE
+               WHEN ${buildRealBucketUsbRowCondition('user_service_balance')} THEN 1
+               ELSE 0
+             END) as real_combo_count,
              SUM(normal_count) as normalCount,
              SUM(retain_count) as retainCount,
              MAX(date_expired) as expiryDate
            FROM user_service_balance
            WHERE user_id IN (${customerIds.join(',')})
            GROUP BY user_id`
+        )
+      : Promise.resolve([]),
+    customerIds.length > 0
+      ? fastify.prisma.legacy.$queryRawUnsafe<Array<{ userId: number | bigint }>>(
+          `SELECT DISTINCT osc.user_id as userId
+           FROM order_service_combo osc
+           LEFT JOIN \`order\` o ON o.id = osc.order_id
+           WHERE osc.user_id IN (${customerIds.join(',')})
+             AND osc.total_price > 0
+             AND ${buildNonLashesUnderSql('osc')}
+             AND (o.id IS NULL OR o.order_state = 'Completed')`
         )
       : Promise.resolve([]),
     customerIds.length > 0
@@ -232,6 +253,7 @@ export async function hydrateCustomerListRows({
   const orderMetricMap = new Map(pageOrderMetrics.map((metric) => [Number(metric.userId), metric]));
   const referralMetricMap = new Map(pageReferralMetrics.map((metric) => [Number(metric.userId), metric]));
   const balanceMetricMap = new Map(pageBalanceMetrics.map((metric) => [Number(metric.userId), metric]));
+  const comboOrderUserSet = new Set(pageComboOrderUsers.map((row) => Number(row.userId)));
   const elsaReservationMap = new Map<number, SafeAny>();
   elsaReservations.forEach((er) => {
     if (!elsaReservationMap.has(er.legacyUserId)) {
@@ -290,7 +312,11 @@ export async function hydrateCustomerListRows({
       };
     } else {
       row.elsaReservation = null;
-      row.bucket = !balanceMetric ? 'SINGLE' : Number(balanceMetric.live_count || 0) > 0 ? 'COMBO_LIVE' : 'COMBO_DEAD';
+      row.bucket = resolveCustomerBucket({
+        isElsa: false,
+        hasLiveCombo: Number(balanceMetric?.live_count || 0) > 0,
+        hasComboHistory: Number(balanceMetric?.real_combo_count || 0) > 0 || comboOrderUserSet.has(customerId),
+      });
     }
     row.normalCount = balanceMetric?.normalCount || 0;
     row.retainCount = balanceMetric?.retainCount || 0;

@@ -1,6 +1,10 @@
 import type { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../customers/services/customer-access.service.js';
+import {
+  buildCustomerBalanceAggJoinSql,
+  buildCustomerBucketCaseSql,
+} from '../../customers/services/customer-bucket-sql.helper.js';
 
 export function registerPlanWeeklyRoutes(fastify: FastifyInstance): void {
   // GET /api/plans/weekly
@@ -80,22 +84,22 @@ export function registerPlanWeeklyRoutes(fastify: FastifyInstance): void {
             FROM \`order\` o
             WHERE o.user_id = u.id AND o.order_state = 'Completed'
           ) as totalVisits,
-          CASE
-            WHEN usb.id IS NULL THEN 'SINGLE'
-            WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-            ELSE 'COMBO_DEAD'
-          END as bucket,
-          usb.normal_count as normalCount,
-          usb.retain_count as retainCount,
-          usb.date_expired as expiryDate
+          ${buildCustomerBucketCaseSql('u.id')} as bucket,
+          COALESCE(usb.normalCount, 0) as normalCount,
+          COALESCE(usb.retainCount, 0) as retainCount,
+          usb.expiryDate as expiryDate
         FROM user u
         LEFT JOIN user_profile up ON u.id = up.user_id
         LEFT JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-        LEFT JOIN user_service_balance usb ON u.id = usb.user_id
+        ${buildCustomerBalanceAggJoinSql('usb', `WHERE user_id IN (${placeholder})`)}
         WHERE u.id IN (${placeholder})
       `;
 
-      const customersData = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(customersQuery, ...legacyUserIds);
+      const customersData = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+        customersQuery,
+        ...legacyUserIds,
+        ...legacyUserIds
+      );
 
       // 3. Fetch call logs created in this week for these users
       const callLogs = await fastify.prisma.crm.crmCallLog.findMany({

@@ -3,6 +3,11 @@ import fs from 'fs';
 import path from 'path';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../customers/services/customer-access.service.js';
+import {
+  buildCustomerBalanceAggJoinSql,
+  buildCustomerBucketCaseSql,
+  buildNoRealComboHistorySql,
+} from '../../customers/services/customer-bucket-sql.helper.js';
 
 export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
   // GET /api/plans/suggest
@@ -68,18 +73,14 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
           COALESCE(uc.phone_number, '') as phone, 
           up.last_order_booking as lastVisit,
           DATEDIFF(NOW(), up.last_order_booking) as daysSinceLastVisit,
-          CASE
-            WHEN usb.id IS NULL THEN 'SINGLE'
-            WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-            ELSE 'COMBO_DEAD'
-          END as bucket,
-          usb.normal_count as normalCount,
-          usb.retain_count as retainCount,
-          usb.date_expired as expiryDate
+          ${buildCustomerBucketCaseSql('u.id')} as bucket,
+          COALESCE(usb.normalCount, 0) as normalCount,
+          COALESCE(usb.retainCount, 0) as retainCount,
+          usb.expiryDate as expiryDate
         FROM user u
         JOIN user_profile up ON u.id = up.user_id
         JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-        LEFT JOIN user_service_balance usb ON u.id = usb.user_id
+        ${buildCustomerBalanceAggJoinSql('usb')}
         WHERE up.last_order_booking >= CURDATE() - INTERVAL 1 DAY AND up.last_order_booking < CURDATE()
         LIMIT 10
       `;
@@ -98,8 +99,8 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
         FROM user u
         JOIN user_profile up ON u.id = up.user_id
         JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-        LEFT JOIN user_service_balance usb ON u.id = usb.user_id
-        WHERE usb.id IS NULL AND up.last_order_booking >= CURDATE() - INTERVAL 21 DAY AND up.last_order_booking <= CURDATE() - INTERVAL 19 DAY
+        WHERE ${buildNoRealComboHistorySql('u.id')}
+          AND up.last_order_booking >= CURDATE() - INTERVAL 21 DAY AND up.last_order_booking <= CURDATE() - INTERVAL 19 DAY
         LIMIT 10
       `;
 
@@ -138,8 +139,8 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
         FROM user u
         JOIN user_profile up ON u.id = up.user_id
         JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-        LEFT JOIN user_service_balance usb ON u.id = usb.user_id
-        WHERE usb.id IS NULL AND up.last_order_booking <= CURDATE() - INTERVAL 22 DAY
+        WHERE ${buildNoRealComboHistorySql('u.id')}
+          AND up.last_order_booking <= CURDATE() - INTERVAL 22 DAY
         ORDER BY up.last_order_booking DESC
         LIMIT 10
       `;
@@ -166,22 +167,18 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
             COALESCE(uc.phone_number, '') as phone, 
             up.last_order_booking as lastVisit,
             DATEDIFF(NOW(), up.last_order_booking) as daysSinceLastVisit,
-            CASE
-              WHEN usb.id IS NULL THEN 'SINGLE'
-              WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-              ELSE 'COMBO_DEAD'
-            END as bucket,
-            usb.normal_count as normalCount,
-            usb.retain_count as retainCount,
-            usb.date_expired as expiryDate
+            ${buildCustomerBucketCaseSql('u.id')} as bucket,
+            COALESCE(usb.normalCount, 0) as normalCount,
+            COALESCE(usb.retainCount, 0) as retainCount,
+            usb.expiryDate as expiryDate
           FROM user u
           JOIN user_profile up ON u.id = up.user_id
           JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-          LEFT JOIN user_service_balance usb ON u.id = usb.user_id
+          ${buildCustomerBalanceAggJoinSql('usb', `WHERE user_id IN (${place})`)}
           WHERE u.id IN (${place})
           LIMIT 10
         `,
-          sliceIds
+          [...sliceIds, ...sliceIds]
         );
       }
 
@@ -196,22 +193,18 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
             COALESCE(uc.phone_number, '') as phone, 
             up.last_order_booking as lastVisit,
             DATEDIFF(NOW(), up.last_order_booking) as daysSinceLastVisit,
-            CASE
-              WHEN usb.id IS NULL THEN 'SINGLE'
-              WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-              ELSE 'COMBO_DEAD'
-            END as bucket,
-            usb.normal_count as normalCount,
-            usb.retain_count as retainCount,
-            usb.date_expired as expiryDate
+            ${buildCustomerBucketCaseSql('u.id')} as bucket,
+            COALESCE(usb.normalCount, 0) as normalCount,
+            COALESCE(usb.retainCount, 0) as retainCount,
+            usb.expiryDate as expiryDate
           FROM user u
           JOIN user_profile up ON u.id = up.user_id
           JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-          LEFT JOIN user_service_balance usb ON u.id = usb.user_id
+          ${buildCustomerBalanceAggJoinSql('usb', `WHERE user_id IN (${place})`)}
           WHERE u.id IN (${place})
           LIMIT 10
         `,
-          sliceIds
+          [...sliceIds, ...sliceIds]
         );
       }
 
@@ -259,21 +252,17 @@ export function registerPlanSuggestRoutes(fastify: FastifyInstance): void {
             COALESCE(uc.phone_number, '') as phone, 
             up.last_order_booking as lastVisit,
             DATEDIFF(NOW(), up.last_order_booking) as daysSinceLastVisit,
-            CASE
-              WHEN usb.id IS NULL THEN 'SINGLE'
-              WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 'COMBO_LIVE'
-              ELSE 'COMBO_DEAD'
-            END as bucket,
-            usb.normal_count as normalCount,
-            usb.retain_count as retainCount,
-            usb.date_expired as expiryDate
+            ${buildCustomerBucketCaseSql('u.id')} as bucket,
+            COALESCE(usb.normalCount, 0) as normalCount,
+            COALESCE(usb.retainCount, 0) as retainCount,
+            usb.expiryDate as expiryDate
           FROM user u
           JOIN user_profile up ON u.id = up.user_id
           JOIN user_contact uc ON u.id = uc.user_id AND uc.is_disabled = 0
-          LEFT JOIN user_service_balance usb ON u.id = usb.user_id
+          ${buildCustomerBalanceAggJoinSql('usb', `WHERE user_id IN (${placeholder})`)}
           WHERE u.id IN (${placeholder})
         `;
-        myCustomers = await queryList(myCustomersSql, mySuggestedUserIds);
+        myCustomers = await queryList(myCustomersSql, [...mySuggestedUserIds, ...mySuggestedUserIds]);
       }
 
       return {

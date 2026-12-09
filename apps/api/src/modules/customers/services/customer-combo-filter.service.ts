@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import type { CustomerComboFilterStatus } from '@mos-lab/shared';
+import { buildRealUsbRowCondition } from './customer-bucket-sql.helper.js';
 
 export interface ComboFilterQueryInput {
   comboServiceIds?: string;
@@ -142,6 +143,7 @@ export async function resolveComboBalanceFilter(
       ${havingSql}
     `;
   } else if (effectiveStatus === 'EXPIRED') {
+    whereClauses.push(buildRealUsbRowCondition('usb'));
     sql = `
       SELECT usb.user_id
       FROM user_service_balance usb
@@ -157,6 +159,7 @@ export async function resolveComboBalanceFilter(
     `;
   } else {
     // ALL_OWNED and NOT_OWNED both resolve the set of users who ever owned this combo scope
+    whereClauses.push(buildRealUsbRowCondition('usb'));
     sql = `
       SELECT DISTINCT usb.user_id
       FROM user_service_balance usb

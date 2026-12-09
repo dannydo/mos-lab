@@ -3,6 +3,10 @@ import { SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
+import {
+  buildHasRealComboHistorySql,
+  buildNoRealComboHistorySql,
+} from '../../services/customer-bucket-sql.helper.js';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 import {
@@ -294,7 +298,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
 
       if (bucket && bucket !== 'ALL') {
         if (bucket === 'SINGLE') {
-          innerWhereClauses.push('NOT EXISTS (SELECT 1 FROM user_service_balance usb WHERE usb.user_id = u.id)');
+          innerWhereClauses.push(buildNoRealComboHistorySql('u.id'));
           innerWhereClauses.push(`u.id NOT IN (
             SELECT legacy_user_id FROM mos_lab.crm_customer_elsa_reservations
             WHERE status = 'ACTIVE' AND (end_date IS NULL OR end_date >= NOW())
@@ -306,7 +310,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
             WHERE status = 'ACTIVE' AND (end_date IS NULL OR end_date >= NOW())
           )`);
         } else if (bucket === 'COMBO_DEAD') {
-          innerWhereClauses.push('EXISTS (SELECT 1 FROM user_service_balance usb WHERE usb.user_id = u.id)');
+          innerWhereClauses.push(buildHasRealComboHistorySql('u.id'));
           innerWhereClauses.push(`u.id NOT IN (
             SELECT DISTINCT user_id FROM user_service_balance
             WHERE (normal_count > 0 OR retain_count > 0)

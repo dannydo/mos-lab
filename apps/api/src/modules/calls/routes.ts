@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../middlewares/auth.js';
 import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { CustomerAccessService } from '../customers/services/customer-access.service.js';
+import { buildCustomerBucketCaseSql } from '../customers/services/customer-bucket-sql.helper.js';
 import { CampaignService } from '../campaigns/campaign.service.js';
 
 /** Links a saved CRM call log to a matching OmiCall CDR log and backfills duration/customer ID. */
@@ -353,11 +354,7 @@ export async function callRoutes(fastify: FastifyInstance) {
           up.last_order_booking as lastVisit,
           DATEDIFF(NOW(), up.last_order_booking) as daysSinceLastVisit,
           COALESCE(order_counts.totalSpent, 0) as totalSpent,
-          CASE
-            WHEN usb_agg.user_id IS NULL THEN 'SINGLE'
-            WHEN usb_agg.live_count > 0 THEN 'COMBO_LIVE'
-            ELSE 'COMBO_DEAD'
-          END as bucket
+          ${buildCustomerBucketCaseSql('u.id')} as bucket
         FROM user u
         LEFT JOIN user_profile up ON u.id = up.user_id
         LEFT JOIN (
@@ -369,22 +366,6 @@ export async function callRoutes(fastify: FastifyInstance) {
             AND user_id IN (${legacyUserIds.join(',')})
           GROUP BY user_id
         ) as order_counts ON u.id = order_counts.user_id
-        LEFT JOIN (
-          SELECT 
-            user_id,
-            SUM(
-              CASE 
-                WHEN (normal_count + retain_count) > 0 AND (date_expired IS NULL OR date_expired > NOW()) THEN 1 
-                ELSE 0 
-              END
-            ) as live_count,
-            SUM(normal_count) as normalCount,
-            SUM(retain_count) as retainCount,
-            MAX(date_expired) as expiryDate
-          FROM user_service_balance
-          WHERE user_id IN (${legacyUserIds.join(',')})
-          GROUP BY user_id
-        ) as usb_agg ON u.id = usb_agg.user_id
         WHERE u.id IN (${legacyUserIds.join(',')})
       `
       );

@@ -1,6 +1,10 @@
 import type { PrismaClient as LegacyPrismaClient } from '../../generated/legacy-client/index.js';
 import type { PrismaClient as CrmPrismaClient } from '../../generated/crm-client/index.js';
 import type { SafeAny } from '@mos-lab/shared';
+import {
+  buildLiveComboRowCondition,
+  buildRealComboUsersUnionSql,
+} from '../customers/services/customer-bucket-sql.helper.js';
 
 interface CachedSummary {
   text: string;
@@ -33,28 +37,25 @@ export class LiveCustomerContextService {
       let stats = cachedSummary;
 
       if (!stats || now - stats.timestamp > CACHE_TTL_MS) {
-        const [totRows, usbRows] = await Promise.all([
+        const [totRows, liveRows, comboHistoryRows] = await Promise.all([
           legacyPrisma.$queryRawUnsafe<SafeAny[]>(
             'SELECT COUNT(*) as total FROM user u LEFT JOIN user_profile up ON u.id = up.user_id WHERE COALESCE(up.is_deleted, 0) = 0'
           ),
-          legacyPrisma.$queryRawUnsafe<SafeAny[]>(`
-            SELECT 
-              SUM(CASE WHEN live_count > 0 THEN 1 ELSE 0 END) as comboLive,
-              SUM(CASE WHEN live_count = 0 THEN 1 ELSE 0 END) as comboDead
-            FROM (
-              SELECT 
-                usb.user_id,
-                SUM(CASE WHEN (usb.normal_count + usb.retain_count) > 0 AND (usb.date_expired IS NULL OR usb.date_expired > NOW()) THEN 1 ELSE 0 END) as live_count
-              FROM user_service_balance usb
-              JOIN user_profile up ON up.user_id = usb.user_id AND COALESCE(up.is_deleted, 0) = 0
-              GROUP BY usb.user_id
-            ) t
+          legacyPrisma.$queryRawUnsafe<Array<{ user_id: number | bigint }>>(`
+            SELECT DISTINCT usb.user_id
+            FROM user_service_balance usb
+            JOIN user_profile up ON up.user_id = usb.user_id AND COALESCE(up.is_deleted, 0) = 0
+            WHERE ${buildLiveComboRowCondition('usb')}
           `),
+          legacyPrisma.$queryRawUnsafe<Array<{ user_id: number | bigint }>>(
+            buildRealComboUsersUnionSql({ deletedFilter: 'COALESCE(up.is_deleted, 0) = 0' })
+          ),
         ]);
 
         const total = Number(totRows[0]?.total || 0);
-        const comboLive = Number(usbRows[0]?.comboLive || 0);
-        const comboDead = Number(usbRows[0]?.comboDead || 0);
+        const liveUserIds = new Set(liveRows.map((r) => Number(r.user_id)));
+        const comboLive = liveUserIds.size;
+        const comboDead = comboHistoryRows.filter((r) => !liveUserIds.has(Number(r.user_id))).length;
         const single = Math.max(0, total - comboLive - comboDead);
         const notComboLive = Math.max(0, total - comboLive);
 

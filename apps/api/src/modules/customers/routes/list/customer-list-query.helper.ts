@@ -1,6 +1,10 @@
 import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import {
+  buildHasRealComboHistorySql,
+  buildNoRealComboHistorySql,
+} from '../../services/customer-bucket-sql.helper.js';
+import {
   ACTIVE_ELSA_NOT_EXISTS_SQL,
   LIVE_COMBO_NOT_EXISTS_SQL,
   buildBirthdayAgeWhereClauses,
@@ -253,7 +257,7 @@ export async function buildCustomerListSql({
   if (bStr && bStr !== 'ALL') {
     if (bStr === 'SINGLE') {
       innerWhereClauses.push(
-        'NOT EXISTS (SELECT 1 FROM user_service_balance usb WHERE usb.user_id = u.id)',
+        buildNoRealComboHistorySql('u.id'),
         ACTIVE_ELSA_NOT_EXISTS_SQL
       );
     } else if (bStr === 'COMBO_LIVE') {
@@ -262,7 +266,7 @@ export async function buildCustomerListSql({
       }
     } else if (bStr === 'COMBO_DEAD') {
       innerWhereClauses.push(
-        'EXISTS (SELECT 1 FROM user_service_balance usb WHERE usb.user_id = u.id)',
+        buildHasRealComboHistorySql('u.id'),
         LIVE_COMBO_NOT_EXISTS_SQL,
         ACTIVE_ELSA_NOT_EXISTS_SQL
       );

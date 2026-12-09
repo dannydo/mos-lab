@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
+import { buildRealComboUsersUnionSql } from '../../services/customer-bucket-sql.helper.js';
 import { resolveOrderCountsFilter } from '../helpers.js';
 import { CustomerStatsLiveUsbInfo, CustomerStatsQuery, CustomerStatsUser } from './customer-stats.types.js';
 
@@ -219,10 +220,9 @@ export async function resolveCustomerStatsScope({
 
   const bStrStats = bucket as string;
   const needAnyUsb = bStrStats !== 'COMBO_ELSA' && bStrStats !== 'COMBO_LIVE' && hsd30 !== 'true' && lsd1 !== 'true';
-  const scopedUsbFilter =
-    allowedUserIds !== null && allowedUserIds.length > 0 && allowedUserIds.length <= 5000
-      ? `user_id IN (${allowedUserIds.join(',')})`
-      : '';
+  const scopedUserIds =
+    allowedUserIds !== null && allowedUserIds.length > 0 && allowedUserIds.length <= 5000 ? allowedUserIds : null;
+  const scopedUsbFilter = scopedUserIds ? `user_id IN (${scopedUserIds.join(',')})` : '';
 
   // Fetch active ELSA reservations, live combos, and historical combo holders standalone
   // so MariaDB 10.3 never joins multiple derived GROUP BY/DISTINCT tables across 40k+ users.
@@ -257,9 +257,7 @@ export async function resolveCustomerStatsScope({
     ),
     needAnyUsb
       ? fastify.prisma.legacy.$queryRawUnsafe<{ user_id: number | bigint }[]>(
-          `SELECT DISTINCT user_id
-           FROM user_service_balance
-           ${scopedUsbFilter ? `WHERE ${scopedUsbFilter}` : ''}`
+          buildRealComboUsersUnionSql({ scopedUserIds })
         )
       : Promise.resolve([]),
   ]);
