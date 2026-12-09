@@ -4,12 +4,14 @@ import {
   CareerRole,
   CvPlusToCvPlusPlusRequirements,
   CvToCvPlusRequirements,
+  resolveStaffCareerHourlyWage,
   SafeAny,
   StaffCareerStatus,
 } from '@mos-lab/shared';
 import type { StaffProgressionLegacyMetrics } from './career-progression-metrics.js';
 
 export interface ProgressionEarningsInput {
+  legacyStaffId?: number;
   config: CareerProgressionConfig;
   activeReq: CvToCvPlusRequirements | CvPlusToCvPlusPlusRequirements;
   currentRole: CareerRole;
@@ -24,7 +26,7 @@ export interface ProgressionEarningsInput {
 export function calculateProgressionEarningsSimulation(
   input: ProgressionEarningsInput
 ): NonNullable<StaffCareerStatus['earningsSimulation']> {
-  const { config, activeReq, currentRole, isCvPlusPlusTarget, minSelfComboRate, metrics } = input;
+  const { legacyStaffId, config, activeReq, currentRole, isCvPlusPlusTarget, minSelfComboRate, metrics } = input;
   const {
     ordersCount,
     periodOrders,
@@ -60,10 +62,26 @@ export function calculateProgressionEarningsSimulation(
   );
 
   // Earnings simulation based on real numbers of the specific CV
-  const hourlyWages = config.compensation?.hourlyWages || {
-    cv: payrollHourlyRate > 0 ? payrollHourlyRate : 25500,
-    cvPlus: (payrollHourlyRate > 0 ? payrollHourlyRate : 25500) + 2000,
-    cvPlusPlus: (payrollHourlyRate > 0 ? payrollHourlyRate : 25500) + 4000,
+  const baseCvHourlyWage = payrollHourlyRate > 0 ? payrollHourlyRate : (config.compensation?.hourlyWages?.cv ?? 25500);
+  const cvToCvPlusConfig = config.cvToCvPlus || config.cvToCc;
+  const hourlyWages = {
+    cv: baseCvHourlyWage,
+    cvPlus: resolveStaffCareerHourlyWage({
+      legacyStaffId,
+      tier: 'CVL',
+      config: {
+        ...cvToCvPlusConfig,
+        hourlyWage: cvToCvPlusConfig?.hourlyWage ?? config.compensation?.hourlyWages?.cvPlus,
+      },
+    }),
+    cvPlusPlus: resolveStaffCareerHourlyWage({
+      legacyStaffId,
+      tier: 'CVLL',
+      config: {
+        ...config.cvPlusToCvPlusPlus,
+        hourlyWage: config.cvPlusToCvPlusPlus?.hourlyWage ?? config.compensation?.hourlyWages?.cvPlusPlus,
+      },
+    }),
   };
 
   // Giờ công thực tế: ưu tiên số giờ từ bảng lương staff_payroll, rồi giờ thực tế tháng trước của CV, nếu chưa có ca thì lấy trung bình 90 ngày, fallback 260h

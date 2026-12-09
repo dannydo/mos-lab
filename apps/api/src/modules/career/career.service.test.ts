@@ -6,6 +6,7 @@ import {
   resolveCareerBranchFilterStoreId,
 } from '@mos-lab/shared';
 import { CareerProgressionService, computeHourlyProductivity } from './career.service.js';
+import { calculateProgressionEarningsSimulation } from './career-service/career-progression-earnings.js';
 import { qaShopService } from '../qa-shop/qa-shop.service.js';
 
 test('CareerProgressionService: fallback to DEFAULT_CAREER_PROGRESSION_CONFIG when DB is empty', async () => {
@@ -294,4 +295,54 @@ test('listStaff falls back to all-time HI when period has no evaluations and ret
   } finally {
     CareerProgressionService.invalidateCache();
   }
+});
+
+test('calculateProgressionEarningsSimulation applies HânEmBé (47510) CVL 29.5K and CVLL 31.5K overrides', () => {
+  const baseMetrics = {
+    ordersCount: 330,
+    periodOrders: 110,
+    totalTip: 6_000_000,
+    periodTip: 2_000_000,
+    shopAvgTip: 50_000,
+    ccBonusCash: 0,
+    lastMonthWorkingHours: 200,
+    avg90dWorkingHours: 200,
+    payrollHourlyRate: 27_500,
+    payrollWorkingHours: 200,
+    payrollNetIncome: 8_000_000,
+    payrollSocialSecurity: 0,
+    payrollGrossIncome: 8_000_000,
+    payrollBonusAmount: 1_500_000,
+    payrollWageAmount: 5_500_000,
+    payrollTipAmount: 2_000_000,
+    payrollAllowanceAmount: 200_000,
+    payrollDate: '2026-11-30',
+    payrollMonthLabel: '11/2026',
+  } as any;
+
+  const cvToCvl = calculateProgressionEarningsSimulation({
+    legacyStaffId: 47510,
+    config: DEFAULT_CAREER_PROGRESSION_CONFIG,
+    activeReq: DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus,
+    currentRole: 'CV',
+    isCvPlusPlusTarget: false,
+    minSelfComboRate: 0.2,
+    metrics: baseMetrics,
+  });
+  assert.equal(cvToCvl.details?.hourlyWageCurrent, 27_500);
+  assert.equal(cvToCvl.details?.hourlyWageNext, 29_500);
+  assert.equal(cvToCvl.details?.wageGain, 400_000);
+
+  const cvlToCvll = calculateProgressionEarningsSimulation({
+    legacyStaffId: 47510,
+    config: DEFAULT_CAREER_PROGRESSION_CONFIG,
+    activeReq: DEFAULT_CAREER_PROGRESSION_CONFIG.cvPlusToCvPlusPlus,
+    currentRole: 'CV_PLUS',
+    isCvPlusPlusTarget: true,
+    minSelfComboRate: 0.21,
+    metrics: baseMetrics,
+  });
+  assert.equal(cvlToCvll.details?.hourlyWageCurrent, 29_500);
+  assert.equal(cvlToCvll.details?.hourlyWageNext, 31_500);
+  assert.equal(cvlToCvll.details?.wageGain, 400_000);
 });

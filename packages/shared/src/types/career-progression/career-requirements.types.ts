@@ -63,6 +63,8 @@ export interface CvToCvPlusRequirements {
   comboDebtBonusRate?: number;
   /** Lương theo giờ áp dụng khi lên CV+ (mặc định: 27.500đ/h, tăng +2.000đ/h) */
   hourlyWage?: number;
+  /** Ngoại lệ lương theo giờ mục tiêu CVL theo từng legacyStaffId (vd: { '47510': 29500 } cho HânEmBé) */
+  hourlyWageOverrides?: Record<string, number>;
   /** Tỷ lệ hưởng tip khi tự tư vấn và làm mi (mặc định: 0.90 = 90%) */
   tipShareRatio?: number;
   /** Bật/tắt chế tài: nếu tỷ lệ combo < 20% thì không hưởng lương tăng thêm và thưởng bán hàng, chỉ giữ 20% tip tư vấn */
@@ -146,6 +148,8 @@ export interface CvPlusToCvPlusPlusRequirements {
   consecutiveFailedMonthsToDemote?: number;
   /** Lương theo giờ áp dụng cho CVLL (mặc định: 29.500đ/h, tăng +2.000đ/h so với CVL) */
   hourlyWage?: number;
+  /** Ngoại lệ lương theo giờ mục tiêu CVLL theo từng legacyStaffId (vd: { '47510': 31500 } cho HânEmBé) */
+  hourlyWageOverrides?: Record<string, number>;
   /** Tỷ lệ hưởng tip trên khách của mình (mặc định: 0.90 = 90%) */
   tipShareRatio?: number;
   /** Bật/tắt chế tài: nếu tỷ lệ combo < 20% thì không hưởng lương tăng thêm và thưởng bán hàng, chỉ giữ 20% tip tư vấn */

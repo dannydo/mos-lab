@@ -200,6 +200,7 @@ export async function getStaffProgression(
   }
 
   const earningsSimulation = calculateProgressionEarningsSimulation({
+    legacyStaffId: targetLegacyStaffId,
     config,
     activeReq,
     currentRole,

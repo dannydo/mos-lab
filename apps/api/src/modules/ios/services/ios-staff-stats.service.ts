@@ -8,6 +8,7 @@ import {
   DEFAULT_CAREER_PROGRESSION_CONFIG,
   IosBookingItem,
   IosStaffMonthlyStats,
+  resolveStaffCareerHourlyWage,
   SafeAny,
 } from '@mos-lab/shared';
 import {
@@ -65,6 +66,11 @@ async function loadDynamicCvPlusRules(): Promise<CvToCvPlusRequirements> {
       const merged: CvToCvPlusRequirements = {
         ...fallback,
         ...(parsed?.cvToCvPlus || {}),
+        hourlyWageOverrides: {
+          ...(fallback.hourlyWageOverrides || {}),
+          ...(parsed?.cvToCc?.hourlyWageOverrides || {}),
+          ...(parsed?.cvToCvPlus?.hourlyWageOverrides || {}),
+        },
       };
       cachedCvPlusRules = { data: merged, expiresAt: Date.now() + RULES_CACHE_TTL_MS };
       return merged;
@@ -436,8 +442,16 @@ export async function fetchLiveStaffMonthlyStats(
     }
 
     const totalWorkHours = Math.round((Number(workingMinuteRows?.[0]?.totalWorkingMinute || 0) / 60) * 100) / 100;
-    const hourlyWageRate = cvPlusRules.hourlyWage || 27500;
+    const hourlyWageRate = resolveStaffCareerHourlyWage({
+      legacyStaffId: activeStaffId,
+      tier: 'CVL',
+      config: cvPlusRules,
+    });
     const hourlyPayMonth = Math.round(totalWorkHours * hourlyWageRate);
+    const resolvedCvPlusRules: CvToCvPlusRequirements = {
+      ...cvPlusRules,
+      hourlyWage: hourlyWageRate,
+    };
 
     const stats: IosStaffMonthlyStats = {
       staffId: activeStaffId,
@@ -461,7 +475,7 @@ export async function fetchLiveStaffMonthlyStats(
       shiftHours: '08:30 - 20:00',
       isTrainingMentee: Boolean(todayTrainingPair),
       ...(todayTrainingPair?.mentorDisplayName ? { trainingMentorName: todayTrainingPair.mentorDisplayName } : {}),
-      cvPlusRules,
+      cvPlusRules: resolvedCvPlusRules,
     };
 
     staffStatsCache.set(cacheKey, {

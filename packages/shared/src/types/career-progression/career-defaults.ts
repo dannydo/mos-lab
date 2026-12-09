@@ -8,6 +8,19 @@ import type {
 
 export const DEFAULT_COMBO_MIN_COLLECTED_AMOUNT = 500_000;
 
+/**
+ * Ngoại lệ lương giờ mục tiêu CVL/CVLL theo legacyStaffId.
+ * HânEmBé (47510) đang hưởng lương gốc 27.500đ/h (+2K so với CV thường) nên khi đạt chuẩn CVL (>= 20% Combo)
+ * được cộng thêm +2K/h lên 29.500đ/h (và CVLL lên 31.500đ/h). Các nhân sự khác giữ nguyên trần chuẩn.
+ */
+export const DEFAULT_CVL_HOURLY_WAGE_OVERRIDES: Record<string, number> = {
+  '47510': 29_500,
+};
+
+export const DEFAULT_CVLL_HOURLY_WAGE_OVERRIDES: Record<string, number> = {
+  '47510': 31_500,
+};
+
 const DEFAULT_CV_TO_CV_PLUS: CvToCvPlusRequirements = {
   minOrders: 330, // 330 bộ mi trong 3 tháng liền (chuẩn 110 bộ/tháng)
   minConsecutiveMonths: 3,
@@ -34,6 +47,7 @@ const DEFAULT_CV_TO_CV_PLUS: CvToCvPlusRequirements = {
   comboDebtBonusMode: 'TIER_LADDER', // Thu nợ Combo mặc định dùng bậc thang thực thu như gói Combo
   comboDebtBonusRate: 0.015, // 1.5% nếu chọn chế độ PERCENTAGE
   hourlyWage: 27500, // 27.500đ/h (+2.000đ/h so với CV 25.500đ/h)
+  hourlyWageOverrides: { ...DEFAULT_CVL_HOURLY_WAGE_OVERRIDES },
   tipShareRatio: 0.9, // 90% = 70% làm mi + 20% tư vấn
   enforceComboPenalty: true, // Chế tài nếu combo < 21%: khóa lương tăng thêm và thưởng bán hàng, chỉ giữ 20% tip tư vấn
 };
@@ -75,6 +89,7 @@ const DEFAULT_CV_PLUS_TO_CV_PLUS_PLUS: CvPlusToCvPlusPlusRequirements = {
   exemptCvlDenominatorOnCrossConsult: true, // Miễn trừ mẫu số Not Combo Live cho CVL khi nhờ CVLL chốt hộ
   enforceMandatoryOwnQueue: true, // Bắt buộc đi tua khách mình; bỏ tua bị phạt theo quy định
   hourlyWage: 29500, // 29.500đ/h (+2.000đ/h so với CVL 27.500đ/h)
+  hourlyWageOverrides: { ...DEFAULT_CVLL_HOURLY_WAGE_OVERRIDES },
   tipShareRatio: 0.9, // 90% trên khách của mình (70% + 20%)
 };
 
@@ -349,4 +364,59 @@ export function calculateComboDebtBonus(
     return Math.round(collectedAmount * rate);
   }
   return calculateComboBonus(collectedAmount, config);
+}
+
+/**
+ * Quy đổi đơn giá giờ mục tiêu khi đạt chuẩn CVL/CVLL theo từng nhân sự (hỗ trợ ngoại lệ `hourlyWageOverrides`).
+ * Luôn merge mặc định theo bậc để tương thích dữ liệu `CAREER_PROGRESSION_RULES` cũ chưa lưu trường `hourlyWageOverrides`.
+ */
+export function resolveStaffCareerHourlyWage(params: {
+  legacyStaffId?: number | string | null;
+  tier: 'CVL' | 'CVLL';
+  config?: { hourlyWage?: number; hourlyWageOverrides?: Record<string, number> } | null;
+}): number {
+  const { legacyStaffId, tier, config } = params;
+  const fallbackTierWage = tier === 'CVLL' ? (config?.hourlyWage ?? 29_500) : (config?.hourlyWage ?? 27_500);
+  const defaultOverrides = tier === 'CVLL' ? DEFAULT_CVLL_HOURLY_WAGE_OVERRIDES : DEFAULT_CVL_HOURLY_WAGE_OVERRIDES;
+  const mergedOverrides: Record<string, number> = {
+    ...defaultOverrides,
+    ...(config?.hourlyWageOverrides || {}),
+  };
+
+  if (legacyStaffId !== undefined && legacyStaffId !== null && legacyStaffId !== '') {
+    const key = String(legacyStaffId);
+    const overrideVal = Number(mergedOverrides[key]);
+    if (Number.isFinite(overrideVal) && overrideVal > 0) {
+      return Math.round(overrideVal);
+    }
+  }
+
+  return Math.round(fallbackTierWage);
+}
+
+/**
+ * Tính chênh lệch đơn giá giờ tăng thêm khi đạt chuẩn CVL/CVLL so với lương giờ hợp đồng gốc.
+ */
+export function calculateCvlHourlyWageDeltaPerHour(params: {
+  legacyStaffId?: number | string | null;
+  contractHourlyRate: number;
+  tier?: 'CVL' | 'CVLL';
+  config?: { hourlyWage?: number; hourlyWageOverrides?: Record<string, number> } | null;
+}): {
+  baseHourlyRate: number;
+  targetHourlyRate: number;
+  wageDiffPerHour: number;
+} {
+  const baseHourlyRate = Math.max(0, Math.round(Number(params.contractHourlyRate || 0)));
+  const targetHourlyRate = resolveStaffCareerHourlyWage({
+    legacyStaffId: params.legacyStaffId,
+    tier: params.tier ?? 'CVL',
+    config: params.config,
+  });
+  const wageDiffPerHour = Math.max(0, targetHourlyRate - baseHourlyRate);
+  return {
+    baseHourlyRate,
+    targetHourlyRate,
+    wageDiffPerHour,
+  };
 }

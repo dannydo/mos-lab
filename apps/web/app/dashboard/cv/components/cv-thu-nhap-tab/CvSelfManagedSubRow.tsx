@@ -18,6 +18,11 @@ export function CvSelfManagedSubRow({ record, onOpenPaystubModal }: CvSelfManage
 
   const actualPct = (breakdown.actualComboRate * 100).toFixed(1);
   const targetPct = (breakdown.targetComboRate * 100).toFixed(0);
+  const baseHourlyRate = breakdown.baseHourlyRate || 25500;
+  const targetHourlyRate = breakdown.targetHourlyRate || 27500;
+  const diffPerHour = Math.max(0, targetHourlyRate - baseHourlyRate);
+  const diffK = diffPerHour / 1000;
+  const diffKLabel = `${Number.isInteger(diffK) ? diffK.toFixed(0) : Number(diffK.toFixed(1))}k`;
   const neededCombos = Math.max(
     1,
     Math.ceil(breakdown.notComboLiveOrders * breakdown.targetComboRate) - breakdown.combosSoldCount
@@ -83,9 +88,9 @@ export function CvSelfManagedSubRow({ record, onOpenPaystubModal }: CvSelfManage
 
       {/* TẦNG 2: Lưới chip mini đều tăm tắp, không tràn viền */}
       <div className={`grid ${chipColsClass} gap-1.5 w-full`}>
-        {/* 1. Lương giờ tăng +2k/h */}
+        {/* 1. Lương giờ tăng thêm */}
         <Tooltip
-          title={`Lương giờ (+2k/h): ${breakdown.isUnlocked ? `${record.regularHours || 0}h × 2.000đ = +${formatVND(breakdown.deltaHourlyWage)}` : 'Tạm khóa (chưa đạt chuẩn combo)'}`}
+          title={`Lương giờ (+${diffKLabel}/h): ${breakdown.isUnlocked ? `${record.regularHours || 0}h × ${diffPerHour.toLocaleString('vi-VN')}đ = +${formatVND(breakdown.deltaHourlyWage)}` : 'Tạm khóa (chưa đạt chuẩn combo)'}`}
         >
           <div className="py-1 px-1 rounded-lg text-center bg-sky-500/10 text-sky-600 dark:text-sky-400 border border-sky-500/25">
             <span className="text-[9px] text-sky-600 dark:text-sky-300 block leading-tight">🕒 Giờ</span>

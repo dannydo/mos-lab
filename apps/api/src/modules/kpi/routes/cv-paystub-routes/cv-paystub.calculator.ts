@@ -1,4 +1,10 @@
-import { CvPaystubRecord, CvPaystubResponse, CvPlusPaystubBreakdown, SafeAny } from '@mos-lab/shared';
+import {
+  CvPaystubRecord,
+  CvPaystubResponse,
+  CvPlusPaystubBreakdown,
+  SafeAny,
+  calculateCvlHourlyWageDeltaPerHour,
+} from '@mos-lab/shared';
 import {
   CvPaystubIndexedData,
   buildSocialSecurityBreakdown,
@@ -112,8 +118,13 @@ function buildSingleCvPaystubRecord(staff: SafeAny, endPart: string, indexed: Cv
     const cvReq = indexed.cvToCvPlusConfig;
     const targetComboRate = cvReq.minSelfComboRate ?? 0.2;
     const isUnlocked = cvPlusSnapshot.isTargetHit;
-    const targetWage = cvReq.hourlyWage || 27500;
-    const wageDiffPerHour = Math.max(0, targetWage - hourlyRate);
+    const isOfficialCvll = indexed.officialCvlRoleMap.get(staffId) === 'CV_PLUS_PLUS';
+    const { baseHourlyRate, targetHourlyRate, wageDiffPerHour } = calculateCvlHourlyWageDeltaPerHour({
+      legacyStaffId: staffId,
+      contractHourlyRate: hourlyRate,
+      tier: isOfficialCvll ? 'CVLL' : 'CVL',
+      config: isOfficialCvll ? indexed.cvPlusToCvPlusPlusConfig : cvReq,
+    });
     const deltaHourlyWage = isUnlocked ? Math.round(regularHours * wageDiffPerHour) : 0;
     // Tip thực nhận từ sổ staff_tip: tách phần 70% kỹ thuật cơ sở và phần +10%/+20% tư vấn/checkout thực tế (tránh nhân trùng 2/7 lên dòng 90%)
     cvTipBonus = tipData.baseTechTip;
@@ -132,6 +143,8 @@ function buildSingleCvPaystubRecord(staff: SafeAny, endPart: string, indexed: Cv
       notComboLiveOrders: cvPlusSnapshot.notComboLiveOrders,
       combosSoldCount: cvPlusSnapshot.comboSoldCount,
       isUnlocked,
+      baseHourlyRate,
+      targetHourlyRate,
       deltaHourlyWage,
       deltaTipBonus,
       comboBonusTotal,
@@ -174,7 +187,9 @@ function buildSingleCvPaystubRecord(staff: SafeAny, endPart: string, indexed: Cv
       : null;
 
   const effectiveHourlyRate =
-    isCvPlus && cvPlusBreakdown?.isUnlocked ? indexed.cvToCvPlusConfig.hourlyWage || 27500 : hourlyRate;
+    isCvPlus && cvPlusBreakdown?.isUnlocked
+      ? Math.max(hourlyRate, cvPlusBreakdown.targetHourlyRate ?? hourlyRate)
+      : hourlyRate;
   const effectiveHourlyWage = hourlyWage + (cvPlusBreakdown?.deltaHourlyWage || 0);
   const effectiveCvTipBonus = cvTipBonus + (cvPlusBreakdown?.deltaTipBonus || 0);
 

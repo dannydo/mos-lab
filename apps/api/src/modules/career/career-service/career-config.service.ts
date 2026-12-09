@@ -83,6 +83,11 @@ export async function getCareerConfig(fastify: FastifyInstance): Promise<CareerP
         ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus,
         ...(parsed.cvToCc || {}),
         ...(parsed.cvToCvPlus || {}),
+        hourlyWageOverrides: {
+          ...(DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus.hourlyWageOverrides || {}),
+          ...(parsed.cvToCc?.hourlyWageOverrides || {}),
+          ...(parsed.cvToCvPlus?.hourlyWageOverrides || {}),
+        },
       };
       delete normalizedCvReq.comboUnder3mBonus;
       delete normalizedCvReq.comboUnder4mBonus;
@@ -93,6 +98,10 @@ export async function getCareerConfig(fastify: FastifyInstance): Promise<CareerP
       const normalizedCvPlusReq = {
         ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvPlusToCvPlusPlus,
         ...(parsed.cvPlusToCvPlusPlus || {}),
+        hourlyWageOverrides: {
+          ...(DEFAULT_CAREER_PROGRESSION_CONFIG.cvPlusToCvPlusPlus.hourlyWageOverrides || {}),
+          ...(parsed.cvPlusToCvPlusPlus?.hourlyWageOverrides || {}),
+        },
       };
       delete normalizedCvPlusReq.comboUnder3mBonus;
       delete normalizedCvPlusReq.comboUnder4mBonus;
@@ -144,6 +153,12 @@ export async function updateCareerConfig(
     ...current.cvToCvPlus,
     ...(newConfig.cvToCc || {}),
     ...(newConfig.cvToCvPlus || {}),
+    hourlyWageOverrides: {
+      ...(current.cvToCc?.hourlyWageOverrides || {}),
+      ...(current.cvToCvPlus?.hourlyWageOverrides || {}),
+      ...(newConfig.cvToCc?.hourlyWageOverrides || {}),
+      ...(newConfig.cvToCvPlus?.hourlyWageOverrides || {}),
+    },
   };
   delete mergedCvReq.comboUnder3mBonus;
   delete mergedCvReq.comboUnder4mBonus;
@@ -151,6 +166,10 @@ export async function updateCareerConfig(
   const mergedCvPlusReq = {
     ...current.cvPlusToCvPlusPlus,
     ...(newConfig.cvPlusToCvPlusPlus || {}),
+    hourlyWageOverrides: {
+      ...(current.cvPlusToCvPlusPlus?.hourlyWageOverrides || {}),
+      ...(newConfig.cvPlusToCvPlusPlus?.hourlyWageOverrides || {}),
+    },
   };
   delete mergedCvPlusReq.comboUnder3mBonus;
   delete mergedCvPlusReq.comboUnder4mBonus;

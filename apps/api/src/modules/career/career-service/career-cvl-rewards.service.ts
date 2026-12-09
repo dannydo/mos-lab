@@ -1,5 +1,11 @@
 import type { FastifyInstance } from 'fastify';
-import { calculateComboBonus, CvPlusComboDetail, CvPlusRewardSnapshot, SafeAny } from '@mos-lab/shared';
+import {
+  calculateComboBonus,
+  CvPlusComboDetail,
+  CvPlusRewardSnapshot,
+  resolveStaffCareerHourlyWage,
+  SafeAny,
+} from '@mos-lab/shared';
 import { ComboRecognitionService } from '../../customers/services/combo-recognition.service.js';
 import {
   buildExcludeOtherMenteeTrainingOrderSql,
@@ -448,8 +454,12 @@ export async function calculateCvPlusRewardsForStaff(
   const workingHours = workingDays * 8;
 
   // 7. Base Wages & Incomes
-  const cvBaseHourly = cvReq?.hourlyWage ? Math.max(0, cvReq.hourlyWage - 2000) : 25000;
-  const cvPlusBaseHourly = cvReq?.hourlyWage ?? 27000;
+  const cvPlusBaseHourly = resolveStaffCareerHourlyWage({
+    legacyStaffId: safeLegacyStaffId,
+    tier: 'CVL',
+    config: cvReq,
+  });
+  const cvBaseHourly = Math.max(0, cvPlusBaseHourly - 2000);
   const baseWageCv = workingHours * cvBaseHourly;
 
   // 6.5. Query Products / Serums sold by this staff (Dưỡng mi Yeppeum per Kinh Thánh mOS CV-002: Ai Checkout người đó được nhận)

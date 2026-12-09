@@ -515,7 +515,7 @@ export function computeFinancialSimulation(params: {
   const bonusGain = actualBonusAmount > 0 ? deltaCvXoayBonus : 0;
 
   // 4. Giờ làm việc & Lương giờ ca làm
-  const hourlyWageNext = targetReq.hourlyWage || details?.hourlyWageNext || (isTargetCvPlusPlus ? 29500 : 27500);
+  const hourlyWageNext = details?.hourlyWageNext || targetReq.hourlyWage || (isTargetCvPlusPlus ? 29500 : 27500);
   const hourlyWageCurrent = details?.hourlyWageCurrent || config.compensation?.hourlyWages?.cv || 25500;
 
   const simWorkingHours =

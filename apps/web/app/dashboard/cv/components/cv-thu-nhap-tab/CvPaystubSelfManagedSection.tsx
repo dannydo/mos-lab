@@ -12,10 +12,18 @@ interface CvPaystubSelfManagedSectionProps {
   breakdown: CvPlusPaystubBreakdown;
 }
 
+function formatCompactHourlyK(amount: number): string {
+  const k = amount / 1000;
+  return `${Number.isInteger(k) ? k.toFixed(0) : Number(k.toFixed(1))}k`;
+}
+
 /** Renders the self-managed CVL perks, combo conversion progress, and combo commission table inside the payslip modal. */
 export function CvPaystubSelfManagedSection({ breakdown }: CvPaystubSelfManagedSectionProps) {
   const { token } = theme.useToken();
   const targetRate = breakdown.targetComboRate || 0.2;
+  const baseHourlyRate = breakdown.baseHourlyRate || 25500;
+  const targetHourlyRate = breakdown.targetHourlyRate || 27500;
+  const diffPerHour = Math.max(0, targetHourlyRate - baseHourlyRate);
   const progressPercent = Math.min(100, Math.round(((breakdown.actualComboRate || 0) / targetRate) * 100));
   const hasDebtCollection =
     (breakdown.debtCollectionCount || 0) > 0 ||
@@ -109,17 +117,19 @@ export function CvPaystubSelfManagedSection({ breakdown }: CvPaystubSelfManagedS
 
       {/* Summary Stat Cards */}
       <div className={`grid grid-cols-2 ${hasDebtCollection ? 'sm:grid-cols-5' : 'sm:grid-cols-4'} gap-2`}>
-        {/* 1. Lương giờ tăng +2k */}
+        {/* 1. Lương giờ tăng thêm */}
         <div className="bg-white/80 dark:bg-slate-900/80 p-2.5 rounded-lg border border-slate-200 dark:border-slate-800">
           <div className="text-[11px] text-slate-500 dark:text-slate-400 flex items-center justify-between">
-            <span>Lương giờ (+2k/h)</span>
+            <span>Lương giờ (+{formatCompactHourlyK(diffPerHour)}/h)</span>
             <span className="text-amber-500 font-bold">🕒</span>
           </div>
           <div className="text-sm font-bold text-amber-600 dark:text-amber-400 tabular-nums mt-1">
             +{formatVND(breakdown.deltaHourlyWage || 0)}
           </div>
           <div className="text-[10px] text-slate-400">
-            {breakdown.isUnlocked ? '27.5k/h vs 25.5k/h' : 'Chế tài: Về 25.5k/h'}
+            {breakdown.isUnlocked
+              ? `${formatCompactHourlyK(targetHourlyRate)}/h vs ${formatCompactHourlyK(baseHourlyRate)}/h`
+              : `Chế tài: Về ${formatCompactHourlyK(baseHourlyRate)}/h`}
           </div>
         </div>
 

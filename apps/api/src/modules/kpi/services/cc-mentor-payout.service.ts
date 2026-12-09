@@ -5,6 +5,7 @@ import {
   DEFAULT_CAREER_PROGRESSION_CONFIG,
   SafeAny,
   calculateCcMentorTrainingBonus,
+  calculateCvlHourlyWageDeltaPerHour,
   intersectDateRanges,
 } from '@mos-lab/shared';
 import { CareerProgressionService } from '../../career/career.service.js';
@@ -29,7 +30,6 @@ export class CcMentorPayoutService {
       () => DEFAULT_CAREER_PROGRESSION_CONFIG
     );
     const cvToCvPlusConfig = careerConfig.cvToCvPlus || DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus;
-    const targetCvPlusHourlyWage = cvToCvPlusConfig.hourlyWage || 27500;
 
     const items = await Promise.all(
       activePairs.map(async (pair) => {
@@ -116,7 +116,12 @@ export class CcMentorPayoutService {
         const transferredCcTip = transferredTipMap.get(menteeId) || 0;
 
         const isMenteeUnlocked = snapshot.isTargetHit;
-        const wageDiffPerHour = Math.max(0, targetCvPlusHourlyWage - contractHourlyRate);
+        const { wageDiffPerHour } = calculateCvlHourlyWageDeltaPerHour({
+          legacyStaffId: menteeId,
+          contractHourlyRate,
+          tier: 'CVL',
+          config: cvToCvPlusConfig,
+        });
         const menteeDeltaHourlyWage = isMenteeUnlocked ? Math.round(regularHours * wageDiffPerHour) : 0;
         const menteeDeltaTipBonus = ownConsultDeltaTip + transferredCcTip;
         const menteeComboBonusTotal = isMenteeUnlocked ? snapshot.comboBonusTotal : 0;

@@ -222,6 +222,8 @@ export interface CvPlusPaystubBreakdown {
   notComboLiveOrders: number;
   combosSoldCount: number;
   isUnlocked: boolean;
+  baseHourlyRate?: number;
+  targetHourlyRate?: number;
   deltaHourlyWage: number;
   deltaTipBonus: number;
   comboBonusTotal: number;

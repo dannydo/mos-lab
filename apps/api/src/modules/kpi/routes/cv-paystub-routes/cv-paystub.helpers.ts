@@ -102,6 +102,7 @@ export interface CvPaystubIndexedData {
   holidayBreakdownMap: Map<number, HolidayPayBreakdown>;
   holidayWorkedDateMap: Map<number, Set<string>>;
   cvToCvPlusConfig: CareerProgressionConfig['cvToCvPlus'];
+  cvPlusToCvPlusPlusConfig?: CareerProgressionConfig['cvPlusToCvPlusPlus'];
   cvPlusRewardMap: Map<number, CvPlusRewardSnapshot>;
   officialCvlRoleMap: Map<number, string>;
   cvlPeriodStatusMap: Map<number, ResolveCvlStatusForPeriodResult>;

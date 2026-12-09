@@ -202,6 +202,7 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
       'Chuyên Viên phục vụ 40 khách Not Combo Live và bán được 10 combo (tỷ lệ 25% ≥ ngưỡng 20% hoặc 21% trong config): Nhận đủ lương 27.5k/h, 90% Tip, thưởng combo và thưởng dưỡng mi (+2.000.000đ hoa hồng bán hàng).',
       'Khách Đoan mua cùng lúc 2 gói trong 1 đơn: Hyperlight 770 (2.304.400đ) + Flawless Under Mink 390 (1.684.800đ) ➔ Cộng gộp tổng = 3.989.200đ (bậc 3M-<4M) ➔ Thưởng +150.000đ. Khách Linh mua cùng lúc 2 gói: 4.579.200đ + 4.212.000đ = 8.791.200đ (bậc 8M-<9M) ➔ Thưởng +400.000đ. Khách mua 4.190.000đ + 780.000đ = 4.970.000đ (bậc 4M-<5M) ➔ Thưởng +200.000đ.',
       'Chuyên Viên phục vụ 40 khách Not Combo Live và bán được 5 combo (tỷ lệ 12.5% < ngưỡng config): Vẫn nhận đủ 90% Tip (+560.120đ), nhưng bị khóa toàn bộ thưởng combo, lương tăng +2k/h và thưởng dưỡng mi. Nếu tháng kế tiếp vẫn dưới ngưỡng (2 tháng liền), nhân viên sẽ bị giáng cấp về CV.',
+      'Ngoại lệ đơn giá giờ riêng (hourlyWageOverrides trong CAREER_PROGRESSION_RULES): HânEmBé (47510) có lương giờ hợp đồng gốc 27.5K/h (+2K so với CV thường); khi đạt chuẩn CVL (>= 20% Combo) được cộng thêm +2K/h trên giờ làm thực tế (regularHours) lên 29.5K/h (CVLL 31.5K/h), đồng bộ 50% vào thưởng Mentor CC; chưa đạt giữ nguyên 27.5K/h (làm ngày off & phép tháng vẫn theo đơn giá hợp đồng 27.5K/h). Các nhân sự khác giữ nguyên trần chuẩn 27.5K/h (CVL) / 29.5K/h (CVLL).',
     ],
     tags: [
       'CV🪶',
@@ -239,8 +240,8 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
     ],
     routeScopes: ['/dashboard/career-path', '/dashboard/cv', '/dashboard/cc', '/ios-app'],
     status: 'ACTIVE',
-    version: '2.12.0',
-    effectiveFrom: '2026-12-01',
+    version: '2.13.0',
+    effectiveFrom: '2026-12-09',
     sources: [
       { label: 'Kinh Thánh mOS · Điều răn CV-002', reference: 'packages/shared/src/business-rules/mos-bible.ts' },
       {

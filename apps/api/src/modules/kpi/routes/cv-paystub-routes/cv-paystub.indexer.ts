@@ -193,7 +193,24 @@ export async function indexPaystubSources(
   } catch {
     careerRules = DEFAULT_CAREER_PROGRESSION_CONFIG;
   }
-  const cvToCvPlusConfig = careerRules.cvToCvPlus || DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus;
+  const parsedCvToCvPlus = careerRules.cvToCvPlus || careerRules.cvToCc;
+  const cvToCvPlusConfig = {
+    ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus,
+    ...(parsedCvToCvPlus || {}),
+    hourlyWageOverrides: {
+      ...(DEFAULT_CAREER_PROGRESSION_CONFIG.cvToCvPlus.hourlyWageOverrides || {}),
+      ...(parsedCvToCvPlus?.hourlyWageOverrides || {}),
+    },
+  };
+  const parsedCvPlusToCvPlusPlus = careerRules.cvPlusToCvPlusPlus;
+  const cvPlusToCvPlusPlusConfig = {
+    ...DEFAULT_CAREER_PROGRESSION_CONFIG.cvPlusToCvPlusPlus,
+    ...(parsedCvPlusToCvPlusPlus || {}),
+    hourlyWageOverrides: {
+      ...(DEFAULT_CAREER_PROGRESSION_CONFIG.cvPlusToCvPlusPlus.hourlyWageOverrides || {}),
+      ...(parsedCvPlusToCvPlusPlus?.hourlyWageOverrides || {}),
+    },
+  };
 
   const progressionByLegacyId = new Map<number, SafeAny>();
   (sources.cvPlusProgressions || []).forEach((p: SafeAny) => {
@@ -275,6 +292,7 @@ export async function indexPaystubSources(
     holidayBreakdownMap: sources.holidayBreakdownMap,
     holidayWorkedDateMap: sources.holidayWorkedDateMap,
     cvToCvPlusConfig,
+    cvPlusToCvPlusPlusConfig,
     cvPlusRewardMap,
     officialCvlRoleMap,
     cvlPeriodStatusMap,

@@ -266,3 +266,90 @@ test('Dec 2026 paystub shows HânEmBé & Tuyết Ngọc as TRAINING and Thảo L
     calcMock.mock.restore();
   }
 });
+
+test('HânEmBé (47510) receives +2K/h (27.5K -> 29.5K) on regularHours when unlocked, keeps 27.5K when locked & on off/leave pay, and other 27.5K staff get +0K/h', async () => {
+  const unlockMap = new Map<number, boolean>([
+    [47510, true],
+    [45515, true],
+  ]);
+
+  const calcMock = mock.method(
+    CareerProgressionService,
+    'calculateCvPlusRewardsForStaff',
+    async (_f: SafeAny, staffId: number) => ({
+      ...createMockRewardSnapshot(staffId),
+      isTargetHit: unlockMap.get(staffId) ?? true,
+      isPenalized: !(unlockMap.get(staffId) ?? true),
+    })
+  );
+
+  try {
+    const validIds = [47510, 45515];
+    const decPairs = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs.filter((p) => p.startDate === '2026-12-01');
+    const reportRows = [
+      // 10 days x 10h = 100 regular hours; 2026-12-07..13 is a full 7-day Mon..Sun week so weekday 1 (2026-12-07) is off-day work (10h)
+      ...[1, 2, 3, 7, 8, 9, 10, 11, 12, 13].map((d) => ({
+        staff_id: 47510,
+        dateStr: `2026-12-${String(d).padStart(2, '0')}`,
+        working_minute: 600,
+      })),
+      { staff_id: 45515, dateStr: '2026-12-01', working_minute: 600 },
+    ];
+    // Simulate legacy DB config WITHOUT hourlyWageOverrides yet
+    const legacyDbConfig = {
+      value: JSON.stringify({
+        cvToCvPlus: { hourlyWage: 27500, minSelfComboRate: 0.2 },
+      }),
+    };
+
+    const makeSources = () =>
+      createBaseSources({
+        contractRatesRows: [
+          { user_id: 47510, working_hour_rate: 27500, social_security_rate: 0 },
+          { user_id: 45515, working_hour_rate: 27500, social_security_rate: 0 },
+        ],
+        reportStaffRows: reportRows,
+        staffOffDayBatchMap: new Map([[47510, { weeklyOffDays: [1] } as SafeAny]]),
+        monthOffLeavesRows: [{ staff_id: 47510, dateStr: '2026-12-20', working_day_count: 1, shift_hours: 9 }],
+        careerConfigRecord: legacyDbConfig,
+        activeTrainingPairs: decPairs,
+      });
+
+    // 1. Unlocked (>= 20% Combo Sold)
+    const indexedUnlocked = await indexPaystubSources(mockFastify, validIds, '2026-12-01', '2026-12-31', makeSources());
+    const resUnlocked = buildCvPaystubResponse(staffProfiles.slice(0, 2), '2026-12-31', indexedUnlocked);
+
+    const hanUnlocked = resUnlocked.data.find((r) => r.staffId === 47510);
+    const ngocUnlocked = resUnlocked.data.find((r) => r.staffId === 45515);
+    assert.ok(hanUnlocked && ngocUnlocked);
+
+    assert.equal(hanUnlocked.regularHours, 100);
+    assert.equal(hanUnlocked.hourlyRate, 29_500);
+    assert.equal(hanUnlocked.regularHourlyWage, 2_750_000);
+    assert.equal(hanUnlocked.hourlyWage, 2_950_000);
+    assert.equal(hanUnlocked.cvPlusBreakdown?.baseHourlyRate, 27_500);
+    assert.equal(hanUnlocked.cvPlusBreakdown?.targetHourlyRate, 29_500);
+    assert.equal(hanUnlocked.cvPlusBreakdown?.deltaHourlyWage, 200_000);
+    // Off-day work (10h) and month-off leave (1 day * 9h) remain at contract 27.5K/h
+    assert.equal(hanUnlocked.offDaysWorkWage, 275_000);
+    assert.equal(hanUnlocked.offMonthWage, 247_500);
+
+    // Non-override 27.5K staff keeps 27.5K ceiling -> +0 delta
+    assert.equal(ngocUnlocked.hourlyRate, 27_500);
+    assert.equal(ngocUnlocked.cvPlusBreakdown?.deltaHourlyWage, 0);
+
+    // 2. Locked (< 20% Combo Sold) -> HânEmBé keeps contract 27.5K/h (never drops to 25.5K/h)
+    unlockMap.set(47510, false);
+    const indexedLocked = await indexPaystubSources(mockFastify, validIds, '2026-12-01', '2026-12-31', makeSources());
+    const resLocked = buildCvPaystubResponse(staffProfiles.slice(0, 2), '2026-12-31', indexedLocked);
+    const hanLocked = resLocked.data.find((r) => r.staffId === 47510);
+    assert.ok(hanLocked);
+    assert.equal(hanLocked.hourlyRate, 27_500);
+    assert.equal(hanLocked.hourlyWage, 2_750_000);
+    assert.equal(hanLocked.cvPlusBreakdown?.deltaHourlyWage, 0);
+    assert.equal(hanLocked.cvPlusBreakdown?.baseHourlyRate, 27_500);
+    assert.equal(hanLocked.cvPlusBreakdown?.targetHourlyRate, 29_500);
+  } finally {
+    calcMock.mock.restore();
+  }
+});
