@@ -3,10 +3,12 @@ import { SafeAny, classifyAgNodeFromProvisionerId } from '@mos-lab/shared';
 import { AgChatBridgeService } from '../ag-chat-bridge.service.js';
 import { updateRemoteAgModels, type LiveCascadeModelInput } from '../ag-models-registry.js';
 import { InboxWorkerStatusService } from '../../bug-reports/inbox-worker-status.service.js';
+import { CHAT_IMAGE_BODY_LIMIT } from '../../chat/chat-file.service.js';
 import {
   appendBotMessageToChatConversation,
   appendBotThreadReplyToChatConversation,
 } from '../../chat/chat-repository.service.js';
+import { sendAgBridgeSuperAdminDm, type AgBridgeChatNotifyInput } from './ag-task-bridge-chat-notify.service.js';
 
 function isValidBridgeAuth(authHeader: unknown): boolean {
   const bridgeToken = (process.env.MOS_AG_TASK_BRIDGE_TOKEN || process.env.MOS_IDE_TASK_BRIDGE_TOKEN || '').trim();
@@ -139,4 +141,21 @@ export function registerAgTaskBridgeRoutes(fastify: FastifyInstance) {
     const normalized = updateRemoteAgModels(models);
     return reply.send({ success: true, count: normalized.length });
   });
+
+  // AG Task Bridge: sanctioned Super Admin DM + attachment dispatch to mOS Chat
+  fastify.post<{
+    Body: AgBridgeChatNotifyInput;
+  }>(
+    '/ag-task-bridge/chat/notify',
+    {
+      bodyLimit: CHAT_IMAGE_BODY_LIMIT,
+    },
+    async (request, reply) => {
+      if (!isValidBridgeAuth(request.headers.authorization)) {
+        return reply.status(401).send({ error: 'Unauthorized', message: 'Bridge token không hợp lệ' });
+      }
+      const result = await sendAgBridgeSuperAdminDm(fastify, request.body);
+      return reply.status(result.statusCode).send(result);
+    }
+  );
 }
