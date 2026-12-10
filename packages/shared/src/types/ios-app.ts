@@ -5,3 +5,4 @@ export * from './ios-app/multi-combo.js';
 export * from './ios-app/pricing-and-tips.js';
 export * from './ios-app/scope-and-payments.js';
 export * from './ios-app/customer-history.js';
+export * from './ios-app/simulation-math.js';

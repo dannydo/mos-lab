@@ -2,7 +2,7 @@
 
 import { useCallback, useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
-import { isYeppeumSerumProduct, YEPPEUM_PRODUCT_ID } from '@mos-lab/shared';
+import { calculateActorTipBreakdown, isYeppeumSerumProduct, YEPPEUM_PRODUCT_ID } from '@mos-lab/shared';
 import type { IosBookingItem, IosSimulationAttemptSummary, IosUpdateSimulationAttemptRequest } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { clearLocalProgressSnapshot, setActiveServicingBookingId, setActiveServicingStep } from '../offlineSync';
@@ -18,29 +18,50 @@ function buildRestoredAttemptBookingItem(item: IosBookingItem, attempt: IosSimul
       }
     : item.attributes;
 
+  const restoredUpperCombos =
+    Array.isArray(attempt.selectedCombos) && attempt.selectedCombos.length > 0
+      ? attempt.selectedCombos
+      : attempt.selectedComboName
+        ? [
+            {
+              id: 'restored-combo',
+              name: attempt.selectedComboName,
+              price: attempt.selectedComboPrice,
+              bonus: attempt.comboBonusAmount || (attempt.selectedComboPrice >= 1_000_000 ? 50_000 : 30_000),
+              sessions: 5,
+            },
+          ]
+        : [];
+  const restoredUnderCombos =
+    Array.isArray(attempt.selectedUnderCombos) && attempt.selectedUnderCombos.length > 0
+      ? attempt.selectedUnderCombos
+      : attempt.selectedUnderComboName
+        ? [
+            {
+              id: 'restored-under-combo',
+              name: attempt.selectedUnderComboName,
+              price: attempt.selectedUnderComboPrice,
+              bonus: 20_000,
+              sessions: 5,
+            },
+          ]
+        : [];
+  const staffId = Number(item.assignedStaffId || attempt.staffId || 1);
+  const tipBreak = calculateActorTipBreakdown(
+    { assignedStaffId: staffId, checkInStaffId: staffId, checkOutStaffId: staffId },
+    { staffId },
+    attempt.tipAmount
+  );
+
   return {
     ...item,
     status: 'CHECKED_IN',
     orderState: 'Check-in',
     attributes: restoredAttributes,
-    selectedCombo: attempt.selectedComboName
-      ? {
-          id: 'restored-combo',
-          name: attempt.selectedComboName,
-          price: attempt.selectedComboPrice,
-          bonus: attempt.comboBonusAmount || (attempt.selectedComboPrice >= 1_000_000 ? 50_000 : 30_000),
-          sessions: 5,
-        }
-      : null,
-    selectedUnderCombo: attempt.selectedUnderComboName
-      ? {
-          id: 'restored-under-combo',
-          name: attempt.selectedUnderComboName,
-          price: attempt.selectedUnderComboPrice,
-          bonus: 20_000,
-          sessions: 5,
-        }
-      : null,
+    selectedCombo: restoredUpperCombos[0] ?? null,
+    selectedCombos: restoredUpperCombos,
+    selectedUnderCombo: restoredUnderCombos[0] ?? null,
+    selectedUnderCombos: restoredUnderCombos,
     cartProducts: (attempt.upsellProducts || []).map((p, idx) => {
       const qty = Math.max(1, Number(p.quantity) || 1);
       const unitPrice = Number.isFinite(p.unitPrice)
@@ -94,8 +115,8 @@ function buildRestoredAttemptBookingItem(item: IosBookingItem, attempt: IosSimul
           serviceTotal: attempt.servicePrice,
           comboTotal: attempt.selectedComboPrice,
           productTotal: attempt.upsellTotal,
-          tipCvShare: Math.round(attempt.tipAmount * 0.8),
-          tipCcShare: Math.round(attempt.tipAmount * 0.2),
+          tipCvShare: tipBreak.techShareAmount,
+          tipCcShare: tipBreak.fundShareAmount,
           paymentMethod: 'VIETQR',
         } as any),
     simulationAttemptCount: Math.max(item.simulationAttemptCount || 0, attempt.attemptNumber || 1),

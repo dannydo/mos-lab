@@ -135,19 +135,19 @@ describe('SimulationAttemptEditModal & IosSimulationHistorySheet Contract (MOS-F
       />
     );
 
-    // Select Dưỡng Mi Yeppeum Korea (1.100.000đ)
+    // Select Dưỡng Mi Yeppeum Korea (1.100.000đ) -> single 550k service waived when buying new combo + 8% VAT
     fireEvent.click(screen.getByRole('button', { name: /Dưỡng Mi Yeppeum Korea/i }));
-    expect(screen.getByText('2.820.000đ')).toBeDefined(); // 550k + 1170k + 1100k
+    expect(screen.getByText('2.451.600đ')).toBeDefined(); // (1170k + 1100k) * 1.08
     expect(screen.getByText('+150.000đ')).toBeDefined(); // 50k combo + 100k serum
 
     // Switch to Ưu đãi < 50% (770K -> +50K bonus)
     fireEvent.click(screen.getByRole('button', { name: /Ưu đãi < 50% · 770K/i }));
-    expect(screen.getByText('2.490.000đ')).toBeDefined(); // 550k + 1170k + 770k
+    expect(screen.getByText('2.095.200đ')).toBeDefined(); // (1170k + 770k) * 1.08
     expect(screen.getByText('+100.000đ')).toBeDefined(); // 50k combo + 50k serum
 
     // Increase quantity to 2 (1.540.000đ -> +100K serum bonus)
     fireEvent.click(screen.getByRole('button', { name: /Tăng số lượng Dưỡng Mi Yeppeum Korea/i }));
-    expect(screen.getByText('3.260.000đ')).toBeDefined(); // 550k + 1170k + 1540k
+    expect(screen.getByText('2.926.800đ')).toBeDefined(); // (1170k + 1540k) * 1.08
     expect(screen.getByText('+150.000đ')).toBeDefined(); // 50k combo + 100k serum
 
     // Save and inspect payload

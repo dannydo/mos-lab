@@ -304,7 +304,15 @@ export function buildCreateBookingPayload(params: {
     customerMode: effectiveCustomerMode,
     existingCustomerId: effectiveCustomerMode === 'EXISTING' ? effectiveExistingCustomerId : undefined,
     customerName: effectiveCustomerName,
-    customerPhone: effectiveCustomerMode === 'NEW' ? params.newCustomerPhone.trim() || undefined : undefined,
+    customerPhone:
+      effectiveCustomerMode === 'NEW'
+        ? params.newCustomerPhone.trim() || undefined
+        : params.isRebookMode &&
+            params.isSimulationMode &&
+            Number(effectiveExistingCustomerId) >= 900_000_000 &&
+            params.rebookFromBooking?.customerPhone
+          ? params.rebookFromBooking.customerPhone
+          : undefined,
     customerDateOfBirth: effectiveCustomerMode === 'NEW' ? params.customerDateOfBirth || undefined : undefined,
     referrerPhone: effectiveCustomerMode === 'NEW' ? params.referrerPhone.trim() || undefined : undefined,
     rejectDuplicatePhone: !params.isSimulationMode && effectiveCustomerMode === 'NEW' ? true : undefined,

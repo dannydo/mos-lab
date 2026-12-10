@@ -389,6 +389,15 @@ export async function createIosCustomerNote(
   const resolveBranchName = (sid: number) => BRANCH_FALLBACK_NAMES[sid] || 'Đề Thám';
 
   if (isSim) {
+    if (payload?.menteeStaffId && Number(payload.menteeStaffId) !== actorStaffId) {
+      return {
+        statusCode: 403,
+        payload: {
+          success: false,
+          error: 'Mentor / Admin đang ở chế độ xem bài tập của Mentee (Chỉ đọc), không thể thêm ghi chú.',
+        },
+      };
+    }
     const branchName = resolveBranchName(resolvedStoreId);
     const simStore = deps?.simStore || createMysqlConfigStore();
     const existingSim = await loadSimulationCustomerNotes(simStore, actorStaffId, customerId);

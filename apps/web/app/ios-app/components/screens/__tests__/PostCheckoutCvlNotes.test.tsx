@@ -218,4 +218,19 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
     const text = banner.textContent || '';
     expect(text.indexOf('Note quan trọng')).toBeLessThan(text.indexOf('Note thường'));
   });
+
+  it('hides + Thêm note trigger when Mentor is in simulation read-only view (P2)', () => {
+    render(
+      <Screen14ThermalReceiptDone
+        booking={BASE_BOOKING}
+        actor={{ staffId: 3879, name: 'Danny Mentor', tier: 'ADMIN', badgeLabel: 'ADMIN' }}
+        isAdmin={true}
+        isSimulationMode={true}
+        isReadOnlyMentorView={true}
+        onFinishOrder={vi.fn()}
+      />
+    );
+
+    expect(screen.queryByTestId('open-post-checkout-note-btn')).toBeNull();
+  });
 });

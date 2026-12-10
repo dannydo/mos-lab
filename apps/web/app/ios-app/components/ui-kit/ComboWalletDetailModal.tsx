@@ -19,6 +19,7 @@ export interface ComboWalletDetailModalProps {
   isOpen: boolean;
   onClose: () => void;
   isAdmin?: boolean;
+  isSimulationMode?: boolean;
   theme?: 'dark' | 'light';
   onUpdated?: () => Promise<void> | void;
   onSelectWallet?: (wallet: IosCustomerComboWalletItem) => void;
@@ -109,6 +110,7 @@ export function ComboWalletDetailModal({
   isOpen,
   onClose,
   isAdmin = false,
+  isSimulationMode = false,
   theme,
   onUpdated,
   onSelectWallet,
@@ -139,6 +141,8 @@ export function ComboWalletDetailModal({
 
   if (!isOpen || !booking) return null;
 
+  const effectiveSimulationMode = Boolean(isSimulationMode || booking?.isSimulationBooking);
+
   const handleAdminAction = async (
     wallet: IosCustomerComboWalletItem,
     action: IosAdminComboExpiryAction,
@@ -161,6 +165,7 @@ export function ComboWalletDetailModal({
         extendDays: opts?.extendDays,
         targetDateExpired: opts?.targetDateExpired,
         reason: cleanReason,
+        ...(effectiveSimulationMode ? { simulationMode: true } : {}),
       });
       if (!res.success) {
         setFeedbackMsg({ type: 'err', text: res.error || 'Không thể cập nhật hạn sử dụng gói Combo.' });
@@ -427,6 +432,17 @@ export function ComboWalletDetailModal({
                           ID #{w.balanceId}
                         </span>
                       </div>
+                      {effectiveSimulationMode && (
+                        <div
+                          className={`rounded-lg px-2.5 py-1.5 text-[10.5px] font-bold border ${
+                            isDark
+                              ? 'bg-pink-500/15 border-pink-400/35 text-pink-200'
+                              : 'bg-pink-50 border-pink-300 text-pink-900'
+                          }`}
+                        >
+                          Chế độ Mô phỏng · Chỉ lưu Sandbox, không ghi DB thật
+                        </div>
+                      )}
 
                       <input
                         type="text"

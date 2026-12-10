@@ -478,6 +478,8 @@ export function buildBookingsResponseSignature(data: IosBookingListResponse): st
         b.checkInStaffId || '',
         b.comboLiveStatus?.remainingSessions ?? '',
         b.customerNote || '',
+        b.simulationAttemptCount ?? '',
+        b.simulationFastForwardUnlocked ? '1' : '0',
       ].join(':')
     )
     .join('|');

@@ -23,7 +23,7 @@ import {
 import { IosSimulationModeModal } from './IosSimulationModeModal';
 
 const SAMPLE_STAGE_LABELS: Record<
-  'before' | 'cleaned' | 'after',
+  'before' | 'cleaned' | 'after' | 'bill' | 'tip_bill',
   { title: string; subtitle: string; bg: string; accent: string }
 > = {
   before: {
@@ -44,9 +44,21 @@ const SAMPLE_STAGE_LABELS: Record<
     bg: '#064E3B',
     accent: '#34D399',
   },
+  bill: {
+    title: 'ANH BILL VIETQR DICH VU (TAP LUYEN)',
+    subtitle: 'Chung tu doi soat chuyen khoan ngan hang mo phong Sandbox',
+    bg: '#1E1B4B',
+    accent: '#A78BFA',
+  },
+  tip_bill: {
+    title: 'ANH BILL VIETQR TIEN TIP (TAP LUYEN)',
+    subtitle: 'Chung tu chuyen khoan Tip Chuyen Vien mo phong Sandbox',
+    bg: '#4C0519',
+    accent: '#FB7185',
+  },
 };
 
-export function getClientTrainingSamplePhoto(stage: 'before' | 'cleaned' | 'after'): string {
+export function getClientTrainingSamplePhoto(stage: 'before' | 'cleaned' | 'after' | 'bill' | 'tip_bill'): string {
   const cfg = SAMPLE_STAGE_LABELS[stage];
   if (typeof document !== 'undefined' && !(typeof navigator !== 'undefined' && /jsdom/i.test(navigator.userAgent))) {
     try {

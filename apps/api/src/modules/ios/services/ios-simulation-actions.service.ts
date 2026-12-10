@@ -8,6 +8,7 @@ import {
 import { IosAuthContext } from './ios-auth.service.js';
 import { BookingOverrideRecord, CrmConfigStoreAdapter } from './ios-overrides.service.js';
 import { executeIosBookingAction, ExecuteIosActionResult } from './ios-actions.service.js';
+import { extractMultiComboOverridePatch } from './ios-action-wallet.helper.js';
 import {
   appendSimulationAttempt,
   buildSimulationAttemptSnapshot,
@@ -241,8 +242,7 @@ export async function executeIosSimulationBookingAction(
         assignedStaffName: current.assignedStaffName || actorStaffName,
         assignedStaffTier: current.assignedStaffTier || meta.assignedStaffTier || authUser.careerTier || 'CVL',
         attributes: mergedAttrs,
-        ...(body.selectedCombo !== undefined ? { selectedCombo: body.selectedCombo } : {}),
-        ...(body.selectedUnderCombo !== undefined ? { selectedUnderCombo: body.selectedUnderCombo } : {}),
+        ...extractMultiComboOverridePatch(body, current),
         ...(body.comboRedemption !== undefined ? { comboRedemption: body.comboRedemption } : {}),
         progress: {
           ...(current.progress || {}),
@@ -325,6 +325,33 @@ export async function executeIosSimulationBookingAction(
       const effectiveCustomerId = meta.customerId;
       const nowIso = new Date().toISOString();
 
+      const restoredUpperCombos =
+        Array.isArray(targetAttempt.selectedCombos) && targetAttempt.selectedCombos.length > 0
+          ? targetAttempt.selectedCombos
+          : targetAttempt.selectedComboName
+            ? [
+                {
+                  id: 'restored-combo',
+                  name: targetAttempt.selectedComboName,
+                  price: targetAttempt.selectedComboPrice,
+                  sessions: 5,
+                },
+              ]
+            : [];
+      const restoredUnderCombos =
+        Array.isArray(targetAttempt.selectedUnderCombos) && targetAttempt.selectedUnderCombos.length > 0
+          ? targetAttempt.selectedUnderCombos
+          : targetAttempt.selectedUnderComboName
+            ? [
+                {
+                  id: 'restored-under-combo',
+                  name: targetAttempt.selectedUnderComboName,
+                  price: targetAttempt.selectedUnderComboPrice,
+                  sessions: 5,
+                },
+              ]
+            : [];
+
       const restoredOverride: BookingOverrideRecord = {
         ...current,
         _simForceIncoming: undefined,
@@ -343,22 +370,10 @@ export async function executeIosSimulationBookingAction(
           ...(current.attributes || {}),
           ...(targetAttempt.selectedStyle ? { style: targetAttempt.selectedStyle } : {}),
         },
-        selectedCombo: targetAttempt.selectedComboName
-          ? {
-              id: 'restored-combo',
-              name: targetAttempt.selectedComboName,
-              price: targetAttempt.selectedComboPrice,
-              sessions: 5,
-            }
-          : null,
-        selectedUnderCombo: targetAttempt.selectedUnderComboName
-          ? {
-              id: 'restored-under-combo',
-              name: targetAttempt.selectedUnderComboName,
-              price: targetAttempt.selectedUnderComboPrice,
-              sessions: 5,
-            }
-          : null,
+        selectedCombo: restoredUpperCombos[0] ?? null,
+        selectedCombos: restoredUpperCombos,
+        selectedUnderCombo: restoredUnderCombos[0] ?? null,
+        selectedUnderCombos: restoredUnderCombos,
         cartProducts: mapAttemptUpsellToCartProducts(targetAttempt.upsellProducts),
         appliedPromotion: targetAttempt.promotionName
           ? {

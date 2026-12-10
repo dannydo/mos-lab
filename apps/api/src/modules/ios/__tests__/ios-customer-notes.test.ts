@@ -320,3 +320,34 @@ test('MOS-FEAT-254: Admin without legacyStaffId and synthetic bookingId falls ba
   assert.equal(db.userNotes[0].order_id, null);
   assert.equal(db.userNotes[0].created_staff_id, null);
 });
+
+test('P2 Simulation Read-Only Guard: Mentor viewing Mentee receives 403 when attempting to add simulation customer note', async () => {
+  const db: MockNotesDb = { orders: [], services: [], userNotes: [] };
+  const pool = createNotesMockPool(db);
+  const simStore = createInMemoryConfigStore();
+  const mentorAdmin: IosAuthContext = {
+    id: 1,
+    legacyStaffId: 3879,
+    clientStoreId: 6,
+    displayName: 'Mentor Admin',
+    role: 'admin',
+    careerTier: 'ADMIN',
+  };
+
+  const res = await createIosCustomerNote(
+    mentorAdmin,
+    33732,
+    {
+      note: 'Mentor không được ghi đè bài Mentee',
+      isSticky: false,
+      simulationMode: true,
+      menteeStaffId: 46272,
+      bookingId: 900001,
+    },
+    { getPool: () => pool, simStore }
+  );
+
+  assert.equal(res.statusCode, 403);
+  assert.match((res.payload as { error?: string }).error || '', /Chỉ đọc/i);
+  assert.equal(db.userNotes.length, 0);
+});

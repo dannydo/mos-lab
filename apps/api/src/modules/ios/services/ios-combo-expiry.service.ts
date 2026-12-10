@@ -15,11 +15,17 @@ import {
 } from '@mos-lab/shared';
 import { getLegacyPool } from './db-pools.js';
 import { IosAuthContext } from './ios-auth.service.js';
-import { CustomerComboExpiryOverrideEntry, defaultIosOverrideRepo } from './ios-overrides.service.js';
+import {
+  CrmConfigStoreAdapter,
+  CustomerComboExpiryOverrideEntry,
+  defaultIosOverrideRepo,
+} from './ios-overrides.service.js';
+import { getSimulationOverrideRepository } from './ios-simulation.service.js';
 
 export interface AdminComboExpiryServiceDeps {
   getPool?: () => mysql.Pool | null;
   saveOverride?: (customerId: number, entry: CustomerComboExpiryOverrideEntry) => Promise<void>;
+  simConfigStore?: CrmConfigStoreAdapter;
   todayYmd?: string;
 }
 
@@ -184,12 +190,15 @@ export async function executeAdminComboExpiryAction(
     return { statusCode: 400, payload: { success: false, error: 'Thao tác không hợp lệ.' } };
   }
 
+  const isSimulationMode = Boolean(payload?.simulationMode);
   const todayYmd = deps.todayYmd || getVietnamDateYmd();
   let pool: mysql.Pool | null = null;
-  try {
-    pool = deps.getPool !== undefined ? deps.getPool() : getLegacyPool();
-  } catch {
-    pool = null;
+  if (!isSimulationMode) {
+    try {
+      pool = deps.getPool !== undefined ? deps.getPool() : getLegacyPool();
+    } catch {
+      pool = null;
+    }
   }
 
   let currentExpiryYmd = normalizeComboDateYmd(payload.targetDateExpired);
@@ -243,7 +252,7 @@ export async function executeAdminComboExpiryAction(
   const noteAudit = `[ADMIN ${action}] ${reason}`.slice(0, 250);
   const dbDateValue = resolvedDateExpired ? `${resolvedDateExpired} 23:59:59` : null;
 
-  if (pool && balanceId > 0) {
+  if (!isSimulationMode && pool && balanceId > 0) {
     try {
       await pool.query(
         `UPDATE user_service_balance
@@ -274,10 +283,12 @@ export async function executeAdminComboExpiryAction(
     }
   }
 
+  const simRepo =
+    isSimulationMode && !deps.saveOverride ? getSimulationOverrideRepository(staffId, deps.simConfigStore) : null;
   const saveOverride =
     deps.saveOverride ||
     ((cid: number, entry: CustomerComboExpiryOverrideEntry) =>
-      defaultIosOverrideRepo.saveCustomerComboExpiryOverride(cid, entry));
+      (simRepo || defaultIosOverrideRepo).saveCustomerComboExpiryOverride(cid, entry));
 
   await saveOverride(customerId, {
     balanceId,
@@ -289,9 +300,10 @@ export async function executeAdminComboExpiryAction(
     updatedAt: new Date().toISOString(),
   });
 
-  const message = isFrozen
+  const baseMessage = isFrozen
     ? 'Đã chuyển gói Combo sang trạng thái Bảo lưu (đóng băng hạn sử dụng).'
     : `Đã cập nhật hạn sử dụng gói Combo đến ngày ${formatExpiryDateDdMmYyyy(resolvedDateExpired)}.`;
+  const message = isSimulationMode ? `[Mô phỏng] ${baseMessage}` : baseMessage;
 
   return {
     statusCode: 200,

@@ -131,6 +131,7 @@ export function useCheckoutBillingState({
     tipFileInputRef,
     handleCaptureProof,
     handleCaptureTipProof,
+    applySampleProof,
   } = useCheckoutProofCapture(
     booking?.billing?.transferProofPhoto || booking?.billing?.preCheckoutTransferProofPhoto,
     booking?.billing?.tipTransferProofPhoto || booking?.billing?.preCheckoutTipTransferProofPhoto
@@ -528,6 +529,7 @@ export function useCheckoutBillingState({
     tipFileInputRef,
     handleCaptureProof,
     handleCaptureTipProof,
+    applySampleProof,
     qrSplitMode,
     setQrSplitMode,
     customerName,

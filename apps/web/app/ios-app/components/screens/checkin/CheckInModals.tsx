@@ -455,6 +455,7 @@ export function CheckInModals({
         isOpen={isWalletModalOpen}
         onClose={() => setIsWalletModalOpen(false)}
         isAdmin={isAdmin}
+        isSimulationMode={isSimulationMode}
         onUpdated={() => onRefreshDb?.()}
         selectedUpperBalanceId={resolvedWallets.selectedUpperComboBalanceId}
         selectedUnderBalanceId={resolvedWallets.selectedUnderComboBalanceId}

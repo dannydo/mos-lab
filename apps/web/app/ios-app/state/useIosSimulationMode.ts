@@ -275,7 +275,9 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
                     status: 'CHECKED_IN',
                     orderState: 'Check-in',
                     selectedCombo: null,
+                    selectedCombos: [],
                     selectedUnderCombo: null,
+                    selectedUnderCombos: [],
                     comboRedemption: null,
                     cartProducts: [],
                     promotionId: null,
@@ -360,11 +362,19 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
                     status: 'INCOMING',
                     orderState: 'Confirmed',
                     selectedCombo: null,
+                    selectedCombos: [],
                     selectedUnderCombo: null,
+                    selectedUnderCombos: [],
                     comboRedemption: null,
                     cartProducts: [],
                     promotionId: null,
                     appliedPromotion: null,
+                    servicePromotionId: null,
+                    servicePromotion: null,
+                    comboPromotionId: null,
+                    comboPromotion: null,
+                    underComboPromotionId: null,
+                    underComboPromotion: null,
                     survey: undefined,
                     progress: undefined,
                     billing: undefined,
@@ -433,10 +443,16 @@ export function useIosSimulationMode(params: UseIosSimulationModeParams) {
                     attributes: updatedOvr.attributes || item.attributes,
                     selectedCombo:
                       updatedOvr.selectedCombo !== undefined ? updatedOvr.selectedCombo : item.selectedCombo,
+                    selectedCombos:
+                      updatedOvr.selectedCombos !== undefined ? updatedOvr.selectedCombos : item.selectedCombos,
                     selectedUnderCombo:
                       updatedOvr.selectedUnderCombo !== undefined
                         ? updatedOvr.selectedUnderCombo
                         : item.selectedUnderCombo,
+                    selectedUnderCombos:
+                      updatedOvr.selectedUnderCombos !== undefined
+                        ? updatedOvr.selectedUnderCombos
+                        : item.selectedUnderCombos,
                     progress: updatedOvr.progress || item.progress,
                   }
                 : item

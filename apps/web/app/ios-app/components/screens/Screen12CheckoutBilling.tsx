@@ -25,6 +25,7 @@ interface Screen12CheckoutBillingProps {
   booking?: BookingItem;
   actor?: ActiveActorProfile;
   hasActiveCashFloatWallet?: boolean;
+  isSimulationMode?: boolean;
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   pendingReferral?: { referrerUserId: number; referrerName: string; referrerPhone: string } | null;
   onBack: () => void;
@@ -70,6 +71,7 @@ export function Screen12CheckoutBilling({
   booking,
   actor,
   hasActiveCashFloatWallet = false,
+  isSimulationMode = false,
   cvPlusRules,
   onBack,
   onChoosePayment,
@@ -118,6 +120,7 @@ export function Screen12CheckoutBilling({
     tipFileInputRef,
     handleCaptureProof,
     handleCaptureTipProof,
+    applySampleProof,
     qrSplitMode,
     setQrSplitMode,
     customerName,
@@ -361,6 +364,7 @@ export function Screen12CheckoutBilling({
 
       <CheckoutBillingOverlays
         isDark={isDark}
+        isSimulationMode={isSimulationMode}
         booking={booking}
         customerName={customerName}
         customerPhone={customerPhone}
@@ -387,6 +391,7 @@ export function Screen12CheckoutBilling({
         tipTransferProofPhoto={tipTransferProofPhoto}
         tipProofCloudSyncStatus={tipProofCloudSyncStatus}
         onTriggerTipFilePicker={() => tipFileInputRef.current?.click()}
+        onApplySampleProof={applySampleProof}
         onConfirmQrPaid={handleConfirmQrPaid}
         isZaloModalOpen={isZaloModalOpen}
         zaloPhone={zaloPhone}

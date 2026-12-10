@@ -523,6 +523,7 @@ export function Screen14ThermalReceiptDone({
         isDark={isDark}
         showStaffRewards={showStaffRewards}
         isSimulationMode={isSimulationMode}
+        isReadOnly={isReadOnlyMentorView}
         onNoteCreated={() => void onRefreshDb?.()}
       />
       <PostCheckoutAuditTimeline

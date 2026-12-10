@@ -47,7 +47,7 @@ interface ConsultationNotesAndFooterPanelProps {
   simulationAttemptCount?: number;
   simPresetMode?: IosSandboxPresetMode;
   onSimJumpToStep?: (step: number, bookingId?: number) => void;
-  onSimFastForwardToUpsell?: (bookingId: number) => void;
+  onSimFastForwardToUpsell?: (bookingId: number, extraPayload?: Record<string, any>) => void;
   booking?: BookingItem;
   quotedServiceTotalWithVat?: number;
   onSavePreCheckoutPayment?: (payload: SavePreCheckoutPaymentPayload) => Promise<void> | void;
@@ -421,29 +421,60 @@ export function ConsultationNotesAndFooterPanel({
                         <Clock className="w-3 h-3 shrink-0" />
                         <span>Bấm giờ</span>
                       </button>
-                      <button
-                        type="button"
-                        onClick={() => onSimJumpToStep(12, bookingId)}
-                        className={`py-1.5 px-2 rounded-lg border text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                          isDark
-                            ? 'bg-amber-950/60 border-amber-500/40 text-amber-200 hover:bg-amber-900/60'
-                            : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
-                        }`}
-                      >
-                        <Gift className="w-3 h-3 shrink-0" />
-                        <span>Upsell</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => onSimJumpToStep(13, bookingId)}
-                        className={`py-1.5 px-2 rounded-lg border text-[10.5px] font-bold flex items-center justify-center gap-1 cursor-pointer ${
-                          isDark
-                            ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/60'
-                            : 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100'
-                        }`}
-                      >
-                        <span>Check-out</span>
-                      </button>
+                      {(() => {
+                        const isLateJumpLocked = simulationAttemptCount === 0 && simPresetMode !== 'sales';
+                        return (
+                          <>
+                            <button
+                              type="button"
+                              disabled={isLateJumpLocked}
+                              title={
+                                isLateJumpLocked
+                                  ? 'Hoàn tất PA #1 (hoặc chọn Mode Sales) trước khi nhảy cóc tới Upsell/Check-out'
+                                  : undefined
+                              }
+                              onClick={() => {
+                                if (!isLateJumpLocked) onSimJumpToStep(12, bookingId);
+                              }}
+                              className={`py-1.5 px-2 rounded-lg border text-[10.5px] font-bold flex items-center justify-center gap-1 ${
+                                isLateJumpLocked
+                                  ? 'opacity-45 cursor-not-allowed border-neutral-500/30 text-neutral-400'
+                                  : `cursor-pointer ${
+                                      isDark
+                                        ? 'bg-amber-950/60 border-amber-500/40 text-amber-200 hover:bg-amber-900/60'
+                                        : 'bg-amber-50 border-amber-300 text-amber-900 hover:bg-amber-100'
+                                    }`
+                              }`}
+                            >
+                              <Gift className="w-3 h-3 shrink-0" />
+                              <span>Upsell</span>
+                            </button>
+                            <button
+                              type="button"
+                              disabled={isLateJumpLocked}
+                              title={
+                                isLateJumpLocked
+                                  ? 'Hoàn tất PA #1 (hoặc chọn Mode Sales) trước khi nhảy cóc tới Upsell/Check-out'
+                                  : undefined
+                              }
+                              onClick={() => {
+                                if (!isLateJumpLocked) onSimJumpToStep(13, bookingId);
+                              }}
+                              className={`py-1.5 px-2 rounded-lg border text-[10.5px] font-bold flex items-center justify-center gap-1 ${
+                                isLateJumpLocked
+                                  ? 'opacity-45 cursor-not-allowed border-neutral-500/30 text-neutral-400'
+                                  : `cursor-pointer ${
+                                      isDark
+                                        ? 'bg-emerald-950/60 border-emerald-500/40 text-emerald-200 hover:bg-emerald-900/60'
+                                        : 'bg-emerald-50 border-emerald-300 text-emerald-900 hover:bg-emerald-100'
+                                    }`
+                              }`}
+                            >
+                              <span>Check-out</span>
+                            </button>
+                          </>
+                        );
+                      })()}
                     </div>
                   </div>
                 )}

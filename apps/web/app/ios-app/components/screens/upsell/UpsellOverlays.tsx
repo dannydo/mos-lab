@@ -21,6 +21,7 @@ export interface UpsellOverlaysProps {
   booking?: BookingItem;
   customerName: string;
   isAdmin: boolean;
+  isSimulationMode?: boolean;
   onRefreshDb?: () => Promise<any> | void;
   isConsultModalOpen: boolean;
   onCloseConsultModal: () => void;
@@ -67,6 +68,7 @@ export function UpsellOverlays({
   booking,
   customerName,
   isAdmin,
+  isSimulationMode = false,
   onRefreshDb,
   isConsultModalOpen,
   onCloseConsultModal,
@@ -163,6 +165,7 @@ export function UpsellOverlays({
           isOpen={isWalletModalOpen}
           onClose={onCloseWalletModal}
           isAdmin={isAdmin}
+          isSimulationMode={isSimulationMode}
           theme={isDark ? 'dark' : 'light'}
           onUpdated={onRefreshDb}
           selectedUpperBalanceId={resolvedWallets?.selectedUpperComboBalanceId}

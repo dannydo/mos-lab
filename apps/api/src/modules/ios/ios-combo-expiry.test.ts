@@ -182,3 +182,47 @@ test('Admin Combo Expiry Action enforces strict Admin-only RBAC (403 for CVL/CVL
   assert.equal(allowedFreeze.payload.isFrozen, true);
   assert.equal(allowedFreeze.payload.dateExpired, null);
 });
+
+test('P0 Simulation Isolation: executeAdminComboExpiryAction with simulationMode: true writes IOS_SIM_COMBO_EXP and skips Live management.* SQL writes', async () => {
+  const store = createInMemoryConfigStore();
+  let getPoolCalled = 0;
+
+  const simRes = await executeAdminComboExpiryAction(
+    {
+      id: 1,
+      legacyStaffId: 3879,
+      username: 'danny_admin',
+      displayName: 'Danny Admin',
+      role: 'admin',
+      careerTier: 'ADMIN',
+    },
+    {
+      action: 'ADD_DAYS',
+      balanceId: 90102,
+      customerId: 26902,
+      serviceGroup: 'upper',
+      targetDateExpired: '2026-10-01',
+      extendDays: 30,
+      reason: 'Thử nghiệm gia hạn trong Sandbox',
+      simulationMode: true,
+    },
+    {
+      getPool: () => {
+        getPoolCalled += 1;
+        return null;
+      },
+      todayYmd: '2026-11-13',
+      simConfigStore: store,
+    }
+  );
+
+  assert.equal(simRes.statusCode, 200);
+  assert.equal(simRes.payload.success, true);
+  assert.match(simRes.payload.message || '', /^\[Mô phỏng\]/);
+  assert.equal(getPoolCalled, 0, 'Must never acquire management MySQL pool in simulationMode');
+
+  const simRaw = await store.getOne('IOS_SIM_COMBO_EXP:3879:26902');
+  assert.ok(simRaw, 'Must persist expiry override to IOS_SIM_COMBO_EXP:<staffId>:<customerId>');
+  const liveRaw = await store.getOne('IOS_CUST_COMBO_EXP:26902');
+  assert.equal(liveRaw, null, 'Must never write Live IOS_CUST_COMBO_EXP key');
+});

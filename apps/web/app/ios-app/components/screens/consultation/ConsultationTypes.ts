@@ -75,7 +75,7 @@ export interface Screen03ConsultationMatrixProps {
   isReadOnlyMentorView?: boolean;
   simPresetMode?: IosSandboxPresetMode;
   onSimJumpToStep?: (step: number, bookingId?: number) => void;
-  onSimFastForwardToUpsell?: (bookingId: number) => void;
+  onSimFastForwardToUpsell?: (bookingId: number, extraPayload?: Record<string, any>) => void;
   onSelectComboWallet?: (params: {
     targetBookingId?: number;
     selectedUpperComboBalanceId?: number | null;

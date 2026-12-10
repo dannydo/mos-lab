@@ -336,9 +336,11 @@ export interface IosSimulationAttemptSummary {
   selectedComboName?: string | null;
   selectedComboPrice: number;
   selectedComboCount?: number;
+  selectedCombos?: IosSelectedCombo[];
   selectedUnderComboName?: string | null;
   selectedUnderComboPrice: number;
   selectedUnderComboCount?: number;
+  selectedUnderCombos?: IosSelectedCombo[];
   upsellProducts: IosSimulationUpsellProductItem[];
   upsellTotal: number;
   promotionName?: string | null;
@@ -361,8 +363,10 @@ export interface IosUpdateSimulationAttemptRequest {
   selectedStyle?: string;
   selectedComboName?: string | null;
   selectedComboPrice?: number;
+  selectedCombos?: IosSelectedCombo[];
   selectedUnderComboName?: string | null;
   selectedUnderComboPrice?: number;
+  selectedUnderCombos?: IosSelectedCombo[];
   upsellProducts?: IosSimulationUpsellProductItem[];
   promotionName?: string | null;
   promotionDiscountAmount?: number;
@@ -485,6 +489,7 @@ export interface IosAdminComboExpiryActionPayload {
   targetDateExpired?: string;
   extendDays?: number;
   reason: string;
+  simulationMode?: boolean;
 }
 
 export interface IosAdminComboExpiryActionResponse {

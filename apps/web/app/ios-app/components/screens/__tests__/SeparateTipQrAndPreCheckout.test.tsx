@@ -386,4 +386,24 @@ describe('MOS-BUG-255: Separate Service/Tip VietQR, Pre-Checkout Payment & Post-
     expect(cleared.preCheckoutTipTransferProofPhoto).toBeUndefined();
     expect(cleared.tipTransferProofPhoto).toBeUndefined();
   });
+
+  it('renders simulated sample bill button in CheckoutVietQrModal during sandbox mode and unlocks confirm button (P2)', () => {
+    render(
+      <Screen12CheckoutBilling
+        booking={makeBooking()}
+        isSimulationMode={true}
+        onBack={vi.fn()}
+        onChoosePayment={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Mở Mã QR Thanh Toán/i }));
+    const confirmBtn = screen.getByRole('button', { name: /BẮT BUỘC CHỤP ẢNH BILL CHUYỂN KHOẢN/i });
+    expect(confirmBtn).toBeDisabled();
+
+    const sampleBtn = screen.getByTestId('vietqr-sample-proof-btn');
+    fireEvent.click(sampleBtn);
+
+    expect(screen.getByRole('button', { name: /ĐÃ NHẬN TIỀN THÀNH CÔNG/i })).not.toBeDisabled();
+  });
 });

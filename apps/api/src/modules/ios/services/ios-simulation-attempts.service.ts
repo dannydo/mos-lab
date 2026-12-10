@@ -2,9 +2,7 @@ import { BookingOverrideRecord, CrmConfigStoreAdapter, createMysqlConfigStore } 
 import { computeBookingFinancials } from './ios-bookings-formatters.js';
 import {
   calculateActorTipBreakdown,
-  calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
-  calculateMultiComboTierBonus,
+  computeSimulationAttemptFinancials,
   countSelectedComboUnits,
   formatSelectedCombosSummary,
   IosCartProductItem,
@@ -206,8 +204,8 @@ export async function updateSimulationAttempt(
           grandTotal: 550000,
           comboBonusAmount: 0,
           serumBonusAmount: 0,
-          totalEstimatedReward: 55000,
           cvRotationPoints: 1,
+          totalEstimatedReward: 0,
           createdAt: new Date().toISOString(),
           sourceAction: 'SIM_REVERT_CONSULTATION',
         };
@@ -248,34 +246,63 @@ export async function updateSimulationAttempt(
       })
     : current.upsellProducts || [];
 
-  const upsellTotal = upsellProducts.reduce((sum, p) => sum + p.totalPrice, 0);
-
   const promotionName = updates.promotionName !== undefined ? updates.promotionName : current.promotionName;
   const promotionDiscountAmount = Number.isFinite(updates.promotionDiscountAmount)
     ? Math.max(0, Number(updates.promotionDiscountAmount))
     : current.promotionDiscountAmount || 0;
-
   const tipAmount = Number.isFinite(updates.tipAmount)
     ? Math.max(0, Number(updates.tipAmount))
     : current.tipAmount || 0;
-
   const servicePrice = Number(current.servicePrice) || 0;
-  const grandTotal = Math.max(
-    0,
-    servicePrice + selectedComboPrice + selectedUnderComboPrice + upsellTotal - promotionDiscountAmount + tipAmount
-  );
+  const computed = computeSimulationAttemptFinancials({
+    servicePrice,
+    selectedComboPrice,
+    selectedUnderComboPrice,
+    upsellProducts,
+    promotionDiscountAmount,
+    tipAmount,
+    staffId: current.staffId || staffId,
+  });
 
-  const comboBonusAmount = calculateDualComboTierBonus(selectedComboPrice, selectedUnderComboPrice).totalBonus;
-  const serumBonusAmount = upsellProducts.reduce((sum, p) => {
-    const qty = Math.max(1, Number(p.quantity) || 1);
-    const unitPrice = Number.isFinite(p.unitPrice) ? Math.max(0, Number(p.unitPrice)) : Math.round(p.totalPrice / qty);
-    if (isYeppeumSerumProduct({ productId: p.productId, productName: p.productName }) || /serum/i.test(p.productName)) {
-      return sum + calculateCvSerumTierBonus(unitPrice, qty);
-    }
-    return sum;
-  }, 0);
-  const tipActorShare = Math.round(tipAmount * 0.8);
-  const totalEstimatedReward = comboBonusAmount + serumBonusAmount + tipActorShare;
+  const comboUnchanged =
+    (selectedComboName || null) === (current.selectedComboName || null) &&
+    Number(selectedComboPrice || 0) === Number(current.selectedComboPrice || 0);
+  const nextSelectedCombos = Array.isArray(updates.selectedCombos)
+    ? updates.selectedCombos
+    : comboUnchanged && Array.isArray(current.selectedCombos) && current.selectedCombos.length > 0
+      ? current.selectedCombos
+      : selectedComboName && selectedComboPrice > 0
+        ? [
+            {
+              id: 'edited-combo',
+              name: selectedComboName,
+              price: selectedComboPrice,
+              bonus: 0,
+              sessions: 5,
+              quantity: 1,
+            },
+          ]
+        : [];
+
+  const underComboUnchanged =
+    (selectedUnderComboName || null) === (current.selectedUnderComboName || null) &&
+    Number(selectedUnderComboPrice || 0) === Number(current.selectedUnderComboPrice || 0);
+  const nextSelectedUnderCombos = Array.isArray(updates.selectedUnderCombos)
+    ? updates.selectedUnderCombos
+    : underComboUnchanged && Array.isArray(current.selectedUnderCombos) && current.selectedUnderCombos.length > 0
+      ? current.selectedUnderCombos
+      : selectedUnderComboName && selectedUnderComboPrice > 0
+        ? [
+            {
+              id: 'edited-under-combo',
+              name: selectedUnderComboName,
+              price: selectedUnderComboPrice,
+              bonus: 0,
+              sessions: 5,
+              quantity: 1,
+            },
+          ]
+        : [];
 
   const updated: IosSimulationAttemptSummary = {
     ...current,
@@ -283,18 +310,23 @@ export async function updateSimulationAttempt(
     selectedStyle,
     selectedComboName,
     selectedComboPrice,
+    selectedComboCount: countSelectedComboUnits(nextSelectedCombos),
+    selectedCombos: nextSelectedCombos,
     selectedUnderComboName,
     selectedUnderComboPrice,
+    selectedUnderComboCount: countSelectedComboUnits(nextSelectedUnderCombos),
+    selectedUnderCombos: nextSelectedUnderCombos,
     upsellProducts,
-    upsellTotal,
+    upsellTotal: computed.upsellTotal,
     promotionName,
     promotionDiscountAmount,
-    grandTotal,
+    grandTotal: computed.grandTotal,
     tipAmount,
-    tipActorShare,
-    comboBonusAmount,
-    serumBonusAmount,
-    totalEstimatedReward,
+    tipActorShare: computed.tipActorShare,
+    comboBonusAmount: computed.comboBonusAmount,
+    serumBonusAmount: computed.serumBonusAmount,
+    cvRotationPoints: computed.cvRotationPoints,
+    totalEstimatedReward: computed.totalEstimatedReward,
   };
 
   const next =
@@ -447,9 +479,11 @@ export function buildSimulationAttemptSnapshot(params: {
     selectedComboName: formatSelectedCombosSummary(selectedCombos),
     selectedComboPrice: sumSelectedCombosPrice(selectedCombos),
     selectedComboCount: countSelectedComboUnits(selectedCombos),
+    selectedCombos,
     selectedUnderComboName: formatSelectedCombosSummary(selectedUnderCombos),
     selectedUnderComboPrice: sumSelectedCombosPrice(selectedUnderCombos),
     selectedUnderComboCount: countSelectedComboUnits(selectedUnderCombos),
+    selectedUnderCombos,
     upsellProducts,
     upsellTotal,
     promotionName: financials.billing.promotionName || null,
@@ -502,18 +536,10 @@ export async function reconcileSimulationAttemptsForBooking(params: {
   } = params;
 
   const existing = await loadSimulationAttempts(staffId, bookingId, baseStore);
-  if (existing.length > 0) {
-    return existing;
-  }
+  if (existing.length > 0) return existing;
+  if (!hasCompletedSimulationSnapshot(override, { isLiveCompleted, isCustomDraftCompleted })) return [];
 
-  if (!hasCompletedSimulationSnapshot(override, { isLiveCompleted, isCustomDraftCompleted })) {
-    return [];
-  }
-
-  const effectiveOverride: BookingOverrideRecord = {
-    ...(override || {}),
-    status: 'DONE',
-  };
+  const effectiveOverride: BookingOverrideRecord = { ...(override || {}), status: 'DONE' };
   const draft = buildSimulationAttemptSnapshot({
     sourceAction: 'COMPLETE_ORDER',
     bookingId,
@@ -524,9 +550,7 @@ export async function reconcileSimulationAttemptsForBooking(params: {
   });
 
   if (persistIfMissing) {
-    const saved = await appendSimulationAttempt(staffId, bookingId, draft, baseStore);
-    return [saved];
+    return [await appendSimulationAttempt(staffId, bookingId, draft, baseStore)];
   }
-
   return [{ ...draft, attemptNumber: 1 }];
 }

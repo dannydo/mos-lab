@@ -404,6 +404,7 @@ function IosAppInner() {
             booking={currentBooking}
             actor={state.actor}
             isAdmin={state.isAdmin}
+            isSimulationMode={state.isSimulationMode}
             onRefreshDb={() => state.refreshDb()}
             onBack={
               isPackageSaleOnlyBooking(currentBooking)
@@ -422,6 +423,7 @@ function IosAppInner() {
             booking={currentBooking}
             actor={state.actor}
             hasActiveCashFloatWallet={state.actorCashFloat?.status === 'ACTIVE'}
+            isSimulationMode={state.isSimulationMode}
             cvPlusRules={state.staffStats?.cvPlusRules}
             onBack={() => {
               if (isDoneBookingPendingCheckout(currentBooking)) {

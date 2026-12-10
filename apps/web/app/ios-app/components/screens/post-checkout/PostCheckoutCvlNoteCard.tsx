@@ -12,6 +12,7 @@ export interface PostCheckoutCvlNoteCardProps {
   isDark: boolean;
   showStaffRewards: boolean;
   isSimulationMode?: boolean;
+  isReadOnly?: boolean;
   onNoteCreated?: (note: IosCustomerNoteItem) => void;
 }
 
@@ -20,6 +21,7 @@ export function PostCheckoutCvlNoteCard({
   isDark,
   showStaffRewards,
   isSimulationMode = false,
+  isReadOnly = false,
   onNoteCreated,
 }: PostCheckoutCvlNoteCardProps) {
   const [isModalOpen, setIsModalOpen] = useState(false);
@@ -84,15 +86,17 @@ export function PostCheckoutCvlNoteCard({
             </div>
           </div>
 
-          <button
-            type="button"
-            data-testid="open-post-checkout-note-btn"
-            onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFB400] text-black text-[11.5px] font-bold shrink-0 shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
-          >
-            <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
-            <span>Thêm</span>
-          </button>
+          {!isReadOnly && (
+            <button
+              type="button"
+              data-testid="open-post-checkout-note-btn"
+              onClick={() => setIsModalOpen(true)}
+              className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFB400] text-black text-[11.5px] font-bold shrink-0 shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
+            >
+              <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
+              <span>Thêm</span>
+            </button>
+          )}
         </div>
 
         {savedToast && (
@@ -137,16 +141,18 @@ export function PostCheckoutCvlNoteCard({
         )}
       </div>
 
-      <PostCheckoutCvlNoteModal
-        isOpen={isModalOpen}
-        onClose={() => setIsModalOpen(false)}
-        customerId={customerId}
-        customerName={booking?.customerName || 'Khách hàng'}
-        bookingId={booking?.id}
-        orderNumber={booking?.orderNumber}
-        isSimulationMode={isSimulationMode || Boolean(booking?.isSimulationBooking)}
-        onNoteCreated={handleCreated}
-      />
+      {!isReadOnly && (
+        <PostCheckoutCvlNoteModal
+          isOpen={isModalOpen}
+          onClose={() => setIsModalOpen(false)}
+          customerId={customerId}
+          customerName={booking?.customerName || 'Khách hàng'}
+          bookingId={booking?.id}
+          orderNumber={booking?.orderNumber}
+          isSimulationMode={isSimulationMode || Boolean(booking?.isSimulationBooking)}
+          onNoteCreated={handleCreated}
+        />
+      )}
     </>
   );
 }

@@ -268,4 +268,48 @@ describe('IosSimulationWorkspaceBar Overlay & Stacking Contract', () => {
     expect(onSimJumpToStep).toHaveBeenCalledWith(9, 771121);
     expect(screen.queryByRole('dialog', { name: 'Chọn mode giả lập Sandbox' })).toBeNull();
   });
+
+  it('disables B12/B13 quick-jump buttons during PA #1 when not in sales mode, and unlocks them in sales mode or PA >= 2', () => {
+    const onSimJumpToStep = vi.fn();
+    const { rerender } = render(
+      <IosSimulationWorkspaceBar
+        isSimulationMode={true}
+        isReadOnlyMentorView={false}
+        menteesList={[]}
+        activeBooking={{ ...SAMPLE_BOOKING, simulationAttemptCount: 0 }}
+        currentStep={3}
+        simPresetMode="full"
+        onSimJumpToStep={onSimJumpToStep}
+        onOpenHistory={vi.fn()}
+        onRevertConsultation={vi.fn()}
+        onResetToIncoming={vi.fn()}
+        onExitSimulation={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: 'Chọn mode giả lập Sandbox' }));
+    const upsellBtn = screen.getByRole('button', { name: /Upsell & Quà \(B12\)/i });
+    const checkoutBtn = screen.getByRole('button', { name: /Check-out \(B13\)/i });
+    expect(upsellBtn).toBeDisabled();
+    expect(checkoutBtn).toBeDisabled();
+
+    rerender(
+      <IosSimulationWorkspaceBar
+        isSimulationMode={true}
+        isReadOnlyMentorView={false}
+        menteesList={[]}
+        activeBooking={{ ...SAMPLE_BOOKING, simulationAttemptCount: 0 }}
+        currentStep={3}
+        simPresetMode="sales"
+        onSimJumpToStep={onSimJumpToStep}
+        onOpenHistory={vi.fn()}
+        onRevertConsultation={vi.fn()}
+        onResetToIncoming={vi.fn()}
+        onExitSimulation={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Upsell & Quà \(B12\)/i })).not.toBeDisabled();
+    expect(screen.getByRole('button', { name: /Check-out \(B13\)/i })).not.toBeDisabled();
+  });
 });

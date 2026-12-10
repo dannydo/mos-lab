@@ -345,7 +345,19 @@ export function Screen03ConsultationMatrix({
           simPresetMode={simPresetMode}
           onSimJumpToStep={onSimJumpToStep}
           simulationAttemptCount={booking?.simulationAttemptCount}
-          onSimFastForwardToUpsell={onSimFastForwardToUpsell}
+          onSimFastForwardToUpsell={
+            onSimFastForwardToUpsell
+              ? (bid, extra) =>
+                  onSimFastForwardToUpsell(bid, {
+                    attributes: pricing.buildCurrentAttributes(),
+                    selectedCombo: pricing.selectedComboObject,
+                    selectedCombos: pricing.selectedCombos,
+                    selectedUnderCombo: pricing.selectedUnderComboObject,
+                    selectedUnderCombos: pricing.selectedUnderCombos,
+                    ...(extra || {}),
+                  })
+              : undefined
+          }
           booking={booking}
           quotedServiceTotalWithVat={(() => {
             const totals = computeFreshBillingLineTotals({
@@ -454,6 +466,7 @@ export function Screen03ConsultationMatrix({
         isOpen={isWalletModalOpen}
         onClose={() => setIsWalletModalOpen(false)}
         isAdmin={isAdmin}
+        isSimulationMode={isSimulationMode}
         theme={isDark ? 'dark' : 'light'}
         onUpdated={onRefreshDb}
         selectedUpperBalanceId={design.resolvedWallets.selectedUpperComboBalanceId}

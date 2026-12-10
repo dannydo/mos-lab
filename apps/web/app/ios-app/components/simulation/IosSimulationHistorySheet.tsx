@@ -2,7 +2,16 @@
 
 import React, { useMemo, useState } from 'react';
 import { X, Trophy, TrendingUp, Clock, RotateCcw, BarChart3, Loader2, Pencil, Play, Plus } from 'lucide-react';
-import type { IosBookingItem, IosSimulationAttemptSummary, IosUpdateSimulationAttemptRequest } from '@mos-lab/shared';
+import {
+  computeSimulationAttemptFinancials,
+  formatSelectedCombosSummary,
+  normalizeSelectedUnderCombos,
+  normalizeSelectedUpperCombos,
+  sumSelectedCombosPrice,
+  type IosBookingItem,
+  type IosSimulationAttemptSummary,
+  type IosUpdateSimulationAttemptRequest,
+} from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { FeatherSvg } from '../ui-kit/CvFeatherLabels';
 import { SimulationAttemptEditModal } from './SimulationAttemptEditModal';
@@ -82,7 +91,23 @@ export function IosSimulationHistorySheet({
           };
         })
       : [];
-    const upsellTotal = cartUpsells.reduce((sum, p) => sum + p.totalPrice, 0);
+    const selectedUpperList = booking ? normalizeSelectedUpperCombos(booking) : [];
+    const selectedUnderList = booking ? normalizeSelectedUnderCombos(booking) : [];
+    const comboPrice = sumSelectedCombosPrice(selectedUpperList);
+    const underComboPrice = sumSelectedCombosPrice(selectedUnderList);
+    const servicePrice = Number(booking?.servicePrice || 550000);
+    const promoDiscount = Number(booking?.appliedPromotion?.discountAmount || 0);
+    const tipAmount = Number(booking?.billing?.tipAmount || 0);
+    const staffId = Number(booking?.assignedStaffId || 0);
+    const computed = computeSimulationAttemptFinancials({
+      servicePrice,
+      selectedComboPrice: comboPrice,
+      selectedUnderComboPrice: underComboPrice,
+      upsellProducts: cartUpsells,
+      promotionDiscountAmount: promoDiscount,
+      tipAmount,
+      staffId,
+    });
     const initialDraft: IosSimulationAttemptSummary = {
       attemptId: `draft_${targetBookingId || Date.now()}`,
       attemptNumber: (attempts?.length || 0) + 1,
@@ -90,28 +115,31 @@ export function IosSimulationHistorySheet({
       customerId: Number(booking?.customerId || 0),
       customerName: booking?.customerName || 'Khách hàng',
       orderNumber: booking?.orderNumber || (targetBookingId ? `#${targetBookingId}` : 'BK-NEW'),
-      staffId: Number(booking?.assignedStaffId || 0),
+      staffId,
       staffName: booking?.assignedStaffName || 'Chuyên viên',
       statusAtSnapshot: booking?.status || 'SERVICING',
       elapsedSeconds: Number(booking?.progress?.elapsedSeconds || 0),
       serviceName: booking?.serviceName || 'Dịch vụ mi',
-      servicePrice: Number(booking?.servicePrice || 550000),
+      servicePrice,
       selectedStyle: 'Natural',
-      selectedComboName: booking?.selectedCombo?.name || null,
-      selectedComboPrice: Number(booking?.selectedCombo?.price || 0),
-      selectedUnderComboName: booking?.selectedUnderCombo?.name || null,
-      selectedUnderComboPrice: Number(booking?.selectedUnderCombo?.price || 0),
+      selectedComboName: formatSelectedCombosSummary(selectedUpperList) || booking?.selectedCombo?.name || null,
+      selectedComboPrice: comboPrice,
+      selectedCombos: selectedUpperList,
+      selectedUnderComboName:
+        formatSelectedCombosSummary(selectedUnderList) || booking?.selectedUnderCombo?.name || null,
+      selectedUnderComboPrice: underComboPrice,
+      selectedUnderCombos: selectedUnderList,
       upsellProducts: cartUpsells,
-      upsellTotal,
+      upsellTotal: computed.upsellTotal,
       promotionName: booking?.appliedPromotion?.name || null,
-      promotionDiscountAmount: Number(booking?.appliedPromotion?.discountAmount || 0),
-      tipAmount: Number(booking?.billing?.tipAmount || 0),
-      tipActorShare: Math.round(Number(booking?.billing?.tipAmount || 0) * 0.8),
-      grandTotal: Number(booking?.billing?.grandTotal || booking?.servicePrice || 550000),
-      comboBonusAmount: Number(booking?.selectedCombo?.price || 0) > 0 ? 50000 : 0,
-      serumBonusAmount: 0,
-      totalEstimatedReward: 55000,
-      cvRotationPoints: 1,
+      promotionDiscountAmount: promoDiscount,
+      tipAmount,
+      tipActorShare: computed.tipActorShare,
+      grandTotal: Number(booking?.billing?.grandTotal || computed.grandTotal),
+      comboBonusAmount: computed.comboBonusAmount,
+      serumBonusAmount: computed.serumBonusAmount,
+      totalEstimatedReward: computed.totalEstimatedReward,
+      cvRotationPoints: computed.cvRotationPoints,
       createdAt: new Date().toISOString(),
       sourceAction: 'SIM_REVERT_CONSULTATION',
       notes: (booking as any)?.notes || (booking as any)?.survey?.notes || undefined,
@@ -176,9 +204,7 @@ export function IosSimulationHistorySheet({
           ) : attempts.length === 0 && error ? (
             <div
               className={`rounded-2xl p-6 text-center border space-y-2 ${
-                isDark
-                  ? 'bg-rose-950/30 border-rose-500/40 text-rose-200'
-                  : 'bg-rose-50 border-rose-200 text-rose-800'
+                isDark ? 'bg-rose-950/30 border-rose-500/40 text-rose-200' : 'bg-rose-50 border-rose-200 text-rose-800'
               }`}
             >
               <div className="text-[13px] font-black text-rose-500">Không tải được lịch sử phương án</div>
@@ -203,8 +229,8 @@ export function IosSimulationHistorySheet({
             >
               <div className="text-[13px] font-black text-amber-500">Chưa có phương án được lưu</div>
               <p className="text-[11.5px] leading-relaxed">
-                Hãy hoàn tất tư vấn &amp; checkout (hoặc bấm Revert thử lại kịch bản) để hệ thống ghi nhận và so sánh thu
-                nhập / doanh thu giữa các phương án.
+                Hãy hoàn tất tư vấn &amp; checkout (hoặc bấm Revert thử lại kịch bản) để hệ thống ghi nhận và so sánh
+                thu nhập / doanh thu giữa các phương án.
               </p>
               {!isReadOnly && (
                 <div className="pt-2">

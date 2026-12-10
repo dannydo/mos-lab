@@ -572,6 +572,7 @@ export function useConsultationPricingAndSave({
     totalUpgradeAmount,
     cvllAssignmentMode,
     setCvllAssignmentMode,
+    buildCurrentAttributes,
     handleSubmit,
     customerName,
     customerPhone,

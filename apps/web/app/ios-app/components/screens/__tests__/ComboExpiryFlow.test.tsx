@@ -310,6 +310,41 @@ describe('Combo Expiry (COMBO-004): Lock, Revival, Early-Renewal Bonus & Admin W
     expect(screen.queryByText(/Ví Mi Dưới/i)).not.toBeInTheDocument();
   });
 
+  it('ComboWalletDetailModal forwards simulationMode: true and renders Sandbox notice when isSimulationMode is true (P0)', async () => {
+    const updateExpirySpy = vi.spyOn(apiClient.ios, 'updateComboBalanceExpiry').mockResolvedValue({
+      success: true,
+      balanceId: 501,
+      customerId: 99086,
+      dateExpired: '2026-12-13',
+      isFrozen: false,
+      message: '[Mô phỏng] Đã cập nhật hạn sử dụng',
+    });
+
+    render(
+      <ComboWalletDetailModal
+        booking={expiredComboBooking}
+        isOpen={true}
+        isAdmin={true}
+        isSimulationMode={true}
+        onClose={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText(/Chế độ Mô phỏng · Chỉ lưu Sandbox, không ghi DB thật/i)).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: '+30N' }));
+    await waitFor(() => {
+      expect(updateExpirySpy).toHaveBeenCalledWith(
+        expect.objectContaining({
+          action: 'ADD_DAYS',
+          balanceId: 501,
+          extendDays: 30,
+          serviceGroup: 'upper',
+          simulationMode: true,
+        })
+      );
+    });
+  });
+
   it('QuickCheckInComboCard & ConsultationServiceAndUpgradeCard display explicit "Mới (X)" and "Dặm (Y)" labels on Combo Live toggle buttons', () => {
     const comboOneAndFour: BookingItem = {
       ...activeComboBooking,

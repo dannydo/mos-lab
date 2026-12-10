@@ -3445,10 +3445,10 @@
         "dbSource": "crm",
         "modelName": "CrmCcCampaign",
         "tableName": "crm_cc_campaigns",
-        "fieldCount": 19,
+        "fieldCount": 40,
         "readOnly": false,
         "isCatalogException": false,
-        "relations": [],
+        "relations": ["templateId", "partnerId"],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -3482,6 +3482,132 @@
         "modelName": "CrmCcCampaignLog",
         "tableName": "crm_cc_campaign_logs",
         "fieldCount": 27,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["campaignId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCcCampaignTemplate",
+      "type": "PrismaModel",
+      "label": "crm.CrmCcCampaignTemplate",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCcCampaignTemplate",
+        "tableName": "crm_cc_campaign_templates",
+        "fieldCount": 15,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingPartner",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingPartner",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingPartner",
+        "tableName": "crm_marketing_partners",
+        "fieldCount": 20,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingPartnerLog",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingPartnerLog",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingPartnerLog",
+        "tableName": "crm_marketing_partner_logs",
+        "fieldCount": 11,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["partnerId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingCampaignTask",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingCampaignTask",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingCampaignTask",
+        "tableName": "crm_marketing_campaign_tasks",
+        "fieldCount": 17,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["campaignId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingCampaignAsset",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingCampaignAsset",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingCampaignAsset",
+        "tableName": "crm_marketing_campaign_assets",
+        "fieldCount": 17,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["campaignId", "partnerId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingCampaignBudgetItem",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingCampaignBudgetItem",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingCampaignBudgetItem",
+        "tableName": "crm_marketing_campaign_budget_items",
+        "fieldCount": 12,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["campaignId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmMarketingCampaignActivity",
+      "type": "PrismaModel",
+      "label": "crm.CrmMarketingCampaignActivity",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmMarketingCampaignActivity",
+        "tableName": "crm_marketing_campaign_activities",
+        "fieldCount": 9,
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["campaignId"],
@@ -9416,6 +9542,286 @@
       }
     },
     {
+      "id": "route:GET:/api/marketing-hub/overview",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/overview",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/overview",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 38
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/templates",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/templates",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/templates",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 46
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/templates",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/templates",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/templates",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 55
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/partners",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/partners",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/partners",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 68
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/partners",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/partners",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/partners",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 78
+      }
+    },
+    {
+      "id": "route:PUT:/api/marketing-hub/partners/:id",
+      "type": "FastifyRoute",
+      "label": "PUT /api/marketing-hub/partners/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/marketing-hub/partners/:id",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 91
+      }
+    },
+    {
+      "id": "route:DELETE:/api/marketing-hub/partners/:id",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/marketing-hub/partners/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/marketing-hub/partners/:id",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 108
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/partners/:id/logs",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/partners/:id/logs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/partners/:id/logs",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 121
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/partners/:id/logs",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/partners/:id/logs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/partners/:id/logs",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 131
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/tasks",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/tasks",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/tasks",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 146
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/tasks",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/tasks",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/tasks",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 160
+      }
+    },
+    {
+      "id": "route:PATCH:/api/marketing-hub/tasks/:taskId",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/marketing-hub/tasks/:taskId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/marketing-hub/tasks/:taskId",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 173
+      }
+    },
+    {
+      "id": "route:DELETE:/api/marketing-hub/tasks/:taskId",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/marketing-hub/tasks/:taskId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/marketing-hub/tasks/:taskId",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 187
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/assets",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/assets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/assets",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 197
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/assets",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/assets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/assets",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 210
+      }
+    },
+    {
+      "id": "route:PATCH:/api/marketing-hub/assets/:assetId",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/marketing-hub/assets/:assetId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/marketing-hub/assets/:assetId",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 223
+      }
+    },
+    {
+      "id": "route:DELETE:/api/marketing-hub/assets/:assetId",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/marketing-hub/assets/:assetId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/marketing-hub/assets/:assetId",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 234
+      }
+    },
+    {
+      "id": "route:GET:/api/marketing-hub/budget",
+      "type": "FastifyRoute",
+      "label": "GET /api/marketing-hub/budget",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/marketing-hub/budget",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 244
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/budget",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/budget",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/budget",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 257
+      }
+    },
+    {
+      "id": "route:DELETE:/api/marketing-hub/budget/:itemId",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/marketing-hub/budget/:itemId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/marketing-hub/budget/:itemId",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 270
+      }
+    },
+    {
       "id": "route:GET:/api/cc/campaigns",
       "type": "FastifyRoute",
       "label": "GET /api/cc/campaigns",
@@ -9426,7 +9832,7 @@
         "path": "/api/cc/campaigns",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 37
+        "line": 39
       }
     },
     {
@@ -9440,7 +9846,7 @@
         "path": "/api/cc/campaigns/report",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 53
+        "line": 62
       }
     },
     {
@@ -9454,7 +9860,7 @@
         "path": "/api/cc/campaigns",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 67
+        "line": 76
       }
     },
     {
@@ -9468,7 +9874,49 @@
         "path": "/api/cc/campaigns/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 80
+        "line": 89
+      }
+    },
+    {
+      "id": "route:GET:/api/cc/campaigns/:id/detail",
+      "type": "FastifyRoute",
+      "label": "GET /api/cc/campaigns/:id/detail",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/cc/campaigns/:id/detail",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 107
+      }
+    },
+    {
+      "id": "route:POST:/api/cc/campaigns/:id/clone",
+      "type": "FastifyRoute",
+      "label": "POST /api/cc/campaigns/:id/clone",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/cc/campaigns/:id/clone",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 120
+      }
+    },
+    {
+      "id": "route:PATCH:/api/cc/campaigns/:id/lifecycle",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/cc/campaigns/:id/lifecycle",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/cc/campaigns/:id/lifecycle",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 133
       }
     },
     {
@@ -9482,7 +9930,7 @@
         "path": "/api/cc/campaigns/:id/status",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 98
+        "line": 151
       }
     },
     {
@@ -9496,7 +9944,7 @@
         "path": "/api/cc/campaigns/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 112
+        "line": 165
       }
     },
     {
@@ -9510,7 +9958,7 @@
         "path": "/api/cc/campaigns/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 125
+        "line": 178
       }
     },
     {
@@ -9524,7 +9972,7 @@
         "path": "/api/cc/campaigns/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 139
+        "line": 192
       }
     },
     {
@@ -9538,7 +9986,7 @@
         "path": "/api/cc/campaigns/logs/:logId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 157
+        "line": 210
       }
     },
     {
@@ -9552,7 +10000,7 @@
         "path": "/api/cc/campaigns/posters/upload",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 170
+        "line": 223
       }
     },
     {
@@ -9566,7 +10014,7 @@
         "path": "/api/cc/campaigns/posters/:fileName",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 185
+        "line": 238
       }
     },
     {
@@ -17288,6 +17736,25 @@
         "routePath": "/dashboard/loca",
         "apiCallsCount": 0,
         "apiCalls": []
+      }
+    },
+    {
+      "id": "page:/dashboard/marketing-hub",
+      "type": "Component",
+      "label": "App Page: /dashboard/marketing-hub",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/marketing-hub/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/marketing-hub",
+        "apiCallsCount": 6,
+        "apiCalls": [
+          "marketingHub.getOverview",
+          "ccCampaigns.list",
+          "ccCampaigns.getReport",
+          "ccCampaigns.clone",
+          "ccCampaigns.remove",
+          "ccCampaigns.deleteLog"
+        ]
       }
     },
     {
@@ -33514,6 +33981,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:ComputeSimulationAttemptFinancialsParams",
+      "type": "SharedType",
+      "label": "ComputeSimulationAttemptFinancialsParams",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/simulation-math.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ComputeSimulationAttemptFinancialsParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SimulationAttemptFinancialsResult",
+      "type": "SharedType",
+      "label": "SimulationAttemptFinancialsResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ios-app/simulation-math.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SimulationAttemptFinancialsResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:IosPostCheckoutPaymentMode",
       "type": "SharedType",
       "label": "IosPostCheckoutPaymentMode",
@@ -34002,6 +34493,330 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "ReviewPackageAuditParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignLifecycleStage",
+      "type": "SharedType",
+      "label": "MarketingCampaignLifecycleStage",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignLifecycleStage",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignHealth",
+      "type": "SharedType",
+      "label": "MarketingCampaignHealth",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignHealth",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingPartnerPipelineStage",
+      "type": "SharedType",
+      "label": "MarketingPartnerPipelineStage",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingPartnerPipelineStage",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingTaskStatus",
+      "type": "SharedType",
+      "label": "MarketingTaskStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingTaskStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingTaskPriority",
+      "type": "SharedType",
+      "label": "MarketingTaskPriority",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingTaskPriority",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingAssetType",
+      "type": "SharedType",
+      "label": "MarketingAssetType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingAssetType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingAssetApprovalStatus",
+      "type": "SharedType",
+      "label": "MarketingAssetApprovalStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingAssetApprovalStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingBudgetCategory",
+      "type": "SharedType",
+      "label": "MarketingBudgetCategory",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingBudgetCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CcCampaignMemberDto",
+      "type": "SharedType",
+      "label": "CcCampaignMemberDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CcCampaignMemberDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CcCampaignTemplateDto",
+      "type": "SharedType",
+      "label": "CcCampaignTemplateDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CcCampaignTemplateDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateCcCampaignTemplateDto",
+      "type": "SharedType",
+      "label": "CreateCcCampaignTemplateDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateCcCampaignTemplateDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingPartnerDto",
+      "type": "SharedType",
+      "label": "MarketingPartnerDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingPartnerDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMarketingPartnerDto",
+      "type": "SharedType",
+      "label": "CreateMarketingPartnerDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMarketingPartnerDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateMarketingPartnerDto",
+      "type": "SharedType",
+      "label": "UpdateMarketingPartnerDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateMarketingPartnerDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingPartnerLogDto",
+      "type": "SharedType",
+      "label": "MarketingPartnerLogDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingPartnerLogDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMarketingPartnerLogDto",
+      "type": "SharedType",
+      "label": "CreateMarketingPartnerLogDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMarketingPartnerLogDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignTaskDto",
+      "type": "SharedType",
+      "label": "MarketingCampaignTaskDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignTaskDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMarketingCampaignTaskDto",
+      "type": "SharedType",
+      "label": "CreateMarketingCampaignTaskDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMarketingCampaignTaskDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateMarketingCampaignTaskDto",
+      "type": "SharedType",
+      "label": "UpdateMarketingCampaignTaskDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateMarketingCampaignTaskDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignAssetDto",
+      "type": "SharedType",
+      "label": "MarketingCampaignAssetDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignAssetDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMarketingCampaignAssetDto",
+      "type": "SharedType",
+      "label": "CreateMarketingCampaignAssetDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMarketingCampaignAssetDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignBudgetItemDto",
+      "type": "SharedType",
+      "label": "MarketingCampaignBudgetItemDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignBudgetItemDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateMarketingCampaignBudgetItemDto",
+      "type": "SharedType",
+      "label": "CreateMarketingCampaignBudgetItemDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateMarketingCampaignBudgetItemDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignActivityDto",
+      "type": "SharedType",
+      "label": "MarketingCampaignActivityDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignActivityDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignLaunchReadiness",
+      "type": "SharedType",
+      "label": "MarketingCampaignLaunchReadiness",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignLaunchReadiness",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingCampaignDetailDto",
+      "type": "SharedType",
+      "label": "MarketingCampaignDetailDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingCampaignDetailDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingHubOverviewResponse",
+      "type": "SharedType",
+      "label": "MarketingHubOverviewResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingHubOverviewResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -51358,8 +52173,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17010282,
-        "lineCount": 376008,
+        "sizeBytes": 17636639,
+        "lineCount": 390152,
         "ext": ".ts"
       }
     },
@@ -54530,8 +55345,8 @@
       "filePath": "apps/api/src/modules/career/net-reward-base.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9879,
-        "lineCount": 270,
+        "sizeBytes": 9950,
+        "lineCount": 276,
         "ext": ".ts"
       }
     },
@@ -54887,6 +55702,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/cc-campaigns/cc-campaign-lifecycle.service.ts",
+      "type": "File",
+      "label": "cc-campaign-lifecycle.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign-lifecycle.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8808,
+        "lineCount": 257,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cc-campaigns/cc-campaign-logs.service.ts",
+      "type": "File",
+      "label": "cc-campaign-logs.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign-logs.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 6465,
+        "lineCount": 159,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/cc-campaigns/cc-campaign-poster.storage.ts",
       "type": "File",
       "label": "cc-campaign-poster.storage.ts",
@@ -54920,8 +55761,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign.mappers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12340,
-        "lineCount": 286,
+        "sizeBytes": 15309,
+        "lineCount": 370,
         "ext": ".ts"
       }
     },
@@ -54933,8 +55774,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18715,
-        "lineCount": 462,
+        "sizeBytes": 22241,
+        "lineCount": 566,
         "ext": ".ts"
       }
     },
@@ -54946,8 +55787,60 @@
       "filePath": "apps/api/src/modules/cc-campaigns/cc-campaigns.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12831,
-        "lineCount": 339,
+        "sizeBytes": 13757,
+        "lineCount": 363,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cc-campaigns/marketing-hub.mappers.ts",
+      "type": "File",
+      "label": "marketing-hub.mappers.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.mappers.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13069,
+        "lineCount": 276,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "type": "File",
+      "label": "marketing-hub.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11061,
+        "lineCount": 280,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cc-campaigns/marketing-hub.service.ts",
+      "type": "File",
+      "label": "marketing-hub.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21768,
+        "lineCount": 505,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cc-campaigns/marketing-hub.test.ts",
+      "type": "File",
+      "label": "marketing-hub.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 17437,
+        "lineCount": 412,
         "ext": ".ts"
       }
     },
@@ -54959,8 +55852,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8504,
-        "lineCount": 198,
+        "sizeBytes": 10991,
+        "lineCount": 251,
         "ext": ".ts"
       }
     },
@@ -58677,8 +59570,8 @@
       "filePath": "apps/api/src/modules/ios/__tests__/ios-customer-notes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10896,
-        "lineCount": 323,
+        "sizeBytes": 11827,
+        "lineCount": 354,
         "ext": ".ts"
       }
     },
@@ -58807,8 +59700,8 @@
       "filePath": "apps/api/src/modules/ios/ios-combo-expiry.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6150,
-        "lineCount": 185,
+        "sizeBytes": 7593,
+        "lineCount": 229,
         "ext": ".ts"
       }
     },
@@ -58911,8 +59804,8 @@
       "filePath": "apps/api/src/modules/ios/ios-simulation.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 26487,
-        "lineCount": 794,
+        "sizeBytes": 30150,
+        "lineCount": 897,
         "ext": ".ts"
       }
     },
@@ -59184,8 +60077,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-combo-expiry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20382,
-        "lineCount": 519,
+        "sizeBytes": 20886,
+        "lineCount": 528,
         "ext": ".ts"
       }
     },
@@ -59262,8 +60155,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18363,
-        "lineCount": 504,
+        "sizeBytes": 18688,
+        "lineCount": 513,
         "ext": ".ts"
       }
     },
@@ -59652,8 +60545,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-simulation-actions.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19042,
-        "lineCount": 485,
+        "sizeBytes": 19634,
+        "lineCount": 500,
         "ext": ".ts"
       }
     },
@@ -59665,8 +60558,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-simulation-attempts.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19547,
-        "lineCount": 533,
+        "sizeBytes": 20462,
+        "lineCount": 532,
         "ext": ".ts"
       }
     },
@@ -65645,8 +66538,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18044,
-        "lineCount": 453,
+        "sizeBytes": 18196,
+        "lineCount": 455,
         "ext": ".ts"
       }
     },
@@ -71638,8 +72531,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcCampaignTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19816,
-        "lineCount": 463,
+        "sizeBytes": 23570,
+        "lineCount": 568,
         "ext": ".tsx"
       }
     },
@@ -71937,8 +72830,21 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPlanDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10468,
-        "lineCount": 274,
+        "sizeBytes": 13118,
+        "lineCount": 346,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPlanV11Fields.tsx",
+      "type": "File",
+      "label": "CcCampaignPlanV11Fields.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPlanV11Fields.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8007,
+        "lineCount": 223,
         "ext": ".tsx"
       }
     },
@@ -73991,8 +74897,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-thu-nhap-tab/CvPaystubSelfManagedSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20902,
-        "lineCount": 365,
+        "sizeBytes": 20925,
+        "lineCount": 366,
         "ext": ".tsx"
       }
     },
@@ -76736,6 +77642,97 @@
       "metadata": {
         "sizeBytes": 10430,
         "lineCount": 312,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx",
+      "type": "File",
+      "label": "MarketingCampaignDetailDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 17323,
+        "lineCount": 433,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx",
+      "type": "File",
+      "label": "MarketingCampaignDetailOpsTabs.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 14740,
+        "lineCount": 438,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx",
+      "type": "File",
+      "label": "MarketingHubAssetsAndBudgetTabs.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10919,
+        "lineCount": 305,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx",
+      "type": "File",
+      "label": "MarketingHubOverviewTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7154,
+        "lineCount": 175,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubPartnersTab.tsx",
+      "type": "File",
+      "label": "MarketingHubPartnersTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubPartnersTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 14432,
+        "lineCount": 390,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubTasksAndCalendarTabs.tsx",
+      "type": "File",
+      "label": "MarketingHubTasksAndCalendarTabs.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubTasksAndCalendarTabs.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8481,
+        "lineCount": 256,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 16278,
+        "lineCount": 454,
         "ext": ".tsx"
       }
     },
@@ -82584,8 +83581,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/iosCreateBookingHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12440,
-        "lineCount": 338,
+        "sizeBytes": 12705,
+        "lineCount": 346,
         "ext": ".ts"
       }
     },
@@ -82753,8 +83750,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen01IncomingBookings.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26452,
-        "lineCount": 620,
+        "sizeBytes": 26496,
+        "lineCount": 621,
         "ext": ".tsx"
       }
     },
@@ -82792,8 +83789,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen03ConsultationMatrix.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25231,
-        "lineCount": 491,
+        "sizeBytes": 25800,
+        "lineCount": 504,
         "ext": ".tsx"
       }
     },
@@ -82909,8 +83906,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen11ProductUpsell.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16701,
-        "lineCount": 423,
+        "sizeBytes": 16803,
+        "lineCount": 426,
         "ext": ".tsx"
       }
     },
@@ -82922,8 +83919,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen12CheckoutBilling.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15473,
-        "lineCount": 427,
+        "sizeBytes": 15643,
+        "lineCount": 432,
         "ext": ".tsx"
       }
     },
@@ -82948,8 +83945,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28102,
-        "lineCount": 635,
+        "sizeBytes": 28144,
+        "lineCount": 636,
         "ext": ".tsx"
       }
     },
@@ -83078,8 +84075,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/ComboExpiryFlow.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15292,
-        "lineCount": 389,
+        "sizeBytes": 16413,
+        "lineCount": 424,
         "ext": ".tsx"
       }
     },
@@ -83221,8 +84218,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/PostCheckoutCvlNotes.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7132,
-        "lineCount": 222,
+        "sizeBytes": 7616,
+        "lineCount": 237,
         "ext": ".tsx"
       }
     },
@@ -83299,8 +84296,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/SeparateTipQrAndPreCheckout.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15359,
-        "lineCount": 390,
+        "sizeBytes": 16124,
+        "lineCount": 410,
         "ext": ".tsx"
       }
     },
@@ -83377,8 +84374,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/CheckInModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24371,
-        "lineCount": 494,
+        "sizeBytes": 24415,
+        "lineCount": 495,
         "ext": ".tsx"
       }
     },
@@ -83481,8 +84478,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutBillingOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8661,
-        "lineCount": 245,
+        "sizeBytes": 9321,
+        "lineCount": 257,
         "ext": ".tsx"
       }
     },
@@ -83572,8 +84569,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutVietQrModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25938,
-        "lineCount": 568,
+        "sizeBytes": 27591,
+        "lineCount": 606,
         "ext": ".tsx"
       }
     },
@@ -83715,8 +84712,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/useCheckoutBillingState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21084,
-        "lineCount": 608,
+        "sizeBytes": 21128,
+        "lineCount": 610,
         "ext": ".ts"
       }
     },
@@ -83806,8 +84803,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationNotesAndFooterPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22399,
-        "lineCount": 484,
+        "sizeBytes": 24254,
+        "lineCount": 515,
         "ext": ".tsx"
       }
     },
@@ -83832,7 +84829,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3902,
+        "sizeBytes": 3938,
         "lineCount": 126,
         "ext": ".ts"
       }
@@ -84118,8 +85115,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/useConsultationPricingAndSave.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18401,
-        "lineCount": 583,
+        "sizeBytes": 18429,
+        "lineCount": 584,
         "ext": ".ts"
       }
     },
@@ -84430,8 +85427,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5918,
-        "lineCount": 153,
+        "sizeBytes": 6076,
+        "lineCount": 159,
         "ext": ".tsx"
       }
     },
@@ -84690,8 +85687,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6148,
-        "lineCount": 181,
+        "sizeBytes": 6252,
+        "lineCount": 184,
         "ext": ".tsx"
       }
     },
@@ -84781,8 +85778,8 @@
       "filePath": "apps/web/app/ios-app/components/simulation/IosSimulationHistorySheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22271,
-        "lineCount": 479,
+        "sizeBytes": 23202,
+        "lineCount": 506,
         "ext": ".tsx"
       }
     },
@@ -84794,8 +85791,8 @@
       "filePath": "apps/web/app/ios-app/components/simulation/IosSimulationModeModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9772,
-        "lineCount": 224,
+        "sizeBytes": 11054,
+        "lineCount": 249,
         "ext": ".tsx"
       }
     },
@@ -84807,8 +85804,8 @@
       "filePath": "apps/web/app/ios-app/components/simulation/IosSimulationWorkspaceBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24877,
-        "lineCount": 580,
+        "sizeBytes": 25287,
+        "lineCount": 592,
         "ext": ".tsx"
       }
     },
@@ -84820,8 +85817,8 @@
       "filePath": "apps/web/app/ios-app/components/simulation/SimulationAttemptEditModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21923,
-        "lineCount": 523,
+        "sizeBytes": 21655,
+        "lineCount": 510,
         "ext": ".tsx"
       }
     },
@@ -84859,8 +85856,8 @@
       "filePath": "apps/web/app/ios-app/components/simulation/__tests__/IosSimulationWorkspaceBar.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10044,
-        "lineCount": 272,
+        "sizeBytes": 11704,
+        "lineCount": 316,
         "ext": ".tsx"
       }
     },
@@ -84872,7 +85869,7 @@
       "filePath": "apps/web/app/ios-app/components/simulation/__tests__/SimulationAttemptEditModal.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10707,
+        "sizeBytes": 10774,
         "lineCount": 327,
         "ext": ".tsx"
       }
@@ -84911,8 +85908,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/ComboWalletDetailModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25190,
-        "lineCount": 518,
+        "sizeBytes": 25988,
+        "lineCount": 534,
         "ext": ".tsx"
       }
     },
@@ -85431,8 +86428,8 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23524,
-        "lineCount": 604,
+        "sizeBytes": 23632,
+        "lineCount": 606,
         "ext": ".tsx"
       }
     },
@@ -85574,8 +86571,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBookingMerge.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20722,
-        "lineCount": 486,
+        "sizeBytes": 20815,
+        "lineCount": 488,
         "ext": ".ts"
       }
     },
@@ -85665,8 +86662,8 @@
       "filePath": "apps/web/app/ios-app/state/simulation/useIosSimulationAttempts.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10199,
-        "lineCount": 282,
+        "sizeBytes": 11022,
+        "lineCount": 303,
         "ext": ".ts"
       }
     },
@@ -85717,8 +86714,8 @@
       "filePath": "apps/web/app/ios-app/state/useCheckoutProofCapture.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4658,
-        "lineCount": 141,
+        "sizeBytes": 4994,
+        "lineCount": 152,
         "ext": ".ts"
       }
     },
@@ -85782,8 +86779,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosBookingsSync.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24272,
-        "lineCount": 640,
+        "sizeBytes": 24346,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -85847,8 +86844,8 @@
       "filePath": "apps/web/app/ios-app/state/useIosSimulationMode.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20220,
-        "lineCount": 583,
+        "sizeBytes": 21028,
+        "lineCount": 599,
         "ext": ".ts"
       }
     },
@@ -86692,8 +87689,8 @@
       "filePath": "apps/web/lib/api/cc-campaigns.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3587,
-        "lineCount": 106,
+        "sizeBytes": 4721,
+        "lineCount": 135,
         "ext": ".ts"
       }
     },
@@ -86796,8 +87793,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2774,
-        "lineCount": 94,
+        "sizeBytes": 2888,
+        "lineCount": 97,
         "ext": ".ts"
       }
     },
@@ -86863,6 +87860,19 @@
       "metadata": {
         "sizeBytes": 25887,
         "lineCount": 648,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/marketing-hub.api.ts",
+      "type": "File",
+      "label": "marketing-hub.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/marketing-hub.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6075,
+        "lineCount": 155,
         "ext": ".ts"
       }
     },
@@ -87953,8 +88963,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4376,
-        "lineCount": 118,
+        "sizeBytes": 4418,
+        "lineCount": 119,
         "ext": ".ts"
       }
     },
@@ -88616,8 +89626,8 @@
       "filePath": "packages/shared/src/types/cc-campaign.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2951,
-        "lineCount": 73,
+        "sizeBytes": 4444,
+        "lineCount": 110,
         "ext": ".ts"
       }
     },
@@ -88629,8 +89639,8 @@
       "filePath": "packages/shared/src/types/cc-campaign.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16646,
-        "lineCount": 505,
+        "sizeBytes": 18431,
+        "lineCount": 567,
         "ext": ".ts"
       }
     },
@@ -89097,8 +90107,8 @@
       "filePath": "packages/shared/src/types/ios-app/booking-contracts.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14641,
-        "lineCount": 525,
+        "sizeBytes": 14835,
+        "lineCount": 530,
         "ext": ".ts"
       }
     },
@@ -89123,8 +90133,8 @@
       "filePath": "packages/shared/src/types/ios-app/customer-history.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 3735,
-        "lineCount": 150,
+        "sizeBytes": 3761,
+        "lineCount": 151,
         "ext": ".ts"
       }
     },
@@ -89181,6 +90191,19 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/ios-app/simulation-math.ts",
+      "type": "File",
+      "label": "simulation-math.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/ios-app/simulation-math.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 4315,
+        "lineCount": 111,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/ios-app.ts",
       "type": "File",
       "label": "ios-app.ts",
@@ -89188,8 +90211,8 @@
       "filePath": "packages/shared/src/types/ios-app.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 318,
-        "lineCount": 8,
+        "sizeBytes": 364,
+        "lineCount": 9,
         "ext": ".ts"
       }
     },
@@ -89233,6 +90256,19 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/marketing-hub.ts",
+      "type": "File",
+      "label": "marketing-hub.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 12982,
+        "lineCount": 442,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "type": "File",
       "label": "menu-access-definitions.ts",
@@ -89253,8 +90289,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17258,
-        "lineCount": 477,
+        "sizeBytes": 17294,
+        "lineCount": 481,
         "ext": ".ts"
       }
     },
@@ -91393,6 +92429,55 @@
     {
       "id": "edge:prisma:crm:CrmCcCampaignLog:ws:apps/api",
       "source": "prisma:crm:CrmCcCampaignLog",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCcCampaignTemplate:ws:apps/api",
+      "source": "prisma:crm:CrmCcCampaignTemplate",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingPartner:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingPartner",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingPartnerLog:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingPartnerLog",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingCampaignTask:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingCampaignTask",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingCampaignAsset:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingCampaignAsset",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingCampaignBudgetItem:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingCampaignBudgetItem",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmMarketingCampaignActivity:ws:apps/api",
+      "source": "prisma:crm:CrmMarketingCampaignActivity",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -94331,6 +95416,146 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/marketing-hub/overview:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/overview",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/templates:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/templates",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/templates:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/templates",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/partners:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/partners",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/partners:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/partners",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/marketing-hub/partners/:id:ws:apps/api",
+      "source": "route:PUT:/api/marketing-hub/partners/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/marketing-hub/partners/:id:ws:apps/api",
+      "source": "route:DELETE:/api/marketing-hub/partners/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/partners/:id/logs:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/partners/:id/logs",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/partners/:id/logs:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/partners/:id/logs",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/tasks:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/tasks",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/tasks:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/tasks",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/marketing-hub/tasks/:taskId:ws:apps/api",
+      "source": "route:PATCH:/api/marketing-hub/tasks/:taskId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/marketing-hub/tasks/:taskId:ws:apps/api",
+      "source": "route:DELETE:/api/marketing-hub/tasks/:taskId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/assets:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/assets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/assets:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/assets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/marketing-hub/assets/:assetId:ws:apps/api",
+      "source": "route:PATCH:/api/marketing-hub/assets/:assetId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/marketing-hub/assets/:assetId:ws:apps/api",
+      "source": "route:DELETE:/api/marketing-hub/assets/:assetId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/marketing-hub/budget:ws:apps/api",
+      "source": "route:GET:/api/marketing-hub/budget",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/budget:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/budget",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/marketing-hub/budget/:itemId:ws:apps/api",
+      "source": "route:DELETE:/api/marketing-hub/budget/:itemId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/cc/campaigns:ws:apps/api",
       "source": "route:GET:/api/cc/campaigns",
       "target": "ws:apps/api",
@@ -94354,6 +95579,27 @@
     {
       "id": "edge:route:PUT:/api/cc/campaigns/:id:ws:apps/api",
       "source": "route:PUT:/api/cc/campaigns/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/cc/campaigns/:id/detail:ws:apps/api",
+      "source": "route:GET:/api/cc/campaigns/:id/detail",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/cc/campaigns/:id/clone:ws:apps/api",
+      "source": "route:POST:/api/cc/campaigns/:id/clone",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/cc/campaigns/:id/lifecycle:ws:apps/api",
+      "source": "route:PATCH:/api/cc/campaigns/:id/lifecycle",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -98302,6 +99548,13 @@
     {
       "id": "edge:page:/dashboard/loca:ws:apps/web",
       "source": "page:/dashboard/loca",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:ws:apps/web",
+      "source": "page:/dashboard/marketing-hub",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -107764,6 +109017,20 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:ComputeSimulationAttemptFinancialsParams:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ComputeSimulationAttemptFinancialsParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SimulationAttemptFinancialsResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SimulationAttemptFinancialsResult",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:IosPostCheckoutPaymentMode:ws:packages/shared",
       "source": "type:@mos-lab/shared:IosPostCheckoutPaymentMode",
       "target": "ws:packages/shared",
@@ -108046,6 +109313,195 @@
     {
       "id": "edge:type:@mos-lab/shared:ReviewPackageAuditParams:ws:packages/shared",
       "source": "type:@mos-lab/shared:ReviewPackageAuditParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignLifecycleStage:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignLifecycleStage",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignHealth:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignHealth",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingPartnerPipelineStage:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingPartnerPipelineStage",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingTaskStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingTaskStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingTaskPriority:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingTaskPriority",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingAssetType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingAssetType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingAssetApprovalStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingAssetApprovalStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingBudgetCategory:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingBudgetCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CcCampaignMemberDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CcCampaignMemberDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CcCampaignTemplateDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CcCampaignTemplateDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateCcCampaignTemplateDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateCcCampaignTemplateDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingPartnerDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingPartnerDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMarketingPartnerDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMarketingPartnerDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateMarketingPartnerDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateMarketingPartnerDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingPartnerLogDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingPartnerLogDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMarketingPartnerLogDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMarketingPartnerLogDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignTaskDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignTaskDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMarketingCampaignTaskDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMarketingCampaignTaskDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateMarketingCampaignTaskDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateMarketingCampaignTaskDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignAssetDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignAssetDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMarketingCampaignAssetDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMarketingCampaignAssetDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignBudgetItemDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignBudgetItemDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateMarketingCampaignBudgetItemDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateMarketingCampaignBudgetItemDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignActivityDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignActivityDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignLaunchReadiness:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignLaunchReadiness",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingCampaignDetailDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingCampaignDetailDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingHubOverviewResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingHubOverviewResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -125810,6 +127266,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/cc-campaign-lifecycle.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/cc-campaign-lifecycle.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/cc-campaign-logs.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/cc-campaign-logs.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/cc-campaigns/cc-campaign-report.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cc-campaigns/cc-campaign-report.service.ts",
       "target": "ws:packages/shared",
@@ -125833,6 +127303,34 @@
     {
       "id": "edge:file:apps/api/src/modules/cc-campaigns/cc-campaigns.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cc-campaigns/cc-campaigns.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/marketing-hub.mappers.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/marketing-hub.mappers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/marketing-hub.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/marketing-hub.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cc-campaigns/marketing-hub.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cc-campaigns/marketing-hub.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -132397,6 +133895,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPlanV11Fields.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPlanV11Fields.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignReportView.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignReportView.tsx",
       "target": "ws:packages/shared",
@@ -134149,6 +135654,55 @@
     {
       "id": "edge:file:apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingHubPartnersTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubPartnersTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/MarketingHubTasksAndCalendarTabs.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/MarketingHubTasksAndCalendarTabs.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/page.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -137383,6 +138937,13 @@
     {
       "id": "edge:file:apps/web/lib/api/kpi.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/kpi.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/api/marketing-hub.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/marketing-hub.api.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -145893,6 +147454,27 @@
       "label": "CALLS academySales.campaigns"
     },
     {
+      "id": "edge:page:/dashboard/academy-leads/campaigns:route:GET:/api/cc/campaigns/:id/detail",
+      "source": "page:/dashboard/academy-leads/campaigns",
+      "target": "route:GET:/api/cc/campaigns/:id/detail",
+      "type": "API_CALL",
+      "label": "CALLS academySales.campaigns"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/campaigns:route:POST:/api/cc/campaigns/:id/clone",
+      "source": "page:/dashboard/academy-leads/campaigns",
+      "target": "route:POST:/api/cc/campaigns/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS academySales.campaigns"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/campaigns:route:PATCH:/api/cc/campaigns/:id/lifecycle",
+      "source": "page:/dashboard/academy-leads/campaigns",
+      "target": "route:PATCH:/api/cc/campaigns/:id/lifecycle",
+      "type": "API_CALL",
+      "label": "CALLS academySales.campaigns"
+    },
+    {
       "id": "edge:page:/dashboard/academy-leads/campaigns:route:PATCH:/api/cc/campaigns/:id/status",
       "source": "page:/dashboard/academy-leads/campaigns",
       "target": "route:PATCH:/api/cc/campaigns/:id/status",
@@ -149981,6 +151563,13 @@
       "label": "CALLS financialGoals.getOverview"
     },
     {
+      "id": "edge:page:/dashboard/financial-goals:route:GET:/api/marketing-hub/overview",
+      "source": "page:/dashboard/financial-goals",
+      "target": "route:GET:/api/marketing-hub/overview",
+      "type": "API_CALL",
+      "label": "CALLS financialGoals.getOverview"
+    },
+    {
       "id": "edge:page:/dashboard/financial-goals:route:GET:/api/kpi/financial-goals/months",
       "source": "page:/dashboard/financial-goals",
       "target": "route:GET:/api/kpi/financial-goals/months",
@@ -150287,6 +151876,13 @@
       "target": "route:GET:/api/pilot/inventory",
       "type": "API_CALL",
       "label": "CALLS inventory.getCatalogBrands"
+    },
+    {
+      "id": "edge:page:/dashboard/inventory/items:route:PATCH:/api/cc/campaigns/:id/lifecycle",
+      "source": "page:/dashboard/inventory/items",
+      "target": "route:PATCH:/api/cc/campaigns/:id/lifecycle",
+      "type": "API_CALL",
+      "label": "CALLS inventory.getLifecycle"
     },
     {
       "id": "edge:page:/dashboard/inventory/items:route:GET:/api/inventory/me/permissions",
@@ -151400,6 +152996,783 @@
       "target": "route:GET:/api/pilot/inventory",
       "type": "API_CALL",
       "label": "CALLS inventory.getScanLogs"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/academy-sales/campaigns/:id/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/academy-sales/campaigns/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/academy-sales/students/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/academy-sales/students/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/academy-sales/workshops/:workshopId/clone-preview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/academy-sales/workshops/:workshopId/clone-preview",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/academy-sales/workshops/:workshopId/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/academy-sales/workshops/:workshopId/timeline-report",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/academy-sales/workshops/:workshopId/timeline-report",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/academy-sales/workshops/:workshopId/quizzes/:quizId/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/academy-sales/workshops/:workshopId/quizzes/:quizId/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/auth/login",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/auth/login",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/ag-task-bridge/reports/:reportId/release-preview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/ag-task-bridge/reports/:reportId/release-preview",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/worker-health",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/worker-health",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/timing/dashboard",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/timing/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/:id/timing",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/:id/timing",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/:id/triage",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/:id/triage",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/implementation-approval",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/implementation-approval",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/implementation-retry",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/implementation-retry",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/ide-implementation-receipt",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/ide-implementation-receipt",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/ide-handoff-cancel",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/ide-handoff-cancel",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/ide-commit-receipt",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/ide-commit-receipt",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/implementation-commit-approval",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/implementation-commit-approval",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/implementation-deploy-approval",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/implementation-deploy-approval",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/implementation-request-changes",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/implementation-request-changes",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/plan-request-changes",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/plan-request-changes",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/:id/confirm-close",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/:id/confirm-close",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/badge-summary",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/badge-summary",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/mine",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/mine",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/notifications/read",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/notifications/read",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/:id/review",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/:id/review",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/cancel",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/:id/cancel",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/comments",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/comments",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/bug-reports/:id/retry-clarification",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/bug-reports/:id/retry-clarification",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/bug-reports/:id/implementation-acceptance",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/bug-reports/:id/implementation-acceptance",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/:id/attachments/:attachmentId",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/:id/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/agent/bug-reports",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/agent/bug-reports",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/agent/bug-reports/:key",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/agent/bug-reports/:key",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/agent/bug-reports/:key/clarification",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/agent/bug-reports/:key/clarification",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/agent/bug-reports/:key/progress",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/agent/bug-reports/:key/progress",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/agent/bug-reports/:key/fixed",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/agent/bug-reports/:key/fixed",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/agent/bug-reports/:key/attachments/:attachmentId",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/agent/bug-reports/:key/attachments/:attachmentId",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/campaigns/:id/customers/batch-remove",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/campaigns/:id/customers/batch-remove",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.remove"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/campaigns/:id/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/campaigns/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/campaigns/:id/shared-pool/overview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/overview",
+      "type": "API_CALL",
+      "label": "CALLS marketingHub.getOverview"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/cash-float/admin/overview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/cash-float/admin/overview",
+      "type": "API_CALL",
+      "label": "CALLS marketingHub.getOverview"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/stats-summary",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/stats-summary",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/item-history",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/item-history",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/lash-benchmarks",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/lash-benchmarks",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/lash-benchmarks/seed",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/lash-benchmarks/seed",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/branches/stats",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/branches/stats",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/combos",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/combos",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/combo-live",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/combo-live",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/combos/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/combos/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/combos",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/combos",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PUT:/api/catalog/combos/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PUT:/api/catalog/combos/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:DELETE:/api/catalog/combos/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:DELETE:/api/catalog/combos/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/products",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/products",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/products/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/products/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/products",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/products",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PUT:/api/catalog/products/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PUT:/api/catalog/products/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:DELETE:/api/catalog/products/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:DELETE:/api/catalog/products/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/groups",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/groups",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/types",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/types",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/services",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/services",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/services/select",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/services/select",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/services/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/services/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/services",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/services",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/catalog/services/:id/live-combo-check",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/catalog/services/:id/live-combo-check",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PUT:/api/catalog/services/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PUT:/api/catalog/services/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:PATCH:/api/catalog/services/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:PATCH:/api/catalog/services/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:DELETE:/api/catalog/services/:id",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:DELETE:/api/catalog/services/:id",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/services/:id/restore",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/services/:id/restore",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/services/reorder",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/services/reorder",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/catalog/services/bulk-status",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/catalog/services/bulk-status",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/marketing-hub/overview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/marketing-hub/overview",
+      "type": "API_CALL",
+      "label": "CALLS marketingHub.getOverview"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/marketing-hub/partners/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/marketing-hub/partners/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/marketing-hub/partners/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/marketing-hub/partners/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/cc/campaigns/report",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/cc/campaigns/report",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/cc/campaigns/:id/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/cc/campaigns/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/cc/campaigns/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/cc/campaigns/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/cc/campaigns/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/cc/campaigns/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:DELETE:/api/cc/campaigns/logs/:logId",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:DELETE:/api/cc/campaigns/logs/:logId",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/chat/missions/:reportId/action",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/chat/missions/:reportId/action",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/chat/missions/:reportId/preview",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/chat/missions/:reportId/preview",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.list"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/customers/missed/log",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/customers/missed/log",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/customers/booking/:id/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/customers/booking/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/booking-audit-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/booking-audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/fal/logs/:orderServiceId/explanation",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/fal/logs/:orderServiceId/explanation",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/fal/logs/:orderServiceId/approval",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/fal/logs/:orderServiceId/approval",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/ios/services/catalog",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/ios/services/catalog",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/ios/products/catalog",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/ios/products/catalog",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/kpi/bk/games/:id/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/kpi/bk/games/:id/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/bk/work-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/bk/work-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/bk/attendance-exception/audit-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/bk/attendance-exception/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/cc-work-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/cc-work-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/cv-paystub/work-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/cv-paystub/work-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/kpi/package-audit/list",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/kpi/package-audit/list",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.list"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/kpi/telesale-target/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/kpi/telesale-target/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/omicall/logs/latest",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/omicall/logs/latest",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/omicall/logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/omicall/logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/omicall/logs/:id/play",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/omicall/logs/:id/play",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/omicall/logs/:id/reanalyze",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/omicall/logs/:id/reanalyze",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/omicall/logs/sync",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/omicall/logs/sync",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/omicall/logs/import-cdr",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/omicall/logs/import-cdr",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/omicall/logs/:id/verify",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/omicall/logs/:id/verify",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/omicall/logs/:id/self-assessment",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/omicall/logs/:id/self-assessment",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/qa-shop/templates/clone",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/qa-shop/templates/clone",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.clone"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/staff/:id/audit-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/staff/:id/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/telemetry/frontend-issues/:id/convert-bug-report",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/telemetry/frontend-issues/:id/convert-bug-report",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
     },
     {
       "id": "edge:page:/dashboard:route:GET:/api/bug-reports/timing/dashboard",
@@ -153796,6 +156169,13 @@
       "label": "CALLS telesaleTarget.getOverview"
     },
     {
+      "id": "edge:page:/dashboard/telesale-target:route:GET:/api/marketing-hub/overview",
+      "source": "page:/dashboard/telesale-target",
+      "target": "route:GET:/api/marketing-hub/overview",
+      "type": "API_CALL",
+      "label": "CALLS telesaleTarget.getOverview"
+    },
+    {
       "id": "edge:page:/dashboard/telesale-target:route:GET:/api/kpi/financial-goals/months",
       "source": "page:/dashboard/telesale-target",
       "target": "route:GET:/api/kpi/financial-goals/months",
@@ -155323,31 +157703,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 6997,
-    "totalEdges": 9324,
+    "totalNodes": 7074,
+    "totalEdges": 9516,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 207,
-      "FastifyRoute": 910,
-      "Component": 91,
-      "SharedType": 1897,
+      "PrismaModel": 214,
+      "FastifyRoute": 933,
+      "Component": 92,
+      "SharedType": 1926,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 2982
+      "File": 2999
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2116,
-      "HANDLES_ROUTE": 910,
-      "RENDERS": 986,
+      "EXPORTS": 2152,
+      "HANDLES_ROUTE": 933,
+      "RENDERS": 987,
       "USES_TOKEN": 897,
-      "IMPORTS": 1870,
+      "IMPORTS": 1885,
       "QUERIES_MODEL": 708,
-      "API_CALL": 1837
+      "API_CALL": 1954
     },
-    "fastifyRouteCount": 910,
-    "prismaModelCount": 207,
-    "nextPageCount": 91,
-    "sharedTypeCount": 1897
+    "fastifyRouteCount": 933,
+    "prismaModelCount": 214,
+    "nextPageCount": 92,
+    "sharedTypeCount": 1926
   },
   "routes": [
     {
@@ -158180,6 +160560,146 @@
     },
     {
       "method": "GET",
+      "path": "/api/marketing-hub/overview",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/templates",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/templates",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/partners",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/partners",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/marketing-hub/partners/:id",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/marketing-hub/partners/:id",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/partners/:id/logs",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/partners/:id/logs",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/tasks",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/tasks",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/marketing-hub/tasks/:taskId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/marketing-hub/tasks/:taskId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/assets",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/assets",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/marketing-hub/assets/:assetId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/marketing-hub/assets/:assetId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/marketing-hub/budget",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/budget",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/marketing-hub/budget/:itemId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
       "path": "/api/cc/campaigns",
       "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
       "handler": "inlineHandler",
@@ -158202,6 +160722,27 @@
     {
       "method": "PUT",
       "path": "/api/cc/campaigns/:id",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cc/campaigns/:id/detail",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/cc/campaigns/:id/clone",
+      "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/cc/campaigns/:id/lifecycle",
       "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "cc-campaigns"
@@ -163427,10 +165968,10 @@
       "dbSource": "crm",
       "modelName": "CrmCcCampaign",
       "tableName": "crm_cc_campaigns",
-      "fieldCount": 19,
+      "fieldCount": 40,
       "readOnly": false,
       "isCatalogException": false,
-      "relations": []
+      "relations": ["templateId", "partnerId"]
     },
     {
       "dbSource": "crm",
@@ -163446,6 +165987,69 @@
       "modelName": "CrmCcCampaignLog",
       "tableName": "crm_cc_campaign_logs",
       "fieldCount": 27,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["campaignId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCcCampaignTemplate",
+      "tableName": "crm_cc_campaign_templates",
+      "fieldCount": 15,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingPartner",
+      "tableName": "crm_marketing_partners",
+      "fieldCount": 20,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingPartnerLog",
+      "tableName": "crm_marketing_partner_logs",
+      "fieldCount": 11,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["partnerId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingCampaignTask",
+      "tableName": "crm_marketing_campaign_tasks",
+      "fieldCount": 17,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["campaignId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingCampaignAsset",
+      "tableName": "crm_marketing_campaign_assets",
+      "fieldCount": 17,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["campaignId", "partnerId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingCampaignBudgetItem",
+      "tableName": "crm_marketing_campaign_budget_items",
+      "fieldCount": 12,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["campaignId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmMarketingCampaignActivity",
+      "tableName": "crm_marketing_campaign_activities",
+      "fieldCount": 9,
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["campaignId"]

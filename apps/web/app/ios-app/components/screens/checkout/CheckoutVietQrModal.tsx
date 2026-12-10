@@ -8,6 +8,7 @@ export type VietQrSplitMode = 'COMBINED' | 'SEPARATE';
 export interface CheckoutVietQrModalProps {
   open: boolean;
   isDark: boolean;
+  isSimulationMode?: boolean;
   branchCode: string;
   vietQrUrl: string;
   qrTransferContent: string;
@@ -32,6 +33,8 @@ export interface CheckoutVietQrModalProps {
   tipTransferProofPhoto?: string | null;
   tipProofCloudSyncStatus?: IosCloudSyncStatus;
   onTriggerTipFilePicker?: () => void;
+  onUseSampleProof?: () => void;
+  onUseSampleTipProof?: () => void;
   modalTitle?: string;
 }
 
@@ -53,6 +56,8 @@ interface BillProofUploaderBoxProps {
   syncStatus: IosCloudSyncStatus;
   onTrigger: () => void;
   testId?: string;
+  onUseSampleProof?: () => void;
+  sampleTestId?: string;
 }
 
 function BillProofUploaderBox({
@@ -64,6 +69,8 @@ function BillProofUploaderBox({
   syncStatus,
   onTrigger,
   testId,
+  onUseSampleProof,
+  sampleTestId,
 }: BillProofUploaderBoxProps) {
   return (
     <div
@@ -114,19 +121,35 @@ function BillProofUploaderBox({
           </button>
         </div>
       ) : (
-        <button
-          type="button"
-          data-testid={testId}
-          onClick={onTrigger}
-          className={`w-full py-2 px-3 ${
-            isDark
-              ? 'bg-neutral-900 hover:bg-sky-950/50 border-sky-700 text-sky-300'
-              : 'bg-white hover:bg-sky-50 border-sky-300 text-sky-800'
-          } active:scale-98 transition-all rounded-xl border-2 border-dashed font-bold text-[11.5px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs`}
-        >
-          <span className="text-sm">📷</span>
-          <span>{emptyButtonText}</span>
-        </button>
+        <div className="space-y-1.5">
+          <button
+            type="button"
+            data-testid={testId}
+            onClick={onTrigger}
+            className={`w-full py-2 px-3 ${
+              isDark
+                ? 'bg-neutral-900 hover:bg-sky-950/50 border-sky-700 text-sky-300'
+                : 'bg-white hover:bg-sky-50 border-sky-300 text-sky-800'
+            } active:scale-98 transition-all rounded-xl border-2 border-dashed font-bold text-[11.5px] flex items-center justify-center gap-1.5 cursor-pointer shadow-2xs`}
+          >
+            <span className="text-sm">📷</span>
+            <span>{emptyButtonText}</span>
+          </button>
+          {onUseSampleProof && (
+            <button
+              type="button"
+              data-testid={sampleTestId || 'vietqr-sample-proof-btn'}
+              onClick={onUseSampleProof}
+              className={`w-full py-1.5 px-3 rounded-xl border text-[11px] font-extrabold active:scale-98 transition-all cursor-pointer ${
+                isDark
+                  ? 'bg-pink-950/50 hover:bg-pink-900/60 border-pink-500/40 text-pink-200'
+                  : 'bg-pink-50 hover:bg-pink-100 border-pink-300 text-pink-800'
+              }`}
+            >
+              🧪 Dùng ảnh bill mẫu tập luyện
+            </button>
+          )}
+        </div>
       )}
     </div>
   );
@@ -135,6 +158,7 @@ function BillProofUploaderBox({
 export function CheckoutVietQrModal({
   open,
   isDark,
+  isSimulationMode = false,
   branchCode,
   vietQrUrl,
   qrTransferContent,
@@ -158,6 +182,8 @@ export function CheckoutVietQrModal({
   tipTransferProofPhoto,
   tipProofCloudSyncStatus = 'idle',
   onTriggerTipFilePicker,
+  onUseSampleProof,
+  onUseSampleTipProof,
   modalTitle,
 }: CheckoutVietQrModalProps) {
   const [internalSplitMode, setInternalSplitMode] = useState<VietQrSplitMode>('COMBINED');
@@ -315,6 +341,8 @@ export function CheckoutVietQrModal({
                   syncStatus={proofCloudSyncStatus}
                   onTrigger={onTriggerFilePicker}
                   testId="vietqr-service-proof-btn"
+                  onUseSampleProof={isSimulationMode ? onUseSampleProof : undefined}
+                  sampleTestId="vietqr-sample-proof-btn"
                 />
               </div>
 
@@ -365,6 +393,8 @@ export function CheckoutVietQrModal({
                     syncStatus={tipProofCloudSyncStatus}
                     onTrigger={onTriggerTipFilePicker}
                     testId="vietqr-tip-proof-btn"
+                    onUseSampleProof={isSimulationMode ? onUseSampleTipProof : undefined}
+                    sampleTestId="vietqr-sample-tip-proof-btn"
                   />
                 )}
               </div>
@@ -508,7 +538,9 @@ export function CheckoutVietQrModal({
 
               <BillProofUploaderBox
                 isDark={isDark}
-                label={useTipOnlyProofUploader ? 'Ảnh bill Tiền Tip (Bắt buộc)' : 'Ảnh bill chuyển khoản đối soát (Bắt buộc)'}
+                label={
+                  useTipOnlyProofUploader ? 'Ảnh bill Tiền Tip (Bắt buộc)' : 'Ảnh bill chuyển khoản đối soát (Bắt buộc)'
+                }
                 emptyButtonText={
                   useTipOnlyProofUploader
                     ? 'Chụp ảnh bill chuyển khoản Tip'
@@ -517,8 +549,14 @@ export function CheckoutVietQrModal({
                 savedText={useTipOnlyProofUploader ? '✓ Đã lưu ảnh bill Tiền Tip' : '✓ Đã lưu ảnh bill chuyển khoản'}
                 photo={useTipOnlyProofUploader ? (tipTransferProofPhoto ?? null) : transferProofPhoto}
                 syncStatus={useTipOnlyProofUploader ? tipProofCloudSyncStatus : proofCloudSyncStatus}
-                onTrigger={useTipOnlyProofUploader && onTriggerTipFilePicker ? onTriggerTipFilePicker : onTriggerFilePicker}
+                onTrigger={
+                  useTipOnlyProofUploader && onTriggerTipFilePicker ? onTriggerTipFilePicker : onTriggerFilePicker
+                }
                 testId={useTipOnlyProofUploader ? 'vietqr-tip-proof-btn' : undefined}
+                onUseSampleProof={
+                  isSimulationMode ? (useTipOnlyProofUploader ? onUseSampleTipProof : onUseSampleProof) : undefined
+                }
+                sampleTestId={useTipOnlyProofUploader ? 'vietqr-sample-tip-proof-btn' : 'vietqr-sample-proof-btn'}
               />
             </>
           )}

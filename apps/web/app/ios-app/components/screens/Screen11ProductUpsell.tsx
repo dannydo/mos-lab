@@ -18,6 +18,7 @@ interface Screen11ProductUpsellProps {
   booking?: BookingItem;
   actor?: ActiveActorProfile;
   isAdmin?: boolean;
+  isSimulationMode?: boolean;
   onRefreshDb?: () => Promise<any> | void;
   onBack: () => void;
   onUpdateCartProducts?: (cartProducts: NonNullable<BookingItem['cartProducts']>) => void;
@@ -37,6 +38,7 @@ export function Screen11ProductUpsell({
   booking,
   actor,
   isAdmin = false,
+  isSimulationMode = false,
   onRefreshDb,
   onBack,
   onUpdateCartProducts,
@@ -353,6 +355,7 @@ export function Screen11ProductUpsell({
         booking={booking}
         customerName={customerName}
         isAdmin={isAdmin}
+        isSimulationMode={isSimulationMode}
         onRefreshDb={onRefreshDb}
         isConsultModalOpen={isConsultModalOpen}
         onCloseConsultModal={() => setIsConsultModalOpen(false)}

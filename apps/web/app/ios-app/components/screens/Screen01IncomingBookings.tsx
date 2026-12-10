@@ -573,6 +573,7 @@ export function Screen01IncomingBookings({
         isOpen={Boolean(activeWalletBooking)}
         onClose={() => setWalletModalBookingId(null)}
         isAdmin={isAdmin}
+        isSimulationMode={isSimulationMode}
         onUpdated={() => onRefreshDb?.()}
       />
 

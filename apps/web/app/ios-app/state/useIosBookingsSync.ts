@@ -168,6 +168,7 @@ export function useIosBookingsSync({
           actorStaffName: actor.name,
           actorStaffTier: actor.tier,
           ...(isSimulationMode ? { simulationMode: true } : {}),
+          ...(isSimulationMode && menteeStaffId ? { menteeStaffId } : {}),
           ...payload,
         })) as {
           success?: boolean;
@@ -598,7 +599,7 @@ export function useIosBookingsSync({
       setActiveServicingStep(null);
 
       if (Number(activeBookingIdRef.current) === idNum) {
-        setActiveTab('schedule');
+        setActiveTab('booking');
         setBookingSegment('INCOMING');
         setCurrentStep(1);
       }

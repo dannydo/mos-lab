@@ -7,6 +7,7 @@ import type { CheckoutComboSelectionController } from '../../../state/useCheckou
 import type { IosCloudSyncStatus } from '../../ui-kit/IosCloudSyncBadge';
 import type { ReceiptPromotionOpenTarget } from './CheckoutReceiptSection';
 import { CheckoutVietQrModal, type VietQrSplitMode } from './CheckoutVietQrModal';
+import { getClientTrainingSamplePhoto } from '../../simulation/IosSimulationWorkspaceBar';
 import { CheckoutZaloConsentModal } from './CheckoutZaloConsentModal';
 import { CheckoutPromotionPickerModal } from './CheckoutPromotionPickerModal';
 import { ProductQrScannerModal } from '../../modals/ProductQrScannerModal';
@@ -14,6 +15,7 @@ import { ComboCatalogConsultModal } from '../ComboCatalogConsultModal';
 
 export interface CheckoutBillingOverlaysProps {
   isDark: boolean;
+  isSimulationMode?: boolean;
   booking?: BookingItem;
   customerName: string;
   customerPhone: string;
@@ -40,6 +42,7 @@ export interface CheckoutBillingOverlaysProps {
   tipTransferProofPhoto?: string | null;
   tipProofCloudSyncStatus?: IosCloudSyncStatus;
   onTriggerTipFilePicker?: () => void;
+  onApplySampleProof?: (target: 'service' | 'tip', sampleUrl: string) => void;
   onConfirmQrPaid: () => void;
   isZaloModalOpen: boolean;
   zaloPhone: string;
@@ -69,6 +72,7 @@ export interface CheckoutBillingOverlaysProps {
 
 export function CheckoutBillingOverlays({
   isDark,
+  isSimulationMode = false,
   booking,
   customerName,
   customerPhone,
@@ -95,6 +99,7 @@ export function CheckoutBillingOverlays({
   tipTransferProofPhoto,
   tipProofCloudSyncStatus,
   onTriggerTipFilePicker,
+  onApplySampleProof,
   onConfirmQrPaid,
   isZaloModalOpen,
   zaloPhone,
@@ -127,6 +132,7 @@ export function CheckoutBillingOverlays({
         <CheckoutVietQrModal
           open={isQrModalOpen}
           isDark={isDark}
+          isSimulationMode={isSimulationMode || Boolean(booking?.isSimulationBooking)}
           branchCode={branchCode}
           vietQrUrl={vietQrUrl}
           qrTransferContent={qrTransferContent}
@@ -148,6 +154,12 @@ export function CheckoutBillingOverlays({
           tipTransferProofPhoto={tipTransferProofPhoto}
           tipProofCloudSyncStatus={tipProofCloudSyncStatus}
           onTriggerTipFilePicker={onTriggerTipFilePicker}
+          onUseSampleProof={
+            onApplySampleProof ? () => onApplySampleProof('service', getClientTrainingSamplePhoto('bill')) : undefined
+          }
+          onUseSampleTipProof={
+            onApplySampleProof ? () => onApplySampleProof('tip', getClientTrainingSamplePhoto('tip_bill')) : undefined
+          }
           onConfirmQrPaid={onConfirmQrPaid}
           onClose={onCloseQrModal}
         />

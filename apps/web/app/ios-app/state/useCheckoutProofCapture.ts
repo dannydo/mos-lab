@@ -52,6 +52,16 @@ export function useCheckoutProofCapture(initialServiceProof?: string | null, ini
     [captureForTarget]
   );
 
+  const applySampleProof = useCallback((target: 'service' | 'tip', sampleUrl: string) => {
+    if (target === 'tip') {
+      setTipTransferProofPhoto(sampleUrl);
+      setTipProofCloudSyncStatus('synced');
+      return;
+    }
+    setTransferProofPhoto(sampleUrl);
+    setProofCloudSyncStatus('synced');
+  }, []);
+
   return {
     transferProofPhoto,
     proofCloudSyncStatus,
@@ -61,6 +71,7 @@ export function useCheckoutProofCapture(initialServiceProof?: string | null, ini
     tipFileInputRef,
     handleCaptureProof,
     handleCaptureTipProof,
+    applySampleProof,
   };
 }
 

@@ -487,14 +487,16 @@ test('MOS-FEAT-228: updateSimulationAttempt and SIM_APPLY_ATTEMPT workflow', asy
   assert.equal(updated.upsellProducts[0]?.productId, YEPPEUM_PRODUCT_ID);
   assert.equal(updated.promotionDiscountAmount, 100000);
   assert.equal(updated.tipAmount, 50000);
-  // grandTotal = 500000 (service) + 1850000 (combo) + 450000 (under) + 1100000 (upsell) - 100000 (promo) + 50000 (tip) = 3850000
-  assert.equal(updated.grandTotal, 3850000);
-  // Dual combo = 1850000 + 450000 = 2300000 -> calculateDualComboTierBonus = 100000
-  // Serum Yeppeum 1.1M -> calculateCvSerumTierBonus = 100000
-  // tipActorShare = 50000 * 0.8 = 40000 -> totalEstimatedReward = 240000
+  // effectiveService = 0 (waived when buying new combo) + 1850000 (combo) + 450000 (under) + 1100000 (upsell) - 100000 (promo) = 3300000
+  // + 8% VAT (264000) + 50000 (tip) = 3614000
+  assert.equal(updated.grandTotal, 3614000);
+  // Dual combo = 1850000 + 450000 = 2300000 -> 100000
+  // Serum Yeppeum net (1.1M - 100K promo = 1.0M >= 1M) -> 100000
+  // tipActorShare = 50000 * 0.9 = 45000 -> totalEstimatedReward = 245000
   assert.equal(updated.comboBonusAmount, 100000);
   assert.equal(updated.serumBonusAmount, 100000);
-  assert.equal(updated.totalEstimatedReward, 240000);
+  assert.equal(updated.tipActorShare, 45000);
+  assert.equal(updated.totalEstimatedReward, 245000);
 
   // 2b. Verify all Yeppeum price tiers (770K -> +50K, 550K -> +10K, 0đ -> +1K)
   const tier770 = await updateSimulationAttempt(
@@ -621,7 +623,7 @@ test('MOS-FEAT-228: updateSimulationAttempt and SIM_APPLY_ATTEMPT workflow', asy
   assert.equal(appliedOverride.cartProducts?.length, 1);
   assert.equal(appliedOverride.cartProducts?.[0]?.productId, YEPPEUM_PRODUCT_ID);
   assert.equal(appliedOverride.cartProducts?.[0]?.productName, 'Dưỡng Mi Yeppeum Korea');
-  assert.equal(appliedOverride.billing?.grandTotal, 3850000);
+  assert.equal(appliedOverride.billing?.grandTotal, 3614000);
 });
 
 test('MOS-BUG-241: fetchIosProductCatalog prioritizes real Wings serum and strips (Giá gốc ...) labels', async () => {
@@ -790,4 +792,105 @@ test('MOS-BUG-230: reconciles missing attempts for completed/checked-out scenari
   assert.equal(attempts2.length, 1);
   assert.equal(attempts2[0].tipAmount, 100000);
   assert.equal(attempts2[0].serviceName, 'Volume 2D');
+});
+
+test('P1/P2 Audit Regression: multi-combo SIM_FAST_FORWARD_TO_UPSELL & SIM_APPLY_ATTEMPT preserve selectedCombos[] / selectedUnderCombos[] and COMPLETE_ORDER matches updateSimulationAttempt', async () => {
+  const store = createInMemoryConfigStore();
+  const staffId = CVL_A.legacyStaffId!;
+  const bookingId = 900991;
+  const simRepo = getSimulationOverrideRepository(staffId, store);
+
+  await simRepo.saveBookingOverride(bookingId, {
+    status: 'CHECKED_IN',
+    orderState: 'Check-in',
+    assignedStaffId: staffId,
+    assignedStaffName: CVL_A.displayName,
+    serviceName: 'Classic 1D',
+    servicePrice: 550000,
+    attributes: COMPLETE_NLASH_ATTRS,
+  });
+
+  // First COMPLETE_ORDER unlocks fast-forward (attempt #1)
+  const completeRes = await executeIosSimulationBookingAction(
+    null,
+    CVL_A,
+    {
+      bookingId,
+      customerId: 60991,
+      action: 'COMPLETE_ORDER',
+      paymentMethod: 'VIETQR',
+      billing: { totalAmount: 550000, grandTotal: 594000, tipAmount: 50000, paymentMethod: 'VIETQR' },
+      simBookingMeta: {
+        customerId: 60991,
+        customerName: 'Khách Multi Combo',
+        orderNumber: '900991',
+        serviceName: 'Classic 1D',
+        servicePrice: 550000,
+      },
+    },
+    store
+  );
+  assert.equal(completeRes.statusCode, 200);
+
+  // Fast-forward with multi selectedCombos & selectedUnderCombos -> must keep both arrays intact
+  const selectedCombos = [
+    { id: 'c1', name: 'Gói 3 Lần Classic', price: 1170000, bonus: 0, sessions: 4, quantity: 1 },
+    { id: 'c2', name: 'Gói 5 Lần Volume', price: 2150000, bonus: 0, sessions: 6, quantity: 1 },
+  ];
+  const selectedUnderCombos = [{ id: 'u1', name: 'Gói Mi Dưới 3L', price: 450000, bonus: 0, sessions: 3, quantity: 1 }];
+  const ffRes = await executeIosSimulationBookingAction(
+    null,
+    CVL_A,
+    {
+      bookingId,
+      action: 'SIM_FAST_FORWARD_TO_UPSELL',
+      selectedCombo: selectedCombos[0],
+      selectedCombos,
+      selectedUnderCombo: selectedUnderCombos[0],
+      selectedUnderCombos,
+    },
+    store
+  );
+  assert.equal(ffRes.statusCode, 200);
+  assert.equal(ffRes.payload.updatedOverride?.selectedCombos?.length, 2);
+  assert.equal(ffRes.payload.updatedOverride?.selectedUnderCombos?.length, 1);
+
+  // Update PA #1 with multi combos -> reload via SIM_APPLY_ATTEMPT preserves selectedCombos[] & selectedUnderCombos[]
+  const attempts = await loadSimulationAttempts(staffId, bookingId, store);
+  const patched = await updateSimulationAttempt(
+    staffId,
+    bookingId,
+    attempts[0].attemptId,
+    {
+      bookingId,
+      selectedComboName: '2 gói (Gói 3 Lần Classic, Gói 5 Lần Volume)',
+      selectedComboPrice: 3320000,
+      selectedCombos,
+      selectedUnderComboName: 'Gói Mi Dưới 3L',
+      selectedUnderComboPrice: 450000,
+      selectedUnderCombos,
+      upsellProducts: [],
+      tipAmount: 100000,
+    },
+    store
+  );
+  // Effective service waived (0), subtotal = 3770000, VAT 8% = 301600, tip = 100000 -> 4171600
+  assert.equal(patched.grandTotal, 4171600);
+  assert.equal(patched.tipActorShare, 90000);
+
+  const applyRes = await executeIosSimulationBookingAction(
+    null,
+    CVL_A,
+    {
+      bookingId,
+      customerId: 60991,
+      action: 'SIM_APPLY_ATTEMPT',
+      attemptId: patched.attemptId,
+    },
+    store
+  );
+  assert.equal(applyRes.statusCode, 200);
+  assert.equal(applyRes.payload.updatedOverride?.selectedCombos?.length, 2);
+  assert.equal(applyRes.payload.updatedOverride?.selectedUnderCombos?.length, 1);
+  assert.equal(applyRes.payload.updatedOverride?.billing?.grandTotal, 4171600);
 });

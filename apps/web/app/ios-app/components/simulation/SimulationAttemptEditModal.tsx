@@ -3,8 +3,7 @@
 import React, { useState, useMemo, useEffect } from 'react';
 import { X, Edit3, Sparkles, Check, Loader2, Play } from 'lucide-react';
 import {
-  calculateCvSerumTierBonus,
-  calculateDualComboTierBonus,
+  computeSimulationAttemptFinancials,
   isYeppeumSerumProduct,
   YEPPEUM_PRODUCT_ID,
   type IosProductCatalogItem,
@@ -123,44 +122,28 @@ export function SimulationAttemptEditModal({
     return merged;
   }, [catalogProducts, upsellProducts]);
 
-  // Realtime calculated metrics
-  const upsellTotal = useMemo(() => {
-    return upsellProducts.reduce((sum, p) => sum + Number(p.totalPrice || 0), 0);
-  }, [upsellProducts]);
-
+  // Realtime calculated metrics (aligned with Live VAT 8%, combo single-service waiver, net reward & tip split)
   const servicePrice = Number(attempt.servicePrice) || 0;
+  const financials = useMemo(
+    () =>
+      computeSimulationAttemptFinancials({
+        servicePrice,
+        selectedComboPrice: comboPrice,
+        selectedUnderComboPrice: underComboPrice,
+        upsellProducts,
+        promotionDiscountAmount: promotionDiscount,
+        tipAmount,
+        staffId: attempt.staffId,
+      }),
+    [servicePrice, comboPrice, underComboPrice, upsellProducts, promotionDiscount, tipAmount, attempt.staffId]
+  );
 
-  const grandTotal = useMemo(() => {
-    return Math.max(0, servicePrice + comboPrice + underComboPrice + upsellTotal - promotionDiscount + tipAmount);
-  }, [servicePrice, comboPrice, underComboPrice, upsellTotal, promotionDiscount, tipAmount]);
-
-  const comboBonus = useMemo(() => {
-    return calculateDualComboTierBonus(comboPrice, underComboPrice).totalBonus;
-  }, [comboPrice, underComboPrice]);
-
-  const serumBonus = useMemo(() => {
-    return upsellProducts.reduce((sum, p) => {
-      const qty = Math.max(1, Number(p.quantity) || 1);
-      const unitPrice = resolveItemUnitPrice(p);
-      if (isYeppeumSerumProduct(p) || /serum/i.test(p.productName || '')) {
-        return sum + calculateCvSerumTierBonus(unitPrice, qty);
-      }
-      return sum;
-    }, 0);
-  }, [upsellProducts]);
-
-  const estimatedReward = useMemo(() => {
-    const tipShare = Math.round(tipAmount * 0.8);
-    return comboBonus + serumBonus + tipShare;
-  }, [comboBonus, serumBonus, tipAmount]);
-
-  const cvPoints = useMemo(() => {
-    let pts = 1;
-    if (comboPrice > 0) pts += 1;
-    if (underComboPrice > 0) pts += 1;
-    if (upsellProducts.length > 0) pts += 1;
-    return pts;
-  }, [comboPrice, underComboPrice, upsellProducts]);
+  const upsellTotal = financials.upsellTotal;
+  const grandTotal = financials.grandTotal;
+  const comboBonus = financials.comboBonusAmount;
+  const serumBonus = financials.serumBonusAmount;
+  const estimatedReward = financials.totalEstimatedReward;
+  const cvPoints = financials.cvRotationPoints;
 
   if (!isOpen) return null;
 
@@ -435,9 +418,14 @@ export function SimulationAttemptEditModal({
               isDark ? 'bg-neutral-950/70 border-neutral-800' : 'bg-neutral-50 border-neutral-200'
             }`}
           >
-            <div className="flex items-center gap-1.5 text-[11px] font-bold text-amber-500">
-              <Sparkles className="w-3.5 h-3.5" />
-              <span>Chỉ số tài chính sau chỉnh sửa (Tự động tính)</span>
+            <div className="flex items-center justify-between gap-1.5 text-[11px] font-bold text-amber-500">
+              <div className="flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5" />
+                <span>Chỉ số tài chính sau chỉnh sửa</span>
+              </div>
+              <span className="text-[9.5px] font-semibold opacity-80 tabular-nums">
+                VAT 8%: +{financials.vatAmount.toLocaleString('vi-VN')}đ
+              </span>
             </div>
             <div className="grid grid-cols-3 gap-1.5 text-center">
               <div className={`p-2 rounded-xl ${isDark ? 'bg-neutral-900' : 'bg-white'}`}>
@@ -486,6 +474,7 @@ export function SimulationAttemptEditModal({
                     promotionDiscountAmount: promotionDiscount,
                     grandTotal,
                     tipAmount,
+                    tipActorShare: financials.tipActorShare,
                     comboBonusAmount: comboBonus,
                     serumBonusAmount: serumBonus,
                     totalEstimatedReward: estimatedReward,

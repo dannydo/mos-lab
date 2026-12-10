@@ -30,6 +30,7 @@ export interface IosCreateCustomerNotePayload {
   isSticky?: boolean;
   bookingId?: number;
   simulationMode?: boolean;
+  menteeStaffId?: number;
 }
 
 export interface IosCreateCustomerNoteResponse {
