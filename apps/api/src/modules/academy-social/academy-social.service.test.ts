@@ -1,6 +1,10 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { isNonAdminAllowedDashboardPath, resolveMenuKeysForApiPath } from '@mos-lab/shared';
+import {
+  canAccessAcademySocialRadar,
+  isNonAdminAllowedDashboardPath,
+  resolveMenuKeysForApiPath,
+} from '@mos-lab/shared';
 import { runDeterministicPreScore, sanitizeWingsCopy } from './academy-social-ai.service.js';
 import {
   AcademySocialError,
@@ -272,4 +276,29 @@ test('discovery broker queues a job for Win AG worker and resolves when result a
   const result = await promise;
   assert.equal(result?.candidates.length, 1);
   assert.equal(result?.candidates[0].targetUrlOrQuery, 'https://www.facebook.com/groups/1393224022073618');
+});
+
+test('canAccessAcademySocialRadar & route guard grant Vy Dao (manager) full access while keeping Zero-Trust for other managers', () => {
+  assert.equal(canAccessAcademySocialRadar({ role: 'manager', username: 'vy.dao@wingslashes.com', email: null }), true);
+  assert.equal(canAccessAcademySocialRadar({ role: 'manager', username: 'VY.DAO@WINGSLASHES.COM', email: null }), true);
+  assert.equal(
+    canAccessAcademySocialRadar({ role: 'manager', username: 'other.manager@wingslashes.com', email: null }),
+    false
+  );
+  assert.equal(canAccessAcademySocialRadar({ role: 'admin', username: 'any', email: null }), true);
+
+  assert.equal(
+    isNonAdminAllowedDashboardPath('/dashboard/academy-leads/social-radar', {}, 'manager', ['ACADEMY'], false, {
+      username: 'vy.dao@wingslashes.com',
+      email: null,
+    }),
+    true
+  );
+  assert.equal(
+    isNonAdminAllowedDashboardPath('/dashboard/academy-leads/social-radar', {}, 'manager', ['ACADEMY'], false, {
+      username: 'other.manager@wingslashes.com',
+      email: null,
+    }),
+    false
+  );
 });

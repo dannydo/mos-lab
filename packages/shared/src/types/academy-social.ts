@@ -1,3 +1,5 @@
+import { isAdminOrSuperAdminRole } from './auth.js';
+
 export const SOCIAL_PLATFORMS = ['FACEBOOK', 'TIKTOK', 'YOUTUBE', 'WEBSITE', 'BLOG'] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
@@ -397,4 +399,29 @@ export interface SocialWorkerDiscoveryResultRequest {
   workerKey: string;
   candidates: SocialWorkerDiscoveryCandidate[];
   warnings: string[];
+}
+
+export const ACADEMY_SOCIAL_RADAR_EXPLICIT_USERNAMES = ['vy.dao@wingslashes.com'] as const;
+
+const ACADEMY_SOCIAL_RADAR_EXPLICIT_USERNAME_SET = new Set<string>(
+  ACADEMY_SOCIAL_RADAR_EXPLICIT_USERNAMES.map((username) => username.toLowerCase())
+);
+
+export function canAccessAcademySocialRadar(
+  actor?: { role?: string | null; username?: string | null; email?: string | null } | null
+): boolean {
+  if (!actor) return false;
+  if (isAdminOrSuperAdminRole(actor.role)) return true;
+
+  const normalizedUsername = actor.username?.trim().toLowerCase();
+  if (normalizedUsername && ACADEMY_SOCIAL_RADAR_EXPLICIT_USERNAME_SET.has(normalizedUsername)) {
+    return true;
+  }
+
+  const normalizedEmail = actor.email?.trim().toLowerCase();
+  if (normalizedEmail && ACADEMY_SOCIAL_RADAR_EXPLICIT_USERNAME_SET.has(normalizedEmail)) {
+    return true;
+  }
+
+  return false;
 }

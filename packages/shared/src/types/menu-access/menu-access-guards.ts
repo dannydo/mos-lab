@@ -8,6 +8,7 @@ import {
   isAdminOrSuperAdminRole,
   isCvRole,
 } from '../auth.js';
+import { canAccessAcademySocialRadar } from '../academy-social.js';
 import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 
 /**
@@ -87,19 +88,25 @@ export function isNonAdminAllowedDashboardPath(
   menuVisibility?: Record<string, boolean>,
   userRole?: string | null,
   teamCodes?: readonly string[] | null,
-  isTrainingMentee?: boolean
+  isTrainingMentee?: boolean,
+  actorIdentity?: { username?: string | null; email?: string | null }
 ): boolean {
   if (!pathname) return false;
   if (isAdminOrSuperAdminRole(userRole)) return true;
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   // Zero-Trust UI-010: Academy Social Radar is strictly Admin-only by default
-  // and must intercept BEFORE the broader `/dashboard/academy-leads` prefix match.
+  // (plus explicitly whitelisted Academy managers) and must intercept BEFORE
+  // the broader `/dashboard/academy-leads` prefix match.
   if (
     cleanPath === '/dashboard/academy-leads/social-radar' ||
     cleanPath.startsWith('/dashboard/academy-leads/social-radar/')
   ) {
-    return false;
+    return canAccessAcademySocialRadar({
+      role: userRole,
+      username: actorIdentity?.username,
+      email: actorIdentity?.email,
+    });
   }
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
     return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);

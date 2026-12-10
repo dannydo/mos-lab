@@ -243,4 +243,32 @@ describe('Sidebar Configuration CV Invariants', () => {
     const opsGroup = adminGroups.find((g) => g.groupKey === 'grp-operations');
     expect(opsGroup?.items.find((i) => i.key === 'telesale-target')?.label).toBe('Mục Tiêu Telesales');
   });
+
+  it('grants Vy Dao (manager) Social Radar visibility while hiding it from other managers', () => {
+    const vyAcademyGroup = getSidebarGroups(
+      'manager',
+      [],
+      true,
+      {},
+      [],
+      true,
+      {},
+      { academy: true },
+      { username: 'vy.dao@wingslashes.com' }
+    ).find((g) => g.groupKey === 'grp-academy');
+    expect(vyAcademyGroup?.items.some((i) => i.key === 'academy-social-radar')).toBe(true);
+
+    const otherManagerAcademyGroup = getSidebarGroups(
+      'manager',
+      [],
+      true,
+      {},
+      [],
+      true,
+      {},
+      { academy: true },
+      { username: 'other.manager@wingslashes.com' }
+    ).find((g) => g.groupKey === 'grp-academy');
+    expect(otherManagerAcademyGroup?.items.some((i) => i.key === 'academy-social-radar')).toBe(false);
+  });
 });

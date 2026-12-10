@@ -1,6 +1,6 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import {
-  isAdminOrSuperAdminRole,
+  canAccessAcademySocialRadar,
   type BulkCreateSocialSourcesRequest,
   type CreateSocialCrawlSourceRequest,
   type DiscoverSocialSourcesRequest,
@@ -59,7 +59,7 @@ function actorFrom(request: FastifyRequest): SocialActor {
 async function requireSocialRadarAccess(request: FastifyRequest, reply: FastifyReply) {
   await requireAuth(request, reply);
   if (reply.sent) return;
-  if (!isAdminOrSuperAdminRole(request.user.role)) {
+  if (!canAccessAcademySocialRadar(request.user)) {
     return reply.status(403).send({
       error: 'Forbidden',
       message: 'Academy Social Radar mặc định chỉ dành cho Admin (Zero-Trust UI-010).',

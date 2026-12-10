@@ -1,4 +1,5 @@
 import {
+  canAccessAcademySocialRadar,
   canAccessFmSimulator,
   canAccessLoca,
   CV_DEFAULT_ALLOWED_MENU_KEYS,
@@ -60,6 +61,11 @@ export function getSidebarGroups(
   const isLocaAllowed = canAccessLoca(normalizedRole);
   const isCrmCategoryVisible = categoryVisibility.crm !== false;
   const isAcademyCategoryVisible = categoryVisibility.academy !== false;
+  const canAccessSocialRadar = canAccessAcademySocialRadar({
+    role: normalizedRole,
+    username: _currentUser?.username,
+    email: _currentUser?.email,
+  });
 
   const { homeGroup, crmGroup, academyGroup, operationsGroup } = buildPrimarySidebarGroups({
     normalizedRole,
@@ -71,6 +77,7 @@ export function getSidebarGroups(
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    canAccessSocialRadar,
     bugInboxApprovalCount,
     bkReviewActionCount,
     currentPathname,
@@ -112,6 +119,9 @@ export function getSidebarGroups(
         // A parent is navigational structure, not a separate permission gate.
         // It stays when at least one visible child remains.
         return visibleChildren.length > 0 ? [{ ...item, children: visibleChildren }] : [];
+      }
+      if (item.key === 'academy-social-radar') {
+        return canAccessSocialRadar ? [item] : [];
       }
       // Zero-Trust Admin-Only Default: Any newly added static sidebar entry not yet registered
       // in MENU_ACCESS_DEFINITIONS is strictly locked to Admin-only by default.

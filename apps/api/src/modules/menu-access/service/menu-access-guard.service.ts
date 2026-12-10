@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import {
+  canAccessAcademySocialRadar,
   getMenuAccessCategoryPolicyKey,
   isAdminOrSuperAdminRole,
   isCvRole,
@@ -55,6 +56,10 @@ export async function checkMenuApiAccess(
   const isAdmin = isAdminOrSuperAdminRole(actor.role);
   if (isAdmin) {
     return { allowed: true, moduleKey: 'admin' };
+  }
+
+  if (cleanPath.startsWith('/academy-social') && canAccessAcademySocialRadar(actor)) {
+    return { allowed: true, moduleKey: 'academy-social-radar' };
   }
 
   const requiredKeys = resolveMenuKeysForApiPath(cleanPath);

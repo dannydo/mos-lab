@@ -171,7 +171,8 @@ export function useDashboardAuthAndGuard(pathname: string) {
         routeVisibility,
         user.role,
         user.teamCodes,
-        Boolean(user.isTrainingMentee)
+        Boolean(user.isTrainingMentee),
+        { username: user.username, email: user.email }
       )
     ) {
       const firstAllowedPath =

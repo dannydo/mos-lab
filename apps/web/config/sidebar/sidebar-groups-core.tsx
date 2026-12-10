@@ -87,6 +87,7 @@ export function buildPrimarySidebarGroups(params: {
   campaignVisibility: Record<string, boolean>;
   academySidebarCampaigns: SafeAny[];
   academyAccess: boolean;
+  canAccessSocialRadar?: boolean;
   bugInboxApprovalCount?: number;
   bkReviewActionCount?: number;
   currentPathname?: string;
@@ -106,6 +107,7 @@ export function buildPrimarySidebarGroups(params: {
     campaignVisibility,
     academySidebarCampaigns,
     academyAccess,
+    canAccessSocialRadar = false,
     bugInboxApprovalCount = 0,
     bkReviewActionCount = 0,
     currentPathname,
@@ -289,7 +291,7 @@ export function buildPrimarySidebarGroups(params: {
 
   // Group 3: ACADEMY (flattened direct children inside grp-academy, no redundant 'Academy > Academy' wrapper)
   const academyItems: SidebarItemConfig[] = [];
-  if (academyAccess) {
+  if (academyAccess || canAccessSocialRadar) {
     const activeAcademySlug = extractCampaignSlug(currentPathname, '/dashboard/academy-leads/campaigns/');
     const visibleAcademyCampaigns = pickTopActiveCampaigns(academySidebarCampaigns, {
       activeSlug: activeAcademySlug,
@@ -370,7 +372,7 @@ export function buildPrimarySidebarGroups(params: {
       }
     );
 
-    if (isAdmin) {
+    if (isAdmin || canAccessSocialRadar) {
       academyItems.push({
         key: 'academy-social-radar',
         label: 'Social Radar',
