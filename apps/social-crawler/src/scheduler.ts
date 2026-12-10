@@ -1,6 +1,7 @@
 import { Redis } from 'ioredis';
 import type { SocialCrawlSourceDto, SocialWorkerIngestItem, SocialWorkerProfileHealth } from '@mos-lab/shared';
 import type { CrawlerConfig } from './config.js';
+import { executeWorkerDiscoveryJob } from './crawlers/discovery.crawler.js';
 import { crawlFacebookGroupSource } from './crawlers/facebook-group.crawler.js';
 import { crawlTikTokSource } from './crawlers/tiktok.crawler.js';
 import { crawlWebOrRssSource } from './crawlers/web-rss.crawler.js';
@@ -13,6 +14,7 @@ export class SocialCrawlerScheduler {
   private localLastRun = new Map<number, number>();
   private profileHealth = new Map<string, SocialWorkerProfileHealth>();
   private running = false;
+  private browserBusy = false;
   private stopped = false;
 
   constructor(
@@ -48,6 +50,7 @@ export class SocialCrawlerScheduler {
     const configTimer = setInterval(() => void this.syncConfig(), this.config.configSyncIntervalMs);
     const heartbeatTimer = setInterval(() => void this.pushHeartbeat(), this.config.heartbeatIntervalMs);
     const tickTimer = setInterval(() => void this.runDueSources(), this.config.tickIntervalMs);
+    const discoveryTimer = setInterval(() => void this.pollAndRunDiscoveryJob(), 3_000);
 
     const shutdown = async () => {
       if (this.stopped) return;
@@ -55,6 +58,7 @@ export class SocialCrawlerScheduler {
       clearInterval(configTimer);
       clearInterval(heartbeatTimer);
       clearInterval(tickTimer);
+      clearInterval(discoveryTimer);
       if (this.redis) await this.redis.quit().catch(() => undefined);
       process.exit(0);
     };
@@ -100,9 +104,29 @@ export class SocialCrawlerScheduler {
     return health?.status === 'CHECKPOINT_PAUSED' || health?.status === 'EXPIRED';
   }
 
+  async pollAndRunDiscoveryJob(): Promise<void> {
+    if (this.browserBusy || this.stopped) return;
+    try {
+      const job = await this.client.pollNextDiscoveryJob();
+      if (!job) return;
+      this.browserBusy = true;
+      try {
+        console.log(`[social-crawler] Running live discovery job ${job.jobId} for "${job.keywords.join(', ')}"`);
+        const result = await executeWorkerDiscoveryJob(job, this.config);
+        await this.client.submitDiscoveryJobResult(job.jobId, result);
+        console.log(`[social-crawler] Completed discovery job ${job.jobId}: ${result.candidates.length} candidates`);
+      } finally {
+        this.browserBusy = false;
+      }
+    } catch (err) {
+      console.error('[social-crawler] Discovery job poll error:', err);
+    }
+  }
+
   async runDueSources(): Promise<void> {
-    if (this.running || this.stopped) return;
+    if (this.running || this.browserBusy || this.stopped) return;
     this.running = true;
+    this.browserBusy = true;
 
     try {
       for (const source of this.sources) {
@@ -144,6 +168,7 @@ export class SocialCrawlerScheduler {
         }
       }
     } finally {
+      this.browserBusy = false;
       this.running = false;
     }
   }

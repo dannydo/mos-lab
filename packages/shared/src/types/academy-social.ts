@@ -381,3 +381,20 @@ export interface BulkCreateSocialSourcesResponse {
   created: SocialCrawlSourceDto[];
   skippedDuplicates: number;
 }
+
+export interface SocialWorkerDiscoveryJobDto {
+  jobId: string;
+  keywords: string[];
+  platforms: SocialPlatform[];
+  marketSegment: 'ALL' | 'DOMESTIC' | 'OVERSEAS_VIET';
+  limitPerPlatform: number;
+  createdAt: string;
+}
+
+export type SocialWorkerDiscoveryCandidate = Omit<DiscoveredSocialSourceCandidate, 'alreadyAdded'>;
+
+export interface SocialWorkerDiscoveryResultRequest {
+  workerKey: string;
+  candidates: SocialWorkerDiscoveryCandidate[];
+  warnings: string[];
+}

@@ -104,7 +104,7 @@ export const academySocialApi = {
 
     discoverSources: async (payload: DiscoverSocialSourcesRequest): Promise<DiscoverSocialSourcesResponse> => {
       const res = await api.post<DiscoverSocialSourcesResponse>('/academy-social/sources/discover', payload, {
-        timeout: 25_000,
+        timeout: 35_000,
       });
       return res.data;
     },

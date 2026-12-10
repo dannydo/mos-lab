@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { detectCheckpointOrCaptcha } from './browser-guard.js';
+import { extractFacebookGroupSearchItems } from './discovery.crawler.js';
 import { parseRssFeedXml } from './web-rss.crawler.js';
 import { mapYouTubeCommentsToIngestItems } from './youtube.crawler.js';
 
@@ -104,4 +105,24 @@ test('mapYouTubeCommentsToIngestItems keeps lash questions and ignores short noi
   assert.equal(items.length, 1);
   assert.equal(items[0].externalPostId, 'yt-c1');
   assert.equal(items[0].postUrl, 'https://www.youtube.com/watch?v=abc123xyz&lc=c1');
+});
+
+test('extractFacebookGroupSearchItems filters notifications and normalizes real FB Group URLs', () => {
+  const results = extractFacebookGroupSearchItems({
+    keywords: ['học nối mi'],
+    limit: 5,
+    rawLinks: [
+      {
+        href: 'https://www.facebook.com/groups/1582259788496089/',
+        text: 'UnreadHân Hân mentioned you in a comment in Wings Family.3w',
+      },
+      { href: 'https://www.facebook.com/groups/feed/', text: 'Groups Feed' },
+      { href: 'https://www.facebook.com/groups/1393224022073618/?ref=search', text: 'Học Nghề Nối Mi chuyên nghiệp' },
+      { href: 'https://www.facebook.com/groups/1393224022073618/posts/999', text: 'Học Nghề Nối Mi chuyên nghiệp' },
+    ],
+  });
+
+  assert.equal(results.length, 1);
+  assert.equal(results[0].targetUrlOrQuery, 'https://www.facebook.com/groups/1393224022073618');
+  assert.equal(results[0].name, 'FB Group · Học Nghề Nối Mi chuyên nghiệp');
 });

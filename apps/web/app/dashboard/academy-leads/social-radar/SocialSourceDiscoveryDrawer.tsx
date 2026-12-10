@@ -279,7 +279,10 @@ export function SocialSourceDiscoveryDrawer({ open, onClose, onSourcesAdded }: S
         )}
 
         {searching ? (
-          <StatePanel kind="loading" title="Đang quét tìm Group Facebook, TikTok, YouTube & Diễn đàn..." />
+          <StatePanel
+            kind="loading"
+            title="Win AG đang trực tiếp tìm Group Facebook, TikTok, YouTube & Diễn đàn (5–15 giây)..."
+          />
         ) : !hasSearched ? (
           <StatePanel
             kind="empty"

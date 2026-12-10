@@ -31,7 +31,7 @@ export function loadCrawlerConfig(): CrawlerConfig {
     profilesDir: path.resolve(process.env.PLAYWRIGHT_PROFILES_DIR || './profiles'),
     headless: process.env.PLAYWRIGHT_HEADLESS !== 'false',
     heartbeatIntervalMs: Math.max(15_000, Number(process.env.HEARTBEAT_INTERVAL_MS) || 60_000),
-    configSyncIntervalMs: Math.max(30_000, Number(process.env.CONFIG_SYNC_INTERVAL_MS) || 300_000),
+    configSyncIntervalMs: Math.max(15_000, Number(process.env.CONFIG_SYNC_INTERVAL_MS) || 30_000),
     tickIntervalMs: Math.max(10_000, Number(process.env.TICK_INTERVAL_MS) || 30_000),
   };
 }

@@ -11,6 +11,7 @@ import {
   removeVietnameseTones,
 } from '@mos-lab/shared';
 import { createSocialSource } from './academy-social-admin.service.js';
+import { enqueueDiscoveryJob } from './academy-social-discovery-broker.js';
 import { AcademySocialError } from './academy-social-queue.service.js';
 
 export interface SearchHit {
@@ -164,9 +165,43 @@ export async function discoverSocialCrawlSources(
   const candidates: DiscoveredSocialSourceCandidate[] = [];
   const warnings: string[] = [];
 
+  // 1. Prefer live Playwright + residential search executed by an online Win AG worker node
+  const recentThreshold = new Date(Date.now() - 3 * 60 * 1000);
+  const onlineWorker = fastify.prisma?.crm?.crmSocialWorkerNode?.findFirst
+    ? await fastify.prisma.crm.crmSocialWorkerNode.findFirst({
+        where: {
+          lastHeartbeatAt: { gte: recentThreshold },
+        },
+        select: { workerKey: true },
+      })
+    : null;
+
+  let handledLiveByWorker = false;
+  if (onlineWorker) {
+    const { promise } = enqueueDiscoveryJob({
+      keywords,
+      platforms: requestedPlatforms,
+      marketSegment,
+      limitPerPlatform,
+    });
+    const workerResult = await promise;
+    if (workerResult) {
+      handledLiveByWorker = true;
+      for (const c of workerResult.candidates) {
+        candidates.push({
+          ...c,
+          alreadyAdded: existingKeySet.has(buildTargetKey(c.platform, c.targetUrlOrQuery)),
+        });
+      }
+      warnings.push(...workerResult.warnings);
+    } else {
+      warnings.push('Worker Win AG đang bận quét bài nên tạm chuyển sang chế độ gợi ý nhanh.');
+    }
+  }
+
   const tasks: Array<Promise<void>> = [];
 
-  if (requestedPlatforms.includes('FACEBOOK')) {
+  if (requestedPlatforms.includes('FACEBOOK') && !handledLiveByWorker) {
     tasks.push(
       (async () => {
         try {
@@ -205,7 +240,7 @@ export async function discoverSocialCrawlSources(
     );
   }
 
-  if (requestedPlatforms.includes('TIKTOK')) {
+  if (requestedPlatforms.includes('TIKTOK') && !handledLiveByWorker) {
     tasks.push(
       (async () => {
         const smartQuery = `${primaryPhrase}${isOverseas ? ' đi nước ngoài' : ''}`.trim();
@@ -256,7 +291,7 @@ export async function discoverSocialCrawlSources(
     );
   }
 
-  if (requestedPlatforms.includes('YOUTUBE')) {
+  if (requestedPlatforms.includes('YOUTUBE') && !handledLiveByWorker) {
     tasks.push(
       (async () => {
         const ytQuery = `${primaryPhrase} nối mi`.trim();

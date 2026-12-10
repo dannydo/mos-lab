@@ -4984,7 +4984,7 @@
         "path": "/api/academy-social/worker/config",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 94
+        "line": 96
       }
     },
     {
@@ -4998,7 +4998,7 @@
         "path": "/api/academy-social/worker/ingest",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 110
+        "line": 112
       }
     },
     {
@@ -5012,7 +5012,35 @@
         "path": "/api/academy-social/worker/heartbeat",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 126
+        "line": 128
+      }
+    },
+    {
+      "id": "route:GET:/api/academy-social/worker/discovery-jobs/next",
+      "type": "FastifyRoute",
+      "label": "GET /api/academy-social/worker/discovery-jobs/next",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-social/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/academy-social/worker/discovery-jobs/next",
+        "module": "academy-social",
+        "handler": "inlineHandler",
+        "line": 145
+      }
+    },
+    {
+      "id": "route:POST:/api/academy-social/worker/discovery-jobs/:jobId/result",
+      "type": "FastifyRoute",
+      "label": "POST /api/academy-social/worker/discovery-jobs/:jobId/result",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/academy-social/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/academy-social/worker/discovery-jobs/:jobId/result",
+        "module": "academy-social",
+        "handler": "inlineHandler",
+        "line": 157
       }
     },
     {
@@ -5026,7 +5054,7 @@
         "path": "/api/academy-social/stream",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 144
+        "line": 176
       }
     },
     {
@@ -5040,7 +5068,7 @@
         "path": "/api/academy-social/presence",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 149
+        "line": 181
       }
     },
     {
@@ -5054,7 +5082,7 @@
         "path": "/api/academy-social/questions",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 161
+        "line": 193
       }
     },
     {
@@ -5068,7 +5096,7 @@
         "path": "/api/academy-social/questions/:id/claim",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 170
+        "line": 202
       }
     },
     {
@@ -5082,7 +5110,7 @@
         "path": "/api/academy-social/questions/:id/release",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 183
+        "line": 215
       }
     },
     {
@@ -5096,7 +5124,7 @@
         "path": "/api/academy-social/questions/:id/regenerate-drafts",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 196
+        "line": 228
       }
     },
     {
@@ -5110,7 +5138,7 @@
         "path": "/api/academy-social/questions/:id/reply",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 209
+        "line": 241
       }
     },
     {
@@ -5124,7 +5152,7 @@
         "path": "/api/academy-social/questions/:id/engagement",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 222
+        "line": 254
       }
     },
     {
@@ -5138,7 +5166,7 @@
         "path": "/api/academy-social/questions/:id/promote",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 240
+        "line": 272
       }
     },
     {
@@ -5152,7 +5180,7 @@
         "path": "/api/academy-social/questions/:id/dismiss",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 258
+        "line": 290
       }
     },
     {
@@ -5166,7 +5194,7 @@
         "path": "/api/academy-social/demo-seed",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 271
+        "line": 303
       }
     },
     {
@@ -5180,7 +5208,7 @@
         "path": "/api/academy-social/sources",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 279
+        "line": 311
       }
     },
     {
@@ -5194,7 +5222,7 @@
         "path": "/api/academy-social/sources",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 287
+        "line": 319
       }
     },
     {
@@ -5208,7 +5236,7 @@
         "path": "/api/academy-social/sources/discover",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 295
+        "line": 327
       }
     },
     {
@@ -5222,7 +5250,7 @@
         "path": "/api/academy-social/sources/bulk",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 307
+        "line": 339
       }
     },
     {
@@ -5236,7 +5264,7 @@
         "path": "/api/academy-social/sources/:id",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 319
+        "line": 347
       }
     },
     {
@@ -5250,7 +5278,7 @@
         "path": "/api/academy-social/sources/:id",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 328
+        "line": 356
       }
     },
     {
@@ -5264,7 +5292,7 @@
         "path": "/api/academy-social/knowledge",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 338
+        "line": 366
       }
     },
     {
@@ -5278,7 +5306,7 @@
         "path": "/api/academy-social/knowledge",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 346
+        "line": 374
       }
     },
     {
@@ -5292,7 +5320,7 @@
         "path": "/api/academy-social/knowledge/:id",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 358
+        "line": 386
       }
     },
     {
@@ -5306,7 +5334,7 @@
         "path": "/api/academy-social/knowledge/:id",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 372
+        "line": 400
       }
     },
     {
@@ -5320,7 +5348,7 @@
         "path": "/api/academy-social/workers",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 386
+        "line": 414
       }
     },
     {
@@ -5334,7 +5362,7 @@
         "path": "/api/academy-social/analytics",
         "module": "academy-social",
         "handler": "inlineHandler",
-        "line": 394
+        "line": 422
       }
     },
     {
@@ -17673,13 +17701,14 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/page.tsx",
       "metadata": {
         "routePath": "/dashboard/academy-leads/social-radar",
-        "apiCallsCount": 7,
+        "apiCallsCount": 8,
         "apiCalls": [
           "academySocial.listQuestions",
           "academySocial.listSources",
           "academySocial.listKnowledge",
           "academySocial.listWorkers",
           "academySocial.getAnalytics",
+          "academySocial.heartbeatPresence",
           "academySocial.subscribeStream",
           "academySocial.seedDemoData"
         ]
@@ -20017,6 +20046,42 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BulkCreateSocialSourcesResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SocialWorkerDiscoveryJobDto",
+      "type": "SharedType",
+      "label": "SocialWorkerDiscoveryJobDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-social.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SocialWorkerDiscoveryJobDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SocialWorkerDiscoveryCandidate",
+      "type": "SharedType",
+      "label": "SocialWorkerDiscoveryCandidate",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-social.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SocialWorkerDiscoveryCandidate",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SocialWorkerDiscoveryResultRequest",
+      "type": "SharedType",
+      "label": "SocialWorkerDiscoveryResultRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-social.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SocialWorkerDiscoveryResultRequest",
         "package": "@mos-lab/shared"
       }
     },
@@ -54285,8 +54350,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-admin.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19975,
-        "lineCount": 500,
+        "sizeBytes": 20046,
+        "lineCount": 506,
         "ext": ".ts"
       }
     },
@@ -54298,8 +54363,21 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17737,
-        "lineCount": 452,
+        "sizeBytes": 17859,
+        "lineCount": 461,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-social/academy-social-discovery-broker.ts",
+      "type": "File",
+      "label": "academy-social-discovery-broker.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-social/academy-social-discovery-broker.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2290,
+        "lineCount": 83,
         "ext": ".ts"
       }
     },
@@ -54311,8 +54389,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18337,
-        "lineCount": 465,
+        "sizeBytes": 19623,
+        "lineCount": 501,
         "ext": ".ts"
       }
     },
@@ -54350,8 +54428,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-queue.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20043,
-        "lineCount": 626,
+        "sizeBytes": 20053,
+        "lineCount": 628,
         "ext": ".ts"
       }
     },
@@ -54389,8 +54467,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8665,
-        "lineCount": 244,
+        "sizeBytes": 10008,
+        "lineCount": 276,
         "ext": ".ts"
       }
     },
@@ -54402,8 +54480,8 @@
       "filePath": "apps/api/src/modules/academy-social/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14616,
-        "lineCount": 402,
+        "sizeBytes": 15832,
+        "lineCount": 430,
         "ext": ".ts"
       }
     },
@@ -70886,8 +70964,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialAnalyticsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5357,
-        "lineCount": 171,
+        "sizeBytes": 5429,
+        "lineCount": 179,
         "ext": ".tsx"
       }
     },
@@ -70899,8 +70977,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialKnowledgeTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7272,
-        "lineCount": 207,
+        "sizeBytes": 7254,
+        "lineCount": 205,
         "ext": ".tsx"
       }
     },
@@ -70912,8 +70990,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourceDiscoveryDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11095,
-        "lineCount": 313,
+        "sizeBytes": 11143,
+        "lineCount": 312,
         "ext": ".tsx"
       }
     },
@@ -70925,8 +71003,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourcesAndWorkersTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13566,
-        "lineCount": 358,
+        "sizeBytes": 13510,
+        "lineCount": 350,
         "ext": ".tsx"
       }
     },
@@ -70938,8 +71016,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialWorkbenchTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27615,
-        "lineCount": 649,
+        "sizeBytes": 27583,
+        "lineCount": 647,
         "ext": ".tsx"
       }
     },
@@ -70951,8 +71029,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11133,
-        "lineCount": 315,
+        "sizeBytes": 11085,
+        "lineCount": 311,
         "ext": ".tsx"
       }
     },
@@ -70964,8 +71042,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/social-radar-helpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3323,
-        "lineCount": 79,
+        "sizeBytes": 3329,
+        "lineCount": 82,
         "ext": ".ts"
       }
     },
@@ -89398,8 +89476,8 @@
       "filePath": "apps/web/lib/api/academy-social.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8389,
-        "lineCount": 234,
+        "sizeBytes": 8371,
+        "lineCount": 231,
         "ext": ".ts"
       }
     },
@@ -91010,7 +91088,7 @@
       "filePath": "packages/shared/src/types/academy-social.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9871,
+        "sizeBytes": 10307,
         "lineCount": 401,
         "ext": ".ts"
       }
@@ -95027,6 +95105,20 @@
     {
       "id": "edge:route:POST:/api/academy-social/worker/heartbeat:ws:apps/api",
       "source": "route:POST:/api/academy-social/worker/heartbeat",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/academy-social/worker/discovery-jobs/next:ws:apps/api",
+      "source": "route:GET:/api/academy-social/worker/discovery-jobs/next",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/academy-social/worker/discovery-jobs/:jobId/result:ws:apps/api",
+      "source": "route:POST:/api/academy-social/worker/discovery-jobs/:jobId/result",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -102699,6 +102791,27 @@
     {
       "id": "edge:type:@mos-lab/shared:BulkCreateSocialSourcesResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:BulkCreateSocialSourcesResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SocialWorkerDiscoveryJobDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SocialWorkerDiscoveryJobDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SocialWorkerDiscoveryCandidate:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SocialWorkerDiscoveryCandidate",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SocialWorkerDiscoveryResultRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SocialWorkerDiscoveryResultRequest",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -128730,6 +128843,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/academy-social/academy-social-discovery-broker.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-social/academy-social-discovery-broker.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
       "target": "ws:packages/shared",
@@ -142425,6 +142545,13 @@
       "id": "edge:file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts:prisma:crm:CrmSocialCrawlSource",
       "source": "file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
       "target": "prisma:crm:CrmSocialCrawlSource",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts:prisma:crm:CrmSocialWorkerNode",
+      "source": "file:apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
+      "target": "prisma:crm:CrmSocialWorkerNode",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -160805,31 +160932,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7219,
-    "totalEdges": 9689,
+    "totalNodes": 7225,
+    "totalEdges": 9696,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 220,
-      "FastifyRoute": 963,
+      "FastifyRoute": 965,
       "Component": 93,
-      "SharedType": 1987,
+      "SharedType": 1990,
       "DesignToken": 12,
       "UIComponent": 895,
-      "File": 3046
+      "File": 3047
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2219,
-      "HANDLES_ROUTE": 963,
+      "EXPORTS": 2222,
+      "HANDLES_ROUTE": 965,
       "RENDERS": 988,
       "USES_TOKEN": 897,
-      "IMPORTS": 1926,
-      "QUERIES_MODEL": 734,
+      "IMPORTS": 1927,
+      "QUERIES_MODEL": 735,
       "API_CALL": 1962
     },
-    "fastifyRouteCount": 963,
+    "fastifyRouteCount": 965,
     "prismaModelCount": 220,
     "nextPageCount": 93,
-    "sharedTypeCount": 1987
+    "sharedTypeCount": 1990
   },
   "routes": [
     {
@@ -161339,6 +161466,20 @@
     {
       "method": "POST",
       "path": "/api/academy-social/worker/heartbeat",
+      "filePath": "apps/api/src/modules/academy-social/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-social"
+    },
+    {
+      "method": "GET",
+      "path": "/api/academy-social/worker/discovery-jobs/next",
+      "filePath": "apps/api/src/modules/academy-social/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "academy-social"
+    },
+    {
+      "method": "POST",
+      "path": "/api/academy-social/worker/discovery-jobs/:jobId/result",
       "filePath": "apps/api/src/modules/academy-social/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "academy-social"

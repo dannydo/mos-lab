@@ -13,6 +13,12 @@ import {
   normalizeFacebookGroupUrl,
   parseDuckDuckGoHtmlResults,
 } from './academy-social-discovery.service.js';
+import {
+  claimPendingDiscoveryJob,
+  clearPendingDiscoveryJobsForTest,
+  completeDiscoveryJob,
+  enqueueDiscoveryJob,
+} from './academy-social-discovery-broker.js';
 import { isValidWorkerToken } from './academy-social-worker.auth.js';
 
 test('UI-010 Zero-Trust guards lock Social Radar web route & API endpoints to Admin by default', () => {
@@ -223,4 +229,47 @@ test('discoverSocialCrawlSources marks already-added targets and returns valid c
   } finally {
     globalThis.fetch = origFetch;
   }
+});
+
+test('discovery broker queues a job for Win AG worker and resolves when result arrives', async () => {
+  clearPendingDiscoveryJobsForTest();
+  const { jobId, promise } = enqueueDiscoveryJob(
+    {
+      keywords: ['học nối mi'],
+      platforms: ['FACEBOOK'],
+      marketSegment: 'DOMESTIC',
+      limitPerPlatform: 5,
+    },
+    5_000
+  );
+
+  const claimed = claimPendingDiscoveryJob();
+  assert.ok(claimed);
+  assert.equal(claimed.jobId, jobId);
+
+  const ok = completeDiscoveryJob(jobId, {
+    workerKey: 'win-ag-primary',
+    candidates: [
+      {
+        candidateKey: 'fb-1',
+        name: 'FB Group · Hội Học Nối Mi',
+        platform: 'FACEBOOK',
+        sourceType: 'FB_GROUP',
+        targetUrlOrQuery: 'https://www.facebook.com/groups/1393224022073618',
+        suggestedKeywords: ['học nối mi'],
+        intervalMinutes: 25,
+        priority: 90,
+        browserProfileName: 'fb-main',
+        snippet: 'Live FB Group',
+        relevanceScore: 95,
+        discoveryOrigin: 'LIVE_SEARCH',
+      },
+    ],
+    warnings: [],
+  });
+
+  assert.equal(ok, true);
+  const result = await promise;
+  assert.equal(result?.candidates.length, 1);
+  assert.equal(result?.candidates[0].targetUrlOrQuery, 'https://www.facebook.com/groups/1393224022073618');
 });

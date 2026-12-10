@@ -6,6 +6,7 @@ import {
   type DiscoverSocialSourcesRequest,
   type ListSocialQuestionsParams,
   type PromoteSocialQuestionRequest,
+  type SocialWorkerDiscoveryResultRequest,
   type SocialWorkerHeartbeatRequest,
   type SocialWorkerIngestRequest,
   type SubmitSocialReplyRequest,
@@ -28,6 +29,7 @@ import {
   upsertSocialKnowledgeItem,
 } from './academy-social-admin.service.js';
 import { bulkCreateSocialSources, discoverSocialCrawlSources } from './academy-social-discovery.service.js';
+import { claimPendingDiscoveryJob, completeDiscoveryJob } from './academy-social-discovery-broker.js';
 import { ingestSocialWorkerBatch, listSocialQuestions } from './academy-social-ingest.service.js';
 import {
   AcademySocialError,
@@ -136,6 +138,36 @@ export async function academySocialRoutes(fastify: FastifyInstance) {
         return { ok: true, node };
       } catch (err) {
         return handleRouteError(fastify, reply, err, 'POST /academy-social/worker/heartbeat');
+      }
+    }
+  );
+
+  fastify.get(
+    '/academy-social/worker/discovery-jobs/next',
+    { preHandler: [requireSocialCrawlerWorkerAuth] },
+    async (_request, reply) => {
+      try {
+        return { job: claimPendingDiscoveryJob() };
+      } catch (err) {
+        return handleRouteError(fastify, reply, err, 'GET /academy-social/worker/discovery-jobs/next');
+      }
+    }
+  );
+
+  fastify.post(
+    '/academy-social/worker/discovery-jobs/:jobId/result',
+    { preHandler: [requireSocialCrawlerWorkerAuth] },
+    async (request, reply) => {
+      try {
+        const { jobId } = request.params as { jobId: string };
+        const body = request.body as SocialWorkerDiscoveryResultRequest;
+        if (!jobId || !body?.workerKey || !Array.isArray(body.candidates)) {
+          throw new AcademySocialError('Payload discovery result không hợp lệ.');
+        }
+        const matched = completeDiscoveryJob(jobId, body);
+        return { ok: true, matched };
+      } catch (err) {
+        return handleRouteError(fastify, reply, err, 'POST /academy-social/worker/discovery-jobs/:jobId/result');
       }
     }
   );
