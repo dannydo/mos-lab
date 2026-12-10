@@ -7,7 +7,7 @@ import {
   type SocialWorkerIngestResponse,
   removeVietnameseTones,
 } from '@mos-lab/shared';
-import { analyzeSocialQuestionWithAi } from './academy-social-ai.service.js';
+import { analyzeSocialQuestionWithAi, buildDeterministicSocialClassification } from './academy-social-ai.service.js';
 import { SOCIAL_QUESTION_INCLUDE, toSocialQuestionDto } from './academy-social-mappers.js';
 import {
   getOnlineSalesPresence,
@@ -17,6 +17,149 @@ import {
   type SocialActor,
 } from './academy-social-queue.service.js';
 import { academySocialRealtimeHub } from './academy-social-realtime.hub.js';
+
+const MAX_ENRICHMENT_QUEUE_SIZE = 200;
+const TERMINAL_ENRICHMENT_STATUSES = new Set(['REPLIED', 'ENGAGED', 'PROMOTED', 'DISMISSED']);
+const pendingEnrichmentIds: number[] = [];
+const pendingEnrichmentSet = new Set<number>();
+let enrichmentDraining = false;
+
+async function enrichSingleSocialQuestion(fastify: FastifyInstance, questionId: number): Promise<void> {
+  const crm = fastify.prisma?.crm;
+  if (!crm) return;
+
+  const row = await crm.crmSocialQuestion.findUnique({
+    where: { id: questionId },
+    select: {
+      id: true,
+      platform: true,
+      threadTitle: true,
+      content: true,
+      authorName: true,
+      status: true,
+      assignedStaffId: true,
+      claimedByStaffId: true,
+    },
+  });
+  if (!row || TERMINAL_ENRICHMENT_STATUSES.has(row.status)) return;
+
+  const ai = await analyzeSocialQuestionWithAi(fastify, {
+    platform: row.platform as 'FACEBOOK',
+    threadTitle: row.threadTitle,
+    content: row.content,
+    authorName: row.authorName,
+  });
+
+  if (ai.aiSource === 'DETERMINISTIC') return;
+
+  const now = new Date();
+  const isUnassignedNew = row.status === 'NEW' && !row.assignedStaffId && !row.claimedByStaffId;
+
+  if (ai.intentTier === 'NOISE' && isUnassignedNew) {
+    await crm.crmSocialQuestion.update({
+      where: { id: row.id },
+      data: {
+        intentTier: 'NOISE',
+        intentScore: ai.intentScore,
+        marketSegment: ai.marketSegment,
+        intentReason: ai.intentReason,
+        aiSummary: ai.aiSummary,
+        aiDraftsJson: JSON.stringify(ai.aiDrafts),
+        status: 'DISMISSED',
+      },
+    });
+    academySocialRealtimeHub.publish({
+      type: 'QUESTION_DISMISSED',
+      questionId: row.id,
+      payload: { reason: ai.intentReason, aiSource: ai.aiSource, enriched: true },
+    });
+    return;
+  }
+
+  let nextStatus = row.status;
+  let nextAssignedStaffId = row.assignedStaffId;
+  let nextSlaDueAt: Date | undefined;
+
+  if (ai.intentTier === 'HOT' && isUnassignedNew) {
+    const onlinePresence = await getOnlineSalesPresence(fastify, now);
+    const pool = onlinePresence
+      .filter((p) => p.acceptsHotAutoAssign)
+      .map((p) => ({
+        staffId: p.staffId,
+        lastAssignedAt: p.lastAssignedAt ? new Date(p.lastAssignedAt) : null,
+        openAssignedCount: p.openAssignedCount,
+      }));
+    const picked = selectRoundRobinAssignee(pool);
+    if (picked) {
+      nextStatus = 'ASSIGNED';
+      nextAssignedStaffId = picked;
+      nextSlaDueAt = new Date(now.getTime() + HOT_SLA_TTL_MS);
+      await crm.crmSocialSalesPresence.updateMany({
+        where: { staffId: picked },
+        data: { lastAssignedAt: now },
+      });
+    }
+  }
+
+  await crm.crmSocialQuestion.update({
+    where: { id: row.id },
+    data: {
+      intentTier: ai.intentTier,
+      intentScore: ai.intentScore,
+      marketSegment: ai.marketSegment,
+      intentReason: ai.intentReason,
+      aiSummary: ai.aiSummary,
+      aiDraftsJson: JSON.stringify(ai.aiDrafts),
+      status: nextStatus,
+      ...(nextAssignedStaffId !== row.assignedStaffId ? { assignedStaffId: nextAssignedStaffId } : {}),
+      ...(nextSlaDueAt ? { slaDueAt: nextSlaDueAt } : {}),
+    },
+  });
+
+  academySocialRealtimeHub.publish({
+    type: nextAssignedStaffId !== row.assignedStaffId ? 'QUESTION_ASSIGNED' : 'QUESTION_INGESTED',
+    questionId: row.id,
+    payload: {
+      platform: row.platform,
+      intentTier: ai.intentTier,
+      assignedStaffId: nextAssignedStaffId,
+      aiSource: ai.aiSource,
+      enriched: true,
+    },
+  });
+}
+
+function enqueueSocialQuestionAiEnrichment(fastify: FastifyInstance, questionId: number): void {
+  const isTestEnv =
+    process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
+  if (isTestEnv) return;
+  if (pendingEnrichmentSet.has(questionId) || pendingEnrichmentIds.length >= MAX_ENRICHMENT_QUEUE_SIZE) {
+    return;
+  }
+
+  pendingEnrichmentSet.add(questionId);
+  pendingEnrichmentIds.push(questionId);
+
+  if (enrichmentDraining) return;
+  enrichmentDraining = true;
+
+  void (async () => {
+    try {
+      while (pendingEnrichmentIds.length > 0) {
+        const nextId = pendingEnrichmentIds.shift();
+        if (!nextId) continue;
+        pendingEnrichmentSet.delete(nextId);
+        try {
+          await enrichSingleSocialQuestion(fastify, nextId);
+        } catch (err) {
+          fastify?.log?.warn?.({ err, questionId: nextId }, '[AcademySocialAI] Background enrichment failed');
+        }
+      }
+    } finally {
+      enrichmentDraining = false;
+    }
+  })();
+}
 
 function buildQuestionSearchText(input: {
   platform: string;
@@ -76,11 +219,9 @@ export async function ingestSocialWorkerBatch(
       continue;
     }
 
-    const ai = await analyzeSocialQuestionWithAi(fastify, {
-      platform: rawItem.platform,
+    const ai = await buildDeterministicSocialClassification(fastify, {
       threadTitle: rawItem.threadTitle,
       content,
-      authorName: rawItem.authorName,
     });
 
     if (ai.intentTier === 'NOISE') {
@@ -157,6 +298,8 @@ export async function ingestSocialWorkerBatch(
         assignedStaffId: createdRow.assignedStaffId,
       },
     });
+
+    enqueueSocialQuestionAiEnrichment(fastify, createdRow.id);
   }
 
   if (touchedSourceIds.size > 0) {

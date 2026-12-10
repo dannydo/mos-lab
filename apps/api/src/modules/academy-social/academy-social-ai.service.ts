@@ -1,3 +1,4 @@
+import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import type {
   SocialAiDraft,
@@ -7,6 +8,9 @@ import type {
   SocialPlatform,
 } from '@mos-lab/shared';
 import { removeVietnameseTones } from '@mos-lab/shared';
+import { AgChatBridgeService } from '../ai/ag-chat-bridge.service.js';
+
+export type SocialAiEngineSource = 'WIN_AG' | 'GEMINI_FALLBACK' | 'DETERMINISTIC';
 
 export interface SocialAiClassificationResult {
   intentTier: SocialIntentTier;
@@ -15,6 +19,7 @@ export interface SocialAiClassificationResult {
   intentReason: string;
   aiSummary: string;
   aiDrafts: SocialAiDraft[];
+  aiSource: SocialAiEngineSource;
 }
 
 interface KnowledgeContextBundle {
@@ -302,139 +307,46 @@ export function buildDeterministicDrafts(input: {
 
 function safeParseJsonObject(raw: string): Record<string, unknown> | null {
   try {
-    const cleaned = raw
-      .replace(/^```json\s*/i, '')
-      .replace(/^```\s*/i, '')
-      .replace(/```$/i, '')
-      .trim();
-    const parsed = JSON.parse(cleaned);
+    const withoutThinking = raw.replace(/<thinking>[\s\S]*?<\/thinking>/gi, '').trim();
+    const fenced = withoutThinking.match(/```(?:json)?\s*([\s\S]*?)```/i);
+    const candidate = (fenced ? fenced[1] : withoutThinking).trim();
+    const firstBrace = candidate.indexOf('{');
+    const lastBrace = candidate.lastIndexOf('}');
+    if (firstBrace === -1 || lastBrace === -1 || lastBrace <= firstBrace) {
+      return null;
+    }
+    const parsed = JSON.parse(candidate.slice(firstBrace, lastBrace + 1));
     return parsed && typeof parsed === 'object' ? (parsed as Record<string, unknown>) : null;
   } catch {
     return null;
   }
 }
 
-export async function analyzeSocialQuestionWithAi(
+export interface AnalyzeSocialQuestionInput {
+  platform: SocialPlatform;
+  threadTitle?: string | null;
+  content: string;
+  authorName?: string | null;
+  forceDrafts?: boolean;
+  timeoutMs?: number;
+  winAgRunner?: (prompt: string, title: string, timeoutMs: number) => Promise<string | null>;
+  geminiRunner?: (prompt: string) => Promise<string | null>;
+}
+
+export async function buildDeterministicSocialClassification(
   fastify: FastifyInstance,
-  input: {
-    platform: SocialPlatform;
-    threadTitle?: string | null;
-    content: string;
-    authorName?: string | null;
-    forceDrafts?: boolean;
+  input: Pick<AnalyzeSocialQuestionInput, 'threadTitle' | 'content' | 'forceDrafts'>,
+  precomputed?: {
+    pre?: ReturnType<typeof runDeterministicPreScore>;
+    matchedSnippet?: KnowledgeContextBundle['kbSnippets'][number] | null;
   }
 ): Promise<SocialAiClassificationResult> {
-  const pre = runDeterministicPreScore({ content: input.content, threadTitle: input.threadTitle });
-  const kb = await loadKnowledgeBundle(fastify);
-  const combinedNorm = removeVietnameseTones(`${input.threadTitle || ''} ${input.content}`).toLowerCase();
-  const matchedSnippet = findBestKbSnippet(combinedNorm, kb.kbSnippets);
-
-  const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
-  if (geminiApiKey && (pre.intentTier !== 'NOISE' || input.forceDrafts)) {
-    try {
-      const prompt = `Bạn là trợ lý chuyên môn đào tạo nối mi của Wings Academy.
-Phân tích bài đăng/bình luận sau trên nền tảng ${input.platform}:
-Tiêu đề: ${input.threadTitle || '(không có)'}
-Nội dung: ${input.content.slice(0, 1500)}
-
-Kho kiến thức Wings Academy hiện có:
-${kb.coursesText ? `Khóa học:\n${kb.coursesText}\n` : ''}
-${kb.playbooksText ? `Playbook tư vấn:\n${kb.playbooksText}\n` : ''}
-${matchedSnippet ? `Chủ đề kỹ thuật khớp nhất (${matchedSnippet.title}): ${matchedSnippet.expertAnswer}\n` : ''}
-
-QUY TẮC BẮT BUỘC:
-1. Trả về đúng 1 JSON object hợp lệ (không markdown), cấu trúc:
-{
-  "intentTier": "HOT" | "WARM" | "COLD" | "NOISE",
-  "intentScore": số nguyên 0-100,
-  "marketSegment": "DOMESTIC" | "OVERSEAS_VIET",
-  "intentReason": "1 câu giải thích ngắn bằng tiếng Việt",
-  "aiSummary": "Tóm tắt nhu cầu người hỏi trong 1-2 câu",
-  "drafts": [
-    { "angle": "EXPERT", "label": "Chuyên gia chia sẻ", "content": "...", "safetyNote": "..." },
-    { "angle": "SEEDING", "label": "Seeding đồng cảm", "content": "...", "safetyNote": "..." },
-    { "angle": "SOFT_DM", "label": "Mở lời kéo Inbox", "content": "...", "safetyNote": "..." }
-  ]
-}
-2. Văn phong bình luận phải trao giá trị chuyên môn thật trước, tự nhiên, lịch sự để KHÔNG BỊ Admin Group xóa bài (không spam số điện thoại, không rao giá trực tiếp ở comment công khai).
-3. TUYỆT ĐỐI KHÔNG dùng từ "thợ" hay "thợ mi" — luôn dùng "Chuyên Viên", "Chuyên Viên Mi", "Nghệ Nhân Mi", "học viên".`;
-
-      const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
-      const res = await fetch(geminiUrl, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({
-          contents: [{ role: 'user', parts: [{ text: prompt }] }],
-          generationConfig: { temperature: 0.4, maxOutputTokens: 1400 },
-        }),
-        signal: AbortSignal.timeout(12_000),
-      });
-
-      if (res.ok) {
-        const json = (await res.json()) as {
-          candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
-        };
-        const rawText = json.candidates?.[0]?.content?.parts?.[0]?.text || '';
-        const parsed = safeParseJsonObject(rawText);
-        if (parsed) {
-          const validTiers = new Set<SocialIntentTier>(['HOT', 'WARM', 'COLD', 'NOISE']);
-          const validSegs = new Set<SocialMarketSegment>(['DOMESTIC', 'OVERSEAS_VIET']);
-          const validAngles = new Set<SocialDraftAngle>(['EXPERT', 'SEEDING', 'SOFT_DM']);
-
-          const intentTier = validTiers.has(parsed.intentTier as SocialIntentTier)
-            ? (parsed.intentTier as SocialIntentTier)
-            : pre.intentTier;
-          const intentScore =
-            typeof parsed.intentScore === 'number' && Number.isFinite(parsed.intentScore)
-              ? Math.max(0, Math.min(100, Math.round(parsed.intentScore)))
-              : pre.intentScore;
-          const marketSegment = validSegs.has(parsed.marketSegment as SocialMarketSegment)
-            ? (parsed.marketSegment as SocialMarketSegment)
-            : pre.marketSegment;
-
-          const parsedDrafts = Array.isArray(parsed.drafts)
-            ? parsed.drafts
-                .filter((d): d is Record<string, unknown> =>
-                  Boolean(
-                    d &&
-                    typeof d === 'object' &&
-                    validAngles.has((d as Record<string, unknown>).angle as SocialDraftAngle)
-                  )
-                )
-                .map((d) => ({
-                  angle: d.angle as SocialDraftAngle,
-                  label: sanitizeWingsCopy(String(d.label || d.angle)),
-                  content: sanitizeWingsCopy(String(d.content || '')),
-                  safetyNote: sanitizeWingsCopy(String(d.safetyNote || 'Chia sẻ chuyên môn tự nhiên, an toàn Group.')),
-                }))
-                .filter((d) => d.content.length > 0)
-            : [];
-
-          const fallbackDrafts = buildDeterministicDrafts({
-            content: input.content,
-            marketSegment,
-            intentTier,
-            kbSnippet: matchedSnippet,
-          });
-
-          return {
-            intentTier,
-            intentScore,
-            marketSegment,
-            intentReason: sanitizeWingsCopy(String(parsed.intentReason || pre.intentReason)),
-            aiSummary: sanitizeWingsCopy(
-              String(
-                parsed.aiSummary ||
-                  `Người hỏi về chủ đề nối mi (${marketSegment === 'OVERSEAS_VIET' ? 'Việt kiều/Nước ngoài' : 'Trong nước'}).`
-              )
-            ),
-            aiDrafts: parsedDrafts.length >= 2 ? parsedDrafts : fallbackDrafts,
-          };
-        }
-      }
-    } catch {
-      // Fall back to deterministic scoring + curated KB drafts
-    }
+  const pre = precomputed?.pre ?? runDeterministicPreScore({ content: input.content, threadTitle: input.threadTitle });
+  let matchedSnippet = precomputed?.matchedSnippet;
+  if (matchedSnippet === undefined) {
+    const kb = await loadKnowledgeBundle(fastify);
+    const combinedNorm = removeVietnameseTones(`${input.threadTitle || ''} ${input.content}`).toLowerCase();
+    matchedSnippet = findBestKbSnippet(combinedNorm, kb.kbSnippets);
   }
 
   return {
@@ -456,5 +368,215 @@ QUY TẮC BẮT BUỘC:
             intentTier: pre.intentTier,
             kbSnippet: matchedSnippet,
           }),
+    aiSource: 'DETERMINISTIC',
   };
+}
+
+async function runWinAgFirstSocialPrompt(
+  fastify: FastifyInstance,
+  params: {
+    prompt: string;
+    title: string;
+    timeoutMs: number;
+    winAgRunner?: (prompt: string, title: string, timeoutMs: number) => Promise<string | null>;
+    geminiRunner?: (prompt: string) => Promise<string | null>;
+  }
+): Promise<{ parsed: Record<string, unknown>; aiSource: SocialAiEngineSource } | null> {
+  const isTestEnv =
+    process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
+
+  // 1. Primary Engine: Win AG Bridge (local LS or remote Win AG poller)
+  try {
+    let winAgRaw: string | null = null;
+    if (params.winAgRunner) {
+      winAgRaw = await params.winAgRunner(params.prompt, params.title, params.timeoutMs);
+    } else if (!isTestEnv) {
+      if (await AgChatBridgeService.isLocalAgAvailable()) {
+        const res = await AgChatBridgeService.executeLocalAgPrompt(undefined, params.prompt, params.title, {
+          timeoutMs: params.timeoutMs,
+        });
+        winAgRaw = res?.response?.content || null;
+      } else if (AgChatBridgeService.isRemotePollerActive()) {
+        const res = await AgChatBridgeService.enqueueRemoteChatJob(
+          undefined,
+          params.prompt,
+          params.title,
+          params.timeoutMs,
+          `social-radar-${crypto.randomUUID().slice(0, 8)}`,
+          { scope: 'academy-social', executionTimeoutMs: params.timeoutMs }
+        );
+        if (res?.jobId) {
+          AgChatBridgeService.markJobDelivered(res.jobId);
+        }
+        winAgRaw = res?.response?.content || null;
+      }
+    }
+
+    if (winAgRaw && winAgRaw.trim()) {
+      const parsed = safeParseJsonObject(winAgRaw);
+      if (parsed) {
+        return { parsed, aiSource: 'WIN_AG' };
+      }
+    }
+    if (params.winAgRunner || (!isTestEnv && AgChatBridgeService.isRemotePollerActive())) {
+      fastify?.log?.warn?.(
+        '[AcademySocialAI] Win AG failed or returned invalid JSON, falling back to Gemini 2.5 Flash'
+      );
+    }
+  } catch (err) {
+    fastify?.log?.warn?.(
+      { err },
+      '[AcademySocialAI] Win AG execution failed or timed out, falling back to Gemini 2.5 Flash'
+    );
+  }
+
+  // 2. Secondary Fallback Engine: Gemini 2.5 Flash
+  try {
+    let geminiRaw: string | null = null;
+    if (params.geminiRunner) {
+      geminiRaw = await params.geminiRunner(params.prompt);
+    } else if (!isTestEnv) {
+      const geminiApiKey = process.env.GEMINI_API_KEY?.trim();
+      if (geminiApiKey) {
+        const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
+        const res = await fetch(geminiUrl, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            contents: [{ role: 'user', parts: [{ text: params.prompt }] }],
+            generationConfig: { temperature: 0.4, maxOutputTokens: 1400 },
+          }),
+          signal: AbortSignal.timeout(12_000),
+        });
+        if (res.ok) {
+          const json = (await res.json()) as {
+            candidates?: Array<{ content?: { parts?: Array<{ text?: string }> } }>;
+          };
+          geminiRaw = json.candidates?.[0]?.content?.parts?.[0]?.text || null;
+        }
+      }
+    }
+
+    if (geminiRaw && geminiRaw.trim()) {
+      const parsed = safeParseJsonObject(geminiRaw);
+      if (parsed) {
+        return { parsed, aiSource: 'GEMINI_FALLBACK' };
+      }
+    }
+  } catch (err) {
+    fastify?.log?.warn?.(
+      { err },
+      '[AcademySocialAI] Gemini 2.5 Flash fallback failed, falling back to deterministic KB'
+    );
+  }
+
+  return null;
+}
+
+export async function analyzeSocialQuestionWithAi(
+  fastify: FastifyInstance,
+  input: AnalyzeSocialQuestionInput
+): Promise<SocialAiClassificationResult> {
+  const pre = runDeterministicPreScore({ content: input.content, threadTitle: input.threadTitle });
+  const kb = await loadKnowledgeBundle(fastify);
+  const combinedNorm = removeVietnameseTones(`${input.threadTitle || ''} ${input.content}`).toLowerCase();
+  const matchedSnippet = findBestKbSnippet(combinedNorm, kb.kbSnippets);
+
+  if (pre.intentTier !== 'NOISE' || input.forceDrafts) {
+    const prompt = `Bạn là trợ lý chuyên môn đào tạo nối mi của Wings Academy.
+Phân tích bài đăng/bình luận sau trên nền tảng ${input.platform}:
+Tiêu đề: ${input.threadTitle || '(không có)'}
+Nội dung: ${input.content.slice(0, 1500)}
+
+Kho kiến thức Wings Academy hiện có:
+${kb.coursesText ? `Khóa học:\n${kb.coursesText}\n` : ''}
+${kb.playbooksText ? `Playbook tư vấn:\n${kb.playbooksText}\n` : ''}
+${matchedSnippet ? `Chủ đề kỹ thuật khớp nhất (${matchedSnippet.title}): ${matchedSnippet.expertAnswer}\n` : ''}
+
+QUY TẮC BẮT BUỘC:
+1. Trả về đúng 1 JSON object hợp lệ (không markdown giải thích ngoài JSON), cấu trúc:
+{
+  "intentTier": "HOT" | "WARM" | "COLD" | "NOISE",
+  "intentScore": số nguyên 0-100,
+  "marketSegment": "DOMESTIC" | "OVERSEAS_VIET",
+  "intentReason": "1 câu giải thích ngắn bằng tiếng Việt",
+  "aiSummary": "Tóm tắt nhu cầu người hỏi trong 1-2 câu",
+  "drafts": [
+    { "angle": "EXPERT", "label": "Chuyên gia chia sẻ", "content": "...", "safetyNote": "..." },
+    { "angle": "SEEDING", "label": "Seeding đồng cảm", "content": "...", "safetyNote": "..." },
+    { "angle": "SOFT_DM", "label": "Mở lời kéo Inbox", "content": "...", "safetyNote": "..." }
+  ]
+}
+2. Văn phong bình luận phải trao giá trị chuyên môn thật trước, tự nhiên, lịch sự để KHÔNG BỊ Admin Group xóa bài (không spam số điện thoại, không rao giá trực tiếp ở comment công khai).
+3. TUYỆT ĐỐI KHÔNG dùng từ "thợ" hay "thợ mi" — luôn dùng "Chuyên Viên", "Chuyên Viên Mi", "Nghệ Nhân Mi", "học viên".
+4. TUYỆT ĐỐI KHÔNG gọi bất kỳ tool nào (read_file, run_command, search_code, speak...). Hãy trả lời NGAY ở lượt đầu tiên bằng DUY NHẤT 1 JSON object hợp lệ (không giải thích ngoài JSON).`;
+
+    const timeoutMs = input.timeoutMs ?? (input.forceDrafts ? 45_000 : 35_000);
+    const title = `[Social Radar AI] ${input.platform}: ${(input.threadTitle || input.content).slice(0, 48)}`;
+    const engineResult = await runWinAgFirstSocialPrompt(fastify, {
+      prompt,
+      title,
+      timeoutMs,
+      winAgRunner: input.winAgRunner,
+      geminiRunner: input.geminiRunner,
+    });
+
+    if (engineResult) {
+      const { parsed, aiSource } = engineResult;
+      const validTiers = new Set<SocialIntentTier>(['HOT', 'WARM', 'COLD', 'NOISE']);
+      const validSegs = new Set<SocialMarketSegment>(['DOMESTIC', 'OVERSEAS_VIET']);
+      const validAngles = new Set<SocialDraftAngle>(['EXPERT', 'SEEDING', 'SOFT_DM']);
+
+      const intentTier = validTiers.has(parsed.intentTier as SocialIntentTier)
+        ? (parsed.intentTier as SocialIntentTier)
+        : pre.intentTier;
+      const intentScore =
+        typeof parsed.intentScore === 'number' && Number.isFinite(parsed.intentScore)
+          ? Math.max(0, Math.min(100, Math.round(parsed.intentScore)))
+          : pre.intentScore;
+      const marketSegment = validSegs.has(parsed.marketSegment as SocialMarketSegment)
+        ? (parsed.marketSegment as SocialMarketSegment)
+        : pre.marketSegment;
+
+      const parsedDrafts = Array.isArray(parsed.drafts)
+        ? parsed.drafts
+            .filter((d): d is Record<string, unknown> =>
+              Boolean(
+                d && typeof d === 'object' && validAngles.has((d as Record<string, unknown>).angle as SocialDraftAngle)
+              )
+            )
+            .map((d) => ({
+              angle: d.angle as SocialDraftAngle,
+              label: sanitizeWingsCopy(String(d.label || d.angle)),
+              content: sanitizeWingsCopy(String(d.content || '')),
+              safetyNote: sanitizeWingsCopy(String(d.safetyNote || 'Chia sẻ chuyên môn tự nhiên, an toàn Group.')),
+            }))
+            .filter((d) => d.content.length > 0)
+        : [];
+
+      const fallbackDrafts = buildDeterministicDrafts({
+        content: input.content,
+        marketSegment,
+        intentTier,
+        kbSnippet: matchedSnippet,
+      });
+
+      return {
+        intentTier,
+        intentScore,
+        marketSegment,
+        intentReason: sanitizeWingsCopy(String(parsed.intentReason || pre.intentReason)),
+        aiSummary: sanitizeWingsCopy(
+          String(
+            parsed.aiSummary ||
+              `Người hỏi về chủ đề nối mi (${marketSegment === 'OVERSEAS_VIET' ? 'Việt kiều/Nước ngoài' : 'Trong nước'}).`
+          )
+        ),
+        aiDrafts: parsedDrafts.length >= 2 ? parsedDrafts : fallbackDrafts,
+        aiSource,
+      };
+    }
+  }
+
+  return buildDeterministicSocialClassification(fastify, input, { pre, matchedSnippet });
 }

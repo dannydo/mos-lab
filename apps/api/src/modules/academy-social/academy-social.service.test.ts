@@ -5,7 +5,11 @@ import {
   isNonAdminAllowedDashboardPath,
   resolveMenuKeysForApiPath,
 } from '@mos-lab/shared';
-import { runDeterministicPreScore, sanitizeWingsCopy } from './academy-social-ai.service.js';
+import {
+  analyzeSocialQuestionWithAi,
+  runDeterministicPreScore,
+  sanitizeWingsCopy,
+} from './academy-social-ai.service.js';
 import {
   AcademySocialError,
   claimSocialQuestion,
@@ -301,4 +305,97 @@ test('canAccessAcademySocialRadar & route guard grant Vy Dao (manager) full acce
     }),
     false
   );
+});
+
+test('analyzeSocialQuestionWithAi uses Win AG primary first and skips Gemini when Win AG succeeds', async () => {
+  let geminiCalled = false;
+  const legacyTerm = `${'th'}\u1ee3 mi`;
+  const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
+
+  const result = await analyzeSocialQuestionWithAi(fakeFastify, {
+    platform: 'FACEBOOK',
+    threadTitle: 'Tìm chỗ học nối mi đi Mỹ',
+    content: 'Mình sắp sang Mỹ muốn học nối mi cấp tốc thì học ở đâu uy tín ạ?',
+    winAgRunner: async () =>
+      `<thinking>Phân tích intent học nghề Việt kiều</thinking>\n\`\`\`json\n${JSON.stringify({
+        intentTier: 'HOT',
+        intentScore: 96,
+        marketSegment: 'OVERSEAS_VIET',
+        intentReason: 'Chuẩn bị sang Mỹ và hỏi địa chỉ học mi cấp tốc',
+        aiSummary: `Học viên muốn trở thành ${legacyTerm} chuyên nghiệp trước khi bay`,
+        drafts: [
+          {
+            angle: 'EXPERT',
+            label: 'Chuyên gia chia sẻ',
+            content: `Muốn làm ${legacyTerm} ở Mỹ thì nên học kỹ thuật tách sợi và xử lý keo theo độ ẩm.`,
+            safetyNote: 'Chia sẻ chuyên môn thuần túy',
+          },
+          {
+            angle: 'SEEDING',
+            label: 'Seeding đồng cảm',
+            content: 'Mình từng học khóa cấp tốc trước khi bay, thực hành mẫu thật rất chắc tay.',
+            safetyNote: 'Trải nghiệm tự nhiên',
+          },
+        ],
+      })}\n\`\`\``,
+    geminiRunner: async () => {
+      geminiCalled = true;
+      return null;
+    },
+  });
+
+  assert.equal(geminiCalled, false);
+  assert.equal(result.aiSource, 'WIN_AG');
+  assert.equal(result.intentTier, 'HOT');
+  assert.equal(result.intentScore, 96);
+  assert.equal(result.marketSegment, 'OVERSEAS_VIET');
+  assert.ok(!result.aiSummary.toLowerCase().includes(legacyTerm));
+  assert.ok(result.aiSummary.includes('Chuyên Viên Mi'));
+  assert.ok(result.aiDrafts.some((d) => d.content.includes('Chuyên Viên Mi')));
+});
+
+test('analyzeSocialQuestionWithAi falls back to Gemini 2.5 Flash when Win AG fails or returns invalid JSON', async () => {
+  const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
+
+  const result = await analyzeSocialQuestionWithAi(fakeFastify, {
+    platform: 'TIKTOK',
+    content: 'Keo nối mi nào bền cho người mới học ạ?',
+    winAgRunner: async () => {
+      throw new Error('Win AG bridge offline');
+    },
+    geminiRunner: async () =>
+      JSON.stringify({
+        intentTier: 'WARM',
+        intentScore: 72,
+        marketSegment: 'DOMESTIC',
+        intentReason: 'Đang gặp vấn đề chọn keo nối mi',
+        aiSummary: 'Cần tư vấn độ ẩm và tốc độ khô của keo',
+        drafts: [
+          { angle: 'EXPERT', label: 'Chuyên gia', content: 'Bạn kiểm tra độ ẩm phòng 45-55% nhé.', safetyNote: 'OK' },
+          { angle: 'SOFT_DM', label: 'Kéo Inbox', content: 'Nhắn mình gửi bảng so sánh keo nhé.', safetyNote: 'OK' },
+        ],
+      }),
+  });
+
+  assert.equal(result.aiSource, 'GEMINI_FALLBACK');
+  assert.equal(result.intentTier, 'WARM');
+  assert.equal(result.intentScore, 72);
+  assert.equal(result.aiDrafts.length, 2);
+});
+
+test('analyzeSocialQuestionWithAi falls back to deterministic KB when both Win AG and Gemini fail', async () => {
+  const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
+
+  const result = await analyzeSocialQuestionWithAi(fakeFastify, {
+    platform: 'YOUTUBE',
+    content: 'Mình muốn hỏi khóa học nối mi hết bao nhiêu tiền?',
+    winAgRunner: async () => 'not valid json',
+    geminiRunner: async () => {
+      throw new Error('Gemini 503');
+    },
+  });
+
+  assert.equal(result.aiSource, 'DETERMINISTIC');
+  assert.equal(result.intentTier, 'HOT');
+  assert.equal(result.aiDrafts.length, 3);
 });
