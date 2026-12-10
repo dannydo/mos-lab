@@ -1,8 +1,11 @@
 import type {
+  ApproveMosCalendarEventRequest,
   CancelMosCalendarEventRequest,
   CheckMosCalendarConflictsRequest,
   CheckMosCalendarConflictsResponse,
   CreateMosCalendarEventRequest,
+  MosCalendarDelegationDto,
+  MosCalendarDelegationsResponse,
   MosCalendarEventDto,
   MosCalendarListResponse,
   MosCalendarMutationResponse,
@@ -13,6 +16,7 @@ import type {
   SaveMosCalendarLocationResponse,
   UpdateMosCalendarEventRequest,
   UpdateMosCalendarRsvpRequest,
+  UpsertMosCalendarDelegationRequest,
 } from '@mos-lab/shared';
 import api, { resolveApiBaseUrl } from '../api';
 import { dedupeApiGet, invalidateApiGetCache, type ApiRequestOptions } from './base';
@@ -26,6 +30,7 @@ export const calendarApi = {
         conversationId?: string;
         includeTasks?: boolean;
         includeMissions?: boolean;
+        targetStaffId?: number;
       },
       options?: ApiRequestOptions
     ): Promise<MosCalendarListResponse> => {
@@ -91,6 +96,46 @@ export const calendarApi = {
         options
       );
       invalidateApiGetCache(['/calendar/events', `/calendar/events/${encodeURIComponent(eventId)}`, '/notifications']);
+      return res.data;
+    },
+
+    approveEvent: async (
+      eventId: string,
+      payload: ApproveMosCalendarEventRequest,
+      options?: ApiRequestOptions
+    ): Promise<MosCalendarMutationResponse> => {
+      const res = await api.post<MosCalendarMutationResponse>(
+        `/calendar/events/${encodeURIComponent(eventId)}/approval`,
+        payload,
+        options
+      );
+      invalidateApiGetCache(['/calendar/events', `/calendar/events/${encodeURIComponent(eventId)}`, '/notifications']);
+      return res.data;
+    },
+
+    listDelegations: async (options?: ApiRequestOptions): Promise<MosCalendarDelegationsResponse> => {
+      return dedupeApiGet<MosCalendarDelegationsResponse>('/calendar/delegations', undefined, 1500, options);
+    },
+
+    upsertDelegation: async (
+      payload: UpsertMosCalendarDelegationRequest,
+      options?: ApiRequestOptions
+    ): Promise<{ success: boolean; delegation: MosCalendarDelegationDto }> => {
+      const res = await api.post<{ success: boolean; delegation: MosCalendarDelegationDto }>(
+        '/calendar/delegations',
+        payload,
+        options
+      );
+      invalidateApiGetCache(['/calendar/delegations']);
+      return res.data;
+    },
+
+    deleteDelegation: async (delegationId: number, options?: ApiRequestOptions): Promise<{ success: boolean }> => {
+      const res = await api.delete<{ success: boolean }>(
+        `/calendar/delegations/${encodeURIComponent(String(delegationId))}`,
+        options
+      );
+      invalidateApiGetCache(['/calendar/delegations']);
       return res.data;
     },
 

@@ -20,6 +20,7 @@ export interface CalendarWeekDayGridProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   isAdmin: boolean;
+  canCreate?: boolean;
   staffDirectory?: MosChatStaffMember[];
   onSelectEvent: (occ: MosCalendarOccurrenceDto, anchorRect?: CalendarAnchorRect) => void;
   onCreateSlot: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
@@ -141,6 +142,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
   tasks,
   showTasks,
   isAdmin,
+  canCreate,
   staffDirectory,
   onSelectEvent,
   onCreateSlot,
@@ -176,6 +178,8 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
     container.scrollTop = Math.round(focusHour * HOUR_HEIGHT_PX);
     didInitialScrollRef.current = true;
   }, [days.length, nowParts.hour]);
+
+  const allowCreate = canCreate ?? isAdmin;
 
   const { allDayByYmd, timedByYmd, allDayTasksByYmd, timedTasksByYmd } = useMemo(() => {
     const allDayMap = new Map<string, MosCalendarOccurrenceDto[]>();
@@ -224,7 +228,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
     const handleUp = () => {
       const sel = slotSelect;
       setSlotSelect(null);
-      if (!sel || !isAdmin) return;
+      if (!sel || !allowCreate) return;
       const day = days[sel.dayIndex];
       if (!day) return;
 
@@ -263,7 +267,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       window.removeEventListener('pointermove', handleMove);
       window.removeEventListener('pointerup', handleUp);
     };
-  }, [slotSelect, days, isAdmin, onCreateSlot]);
+  }, [slotSelect, days, allowCreate, onCreateSlot]);
 
   useEffect(() => {
     if (!resizing) return;
@@ -279,7 +283,9 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
     const handleUp = () => {
       const r = resizing;
       setResizing(null);
-      if (!r || !isAdmin || r.previewEndMins === r.origEndMins) return;
+      if (!r || !(r.occ.canEdit ?? isAdmin) || r.occ.isPrivateMaskedForDelegate || r.previewEndMins === r.origEndMins) {
+        return;
+      }
       const s = toVnDateParts(r.occ.startAt);
       const nextEnd = fromVnDateParts(
         s.year,
@@ -322,7 +328,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       return;
     }
 
-    if (!isAdmin || !draggingOcc) return;
+    if (!draggingOcc || !(draggingOcc.canEdit ?? isAdmin) || draggingOcc.isPrivateMaskedForDelegate) return;
     const durationMs = Math.max(
       15 * 60 * 1000,
       new Date(draggingOcc.endAt).getTime() - new Date(draggingOcc.startAt).getTime()
@@ -376,10 +382,17 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                         <button
                           key={occ.occurrenceKey}
                           type="button"
-                          onClick={(e) => onSelectEvent(occ, e.currentTarget.getBoundingClientRect())}
-                          className={`w-full text-left px-1.5 py-0.5 rounded text-[10.5px] font-semibold truncate border cursor-pointer ${cs.chipClass}`}
+                          onClick={(e) => {
+                            if (occ.isPrivateMaskedForDelegate) return;
+                            onSelectEvent(occ, e.currentTarget.getBoundingClientRect());
+                          }}
+                          className={`w-full text-left px-1.5 py-0.5 rounded text-[10.5px] font-semibold truncate border ${
+                            occ.isPrivateMaskedForDelegate
+                              ? 'cursor-not-allowed bg-neutral-200/80 dark:bg-neutral-800/80 border-neutral-300 dark:border-neutral-700 text-neutral-500'
+                              : `cursor-pointer ${cs.chipClass} ${occ.status === 'PROPOSED' ? 'border-dashed' : ''}`
+                          }`}
                         >
-                          {occ.title}
+                          {occ.status === 'PROPOSED' && !occ.isPrivateMaskedForDelegate ? `⏳ ${occ.title}` : occ.title}
                         </button>
                       );
                     })}
@@ -469,11 +482,11 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   columnRefs.current[dayIdx] = el;
                 }}
                 onDragOver={(e) => {
-                  if ((isAdmin && draggingOcc) || draggingTask) e.preventDefault();
+                  if (((draggingOcc?.canEdit ?? isAdmin) && draggingOcc) || draggingTask) e.preventDefault();
                 }}
                 onDrop={(e) => handleDropOnColumn(e, d, dayIdx)}
                 onPointerDown={(e) => {
-                  if (!isAdmin || e.button !== 0) return;
+                  if (!allowCreate || e.button !== 0) return;
                   if ((e.target as HTMLElement).closest('[data-calendar-event-block="true"]')) return;
                   const rect = e.currentTarget.getBoundingClientRect();
                   const relY = Math.max(0, Math.min(rect.height, e.clientY - rect.top));
@@ -481,7 +494,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   setSlotSelect({ dayIndex: dayIdx, anchorMin: startMin, currentMin: startMin });
                 }}
                 className={`relative border-r last:border-r-0 border-neutral-200 dark:border-neutral-800/80 min-w-0 select-none ${
-                  isAdmin ? 'cursor-crosshair' : ''
+                  allowCreate ? 'cursor-crosshair' : ''
                 }`}
               >
                 {HOURS.map((h) => (
@@ -539,6 +552,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                       widthPct={widthPct}
                       colCount={colCount}
                       isAdmin={isAdmin}
+                      canEdit={(occ.canEdit ?? isAdmin) && !occ.isPrivateMaskedForDelegate}
                       isBeingResized={isBeingResized}
                       resizeTimeLabel={
                         isBeingResized ? `${formatHm(startMins)} – ${formatHm(resizing.previewEndMins)}` : undefined

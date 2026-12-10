@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import { Input, Popconfirm, Radio } from 'antd';
 import {
   Bell,
+  Briefcase,
   Calendar,
   Check,
   Download,
@@ -15,6 +16,7 @@ import {
   PhoneCall,
   Repeat,
   Trash2,
+  UserPlus,
   Users,
   Video,
   X,
@@ -50,11 +52,18 @@ export interface CalendarEventDetailDrawerProps {
   event: MosCalendarEventDto | null;
   occurrenceDate?: string | null;
   currentStaffId?: number | null;
+  actingForStaffId?: number | null;
   currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   isAdmin: boolean;
   staffDirectory?: MosChatStaffMember[];
   onClose: () => void;
-  onRsvp: (eventId: string, status: MosCalendarRsvpStatus, note?: string | null) => Promise<void> | void;
+  onRsvp: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => Promise<void> | void;
+  onApproveProposal?: (eventId: string, decision: 'APPROVE' | 'REJECT', note?: string | null) => Promise<boolean>;
   onEdit: (event: MosCalendarEventDto, occurrenceDate?: string | null) => void;
   onCancelEvent: (eventId: string, scope: MosCalendarEditScope, occurrenceDate?: string | null) => Promise<void>;
   onJumpToChat?: (conversationId: string, messageId?: string | null) => void;
@@ -68,11 +77,13 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   event,
   occurrenceDate,
   currentStaffId,
+  actingForStaffId = null,
   currentUser,
   isAdmin,
   staffDirectory,
   onClose,
   onRsvp,
+  onApproveProposal,
   onEdit,
   onCancelEvent,
   onJumpToChat,
@@ -83,6 +94,8 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   const [rsvpNote, setRsvpNote] = useState('');
   const [submittingRsvp, setSubmittingRsvp] = useState(false);
   const [cancelScope, setCancelScope] = useState<MosCalendarEditScope>('ALL');
+  const [approvalNoteInput, setApprovalNoteInput] = useState('');
+  const [submittingApproval, setSubmittingApproval] = useState(false);
 
   if (!event) {
     return <AdaptiveDrawer open={open} onClose={onClose} title="Chi tiết lịch hẹn" intent="form" zIndex={1050} />;
@@ -90,18 +103,28 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
 
   const colorStyle = CALENDAR_COLOR_STYLES[event.color] || CALENDAR_COLOR_STYLES.amber;
   const isCancelled = event.status === 'CANCELLED';
+  const isProposed = event.status === 'PROPOSED' || event.approvalStatus === 'PENDING';
+  const canMutate = (event.canEdit ?? isAdmin) && !event.isPrivateMaskedForDelegate;
   const isRecurring = event.recurrenceFreq !== 'NONE' && !event.recurrenceParentId;
   const recurrenceText = formatRecurrenceSummary(event.recurrenceFreq, event.recurrenceInterval, event.startAt);
-  const myAttendee = currentStaffId
-    ? event.attendees.find((a) => Number(a.staffId) === Number(currentStaffId))
-    : undefined;
+  const rsvpTargetId = actingForStaffId || currentStaffId;
+  const myAttendee = rsvpTargetId ? event.attendees.find((a) => Number(a.staffId) === Number(rsvpTargetId)) : undefined;
+  const canApproveProposal = Boolean(
+    onApproveProposal &&
+    currentStaffId &&
+    event.onBehalfOfStaffId &&
+    Number(currentStaffId) === Number(event.onBehalfOfStaffId) &&
+    event.approvalStatus === 'PENDING' &&
+    !isCancelled
+  );
+  const externalGuests = event.externalGuests || [];
   const googleUrl = buildGoogleCalendarAddUrl(event);
   const icsUrl = apiClient.calendar.getIcsDownloadUrl(event.id);
 
   const handleRsvpClick = async (status: MosCalendarRsvpStatus) => {
     setSubmittingRsvp(true);
     try {
-      await onRsvp(event.id, status, rsvpNote.trim() || undefined);
+      await onRsvp(event.id, status, rsvpNote.trim() || undefined, actingForStaffId);
     } finally {
       setSubmittingRsvp(false);
     }
@@ -120,7 +143,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
         </div>
       }
       extra={
-        isAdmin && !isCancelled ? (
+        canMutate && (!isCancelled || event.approvalStatus === 'REJECTED') ? (
           <div className="flex items-center gap-1.5">
             <button
               type="button"
@@ -128,40 +151,42 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
               className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-neutral-200 dark:border-neutral-700 hover:border-amber-500 cursor-pointer"
             >
               <Pencil size={13} />
-              <span>Sửa</span>
+              <span>{event.approvalStatus === 'REJECTED' ? 'Sửa & Đề xuất lại' : 'Sửa'}</span>
             </button>
-            <Popconfirm
-              title="Hủy lịch hẹn này?"
-              description={
-                isRecurring ? (
-                  <div className="pt-1">
-                    <div className="text-xs mb-1.5">Chọn phạm vi hủy lịch lặp:</div>
-                    <Radio.Group
-                      value={cancelScope}
-                      onChange={(e) => setCancelScope(e.target.value)}
-                      className="flex flex-col gap-1"
-                    >
-                      <Radio value="SINGLE">Chỉ buổi ngày {occurrenceDate || 'này'}</Radio>
-                      <Radio value="ALL">Toàn bộ chuỗi lịch lặp</Radio>
-                    </Radio.Group>
-                  </div>
-                ) : (
-                  'Hệ thống sẽ gửi thông báo hủy đến toàn bộ người được mời.'
-                )
-              }
-              okText="Xác nhận hủy"
-              cancelText="Giữ lại"
-              okButtonProps={{ danger: true }}
-              onConfirm={() => onCancelEvent(event.id, isRecurring ? cancelScope : 'ALL', occurrenceDate)}
-            >
-              <button
-                type="button"
-                className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+            {!isCancelled && (
+              <Popconfirm
+                title="Hủy lịch hẹn này?"
+                description={
+                  isRecurring ? (
+                    <div className="pt-1">
+                      <div className="text-xs mb-1.5">Chọn phạm vi hủy lịch lặp:</div>
+                      <Radio.Group
+                        value={cancelScope}
+                        onChange={(e) => setCancelScope(e.target.value)}
+                        className="flex flex-col gap-1"
+                      >
+                        <Radio value="SINGLE">Chỉ buổi ngày {occurrenceDate || 'này'}</Radio>
+                        <Radio value="ALL">Toàn bộ chuỗi lịch lặp</Radio>
+                      </Radio.Group>
+                    </div>
+                  ) : (
+                    'Hệ thống sẽ gửi thông báo hủy đến toàn bộ người được mời.'
+                  )
+                }
+                okText="Xác nhận hủy"
+                cancelText="Giữ lại"
+                okButtonProps={{ danger: true }}
+                onConfirm={() => onCancelEvent(event.id, isRecurring ? cancelScope : 'ALL', occurrenceDate)}
               >
-                <Trash2 size={13} />
-                <span>Hủy lịch</span>
-              </button>
-            </Popconfirm>
+                <button
+                  type="button"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-semibold border border-rose-500/40 text-rose-600 dark:text-rose-400 hover:bg-rose-500/10 cursor-pointer"
+                >
+                  <Trash2 size={13} />
+                  <span>Hủy lịch</span>
+                </button>
+              </Popconfirm>
+            )}
           </div>
         ) : null
       }
@@ -170,13 +195,79 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
         {/* Status & Category Tags */}
         <div className="flex flex-wrap items-center gap-2">
           {isCancelled ? (
-            <StatusTag status="error" label="Đã hủy lịch" />
+            <StatusTag
+              status="error"
+              label={event.approvalStatus === 'REJECTED' ? 'Cần đổi giờ / Từ chối' : 'Đã hủy lịch'}
+            />
+          ) : isProposed ? (
+            <StatusTag status="processing" label="Đề xuất · Chờ Sếp duyệt" />
           ) : (
             <StatusTag status="processing" label={CALENDAR_CATEGORY_LABELS[event.category] || 'Lịch hẹn'} />
+          )}
+          {event.onBehalfOfName && (
+            <StatusTag
+              status="gold"
+              icon={<Briefcase size={11} />}
+              label={`Thư ký ${event.creatorName} → ${event.onBehalfOfName}`}
+            />
           )}
           {event.isPrivate && <StatusTag status="warning" label="Riêng tư" />}
           {recurrenceText && <StatusTag status="gold" icon={<Repeat size={11} />} label={recurrenceText} />}
         </div>
+
+        {event.approvalNote && (
+          <div className="rounded-xl border border-rose-500/35 bg-rose-500/10 p-3 text-xs text-rose-700 dark:text-rose-300 font-medium">
+            <strong>Phản hồi duyệt:</strong> {event.approvalNote}
+          </div>
+        )}
+
+        {canApproveProposal && (
+          <div className="rounded-xl border border-sky-500/40 bg-sky-500/5 p-3.5 space-y-2.5">
+            <div className="text-xs font-extrabold text-sky-700 dark:text-sky-300">
+              Thư ký {event.creatorName} đề xuất lịch hẹn này cho bạn
+            </div>
+            <Input
+              size="small"
+              value={approvalNoteInput}
+              onChange={(e) => setApprovalNoteInput(e.target.value)}
+              placeholder="Ghi chú duyệt hoặc đề xuất giờ khác cho Thư ký..."
+            />
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                disabled={submittingApproval}
+                onClick={() => {
+                  setSubmittingApproval(true);
+                  void onApproveProposal?.(event.id, 'APPROVE', approvalNoteInput.trim() || null)
+                    .then((ok) => {
+                      if (ok) onClose();
+                    })
+                    .finally(() => setSubmittingApproval(false));
+                }}
+                className="flex-1 h-8 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-xs font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+              >
+                <Check size={13} />
+                <span>Duyệt chốt & Mời</span>
+              </button>
+              <button
+                type="button"
+                disabled={submittingApproval}
+                onClick={() => {
+                  setSubmittingApproval(true);
+                  void onApproveProposal?.(event.id, 'REJECT', approvalNoteInput.trim() || null)
+                    .then((ok) => {
+                      if (ok) onClose();
+                    })
+                    .finally(() => setSubmittingApproval(false));
+                }}
+                className="flex-1 h-8 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 text-xs font-bold inline-flex items-center justify-center gap-1 cursor-pointer disabled:opacity-60"
+              >
+                <X size={13} />
+                <span>Đổi giờ / Từ chối</span>
+              </button>
+            </div>
+          </div>
+        )}
 
         {/* Date & Time Block */}
         <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-3.5 space-y-2 bg-neutral-50/70 dark:bg-neutral-900/60">
@@ -274,11 +365,13 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
         )}
 
         {/* My RSVP Controls */}
-        {myAttendee && !isCancelled && (
+        {myAttendee && !isCancelled && !isProposed && (
           <div className="rounded-xl border border-amber-500/30 bg-amber-500/5 p-3.5 space-y-2.5">
             <div className="flex items-center justify-between">
               <span className="text-xs font-bold text-neutral-800 dark:text-neutral-200">
-                Xác nhận tham gia của bạn:
+                {actingForStaffId && event.onBehalfOfName
+                  ? `Xác nhận tham gia thay mặt ${event.onBehalfOfName}:`
+                  : 'Xác nhận tham gia của bạn:'}
               </span>
               <StatusTag
                 status={CALENDAR_RSVP_STATUS_TYPE[myAttendee.rsvpStatus]}
@@ -361,6 +454,33 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
             />
           </div>
         </div>
+
+        {/* External Guests List */}
+        {externalGuests.length > 0 && (
+          <div>
+            <div className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 mb-2">
+              <UserPlus size={14} className="text-emerald-500" />
+              <span>Khách mời bên ngoài ({externalGuests.length})</span>
+            </div>
+            <div className="space-y-1.5">
+              {externalGuests.map((guest, idx) => (
+                <div
+                  key={idx}
+                  className="rounded-xl border border-neutral-200 dark:border-neutral-800 px-3 py-2 text-xs flex flex-wrap items-center justify-between gap-2 bg-neutral-50/60 dark:bg-neutral-900/40"
+                >
+                  <div>
+                    <div className="font-bold text-neutral-900 dark:text-neutral-100">{guest.name}</div>
+                    {guest.organization && <div className="text-[11px] text-neutral-500">{guest.organization}</div>}
+                  </div>
+                  <div className="text-[11px] text-neutral-600 dark:text-neutral-300 tabular-nums text-right">
+                    {guest.email && <div>{guest.email}</div>}
+                    {guest.phone && <div>{guest.phone}</div>}
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
 
         {/* External Exports & Chat Origin */}
         <div className="pt-2 border-t border-neutral-200 dark:border-neutral-800 flex flex-wrap items-center gap-2">

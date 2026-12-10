@@ -162,4 +162,24 @@ describe('calendar-export utilities', () => {
     assert.ok(ics.includes('LOCATION:Highlands Coffee Q1'));
     assert.ok(ics.replace(/\r\n /g, '').includes(`Bản đồ: ${gmapsShort}`));
   });
+
+  it('includes external guests and TENTATIVE status for PROPOSED events in ICS & occurrence expansion', () => {
+    const proposedEvent = makeBaseEvent({
+      status: 'PROPOSED',
+      approvalStatus: 'PENDING',
+      externalGuests: [{ name: 'Đối tác A', email: 'partner-a@example.com', organization: 'Partner Co' }],
+    });
+    const ics = buildCalendarIcsContent(proposedEvent, { method: 'REQUEST' });
+    const unfolded = ics.replace(/\r\n /g, '');
+    assert.ok(unfolded.includes('STATUS:TENTATIVE'));
+    assert.ok(
+      unfolded.includes(
+        'ATTENDEE;CN=Đối tác A (Partner Co);PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:partner-a@example.com'
+      )
+    );
+
+    const occs = expandCalendarOccurrences(proposedEvent, '2026-12-07T00:00:00.000Z', '2026-12-10T00:00:00.000Z');
+    assert.equal(occs.length, 1);
+    assert.equal(occs[0].status, 'PROPOSED');
+  });
 });

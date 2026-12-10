@@ -6,7 +6,6 @@ import {
   type CreateMosCalendarEventRequest,
   type MosCalendarAttendeeDto,
   type MosCalendarEventDto,
-  type MosCalendarRsvpStatus,
   type SafeAny,
   type UpdateMosCalendarEventRequest,
 } from '@mos-lab/shared';
@@ -19,13 +18,21 @@ import {
   postOrUpdateCalendarEventChatCard,
 } from './calendar-notify.service.js';
 import { bumpSavedLocationUsageIfMatched } from './calendar-saved-locations.service.js';
+import { postOrUpdateSecretaryDmCalendarCard, updateAttendeeRsvpForUser } from './calendar-approval.service.js';
+import {
+  canUserCreateCalendarEvent,
+  canUserMutateCalendarEvent,
+  getActiveDelegation,
+  normalizeExternalGuests,
+} from './calendar-permissions.service.js';
 import {
   loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
   parseReminderMinutes,
   resolveAttendeeCreateInputs,
-  RSVP_LABELS,
 } from './calendar-helpers.service.js';
+
+export { updateAttendeeRsvpForUser };
 
 function extractRoleIdsFromAttendees(attendees: MosCalendarAttendeeDto[]) {
   const hostStaffIds: number[] = [];
@@ -83,6 +90,37 @@ export async function createCalendarEventForAdmin(
   body: CreateMosCalendarEventRequest
 ): Promise<MosCalendarEventDto> {
   const creatorStaffId = Number(user.id);
+  const onBehalfOfStaffId = body.onBehalfOfStaffId ? Number(body.onBehalfOfStaffId) : null;
+  const isSecretaryBehalf = Boolean(onBehalfOfStaffId && onBehalfOfStaffId !== creatorStaffId);
+
+  const allowedCreate = await canUserCreateCalendarEvent(fastify, user, onBehalfOfStaffId);
+  if (!allowedCreate) {
+    throw Object.assign(new Error('Bạn không có quyền tạo lịch hẹn này.'), { statusCode: 403 });
+  }
+
+  let onBehalfOfName: string | null = null;
+  let isProposed = false;
+  if (isSecretaryBehalf && onBehalfOfStaffId) {
+    if (!isAdminOrSuperAdminRole(user.role)) {
+      const del = await getActiveDelegation(fastify, creatorStaffId, onBehalfOfStaffId);
+      if (!del) {
+        throw Object.assign(new Error('Bạn không có quyền đặt lịch thay mặt nhân sự này.'), { statusCode: 403 });
+      }
+      if (body.proposeForApproval && !del.canPropose) {
+        throw Object.assign(new Error('Quyền đề xuất lịch chờ duyệt đã bị tắt.'), { statusCode: 403 });
+      }
+      if (!body.proposeForApproval && !del.canDirectBook) {
+        throw Object.assign(new Error('Bạn chỉ được phép gửi đề xuất chờ duyệt cho lịch này.'), { statusCode: 403 });
+      }
+    }
+    const execRow = await fastify.prisma.crm.crmStaff.findUnique({
+      where: { id: onBehalfOfStaffId },
+      select: { displayName: true, username: true },
+    });
+    onBehalfOfName = execRow?.displayName || execRow?.username || `Nhân sự #${onBehalfOfStaffId}`;
+    isProposed = Boolean(body.proposeForApproval);
+  }
+
   const creatorRow = await fastify.prisma.crm.crmStaff.findUnique({
     where: { id: creatorStaffId },
     select: { displayName: true, username: true },
@@ -102,11 +140,24 @@ export async function createCalendarEventForAdmin(
   }
 
   const eventId = `cal-${crypto.randomUUID().slice(0, 10)}`;
+  const rawHostIds = Array.isArray(body.hostStaffIds) ? body.hostStaffIds.map(Number) : [];
+  const effectiveHostIds =
+    isSecretaryBehalf && onBehalfOfStaffId ? Array.from(new Set([onBehalfOfStaffId, ...rawHostIds])) : rawHostIds;
+
   const attendeesInput = await resolveAttendeeCreateInputs(fastify, body.attendeeStaffIds || [], creatorStaffId, {
-    hostStaffIds: body.hostStaffIds,
+    hostStaffIds: effectiveHostIds,
     audienceStaffIds: body.audienceStaffIds,
   });
+  if (isSecretaryBehalf && onBehalfOfStaffId && !isProposed) {
+    for (const att of attendeesInput) {
+      if (att.staffId === onBehalfOfStaffId) {
+        att.rsvpStatus = 'ACCEPTED';
+        att.respondedAt = new Date();
+      }
+    }
+  }
   const reminderMinutes = parseReminderMinutes(body.reminderMinutes);
+  const externalGuests = normalizeExternalGuests(body.externalGuests);
 
   const created = await fastify.prisma.crm.crmCalendarEvent.create({
     data: {
@@ -126,7 +177,7 @@ export async function createCalendarEventForAdmin(
       conversationName,
       sourceMessageId: body.sourceMessageId || null,
       isPrivate: Boolean(body.isPrivate),
-      status: 'CONFIRMED',
+      status: isProposed ? 'PROPOSED' : 'CONFIRMED',
       recurrenceFreq: body.recurrenceFreq || 'NONE',
       recurrenceInterval: Math.max(1, Math.floor(body.recurrenceInterval || 1)),
       recurrenceByDay: body.recurrenceByDay?.trim() || null,
@@ -136,6 +187,10 @@ export async function createCalendarEventForAdmin(
       sequence: 0,
       creatorStaffId,
       creatorName,
+      onBehalfOfStaffId: isSecretaryBehalf ? onBehalfOfStaffId : null,
+      onBehalfOfName: isSecretaryBehalf ? onBehalfOfName : null,
+      approvalStatus: isProposed ? 'PENDING' : 'NONE',
+      externalGuestsJson: externalGuests.length > 0 ? (externalGuests as unknown as SafeAny) : undefined,
       attendees: {
         create: attendeesInput,
       },
@@ -145,11 +200,28 @@ export async function createCalendarEventForAdmin(
 
   const avatarMap = await loadStaffAvatarMapSafe(fastify);
   const dto = mapPrismaCalendarEventToDto(created, avatarMap);
-  const chatMsgId = await postOrUpdateCalendarEventChatCard(fastify, dto, 'CREATE');
-  if (chatMsgId) dto.chatMessageId = chatMsgId;
+  dto.canEdit = true;
+
+  if (!isProposed) {
+    const chatMsgId = await postOrUpdateCalendarEventChatCard(fastify, dto, 'CREATE');
+    if (chatMsgId) dto.chatMessageId = chatMsgId;
+    notifyWithConflictAlert(fastify, dto, creatorStaffId, creatorName, 'CREATED');
+  }
+
+  if (isSecretaryBehalf && onBehalfOfStaffId) {
+    const dmSync = await postOrUpdateSecretaryDmCalendarCard(fastify, dto, {
+      secretaryStaffId: creatorStaffId,
+      executiveStaffId: onBehalfOfStaffId,
+      actorStaffId: creatorStaffId,
+      mode: isProposed ? 'PROPOSED' : 'BOOKED',
+    });
+    if (dmSync) {
+      dto.secretaryDmConvId = dmSync.convId;
+      dto.secretaryDmMsgId = dmSync.msgId;
+    }
+  }
 
   broadcastCalendarRealtimeUpsert(dto, creatorStaffId);
-  notifyWithConflictAlert(fastify, dto, creatorStaffId, creatorName, 'CREATED');
   if (dto.locationType === 'PHYSICAL_LOCATION') {
     void bumpSavedLocationUsageIfMatched(fastify, creatorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
   }
@@ -178,6 +250,10 @@ export async function updateCalendarEventForAdmin(
   });
   const actorName = actorRow?.displayName || user.username || 'Admin';
   const existingDto = mapPrismaCalendarEventToDto(existingRow);
+  const allowedMutate = await canUserMutateCalendarEvent(fastify, existingDto, user);
+  if (!allowedMutate) {
+    throw Object.assign(new Error('Bạn không có quyền chỉnh sửa lịch hẹn này.'), { statusCode: 403 });
+  }
 
   const editScope = body.editScope || 'ALL';
   const isRecurringParent = existingDto.recurrenceFreq !== 'NONE' && !existingDto.recurrenceParentId;
@@ -319,6 +395,11 @@ export async function updateCalendarEventForAdmin(
     });
   }
 
+  const shouldRepropose =
+    existingRow.approvalStatus === 'REJECTED' &&
+    Boolean(existingRow.onBehalfOfStaffId) &&
+    body.proposeForApproval !== false;
+
   const updated = await fastify.prisma.crm.crmCalendarEvent.update({
     where: { id: eventId },
     data: {
@@ -333,6 +414,10 @@ export async function updateCalendarEventForAdmin(
       locationLabel: body.locationLabel !== undefined ? body.locationLabel : existingRow.locationLabel,
       meetingUrl: body.meetingUrl !== undefined ? body.meetingUrl : existingRow.meetingUrl,
       isPrivate: body.isPrivate !== undefined ? body.isPrivate : existingRow.isPrivate,
+      ...(shouldRepropose ? { status: 'PROPOSED', approvalStatus: 'PENDING', approvalNote: null } : {}),
+      ...(body.externalGuests !== undefined
+        ? { externalGuestsJson: normalizeExternalGuests(body.externalGuests) as unknown as SafeAny }
+        : {}),
       recurrenceFreq: body.recurrenceFreq ?? existingRow.recurrenceFreq,
       recurrenceInterval: body.recurrenceInterval ?? existingRow.recurrenceInterval,
       recurrenceByDay: body.recurrenceByDay !== undefined ? body.recurrenceByDay : existingRow.recurrenceByDay,
@@ -353,9 +438,20 @@ export async function updateCalendarEventForAdmin(
 
   const avatarMap = await loadStaffAvatarMapSafe(fastify);
   const dto = mapPrismaCalendarEventToDto(updated, avatarMap);
-  await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
+  dto.canEdit = true;
+  if (dto.status === 'CONFIRMED') {
+    await postOrUpdateCalendarEventChatCard(fastify, dto, 'UPDATE');
+    notifyWithConflictAlert(fastify, dto, actorStaffId, actorName, 'UPDATED');
+  }
+  if (dto.onBehalfOfStaffId && dto.creatorStaffId !== dto.onBehalfOfStaffId) {
+    await postOrUpdateSecretaryDmCalendarCard(fastify, dto, {
+      secretaryStaffId: dto.creatorStaffId,
+      executiveStaffId: dto.onBehalfOfStaffId,
+      actorStaffId,
+      mode: dto.status === 'PROPOSED' ? 'PROPOSED' : 'UPDATED',
+    });
+  }
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
-  notifyWithConflictAlert(fastify, dto, actorStaffId, actorName, 'UPDATED');
   if (dto.locationType === 'PHYSICAL_LOCATION') {
     void bumpSavedLocationUsageIfMatched(fastify, actorStaffId, dto.locationLabel, dto.meetingUrl).catch(() => {});
   }
@@ -375,6 +471,10 @@ export async function cancelCalendarEventForAdmin(
   });
   if (!existingRow) {
     throw Object.assign(new Error('Không tìm thấy lịch hẹn'), { statusCode: 404 });
+  }
+  const existingCancelDto = mapPrismaCalendarEventToDto(existingRow);
+  if (!(await canUserMutateCalendarEvent(fastify, existingCancelDto, user))) {
+    throw Object.assign(new Error('Bạn không có quyền hủy lịch hẹn này.'), { statusCode: 403 });
   }
 
   const actorStaffId = Number(user.id);
@@ -436,83 +536,20 @@ export async function cancelCalendarEventForAdmin(
 
   const avatarMap = await loadStaffAvatarMapSafe(fastify);
   const dto = mapPrismaCalendarEventToDto(cancelled, avatarMap);
-  await postOrUpdateCalendarEventChatCard(fastify, dto, 'CANCEL');
+  if (existingRow.status !== 'PROPOSED') {
+    await postOrUpdateCalendarEventChatCard(fastify, dto, 'CANCEL');
+    void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
+  }
+  if (dto.onBehalfOfStaffId && dto.creatorStaffId !== dto.onBehalfOfStaffId) {
+    await postOrUpdateSecretaryDmCalendarCard(fastify, dto, {
+      secretaryStaffId: dto.creatorStaffId,
+      executiveStaffId: dto.onBehalfOfStaffId,
+      actorStaffId,
+      mode: 'CANCELLED',
+      note: body.reason ?? null,
+    });
+  }
   broadcastCalendarRealtimeUpsert(dto, actorStaffId);
-  void notifyCalendarEventRecipients(fastify, dto, { actorStaffId, actorName, action: 'CANCELLED' });
-
-  return dto;
-}
-
-export async function updateAttendeeRsvpForUser(
-  fastify: FastifyInstance,
-  user: JwtUserPayload,
-  eventId: string,
-  rsvpStatus: MosCalendarRsvpStatus,
-  rsvpNote?: string | null
-): Promise<MosCalendarEventDto> {
-  const staffId = Number(user.id);
-  const existingRow = await fastify.prisma.crm.crmCalendarEvent.findUnique({
-    where: { id: eventId },
-    include: { attendees: true },
-  });
-  if (!existingRow) {
-    throw Object.assign(new Error('Không tìm thấy lịch hẹn'), { statusCode: 404 });
-  }
-
-  const isInvited = existingRow.attendees.some((a: SafeAny) => Number(a.staffId) === staffId);
-  if (!isInvited && !isAdminOrSuperAdminRole(user.role)) {
-    throw Object.assign(new Error('Bạn không có trong danh sách tham gia lịch hẹn này'), { statusCode: 403 });
-  }
-
-  if (isInvited) {
-    await fastify.prisma.crm.crmCalendarAttendee.update({
-      where: { eventId_staffId: { eventId, staffId } },
-      data: {
-        rsvpStatus,
-        rsvpNote: rsvpNote !== undefined ? rsvpNote : null,
-        respondedAt: new Date(),
-      },
-    });
-  } else {
-    const staffRow = await fastify.prisma.crm.crmStaff.findUnique({
-      where: { id: staffId },
-      select: { displayName: true, username: true, role: true, avatarUrl: true, email: true },
-    });
-    await fastify.prisma.crm.crmCalendarAttendee.create({
-      data: {
-        eventId,
-        staffId,
-        staffName: staffRow?.displayName || user.username || `Staff #${staffId}`,
-        staffRole: staffRow?.role || user.role || 'staff',
-        staffAvatar: staffRow?.avatarUrl ?? null,
-        staffEmail: staffRow?.email ?? null,
-        rsvpStatus,
-        rsvpNote: rsvpNote ?? null,
-        respondedAt: new Date(),
-        isOrganizer: false,
-        attendeeRole: 'INVITED',
-      },
-    });
-  }
-
-  const refreshed = await fastify.prisma.crm.crmCalendarEvent.findUnique({
-    where: { id: eventId },
-    include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
-  });
-  const avatarMap = await loadStaffAvatarMapSafe(fastify);
-  const dto = mapPrismaCalendarEventToDto(refreshed, avatarMap);
-  await postOrUpdateCalendarEventChatCard(fastify, dto, 'RSVP');
-  broadcastCalendarRealtimeUpsert(dto, staffId);
-
-  const actor = dto.attendees.find((a) => a.staffId === staffId);
-  const hostIds = dto.attendees.filter((a) => a.attendeeRole === 'HOST' || a.isOrganizer).map((a) => a.staffId);
-  void notifyCalendarEventRecipients(fastify, dto, {
-    actorStaffId: staffId,
-    actorName: actor?.staffName || user.username || 'Thành viên',
-    action: 'RSVP_CHANGED',
-    targetStaffIds: hostIds.length > 0 ? hostIds : [dto.creatorStaffId],
-    rsvpStatusLabel: RSVP_LABELS[rsvpStatus] || rsvpStatus,
-  });
 
   return dto;
 }

@@ -14,6 +14,7 @@ import { withChatMutationLock } from '../chat/chat-repository.service.js';
 import { loadChatState, saveConversations } from '../chat/chat-state-store.js';
 import { sendWebPushToStaffIds } from '../chat/chat-web-push.service.js';
 import { invalidateNotificationsCache } from '../notifications/routes.js';
+import { getActiveSecretariesByExecutiveIds } from './calendar-permissions.service.js';
 
 export function toCalendarCardSummary(event: MosCalendarEventDto): MosCalendarEventCardSummary {
   return {
@@ -39,6 +40,11 @@ export function toCalendarCardSummary(event: MosCalendarEventDto): MosCalendarEv
     recurrenceByDay: event.recurrenceByDay ?? null,
     creatorStaffId: event.creatorStaffId,
     creatorName: event.creatorName,
+    onBehalfOfStaffId: event.onBehalfOfStaffId ?? null,
+    onBehalfOfName: event.onBehalfOfName ?? null,
+    approvalStatus: event.approvalStatus ?? 'NONE',
+    approvalNote: event.approvalNote ?? null,
+    externalGuests: event.externalGuests || [],
     attendees: event.attendees,
     rsvpSummary: event.rsvpSummary,
   };
@@ -61,7 +67,7 @@ export async function postOrUpdateCalendarEventChatCard(
   event: MosCalendarEventDto,
   mode: 'CREATE' | 'UPDATE' | 'CANCEL' | 'RSVP'
 ): Promise<string | null> {
-  if (event.isPrivate || !event.conversationId) {
+  if (event.isPrivate || event.status === 'PROPOSED' || !event.conversationId) {
     return event.chatMessageId ?? null;
   }
 
@@ -167,12 +173,18 @@ export async function postOrUpdateCalendarEventChatCard(
 }
 
 export function broadcastCalendarRealtimeUpsert(event: MosCalendarEventDto, actorStaffId?: number): void {
-  const targetIds = event.attendees.map((a) => a.staffId);
+  const targetIds = Array.from(
+    new Set([
+      event.creatorStaffId,
+      ...(event.onBehalfOfStaffId ? [event.onBehalfOfStaffId] : []),
+      ...event.attendees.map((a) => a.staffId),
+    ])
+  );
   chatRealtimeHub.publish({
     type: 'CALENDAR_EVENT_UPSERT',
     conversationId: event.conversationId ?? null,
     actorStaffId: actorStaffId ?? event.creatorStaffId,
-    targetStaffIds: event.isPrivate ? targetIds : undefined,
+    targetStaffIds: event.isPrivate || event.status === 'PROPOSED' ? targetIds : undefined,
     payload: {
       event,
       cardSummary: toCalendarCardSummary(event),
@@ -277,8 +289,50 @@ export async function notifyCalendarEventRecipients(
   }
   await Promise.all(pushPromises);
 
+  // Notify active secretaries of invited executives for non-private CONFIRMED/UPDATED/CANCELLED events
+  if (!event.isPrivate && event.status !== 'PROPOSED' && params.action !== 'RSVP_CHANGED') {
+    try {
+      const execIds = Array.from(
+        new Set([
+          ...(event.onBehalfOfStaffId ? [event.onBehalfOfStaffId] : []),
+          ...event.attendees.map((a) => a.staffId),
+        ])
+      );
+      const secByExec = await getActiveSecretariesByExecutiveIds(fastify, execIds);
+      const secTargets = new Set<number>();
+      for (const [, secIds] of secByExec) {
+        for (const secId of secIds) {
+          if (secId !== params.actorStaffId && !recipientIds.includes(secId)) {
+            secTargets.add(secId);
+          }
+        }
+      }
+      if (secTargets.size > 0) {
+        const execNames = Array.from(secByExec.keys())
+          .map((eid) => event.attendees.find((a) => a.staffId === eid)?.staffName || event.onBehalfOfName || 'Sếp')
+          .slice(0, 2)
+          .join(', ');
+        await sendWebPushToStaffIds(fastify, Array.from(secTargets).map(String), {
+          title: `📋 Lịch mới cho ${execNames}: ${event.title}`,
+          body: `${params.actorName} vừa cập nhật lịch · ${rangeLabel}`,
+          icon: '/apple-touch-icon.png',
+          badge: '/icon-192.png',
+          tag: `mos-cal-sec-${event.id}-${params.action}`,
+          renotify: true,
+          data: {
+            type: 'CHAT_MENTION',
+            url: targetUrl,
+          },
+        }).catch(() => {});
+      }
+    } catch {
+      // ignore secretary push lookup failure
+    }
+  }
+
   if (
     event.sendEmailInvite &&
+    event.status !== 'PROPOSED' &&
     (params.action === 'CREATED' || params.action === 'UPDATED' || params.action === 'CANCELLED')
   ) {
     const method = params.action === 'CANCELLED' ? 'CANCEL' : 'REQUEST';
@@ -290,19 +344,26 @@ export async function notifyCalendarEventRecipients(
           ? `[mOS Calendar] Cập nhật: ${event.title} (${rangeLabel})`
           : `[mOS Calendar] Lời mời: ${event.title} (${rangeLabel})`;
 
-    const emailTargets = event.attendees.filter(
-      (a) => recipientIds.includes(a.staffId) && a.staffEmail && a.staffEmail.includes('@')
-    );
+    const emailTargets: Array<{ staffId: number | null; staffEmail: string; staffName: string }> = event.attendees
+      .filter((a) => recipientIds.includes(a.staffId) && a.staffEmail && a.staffEmail.includes('@'))
+      .map((a) => ({ staffId: a.staffId, staffEmail: a.staffEmail as string, staffName: a.staffName }));
+
+    for (const guest of event.externalGuests || []) {
+      const gEmail = String(guest.email || '').trim();
+      if (gEmail && gEmail.includes('@')) {
+        emailTargets.push({ staffId: null, staffEmail: gEmail, staffName: guest.name });
+      }
+    }
 
     await Promise.allSettled(
       emailTargets.map((att) => {
-        const isConflicted = canHighlightConflict && conflictedSet.has(att.staffId);
+        const isConflicted = att.staffId !== null && canHighlightConflict && conflictedSet.has(att.staffId);
         const emailSubject = isConflicted ? `⚠️ [Trùng lịch] ${baseSubject}` : baseSubject;
         const conflictBannerHtml = isConflicted
           ? `<div style="margin: 0 0 12px; padding: 10px 12px; border-radius: 8px; background: #fff1f2; border: 1px solid #fda4af; color: #9f1239; font-weight: 600;">⚠️ Lưu ý: Khung giờ này đang trùng với một lịch hẹn khác của bạn trên mOS Calendar. Bạn có thể mở lịch để Từ chối hoặc đề xuất giờ khác.</div>`
           : '';
         return mailService.sendCalendarInviteEmail({
-          to: att.staffEmail as string,
+          to: att.staffEmail,
           recipientName: att.staffName,
           subject: emailSubject,
           icsContent,
@@ -317,7 +378,7 @@ export async function notifyCalendarEventRecipients(
               <strong>Thời gian:</strong> ${rangeLabel} (Asia/Ho_Chi_Minh)<br/>
               ${event.locationLabel ? `<strong>Địa điểm:</strong> ${event.locationLabel}<br/>` : ''}
               ${event.meetingUrl ? `<strong>${event.locationType === 'PHYSICAL_LOCATION' ? 'Bản đồ' : 'Link họp'}:</strong> <a href="${event.meetingUrl}">${event.meetingUrl}</a><br/>` : ''}
-              <strong>Người tạo:</strong> ${event.creatorName}</p>
+              <strong>Người tạo:</strong> ${event.creatorName}${event.onBehalfOfName ? ` (Thay mặt ${event.onBehalfOfName})` : ''}</p>
               ${event.description ? `<p>${event.description.replace(/\n/g, '<br/>')}</p>` : ''}
               <p style="font-size: 12px; color: #6b7280;">File lịch .ics được đính kèm để bạn thêm nhanh vào Google Calendar hoặc Apple Calendar.</p>
             </div>

@@ -25,6 +25,11 @@ export interface MosChatCalendarPaneProps {
   onOpenCreate: (conv: MosChatConversation | null) => void;
   onOpenDetail: (eventId: string) => void;
   onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => Promise<void> | void;
+  onApproveProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean | void> | void;
   onJoinVoiceCall?: (conversationId: string) => void;
 }
 
@@ -39,6 +44,7 @@ export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
   onOpenCreate,
   onOpenDetail,
   onRsvp,
+  onApproveProposal,
   onJoinVoiceCall,
 }) => {
   const router = useRouter();
@@ -163,6 +169,7 @@ export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
                     currentStaffId={currentStaffId}
                     onOpenDetail={onOpenDetail}
                     onRsvp={onRsvp}
+                    onApproveProposal={onApproveProposal}
                     onJoinVoiceCall={onJoinVoiceCall}
                   />
                 ))}
@@ -183,6 +190,7 @@ export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
                     currentStaffId={currentStaffId}
                     onOpenDetail={onOpenDetail}
                     onRsvp={onRsvp}
+                    onApproveProposal={onApproveProposal}
                     onJoinVoiceCall={onJoinVoiceCall}
                   />
                 ))}

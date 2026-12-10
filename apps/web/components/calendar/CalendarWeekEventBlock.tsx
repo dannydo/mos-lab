@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { MapPin, PhoneCall, Repeat, Video } from 'lucide-react';
+import { Clock, Lock, MapPin, PhoneCall, Repeat, Video } from 'lucide-react';
 import { toVnDateParts, type MosCalendarOccurrenceDto, type MosChatStaffMember } from '@mos-lab/shared';
 import { CalendarBlockAvatarStack } from './CalendarAttendeeAvatars';
 import type { CalendarAnchorRect } from './calendar-types';
@@ -15,6 +15,7 @@ export interface CalendarWeekEventBlockProps {
   widthPct: number;
   colCount: number;
   isAdmin: boolean;
+  canEdit?: boolean;
   isBeingResized: boolean;
   resizeTimeLabel?: string;
   staffDirectory?: MosChatStaffMember[];
@@ -32,6 +33,7 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
   widthPct,
   colCount,
   isAdmin,
+  canEdit,
   isBeingResized,
   resizeTimeLabel,
   staffDirectory,
@@ -44,15 +46,19 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
   const sParts = toVnDateParts(occ.startAt);
   const isWideBlock = colCount === 1 && effectiveHeightPx >= 46;
   const timeText = resizeTimeLabel || formatVnEventTimeRange(occ.startAt, occ.endAt, occ.allDay);
+  const isMasked = Boolean(occ.isPrivateMaskedForDelegate);
+  const isProposed = occ.status === 'PROPOSED';
+  const allowEdit = (canEdit ?? isAdmin) && !isMasked;
 
   return (
     <div
       data-calendar-event-block="true"
-      draggable={isAdmin && !occ.allDay && !isBeingResized}
+      draggable={allowEdit && !occ.allDay && !isBeingResized}
       onDragStart={onDragStart}
       onDragEnd={onDragEnd}
       onClick={(e) => {
         e.stopPropagation();
+        if (isMasked) return;
         onSelect(e.currentTarget.getBoundingClientRect());
       }}
       style={{
@@ -61,7 +67,11 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
         left: `calc(${leftPct}% + 2px)`,
         width: `calc(${widthPct}% - 4px)`,
       }}
-      className={`group absolute z-10 rounded-xl px-2.5 py-1.5 shadow-sm overflow-hidden cursor-pointer transition-all duration-150 hover:shadow-md ${cs.blockClass}`}
+      className={`group absolute z-10 rounded-xl px-2.5 py-1.5 shadow-sm overflow-hidden transition-all duration-150 ${
+        isMasked
+          ? 'cursor-not-allowed bg-neutral-200/80 dark:bg-neutral-800/80 border border-neutral-300 dark:border-neutral-700 text-neutral-600 dark:text-neutral-300'
+          : `cursor-pointer hover:shadow-md ${cs.blockClass} ${isProposed ? '!border-dashed !border-2 opacity-90' : ''}`
+      }`}
     >
       {isWideBlock ? (
         <div
@@ -69,6 +79,8 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
         >
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-1.5 text-[11.5px] font-bold leading-snug tracking-[-0.01em]">
+              {isMasked && <Lock size={11} className="shrink-0 opacity-75" />}
+              {isProposed && !isMasked && <Clock size={11} className="shrink-0 text-sky-600 dark:text-sky-300" />}
               <span className="truncate">{occ.title}</span>
               {(occ.recurrenceFreq !== 'NONE' || occ.locationType !== 'NONE') && (
                 <span className="shrink-0 flex items-center gap-1 opacity-70">
@@ -93,7 +105,11 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
       ) : (
         <>
           <div className="flex items-center justify-between gap-1 text-[11px] font-bold leading-tight">
-            <span className="truncate">{occ.title}</span>
+            <span className="flex items-center gap-1 min-w-0">
+              {isMasked && <Lock size={10} className="shrink-0 opacity-75" />}
+              {isProposed && !isMasked && <Clock size={10} className="shrink-0 text-sky-600 dark:text-sky-300" />}
+              <span className="truncate">{occ.title}</span>
+            </span>
             <span className="shrink-0 flex items-center gap-1 opacity-85">
               {effectiveHeightPx < 46 && occ.attendees.length > 0 && (
                 <CalendarBlockAvatarStack
@@ -125,7 +141,7 @@ export const CalendarWeekEventBlock: React.FC<CalendarWeekEventBlockProps> = ({
         </>
       )}
 
-      {isAdmin && (
+      {allowEdit && (
         <div
           role="separator"
           aria-orientation="horizontal"

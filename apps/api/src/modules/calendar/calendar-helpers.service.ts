@@ -4,6 +4,7 @@ import {
   expandCalendarOccurrences,
   isAdminOrSuperAdminRole,
   toVnDateParts,
+  type MosCalendarApprovalStatus,
   type MosCalendarAttendeeDto,
   type MosCalendarAttendeeRole,
   type MosCalendarCategory,
@@ -18,6 +19,7 @@ import {
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
 import { loadStaffDirectoryCached } from '../chat/chat-staff-directory.service.js';
+import { normalizeExternalGuests } from './calendar-permissions.service.js';
 
 export const ATTENDEE_ROLE_ORDER: Record<MosCalendarAttendeeRole, number> = {
   HOST: 0,
@@ -117,6 +119,14 @@ export function mapPrismaCalendarEventToDto(
     sequence: Number(row.sequence || 0),
     creatorStaffId: Number(row.creatorStaffId),
     creatorName: String(row.creatorName || 'Admin'),
+    onBehalfOfStaffId: row.onBehalfOfStaffId ? Number(row.onBehalfOfStaffId) : null,
+    onBehalfOfName: row.onBehalfOfName ?? null,
+    approvalStatus: (row.approvalStatus || 'NONE') as MosCalendarApprovalStatus,
+    approvalNote: row.approvalNote ?? null,
+    approvedAt: row.approvedAt ? new Date(row.approvedAt).toISOString() : null,
+    secretaryDmConvId: row.secretaryDmConvId ?? null,
+    secretaryDmMsgId: row.secretaryDmMsgId ?? null,
+    externalGuests: normalizeExternalGuests(row.externalGuestsJson),
     createdAt: new Date(row.createdAt).toISOString(),
     updatedAt: new Date(row.updatedAt).toISOString(),
     attendees,
@@ -124,11 +134,48 @@ export function mapPrismaCalendarEventToDto(
   };
 }
 
-export function canUserViewCalendarEvent(event: MosCalendarEventDto, user: JwtUserPayload): boolean {
+export function canUserViewCalendarEvent(
+  event: MosCalendarEventDto,
+  user: JwtUserPayload,
+  options?: {
+    accessibleConvIds?: ReadonlySet<string>;
+    delegatedExecutiveIds?: ReadonlySet<number>;
+    delegationsByExecutiveId?: ReadonlyMap<number, SafeAny>;
+  }
+): boolean {
   if (isAdminOrSuperAdminRole(user.role)) return true;
   const staffId = Number(user.id);
   if (event.creatorStaffId === staffId) return true;
-  return event.attendees.some((att) => att.staffId === staffId);
+  if (event.onBehalfOfStaffId === staffId) return true;
+  if (event.attendees.some((att) => att.staffId === staffId)) {
+    // Do not expose PROPOSED events to regular attendees until Executive approves
+    if (event.status === 'PROPOSED' && !options?.delegatedExecutiveIds?.has(event.onBehalfOfStaffId || -1)) {
+      return false;
+    }
+    return true;
+  }
+  if (
+    !event.isPrivate &&
+    event.status !== 'PROPOSED' &&
+    event.conversationId &&
+    options?.accessibleConvIds?.has(event.conversationId)
+  ) {
+    return true;
+  }
+  if (options?.delegatedExecutiveIds && options.delegatedExecutiveIds.size > 0) {
+    const execId =
+      event.onBehalfOfStaffId && options.delegatedExecutiveIds.has(event.onBehalfOfStaffId)
+        ? event.onBehalfOfStaffId
+        : options.delegatedExecutiveIds.has(event.creatorStaffId)
+          ? event.creatorStaffId
+          : event.attendees.find((a) => options.delegatedExecutiveIds!.has(a.staffId))?.staffId;
+    if (execId) {
+      if (!event.isPrivate) return true;
+      const del = options.delegationsByExecutiveId?.get(execId);
+      if (del?.canViewPrivateDetails) return true;
+    }
+  }
+  return false;
 }
 
 export function buildExceptionLookup(events: MosCalendarEventDto[]): Map<string, MosCalendarEventDto> {

@@ -33,6 +33,7 @@ export interface UseCalendarAppDataParams {
   isAdmin: boolean;
   isCv: boolean;
   currentStaffId: number | null;
+  actingForStaffId?: number | null;
 }
 
 export function useCalendarAppData({
@@ -47,6 +48,7 @@ export function useCalendarAppData({
   isAdmin,
   isCv,
   currentStaffId,
+  actingForStaffId = null,
 }: UseCalendarAppDataParams) {
   const { message, modal } = App.useApp();
 
@@ -55,6 +57,8 @@ export function useCalendarAppData({
   const [unscheduledTasks, setUnscheduledTasks] = useState<MosCalendarTaskOverlayItem[]>([]);
   const [staffDirectory, setStaffDirectory] = useState<MosChatStaffMember[]>([]);
   const [conversations, setConversations] = useState<MosChatConversation[]>([]);
+  const [pendingApprovalCount, setPendingApprovalCount] = useState<number>(0);
+  const [canCreateEventsFromApi, setCanCreateEventsFromApi] = useState<boolean | undefined>(undefined);
   const [loading, setLoading] = useState<boolean>(true);
 
   const [quickView, setQuickView] = useState<{
@@ -157,10 +161,15 @@ export function useCalendarAppData({
           conversationId: selectedConversationId || undefined,
           includeTasks: showTasks,
           includeMissions: showMissions && !isCv,
+          targetStaffId: actingForStaffId || undefined,
         });
         setOccurrences(res.occurrences || []);
         setTasks(res.tasks || []);
         setUnscheduledTasks(res.unscheduledTasks || []);
+        setPendingApprovalCount(Number(res.pendingApprovalCount || 0));
+        if (typeof res.canCreateEvents === 'boolean') {
+          setCanCreateEventsFromApi(res.canCreateEvents);
+        }
       } catch {
         message.error('Không thể tải dữ liệu lịch hẹn.');
       } finally {
@@ -169,7 +178,7 @@ export function useCalendarAppData({
         }
       }
     },
-    [rangeFromIso, rangeToIso, selectedConversationId, showTasks, showMissions, isCv, message]
+    [rangeFromIso, rangeToIso, selectedConversationId, showTasks, showMissions, isCv, actingForStaffId, message]
   );
 
   useEffect(() => {
@@ -236,9 +245,19 @@ export function useCalendarAppData({
     return set;
   }, [filteredOccurrences, filteredTasks, showTasks, showMissions]);
 
-  const handleRsvp = async (eventId: string, rsvpStatus: MosCalendarRsvpStatus, rsvpNote?: string | null) => {
+  const handleRsvp = async (
+    eventId: string,
+    rsvpStatus: MosCalendarRsvpStatus,
+    rsvpNote?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => {
     try {
-      const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus, rsvpNote });
+      const resolvedBehalf = onBehalfOfStaffId ?? actingForStaffId ?? undefined;
+      const res = await apiClient.calendar.rsvpEvent(eventId, {
+        rsvpStatus,
+        rsvpNote,
+        onBehalfOfStaffId: resolvedBehalf,
+      });
       setDetailEvent((prev) => (prev && prev.id === eventId ? res.event : prev));
       setQuickView((prev) =>
         prev && (prev.occ.id === eventId || prev.occ.seriesMasterId === eventId)
@@ -254,7 +273,7 @@ export function useCalendarAppData({
 
   const handleMoveOrResize = useCallback(
     async (occ: MosCalendarOccurrenceDto, nextStartIso: string, nextEndIso: string) => {
-      if (!isAdmin) return;
+      if (!(occ.canEdit ?? isAdmin) || occ.isPrivateMaskedForDelegate) return;
       const targetId = occ.seriesMasterId || occ.id;
       const performMove = async (startAt: string, endAt: string) => {
         try {
@@ -448,6 +467,8 @@ export function useCalendarAppData({
     filteredUnscheduledTasks,
     staffDirectory,
     conversations,
+    pendingApprovalCount,
+    canCreateEventsFromApi,
     loading,
     rangeFromIso,
     rangeToIso,

@@ -132,6 +132,11 @@ export interface MosChatMessageItemProps {
   openCalendarModalFromMessage?: (m: MosChatMessage) => void;
   onOpenCalendarDetail?: (eventId: string) => void;
   onCalendarRsvp?: (eventId: string, status: SafeAny) => Promise<void> | void;
+  onApproveCalendarProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean | void> | void;
   onJoinCalendarVoiceCall?: (conversationId: string) => void;
 }
 
@@ -240,6 +245,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
     openCalendarModalFromMessage,
     onOpenCalendarDetail,
     onCalendarRsvp,
+    onApproveCalendarProposal,
     onJoinCalendarVoiceCall,
   }) => {
     const senderNick = getMemberNickname(m.senderId);
@@ -506,6 +512,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
                 compact
                 onOpenDetail={onOpenCalendarDetail}
                 onRsvp={onCalendarRsvp}
+                onApproveProposal={onApproveCalendarProposal}
                 onJoinVoiceCall={onJoinCalendarVoiceCall}
               />
             </div>

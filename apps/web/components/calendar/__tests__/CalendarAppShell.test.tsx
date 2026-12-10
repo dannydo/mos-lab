@@ -21,6 +21,8 @@ const {
   mockListSavedLocations,
   mockSaveLocation,
   mockDeleteSavedLocation,
+  mockListDelegations,
+  mockApproveEvent,
 } = vi.hoisted(() => ({
   mockPush: vi.fn(),
   mockListEvents: vi.fn(),
@@ -32,6 +34,8 @@ const {
   mockListSavedLocations: vi.fn(),
   mockSaveLocation: vi.fn(),
   mockDeleteSavedLocation: vi.fn(),
+  mockListDelegations: vi.fn(),
+  mockApproveEvent: vi.fn(),
 }));
 
 vi.mock('../../../context/OmiCallContext', () => ({
@@ -69,6 +73,10 @@ vi.mock('../../../lib/api-client', () => ({
       listSavedLocations: (...args: unknown[]) => mockListSavedLocations(...args),
       saveLocation: (...args: unknown[]) => mockSaveLocation(...args),
       deleteSavedLocation: (...args: unknown[]) => mockDeleteSavedLocation(...args),
+      listDelegations: (...args: unknown[]) => mockListDelegations(...args),
+      upsertDelegation: vi.fn().mockResolvedValue({ success: true }),
+      deleteDelegation: vi.fn().mockResolvedValue({ success: true }),
+      approveEvent: (...args: unknown[]) => mockApproveEvent(...args),
     },
     chat: {
       bootstrap: vi.fn().mockResolvedValue({
@@ -311,6 +319,10 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
       };
     });
     mockDeleteSavedLocation.mockReset().mockResolvedValue({ success: true, locations: [] });
+    mockListDelegations
+      .mockReset()
+      .mockResolvedValue({ success: true, myExecutives: [], mySecretaries: [], allDelegations: [] });
+    mockApproveEvent.mockReset().mockResolvedValue({ success: true });
     mockStartCall.mockReset().mockResolvedValue({
       success: true,
       call: {
@@ -594,6 +606,45 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
     rejectPatch(new Error('Network error'));
     await waitFor(() => {
       expect(screen.getByRole('button', { name: 'Mở lại công việc' })).toBeDefined();
+    });
+  });
+
+  it('allows Teacher to create events and lets Vy Đào switch to Danny Do executive calendar', async () => {
+    const { unmount } = renderShell({ id: 34, role: 'teacher', displayName: 'Cô Lan' });
+    expect(screen.getByTestId('calendar-create-btn')).toBeDefined();
+    unmount();
+
+    mockListDelegations.mockResolvedValueOnce({
+      success: true,
+      myExecutives: [
+        {
+          id: 1,
+          executiveStaffId: 1,
+          executiveName: 'Danny Do',
+          executiveAvatarUrl: null,
+          executiveRole: 'super_admin',
+          secretaryStaffId: 65,
+          secretaryName: 'Đào Trần Vũ Vy',
+          secretaryAvatarUrl: null,
+          secretaryRole: 'manager',
+          canCreateConfirmed: true,
+          canCreateProposed: true,
+          canEditCancelWorkEvents: true,
+          canRsvpOnBehalf: true,
+          canViewPrivateDetails: false,
+          isActive: true,
+          createdAt: '2026-12-10T00:00:00.000Z',
+        },
+      ],
+      mySecretaries: [],
+      allDelegations: [],
+    });
+
+    renderShell({ id: 65, role: 'manager', displayName: 'Đào Trần Vũ Vy' });
+    const execSwitchBtn = await screen.findByTestId('calendar-switch-exec-1');
+    fireEvent.click(execSwitchBtn);
+    await waitFor(() => {
+      expect(mockListEvents).toHaveBeenCalledWith(expect.objectContaining({ targetStaffId: 1 }));
     });
   });
 });

@@ -1,17 +1,19 @@
 'use client';
 
-import React, { useEffect, useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useRef, useState } from 'react';
 import dayjs, { type Dayjs } from 'dayjs';
-import { Alert, App, Checkbox, DatePicker, Input, Radio, Select, Switch, TimePicker } from 'antd';
-import { Bell, CalendarPlus, Clock, Lock, Mail, Repeat, Sparkles } from 'lucide-react';
+import { Alert, App, Input, Radio, Select, Switch } from 'antd';
+import { Bell, CalendarPlus, Lock, Mail, Sparkles } from 'lucide-react';
 import {
   fromVnDateParts,
   isCalendarHttpUrl,
   type CreateMosCalendarEventRequest,
   type MosCalendarCategory,
   type MosCalendarColor,
+  type MosCalendarDelegationDto,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
+  type MosCalendarExternalGuestDto,
   type MosCalendarLocationType,
   type MosCalendarRecurrenceFreq,
   type MosCalendarSavedLocation,
@@ -24,7 +26,9 @@ import {
 import { apiClient } from '../../lib/api-client';
 import { AdaptiveModal, AdaptiveOverlayFooter } from '../ui';
 import { CalendarEventAttendeesSection } from './CalendarEventAttendeesSection';
+import { CalendarEventDateTimeSection } from './CalendarEventDateTimeSection';
 import { CalendarEventLocationFields } from './CalendarEventLocationFields';
+import { CalendarEventSecretaryAndGuestsSection } from './CalendarEventSecretaryAndGuestsSection';
 import { partitionCalendarAttendees } from './CalendarAttendeeAvatars';
 import { confirmCalendarConflictSave, useCalendarConflictCheck } from './useCalendarConflictCheck';
 import {
@@ -58,6 +62,9 @@ export interface CalendarEventDraft {
   attendeeStaffIds?: number[];
   hostStaffIds?: number[];
   audienceStaffIds?: number[];
+  onBehalfOfStaffId?: number | null;
+  proposeForApproval?: boolean;
+  externalGuests?: MosCalendarExternalGuestDto[];
   parsedConfidence?: 'HIGH' | 'MEDIUM' | 'LOW';
   matchedLabels?: string[];
 }
@@ -70,6 +77,8 @@ export interface CalendarEventModalProps {
   staffDirectory: MosChatStaffMember[];
   conversations?: MosChatConversation[];
   currentStaffId?: number | null;
+  myExecutives?: MosCalendarDelegationDto[];
+  defaultOnBehalfOfStaffId?: number | null;
   savedLocations?: MosCalendarSavedLocation[];
   onSaveLocation?: (payload: SaveMosCalendarLocationRequest) => Promise<MosCalendarSavedLocation | null>;
   onDeleteSavedLocation?: (id: string) => Promise<void>;
@@ -79,21 +88,29 @@ export interface CalendarEventModalProps {
 
 const COLORS: MosCalendarColor[] = ['amber', 'blue', 'emerald', 'violet', 'rose', 'slate'];
 
+const EMPTY_CONVERSATIONS: MosChatConversation[] = [];
+const EMPTY_DELEGATIONS: MosCalendarDelegationDto[] = [];
+const EMPTY_SAVED_LOCATIONS: MosCalendarSavedLocation[] = [];
+
 export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   open,
   editingEvent,
   occurrenceDate,
   draft,
   staffDirectory,
-  conversations = [],
+  conversations = EMPTY_CONVERSATIONS,
   currentStaffId,
-  savedLocations = [],
+  myExecutives = EMPTY_DELEGATIONS,
+  defaultOnBehalfOfStaffId = null,
+  savedLocations = EMPTY_SAVED_LOCATIONS,
   onSaveLocation,
   onDeleteSavedLocation,
   onClose,
   onSaved,
 }) => {
   const { modal } = App.useApp();
+  const myExecutivesRef = useRef(myExecutives);
+  myExecutivesRef.current = myExecutives;
   const [title, setTitle] = useState('');
   const [description, setDescription] = useState('');
   const [dateVal, setDateVal] = useState<Dayjs>(() => dayjs());
@@ -116,6 +133,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   const [isPrivate, setIsPrivate] = useState(false);
   const [sendEmailInvite, setSendEmailInvite] = useState(false);
   const [editScope, setEditScope] = useState<MosCalendarEditScope>('ALL');
+  const [onBehalfOfStaffId, setOnBehalfOfStaffId] = useState<number | null>(null);
+  const [proposeForApproval, setProposeForApproval] = useState(false);
+  const [externalGuests, setExternalGuests] = useState<MosCalendarExternalGuestDto[]>([]);
 
   const [saving, setSaving] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
@@ -153,9 +173,14 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       setReminderMinutes(editingEvent.reminderMinutes || [30, 10]);
       setIsPrivate(editingEvent.isPrivate);
       setSendEmailInvite(editingEvent.sendEmailInvite);
+      setOnBehalfOfStaffId(editingEvent.onBehalfOfStaffId ?? null);
+      setProposeForApproval(editingEvent.status === 'PROPOSED' || editingEvent.approvalStatus === 'REJECTED');
+      setExternalGuests(editingEvent.externalGuests || []);
     } else {
       const s = draft?.startAt ? isoToVnDayjs(draft.startAt) : dayjs().add(1, 'hour').startOf('hour');
       const e = draft?.endAt ? isoToVnDayjs(draft.endAt) : s.add(1, 'hour');
+      const initBehalf = draft?.onBehalfOfStaffId ?? defaultOnBehalfOfStaffId ?? null;
+      const matchedDel = initBehalf ? myExecutivesRef.current.find((d) => d.executiveStaffId === initBehalf) : null;
       setTitle(draft?.title || '');
       setDescription(draft?.description || '');
       setDateVal(s);
@@ -171,9 +196,11 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       const nextHosts =
         draft?.hostStaffIds && draft.hostStaffIds.length > 0
           ? Array.from(new Set(draft.hostStaffIds))
-          : currentStaffId
-            ? [currentStaffId]
-            : [];
+          : initBehalf
+            ? [initBehalf]
+            : currentStaffId
+              ? [currentStaffId]
+              : [];
       const hostSet = new Set(nextHosts);
       const nextInvited = Array.from(new Set((draft?.attendeeStaffIds || []).filter((id) => !hostSet.has(id))));
       const busySet = new Set([...nextHosts, ...nextInvited]);
@@ -187,8 +214,13 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       setReminderMinutes(draft?.reminderMinutes || [30, 10]);
       setIsPrivate(Boolean(draft?.isPrivate));
       setSendEmailInvite(Boolean(draft?.sendEmailInvite));
+      setOnBehalfOfStaffId(initBehalf);
+      setProposeForApproval(
+        draft?.proposeForApproval ?? Boolean(matchedDel && !matchedDel.canDirectBook && matchedDel.canPropose)
+      );
+      setExternalGuests(draft?.externalGuests || []);
     }
-  }, [open, editingEvent, draft, currentStaffId]);
+  }, [open, editingEvent, draft, currentStaffId, defaultOnBehalfOfStaffId]);
 
   const linkedConversation = useMemo(
     () => conversations.find((c) => c.id === conversationId) || null,
@@ -346,6 +378,9 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       attendeeStaffIds: invitedIds,
       hostStaffIds: hostIds,
       audienceStaffIds: audienceIds,
+      onBehalfOfStaffId,
+      proposeForApproval: Boolean(onBehalfOfStaffId && proposeForApproval),
+      externalGuests: externalGuests.filter((g) => g.name.trim().length > 0),
     };
 
     if (conflicts.length > 0) {
@@ -401,8 +436,12 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
                   ? `Vẫn lưu lịch trùng (${conflicts.length})`
                   : `Vẫn tạo lịch trùng (${conflicts.length})`
                 : editingEvent
-                  ? 'Lưu thay đổi'
-                  : 'Tạo lịch & Thông báo'}
+                  ? editingEvent.approvalStatus === 'REJECTED'
+                    ? 'Sửa & Đề xuất lại'
+                    : 'Lưu thay đổi'
+                  : onBehalfOfStaffId && proposeForApproval
+                    ? 'Gửi đề xuất duyệt'
+                    : 'Tạo lịch & Thông báo'}
           </button>
         </AdaptiveOverlayFooter>
       }
@@ -432,86 +471,40 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           />
         </div>
 
-        {/* Date & Time Row */}
-        <div className="rounded-xl border border-neutral-200 dark:border-neutral-800 p-3 space-y-2.5 bg-neutral-50/60 dark:bg-neutral-900/50">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <span className="inline-flex items-center gap-1.5 text-xs font-bold text-neutral-700 dark:text-neutral-300">
-              <Clock size={14} className="text-amber-500" />
-              <span>Thời gian (GMT+7)</span>
-            </span>
-            <Checkbox checked={allDay} onChange={(e) => setAllDay(e.target.checked)}>
-              <span className="text-xs">Cả ngày</span>
-            </Checkbox>
-          </div>
+        <CalendarEventDateTimeSection
+          dateVal={dateVal}
+          setDateVal={setDateVal}
+          startTime={startTime}
+          setStartTime={setStartTime}
+          endTime={endTime}
+          setEndTime={setEndTime}
+          allDay={allDay}
+          setAllDay={setAllDay}
+          recurrenceFreq={recurrenceFreq}
+          setRecurrenceFreq={setRecurrenceFreq}
+          recurrenceUntil={recurrenceUntil}
+          setRecurrenceUntil={setRecurrenceUntil}
+        />
 
-          <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-            <DatePicker
-              value={dateVal}
-              onChange={(d) => d && setDateVal(d)}
-              format="DD/MM/YYYY"
-              className="w-full"
-              allowClear={false}
-              getPopupContainer={(n) => n.parentElement || document.body}
-            />
-            {!allDay && (
-              <>
-                <TimePicker
-                  value={startTime}
-                  onChange={(t) => {
-                    if (!t) return;
-                    setStartTime(t);
-                    if (t.isAfter(endTime) || t.isSame(endTime)) {
-                      setEndTime(t.add(1, 'hour'));
-                    }
-                  }}
-                  format="HH:mm"
-                  minuteStep={5}
-                  className="w-full"
-                  allowClear={false}
-                  getPopupContainer={(n) => n.parentElement || document.body}
-                />
-                <TimePicker
-                  value={endTime}
-                  onChange={(t) => t && setEndTime(t)}
-                  format="HH:mm"
-                  minuteStep={5}
-                  className="w-full"
-                  allowClear={false}
-                  getPopupContainer={(n) => n.parentElement || document.body}
-                />
-              </>
-            )}
-          </div>
-
-          {/* Recurrence */}
-          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
-            <div className="flex items-center gap-2">
-              <Repeat size={14} className="text-neutral-400 shrink-0" />
-              <Select
-                value={recurrenceFreq}
-                onChange={(v) => setRecurrenceFreq(v)}
-                className="w-full"
-                getPopupContainer={(n) => n.parentElement || document.body}
-                options={[
-                  { value: 'NONE', label: 'Không lặp lại' },
-                  { value: 'DAILY', label: 'Lặp hàng ngày' },
-                  { value: 'WEEKLY', label: 'Lặp hàng tuần' },
-                  { value: 'MONTHLY', label: 'Lặp hàng tháng' },
-                ]}
-              />
-            </div>
-            {recurrenceFreq !== 'NONE' && (
-              <DatePicker
-                value={recurrenceUntil}
-                onChange={(d) => setRecurrenceUntil(d)}
-                format="DD/MM/YYYY"
-                placeholder="Lặp đến ngày (tuỳ chọn)"
-                className="w-full"
-                getPopupContainer={(n) => n.parentElement || document.body}
-              />
-            )}
-          </div>
-        </div>
+        <CalendarEventSecretaryAndGuestsSection
+          myExecutives={myExecutives}
+          isEditing={Boolean(editingEvent)}
+          onBehalfOfStaffId={onBehalfOfStaffId}
+          onChangeOnBehalfOfStaffId={(execId) => {
+            setOnBehalfOfStaffId(execId);
+            if (execId) {
+              setHostIds((prev) => Array.from(new Set([execId, ...prev.filter((id) => id !== currentStaffId)])));
+              setInvitedIds((prev) => prev.filter((id) => id !== execId));
+            } else if (currentStaffId) {
+              setHostIds([currentStaffId]);
+            }
+          }}
+          proposeForApproval={proposeForApproval}
+          onChangeProposeForApproval={setProposeForApproval}
+          externalGuests={externalGuests}
+          onChangeExternalGuests={setExternalGuests}
+          onSuggestEnableEmailInvite={() => setSendEmailInvite(true)}
+        />
 
         {/* Recurring Edit Scope */}
         {isRecurringEdit && (

@@ -25,6 +25,7 @@ export interface CalendarMiniSidebarProps {
   viewMode: CalendarViewMode;
   onSelectDate: (d: Dayjs) => void;
   isAdmin: boolean;
+  canCreate?: boolean;
   isCv?: boolean;
   onOpenCreate: (anchorRect?: CalendarAnchorRect) => void;
   conversations: MosChatConversation[];
@@ -53,6 +54,7 @@ export const CalendarMiniSidebar: React.FC<CalendarMiniSidebarProps> = ({
   viewMode,
   onSelectDate,
   isAdmin,
+  canCreate,
   isCv = false,
   onOpenCreate,
   conversations,
@@ -110,9 +112,10 @@ export const CalendarMiniSidebar: React.FC<CalendarMiniSidebarProps> = ({
     onRescheduleTask(task, targetIso);
   };
 
+  const allowCreate = canCreate ?? isAdmin;
   return (
     <div className="w-[256px] shrink-0 h-full overflow-y-auto px-3 py-3.5 space-y-4 bg-white dark:bg-[#0e131f] border-r border-neutral-200 dark:border-neutral-800 select-none">
-      {isAdmin ? (
+      {allowCreate ? (
         <button
           type="button"
           data-testid="calendar-create-btn"

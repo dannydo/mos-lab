@@ -1,6 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import {
   fromVnDateParts,
+  isAdminOrSuperAdminRole,
   toVnDateParts,
   type CheckMosCalendarConflictsRequest,
   type CheckMosCalendarConflictsResponse,
@@ -13,25 +14,42 @@ import {
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../middlewares/auth.js';
 import { expandEventsForRange, mapPrismaCalendarEventToDto } from './calendar-helpers.service.js';
+import { getActiveDelegationsForSecretary } from './calendar-permissions.service.js';
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const FIFTEEN_MIN_MS = 15 * 60 * 1000;
 const VN_DAY_LABELS = ['CN', 'T2', 'T3', 'T4', 'T5', 'T6', 'T7'];
 const PRIVATE_BUSY_LABEL = 'Bận (lịch riêng tư)';
+const OTHER_BUSY_LABEL = 'Bận (đã có lịch khác)';
+
+export function canViewerSeePrivateConflictTitle(
+  occ: Pick<MosCalendarOccurrenceDto, 'isPrivate' | 'creatorStaffId' | 'onBehalfOfStaffId' | 'attendees'>,
+  viewer?: Pick<JwtUserPayload, 'id' | 'role'> | null,
+  delegationsByExecutiveId?: ReadonlyMap<number, SafeAny>
+): boolean {
+  if (!viewer) return true;
+  const viewerId = Number(viewer.id);
+  if (viewer.role === 'super_admin') return true;
+  if (isAdminOrSuperAdminRole(viewer.role) && !occ.isPrivate) return true;
+  if (occ.creatorStaffId === viewerId || occ.onBehalfOfStaffId === viewerId) return true;
+  if (occ.attendees.some((att) => att.staffId === viewerId)) return true;
+  if (delegationsByExecutiveId && delegationsByExecutiveId.size > 0) {
+    const execId =
+      occ.onBehalfOfStaffId && delegationsByExecutiveId.has(occ.onBehalfOfStaffId)
+        ? occ.onBehalfOfStaffId
+        : delegationsByExecutiveId.has(occ.creatorStaffId)
+          ? occ.creatorStaffId
+          : occ.attendees.find((att) => delegationsByExecutiveId.has(att.staffId))?.staffId;
+    if (execId) {
+      if (!occ.isPrivate) return true;
+      if (delegationsByExecutiveId.get(execId)?.canViewPrivateDetails) return true;
+    }
+  }
+  return false;
+}
 
 function pad2(n: number): string {
   return String(n).padStart(2, '0');
-}
-
-export function canViewerSeePrivateConflictTitle(
-  occ: Pick<MosCalendarOccurrenceDto, 'isPrivate' | 'creatorStaffId' | 'attendees'>,
-  viewer?: Pick<JwtUserPayload, 'id' | 'role'> | null
-): boolean {
-  if (!occ.isPrivate || !viewer) return true;
-  if (viewer.role === 'super_admin') return true;
-  const viewerId = Number(viewer.id);
-  if (occ.creatorStaffId === viewerId) return true;
-  return occ.attendees.some((att) => att.staffId === viewerId);
 }
 
 function mergeBusyIntervals(
@@ -202,7 +220,7 @@ export async function checkCalendarConflictsAndAvailability(
 
   const candidateRows = await fastify.prisma.crm.crmCalendarEvent.findMany({
     where: {
-      status: 'CONFIRMED',
+      status: { in: ['CONFIRMED', 'PROPOSED'] },
       allDay: false,
       id: body.excludeEventId ? { not: body.excludeEventId } : undefined,
       attendees: {
@@ -246,12 +264,20 @@ export async function checkCalendarConflictsAndAvailability(
     busyByStaff.set(id, []);
   }
 
+  const viewerDelegations =
+    viewer && !isAdminOrSuperAdminRole(viewer.role)
+      ? await getActiveDelegationsForSecretary(fastify, Number(viewer.id)).catch(() => [])
+      : [];
+  const delegationsByExecId = new Map<number, SafeAny>(
+    viewerDelegations.map((d: SafeAny) => [Number(d.executiveStaffId), d])
+  );
+
   for (const occ of occurrences) {
     if (occ.allDay) continue;
     const occStartMs = new Date(occ.startAt).getTime();
     const occEndMs = new Date(occ.endAt).getTime();
-    const canSeeTitle = canViewerSeePrivateConflictTitle(occ, viewer);
-    const displayTitle = canSeeTitle ? occ.title : PRIVATE_BUSY_LABEL;
+    const canSeeTitle = canViewerSeePrivateConflictTitle(occ, viewer, delegationsByExecId);
+    const displayTitle = canSeeTitle ? occ.title : occ.isPrivate ? PRIVATE_BUSY_LABEL : OTHER_BUSY_LABEL;
     const safeEventId = canSeeTitle ? occ.id : '';
     const isPrivateMasked = !canSeeTitle;
     const overlapsRequested = occStartMs < endMs && occEndMs > startMs;

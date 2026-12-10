@@ -18,6 +18,7 @@ export interface CalendarMonthGridProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   isAdmin: boolean;
+  canCreate?: boolean;
   onSelectEvent: (occ: MosCalendarOccurrenceDto, anchorRect?: CalendarAnchorRect) => void;
   onSelectDay: (day: Dayjs) => void;
   onCreateOnDay: (startIso: string, endIso: string, anchorRect?: CalendarAnchorRect) => void;
@@ -35,6 +36,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   tasks,
   showTasks,
   isAdmin,
+  canCreate,
   onSelectEvent,
   onSelectDay,
   onCreateOnDay,
@@ -43,6 +45,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
   onToggleTaskDone,
   onRescheduleTask,
 }) => {
+  const allowCreate = canCreate ?? isAdmin;
   const nowYmd = toVnDateParts(new Date()).ymd;
   const [draggingOcc, setDraggingOcc] = useState<MosCalendarOccurrenceDto | null>(null);
   const [draggingTask, setDraggingTask] = useState<MosCalendarTaskOverlayItem | null>(null);
@@ -97,7 +100,13 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
       return;
     }
 
-    if (!isAdmin || !draggingOcc || !onMoveEventToDay) return;
+    if (
+      !draggingOcc ||
+      !(draggingOcc.canEdit ?? isAdmin) ||
+      draggingOcc.isPrivateMaskedForDelegate ||
+      !onMoveEventToDay
+    )
+      return;
     const s = toVnDateParts(draggingOcc.startAt);
     const durationMs = Math.max(
       15 * 60 * 1000,
@@ -179,11 +188,11 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
             <div
               key={ymd}
               onDragOver={(e) => {
-                if ((isAdmin && draggingOcc) || draggingTask) e.preventDefault();
+                if (((draggingOcc?.canEdit ?? isAdmin) && draggingOcc) || draggingTask) e.preventDefault();
               }}
               onDrop={() => handleDropOnDay(day)}
               onClick={(e) => {
-                if (isAdmin) {
+                if (allowCreate) {
                   const start = fromVnDateParts(day.year(), day.month() + 1, day.date(), 9, 0, 0);
                   const end = new Date(start.getTime() + 60 * 60 * 1000);
                   onCreateOnDay(start.toISOString(), end.toISOString(), e.currentTarget.getBoundingClientRect());
@@ -193,7 +202,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
               }}
               className={`min-h-[84px] p-1 sm:p-1.5 border-r border-b border-neutral-200/80 dark:border-neutral-800/80 flex flex-col overflow-hidden transition-colors ${
                 isCurrentMonth ? '' : 'bg-neutral-50/70 dark:bg-white/[0.02] opacity-55'
-              } ${isAdmin ? 'hover:bg-amber-500/5 cursor-pointer' : ''}`}
+              } ${allowCreate ? 'hover:bg-amber-500/5 cursor-pointer' : ''}`}
             >
               <div className="flex items-center justify-between mb-1 shrink-0">
                 <button
@@ -233,17 +242,24 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     <button
                       key={occ.occurrenceKey}
                       type="button"
-                      draggable={isAdmin && !occ.allDay}
+                      draggable={(occ.canEdit ?? isAdmin) && !occ.isPrivateMaskedForDelegate && !occ.allDay}
                       onDragStart={() => setDraggingOcc(occ)}
                       onDragEnd={() => setDraggingOcc(null)}
                       onClick={(e) => {
                         e.stopPropagation();
+                        if (occ.isPrivateMaskedForDelegate) return;
                         onSelectEvent(occ, e.currentTarget.getBoundingClientRect());
                       }}
-                      className={`w-full text-left px-1.5 py-0.5 rounded border text-[10.5px] font-semibold truncate flex items-center gap-1 cursor-pointer ${cs.chipClass}`}
+                      className={`w-full text-left px-1.5 py-0.5 rounded border text-[10.5px] font-semibold truncate flex items-center gap-1 ${
+                        occ.isPrivateMaskedForDelegate
+                          ? 'cursor-not-allowed bg-neutral-200/80 dark:bg-neutral-800/80 border-neutral-300 dark:border-neutral-700 text-neutral-500'
+                          : `cursor-pointer ${cs.chipClass} ${occ.status === 'PROPOSED' ? 'border-dashed' : ''}`
+                      }`}
                     >
                       <span className="tabular-nums opacity-80 shrink-0">{hm}</span>
-                      <span className="truncate">{occ.title}</span>
+                      <span className="truncate">
+                        {occ.status === 'PROPOSED' && !occ.isPrivateMaskedForDelegate ? `⏳ ${occ.title}` : occ.title}
+                      </span>
                       {occ.recurrenceFreq !== 'NONE' && <Repeat size={9} className="shrink-0 opacity-75" />}
                     </button>
                   );

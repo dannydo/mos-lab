@@ -61,7 +61,16 @@ export const MENU_ACCESS_ROLE_GROUPS: readonly MenuAccessRoleGroupOption[] = [
     roles: ['manager', 'fm', 'cho', 'boss', 'accountant'],
     description: 'Cấp quản lý cửa hàng, Floor Manager, CHO, Đối tác chi nhánh & Kế toán',
   },
+  {
+    id: 9,
+    code: 'TEACHER',
+    name: 'Giảng viên Academy (Teacher / HT)',
+    roles: ['teacher', 'ht'],
+    description: 'Đội ngũ Giảng viên & Head Teacher Academy',
+  },
 ] as const;
+
+export const CALENDAR_DEFAULT_ROLE_GROUP_IDS = [8, 9] as const;
 
 export function getRoleGroupForRole(role?: string | null): MenuAccessRoleGroupOption | undefined {
   const normalized = String(role || '')

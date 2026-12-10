@@ -10,7 +10,52 @@ export type MosCalendarColor = 'amber' | 'blue' | 'emerald' | 'violet' | 'rose' 
 
 export type MosCalendarEditScope = 'SINGLE' | 'FUTURE' | 'ALL';
 
-export type MosCalendarEventStatus = 'CONFIRMED' | 'CANCELLED';
+export type MosCalendarEventStatus = 'CONFIRMED' | 'PROPOSED' | 'CANCELLED';
+
+export type MosCalendarApprovalStatus = 'NONE' | 'PENDING' | 'APPROVED' | 'REJECTED';
+
+export interface MosCalendarExternalGuestDto {
+  name: string;
+  email?: string | null;
+  phone?: string | null;
+  organization?: string | null;
+}
+
+export interface MosCalendarDelegationDto {
+  id: number;
+  executiveStaffId: number;
+  executiveName: string;
+  executiveAvatar?: string | null;
+  secretaryStaffId: number;
+  secretaryName: string;
+  secretaryRole?: string | null;
+  secretaryAvatar?: string | null;
+  canDirectBook: boolean;
+  canPropose: boolean;
+  canEditEvents: boolean;
+  canRsvp: boolean;
+  canViewPrivateDetails: boolean;
+  isActive: boolean;
+  updatedAt: string;
+}
+
+export interface UpsertMosCalendarDelegationRequest {
+  executiveStaffId: number;
+  secretaryStaffId: number;
+  canDirectBook?: boolean;
+  canPropose?: boolean;
+  canEditEvents?: boolean;
+  canRsvp?: boolean;
+  canViewPrivateDetails?: boolean;
+  isActive?: boolean;
+}
+
+export interface MosCalendarDelegationsResponse {
+  success: boolean;
+  myExecutives: MosCalendarDelegationDto[];
+  mySecretaries: MosCalendarDelegationDto[];
+  allDelegations?: MosCalendarDelegationDto[];
+}
 
 export type MosCalendarAttendeeRole = 'HOST' | 'INVITED' | 'AUDIENCE';
 
@@ -65,6 +110,16 @@ export interface MosCalendarEventDto {
   sequence: number;
   creatorStaffId: number;
   creatorName: string;
+  onBehalfOfStaffId?: number | null;
+  onBehalfOfName?: string | null;
+  approvalStatus?: MosCalendarApprovalStatus;
+  approvalNote?: string | null;
+  approvedAt?: string | null;
+  secretaryDmConvId?: string | null;
+  secretaryDmMsgId?: string | null;
+  externalGuests?: MosCalendarExternalGuestDto[];
+  isPrivateMaskedForDelegate?: boolean;
+  canEdit?: boolean;
   createdAt: string;
   updatedAt: string;
   attendees: MosCalendarAttendeeDto[];
@@ -101,6 +156,11 @@ export interface MosCalendarEventCardSummary {
   recurrenceByDay?: string | null;
   creatorStaffId: number;
   creatorName: string;
+  onBehalfOfStaffId?: number | null;
+  onBehalfOfName?: string | null;
+  approvalStatus?: MosCalendarApprovalStatus;
+  approvalNote?: string | null;
+  externalGuests?: MosCalendarExternalGuestDto[];
   attendees: MosCalendarAttendeeDto[];
   rsvpSummary: MosCalendarRsvpSummary;
 }
@@ -130,6 +190,9 @@ export interface CreateMosCalendarEventRequest {
   attendeeStaffIds: number[];
   hostStaffIds?: number[];
   audienceStaffIds?: number[];
+  onBehalfOfStaffId?: number | null;
+  proposeForApproval?: boolean;
+  externalGuests?: MosCalendarExternalGuestDto[];
 }
 
 export interface UpdateMosCalendarEventRequest extends Partial<CreateMosCalendarEventRequest> {
@@ -146,6 +209,12 @@ export interface CancelMosCalendarEventRequest {
 export interface UpdateMosCalendarRsvpRequest {
   rsvpStatus: MosCalendarRsvpStatus;
   rsvpNote?: string | null;
+  onBehalfOfStaffId?: number | null;
+}
+
+export interface ApproveMosCalendarEventRequest {
+  decision: 'APPROVE' | 'REJECT';
+  note?: string | null;
 }
 
 export interface ParseMosCalendarMessageRequest {
@@ -245,6 +314,9 @@ export interface MosCalendarListResponse {
   tasks: MosCalendarTaskOverlayItem[];
   unscheduledTasks?: MosCalendarTaskOverlayItem[];
   isAdminView: boolean;
+  canCreateEvents?: boolean;
+  pendingApprovalCount?: number;
+  targetStaffId?: number | null;
 }
 
 export interface MosCalendarMutationResponse {

@@ -21,10 +21,21 @@ export interface CalendarAgendaViewProps {
   tasks: MosCalendarTaskOverlayItem[];
   showTasks: boolean;
   currentStaffId?: number | null;
+  actingForStaffId?: number | null;
   currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   staffDirectory?: MosChatStaffMember[];
   onSelectEvent: (occ: MosCalendarOccurrenceDto) => void;
-  onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => void | Promise<void>;
+  onRsvp: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => void | Promise<void>;
+  onApproveProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean | void> | void;
   onJoinVoiceCall?: (conversationId: string) => void;
   onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
   onDirectVoiceCallAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
@@ -38,10 +49,12 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
   tasks,
   showTasks,
   currentStaffId,
+  actingForStaffId = null,
   currentUser,
   staffDirectory,
   onSelectEvent,
   onRsvp,
+  onApproveProposal,
   onJoinVoiceCall,
   onDirectChatAttendee,
   onDirectVoiceCallAttendee,
@@ -112,10 +125,15 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                   key={occ.occurrenceKey}
                   event={occ}
                   currentStaffId={currentStaffId}
+                  actingForStaffId={actingForStaffId}
                   currentUser={currentUser}
                   staffDirectory={staffDirectory}
-                  onOpenDetail={() => onSelectEvent(occ)}
-                  onRsvp={onRsvp}
+                  onOpenDetail={() => {
+                    if (occ.isPrivateMaskedForDelegate) return;
+                    onSelectEvent(occ);
+                  }}
+                  onRsvp={(id, st, behalf) => onRsvp(id, st, undefined, behalf)}
+                  onApproveProposal={onApproveProposal}
                   onJoinVoiceCall={onJoinVoiceCall}
                   onDirectChatAttendee={onDirectChatAttendee}
                   onDirectVoiceCallAttendee={onDirectVoiceCallAttendee}

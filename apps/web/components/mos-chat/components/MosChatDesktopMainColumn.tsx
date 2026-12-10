@@ -186,7 +186,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
       handleClearAiChat={aiAccess.handleClearAiChat}
       setAccessConfigTab={aiAccess.setAccessConfigTab}
       setAccessConfigModalOpen={aiAccess.setAccessConfigModalOpen}
-      isCalendarAdmin={calendarActions.isAdmin}
+      isCalendarAdmin={calendarActions.canCreateCalendar}
       onOpenQuickCalendarModal={() =>
         calendarActions.openNewCalendarEventForConversation(sidebarPrefs.activeConversation)
       }
@@ -328,12 +328,13 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
           accessibleConversationIds={navActions.accessibleConversationIds}
           onJumpToForwardedSource={navActions.handleJumpToForwardedSource}
           onLoadOlderMessages={realtime.loadOlderMessages}
-          isCalendarAdmin={calendarActions.isAdmin}
+          isCalendarAdmin={calendarActions.canCreateCalendar}
           openCalendarModalFromMessage={(msg) =>
             void calendarActions.openCalendarModalFromMessage(msg, sidebarPrefs.activeConversation)
           }
           onOpenCalendarDetail={(eventId) => void calendarActions.openCalendarEventDetail(eventId)}
           onCalendarRsvp={calendarActions.handleCalendarRsvp}
+          onApproveCalendarProposal={calendarActions.handleCalendarApproval}
           onJoinCalendarVoiceCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
         />
 
@@ -468,7 +469,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
       <MosChatCalendarPane
         activeConversation={sidebarPrefs.activeConversation}
         currentStaffId={aiAccess.currentUserStaffMember?.id}
-        isAdmin={calendarActions.isAdmin}
+        isAdmin={calendarActions.canCreateCalendar}
         isDark={isDark}
         surfaceBg={surfaceBg}
         borderColor={borderColor}
@@ -476,6 +477,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
         onOpenCreate={(conv) => calendarActions.openNewCalendarEventForConversation(conv)}
         onOpenDetail={(eventId) => void calendarActions.openCalendarEventDetail(eventId)}
         onRsvp={calendarActions.handleCalendarRsvp}
+        onApproveProposal={calendarActions.handleCalendarApproval}
         onJoinVoiceCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
       />
     )}

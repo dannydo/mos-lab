@@ -138,6 +138,11 @@ export interface MosChatMessageFeedProps {
   openCalendarModalFromMessage?: (m: MosChatMessage) => void;
   onOpenCalendarDetail?: (eventId: string) => void;
   onCalendarRsvp?: (eventId: string, status: SafeAny) => Promise<void> | void;
+  onApproveCalendarProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean | void> | void;
   onJoinCalendarVoiceCall?: (conversationId: string) => void;
 }
 
@@ -247,6 +252,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
     openCalendarModalFromMessage,
     onOpenCalendarDetail,
     onCalendarRsvp,
+    onApproveCalendarProposal,
     onJoinCalendarVoiceCall,
   }) => {
     const [openMoreMenuMsgId, setOpenMoreMenuMsgId] = useState<string | null>(null);
@@ -467,6 +473,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
                 openCalendarModalFromMessage={openCalendarModalFromMessage}
                 onOpenCalendarDetail={onOpenCalendarDetail}
                 onCalendarRsvp={onCalendarRsvp}
+                onApproveCalendarProposal={onApproveCalendarProposal}
                 onJoinCalendarVoiceCall={onJoinCalendarVoiceCall}
               />
             );

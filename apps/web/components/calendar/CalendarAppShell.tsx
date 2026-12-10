@@ -1,11 +1,12 @@
 'use client';
 
 import React, { useCallback, useEffect, useRef, useState } from 'react';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { App } from 'antd';
 import dayjs, { type Dayjs } from 'dayjs';
 import { Plus } from 'lucide-react';
 import {
+  canCreateCalendarEvents,
   fromVnDateParts,
   isAdminOrSuperAdminRole,
   isCvRole,
@@ -20,6 +21,8 @@ import { MosChatVoiceCallWidget } from '../mos-chat/components/MosChatVoiceCallW
 import { useMosChatVoiceCall } from '../mos-chat/utils/useMosChatVoiceCall';
 import { StatePanel } from '../ui';
 import { CalendarAgendaView } from './CalendarAgendaView';
+import { CalendarDelegationBar } from './CalendarDelegationBar';
+import { CalendarDelegationConfigModal } from './CalendarDelegationConfigModal';
 import { CalendarEventDetailDrawer } from './CalendarEventDetailDrawer';
 import { CalendarEventModal, type CalendarEventDraft } from './CalendarEventModal';
 import { CalendarEventQuickPopover } from './CalendarEventQuickPopover';
@@ -31,8 +34,10 @@ import { CalendarTopBar, type CalendarTopBarCurrentUser } from './CalendarTopBar
 import { CalendarWeekDayGrid } from './CalendarWeekDayGrid';
 import { CalendarYearGrid } from './CalendarYearGrid';
 import { useCalendarAppData } from './useCalendarAppData';
+import { useCalendarDelegations } from './useCalendarDelegations';
 import { useCalendarDirectContact } from './useCalendarDirectContact';
 import { useCalendarSavedLocations } from './useCalendarSavedLocations';
+import { useCalendarShortcutsAndNav } from './useCalendarShortcuts';
 import {
   ALL_CALENDAR_CATEGORIES,
   MOBILE_VIEW_OPTIONS,
@@ -48,15 +53,37 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
   const { message } = App.useApp();
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
-  const router = useRouter();
   const searchParams = useSearchParams();
   const tier = useResponsiveTier();
 
   const isAdmin = isAdminOrSuperAdminRole(currentUser?.role);
   const isCv = isCvRole(currentUser?.role);
   const currentStaffId = currentUser?.id ? Number(currentUser.id) : null;
+  const forStaffIdParam = searchParams?.get('forStaffId');
+  const initialForStaffId =
+    forStaffIdParam && Number.isFinite(Number(forStaffIdParam)) ? Number(forStaffIdParam) : null;
   const voiceCall = useMosChatVoiceCall({ currentStaffId, enabled: Boolean(currentStaffId) });
-  const { savedLocations, saveLocation, deleteSavedLocation } = useCalendarSavedLocations(isAdmin);
+
+  const [delegationModalOpen, setDelegationModalOpen] = useState(false);
+  const refreshCalendarRef = useRef<() => void>(() => {});
+  const {
+    myExecutives,
+    allDelegations,
+    actingForStaffId,
+    setActingForStaffId,
+    activeExecutive,
+    canCreateCalendar,
+    handleApproveProposal,
+    handleUpsertDelegation,
+    handleDeleteDelegation,
+  } = useCalendarDelegations({
+    currentStaffId,
+    userRole: currentUser?.role,
+    initialForStaffId,
+    onRefreshCalendar: () => refreshCalendarRef.current(),
+  });
+  const canCreateBase = canCreateCalendar || canCreateCalendarEvents(currentUser?.role);
+  const { savedLocations, saveLocation, deleteSavedLocation } = useCalendarSavedLocations(canCreateBase);
 
   const [viewMode, setViewMode] = useState<CalendarViewMode>('week');
   const [anchorDate, setAnchorDate] = useState<Dayjs>(() => dayjs().startOf('day'));
@@ -117,6 +144,8 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
     filteredUnscheduledTasks,
     staffDirectory,
     conversations,
+    pendingApprovalCount,
+    canCreateEventsFromApi,
     loading,
     weekDays,
     headerTitle,
@@ -145,7 +174,11 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
     isAdmin,
     isCv,
     currentStaffId,
+    actingForStaffId,
   });
+
+  refreshCalendarRef.current = () => void fetchCalendarData({ silent: true });
+  const effectiveCanCreate = canCreateEventsFromApi ?? canCreateBase;
 
   // Deep-link via ?eventId=...
   const deepLinkedEventId = searchParams?.get('eventId');
@@ -180,7 +213,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
 
   const handleOpenQuickCreate = useCallback(
     (startIso?: string, endIso?: string, anchorRect?: CalendarAnchorRect | null) => {
-      if (!isAdmin) return;
+      if (!effectiveCanCreate) return;
       setQuickView(null);
       setQuickTask(null);
       const baseDate = startIso ? dayjs(startIso) : anchorDate;
@@ -189,45 +222,27 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
       const defaultEnd = endIso || new Date(new Date(defaultStart).getTime() + 60 * 60 * 1000).toISOString();
       setQuickCreate({ startIso: defaultStart, endIso: defaultEnd, anchorRect });
     },
-    [isAdmin, anchorDate, setQuickView, setQuickTask]
+    [effectiveCanCreate, anchorDate, setQuickView, setQuickTask]
   );
 
-  // Google Calendar Keyboard Shortcuts
-  useEffect(() => {
-    const onKeyDown = (e: KeyboardEvent) => {
-      if (e.metaKey || e.ctrlKey || e.altKey) return;
-      const target = e.target as HTMLElement | null;
-      const tag = target?.tagName;
-      if (tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target?.isContentEditable) return;
+  const dismissAllPopovers = useCallback(() => {
+    setQuickView(null);
+    setQuickTask(null);
+    setQuickCreate(null);
+  }, [setQuickView, setQuickTask]);
 
-      const key = e.key.toLowerCase();
-      if (key === 'escape') {
-        setQuickView(null);
-        setQuickTask(null);
-        setQuickCreate(null);
-        return;
-      }
-      if (modalOpen || detailOpen || quickCreate) return;
-
-      if (key === 'd') setViewMode('day');
-      else if (key === 'w') setViewMode('week');
-      else if (key === 'm') setViewMode('month');
-      else if (key === 'y') setViewMode('year');
-      else if (key === 'a') setViewMode('agenda');
-      else if (key === 't') setAnchorDate(dayjs().startOf('day'));
-      else if (key === 'j' || key === 'n') handleStepDate(1);
-      else if (key === 'k' || key === 'p') handleStepDate(-1);
-      else if (key === 'c' && isAdmin) {
-        e.preventDefault();
-        handleOpenQuickCreate();
-      } else if (e.key === '/') {
-        e.preventDefault();
-        searchInputRef.current?.focus();
-      }
-    };
-    window.addEventListener('keydown', onKeyDown);
-    return () => window.removeEventListener('keydown', onKeyDown);
-  }, [modalOpen, detailOpen, quickCreate, isAdmin, handleStepDate, handleOpenQuickCreate, setQuickView, setQuickTask]);
+  const { handleJumpToChat, handleJumpToTask } = useCalendarShortcutsAndNav({
+    modalOpen,
+    detailOpen,
+    quickCreateOpen: Boolean(quickCreate),
+    canCreate: effectiveCanCreate,
+    searchInputRef,
+    setViewMode,
+    setAnchorDate,
+    onStepDate: handleStepDate,
+    onOpenQuickCreate: () => handleOpenQuickCreate(),
+    onDismissPopovers: dismissAllPopovers,
+  });
 
   const handleToggleCategory = (cat: MosCalendarCategory) => {
     setVisibleCategories((prev) => {
@@ -256,26 +271,6 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
     [setQuickView, setQuickTask]
   );
 
-  const handleJumpToChat = (convId?: string, msgId?: string | null) => {
-    if (!convId) {
-      router.push('/chat');
-      return;
-    }
-    const query = msgId
-      ? `/chat?convId=${encodeURIComponent(convId)}&msgId=${encodeURIComponent(msgId)}`
-      : `/chat?convId=${encodeURIComponent(convId)}`;
-    router.push(query);
-  };
-
-  const handleJumpToTask = (task: MosCalendarTaskOverlayItem) => {
-    if (task.source === 'MOS_MISSION' && task.missionId) {
-      router.push(`/dashboard/bug-reports?id=${encodeURIComponent(String(task.missionId))}`);
-      return;
-    }
-    const base = `/chat?convId=${encodeURIComponent(task.conversationId)}&tab=tasks&taskId=${encodeURIComponent(task.id)}`;
-    router.push(task.sourceMessageId ? `${base}&msgId=${encodeURIComponent(task.sourceMessageId)}` : base);
-  };
-
   const handleCloseContactContainers = useCallback(
     (closeDrawer?: boolean) => {
       setQuickView(null);
@@ -300,6 +295,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         if (tier === 'mobile') setSidebarOpen(false);
       }}
       isAdmin={isAdmin}
+      canCreate={effectiveCanCreate}
       isCv={isCv}
       onOpenCreate={(rect) => {
         if (tier === 'mobile') setSidebarOpen(false);
@@ -344,6 +340,28 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         onNavigateChat={(convId, msgId) => handleJumpToChat(convId, msgId)}
       />
 
+      <CalendarDelegationBar
+        currentStaffId={currentStaffId}
+        isAdmin={isAdmin}
+        myExecutives={myExecutives}
+        actingForStaffId={actingForStaffId}
+        onChangeActingForStaffId={(nextId) => {
+          setQuickView(null);
+          setDetailOpen(false);
+          setActingForStaffId(nextId);
+        }}
+        activeExecutive={activeExecutive}
+        pendingApprovalCount={pendingApprovalCount}
+        occurrences={occurrences}
+        onApproveProposal={handleApproveProposal}
+        onOpenDelegationConfig={() => setDelegationModalOpen(true)}
+        onOpenEventDetail={(occ) => {
+          setDetailEvent(occ);
+          setDetailOccurrenceDate(occ.occurrenceDate);
+          setDetailOpen(true);
+        }}
+      />
+
       {/* Mobile Compact View Switcher Strip */}
       <div className="md:hidden shrink-0 px-3 py-1.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0e131f] flex items-center gap-1 overflow-x-auto">
         {MOBILE_VIEW_OPTIONS.map((opt) => (
@@ -386,6 +404,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
               tasks={filteredTasks}
               showTasks={showTasks}
               isAdmin={isAdmin}
+              canCreate={effectiveCanCreate}
               staffDirectory={staffDirectory}
               onSelectEvent={handleSelectOccurrence}
               onCreateSlot={(s, e, rect) => handleOpenQuickCreate(s, e, rect)}
@@ -401,6 +420,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
               tasks={filteredTasks}
               showTasks={showTasks}
               isAdmin={isAdmin}
+              canCreate={effectiveCanCreate}
               onSelectEvent={handleSelectOccurrence}
               onSelectDay={(d) => {
                 setAnchorDate(d);
@@ -432,10 +452,12 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
                 tasks={filteredTasks}
                 showTasks={showTasks}
                 currentStaffId={currentStaffId}
+                actingForStaffId={actingForStaffId}
                 currentUser={currentUser}
                 staffDirectory={staffDirectory}
                 onSelectEvent={(occ) => handleSelectOccurrence(occ)}
                 onRsvp={handleRsvp}
+                onApproveProposal={handleApproveProposal}
                 onJoinVoiceCall={(convId) => void voiceCall.startOrJoinVoiceCall(convId)}
                 onDirectChatAttendee={handleDirectChatAttendee}
                 onDirectVoiceCallAttendee={handleDirectVoiceCallAttendee}
@@ -448,7 +470,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         </main>
       </div>
 
-      {isAdmin && (
+      {effectiveCanCreate && (
         <button
           type="button"
           aria-label="Tạo lịch hẹn mới"
@@ -463,6 +485,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         occurrence={quickView?.occ || null}
         anchorRect={quickView?.anchorRect}
         currentStaffId={currentStaffId}
+        actingForStaffId={actingForStaffId}
         currentUser={currentUser}
         isAdmin={isAdmin}
         staffDirectory={staffDirectory}
@@ -484,6 +507,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
           await handleCancelEvent(id, scope, occDate);
         }}
         onRsvp={handleRsvp}
+        onApproveProposal={handleApproveProposal}
         onJumpToChat={handleJumpToChat}
         onJoinVoiceCall={(convId) => void voiceCall.startOrJoinVoiceCall(convId)}
         onDirectChatAttendee={handleDirectChatAttendee}
@@ -508,6 +532,8 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         staffDirectory={staffDirectory}
         conversations={conversations}
         currentStaffId={currentStaffId}
+        myExecutives={myExecutives}
+        defaultOnBehalfOfStaffId={actingForStaffId}
         savedLocations={savedLocations}
         onSaveLocation={saveLocation}
         onClose={() => setQuickCreate(null)}
@@ -530,6 +556,8 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         staffDirectory={staffDirectory}
         conversations={conversations}
         currentStaffId={currentStaffId}
+        myExecutives={myExecutives}
+        defaultOnBehalfOfStaffId={actingForStaffId}
         savedLocations={savedLocations}
         onSaveLocation={saveLocation}
         onDeleteSavedLocation={deleteSavedLocation}
@@ -544,11 +572,13 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         event={detailEvent}
         occurrenceDate={detailOccurrenceDate}
         currentStaffId={currentStaffId}
+        actingForStaffId={actingForStaffId}
         currentUser={currentUser}
         isAdmin={isAdmin}
         staffDirectory={staffDirectory}
         onClose={() => setDetailOpen(false)}
         onRsvp={handleRsvp}
+        onApproveProposal={handleApproveProposal}
         onEdit={(ev, occDate) => {
           setDetailOpen(false);
           setEditingEvent(ev as MosCalendarOccurrenceDto);
@@ -565,6 +595,18 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
         onDirectChatAttendee={handleDirectChatAttendee}
         onDirectVoiceCallAttendee={handleDirectVoiceCallAttendee}
       />
+
+      {isAdmin && (
+        <CalendarDelegationConfigModal
+          open={delegationModalOpen}
+          onClose={() => setDelegationModalOpen(false)}
+          currentStaffId={currentStaffId}
+          staffDirectory={staffDirectory}
+          delegations={allDelegations}
+          onUpsertDelegation={handleUpsertDelegation}
+          onDeleteDelegation={handleDeleteDelegation}
+        />
+      )}
 
       <MosChatVoiceCallWidget
         currentCall={voiceCall.currentCall}

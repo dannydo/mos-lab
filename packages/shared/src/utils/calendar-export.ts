@@ -244,7 +244,7 @@ export function buildCalendarIcsContent(
     `UID:${uid}`,
     `DTSTAMP:${formatUtcIcsDateTime(new Date())}`,
     `SEQUENCE:${seq}`,
-    `STATUS:${event.status === 'CANCELLED' ? 'CANCELLED' : 'CONFIRMED'}`,
+    `STATUS:${event.status === 'CANCELLED' ? 'CANCELLED' : event.status === 'PROPOSED' ? 'TENTATIVE' : 'CONFIRMED'}`,
   ];
 
   if (event.allDay) {
@@ -296,6 +296,13 @@ export function buildCalendarIcsContent(
             ? 'TENTATIVE'
             : 'NEEDS-ACTION';
     lines.push(`ATTENDEE;CN=${escapeIcsText(att.staffName)};PARTSTAT=${partstat};RSVP=TRUE:mailto:${att.staffEmail}`);
+  }
+
+  for (const guest of event.externalGuests || []) {
+    const email = String(guest.email || '').trim();
+    if (!email || !email.includes('@')) continue;
+    const guestLabel = guest.organization ? `${guest.name} (${guest.organization})` : guest.name;
+    lines.push(`ATTENDEE;CN=${escapeIcsText(guestLabel)};PARTSTAT=NEEDS-ACTION;RSVP=TRUE:mailto:${email}`);
   }
 
   if (method !== 'CANCEL') {

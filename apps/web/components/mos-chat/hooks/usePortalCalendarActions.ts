@@ -3,7 +3,9 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MessageInstance } from 'antd/es/message/interface';
 import {
+  canCreateCalendarEvents,
   isAdminOrSuperAdminRole,
+  type MosCalendarDelegationDto,
   type MosCalendarEditScope,
   type MosCalendarEventCardSummary,
   type MosCalendarEventDto,
@@ -61,6 +63,23 @@ export function usePortalCalendarActions({
   antdMessage,
 }: UsePortalCalendarActionsParams) {
   const isAdmin = isAdminOrSuperAdminRole(currentUser?.role);
+  const [myExecutives, setMyExecutives] = useState<MosCalendarDelegationDto[]>([]);
+  const canCreateCalendar =
+    canCreateCalendarEvents(currentUser?.role) || myExecutives.some((d) => d.canDirectBook || d.canPropose);
+
+  useEffect(() => {
+    if (!currentStaffId || typeof apiClient?.calendar?.listDelegations !== 'function') return;
+    let cancelled = false;
+    void apiClient.calendar
+      .listDelegations()
+      .then((res) => {
+        if (!cancelled) setMyExecutives(res.myExecutives || []);
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentStaffId]);
 
   const [calendarModalOpen, setCalendarModalOpen] = useState(false);
   const [calendarDraft, setCalendarDraft] = useState<CalendarEventDraft | null>(null);
@@ -127,16 +146,37 @@ export function usePortalCalendarActions({
     };
   }, [currentStaffId, setConversations]);
 
+  const resolveDefaultBehalfForConv = useCallback(
+    (conv?: MosChatConversation | null): number | null => {
+      if (!conv || myExecutives.length === 0) return null;
+      if (conv.type === 'dm' && !conv.isSelf) {
+        const matched = myExecutives.find(
+          (ex) =>
+            Number(conv.participantStaffId) === ex.executiveStaffId ||
+            (Array.isArray(conv.memberIds) && conv.memberIds.map(Number).includes(ex.executiveStaffId))
+        );
+        if (matched) return matched.executiveStaffId;
+      }
+      return null;
+    },
+    [myExecutives]
+  );
+
   const openCalendarModalFromMessage = useCallback(
     async (msg: MosChatMessage, conv?: MosChatConversation | null) => {
-      if (!isAdmin) {
-        antdMessage.warning('Chỉ Admin / Super Admin mới có quyền tạo lịch hẹn mới.');
+      if (!canCreateCalendar) {
+        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
         return;
       }
 
+      const defaultBehalf = resolveDefaultBehalfForConv(conv);
       const targetConvId = conv?.id || msg.conversationId;
       const fallbackAttendeeIds = Array.from(
-        new Set([Number(msg.senderId), Number(currentStaffId)].filter((n) => Number.isFinite(n) && n > 0))
+        new Set(
+          [Number(msg.senderId), Number(currentStaffId), ...(defaultBehalf ? [defaultBehalf] : [])].filter(
+            (n) => Number.isFinite(n) && n > 0
+          )
+        )
       );
 
       setEditingCalendarEvent(null);
@@ -165,6 +205,8 @@ export function usePortalCalendarActions({
           sourceMessageId: msg.id,
           locationType: conv?.type === 'space' ? 'MOS_VOICE_CALL' : 'NONE',
           locationLabel: conv?.name || null,
+          onBehalfOfStaffId: defaultBehalf,
+          hostStaffIds: defaultBehalf ? [defaultBehalf] : currentStaffId ? [currentStaffId] : [],
           attendeeStaffIds: Array.from(new Set([...parsed.suggestedAttendeeStaffIds, ...fallbackAttendeeIds])),
           parsedConfidence: parsed.confidence,
           matchedLabels: parsed.matchedLabels,
@@ -185,21 +227,24 @@ export function usePortalCalendarActions({
           sourceMessageId: msg.id,
           locationType: conv?.type === 'space' ? 'MOS_VOICE_CALL' : 'NONE',
           locationLabel: conv?.name || null,
+          onBehalfOfStaffId: defaultBehalf,
+          hostStaffIds: defaultBehalf ? [defaultBehalf] : currentStaffId ? [currentStaffId] : [],
           attendeeStaffIds: fallbackAttendeeIds,
         });
       }
 
       setCalendarModalOpen(true);
     },
-    [isAdmin, currentStaffId, antdMessage]
+    [canCreateCalendar, currentStaffId, antdMessage, resolveDefaultBehalfForConv]
   );
 
   const openNewCalendarEventForConversation = useCallback(
     (conv?: MosChatConversation | null) => {
-      if (!isAdmin) {
-        antdMessage.warning('Chỉ Admin / Super Admin mới có quyền tạo lịch hẹn mới.');
+      if (!canCreateCalendar) {
+        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
         return;
       }
+      const defaultBehalf = resolveDefaultBehalfForConv(conv);
       setEditingCalendarEvent(null);
       setCalendarOccurrenceDate(null);
       setCalendarDraft({
@@ -207,11 +252,13 @@ export function usePortalCalendarActions({
         conversationName: conv?.name || null,
         locationType: conv?.type === 'space' ? 'MOS_VOICE_CALL' : 'NONE',
         locationLabel: conv?.name || null,
-        attendeeStaffIds: currentStaffId ? [currentStaffId] : [],
+        onBehalfOfStaffId: defaultBehalf,
+        hostStaffIds: defaultBehalf ? [defaultBehalf] : currentStaffId ? [currentStaffId] : [],
+        attendeeStaffIds: currentStaffId && !defaultBehalf ? [currentStaffId] : [],
       });
       setCalendarModalOpen(true);
     },
-    [isAdmin, currentStaffId, antdMessage]
+    [canCreateCalendar, currentStaffId, antdMessage, resolveDefaultBehalfForConv]
   );
 
   const openCalendarEventDetail = useCallback(
@@ -312,8 +359,38 @@ export function usePortalCalendarActions({
     [antdMessage]
   );
 
+  const handleCalendarApproval = useCallback(
+    async (eventId: string, decision: 'APPROVE' | 'REJECT', note?: string | null): Promise<boolean> => {
+      try {
+        const res = await apiClient.calendar.approveEvent(eventId, { decision, note: note ?? null });
+        const summary = toSummaryFromDto(res.event);
+        setDetailCalendarEvent((prev) => (prev && prev.id === eventId ? res.event : prev));
+        setConversations((prev) =>
+          prev.map((c) => ({
+            ...c,
+            messages: (c.messages || []).map((m) =>
+              m.calendarEventId === eventId ? { ...m, calendarEvent: summary } : m
+            ),
+          }))
+        );
+        setCalendarRefreshTick((t) => t + 1);
+        antdMessage.success(
+          decision === 'APPROVE' ? 'Đã duyệt chốt lịch hẹn & gửi lời mời.' : 'Đã phản hồi đổi giờ / từ chối cho Thư ký.'
+        );
+        void fetchBootstrap(true);
+        return true;
+      } catch {
+        antdMessage.error('Không thể xử lý duyệt đề xuất lịch hẹn.');
+        return false;
+      }
+    },
+    [setConversations, fetchBootstrap, antdMessage]
+  );
+
   return {
     isAdmin,
+    canCreateCalendar,
+    myExecutives,
     calendarModalOpen,
     setCalendarModalOpen,
     calendarDraft,
@@ -331,6 +408,7 @@ export function usePortalCalendarActions({
     openNewCalendarEventForConversation,
     openCalendarEventDetail,
     handleCalendarRsvp,
+    handleCalendarApproval,
     handleCancelCalendarEvent,
     handleCalendarEventSaved,
     handleSnoozeCalendarReminder,

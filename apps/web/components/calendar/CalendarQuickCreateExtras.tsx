@@ -2,10 +2,11 @@
 
 import React, { useState } from 'react';
 import { Select } from 'antd';
-import { BookmarkPlus, Crown, Eye, MapPin, Users } from 'lucide-react';
+import { BookmarkPlus, Briefcase, Crown, Eye, MapPin, Users } from 'lucide-react';
 import {
   isCalendarHttpUrl,
   vietnameseSearchFilter,
+  type MosCalendarDelegationDto,
   type MosCalendarSavedLocation,
   type MosChatConversation,
   type MosChatStaffMember,
@@ -32,6 +33,11 @@ export interface CalendarQuickCreateExtrasProps {
   setInvitedIds: React.Dispatch<React.SetStateAction<number[]>>;
   audienceIds: number[];
   setAudienceIds: React.Dispatch<React.SetStateAction<number[]>>;
+  myExecutives?: MosCalendarDelegationDto[];
+  onBehalfOfStaffId?: number | null;
+  onChangeOnBehalfOfStaffId?: (execId: number | null) => void;
+  proposeForApproval?: boolean;
+  onChangeProposeForApproval?: (propose: boolean) => void;
 }
 
 export const CalendarQuickCreateExtras: React.FC<CalendarQuickCreateExtrasProps> = ({
@@ -53,6 +59,11 @@ export const CalendarQuickCreateExtras: React.FC<CalendarQuickCreateExtrasProps>
   setInvitedIds,
   audienceIds,
   setAudienceIds,
+  myExecutives = [],
+  onBehalfOfStaffId = null,
+  onChangeOnBehalfOfStaffId,
+  proposeForApproval = false,
+  onChangeProposeForApproval,
 }) => {
   const [savingLocation, setSavingLocation] = useState(false);
 
@@ -66,6 +77,53 @@ export const CalendarQuickCreateExtras: React.FC<CalendarQuickCreateExtrasProps>
 
   return (
     <div className="space-y-1.5">
+      {myExecutives.length > 0 && onChangeOnBehalfOfStaffId && (
+        <div className="rounded-lg border border-amber-500/35 bg-amber-500/10 p-2 space-y-1.5">
+          <div className="flex items-center gap-1.5">
+            <Briefcase size={12} className="text-amber-500 shrink-0" />
+            <Select
+              size="small"
+              value={onBehalfOfStaffId ?? 0}
+              onChange={(val) => onChangeOnBehalfOfStaffId(val ? Number(val) : null)}
+              className="flex-1"
+              options={[
+                { value: 0, label: 'Đặt lịch cá nhân của tôi' },
+                ...myExecutives.map((exec) => ({
+                  value: exec.executiveStaffId,
+                  label: `Thay mặt ${exec.executiveName}`,
+                })),
+              ]}
+            />
+          </div>
+          {onBehalfOfStaffId && onChangeProposeForApproval && (
+            <div className="flex items-center gap-1.5 pl-4">
+              <button
+                type="button"
+                onClick={() => onChangeProposeForApproval(false)}
+                className={`px-2 py-0.5 rounded text-[10.5px] font-bold cursor-pointer ${
+                  !proposeForApproval
+                    ? 'bg-amber-500 text-black'
+                    : 'bg-white/60 dark:bg-white/10 text-neutral-600 dark:text-neutral-300'
+                }`}
+              >
+                Đặt chốt ngay
+              </button>
+              <button
+                type="button"
+                onClick={() => onChangeProposeForApproval(true)}
+                className={`px-2 py-0.5 rounded text-[10.5px] font-bold cursor-pointer ${
+                  proposeForApproval
+                    ? 'bg-sky-500 text-white'
+                    : 'bg-white/60 dark:bg-white/10 text-neutral-600 dark:text-neutral-300'
+                }`}
+              >
+                Đề xuất chờ Sếp duyệt
+              </button>
+            </div>
+          )}
+        </div>
+      )}
+
       <div className="space-y-1">
         <div className="flex items-center gap-1.5 rounded-lg border border-neutral-200 dark:border-neutral-700 bg-transparent px-2 py-1">
           <MapPin size={12} className="text-rose-500 shrink-0" />

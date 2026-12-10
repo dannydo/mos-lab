@@ -16,7 +16,10 @@ export type UserRole =
   | 'hr'
   | 'fm'
   | 'cho'
-  | 'boss';
+  | 'boss'
+  | 'teacher'
+  | 'ht'
+  | 'accountant';
 
 export type EmploymentStatus = 'ACTIVE' | 'ON_LEAVE' | 'RESIGNED';
 export type ContractStatus = 'PROBATION' | 'OFFICIAL' | 'TERMINATED';
@@ -68,6 +71,27 @@ export function isHrOrAdminRole(role?: string | null): boolean {
     .trim()
     .toLowerCase();
   return isAdminOrSuperAdminRole(normalizedRole) || normalizedRole === 'hr';
+}
+
+/** Academy Teacher & Head Teacher roles allowed to use and create mOS Calendar events. */
+export function isTeacherRole(role?: string | null): boolean {
+  const normalizedRole = String(role || '')
+    .trim()
+    .toLowerCase();
+  return normalizedRole === 'teacher' || normalizedRole === 'ht';
+}
+
+/** Management roles (`manager`, `fm`, `cho`, `boss`) allowed to use and create mOS Calendar events. */
+export function isManagerGroupRole(role?: string | null): boolean {
+  const normalizedRole = String(role || '')
+    .trim()
+    .toLowerCase();
+  return ['manager', 'fm', 'cho', 'boss'].includes(normalizedRole);
+}
+
+/** Roles allowed to create and manage their own/hosted mOS Calendar events by role default. */
+export function canCreateCalendarEvents(role?: string | null): boolean {
+  return isAdminOrSuperAdminRole(role) || isTeacherRole(role) || isManagerGroupRole(role);
 }
 
 /** Roles allowed to allocate, recall, and audit Booker customer assignments. */

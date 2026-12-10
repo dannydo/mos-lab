@@ -3,6 +3,7 @@
 import React, { useMemo, useRef, useState } from 'react';
 import { message as antdMessage } from 'antd';
 import {
+  canCreateCalendarEvents,
   isAdminOrSuperAdminRole,
   type MosCalendarEditScope,
   type MosCalendarEventDto,
@@ -97,6 +98,7 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
   const [mobileCalendarDetailEvent, setMobileCalendarDetailEvent] = useState<MosCalendarEventDto | null>(null);
   const [mobileCalendarTick, setMobileCalendarTick] = useState(0);
   const isMobileCalendarAdmin = isAdminOrSuperAdminRole(currentUser?.role);
+  const canCreateMobileCalendar = canCreateCalendarEvents(currentUser?.role);
 
   const [spaceConfigModalOpen, setSpaceConfigModalOpen] = useState<boolean>(false);
   const [spaceMembersModalOpen, setSpaceMembersModalOpen] = useState<boolean>(false);
@@ -302,7 +304,7 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
             <MosChatCalendarPane
               activeConversation={activeConversation}
               currentStaffId={resolvedFontStaffId ?? null}
-              isAdmin={isMobileCalendarAdmin}
+              isAdmin={canCreateMobileCalendar}
               isDark={isDark}
               surfaceBg="var(--mos-surface)"
               borderColor="var(--mos-surface-border)"
@@ -488,6 +490,18 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
           const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status, rsvpNote: note });
           setMobileCalendarDetailEvent(res.event);
           setMobileCalendarTick((t) => t + 1);
+        }}
+        onApproveProposal={async (eventId, decision, note) => {
+          try {
+            const res = await apiClient.calendar.approveEvent(eventId, { decision, note: note ?? null });
+            setMobileCalendarDetailEvent(res.event);
+            setMobileCalendarTick((t) => t + 1);
+            antdMessage.success(decision === 'APPROVE' ? 'Đã duyệt chốt lịch hẹn.' : 'Đã gửi phản hồi đổi giờ.');
+            return true;
+          } catch {
+            antdMessage.error('Không thể duyệt đề xuất lịch hẹn.');
+            return false;
+          }
         }}
         onEdit={(ev, occDate) => {
           setMobileCalendarDetailOpen(false);

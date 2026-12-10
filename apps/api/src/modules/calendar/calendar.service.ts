@@ -21,6 +21,13 @@ import {
   loadStaffAvatarMapSafe,
   mapPrismaCalendarEventToDto,
 } from './calendar-helpers.service.js';
+import {
+  canUserCreateCalendarEvent,
+  canUserMutateCalendarEvent,
+  getActiveDelegation,
+  getActiveDelegationsForSecretary,
+  maskPrivateEventForDelegateIfNeeded,
+} from './calendar-permissions.service.js';
 import { checkCalendarConflictsAndAvailability, computeSuggestedFreeSlots } from './calendar-availability.service.js';
 import {
   cancelCalendarEventForAdmin,
@@ -28,6 +35,7 @@ import {
   updateAttendeeRsvpForUser,
   updateCalendarEventForAdmin,
 } from './calendar-mutations.service.js';
+import { respondToCalendarProposal } from './calendar-approval.service.js';
 
 export {
   canUserViewCalendarEvent,
@@ -38,6 +46,7 @@ export {
   expandEventsForRange,
   getVnTodayIsoWindow,
   mapPrismaCalendarEventToDto,
+  respondToCalendarProposal,
   updateAttendeeRsvpForUser,
   updateCalendarEventForAdmin,
 };
@@ -62,17 +71,78 @@ export async function listCalendarEventsForUser(
     conversationId?: string | null;
     includeTasks?: boolean;
     includeMissions?: boolean;
+    targetStaffId?: number | null;
   }
 ): Promise<MosCalendarListResponse> {
   const isAdmin = isAdminOrSuperAdminRole(user.role);
   const staffId = Number(user.id);
+  const targetStaffId = params.targetStaffId ? Number(params.targetStaffId) : null;
+  const isDelegateView = Boolean(targetStaffId && targetStaffId !== staffId);
   const fromDate = new Date(params.fromIso);
   const toDate = new Date(params.toIso);
+
+  let activeDelegationForTarget: SafeAny | null = null;
+  if (isDelegateView && targetStaffId) {
+    if (!isAdmin) {
+      activeDelegationForTarget = await getActiveDelegation(fastify, staffId, targetStaffId);
+      if (!activeDelegationForTarget) {
+        throw Object.assign(new Error('Bạn không có quyền quản lý lịch của nhân sự này.'), { statusCode: 403 });
+      }
+    }
+  }
+
+  let preloadedChatData: { conversations: SafeAny[]; tasks: SafeAny[]; staffDirectory: SafeAny[] } | null = null;
+  const ensureChatData = async () => {
+    if (!preloadedChatData) {
+      const [{ conversations, tasks }, staffDirectory] = await Promise.all([
+        loadChatState(fastify),
+        loadStaffDirectoryCached(fastify),
+      ]);
+      preloadedChatData = { conversations, tasks, staffDirectory };
+    }
+    return preloadedChatData;
+  };
+
+  let accessibleConvIds: Set<string> = new Set();
+  if (!isAdmin && !isDelegateView) {
+    const { conversations, staffDirectory } = await ensureChatData();
+    accessibleConvIds = new Set(
+      conversations.filter((c) => canUserAccessConversation(c, user, staffDirectory)).map((c) => c.id)
+    );
+  }
+
+  const scopeFilter: SafeAny =
+    isDelegateView && targetStaffId
+      ? {
+          OR: [
+            { creatorStaffId: targetStaffId },
+            { onBehalfOfStaffId: targetStaffId },
+            { attendees: { some: { staffId: targetStaffId } } },
+          ],
+        }
+      : isAdmin
+        ? {}
+        : {
+            OR: [
+              { creatorStaffId: staffId },
+              { onBehalfOfStaffId: staffId },
+              { attendees: { some: { staffId } } },
+              ...(accessibleConvIds.size > 0
+                ? [
+                    {
+                      isPrivate: false,
+                      status: 'CONFIRMED',
+                      conversationId: { in: Array.from(accessibleConvIds) },
+                    },
+                  ]
+                : []),
+            ],
+          };
 
   const whereClause: SafeAny = {
     AND: [
       params.conversationId ? { conversationId: params.conversationId } : {},
-      isAdmin ? {} : { attendees: { some: { staffId } } },
+      scopeFilter,
       {
         OR: [
           {
@@ -90,28 +160,56 @@ export async function listCalendarEventsForUser(
     ],
   };
 
-  const [rows, avatarMap] = await Promise.all([
+  const pendingTargetId = isDelegateView && targetStaffId ? targetStaffId : staffId;
+  const [rows, avatarMap, canCreateEvents, pendingApprovalCount] = await Promise.all([
     fastify.prisma.crm.crmCalendarEvent.findMany({
       where: whereClause,
       include: { attendees: { orderBy: [{ isOrganizer: 'desc' }, { id: 'asc' }] } },
       orderBy: { startAt: 'asc' },
     }),
     loadStaffAvatarMapSafe(fastify),
+    canUserCreateCalendarEvent(fastify, user, targetStaffId),
+    fastify.prisma.crm.crmCalendarEvent.count({
+      where: {
+        onBehalfOfStaffId: pendingTargetId,
+        approvalStatus: 'PENDING',
+        status: 'PROPOSED',
+      },
+    }),
   ]);
 
-  const dtos = rows.map((row: SafeAny) => mapPrismaCalendarEventToDto(row, avatarMap));
-  const occurrences = expandEventsForRange(dtos, params.fromIso, params.toIso);
+  const rawDtos: MosCalendarEventDto[] = rows.map((row: SafeAny) => mapPrismaCalendarEventToDto(row, avatarMap));
+  const visibleDtos: MosCalendarEventDto[] = [];
+  for (const rawDto of rawDtos) {
+    // Hide PROPOSED events from ordinary invitees who are neither creator, executive, nor secretary
+    if (
+      !isAdmin &&
+      !isDelegateView &&
+      rawDto.status === 'PROPOSED' &&
+      rawDto.creatorStaffId !== staffId &&
+      rawDto.onBehalfOfStaffId !== staffId
+    ) {
+      continue;
+    }
+    const sanitized =
+      isDelegateView && !isAdmin
+        ? maskPrivateEventForDelegateIfNeeded(rawDto, staffId, activeDelegationForTarget)
+        : rawDto;
+    sanitized.canEdit = await canUserMutateCalendarEvent(fastify, sanitized, user);
+    visibleDtos.push(sanitized);
+  }
+
+  const occurrences = expandEventsForRange(visibleDtos, params.fromIso, params.toIso);
 
   let tasks: MosCalendarTaskOverlayItem[] = [];
   let unscheduledTasks: MosCalendarTaskOverlayItem[] = [];
-  if (params.includeTasks) {
-    const [{ conversations, tasks: rawTasks }, staffDirectory] = await Promise.all([
-      loadChatState(fastify),
-      loadStaffDirectoryCached(fastify),
-    ]);
-    const accessibleConvIds = new Set(
-      conversations.filter((c) => canUserAccessConversation(c, user, staffDirectory)).map((c) => c.id)
-    );
+  if (params.includeTasks && !isDelegateView) {
+    const { conversations, tasks: rawTasks, staffDirectory } = await ensureChatData();
+    if (accessibleConvIds.size === 0) {
+      accessibleConvIds = new Set(
+        conversations.filter((c) => canUserAccessConversation(c, user, staffDirectory)).map((c) => c.id)
+      );
+    }
     const fromMs = fromDate.getTime();
     const toMs = toDate.getTime();
 
@@ -215,6 +313,9 @@ export async function listCalendarEventsForUser(
     tasks,
     unscheduledTasks,
     isAdminView: isAdmin,
+    canCreateEvents,
+    pendingApprovalCount,
+    targetStaffId: targetStaffId || null,
   };
 }
 
@@ -232,9 +333,36 @@ export async function getCalendarEventByIdForUser(
   ]);
   if (!row) return null;
   const dto = mapPrismaCalendarEventToDto(row, avatarMap);
-  if (!canUserViewCalendarEvent(dto, user)) {
+
+  let accessibleConvIds: Set<string> | undefined;
+  let delegatedExecutiveIds: Set<number> | undefined;
+  let delegationsByExecutiveId: Map<number, SafeAny> | undefined;
+
+  if (!isAdminOrSuperAdminRole(user.role)) {
+    const [chatData, staffDirectory, delegations] = await Promise.all([
+      dto.conversationId ? loadChatState(fastify) : Promise.resolve({ conversations: [] as SafeAny[] }),
+      dto.conversationId ? loadStaffDirectoryCached(fastify) : Promise.resolve([] as SafeAny[]),
+      getActiveDelegationsForSecretary(fastify, Number(user.id)),
+    ]);
+    if (dto.conversationId) {
+      accessibleConvIds = new Set(
+        chatData.conversations.filter((c) => canUserAccessConversation(c, user, staffDirectory)).map((c) => c.id)
+      );
+    }
+    delegationsByExecutiveId = new Map(delegations.map((d: SafeAny) => [Number(d.executiveStaffId), d]));
+    delegatedExecutiveIds = new Set(delegations.map((d: SafeAny) => Number(d.executiveStaffId)));
+  }
+
+  if (
+    !canUserViewCalendarEvent(dto, user, {
+      accessibleConvIds,
+      delegatedExecutiveIds,
+      delegationsByExecutiveId,
+    })
+  ) {
     throw Object.assign(new Error('Bạn không có quyền xem lịch hẹn này'), { statusCode: 403 });
   }
+  dto.canEdit = await canUserMutateCalendarEvent(fastify, dto, user);
   return dto;
 }
 

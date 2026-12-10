@@ -4263,6 +4263,14 @@ model CrmCalendarEvent {
   sequence                Int       @default(0)
   creatorStaffId          Int       @map("creator_staff_id")
   creatorName             String    @map("creator_name") @db.VarChar(150)
+  onBehalfOfStaffId       Int?      @map("on_behalf_of_staff_id")
+  onBehalfOfName          String?   @map("on_behalf_of_name") @db.VarChar(150)
+  approvalStatus          String    @default("NONE") @map("approval_status") @db.VarChar(20)
+  approvalNote            String?   @map("approval_note") @db.VarChar(500)
+  approvedAt              DateTime? @map("approved_at") @db.DateTime(0)
+  secretaryDmConvId       String?   @map("secretary_dm_conv_id") @db.VarChar(120)
+  secretaryDmMsgId        String?   @map("secretary_dm_msg_id") @db.VarChar(120)
+  externalGuestsJson      Json?     @map("external_guests_json")
   createdAt               DateTime  @default(now()) @map("created_at") @db.DateTime(0)
   updatedAt               DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
 
@@ -4274,7 +4282,27 @@ model CrmCalendarEvent {
   @@index([creatorStaffId], map: "cal_event_creator_idx")
   @@index([recurrenceParentId], map: "cal_event_rec_parent_idx")
   @@index([status, startAt], map: "cal_event_status_start_idx")
+  @@index([onBehalfOfStaffId, approvalStatus], map: "cal_event_behalf_approval_idx")
   @@map("crm_calendar_events")
+}
+
+model CrmCalendarDelegation {
+  id                    Int      @id @default(autoincrement())
+  executiveStaffId      Int      @map("executive_staff_id")
+  secretaryStaffId      Int      @map("secretary_staff_id")
+  canDirectBook         Boolean  @default(true) @map("can_direct_book") @db.TinyInt
+  canPropose            Boolean  @default(true) @map("can_propose") @db.TinyInt
+  canEditEvents         Boolean  @default(true) @map("can_edit_events") @db.TinyInt
+  canRsvp               Boolean  @default(true) @map("can_rsvp") @db.TinyInt
+  canViewPrivateDetails Boolean  @default(false) @map("can_view_private_details") @db.TinyInt
+  isActive              Boolean  @default(true) @map("is_active") @db.TinyInt
+  createdByStaffId      Int?     @map("created_by_staff_id")
+  createdAt             DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt             DateTime @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@unique([executiveStaffId, secretaryStaffId], map: "cal_delegation_exec_sec_uniq")
+  @@index([secretaryStaffId, isActive], map: "cal_delegation_sec_active_idx")
+  @@map("crm_calendar_delegations")
 }
 
 model CrmCalendarAttendee {

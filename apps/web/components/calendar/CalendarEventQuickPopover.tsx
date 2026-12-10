@@ -2,7 +2,9 @@
 
 import React, { useEffect, useMemo, useRef, useState } from 'react';
 import {
+  Briefcase,
   Check,
+  Clock,
   ExternalLink,
   HelpCircle,
   Lock,
@@ -13,6 +15,7 @@ import {
   PhoneCall,
   Repeat,
   Trash2,
+  UserPlus,
   Users,
   Video,
   X,
@@ -45,6 +48,7 @@ export interface CalendarEventQuickPopoverProps {
   occurrence: MosCalendarOccurrenceDto | null;
   anchorRect?: CalendarAnchorRect | null;
   currentStaffId: number | null;
+  actingForStaffId?: number | null;
   currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   isAdmin: boolean;
   staffDirectory?: MosChatStaffMember[];
@@ -52,7 +56,13 @@ export interface CalendarEventQuickPopoverProps {
   onExpandDetail: (occ: MosCalendarOccurrenceDto) => void;
   onEdit: (event: MosCalendarEventDto, occurrenceDate?: string | null) => void;
   onCancelEvent: (eventId: string, scope: MosCalendarEditScope, occurrenceDate?: string | null) => Promise<void>;
-  onRsvp: (eventId: string, status: MosCalendarRsvpStatus) => Promise<void>;
+  onRsvp: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => Promise<void>;
+  onApproveProposal?: (eventId: string, decision: 'APPROVE' | 'REJECT', note?: string | null) => Promise<boolean>;
   onJumpToChat: (conversationId: string, messageId?: string | null) => void;
   onJoinVoiceCall?: (conversationId: string) => void;
   onDirectChatAttendee?: (att: MosCalendarAttendeeDto) => void | Promise<void>;
@@ -81,6 +91,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   occurrence,
   anchorRect,
   currentStaffId,
+  actingForStaffId = null,
   currentUser,
   isAdmin,
   staffDirectory,
@@ -89,6 +100,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   onEdit,
   onCancelEvent,
   onRsvp,
+  onApproveProposal,
   onJumpToChat,
   onJoinVoiceCall,
   onDirectChatAttendee,
@@ -128,15 +140,27 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
 
   const colorStyle = CALENDAR_COLOR_STYLES[occurrence.color] || CALENDAR_COLOR_STYLES.amber;
   const isCancelled = occurrence.status === 'CANCELLED';
+  const isProposed = occurrence.status === 'PROPOSED' || occurrence.approvalStatus === 'PENDING';
+  const canMutate = (occurrence.canEdit ?? isAdmin) && !occurrence.isPrivateMaskedForDelegate;
   const isRecurring = occurrence.recurrenceFreq !== 'NONE';
   const recurrenceText = formatRecurrenceSummary(
     occurrence.recurrenceFreq,
     occurrence.recurrenceInterval,
     occurrence.startAt
   );
-  const myAttendee = currentStaffId
-    ? occurrence.attendees.find((a) => Number(a.staffId) === Number(currentStaffId))
+  const rsvpTargetId = actingForStaffId || currentStaffId;
+  const myAttendee = rsvpTargetId
+    ? occurrence.attendees.find((a) => Number(a.staffId) === Number(rsvpTargetId))
     : undefined;
+  const canApproveProposal = Boolean(
+    onApproveProposal &&
+    currentStaffId &&
+    occurrence.onBehalfOfStaffId &&
+    Number(currentStaffId) === Number(occurrence.onBehalfOfStaffId) &&
+    occurrence.approvalStatus === 'PENDING' &&
+    !isCancelled
+  );
+  const externalGuests = occurrence.externalGuests || [];
   const googleUrl = buildGoogleCalendarAddUrl(occurrence);
 
   const handleConfirmCancel = async (scope: MosCalendarEditScope) => {
@@ -152,7 +176,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
   const handleRsvpClick = async (status: MosCalendarRsvpStatus) => {
     setRsvpLoading(true);
     try {
-      await onRsvp(occurrence.seriesMasterId || occurrence.id, status);
+      await onRsvp(occurrence.seriesMasterId || occurrence.id, status, undefined, actingForStaffId);
     } finally {
       setRsvpLoading(false);
     }
@@ -186,7 +210,7 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
           </div>
 
           <div className="flex items-center gap-0.5">
-            {isAdmin && !isCancelled && (
+            {canMutate && !isCancelled && (
               <>
                 <button
                   type="button"
@@ -329,6 +353,26 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
             </p>
           )}
 
+          {occurrence.onBehalfOfName && (
+            <div className="inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-amber-500/10 border border-amber-500/30 text-[11px] font-semibold text-amber-700 dark:text-amber-300">
+              <Briefcase size={12} />
+              <span>
+                Thư ký {occurrence.creatorName} → {occurrence.onBehalfOfName}
+              </span>
+              {isProposed && !isCancelled && (
+                <span className="inline-flex items-center gap-0.5 text-sky-600 dark:text-sky-300 font-bold">
+                  · <Clock size={10} /> Chờ duyệt
+                </span>
+              )}
+            </div>
+          )}
+
+          {occurrence.approvalNote && (
+            <div className="rounded-lg border border-rose-500/30 bg-rose-500/10 px-2.5 py-1.5 text-[11px] text-rose-700 dark:text-rose-300 font-medium">
+              Ghi chú duyệt: {occurrence.approvalNote}
+            </div>
+          )}
+
           {/* Location / Voice Call / Meeting URL / Physical Google Maps */}
           {(occurrence.locationType !== 'NONE' || occurrence.locationLabel || occurrence.meetingUrl) &&
             (() => {
@@ -427,12 +471,59 @@ export const CalendarEventQuickPopover: React.FC<CalendarEventQuickPopoverProps>
                 }}
               />
             )}
+            {externalGuests.length > 0 && (
+              <div className="pt-1 space-y-1">
+                <div className="inline-flex items-center gap-1 text-[11px] font-semibold text-emerald-600 dark:text-emerald-400">
+                  <UserPlus size={12} />
+                  <span>Khách mời ngoài ({externalGuests.length})</span>
+                </div>
+                <div className="flex flex-wrap gap-1">
+                  {externalGuests.map((g, i) => (
+                    <span
+                      key={i}
+                      className="px-2 py-0.5 rounded-md bg-emerald-500/10 border border-emerald-500/25 text-[10.5px] font-medium text-emerald-800 dark:text-emerald-200"
+                    >
+                      {g.name}
+                      {g.email ? ` · ${g.email}` : ''}
+                    </span>
+                  ))}
+                </div>
+              </div>
+            )}
           </div>
 
+          {canApproveProposal && (
+            <div className="pt-2 border-t border-sky-500/30 flex items-center gap-1.5">
+              <button
+                type="button"
+                onClick={() => {
+                  const targetId = occurrence.seriesMasterId || occurrence.id;
+                  void onApproveProposal?.(targetId, 'APPROVE').then((ok) => {
+                    if (ok) onClose();
+                  });
+                }}
+                className="flex-1 h-7 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-black text-[11px] font-extrabold inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <Check size={12} />
+                <span>Duyệt chốt</span>
+              </button>
+              <button
+                type="button"
+                onClick={() => onExpandDetail(occurrence)}
+                className="flex-1 h-7 rounded-lg border border-rose-500/40 text-rose-600 dark:text-rose-300 hover:bg-rose-500/10 text-[11px] font-bold inline-flex items-center justify-center gap-1 cursor-pointer"
+              >
+                <X size={12} />
+                <span>Đổi giờ / Từ chối</span>
+              </button>
+            </div>
+          )}
+
           {/* Inline 1-Click RSVP Bar */}
-          {myAttendee && !isCancelled && (
+          {myAttendee && !isCancelled && !isProposed && (
             <div className="pt-2 border-t border-neutral-100 dark:border-neutral-800 flex items-center justify-between gap-2">
-              <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">Tham gia?</span>
+              <span className="text-[11px] font-bold text-neutral-500 dark:text-neutral-400">
+                {actingForStaffId ? 'RSVP thay Sếp?' : 'Tham gia?'}
+              </span>
               <div className="flex items-center gap-1">
                 {(
                   [

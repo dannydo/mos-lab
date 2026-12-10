@@ -101,6 +101,21 @@ export const ROLE_PERMISSIONS: Record<UserRole, { viewKPI: boolean; viewTeamKPI:
     viewTeamKPI: true,
     manageStaff: true,
   },
+  teacher: {
+    viewKPI: false,
+    viewTeamKPI: false,
+    manageStaff: false,
+  },
+  ht: {
+    viewKPI: true,
+    viewTeamKPI: true,
+    manageStaff: false,
+  },
+  accountant: {
+    viewKPI: true,
+    viewTeamKPI: true,
+    manageStaff: false,
+  },
 };
 
 export const CALL_RESULT_LABELS: Record<CallResult, string> = {

@@ -9,6 +9,7 @@ import {
   isCalendarHttpUrl,
   type MosCalendarCategory,
   type MosCalendarColor,
+  type MosCalendarDelegationDto,
   type MosCalendarEventDto,
   type MosCalendarSavedLocation,
   type MosCalendarSuggestedSlot,
@@ -39,12 +40,17 @@ export interface CalendarQuickCreatePopoverProps {
   staffDirectory: MosChatStaffMember[];
   conversations: MosChatConversation[];
   currentStaffId: number | null;
+  myExecutives?: MosCalendarDelegationDto[];
+  defaultOnBehalfOfStaffId?: number | null;
   savedLocations?: MosCalendarSavedLocation[];
   onSaveLocation?: (payload: SaveMosCalendarLocationRequest) => Promise<MosCalendarSavedLocation | null>;
   onClose: () => void;
   onOpenFullModal: (draft: CalendarEventDraft) => void;
   onSaved: (event: MosCalendarEventDto) => void;
 }
+
+const EMPTY_DELEGATIONS: MosCalendarDelegationDto[] = [];
+const EMPTY_SAVED_LOCATIONS: MosCalendarSavedLocation[] = [];
 
 export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProps> = ({
   open,
@@ -55,7 +61,9 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   staffDirectory,
   conversations,
   currentStaffId,
-  savedLocations = [],
+  myExecutives = EMPTY_DELEGATIONS,
+  defaultOnBehalfOfStaffId = null,
+  savedLocations = EMPTY_SAVED_LOCATIONS,
   onSaveLocation,
   onClose,
   onOpenFullModal,
@@ -64,6 +72,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const { message, modal } = App.useApp();
   const cardRef = useRef<HTMLDivElement>(null);
   const titleInputRef = useRef<HTMLInputElement>(null);
+  const myExecutivesRef = useRef(myExecutives);
+  myExecutivesRef.current = myExecutives;
 
   const [smartText, setSmartText] = useState('');
   const [parsing, setParsing] = useState(false);
@@ -82,6 +92,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
   const [isPrivate, setIsPrivate] = useState(false);
   const [locationInput, setLocationInput] = useState('');
   const [selectedSavedMapUrl, setSelectedSavedMapUrl] = useState<string | null>(null);
+  const [onBehalfOfStaffId, setOnBehalfOfStaffId] = useState<number | null>(null);
+  const [proposeForApproval, setProposeForApproval] = useState(false);
   const [saving, setSaving] = useState(false);
   const [popoverSize, setPopoverSize] = useState<{ height: number; viewportVersion: number }>({
     height: 560,
@@ -102,13 +114,17 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
     setColor('amber');
     setCategory('MEETING');
     setConversationId(initialConversationId || null);
-    setHostIds(currentStaffId ? [currentStaffId] : []);
+    const initBehalf = defaultOnBehalfOfStaffId ?? null;
+    const matchedDel = initBehalf ? myExecutivesRef.current.find((d) => d.executiveStaffId === initBehalf) : null;
+    setOnBehalfOfStaffId(initBehalf);
+    setProposeForApproval(Boolean(matchedDel && !matchedDel.canDirectBook && matchedDel.canPropose));
+    setHostIds(initBehalf ? [initBehalf] : currentStaffId ? [currentStaffId] : []);
     setInvitedIds([]);
     setAudienceIds([]);
     setIsPrivate(false);
     setLocationInput('');
     setSelectedSavedMapUrl(null);
-  }, [open, initialStartIso, initialEndIso, initialConversationId, currentStaffId]);
+  }, [open, initialStartIso, initialEndIso, initialConversationId, currentStaffId, defaultOnBehalfOfStaffId]);
 
   useEffect(() => {
     if (!open) return;
@@ -260,6 +276,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
       attendeeStaffIds: invitedIds,
       hostStaffIds: hostIds,
       audienceStaffIds: audienceIds,
+      onBehalfOfStaffId,
+      proposeForApproval: Boolean(onBehalfOfStaffId && proposeForApproval),
     };
   };
 
@@ -291,6 +309,8 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
         attendeeStaffIds: invitedIds,
         hostStaffIds: hostIds,
         audienceStaffIds: audienceIds,
+        onBehalfOfStaffId,
+        proposeForApproval: Boolean(onBehalfOfStaffId && proposeForApproval),
       });
       onSaved(res.event);
       onClose();
@@ -509,6 +529,19 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
             setInvitedIds={setInvitedIds}
             audienceIds={audienceIds}
             setAudienceIds={setAudienceIds}
+            myExecutives={myExecutives}
+            onBehalfOfStaffId={onBehalfOfStaffId}
+            onChangeOnBehalfOfStaffId={(execId) => {
+              setOnBehalfOfStaffId(execId);
+              if (execId) {
+                setHostIds((prev) => Array.from(new Set([execId, ...prev.filter((id) => id !== currentStaffId)])));
+                setInvitedIds((prev) => prev.filter((id) => id !== execId));
+              } else if (currentStaffId) {
+                setHostIds([currentStaffId]);
+              }
+            }}
+            proposeForApproval={proposeForApproval}
+            onChangeProposeForApproval={setProposeForApproval}
           />
 
           {/* Live Free/Busy Availability + Suggested Times */}
@@ -563,7 +596,13 @@ export const CalendarQuickCreatePopover: React.FC<CalendarQuickCreatePopoverProp
                 : 'bg-amber-500 hover:bg-amber-400 text-black'
             }`}
           >
-            {saving ? 'Đang lưu...' : conflicts.length > 0 ? `Vẫn tạo lịch trùng (${conflicts.length})` : 'Lưu'}
+            {saving
+              ? 'Đang lưu...'
+              : conflicts.length > 0
+                ? `Vẫn tạo lịch trùng (${conflicts.length})`
+                : onBehalfOfStaffId && proposeForApproval
+                  ? 'Gửi đề xuất'
+                  : 'Lưu'}
           </button>
         </div>
       </div>

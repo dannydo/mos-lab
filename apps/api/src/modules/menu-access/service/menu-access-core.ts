@@ -1,5 +1,6 @@
 import type { FastifyInstance } from 'fastify';
 import {
+  CALENDAR_DEFAULT_ROLE_GROUP_IDS,
   CV_DEFAULT_ALLOWED_MENU_KEYS,
   DEFAULT_OPEN_MENU_KEYS,
   getRoleGroupForRole,
@@ -235,12 +236,16 @@ export async function getCachedRestrictedPolicies(fastify: FastifyInstance): Pro
         }
       }
     }
+    const calendarDefaultRules: PolicyRule[] = CALENDAR_DEFAULT_ROLE_GROUP_IDS.map((subjectId) => ({
+      subjectType: 'ROLE',
+      subjectId,
+    }));
     for (const def of MENU_ACCESS_DEFINITIONS) {
       if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
         snapshots.push({
           menuKey: def.key,
           isRestricted: true,
-          rules: def.key === 'omicall' ? omicallDefaultRules : [],
+          rules: def.key === 'omicall' ? omicallDefaultRules : def.key === 'calendar' ? calendarDefaultRules : [],
         });
       }
     }

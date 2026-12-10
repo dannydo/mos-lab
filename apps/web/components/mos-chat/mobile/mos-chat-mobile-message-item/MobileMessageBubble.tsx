@@ -212,6 +212,14 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
             onRsvp={async (eventId, status) => {
               await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status }).catch(() => {});
             }}
+            onApproveProposal={async (eventId, decision, note) => {
+              try {
+                await apiClient.calendar.approveEvent(eventId, { decision, note: note ?? null });
+                return true;
+              } catch {
+                return false;
+              }
+            }}
           />
         </div>
       )}

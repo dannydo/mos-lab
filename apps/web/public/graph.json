@@ -54581,8 +54581,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17859,
-        "lineCount": 461,
+        "sizeBytes": 22749,
+        "lineCount": 583,
         "ext": ".ts"
       }
     },
@@ -54620,8 +54620,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-ingest.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8999,
-        "lineCount": 272,
+        "sizeBytes": 13550,
+        "lineCount": 415,
         "ext": ".ts"
       }
     },
@@ -54685,8 +54685,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11176,
-        "lineCount": 319,
+        "sizeBytes": 15061,
+        "lineCount": 402,
         "ext": ".ts"
       }
     },
@@ -56414,8 +56414,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-approval.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14988,
-        "lineCount": 417,
+        "sizeBytes": 15357,
+        "lineCount": 421,
         "ext": ".ts"
       }
     },
@@ -56559,6 +56559,19 @@
       "metadata": {
         "sizeBytes": 3187,
         "lineCount": 83,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts",
+      "type": "File",
+      "label": "calendar-secretary-and-rbac.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 15070,
+        "lineCount": 386,
         "ext": ".ts"
       }
     },
@@ -71247,8 +71260,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourceDiscoveryDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11143,
-        "lineCount": 312,
+        "sizeBytes": 11563,
+        "lineCount": 320,
         "ext": ".tsx"
       }
     },
@@ -71260,8 +71273,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourcesAndWorkersTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13510,
-        "lineCount": 350,
+        "sizeBytes": 14917,
+        "lineCount": 388,
         "ext": ".tsx"
       }
     },
@@ -71276,6 +71289,19 @@
         "sizeBytes": 27583,
         "lineCount": 647,
         "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/social-radar/__tests__/social-radar-helpers.test.ts",
+      "type": "File",
+      "label": "social-radar-helpers.test.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/social-radar/__tests__/social-radar-helpers.test.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1854,
+        "lineCount": 37,
+        "ext": ".ts"
       }
     },
     {
@@ -71299,8 +71325,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/social-radar-helpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3329,
-        "lineCount": 82,
+        "sizeBytes": 4416,
+        "lineCount": 117,
         "ext": ".ts"
       }
     },
@@ -93061,8 +93087,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6178,
-        "lineCount": 166,
+        "sizeBytes": 7048,
+        "lineCount": 184,
         "ext": ".ts"
       }
     },
@@ -130080,6 +130106,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/calendar/calendar.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/calendar/calendar.routes.ts",
       "target": "ws:packages/shared",
@@ -161392,8 +161425,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 7245,
-    "totalEdges": 9725,
+    "totalNodes": 7247,
+    "totalEdges": 9726,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 221,
@@ -161402,14 +161435,14 @@
       "SharedType": 1996,
       "DesignToken": 12,
       "UIComponent": 901,
-      "File": 3050
+      "File": 3052
     },
     "edgeTypeCounts": {
       "EXPORTS": 2229,
       "HANDLES_ROUTE": 969,
       "RENDERS": 994,
       "USES_TOKEN": 903,
-      "IMPORTS": 1929,
+      "IMPORTS": 1930,
       "QUERIES_MODEL": 739,
       "API_CALL": 1962
     },
