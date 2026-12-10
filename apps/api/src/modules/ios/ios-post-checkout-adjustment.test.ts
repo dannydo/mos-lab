@@ -598,7 +598,7 @@ test('Post-checkout supports adding multiple upper combos (2x same + 1 different
   await repo.saveBookingOverride(770999, {
     status: 'DONE',
     orderState: 'Completed',
-    bookingDateYmd: '2026-12-09',
+    bookingDateYmd: getVietnamDateYmd(),
     servicePrice: 550000,
     serviceName: 'HyperLight 550',
     assignedStaffId: 46272,
@@ -632,7 +632,7 @@ test('Post-checkout supports adding multiple upper combos (2x same + 1 different
     {
       bookingId: 770999,
       action: 'SUBMIT_POST_CHECKOUT_ADJUSTMENT',
-      bookingDateYmd: '2026-12-09',
+      bookingDateYmd: getVietnamDateYmd(),
       paymentMode: 'TOP_UP',
       deltaPaymentMethod: 'VIETQR',
       selectedCombos: [
