@@ -1,6 +1,7 @@
 export * from './types/customer.js';
 export * from './types/projection.js';
 export * from './types/academy-sales.js';
+export * from './types/academy-social.js';
 export * from './types/academy-students.js';
 export * from './types/academy-simulation.js';
 export * from './types/academy-talent-assessment.js';

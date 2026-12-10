@@ -14,6 +14,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/customers')) {
     return assignedStaffId === 'me' ? 'my-customers' : 'customers-all';
   }
+  if (pathname.includes('/dashboard/academy-leads/social-radar')) return 'academy-social-radar';
   if (pathname.includes('/dashboard/academy-leads/lead-manager')) return 'academy-lead-manager';
   if (pathname.includes('/dashboard/academy-leads/payments')) return 'academy-payment-management';
   if (pathname.includes('/dashboard/academy-leads/workshops')) return 'academy-workshops';

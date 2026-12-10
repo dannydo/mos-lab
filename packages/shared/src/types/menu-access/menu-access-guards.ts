@@ -93,6 +93,14 @@ export function isNonAdminAllowedDashboardPath(
   if (isAdminOrSuperAdminRole(userRole)) return true;
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  // Zero-Trust UI-010: Academy Social Radar is strictly Admin-only by default
+  // and must intercept BEFORE the broader `/dashboard/academy-leads` prefix match.
+  if (
+    cleanPath === '/dashboard/academy-leads/social-radar' ||
+    cleanPath.startsWith('/dashboard/academy-leads/social-radar/')
+  ) {
+    return false;
+  }
   if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
     return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   }
@@ -283,11 +291,12 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
-  // 2.56. Admin-Only CC Campaigns & Marketing Hub V1.1 (Điều răn UI-010 Zero-Trust)
+  // 2.56. Admin-Only CC Campaigns, Marketing Hub V1.1 & Academy Social Radar (Điều răn UI-010 Zero-Trust)
   if (
     clean.startsWith('/cc/campaigns') ||
     clean.startsWith('/kpi/cc-campaigns') ||
-    clean.startsWith('/marketing-hub')
+    clean.startsWith('/marketing-hub') ||
+    clean.startsWith('/academy-social')
   ) {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }

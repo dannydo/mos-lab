@@ -103,6 +103,11 @@ model CrmStaff {
   staffAuditsReceived  CrmStaffAudit[] @relation("StaffAudited")
   staffAuditsPerformed CrmStaffAudit[] @relation("StaffAuditActor")
   careerProgression    CrmCareerProgression?
+  socialQuestionsAssigned CrmSocialQuestion[] @relation("SocialQuestionAssignee")
+  socialQuestionsClaimed  CrmSocialQuestion[] @relation("SocialQuestionClaimer")
+  socialQuestionsReplied  CrmSocialQuestion[] @relation("SocialQuestionReplier")
+  socialReplyLogs         CrmSocialReplyLog[] @relation("SocialReplyAuthor")
+  socialSalesPresence     CrmSocialSalesPresence?
 
   @@map("crm_staff")
 }
@@ -1414,6 +1419,7 @@ model CrmAcademyLead {
   followUps  CrmAcademyFollowUpTask[]
   campaignMemberships CrmAcademyCampaignLead[]
   talentAssessments CrmAcademyTalentAssessment[]
+  socialSourceQuestion CrmSocialQuestion? @relation("SocialQuestionPromotedLead")
 
   @@index([status, updatedAt])
   @@index([ownerStaffId, status])
@@ -5036,6 +5042,150 @@ model CrmMarketingCampaignActivity {
 
   @@index([campaignId, createdAt], map: "mkt_activity_camp_idx")
   @@map("crm_marketing_campaign_activities")
+}
+
+// ═══════════════════════════════════════════
+// Wings Academy Social Radar — Multi-Sales Listening & Crawler
+// ═══════════════════════════════════════════
+model CrmSocialCrawlSource {
+  id                 Int       @id @default(autoincrement())
+  name               String    @db.VarChar(150)
+  platform           String    @db.VarChar(20)
+  sourceType         String    @map("source_type") @db.VarChar(30)
+  targetUrlOrQuery   String    @map("target_url_or_query") @db.Text
+  keywordsJson       String?   @map("keywords_json") @db.Text
+  intervalMinutes    Int       @default(30) @map("interval_minutes")
+  isActive           Boolean   @default(true) @map("is_active") @db.TinyInt
+  priority           Int       @default(50)
+  browserProfileName String?   @map("browser_profile_name") @db.VarChar(80)
+  lastCrawledAt      DateTime? @map("last_crawled_at") @db.DateTime(0)
+  lastError          String?   @map("last_error") @db.Text
+  createdByStaffId   Int?      @map("created_by_staff_id")
+  createdAt          DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  questions CrmSocialQuestion[]
+
+  @@index([platform, isActive], map: "social_source_platform_active_idx")
+  @@map("crm_social_crawl_sources")
+}
+
+model CrmSocialQuestion {
+  id               Int       @id @default(autoincrement())
+  sourceId         Int?      @map("source_id")
+  platform         String    @db.VarChar(20)
+  externalPostId   String    @map("external_post_id") @db.VarChar(191)
+  postUrl          String    @map("post_url") @db.Text
+  threadTitle      String?   @map("thread_title") @db.VarChar(300)
+  content          String    @db.Text
+  authorName       String?   @map("author_name") @db.VarChar(150)
+  authorHandle     String?   @map("author_handle") @db.VarChar(150)
+  authorProfileUrl String?   @map("author_profile_url") @db.Text
+  publishedAt      DateTime? @map("published_at") @db.DateTime(0)
+  language         String    @default("vi") @db.VarChar(20)
+  marketSegment    String    @default("DOMESTIC") @map("market_segment") @db.VarChar(30)
+  intentTier       String    @default("WARM") @map("intent_tier") @db.VarChar(20)
+  intentScore      Int       @default(50) @map("intent_score")
+  intentReason     String?   @map("intent_reason") @db.Text
+  aiSummary        String?   @map("ai_summary") @db.Text
+  aiDraftsJson     String?   @map("ai_drafts_json") @db.LongText
+  status           String    @default("NEW") @db.VarChar(20)
+  assignedStaffId  Int?      @map("assigned_staff_id")
+  claimedByStaffId Int?      @map("claimed_by_staff_id")
+  claimedAt        DateTime? @map("claimed_at") @db.DateTime(0)
+  claimExpiresAt   DateTime? @map("claim_expires_at") @db.DateTime(0)
+  slaDueAt         DateTime? @map("sla_due_at") @db.DateTime(0)
+  slaBreachedCount Int       @default(0) @map("sla_breached_count")
+  repliedAt        DateTime? @map("replied_at") @db.DateTime(0)
+  repliedByStaffId Int?      @map("replied_by_staff_id")
+  engagedAt        DateTime? @map("engaged_at") @db.DateTime(0)
+  promotedLeadId   Int?      @unique @map("promoted_lead_id")
+  searchText       String    @default("") @map("search_text") @db.VarChar(1000)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt        DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  source         CrmSocialCrawlSource? @relation(fields: [sourceId], references: [id], onDelete: SetNull)
+  assignedStaff  CrmStaff?             @relation("SocialQuestionAssignee", fields: [assignedStaffId], references: [id], onDelete: SetNull)
+  claimedByStaff CrmStaff?             @relation("SocialQuestionClaimer", fields: [claimedByStaffId], references: [id], onDelete: SetNull)
+  repliedByStaff CrmStaff?             @relation("SocialQuestionReplier", fields: [repliedByStaffId], references: [id], onDelete: SetNull)
+  promotedLead   CrmAcademyLead?       @relation("SocialQuestionPromotedLead", fields: [promotedLeadId], references: [id], onDelete: SetNull)
+  replyLogs      CrmSocialReplyLog[]
+
+  @@unique([platform, externalPostId], map: "social_q_platform_ext_key")
+  @@index([status, intentTier, intentScore], map: "social_q_status_tier_score_idx")
+  @@index([assignedStaffId, status], map: "social_q_assigned_status_idx")
+  @@index([claimedByStaffId, claimExpiresAt], map: "social_q_claimed_exp_idx")
+  @@index([slaDueAt], map: "social_q_sla_due_idx")
+  @@index([publishedAt], map: "social_q_published_idx")
+  @@map("crm_social_questions")
+}
+
+model CrmSocialReplyLog {
+  id               Int      @id @default(autoincrement())
+  questionId       Int      @map("question_id")
+  staffId          Int      @map("staff_id")
+  selectedAngle    String   @map("selected_angle") @db.VarChar(20)
+  replyContent     String   @map("reply_content") @db.Text
+  replyUrl         String?  @map("reply_url") @db.Text
+  accountLabel     String?  @map("account_label") @db.VarChar(120)
+  engagementStatus String   @default("POSTED") @map("engagement_status") @db.VarChar(30)
+  note             String?  @db.Text
+  createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  question CrmSocialQuestion @relation(fields: [questionId], references: [id], onDelete: Cascade)
+  staff    CrmStaff          @relation("SocialReplyAuthor", fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([questionId, createdAt], map: "social_reply_q_created_idx")
+  @@index([staffId, createdAt], map: "social_reply_staff_created_idx")
+  @@map("crm_social_reply_logs")
+}
+
+model CrmSocialKnowledgeItem {
+  id               Int      @id @default(autoincrement())
+  title            String   @db.VarChar(200)
+  category         String   @db.VarChar(40)
+  keywords         String   @default("") @db.VarChar(500)
+  expertAnswer     String   @map("expert_answer") @db.Text
+  softCtaHint      String?  @map("soft_cta_hint") @db.Text
+  isActive         Boolean  @default(true) @map("is_active") @db.TinyInt
+  updatedByStaffId Int?     @map("updated_by_staff_id")
+  createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt        DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([category, isActive], map: "social_kb_cat_active_idx")
+  @@map("crm_social_knowledge_items")
+}
+
+model CrmSocialWorkerNode {
+  id                 Int       @id @default(autoincrement())
+  workerKey          String    @unique @map("worker_key") @db.VarChar(80)
+  displayName        String    @map("display_name") @db.VarChar(120)
+  hostName           String?   @map("host_name") @db.VarChar(120)
+  status             String    @default("ONLINE") @db.VarChar(30)
+  profilesJson       String?   @map("profiles_json") @db.LongText
+  lastHeartbeatAt    DateTime? @map("last_heartbeat_at") @db.DateTime(0)
+  lastIngestAt       DateTime? @map("last_ingest_at") @db.DateTime(0)
+  totalIngestedCount Int       @default(0) @map("total_ingested_count")
+  lastAlertMessage   String?   @map("last_alert_message") @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt          DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@map("crm_social_worker_nodes")
+}
+
+model CrmSocialSalesPresence {
+  staffId              Int       @id @map("staff_id")
+  isOnline             Boolean   @default(false) @map("is_online") @db.TinyInt
+  acceptsHotAutoAssign Boolean   @default(true) @map("accepts_hot_auto_assign") @db.TinyInt
+  lastSeenAt           DateTime  @default(now()) @map("last_seen_at") @db.DateTime(0)
+  lastAssignedAt       DateTime? @map("last_assigned_at") @db.DateTime(0)
+  updatedAt            DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  staff CrmStaff @relation(fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@index([isOnline, acceptsHotAutoAssign, lastSeenAt], map: "social_presence_online_idx")
+  @@map("crm_social_sales_presence")
 }
 
 

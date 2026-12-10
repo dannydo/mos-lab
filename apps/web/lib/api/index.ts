@@ -8,6 +8,7 @@ import { campaignsApi } from './campaigns.api';
 import { staffApi } from './staff.api';
 import { telecomApi } from './telecom.api';
 import { academyApi } from './academy.api';
+import { academySocialApi } from './academy-social.api';
 import { qaShopApi } from './qa-shop.api';
 import { aiApi } from './ai.api';
 import { pilotApi } from './pilot.api';
@@ -53,6 +54,7 @@ export * from './bk-review.api';
 export * from './calendar.api';
 export * from './cc-campaigns.api';
 export * from './marketing-hub.api';
+export * from './academy-social.api';
 
 export const apiClient = {
   ...payrollApi,
@@ -65,6 +67,7 @@ export const apiClient = {
   ...staffApi,
   ...telecomApi,
   ...academyApi,
+  ...academySocialApi,
   ...qaShopApi,
   ...aiApi,
   ...pilotApi,

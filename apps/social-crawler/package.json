@@ -1,0 +1,30 @@
+{
+  "name": "@mos-lab/social-crawler",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "main": "dist/index.js",
+  "scripts": {
+    "dev": "tsx src/dev-entry.ts",
+    "build": "tsc",
+    "clean": "rm -rf dist",
+    "start": "node dist/index.js",
+    "login-profile": "tsx src/login-profile.ts",
+    "lint": "eslint src/ --max-warnings=-1",
+    "typecheck": "tsc --noEmit",
+    "test:run": "tsx --test src/**/*.test.ts"
+  },
+  "dependencies": {
+    "@mos-lab/shared": "workspace:*",
+    "dotenv": "^16.4.7",
+    "ioredis": "^6.1.0"
+  },
+  "devDependencies": {
+    "@eslint/js": "^10.0.1",
+    "@types/node": "^20.17.10",
+    "eslint": "^10.7.0",
+    "tsx": "^4.19.2",
+    "typescript": "^5.7.3",
+    "typescript-eslint": "^8.64.0"
+  }
+}

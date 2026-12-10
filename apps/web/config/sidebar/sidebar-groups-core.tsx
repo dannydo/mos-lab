@@ -17,6 +17,7 @@ import {
   LayoutDashboard,
   Megaphone,
   Presentation,
+  Radar,
   Rocket,
   Settings2,
   Sparkles,
@@ -368,6 +369,16 @@ export function buildPrimarySidebarGroups(params: {
         path: '/dashboard/post-hub',
       }
     );
+
+    if (isAdmin) {
+      academyItems.push({
+        key: 'academy-social-radar',
+        label: 'Social Radar',
+        icon: <AppIcon icon={Radar} size="sm" />,
+        path: '/dashboard/academy-leads/social-radar',
+        keywords: ['social', 'radar', 'crawler', 'facebook', 'tiktok', 'youtube', 'forum', 'seeding'],
+      });
+    }
   }
 
   const academyGroup: SidebarGroupConfig | null =

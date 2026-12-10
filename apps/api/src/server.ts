@@ -39,6 +39,7 @@ import { qaShopRoutes } from './modules/qa-shop/routes.js';
 import { falRoutes } from './modules/fal/routes.js';
 import { postHubRoutes } from './modules/post-hub/routes.js';
 import { academySalesRoutes } from './modules/academy-sales/routes.js';
+import { academySocialRoutes, startSocialRadarSlaScheduler } from './modules/academy-social/routes.js';
 import { academyWorkshopRoutes } from './modules/academy-workshops/routes.js';
 import { academyWorkshopPublicRoutes } from './modules/academy-workshops/public.routes.js';
 import { holidayWorkRoutes } from './modules/holiday-work/routes.js';
@@ -390,6 +391,7 @@ const start = async () => {
     await server.register(falRoutes, { prefix: '/api' });
     await server.register(postHubRoutes, { prefix: '/api' });
     await server.register(academySalesRoutes, { prefix: '/api' });
+    await server.register(academySocialRoutes, { prefix: '/api' });
     await server.register(academyWorkshopRoutes, { prefix: '/api' });
     await server.register(academyWorkshopPublicRoutes, { prefix: '/api' });
     await server.register(holidayWorkRoutes, { prefix: '/api' });
@@ -439,6 +441,7 @@ const start = async () => {
       startInventoryCronScheduler(server);
       startCashFloatScheduler(server);
       startCalendarReminderScheduler(server);
+      startSocialRadarSlaScheduler(server);
     }
 
     const port = Number(process.env.PORT) || 3001;
