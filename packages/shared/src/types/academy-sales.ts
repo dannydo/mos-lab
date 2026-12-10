@@ -111,6 +111,10 @@ export interface AcademyLead {
   studentStatus?: AcademyStudentStatus | null;
   canHandoverToInstructor?: boolean;
   canHandoverMoreCourses?: boolean;
+  isSimulationDraft?: boolean;
+  isSimulationModified?: boolean;
+  simulationAttemptCount?: number;
+  simulationFastForwardUnlocked?: boolean;
   createdAt: string;
   updatedAt: string;
 }

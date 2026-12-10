@@ -11,11 +11,13 @@ export interface AcademyLeadTalentWorkshopOverlayProps extends Omit<
 > {
   canManage: boolean;
   canManageRestricted: boolean;
+  canConfirmPayment?: boolean;
 }
 
 export default function AcademyLeadTalentWorkshopOverlay({
   canManage,
   canManageRestricted,
+  canConfirmPayment,
   ...props
 }: AcademyLeadTalentWorkshopOverlayProps) {
   return (
@@ -23,7 +25,7 @@ export default function AcademyLeadTalentWorkshopOverlay({
       {...props}
       canEditLadder={canManageRestricted}
       canManageCourses={canManage}
-      canConfirmPayment={canManageRestricted}
+      canConfirmPayment={canConfirmPayment ?? canManageRestricted}
     />
   );
 }

@@ -1,6 +1,8 @@
 import type {
   AcademyCourse,
+  AcademyEnrollmentKind,
   AcademyLead,
+  AcademySpecialDiscountSnapshot,
   AcademyTalentAssessmentQuote,
   AcademyTalentInstructor,
   AcademyTalentLadderConfiguration,
@@ -101,6 +103,9 @@ export interface AcademyTalentPricingAddOn {
 
 export interface AcademyTalentPricing {
   currency: 'VND';
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscount?: AcademySpecialDiscountSnapshot | null;
+  specialDiscountVnd?: number;
   /** Server-issued scholarship expiry, retained on the printed invoice snapshot. */
   expiresAt: string;
   lineItems: AcademyTalentPricingLine[];

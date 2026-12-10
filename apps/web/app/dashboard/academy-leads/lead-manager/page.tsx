@@ -32,11 +32,14 @@ import {
 import AcademyLeadDrawer from '../components/AcademyLeadDrawer';
 import { useAcademyAccess } from '../components/AcademyAccessGate';
 import AcademyLeadTalentWorkshopOverlay from '../components/AcademyLeadTalentWorkshopOverlay';
+import { AcademyDirectEnrollmentDrawer } from '../components/direct-enrollment/AcademyDirectEnrollmentDrawer';
 import { useAcademyTalentLadderConfiguration } from '../components/useAcademyTalentLadderConfiguration';
 import AcademyTestCalendar from '../components/AcademyTestCalendar';
 import { LeadHandoverModal } from './components/LeadHandoverModal';
 import { LeadTaxonomyConfigModal } from './components/LeadTaxonomyConfigModal';
 import { LeadTaxonomyStatsStrip } from './components/LeadTaxonomyStatsStrip';
+import { AcaSimToggleButton } from '../simulation/AcaSimToggleButton';
+import { useAcademySimulation } from '../simulation/AcademySimulationContext';
 import { useAcademySalesWorkspace } from '../hooks/useAcademySalesWorkspace';
 import { useAcademyTalentResources } from './useAcademyTalentResources';
 import { useTalentWorkshopController } from './useTalentWorkshopController';
@@ -50,6 +53,7 @@ import {
 export default function AcademyLeadManagerPage() {
   const router = useRouter();
   const { canAccess: academyAllowed, canManage, canManageRestricted } = useAcademyAccess();
+  const { isSimulationMode, isReadOnlyMentorView, rolePlay, setActiveEntity } = useAcademySimulation();
   const workspace = useAcademySalesWorkspace('lead-manager');
   const searchParams = useSearchParams();
   const [role, setRole] = React.useState('');
@@ -57,6 +61,7 @@ export default function AcademyLeadManagerPage() {
   const [drawerOpen, setDrawerOpen] = React.useState(false);
   const [taxonomyOpen, setTaxonomyOpen] = React.useState(false);
   const [handoverLead, setHandoverLead] = React.useState<AcademyLead | null>(null);
+  const [directEnrollLead, setDirectEnrollLead] = React.useState<AcademyLead | null>(null);
   const [updatingLeadId, setUpdatingLeadId] = React.useState<number | null>(null);
   const [quickFilter, setQuickFilter] = React.useState<'ALL' | 'HOT'>('ALL');
 
@@ -74,10 +79,22 @@ export default function AcademyLeadManagerPage() {
   const talent = useTalentWorkshopController({ academyAllowed, courses, searchParams });
   const isCalendar = workspace.activeTab === 'CALENDAR';
 
-  const openLead = React.useCallback((lead?: AcademyLead) => {
-    setSelectedLeadId(lead?.id || null);
-    setDrawerOpen(true);
-  }, []);
+  const openLead = React.useCallback(
+    (lead?: AcademyLead) => {
+      if (lead?.id) {
+        setActiveEntity({
+          leadId: lead.id,
+          studentId: lead.studentId ?? null,
+          name: lead.name,
+          attemptCount: lead.simulationAttemptCount,
+          fastForwardUnlocked: lead.simulationFastForwardUnlocked,
+        });
+      }
+      setSelectedLeadId(lead?.id || null);
+      setDrawerOpen(true);
+    },
+    [setActiveEntity]
+  );
   const closeLead = React.useCallback(() => {
     setDrawerOpen(false);
     setSelectedLeadId(null);
@@ -126,6 +143,24 @@ export default function AcademyLeadManagerPage() {
     [workspace]
   );
 
+  const openDirectEnrollment = React.useCallback(
+    (lead: AcademyLead) => {
+      setActiveEntity({
+        leadId: lead.id,
+        studentId: lead.studentId ?? null,
+        name: lead.name,
+        attemptCount: lead.simulationAttemptCount,
+        fastForwardUnlocked: lead.simulationFastForwardUnlocked,
+      });
+      setDirectEnrollLead(lead);
+    },
+    [setActiveEntity]
+  );
+
+  const effectiveCanConfirmAndDiscount =
+    !isReadOnlyMentorView &&
+    (isSimulationMode ? rolePlay !== 'SALES' && rolePlay !== 'INSTRUCTOR' : canManageRestricted);
+
   const leadColumns = React.useMemo(
     () =>
       buildLeadColumns({
@@ -133,14 +168,45 @@ export default function AcademyLeadManagerPage() {
         pageSize: workspace.pageSize,
         updatingLeadId,
         onOpenLead: openLead,
-        onOpenTalent: (lead) => void talent.openTalentWorkshop(lead),
-        onOpenHandover: (lead) => setHandoverLead(lead),
+        onOpenTalent: (lead) => {
+          setActiveEntity({
+            leadId: lead.id,
+            studentId: lead.studentId ?? null,
+            name: lead.name,
+            attemptCount: lead.simulationAttemptCount,
+            fastForwardUnlocked: lead.simulationFastForwardUnlocked,
+          });
+          void talent.openTalentWorkshop(lead);
+        },
+        onOpenDirectEnrollment: openDirectEnrollment,
+        onOpenHandover: (lead) => {
+          setActiveEntity({
+            leadId: lead.id,
+            studentId: lead.studentId ?? null,
+            name: lead.name,
+            attemptCount: lead.simulationAttemptCount,
+            fastForwardUnlocked: lead.simulationFastForwardUnlocked,
+          });
+          setHandoverLead(lead);
+        },
         onViewStudent: (studentId) => router.push(`/dashboard/academy-leads?studentId=${studentId}`),
         onQuickUpdate: quickUpdate,
         onMarkTested: markTested,
         onMarkNoShow: markNoShow,
       }),
-    [markNoShow, markTested, openLead, quickUpdate, router, talent, updatingLeadId, workspace.page, workspace.pageSize]
+    [
+      markNoShow,
+      markTested,
+      openDirectEnrollment,
+      openLead,
+      quickUpdate,
+      router,
+      setActiveEntity,
+      talent,
+      updatingLeadId,
+      workspace.page,
+      workspace.pageSize,
+    ]
   );
 
   if (!role) return <StatePanel kind="loading" title="Đang xác thực quyền Lead Manager…" />;
@@ -164,6 +230,7 @@ export default function AcademyLeadManagerPage() {
       tag={<StatusTag status="purple" label="Academy" />}
       headerActions={
         <Space>
+          <AcaSimToggleButton />
           <Tooltip title="Làm mới dữ liệu">
             <Button
               aria-label="Làm mới Lead Manager"
@@ -445,6 +512,18 @@ export default function AcademyLeadManagerPage() {
         showSalesScripts
         onClose={closeLead}
         onSaved={workspace.refresh}
+        onOpenDirectEnrollment={openDirectEnrollment}
+      />
+
+      <AcademyDirectEnrollmentDrawer
+        open={Boolean(directEnrollLead)}
+        lead={directEnrollLead}
+        courses={courses}
+        instructors={talentInstructors}
+        canConfirmPayment={effectiveCanConfirmAndDiscount}
+        canApplySpecialDiscount={effectiveCanConfirmAndDiscount}
+        onClose={() => setDirectEnrollLead(null)}
+        onSaved={workspace.refresh}
       />
 
       <LeadTaxonomyConfigModal
@@ -474,6 +553,7 @@ export default function AcademyLeadManagerPage() {
       <AcademyLeadTalentWorkshopOverlay
         canManage={canManage}
         canManageRestricted={canManageRestricted}
+        canConfirmPayment={canManageRestricted || (isSimulationMode && !isReadOnlyMentorView)}
         open={talent.talentOpen}
         lead={talent.talentLead}
         courses={courses}

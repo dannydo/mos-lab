@@ -29,6 +29,23 @@ import {
   updateAcademyStudent,
   updateAcademyStudentCourse,
 } from '../sales/academy-students.service.js';
+import {
+  assertSimMutationAllowed,
+  isAcademySimRequest,
+  resolveAcademySimContext,
+} from '../simulation/aca-sim-context.service.js';
+import {
+  addSimStudentCourse,
+  addSimStudentLog,
+  confirmSimStudentHandover,
+  deleteSimStudentCourse,
+  getSimStudent,
+  handoverSimLeadToStudent,
+  listSimStudents,
+  sendSimStudentFeedback,
+  updateSimStudent,
+  updateSimStudentCourse,
+} from '../simulation/aca-sim-students.service.js';
 import { actorFrom, parseId, sendError } from './academy-sales-route-helpers.js';
 
 export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance) {
@@ -43,6 +60,7 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
 
   fastify.post('/academy-sales/lead-sources', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       const source = await upsertAcademyLeadSource(
         fastify,
         actorFrom(request),
@@ -56,6 +74,7 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
 
   fastify.put('/academy-sales/lead-sources/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       const { id } = request.params as { id: string };
       const source = await upsertAcademyLeadSource(
         fastify,
@@ -80,6 +99,7 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
 
   fastify.post('/academy-sales/lead-categories', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       const category = await upsertAcademyLeadCategory(
         fastify,
         actorFrom(request),
@@ -93,6 +113,7 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
 
   fastify.put('/academy-sales/lead-categories/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       const { id } = request.params as { id: string };
       const category = await upsertAcademyLeadCategory(
         fastify,
@@ -110,6 +131,20 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.post('/academy-sales/leads/:id/handover', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const student = await handoverSimLeadToStudent(
+          fastify,
+          ctx,
+          parseId(id, 'Lead ID'),
+          request.body as HandoverAcademyLeadRequest
+        );
+        return reply.status(201).send({
+          success: true,
+          data: student,
+          message: 'Đã bàn giao học viên mô phỏng cho Giáo viên.',
+        });
+      }
       const student = await handoverAcademyLeadToStudent(
         fastify,
         actorFrom(request),
@@ -129,6 +164,10 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   // Students
   fastify.get('/academy-sales/students', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send(await listSimStudents(fastify, ctx, request.query as ListAcademyStudentsParams));
+      }
       return reply.send(
         await listAcademyStudents(fastify, actorFrom(request), request.query as ListAcademyStudentsParams)
       );
@@ -140,6 +179,10 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.get('/academy-sales/students/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send({ data: await getSimStudent(fastify, ctx, parseId(id, 'Học viên ID')) });
+      }
       return reply.send({
         data: await getAcademyStudent(fastify, actorFrom(request), parseId(id, 'Học viên ID')),
       });
@@ -154,6 +197,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
     async (request, reply) => {
       try {
         const { id } = request.params as { id: string };
+        if (isAcademySimRequest(request)) {
+          const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+          const student = await confirmSimStudentHandover(
+            fastify,
+            ctx,
+            parseId(id, 'Học viên ID'),
+            (request.body || {}) as ConfirmAcademyStudentHandoverRequest
+          );
+          return reply.send({ success: true, data: student, message: 'Đã xác nhận nhận lớp mô phỏng.' });
+        }
         const student = await confirmAcademyStudentHandover(
           fastify,
           actorFrom(request),
@@ -170,6 +223,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.post('/academy-sales/students/:id/feedback', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const student = await sendSimStudentFeedback(
+          fastify,
+          ctx,
+          parseId(id, 'Học viên ID'),
+          request.body as SendAcademyStudentFeedbackRequest
+        );
+        return reply.send({ success: true, data: student, message: 'Đã gửi phản hồi mô phỏng cho Sales.' });
+      }
       const student = await sendAcademyStudentFeedback(
         fastify,
         actorFrom(request),
@@ -185,6 +248,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.put('/academy-sales/students/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const student = await updateSimStudent(
+          fastify,
+          ctx,
+          parseId(id, 'Học viên ID'),
+          request.body as UpdateAcademyStudentRequest
+        );
+        return reply.send({ success: true, data: student, message: 'Đã cập nhật hồ sơ học viên mô phỏng.' });
+      }
       const student = await updateAcademyStudent(
         fastify,
         actorFrom(request),
@@ -200,6 +273,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.post('/academy-sales/students/:id/courses', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const student = await addSimStudentCourse(
+          fastify,
+          ctx,
+          parseId(id, 'Học viên ID'),
+          (request.body || {}) as CreateAcademyStudentCourseRequest
+        );
+        return reply.status(201).send({ success: true, data: student, message: 'Đã thêm khóa học mô phỏng.' });
+      }
       const student = await addAcademyStudentCourse(
         fastify,
         actorFrom(request),
@@ -218,6 +301,17 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
     async (request, reply) => {
       try {
         const { id, courseRowId } = request.params as { id: string; courseRowId: string };
+        if (isAcademySimRequest(request)) {
+          const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+          const student = await updateSimStudentCourse(
+            fastify,
+            ctx,
+            parseId(id, 'Học viên ID'),
+            parseId(courseRowId, 'Khóa học viên ID'),
+            request.body as UpdateAcademyStudentCourseRequest
+          );
+          return reply.send({ success: true, data: student, message: 'Đã cập nhật tiến độ khóa học mô phỏng.' });
+        }
         const student = await updateAcademyStudentCourse(
           fastify,
           actorFrom(request),
@@ -238,6 +332,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
     async (request, reply) => {
       try {
         const { id, courseRowId } = request.params as { id: string; courseRowId: string };
+        if (isAcademySimRequest(request)) {
+          const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+          const student = await deleteSimStudentCourse(
+            fastify,
+            ctx,
+            parseId(id, 'Học viên ID'),
+            parseId(courseRowId, 'Khóa học viên ID')
+          );
+          return reply.send({ success: true, data: student, message: 'Đã xóa khóa học mô phỏng.' });
+        }
         const student = await deleteAcademyStudentCourse(
           fastify,
           actorFrom(request),
@@ -254,6 +358,16 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
   fastify.post('/academy-sales/students/:id/logs', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const student = await addSimStudentLog(
+          fastify,
+          ctx,
+          parseId(id, 'Học viên ID'),
+          request.body as CreateAcademyStudentLogRequest
+        );
+        return reply.status(201).send({ success: true, data: student, message: 'Đã ghi nhật ký học viên mô phỏng.' });
+      }
       const student = await addAcademyStudentLog(
         fastify,
         actorFrom(request),

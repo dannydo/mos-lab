@@ -41,7 +41,28 @@ export interface AcademyTalentAddOnSnapshot {
   finalPriceVnd: number;
 }
 
+export type AcademyEnrollmentKind = 'TALENT' | 'DIRECT';
+
+export type AcademySpecialDiscountMode = 'PERCENT' | 'VND';
+
+export interface AcademySpecialDiscountInput {
+  mode: AcademySpecialDiscountMode;
+  value: number;
+  reason?: string | null;
+}
+
+export interface AcademySpecialDiscountSnapshot {
+  mode: AcademySpecialDiscountMode;
+  value: number;
+  amountVnd: number;
+  reason: string;
+  approvedBy: { id: number; displayName: string; email?: string | null } | null;
+}
+
 export interface AcademyTalentAssessmentQuote {
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscount?: AcademySpecialDiscountSnapshot | null;
+  specialDiscountVnd?: number;
   result: AcademyTalentAssessmentResult;
   expiresAt: string;
   isExpired: boolean;
@@ -122,6 +143,8 @@ export interface AcademyTalentAssessment {
 export interface CreateAcademyTalentAssessmentRequest extends Partial<AcademyTalentAssessmentScores> {
   /** Optional Workshop OS attribution; the lead must match that participant. */
   workshopParticipantId?: number;
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscount?: AcademySpecialDiscountInput | null;
   selectedCourseIds?: number[];
   selectedSampleCourseIds?: number[];
   selectedKitCourseIds?: number[];
@@ -134,6 +157,8 @@ export interface CreateAcademyTalentAssessmentRequest extends Partial<AcademyTal
 export interface UpdateAcademyTalentAssessmentRequest extends Partial<AcademyTalentAssessmentScores> {
   /** Existing workshop attribution is immutable; accepted only when it matches. */
   workshopParticipantId?: number;
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscount?: AcademySpecialDiscountInput | null;
   selectedCourseIds?: number[];
   selectedSampleCourseIds?: number[];
   selectedKitCourseIds?: number[];
@@ -161,6 +186,8 @@ export interface RecordAcademyTalentPaymentRequest {
  */
 export interface PreviewAcademyTalentAssessmentQuoteRequest extends Partial<AcademyTalentAssessmentScores> {
   assessmentId?: number;
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscount?: AcademySpecialDiscountInput | null;
   selectedCourseIds?: number[];
   selectedSampleCourseIds?: number[];
   selectedKitCourseIds?: number[];

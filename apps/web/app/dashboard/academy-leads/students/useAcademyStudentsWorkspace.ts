@@ -10,6 +10,8 @@ import type {
   AcademyTalentInstructor,
 } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
+import { invalidateAcademySalesReadCache } from '~/lib/api/base';
+import { ACA_SIM_CHANGED_EVENT } from '~/lib/academy-simulation-transport';
 
 const STORAGE_PREFIX = 'academy-students-workspace';
 
@@ -167,6 +169,16 @@ export function useAcademyStudentsWorkspace(enabled: boolean) {
   useEffect(() => {
     if (!hydrated || !enabled) return;
     void loadStudents();
+  }, [enabled, hydrated, loadStudents]);
+
+  useEffect(() => {
+    if (!hydrated || !enabled || typeof window === 'undefined') return;
+    const onSimChanged = () => {
+      invalidateAcademySalesReadCache();
+      void loadStudents();
+    };
+    window.addEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
+    return () => window.removeEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
   }, [enabled, hydrated, loadStudents]);
 
   const activeFilterCount = useMemo(

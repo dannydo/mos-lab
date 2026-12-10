@@ -1,6 +1,8 @@
 import type { FastifyInstance } from 'fastify';
 import {
   calculateAcademyTalentAssessmentResult,
+  type AcademyEnrollmentKind,
+  type AcademySpecialDiscountSnapshot,
   type AcademyTalentAssessmentActionResponse,
   type AcademyTalentAssessmentQuote,
   type AcademyTalentAssessmentScores,
@@ -14,7 +16,12 @@ import {
   type UpdateAcademyTalentAssessmentRequest,
   removeVietnameseTones,
 } from '@mos-lab/shared';
-import { AcademySalesError, AcademySalesService, type AcademyActor } from '../academy-sales.service.js';
+import {
+  AcademySalesError,
+  AcademySalesService,
+  canManageAcademyRestricted,
+  type AcademyActor,
+} from '../academy-sales.service.js';
 import { AcademyTalentLadderConfigurationService } from '../academy-talent-ladder-configuration.service.js';
 import { resolveInstructorSelections } from './talent-assessment-instructors.service.js';
 import { isFullyPaid, toAssessment } from './talent-assessment-payment-audit.service.js';
@@ -33,6 +40,7 @@ import {
   normalizePaymentMode,
   normalizePaymentModeForCourses,
   normalizeSnapshotBases,
+  normalizeSpecialDiscountInput,
   offerExpiry,
   parseInstructorIdsByCourse,
   parseJson,
@@ -61,7 +69,7 @@ async function resolveWorkshopParticipantAttribution(
   return participant.id;
 }
 
-async function resolveCourseSnapshots(fastify: FastifyInstance, ids: number[]): Promise<SnapshotBase[]> {
+export async function resolveCourseSnapshots(fastify: FastifyInstance, ids: number[]): Promise<SnapshotBase[]> {
   if (!ids.length) return [];
   const courses = await fastify.prisma.crm.crmAcademyCourse.findMany({
     where: { id: { in: ids }, isActive: true },
@@ -114,7 +122,7 @@ export async function resolveAcademyTalentRecommendation(
  * recommendation, deposit and expiry primitives instead of allowing the web
  * client to infer a reward from an unsaved value.
  */
-async function buildLiveAcademyTalentQuote(
+export async function buildLiveAcademyTalentQuote(
   fastify: FastifyInstance,
   input: PreviewAcademyTalentAssessmentQuoteRequest,
   options: {
@@ -127,11 +135,24 @@ async function buildLiveAcademyTalentQuote(
     fallbackSelectedInstructorIdsByCourse: Record<string, number>;
     fallbackPaymentMode: AcademyTalentPaymentMode;
     fallbackDepositVnd: number;
+    fallbackEnrollmentKind?: AcademyEnrollmentKind;
+    fallbackSpecialDiscount?: AcademySpecialDiscountSnapshot | null;
+    canApplySpecialDiscount?: boolean;
+    approver?: AcademySpecialDiscountSnapshot['approvedBy'];
     tiers: readonly AcademyTalentTier[];
   },
   now = new Date()
 ): Promise<AcademyTalentAssessmentQuote> {
   const scores = toScores(options.source, input);
+  const enrollmentKind: AcademyEnrollmentKind =
+    input.enrollmentKind === 'DIRECT' || options.fallbackEnrollmentKind === 'DIRECT' ? 'DIRECT' : 'TALENT';
+  const normalizedSpecialDiscount = normalizeSpecialDiscountInput(
+    input.specialDiscount,
+    Boolean(options.canApplySpecialDiscount),
+    options.approver ?? null
+  );
+  const specialDiscountInput =
+    normalizedSpecialDiscount === undefined ? (options.fallbackSpecialDiscount ?? null) : normalizedSpecialDiscount;
   const selectedCourseIds =
     input.selectedCourseIds === undefined
       ? options.fallbackSelectedCourseIds
@@ -162,6 +183,8 @@ async function buildLiveAcademyTalentQuote(
   const recommendation = await resolveAcademyTalentRecommendation(fastify, scores, options.tiers);
   const preliminaryQuote = buildAcademyTalentQuote(scores, options.expiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     selectedSampleCourseIds,
     selectedKitCourseIds,
@@ -176,6 +199,8 @@ async function buildLiveAcademyTalentQuote(
   const depositVnd = paymentMode === 'FULL' ? preliminaryQuote.finalPriceVnd : requestedDeposit;
   const quote = buildAcademyTalentQuote(scores, options.expiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     depositVnd,
     selectedSampleCourseIds,
@@ -248,6 +273,7 @@ export async function previewTalentQuote(
     ? parseInstructorIdsByCourse(existing.selectedInstructorIdsByCourse, previousSelectedCourseIds)
     : {};
   const tiers = await AcademyTalentLadderConfigurationService.getCalculationTiers(fastify);
+  const savedQuote = existing ? parseJson<AcademyTalentAssessmentQuote | null>(existing.quoteSnapshotJson, null) : null;
   const quote = await buildLiveAcademyTalentQuote(
     fastify,
     input,
@@ -261,6 +287,10 @@ export async function previewTalentQuote(
       fallbackSelectedInstructorIdsByCourse: previousSelectedInstructorIdsByCourse,
       fallbackPaymentMode: normalizePaymentMode(existing?.paymentMode, 'THINKING'),
       fallbackDepositVnd: Math.max(0, Math.round(Number(existing?.depositVnd) || 0)),
+      fallbackEnrollmentKind: savedQuote?.enrollmentKind,
+      fallbackSpecialDiscount: savedQuote?.specialDiscount ?? null,
+      canApplySpecialDiscount: canManageAcademyRestricted(actor),
+      approver: { id: actor.id, displayName: actor.displayName || 'Admin', email: actor.email ?? null },
       tiers,
     },
     now
@@ -296,6 +326,13 @@ export async function createTalentAssessment(
     selectedInstructorIdsByCourse
   );
   const paymentMode = normalizePaymentModeForCourses(input.paymentMode, 'THINKING', selectedCourseIds);
+  const enrollmentKind: AcademyEnrollmentKind = input.enrollmentKind === 'DIRECT' ? 'DIRECT' : 'TALENT';
+  const specialDiscountInput =
+    normalizeSpecialDiscountInput(input.specialDiscount, canManageAcademyRestricted(actor), {
+      id: actor.id,
+      displayName: actor.displayName || 'Admin',
+      email: actor.email ?? null,
+    }) ?? null;
   const expiry = offerExpiry(now);
   const promotionPolicy = await AcademyTalentLadderConfigurationService.getCalculationPolicy(fastify);
   const tiers = promotionPolicy.tiers;
@@ -303,6 +340,8 @@ export async function createTalentAssessment(
   const recommendation = await resolveAcademyTalentRecommendation(fastify, scores, tiers);
   const preliminaryQuote = buildAcademyTalentQuote(scores, expiry, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     selectedSampleCourseIds,
     selectedKitCourseIds,
@@ -316,6 +355,8 @@ export async function createTalentAssessment(
   const depositVnd = paymentMode === 'FULL' ? preliminaryQuote.finalPriceVnd : requestedDeposit;
   const quote = buildAcademyTalentQuote(scores, expiry, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     depositVnd,
     selectedSampleCourseIds,
@@ -352,7 +393,10 @@ export async function createTalentAssessment(
       data: {
         leadId,
         activityType: 'TALENT_ASSESSMENT',
-        content: 'Tạo phiên đánh giá Tố Chất.',
+        content:
+          enrollmentKind === 'DIRECT'
+            ? `Tạo phiếu đăng ký khóa học trực tiếp: ${describeCourses(quote) || 'chưa chọn'}.`
+            : 'Tạo phiên đánh giá Tố Chất.',
         metadata: JSON.stringify({
           assessmentId: created.id,
           action: 'created',
@@ -441,12 +485,24 @@ export async function updateTalentAssessment(
     normalizePaymentMode(existing.paymentMode, 'THINKING'),
     selectedCourseIds
   );
+  const savedQuote = parseJson<AcademyTalentAssessmentQuote | null>(existing.quoteSnapshotJson, null);
+  const enrollmentKind: AcademyEnrollmentKind =
+    input.enrollmentKind === 'DIRECT' || savedQuote?.enrollmentKind === 'DIRECT' ? 'DIRECT' : 'TALENT';
+  const normalizedSpecialDiscount = normalizeSpecialDiscountInput(
+    input.specialDiscount,
+    canManageAcademyRestricted(actor),
+    { id: actor.id, displayName: actor.displayName || 'Admin', email: actor.email ?? null }
+  );
+  const specialDiscountInput =
+    normalizedSpecialDiscount === undefined ? (savedQuote?.specialDiscount ?? null) : normalizedSpecialDiscount;
   const promotionPolicy = await AcademyTalentLadderConfigurationService.getCalculationPolicy(fastify);
   const tiers = promotionPolicy.tiers;
   assertValidAcademyTalentCourseSelection(scores, courseBases, instructorSelections, tiers);
   const recommendation = await resolveAcademyTalentRecommendation(fastify, scores, tiers);
   const preliminaryQuote = buildAcademyTalentQuote(scores, existing.offerExpiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     selectedSampleCourseIds,
     selectedKitCourseIds,
@@ -464,6 +520,8 @@ export async function updateTalentAssessment(
   const depositVnd = paymentMode === 'FULL' ? preliminaryQuote.finalPriceVnd : requestedDeposit;
   const quote = buildAcademyTalentQuote(scores, existing.offerExpiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     depositVnd,
     selectedSampleCourseIds,
@@ -506,9 +564,11 @@ export async function updateTalentAssessment(
         leadId: existing.leadId,
         activityType: 'TALENT_ASSESSMENT',
         content:
-          selectedCourseIds.join(',') !== previousCourseIds.join(',')
-            ? `Cập nhật Tố Chất và chọn khóa: ${describeCourses(quote) || 'chưa chọn'}.`
-            : 'Cập nhật điểm đánh giá Tố Chất.',
+          enrollmentKind === 'DIRECT'
+            ? `Cập nhật phiếu đăng ký khóa học trực tiếp: ${describeCourses(quote) || 'chưa chọn'}.`
+            : selectedCourseIds.join(',') !== previousCourseIds.join(',')
+              ? `Cập nhật Tố Chất và chọn khóa: ${describeCourses(quote) || 'chưa chọn'}.`
+              : 'Cập nhật điểm đánh giá Tố Chất.',
         metadata: JSON.stringify({
           assessmentId,
           action: 'updated',

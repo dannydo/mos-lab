@@ -3,20 +3,22 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button, Input, Select, message } from 'antd';
-import { CheckCircle2, ExternalLink, Plus } from 'lucide-react';
-import type {
-  AcademyCourse,
-  AcademyStudentActionResponse,
-  AcademyStudentCourseItem,
-  AcademyStudentDetail,
-  AcademyStudentStatus,
-  AcademyTalentInstructor,
-  CreateAcademyStudentCourseRequest,
+import { BarChart3, CheckCircle2, ExternalLink, Plus, RotateCcw, Zap } from 'lucide-react';
+import {
+  checkAcademyGraduationEligibility,
+  type AcademyCourse,
+  type AcademyStudentActionResponse,
+  type AcademyStudentCourseItem,
+  type AcademyStudentDetail,
+  type AcademyStudentStatus,
+  type AcademyTalentInstructor,
+  type CreateAcademyStudentCourseRequest,
 } from '@mos-lab/shared';
-import { AdaptiveDrawer, AppIcon, StatePanel, StatusTag } from '~/components/ui';
+import { AdaptiveDrawer, AdaptiveModal, AppIcon, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
 import { formatVND } from '~/lib/format-utils';
 import { mapTaxonomyToneToStatus } from '../lead-manager/components/LeadTaxonomyConfigModal';
+import { useAcademySimulation } from '../simulation/AcademySimulationContext';
 import { StudentAddCoursePanel } from './StudentAddCoursePanel';
 import { StudentCourseCard } from './StudentCourseCard';
 import { StudentLessonLogSection } from './StudentLessonLogSection';
@@ -57,6 +59,23 @@ export function StudentDetailDrawer({
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [feedbackText, setFeedbackText] = React.useState('');
   const [addingCourse, setAddingCourse] = React.useState(false);
+  const [graduationPrompt, setGraduationPrompt] = React.useState<{
+    mode: 'BLOCK' | 'CONFIRM';
+    reasons: string[];
+    resolve: (allowed: boolean) => void;
+  } | null>(null);
+  const {
+    isSimulationMode,
+    isReadOnlyMentorView,
+    isBusy: simIsBusy,
+    activeEntity: simActiveEntity,
+    setActiveEntity: setSimActiveEntity,
+    loadAttemptsForLead,
+    refreshContext: refreshSimContext,
+    openHistoryForEntity,
+    executeSimAction,
+    fastForwardActive,
+  } = useAcademySimulation();
 
   const loadDetail = React.useCallback(async () => {
     if (!studentId) {
@@ -67,12 +86,21 @@ export function StudentDetailDrawer({
     try {
       const detail = await apiClient.academySales.getStudent(studentId);
       setStudent(detail);
+      if (isSimulationMode) {
+        setSimActiveEntity({
+          leadId: detail.leadId,
+          studentId: detail.id,
+          name: detail.name,
+          attemptCount: detail.simulationAttemptCount,
+          fastForwardUnlocked: detail.simulationFastForwardUnlocked,
+        });
+      }
     } catch {
       message.error('Không thể tải hồ sơ học viên Academy.');
     } finally {
       setLoading(false);
     }
-  }, [studentId]);
+  }, [isSimulationMode, setSimActiveEntity, studentId]);
 
   React.useEffect(() => {
     if (open) {
@@ -91,7 +119,13 @@ export function StudentDetailDrawer({
     setBusyKey(key);
     try {
       const res = await fn();
-      if (res.data) setStudent(res.data);
+      if (res.data) {
+        setStudent(res.data);
+        if (isSimulationMode && res.data.status === 'GRADUATED') {
+          await loadAttemptsForLead(res.data.leadId);
+          await refreshSimContext();
+        }
+      }
       if (okMsg) message.success(okMsg);
       await onUpdated();
       return true;
@@ -101,6 +135,24 @@ export function StudentDetailDrawer({
     } finally {
       setBusyKey(null);
     }
+  };
+
+  const guardGraduationTransition = async (targetCourseId?: number): Promise<boolean> => {
+    if (!student) return false;
+    const elig = checkAcademyGraduationEligibility({
+      tuitionDebtVnd: student.tuitionDebtVnd,
+      courses: student.courses,
+      targetCourseId,
+    });
+    if (elig.eligible) return true;
+
+    return new Promise<boolean>((resolve) => {
+      setGraduationPrompt({
+        mode: isSimulationMode ? 'BLOCK' : 'CONFIRM',
+        reasons: elig.reasons,
+        resolve,
+      });
+    });
   };
 
   const handleConfirmHandover = () => {
@@ -124,11 +176,15 @@ export function StudentDetailDrawer({
     });
   };
 
-  const handleCoursePatch = (
+  const handleCoursePatch = async (
     course: AcademyStudentCourseItem,
     patch: Parameters<typeof apiClient.academySales.updateStudentCourse>[2]
   ) => {
-    if (!student) return Promise.resolve(false);
+    if (!student) return false;
+    if (patch.status === 'GRADUATED' && course.status !== 'GRADUATED') {
+      const allowed = await guardGraduationTransition(course.id);
+      if (!allowed) return false;
+    }
     return applyMutation(`course-${course.id}`, () =>
       apiClient.academySales.updateStudentCourse(student.id, course.id, patch)
     );
@@ -232,6 +288,64 @@ export function StudentDetailDrawer({
             {student.sourceDetail ? ` (${student.sourceDetail})` : ''}
             {student.flightDate ? ` · Bay ${formatShortDate(student.flightDate)}` : ''}
           </div>
+
+          {isSimulationMode && (
+            <div className="rounded-xl border border-pink-300/80 dark:border-pink-500/40 bg-pink-50/70 dark:bg-pink-950/25 p-2.5 flex items-center justify-between gap-2 flex-wrap">
+              <span className="text-xs font-bold text-pink-800 dark:text-pink-200 tabular-nums">
+                🧪 Sandbox · PA #{Math.max(1, (simActiveEntity?.attemptCount || 0) + 1)}
+              </span>
+              <div className="flex items-center gap-1.5 flex-wrap">
+                <Button
+                  size="small"
+                  icon={<AppIcon icon={BarChart3} className="w-3.5 h-3.5" />}
+                  onClick={() =>
+                    void openHistoryForEntity({
+                      leadId: student.leadId,
+                      studentId: student.id,
+                      name: student.name,
+                      attemptCount: student.simulationAttemptCount,
+                      fastForwardUnlocked: student.simulationFastForwardUnlocked,
+                    })
+                  }
+                >
+                  So sánh PA
+                </Button>
+                {!isReadOnlyMentorView && (
+                  <>
+                    <Button
+                      size="small"
+                      disabled={simIsBusy}
+                      icon={<AppIcon icon={RotateCcw} className="w-3.5 h-3.5" />}
+                      onClick={async () => {
+                        const ok = await executeSimAction({
+                          action: 'SIM_REVERT_TO_PENDING_TEACHER',
+                          leadId: student.leadId,
+                          studentId: student.id,
+                        });
+                        if (ok) void loadDetail();
+                      }}
+                    >
+                      Quay lại Chờ GV nhận
+                    </Button>
+                    {(simActiveEntity?.fastForwardUnlocked || student.simulationFastForwardUnlocked) && (
+                      <Button
+                        size="small"
+                        type="primary"
+                        disabled={simIsBusy}
+                        icon={<AppIcon icon={Zap} className="w-3.5 h-3.5" />}
+                        onClick={async () => {
+                          const ok = await fastForwardActive('READY_FOR_GRADUATION');
+                          if (ok) void loadDetail();
+                        }}
+                      >
+                        Tua nhanh đủ ĐK Tốt nghiệp
+                      </Button>
+                    )}
+                  </>
+                )}
+              </div>
+            </div>
+          )}
 
           <div className="rounded-xl border border-amber-300/80 dark:border-amber-700/70 bg-amber-50/75 dark:bg-amber-950/30 p-3.5">
             <div className="flex items-center justify-between gap-2 flex-wrap mb-2">
@@ -359,13 +473,17 @@ export function StudentDetailDrawer({
                   loading={busyKey === 'status'}
                   options={STUDENT_STATUS_OPTIONS}
                   getPopupContainer={(n) => n.parentElement || document.body}
-                  onChange={(nextStatus: AcademyStudentStatus) =>
+                  onChange={async (nextStatus: AcademyStudentStatus) => {
+                    if (nextStatus === 'GRADUATED' && student.status !== 'GRADUATED') {
+                      const allowed = await guardGraduationTransition();
+                      if (!allowed) return;
+                    }
                     void applyMutation(
                       'status',
                       () => apiClient.academySales.updateStudent(student.id, { status: nextStatus }),
                       'Đã cập nhật trạng thái học viên.'
-                    )
-                  }
+                    );
+                  }}
                 />
               </div>
             </div>
@@ -410,6 +528,72 @@ export function StudentDetailDrawer({
           />
         </div>
       )}
+
+      <AdaptiveModal
+        intent="confirm"
+        open={Boolean(graduationPrompt)}
+        zIndex={1100}
+        onCancel={() => {
+          graduationPrompt?.resolve(false);
+          setGraduationPrompt(null);
+        }}
+        title={
+          graduationPrompt?.mode === 'BLOCK'
+            ? 'Chưa đủ điều kiện Tốt nghiệp (Chế độ Mô phỏng)'
+            : 'Nhắc nhở điều kiện Tốt nghiệp'
+        }
+        footer={
+          graduationPrompt?.mode === 'BLOCK' ? (
+            <div className="flex justify-end">
+              <Button
+                type="primary"
+                onClick={() => {
+                  graduationPrompt.resolve(false);
+                  setGraduationPrompt(null);
+                }}
+              >
+                Đã hiểu
+              </Button>
+            </div>
+          ) : (
+            <div className="flex justify-end gap-2">
+              <Button
+                onClick={() => {
+                  graduationPrompt?.resolve(false);
+                  setGraduationPrompt(null);
+                }}
+              >
+                Quay lại kiểm tra
+              </Button>
+              <Button
+                type="primary"
+                onClick={() => {
+                  graduationPrompt?.resolve(true);
+                  setGraduationPrompt(null);
+                }}
+              >
+                Vẫn Tốt nghiệp
+              </Button>
+            </div>
+          )
+        }
+      >
+        <div className="text-xs space-y-2">
+          <p className="m-0">
+            {graduationPrompt?.mode === 'BLOCK'
+              ? 'Trong Sandbox, học viên phải được Giáo viên nhận lớp, hoàn thành 100% buổi & mẫu và thu đủ 0đ công nợ trước khi Tốt nghiệp:'
+              : 'Hồ sơ vẫn còn mục chưa hoàn tất theo chuẩn SOP:'}
+          </p>
+          <ul className="list-disc pl-4 space-y-1 m-0">
+            {(graduationPrompt?.reasons || []).map((reason, idx) => (
+              <li key={idx}>{reason}</li>
+            ))}
+          </ul>
+          {graduationPrompt?.mode === 'CONFIRM' && (
+            <p className="m-0 font-semibold">Bạn vẫn muốn chuyển sang Tốt nghiệp trên Live Mode?</p>
+          )}
+        </div>
+      </AdaptiveModal>
     </AdaptiveDrawer>
   );
 }

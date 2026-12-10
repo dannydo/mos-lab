@@ -1,25 +1,12 @@
 'use client';
 
 import React from 'react';
-import {
-  Button,
-  DatePicker,
-  Divider,
-  Form,
-  Input,
-  InputNumber,
-  List,
-  Select,
-  Space,
-  Tabs,
-  Tag,
-  Typography,
-  message,
-} from 'antd';
-import { CheckCircleOutlined, CloseCircleOutlined, PlusOutlined } from '@ant-design/icons';
+import { Button, DatePicker, Divider, Form, Input, List, Select, Space, Tabs, Tag, Typography, message } from 'antd';
+import { CheckCircleOutlined, CloseCircleOutlined, CreditCardOutlined, PlusOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
 import { buildAcademyCourseSelectOptions, matchesAcademyCourseOption } from '@mos-lab/shared';
 import type {
+  AcademyLead,
   AcademyLeadDetail,
   AcademyLeadStatus,
   AcademyLeadTaxonomyOption,
@@ -29,7 +16,7 @@ import type {
   CreateAcademyFollowUpRequest,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
-import { formatVND, formatVndInput, parseVndInput } from '../../../../lib/format-utils';
+import { formatVND } from '../../../../lib/format-utils';
 import { EntityForm, EntityFormDrawer, EntityFormField, StatePanel, StatusTag } from '../../../../components/ui';
 import AcademyLeadScripts from './AcademyLeadScripts';
 
@@ -67,7 +54,6 @@ type LeadFormValues = {
   flightDate?: dayjs.Dayjs;
   ownerStaffId?: number | null;
   status?: AcademyLeadStatus;
-  revenueVnd?: number;
   isHot?: boolean;
   note?: string;
 };
@@ -90,6 +76,7 @@ export interface AcademyLeadDrawerProps {
   showSalesScripts?: boolean;
   onClose: () => void;
   onSaved: () => void | Promise<void>;
+  onOpenDirectEnrollment?: (lead: AcademyLead) => void;
 }
 
 function statusLabel(status: AcademyLeadStatus) {
@@ -111,6 +98,7 @@ export function AcademyLeadDrawer({
   showSalesScripts = false,
   onClose,
   onSaved,
+  onOpenDirectEnrollment,
 }: AcademyLeadDrawerProps) {
   const [lead, setLead] = React.useState<AcademyLeadDetail | null>(null);
   const [loading, setLoading] = React.useState(false);
@@ -150,7 +138,6 @@ export function AcademyLeadDrawer({
         goal: detail.goal ?? undefined,
         ownerStaffId: detail.owner?.id ?? null,
         status: detail.status,
-        revenueVnd: detail.revenueVnd,
         isHot: detail.isHot,
         note: detail.note ?? undefined,
         scheduledAt: detail.scheduledAt ? dayjs(detail.scheduledAt) : undefined,
@@ -174,7 +161,6 @@ export function AcademyLeadDrawer({
         ...values,
         scheduledAt: values.scheduledAt?.toISOString() || null,
         flightDate: values.flightDate?.format('YYYY-MM-DD') || null,
-        revenueVnd: Math.round(Number(values.revenueVnd) || 0),
       };
       if (leadId) await apiClient.academySales.updateLead(leadId, payload);
       else await apiClient.academySales.createLead(payload);
@@ -261,6 +247,17 @@ export function AcademyLeadDrawer({
       width={760}
       footer={
         <Space>
+          {lead && onOpenDirectEnrollment && (
+            <Button
+              icon={<CreditCardOutlined />}
+              onClick={() => {
+                onClose();
+                onOpenDirectEnrollment(lead);
+              }}
+            >
+              Đăng ký &amp; Thu phí
+            </Button>
+          )}
           <Button onClick={onClose}>Đóng</Button>
           <Button type="primary" loading={saving} onClick={() => form.submit()}>
             {leadId ? 'Lưu thay đổi' : 'Tạo khách hàng'}
@@ -341,14 +338,34 @@ export function AcademyLeadDrawer({
                     <EntityFormField label="Ngày bay dự kiến" name="flightDate">
                       <DatePicker format="DD/MM/YYYY" className="w-full" />
                     </EntityFormField>
-                    <EntityFormField label="Doanh thu đã chốt (VNĐ)" name="revenueVnd">
-                      <InputNumber
-                        min={0}
-                        step={100000}
-                        className="w-full"
-                        formatter={formatVndInput}
-                        parser={parseVndInput}
-                      />
+                    <EntityFormField label="Doanh thu đã xác nhận (Sổ phiếu)">
+                      <div className="flex items-center justify-between gap-2 rounded-lg border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/60 px-3 py-1.5">
+                        <div className="min-w-0">
+                          <div
+                            data-testid="lead-confirmed-revenue"
+                            className="text-sm font-semibold text-emerald-600 dark:text-emerald-400 tabular-nums"
+                          >
+                            {formatVND(lead?.confirmedPaidVnd ?? lead?.revenueVnd ?? 0)}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            Tự động đồng bộ từ sổ phiếu thu học phí
+                          </div>
+                        </div>
+                        {lead && onOpenDirectEnrollment && (
+                          <Button
+                            size="small"
+                            type="primary"
+                            ghost
+                            icon={<CreditCardOutlined />}
+                            onClick={() => {
+                              onClose();
+                              onOpenDirectEnrollment(lead);
+                            }}
+                          >
+                            Đăng ký &amp; Thu phí
+                          </Button>
+                        )}
+                      </div>
                     </EntityFormField>
                     <EntityFormField label="Ưu tiên Hot" name="isHot">
                       <Select

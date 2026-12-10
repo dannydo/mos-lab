@@ -26,6 +26,8 @@ import {
 } from '../../../components/ui';
 import { apiClient } from '../../../lib/api-client';
 import { useAcademyAccess } from './components/AcademyAccessGate';
+import { AcaSimToggleButton } from './simulation/AcaSimToggleButton';
+import { useAcademySimulation } from './simulation/AcademySimulationContext';
 import { StudentDetailDrawer } from './students/StudentDetailDrawer';
 import { StudentMetricStrip } from './students/StudentMetricStrip';
 import { buildStudentColumns, studentMobileCard } from './students/studentColumns';
@@ -40,6 +42,8 @@ export default function AcademyStudentsPage() {
     canManageAllCourses,
   } = useAcademyAccess();
   const searchParams = useSearchParams();
+  const { isSimulationMode, isReadOnlyMentorView, rolePlay, rolePlayInstructorId, setActiveEntity } =
+    useAcademySimulation();
   const workspace = useAcademyStudentsWorkspace(academyAllowed);
   const [selectedStudentId, setSelectedStudentId] = React.useState<number | null>(null);
   const [drawerOpen, setDrawerOpen] = React.useState(false);
@@ -54,10 +58,20 @@ export default function AcademyStudentsPage() {
     setDrawerOpen(true);
   }, [academyAllowed, searchParams]);
 
-  const openStudent = React.useCallback((student: AcademyStudent) => {
-    setSelectedStudentId(student.id);
-    setDrawerOpen(true);
-  }, []);
+  const openStudent = React.useCallback(
+    (student: AcademyStudent) => {
+      setActiveEntity({
+        leadId: student.leadId,
+        studentId: student.id,
+        name: student.name,
+        attemptCount: student.simulationAttemptCount,
+        fastForwardUnlocked: student.simulationFastForwardUnlocked,
+      });
+      setSelectedStudentId(student.id);
+      setDrawerOpen(true);
+    },
+    [setActiveEntity]
+  );
 
   const closeStudent = React.useCallback(() => {
     setDrawerOpen(false);
@@ -110,6 +124,7 @@ export default function AcademyStudentsPage() {
       tag={<StatusTag status="purple" label="Sau bàn giao GV" />}
       headerActions={
         <Space>
+          <AcaSimToggleButton />
           {workspace.currentInstructorId && (
             <Button
               type={workspace.mineOnly ? 'primary' : 'default'}
@@ -329,9 +344,15 @@ export default function AcademyStudentsPage() {
       <StudentDetailDrawer
         open={drawerOpen}
         studentId={selectedStudentId}
-        canManage={canManage}
-        canManageAllCourses={scope === 'ADMIN' || canManageAllCourses !== false}
-        currentInstructorId={accessInstructorId ?? workspace.currentInstructorId}
+        canManage={canManage && !(isSimulationMode && isReadOnlyMentorView)}
+        canManageAllCourses={
+          isSimulationMode && rolePlay === 'INSTRUCTOR' ? false : scope === 'ADMIN' || canManageAllCourses !== false
+        }
+        currentInstructorId={
+          isSimulationMode && rolePlay === 'INSTRUCTOR' && rolePlayInstructorId
+            ? rolePlayInstructorId
+            : (accessInstructorId ?? workspace.currentInstructorId)
+        }
         courses={workspace.courses}
         instructors={workspace.instructors}
         onClose={closeStudent}

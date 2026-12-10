@@ -119,6 +119,10 @@ export interface AcademyStudent {
   totalLessonsTotal: number;
   totalModelsDone: number;
   totalModelsTotal: number;
+  isSimulationDraft?: boolean;
+  isSimulationModified?: boolean;
+  simulationAttemptCount?: number;
+  simulationFastForwardUnlocked?: boolean;
   createdAt: string;
   updatedAt: string;
 }

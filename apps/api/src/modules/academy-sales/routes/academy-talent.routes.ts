@@ -13,6 +13,21 @@ import { AcademySalesError, canAccessAcademySales } from '../academy-sales.servi
 import { AcademyTalentAssessmentService } from '../academy-talent-assessment.service.js';
 import { AcademyTalentLadderConfigurationService } from '../academy-talent-ladder-configuration.service.js';
 import {
+  assertSimMutationAllowed,
+  isAcademySimRequest,
+  resolveAcademySimContext,
+} from '../simulation/aca-sim-context.service.js';
+import {
+  createSimTalentAssessment,
+  getSimTalentPaymentTrace,
+  listSimAssessmentsForLead,
+  listSimTalentPaymentManagement,
+  previewSimTalentQuote,
+  printSimTalentInvoice,
+  recordSimTalentPayment,
+  updateSimTalentAssessment,
+} from '../simulation/aca-sim-talent.service.js';
+import {
   actorFrom,
   broadcastTalentAssessmentUpdate,
   parseId,
@@ -35,6 +50,7 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
 
   fastify.post('/academy-sales/talent-instructors', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       requireAcademyRestrictedSettings(actorFrom(request));
       return reply
         .status(201)
@@ -51,6 +67,7 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
 
   fastify.put('/academy-sales/talent-instructors/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       requireAcademyRestrictedSettings(actorFrom(request));
       const { id } = request.params as { id: string };
       return reply.send(
@@ -89,6 +106,7 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
 
   fastify.put('/academy-sales/talent-ladder', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) assertSimMutationAllowed();
       const actor = actorFrom(request);
       requireAcademyRestrictedSettings(actor);
       const data = await AcademyTalentLadderConfigurationService.update(
@@ -107,6 +125,10 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
   fastify.get('/academy-sales/leads/:id/talent-assessments', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send(await listSimAssessmentsForLead(fastify, ctx, parseId(id, 'Lead ID')));
+      }
       return reply.send(
         await AcademyTalentAssessmentService.listForLead(fastify, actorFrom(request), parseId(id, 'Lead ID'))
       );
@@ -123,6 +145,17 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       try {
         const { id } = request.params as { id: string };
+        if (isAcademySimRequest(request)) {
+          const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+          return reply.send(
+            await previewSimTalentQuote(
+              fastify,
+              ctx,
+              parseId(id, 'Lead ID'),
+              (request.body || {}) as PreviewAcademyTalentAssessmentQuoteRequest
+            )
+          );
+        }
         return reply.send(
           await AcademyTalentAssessmentService.previewQuote(
             fastify,
@@ -140,6 +173,16 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
   fastify.post('/academy-sales/leads/:id/talent-assessments', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const result = await createSimTalentAssessment(
+          fastify,
+          ctx,
+          parseId(id, 'Lead ID'),
+          (request.body || {}) as CreateAcademyTalentAssessmentRequest
+        );
+        return reply.status(201).send(result);
+      }
       const result = await AcademyTalentAssessmentService.create(
         fastify,
         actorFrom(request),
@@ -156,6 +199,16 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
   fastify.put('/academy-sales/talent-assessments/:id', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        const result = await updateSimTalentAssessment(
+          fastify,
+          ctx,
+          parseId(id, 'Phiên Tố Chất ID'),
+          (request.body || {}) as UpdateAcademyTalentAssessmentRequest
+        );
+        return reply.send(result);
+      }
       const result = await AcademyTalentAssessmentService.update(
         fastify,
         actorFrom(request),
@@ -172,6 +225,10 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
   fastify.post('/academy-sales/talent-assessments/:id/print', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send(await printSimTalentInvoice(fastify, ctx, parseId(id, 'Phiên Tố Chất ID')));
+      }
       return reply.send(
         await AcademyTalentAssessmentService.printInvoice(fastify, actorFrom(request), parseId(id, 'Phiên Tố Chất ID'))
       );
@@ -185,8 +242,19 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
     { preHandler: [requireAuth] },
     async (request, reply) => {
       try {
-        requireAcademyPaymentConfirmation(actorFrom(request));
         const { id } = request.params as { id: string };
+        if (isAcademySimRequest(request)) {
+          const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+          return reply.send(
+            await recordSimTalentPayment(
+              fastify,
+              ctx,
+              parseId(id, 'Phiên Tố Chất ID'),
+              (request.body || {}) as RecordAcademyTalentPaymentRequest
+            )
+          );
+        }
+        requireAcademyPaymentConfirmation(actorFrom(request));
         return reply.send(
           await AcademyTalentAssessmentService.recordPayment(
             fastify,
@@ -203,6 +271,12 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
 
   fastify.get('/academy-sales/talent-payments', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send(
+          await listSimTalentPaymentManagement(fastify, ctx, request.query as ListAcademyTalentPaymentManagementParams)
+        );
+      }
       return reply.send(
         await AcademyTalentAssessmentService.listPaymentManagement(
           fastify,
@@ -218,6 +292,10 @@ export function registerAcademyTalentRoutes(fastify: FastifyInstance) {
   fastify.get('/academy-sales/talent-payments/:id/trace', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const { id } = request.params as { id: string };
+      if (isAcademySimRequest(request)) {
+        const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
+        return reply.send(await getSimTalentPaymentTrace(fastify, ctx, parseId(id, 'Phiếu học phí ID')));
+      }
       return reply.send(
         await AcademyTalentAssessmentService.getPaymentTrace(
           fastify,

@@ -218,8 +218,17 @@ function toPaymentTrace(row: SafeAny, activities: SafeAny[]): AcademyTalentPayme
   }
 
   const invoiceRevision = Math.max(0, Math.round(Number(row.invoiceRevision) || 0));
+  if (quote.specialDiscount && quote.specialDiscount.amountVnd > 0) {
+    addTraceActor(actors, seenActors, 'PROMOTION_QUOTE_EDITOR', quote.specialDiscount.approvedBy);
+  }
   const scholarshipPercent = Math.max(0, Math.round(Number(quote.effectiveScholarshipPercent) || 0));
   const reviewFlags: AcademyTalentPaymentTrace['reviewFlags'] = [];
+  if (quote.specialDiscount && quote.specialDiscount.amountVnd > 0) {
+    reviewFlags.push({
+      code: 'SPECIAL_DISCOUNT',
+      message: `Giảm giá đặc biệt -${quote.specialDiscount.amountVnd.toLocaleString('vi-VN')} đ (${quote.specialDiscount.reason}).`,
+    });
+  }
   if (scholarshipPercent >= 50) {
     reviewFlags.push({
       code: 'HIGH_SCHOLARSHIP',

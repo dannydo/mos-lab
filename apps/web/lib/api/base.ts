@@ -1,5 +1,6 @@
 import axios from 'axios';
 import api, { resolveApiBaseUrl, resolveMediaUrl } from '../api';
+import { getAcademySimCacheSuffix } from '../academy-simulation-transport';
 import { invalidateSwrApiGetCache } from './swr-cache';
 
 export interface ApiRequestOptions {
@@ -17,7 +18,8 @@ const inFlightRequests = new Map<string, { promise: Promise<unknown>; expiresAt:
 const inFlightOnlyRequests = new Map<string, Promise<unknown>>();
 
 export function stableCacheKey(url: string, params?: unknown): string {
-  return `${url}_${stableSerialize(params ?? {})}`;
+  const simSuffix = url.includes('/academy-sales') ? getAcademySimCacheSuffix() : '';
+  return `${url}_${stableSerialize(params ?? {})}${simSuffix ? `_${simSuffix}` : ''}`;
 }
 
 export function stableSerialize(value: unknown): string {

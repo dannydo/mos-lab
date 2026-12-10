@@ -1,11 +1,10 @@
-import React from "react";
-import { render, screen, fireEvent, waitFor } from "@testing-library/react";
-import { describe, it, expect, vi, beforeEach, beforeAll } from "vitest";
-import AcademyLeadDrawer from "./AcademyLeadDrawer";
-import { apiClient } from "../../../../lib/api-client";
+import React from 'react';
+import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { describe, it, expect, vi, beforeEach, beforeAll } from 'vitest';
+import AcademyLeadDrawer from './AcademyLeadDrawer';
+import { apiClient } from '../../../../lib/api-client';
 
-// Mock apiClient
-vi.mock("../../../../lib/api-client", () => ({
+vi.mock('../../../../lib/api-client', () => ({
   apiClient: {
     academySales: {
       getLead: vi.fn(),
@@ -19,9 +18,8 @@ vi.mock("../../../../lib/api-client", () => ({
   },
 }));
 
-// Mock window.matchMedia for Ant Design Responsive components
 beforeAll(() => {
-  Object.defineProperty(window, "matchMedia", {
+  Object.defineProperty(window, 'matchMedia', {
     writable: true,
     value: vi.fn().mockImplementation((query) => ({
       matches: false,
@@ -36,107 +34,99 @@ beforeAll(() => {
   });
 });
 
-describe("AcademyLeadDrawer revenueVnd input", () => {
+describe('AcademyLeadDrawer read-only revenue sync', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it("formats revenue correctly without collapsing 1.500.000 into 1.5 đ", async () => {
+  it('renders read-only ledger revenue and omits manual revenueVnd when creating a lead', async () => {
     const onSaved = vi.fn();
     const onClose = vi.fn();
 
-    render(
-      <AcademyLeadDrawer
-        open={true}
-        onClose={onClose}
-        onSaved={onSaved}
-        leadId={null}
-        courses={[]}
-        staff={[]}
-      />
-    );
+    render(<AcademyLeadDrawer open={true} onClose={onClose} onSaved={onSaved} leadId={null} courses={[]} staff={[]} />);
 
-    const revenueInput = screen.getByLabelText(/Doanh thu đã chốt/i) as HTMLInputElement;
-    expect(revenueInput).toBeDefined();
-
-    fireEvent.change(revenueInput, { target: { value: "1500000" } });
-    fireEvent.blur(revenueInput);
-
-    expect(revenueInput.value).toBe("1.500.000 đ");
+    const revenueDisplay = screen.getByTestId('lead-confirmed-revenue');
+    expect(revenueDisplay.textContent).toMatch(/0\s*đ/);
 
     const nameInput = screen.getByLabelText(/Tên khách hàng/i) as HTMLInputElement;
-    fireEvent.change(nameInput, { target: { value: "Học viên Test" } });
+    fireEvent.change(nameInput, { target: { value: 'Học viên Test' } });
 
-    const submitBtn = screen.getByRole("button", { name: /Tạo khách hàng/i });
+    const submitBtn = screen.getByRole('button', { name: /Tạo khách hàng/i });
     fireEvent.click(submitBtn);
 
     await waitFor(() => {
-      expect(apiClient.academySales.createLead).toHaveBeenCalledWith(
-        expect.objectContaining({
-          name: "Học viên Test",
-          revenueVnd: 1500000,
-        })
-      );
+      expect(apiClient.academySales.createLead).toHaveBeenCalledTimes(1);
     });
+    const payload = vi.mocked(apiClient.academySales.createLead).mock.calls[0]?.[0] as unknown as Record<
+      string,
+      unknown
+    >;
+    expect(payload.name).toBe('Học viên Test');
+    expect(payload).not.toHaveProperty('revenueVnd');
   });
 
-  it("allows pasting formatted value 1.500.000 đ and parses it as 1500000", async () => {
-    const onSaved = vi.fn();
+  it('shows confirmedPaidVnd from ledger and triggers onOpenDirectEnrollment for existing lead', async () => {
+    vi.mocked(apiClient.academySales.getLead).mockResolvedValue({
+      id: 10,
+      name: 'Nguyễn Thị Lan',
+      phone: '0909123456',
+      email: null,
+      source: 'Facebook',
+      sourceDetail: null,
+      course: 'Khóa Cơ Bản',
+      goal: null,
+      scheduledAt: null,
+      flightDate: null,
+      status: 'WARM',
+      revenueVnd: 5_000_000,
+      confirmedPaidVnd: 5_000_000,
+      isHot: false,
+      note: null,
+      owner: null,
+      activities: [],
+      followUpTasks: [],
+      pendingFollowUpCount: 0,
+      nextFollowUp: null,
+      canHandoverToInstructor: true,
+      createdAt: '2026-12-10T00:00:00Z',
+      updatedAt: '2026-12-10T00:00:00Z',
+    } as any);
+
+    const onOpenDirectEnrollment = vi.fn();
     const onClose = vi.fn();
 
     render(
       <AcademyLeadDrawer
         open={true}
         onClose={onClose}
-        onSaved={onSaved}
-        leadId={null}
+        onSaved={vi.fn()}
+        leadId={10}
         courses={[]}
         staff={[]}
+        onOpenDirectEnrollment={onOpenDirectEnrollment}
       />
     );
 
-    const revenueInput = screen.getByLabelText(/Doanh thu đã chốt/i) as HTMLInputElement;
-    fireEvent.change(revenueInput, { target: { value: "1.500.000 đ" } });
-    fireEvent.blur(revenueInput);
+    const revenueDisplay = await screen.findByTestId('lead-confirmed-revenue');
+    expect(revenueDisplay.textContent).toMatch(/5\.000\.000\s*đ/);
 
-    expect(revenueInput.value).toBe("1.500.000 đ");
+    const enrollButtons = screen.getAllByRole('button', { name: /Đăng ký & Thu phí/i });
+    fireEvent.click(enrollButtons[0]);
 
-    const nameInput = screen.getByLabelText(/Tên khách hàng/i) as HTMLInputElement;
-    fireEvent.change(nameInput, { target: { value: "Học viên Paste" } });
-
-    const submitBtn = screen.getByRole("button", { name: /Tạo khách hàng/i });
-    fireEvent.click(submitBtn);
-
-    await waitFor(() => {
-      expect(apiClient.academySales.createLead).toHaveBeenCalledWith(
-        expect.objectContaining({
-          revenueVnd: 1500000,
-        })
-      );
-    });
+    expect(onClose).toHaveBeenCalledTimes(1);
+    expect(onOpenDirectEnrollment).toHaveBeenCalledWith(expect.objectContaining({ id: 10, name: 'Nguyễn Thị Lan' }));
   });
 });
 
-describe("AcademyLeadDrawer", () => {
-  it("renders Khóa học quan tâm field with seeded Khóa Bướm option and matches Vietnamese search keywords", async () => {
-    render(
-      <AcademyLeadDrawer
-        open={true}
-        leadId={null}
-        staff={[]}
-        courses={[]}
-        onClose={vi.fn()}
-        onSaved={vi.fn()}
-      />
-    );
-    expect(screen.getByText("Khóa học quan tâm")).toBeDefined();
-    const selectInput = screen.getByRole("combobox", { name: "Khóa học quan tâm" });
+describe('AcademyLeadDrawer', () => {
+  it('renders Khóa học quan tâm field with seeded Khóa Bướm option and matches Vietnamese search keywords', async () => {
+    render(<AcademyLeadDrawer open={true} leadId={null} staff={[]} courses={[]} onClose={vi.fn()} onSaved={vi.fn()} />);
+    expect(screen.getByText('Khóa học quan tâm')).toBeDefined();
+    const selectInput = screen.getByRole('combobox', { name: 'Khóa học quan tâm' });
     expect(selectInput).toBeDefined();
     fireEvent.mouseDown(selectInput);
-    fireEvent.change(selectInput, { target: { value: "dành cho bướm" } });
-    const matches = await screen.findAllByText(
-      /Khóa Bướm - Tiêu chuẩn, Thiết Kế và Quy Trình Wings/
-    );
+    fireEvent.change(selectInput, { target: { value: 'dành cho bướm' } });
+    const matches = await screen.findAllByText(/Khóa Bướm - Tiêu chuẩn, Thiết Kế và Quy Trình Wings/);
     expect(matches.length).toBeGreaterThan(0);
   });
 });

@@ -59,13 +59,29 @@ export function AcademyTalentInvoice({ lead, assessment, className = '' }: Acade
           <div className={styles.invoiceBrand}>
             <AppIcon icon={Trophy} /> ACADEMY
           </div>
-          <p className={styles.invoiceKicker}>Phiếu học phí ưu đãi</p>
+          <p className={styles.invoiceKicker}>
+            {pricing?.enrollmentKind === 'DIRECT' ? 'Phiếu thu học phí đăng ký trực tiếp' : 'Phiếu học phí ưu đãi'}
+          </p>
           <h2>
-            Giữ suất học bổng
-            <br />
-            của bạn hôm nay.
+            {pricing?.enrollmentKind === 'DIRECT' ? (
+              <>
+                Xác nhận ghi danh
+                <br />
+                khóa học Academy.
+              </>
+            ) : (
+              <>
+                Giữ suất học bổng
+                <br />
+                của bạn hôm nay.
+              </>
+            )}
           </h2>
-          <p>Đánh giá Tố Chất · Khóa học được tư vấn theo kết quả buổi test</p>
+          <p>
+            {pricing?.enrollmentKind === 'DIRECT'
+              ? 'Đăng ký khóa học trực tiếp · Áp dụng biểu giá niêm yết & ưu đãi được duyệt'
+              : 'Đánh giá Tố Chất · Khóa học được tư vấn theo kết quả buổi test'}
+          </p>
         </div>
         <dl className={styles.invoiceMeta}>
           <div>
@@ -156,12 +172,18 @@ export function AcademyTalentInvoice({ lead, assessment, className = '' }: Acade
           {lead.email && <span>{lead.email}</span>}
         </div>
         <div>
-          <h3>Kết quả Tố Chất</h3>
-          <strong>{result.rankLabel || 'Đang chờ đánh giá'}</strong>
+          <h3>{pricing?.enrollmentKind === 'DIRECT' ? 'Hình thức ghi danh' : 'Kết quả Tố Chất'}</h3>
+          <strong>
+            {pricing?.enrollmentKind === 'DIRECT' && Math.round(result.scholarshipPct || 0) === 0
+              ? 'Đăng ký trực tiếp'
+              : result.rankLabel || 'Đang chờ đánh giá'}
+          </strong>
           <span>
-            {assessment.draft.strands5Min} sợi / 5 phút · {result.totalErrors} điểm cần tinh chỉnh
+            {pricing?.enrollmentKind === 'DIRECT' && assessment.draft.strands5Min === 0
+              ? 'Không qua bài thi Tố Chất'
+              : `${assessment.draft.strands5Min} sợi / 5 phút · ${result.totalErrors} điểm cần tinh chỉnh`}
           </span>
-          <span>Học bổng: {Math.round(result.scholarshipPct || 0)}%</span>
+          <span>Học bổng Tố Chất: {Math.round(result.scholarshipPct || 0)}%</span>
         </div>
       </section>
 
@@ -229,9 +251,17 @@ export function AcademyTalentInvoice({ lead, assessment, className = '' }: Acade
           <strong>{formatVND(pricing?.promoTotalVnd || 0)}</strong>
         </div>
         <div>
-          <span>Học bổng được áp dụng</span>
-          <strong>-{formatVND(pricing?.scholarshipVnd || 0)}</strong>
+          <span>Học bổng Tố Chất được áp dụng</span>
+          <strong>
+            -{formatVND(Math.max(0, (pricing?.scholarshipVnd || 0) - (pricing?.specialDiscountVnd || 0)))}
+          </strong>
         </div>
+        {(pricing?.specialDiscount?.amountVnd || 0) > 0 && (
+          <div>
+            <span>Giảm giá đặc biệt ({pricing?.specialDiscount?.reason || 'Admin duyệt'})</span>
+            <strong>-{formatVND(pricing?.specialDiscount?.amountVnd || 0)}</strong>
+          </div>
+        )}
         {(pricing?.teacherSurchargeVnd || 0) > 0 && (
           <div>
             <span>Phí chỉ định giảng viên</span>

@@ -93,6 +93,15 @@ export async function printTalentInvoice(
     selectedCourseIds
   );
   const savedQuote = parseJson<AcademyTalentAssessmentQuote | null>(existing.quoteSnapshotJson, null);
+  const enrollmentKind = savedQuote?.enrollmentKind === 'DIRECT' ? 'DIRECT' : 'TALENT';
+  const specialDiscountInput = savedQuote?.specialDiscount
+    ? {
+        mode: savedQuote.specialDiscount.mode,
+        value: savedQuote.specialDiscount.value,
+        reason: savedQuote.specialDiscount.reason,
+        approvedBy: savedQuote.specialDiscount.approvedBy ?? null,
+      }
+    : null;
   const recommendation = savedQuote?.recommendedCourseIds?.length
     ? { recommendedCourseIds: savedQuote.recommendedCourseIds, recommendation: savedQuote.recommendation }
     : await resolveAcademyTalentRecommendation(fastify, scores, tiers);
@@ -106,6 +115,8 @@ export async function printTalentInvoice(
     : await resolveInstructorSelections(fastify, selectedCourseIds, selectedInstructorIdsByCourse);
   const preliminaryQuote = buildAcademyTalentQuote(scores, existing.offerExpiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     selectedSampleCourseIds,
     selectedKitCourseIds,
@@ -118,6 +129,8 @@ export async function printTalentInvoice(
       : Math.max(0, Math.round(Number(existing.depositVnd) || preliminaryQuote.suggestedDepositVnd));
   const quote = buildAcademyTalentQuote(scores, existing.offerExpiresAt, courseBases, now, {
     ...recommendation,
+    enrollmentKind,
+    specialDiscountInput,
     paymentMode,
     depositVnd,
     selectedSampleCourseIds,
@@ -148,6 +161,7 @@ export async function printTalentInvoice(
         status: nextStatus,
         paymentMode,
         depositVnd,
+        quoteSnapshotJson: JSON.stringify(quote),
         invoiceNumber: documentNumber,
         invoiceRevision: revision,
         promotionPolicyAuditId: promotionPolicy.auditId,

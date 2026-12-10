@@ -4,6 +4,10 @@ import {
   calculateAcademyTalentAssessmentResult,
   isAcademyBuomCourse,
   isAcademyBuomUnlocked,
+  type AcademyEnrollmentKind,
+  type AcademySpecialDiscountInput,
+  type AcademySpecialDiscountMode,
+  type AcademySpecialDiscountSnapshot,
   type AcademyTalentAddOnSnapshot,
   type AcademyTalentAssessmentQuote,
   type AcademyTalentAssessmentScores,
@@ -37,6 +41,13 @@ export type SnapshotBase = Omit<
 >;
 
 export type QuoteOptions = {
+  enrollmentKind?: AcademyEnrollmentKind;
+  specialDiscountInput?: {
+    mode: AcademySpecialDiscountMode;
+    value: number;
+    reason: string;
+    approvedBy: AcademySpecialDiscountSnapshot['approvedBy'];
+  } | null;
   recommendedCourseIds?: number[];
   recommendation?: AcademyTalentAssessmentQuote['recommendation'];
   paymentMode?: AcademyTalentPaymentMode;
@@ -179,6 +190,36 @@ export function normalizeDeposit(value: unknown, fallback: number): number {
     throw new AcademySalesError('Số tiền cọc phải là số nguyên VNĐ không âm.');
   }
   return Math.round(parsed);
+}
+
+export function normalizeSpecialDiscountInput(
+  value: AcademySpecialDiscountInput | null | undefined,
+  canApplySpecialDiscount: boolean,
+  approvedBy: AcademySpecialDiscountSnapshot['approvedBy'] = null
+): QuoteOptions['specialDiscountInput'] | undefined {
+  if (value === undefined) return undefined;
+  if (value === null || Math.round(Number(value.value) || 0) <= 0) return null;
+  if (!canApplySpecialDiscount) {
+    throw new AcademySalesError('Chỉ Admin hoặc Super Admin được áp dụng giảm giá đặc biệt.', 403);
+  }
+  const mode = String(value.mode || '')
+    .trim()
+    .toUpperCase() as AcademySpecialDiscountMode;
+  if (mode !== 'PERCENT' && mode !== 'VND') {
+    throw new AcademySalesError('Hình thức giảm giá đặc biệt không hợp lệ.');
+  }
+  const parsedValue = Number(value.value);
+  if (!Number.isFinite(parsedValue) || !Number.isInteger(parsedValue) || parsedValue <= 0) {
+    throw new AcademySalesError('Mức giảm giá đặc biệt phải là số nguyên dương.');
+  }
+  if (mode === 'PERCENT' && parsedValue > 100) {
+    throw new AcademySalesError('Giảm giá theo % không được vượt quá 100%.');
+  }
+  const reason = String(value.reason || '').trim();
+  if (!reason || reason.length > 200) {
+    throw new AcademySalesError('Vui lòng nhập lý do giảm giá đặc biệt (1–200 ký tự).');
+  }
+  return { mode, value: Math.round(parsedValue), reason, approvedBy };
 }
 
 export function normalizeInstructorCode(value: unknown) {
@@ -446,10 +487,28 @@ export function buildAcademyTalentQuote(
     .reduce((sum, item) => sum + item.scholarshipVnd, 0);
   const kitFinalPriceVnd = Math.max(0, kitListPriceVnd - kitScholarshipVnd);
   const teacherSurchargeVnd = quotedCourses.reduce((sum, course) => sum + course.instructorSurchargeVnd, 0);
+  const subtotalBeforeSpecialVnd = courseFinalPriceVnd + sampleFinalPriceVnd + kitFinalPriceVnd + teacherSurchargeVnd;
+  const disc = options.specialDiscountInput;
+  const specialDiscountVnd =
+    disc && disc.value > 0 && subtotalBeforeSpecialVnd > 0
+      ? disc.mode === 'PERCENT'
+        ? Math.min(subtotalBeforeSpecialVnd, Math.round(subtotalBeforeSpecialVnd * (disc.value / 100)))
+        : Math.min(subtotalBeforeSpecialVnd, disc.value)
+      : 0;
+  const specialDiscount: AcademySpecialDiscountSnapshot | null =
+    specialDiscountVnd > 0 && disc
+      ? {
+          mode: disc.mode,
+          value: disc.value,
+          amountVnd: specialDiscountVnd,
+          reason: disc.reason,
+          approvedBy: disc.approvedBy,
+        }
+      : null;
   const listPriceVnd = courseListPriceVnd + sampleListPriceVnd + kitListPriceVnd;
   const promoPriceVnd = coursePromoPriceVnd + sampleListPriceVnd + kitListPriceVnd;
-  const scholarshipVnd = courseScholarshipVnd + sampleScholarshipVnd + kitScholarshipVnd;
-  const finalPriceVnd = courseFinalPriceVnd + sampleFinalPriceVnd + kitFinalPriceVnd + teacherSurchargeVnd;
+  const scholarshipVnd = courseScholarshipVnd + sampleScholarshipVnd + kitScholarshipVnd + specialDiscountVnd;
+  const finalPriceVnd = Math.max(0, subtotalBeforeSpecialVnd - specialDiscountVnd);
   const suggestedDepositVnd = Math.min(
     finalPriceVnd,
     Math.max(0, Math.round(options.suggestedDepositVnd ?? DEFAULT_DEPOSIT_VND))
@@ -461,7 +520,22 @@ export function buildAcademyTalentQuote(
       : paymentMode === 'DEPOSIT'
         ? Math.min(finalPriceVnd, Math.max(0, Math.round(options.depositVnd ?? suggestedDepositVnd)))
         : 0;
+  const enrollmentKind: AcademyEnrollmentKind = options.enrollmentKind === 'DIRECT' ? 'DIRECT' : 'TALENT';
+  const recommendation =
+    options.recommendation ||
+    (enrollmentKind === 'DIRECT'
+      ? {
+          title: 'Đăng ký khóa học trực tiếp',
+          summary: 'Ghi danh khóa học & thu học phí trực tiếp theo biểu giá catalog và ưu đãi được duyệt.',
+        }
+      : {
+          title: 'Chọn khóa học phù hợp',
+          summary: 'Chọn khóa học theo mục tiêu và kết quả đánh giá của học viên.',
+        });
   return {
+    enrollmentKind,
+    specialDiscount,
+    specialDiscountVnd,
     result,
     expiresAt: new Date(expiresAt).toISOString(),
     isExpired: expired,
@@ -485,10 +559,7 @@ export function buildAcademyTalentQuote(
     kitFinalPriceVnd,
     teacherSurchargeVnd,
     recommendedCourseIds: Array.from(new Set(options.recommendedCourseIds || [])),
-    recommendation: options.recommendation || {
-      title: 'Chọn khóa học phù hợp',
-      summary: 'Chọn khóa học theo mục tiêu và kết quả đánh giá của học viên.',
-    },
+    recommendation,
     suggestedDepositVnd,
     dueNowVnd,
     courses: quotedCourses,

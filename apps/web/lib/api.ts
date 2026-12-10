@@ -2,6 +2,7 @@ import axios from 'axios';
 import { safeStorage } from './safe-storage';
 import { recordApiFailure } from './bug-diagnostics';
 import { recordBreadcrumb, reportFrontendIssue } from './telemetry/frontend-observer';
+import { getAcademySimTransportState } from './academy-simulation-transport';
 
 import { resolveApiBaseUrl, resolveMediaUrl } from './api-base-url';
 export { resolveApiBaseUrl, resolveMediaUrl };
@@ -49,6 +50,21 @@ api.interceptors.request.use(
       const token = safeStorage.getItem('mos_token');
       if (token && !config.headers.Authorization) {
         config.headers.Authorization = `Bearer ${token}`;
+      }
+      if (String(config.url || '').includes('/academy-sales')) {
+        const simState = getAcademySimTransportState();
+        if (simState.enabled) {
+          config.headers['X-Academy-Sim'] = '1';
+          if (simState.targetStaffId) {
+            config.headers['X-Academy-Sim-Target-Staff'] = String(simState.targetStaffId);
+          }
+          if (simState.rolePlay !== 'AUTO') {
+            config.headers['X-Academy-Sim-Role'] = simState.rolePlay;
+          }
+          if (simState.rolePlayInstructorId) {
+            config.headers['X-Academy-Sim-Instructor-Id'] = String(simState.rolePlayInstructorId);
+          }
+        }
       }
     }
     return config;

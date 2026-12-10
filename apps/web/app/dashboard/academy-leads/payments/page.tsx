@@ -1,10 +1,12 @@
 'use client';
 
 import React from 'react';
-import { Button } from 'antd';
+import { Button, Space } from 'antd';
 import { RefreshCw, WalletCards } from 'lucide-react';
 import { AppIcon, FeaturePage, IconText, SearchField, StatePanel, StatusTag } from '~/components/ui';
 import { useAcademyAccess } from '../components/AcademyAccessGate';
+import { AcaSimToggleButton } from '../simulation/AcaSimToggleButton';
+import { useAcademySimulation } from '../simulation/AcademySimulationContext';
 import { PaymentSummaryMetrics } from './payment-management.helpers';
 import { PaymentCollectionModals } from './payments-page-modules/PaymentCollectionModals';
 import { PaymentDetailModal } from './payments-page-modules/PaymentDetailModal';
@@ -15,13 +17,17 @@ import { usePaymentManagementData } from './payments-page-modules/usePaymentMana
 
 export default function AcademyPaymentManagementPage() {
   const { canAccess: academyAllowed, canManageRestricted } = useAcademyAccess();
+  const { isSimulationMode, isReadOnlyMentorView, refreshContext } = useAcademySimulation();
   const data = usePaymentManagementData(academyAllowed);
   const { load, setDetail } = data;
 
   const handleCollected = React.useCallback(async () => {
     setDetail(null);
     await load();
-  }, [load, setDetail]);
+    if (isSimulationMode) {
+      await refreshContext();
+    }
+  }, [isSimulationMode, load, refreshContext, setDetail]);
 
   const collection = usePaymentCollection(handleCollected);
 
@@ -42,9 +48,12 @@ export default function AcademyPaymentManagementPage() {
       icon={<AppIcon icon={WalletCards} size="md" />}
       tag={<StatusTag status="purple" label="Academy" />}
       headerActions={
-        <Button aria-label="Làm mới quản lý thu học phí" loading={data.loading} onClick={() => void load()}>
-          <IconText icon={data.loading ? undefined : <AppIcon icon={RefreshCw} size="action" />}>Làm mới</IconText>
-        </Button>
+        <Space>
+          <AcaSimToggleButton />
+          <Button aria-label="Làm mới quản lý thu học phí" loading={data.loading} onClick={() => void load()}>
+            <IconText icon={data.loading ? undefined : <AppIcon icon={RefreshCw} size="action" />}>Làm mới</IconText>
+          </Button>
+        </Space>
       }
       toolbar={{
         primary: (
@@ -78,7 +87,7 @@ export default function AcademyPaymentManagementPage() {
         status={data.status}
         loading={data.loading}
         error={data.error}
-        canManageRestricted={canManageRestricted}
+        canManageRestricted={canManageRestricted || (isSimulationMode && !isReadOnlyMentorView)}
         onRetry={() => void load()}
         onPageChange={data.handlePageChange}
         onCollect={collection.openCollection}

@@ -89,6 +89,9 @@ export function toAcademyTalentWorkshopPricing(
 ): AcademyTalentAssessmentView['pricing'] {
   return {
     currency: 'VND',
+    enrollmentKind: quote.enrollmentKind,
+    specialDiscount: quote.specialDiscount ?? null,
+    specialDiscountVnd: quote.specialDiscountVnd ?? quote.specialDiscount?.amountVnd ?? 0,
     expiresAt: quote.expiresAt,
     // A few sessions were saved before optional package snapshots were added
     // to the Academy quote. Keep those historical sessions viewable instead

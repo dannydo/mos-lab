@@ -9,6 +9,7 @@ import {
   ChevronDown,
   CircleCheck,
   CircleX,
+  CreditCard,
   Flame,
   Link,
   MessageSquare,
@@ -32,6 +33,7 @@ export interface BuildLeadColumnsParams {
   updatingLeadId: number | null;
   onOpenLead: (lead: AcademyLead) => void;
   onOpenTalent: (lead: AcademyLead) => void;
+  onOpenDirectEnrollment: (lead: AcademyLead) => void;
   onOpenHandover: (lead: AcademyLead) => void;
   onViewStudent: (studentId: number) => void;
   onQuickUpdate: (
@@ -46,11 +48,21 @@ export interface BuildLeadColumnsParams {
 function buildRowActionItems(
   lead: AcademyLead,
   onOpenLead: (lead: AcademyLead) => void,
+  onOpenDirectEnrollment: (lead: AcademyLead) => void,
   onOpenHandover: (lead: AcademyLead) => void,
   onMarkTested: (lead: AcademyLead) => Promise<void>,
   onMarkNoShow: (lead: AcademyLead) => Promise<void>
 ): NonNullable<MenuProps['items']> {
   return [
+    {
+      key: 'direct-enrollment',
+      label: 'Đăng ký khóa & Thu học phí',
+      icon: <AppIcon icon={CreditCard} className="text-emerald-600 dark:text-emerald-400" />,
+      onClick: (e: SafeAny) => {
+        e?.domEvent?.stopPropagation?.();
+        onOpenDirectEnrollment(lead);
+      },
+    },
     ...(lead.studentId && lead.canHandoverMoreCourses
       ? [
           {
@@ -118,6 +130,7 @@ export function buildLeadColumns({
   updatingLeadId,
   onOpenLead,
   onOpenTalent,
+  onOpenDirectEnrollment,
   onOpenHandover,
   onViewStudent,
   onQuickUpdate,
@@ -397,10 +410,17 @@ export function buildLeadColumns({
     {
       key: 'actions',
       title: 'Tác vụ',
-      width: 245,
+      width: 315,
       align: 'center',
       render: (_, lead) => {
-        const actionItems = buildRowActionItems(lead, onOpenLead, onOpenHandover, onMarkTested, onMarkNoShow);
+        const actionItems = buildRowActionItems(
+          lead,
+          onOpenLead,
+          onOpenDirectEnrollment,
+          onOpenHandover,
+          onMarkTested,
+          onMarkNoShow
+        );
 
         return (
           <div className="flex items-center justify-center gap-1.5" onClick={(e) => e.stopPropagation()}>
@@ -412,6 +432,16 @@ export function buildLeadColumns({
                 onClick={() => void onOpenTalent(lead)}
               >
                 Tố Chất
+              </Button>
+            </Tooltip>
+            <Tooltip title="Đăng ký khóa học & Thu học phí trực tiếp">
+              <Button
+                size="small"
+                className="bg-emerald-50 hover:bg-emerald-100 text-emerald-700 dark:bg-emerald-950/60 dark:hover:bg-emerald-900/80 dark:text-emerald-300 border-emerald-200 dark:border-emerald-800 text-xs font-medium"
+                icon={<AppIcon icon={CreditCard} className="text-emerald-600 dark:text-emerald-400" />}
+                onClick={() => onOpenDirectEnrollment(lead)}
+              >
+                Thu phí
               </Button>
             </Tooltip>
             {lead.studentId ? (

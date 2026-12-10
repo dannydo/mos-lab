@@ -58,4 +58,101 @@ export const MOS_BIBLE_FM_AND_MANAGEMENT_COMMANDMENTS: readonly MosBibleCommandm
       },
     ],
   },
+  {
+    id: 'ACA-001',
+    book: 'SERVICE',
+    status: 'ACTIVE',
+    version: '1.0.0',
+    effectiveFrom: '2026-12-10',
+    title: 'Phòng Tập Luyện Mô Phỏng ACA Liên Thông 3 Màn Hình (Lead Manager · Thu Học Phí · Học Viên)',
+    summary:
+      'Đội Academy và Giáo viên được tập luyện trọn vòng đời từ Lead → Chấm Tố Chất → In phiếu & Thu cọc → Bàn giao Giáo viên → Nhận lớp → Hoàn thành buổi/mẫu & Công nợ → Tốt nghiệp trên Sandbox riêng từng nhân sự (ACA_SIM_WS:<staffId>) phủ lên dữ liệu thật, tuyệt đối không ghi xuống bảng vận hành thật hay phát broadcast Workshop.',
+    rationale:
+      'Giúp Sales Academy và Giáo viên thực hành liền mạch quy trình tư vấn, đóng cọc, bàn giao và kiểm tra điều kiện tốt nghiệp như thật với đầy đủ Hồ sơ mẫu, Đóng vai 2 chiều và Bảng so sánh Phương án PA #1, PA #2 mà không làm sai lệch doanh thu hay danh sách học viên thật.',
+    routeScopes: [
+      '/dashboard/academy-leads',
+      '/dashboard/academy-leads/lead-manager',
+      '/dashboard/academy-leads/payments',
+    ],
+    commandments: [
+      '1. Cách ly tuyệt đối Sandbox ACA theo từng nhân sự (ACA_SIM_WS:<staffId>): Mọi thay đổi Lead, hoạt động, follow-up, phiên Tố Chất, phiếu thu cọc/học phí, bàn giao và tiến độ học viên chỉ lưu trong crm_config dưới prefix ACA_SIM_WS:; tuyệt đối không ghi xuống crm_academy_lead, crm_academy_talent_assessment, crm_academy_talent_payment, crm_academy_student* và không phát WebSocket Workshop.',
+      '2. Liên thông 3 màn hình & Đóng vai (Role-Play): Bật Mô phỏng tại Lead Manager, Quản lý cọc & thu học phí hoặc Học viên Academy giữ nguyên phiên Sandbox xuyên suốt khi chuyển trang. Sales/Quản lý/Admin có thể chuyển góc nhìn Đóng vai Sales ↔ Giáo viên trong phạm vi dữ liệu cho phép; Giáo viên thuần bị khóa ở góc nhìn Giáo viên và chỉ thấy lớp của mình cùng Hồ sơ mẫu/nháp tự tạo.',
+      '3. Bộ 3 Hồ sơ mẫu kinh điển & Tạo Lead nháp (id >= 900.000.000): Hỗ trợ nạp 1 chạm 3 case chuẩn (Việt kiều gấp ngày bay, Combo đóng cọc còn nợ học phí, Case Giáo viên phản hồi bổ sung) để tập luyện ngay mà không cần chờ Lead thật.',
+      '4. Lần thử đầu tiên (PA #1) đi đủ quy trình chuẩn SOP; từ PA #2 trở đi mở khóa "⚡ Tua nhanh" sang Chờ bàn giao hoặc Đủ điều kiện tốt nghiệp để luyện tối ưu phương án Combo, học bổng Tố Chất và so sánh học phí/công nợ/thưởng Giáo viên.',
+      '5. Cổng Tốt Nghiệp Cứng trong Mô Phỏng: Tại Simulation Mode, học viên/khóa học chỉ được chuyển sang GRADUATED khi Giáo viên đã nhận lớp, hoàn thành 100% số buổi & số mẫu thực hành và công nợ học phí = 0đ (Live Mode giữ nhắc nhở mềm). Hoàn tất tốt nghiệp tự động lưu bản chụp PA #n.',
+      '6. Hoàn tác đa chặng & Giám sát chấm bài (Admin / Manager / Team Leader): Hỗ trợ quay lại Tố Chất & Báo giá, quay lại Chờ Giáo viên nhận lớp, Reset hồ sơ về gốc hoặc Dọn trắng Sandbox. Quản lý được xem chỉ-đọc Sandbox của thành viên/Giáo viên (403 mọi sửa đổi dữ liệu) và ghi Nhận xét chấm bài vào từng PA.',
+    ],
+    tags: [
+      'academy',
+      'aca',
+      'simulation',
+      'mô phỏng',
+      'lead-manager',
+      'students',
+      'payments',
+      'role-play',
+      'graduation',
+      'sandbox',
+    ],
+    sources: [
+      {
+        label: 'Hợp đồng & Cổng Tốt nghiệp Mô phỏng ACA',
+        reference: 'packages/shared/src/types/academy-simulation.ts',
+      },
+      {
+        label: 'Kho lưu trữ Sandbox ACA',
+        reference: 'apps/api/src/modules/academy-sales/simulation/aca-sim-store.service.ts',
+      },
+      {
+        label: 'Thanh Mô phỏng & Context ACA',
+        reference: 'apps/web/app/dashboard/academy-leads/simulation/AcademySimulationContext.tsx',
+      },
+    ],
+  },
+  {
+    id: 'ACA-002',
+    book: 'SERVICE',
+    status: 'ACTIVE',
+    version: '1.0.0',
+    effectiveFrom: '2026-12-10',
+    title: 'Đăng Ký Khóa Học & Thu Học Phí Trực Tiếp Từ Lead Manager & Khóa Sổ Quỹ Một Nguồn',
+    summary:
+      'Cho phép mở Drawer 1 màn hình Đăng ký khóa & Thu học phí trực tiếp từ Lead Manager hoặc Hồ sơ Lead (bỏ qua bước chấm Tố Chất), lưu chung sổ Quản lý cọc & thu học phí, khóa sửa tay revenueVnd, giới hạn quyền xác nhận thu tiền và giảm giá đặc biệt cho Admin/Super Admin.',
+    rationale:
+      'Nhiều học viên chuyển khoản cọc hoặc đăng ký khóa học trực tiếp mà không qua bài test Tố Chất 5 phút; luồng mới loại bỏ thao tác dư thừa và ngăn lệch sổ quỹ do gõ tay doanh thu trên hồ sơ Lead.',
+    routeScopes: ['/dashboard/academy-leads/lead-manager', '/dashboard/academy-leads/payments'],
+    commandments: [
+      '1. Luồng Đăng Ký Trực Tiếp 1 Màn Hình (enrollmentKind: DIRECT): Chọn Khóa/Combo, Mẫu thực hành, Bộ đồ nghề, Giáo viên phụ trách và Cọc/Trọn gói trực tiếp từ Lead Manager, lưu chung vào CrmAcademyTalentAssessment & CrmAcademyTalentPayment để đối soát thống nhất trên Quản lý cọc & thu học phí và PaymentTrace.',
+      '2. Phân Quyền Thu Tiền Tại Drawer: Chỉ Admin/Super Admin được bấm "Lập phiếu & Xác nhận Đã thu tiền" ngay 1 bước; Sales Academy chỉ được bấm "Lập phiếu & Hiện QR / Phiếu thu" đẩy sang Quản lý cọc & thu học phí chờ Admin đối soát.',
+      '3. Tách Riêng Bước Bàn Giao Giáo Viên: Sau khi xác nhận thu cọc hoặc học phí đủ điều kiện, người dùng chủ động bấm nút "Bàn giao" trên Lead Manager để tạo hồ sơ Học viên và chọn lịch nhập học (không tự động tạo trùng ngầm).',
+      '4. Biểu Giá Catalog, Kế Thừa Tố Chất & Giảm Giá Đặc Biệt (Admin-only): Mặc định 0% học bổng Tố Chất nếu chưa thi; tự phát hiện và cho phép kế thừa học bổng Tố Chất còn hạn nếu Lead đã thi; riêng Admin/Super Admin được nhập Giảm giá đặc biệt (% hoặc VNĐ kèm lý do bắt buộc) và bị gắn cờ SPECIAL_DISCOUNT trong PaymentTrace (403 nếu Sales gửi).',
+      '5. Khóa Sổ Quỹ Một Nguồn (revenueVnd Read-Only): Cấm nhập tay/sửa trực tiếp revenueVnd qua API cập nhật Lead (403); mọi doanh thu trên Lead chỉ tự động cập nhật từ sổ phiếu thu học phí.',
+      '6. Bảo Toàn Luật Khóa Bướm & Đồng Bộ Sandbox ACA-001: Khóa Bướm vẫn bắt buộc thi Tố Chất đạt Thiên Thần Bóng Tối (35+ sợi/5p, tối đa 5 lỗi). Toàn bộ luồng đăng ký & thu phí trực tiếp hoạt động đầy đủ trong cả Live Mode và ACA Simulation Mode (chặn Role-Play SALES/INSTRUCTOR).',
+    ],
+    tags: [
+      'academy',
+      'aca',
+      'direct-enrollment',
+      'lead-manager',
+      'payments',
+      'special-discount',
+      'revenue-lock',
+      'simulation',
+    ],
+    sources: [
+      {
+        label: 'Hợp đồng Báo giá & Giảm giá Đặc biệt Academy',
+        reference: 'packages/shared/src/types/academy-talent-assessment/talent-assessment.types.ts',
+      },
+      {
+        label: 'Drawer Đăng ký & Thu học phí trực tiếp',
+        reference:
+          'apps/web/app/dashboard/academy-leads/components/direct-enrollment/AcademyDirectEnrollmentDrawer.tsx',
+      },
+      {
+        label: 'Khóa sửa tay revenueVnd trên Lead',
+        reference: 'apps/api/src/modules/academy-sales/sales/academy-leads.service.ts',
+      },
+    ],
+  },
 ];

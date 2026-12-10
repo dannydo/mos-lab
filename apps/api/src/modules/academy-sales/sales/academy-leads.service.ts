@@ -514,7 +514,9 @@ export async function updateAcademyLead(
       data.hotMarkedAt = null;
     }
   }
-  if (input.revenueVnd !== undefined) data.revenueVnd = Math.max(0, Math.round(Number(input.revenueVnd) || 0));
+  if (input.revenueVnd !== undefined && Math.round(Number(input.revenueVnd) || 0) !== existing.revenueVnd) {
+    throw new AcademySalesError('Doanh thu chỉ được cập nhật tự động qua sổ phiếu thu học phí.', 403);
+  }
   if (input.isHot !== undefined) {
     data.isHot = input.isHot;
     data.hotMarkedAt = input.isHot ? existing.hotMarkedAt || new Date() : null;

@@ -13,6 +13,8 @@ import {
   type AcademyStaffOption,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
+import { invalidateAcademySalesReadCache } from '../../../../lib/api/base';
+import { ACA_SIM_CHANGED_EVENT } from '../../../../lib/academy-simulation-transport';
 
 export type AcademyWorkspaceTab = 'PIPELINE' | 'CALENDAR' | 'HOT' | 'FOLLOW_UPS' | 'KNOWLEDGE';
 export type AcademyWorkspaceScope = 'customers' | 'lead-manager';
@@ -315,6 +317,17 @@ export function useAcademySalesWorkspace(scope: AcademyWorkspaceScope = 'custome
     if (!hydrated) return;
     void refresh();
   }, [hydrated, refresh]);
+
+  useEffect(() => {
+    if (!hydrated || typeof window === 'undefined') return;
+    const onSimChanged = () => {
+      invalidateAcademySalesReadCache();
+      void loadStaff().catch(() => setStaff([]));
+      void refresh();
+    };
+    window.addEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
+    return () => window.removeEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
+  }, [hydrated, loadStaff, refresh]);
 
   const activeFilterCount = useMemo(
     () =>

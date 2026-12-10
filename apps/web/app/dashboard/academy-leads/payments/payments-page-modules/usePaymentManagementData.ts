@@ -9,6 +9,8 @@ import type {
   AcademyTalentPaymentTrace,
 } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
+import { invalidateAcademySalesReadCache } from '~/lib/api/base';
+import { ACA_SIM_CHANGED_EVENT } from '~/lib/academy-simulation-transport';
 import {
   MONTH_STORAGE_KEY,
   PAGE_SIZE_STORAGE_KEY,
@@ -84,6 +86,17 @@ export function usePaymentManagementData(academyAllowed: boolean) {
 
   React.useEffect(() => {
     if (academyAllowed) void load();
+  }, [academyAllowed, load]);
+
+  React.useEffect(() => {
+    if (!academyAllowed || typeof window === 'undefined') return;
+    const onSimChanged = () => {
+      invalidateAcademySalesReadCache();
+      setDetail(null);
+      void load();
+    };
+    window.addEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
+    return () => window.removeEventListener(ACA_SIM_CHANGED_EVENT, onSimChanged);
   }, [academyAllowed, load]);
 
   React.useEffect(() => {
