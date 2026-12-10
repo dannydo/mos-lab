@@ -306,5 +306,11 @@ describe('Auth Role Invariants & Routing Tests', () => {
     const detailKeys = resolveMenuKeysForApiPath('/api/customers/33732/summary');
     assert.equal(detailKeys.includes('today'), true);
     assert.equal(detailKeys.includes('customers-all'), true);
+
+    // Ownership lookup shares customer search menu permissions
+    const ownershipLookupKeys = resolveMenuKeysForApiPath('/api/customers/ownership-lookup');
+    assert.equal(ownershipLookupKeys.includes('my-customers'), true);
+    assert.equal(ownershipLookupKeys.includes('customers-all'), true);
+    assert.equal(ownershipLookupKeys.includes('telesale-target'), true);
   });
 });

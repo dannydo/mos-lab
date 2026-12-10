@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { BucketType, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
+import { CustomerOwnershipService } from '../../services/customer-ownership.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
 import {
   buildNonLashesUnderSql,
@@ -92,6 +93,7 @@ export async function hydrateCustomerListRows({
     pageBalanceMetrics,
     pageComboOrderUsers,
     elsaReservations,
+    ownershipMap,
   ] = await Promise.all([
     customerIds.length > 0
       ? fastify.prisma.crm.crmCustomerAssignment.findMany({
@@ -248,6 +250,7 @@ export async function hydrateCustomerListRows({
           orderBy: { id: 'desc' },
         })
       : Promise.resolve([]),
+    CustomerOwnershipService.resolveOwnershipMap(fastify, customerIds),
   ]);
 
   const orderMetricMap = new Map(pageOrderMetrics.map((metric) => [Number(metric.userId), metric]));
@@ -447,6 +450,11 @@ export async function hydrateCustomerListRows({
         : null;
 
     const isForeignVal = resolveIsForeign(row.isForeign, row.isForeignOverridden, row.phone);
+    const resolvedOwnership = ownershipMap.get(Number(row.id)) || { status: 'UNASSIGNED' as const };
+    const ownership =
+      resolvedOwnership.status === 'ASSIGNED' && assigned?.assignedAt
+        ? { ...resolvedOwnership, assignedAt: assigned.assignedAt }
+        : resolvedOwnership;
 
     return {
       id: Number(row.id),
@@ -476,6 +484,7 @@ export async function hydrateCustomerListRows({
           : null,
       elsaReservation: row.elsaReservation || null,
       assignedStaff: assigned,
+      ownership,
       // `assignedAt` is a current-owner field. Historical allocation evidence stays
       // isolated in `lastAllocation`, so an unassigned customer never looks owned.
       assignedAt: assigned?.assignedAt || null,

@@ -95,10 +95,6 @@ const CustomerTable = React.memo(
       ]
     );
 
-    const staticColumns: ColumnsType<Customer> = React.useMemo<ColumnsType<Customer>>(() => {
-      return columns.filter((col) => col.key !== 'assignedStaff' || isManagerOrAdmin);
-    }, [columns, isManagerOrAdmin]);
-
     const {
       loading: configLoading,
       columns: mergedColumns,
@@ -108,7 +104,7 @@ const CustomerTable = React.memo(
       closeConfig,
       saveConfig,
       resetConfig,
-    } = useTableConfig('customer_table', staticColumns);
+    } = useTableConfig('customer_table', columns);
 
     React.useImperativeHandle(ref, () => ({
       openConfig,

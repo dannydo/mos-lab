@@ -1,3 +1,5 @@
+import type { CustomerOwnershipInfo } from './customer-ownership.types.js';
+
 export type BucketType = 'COMBO_LIVE' | 'COMBO_DEAD' | 'SINGLE' | 'COMBO_ELSA';
 
 /** Status assigned by WingsLashes at the time a service was booked. */
@@ -70,7 +72,9 @@ export interface Customer {
     displayName: string;
     username: string;
     assignedAt?: string | null;
+    status?: string;
   } | null;
+  ownership?: CustomerOwnershipInfo | null;
   assignedAt?: string | null;
   expiresAt?: string | null;
   assignedDurationDays?: number | null;

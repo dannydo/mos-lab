@@ -26,7 +26,9 @@ import {
 } from '../../../components/ui';
 import { useResponsiveTier } from '../../../hooks/useResponsiveTier';
 import { useRouter } from 'next/navigation';
-import { canManageCustomerAllocation, isCvRole } from '@mos-lab/shared';
+import { canManageCustomerAllocation, isCvRole, shouldMaskCustomerPhone } from '@mos-lab/shared';
+import { CustomerOwnershipLookupCard } from '../../../components/customers/CustomerOwnershipLookupCard';
+import { usePhoneOwnershipLookup } from './hooks/usePhoneOwnershipLookup';
 
 const UndoReasonModal = dynamic(() => import('./components/UndoReasonModal').then((m) => m.UndoReasonModal), {
   ssr: false,
@@ -179,6 +181,13 @@ function CustomersPageContent() {
   });
 
   const isManagerOrAdmin = canManageCustomerAllocation(data.currentUser?.role);
+  const isMaskedRole = shouldMaskCustomerPhone(data.currentUser?.role);
+  const { lookupLoading, lookupItems } = usePhoneOwnershipLookup({
+    searchQuery: data.searchQuery,
+    listLoading: data.loading,
+    listCount: data.customers.length,
+    enabled: !isCv,
+  });
   const sortOptions = [
     { value: 'assignedAt_desc', label: 'Phân bổ mới nhất' },
     { value: 'id_desc', label: 'Mới nhất' },
@@ -456,6 +465,20 @@ function CustomersPageContent() {
               Hủy chế độ ngẫu nhiên (Xem tất cả)
             </Button>
           </div>
+        </ContentSurface>
+      )}
+
+      {(lookupLoading || lookupItems.length > 0) && data.customers.length === 0 && !data.loading && (
+        <ContentSurface className="mb-4" padding="14px 16px">
+          <CustomerOwnershipLookupCard
+            items={lookupItems}
+            loading={lookupLoading}
+            isMaskedRole={isMaskedRole}
+            title="Kết quả tra cứu chủ sở hữu theo SĐT"
+            subtitle="Số điện thoại này không thuộc danh sách phân bổ của bạn. Thông tin BK đang chăm sóc:"
+            onOpenCustomer={(item) => data.openDetailModal({ id: item.id } as SafeAny)}
+            onOpenCampaign={(campaignUrl) => router.push(campaignUrl)}
+          />
         </ContentSurface>
       )}
 

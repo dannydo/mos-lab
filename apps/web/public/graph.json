@@ -12576,7 +12576,7 @@
         "path": "/api/customers/:id/summary",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 20
+        "line": 21
       }
     },
     {
@@ -12591,6 +12591,20 @@
         "module": "customers",
         "handler": "inlineHandler",
         "line": 18
+      }
+    },
+    {
+      "id": "route:GET:/api/customers/ownership-lookup",
+      "type": "FastifyRoute",
+      "label": "GET /api/customers/ownership-lookup",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customers/ownership-lookup",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 36
       }
     },
     {
@@ -30660,6 +30674,54 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:CustomerOwnershipStatus",
+      "type": "SharedType",
+      "label": "CustomerOwnershipStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerOwnershipStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerOwnershipInfo",
+      "type": "SharedType",
+      "label": "CustomerOwnershipInfo",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerOwnershipInfo",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerOwnershipLookupItem",
+      "type": "SharedType",
+      "label": "CustomerOwnershipLookupItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerOwnershipLookupItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerOwnershipLookupResponse",
+      "type": "SharedType",
+      "label": "CustomerOwnershipLookupResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerOwnershipLookupResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:CvDisciplineViolationType",
       "type": "SharedType",
       "label": "CvDisciplineViolationType",
@@ -45756,6 +45818,30 @@
       }
     },
     {
+      "id": "uicomp:CustomerOwnershipBadge",
+      "type": "UIComponent",
+      "label": "<CustomerOwnershipBadge />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customers/CustomerOwnershipBadge.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CustomerOwnershipBadge",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:CustomerOwnershipLookupCard",
+      "type": "UIComponent",
+      "label": "<CustomerOwnershipLookupCard />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customers/CustomerOwnershipLookupCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "CustomerOwnershipLookupCard",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:DailyCallsMobileCard",
       "type": "UIComponent",
       "label": "<DailyCallsMobileCard />",
@@ -59456,8 +59542,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 396,
-        "lineCount": 9,
+        "sizeBytes": 552,
+        "lineCount": 11,
         "ext": ".ts"
       }
     },
@@ -59833,8 +59919,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-detailed-balances.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22808,
-        "lineCount": 544,
+        "sizeBytes": 23061,
+        "lineCount": 549,
         "ext": ".ts"
       }
     },
@@ -59859,8 +59945,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-detailed.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10205,
-        "lineCount": 222,
+        "sizeBytes": 10245,
+        "lineCount": 224,
         "ext": ".ts"
       }
     },
@@ -59885,8 +59971,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19401,
-        "lineCount": 439,
+        "sizeBytes": 19699,
+        "lineCount": 446,
         "ext": ".ts"
       }
     },
@@ -59924,8 +60010,8 @@
       "filePath": "apps/api/src/modules/customers/routes/helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18512,
-        "lineCount": 536,
+        "sizeBytes": 18669,
+        "lineCount": 539,
         "ext": ".ts"
       }
     },
@@ -59937,8 +60023,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18785,
-        "lineCount": 504,
+        "sizeBytes": 19271,
+        "lineCount": 513,
         "ext": ".ts"
       }
     },
@@ -60004,6 +60090,19 @@
       "metadata": {
         "sizeBytes": 2009,
         "lineCount": 80,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts",
+      "type": "File",
+      "label": "customer-ownership-lookup.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8617,
+        "lineCount": 219,
         "ext": ".ts"
       }
     },
@@ -60316,6 +60415,32 @@
       "metadata": {
         "sizeBytes": 12082,
         "lineCount": 327,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/customer-ownership.service.test.ts",
+      "type": "File",
+      "label": "customer-ownership.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-ownership.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12623,
+        "lineCount": 380,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/customer-ownership.service.ts",
+      "type": "File",
+      "label": "customer-ownership.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-ownership.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9859,
+        "lineCount": 281,
         "ext": ".ts"
       }
     },
@@ -76109,8 +76234,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7012,
-        "lineCount": 217,
+        "sizeBytes": 6787,
+        "lineCount": 213,
         "ext": ".tsx"
       }
     },
@@ -76551,8 +76676,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/CustomerTableMobileCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4556,
-        "lineCount": 117,
+        "sizeBytes": 4674,
+        "lineCount": 122,
         "ext": ".tsx"
       }
     },
@@ -76564,8 +76689,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/customer-table-columns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11091,
-        "lineCount": 279,
+        "sizeBytes": 10982,
+        "lineCount": 277,
         "ext": ".tsx"
       }
     },
@@ -76804,6 +76929,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/customers/hooks/usePhoneOwnershipLookup.ts",
+      "type": "File",
+      "label": "usePhoneOwnershipLookup.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/hooks/usePhoneOwnershipLookup.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1732,
+        "lineCount": 64,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/customers/hooks/useRandomSelector.ts",
       "type": "File",
       "label": "useRandomSelector.ts",
@@ -76824,8 +76962,8 @@
       "filePath": "apps/web/app/dashboard/customers/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19847,
-        "lineCount": 572,
+        "sizeBytes": 21040,
+        "lineCount": 595,
         "ext": ".tsx"
       }
     },
@@ -89954,8 +90092,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21990,
-        "lineCount": 547,
+        "sizeBytes": 22302,
+        "lineCount": 555,
         "ext": ".ts"
       }
     },
@@ -91579,8 +91717,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 15877,
-        "lineCount": 311,
+        "sizeBytes": 16250,
+        "lineCount": 317,
         "ext": ".ts"
       }
     },
@@ -92021,8 +92159,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11366,
-        "lineCount": 419,
+        "sizeBytes": 11508,
+        "lineCount": 423,
         "ext": ".ts"
       }
     },
@@ -92040,6 +92178,32 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/customer/customer-ownership.test.ts",
+      "type": "File",
+      "label": "customer-ownership.test.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.test.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 1791,
+        "lineCount": 41,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/customer/customer-ownership.types.ts",
+      "type": "File",
+      "label": "customer-ownership.types.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 2331,
+        "lineCount": 88,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/customer.ts",
       "type": "File",
       "label": "customer.ts",
@@ -92047,8 +92211,8 @@
       "filePath": "packages/shared/src/types/customer.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 237,
-        "lineCount": 5,
+        "sizeBytes": 293,
+        "lineCount": 6,
         "ext": ".ts"
       }
     },
@@ -99175,6 +99339,13 @@
     {
       "id": "edge:route:GET:/api/customers:ws:apps/api",
       "source": "route:GET:/api/customers",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customers/ownership-lookup:ws:apps/api",
+      "source": "route:GET:/api/customers/ownership-lookup",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -109255,6 +109426,34 @@
     {
       "id": "edge:type:@mos-lab/shared:SlotMatrixMap:ws:packages/shared",
       "source": "type:@mos-lab/shared:SlotMatrixMap",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerOwnershipStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerOwnershipStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerOwnershipInfo:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerOwnershipInfo",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerOwnershipLookupItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerOwnershipLookupItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerOwnershipLookupResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerOwnershipLookupResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -119762,6 +119961,34 @@
     {
       "id": "edge:uicomp:useCustomerDetailDrawerState:token:color:primary",
       "source": "uicomp:useCustomerDetailDrawerState",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CustomerOwnershipBadge:ws:apps/web",
+      "source": "uicomp:CustomerOwnershipBadge",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CustomerOwnershipBadge:token:color:primary",
+      "source": "uicomp:CustomerOwnershipBadge",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:CustomerOwnershipLookupCard:ws:apps/web",
+      "source": "uicomp:CustomerOwnershipLookupCard",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:CustomerOwnershipLookupCard:token:color:primary",
+      "source": "uicomp:CustomerOwnershipLookupCard",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -131639,6 +131866,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "target": "ws:packages/shared",
@@ -131732,6 +131966,20 @@
     {
       "id": "edge:file:apps/api/src/modules/customers/services/customer-creation.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/customer-creation.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-ownership.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-ownership.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-ownership.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-ownership.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -137850,6 +138098,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/customers/hooks/useCustomerServiceFilterOptions.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/customers/hooks/useCustomerServiceFilterOptions.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customers/hooks/usePhoneOwnershipLookup.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/hooks/usePhoneOwnershipLookup.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -148768,6 +149023,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/ownership-lookup",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:GET:/api/customers/random-ids",
       "source": "page:/calendar",
       "target": "route:GET:/api/customers/random-ids",
@@ -150262,6 +150524,13 @@
       "id": "edge:page:/chat:route:GET:/api/customers",
       "source": "page:/chat",
       "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customers/ownership-lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -153930,6 +154199,13 @@
       "id": "edge:page:/dashboard/architecture:route:GET:/api/customers",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customers/ownership-lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -158323,6 +158599,13 @@
       "label": "CALLS customers.getReferrals"
     },
     {
+      "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/dashboard/referrals",
+      "target": "route:GET:/api/customers/ownership-lookup",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
       "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/random-ids",
       "source": "page:/dashboard/referrals",
       "target": "route:GET:/api/customers/random-ids",
@@ -159425,6 +159708,13 @@
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customers/ownership-lookup",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -160976,6 +161266,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customers/ownership-lookup",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/customers/random-ids",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/customers/random-ids",
@@ -161425,31 +161722,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7247,
-    "totalEdges": 9726,
+    "totalNodes": 7260,
+    "totalEdges": 9745,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 221,
-      "FastifyRoute": 969,
+      "FastifyRoute": 970,
       "Component": 93,
-      "SharedType": 1996,
+      "SharedType": 2000,
       "DesignToken": 12,
-      "UIComponent": 901,
-      "File": 3052
+      "UIComponent": 903,
+      "File": 3058
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2229,
-      "HANDLES_ROUTE": 969,
-      "RENDERS": 994,
-      "USES_TOKEN": 903,
-      "IMPORTS": 1930,
+      "EXPORTS": 2233,
+      "HANDLES_ROUTE": 970,
+      "RENDERS": 996,
+      "USES_TOKEN": 905,
+      "IMPORTS": 1934,
       "QUERIES_MODEL": 739,
-      "API_CALL": 1962
+      "API_CALL": 1968
     },
-    "fastifyRouteCount": 969,
+    "fastifyRouteCount": 970,
     "prismaModelCount": 221,
     "nextPageCount": 93,
-    "sharedTypeCount": 1996
+    "sharedTypeCount": 2000
   },
   "routes": [
     {
@@ -165740,6 +166037,13 @@
       "method": "GET",
       "path": "/api/customers",
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-main.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customers/ownership-lookup",
+      "filePath": "apps/api/src/modules/customers/routes/list/customer-ownership-lookup.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "customers"
     },

@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { BucketType, SafeAny } from '@mos-lab/shared';
 import { ComboRecognitionService } from '../services/combo-recognition.service.js';
 import { CustomerAccessService } from '../services/customer-access.service.js';
+import { CustomerOwnershipService } from '../services/customer-ownership.service.js';
 
 export const parseServiceFilterIds = (value: unknown): number[] => {
   if (typeof value !== 'string') return [];
@@ -47,9 +48,11 @@ export const createRouteHelpers = (fastify: FastifyInstance) => ({
     const isAllowed = await CustomerAccessService.canAccessCustomer(fastify, user, customerId);
     if (isAllowed) return true;
 
+    const ownership = await CustomerOwnershipService.resolveSingleOwnership(fastify, customerId);
     reply.status(403).send({
       error: 'Forbidden',
-      message: 'Telesales chỉ được xem khách hàng đã được phân bổ cho mình hoặc trong Active Shared Pool.',
+      message: CustomerOwnershipService.formatOwnershipForbiddenMessage(ownership),
+      ownership,
     });
     return false;
   },

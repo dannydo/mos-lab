@@ -6,6 +6,7 @@ import { Avatar, Button, Popconfirm, Space, Tooltip } from 'antd';
 import { ExternalLink, FilePenLine, Mic, Pencil, Phone, PhoneForwarded, Trash2, Undo2, User } from 'lucide-react';
 import { maskPhoneNumber } from '@mos-lab/shared';
 import { CopyPhoneButton, StatusTag } from '~/components/ui';
+import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
 import { resolveCustomerAvatarUrl } from '~/lib/customer-avatar';
 import CalendarPlusIcon from '../icons/CalendarPlusIcon';
 
@@ -104,6 +105,13 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
                 className="rounded px-1.5 py-0.5 text-[10px] font-semibold leading-4"
               />
             )}
+            <CustomerOwnershipBadge
+              ownership={customer.ownership}
+              fallbackName={customer.onlineConsultant}
+              size="compact"
+              prefix
+              showAssignedDate
+            />
           </div>
 
           <div

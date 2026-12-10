@@ -2,6 +2,7 @@
 
 import type { RefObject } from 'react';
 import { useCallback, useEffect, useRef, useState } from 'react';
+import type { CustomerOwnershipInfo } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
 import type { CustomerCounts, CustomerTabDataMap, UseCustomerDetailProps } from './types';
 
@@ -26,6 +27,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
   const activeCustomerIdRef = useRef<number | null>(customerId);
   activeCustomerIdRef.current = customerId;
   const [forbiddenError, setForbiddenError] = useState<string | null>(null);
+  const [forbiddenOwnership, setForbiddenOwnership] = useState<CustomerOwnershipInfo | null>(null);
 
   const [activeTab, setActiveTab] = useState<string>('bookings');
   const [tabDataMap, setTabDataMap] = useState<CustomerTabDataMap>({});
@@ -36,6 +38,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     if (!customerId) return;
     setLoading(true);
     setForbiddenError(null);
+    setForbiddenOwnership(null);
     try {
       const summaryData = await apiClient.customers.getSummary(customerId);
       setData(summaryData);
@@ -45,6 +48,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
         setForbiddenError(
           (err as SafeAny).response?.data?.message || 'Bạn không có quyền xem thông tin chi tiết khách hàng này.'
         );
+        setForbiddenOwnership((err as SafeAny).response?.data?.ownership || null);
       } else {
         optionsRef.current?.onError?.(
           (err as SafeAny).response?.data?.message || 'Không thể tải thông tin chi tiết khách hàng.'
@@ -238,6 +242,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
       setDetailData(null);
       detailRequestRef.current = null;
       setForbiddenError(null);
+      setForbiddenOwnership(null);
       setTabDataMap({});
     }
 
@@ -255,6 +260,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     data,
     detailData,
     forbiddenError,
+    forbiddenOwnership,
     customer: data?.customer,
     stats: data?.stats,
     comboBalances: data?.comboBalances || [],

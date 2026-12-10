@@ -21,6 +21,7 @@ import type {
   CustomerCreationOptionsResponse,
   CustomerElsaReservation,
   CustomerHistoryEntry,
+  CustomerOwnershipLookupResponse,
   CustomerServiceFilterOptionsResponse,
   CustomerStatsResponse,
   CustomerWeeklyProgress,
@@ -55,6 +56,9 @@ export const customersApi = {
   customers: {
     list: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<ListCustomersResponse> => {
       return dedupeInFlightApiGet<ListCustomersResponse>('/customers', params, options);
+    },
+    lookupOwnership: async (phone: string, options?: ApiRequestOptions): Promise<CustomerOwnershipLookupResponse> => {
+      return dedupeInFlightApiGet<CustomerOwnershipLookupResponse>('/customers/ownership-lookup', { phone }, options);
     },
     getStats: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<CustomerStatsResponse> => {
       return swrApiGet<CustomerStatsResponse>('/customers/stats', params as Record<string, unknown>, {

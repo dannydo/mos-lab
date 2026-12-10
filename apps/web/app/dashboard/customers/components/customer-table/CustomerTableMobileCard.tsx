@@ -5,6 +5,7 @@ import { Avatar, Button, Checkbox, Tooltip } from 'antd';
 import { CheckCircle2, Phone, Plus, User } from 'lucide-react';
 import { CALL_RESULT_LABELS, type Customer } from '@mos-lab/shared';
 import { AppIcon, CopyPhoneButton, StatusTag } from '~/components/ui';
+import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
 import { formatVND } from '../../../../../lib/format-utils';
 import { CustomerOperationalStatus } from './CustomerOperationalStatus';
 import { getCallResult } from './customer-table-utils';
@@ -36,7 +37,6 @@ export function CustomerTableMobileCard({
 }: CustomerTableMobileCardProps) {
   const isSelected = selectedRowKeys.some((key) => String(key) === String(record.id));
   const callResult = getCallResult(record, CALL_RESULT_LABELS);
-  const assignedName = record.assignedStaff?.displayName;
   const isPlanned = dailyPlanList.includes(record.id);
 
   return (
@@ -83,7 +83,12 @@ export function CustomerTableMobileCard({
           ) : (
             <span>Chưa có cuộc gọi</span>
           )}
-          {assignedName ? <span>Booker: {assignedName}</span> : <span>Chưa phân bổ</span>}
+          <CustomerOwnershipBadge
+            ownership={record.ownership}
+            assignedStaff={record.assignedStaff}
+            size="compact"
+            prefix
+          />
           {record.totalSpent ? <span className="tabular-nums">{formatVND(record.totalSpent)}</span> : null}
         </div>
       </div>

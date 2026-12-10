@@ -1,9 +1,10 @@
 'use client';
 
 import React from 'react';
-import { canAccessOmicallPeerLearning, isOmicallQaReviewerRole } from '@mos-lab/shared';
+import { canAccessOmicallPeerLearning, isOmicallQaReviewerRole, type CustomerOwnershipInfo } from '@mos-lab/shared';
 import { Alert, Button, Tabs } from 'antd';
 import { Loader2 } from 'lucide-react';
+import { CustomerOwnershipBadge } from '../customers/CustomerOwnershipBadge';
 import type { CustomerCounts, CustomerTabDataMap } from '../customer-detail/hooks/useCustomerDetail';
 import { KpiStatsCard } from '../customer-detail/components/KpiStatsCard';
 import { ProfileDetailsCard } from '../customer-detail/components/ProfileDetailsCard';
@@ -21,6 +22,7 @@ import type { CustomerDetailCurrentUser } from './types';
 export interface CustomerDetailBodyProps {
   loading: boolean;
   forbiddenError: string | null;
+  forbiddenOwnership?: CustomerOwnershipInfo | null;
   themeMode: 'light' | 'dark';
   data: SafeAny;
   customer: SafeAny;
@@ -70,6 +72,7 @@ export interface CustomerDetailBodyProps {
 export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
   loading,
   forbiddenError,
+  forbiddenOwnership,
   themeMode,
   data,
   customer,
@@ -146,7 +149,12 @@ export const CustomerDetailBody: React.FC<CustomerDetailBodyProps> = ({
           <h3 className={`mb-2 text-lg font-bold ${isDark ? 'text-white' : 'text-gray-800'}`}>
             Quyền Truy Cập Bị Hạn Chế
           </h3>
-          <p className={`mb-6 max-w-[400px] text-sm leading-normal ${mutedTextClass}`}>{forbiddenError}</p>
+          {forbiddenOwnership && (
+            <div className="mb-3">
+              <CustomerOwnershipBadge ownership={forbiddenOwnership} prefix showAssignedDate />
+            </div>
+          )}
+          <p className={`mb-6 max-w-[420px] text-sm leading-normal ${mutedTextClass}`}>{forbiddenError}</p>
           <Button
             type="primary"
             onClick={onClose}

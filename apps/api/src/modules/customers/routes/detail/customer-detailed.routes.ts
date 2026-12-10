@@ -41,6 +41,7 @@ export async function registerCustomerDetailedRoute(fastify: FastifyInstance) {
 
       const {
         assigned,
+        ownership,
         onlineConsultantName,
         row,
         elsaReservation,
@@ -102,6 +103,7 @@ export async function registerCustomerDetailedRoute(fastify: FastifyInstance) {
           avatar: row.avatar,
           onlineConsultant: onlineConsultantName,
           onlineConsultantId: assigned?.staffId || null,
+          ownership,
           isDeleted: row.isDeleted === 1,
           isForeign: resolveIsForeign(row.is_foreign, row.is_foreign_overridden, row.phone),
           isForeignOverridden: Boolean(row.is_foreign_overridden),

@@ -5,6 +5,7 @@ import { daysSinceVisit } from '../../../projections/customer-visit-projection.s
 import { TeamService } from '../../../teams/team.service.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
+import { CustomerOwnershipService } from '../../services/customer-ownership.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
 import {
   buildCustomerBalanceAggJoinSql,
@@ -27,11 +28,14 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
     }
 
     try {
-      // 1. Permission check
-      const assigned = await fastify.prisma.crm.crmCustomerAssignment.findFirst({
-        where: { legacyUserId: customerId },
-        include: { staff: true },
-      });
+      // 1. Permission check & ownership resolution
+      const [assigned, ownership] = await Promise.all([
+        fastify.prisma.crm.crmCustomerAssignment.findFirst({
+          where: { legacyUserId: customerId },
+          include: { staff: true },
+        }),
+        CustomerOwnershipService.resolveSingleOwnership(fastify, customerId),
+      ]);
       const onlineConsultantName = assigned?.staff?.displayName || 'Chưa phân bổ';
 
       // Super Admin inherits the complete Admin customer-detail scope. Keep
@@ -62,9 +66,11 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
             );
 
             if (!isBkCsMember) {
-              return reply
-                .status(403)
-                .send({ error: 'Forbidden', message: 'Bạn không có quyền xem thông tin chi tiết khách hàng này.' });
+              return reply.status(403).send({
+                error: 'Forbidden',
+                message: CustomerOwnershipService.formatOwnershipForbiddenMessage(ownership),
+                ownership,
+              });
             }
           }
         }
@@ -372,6 +378,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
           avatar: row.avatar,
           onlineConsultant: onlineConsultantName,
           onlineConsultantId: assigned?.staffId || null,
+          ownership,
           isDeleted: row.isDeleted === 1,
           isForeign: resolveIsForeign(row.is_foreign, row.is_foreign_overridden, row.phone),
           isForeignOverridden: Boolean(row.is_foreign_overridden),

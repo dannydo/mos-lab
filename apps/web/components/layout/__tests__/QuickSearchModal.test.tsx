@@ -51,7 +51,8 @@ describe('QuickSearchModal & resolveCustomerAvatarUrl [MOS-BUG-278]', () => {
     expect(resolveCustomerAvatarUrl(null, 99)).toBeUndefined();
   });
 
-  it('renders customer avatars in the modal and opens customer detail when clicking a result', async () => {
+  it('renders customer avatars and ownership badge in the modal and opens customer detail when clicking a result', async () => {
+    const lookupSpy = vi.spyOn(apiClient.customers, 'lookupOwnership');
     const listSpy = vi.spyOn(apiClient.customers, 'list').mockResolvedValue({
       data: [
         {
@@ -67,6 +68,11 @@ describe('QuickSearchModal & resolveCustomerAvatarUrl [MOS-BUG-278]', () => {
           totalVisits: 0,
           bucket: 'COMBO_LIVE',
           avatar: 'https://api.wingslashes.com/uploads/user/avatar/497/thumbnail/54497.png',
+          ownership: {
+            status: 'ASSIGNED',
+            staffId: 11,
+            staffName: 'Lan Anh',
+          },
         },
         {
           id: 52881,
@@ -104,12 +110,11 @@ describe('QuickSearchModal & resolveCustomerAvatarUrl [MOS-BUG-278]', () => {
 
     const customerNameEl = await screen.findByText('Ngọc Anh');
     expect(customerNameEl).toBeInTheDocument();
+    expect(screen.getByText('BK phụ trách: Lan Anh')).toBeInTheDocument();
+    expect(lookupSpy).not.toHaveBeenCalled();
 
     const avatarImg = screen.getByRole('img', { name: 'Avatar Ngọc Anh' });
-    expect(avatarImg).toHaveAttribute(
-      'src',
-      'https://cdn.wingslashes.com/uploads/user/avatar/497/thumbnail/54497.png'
-    );
+    expect(avatarImg).toHaveAttribute('src', 'https://cdn.wingslashes.com/uploads/user/avatar/497/thumbnail/54497.png');
 
     const callButtons = screen.getAllByRole('button', { name: /Gọi/i });
     fireEvent.click(callButtons[0]);
@@ -125,5 +130,98 @@ describe('QuickSearchModal & resolveCustomerAvatarUrl [MOS-BUG-278]', () => {
     expect(onOpenCustomerDetail).toHaveBeenCalledTimes(1);
     expect(onOpenCustomerDetail).toHaveBeenCalledWith(expect.objectContaining({ id: 52880, name: 'Ngọc Anh' }));
     expect(onClose).toHaveBeenCalled();
+  });
+
+  it('shows locked ownership card when telesales searches an 8+ digit phone belonging to another BK', async () => {
+    localStorage.setItem('mos_user', JSON.stringify({ id: 50, role: 'telesales' }));
+    vi.spyOn(apiClient.customers, 'list').mockResolvedValue({
+      data: [],
+      pagination: { total: 0, page: 1, limit: 6, pages: 0 },
+    });
+    const lookupSpy = vi.spyOn(apiClient.customers, 'lookupOwnership').mockResolvedValue({
+      data: [
+        {
+          id: 9001,
+          name: 'Khách VIP',
+          phone: '0901234567',
+          matchedPhone: '0901234567',
+          isMatchedPhoneDisabled: false,
+          avatar: null,
+          isDeleted: false,
+          ownership: {
+            status: 'ASSIGNED',
+            staffId: 99,
+            staffName: 'Minh Thư',
+            assignedAt: '2026-12-01T00:00:00.000Z',
+          },
+          canOpenProfile: false,
+          canOpenCampaign: false,
+          campaignUrl: null,
+        },
+      ],
+      queryDigits: '0901234567',
+      minDigitsRequired: 8,
+    });
+
+    const onClose = vi.fn();
+    const onOpenCustomerDetail = vi.fn();
+    render(<QuickSearchModal open={true} onClose={onClose} onOpenCustomerDetail={onOpenCustomerDetail} />);
+
+    const searchInput = screen.getByPlaceholderText('Nhập tên hoặc số điện thoại...');
+    fireEvent.change(searchInput, { target: { value: '0901234567' } });
+
+    await waitFor(() => {
+      expect(lookupSpy).toHaveBeenCalledWith('0901234567');
+    });
+
+    expect(await screen.findByText('Khách VIP')).toBeInTheDocument();
+    expect(screen.getByText(/BK phụ trách: Minh Thư/)).toBeInTheDocument();
+    expect(screen.getByText('Đã khóa hồ sơ')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: /Gọi/i })).not.toBeInTheDocument();
+    expect(onOpenCustomerDetail).not.toHaveBeenCalled();
+  });
+
+  it('navigates to Shared Pool campaign when lookup returns claimable campaign customer', async () => {
+    localStorage.setItem('mos_user', JSON.stringify({ id: 50, role: 'telesales' }));
+    vi.spyOn(apiClient.customers, 'list').mockResolvedValue({
+      data: [],
+      pagination: { total: 0, page: 1, limit: 6, pages: 0 },
+    });
+    vi.spyOn(apiClient.customers, 'lookupOwnership').mockResolvedValue({
+      data: [
+        {
+          id: 9002,
+          name: 'Khách Pool',
+          phone: '0908887777',
+          matchedPhone: '0908887777',
+          isMatchedPhoneDisabled: false,
+          avatar: null,
+          isDeleted: false,
+          ownership: {
+            status: 'SHARED_POOL_AVAILABLE',
+            campaignId: 7,
+            campaignName: 'NYC Q4',
+            campaignSlug: 'nyc-q4',
+          },
+          canOpenProfile: false,
+          canOpenCampaign: true,
+          campaignUrl: '/dashboard/nyc/campaigns/nyc-q4',
+        },
+      ],
+      queryDigits: '0908887777',
+      minDigitsRequired: 8,
+    });
+
+    const onClose = vi.fn();
+    render(<QuickSearchModal open={true} onClose={onClose} />);
+
+    const searchInput = screen.getByPlaceholderText('Nhập tên hoặc số điện thoại...');
+    fireEvent.change(searchInput, { target: { value: '0908887777' } });
+
+    const claimBtn = await screen.findByRole('button', { name: /Vào chiến dịch Claim/i });
+    fireEvent.click(claimBtn);
+
+    expect(onClose).toHaveBeenCalled();
+    expect(pushMock).toHaveBeenCalledWith('/dashboard/nyc/campaigns/nyc-q4');
   });
 });

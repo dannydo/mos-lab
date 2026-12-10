@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { CustomerOwnershipService } from '../../services/customer-ownership.service.js';
 import {
   buildCustomerBalanceAggJoinSql,
   buildCustomerBucketCaseSql,
@@ -34,11 +35,14 @@ export async function fetchCustomerProfileAndBalances(
   customerId: number,
   resolvedCustomerId: number
 ) {
-  // 1. Fetch CRM Assignment for Online Consultant
-  const assigned = await fastify.prisma.crm.crmCustomerAssignment.findFirst({
-    where: { legacyUserId: resolvedCustomerId },
-    include: { staff: true },
-  });
+  // 1. Fetch CRM Assignment for Online Consultant & full ownership status
+  const [assigned, ownership] = await Promise.all([
+    fastify.prisma.crm.crmCustomerAssignment.findFirst({
+      where: { legacyUserId: resolvedCustomerId },
+      include: { staff: true },
+    }),
+    CustomerOwnershipService.resolveSingleOwnership(fastify, resolvedCustomerId),
+  ]);
   const onlineConsultantName = assigned?.staff?.displayName || 'Chưa phân bổ';
 
   // 2. Fetch Customer Profile details
@@ -443,6 +447,7 @@ export async function fetchCustomerProfileAndBalances(
   return {
     notFound: false as const,
     assigned,
+    ownership,
     onlineConsultantName,
     row,
     elsaReservation,

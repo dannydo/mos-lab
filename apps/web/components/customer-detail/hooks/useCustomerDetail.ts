@@ -81,6 +81,7 @@ export function useCustomerDetail(options: UseCustomerDetailProps) {
     saveLoading: mutationState.saveLoading,
     restoreLoading: mutationState.restoreLoading,
     forbiddenError: dataState.forbiddenError,
+    forbiddenOwnership: dataState.forbiddenOwnership,
     drawerWidth: panelState.drawerWidth,
     isDragging: panelState.isDragging,
     modalWidth: panelState.modalWidth,

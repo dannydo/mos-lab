@@ -8,8 +8,16 @@ import { apiClient } from '../../lib/api-client';
 import { resolveCustomerAvatarUrl } from '../../lib/customer-avatar';
 import { useOmiCall } from '../../context/OmiCallContext';
 import { useTheme } from '../../context/ThemeContext';
-import { Customer, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
+import {
+  Customer,
+  CustomerOwnershipLookupItem,
+  isEligiblePhoneLookupQuery,
+  maskPhoneNumber,
+  shouldMaskCustomerPhone,
+} from '@mos-lab/shared';
 import { CopyPhoneButton } from '../ui';
+import { CustomerOwnershipBadge } from '../customers/CustomerOwnershipBadge';
+import { CustomerOwnershipLookupCard } from '../customers/CustomerOwnershipLookupCard';
 
 const { Text } = Typography;
 
@@ -26,6 +34,7 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
   const [query, setQuery] = useState('');
   const [loading, setLoading] = useState(false);
   const [results, setResults] = useState<Customer[]>([]);
+  const [ownershipResults, setOwnershipResults] = useState<CustomerOwnershipLookupItem[]>([]);
   const searchTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
   const isMaskedRole = React.useMemo(() => {
@@ -46,6 +55,7 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
     const trimmed = searchTerm.trim();
     if (!trimmed) {
       setResults([]);
+      setOwnershipResults([]);
       setLoading(false);
       return;
     }
@@ -55,16 +65,28 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
 
     searchTimeoutRef.current = setTimeout(async () => {
       try {
-        const res = await apiClient.customers.list({
-          search: trimmed,
-          limit: 6,
-          assignedStaffId: 'all',
-        });
+        const shouldLookupOwnership = isEligiblePhoneLookupQuery(trimmed);
+        const [res, ownershipRes] = await Promise.all([
+          apiClient.customers.list({
+            search: trimmed,
+            limit: 6,
+            assignedStaffId: 'all',
+          }),
+          shouldLookupOwnership
+            ? apiClient.customers.lookupOwnership(trimmed).catch(() => ({
+                data: [],
+                queryDigits: '',
+                minDigitsRequired: 8,
+              }))
+            : Promise.resolve({ data: [], queryDigits: '', minDigitsRequired: 8 }),
+        ]);
         const items = Array.isArray(res) ? res : res?.data || [];
         setResults(items);
+        setOwnershipResults(ownershipRes?.data || []);
       } catch (err) {
         console.error('Quick search error:', err);
         setResults([]);
+        setOwnershipResults([]);
       } finally {
         setLoading(false);
       }
@@ -109,9 +131,36 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
       }
       setQuery('');
       setResults([]);
+      setOwnershipResults([]);
       setLoading(false);
     }
   }, [open]);
+
+  const resultIds = new Set(results.map((item) => Number(item.id)));
+  const extraOwnershipResults = ownershipResults.filter((item) => !resultIds.has(Number(item.id)));
+
+  const handleOpenLookupCustomer = (item: CustomerOwnershipLookupItem) => {
+    handleSelectCustomer({
+      id: item.id,
+      name: item.name,
+      phone: item.phone,
+      avatar: item.avatar || null,
+      email: null,
+      gender: null,
+      dob: null,
+      lastVisit: null,
+      daysSinceLastVisit: null,
+      totalSpent: 0,
+      totalVisits: 0,
+      bucket: 'SINGLE',
+      ownership: item.ownership,
+    });
+  };
+
+  const handleOpenCampaign = (campaignUrl: string) => {
+    onClose();
+    router.push(campaignUrl);
+  };
 
   return (
     <Modal
@@ -146,12 +195,12 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
           className="h-11 rounded-lg text-base"
         />
 
-        <div className="min-h-[160px] max-h-[320px] overflow-y-auto mobile-scroll-container space-y-2">
+        <div className="min-h-[160px] max-h-[380px] overflow-y-auto mobile-scroll-container space-y-2">
           {loading ? (
             <div className="flex justify-center items-center py-8">
               <Spin size="default" />
             </div>
-          ) : results.length > 0 ? (
+          ) : results.length > 0 || extraOwnershipResults.length > 0 ? (
             <div className="space-y-2">
               {results.map((c) => {
                 const avatarSrc = resolveCustomerAvatarUrl(c.avatar, c.id);
@@ -191,6 +240,14 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
                             <CopyPhoneButton phone={c.phone} size="xs" as="span" />
                           )}
                         </div>
+                        <div className="mt-1">
+                          <CustomerOwnershipBadge
+                            ownership={c.ownership}
+                            assignedStaff={c.assignedStaff}
+                            size="compact"
+                            prefix
+                          />
+                        </div>
                       </div>
                     </button>
 
@@ -210,6 +267,22 @@ export default function QuickSearchModal({ open, onClose, onOpenCustomerDetail }
                   </div>
                 );
               })}
+
+              {extraOwnershipResults.length > 0 && (
+                <CustomerOwnershipLookupCard
+                  items={extraOwnershipResults}
+                  compact
+                  isMaskedRole={isMaskedRole}
+                  title={
+                    results.length === 0
+                      ? 'SĐT này không thuộc danh sách của bạn'
+                      : 'Kết quả tra cứu chủ sở hữu khác theo SĐT'
+                  }
+                  subtitle="Thông tin BK telesales đang chăm sóc:"
+                  onOpenCustomer={handleOpenLookupCustomer}
+                  onOpenCampaign={handleOpenCampaign}
+                />
+              )}
 
               {results.length >= 6 && (
                 <Button block type="link" onClick={handleViewAll} className="text-amber-500 text-xs text-center pt-2">

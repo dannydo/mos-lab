@@ -6,6 +6,7 @@ import dayjs from 'dayjs';
 import { CheckCircle2, MessageSquare, Phone, Plus, User } from 'lucide-react';
 import { CALL_RESULT_LABELS, type Customer } from '@mos-lab/shared';
 import { AppIcon, CopyPhoneButton, StatusTag, TableIndexHeader } from '~/components/ui';
+import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
 import { formatVND } from '../../../../../lib/format-utils';
 import { CustomerOperationalStatus } from './CustomerOperationalStatus';
 import { formatDuration, getCallResult, resolveCustomerColumnSortOrder } from './customer-table-utils';
@@ -144,16 +145,13 @@ export function buildCustomerTableColumns(params: {
       render: (val: number) => <span className="tabular-nums">{formatVND(val)}</span>,
     },
     {
-      title: 'Booker phụ trách',
+      title: 'BK phụ trách',
       dataIndex: 'assignedStaff',
       key: 'assignedStaff',
-      render: (staff: SafeAny) => {
-        if (staff) {
-          const isPending = staff.status === 'PENDING_ACCEPT' || staff.displayName?.includes('(Chờ xác nhận)');
-          return <StatusTag status={isPending ? 'gold' : 'cyan'} label={staff.displayName} />;
-        }
-        return <span className="italic text-slate-600 dark:text-slate-400">Chưa phân bổ</span>;
-      },
+      width: 180,
+      render: (_: SafeAny, record: Customer) => (
+        <CustomerOwnershipBadge ownership={record.ownership} assignedStaff={record.assignedStaff} showAssignedDate />
+      ),
     },
     {
       title: 'Ngày gọi gần nhất',

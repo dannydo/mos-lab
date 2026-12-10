@@ -3,6 +3,7 @@
 import React from 'react';
 import { Card, Tag, Button } from 'antd';
 import { InfoCircleOutlined, GlobalOutlined } from '@ant-design/icons';
+import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
 
 interface ProfileDetailsCardProps {
   customer: SafeAny;
@@ -14,7 +15,6 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = React.memo(
   ({ customer, themeMode, onToggleForeign }) => {
     const mutedTextColor = themeMode === 'dark' ? '#cbd5e1' : '#475569';
     const dangerTextColor = themeMode === 'dark' ? '#f87171' : '#b91c1c';
-    const infoTextColor = themeMode === 'dark' ? '#38bdf8' : '#0369a1';
     return (
       <Card
         title={
@@ -92,11 +92,13 @@ export const ProfileDetailsCard: React.FC<ProfileDetailsCardProps> = React.memo(
                 : 'Chưa từng đến'}
             </span>
           </div>
-          <div style={{ display: 'flex', justifyContent: 'space-between' }}>
-            <span style={{ color: mutedTextColor }}>Phụ trách (OC):</span>
-            <span style={{ fontWeight: 'bold', color: infoTextColor }}>
-              {customer.onlineConsultant || 'Chưa phân bổ'}
-            </span>
+          <div className="flex items-center justify-between gap-2">
+            <span style={{ color: mutedTextColor }}>BK phụ trách:</span>
+            <CustomerOwnershipBadge
+              ownership={customer.ownership}
+              fallbackName={customer.onlineConsultant}
+              showAssignedDate
+            />
           </div>
         </div>
       </Card>

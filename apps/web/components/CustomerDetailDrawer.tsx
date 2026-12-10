@@ -52,6 +52,7 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
     setBookingWizardOpen,
     loading,
     forbiddenError,
+    forbiddenOwnership,
     data,
     stats,
     comboBalances,
@@ -182,6 +183,7 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
       <CustomerDetailBody
         loading={loading}
         forbiddenError={forbiddenError}
+        forbiddenOwnership={forbiddenOwnership}
         themeMode={themeMode}
         data={data}
         customer={customer}
