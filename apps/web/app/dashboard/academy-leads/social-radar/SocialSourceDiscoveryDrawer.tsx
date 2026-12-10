@@ -12,7 +12,7 @@ import {
 } from '@mos-lab/shared';
 import { AdaptiveDrawer, AppIcon, DataTable, StatePanel, StatusTag, type StatusType } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
-import { PLATFORM_META } from './social-radar-helpers';
+import { getSocialSourcePreviewUrl, PLATFORM_META } from './social-radar-helpers';
 
 interface SocialSourceDiscoveryDrawerProps {
   open: boolean;
@@ -139,26 +139,34 @@ export function SocialSourceDiscoveryDrawer({ open, onClose, onSourcesAdded }: S
       title: 'Nguồn đề xuất',
       dataIndex: 'name',
       width: 300,
-      render: (_val, row) => (
-        <div className="space-y-1">
-          <div className="font-medium text-slate-900 dark:text-slate-100">{row.name}</div>
-          <div className="text-xs text-blue-600 dark:text-blue-400 truncate max-w-[290px]">
-            {/^https?:\/\//i.test(row.targetUrlOrQuery) ? (
-              <a
-                href={row.targetUrlOrQuery}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 hover:underline"
-              >
-                {row.targetUrlOrQuery} <AppIcon icon={ExternalLink} size={11} />
-              </a>
-            ) : (
-              <span>Query: {row.targetUrlOrQuery}</span>
-            )}
+      render: (_val, row) => {
+        const previewUrl = getSocialSourcePreviewUrl(row.platform, row.targetUrlOrQuery);
+        const isDirectUrl = /^https?:\/\//i.test(row.targetUrlOrQuery);
+        return (
+          <div className="space-y-1">
+            <div className="font-medium text-slate-900 dark:text-slate-100">{row.name}</div>
+            <div className="text-xs text-blue-600 dark:text-blue-400 truncate max-w-[290px]">
+              {previewUrl ? (
+                <a
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title={previewUrl}
+                  className="inline-flex items-center gap-1 hover:underline"
+                >
+                  <span className="truncate">
+                    {isDirectUrl ? row.targetUrlOrQuery : `Xem tìm kiếm: ${row.targetUrlOrQuery}`}
+                  </span>
+                  <AppIcon icon={ExternalLink} size={11} className="shrink-0" />
+                </a>
+              ) : (
+                <span>Query: {row.targetUrlOrQuery}</span>
+              )}
+            </div>
+            {row.snippet && <div className="text-[11px] text-slate-500 line-clamp-2">{row.snippet}</div>}
           </div>
-          {row.snippet && <div className="text-[11px] text-slate-500 line-clamp-2">{row.snippet}</div>}
-        </div>
-      ),
+        );
+      },
     },
     {
       title: 'Nền tảng',

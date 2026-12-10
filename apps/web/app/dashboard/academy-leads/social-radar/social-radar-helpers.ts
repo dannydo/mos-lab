@@ -79,3 +79,38 @@ export function formatRelativeTime(iso: string | null | undefined): string {
   if (diffHour < 24) return `${diffHour} giờ trước`;
   return new Date(iso).toLocaleDateString('vi-VN');
 }
+
+const UNSAFE_URI_SCHEME_RE = /^(?:javascript|data|vbscript|file):/i;
+
+export function getSocialSourcePreviewUrl(
+  platform: SocialPlatform,
+  targetUrlOrQuery: string | null | undefined
+): string | null {
+  const raw = String(targetUrlOrQuery || '').trim();
+  if (!raw || UNSAFE_URI_SCHEME_RE.test(raw)) return null;
+
+  if (/^https?:\/\//i.test(raw)) {
+    try {
+      const parsed = new URL(raw);
+      return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? parsed.toString() : null;
+    } catch {
+      return null;
+    }
+  }
+
+  const encoded = encodeURIComponent(raw);
+  switch (platform) {
+    case 'FACEBOOK':
+      return `https://www.facebook.com/search/groups/?q=${encoded}`;
+    case 'TIKTOK':
+      return `https://www.tiktok.com/search?q=${encoded}`;
+    case 'YOUTUBE':
+      return `https://www.youtube.com/results?search_query=${encoded}`;
+    case 'WEBSITE':
+      return `https://www.google.com/search?q=${encoded}`;
+    case 'BLOG':
+      return `https://news.google.com/search?q=${encoded}&hl=vi&gl=VN&ceid=VN:vi`;
+    default:
+      return null;
+  }
+}

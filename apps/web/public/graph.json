@@ -56414,8 +56414,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-approval.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15357,
-        "lineCount": 421,
+        "sizeBytes": 15345,
+        "lineCount": 418,
         "ext": ".ts"
       }
     },
@@ -56453,8 +56453,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-helpers.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10997,
-        "lineCount": 275,
+        "sizeBytes": 11031,
+        "lineCount": 281,
         "ext": ".ts"
       }
     },
@@ -56466,8 +56466,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-mutations.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24243,
-        "lineCount": 558,
+        "sizeBytes": 24231,
+        "lineCount": 556,
         "ext": ".ts"
       }
     },
@@ -56479,8 +56479,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-notify.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15446,
-        "lineCount": 392,
+        "sizeBytes": 15436,
+        "lineCount": 391,
         "ext": ".ts"
       }
     },
@@ -56518,8 +56518,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-permissions.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12079,
-        "lineCount": 321,
+        "sizeBytes": 12093,
+        "lineCount": 323,
         "ext": ".ts"
       }
     },
@@ -56570,8 +56570,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15070,
-        "lineCount": 386,
+        "sizeBytes": 15453,
+        "lineCount": 415,
         "ext": ".ts"
       }
     },
@@ -56609,8 +56609,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12832,
-        "lineCount": 376,
+        "sizeBytes": 12886,
+        "lineCount": 377,
         "ext": ".ts"
       }
     },
@@ -64721,8 +64721,8 @@
       "filePath": "apps/api/src/modules/menu-access/service/menu-access-core.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18085,
-        "lineCount": 486,
+        "sizeBytes": 18013,
+        "lineCount": 481,
         "ext": ".ts"
       }
     },
@@ -68127,8 +68127,8 @@
       "filePath": "apps/api/src/scripts/data-migrations/20261210114000_grant_calendar_menu_and_seed_vy_secretary.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3976,
-        "lineCount": 83,
+        "sizeBytes": 3952,
+        "lineCount": 79,
         "ext": ".ts"
       }
     },
@@ -89850,8 +89850,8 @@
       "filePath": "apps/web/lib/api/calendar.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6735,
-        "lineCount": 192,
+        "sizeBytes": 6717,
+        "lineCount": 189,
         "ext": ".ts"
       }
     },
@@ -93087,8 +93087,8 @@
       "filePath": "packages/shared/src/utils/calendar-export.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7048,
-        "lineCount": 184,
+        "sizeBytes": 7059,
+        "lineCount": 186,
         "ext": ".ts"
       }
     },

@@ -1,13 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Button, Form, Input, InputNumber, Popconfirm, Select, Switch, message } from 'antd';
+import { Button, Form, Input, InputNumber, Popconfirm, Select, Switch, Tooltip, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { Activity, Edit3, Plus, Search, Server, Trash2 } from 'lucide-react';
+import { Activity, Edit3, ExternalLink, Plus, Search, Server, Trash2 } from 'lucide-react';
 import type { SocialCrawlSourceDto, SocialPlatform, SocialSourceType, SocialWorkerNodeDto } from '@mos-lab/shared';
 import { AdaptiveDrawer, AppIcon, DataTable, SectionCard, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
-import { formatRelativeTime, PLATFORM_META, WORKER_PROFILE_STATUS_META } from './social-radar-helpers';
+import {
+  formatRelativeTime,
+  getSocialSourcePreviewUrl,
+  PLATFORM_META,
+  WORKER_PROFILE_STATUS_META,
+} from './social-radar-helpers';
 import { SocialSourceDiscoveryDrawer } from './SocialSourceDiscoveryDrawer';
 
 interface SocialSourcesAndWorkersTabProps {
@@ -121,13 +126,32 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
     {
       title: 'Nguồn theo dõi',
       dataIndex: 'name',
-      width: 240,
-      render: (_val, row) => (
-        <div className="space-y-0.5">
-          <div className="font-medium text-slate-900 dark:text-slate-100">{row.name}</div>
-          <div className="text-xs text-slate-500 truncate max-w-[230px]">{row.targetUrlOrQuery}</div>
-        </div>
-      ),
+      width: 280,
+      render: (_val, row) => {
+        const previewUrl = getSocialSourcePreviewUrl(row.platform, row.targetUrlOrQuery);
+        const isDirectUrl = /^https?:\/\//i.test(row.targetUrlOrQuery);
+        return (
+          <div className="space-y-0.5">
+            <div className="font-medium text-slate-900 dark:text-slate-100">{row.name}</div>
+            {previewUrl ? (
+              <a
+                href={previewUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                title={previewUrl}
+                className="inline-flex items-center gap-1 text-xs text-blue-600 dark:text-blue-400 hover:underline max-w-[260px]"
+              >
+                <span className="truncate">
+                  {isDirectUrl ? row.targetUrlOrQuery : `Xem tìm kiếm: ${row.targetUrlOrQuery}`}
+                </span>
+                <AppIcon icon={ExternalLink} size={11} className="shrink-0" />
+              </a>
+            ) : (
+              <div className="text-xs text-slate-500 truncate max-w-[260px]">{row.targetUrlOrQuery}</div>
+            )}
+          </div>
+        );
+      },
     },
     {
       title: 'Nền tảng',
@@ -173,16 +197,30 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 110,
+      width: 140,
       align: 'right',
-      render: (_val, row) => (
-        <div className="inline-flex items-center gap-1">
-          <Button size="small" icon={<AppIcon icon={Edit3} size={13} />} onClick={() => openEdit(row)} />
-          <Popconfirm title="Xóa nguồn crawl này?" onConfirm={() => void handleDelete(row.id)}>
-            <Button size="small" danger icon={<AppIcon icon={Trash2} size={13} />} />
-          </Popconfirm>
-        </div>
-      ),
+      render: (_val, row) => {
+        const previewUrl = getSocialSourcePreviewUrl(row.platform, row.targetUrlOrQuery);
+        return (
+          <div className="inline-flex items-center gap-1">
+            {previewUrl && (
+              <Tooltip title="Mở nguồn để xem thử">
+                <Button
+                  size="small"
+                  href={previewUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  icon={<AppIcon icon={ExternalLink} size={13} />}
+                />
+              </Tooltip>
+            )}
+            <Button size="small" icon={<AppIcon icon={Edit3} size={13} />} onClick={() => openEdit(row)} />
+            <Popconfirm title="Xóa nguồn crawl này?" onConfirm={() => void handleDelete(row.id)}>
+              <Button size="small" danger icon={<AppIcon icon={Trash2} size={13} />} />
+            </Popconfirm>
+          </div>
+        );
+      },
     },
   ];
 
