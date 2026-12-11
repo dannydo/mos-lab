@@ -22,6 +22,7 @@ import type {
   SafeAny,
 } from '@mos-lab/shared';
 import { AI_COPILOT_CONV_ID, isSpaceEmoji } from '../constants/chat-constants';
+import { MosChatGoogleDriveIcon } from './MosChatGoogleDriveIcon';
 import type { MosChatSidebarSection } from './MosChatSidebar';
 import { MosChatSidebarConvMenu } from './MosChatSidebarConvMenu';
 
@@ -143,6 +144,7 @@ export const MosChatSidebarConvRow: React.FC<MosChatSidebarConvRowProps> = React
     setQuickCreateSectionModalOpen,
   }) => {
     const isAiConv = conv.id === AI_COPILOT_CONV_ID;
+    const isGoogleDriveApp = conv.type === 'app' && conv.appId === 'google_drive';
     const isSelfConv = Boolean(conv.isSelf || conv.id.startsWith('dm-self-'));
     const isSpace = conv.type === 'space';
     const lastMsg = conv.messages[conv.messages.length - 1];
@@ -246,7 +248,17 @@ export const MosChatSidebarConvRow: React.FC<MosChatSidebarConvRowProps> = React
             opacity: isDraggingThis ? 0.5 : isMuted && !isSelected ? 0.72 : 1,
           }}
         >
-          {isSpace ? (
+          {isGoogleDriveApp ? (
+            <div
+              className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
+              style={{
+                background: isDark ? 'rgba(15, 157, 88, 0.14)' : 'rgba(15, 157, 88, 0.08)',
+                borderColor: isDark ? 'rgba(52, 211, 153, 0.3)' : 'rgba(15, 157, 88, 0.25)',
+              }}
+            >
+              <MosChatGoogleDriveIcon size={18} />
+            </div>
+          ) : isSpace ? (
             <div
               className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 text-base"
               style={{ background: `${conv.color}22`, color: conv.color }}

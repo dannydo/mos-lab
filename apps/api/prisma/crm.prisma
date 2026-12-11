@@ -5243,6 +5243,68 @@ model CrmDailyCashInReconciliation {
   @@map("crm_daily_cash_in_reconciliations")
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// mOS Chat — Google Drive App Plugin (OAuth Accounts & Event Index)
+// ═══════════════════════════════════════════════════════════════════
+
+model CrmChatGoogleDriveAccount {
+  id                     Int       @id @default(autoincrement())
+  staffId                Int       @map("staff_id")
+  googleEmail            String    @map("google_email") @db.VarChar(191)
+  googleSub              String?   @map("google_sub") @db.VarChar(120)
+  displayName            String?   @map("display_name") @db.VarChar(150)
+  avatarUrl              String?   @map("avatar_url") @db.VarChar(512)
+  accessTokenEnc         String    @map("access_token_enc") @db.Text
+  refreshTokenEnc        String?   @map("refresh_token_enc") @db.Text
+  tokenExpiresAt         DateTime? @map("token_expires_at") @db.DateTime(0)
+  scopes                 String    @db.Text
+  status                 String    @default("ACTIVE") @db.VarChar(30) // ACTIVE | NEEDS_RECONNECT | REVOKED
+  lastError              String?   @map("last_error") @db.Text
+  gmailHistoryId         String?   @map("gmail_history_id") @db.VarChar(64)
+  gmailWatchExpiration   DateTime? @map("gmail_watch_expiration") @db.DateTime(0)
+  driveStartPageToken    String?   @map("drive_start_page_token") @db.VarChar(128)
+  driveChannelId         String?   @map("drive_channel_id") @db.VarChar(120)
+  driveChannelResourceId String?   @map("drive_channel_resource_id") @db.VarChar(120)
+  driveChannelToken      String?   @map("drive_channel_token") @db.VarChar(120)
+  driveWatchExpiration   DateTime? @map("drive_watch_expiration") @db.DateTime(0)
+  connectedAt            DateTime  @default(now()) @map("connected_at") @db.DateTime(0)
+  lastSyncedAt           DateTime? @map("last_synced_at") @db.DateTime(0)
+  createdAt              DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt              DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@unique([staffId, googleEmail], map: "chat_gdrive_staff_email_uniq")
+  @@index([googleEmail], map: "chat_gdrive_email_idx")
+  @@index([driveChannelId], map: "chat_gdrive_channel_idx")
+  @@map("crm_chat_google_drive_accounts")
+}
+
+model CrmChatGoogleDriveEventIndex {
+  id              Int       @id @default(autoincrement())
+  staffId         Int       @map("staff_id")
+  accountId       Int       @map("account_id")
+  dedupeKey       String    @unique @map("dedupe_key") @db.VarChar(191)
+  eventType       String    @map("event_type") @db.VarChar(40) // FILE_SHARED | ACCESS_REQUEST | COMMENT_MENTION
+  conversationId  String    @map("conversation_id") @db.VarChar(120)
+  messageId       String    @map("message_id") @db.VarChar(120)
+  fileId          String    @map("file_id") @db.VarChar(191)
+  fileName        String    @map("file_name") @db.VarChar(500)
+  mimeType        String?   @map("mime_type") @db.VarChar(191)
+  requesterEmail  String?   @map("requester_email") @db.VarChar(191)
+  requestedRole   String?   @map("requested_role") @db.VarChar(30)
+  commentId       String?   @map("comment_id") @db.VarChar(120)
+  actionStatus    String    @default("INFO") @map("action_status") @db.VarChar(30) // PENDING | APPROVED | DECLINED | REPLIED | RESOLVED | INFO
+  actedAt         DateTime? @map("acted_at") @db.DateTime(0)
+  actedRole       String?   @map("acted_role") @db.VarChar(30)
+  actedNote       String?   @map("acted_note") @db.Text
+  eventOccurredAt DateTime  @map("event_occurred_at") @db.DateTime(0)
+  createdAt       DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+
+  @@index([staffId, eventOccurredAt], map: "chat_gdrive_ev_staff_time_idx")
+  @@index([accountId], map: "chat_gdrive_ev_acc_idx")
+  @@index([conversationId, messageId], map: "chat_gdrive_ev_conv_msg_idx")
+  @@map("crm_chat_google_drive_event_index")
+}
+
 
 
 

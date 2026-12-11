@@ -12,12 +12,12 @@ import {
 import { apiClient } from '../../../lib/api-client';
 import { playNeuralSpeech, setNeuralSpeechSpeed, stopSpeaking } from '../../voice-assistant/speech-utils';
 import { copyMosChatSessionPermalink } from '../components/MosChatAiSessionsModal';
+import { AI_COPILOT_CONV_ID, AI_COPILOT_GROUP_ACCESS_KEY } from '../constants/chat-constants';
 import {
-  AI_COPILOT_CONV_ID,
-  AI_COPILOT_GROUP_ACCESS_KEY,
-  SPACE_DEPARTMENT_AND_TEAM_GROUPS,
-  type SpaceDepartmentOrTeamGroup,
-} from '../constants/chat-constants';
+  evaluateStaffMemberAllowedInAi,
+  evaluateStaffMemberAllowedInChat,
+  evaluateStaffMemberAllowedInGoogleDriveApp,
+} from '../utils/chat-access-evaluators';
 import { useChatAiCopilotState } from '../shared/hooks/useChatAiCopilotState';
 import type { MosChatActiveSubtab } from '../types/mos-chat-types';
 import { formatBackendAiMessage, matchesStaffGroup } from '../utils/chat-helpers';
@@ -86,10 +86,12 @@ export function usePortalAiAndAccessControl({
     allowedStaffIds: [73],
     aiCopilotAllowedGroupKeys: ['TEAM_ADMIN_MANAGER'],
     aiCopilotAllowedStaffIds: [],
+    googleDriveAppAllowedGroupKeys: [],
+    googleDriveAppAllowedStaffIds: [],
   });
   const [serverCanAccessChat, setServerCanAccessChat] = useState<boolean | null>(null);
   const [accessConfigModalOpen, setAccessConfigModalOpen] = useState<boolean>(false);
-  const [accessConfigTab, setAccessConfigTab] = useState<'chat' | 'ai'>('chat');
+  const [accessConfigTab, setAccessConfigTab] = useState<'chat' | 'ai' | 'google_drive'>('chat');
   const [accessStaffSearch, setAccessStaffSearch] = useState<string>('');
   const [accessGroupFilter, setAccessGroupFilter] = useState<string>('ALL');
   const [savingAccessConfig, setSavingAccessConfig] = useState<boolean>(false);
@@ -186,62 +188,25 @@ export function usePortalAiAndAccessControl({
   }, [isDannyAccount, currentUser?.role, currentUserStaffMember]);
 
   const isStaffMemberAllowedInChat = useCallback(
-    (
-      member: MosChatStaffMember,
-      cfg: MosChatAccessConfig = accessConfig
-    ): {
-      allowed: boolean;
-      reason: 'admin' | 'all' | 'individual' | 'group' | 'none';
-      matchedGroups: SpaceDepartmentOrTeamGroup[];
-    } => {
-      const roleLower = String(member.role || '')
-        .toLowerCase()
-        .trim();
-      const unameLower = String(member.username || '')
-        .toLowerCase()
-        .trim();
-      if (unameLower === 'danny' || roleLower === 'super_admin' || roleLower === 'admin') {
-        return { allowed: true, reason: 'admin', matchedGroups: [] };
-      }
-      if (cfg.allowAllStaff) {
-        return { allowed: true, reason: 'all', matchedGroups: [] };
-      }
-      const isIndividual = member.id > 0 && (cfg.allowedStaffIds || []).includes(member.id);
-      const matchedGroups = SPACE_DEPARTMENT_AND_TEAM_GROUPS.filter(
-        (g) => (cfg.allowedGroupKeys || []).includes(g.key) && matchesStaffGroup(member, g.key)
-      );
-      if (isIndividual) {
-        return { allowed: true, reason: 'individual', matchedGroups };
-      }
-      if (matchedGroups.length > 0) {
-        return { allowed: true, reason: 'group', matchedGroups };
-      }
-      return { allowed: false, reason: 'none', matchedGroups: [] };
-    },
+    (member: MosChatStaffMember, cfg: MosChatAccessConfig = accessConfig) =>
+      evaluateStaffMemberAllowedInChat(member, cfg),
     [accessConfig]
   );
 
   const isStaffMemberAllowedInAi = useCallback(
-    (
-      member: MosChatStaffMember,
-      _cfg: MosChatAccessConfig = accessConfig
-    ): {
-      allowed: boolean;
-      reason: 'admin' | 'individual' | 'group' | 'none';
-      matchedGroups: SpaceDepartmentOrTeamGroup[];
-    } => {
-      const roleLower = String(member.role || '')
-        .toLowerCase()
-        .trim();
-      const unameLower = String(member.username || '')
-        .toLowerCase()
-        .trim();
-      if (unameLower === 'danny' || roleLower === 'super_admin' || roleLower === 'admin') {
-        return { allowed: true, reason: 'admin', matchedGroups: [] };
-      }
-      return { allowed: false, reason: 'none', matchedGroups: [] };
-    },
+    (member: MosChatStaffMember, _cfg: MosChatAccessConfig = accessConfig) => evaluateStaffMemberAllowedInAi(member),
     [accessConfig]
+  );
+
+  const isStaffMemberAllowedInGoogleDriveApp = useCallback(
+    (member: MosChatStaffMember, cfg: MosChatAccessConfig = accessConfig) =>
+      evaluateStaffMemberAllowedInGoogleDriveApp(member, cfg),
+    [accessConfig]
+  );
+
+  const canAccessGoogleDriveApp = useMemo(
+    () => isDannyAccount || isStaffMemberAllowedInGoogleDriveApp(currentUserStaffMember, accessConfig).allowed,
+    [isDannyAccount, isStaffMemberAllowedInGoogleDriveApp, currentUserStaffMember, accessConfig]
   );
 
   const canUserAccessChat = useMemo(() => {
@@ -586,8 +551,10 @@ export function usePortalAiAndAccessControl({
     canManageChatThreads,
     isStaffMemberAllowedInChat,
     isStaffMemberAllowedInAi,
+    isStaffMemberAllowedInGoogleDriveApp,
     canUserAccessChat,
     canUseAiCopilot,
+    canAccessGoogleDriveApp,
     buildInitialAiWelcomeMessage,
     syncAiChatSession,
     aiCopilotConversation,

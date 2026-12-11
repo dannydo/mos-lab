@@ -16,7 +16,9 @@ import { MosChatAvatar } from '../../MosChatAvatar';
 import { MosChatRichText } from '../../MosChatRichText';
 import { MosChatCustomerCardAttachment } from '../../components/MosChatCustomerCardAttachment';
 import { MosChatForwardedHeader } from '../../components/MosChatForwardedHeader';
+import { MosChatGoogleDriveCard } from '../../components/MosChatGoogleDriveCard';
 import { MosChatGoogleWorkspaceCardList } from '../../components/MosChatGoogleWorkspaceCard';
+import { openGoogleWorkspaceReader } from '../../utils/google-workspace-bridge';
 import { CalendarEventCard } from '../../../calendar/CalendarEventCard';
 import { apiClient } from '../../../../lib/api-client';
 import { jumpToForwardedSource, scrollToMessageElement } from './mobileMessageItemHelpers';
@@ -166,18 +168,43 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
       <MobileMessageAiReasoning aiThinking={message.aiThinking} isDark={isDark} />
 
       {/* Rich Text / Markdown / Mermaid / Sticker Render */}
-      <MosChatRichText content={message.text} isMe={isMe} isDark={isDark} />
-
-      {/* Google Sheets & Docs Mini Workspace Card */}
-      {!message.isDeleted && message.text && (
-        <MosChatGoogleWorkspaceCardList
-          text={message.text}
-          conversationId={message.conversationId}
-          messageId={message.id}
+      {message.driveEvent && !message.isDeleted ? (
+        <MosChatGoogleDriveCard
+          message={message}
+          driveEvent={message.driveEvent}
           isDark={isDark}
-          isMe={isMe}
-          compact={true}
+          actions={{
+            onAccessDecision: async (eventId, payload) => {
+              await apiClient.chat.submitGoogleDriveAccessDecision(eventId, payload);
+            },
+            onCommentReply: async (eventId, payload) => {
+              await apiClient.chat.submitGoogleDriveCommentReply(eventId, payload);
+            },
+            onQuickPreview: (driveEvent, msg) =>
+              openGoogleWorkspaceReader({
+                url: driveEvent.file.webViewLink,
+                conversationId: msg.conversationId,
+                messageId: msg.id,
+                initialMode: 'fast',
+              }),
+          }}
         />
+      ) : (
+        <>
+          <MosChatRichText content={message.text} isMe={isMe} isDark={isDark} />
+
+          {/* Google Sheets & Docs Mini Workspace Card */}
+          {!message.isDeleted && message.text && (
+            <MosChatGoogleWorkspaceCardList
+              text={message.text}
+              conversationId={message.conversationId}
+              messageId={message.id}
+              isDark={isDark}
+              isMe={isMe}
+              compact={true}
+            />
+          )}
+        </>
       )}
 
       {/* Customer Card Attachment */}

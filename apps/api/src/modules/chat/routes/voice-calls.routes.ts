@@ -203,6 +203,10 @@ export async function registerChatVoiceCallRoutes(fastify: FastifyInstance) {
           userPrefsByUserKey
         );
 
+        if (conv.type === 'app') {
+          return reply.status(400).send({ error: 'Bad Request', message: 'Không thể gọi thoại với ứng dụng.' });
+        }
+
         const targetIds: string[] = [];
         if (conv.type === 'dm') {
           if (conv.participantStaffId != null) {

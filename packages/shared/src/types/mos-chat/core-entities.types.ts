@@ -169,7 +169,7 @@ export interface MosChatThreadReadReceiptEntry {
 export interface MosChatForwardedMetadata {
   sourceConversationId: string;
   sourceConversationName: string;
-  sourceConversationType: 'dm' | 'space';
+  sourceConversationType: 'dm' | 'space' | 'app';
   sourceMessageId: string;
   sourceReplyId?: string | null;
   originalSenderId: number | string;
@@ -205,6 +205,8 @@ export interface MosChatAccessConfig {
   allowedStaffIds: number[];
   aiCopilotAllowedGroupKeys?: string[];
   aiCopilotAllowedStaffIds?: number[];
+  googleDriveAppAllowedGroupKeys?: string[];
+  googleDriveAppAllowedStaffIds?: number[];
   updatedAt?: string;
   updatedBy?: string;
 }
@@ -215,6 +217,8 @@ export interface UpdateMosChatAccessConfigRequest {
   allowedStaffIds?: number[];
   aiCopilotAllowedGroupKeys?: string[];
   aiCopilotAllowedStaffIds?: number[];
+  googleDriveAppAllowedGroupKeys?: string[];
+  googleDriveAppAllowedStaffIds?: number[];
 }
 
 export interface MosChatCustomSection {

@@ -267,29 +267,31 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
                 onOpenGallery={nav.handleOpenStreamGallery}
                 onOpenPinnedTab={() => setActiveSubtab('pinned')}
               />
-              <MosChatMobileComposer
-                onOpenActionSheet={() => setActionSheetOpen(true)}
-                onOpenCKEditor={() => setCkEditorOpen(true)}
-                onOpenStickerSheet={(pack = 'emoji') => {
-                  setStickerPickerInitialPack(pack);
-                  setStickerPickerOpen(true);
-                }}
-                attachedImages={attachedImages}
-                onRemoveAttachment={(id) => setAttachedImages((prev) => prev.filter((img) => img.id !== id))}
-                isUploadingImages={isUploadingImages || hasActiveMobileUploads}
-                pendingUploads={uploadQueue.pendingUploads.filter((p) => p.scope === 'main')}
-                onCancelPendingUpload={uploadQueue.cancelUpload}
-                onRetryPendingUpload={uploadQueue.retryUpload}
-                onDismissPendingUpload={uploadQueue.dismissFailedUpload}
-                onSendSuccess={() => {
-                  setAttachedImages([]);
-                  setStagedCustomerCard(null);
-                }}
-                text={composerText}
-                onTextChange={setComposerText}
-                stagedCustomerCard={stagedCustomerCard}
-                onRemoveCustomerCard={() => setStagedCustomerCard(null)}
-              />
+              {activeConversation?.type === 'app' ? null : (
+                <MosChatMobileComposer
+                  onOpenActionSheet={() => setActionSheetOpen(true)}
+                  onOpenCKEditor={() => setCkEditorOpen(true)}
+                  onOpenStickerSheet={(pack = 'emoji') => {
+                    setStickerPickerInitialPack(pack);
+                    setStickerPickerOpen(true);
+                  }}
+                  attachedImages={attachedImages}
+                  onRemoveAttachment={(id) => setAttachedImages((prev) => prev.filter((img) => img.id !== id))}
+                  isUploadingImages={isUploadingImages || hasActiveMobileUploads}
+                  pendingUploads={uploadQueue.pendingUploads.filter((p) => p.scope === 'main')}
+                  onCancelPendingUpload={uploadQueue.cancelUpload}
+                  onRetryPendingUpload={uploadQueue.retryUpload}
+                  onDismissPendingUpload={uploadQueue.dismissFailedUpload}
+                  onSendSuccess={() => {
+                    setAttachedImages([]);
+                    setStagedCustomerCard(null);
+                  }}
+                  text={composerText}
+                  onTextChange={setComposerText}
+                  stagedCustomerCard={stagedCustomerCard}
+                  onRemoveCustomerCard={() => setStagedCustomerCard(null)}
+                />
+              )}
             </>
           )}
 

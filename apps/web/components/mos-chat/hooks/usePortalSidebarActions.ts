@@ -61,7 +61,7 @@ export function usePortalSidebarActions({
         const nextHidden = willPin ? (prev.hiddenIds || []).filter((id) => id !== convId) : prev.hiddenIds || [];
 
         const nextConvOrder: Record<string, string[]> = { ...(prev.conversationOrder || {}) };
-        const secKey = targetConv?.type === 'space' ? 'spaces' : 'dm';
+        const secKey = targetConv?.type === 'space' ? 'spaces' : targetConv?.type === 'app' ? 'apps' : 'dm';
         if (willPin) {
           const curArr = nextConvOrder[secKey] || [];
           nextConvOrder[secKey] = [convId, ...curArr.filter((id) => id !== convId)];

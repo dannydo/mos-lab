@@ -455,7 +455,11 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
                           )}
                         </div>
                         <div className="text-[10.5px] text-slate-400 truncate">
-                          {conv.type === 'dm' ? 'Cuộc trò chuyện 1-1' : `Không gian #${conv.name}`}
+                          {conv.type === 'dm'
+                            ? 'Cuộc trò chuyện 1-1'
+                            : conv.type === 'app'
+                              ? 'Ứng dụng tích hợp'
+                              : `Không gian #${conv.name}`}
                         </div>
                       </div>
                     </div>

@@ -34,6 +34,7 @@ import { registerChatWorkflowRoutes } from './routes/workflows.routes.js';
 import { registerChatRealtimeAndSearchRoutes } from './routes/realtime-and-search.routes.js';
 import { registerChatVoiceCallRoutes } from './routes/voice-calls.routes.js';
 import { registerChatPushAndWorkspaceRoutes } from './routes/push-and-workspace.routes.js';
+import { registerChatGoogleDriveAppRoutes } from './routes/google-drive-app.routes.js';
 
 export {
   decodeAndValidateChatFile,
@@ -72,4 +73,5 @@ export async function mosChatRoutes(fastify: FastifyInstance) {
   await registerChatRealtimeAndSearchRoutes(fastify);
   await registerChatVoiceCallRoutes(fastify);
   await registerChatPushAndWorkspaceRoutes(fastify);
+  await registerChatGoogleDriveAppRoutes(fastify);
 }

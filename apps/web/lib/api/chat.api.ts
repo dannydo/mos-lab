@@ -63,6 +63,14 @@ import type {
   StartMosChatVoiceCallRequest,
   StartMosChatVoiceCallResponse,
   SubscribeMosChatPushRequest,
+  ListMosChatGoogleDriveAccountsResponse,
+  StartMosChatGoogleDriveOAuthRequest,
+  StartMosChatGoogleDriveOAuthResponse,
+  SyncMosChatGoogleDriveRequest,
+  SyncMosChatGoogleDriveResponse,
+  SubmitMosChatGoogleDriveAccessDecisionRequest,
+  SubmitMosChatGoogleDriveCommentReplyRequest,
+  MosChatGoogleDriveEventActionResponse,
   SubscribeMosChatPushResponse,
   UnsubscribeMosChatPushRequest,
   UnsubscribeMosChatPushResponse,
@@ -527,6 +535,54 @@ export const chatApi = {
         params.refresh ? 0 : 15000,
         options
       );
+    },
+
+    listGoogleDriveAccounts: async (): Promise<ListMosChatGoogleDriveAccountsResponse> => {
+      const res = await api.get('/chat/apps/google-drive/accounts');
+      return res.data;
+    },
+
+    startGoogleDriveOAuth: async (
+      payload?: StartMosChatGoogleDriveOAuthRequest
+    ): Promise<StartMosChatGoogleDriveOAuthResponse> => {
+      const res = await api.post('/chat/apps/google-drive/oauth/start', payload || {});
+      return res.data;
+    },
+
+    disconnectGoogleDriveAccount: async (accountId: number): Promise<{ success: boolean }> => {
+      const res = await api.delete(`/chat/apps/google-drive/accounts/${encodeURIComponent(String(accountId))}`);
+      invalidateApiGetCache(['/chat/apps/google-drive/accounts']);
+      return res.data;
+    },
+
+    syncGoogleDriveNow: async (payload?: SyncMosChatGoogleDriveRequest): Promise<SyncMosChatGoogleDriveResponse> => {
+      const res = await api.post('/chat/apps/google-drive/sync', payload || {});
+      invalidateApiGetCache(['/chat/bootstrap']);
+      return res.data;
+    },
+
+    submitGoogleDriveAccessDecision: async (
+      eventId: number,
+      payload: SubmitMosChatGoogleDriveAccessDecisionRequest
+    ): Promise<MosChatGoogleDriveEventActionResponse> => {
+      const res = await api.post(
+        `/chat/apps/google-drive/events/${encodeURIComponent(String(eventId))}/access-decision`,
+        payload
+      );
+      invalidateApiGetCache(['/chat/bootstrap']);
+      return res.data;
+    },
+
+    submitGoogleDriveCommentReply: async (
+      eventId: number,
+      payload: SubmitMosChatGoogleDriveCommentReplyRequest
+    ): Promise<MosChatGoogleDriveEventActionResponse> => {
+      const res = await api.post(
+        `/chat/apps/google-drive/events/${encodeURIComponent(String(eventId))}/comment-reply`,
+        payload
+      );
+      invalidateApiGetCache(['/chat/bootstrap']);
+      return res.data;
     },
   },
 };

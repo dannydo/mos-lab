@@ -43,7 +43,7 @@ export function readStoredUserSidebarPrefs(storageKey: string): MosChatUserSideb
     readMessageCountByConv: {},
     collapsedSections: {},
     unreadOnlySections: {},
-    sectionOrder: ['dm', 'spaces'],
+    sectionOrder: ['dm', 'spaces', 'apps'],
     customSections: [],
     conversationOrder: {},
   };
@@ -66,7 +66,9 @@ export function readStoredUserSidebarPrefs(storageKey: string): MosChatUserSideb
       unreadOnlySections:
         parsed.unreadOnlySections && typeof parsed.unreadOnlySections === 'object' ? parsed.unreadOnlySections : {},
       sectionOrder:
-        Array.isArray(parsed.sectionOrder) && parsed.sectionOrder.length > 0 ? parsed.sectionOrder : ['dm', 'spaces'],
+        Array.isArray(parsed.sectionOrder) && parsed.sectionOrder.length > 0
+          ? parsed.sectionOrder
+          : ['dm', 'spaces', 'apps'],
       customSections: (() => {
         const rawList = Array.isArray(parsed.customSections) ? parsed.customSections : [];
         const seenN = new Set<string>();
@@ -126,8 +128,8 @@ export function sanitizeSidebarPrefsMutation(computed: MosChatUserSidebarPrefs):
   });
   const customIds = cleanCustom.map((s) => s.id);
   const mergedSectionOrder = Array.from(
-    new Set([...customIds, ...(computed.sectionOrder || []), 'dm', 'spaces'])
-  ).filter((id) => id === 'dm' || id === 'spaces' || customIds.includes(id));
+    new Set([...customIds, ...(computed.sectionOrder || []), 'dm', 'spaces', 'apps'])
+  ).filter((id) => id === 'dm' || id === 'spaces' || id === 'apps' || customIds.includes(id));
   const cleanPinned = Array.from(new Set(computed.pinnedIds || []));
   const cleanHidden = (computed.hiddenIds || []).filter((id) => !cleanPinned.includes(id));
   return {
@@ -213,8 +215,8 @@ export function computeSidebarSections({
 
   const customIds = customSecs.map((s) => s.id);
   const orderedSectionIds = Array.from(
-    new Set([...(userPrefs.sectionOrder || []), ...customIds, 'dm', 'spaces'])
-  ).filter((id) => id === 'dm' || id === 'spaces' || customIds.includes(id));
+    new Set([...(userPrefs.sectionOrder || []), ...customIds, 'dm', 'spaces', 'apps'])
+  ).filter((id) => id === 'dm' || id === 'spaces' || id === 'apps' || customIds.includes(id));
 
   const isSearching = searchQuery.trim().length > 0;
 
@@ -256,6 +258,27 @@ export function computeSidebarSections({
           totalCount: sorted.length,
           unreadCount: sorted.reduce((s, c) => s + getEffectiveUnreadCount(c), 0),
           collapsed: Boolean(userPrefs.collapsedSections?.['spaces']),
+          unreadOnly,
+        };
+      }
+      if (secId === 'apps') {
+        if (sidebarFilter === 'spaces') return null;
+        const rawItems = filteredConversations.filter((c) => c.type === 'app' && !assignedToCustom.has(c.id));
+        if (rawItems.length === 0) return null;
+        const sorted = sortConversationsForSection(rawItems, 'apps');
+        const unreadOnly = Boolean(userPrefs.unreadOnlySections?.['apps']);
+        const displayItems =
+          unreadOnly && !isSearching
+            ? sorted.filter((c) => getEffectiveUnreadCount(c) > 0 || c.id === activeConversationId)
+            : sorted;
+        return {
+          id: 'apps',
+          title: 'APPS',
+          isCustom: false,
+          items: displayItems,
+          totalCount: sorted.length,
+          unreadCount: sorted.reduce((s, c) => s + getEffectiveUnreadCount(c), 0),
+          collapsed: Boolean(userPrefs.collapsedSections?.['apps']),
           unreadOnly,
         };
       }

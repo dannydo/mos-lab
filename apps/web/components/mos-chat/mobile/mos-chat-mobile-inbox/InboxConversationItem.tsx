@@ -4,6 +4,7 @@ import React from 'react';
 import { Hash, MessageSquareReply, Pin, Sparkles } from 'lucide-react';
 import type { MosChatConversation, MosChatStaffMember } from '@mos-lab/shared';
 import { AI_COPILOT_CONV_ID, isSpaceEmoji } from '../../constants/chat-constants';
+import { MosChatGoogleDriveIcon } from '../../components/MosChatGoogleDriveIcon';
 import { MosChatAvatar } from '../../MosChatAvatar';
 import type { MosChatSidebarFilter } from '../../types/mos-chat-types';
 import { formatConversationTimeLabel, getConversationPreviewText, resolveSpaceAvatarToneClasses } from './inboxHelpers';
@@ -38,6 +39,7 @@ export const InboxConversationItem: React.FC<InboxConversationItemProps> = ({
   onOpenActionSheet,
 }) => {
   const isSpace = conv.type === 'space';
+  const isGoogleDriveApp = conv.type === 'app' && conv.appId === 'google_drive';
   const isAiCopilot = conv.id === AI_COPILOT_CONV_ID;
   const unread = conv.unreadCount || 0;
   const timeStr = formatConversationTimeLabel(conv);
@@ -101,6 +103,10 @@ export const InboxConversationItem: React.FC<InboxConversationItemProps> = ({
           {isAiCopilot ? (
             <div className="w-11 h-11 rounded-2xl bg-gradient-to-tr from-indigo-500 via-purple-500 to-pink-500 flex items-center justify-center text-white shadow-sm shadow-indigo-500/20">
               <Sparkles className="w-5 h-5 animate-pulse" />
+            </div>
+          ) : isGoogleDriveApp ? (
+            <div className="w-11 h-11 rounded-2xl border border-emerald-500/30 bg-emerald-500/10 flex items-center justify-center shadow-xs">
+              <MosChatGoogleDriveIcon size={24} />
             </div>
           ) : isSpace ? (
             <div

@@ -23,6 +23,7 @@ import { usePortalBootstrapAndRealtime } from './usePortalBootstrapAndRealtime';
 import { usePortalCalendarActions } from './usePortalCalendarActions';
 import { usePortalComposerRefs } from './usePortalComposerRefs';
 import { usePortalDockState } from './usePortalDockState';
+import { usePortalGoogleDriveApp } from './usePortalGoogleDriveApp';
 import { usePortalKeyboardAndAutofocus } from './usePortalKeyboardAndAutofocus';
 import { usePortalLayoutAndResize } from './usePortalLayoutAndResize';
 import { usePortalMentionAutocomplete } from './usePortalMentionAutocomplete';
@@ -473,6 +474,14 @@ export function usePortalStateWiring({
     antdMessage,
   });
 
+  const googleDriveApp = usePortalGoogleDriveApp({
+    canAccessGoogleDriveApp: aiAccess.canAccessGoogleDriveApp,
+    activeConversation: sidebarPrefs.activeConversation,
+    setConversations,
+    fetchBootstrap: realtime.fetchBootstrap,
+    antdMessage,
+  });
+
   const anyComposerBlockingModalOpen = Boolean(
     taskModals.taskModalOpen ||
     calendarActions.calendarModalOpen ||
@@ -584,6 +593,7 @@ export function usePortalStateWiring({
     taskActions,
     missionActions,
     calendarActions,
+    googleDriveApp,
     uiAdapters,
   };
 }

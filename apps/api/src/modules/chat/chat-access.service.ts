@@ -298,6 +298,10 @@ export function canUserAccessConversation(
     const dmIds = resolveDmParticipantIds(conv, staffDirectory);
     return myStaffId > 0 && dmIds.length === 2 && dmIds.includes(myStaffId);
   }
+  if (conv.type === 'app') {
+    const ownerId = Number(conv.participantStaffId);
+    return myStaffId > 0 && Number.isFinite(ownerId) && ownerId === myStaffId;
+  }
   if (conv.type === 'space') {
     if (isCanonicalSuperAdminIdentity(user || {})) return true;
     if (Array.isArray(conv.memberIds) && conv.memberIds.length > 0) {
@@ -388,6 +392,55 @@ export function matchesStaffGroupBackend(member: MosChatStaffMember, groupKey: s
     default:
       return false;
   }
+}
+
+export function evaluateCanUserAccessGoogleDriveApp(
+  user: JwtUserPayload | undefined,
+  staffDirectory: MosChatStaffMember[],
+  accessConfig: MosChatAccessConfig
+): boolean {
+  if (!user) return false;
+  if (isDannyOrSuperAdminUser(user)) return true;
+
+  const myStaffId = resolveUserStaffId(user, staffDirectory);
+  const allowedStaffIds = Array.isArray(accessConfig.googleDriveAppAllowedStaffIds)
+    ? accessConfig.googleDriveAppAllowedStaffIds
+    : [];
+  if (myStaffId > 0 && allowedStaffIds.includes(myStaffId)) {
+    return true;
+  }
+
+  const allowedGroups = Array.isArray(accessConfig.googleDriveAppAllowedGroupKeys)
+    ? accessConfig.googleDriveAppAllowedGroupKeys
+    : [];
+  if (allowedGroups.length === 0) return false;
+
+  const unameClean = String(user.username || '')
+    .toLowerCase()
+    .trim();
+  const matchedMember: MosChatStaffMember = staffDirectory.find(
+    (s) =>
+      (myStaffId > 0 && s.id === myStaffId) ||
+      (unameClean &&
+        String(s.username || '')
+          .toLowerCase()
+          .trim() === unameClean)
+  ) || {
+    id: myStaffId || 0,
+    username: user.username || '',
+    displayName: user.displayName || user.username || '',
+    role: user.role || '',
+    departmentCodes: [],
+    teamCodes: [],
+  };
+
+  for (const grpKey of allowedGroups) {
+    if (matchesStaffGroupBackend(matchedMember, grpKey)) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 export function evaluateCanUserAccessMosChat(

@@ -19,6 +19,7 @@ import type {
   MosChatWorkflowTemplate,
 } from './core-entities.types.js';
 import type { MosCalendarEventCardSummary } from '../mos-calendar.js';
+import type { MosChatGoogleDriveEventCard } from './google-drive-app.types.js';
 
 export interface MosChatThreadReply {
   id: string;
@@ -72,6 +73,7 @@ export interface MosChatThreadReply {
   callLog?: MosChatVoiceCallLog | null;
   calendarEventId?: string | null;
   calendarEvent?: MosCalendarEventCardSummary | null;
+  driveEvent?: MosChatGoogleDriveEventCard | null;
 }
 
 export interface MosChatQuotedMessage {
@@ -148,6 +150,7 @@ export interface MosChatMessage {
   callLog?: MosChatVoiceCallLog | null;
   calendarEventId?: string | null;
   calendarEvent?: MosCalendarEventCardSummary | null;
+  driveEvent?: MosChatGoogleDriveEventCard | null;
 }
 
 export interface MosChatTaskChecklistItem {
@@ -220,7 +223,8 @@ export interface MosChatTaskItem {
 
 export interface MosChatConversation {
   id: string;
-  type: 'dm' | 'space';
+  type: 'dm' | 'space' | 'app';
+  appId?: 'google_drive' | string;
   name: string;
   subtitle?: string;
   roleTag?: string;
@@ -256,6 +260,7 @@ export interface MosChatBootstrapResponse {
   workflowTemplates?: MosChatWorkflowTemplate[];
   workflowInstances?: MosChatWorkflowInstance[];
   storageEngine?: 'PRISMA_RELATIONAL' | 'HYBRID';
+  canAccessGoogleDriveApp?: boolean;
 }
 
 export interface MosChatUnreadSummaryResponse {

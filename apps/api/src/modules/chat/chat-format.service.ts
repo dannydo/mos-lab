@@ -58,6 +58,10 @@ export function resolveConversationParticipantStaffIds(
   if (conv.type === 'dm') {
     return resolveDmParticipantIds(conv, staffDirectory);
   }
+  if (conv.type === 'app') {
+    const ownerId = Number(conv.participantStaffId);
+    return Number.isFinite(ownerId) && ownerId > 0 ? [ownerId] : [];
+  }
 
   const explicitMemberNums =
     Array.isArray(conv.memberIds) && conv.memberIds.length > 0

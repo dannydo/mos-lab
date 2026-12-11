@@ -133,7 +133,7 @@ export interface ShareMosChatMissionRequest {
 export interface ShareMosChatMissionResultItem {
   conversationId: string;
   conversationName: string;
-  conversationType: 'dm' | 'space';
+  conversationType: 'dm' | 'space' | 'app';
   message: MosChatMessage;
   createdNewConversation?: boolean;
 }
@@ -224,7 +224,7 @@ export interface ForwardMosChatMessageRequest {
 export interface ForwardMosChatMessageResultItem {
   conversationId: string;
   conversationName: string;
-  conversationType: 'dm' | 'space';
+  conversationType: 'dm' | 'space' | 'app';
   message: MosChatMessage;
   forwardedThreadCount: number;
   createdNewConversation?: boolean;
@@ -363,7 +363,7 @@ export interface MosChatSearchResultItem {
   id: string;
   conversationId: string;
   conversationName: string;
-  conversationType: 'space' | 'dm';
+  conversationType: 'space' | 'dm' | 'app';
   isThreadReply: boolean;
   parentMessageId?: string | null;
   senderId: string;

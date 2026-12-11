@@ -16,7 +16,11 @@ import type { usePortalAttachmentsAndPaste } from '../hooks/usePortalAttachments
 import type { usePortalAvatarAndPresence } from '../hooks/usePortalAvatarAndPresence';
 import type { usePortalBootstrapAndRealtime } from '../hooks/usePortalBootstrapAndRealtime';
 import type { usePortalCalendarActions } from '../hooks/usePortalCalendarActions';
+import type { usePortalGoogleDriveApp } from '../hooks/usePortalGoogleDriveApp';
 import type { usePortalComposerRefs } from '../hooks/usePortalComposerRefs';
+import { openGoogleWorkspaceReader } from '../utils/google-workspace-bridge';
+import { MosChatGoogleDriveAccountsModal } from './MosChatGoogleDriveAccountsModal';
+import { MosChatGoogleDriveBottomBar, MosChatGoogleDriveTopBanner } from './MosChatGoogleDriveHeaderAndBar';
 import type { usePortalLayoutAndResize } from '../hooks/usePortalLayoutAndResize';
 import type { usePortalMentionAutocomplete } from '../hooks/usePortalMentionAutocomplete';
 import type { usePortalMessageMutations } from '../hooks/usePortalMessageMutations';
@@ -79,6 +83,7 @@ export interface MosChatDesktopMainColumnProps {
   taskActions: ReturnType<typeof usePortalTaskActions>;
   missionActions: ReturnType<typeof usePortalMissionActions>;
   calendarActions: ReturnType<typeof usePortalCalendarActions>;
+  googleDriveApp: ReturnType<typeof usePortalGoogleDriveApp>;
   uiAdapters: ReturnType<typeof usePortalUiAdapters>;
 }
 
@@ -122,6 +127,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
   taskActions,
   missionActions,
   calendarActions,
+  googleDriveApp,
   uiAdapters,
 }) => (
   <div
@@ -227,6 +233,17 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
           isDark={isDark}
           onJoinCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
         />
+        {googleDriveApp.isViewingGoogleDriveApp && (
+          <MosChatGoogleDriveTopBanner
+            isDark={isDark}
+            accounts={googleDriveApp.accounts}
+            needsReconnectAccounts={googleDriveApp.needsReconnectAccounts}
+            oauthConfigured={googleDriveApp.oauthConfigured}
+            loadingAccounts={googleDriveApp.loadingAccounts}
+            onConnectAccount={() => void googleDriveApp.handleConnectAccount()}
+            onOpenAccountsModal={() => googleDriveApp.setAccountsModalOpen(true)}
+          />
+        )}
         <MosChatMessageFeed
           isMobile={layout.isMobile}
           activeConversation={sidebarPrefs.activeConversation}
@@ -336,6 +353,25 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
           onCalendarRsvp={calendarActions.handleCalendarRsvp}
           onApproveCalendarProposal={calendarActions.handleCalendarApproval}
           onJoinCalendarVoiceCall={(cid) => void realtime.voiceCall.startOrJoinVoiceCall(cid)}
+          messagesOverride={googleDriveApp.isViewingGoogleDriveApp ? googleDriveApp.filteredDriveMessages : undefined}
+          googleDriveActions={
+            googleDriveApp.isViewingGoogleDriveApp
+              ? {
+                  submittingEventIds: googleDriveApp.submittingEventIds,
+                  onAccessDecision: googleDriveApp.handleAccessDecision,
+                  onCommentReply: googleDriveApp.handleCommentReply,
+                  onForwardMessage: navActions.handleOpenForwardModal,
+                  onCreateTaskFromMessage: taskModals.openTaskModalFromMessage,
+                  onQuickPreview: (driveEvent, msg) =>
+                    openGoogleWorkspaceReader({
+                      url: driveEvent.file.webViewLink,
+                      conversationId: sidebarPrefs.activeConversation?.id,
+                      messageId: msg.id,
+                      initialMode: 'fast',
+                    }),
+                }
+              : undefined
+          }
         />
 
         {sidebarPrefs.activeConversation?.id === AI_COPILOT_CONV_ID && aiAccess.isAiSessionReadOnly && (
@@ -367,62 +403,78 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
           </div>
         )}
 
-        <MosChatComposer
-          isMobile={layout.isMobile}
-          activeConversation={sidebarPrefs.activeConversation}
-          currentUser={currentUser}
-          canUseAiCopilot={aiAccess.canUseAiCopilot}
-          isStrictDannySuperAdmin={aiAccess.isStrictDannySuperAdmin}
-          aiThinkingActive={aiAccess.aiThinkingActive}
-          isDark={isDark}
-          surfaceBg={surfaceBg}
-          surfaceRaised={surfaceRaised}
-          borderColor={borderColor}
-          borderStrong={borderStrong}
-          replyingToMessage={composerRefs.replyingToMessage}
-          setReplyingToMessage={composerRefs.setReplyingToMessage}
-          composerTextRef={composerRefs.composerTextRef}
-          composerHasText={composerRefs.composerHasText}
-          updateComposerText={composerRefs.updateComposerText}
-          setComposerText={composerRefs.setComposerText}
-          composerHasTextListenerRef={composerRefs.composerHasTextListenerRef}
-          mentionRenderKey={
-            mentions.mentionState.open && mentions.mentionState.scope === 'main'
-              ? `${mentions.mentionState.query}:${mentions.mentionState.highlightedIndex}`
-              : ''
-          }
-          composerCursorPos={composerRefs.composerCursorPosRef.current}
-          setComposerCursorPos={composerRefs.setComposerCursorPos}
-          composerInputRef={composerRefs.composerInputRef}
-          stagedAttachments={attachments.stagedAttachments}
-          pendingUploads={attachments.pendingUploads}
-          renderStagedAttachmentsStrip={uiAdapters.renderStagedAttachmentsStrip}
-          stagedCustomerCard={msgSending.stagedCustomerCard}
-          setStagedCustomerCard={msgSending.setStagedCustomerCard}
-          isUrgentSend={aiAccess.isUrgentSend}
-          setIsUrgentSend={aiAccess.setIsUrgentSend}
-          handleSendMessage={msgSending.handleSendMessage}
-          handleSendMain={msgSending.handleSendMain}
-          triggerFilePicker={attachments.triggerFilePicker}
-          handleSendQuickCustomerCard={msgSending.handleSendQuickCustomerCard}
-          handleOpenCustomerPicker={msgSending.handleOpenCustomerPicker}
-          openTaskModalFromMessage={taskModals.openTaskModalFromMessage}
-          checkForMentionTrigger={mentions.checkForMentionTrigger}
-          handleClipboardPaste={attachments.handleClipboardPaste}
-          handleMentionKeyDown={mentions.handleMentionKeyDown}
-          handleApplyFormat={mentions.handleApplyFormat}
-          renderMentionAutocompleteDropdown={mentions.renderMentionAutocompleteDropdown}
-          renderAppleNotesFormatToolbar={mentions.renderAppleNotesFormatToolbar}
-          renderComposerEmojiPickerContent={uiAdapters.renderComposerEmojiPickerContent}
-          renderRichTextMessage={mentions.renderRichTextMessage}
-          setDriveLinkModalOpen={attachments.setDriveLinkModalOpen}
-          uploadTargetRef={attachments.uploadTargetRef}
-          setTriggerWorkflowModalOpen={setTriggerWorkflowModalOpen}
-          setInitialWorkflowCode={setInitialWorkflowCode}
-          setRichEditorModalState={mentions.setRichEditorModalState}
-          isComposingRef={composerRefs.isComposingRef}
-          lastCompositionEndMsRef={composerRefs.lastCompositionEndMsRef}
-        />
+        {googleDriveApp.isViewingGoogleDriveApp ? (
+          <MosChatGoogleDriveBottomBar
+            isDark={isDark}
+            surfaceBg={surfaceBg}
+            borderColor={borderColor}
+            accounts={googleDriveApp.accounts}
+            eventTypeFilter={googleDriveApp.eventTypeFilter}
+            setEventTypeFilter={googleDriveApp.setEventTypeFilter}
+            accountFilter={googleDriveApp.accountFilter}
+            setAccountFilter={googleDriveApp.setAccountFilter}
+            syncing={googleDriveApp.syncing}
+            onSyncNow={() => void googleDriveApp.handleSyncNow()}
+            onOpenAccountsModal={() => googleDriveApp.setAccountsModalOpen(true)}
+          />
+        ) : (
+          <MosChatComposer
+            isMobile={layout.isMobile}
+            activeConversation={sidebarPrefs.activeConversation}
+            currentUser={currentUser}
+            canUseAiCopilot={aiAccess.canUseAiCopilot}
+            isStrictDannySuperAdmin={aiAccess.isStrictDannySuperAdmin}
+            aiThinkingActive={aiAccess.aiThinkingActive}
+            isDark={isDark}
+            surfaceBg={surfaceBg}
+            surfaceRaised={surfaceRaised}
+            borderColor={borderColor}
+            borderStrong={borderStrong}
+            replyingToMessage={composerRefs.replyingToMessage}
+            setReplyingToMessage={composerRefs.setReplyingToMessage}
+            composerTextRef={composerRefs.composerTextRef}
+            composerHasText={composerRefs.composerHasText}
+            updateComposerText={composerRefs.updateComposerText}
+            setComposerText={composerRefs.setComposerText}
+            composerHasTextListenerRef={composerRefs.composerHasTextListenerRef}
+            mentionRenderKey={
+              mentions.mentionState.open && mentions.mentionState.scope === 'main'
+                ? `${mentions.mentionState.query}:${mentions.mentionState.highlightedIndex}`
+                : ''
+            }
+            composerCursorPos={composerRefs.composerCursorPosRef.current}
+            setComposerCursorPos={composerRefs.setComposerCursorPos}
+            composerInputRef={composerRefs.composerInputRef}
+            stagedAttachments={attachments.stagedAttachments}
+            pendingUploads={attachments.pendingUploads}
+            renderStagedAttachmentsStrip={uiAdapters.renderStagedAttachmentsStrip}
+            stagedCustomerCard={msgSending.stagedCustomerCard}
+            setStagedCustomerCard={msgSending.setStagedCustomerCard}
+            isUrgentSend={aiAccess.isUrgentSend}
+            setIsUrgentSend={aiAccess.setIsUrgentSend}
+            handleSendMessage={msgSending.handleSendMessage}
+            handleSendMain={msgSending.handleSendMain}
+            triggerFilePicker={attachments.triggerFilePicker}
+            handleSendQuickCustomerCard={msgSending.handleSendQuickCustomerCard}
+            handleOpenCustomerPicker={msgSending.handleOpenCustomerPicker}
+            openTaskModalFromMessage={taskModals.openTaskModalFromMessage}
+            checkForMentionTrigger={mentions.checkForMentionTrigger}
+            handleClipboardPaste={attachments.handleClipboardPaste}
+            handleMentionKeyDown={mentions.handleMentionKeyDown}
+            handleApplyFormat={mentions.handleApplyFormat}
+            renderMentionAutocompleteDropdown={mentions.renderMentionAutocompleteDropdown}
+            renderAppleNotesFormatToolbar={mentions.renderAppleNotesFormatToolbar}
+            renderComposerEmojiPickerContent={uiAdapters.renderComposerEmojiPickerContent}
+            renderRichTextMessage={mentions.renderRichTextMessage}
+            setDriveLinkModalOpen={attachments.setDriveLinkModalOpen}
+            uploadTargetRef={attachments.uploadTargetRef}
+            setTriggerWorkflowModalOpen={setTriggerWorkflowModalOpen}
+            setInitialWorkflowCode={setInitialWorkflowCode}
+            setRichEditorModalState={mentions.setRichEditorModalState}
+            isComposingRef={composerRefs.isComposingRef}
+            lastCompositionEndMsRef={composerRefs.lastCompositionEndMsRef}
+          />
+        )}
       </div>
     )}
 
@@ -509,5 +561,18 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
         isMobile={layout.isMobile}
       />
     )}
+
+    <MosChatGoogleDriveAccountsModal
+      open={googleDriveApp.accountsModalOpen}
+      onClose={() => googleDriveApp.setAccountsModalOpen(false)}
+      isDark={isDark}
+      accounts={googleDriveApp.accounts}
+      oauthConfigured={googleDriveApp.oauthConfigured}
+      realtimePushConfigured={googleDriveApp.realtimePushConfigured}
+      syncing={googleDriveApp.syncing}
+      onConnectAccount={() => void googleDriveApp.handleConnectAccount()}
+      onDisconnectAccount={(id, email) => void googleDriveApp.handleDisconnectAccount(id, email)}
+      onSyncAccount={(id) => void googleDriveApp.handleSyncNow(id)}
+    />
   </div>
 );

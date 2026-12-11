@@ -12,6 +12,7 @@ import {
 import { SPACE_DEPARTMENT_AND_TEAM_GROUPS, type SpaceDepartmentOrTeamGroup } from '../constants/chat-constants';
 import { matchesStaffGroup } from '../utils/chat-helpers';
 import { MosChatAccessControlLists } from './MosChatAccessControlLists';
+import { MosChatGoogleDriveIcon } from '../components/MosChatGoogleDriveIcon';
 
 export interface MosChatAccessControlModalProps {
   isMobile: boolean;
@@ -24,8 +25,8 @@ export interface MosChatAccessControlModalProps {
   accessConfigModalOpen: boolean;
   setAccessConfigModalOpen: (open: boolean) => void;
   savingAccessConfig: boolean;
-  accessConfigTab: 'chat' | 'ai';
-  setAccessConfigTab: (tab: 'chat' | 'ai') => void;
+  accessConfigTab: 'chat' | 'ai' | 'google_drive';
+  setAccessConfigTab: (tab: 'chat' | 'ai' | 'google_drive') => void;
   accessConfig: MosChatAccessConfig;
   persistAccessConfig: (cfg: MosChatAccessConfig, silent?: boolean) => Promise<void> | void;
   accessStaffSearch: string;
@@ -41,6 +42,14 @@ export interface MosChatAccessControlModalProps {
     matchedGroups: SpaceDepartmentOrTeamGroup[];
   };
   isStaffMemberAllowedInAi: (
+    member: MosChatStaffMember,
+    cfg?: MosChatAccessConfig
+  ) => {
+    allowed: boolean;
+    reason: 'admin' | 'individual' | 'group' | 'none';
+    matchedGroups: SpaceDepartmentOrTeamGroup[];
+  };
+  isStaffMemberAllowedInGoogleDriveApp?: (
     member: MosChatStaffMember,
     cfg?: MosChatAccessConfig
   ) => {
@@ -71,18 +80,28 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
   setAccessGroupFilter,
   isStaffMemberAllowedInChat,
   isStaffMemberAllowedInAi,
+  isStaffMemberAllowedInGoogleDriveApp,
 }) => {
   const isChatTab = accessConfigTab === 'chat';
+  const isDriveTab = accessConfigTab === 'google_drive';
   const activeGroupKeys = isChatTab
     ? accessConfig.allowedGroupKeys || []
-    : accessConfig.aiCopilotAllowedGroupKeys || [];
-  const activeStaffIds = isChatTab ? accessConfig.allowedStaffIds || [] : accessConfig.aiCopilotAllowedStaffIds || [];
+    : isDriveTab
+      ? accessConfig.googleDriveAppAllowedGroupKeys || []
+      : accessConfig.aiCopilotAllowedGroupKeys || [];
+  const activeStaffIds = isChatTab
+    ? accessConfig.allowedStaffIds || []
+    : isDriveTab
+      ? accessConfig.googleDriveAppAllowedStaffIds || []
+      : accessConfig.aiCopilotAllowedStaffIds || [];
 
   const toggleGroupKey = (groupKey: string) => {
     const exists = activeGroupKeys.includes(groupKey);
     const nextGroups = exists ? activeGroupKeys.filter((k: string) => k !== groupKey) : [...activeGroupKeys, groupKey];
     if (isChatTab) {
       void persistAccessConfig({ ...accessConfig, allowAllStaff: false, allowedGroupKeys: nextGroups }, true);
+    } else if (isDriveTab) {
+      void persistAccessConfig({ ...accessConfig, googleDriveAppAllowedGroupKeys: nextGroups }, true);
     } else {
       void persistAccessConfig({ ...accessConfig, aiCopilotAllowedGroupKeys: nextGroups }, true);
     }
@@ -94,13 +113,24 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
     const nextStaffIds = exists ? activeStaffIds.filter((id: number) => id !== staffId) : [...activeStaffIds, staffId];
     if (isChatTab) {
       void persistAccessConfig({ ...accessConfig, allowedStaffIds: nextStaffIds }, true);
+    } else if (isDriveTab) {
+      void persistAccessConfig({ ...accessConfig, googleDriveAppAllowedStaffIds: nextStaffIds }, true);
     } else {
       void persistAccessConfig({ ...accessConfig, aiCopilotAllowedStaffIds: nextStaffIds }, true);
     }
   };
 
+  const checkDriveAllowed = (m: MosChatStaffMember) =>
+    isStaffMemberAllowedInGoogleDriveApp
+      ? isStaffMemberAllowedInGoogleDriveApp(m, accessConfig)
+      : { allowed: false, reason: 'none' as const, matchedGroups: [] };
+
   const totalAllowedCount = staffDirectory.filter((m) =>
-    isChatTab ? isStaffMemberAllowedInChat(m, accessConfig).allowed : isStaffMemberAllowedInAi(m, accessConfig).allowed
+    isChatTab
+      ? isStaffMemberAllowedInChat(m, accessConfig).allowed
+      : isDriveTab
+        ? checkDriveAllowed(m).allowed
+        : isStaffMemberAllowedInAi(m, accessConfig).allowed
   ).length;
 
   const q = removeVietnameseTones(accessStaffSearch.trim().toLowerCase());
@@ -108,7 +138,9 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
     if (accessGroupFilter === 'ALLOWED_ONLY') {
       const allowed = isChatTab
         ? isStaffMemberAllowedInChat(m, accessConfig).allowed
-        : isStaffMemberAllowedInAi(m, accessConfig).allowed;
+        : isDriveTab
+          ? checkDriveAllowed(m).allowed
+          : isStaffMemberAllowedInAi(m, accessConfig).allowed;
       if (!allowed) return false;
     } else if (accessGroupFilter === 'INDIVIDUAL_ONLY') {
       if (!activeStaffIds.includes(m.id)) return false;
@@ -143,39 +175,51 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
     >
       <div className="space-y-3.5 pt-2">
         <div
-          className="grid grid-cols-2 gap-2 p-1 rounded-xl"
+          className="grid grid-cols-3 gap-1.5 p-1 rounded-xl"
           style={{ background: surfaceRaised, border: `1px solid ${borderStrong}` }}
         >
           <button
             type="button"
             onClick={() => setAccessConfigTab('chat')}
-            className="h-9 rounded-lg px-3 flex items-center justify-center gap-2 text-[12px] font-extrabold cursor-pointer transition-all"
+            className="h-9 rounded-lg px-2 flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold cursor-pointer transition-all"
             style={{
               background: isChatTab ? 'linear-gradient(135deg, #d4a84b, #b8860b)' : 'transparent',
               color: isChatTab ? '#090d16' : token.colorTextSecondary,
             }}
           >
             <MessageSquare size={14} />
-            <span>
-              Quyền vào mOS Chat (
-              {staffDirectory.filter((m) => isStaffMemberAllowedInChat(m, accessConfig).allowed).length}/
+            <span className="truncate">
+              mOS Chat ({staffDirectory.filter((m) => isStaffMemberAllowedInChat(m, accessConfig).allowed).length}/
               {staffDirectory.length})
             </span>
           </button>
           <button
             type="button"
             onClick={() => setAccessConfigTab('ai')}
-            className="h-9 rounded-lg px-3 flex items-center justify-center gap-2 text-[12px] font-extrabold cursor-pointer transition-all"
+            className="h-9 rounded-lg px-2 flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold cursor-pointer transition-all"
             style={{
-              background: !isChatTab ? 'linear-gradient(135deg, #8b5cf6, #6366f1)' : 'transparent',
-              color: !isChatTab ? '#ffffff' : token.colorTextSecondary,
+              background: accessConfigTab === 'ai' ? 'linear-gradient(135deg, #8b5cf6, #6366f1)' : 'transparent',
+              color: accessConfigTab === 'ai' ? '#ffffff' : token.colorTextSecondary,
             }}
           >
             <Bot size={15} />
-            <span>
-              Quyền dùng mOS AI (MAI) (
-              {staffDirectory.filter((m) => isStaffMemberAllowedInAi(m, accessConfig).allowed).length}/
+            <span className="truncate">
+              mOS AI ({staffDirectory.filter((m) => isStaffMemberAllowedInAi(m, accessConfig).allowed).length}/
               {staffDirectory.length})
+            </span>
+          </button>
+          <button
+            type="button"
+            onClick={() => setAccessConfigTab('google_drive')}
+            className="h-9 rounded-lg px-2 flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold cursor-pointer transition-all"
+            style={{
+              background: isDriveTab ? 'linear-gradient(135deg, #10b981, #059669)' : 'transparent',
+              color: isDriveTab ? '#ffffff' : token.colorTextSecondary,
+            }}
+          >
+            <MosChatGoogleDriveIcon size={14} />
+            <span className="truncate">
+              Google Drive ({staffDirectory.filter((m) => checkDriveAllowed(m).allowed).length}/{staffDirectory.length})
             </span>
           </button>
         </div>
@@ -183,8 +227,16 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
         <div
           className="p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2"
           style={{
-            background: isChatTab ? 'rgba(212, 168, 75, 0.08)' : 'rgba(139, 92, 246, 0.08)',
-            border: isChatTab ? '1px solid rgba(212, 168, 75, 0.28)' : '1px solid rgba(139, 92, 246, 0.28)',
+            background: isChatTab
+              ? 'rgba(212, 168, 75, 0.08)'
+              : isDriveTab
+                ? 'rgba(16, 185, 129, 0.08)'
+                : 'rgba(139, 92, 246, 0.08)',
+            border: isChatTab
+              ? '1px solid rgba(212, 168, 75, 0.28)'
+              : isDriveTab
+                ? '1px solid rgba(16, 185, 129, 0.28)'
+                : '1px solid rgba(139, 92, 246, 0.28)',
           }}
         >
           <div className="text-[11.5px] leading-relaxed" style={{ color: token.colorText }}>
@@ -192,6 +244,11 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
               <>
                 Chọn <b>Bộ phận / Đội nhóm</b> hoặc <b>Cá nhân</b> được phép nhìn thấy biểu tượng và truy cập{' '}
                 <b>mOS Chat</b>. (Admin & Danny luôn có toàn quyền).
+              </>
+            ) : isDriveTab ? (
+              <>
+                Chọn <b>Bộ phận / Đội nhóm</b> hoặc <b>Cá nhân</b> được phép thấy mục <b>Apps → Google Drive</b> và kết
+                nối tài khoản Google cá nhân. Mặc định chỉ mở cho <b>Admin / Danny</b>.
               </>
             ) : (
               <>
@@ -271,6 +328,87 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
                   }}
                 >
                   🌐 {accessConfig.allowAllStaff ? 'Đang mở Toàn hệ thống (ON)' : 'Mở Toàn hệ thống'}
+                </button>
+              </>
+            ) : isDriveTab ? (
+              <>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void persistAccessConfig(
+                      { ...accessConfig, googleDriveAppAllowedGroupKeys: [], googleDriveAppAllowedStaffIds: [] },
+                      true
+                    )
+                  }
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-extrabold cursor-pointer transition-all"
+                  style={{
+                    background:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length === 0 &&
+                      (accessConfig.googleDriveAppAllowedStaffIds || []).length === 0
+                        ? '#10b981'
+                        : surfaceBg,
+                    color:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length === 0 &&
+                      (accessConfig.googleDriveAppAllowedStaffIds || []).length === 0
+                        ? '#ffffff'
+                        : token.colorTextSecondary,
+                    border: `1px solid ${borderStrong}`,
+                  }}
+                >
+                  👑 Chỉ Admin / Danny
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void persistAccessConfig(
+                      { ...accessConfig, googleDriveAppAllowedGroupKeys: ['TEAM_ADMIN_MANAGER'] },
+                      true
+                    )
+                  }
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-extrabold cursor-pointer transition-all"
+                  style={{
+                    background:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length === 1 &&
+                      accessConfig.googleDriveAppAllowedGroupKeys?.[0] === 'TEAM_ADMIN_MANAGER'
+                        ? '#059669'
+                        : surfaceBg,
+                    color:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length === 1 &&
+                      accessConfig.googleDriveAppAllowedGroupKeys?.[0] === 'TEAM_ADMIN_MANAGER'
+                        ? '#ffffff'
+                        : token.colorTextSecondary,
+                    border: `1px solid ${borderStrong}`,
+                  }}
+                >
+                  🛡️ Ban Quản Trị & Manager
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    void persistAccessConfig(
+                      {
+                        ...accessConfig,
+                        googleDriveAppAllowedGroupKeys: SPACE_DEPARTMENT_AND_TEAM_GROUPS.map((g) => g.key),
+                      },
+                      true
+                    )
+                  }
+                  className="h-7 px-2.5 rounded-lg text-[11px] font-extrabold cursor-pointer transition-all"
+                  style={{
+                    background:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length ===
+                      SPACE_DEPARTMENT_AND_TEAM_GROUPS.length
+                        ? '#10b981'
+                        : surfaceBg,
+                    color:
+                      (accessConfig.googleDriveAppAllowedGroupKeys || []).length ===
+                      SPACE_DEPARTMENT_AND_TEAM_GROUPS.length
+                        ? '#052e16'
+                        : token.colorTextSecondary,
+                    border: `1px solid ${borderStrong}`,
+                  }}
+                >
+                  🌐 Mở Cho Tất Cả Bộ Phận
                 </button>
               </>
             ) : (
@@ -363,6 +501,7 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
           borderStrong={borderStrong}
           renderUserAvatarNode={renderUserAvatarNode}
           isChatTab={isChatTab}
+          accessConfigTab={accessConfigTab}
           accessConfig={accessConfig}
           persistAccessConfig={persistAccessConfig}
           staffDirectory={staffDirectory}
@@ -378,6 +517,7 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
           toggleIndividualStaff={toggleIndividualStaff}
           isStaffMemberAllowedInChat={isStaffMemberAllowedInChat}
           isStaffMemberAllowedInAi={isStaffMemberAllowedInAi}
+          isStaffMemberAllowedInGoogleDriveApp={isStaffMemberAllowedInGoogleDriveApp}
         />
 
         <div className="flex items-center justify-between pt-1">
