@@ -5216,6 +5216,34 @@ model CrmSocialSalesPresence {
   @@map("crm_social_sales_presence")
 }
 
+model CrmDailyCashInReconciliation {
+  id                    Int       @id @default(autoincrement())
+  reconcileDate         String    @unique @map("reconcile_date") @db.VarChar(10) // YYYY-MM-DD (VN time)
+  bankActualVnd         Int?      @map("bank_actual_vnd")
+  posDtActualVnd        Int?      @map("pos_dt_actual_vnd")
+  posEpActualVnd        Int?      @map("pos_ep_actual_vnd")
+  cashDtActualVnd       Int?      @map("cash_dt_actual_vnd")
+  cashEpActualVnd       Int?      @map("cash_ep_actual_vnd")
+  tipCashActualVnd      Int?      @map("tip_cash_actual_vnd")
+  bankStatementRaw      String?   @map("bank_statement_raw") @db.LongText
+  posDtStatementRaw     String?   @map("pos_dt_statement_raw") @db.LongText
+  posEpStatementRaw     String?   @map("pos_ep_statement_raw") @db.LongText
+  excludedBankLinesJson Json?     @map("excluded_bank_lines_json")
+  checkedOrderIdsJson   Json?     @map("checked_order_ids_json")
+  systemSnapshotJson    Json?     @map("system_snapshot_json")
+  status                String    @default("PENDING") @db.VarChar(24) // PENDING, MATCHED, MISMATCH, RESOLVED
+  note                  String?   @db.Text
+  reconciledByStaffId   Int?      @map("reconciled_by_staff_id")
+  reconciledByName      String?   @map("reconciled_by_name") @db.VarChar(120)
+  reconciledAt          DateTime? @map("reconciled_at") @db.DateTime(0)
+  createdAt             DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt             DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@index([status, reconcileDate], map: "daily_cash_in_recon_status_date_idx")
+  @@map("crm_daily_cash_in_reconciliations")
+}
+
+
 
 
 

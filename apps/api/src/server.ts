@@ -60,6 +60,7 @@ import { startCalendarReminderScheduler } from './modules/calendar/calendar-remi
 import { bibleRoutes } from './modules/bible/bible.routes.js';
 import { cashFlowRoutes } from './modules/cash-flow/routes.js';
 import { cashFloatRoutes } from './modules/cash-float/routes.js';
+import { dailyReconciliationRoutes } from './modules/daily-reconciliation/routes.js';
 import { startCashFloatScheduler } from './modules/cash-float/cash-float-scheduler.service.js';
 import { fundRoutes } from './modules/funds/routes.js';
 import notificationRoutes from './modules/notifications/routes.js';
@@ -410,6 +411,7 @@ const start = async () => {
     await server.register(bibleRoutes, { prefix: '/api' });
     await server.register(cashFlowRoutes, { prefix: '/api' });
     await server.register(cashFloatRoutes, { prefix: '/api' });
+    await server.register(dailyReconciliationRoutes, { prefix: '/api' });
     await server.register(fundRoutes, { prefix: '/api' });
     await server.register(notificationRoutes, { prefix: '/api' });
     await server.register(iosRoutes, { prefix: '/api' });

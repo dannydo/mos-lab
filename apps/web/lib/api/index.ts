@@ -16,6 +16,7 @@ import { careerApi } from './career.api';
 import { chatApi } from './chat.api';
 import { cashFlowApi } from './cash-flow.api';
 import { cashFloatApi } from './cash-float.api';
+import { dailyReconciliationApi } from './daily-reconciliation.api';
 import { notificationsApi } from './notifications.api';
 import { telesaleCompetencyApi } from './telesale-competency.api';
 import { bibleApi } from './bible.api';
@@ -40,6 +41,7 @@ export * from './career.api';
 export * from './chat.api';
 export * from './cash-flow.api';
 export * from './cash-float.api';
+export * from './daily-reconciliation.api';
 export * from './notifications.api';
 export * from './telesale-competency.api';
 export * from './bible.api';
@@ -75,6 +77,7 @@ export const apiClient = {
   ...chatApi,
   ...cashFlowApi,
   ...cashFloatApi,
+  ...dailyReconciliationApi,
   ...fundsApi,
   ...notificationsApi,
   ...telesaleCompetencyApi,

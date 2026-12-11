@@ -488,6 +488,13 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     groupLabel: 'Tài chính',
     path: '/dashboard/finance/cash-float',
   },
+  {
+    key: 'finance-daily-reconciliation',
+    label: 'Đối Soát Tiền Vào',
+    groupKey: 'finance',
+    groupLabel: 'Tài chính',
+    path: '/dashboard/finance/daily-reconciliation',
+  },
 ] as const;
 
 export function isManagedMenuAccessKey(value: string): boolean {

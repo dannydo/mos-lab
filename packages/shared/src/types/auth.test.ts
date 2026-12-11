@@ -200,6 +200,19 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/overview'), ['__SESSION_ALLOWED__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/settings'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/scheduler/run'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/daily-reconciliation/day'), ['finance-daily-reconciliation']);
+    assert.equal(
+      isNonAdminAllowedDashboardPath('/dashboard/finance/daily-reconciliation', { dashboard: true }, 'fm'),
+      false
+    );
+    assert.equal(
+      isNonAdminAllowedDashboardPath(
+        '/dashboard/finance/daily-reconciliation',
+        { dashboard: true, 'finance-daily-reconciliation': true },
+        'fm'
+      ),
+      true
+    );
     assert.equal(canManageBranchCashFloat('fm'), true);
     assert.equal(canManageBranchCashFloat('admin'), true);
     assert.equal(canManageBranchCashFloat('cc'), false);

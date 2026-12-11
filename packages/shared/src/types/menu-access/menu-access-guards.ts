@@ -486,6 +486,7 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['finance-funds-manage', 'dashboard'];
   }
   if (clean.startsWith('/cash-flow')) return ['finance-cash-flow', 'dashboard'];
+  if (clean.startsWith('/daily-reconciliation')) return ['finance-daily-reconciliation'];
   if (clean.startsWith('/catalog')) return ['catalog'];
   if (clean.startsWith('/teams')) return ['teams'];
   if (clean.startsWith('/staff') || clean.startsWith('/roles')) return ['staff-directory', 'teams'];

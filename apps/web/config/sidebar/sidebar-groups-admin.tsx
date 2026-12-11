@@ -14,6 +14,7 @@ import {
   BarChart3,
   Calculator,
   CalendarClock,
+  CheckCircle2,
   DollarSign,
   FlaskConical,
   QrCode,
@@ -96,6 +97,13 @@ export function buildAdminAndReportSidebarGroups(params: {
       label: 'Dự báo dòng tiền',
       icon: <AppIcon icon={WalletCards} size="sm" className="text-emerald-500" />,
       path: '/dashboard/finance/cash-flow',
+    });
+
+    reportAndFinanceItems.push({
+      key: 'finance-daily-reconciliation',
+      label: 'Đối Soát Tiền Vào',
+      icon: <AppIcon icon={CheckCircle2} size="sm" className="text-emerald-500" />,
+      path: '/dashboard/finance/daily-reconciliation',
     });
 
     const fundChildren: SidebarItemConfig[] = [];
