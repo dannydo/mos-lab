@@ -158,7 +158,7 @@ export default function AcademySocialRadarPage() {
     setSeeding(true);
     try {
       const res = await apiClient.academySocial.seedDemoData();
-      message.success(`Đã nạp dữ liệu mẫu 5 nền tảng (+${res.created} câu hỏi mới)!`);
+      message.success(`Đã nạp dữ liệu mẫu 6 nền tảng (+${res.created} câu hỏi mới)!`);
       await Promise.all([loadQuestions(), loadManagementData()]);
     } catch {
       message.error('Không thể tạo dữ liệu mẫu.');
@@ -188,7 +188,7 @@ export default function AcademySocialRadarPage() {
             Wings Academy Social Radar
           </span>
         }
-        subtitle="Săn câu hỏi nối mi đa kênh (Facebook · TikTok · YouTube · Website · Blog) từ Win AG & phân chia nhiều Sales xử lý song song"
+        subtitle="Săn câu hỏi nối mi đa kênh (Facebook · TikTok · Threads · YouTube · Website · Blog) từ Win AG & phân chia nhiều Sales xử lý song song"
         extra={
           <div className="flex flex-wrap items-center gap-3">
             <StatusTag
@@ -218,7 +218,7 @@ export default function AcademySocialRadarPage() {
               loading={seeding}
               onClick={() => void handleSeedDemo()}
             >
-              Nạp dữ liệu mẫu 5 kênh
+              Nạp dữ liệu mẫu 6 kênh
             </Button>
           </div>
         }

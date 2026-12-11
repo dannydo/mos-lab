@@ -48,6 +48,16 @@ const STARTER_SOURCES: Array<{
     browserProfileName: 'tiktok-main',
   },
   {
+    name: 'Threads · Thảo luận & hỏi đáp học nghề nối mi',
+    platform: 'THREADS',
+    sourceType: 'THREADS_KEYWORD',
+    targetUrlOrQuery: 'học nối mi ở đâu uy tín',
+    keywords: ['học nối mi', 'tìm chỗ học', 'keo nối mi', 'độ bền', 'đi nước ngoài'],
+    intervalMinutes: 30,
+    priority: 84,
+    browserProfileName: 'threads-main',
+  },
+  {
     name: 'YouTube · Hỏi đáp kỹ thuật & học nghề nối mi',
     platform: 'YOUTUBE',
     sourceType: 'YOUTUBE_QUERY',
@@ -497,6 +507,17 @@ export async function seedStarterSocialRadarData(fastify: FastifyInstance, staff
         content: 'Bạn ơi mình mới tập tạo fan volume mà chân fan hay bị tòe, có mẹo nào giữ keo không bị bết không ạ?',
         authorName: 'Thuỳ Linh',
         publishedAt: new Date(Date.now() - 120 * 60 * 1000).toISOString(),
+      },
+      {
+        platform: 'THREADS',
+        externalPostId: 'demo-th-learn-006',
+        postUrl: 'https://www.threads.com/@linh.lashdiary/post/demo006',
+        threadTitle: 'Thảo luận tìm chỗ học nghề Chuyên Viên Mi cho người mới',
+        content:
+          'Mọi người ơi mình muốn chuyển sang học nối mi bài bản, nên chọn khóa học có thực hành trên mẫu thật bao nhiêu buổi thì đủ tự tin làm khách ạ?',
+        authorName: 'Linh Lash Diary',
+        authorHandle: '@linh.lashdiary',
+        publishedAt: new Date(Date.now() - 15 * 60 * 1000).toISOString(),
       },
     ],
   });

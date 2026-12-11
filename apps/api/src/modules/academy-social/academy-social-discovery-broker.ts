@@ -8,7 +8,7 @@ interface PendingDiscoveryJob {
   timer: NodeJS.Timeout;
 }
 
-const DEFAULT_DISCOVERY_TIMEOUT_MS = 24_000;
+const DEFAULT_DISCOVERY_TIMEOUT_MS = 28_000;
 const pendingJobs = new Map<string, PendingDiscoveryJob>();
 
 export function enqueueDiscoveryJob(

@@ -3,6 +3,7 @@ import { Prisma } from '../../generated/crm-client/index.js';
 import {
   type ListSocialQuestionsParams,
   type ListSocialQuestionsResponse,
+  type SocialPlatform,
   type SocialWorkerIngestRequest,
   type SocialWorkerIngestResponse,
   removeVietnameseTones,
@@ -44,7 +45,7 @@ async function enrichSingleSocialQuestion(fastify: FastifyInstance, questionId: 
   if (!row || TERMINAL_ENRICHMENT_STATUSES.has(row.status)) return;
 
   const ai = await analyzeSocialQuestionWithAi(fastify, {
-    platform: row.platform as 'FACEBOOK',
+    platform: row.platform as SocialPlatform,
     threadTitle: row.threadTitle,
     content: row.content,
     authorName: row.authorName,

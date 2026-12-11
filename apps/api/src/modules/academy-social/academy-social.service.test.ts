@@ -19,6 +19,7 @@ import {
 import {
   discoverSocialCrawlSources,
   normalizeFacebookGroupUrl,
+  normalizeThreadsProfileUrl,
   parseDuckDuckGoHtmlResults,
 } from './academy-social-discovery.service.js';
 import {
@@ -210,6 +211,19 @@ test('normalizeFacebookGroupUrl canonicalizes group URLs and rejects invalid pat
   assert.equal(normalizeFacebookGroupUrl('https://www.youtube.com/watch?v=123'), null);
 });
 
+test('normalizeThreadsProfileUrl canonicalizes threads.com/net profile & post URLs and rejects invalid paths', () => {
+  assert.equal(
+    normalizeThreadsProfileUrl('https://www.threads.com/@wings.lashes/?hl=vi'),
+    'https://www.threads.com/@wings.lashes'
+  );
+  assert.equal(
+    normalizeThreadsProfileUrl('https://www.threads.net/@linh.lashdiary/post/C9abc123?xmt=AQF'),
+    'https://www.threads.com/@linh.lashdiary'
+  );
+  assert.equal(normalizeThreadsProfileUrl('https://www.threads.com/login'), null);
+  assert.equal(normalizeThreadsProfileUrl('https://www.instagram.com/@wings.lashes'), null);
+});
+
 test('discoverSocialCrawlSources marks already-added targets and returns valid candidates even if live fetch fails', async () => {
   const origFetch = globalThis.fetch;
   globalThis.fetch = (async () => new Response('<html></html>', { status: 200 })) as typeof fetch;
@@ -219,7 +233,10 @@ test('discoverSocialCrawlSources marks already-added targets and returns valid c
       prisma: {
         crm: {
           crmSocialCrawlSource: {
-            findMany: async () => [{ platform: 'TIKTOK', targetUrlOrQuery: 'học nối mi' }],
+            findMany: async () => [
+              { platform: 'TIKTOK', targetUrlOrQuery: 'học nối mi' },
+              { platform: 'THREADS', targetUrlOrQuery: 'học nối mi' },
+            ],
           },
         },
       },
@@ -227,13 +244,19 @@ test('discoverSocialCrawlSources marks already-added targets and returns valid c
 
     const res = await discoverSocialCrawlSources(mockFastify as never, {
       keywords: ['học nối mi'],
-      platforms: ['TIKTOK', 'YOUTUBE', 'WEBSITE', 'BLOG'],
+      platforms: ['TIKTOK', 'THREADS', 'YOUTUBE', 'WEBSITE', 'BLOG'],
       marketSegment: 'DOMESTIC',
     });
 
-    assert.ok(res.candidates.length >= 4);
+    assert.ok(res.candidates.length >= 5);
     const tiktokCandidate = res.candidates.find((c) => c.platform === 'TIKTOK' && c.targetUrlOrQuery === 'học nối mi');
     assert.equal(tiktokCandidate?.alreadyAdded, true);
+    const threadsCandidate = res.candidates.find(
+      (c) => c.platform === 'THREADS' && c.targetUrlOrQuery === 'học nối mi'
+    );
+    assert.equal(threadsCandidate?.sourceType, 'THREADS_KEYWORD');
+    assert.equal(threadsCandidate?.browserProfileName, 'threads-main');
+    assert.equal(threadsCandidate?.alreadyAdded, true);
   } finally {
     globalThis.fetch = origFetch;
   }

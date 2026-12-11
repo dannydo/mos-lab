@@ -6,6 +6,9 @@ describe('getSocialSourcePreviewUrl', () => {
     expect(getSocialSourcePreviewUrl('FACEBOOK', 'https://www.facebook.com/groups/394785104190')).toBe(
       'https://www.facebook.com/groups/394785104190'
     );
+    expect(getSocialSourcePreviewUrl('THREADS', 'https://www.threads.com/@wingslashes')).toBe(
+      'https://www.threads.com/@wingslashes'
+    );
     expect(getSocialSourcePreviewUrl('BLOG', 'https://news.google.com/rss/search?q=hoc+noi+mi')).toBe(
       'https://news.google.com/rss/search?q=hoc+noi+mi'
     );
@@ -17,6 +20,9 @@ describe('getSocialSourcePreviewUrl', () => {
     );
     expect(getSocialSourcePreviewUrl('TIKTOK', 'học nối mi tìm chỗ học')).toBe(
       'https://www.tiktok.com/search?q=h%E1%BB%8Dc%20n%E1%BB%91i%20mi%20t%C3%ACm%20ch%E1%BB%97%20h%E1%BB%8Dc'
+    );
+    expect(getSocialSourcePreviewUrl('THREADS', 'học nối mi')).toBe(
+      'https://www.threads.com/search?q=h%E1%BB%8Dc%20n%E1%BB%91i%20mi&serp_type=default'
     );
     expect(getSocialSourcePreviewUrl('YOUTUBE', 'hoc noi mi classic')).toBe(
       'https://www.youtube.com/results?search_query=hoc%20noi%20mi%20classic'

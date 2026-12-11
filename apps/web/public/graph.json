@@ -54336,8 +54336,8 @@
       "filePath": "apps/api/src/modules/academy-sales/academy-student-tuition.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17931,
-        "lineCount": 492,
+        "sizeBytes": 17942,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -54661,8 +54661,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17551,
-        "lineCount": 462,
+        "sizeBytes": 17473,
+        "lineCount": 454,
         "ext": ".ts"
       }
     },
@@ -54908,8 +54908,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-admin.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20046,
-        "lineCount": 506,
+        "sizeBytes": 21071,
+        "lineCount": 527,
         "ext": ".ts"
       }
     },
@@ -54947,8 +54947,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19623,
-        "lineCount": 501,
+        "sizeBytes": 22621,
+        "lineCount": 569,
         "ext": ".ts"
       }
     },
@@ -54960,8 +54960,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-ingest.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13550,
-        "lineCount": 415,
+        "sizeBytes": 13577,
+        "lineCount": 416,
         "ext": ".ts"
       }
     },
@@ -55025,8 +55025,8 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15061,
-        "lineCount": 402,
+        "sizeBytes": 16136,
+        "lineCount": 423,
         "ext": ".ts"
       }
     },
@@ -71691,7 +71691,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialAnalyticsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5429,
+        "sizeBytes": 5440,
         "lineCount": 179,
         "ext": ".tsx"
       }
@@ -71717,8 +71717,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourceDiscoveryDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11563,
-        "lineCount": 320,
+        "sizeBytes": 11649,
+        "lineCount": 321,
         "ext": ".tsx"
       }
     },
@@ -71730,8 +71730,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourcesAndWorkersTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14917,
-        "lineCount": 388,
+        "sizeBytes": 15136,
+        "lineCount": 391,
         "ext": ".tsx"
       }
     },
@@ -71743,8 +71743,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialWorkbenchTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27583,
-        "lineCount": 647,
+        "sizeBytes": 27639,
+        "lineCount": 648,
         "ext": ".tsx"
       }
     },
@@ -71756,8 +71756,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/__tests__/social-radar-helpers.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1854,
-        "lineCount": 37,
+        "sizeBytes": 2171,
+        "lineCount": 43,
         "ext": ".ts"
       }
     },
@@ -71769,7 +71769,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11085,
+        "sizeBytes": 11096,
         "lineCount": 311,
         "ext": ".tsx"
       }
@@ -71782,8 +71782,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/social-radar-helpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4416,
-        "lineCount": 117,
+        "sizeBytes": 4563,
+        "lineCount": 120,
         "ext": ".ts"
       }
     },
@@ -71795,8 +71795,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentAddCoursePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11219,
-        "lineCount": 290,
+        "sizeBytes": 11215,
+        "lineCount": 289,
         "ext": ".tsx"
       }
     },
@@ -71808,8 +71808,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23370,
-        "lineCount": 574,
+        "sizeBytes": 23358,
+        "lineCount": 572,
         "ext": ".tsx"
       }
     },
@@ -71873,8 +71873,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3249,
-        "lineCount": 109,
+        "sizeBytes": 3206,
+        "lineCount": 103,
         "ext": ".tsx"
       }
     },
@@ -71886,8 +71886,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionFields.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5209,
-        "lineCount": 126,
+        "sizeBytes": 5205,
+        "lineCount": 125,
         "ext": ".tsx"
       }
     },
@@ -91958,8 +91958,8 @@
       "filePath": "packages/shared/src/types/academy-social.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11225,
-        "lineCount": 428,
+        "sizeBytes": 11270,
+        "lineCount": 435,
         "ext": ".ts"
       }
     },

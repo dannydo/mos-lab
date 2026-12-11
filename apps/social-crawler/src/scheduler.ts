@@ -3,6 +3,7 @@ import type { SocialCrawlSourceDto, SocialWorkerIngestItem, SocialWorkerProfileH
 import type { CrawlerConfig } from './config.js';
 import { executeWorkerDiscoveryJob } from './crawlers/discovery.crawler.js';
 import { crawlFacebookGroupSource } from './crawlers/facebook-group.crawler.js';
+import { crawlThreadsSource } from './crawlers/threads.crawler.js';
 import { crawlTikTokSource } from './crawlers/tiktok.crawler.js';
 import { crawlWebOrRssSource } from './crawlers/web-rss.crawler.js';
 import { crawlYouTubeSource } from './crawlers/youtube.crawler.js';
@@ -98,8 +99,16 @@ export class SocialCrawlerScheduler {
   }
 
   private isProfilePaused(source: SocialCrawlSourceDto): boolean {
-    if (source.sourceType !== 'FB_GROUP' && source.sourceType !== 'TIKTOK_KEYWORD') return false;
-    const profileKey = `${source.platform}:${source.browserProfileName || (source.platform === 'FACEBOOK' ? 'fb-main' : 'tiktok-main')}`;
+    if (
+      source.sourceType !== 'FB_GROUP' &&
+      source.sourceType !== 'TIKTOK_KEYWORD' &&
+      source.sourceType !== 'THREADS_KEYWORD'
+    ) {
+      return false;
+    }
+    const defaultProfile =
+      source.platform === 'FACEBOOK' ? 'fb-main' : source.platform === 'TIKTOK' ? 'tiktok-main' : 'threads-main';
+    const profileKey = `${source.platform}:${source.browserProfileName || defaultProfile}`;
     const health = this.profileHealth.get(profileKey);
     return health?.status === 'CHECKPOINT_PAUSED' || health?.status === 'EXPIRED';
   }
@@ -140,15 +149,17 @@ export class SocialCrawlerScheduler {
             items = await crawlYouTubeSource(source, this.config.youtubeApiKey);
           } else if (source.sourceType === 'WEB_RSS' || source.sourceType === 'WEB_SEARCH') {
             items = await crawlWebOrRssSource(source);
-          } else if (source.sourceType === 'FB_GROUP') {
-            const res = await crawlFacebookGroupSource(source, this.config);
-            this.profileHealth.set(`${res.profileHealth.platform}:${res.profileHealth.profileName}`, res.profileHealth);
-            items = res.items;
-            if (res.profileHealth.status === 'CHECKPOINT_PAUSED' || res.profileHealth.status === 'EXPIRED') {
-              await this.pushHeartbeat();
-            }
-          } else if (source.sourceType === 'TIKTOK_KEYWORD') {
-            const res = await crawlTikTokSource(source, this.config);
+          } else if (
+            source.sourceType === 'FB_GROUP' ||
+            source.sourceType === 'TIKTOK_KEYWORD' ||
+            source.sourceType === 'THREADS_KEYWORD'
+          ) {
+            const res =
+              source.sourceType === 'FB_GROUP'
+                ? await crawlFacebookGroupSource(source, this.config)
+                : source.sourceType === 'TIKTOK_KEYWORD'
+                  ? await crawlTikTokSource(source, this.config)
+                  : await crawlThreadsSource(source, this.config);
             this.profileHealth.set(`${res.profileHealth.platform}:${res.profileHealth.profileName}`, res.profileHealth);
             items = res.items;
             if (res.profileHealth.status === 'CHECKPOINT_PAUSED' || res.profileHealth.status === 'EXPIRED') {

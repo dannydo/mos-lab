@@ -85,6 +85,22 @@ export function normalizeFacebookGroupUrl(rawUrl: string): string | null {
   }
 }
 
+const THREADS_RESERVED_HANDLES = new Set(['login', 'accounts', 'search', 'explore', 'about', 'privacy', 'terms']);
+
+export function normalizeThreadsProfileUrl(rawUrl: string): string | null {
+  try {
+    const parsed = new URL(rawUrl);
+    if (!/(\.|^)threads\.(?:com|net)$/i.test(parsed.hostname)) return null;
+    const match = /^\/@([^/?#]+)/i.exec(parsed.pathname);
+    if (!match) return null;
+    const handle = match[1].trim();
+    if (!handle || THREADS_RESERVED_HANDLES.has(handle.toLowerCase())) return null;
+    return `https://www.threads.com/@${handle}`;
+  } catch {
+    return null;
+  }
+}
+
 export function parseGoogleNewsRssDiscovery(xml: string): Array<{ title: string; url: string; sourceName: string }> {
   const items: Array<{ title: string; url: string; sourceName: string }> = [];
   const blocks = xml.match(/<item\b[\s\S]*?<\/item>/gi) || [];
@@ -199,6 +215,7 @@ export async function discoverSocialCrawlSources(
     }
   }
 
+  const workerReturnedThreads = candidates.some((c) => c.platform === 'THREADS');
   const tasks: Array<Promise<void>> = [];
 
   if (requestedPlatforms.includes('FACEBOOK') && !handledLiveByWorker) {
@@ -283,6 +300,57 @@ export async function discoverSocialCrawlSources(
             });
             count += 1;
             if (count >= limitPerPlatform - 1) break;
+          }
+        } catch {
+          // Smart query candidate is already added
+        }
+      })()
+    );
+  }
+
+  if (requestedPlatforms.includes('THREADS') && (!handledLiveByWorker || !workerReturnedThreads)) {
+    tasks.push(
+      (async () => {
+        const smartQuery = `${primaryPhrase}${isOverseas ? ' đi nước ngoài' : ''}`.trim();
+        candidates.push({
+          candidateKey: `th-query-${smartQuery}`,
+          name: `Threads · Từ khóa "${smartQuery}"`,
+          platform: 'THREADS',
+          sourceType: 'THREADS_KEYWORD',
+          targetUrlOrQuery: smartQuery,
+          suggestedKeywords: keywords,
+          intervalMinutes: 30,
+          priority: 84,
+          browserProfileName: 'threads-main',
+          snippet: 'Từ khóa quét trực tiếp trên Threads Search bằng Playwright profile win-ag',
+          relevanceScore: 86,
+          discoveryOrigin: 'SMART_QUERY',
+          alreadyAdded: existingKeySet.has(buildTargetKey('THREADS', smartQuery)),
+        });
+
+        try {
+          const hits = await fetchDuckDuckGoSearch(`(site:threads.com OR site:threads.net) ${primaryPhrase}`);
+          const seenProfiles = new Set<string>();
+          for (const hit of hits) {
+            const profileUrl = normalizeThreadsProfileUrl(hit.url);
+            if (!profileUrl || seenProfiles.has(profileUrl)) continue;
+            seenProfiles.add(profileUrl);
+            candidates.push({
+              candidateKey: `th-live-${seenProfiles.size}-${profileUrl}`,
+              name: `Threads · ${hit.title.replace(/\s*(?:\||•|-)\s*Threads.*$/i, '').slice(0, 105)}`,
+              platform: 'THREADS',
+              sourceType: 'THREADS_KEYWORD',
+              targetUrlOrQuery: profileUrl,
+              suggestedKeywords: keywords,
+              intervalMinutes: 45,
+              priority: 76,
+              browserProfileName: 'threads-main',
+              snippet: hit.snippet || 'Tài khoản/Chủ đề Threads nổi bật khớp từ khóa',
+              relevanceScore: scoreRelevance(`${hit.title} ${hit.snippet}`, keywords, 74, isOverseas),
+              discoveryOrigin: 'LIVE_SEARCH',
+              alreadyAdded: existingKeySet.has(buildTargetKey('THREADS', profileUrl)),
+            });
+            if (seenProfiles.size >= limitPerPlatform - 1) break;
           }
         } catch {
           // Smart query candidate is already added

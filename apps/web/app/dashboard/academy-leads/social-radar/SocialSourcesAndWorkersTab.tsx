@@ -24,6 +24,7 @@ interface SocialSourcesAndWorkersTabProps {
 const DEFAULT_SOURCE_TYPE: Record<SocialPlatform, SocialSourceType> = {
   FACEBOOK: 'FB_GROUP',
   TIKTOK: 'TIKTOK_KEYWORD',
+  THREADS: 'THREADS_KEYWORD',
   YOUTUBE: 'YOUTUBE_QUERY',
   WEBSITE: 'WEB_SEARCH',
   BLOG: 'WEB_RSS',
@@ -240,7 +241,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
           <StatePanel
             kind="empty"
             title="Chưa nhận được Heartbeat từ Win AG"
-            description="Khi dịch vụ @mos-lab/social-crawler trên Win AG khởi chạy, trạng thái từng trình duyệt Facebook/TikTok sẽ tự cập nhật tại đây."
+            description="Khi dịch vụ @mos-lab/social-crawler trên Win AG khởi chạy, trạng thái từng trình duyệt Facebook/TikTok/Threads sẽ tự cập nhật tại đây."
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
@@ -288,7 +289,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
 
       {/* Crawl Sources Table */}
       <SectionCard
-        title="Danh sách Group Facebook, Từ khóa TikTok/YouTube & Website/Blog"
+        title="Danh sách Group Facebook, Từ khóa TikTok/Threads/YouTube & Website/Blog"
         extra={
           <div className="flex flex-wrap items-center gap-2">
             <Button icon={<AppIcon icon={Search} size={14} />} onClick={() => setDiscoveryOpen(true)}>
@@ -332,6 +333,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
                 options={[
                   { value: 'FACEBOOK', label: 'Facebook' },
                   { value: 'TIKTOK', label: 'TikTok' },
+                  { value: 'THREADS', label: 'Threads' },
                   { value: 'YOUTUBE', label: 'YouTube' },
                   { value: 'WEBSITE', label: 'Website / Forum' },
                   { value: 'BLOG', label: 'Blog / News' },
@@ -343,6 +345,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
                 options={[
                   { value: 'FB_GROUP', label: 'Facebook Group (Playwright)' },
                   { value: 'TIKTOK_KEYWORD', label: 'TikTok Từ khóa (Playwright)' },
+                  { value: 'THREADS_KEYWORD', label: 'Threads Từ khóa / Profile (Playwright)' },
                   { value: 'YOUTUBE_QUERY', label: 'YouTube Data API v3' },
                   { value: 'WEB_SEARCH', label: 'Web / Forum Search' },
                   { value: 'WEB_RSS', label: 'Blog / RSS Feed' },
@@ -368,7 +371,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
               <InputNumber min={1} max={100} className="w-full" />
             </Form.Item>
             <Form.Item name="browserProfileName" label="Profile Playwright">
-              <Input placeholder="fb-main / tiktok-main" />
+              <Input placeholder="fb-main / tiktok-main / threads-main" />
             </Form.Item>
           </div>
           <Form.Item name="isActive" label="Kích hoạt tự động quét" valuePropName="checked">

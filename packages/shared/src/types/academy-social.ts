@@ -1,9 +1,16 @@
 import { isAdminOrSuperAdminRole } from './auth.js';
 
-export const SOCIAL_PLATFORMS = ['FACEBOOK', 'TIKTOK', 'YOUTUBE', 'WEBSITE', 'BLOG'] as const;
+export const SOCIAL_PLATFORMS = ['FACEBOOK', 'TIKTOK', 'THREADS', 'YOUTUBE', 'WEBSITE', 'BLOG'] as const;
 export type SocialPlatform = (typeof SOCIAL_PLATFORMS)[number];
 
-export const SOCIAL_SOURCE_TYPES = ['FB_GROUP', 'TIKTOK_KEYWORD', 'YOUTUBE_QUERY', 'WEB_RSS', 'WEB_SEARCH'] as const;
+export const SOCIAL_SOURCE_TYPES = [
+  'FB_GROUP',
+  'TIKTOK_KEYWORD',
+  'THREADS_KEYWORD',
+  'YOUTUBE_QUERY',
+  'WEB_RSS',
+  'WEB_SEARCH',
+] as const;
 export type SocialSourceType = (typeof SOCIAL_SOURCE_TYPES)[number];
 
 export const SOCIAL_INTENT_TIERS = ['HOT', 'WARM', 'COLD', 'NOISE'] as const;

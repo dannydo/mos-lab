@@ -1,7 +1,8 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { detectCheckpointOrCaptcha } from './browser-guard.js';
-import { extractFacebookGroupSearchItems } from './discovery.crawler.js';
+import { extractFacebookGroupSearchItems, extractThreadsSearchItems } from './discovery.crawler.js';
+import { extractThreadsPostsFromRaw } from './threads.crawler.js';
 import { parseRssFeedXml } from './web-rss.crawler.js';
 import { mapYouTubeCommentsToIngestItems } from './youtube.crawler.js';
 
@@ -125,4 +126,85 @@ test('extractFacebookGroupSearchItems filters notifications and normalizes real 
   assert.equal(results.length, 1);
   assert.equal(results[0].targetUrlOrQuery, 'https://www.facebook.com/groups/1393224022073618');
   assert.equal(results[0].name, 'FB Group · Học Nghề Nối Mi chuyên nghiệp');
+});
+
+test('detectCheckpointOrCaptcha handles Threads challenge and login gates while allowing search pages', () => {
+  const challenge = detectCheckpointOrCaptcha({
+    url: 'https://www.threads.com/challenge/',
+    title: 'Threads',
+    bodyText: 'Security check',
+    platform: 'THREADS',
+  });
+  assert.equal(challenge.blocked, true);
+  assert.equal(challenge.status, 'CHECKPOINT_PAUSED');
+
+  const expired = detectCheckpointOrCaptcha({
+    url: 'https://www.threads.com/accounts/login/',
+    title: 'Log in • Threads',
+    bodyText: 'Continue with Instagram',
+    platform: 'THREADS',
+  });
+  assert.equal(expired.blocked, true);
+  assert.equal(expired.status, 'EXPIRED');
+
+  const healthy = detectCheckpointOrCaptcha({
+    url: 'https://www.threads.com/search?q=h%E1%BB%8Dc+n%E1%BB%91i+mi&serp_type=default',
+    title: 'học nối mi • Threads',
+    bodyText: 'Mọi người ơi học nối mi ở đâu uy tín ạ? Log in with Instagram',
+    platform: 'THREADS',
+  });
+  assert.equal(healthy.blocked, false);
+  assert.equal(healthy.status, 'HEALTHY');
+});
+
+test('extractThreadsSearchItems normalizes threads.net/com profiles, deduplicates handles, and skips non-profile links', () => {
+  const results = extractThreadsSearchItems({
+    keywords: ['học nối mi'],
+    limit: 5,
+    rawLinks: [
+      { href: 'https://www.threads.com/login', text: 'Log in' },
+      { href: 'https://www.threads.net/@linh.lashdiary/post/C9xyz', text: 'Linh Lash Diary' },
+      { href: 'https://www.threads.com/@linh.lashdiary', text: 'Linh Lash Diary' },
+      { href: 'https://www.threads.com/@wings.lashes?xmt=AQ', text: 'Wings Academy' },
+    ],
+  });
+
+  assert.equal(results.length, 2);
+  assert.equal(results[0].platform, 'THREADS');
+  assert.equal(results[0].sourceType, 'THREADS_KEYWORD');
+  assert.equal(results[0].targetUrlOrQuery, 'https://www.threads.com/@linh.lashdiary');
+  assert.equal(results[1].targetUrlOrQuery, 'https://www.threads.com/@wings.lashes');
+});
+
+test('extractThreadsPostsFromRaw canonicalizes post URLs, extracts handles, and filters short/unrelated posts', () => {
+  const items = extractThreadsPostsFromRaw({
+    sourceId: 9,
+    keywords: ['học nối mi', 'keo nối mi'],
+    rawPosts: [
+      {
+        postUrl: 'https://www.threads.net/@linh.lashdiary/post/C9abc123?xmt=AQF',
+        text: 'Mọi người cho em hỏi học nối mi cấp tốc ở đâu ổn ạ?',
+        authorName: 'Linh Lash',
+      },
+      {
+        postUrl: 'https://www.threads.com/@linh.lashdiary/post/C9abc123',
+        text: 'Mọi người cho em hỏi học nối mi cấp tốc ở đâu ổn ạ?',
+      },
+      {
+        postUrl: 'https://www.threads.com/@food/post/C9food',
+        text: 'Hôm nay đi ăn bún bò huế ngon quá trời luôn mọi người ơi.',
+      },
+      {
+        postUrl: 'https://www.threads.com/@short/post/C9short',
+        text: 'Nối mi đẹp',
+      },
+    ],
+  });
+
+  assert.equal(items.length, 1);
+  assert.equal(items[0].platform, 'THREADS');
+  assert.equal(items[0].postUrl, 'https://www.threads.com/@linh.lashdiary/post/C9abc123');
+  assert.equal(items[0].authorHandle, '@linh.lashdiary');
+  assert.equal(items[0].authorProfileUrl, 'https://www.threads.com/@linh.lashdiary');
+  assert.ok(items[0].externalPostId.startsWith('th-'));
 });

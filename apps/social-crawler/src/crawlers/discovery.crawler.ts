@@ -93,6 +93,52 @@ export function extractTikTokSearchItems(params: {
   return results;
 }
 
+const THREADS_RESERVED_HANDLES = new Set(['login', 'accounts', 'search', 'explore', 'about', 'privacy', 'terms']);
+
+export function extractThreadsSearchItems(params: {
+  rawLinks: RawSocialLinkHit[];
+  keywords: string[];
+  limit: number;
+}): SocialWorkerDiscoveryCandidate[] {
+  const seen = new Set<string>();
+  const results: SocialWorkerDiscoveryCandidate[] = [];
+
+  for (const link of params.rawLinks) {
+    const match = /https:\/\/(?:www\.)?threads\.(?:com|net)\/@([^/?#]+)/i.exec(link.href || '');
+    if (!match) continue;
+    const handle = match[1].trim();
+    if (!handle || THREADS_RESERVED_HANDLES.has(handle.toLowerCase())) continue;
+
+    const canonicalUrl = `https://www.threads.com/@${handle}`;
+    if (seen.has(canonicalUrl)) continue;
+
+    const text = String(link.text || '')
+      .replace(/\s+/g, ' ')
+      .trim();
+    if (text.length < 2) continue;
+
+    seen.add(canonicalUrl);
+    results.push({
+      candidateKey: `th-live-${results.length + 1}-${canonicalUrl}`,
+      name: `Threads · ${text.slice(0, 100)}`,
+      platform: 'THREADS',
+      sourceType: 'THREADS_KEYWORD',
+      targetUrlOrQuery: canonicalUrl,
+      suggestedKeywords: params.keywords,
+      intervalMinutes: 40,
+      priority: 77,
+      browserProfileName: 'threads-main',
+      snippet: 'Tìm trực tiếp trên Threads Search bằng profile trên Win AG',
+      relevanceScore: Math.max(72, 86 - results.length * 2),
+      discoveryOrigin: 'LIVE_SEARCH',
+    });
+
+    if (results.length >= params.limit) break;
+  }
+
+  return results;
+}
+
 async function discoverFacebookGroupsViaWinAg(
   job: SocialWorkerDiscoveryJobDto,
   config: CrawlerConfig,
@@ -274,6 +320,72 @@ async function discoverYouTubeViaWinAg(
   return results;
 }
 
+async function discoverThreadsViaWinAg(
+  job: SocialWorkerDiscoveryJobDto,
+  config: CrawlerConfig,
+  query: string
+): Promise<{ candidates: SocialWorkerDiscoveryCandidate[]; warning?: string }> {
+  const candidates: SocialWorkerDiscoveryCandidate[] = [
+    {
+      candidateKey: `th-query-${query}`,
+      name: `Threads · Từ khóa "${query}"`,
+      platform: 'THREADS',
+      sourceType: 'THREADS_KEYWORD',
+      targetUrlOrQuery: query,
+      suggestedKeywords: job.keywords,
+      intervalMinutes: 30,
+      priority: 85,
+      browserProfileName: 'threads-main',
+      snippet: 'Quét trực tiếp kết quả tìm kiếm Threads theo từ khóa trên Win AG',
+      relevanceScore: 88,
+      discoveryOrigin: 'SMART_QUERY',
+    },
+  ];
+
+  const context = await openPersistentProfileContext({
+    profilesDir: config.profilesDir,
+    profileName: 'threads-main',
+    headless: config.headless,
+  });
+
+  try {
+    const page = context.pages()[0] || (await context.newPage());
+    await page.goto(`https://www.threads.com/search?q=${encodeURIComponent(query)}&serp_type=default`, {
+      waitUntil: 'domcontentloaded',
+      timeout: 14_000,
+    });
+    await randomDelayMs(1600, 2400);
+
+    const title = await page.title().catch(() => '');
+    const bodyText = await page.evaluate(() => document.body?.innerText?.slice(0, 1200) || '').catch(() => '');
+    const guard = detectCheckpointOrCaptcha({ url: page.url(), title, bodyText, platform: 'THREADS' });
+    if (guard.blocked) {
+      return { candidates, warning: guard.reason || undefined };
+    }
+
+    const rawLinks = await page.evaluate(() => {
+      const anchors = Array.from(document.querySelectorAll('a[href*="/@"]'));
+      return anchors.slice(0, 30).map((a) => ({
+        href: (a as HTMLAnchorElement).href,
+        text: (a as HTMLElement).innerText || '',
+      }));
+    });
+
+    candidates.push(
+      ...extractThreadsSearchItems({
+        rawLinks,
+        keywords: job.keywords,
+        limit: Math.max(2, job.limitPerPlatform - 1),
+      })
+    );
+    return { candidates };
+  } catch {
+    return { candidates };
+  } finally {
+    await context.close().catch(() => undefined);
+  }
+}
+
 export async function executeWorkerDiscoveryJob(
   job: SocialWorkerDiscoveryJobDto,
   config: CrawlerConfig
@@ -282,6 +394,8 @@ export async function executeWorkerDiscoveryJob(
   const query = job.marketSegment === 'OVERSEAS_VIET' ? `${primary} việt kiều` : primary;
   const candidates: SocialWorkerDiscoveryCandidate[] = [];
   const warnings: string[] = [];
+
+  const ytPromise = job.platforms.includes('YOUTUBE') ? discoverYouTubeViaWinAg(job, query) : Promise.resolve([]);
 
   if (job.platforms.includes('FACEBOOK')) {
     const fb = await discoverFacebookGroupsViaWinAg(job, config, query);
@@ -295,10 +409,14 @@ export async function executeWorkerDiscoveryJob(
     if (tt.warning) warnings.push(tt.warning);
   }
 
-  if (job.platforms.includes('YOUTUBE')) {
-    const yt = await discoverYouTubeViaWinAg(job, query);
-    candidates.push(...yt);
+  if (job.platforms.includes('THREADS')) {
+    const th = await discoverThreadsViaWinAg(job, config, query);
+    candidates.push(...th.candidates);
+    if (th.warning) warnings.push(th.warning);
   }
+
+  const yt = await ytPromise;
+  candidates.push(...yt);
 
   return { candidates, warnings };
 }

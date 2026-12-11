@@ -16,7 +16,7 @@ export function detectCheckpointOrCaptcha(input: {
   url: string;
   title?: string;
   bodyText?: string;
-  platform: 'FACEBOOK' | 'TIKTOK';
+  platform: 'FACEBOOK' | 'TIKTOK' | 'THREADS';
 }): CheckpointCheckResult {
   const url = String(input.url || '').toLowerCase();
   const title = String(input.title || '').toLowerCase();
@@ -25,6 +25,7 @@ export function detectCheckpointOrCaptcha(input: {
 
   if (
     url.includes('/checkpoint') ||
+    url.includes('/challenge') ||
     url.includes('two_step_verification') ||
     combined.includes('verify you are human') ||
     combined.includes('drag the puzzle') ||
@@ -46,9 +47,14 @@ export function detectCheckpointOrCaptcha(input: {
 
   if (
     url.includes('/login') ||
+    url.includes('/accounts/login') ||
     combined.includes('log in to facebook') ||
     combined.includes('đăng nhập facebook') ||
-    (input.platform === 'TIKTOK' && combined.includes('log in to tiktok') && !combined.includes('search'))
+    (input.platform === 'TIKTOK' && combined.includes('log in to tiktok') && !combined.includes('search')) ||
+    (input.platform === 'THREADS' &&
+      (title.includes('log in') ||
+        title.includes('đăng nhập') ||
+        (combined.includes('say more with threads') && combined.includes('continue with instagram'))))
   ) {
     return {
       blocked: true,

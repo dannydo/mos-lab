@@ -258,6 +258,7 @@ export function SocialWorkbenchTab({
                 { value: 'ALL', label: 'Tất cả nền tảng' },
                 { value: 'FACEBOOK', label: 'Facebook Groups' },
                 { value: 'TIKTOK', label: 'TikTok' },
+                { value: 'THREADS', label: 'Threads' },
                 { value: 'YOUTUBE', label: 'YouTube' },
                 { value: 'WEBSITE', label: 'Website / Forum' },
                 { value: 'BLOG', label: 'Blog / News' },

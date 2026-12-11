@@ -142,7 +142,7 @@ export function SocialAnalyticsTab({ analytics }: SocialAnalyticsTabProps) {
         title={
           <span className="inline-flex items-center gap-2">
             <AppIcon icon={BarChart3} size={16} />
-            Hiệu quả từng nền tảng (Facebook · TikTok · YouTube · Web · Blog)
+            Hiệu quả từng nền tảng (Facebook · TikTok · Threads · YouTube · Web · Blog)
           </span>
         }
         className="p-4"

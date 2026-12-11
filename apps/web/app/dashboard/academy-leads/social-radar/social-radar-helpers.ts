@@ -10,6 +10,7 @@ import type { StatusType } from '~/components/ui';
 export const PLATFORM_META: Record<SocialPlatform, { label: string; tone: StatusType }> = {
   FACEBOOK: { label: 'Facebook', tone: 'processing' },
   TIKTOK: { label: 'TikTok', tone: 'purple' },
+  THREADS: { label: 'Threads', tone: 'orange' },
   YOUTUBE: { label: 'YouTube', tone: 'error' },
   WEBSITE: { label: 'Website / Forum', tone: 'cyan' },
   BLOG: { label: 'Blog / News', tone: 'gold' },
@@ -104,6 +105,8 @@ export function getSocialSourcePreviewUrl(
       return `https://www.facebook.com/search/groups/?q=${encoded}`;
     case 'TIKTOK':
       return `https://www.tiktok.com/search?q=${encoded}`;
+    case 'THREADS':
+      return `https://www.threads.com/search?q=${encoded}&serp_type=default`;
     case 'YOUTUBE':
       return `https://www.youtube.com/results?search_query=${encoded}`;
     case 'WEBSITE':
