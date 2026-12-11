@@ -42,6 +42,8 @@ export interface AcademyWorkspaceAccess {
   canManage: boolean;
   /** Only Admin and Super Admin may change tuition or instructor configuration. */
   canManageRestricted: boolean;
+  /** Admin, Super Admin, and Academy Managers can switch courses and adjust student tuition. */
+  canAdjustTuition?: boolean;
   scope: 'ADMIN' | 'ACADEMY_TEAM' | null;
   instructorId?: number | null;
   canManageAllCourses?: boolean;

@@ -3,102 +3,25 @@
 import React from 'react';
 import { Button, DatePicker, Input, InputNumber, Popconfirm, Select, Tooltip } from 'antd';
 import dayjs from 'dayjs';
-import { CheckCheck, CheckCircle2, Lock, Minus, Plus, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
+import { CheckCircle2, Lock, RotateCcw, SlidersHorizontal, Trash2 } from 'lucide-react';
 import type {
   AcademyCourse,
   AcademyStudentCourseItem,
   AcademyStudentStatus,
   AcademyTalentInstructor,
+  DeleteAcademyStudentCourseRequest,
   UpdateAcademyStudentCourseRequest,
 } from '@mos-lab/shared';
-import { AppIcon, StatusTag } from '~/components/ui';
-import { STUDENT_STATUS_LABELS, STUDENT_STATUS_OPTIONS, STUDENT_STATUS_TONES, formatShortDate } from './student-utils';
-
-interface ProgressStepperProps {
-  label: string;
-  unitLabel: string;
-  done: number;
-  total: number;
-  busy: boolean;
-  primaryPlus?: boolean;
-  onCommit: (nextDone: number) => Promise<boolean> | void;
-}
-
-function ProgressStepper({ label, unitLabel, done, total, busy, primaryPlus = false, onCommit }: ProgressStepperProps) {
-  const [draftValue, setDraftValue] = React.useState<number | null>(done);
-
-  React.useEffect(() => {
-    setDraftValue(done);
-  }, [done]);
-
-  const clampValue = (value: number) => {
-    const rounded = Math.round(value);
-    return Math.max(0, total > 0 ? Math.min(total, rounded) : rounded);
-  };
-
-  const commitDraft = () => {
-    if (draftValue === null || !Number.isFinite(draftValue)) {
-      setDraftValue(done);
-      return;
-    }
-    const next = clampValue(draftValue);
-    setDraftValue(next);
-    if (next !== done) {
-      void onCommit(next);
-    }
-  };
-
-  return (
-    <div className="inline-flex items-center gap-1.5 rounded-lg border border-slate-200 dark:border-slate-700 bg-white dark:bg-slate-950 px-2 py-1 text-xs tabular-nums">
-      <span className="text-slate-500 dark:text-slate-400">{label}</span>
-      <Button
-        size="small"
-        type="text"
-        disabled={busy || done <= 0}
-        icon={<AppIcon icon={Minus} className="w-3 h-3" />}
-        onClick={() => void onCommit(Math.max(0, done - 1))}
-      />
-      <InputNumber
-        size="small"
-        min={0}
-        max={total > 0 ? total : undefined}
-        precision={0}
-        controls={false}
-        disabled={busy}
-        value={draftValue}
-        aria-label={`${label} đã hoàn thành`}
-        className="w-12 text-center tabular-nums"
-        onChange={(val) => setDraftValue(typeof val === 'number' ? val : null)}
-        onBlur={commitDraft}
-        onPressEnter={commitDraft}
-      />
-      <strong className="text-slate-600 dark:text-slate-300">/ {total}</strong>
-      <Button
-        size="small"
-        type={primaryPlus ? 'primary' : 'default'}
-        disabled={busy || (total > 0 && done >= total)}
-        icon={<AppIcon icon={Plus} className="w-3 h-3" />}
-        onClick={() => void onCommit(clampValue(done + 1))}
-      >
-        1 {unitLabel}
-      </Button>
-      {total > 0 && done < total && (
-        <Tooltip title={`Đánh dấu hoàn thành hết (${total}/${total} ${unitLabel})`}>
-          <Button
-            size="small"
-            type="text"
-            disabled={busy}
-            className="text-emerald-600 dark:text-emerald-400 px-1.5"
-            icon={<AppIcon icon={CheckCheck} className="w-3.5 h-3.5" />}
-            onClick={() => void onCommit(total)}
-          >
-            Đủ
-          </Button>
-        </Tooltip>
-      )}
-    </div>
-  );
-}
+import { AdaptiveModal, AppIcon, StatusTag } from '~/components/ui';
+import { StudentCourseProgressStepper } from './StudentCourseProgressStepper';
+import { StudentTuitionFields } from './StudentTuitionFields';
+import {
+  STUDENT_STATUS_LABELS,
+  STUDENT_STATUS_OPTIONS,
+  STUDENT_STATUS_TONES,
+  formatShortDate,
+  getCatalogCoursePrice,
+} from './student-utils';
 
 export interface StudentCourseCardProps {
   course: AcademyStudentCourseItem;
@@ -106,11 +29,15 @@ export interface StudentCourseCardProps {
   instructors: AcademyTalentInstructor[];
   canEditCourse: boolean;
   canAssignInstructor: boolean;
+  canAdjustTuition: boolean;
   canDelete: boolean;
+  studentCoursesCount: number;
+  tuitionTotalVnd: number;
+  tuitionPaidVnd: number;
   busy: boolean;
   onUpdate: (patch: UpdateAcademyStudentCourseRequest) => Promise<boolean>;
   onConfirmCourse?: () => Promise<boolean>;
-  onDelete: () => Promise<boolean>;
+  onDelete: (dto?: DeleteAcademyStudentCourseRequest) => Promise<boolean>;
 }
 
 export function StudentCourseCard({
@@ -119,13 +46,18 @@ export function StudentCourseCard({
   instructors,
   canEditCourse,
   canAssignInstructor,
+  canAdjustTuition,
   canDelete,
+  studentCoursesCount,
+  tuitionTotalVnd,
+  tuitionPaidVnd,
   busy,
   onUpdate,
   onConfirmCourse,
   onDelete,
 }: StudentCourseCardProps) {
   const [editing, setEditing] = React.useState(false);
+  const [deleteModalOpen, setDeleteModalOpen] = React.useState(false);
   const [draftCourseId, setDraftCourseId] = React.useState<number | null>(course.courseId);
   const [draftCourseName, setDraftCourseName] = React.useState(course.courseName);
   const [draftLessonsTotal, setDraftLessonsTotal] = React.useState(course.lessonsTotal);
@@ -136,6 +68,12 @@ export function StudentCourseCard({
   );
   const [draftKitPackageNote, setDraftKitPackageNote] = React.useState(course.kitPackageNote || '');
   const [draftHandoverNote, setDraftHandoverNote] = React.useState(course.handoverNote || '');
+  const [draftTuitionTotalVnd, setDraftTuitionTotalVnd] = React.useState(tuitionTotalVnd);
+  const [draftTuitionReason, setDraftTuitionReason] = React.useState('');
+  const [rawSuggestedTuitionVnd, setRawSuggestedTuitionVnd] = React.useState<number | undefined>(undefined);
+  const [deleteTuitionTotalVnd, setDeleteTuitionTotalVnd] = React.useState(tuitionTotalVnd);
+  const [deleteTuitionReason, setDeleteTuitionReason] = React.useState('');
+  const [deleteSuggestedRawVnd, setDeleteSuggestedRawVnd] = React.useState<number | undefined>(undefined);
 
   const openEditor = () => {
     setDraftCourseId(course.courseId);
@@ -146,10 +84,24 @@ export function StudentCourseCard({
     setDraftExpectedStartDate(course.expectedStartDate ? dayjs(course.expectedStartDate) : null);
     setDraftKitPackageNote(course.kitPackageNote || '');
     setDraftHandoverNote(course.handoverNote || '');
+    setDraftTuitionTotalVnd(tuitionTotalVnd);
+    setDraftTuitionReason('');
+    setRawSuggestedTuitionVnd(undefined);
     setEditing(true);
   };
 
+  const openDeleteModal = () => {
+    const oldCatalog = course.courseId ? courses.find((item) => item.id === course.courseId) : null;
+    const oldPrice = getCatalogCoursePrice(oldCatalog);
+    const rawNext = oldPrice > 0 ? Math.max(0, tuitionTotalVnd - oldPrice) : undefined;
+    setDeleteSuggestedRawVnd(rawNext);
+    setDeleteTuitionTotalVnd(rawNext !== undefined ? Math.max(tuitionPaidVnd, rawNext) : tuitionTotalVnd);
+    setDeleteTuitionReason('');
+    setDeleteModalOpen(true);
+  };
+
   const handleCatalogSelect = (nextId: number | undefined) => {
+    if (!canAdjustTuition) return;
     if (!nextId) {
       setDraftCourseId(null);
       return;
@@ -160,6 +112,14 @@ export function StudentCourseCard({
     setDraftCourseName(found.name);
     setDraftLessonsTotal(found.lessonCount);
     setDraftModelsTotal(found.lashModelCount);
+    const newPrice = getCatalogCoursePrice(found);
+    if (newPrice > 0) {
+      const oldCatalog = course.courseId ? courses.find((item) => item.id === course.courseId) : null;
+      const oldPrice = getCatalogCoursePrice(oldCatalog);
+      const rawNext = studentCoursesCount <= 1 ? newPrice : Math.max(0, tuitionTotalVnd - oldPrice + newPrice);
+      setRawSuggestedTuitionVnd(rawNext);
+      setDraftTuitionTotalVnd(Math.max(tuitionPaidVnd, rawNext));
+    }
   };
 
   const linkedCatalog = draftCourseId ? courses.find((item) => item.id === draftCourseId) : null;
@@ -179,20 +139,39 @@ export function StudentCourseCard({
   const willClampLessons = draftLessonsTotal > 0 && course.lessonsDone > draftLessonsTotal;
   const willClampModels = draftModelsTotal > 0 && course.modelsDone > draftModelsTotal;
 
+  const tuitionChanged = canAdjustTuition && draftTuitionTotalVnd !== tuitionTotalVnd;
+  const tuitionSaveBlocked = tuitionChanged && (draftTuitionTotalVnd < tuitionPaidVnd || !draftTuitionReason.trim());
+
   const handleSaveCustomize = async () => {
     const trimmedName = draftCourseName.trim();
-    if (!trimmedName) return;
+    if (!trimmedName || tuitionSaveBlocked) return;
     const ok = await onUpdate({
-      courseId: draftCourseId,
-      courseName: trimmedName,
+      ...(canAdjustTuition ? { courseId: draftCourseId, courseName: trimmedName } : {}),
       lessonsTotal: Math.max(0, Math.round(draftLessonsTotal || 0)),
       modelsTotal: Math.max(0, Math.round(draftModelsTotal || 0)),
       ...(canAssignInstructor ? { instructorId: draftInstructorId } : {}),
       expectedStartDate: draftExpectedStartDate ? draftExpectedStartDate.format('YYYY-MM-DD') : null,
       kitPackageNote: draftKitPackageNote.trim() || null,
       handoverNote: draftHandoverNote.trim() || null,
+      ...(tuitionChanged
+        ? { tuitionTotalVnd: draftTuitionTotalVnd, tuitionAdjustmentReason: draftTuitionReason.trim() }
+        : {}),
     });
     if (ok) setEditing(false);
+  };
+
+  const deleteTuitionChanged = canAdjustTuition && deleteTuitionTotalVnd !== tuitionTotalVnd;
+  const deleteSaveBlocked =
+    deleteTuitionChanged && (deleteTuitionTotalVnd < tuitionPaidVnd || !deleteTuitionReason.trim());
+
+  const handleConfirmDeleteWithTuition = async () => {
+    if (deleteSaveBlocked) return;
+    const ok = await onDelete(
+      deleteTuitionChanged
+        ? { tuitionTotalVnd: deleteTuitionTotalVnd, tuitionAdjustmentReason: deleteTuitionReason.trim() }
+        : undefined
+    );
+    if (ok) setDeleteModalOpen(false);
   };
 
   const hasPerCourseMeta = Boolean(course.expectedStartDate || course.kitPackageNote || course.handoverNote);
@@ -306,7 +285,8 @@ export function StudentCourseCard({
                 size="small"
                 className="w-full"
                 showSearch
-                allowClear
+                allowClear={canAdjustTuition}
+                disabled={!canAdjustTuition}
                 optionFilterProp="label"
                 placeholder="Chọn khóa để tự điền..."
                 value={draftCourseId ?? undefined}
@@ -322,12 +302,19 @@ export function StudentCourseCard({
               </label>
               <Input
                 size="small"
+                disabled={!canAdjustTuition}
                 value={draftCourseName}
                 onChange={(e) => setDraftCourseName(e.target.value)}
                 placeholder="Nhập tên khóa học..."
               />
             </div>
           </div>
+
+          {!canAdjustTuition && (
+            <div className="text-[11px] text-slate-500 dark:text-slate-400">
+              Chỉ Admin hoặc Quản lý Academy mới được đổi sang khóa học khác và điều chỉnh học phí.
+            </div>
+          )}
 
           <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5 items-end">
             <div>
@@ -438,26 +425,53 @@ export function StudentCourseCard({
             </div>
           )}
 
+          {canAdjustTuition && (
+            <StudentTuitionFields
+              currentTotalVnd={tuitionTotalVnd}
+              paidVnd={tuitionPaidVnd}
+              value={draftTuitionTotalVnd}
+              onChange={setDraftTuitionTotalVnd}
+              reason={draftTuitionReason}
+              onReasonChange={setDraftTuitionReason}
+              suggestedVnd={rawSuggestedTuitionVnd}
+              suggestedLabel="Áp giá khóa mới"
+              disabled={busy}
+            />
+          )}
+
           <div className="flex items-center justify-between gap-2 pt-2 border-t border-slate-200 dark:border-slate-800">
             {canDelete ? (
-              <Popconfirm
-                title="Xóa khóa học này khỏi hồ sơ học viên?"
-                description="Lịch sử nhật ký cũ vẫn được giữ lại."
-                okText="Xóa khóa"
-                cancelText="Hủy"
-                okButtonProps={{ danger: true }}
-                onConfirm={() => void onDelete()}
-              >
+              canAdjustTuition ? (
                 <Button
                   size="small"
                   danger
                   type="text"
                   disabled={busy}
                   icon={<AppIcon icon={Trash2} className="w-3.5 h-3.5" />}
+                  onClick={openDeleteModal}
                 >
                   Xóa khóa
                 </Button>
-              </Popconfirm>
+              ) : (
+                <Popconfirm
+                  title="Xóa khóa học này khỏi hồ sơ học viên?"
+                  description="Lịch sử nhật ký cũ vẫn được giữ lại."
+                  okText="Xóa khóa"
+                  cancelText="Hủy"
+                  okButtonProps={{ danger: true }}
+                  onConfirm={() => void onDelete()}
+                >
+                  <Button
+                    size="small"
+                    danger
+                    type="text"
+                    disabled={busy}
+                    icon={<AppIcon icon={Trash2} className="w-3.5 h-3.5" />}
+                  >
+                    Xóa khóa
+                  </Button>
+                </Popconfirm>
+              )
             ) : (
               <Tooltip title="Học viên phải có ít nhất 1 khóa học.">
                 <span>
@@ -482,7 +496,7 @@ export function StudentCourseCard({
                 size="small"
                 type="primary"
                 loading={busy}
-                disabled={!draftCourseName.trim()}
+                disabled={!draftCourseName.trim() || tuitionSaveBlocked}
                 onClick={() => void handleSaveCustomize()}
               >
                 Lưu tùy chỉnh
@@ -493,7 +507,7 @@ export function StudentCourseCard({
       )}
 
       <div className="flex items-center gap-3 flex-wrap tabular-nums">
-        <ProgressStepper
+        <StudentCourseProgressStepper
           label="Buổi học:"
           unitLabel="buổi"
           done={course.lessonsDone}
@@ -502,7 +516,7 @@ export function StudentCourseCard({
           primaryPlus
           onCommit={(nextDone) => onUpdate({ lessonsDone: nextDone })}
         />
-        <ProgressStepper
+        <StudentCourseProgressStepper
           label="Mẫu thật:"
           unitLabel="mẫu"
           done={course.modelsDone}
@@ -511,6 +525,47 @@ export function StudentCourseCard({
           onCommit={(nextDone) => onUpdate({ modelsDone: nextDone })}
         />
       </div>
+
+      <AdaptiveModal
+        intent="confirm"
+        open={deleteModalOpen}
+        zIndex={1100}
+        title={`Xóa khóa "${course.courseName}"?`}
+        onCancel={() => setDeleteModalOpen(false)}
+        footer={
+          <div className="flex items-center justify-end gap-2">
+            <Button disabled={busy} onClick={() => setDeleteModalOpen(false)}>
+              Hủy
+            </Button>
+            <Button
+              danger
+              type="primary"
+              loading={busy}
+              disabled={deleteSaveBlocked}
+              onClick={() => void handleConfirmDeleteWithTuition()}
+            >
+              Xác nhận xóa khóa
+            </Button>
+          </div>
+        }
+      >
+        <div className="flex flex-col gap-3">
+          <div className="text-xs text-slate-600 dark:text-slate-300">
+            Lịch sử nhật ký cũ vẫn được giữ lại. Bạn có thể cập nhật lại tổng học phí ngay khi xóa khóa này.
+          </div>
+          <StudentTuitionFields
+            currentTotalVnd={tuitionTotalVnd}
+            paidVnd={tuitionPaidVnd}
+            value={deleteTuitionTotalVnd}
+            onChange={setDeleteTuitionTotalVnd}
+            reason={deleteTuitionReason}
+            onReasonChange={setDeleteTuitionReason}
+            suggestedVnd={deleteSuggestedRawVnd}
+            suggestedLabel="Trừ giá khóa đã xóa"
+            disabled={busy}
+          />
+        </div>
+      </AdaptiveModal>
     </div>
   );
 }

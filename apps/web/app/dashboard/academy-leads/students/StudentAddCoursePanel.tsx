@@ -6,11 +6,16 @@ import type dayjs from 'dayjs';
 import { Plus } from 'lucide-react';
 import type { AcademyCourse, AcademyTalentInstructor, CreateAcademyStudentCourseRequest } from '@mos-lab/shared';
 import { AppIcon } from '~/components/ui';
+import { StudentTuitionFields } from './StudentTuitionFields';
+import { getCatalogCoursePrice } from './student-utils';
 
 export interface StudentAddCoursePanelProps {
   courses: AcademyCourse[];
   instructors: AcademyTalentInstructor[];
   canAssignInstructor?: boolean;
+  canAdjustTuition?: boolean;
+  tuitionTotalVnd?: number;
+  tuitionPaidVnd?: number;
   defaultInstructorId?: number | null;
   busy: boolean;
   onSubmit: (dto: CreateAcademyStudentCourseRequest) => Promise<boolean>;
@@ -21,12 +26,16 @@ export function StudentAddCoursePanel({
   courses,
   instructors,
   canAssignInstructor = true,
+  canAdjustTuition = false,
+  tuitionTotalVnd = 0,
+  tuitionPaidVnd = 0,
   defaultInstructorId = null,
   busy,
   onSubmit,
   onCancel,
 }: StudentAddCoursePanelProps) {
   const defaultCourse = courses[0] ?? null;
+  const defaultAddedPrice = getCatalogCoursePrice(defaultCourse);
   const [courseId, setCourseId] = React.useState<number | null>(defaultCourse?.id ?? null);
   const [courseName, setCourseName] = React.useState(defaultCourse?.name ?? '');
   const [instructorId, setInstructorId] = React.useState<number | null>(
@@ -39,10 +48,18 @@ export function StudentAddCoursePanel({
   const [expectedStartDate, setExpectedStartDate] = React.useState<dayjs.Dayjs | null>(null);
   const [kitPackageNote, setKitPackageNote] = React.useState('');
   const [handoverNote, setHandoverNote] = React.useState('');
+  const [draftTuitionTotalVnd, setDraftTuitionTotalVnd] = React.useState<number>(
+    defaultAddedPrice > 0 ? Math.max(tuitionPaidVnd, tuitionTotalVnd + defaultAddedPrice) : tuitionTotalVnd
+  );
+  const [draftTuitionReason, setDraftTuitionReason] = React.useState('');
+  const [suggestedTuitionVnd, setSuggestedTuitionVnd] = React.useState<number | undefined>(
+    defaultAddedPrice > 0 ? tuitionTotalVnd + defaultAddedPrice : undefined
+  );
 
   const handleSelectCourse = (nextId: number | undefined) => {
     if (!nextId) {
       setCourseId(null);
+      setSuggestedTuitionVnd(undefined);
       return;
     }
     const found = courses.find((item) => item.id === Number(nextId));
@@ -51,6 +68,12 @@ export function StudentAddCoursePanel({
     setCourseName(found.name);
     setLessonsTotal(found.lessonCount);
     setModelsTotal(found.lashModelCount);
+    const addedPrice = getCatalogCoursePrice(found);
+    if (canAdjustTuition && addedPrice > 0) {
+      const nextSuggested = tuitionTotalVnd + addedPrice;
+      setSuggestedTuitionVnd(nextSuggested);
+      setDraftTuitionTotalVnd(Math.max(tuitionPaidVnd, nextSuggested));
+    }
     if (found.lessonCount > 0 && lessonsDone > found.lessonCount) {
       setLessonsDone(found.lessonCount);
     }
@@ -59,9 +82,12 @@ export function StudentAddCoursePanel({
     }
   };
 
+  const tuitionChanged = canAdjustTuition && draftTuitionTotalVnd !== tuitionTotalVnd;
+  const tuitionSaveBlocked = tuitionChanged && (draftTuitionTotalVnd < tuitionPaidVnd || !draftTuitionReason.trim());
+
   const handleSubmit = async () => {
     const trimmedName = courseName.trim();
-    if (!trimmedName) return;
+    if (!trimmedName || tuitionSaveBlocked) return;
     const ok = await onSubmit({
       courseId,
       courseName: trimmedName,
@@ -73,6 +99,9 @@ export function StudentAddCoursePanel({
       expectedStartDate: expectedStartDate ? expectedStartDate.format('YYYY-MM-DD') : null,
       kitPackageNote: kitPackageNote.trim() || null,
       handoverNote: handoverNote.trim() || null,
+      ...(tuitionChanged
+        ? { tuitionTotalVnd: draftTuitionTotalVnd, tuitionAdjustmentReason: draftTuitionReason.trim() }
+        : {}),
     });
     if (ok) onCancel();
   };
@@ -225,6 +254,20 @@ export function StudentAddCoursePanel({
         </div>
       </div>
 
+      {canAdjustTuition && (
+        <StudentTuitionFields
+          currentTotalVnd={tuitionTotalVnd}
+          paidVnd={tuitionPaidVnd}
+          value={draftTuitionTotalVnd}
+          onChange={setDraftTuitionTotalVnd}
+          reason={draftTuitionReason}
+          onReasonChange={setDraftTuitionReason}
+          suggestedVnd={suggestedTuitionVnd}
+          suggestedLabel="Cộng thêm giá khóa mới"
+          disabled={busy}
+        />
+      )}
+
       <div className="flex items-center justify-end gap-2 pt-1">
         <Button size="small" disabled={busy} onClick={onCancel}>
           Hủy
@@ -233,7 +276,7 @@ export function StudentAddCoursePanel({
           size="small"
           type="primary"
           loading={busy}
-          disabled={!courseName.trim()}
+          disabled={!courseName.trim() || tuitionSaveBlocked}
           icon={<AppIcon icon={Plus} className="w-3.5 h-3.5" />}
           onClick={() => void handleSubmit()}
         >

@@ -7,11 +7,16 @@ import {
   type ConfirmAcademyStudentHandoverRequest,
   type CreateAcademyStudentCourseRequest,
   type CreateAcademyStudentLogRequest,
+  type DeleteAcademyStudentCourseRequest,
   type SendAcademyStudentFeedbackRequest,
   type UpdateAcademyStudentCourseRequest,
   type UpdateAcademyStudentRequest,
 } from '@mos-lab/shared';
-import { AcademySalesError, parseAcademyIctDate } from '../sales/academy-sales-helpers.js';
+import {
+  AcademySalesError,
+  canAdjustAcademyStudentTuition,
+  parseAcademyIctDate,
+} from '../sales/academy-sales-helpers.js';
 import { deriveStudentStatusFromCourses, isValidStudentStatus } from '../sales/academy-students-mappers.js';
 import { assertSimWritable, type AcademySimContext } from './aca-sim-context.service.js';
 import {
@@ -20,6 +25,7 @@ import {
   resolveSimStore,
   withSimWorkspaceLock,
   type AcaSimStoreAdapter,
+  type AcademySimWorkspaceState,
 } from './aca-sim-store.service.js';
 import {
   ensureMutableSandboxStudent,
@@ -31,6 +37,62 @@ import {
 } from './aca-sim-students-query.service.js';
 
 export { getSimStudent, handoverSimLeadToStudent, listSimStudents };
+
+function applySimTuitionAdjustment(
+  ctx: AcademySimContext,
+  state: AcademySimWorkspaceState,
+  student: AcademyStudentDetail,
+  input: { tuitionTotalVnd?: unknown; tuitionAdjustmentReason?: unknown },
+  studentCourseId: number | null,
+  nowIso: string
+) {
+  if (input.tuitionTotalVnd === undefined || input.tuitionTotalVnd === null) {
+    return { tuitionTotalVnd: student.tuitionTotalVnd, logs: [] as AcademyStudentDetail['logs'] };
+  }
+  if (!canAdjustAcademyStudentTuition(ctx.actor)) {
+    throw new AcademySalesError('Chỉ Admin hoặc Quản lý Academy mới được điều chỉnh học phí.', 403);
+  }
+  const nextTotal = Number(input.tuitionTotalVnd);
+  if (!Number.isInteger(nextTotal) || nextTotal < 0) {
+    throw new AcademySalesError('Tổng học phí mới không hợp lệ.');
+  }
+  if (nextTotal === student.tuitionTotalVnd) {
+    return { tuitionTotalVnd: student.tuitionTotalVnd, logs: [] as AcademyStudentDetail['logs'] };
+  }
+  const reason = String(input.tuitionAdjustmentReason || '').trim();
+  if (!reason) {
+    throw new AcademySalesError('Vui lòng nhập lý do điều chỉnh học phí.');
+  }
+  if (nextTotal < student.tuitionPaidVnd) {
+    throw new AcademySalesError(
+      `Không thể đặt học phí (${nextTotal.toLocaleString('vi-VN')} đ) thấp hơn số tiền đã thực thu (${student.tuitionPaidVnd.toLocaleString('vi-VN')} đ).`,
+      409
+    );
+  }
+  const assessment = student.sourceAssessmentId ? state.assessments?.[student.sourceAssessmentId] : null;
+  if (assessment) {
+    assessment.quote.finalPriceVnd = nextTotal;
+    assessment.payment.remainingVnd = Math.max(0, nextTotal - assessment.payment.totalPaidVnd);
+    assessment.payment.status = assessment.payment.remainingVnd === 0 ? 'PAID' : 'DEPOSIT_RECEIVED';
+    assessment.status = assessment.payment.remainingVnd === 0 ? 'PAID' : 'DEPOSIT_RECEIVED';
+  }
+  const nextDebt = Math.max(0, nextTotal - student.tuitionPaidVnd);
+  return {
+    tuitionTotalVnd: nextTotal,
+    logs: [
+      {
+        id: allocateSimId(state),
+        studentId: student.id,
+        studentCourseId,
+        courseName: null,
+        logType: 'TUITION_UPDATED' as const,
+        content: `[Mô phỏng] Điều chỉnh học phí: ${student.tuitionTotalVnd.toLocaleString('vi-VN')} đ → ${nextTotal.toLocaleString('vi-VN')} đ (Đã thu ${student.tuitionPaidVnd.toLocaleString('vi-VN')} đ · Còn nợ ${nextDebt.toLocaleString('vi-VN')} đ). Lý do: ${reason}`,
+        author: { id: ctx.actorStaffId, displayName: ctx.actorStaffName, email: ctx.actor.email ?? null },
+        createdAt: nowIso,
+      },
+    ],
+  };
+}
 
 export async function confirmSimStudentHandover(
   fastify: FastifyInstance,
@@ -166,12 +228,13 @@ export async function updateSimStudent(
     }
 
     const nowIso = new Date().toISOString();
+    const tuitionPatch = applySimTuitionAdjustment(ctx, state, student, input, null, nowIso);
     const actorRef = { id: ctx.actorStaffId, displayName: ctx.actorStaffName, email: ctx.actor.email ?? null };
     const nextCourses =
       input.status === 'GRADUATED'
         ? student.courses.map((c) => ({ ...c, status: 'GRADUATED' as const }))
         : student.courses;
-    const logs =
+    const statusLogs =
       input.status && input.status !== student.status
         ? [
             {
@@ -184,12 +247,13 @@ export async function updateSimStudent(
               author: actorRef,
               createdAt: nowIso,
             },
-            ...student.logs,
           ]
-        : student.logs;
+        : [];
+    const logs = [...tuitionPatch.logs, ...statusLogs, ...student.logs];
 
     const updated = recomputeStudentTotals({
       ...student,
+      tuitionTotalVnd: tuitionPatch.tuitionTotalVnd,
       status: input.status ?? student.status,
       expectedStartDate:
         input.expectedStartDate !== undefined
@@ -245,6 +309,7 @@ export async function addSimStudentCourse(
     const nextStatus: AcademyStudentStatus =
       input.status ?? (lessonsDone > 0 || modelsDone > 0 ? 'ACTIVE' : 'ENROLLED_WAITING');
     const nowIso = new Date().toISOString();
+    const tuitionPatch = applySimTuitionAdjustment(ctx, state, student, input, null, nowIso);
     const actorRef = { id: ctx.actorStaffId, displayName: ctx.actorStaffName, email: ctx.actor.email ?? null };
 
     const newCourse: AcademyStudentCourseItem = {
@@ -272,10 +337,12 @@ export async function addSimStudentCourse(
     const nextCourses = [...student.courses, newCourse];
     const updated = recomputeStudentTotals({
       ...student,
+      tuitionTotalVnd: tuitionPatch.tuitionTotalVnd,
       status: deriveStudentStatusFromCourses(nextCourses, nextStatus),
       courses: nextCourses,
       updatedAt: nowIso,
       logs: [
+        ...tuitionPatch.logs,
         {
           id: allocateSimId(state),
           studentId,
@@ -311,6 +378,16 @@ export async function updateSimStudentCourse(
     const target = student.courses.find((c) => c.id === courseRowId);
     if (!target) throw new AcademySalesError('Không tìm thấy khóa học của học viên.', 404);
 
+    const courseSwitch =
+      (input.courseId !== undefined && input.courseId !== target.courseId) ||
+      (input.courseName !== undefined && input.courseName.trim() !== target.courseName);
+    if (courseSwitch && !canAdjustAcademyStudentTuition(ctx.actor)) {
+      throw new AcademySalesError('Chỉ Admin hoặc Quản lý Academy mới được đổi sang khóa học khác.', 403);
+    }
+
+    const nowIso = new Date().toISOString();
+    const tuitionPatch = applySimTuitionAdjustment(ctx, state, student, input, courseRowId, nowIso);
+
     const nextLessonsTotal =
       input.lessonsTotal !== undefined ? Math.max(0, Math.round(input.lessonsTotal)) : target.lessonsTotal;
     const nextModelsTotal =
@@ -344,7 +421,7 @@ export async function updateSimStudentCourse(
 
     if (candidateCourse.status === 'GRADUATED') {
       const elig = checkAcademyGraduationEligibility({
-        tuitionDebtVnd: student.tuitionDebtVnd,
+        tuitionDebtVnd: Math.max(0, tuitionPatch.tuitionTotalVnd - student.tuitionPaidVnd),
         courses: [candidateCourse],
       });
       if (!elig.eligible) {
@@ -366,9 +443,11 @@ export async function updateSimStudentCourse(
     const rolled = deriveStudentStatusFromCourses(nextCourses, nextCourseStatus);
     const updated = recomputeStudentTotals({
       ...student,
+      tuitionTotalVnd: tuitionPatch.tuitionTotalVnd,
       status: rolled,
       courses: nextCourses,
-      updatedAt: new Date().toISOString(),
+      logs: [...tuitionPatch.logs, ...student.logs],
+      updatedAt: nowIso,
     });
     state.students[studentId] = updated;
     if (updated.status === 'GRADUATED' && student.status !== 'GRADUATED') {
@@ -384,6 +463,7 @@ export async function deleteSimStudentCourse(
   ctx: AcademySimContext,
   studentId: number,
   courseRowId: number,
+  input: DeleteAcademyStudentCourseRequest = {},
   overrideStore?: AcaSimStoreAdapter
 ): Promise<AcademyStudentDetail> {
   assertSimWritable(ctx);
@@ -394,12 +474,16 @@ export async function deleteSimStudentCourse(
     if (student.courses.length <= 1) {
       throw new AcademySalesError('Học viên phải có ít nhất một khóa học.', 400);
     }
+    const nowIso = new Date().toISOString();
+    const tuitionPatch = applySimTuitionAdjustment(ctx, state, student, input, null, nowIso);
     const nextCourses = student.courses.filter((c) => c.id !== courseRowId);
     const updated = recomputeStudentTotals({
       ...student,
+      tuitionTotalVnd: tuitionPatch.tuitionTotalVnd,
       status: deriveStudentStatusFromCourses(nextCourses, student.status),
       courses: nextCourses,
-      updatedAt: new Date().toISOString(),
+      logs: [...tuitionPatch.logs, ...student.logs],
+      updatedAt: nowIso,
     });
     state.students[studentId] = updated;
     await store.saveWorkspace(ctx.targetStaffId, state);

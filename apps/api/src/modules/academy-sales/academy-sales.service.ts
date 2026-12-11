@@ -27,6 +27,7 @@ export {
   AcademySalesError,
   buildAcademyLeadSearchText,
   canAccessAcademySales,
+  canAdjustAcademyStudentTuition,
   canManageAcademyRestricted,
   canManageAcademySales,
   getAcademyIctDayBounds,

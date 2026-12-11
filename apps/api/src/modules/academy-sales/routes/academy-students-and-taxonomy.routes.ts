@@ -3,6 +3,7 @@ import type {
   ConfirmAcademyStudentHandoverRequest,
   CreateAcademyStudentCourseRequest,
   CreateAcademyStudentLogRequest,
+  DeleteAcademyStudentCourseRequest,
   HandoverAcademyLeadRequest,
   ListAcademyStudentsParams,
   SendAcademyStudentFeedbackRequest,
@@ -332,13 +333,15 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
     async (request, reply) => {
       try {
         const { id, courseRowId } = request.params as { id: string; courseRowId: string };
+        const body = (request.body || {}) as DeleteAcademyStudentCourseRequest;
         if (isAcademySimRequest(request)) {
           const ctx = await resolveAcademySimContext(fastify, request, actorFrom(request));
           const student = await deleteSimStudentCourse(
             fastify,
             ctx,
             parseId(id, 'Học viên ID'),
-            parseId(courseRowId, 'Khóa học viên ID')
+            parseId(courseRowId, 'Khóa học viên ID'),
+            body
           );
           return reply.send({ success: true, data: student, message: 'Đã xóa khóa học mô phỏng.' });
         }
@@ -346,7 +349,8 @@ export function registerAcademyStudentAndTaxonomyRoutes(fastify: FastifyInstance
           fastify,
           actorFrom(request),
           parseId(id, 'Học viên ID'),
-          parseId(courseRowId, 'Khóa học viên ID')
+          parseId(courseRowId, 'Khóa học viên ID'),
+          body
         );
         return reply.send({ success: true, data: student, message: 'Đã xóa khóa học khỏi hồ sơ học viên.' });
       } catch (error) {

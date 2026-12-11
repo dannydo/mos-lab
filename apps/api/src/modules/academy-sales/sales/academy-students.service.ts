@@ -34,6 +34,11 @@ import {
   toStudentLog,
 } from './academy-students-mappers.js';
 import { getAccessibleAcademyLead } from './academy-leads.service.js';
+import {
+  reconcileBonusesAfterTuitionSync,
+  syncStudentTuitionAndAssessmentsInTx,
+  validateTuitionAdjustmentInput,
+} from './academy-student-tuition.service.js';
 
 export async function resolveActorInstructorId(fastify: FastifyInstance, actorId: number): Promise<number | null> {
   const model = fastify.prisma?.crm?.crmAcademyInstructor;
@@ -552,6 +557,7 @@ export async function updateAcademyStudent(
   input: UpdateAcademyStudentRequest
 ): Promise<AcademyStudentDetail> {
   const existing = await getAccessibleStudentRow(fastify, actor, studentId);
+  const tuitionCheck = validateTuitionAdjustmentInput(actor, existing, input);
   const data: Prisma.CrmAcademyStudentUpdateInput = {};
   if (input.status !== undefined) {
     if (!isValidStudentStatus(input.status)) throw new AcademySalesError('Trạng thái học viên không hợp lệ.');
@@ -563,8 +569,11 @@ export async function updateAcademyStudent(
   if (input.handoverNote !== undefined) data.handoverNote = input.handoverNote?.trim() || null;
   if (input.kitPackageNote !== undefined) data.kitPackageNote = input.kitPackageNote?.trim() || null;
 
+  let assessmentIdsBecamePaid: number[] = [];
   const updated = await fastify.prisma.crm.$transaction(async (tx) => {
-    await tx.crmAcademyStudent.update({ where: { id: studentId }, data });
+    if (Object.keys(data).length > 0) {
+      await tx.crmAcademyStudent.update({ where: { id: studentId }, data });
+    }
     if (input.status && input.status !== existing.status) {
       await tx.crmAcademyStudentLog.create({
         data: {
@@ -575,8 +584,21 @@ export async function updateAcademyStudent(
         },
       });
     }
+    if (tuitionCheck.shouldAdjustTuition) {
+      const syncResult = await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student: existing,
+        coursesAfterMutation: Array.isArray(existing.courses) ? existing.courses : [],
+        nextTuitionTotalVnd: tuitionCheck.nextTotalVnd,
+        reason: tuitionCheck.reason,
+        logTuitionChange: true,
+      });
+      assessmentIdsBecamePaid = syncResult.assessmentIdsBecamePaid;
+    }
     return loadStudentDetailInTx(tx, studentId);
   });
+
+  await reconcileBonusesAfterTuitionSync(fastify, assessmentIdsBecamePaid);
 
   return {
     ...toStudent(updated),

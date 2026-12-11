@@ -3,7 +3,7 @@
 import React from 'react';
 import Link from 'next/link';
 import { Button, Input, Select, message } from 'antd';
-import { BarChart3, CheckCircle2, ExternalLink, Plus, RotateCcw, Zap } from 'lucide-react';
+import { BarChart3, CheckCircle2, ExternalLink, PencilLine, Plus, RotateCcw, Zap } from 'lucide-react';
 import {
   checkAcademyGraduationEligibility,
   type AcademyCourse,
@@ -13,6 +13,7 @@ import {
   type AcademyStudentStatus,
   type AcademyTalentInstructor,
   type CreateAcademyStudentCourseRequest,
+  type DeleteAcademyStudentCourseRequest,
 } from '@mos-lab/shared';
 import { AdaptiveDrawer, AdaptiveModal, AppIcon, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
@@ -22,6 +23,7 @@ import { useAcademySimulation } from '../simulation/AcademySimulationContext';
 import { StudentAddCoursePanel } from './StudentAddCoursePanel';
 import { StudentCourseCard } from './StudentCourseCard';
 import { StudentLessonLogSection } from './StudentLessonLogSection';
+import { StudentTuitionAdjustModal } from './StudentTuitionAdjustModal';
 import {
   STUDENT_STATUS_LABELS,
   STUDENT_STATUS_OPTIONS,
@@ -35,6 +37,7 @@ export interface StudentDetailDrawerProps {
   studentId: number | null;
   canManage: boolean;
   canManageAllCourses: boolean;
+  canAdjustTuition: boolean;
   currentInstructorId: number | null;
   courses: AcademyCourse[];
   instructors: AcademyTalentInstructor[];
@@ -47,6 +50,7 @@ export function StudentDetailDrawer({
   studentId,
   canManage,
   canManageAllCourses,
+  canAdjustTuition,
   currentInstructorId,
   courses,
   instructors,
@@ -59,6 +63,7 @@ export function StudentDetailDrawer({
   const [feedbackOpen, setFeedbackOpen] = React.useState(false);
   const [feedbackText, setFeedbackText] = React.useState('');
   const [addingCourse, setAddingCourse] = React.useState(false);
+  const [tuitionModalOpen, setTuitionModalOpen] = React.useState(false);
   const [graduationPrompt, setGraduationPrompt] = React.useState<{
     mode: 'BLOCK' | 'CONFIRM';
     reasons: string[];
@@ -107,6 +112,7 @@ export function StudentDetailDrawer({
       setFeedbackOpen(false);
       setFeedbackText('');
       setAddingCourse(false);
+      setTuitionModalOpen(false);
       void loadDetail();
     }
   }, [loadDetail, open]);
@@ -199,12 +205,21 @@ export function StudentDetailDrawer({
     );
   };
 
-  const handleDeleteCourse = (course: AcademyStudentCourseItem) => {
+  const handleDeleteCourse = (course: AcademyStudentCourseItem, dto?: DeleteAcademyStudentCourseRequest) => {
     if (!student) return Promise.resolve(false);
     return applyMutation(
       `course-${course.id}`,
-      () => apiClient.academySales.deleteStudentCourse(student.id, course.id),
+      () => apiClient.academySales.deleteStudentCourse(student.id, course.id, dto),
       'Đã xóa khóa học khỏi hồ sơ học viên.'
+    );
+  };
+
+  const handleAdjustTuition = (dto: { tuitionTotalVnd: number; tuitionAdjustmentReason: string }) => {
+    if (!student) return Promise.resolve(false);
+    return applyMutation(
+      'tuition',
+      () => apiClient.academySales.updateStudent(student.id, dto),
+      'Đã cập nhật học phí & đồng bộ phiếu thu.'
     );
   };
 
@@ -391,6 +406,17 @@ export function StudentDetailDrawer({
                     Thu học phí <AppIcon icon={ExternalLink} className="w-3 h-3" />
                   </Link>
                 )}
+                {canAdjustTuition && (
+                  <Button
+                    size="small"
+                    type="link"
+                    className="px-1 h-auto text-xs font-semibold"
+                    icon={<AppIcon icon={PencilLine} className="w-3 h-3" />}
+                    onClick={() => setTuitionModalOpen(true)}
+                  >
+                    Chỉnh học phí
+                  </Button>
+                )}
               </div>
             </div>
 
@@ -493,6 +519,9 @@ export function StudentDetailDrawer({
                 courses={courses}
                 instructors={instructors}
                 canAssignInstructor={canManageAllCourses}
+                canAdjustTuition={canAdjustTuition}
+                tuitionTotalVnd={student.tuitionTotalVnd}
+                tuitionPaidVnd={student.tuitionPaidVnd}
                 defaultInstructorId={!canManageAllCourses ? currentInstructorId : null}
                 busy={busyKey === 'add-course'}
                 onSubmit={handleAddCourse}
@@ -509,11 +538,15 @@ export function StudentDetailDrawer({
                   instructors={instructors}
                   canEditCourse={canEditSpecificCourse(course)}
                   canAssignInstructor={canManageAllCourses}
+                  canAdjustTuition={canAdjustTuition}
                   canDelete={student.courses.length > 1 && canEditSpecificCourse(course)}
+                  studentCoursesCount={student.courses.length}
+                  tuitionTotalVnd={student.tuitionTotalVnd}
+                  tuitionPaidVnd={student.tuitionPaidVnd}
                   busy={busyKey === `course-${course.id}`}
                   onUpdate={(patch) => handleCoursePatch(course, patch)}
                   onConfirmCourse={() => handleConfirmCourse(course.id)}
-                  onDelete={() => handleDeleteCourse(course)}
+                  onDelete={(dto) => handleDeleteCourse(course, dto)}
                 />
               ))}
             </div>
@@ -594,6 +627,14 @@ export function StudentDetailDrawer({
           )}
         </div>
       </AdaptiveModal>
+      <StudentTuitionAdjustModal
+        open={tuitionModalOpen}
+        student={student}
+        courses={courses}
+        busy={busyKey === 'tuition'}
+        onClose={() => setTuitionModalOpen(false)}
+        onSubmit={handleAdjustTuition}
+      />
     </AdaptiveDrawer>
   );
 }

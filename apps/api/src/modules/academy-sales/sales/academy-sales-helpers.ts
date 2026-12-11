@@ -72,6 +72,14 @@ export function canManageAcademyRestricted(actor: AcademyActor) {
   );
 }
 
+/** Admin, Super Admin, and Academy Managers may switch courses and adjust student tuition. */
+export function canAdjustAcademyStudentTuition(actor: AcademyActor) {
+  const role = String(actor.role || '')
+    .trim()
+    .toLowerCase();
+  return isAdminOrSuperAdminRole(role) || MANAGER_ROLES.has(role);
+}
+
 /**
  * Pure instructors (not Admin and not Academy Department/Team staff) may view
  * sibling courses on a student for context, but may only mutate/confirm
@@ -104,7 +112,14 @@ export async function getAcademyWorkspaceAccess(fastify: FastifyInstance, actor:
 
   if (isAdminOrSuperAdminRole(actor.role)) {
     const adminExtra = instructorRow ? { instructorId: instructorRow.id, canManageAllCourses: true } : {};
-    return { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' as const, ...adminExtra };
+    return {
+      canAccess: true,
+      canManage: true,
+      canManageRestricted: true,
+      canAdjustTuition: true,
+      scope: 'ADMIN' as const,
+      ...adminExtra,
+    };
   }
 
   const isAcademyStaff =
@@ -116,6 +131,7 @@ export async function getAcademyWorkspaceAccess(fastify: FastifyInstance, actor:
     canAccess: isAcademyTeamMember,
     canManage: isAcademyTeamMember,
     canManageRestricted: false,
+    canAdjustTuition: isAcademyTeamMember && canAdjustAcademyStudentTuition(actor),
     scope: isAcademyTeamMember ? ('ACADEMY_TEAM' as const) : null,
     ...instructorExtra,
   };

@@ -3742,6 +3742,24 @@
       }
     },
     {
+      "id": "prisma:crm:CrmDailyCashInReconciliation",
+      "type": "PrismaModel",
+      "label": "crm.CrmDailyCashInReconciliation",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmDailyCashInReconciliation",
+        "tableName": "crm_daily_cash_in_reconciliations",
+        "fieldCount": 21,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -4582,7 +4600,7 @@
         "path": "/api/academy-sales/lead-sources",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 53
+        "line": 54
       }
     },
     {
@@ -4596,7 +4614,7 @@
         "path": "/api/academy-sales/lead-sources",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 61
+        "line": 62
       }
     },
     {
@@ -4610,7 +4628,7 @@
         "path": "/api/academy-sales/lead-sources/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 75
+        "line": 76
       }
     },
     {
@@ -4624,7 +4642,7 @@
         "path": "/api/academy-sales/lead-categories",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 92
+        "line": 93
       }
     },
     {
@@ -4638,7 +4656,7 @@
         "path": "/api/academy-sales/lead-categories",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 100
+        "line": 101
       }
     },
     {
@@ -4652,7 +4670,7 @@
         "path": "/api/academy-sales/lead-categories/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 114
+        "line": 115
       }
     },
     {
@@ -4666,7 +4684,7 @@
         "path": "/api/academy-sales/leads/:id/handover",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 131
+        "line": 132
       }
     },
     {
@@ -4680,7 +4698,7 @@
         "path": "/api/academy-sales/students",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 165
+        "line": 166
       }
     },
     {
@@ -4694,7 +4712,7 @@
         "path": "/api/academy-sales/students/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 179
+        "line": 180
       }
     },
     {
@@ -4708,7 +4726,7 @@
         "path": "/api/academy-sales/students/:id/confirm-handover",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 194
+        "line": 195
       }
     },
     {
@@ -4722,7 +4740,7 @@
         "path": "/api/academy-sales/students/:id/feedback",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 223
+        "line": 224
       }
     },
     {
@@ -4736,7 +4754,7 @@
         "path": "/api/academy-sales/students/:id",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 248
+        "line": 249
       }
     },
     {
@@ -4750,7 +4768,7 @@
         "path": "/api/academy-sales/students/:id/courses",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 273
+        "line": 274
       }
     },
     {
@@ -4764,7 +4782,7 @@
         "path": "/api/academy-sales/students/:id/courses/:courseRowId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 298
+        "line": 299
       }
     },
     {
@@ -4778,7 +4796,7 @@
         "path": "/api/academy-sales/students/:id/courses/:courseRowId",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 329
+        "line": 330
       }
     },
     {
@@ -4792,7 +4810,7 @@
         "path": "/api/academy-sales/students/:id/logs",
         "module": "academy-sales",
         "handler": "inlineHandler",
-        "line": 358
+        "line": 362
       }
     },
     {
@@ -7046,7 +7064,7 @@
         "path": "/api/ag-task-bridge/chat/next",
         "module": "ai",
         "handler": "inlineHandler",
-        "line": 21
+        "line": 23
       }
     },
     {
@@ -12664,6 +12682,48 @@
       }
     },
     {
+      "id": "route:GET:/api/daily-reconciliation/day",
+      "type": "FastifyRoute",
+      "label": "GET /api/daily-reconciliation/day",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/daily-reconciliation/day",
+        "module": "daily-reconciliation",
+        "handler": "preHandler",
+        "line": 19
+      }
+    },
+    {
+      "id": "route:GET:/api/daily-reconciliation/calendar",
+      "type": "FastifyRoute",
+      "label": "GET /api/daily-reconciliation/calendar",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/daily-reconciliation/calendar",
+        "module": "daily-reconciliation",
+        "handler": "preHandler",
+        "line": 42
+      }
+    },
+    {
+      "id": "route:PUT:/api/daily-reconciliation/day/:date",
+      "type": "FastifyRoute",
+      "label": "PUT /api/daily-reconciliation/day/:date",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/daily-reconciliation/day/:date",
+        "module": "daily-reconciliation",
+        "handler": "preHandler",
+        "line": 69
+      }
+    },
+    {
       "id": "route:GET:/api/dashboard/shell-summary",
       "type": "FastifyRoute",
       "label": "GET /api/dashboard/shell-summary",
@@ -18105,6 +18165,18 @@
       }
     },
     {
+      "id": "page:/dashboard/finance/daily-reconciliation",
+      "type": "Component",
+      "label": "App Page: /dashboard/finance/daily-reconciliation",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/finance/daily-reconciliation",
+        "apiCallsCount": 3,
+        "apiCalls": ["dailyReconciliation.getDay", "dailyReconciliation.getCalendar", "dailyReconciliation.saveDay"]
+      }
+    },
+    {
       "id": "page:/dashboard/financial-goals",
       "type": "Component",
       "label": "App Page: /dashboard/financial-goals",
@@ -20422,6 +20494,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "UpdateAcademyStudentCourseRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DeleteAcademyStudentCourseRequest",
+      "type": "SharedType",
+      "label": "DeleteAcademyStudentCourseRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/academy-students.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DeleteAcademyStudentCourseRequest",
         "package": "@mos-lab/shared"
       }
     },
@@ -31450,6 +31534,150 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "ResolveCvlStatusForPeriodResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationStatus",
+      "type": "SharedType",
+      "label": "DailyReconciliationStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ReconciliationChannelKey",
+      "type": "SharedType",
+      "label": "ReconciliationChannelKey",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ReconciliationChannelKey",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:OrderTipChannelBreakdown",
+      "type": "SharedType",
+      "label": "OrderTipChannelBreakdown",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "OrderTipChannelBreakdown",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationOrderRowDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationOrderRowDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationOrderRowDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationSweepRowDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationSweepRowDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationSweepRowDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationPendingCheckoutDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationPendingCheckoutDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationPendingCheckoutDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationSavedRecordDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationSavedRecordDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationSavedRecordDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationSystemTotals",
+      "type": "SharedType",
+      "label": "DailyReconciliationSystemTotals",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationSystemTotals",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationTipTotals",
+      "type": "SharedType",
+      "label": "DailyReconciliationTipTotals",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationTipTotals",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationDaySummaryDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationDaySummaryDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationDaySummaryDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:DailyReconciliationCalendarStatusDto",
+      "type": "SharedType",
+      "label": "DailyReconciliationCalendarStatusDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "DailyReconciliationCalendarStatusDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SaveDailyReconciliationPayload",
+      "type": "SharedType",
+      "label": "SaveDailyReconciliationPayload",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SaveDailyReconciliationPayload",
         "package": "@mos-lab/shared"
       }
     },
@@ -53822,8 +54050,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18449530,
-        "lineCount": 406490,
+        "sizeBytes": 18521011,
+        "lineCount": 408115,
         "ext": ".ts"
       }
     },
@@ -54069,8 +54297,8 @@
       "filePath": "apps/api/src/modules/academy-sales/academy-sales.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6879,
-        "lineCount": 165,
+        "sizeBytes": 7575,
+        "lineCount": 197,
         "ext": ".ts"
       }
     },
@@ -54082,8 +54310,8 @@
       "filePath": "apps/api/src/modules/academy-sales/academy-sales.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1924,
-        "lineCount": 63,
+        "sizeBytes": 1958,
+        "lineCount": 64,
         "ext": ".ts"
       }
     },
@@ -54097,6 +54325,19 @@
       "metadata": {
         "sizeBytes": 15187,
         "lineCount": 465,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/academy-student-tuition.service.test.ts",
+      "type": "File",
+      "label": "academy-student-tuition.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/academy-student-tuition.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 17931,
+        "lineCount": 492,
         "ext": ".ts"
       }
     },
@@ -54316,8 +54557,8 @@
       "filePath": "apps/api/src/modules/academy-sales/routes/academy-students-and-taxonomy.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15253,
-        "lineCount": 383,
+        "sizeBytes": 15404,
+        "lineCount": 387,
         "ext": ".ts"
       }
     },
@@ -54381,8 +54622,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-sales-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12549,
-        "lineCount": 358,
+        "sizeBytes": 13005,
+        "lineCount": 374,
         "ext": ".ts"
       }
     },
@@ -54407,8 +54648,21 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-student-courses.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15450,
-        "lineCount": 415,
+        "sizeBytes": 19832,
+        "lineCount": 524,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts",
+      "type": "File",
+      "label": "academy-student-tuition.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 17551,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -54433,8 +54687,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-students.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22725,
-        "lineCount": 619,
+        "sizeBytes": 23597,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -54550,8 +54804,8 @@
       "filePath": "apps/api/src/modules/academy-sales/simulation/aca-sim-students.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17900,
-        "lineCount": 448,
+        "sizeBytes": 21955,
+        "lineCount": 532,
         "ext": ".ts"
       }
     },
@@ -55453,6 +55707,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts",
+      "type": "File",
+      "label": "ag-task-bridge-chat-notify.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10455,
+        "lineCount": 295,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.test.ts",
+      "type": "File",
+      "label": "ag-task-bridge-chat-notify.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5953,
+        "lineCount": 171,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ai/routes/ag-task-bridge.routes.ts",
       "type": "File",
       "label": "ag-task-bridge.routes.ts",
@@ -55460,8 +55740,8 @@
       "filePath": "apps/api/src/modules/ai/routes/ag-task-bridge.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6193,
-        "lineCount": 143,
+        "sizeBytes": 6966,
+        "lineCount": 162,
         "ext": ".ts"
       }
     },
@@ -60584,6 +60864,58 @@
       "metadata": {
         "sizeBytes": 8513,
         "lineCount": 229,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.helpers.ts",
+      "type": "File",
+      "label": "daily-reconciliation.helpers.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/daily-reconciliation/daily-reconciliation.helpers.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5402,
+        "lineCount": 173,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "type": "File",
+      "label": "daily-reconciliation.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21199,
+        "lineCount": 574,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.test.ts",
+      "type": "File",
+      "label": "daily-reconciliation.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/daily-reconciliation/daily-reconciliation.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9394,
+        "lineCount": 257,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/daily-reconciliation/routes.ts",
+      "type": "File",
+      "label": "routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3875,
+        "lineCount": 103,
         "ext": ".ts"
       }
     },
@@ -68590,8 +68922,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18412,
-        "lineCount": 458,
+        "sizeBytes": 18572,
+        "lineCount": 460,
         "ext": ".ts"
       }
     },
@@ -69487,8 +69819,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/components/AcademyAccessGate.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2331,
-        "lineCount": 76,
+        "sizeBytes": 2388,
+        "lineCount": 78,
         "ext": ".tsx"
       }
     },
@@ -71099,8 +71431,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13493,
-        "lineCount": 364,
+        "sizeBytes": 13707,
+        "lineCount": 370,
         "ext": ".tsx"
       }
     },
@@ -71463,8 +71795,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentAddCoursePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9256,
-        "lineCount": 246,
+        "sizeBytes": 11219,
+        "lineCount": 290,
         "ext": ".tsx"
       }
     },
@@ -71476,8 +71808,21 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20111,
-        "lineCount": 517,
+        "sizeBytes": 23370,
+        "lineCount": 574,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentCourseProgressStepper.tsx",
+      "type": "File",
+      "label": "StudentCourseProgressStepper.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseProgressStepper.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2992,
+        "lineCount": 101,
         "ext": ".tsx"
       }
     },
@@ -71489,8 +71834,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22788,
-        "lineCount": 600,
+        "sizeBytes": 24560,
+        "lineCount": 641,
         "ext": ".tsx"
       }
     },
@@ -71521,6 +71866,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx",
+      "type": "File",
+      "label": "StudentTuitionAdjustModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3249,
+        "lineCount": 109,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/academy-leads/students/StudentTuitionFields.tsx",
+      "type": "File",
+      "label": "StudentTuitionFields.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionFields.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5209,
+        "lineCount": 126,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/academy-leads/students/student-utils.ts",
       "type": "File",
       "label": "student-utils.ts",
@@ -71528,8 +71899,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/student-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1477,
-        "lineCount": 46,
+        "sizeBytes": 1817,
+        "lineCount": 54,
         "ext": ".ts"
       }
     },
@@ -76936,8 +77307,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/usePhoneOwnershipLookup.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1732,
-        "lineCount": 64,
+        "sizeBytes": 1727,
+        "lineCount": 61,
         "ext": ".ts"
       }
     },
@@ -78160,6 +78531,71 @@
       "metadata": {
         "sizeBytes": 17750,
         "lineCount": 471,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/ChecksumTableSection.tsx",
+      "type": "File",
+      "label": "ChecksumTableSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/components/ChecksumTableSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9520,
+        "lineCount": 273,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/MismatchDrilldownDrawer.tsx",
+      "type": "File",
+      "label": "MismatchDrilldownDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/components/MismatchDrilldownDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 19115,
+        "lineCount": 458,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/StatementPasteDrawer.tsx",
+      "type": "File",
+      "label": "StatementPasteDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/components/StatementPasteDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10730,
+        "lineCount": 295,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/TipBreakdownStrip.tsx",
+      "type": "File",
+      "label": "TipBreakdownStrip.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/components/TipBreakdownStrip.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6251,
+        "lineCount": 139,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/finance/daily-reconciliation/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/finance/daily-reconciliation/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 16264,
+        "lineCount": 412,
         "ext": ".tsx"
       }
     },
@@ -89845,8 +90281,8 @@
       "filePath": "apps/web/lib/api/academy/students-and-taxonomy.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5299,
-        "lineCount": 131,
+        "sizeBytes": 5432,
+        "lineCount": 137,
         "ext": ".ts"
       }
     },
@@ -90092,8 +90528,21 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22302,
-        "lineCount": 555,
+        "sizeBytes": 22270,
+        "lineCount": 551,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/daily-reconciliation.api.ts",
+      "type": "File",
+      "label": "daily-reconciliation.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/daily-reconciliation.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1190,
+        "lineCount": 37,
         "ext": ".ts"
       }
     },
@@ -90170,8 +90619,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3006,
-        "lineCount": 100,
+        "sizeBytes": 3148,
+        "lineCount": 103,
         "ext": ".ts"
       }
     },
@@ -91340,8 +91789,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4508,
-        "lineCount": 121,
+        "sizeBytes": 4613,
+        "lineCount": 123,
         "ext": ".ts"
       }
     },
@@ -91483,8 +91932,8 @@
       "filePath": "packages/shared/src/types/academy-sales.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 10371,
-        "lineCount": 366,
+        "sizeBytes": 10498,
+        "lineCount": 368,
         "ext": ".ts"
       }
     },
@@ -91522,8 +91971,8 @@
       "filePath": "packages/shared/src/types/academy-students.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 6103,
-        "lineCount": 230,
+        "sizeBytes": 6479,
+        "lineCount": 248,
         "ext": ".ts"
       }
     },
@@ -91717,8 +92166,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16250,
-        "lineCount": 317,
+        "sizeBytes": 16725,
+        "lineCount": 330,
         "ext": ".ts"
       }
     },
@@ -92198,8 +92647,8 @@
       "filePath": "packages/shared/src/types/customer/customer-ownership.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2331,
-        "lineCount": 88,
+        "sizeBytes": 2321,
+        "lineCount": 84,
         "ext": ".ts"
       }
     },
@@ -92278,6 +92727,19 @@
       "metadata": {
         "sizeBytes": 17112,
         "lineCount": 472,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/daily-reconciliation.ts",
+      "type": "File",
+      "label": "daily-reconciliation.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/daily-reconciliation.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 4092,
+        "lineCount": 156,
         "ext": ".ts"
       }
     },
@@ -92692,8 +93154,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14573,
-        "lineCount": 500,
+        "sizeBytes": 14771,
+        "lineCount": 507,
         "ext": ".ts"
       }
     },
@@ -92705,8 +93167,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18005,
-        "lineCount": 497,
+        "sizeBytes": 18095,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -93331,6 +93793,19 @@
       "metadata": {
         "sizeBytes": 3658,
         "lineCount": 127,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/utils/daily-reconciliation-parser.ts",
+      "type": "File",
+      "label": "daily-reconciliation-parser.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/utils/daily-reconciliation-parser.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 17766,
+        "lineCount": 527,
         "ext": ".ts"
       }
     },
@@ -94943,6 +95418,13 @@
     {
       "id": "edge:prisma:crm:CrmSocialSalesPresence:ws:apps/api",
       "source": "prisma:crm:CrmSocialSalesPresence",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmDailyCashInReconciliation:ws:apps/api",
+      "source": "prisma:crm:CrmDailyCashInReconciliation",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -99379,6 +99861,27 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/daily-reconciliation/day:ws:apps/api",
+      "source": "route:GET:/api/daily-reconciliation/day",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/daily-reconciliation/calendar:ws:apps/api",
+      "source": "route:GET:/api/daily-reconciliation/calendar",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/daily-reconciliation/day/:date:ws:apps/api",
+      "source": "route:PUT:/api/daily-reconciliation/day/:date",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/dashboard/shell-summary:ws:apps/api",
       "source": "route:GET:/api/dashboard/shell-summary",
       "target": "ws:apps/api",
@@ -102123,6 +102626,13 @@
       "label": "PAGE_OF"
     },
     {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:ws:apps/web",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
       "id": "edge:page:/dashboard/financial-goals:ws:apps/web",
       "source": "page:/dashboard/financial-goals",
       "target": "ws:apps/web",
@@ -103448,6 +103958,13 @@
     {
       "id": "edge:type:@mos-lab/shared:UpdateAcademyStudentCourseRequest:ws:packages/shared",
       "source": "type:@mos-lab/shared:UpdateAcademyStudentCourseRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DeleteAcademyStudentCourseRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DeleteAcademyStudentCourseRequest",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -109881,6 +110398,90 @@
     {
       "id": "edge:type:@mos-lab/shared:ResolveCvlStatusForPeriodResult:ws:packages/shared",
       "source": "type:@mos-lab/shared:ResolveCvlStatusForPeriodResult",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ReconciliationChannelKey:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ReconciliationChannelKey",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:OrderTipChannelBreakdown:ws:packages/shared",
+      "source": "type:@mos-lab/shared:OrderTipChannelBreakdown",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationOrderRowDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationOrderRowDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationSweepRowDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationSweepRowDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationPendingCheckoutDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationPendingCheckoutDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationSavedRecordDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationSavedRecordDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationSystemTotals:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationSystemTotals",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationTipTotals:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationTipTotals",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationDaySummaryDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationDaySummaryDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:DailyReconciliationCalendarStatusDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:DailyReconciliationCalendarStatusDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SaveDailyReconciliationPayload:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SaveDailyReconciliationPayload",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -129374,6 +129975,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/academy-sales/sales/academy-students-mappers.ts",
       "target": "ws:packages/shared",
@@ -129873,6 +130481,20 @@
     {
       "id": "edge:file:apps/api/src/modules/ai/live-customer-context.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ai/live-customer-context.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.test.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -132008,6 +132630,34 @@
     {
       "id": "edge:file:apps/api/src/modules/customers/services/staff-directory.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/staff-directory.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.helpers.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.helpers.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/daily-reconciliation/routes.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -136017,6 +136667,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/academy-leads/students/student-utils.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/academy-leads/students/student-utils.ts",
       "target": "ws:packages/shared",
@@ -138595,6 +139252,41 @@
     {
       "id": "edge:file:apps/web/app/dashboard/finance/cash-flow/page.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/finance/cash-flow/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/finance/daily-reconciliation/components/ChecksumTableSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/ChecksumTableSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/finance/daily-reconciliation/components/MismatchDrilldownDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/MismatchDrilldownDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/finance/daily-reconciliation/components/StatementPasteDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/StatementPasteDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/finance/daily-reconciliation/components/TipBreakdownStrip.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/finance/daily-reconciliation/components/TipBreakdownStrip.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/finance/daily-reconciliation/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/finance/daily-reconciliation/page.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -142576,6 +143268,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/daily-reconciliation.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/daily-reconciliation.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/dashboard-shell.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/dashboard-shell.api.ts",
       "target": "ws:packages/shared",
@@ -143601,6 +144300,13 @@
       "id": "edge:file:apps/api/src/modules/academy-workshops/service/workshop-participants.service.ts:prisma:crm:CrmAcademyWorkshopParticipant",
       "source": "file:apps/api/src/modules/academy-workshops/service/workshop-participants.service.ts",
       "target": "prisma:crm:CrmAcademyWorkshopParticipant",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/ai/routes/ag-task-bridge-chat-notify.service.ts",
+      "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -145862,6 +146568,34 @@
       "id": "edge:file:apps/api/src/modules/customers/services/cv-attendance.service.ts:prisma:legacy:service_language",
       "source": "file:apps/api/src/modules/customers/services/cv-attendance.service.ts",
       "target": "prisma:legacy:service_language",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts:prisma:crm:CrmConfig",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "target": "prisma:crm:CrmConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts:prisma:crm:CrmStaffCashLedger",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "target": "prisma:crm:CrmStaffCashLedger",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts:prisma:crm:CrmStaffCashSweepRequest",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "target": "prisma:crm:CrmStaffCashSweepRequest",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts:prisma:crm:CrmDailyCashInReconciliation",
+      "source": "file:apps/api/src/modules/daily-reconciliation/daily-reconciliation.service.ts",
+      "target": "prisma:crm:CrmDailyCashInReconciliation",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -155533,6 +156267,314 @@
       "label": "CALLS cashFlow.updateEntry"
     },
     {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/academy-sales/calendar",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/academy-sales/calendar",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/calendar/events",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/calendar/events",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/calendar/events/:id",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/calendar/events/:id/ics",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/calendar/events/:id/ics",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/events",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/events",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PATCH:/api/calendar/events/:id",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PATCH:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:DELETE:/api/calendar/events/:id",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:DELETE:/api/calendar/events/:id",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/events/:id/approval",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/events/:id/approval",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/events/:id/rsvp",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/events/:id/rsvp",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/parse-message",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/parse-message",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/conflicts",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/conflicts",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/calendar/locations",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/calendar/locations",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/locations",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/locations",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:DELETE:/api/calendar/locations/:id",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:DELETE:/api/calendar/locations/:id",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/calendar/delegations",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/calendar/delegations",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/calendar/delegations",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/calendar/delegations",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:DELETE:/api/calendar/delegations/:id",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:DELETE:/api/calendar/delegations/:id",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/dashboard/today/revenue-detail",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/dashboard/today/revenue-detail",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/dashboard/today/revenue-hourly",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/dashboard/today/revenue-hourly",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/dashboard/today",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/dashboard/today",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/daily-reconciliation/day",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/daily-reconciliation/day",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/daily-reconciliation/calendar",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/daily-reconciliation/calendar",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getCalendar"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/daily-reconciliation/day/:date",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PUT:/api/daily-reconciliation/day/:date",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/calendar",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/holiday-work/calendar",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/periods",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/holiday-work/periods",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PUT:/api/holiday-work/periods/:holidayId",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/periods/:holidayId",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/holiday-work/periods/:holidayId",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/coverage",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/coverage",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/roster",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/roster",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/publish",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/publish",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/performance-events",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/holiday-work/performance-events",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/performance-events",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/performance-events",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/performance-events/:eventId/review",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:POST:/api/holiday-work/performance-events/:eventId/review",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/plans/today",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/plans/today",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/staff/off-days",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/staff/off-days",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/staff/:id/off-days",
+      "source": "page:/dashboard/finance/daily-reconciliation",
+      "target": "route:GET:/api/staff/:id/off-days",
+      "type": "API_CALL",
+      "label": "CALLS dailyReconciliation.getDay"
+    },
+    {
       "id": "edge:page:/dashboard/financial-goals:route:GET:/api/campaigns/:id/shared-pool/overview",
       "source": "page:/dashboard/financial-goals",
       "target": "route:GET:/api/campaigns/:id/shared-pool/overview",
@@ -161722,31 +162764,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7260,
-    "totalEdges": 9745,
+    "totalNodes": 7297,
+    "totalEdges": 9826,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 221,
-      "FastifyRoute": 970,
-      "Component": 93,
-      "SharedType": 2000,
+      "PrismaModel": 222,
+      "FastifyRoute": 973,
+      "Component": 94,
+      "SharedType": 2013,
       "DesignToken": 12,
       "UIComponent": 903,
-      "File": 3058
+      "File": 3077
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2233,
-      "HANDLES_ROUTE": 970,
-      "RENDERS": 996,
+      "EXPORTS": 2247,
+      "HANDLES_ROUTE": 973,
+      "RENDERS": 997,
       "USES_TOKEN": 905,
-      "IMPORTS": 1934,
-      "QUERIES_MODEL": 739,
-      "API_CALL": 1968
+      "IMPORTS": 1948,
+      "QUERIES_MODEL": 744,
+      "API_CALL": 2012
     },
-    "fastifyRouteCount": 970,
-    "prismaModelCount": 221,
-    "nextPageCount": 93,
-    "sharedTypeCount": 2000
+    "fastifyRouteCount": 973,
+    "prismaModelCount": 222,
+    "nextPageCount": 94,
+    "sharedTypeCount": 2013
   },
   "routes": [
     {
@@ -166077,6 +167119,27 @@
     },
     {
       "method": "GET",
+      "path": "/api/daily-reconciliation/day",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "handler": "preHandler",
+      "moduleName": "daily-reconciliation"
+    },
+    {
+      "method": "GET",
+      "path": "/api/daily-reconciliation/calendar",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "handler": "preHandler",
+      "moduleName": "daily-reconciliation"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/daily-reconciliation/day/:date",
+      "filePath": "apps/api/src/modules/daily-reconciliation/routes.ts",
+      "handler": "preHandler",
+      "moduleName": "daily-reconciliation"
+    },
+    {
+      "method": "GET",
       "path": "/api/dashboard/shell-summary",
       "filePath": "apps/api/src/modules/dashboard-shell/routes.ts",
       "handler": "inlineHandler",
@@ -170394,6 +171457,15 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["staffId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmDailyCashInReconciliation",
+      "tableName": "crm_daily_cash_in_reconciliations",
+      "fieldCount": 21,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
     },
     {
       "dbSource": "legacy",

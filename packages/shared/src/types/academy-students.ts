@@ -11,7 +11,14 @@ export const ACADEMY_STUDENT_STATUSES = [
 export type AcademyStudentStatus = (typeof ACADEMY_STUDENT_STATUSES)[number];
 
 export type AcademyStudentLogType =
-  'HANDOVER' | 'CONFIRMED' | 'FEEDBACK' | 'INSTRUCTOR_CHANGED' | 'COURSE_UPDATED' | 'LESSON_NOTE' | 'STATUS_CHANGE';
+  | 'HANDOVER'
+  | 'CONFIRMED'
+  | 'FEEDBACK'
+  | 'INSTRUCTOR_CHANGED'
+  | 'COURSE_UPDATED'
+  | 'TUITION_UPDATED'
+  | 'LESSON_NOTE'
+  | 'STATUS_CHANGE';
 
 export type AcademyTaxonomyTone = 'default' | 'blue' | 'purple' | 'emerald' | 'amber' | 'rose' | 'cyan';
 
@@ -189,6 +196,8 @@ export interface UpdateAcademyStudentRequest {
   expectedStartDate?: string | null;
   handoverNote?: string | null;
   kitPackageNote?: string | null;
+  tuitionTotalVnd?: number;
+  tuitionAdjustmentReason?: string | null;
 }
 
 export interface CreateAcademyStudentCourseRequest {
@@ -203,6 +212,8 @@ export interface CreateAcademyStudentCourseRequest {
   expectedStartDate?: string | null;
   kitPackageNote?: string | null;
   handoverNote?: string | null;
+  tuitionTotalVnd?: number;
+  tuitionAdjustmentReason?: string | null;
 }
 
 export interface UpdateAcademyStudentCourseRequest {
@@ -217,6 +228,13 @@ export interface UpdateAcademyStudentCourseRequest {
   expectedStartDate?: string | null;
   kitPackageNote?: string | null;
   handoverNote?: string | null;
+  tuitionTotalVnd?: number;
+  tuitionAdjustmentReason?: string | null;
+}
+
+export interface DeleteAcademyStudentCourseRequest {
+  tuitionTotalVnd?: number;
+  tuitionAdjustmentReason?: string | null;
 }
 
 export interface CreateAcademyStudentLogRequest {

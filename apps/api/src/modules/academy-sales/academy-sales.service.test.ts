@@ -4,6 +4,7 @@ import {
   AcademySalesService,
   buildAcademyLeadSearchText,
   canAccessAcademySales,
+  canAdjustAcademyStudentTuition,
   canManageAcademyRestricted,
   canManageAcademySales,
   getAcademyWorkspaceAccess,
@@ -19,9 +20,21 @@ import {
 
 test('grants Academy operations to every active Academy member while reserving sensitive settings for admins', async () => {
   const adminAccess = await getAcademyWorkspaceAccess({} as never, { id: 1, role: 'admin' });
-  assert.deepEqual(adminAccess, { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' });
+  assert.deepEqual(adminAccess, {
+    canAccess: true,
+    canManage: true,
+    canManageRestricted: true,
+    canAdjustTuition: true,
+    scope: 'ADMIN',
+  });
   const superAdminAccess = await getAcademyWorkspaceAccess({} as never, { id: 2, role: 'super_admin' });
-  assert.deepEqual(superAdminAccess, { canAccess: true, canManage: true, canManageRestricted: true, scope: 'ADMIN' });
+  assert.deepEqual(superAdminAccess, {
+    canAccess: true,
+    canManage: true,
+    canManageRestricted: true,
+    canAdjustTuition: true,
+    scope: 'ADMIN',
+  });
 
   const teamMemberFastify = {
     prisma: {
@@ -42,6 +55,16 @@ test('grants Academy operations to every active Academy member while reserving s
     canAccess: true,
     canManage: true,
     canManageRestricted: false,
+    canAdjustTuition: false,
+    scope: 'ACADEMY_TEAM',
+  });
+
+  const managerTeamAccess = await getAcademyWorkspaceAccess(teamMemberFastify as never, { id: 15, role: 'manager' });
+  assert.deepEqual(managerTeamAccess, {
+    canAccess: true,
+    canManage: true,
+    canManageRestricted: false,
+    canAdjustTuition: true,
     scope: 'ACADEMY_TEAM',
   });
 
@@ -69,6 +92,7 @@ test('grants Academy operations to every active Academy member while reserving s
     canAccess: true,
     canManage: true,
     canManageRestricted: false,
+    canAdjustTuition: false,
     scope: 'ACADEMY_TEAM',
   });
 
@@ -86,11 +110,19 @@ test('grants Academy operations to every active Academy member while reserving s
     log: { error: () => undefined },
   };
   const nonMemberAccess = await getAcademyWorkspaceAccess(nonMemberFastify as never, { id: 13, role: 'manager' });
-  assert.deepEqual(nonMemberAccess, { canAccess: false, canManage: false, canManageRestricted: false, scope: null });
+  assert.deepEqual(nonMemberAccess, {
+    canAccess: false,
+    canManage: false,
+    canManageRestricted: false,
+    canAdjustTuition: false,
+    scope: null,
+  });
   assert.equal(canAccessAcademySales({ id: 12, role: 'telesales', academyAccess: true }), true);
   assert.equal(canManageAcademySales({ id: 14, role: 'telesales', academyCrudAccess: true }), true);
   assert.equal(canManageAcademyRestricted({ id: 1, role: 'admin' }), true);
   assert.equal(canManageAcademyRestricted({ id: 1, role: 'manager' }), false);
+  assert.equal(canAdjustAcademyStudentTuition({ id: 1, role: 'manager' }), true);
+  assert.equal(canAdjustAcademyStudentTuition({ id: 14, role: 'telesales' }), false);
   assert.equal(canAccessAcademySales({ id: 12, role: 'cc' }), false);
 });
 

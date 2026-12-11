@@ -37,6 +37,7 @@ export default function AcademyStudentsPage() {
   const {
     canAccess: academyAllowed,
     canManage,
+    canAdjustTuition,
     scope,
     instructorId: accessInstructorId,
     canManageAllCourses,
@@ -347,6 +348,11 @@ export default function AcademyStudentsPage() {
         canManage={canManage && !(isSimulationMode && isReadOnlyMentorView)}
         canManageAllCourses={
           isSimulationMode && rolePlay === 'INSTRUCTOR' ? false : scope === 'ADMIN' || canManageAllCourses !== false
+        }
+        canAdjustTuition={
+          Boolean(canAdjustTuition) &&
+          !(isSimulationMode && isReadOnlyMentorView) &&
+          !(isSimulationMode && rolePlay === 'INSTRUCTOR')
         }
         currentInstructorId={
           isSimulationMode && rolePlay === 'INSTRUCTOR' && rolePlayInstructorId

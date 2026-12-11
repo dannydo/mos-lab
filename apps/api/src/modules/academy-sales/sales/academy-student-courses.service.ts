@@ -4,17 +4,24 @@ import type {
   AcademyStudentDetail,
   AcademyStudentStatus,
   CreateAcademyStudentCourseRequest,
+  DeleteAcademyStudentCourseRequest,
   SafeAny,
   UpdateAcademyStudentCourseRequest,
 } from '@mos-lab/shared';
 import {
   AcademySalesError,
+  canAdjustAcademyStudentTuition,
   canManageAcademyRestricted,
   canManageAcademySales,
   canManageAllAcademyStudentCourses,
   parseAcademyIctDate,
   type AcademyActor,
 } from './academy-sales-helpers.js';
+import {
+  reconcileBonusesAfterTuitionSync,
+  syncStudentTuitionAndAssessmentsInTx,
+  validateTuitionAdjustmentInput,
+} from './academy-student-tuition.service.js';
 import {
   deriveStudentStatusFromCourses,
   isValidStudentStatus,
@@ -78,6 +85,7 @@ export async function addAcademyStudentCourse(
 ): Promise<AcademyStudentDetail> {
   assertCanManageStudentCourses(actor, 'Bạn không có quyền thêm khóa học cho học viên.');
   const student = await getAccessibleStudentRow(fastify, actor, studentId);
+  const tuitionCheck = validateTuitionAdjustmentInput(actor, student, input);
   const currentInstructorId = await resolveActorInstructorId(fastify, actor.id);
   const fullAccess = canManageAllAcademyStudentCourses(actor, currentInstructorId);
 
@@ -124,6 +132,7 @@ export async function addAcademyStudentCourse(
   const handoverNote = input.handoverNote?.trim() || null;
   const now = new Date();
 
+  let assessmentIdsBecamePaid: number[] = [];
   const updated = await fastify.prisma.crm.$transaction(async (tx) => {
     const createdCourse = await tx.crmAcademyStudentCourse.create({
       data: {
@@ -171,8 +180,43 @@ export async function addAcademyStudentCourse(
       },
     });
 
+    const coursesAfterAdd = [
+      ...student.courses,
+      {
+        id: createdCourse.id,
+        courseId: matched?.id ?? null,
+        courseName,
+        lessonsTotal,
+        modelsTotal,
+        sourceAssessmentId: null,
+        status: nextStatus,
+      },
+    ];
+    if (tuitionCheck.shouldAdjustTuition) {
+      const syncResult = await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student,
+        coursesAfterMutation: coursesAfterAdd,
+        nextTuitionTotalVnd: tuitionCheck.nextTotalVnd,
+        reason: tuitionCheck.reason,
+        syncCourseSnapshots: true,
+        studentCourseIdForLog: createdCourse.id,
+        logTuitionChange: true,
+      });
+      assessmentIdsBecamePaid = syncResult.assessmentIdsBecamePaid;
+    } else if (canAdjustAcademyStudentTuition(actor)) {
+      await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student,
+        coursesAfterMutation: coursesAfterAdd,
+        syncCourseSnapshots: true,
+      });
+    }
+
     return loadStudentDetailInTx(tx, studentId);
   });
+
+  await reconcileBonusesAfterTuitionSync(fastify, assessmentIdsBecamePaid);
 
   return {
     ...toStudent(updated),
@@ -201,9 +245,18 @@ export async function updateAcademyStudentCourse(
     'Bạn không có quyền cập nhật khóa học của học viên này.'
   );
 
+  const tuitionCheck = validateTuitionAdjustmentInput(actor, student, input);
   const fullAccess = canManageAllAcademyStudentCourses(actor, currentInstructorId);
   if (!fullAccess && input.instructorId !== undefined && input.instructorId !== existingCourse.instructorId) {
     throw new AcademySalesError('Chỉ Admin hoặc Sales/Quản lý Academy được chuyển Giáo viên phụ trách.', 403);
+  }
+
+  const courseLinkChanged = input.courseId !== undefined && input.courseId !== (existingCourse.courseId ?? null);
+  const requestedNameTrimmed = input.courseName !== undefined ? String(input.courseName || '').trim() : undefined;
+  const courseNameWillChange =
+    courseLinkChanged || (requestedNameTrimmed !== undefined && requestedNameTrimmed !== existingCourse.courseName);
+  if (courseNameWillChange && !canAdjustAcademyStudentTuition(actor)) {
+    throw new AcademySalesError('Chỉ Admin hoặc Quản lý Academy mới được đổi sang khóa học khác.', 403);
   }
 
   const data: Prisma.CrmAcademyStudentCourseUpdateInput = {};
@@ -220,8 +273,6 @@ export async function updateAcademyStudentCourse(
       data.course = { connect: { id: matchedCatalogCourse.id } };
     }
   }
-
-  const courseLinkChanged = input.courseId !== undefined && input.courseId !== (existingCourse.courseId ?? null);
 
   let nextCourseName = String(existingCourse.courseName || '');
   if (input.courseName !== undefined) {
@@ -295,6 +346,20 @@ export async function updateAcademyStudentCourse(
   const rolledStudentStatus = deriveStudentStatusFromCourses(mergedCourses, nextCourseStatus);
   const shouldSyncStudentStatus = rolledStudentStatus !== student.status;
 
+  const coursesAfterUpdate = student.courses.map((c: SafeAny) =>
+    c.id === studentCourseId
+      ? {
+          ...c,
+          courseId: input.courseId !== undefined ? (matchedCatalogCourse?.id ?? null) : c.courseId,
+          courseName: nextCourseName,
+          lessonsTotal: nextLessonsTotal,
+          modelsTotal: nextModelsTotal,
+          status: nextCourseStatus,
+        }
+      : c
+  );
+
+  let assessmentIdsBecamePaid: number[] = [];
   const updated = await fastify.prisma.crm.$transaction(async (tx) => {
     await tx.crmAcademyStudentCourse.update({ where: { id: studentCourseId }, data });
 
@@ -351,8 +416,26 @@ export async function updateAcademyStudentCourse(
       });
     }
 
+    const courseIdentityChanged = courseLinkChanged || courseNameChanged;
+    if (tuitionCheck.shouldAdjustTuition || (courseIdentityChanged && canAdjustAcademyStudentTuition(actor))) {
+      const syncResult = await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student,
+        coursesAfterMutation: coursesAfterUpdate,
+        preferredAssessmentId: existingCourse.sourceAssessmentId ?? null,
+        nextTuitionTotalVnd: tuitionCheck.shouldAdjustTuition ? tuitionCheck.nextTotalVnd : undefined,
+        reason: tuitionCheck.reason,
+        syncCourseSnapshots: courseIdentityChanged,
+        studentCourseIdForLog: studentCourseId,
+        logTuitionChange: tuitionCheck.shouldAdjustTuition,
+      });
+      assessmentIdsBecamePaid = syncResult.assessmentIdsBecamePaid;
+    }
+
     return loadStudentDetailInTx(tx, studentId);
   });
+
+  await reconcileBonusesAfterTuitionSync(fastify, assessmentIdsBecamePaid);
 
   return {
     ...toStudent(updated),
@@ -364,7 +447,8 @@ export async function deleteAcademyStudentCourse(
   fastify: FastifyInstance,
   actor: AcademyActor,
   studentId: number,
-  studentCourseId: number
+  studentCourseId: number,
+  input: DeleteAcademyStudentCourseRequest = {}
 ): Promise<AcademyStudentDetail> {
   const student = await getAccessibleStudentRow(fastify, actor, studentId);
   const existingCourse = student.courses.find((c: SafeAny) => c.id === studentCourseId);
@@ -384,9 +468,11 @@ export async function deleteAcademyStudentCourse(
     throw new AcademySalesError('Học viên phải có ít nhất một khóa học.', 400);
   }
 
+  const tuitionCheck = validateTuitionAdjustmentInput(actor, student, input);
   const remainingCourses = student.courses.filter((c: SafeAny) => c.id !== studentCourseId);
   const rolledStatus = deriveStudentStatusFromCourses(remainingCourses, student.status as AcademyStudentStatus);
 
+  let assessmentIdsBecamePaid: number[] = [];
   const updated = await fastify.prisma.crm.$transaction(async (tx) => {
     await tx.crmAcademyStudentCourse.delete({ where: { id: studentCourseId } });
     if (rolledStatus !== student.status) {
@@ -404,8 +490,31 @@ export async function deleteAcademyStudentCourse(
         authorStaffId: actor.id,
       },
     });
+    if (tuitionCheck.shouldAdjustTuition) {
+      const syncResult = await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student,
+        coursesAfterMutation: remainingCourses,
+        preferredAssessmentId: existingCourse.sourceAssessmentId ?? null,
+        nextTuitionTotalVnd: tuitionCheck.nextTotalVnd,
+        reason: tuitionCheck.reason,
+        syncCourseSnapshots: true,
+        logTuitionChange: true,
+      });
+      assessmentIdsBecamePaid = syncResult.assessmentIdsBecamePaid;
+    } else if (canAdjustAcademyStudentTuition(actor)) {
+      await syncStudentTuitionAndAssessmentsInTx(tx, {
+        actor,
+        student,
+        coursesAfterMutation: remainingCourses,
+        preferredAssessmentId: existingCourse.sourceAssessmentId ?? null,
+        syncCourseSnapshots: true,
+      });
+    }
     return loadStudentDetailInTx(tx, studentId);
   });
+
+  await reconcileBonusesAfterTuitionSync(fastify, assessmentIdsBecamePaid);
 
   return {
     ...toStudent(updated),

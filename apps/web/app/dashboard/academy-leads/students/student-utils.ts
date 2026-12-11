@@ -1,5 +1,5 @@
 import dayjs from 'dayjs';
-import type { AcademyStudentStatus } from '@mos-lab/shared';
+import type { AcademyCourse, AcademyStudentStatus } from '@mos-lab/shared';
 import type { StatusType } from '~/components/ui';
 
 export const STUDENT_STATUS_LABELS: Record<AcademyStudentStatus, string> = {
@@ -32,9 +32,17 @@ export const STUDENT_LOG_TYPE_LABELS: Record<string, string> = {
   FEEDBACK: 'Phản hồi',
   INSTRUCTOR_CHANGED: 'Đổi GV',
   COURSE_UPDATED: 'Khóa học',
+  TUITION_UPDATED: 'Học phí',
   LESSON_NOTE: 'Buổi học',
   STATUS_CHANGE: 'Trạng thái',
 };
+
+export function getCatalogCoursePrice(course?: AcademyCourse | null): number {
+  if (!course) return 0;
+  const promo = Math.max(0, Math.round(Number(course.promoPriceVnd) || 0));
+  const list = Math.max(0, Math.round(Number(course.listPriceVnd) || 0));
+  return promo > 0 ? promo : list;
+}
 
 export function formatShortDate(value: string | null) {
   return value ? dayjs(value).format('DD/MM/YYYY') : '—';
