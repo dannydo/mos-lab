@@ -62,6 +62,7 @@ export * from './utils/wheel-cap.js';
 export * from './utils/net-reward-base.js';
 export * from './types/cs.js';
 export * from './types/cs-tip.js';
+export * from './types/cskh-24h.js';
 export * from './types/cv-speed.js';
 export * from './types/staff.js';
 export * from './types/ui-experience.js';

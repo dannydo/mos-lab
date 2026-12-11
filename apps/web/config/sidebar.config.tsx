@@ -26,6 +26,7 @@ const ZERO_TRUST_EXPLICIT_GRANT_KEYS = new Set([
 ]);
 // Strictly Admin-Only keys: NEVER unlockable for non-admins via menuVisibility overrides
 const STRICT_ADMIN_ONLY_KEYS = new Set([
+  'cskh-24h',
   'pnl-simulator',
   'inventory-parent',
   'inventory-items',

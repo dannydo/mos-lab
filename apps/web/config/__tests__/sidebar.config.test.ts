@@ -159,6 +159,31 @@ describe('Sidebar Configuration CV Invariants', () => {
     }
   });
 
+  it('shows Báo Cáo CSKH 24h strictly for admin/super_admin and hides it for non-admins', () => {
+    const collectKeys = (groups: ReturnType<typeof getSidebarGroups>) => {
+      const keys = new Set<string>();
+      const walk = (items: (typeof groups)[number]['items']) => {
+        for (const item of items) {
+          keys.add(item.key);
+          if (item.children) walk(item.children);
+        }
+      };
+      groups.forEach((g) => walk(g.items));
+      return keys;
+    };
+
+    expect(collectKeys(getSidebarGroups('admin')).has('cskh-24h')).toBe(true);
+    expect(collectKeys(getSidebarGroups('super_admin')).has('cskh-24h')).toBe(true);
+    for (const role of ['cs', 'cskh', 'telesales', 'manager', 'cc', 'cv']) {
+      expect(
+        collectKeys(
+          getSidebarGroups(role, [], true, {}, [], false, { 'cskh-24h': true, cs: true, 'cs-hub': true })
+        ).has('cskh-24h')
+      ).toBe(false);
+    }
+    expect(getSelectedMenuKey('/dashboard/cskh-24h')).toBe('cskh-24h');
+  });
+
   it('keeps mOS Mission (bug-reports) and labs-hub hidden for manager by default and shows them when granted', () => {
     const collectKeys = (groups: ReturnType<typeof getSidebarGroups>) => {
       const keys = new Set<string>();

@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   DollarSign,
   FlaskConical,
+  PhoneCall,
   QrCode,
   Settings2,
   Sparkles,
@@ -74,6 +75,16 @@ export function buildAdminAndReportSidebarGroups(params: {
       icon: <CustomerServiceOutlined />,
       path: '/dashboard/cs',
     },
+    ...(isAdmin
+      ? [
+          {
+            key: 'cskh-24h',
+            label: 'Báo Cáo CSKH 24h',
+            icon: <AppIcon icon={PhoneCall} size="sm" className="text-sky-500" />,
+            path: '/dashboard/cskh-24h',
+          },
+        ]
+      : []),
     {
       key: 'financial-goals',
       label: 'Mục Tiêu Tài Chính',

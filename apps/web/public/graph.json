@@ -11702,6 +11702,48 @@
       }
     },
     {
+      "id": "route:GET:/api/cskh-24h/report",
+      "type": "FastifyRoute",
+      "label": "GET /api/cskh-24h/report",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/cskh-24h/report",
+        "module": "cskh-24h",
+        "handler": "inlineHandler",
+        "line": 10
+      }
+    },
+    {
+      "id": "route:GET:/api/cskh-24h/visits",
+      "type": "FastifyRoute",
+      "label": "GET /api/cskh-24h/visits",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/cskh-24h/visits",
+        "module": "cskh-24h",
+        "handler": "inlineHandler",
+        "line": 24
+      }
+    },
+    {
+      "id": "route:GET:/api/cskh-24h/export",
+      "type": "FastifyRoute",
+      "label": "GET /api/cskh-24h/export",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/cskh-24h/export",
+        "module": "cskh-24h",
+        "handler": "inlineHandler",
+        "line": 38
+      }
+    },
+    {
       "id": "route:POST:/api/customers/assign",
       "type": "FastifyRoute",
       "label": "POST /api/customers/assign",
@@ -18062,6 +18104,18 @@
       "filePath": "apps/web/app/dashboard/cskh/page.tsx",
       "metadata": {
         "routePath": "/dashboard/cskh",
+        "apiCallsCount": 0,
+        "apiCalls": []
+      }
+    },
+    {
+      "id": "page:/dashboard/cskh-24h",
+      "type": "Component",
+      "label": "App Page: /dashboard/cskh-24h",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/cskh-24h/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/cskh-24h",
         "apiCallsCount": 0,
         "apiCalls": []
       }
@@ -29926,6 +29980,234 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "CsDashboardParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hRangePreset",
+      "type": "SharedType",
+      "label": "Cskh24hRangePreset",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hRangePreset",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hServiceFilter",
+      "type": "SharedType",
+      "label": "Cskh24hServiceFilter",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hServiceFilter",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hTeamGroup",
+      "type": "SharedType",
+      "label": "Cskh24hTeamGroup",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hTeamGroup",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hTeamFilter",
+      "type": "SharedType",
+      "label": "Cskh24hTeamFilter",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hTeamFilter",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hCallSource",
+      "type": "SharedType",
+      "label": "Cskh24hCallSource",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hCallSource",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hIssueCategory",
+      "type": "SharedType",
+      "label": "Cskh24hIssueCategory",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hIssueCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hDrilldownFilter",
+      "type": "SharedType",
+      "label": "Cskh24hDrilldownFilter",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hDrilldownFilter",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hQueryParams",
+      "type": "SharedType",
+      "label": "Cskh24hQueryParams",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hQueryParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hVisitsQueryParams",
+      "type": "SharedType",
+      "label": "Cskh24hVisitsQueryParams",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hVisitsQueryParams",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hTeamBreakdown",
+      "type": "SharedType",
+      "label": "Cskh24hTeamBreakdown",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hTeamBreakdown",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hSummary",
+      "type": "SharedType",
+      "label": "Cskh24hSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hMonthlyRow",
+      "type": "SharedType",
+      "label": "Cskh24hMonthlyRow",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hMonthlyRow",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hStaffRow",
+      "type": "SharedType",
+      "label": "Cskh24hStaffRow",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hStaffRow",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hIssueBreakdownItem",
+      "type": "SharedType",
+      "label": "Cskh24hIssueBreakdownItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hIssueBreakdownItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hStoreOption",
+      "type": "SharedType",
+      "label": "Cskh24hStoreOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hStoreOption",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hDataCoverageMeta",
+      "type": "SharedType",
+      "label": "Cskh24hDataCoverageMeta",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hDataCoverageMeta",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hReportResponse",
+      "type": "SharedType",
+      "label": "Cskh24hReportResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hReportResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hVisitRecord",
+      "type": "SharedType",
+      "label": "Cskh24hVisitRecord",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hVisitRecord",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:Cskh24hVisitsResponse",
+      "type": "SharedType",
+      "label": "Cskh24hVisitsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "Cskh24hVisitsResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -54336,8 +54618,8 @@
       "filePath": "apps/api/src/modules/academy-sales/academy-student-tuition.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17931,
-        "lineCount": 492,
+        "sizeBytes": 17942,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -54661,8 +54943,8 @@
       "filePath": "apps/api/src/modules/academy-sales/sales/academy-student-tuition.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17551,
-        "lineCount": 462,
+        "sizeBytes": 17473,
+        "lineCount": 454,
         "ext": ".ts"
       }
     },
@@ -59317,6 +59599,58 @@
       "metadata": {
         "sizeBytes": 21792,
         "lineCount": 547,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts",
+      "type": "File",
+      "label": "cskh-24h-classifier.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 22982,
+        "lineCount": 646,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
+      "type": "File",
+      "label": "cskh-24h.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 24766,
+        "lineCount": 640,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/cskh-24h.test.ts",
+      "type": "File",
+      "label": "cskh-24h.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/cskh-24h.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8387,
+        "lineCount": 253,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/routes.ts",
+      "type": "File",
+      "label": "routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2302,
+        "lineCount": 56,
         "ext": ".ts"
       }
     },
@@ -68922,8 +69256,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18572,
-        "lineCount": 460,
+        "sizeBytes": 18696,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -71795,8 +72129,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentAddCoursePanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11219,
-        "lineCount": 290,
+        "sizeBytes": 11215,
+        "lineCount": 289,
         "ext": ".tsx"
       }
     },
@@ -71808,8 +72142,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentCourseCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23370,
-        "lineCount": 574,
+        "sizeBytes": 23358,
+        "lineCount": 572,
         "ext": ".tsx"
       }
     },
@@ -71873,8 +72207,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionAdjustModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3249,
-        "lineCount": 109,
+        "sizeBytes": 3206,
+        "lineCount": 103,
         "ext": ".tsx"
       }
     },
@@ -71886,8 +72220,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/students/StudentTuitionFields.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5209,
-        "lineCount": 126,
+        "sizeBytes": 5205,
+        "lineCount": 125,
         "ext": ".tsx"
       }
     },
@@ -76516,6 +76850,84 @@
       "metadata": {
         "sizeBytes": 13626,
         "lineCount": 386,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hCharts.tsx",
+      "type": "File",
+      "label": "Cskh24hCharts.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hCharts.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10957,
+        "lineCount": 249,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hDrilldownDrawer.tsx",
+      "type": "File",
+      "label": "Cskh24hDrilldownDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hDrilldownDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10928,
+        "lineCount": 306,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hKpiCards.tsx",
+      "type": "File",
+      "label": "Cskh24hKpiCards.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hKpiCards.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5008,
+        "lineCount": 136,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hMonthlyTable.tsx",
+      "type": "File",
+      "label": "Cskh24hMonthlyTable.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hMonthlyTable.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8113,
+        "lineCount": 245,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hStaffTable.tsx",
+      "type": "File",
+      "label": "Cskh24hStaffTable.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hStaffTable.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5493,
+        "lineCount": 171,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cskh-24h/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-24h/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 10237,
+        "lineCount": 260,
         "ext": ".tsx"
       }
     },
@@ -90521,6 +90933,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/cskh-24h.api.ts",
+      "type": "File",
+      "label": "cskh-24h.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/cskh-24h.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1010,
+        "lineCount": 36,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/customers.api.ts",
       "type": "File",
       "label": "customers.api.ts",
@@ -90619,8 +91044,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3148,
-        "lineCount": 103,
+        "sizeBytes": 3242,
+        "lineCount": 106,
         "ext": ".ts"
       }
     },
@@ -91789,8 +92214,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4613,
-        "lineCount": 123,
+        "sizeBytes": 4650,
+        "lineCount": 124,
         "ext": ".ts"
       }
     },
@@ -92166,8 +92591,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 16725,
-        "lineCount": 330,
+        "sizeBytes": 17451,
+        "lineCount": 346,
         "ext": ".ts"
       }
     },
@@ -92571,6 +92996,19 @@
       "metadata": {
         "sizeBytes": 8186,
         "lineCount": 322,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/cskh-24h.ts",
+      "type": "File",
+      "label": "cskh-24h.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/cskh-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 4955,
+        "lineCount": 198,
         "ext": ".ts"
       }
     },
@@ -93167,8 +93605,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18095,
-        "lineCount": 498,
+        "sizeBytes": 18294,
+        "lineCount": 503,
         "ext": ".ts"
       }
     },
@@ -99371,6 +99809,27 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/cskh-24h/report:ws:apps/api",
+      "source": "route:GET:/api/cskh-24h/report",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/cskh-24h/visits:ws:apps/api",
+      "source": "route:GET:/api/cskh-24h/visits",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/cskh-24h/export:ws:apps/api",
+      "source": "route:GET:/api/cskh-24h/export",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:POST:/api/customers/assign:ws:apps/api",
       "source": "route:POST:/api/customers/assign",
       "target": "ws:apps/api",
@@ -102572,6 +103031,13 @@
     {
       "id": "edge:page:/dashboard/cskh:ws:apps/web",
       "source": "page:/dashboard/cskh",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/cskh-24h:ws:apps/web",
+      "source": "page:/dashboard/cskh-24h",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -109460,6 +109926,139 @@
     {
       "id": "edge:type:@mos-lab/shared:CsDashboardParams:ws:packages/shared",
       "source": "type:@mos-lab/shared:CsDashboardParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hRangePreset:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hRangePreset",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hServiceFilter:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hServiceFilter",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hTeamGroup:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hTeamGroup",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hTeamFilter:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hTeamFilter",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hCallSource:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hCallSource",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hIssueCategory:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hIssueCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hDrilldownFilter:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hDrilldownFilter",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hQueryParams:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hQueryParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hVisitsQueryParams:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hVisitsQueryParams",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hTeamBreakdown:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hTeamBreakdown",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hMonthlyRow:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hMonthlyRow",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hStaffRow:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hStaffRow",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hIssueBreakdownItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hIssueBreakdownItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hStoreOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hStoreOption",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hDataCoverageMeta:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hDataCoverageMeta",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hReportResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hReportResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hVisitRecord:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hVisitRecord",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:Cskh24hVisitsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:Cskh24hVisitsResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -132040,6 +132639,34 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/customer-phone-masking.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/customer-phone-masking.test.ts",
       "target": "ws:packages/shared",
@@ -138543,6 +139170,48 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/components/Cskh24hCharts.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hCharts.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/components/Cskh24hDrilldownDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hDrilldownDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/components/Cskh24hKpiCards.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hKpiCards.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/components/Cskh24hMonthlyTable.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hMonthlyTable.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/components/Cskh24hStaffTable.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/components/Cskh24hStaffTable.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cskh-24h/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cskh-24h/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/customers/components/AllocationBatchHeader.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/customers/components/AllocationBatchHeader.tsx",
       "target": "ws:packages/shared",
@@ -143261,6 +143930,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/cskh-24h.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/cskh-24h.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/customers.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/customers.api.ts",
       "target": "ws:packages/shared",
@@ -145833,6 +146509,13 @@
       "id": "edge:file:apps/api/src/modules/cs/services/ticket.service.ts:prisma:crm:CrmCsTicketComment",
       "source": "file:apps/api/src/modules/cs/services/ticket.service.ts",
       "target": "prisma:crm:CrmCsTicketComment",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
+      "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -158626,6 +159309,13 @@
       "label": "CALLS ccCampaigns.list"
     },
     {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/cskh-24h/report",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/cskh-24h/report",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
       "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/customers/missed/log",
       "source": "page:/dashboard/marketing-hub",
       "target": "route:POST:/api/customers/missed/log",
@@ -162764,31 +163454,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7297,
-    "totalEdges": 9826,
+    "totalNodes": 7332,
+    "totalEdges": 9862,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 222,
-      "FastifyRoute": 973,
-      "Component": 94,
-      "SharedType": 2013,
+      "FastifyRoute": 976,
+      "Component": 95,
+      "SharedType": 2032,
       "DesignToken": 12,
       "UIComponent": 903,
-      "File": 3077
+      "File": 3089
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2247,
-      "HANDLES_ROUTE": 973,
-      "RENDERS": 997,
+      "EXPORTS": 2266,
+      "HANDLES_ROUTE": 976,
+      "RENDERS": 998,
       "USES_TOKEN": 905,
-      "IMPORTS": 1948,
-      "QUERIES_MODEL": 744,
-      "API_CALL": 2012
+      "IMPORTS": 1959,
+      "QUERIES_MODEL": 745,
+      "API_CALL": 2013
     },
-    "fastifyRouteCount": 973,
+    "fastifyRouteCount": 976,
     "prismaModelCount": 222,
-    "nextPageCount": 94,
-    "sharedTypeCount": 2013
+    "nextPageCount": 95,
+    "sharedTypeCount": 2032
   },
   "routes": [
     {
@@ -166626,6 +167316,27 @@
       "filePath": "apps/api/src/modules/cs/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "cs"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cskh-24h/report",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cskh-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cskh-24h/visits",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cskh-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/cskh-24h/export",
+      "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cskh-24h"
     },
     {
       "method": "POST",

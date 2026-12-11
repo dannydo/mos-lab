@@ -196,6 +196,22 @@ describe('Auth Role Invariants & Routing Tests', () => {
 
   it('should enforce Zero-Trust Admin-Only default on unregistered APIs and paths', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/brand-new-unregistered-feature'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cskh-24h/report'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/cskh-24h/visits'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.equal(
+      isNonAdminAllowedDashboardPath(
+        '/dashboard/cskh-24h',
+        { 'cs-hub': true, cs: true, bk: true, dashboard: true },
+        'cs'
+      ),
+      false
+    );
+    assert.equal(
+      isNonAdminAllowedDashboardPath('/dashboard/cskh-24h', { 'cs-hub': true, cs: true }, 'telesales'),
+      false
+    );
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/cskh-24h', {}, 'admin'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/cskh-24h', {}, 'super_admin'), true);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/my/wallet'), ['__SESSION_ALLOWED__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/overview'), ['__SESSION_ALLOWED__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/cash-float/admin/settings'), ['__ADMIN_ONLY_DEFAULT__']);
