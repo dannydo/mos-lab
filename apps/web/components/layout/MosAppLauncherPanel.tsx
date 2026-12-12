@@ -1,7 +1,8 @@
 'use client';
 
 import React from 'react';
-import { ChevronRight, Loader2, LogOut, UserCheck, Users, X } from 'lucide-react';
+import Link from 'next/link';
+import { ChevronRight, ExternalLink, Loader2, LogOut, UserCheck, Users, X } from 'lucide-react';
 import type { ImpersonationTargetItem, normalizeCvFeatherRole } from '@mos-lab/shared';
 import type {
   EcosystemAppItem,
@@ -241,35 +242,68 @@ export const MosAppLauncherPanel: React.FC<MosAppLauncherPanelProps> = ({
                 const Icon = app.icon;
                 const active = isCoreAppActive(app.key);
                 return (
-                  <button
-                    key={app.key}
-                    type="button"
-                    data-launcher-app={app.key}
-                    aria-current={active ? 'page' : undefined}
-                    onClick={() => onNavigate(app.href, app.key)}
-                    style={{
-                      borderColor: active ? '#ffb400' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)',
-                      backgroundColor: active
-                        ? isDark
-                          ? 'rgba(255,180,0,0.14)'
-                          : 'rgba(245,158,11,0.12)'
-                        : isDark
-                          ? 'rgba(255,255,255,0.03)'
-                          : '#f8fafc',
-                    }}
-                    className="relative flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-2xl border transition-all active:scale-95 cursor-pointer text-center hover:border-amber-400/60"
-                  >
-                    {(app.badgeCount ?? 0) > 0 ? (
-                      <span className="absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold leading-none flex items-center justify-center tabular-nums">
-                        {(app.badgeCount ?? 0) > 99 ? '99+' : app.badgeCount}
-                      </span>
-                    ) : null}
-                    <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${toneClass(app.tone)}`}>
-                      <Icon className="w-4.5 h-4.5 stroke-[2.2]" />
-                    </div>
-                    <div className="text-[11.5px] font-extrabold leading-tight truncate max-w-full">{app.label}</div>
-                    <div className="text-[10px] opacity-65 leading-none truncate max-w-full">{app.subtitle}</div>
-                  </button>
+                  <div key={app.key} className="relative">
+                    <Link
+                      href={app.href}
+                      data-launcher-app={app.key}
+                      aria-current={active ? 'page' : undefined}
+                      onClick={(e) => {
+                        if (e.metaKey || e.ctrlKey || e.shiftKey || e.altKey || e.button !== 0) {
+                          onClose();
+                          return;
+                        }
+                        e.preventDefault();
+                        onNavigate(app.href, app.key);
+                      }}
+                      style={{
+                        borderColor: active ? '#ffb400' : isDark ? 'rgba(255,255,255,0.1)' : 'rgba(15,23,42,0.1)',
+                        backgroundColor: active
+                          ? isDark
+                            ? 'rgba(255,180,0,0.14)'
+                            : 'rgba(245,158,11,0.12)'
+                          : isDark
+                            ? 'rgba(255,255,255,0.03)'
+                            : '#f8fafc',
+                      }}
+                      className="relative w-full h-full flex flex-col items-center justify-center gap-1.5 px-2 py-2.5 rounded-2xl border transition-all active:scale-95 cursor-pointer text-center hover:border-amber-400/60"
+                    >
+                      {(app.badgeCount ?? 0) > 0 ? (
+                        <span className="absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full bg-rose-500 text-white text-[9.5px] font-extrabold leading-none flex items-center justify-center tabular-nums">
+                          {(app.badgeCount ?? 0) > 99 ? '99+' : app.badgeCount}
+                        </span>
+                      ) : null}
+                      <div className={`w-9 h-9 rounded-xl flex items-center justify-center ${toneClass(app.tone)}`}>
+                        <Icon className="w-4.5 h-4.5 stroke-[2.2]" />
+                      </div>
+                      <div className="text-[11.5px] font-extrabold leading-tight truncate max-w-full">{app.label}</div>
+                      <div className="text-[10px] opacity-65 leading-none truncate max-w-full">{app.subtitle}</div>
+                    </Link>
+                    {app.key === 'ios' && !(app.badgeCount && app.badgeCount > 0) && (
+                      <a
+                        href={app.href}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        data-launcher-app-newtab={app.key}
+                        aria-label="Mở Tư vấn tại sảnh ở tab độc lập"
+                        title="Mở Tư vấn tại sảnh ở tab độc lập"
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          if (!e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey && e.button === 0) {
+                            e.preventDefault();
+                            window.open(app.href, '_blank', 'noopener,noreferrer');
+                          }
+                          onClose();
+                        }}
+                        className={`absolute top-1.5 right-1.5 w-5 h-5 rounded-md flex items-center justify-center transition-colors ${
+                          isDark
+                            ? 'text-amber-300/80 hover:text-amber-200 hover:bg-amber-500/20'
+                            : 'text-amber-700/80 hover:text-amber-800 hover:bg-amber-500/15'
+                        }`}
+                      >
+                        <ExternalLink className="w-3 h-3 stroke-[2.2]" />
+                      </a>
+                    )}
+                  </div>
                 );
               })}
             </div>
