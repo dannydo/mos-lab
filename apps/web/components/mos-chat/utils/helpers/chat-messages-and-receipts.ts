@@ -305,13 +305,49 @@ export function doesReceiptMatchAuthor(
   return false;
 }
 
+const READ_TIMESTAMP_SKEW_TOLERANCE_MS = 5_000;
+
+/**
+ * Kiểm tra tính hợp lệ nhân quả giữa thời điểm xem (readAt) và thời điểm gửi tin nhắn (createdAt).
+ * Không cho phép hiển thị "Đã xem" khi thời điểm xem sớm hơn thời điểm gửi (> ngưỡng sai lệch đồng hồ).
+ */
+export function isReceiptCausallyValidForItem(
+  readAtIso?: string | null,
+  itemCreatedAtIso?: string | null
+): boolean {
+  if (!readAtIso || !itemCreatedAtIso) return true;
+  const readMs = Date.parse(readAtIso);
+  const createdMs = Date.parse(itemCreatedAtIso);
+  if (!Number.isFinite(readMs) || !Number.isFinite(createdMs)) return true;
+  return readMs + READ_TIMESTAMP_SKEW_TOLERANCE_MS >= createdMs;
+}
+
+function clampReceiptReadAt<T extends { readAt?: string | null }>(
+  receipt: T,
+  itemCreatedAtIso?: string | null
+): T {
+  if (!receipt.readAt || !itemCreatedAtIso) return receipt;
+  const readMs = Date.parse(receipt.readAt);
+  const createdMs = Date.parse(itemCreatedAtIso);
+  if (Number.isFinite(readMs) && Number.isFinite(createdMs) && readMs < createdMs) {
+    return { ...receipt, readAt: itemCreatedAtIso };
+  }
+  return receipt;
+}
+
 /**
  * Định dạng nhãn thời gian đã xem (Read At).
  */
-export function formatReadAtLabel(iso?: string | null): string {
+export function formatReadAtLabel(iso?: string | null, minCreatedAtIso?: string | null): string {
   if (!iso) return 'Đã xem';
-  const d = dayjs(iso);
+  let d = dayjs(iso);
   if (!d.isValid()) return 'Đã xem';
+  if (minCreatedAtIso) {
+    const minD = dayjs(minCreatedAtIso);
+    if (minD.isValid() && d.valueOf() < minD.valueOf()) {
+      d = minD;
+    }
+  }
   if (d.isSame(dayjs(), 'day')) {
     return `Lúc ${d.format('HH:mm')}`;
   }
@@ -326,13 +362,12 @@ export function getMessageReadBreakdown(
   msg: MosChatMessage,
   currentUserId?: string | number
 ): { seenBy: MosChatReadReceiptEntry[]; unseenBy: MosChatReadReceiptEntry[] } {
-  if (!conv || !conv.readReceipts || conv.readReceipts.length === 0 || conv.isSelf) {
+  if (!conv || !conv.readReceipts || conv.readReceipts.length === 0 || conv.isSelf || msg.deletedAt || msg.isDeleted) {
     return { seenBy: [], unseenBy: [] };
   }
   const rawMessages = conv.messages || [];
   const hiddenOlderCount = Math.max(0, (conv.totalMessageCount ?? rawMessages.length) - rawMessages.length);
-  const visibleMessages = rawMessages.filter((m) => !m.deletedAt && !m.isDeleted);
-  const msgIdx = visibleMessages.findIndex((m) => m.id === msg.id);
+  const msgIdx = rawMessages.findIndex((m) => m.id === msg.id);
   if (msgIdx < 0) {
     return { seenBy: [], unseenBy: [] };
   }
@@ -350,8 +385,10 @@ export function getMessageReadBreakdown(
     }
   }
   const otherReceipts = Array.from(receiptMap.values());
-  const seenBy = otherReceipts.filter((r) => r.readCount >= absoluteOrder);
-  const unseenBy = otherReceipts.filter((r) => r.readCount < absoluteOrder);
+  const hasSeen = (r: MosChatReadReceiptEntry) =>
+    r.readCount >= absoluteOrder && isReceiptCausallyValidForItem(r.readAt, msg.createdAt);
+  const seenBy = otherReceipts.filter(hasSeen).map((r) => clampReceiptReadAt(r, msg.createdAt));
+  const unseenBy = otherReceipts.filter((r) => !hasSeen(r));
   return { seenBy, unseenBy };
 }
 
@@ -365,11 +402,11 @@ export function getThreadReplyReadBreakdown(
   currentUserId?: string | number
 ): { seenBy: MosChatThreadReadReceiptEntry[]; unseenBy: MosChatThreadReadReceiptEntry[] } {
   const receipts = parentMsg.threadReadReceipts || [];
-  if (receipts.length === 0 || conv?.isSelf) {
+  if (receipts.length === 0 || conv?.isSelf || reply.deletedAt || reply.isDeleted) {
     return { seenBy: [], unseenBy: [] };
   }
-  const visibleReplies = (parentMsg.thread || []).filter((r) => !r.deletedAt && !r.isDeleted);
-  const replyIdx = visibleReplies.findIndex((r) => r.id === reply.id);
+  const rawReplies = parentMsg.thread || [];
+  const replyIdx = rawReplies.findIndex((r) => r.id === reply.id);
   if (replyIdx < 0) {
     return { seenBy: [], unseenBy: [] };
   }
@@ -386,8 +423,10 @@ export function getThreadReplyReadBreakdown(
     }
   }
   const otherReceipts = Array.from(threadReceiptMap.values());
-  const seenBy = otherReceipts.filter((r) => r.readReplyCount >= replyIdx + 1);
-  const unseenBy = otherReceipts.filter((r) => r.readReplyCount < replyIdx + 1);
+  const hasSeen = (r: MosChatThreadReadReceiptEntry) =>
+    r.readReplyCount >= replyIdx + 1 && isReceiptCausallyValidForItem(r.readAt, reply.createdAt);
+  const seenBy = otherReceipts.filter(hasSeen).map((r) => clampReceiptReadAt(r, reply.createdAt));
+  const unseenBy = otherReceipts.filter((r) => !hasSeen(r));
   return { seenBy, unseenBy };
 }
 
@@ -403,22 +442,28 @@ export function calculateStoppedReadersByMsgId(
     return out;
   }
   const rawMessages = conv.messages || [];
+  if (rawMessages.length === 0) return out;
   const hiddenOlderCount = Math.max(0, (conv.totalMessageCount ?? rawMessages.length) - rawMessages.length);
-  const visibleMessages = rawMessages.filter((m) => !m.deletedAt && !m.isDeleted);
-  if (visibleMessages.length === 0) return out;
   const myStaffId = Number(currentUserId || 0);
+  const receiptMap = new Map<number, MosChatReadReceiptEntry>();
   for (const r of conv.readReceipts) {
     if (r.staffId === myStaffId || r.readCount <= 0) continue;
-    const localMaxIdx = Math.min(r.readCount - hiddenOlderCount, visibleMessages.length) - 1;
+    const existing = receiptMap.get(r.staffId);
+    if (!existing || r.readCount > existing.readCount) {
+      receiptMap.set(r.staffId, r);
+    }
+  }
+  for (const r of receiptMap.values()) {
+    const localMaxIdx = Math.min(r.readCount - hiddenOlderCount, rawMessages.length) - 1;
     if (localMaxIdx < 0) continue;
     for (let i = localMaxIdx; i >= 0; i--) {
-      const candidate = visibleMessages[i];
-      if (!candidate) continue;
-      if (!doesReceiptMatchAuthor(r.staffId, r.displayName, candidate.senderId, candidate.senderName)) {
-        if (!out[candidate.id]) out[candidate.id] = [];
-        out[candidate.id].push(r);
-        break;
-      }
+      const candidate = rawMessages[i];
+      if (!candidate || candidate.deletedAt || candidate.isDeleted) continue;
+      if (doesReceiptMatchAuthor(r.staffId, r.displayName, candidate.senderId, candidate.senderName)) continue;
+      if (!isReceiptCausallyValidForItem(r.readAt, candidate.createdAt)) continue;
+      if (!out[candidate.id]) out[candidate.id] = [];
+      out[candidate.id].push(clampReceiptReadAt(r, candidate.createdAt));
+      break;
     }
   }
   return out;
@@ -436,20 +481,27 @@ export function calculateStoppedReadersByReplyId(
   if (!parentMsg || !parentMsg.threadReadReceipts || parentMsg.threadReadReceipts.length === 0 || isSelf) {
     return out;
   }
-  const visibleReplies = (parentMsg.thread || []).filter((r) => !r.deletedAt && !r.isDeleted);
-  if (visibleReplies.length === 0) return out;
+  const rawReplies = parentMsg.thread || [];
+  if (rawReplies.length === 0) return out;
   const myStaffId = Number(currentUserId || 0);
+  const receiptMap = new Map<number, MosChatThreadReadReceiptEntry>();
   for (const r of parentMsg.threadReadReceipts) {
     if (r.staffId === myStaffId || r.readReplyCount <= 0) continue;
-    const maxIdx = Math.min(r.readReplyCount, visibleReplies.length) - 1;
+    const existing = receiptMap.get(r.staffId);
+    if (!existing || r.readReplyCount > existing.readReplyCount) {
+      receiptMap.set(r.staffId, r);
+    }
+  }
+  for (const r of receiptMap.values()) {
+    const maxIdx = Math.min(r.readReplyCount, rawReplies.length) - 1;
     for (let i = maxIdx; i >= 0; i--) {
-      const candidate = visibleReplies[i];
-      if (!candidate) continue;
-      if (!doesReceiptMatchAuthor(r.staffId, r.displayName, candidate.senderId, candidate.senderName)) {
-        if (!out[candidate.id]) out[candidate.id] = [];
-        out[candidate.id].push(r);
-        break;
-      }
+      const candidate = rawReplies[i];
+      if (!candidate || candidate.deletedAt || candidate.isDeleted) continue;
+      if (doesReceiptMatchAuthor(r.staffId, r.displayName, candidate.senderId, candidate.senderName)) continue;
+      if (!isReceiptCausallyValidForItem(r.readAt, candidate.createdAt)) continue;
+      if (!out[candidate.id]) out[candidate.id] = [];
+      out[candidate.id].push(clampReceiptReadAt(r, candidate.createdAt));
+      break;
     }
   }
   return out;

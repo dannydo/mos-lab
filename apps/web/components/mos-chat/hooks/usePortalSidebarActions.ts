@@ -162,11 +162,27 @@ export function usePortalSidebarActions({
               : c
           )
         );
+        const msgs = conv.messages || [];
+        const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : undefined;
+        const lastMsgMs = lastMsg?.createdAt ? Date.parse(lastMsg.createdAt) : NaN;
+        const nowIso = new Date(
+          Number.isFinite(lastMsgMs) ? Math.max(Date.now(), lastMsgMs) : Date.now()
+        ).toISOString();
         const threadRepliesUpdates: Record<string, number> = {};
-        for (const m of conv.messages || []) {
+        const threadAtUpdates: Record<string, string> = {};
+        const threadLastReplyUpdates: Record<string, string> = {};
+        for (const m of msgs) {
           if (m.thread && m.thread.length > 0) {
+            const threadKey = `${conv.id}::${m.id}`;
             threadRepliesUpdates[m.id] = m.thread.length;
-            threadRepliesUpdates[`${conv.id}::${m.id}`] = m.thread.length;
+            threadRepliesUpdates[threadKey] = m.thread.length;
+            threadAtUpdates[m.id] = nowIso;
+            threadAtUpdates[threadKey] = nowIso;
+            const lastRep = m.thread[m.thread.length - 1];
+            if (lastRep?.id) {
+              threadLastReplyUpdates[m.id] = lastRep.id;
+              threadLastReplyUpdates[threadKey] = lastRep.id;
+            }
           }
         }
         updateUserSidebarPrefs((prev) => ({
@@ -174,11 +190,31 @@ export function usePortalSidebarActions({
           manualUnreadIds: (prev.manualUnreadIds || []).filter((id) => id !== conv.id),
           readMessageCountByConv: {
             ...(prev.readMessageCountByConv || {}),
-            [conv.id]: conv.messages.length,
+            [conv.id]: msgs.length,
           },
+          readAtByConv: {
+            ...(prev.readAtByConv || {}),
+            [conv.id]: nowIso,
+          },
+          ...(lastMsg?.id
+            ? {
+                lastReadMessageIdByConv: {
+                  ...(prev.lastReadMessageIdByConv || {}),
+                  [conv.id]: lastMsg.id,
+                },
+              }
+            : {}),
           readThreadReplyCountByMsg: {
             ...(prev.readThreadReplyCountByMsg || {}),
             ...threadRepliesUpdates,
+          },
+          readThreadAtByMsg: {
+            ...(prev.readThreadAtByMsg || {}),
+            ...threadAtUpdates,
+          },
+          lastReadThreadReplyIdByMsg: {
+            ...(prev.lastReadThreadReplyIdByMsg || {}),
+            ...threadLastReplyUpdates,
           },
         }));
         if (conv.id !== AI_COPILOT_CONV_ID) {
@@ -189,14 +225,26 @@ export function usePortalSidebarActions({
         setConversations((prev) =>
           prev.map((c) => (c.id === conv.id ? { ...c, unreadCount: Math.max(1, c.unreadCount || 1) } : c))
         );
-        updateUserSidebarPrefs((prev) => ({
-          ...prev,
-          manualUnreadIds: Array.from(new Set([...(prev.manualUnreadIds || []), conv.id])),
-          readMessageCountByConv: {
-            ...(prev.readMessageCountByConv || {}),
-            [conv.id]: Math.max(0, conv.messages.length - 1),
-          },
-        }));
+        const unreadTargetCount = Math.max(0, (conv.messages?.length || 1) - 1);
+        const targetLastReadMsgId =
+          unreadTargetCount > 0 ? conv.messages?.[unreadTargetCount - 1]?.id : undefined;
+        updateUserSidebarPrefs((prev) => {
+          const nextLastRead = { ...(prev.lastReadMessageIdByConv || {}) };
+          if (targetLastReadMsgId) {
+            nextLastRead[conv.id] = targetLastReadMsgId;
+          } else {
+            delete nextLastRead[conv.id];
+          }
+          return {
+            ...prev,
+            manualUnreadIds: Array.from(new Set([...(prev.manualUnreadIds || []), conv.id])),
+            readMessageCountByConv: {
+              ...(prev.readMessageCountByConv || {}),
+              [conv.id]: unreadTargetCount,
+            },
+            lastReadMessageIdByConv: nextLastRead,
+          };
+        });
         if (conv.id !== AI_COPILOT_CONV_ID) {
           apiClient.chat.markAsUnread(conv.id).catch(() => {});
         }
@@ -213,6 +261,12 @@ export function usePortalSidebarActions({
         const nextHidden = isHidden
           ? (prev.hiddenIds || []).filter((id) => id !== conv.id)
           : Array.from(new Set([...(prev.hiddenIds || []), conv.id]));
+        const msgs = conv.messages || [];
+        const lastMsg = msgs.length > 0 ? msgs[msgs.length - 1] : undefined;
+        const lastMsgMs = lastMsg?.createdAt ? Date.parse(lastMsg.createdAt) : NaN;
+        const nowIso = new Date(
+          Number.isFinite(lastMsgMs) ? Math.max(Date.now(), lastMsgMs) : Date.now()
+        ).toISOString();
         antdMessage.success(
           isHidden
             ? `Đã hiển thị lại "${conv.name}" trên danh sách`
@@ -223,8 +277,20 @@ export function usePortalSidebarActions({
           hiddenIds: nextHidden,
           readMessageCountByConv: {
             ...(prev.readMessageCountByConv || {}),
-            [conv.id]: conv.messages.length,
+            [conv.id]: msgs.length,
           },
+          readAtByConv: {
+            ...(prev.readAtByConv || {}),
+            [conv.id]: nowIso,
+          },
+          ...(lastMsg?.id
+            ? {
+                lastReadMessageIdByConv: {
+                  ...(prev.lastReadMessageIdByConv || {}),
+                  [conv.id]: lastMsg.id,
+                },
+              }
+            : {}),
         };
       });
     },

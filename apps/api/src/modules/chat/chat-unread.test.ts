@@ -381,4 +381,157 @@ describe('computeUnreadCountForUser & formatConversationForUser', () => {
     assert.equal(formattedFullyRead.unreadThreadCount, 0, 'unreadThreadCount should be 0');
     assert.equal(formattedFullyRead.messages[0]?.unreadThreadReplyCount, 0, 'thread reply unread count should be 0');
   });
+
+  it('MOS-BUG-293: prevents stale readMessageCountByConv & older readAt from marking newly sent messages as read', () => {
+    const spaceConv: MosChatConversation = {
+      id: 'space-core-team',
+      type: 'space',
+      name: 'Core Team',
+      color: '#3b82f6',
+      memberCount: 3,
+      memberIds: [1, 4, 6],
+      unreadCount: 0,
+      updatedAt: '2026-12-11T03:50:00.000Z',
+      messages: [
+        {
+          id: 'msg-1',
+          conversationId: 'space-core-team',
+          senderId: 1,
+          senderName: 'Danny Do',
+          senderRole: 'Super Admin',
+          text: 'Tin nhắn cũ 1',
+          timeLabel: '17:50',
+          createdAt: '2026-12-09T10:50:00.000Z',
+        },
+        {
+          id: 'msg-2',
+          conversationId: 'space-core-team',
+          senderId: 6,
+          senderName: 'Nguyễn Quang Khải',
+          senderRole: 'Admin',
+          text: 'Tin nhắn sáng nay',
+          timeLabel: '08:50',
+          createdAt: '2026-12-11T01:50:00.000Z',
+        },
+        {
+          id: 'msg-3',
+          conversationId: 'space-core-team',
+          senderId: 6,
+          senderName: 'Nguyễn Quang Khải',
+          senderRole: 'Admin',
+          text: 'Tin nhắn mới lúc 10:50',
+          timeLabel: '10:50',
+          createdAt: '2026-12-11T03:50:00.000Z',
+        },
+      ],
+    };
+
+    const stalePrefs: Record<string, MosChatUserSidebarPrefs> = {
+      // Tâm Nguyễn had readCount=3 before an earlier message was merged into a thread,
+      // while her anchor is still msg-2 and her readAt is 08:52 (before msg-3 at 10:50)
+      staff_4: {
+        pinnedIds: [],
+        mutedIds: [],
+        hiddenIds: [],
+        manualUnreadIds: [],
+        readMessageCountByConv: { 'space-core-team': 3 },
+        readAtByConv: { 'space-core-team': '2026-12-11T01:52:00.000Z' },
+        lastReadMessageIdByConv: { 'space-core-team': 'msg-2' },
+        collapsedSections: {},
+        unreadOnlySections: {},
+        sectionOrder: ['dm', 'spaces'],
+        customSections: [],
+        conversationOrder: {},
+      },
+      // Danny had readCount=3 without anchor ID, and readAt is 09/12 17:53 (before msg-2 & msg-3)
+      staff_1: {
+        pinnedIds: [],
+        mutedIds: [],
+        hiddenIds: [],
+        manualUnreadIds: [],
+        readMessageCountByConv: { 'space-core-team': 3 },
+        readAtByConv: { 'space-core-team': '2026-12-09T10:53:00.000Z' },
+        collapsedSections: {},
+        unreadOnlySections: {},
+        sectionOrder: ['dm', 'spaces'],
+        customSections: [],
+        conversationOrder: {},
+      },
+    };
+
+    const receipts = computeConversationReadReceipts(spaceConv, staffDirectory, stalePrefs);
+    const tamReceipt = receipts.find((r) => r.staffId === 4);
+    const dannyReceipt = receipts.find((r) => r.staffId === 1);
+
+    assert.equal(tamReceipt?.readCount, 2, 'Tâm must roll back to msg-2, NOT mark msg-3 (10:50) as seen at 08:52');
+    assert.equal(tamReceipt?.lastReadMessageId, 'msg-2');
+    assert.equal(tamReceipt?.readAt, '2026-12-11T01:52:00.000Z');
+
+    assert.equal(dannyReceipt?.readCount, 1, 'Danny must roll back to msg-1, NOT mark 11/12 messages as seen on 09/12');
+    assert.equal(dannyReceipt?.lastReadMessageId, 'msg-1');
+
+    // Unread count for Tâm must reflect msg-3 (1 unread)
+    const unreadForTam = computeUnreadCountForUser(spaceConv, userTam, staffDirectory, stalePrefs.staff_4);
+    assert.equal(unreadForTam, 1, 'Tâm must still see 1 unread message for msg-3');
+  });
+
+  it('MOS-BUG-293: uses latest activity timestamp when explicit readAtByConv is older than authored reply', () => {
+    const conv: MosChatConversation = {
+      id: 'space-core-team',
+      type: 'space',
+      name: 'Core Team',
+      color: '#3b82f6',
+      memberCount: 2,
+      memberIds: [4, 6],
+      unreadCount: 0,
+      updatedAt: '2026-12-11T04:00:00.000Z',
+      messages: [
+        {
+          id: 'msg-1',
+          conversationId: 'space-core-team',
+          senderId: 6,
+          senderName: 'Nguyễn Quang Khải',
+          senderRole: 'Admin',
+          text: 'Cập nhật mới',
+          timeLabel: '10:50',
+          createdAt: '2026-12-11T03:50:00.000Z',
+        },
+        {
+          id: 'msg-2',
+          conversationId: 'space-core-team',
+          senderId: 4,
+          senderName: 'Tâm Nguyễn',
+          senderRole: 'Admin',
+          text: 'Em đã xem ạ',
+          timeLabel: '11:00',
+          createdAt: '2026-12-11T04:00:00.000Z',
+        },
+      ],
+    };
+
+    const allPrefs: Record<string, MosChatUserSidebarPrefs> = {
+      staff_4: {
+        pinnedIds: [],
+        mutedIds: [],
+        hiddenIds: [],
+        manualUnreadIds: [],
+        readMessageCountByConv: { 'space-core-team': 1 },
+        readAtByConv: { 'space-core-team': '2026-12-11T01:52:00.000Z' }, // stale 08:52
+        collapsedSections: {},
+        unreadOnlySections: {},
+        sectionOrder: ['dm', 'spaces'],
+        customSections: [],
+        conversationOrder: {},
+      },
+    };
+
+    const receipts = computeConversationReadReceipts(conv, staffDirectory, allPrefs);
+    const tamReceipt = receipts.find((r) => r.staffId === 4);
+    assert.equal(tamReceipt?.readCount, 2);
+    assert.equal(
+      tamReceipt?.readAt,
+      '2026-12-11T04:00:00.000Z',
+      'readAt must advance to lastActivityIso (11:00) instead of returning stale 08:52'
+    );
+  });
 });

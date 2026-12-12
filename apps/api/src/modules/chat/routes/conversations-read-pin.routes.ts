@@ -393,13 +393,23 @@ export async function registerChatConversationReadPinRoutes(fastify: FastifyInst
         const currentPrefs = userPrefsByUserKey[userPrefKey] || buildDefaultUserSidebarPrefs();
         const currentManual = currentPrefs.manualUnreadIds || [];
         const nextManual = currentManual.includes(convId) ? currentManual : [...currentManual, convId];
+        const unreadTargetCount = Math.max(0, (targetConv.messages?.length || 1) - 1);
+        const nextLastReadMsgId =
+          unreadTargetCount > 0 ? targetConv.messages?.[unreadTargetCount - 1]?.id : undefined;
+        const nextLastReadByConv = { ...(currentPrefs.lastReadMessageIdByConv || {}) };
+        if (nextLastReadMsgId) {
+          nextLastReadByConv[convId] = nextLastReadMsgId;
+        } else {
+          delete nextLastReadByConv[convId];
+        }
         const updatedPrefs = {
           ...currentPrefs,
           manualUnreadIds: nextManual,
           readMessageCountByConv: {
             ...(currentPrefs.readMessageCountByConv || {}),
-            [convId]: Math.max(0, (targetConv.messages?.length || 1) - 1),
+            [convId]: unreadTargetCount,
           },
+          lastReadMessageIdByConv: nextLastReadByConv,
           updatedAt: new Date().toISOString(),
         };
         const saved = await saveUserSidebarPrefs(fastify, userPrefKey, updatedPrefs);

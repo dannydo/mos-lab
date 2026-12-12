@@ -220,6 +220,133 @@ describe('MOS-BUG-229: Mobile Read Receipts & Seen Users Breakdown', () => {
       expect(formatReadAtLabel(undefined)).toBe('Đã xem');
       const formatted = formatReadAtLabel('2026-11-15T10:30:00.000Z');
       expect(formatted).toMatch(/\d{2}:\d{2}/);
+      // Clamps to minCreatedAtIso if read timestamp is slightly earlier
+      const clamped = formatReadAtLabel('2026-11-15T10:29:58.000Z', '2026-11-15T10:30:00.000Z');
+      expect(clamped).toBe(formatReadAtLabel('2026-11-15T10:30:00.000Z'));
+    });
+
+    it('MOS-BUG-293: soft-deleted messages do not shift absoluteOrder to falsely mark new messages as seen', () => {
+      const msg1Deleted: MosChatMessage = {
+        id: 'msg-del-1',
+        conversationId: 'conv-space-1',
+        senderId: 101,
+        senderName: 'Alice Nguyen',
+        senderRole: 'CV',
+        text: 'Deleted message',
+        timeLabel: '08:00',
+        createdAt: '2026-12-11T01:00:00.000Z',
+        isDeleted: true,
+        deletedAt: '2026-12-11T01:30:00.000Z',
+      };
+      const msg2: MosChatMessage = {
+        id: 'msg-2',
+        conversationId: 'conv-space-1',
+        senderId: 101,
+        senderName: 'Alice Nguyen',
+        senderRole: 'CV',
+        text: 'Morning message',
+        timeLabel: '08:50',
+        createdAt: '2026-12-11T01:50:00.000Z',
+      };
+      const msg3New: MosChatMessage = {
+        id: 'msg-3',
+        conversationId: 'conv-space-1',
+        senderId: 101,
+        senderName: 'Alice Nguyen',
+        senderRole: 'CV',
+        text: 'New message at 10:50',
+        timeLabel: '10:50',
+        createdAt: '2026-12-11T03:50:00.000Z',
+      };
+      const convWithDeleted: MosChatConversation = {
+        ...sampleConversation,
+        messages: [msg1Deleted, msg2, msg3New],
+        readReceipts: [
+          {
+            staffId: 102,
+            displayName: 'Bob Tran',
+            role: 'CVL',
+            readCount: 2, // Read up to msg2 at 08:52
+            readAt: '2026-12-11T01:52:00.000Z',
+          },
+        ],
+      };
+
+      const msg3Breakdown = getMessageReadBreakdown(convWithDeleted, msg3New, 101);
+      expect(msg3Breakdown.seenBy).toHaveLength(0);
+      expect(msg3Breakdown.unseenBy.map((u) => u.staffId)).toContain(102);
+
+      const stopped = calculateStoppedReadersByMsgId(convWithDeleted, 101);
+      expect(stopped['msg-2']?.some((r) => r.staffId === 102)).toBe(true);
+      expect(stopped['msg-3']).toBeUndefined();
+    });
+
+    it('MOS-BUG-293: causality guard rejects read receipts whose readAt is strictly before message or reply createdAt', () => {
+      const msgSentAt1050: MosChatMessage = {
+        id: 'msg-1050',
+        conversationId: 'conv-space-1',
+        senderId: 101,
+        senderName: 'Alice Nguyen',
+        senderRole: 'CV',
+        text: 'Sent at 10:50',
+        timeLabel: '10:50',
+        createdAt: '2026-12-11T03:50:00.000Z',
+        thread: [
+          {
+            id: 'reply-1055',
+            senderId: 101,
+            senderName: 'Alice Nguyen',
+            senderRole: 'CV',
+            text: 'Reply sent at 10:55',
+            timeLabel: '10:55',
+            createdAt: '2026-12-11T03:55:00.000Z',
+          },
+        ],
+        threadReadReceipts: [
+          {
+            staffId: 102,
+            displayName: 'Bob Tran',
+            role: 'CVL',
+            readReplyCount: 1,
+            readAt: '2026-12-11T01:52:00.000Z', // 08:52 < 10:55
+          },
+        ],
+      };
+
+      const convCausality: MosChatConversation = {
+        ...sampleConversation,
+        messages: [msgSentAt1050],
+        readReceipts: [
+          {
+            staffId: 102,
+            displayName: 'Bob Tran',
+            role: 'CVL',
+            readCount: 1,
+            readAt: '2026-12-11T01:52:00.000Z', // 08:52 < 10:50
+          },
+          {
+            staffId: 103,
+            displayName: 'Charlie Le',
+            role: 'admin',
+            readCount: 1,
+            readAt: '2026-12-11T03:49:58.000Z', // 2s clock skew -> valid and clamped to 10:50
+          },
+        ],
+      };
+
+      const msgBreakdown = getMessageReadBreakdown(convCausality, msgSentAt1050, 101);
+      expect(msgBreakdown.seenBy.map((s) => s.staffId)).toEqual([103]);
+      expect(msgBreakdown.seenBy[0]?.readAt).toBe('2026-12-11T03:50:00.000Z');
+      expect(msgBreakdown.unseenBy.map((u) => u.staffId)).toEqual([102]);
+
+      const replyBreakdown = getThreadReplyReadBreakdown(
+        convCausality,
+        msgSentAt1050,
+        msgSentAt1050.thread![0]!,
+        101
+      );
+      expect(replyBreakdown.seenBy).toHaveLength(0);
+      expect(replyBreakdown.unseenBy.map((u) => u.staffId)).toEqual([102]);
     });
   });
 

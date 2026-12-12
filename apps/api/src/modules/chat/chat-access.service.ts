@@ -433,12 +433,78 @@ export function evaluateCanUserAccessMosChat(
   return false;
 }
 
+const READ_TIMESTAMP_SKEW_TOLERANCE_MS = 5_000;
+
+/**
+ * Picks the latest valid ISO timestamp among candidates.
+ */
+export function pickLatestValidIso(...candidates: Array<string | null | undefined>): string | undefined {
+  let bestIso: string | undefined;
+  let bestMs = -Infinity;
+  for (const raw of candidates) {
+    if (!raw || typeof raw !== 'string') continue;
+    const ms = Date.parse(raw);
+    if (Number.isFinite(ms) && ms > bestMs) {
+      bestMs = ms;
+      bestIso = raw;
+    }
+  }
+  return bestIso;
+}
+
+/**
+ * Reconciles an explicit read message/reply count against the anchor item ID and
+ * read timestamp so deleted/merged items never allow an older read cursor to
+ * mark newly sent items as "seen" before they were created (MOS-BUG-293).
+ */
+export function resolveCausalityBoundedReadCount<T extends { id: string; createdAt?: string | null }>(params: {
+  items: T[];
+  explicitCount: number | undefined;
+  anchorItemId?: string | null;
+  explicitReadAtIso?: string | null;
+  minFloorCount?: number;
+}): number {
+  const { items, explicitCount, anchorItemId, explicitReadAtIso, minFloorCount = 0 } = params;
+  if (typeof explicitCount !== 'number' || !Number.isFinite(explicitCount)) {
+    return Math.min(items.length, Math.max(0, minFloorCount));
+  }
+  let resolved = Math.min(items.length, Math.max(0, Math.floor(explicitCount)));
+  const readAtMs = explicitReadAtIso ? Date.parse(explicitReadAtIso) : NaN;
+
+  if (anchorItemId) {
+    const anchorIdx = items.findIndex((item) => item.id === anchorItemId);
+    if (anchorIdx >= 0 && resolved > anchorIdx + 1) {
+      const tipItem = resolved > 0 ? items[resolved - 1] : undefined;
+      const tipMs = tipItem?.createdAt ? Date.parse(tipItem.createdAt) : NaN;
+      if (!Number.isFinite(readAtMs) || (Number.isFinite(tipMs) && tipMs > readAtMs + READ_TIMESTAMP_SKEW_TOLERANCE_MS)) {
+        resolved = anchorIdx + 1;
+      }
+    }
+  }
+
+  if (Number.isFinite(readAtMs)) {
+    while (resolved > minFloorCount) {
+      const candidate = items[resolved - 1];
+      if (!candidate) break;
+      if (anchorItemId && candidate.id === anchorItemId) break;
+      const candidateMs = candidate.createdAt ? Date.parse(candidate.createdAt) : NaN;
+      if (Number.isFinite(candidateMs) && candidateMs > readAtMs + READ_TIMESTAMP_SKEW_TOLERANCE_MS) {
+        resolved--;
+      } else {
+        break;
+      }
+    }
+  }
+
+  return Math.min(items.length, Math.max(resolved, minFloorCount));
+}
+
 /**
  * Accurately computes personalized unread count for a conversation and user:
  * - If user explicitly marked conversation as unread (manualUnreadIds), returns >= 1.
  * - Otherwise computes unread count from messages:
  *   - Only messages sent by OTHERS (not self, not current user) are unread.
- *   - Uses userPrefs.readMessageCountByConv[conv.id] if defined.
+ *   - Uses userPrefs.readMessageCountByConv[conv.id] reconciled by anchor/timestamp if defined.
  *   - For 1-1 DMs with no explicit read count, counts trailing unread messages sent by the peer since the user's last message.
  */
 export function computeUnreadCountForUser(
@@ -454,8 +520,14 @@ export function computeUnreadCountForUser(
   const msgs = conv.messages || [];
   if (msgs.length === 0) return 0;
 
-  const readCount = userPrefs?.readMessageCountByConv?.[conv.id];
-  if (typeof readCount === 'number') {
+  const rawReadCount = userPrefs?.readMessageCountByConv?.[conv.id];
+  if (typeof rawReadCount === 'number') {
+    const readCount = resolveCausalityBoundedReadCount({
+      items: msgs,
+      explicitCount: rawReadCount,
+      anchorItemId: userPrefs?.lastReadMessageIdByConv?.[conv.id],
+      explicitReadAtIso: userPrefs?.readAtByConv?.[conv.id],
+    });
     const unreadMsgs = msgs.slice(readCount).filter((m) => {
       const senderNum = Number(m.senderId);
       return senderNum !== myStaffId;
