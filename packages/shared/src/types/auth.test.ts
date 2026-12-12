@@ -246,6 +246,14 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cv'), false);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvl'), true);
     assert.equal(isCvAllowedPath('/ios-app', undefined, 'cvll'), true);
+    assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'cv'), false);
+    assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'cvl'), true);
+    assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'cvll'), true);
+    assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'lt', [], true), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'cc'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'telesales'), false);
+    assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cvl'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cv'), false);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cc'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cvl'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cv'), false);

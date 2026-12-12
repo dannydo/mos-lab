@@ -555,4 +555,33 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     fireEvent.click(calendarBtn!);
     expect(mockPush).toHaveBeenCalledWith('/calendar');
   });
+
+  it('exposes iOS-App / Tư vấn tại sảnh as a real bookmarkable Link plus an independent new-tab anchor (MOS-FEAT-292)', () => {
+    render(<MosAppLauncher currentApp="general" userRole="admin" displayName="Nguyễn Quang Khải" />);
+
+    fireEvent.click(screen.getByTestId('mos-app-launcher-btn'));
+    const panel = screen.getByTestId('mos-app-launcher-panel');
+
+    const iosLink = panel.querySelector('[data-launcher-app="ios"]') as HTMLAnchorElement | null;
+    expect(iosLink).not.toBeNull();
+    expect(iosLink?.tagName).toBe('A');
+    expect(iosLink?.getAttribute('href')).toBe('/ios-app?role=CVL');
+
+    const iosNewTabLink = panel.querySelector('[data-launcher-app-newtab="ios"]') as HTMLAnchorElement | null;
+    expect(iosNewTabLink).not.toBeNull();
+    expect(iosNewTabLink?.tagName).toBe('A');
+    expect(iosNewTabLink?.getAttribute('href')).toBe('/ios-app?role=CVL');
+    expect(iosNewTabLink?.getAttribute('target')).toBe('_blank');
+    expect(iosNewTabLink?.getAttribute('rel')).toContain('noopener');
+
+    const openSpy = vi.spyOn(window, 'open').mockImplementation(() => null);
+    try {
+      fireEvent.click(iosNewTabLink!);
+      expect(openSpy).toHaveBeenCalledWith('/ios-app?role=CVL', '_blank', 'noopener,noreferrer');
+      expect(mockPush).not.toHaveBeenCalled();
+      expect(screen.queryByTestId('mos-app-launcher-panel')).toBeNull();
+    } finally {
+      openSpy.mockRestore();
+    }
+  });
 });

@@ -11,10 +11,21 @@ import {
 import { canAccessAcademySocialRadar } from '../academy-social.js';
 import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 
+function isLobbyConsultingRoutePath(cleanPath: string): boolean {
+  return (
+    cleanPath === '/ios-app' ||
+    cleanPath.startsWith('/ios-app/') ||
+    cleanPath === '/dashboard/lobby-consulting' ||
+    cleanPath.startsWith('/dashboard/lobby-consulting/') ||
+    cleanPath === '/lobby-consulting' ||
+    cleanPath.startsWith('/lobby-consulting/')
+  );
+}
+
 /**
  * Strict allowlist of frontend paths accessible to CV accounts by default.
  * Only Báo Cáo CV (/dashboard/cv), Career Path (/dashboard/career-path), and mOS Chat (/dashboard/chat, /chat) are allowed.
- * `/ios-app` is allowed ONLY for CV🪶 (CVL), 🪶CV🪶 (CVLL), or CV in an active CVL Training Mentorship window (`isTrainingMentee`), never for standard CV ('cv', 'technician', 'lt', 'ktv') outside training.
+ * `/ios-app` and `/dashboard/lobby-consulting` are allowed ONLY for CV🪶 (CVL), 🪶CV🪶 (CVLL), or CV in an active CVL Training Mentorship window (`isTrainingMentee`), never for standard CV ('cv', 'technician', 'lt', 'ktv') outside training.
  */
 export function isCvAllowedPath(
   pathname?: string | null,
@@ -41,7 +52,7 @@ export function isCvAllowedPath(
   ) {
     return true;
   }
-  if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
+  if (isLobbyConsultingRoutePath(cleanPath)) {
     return userRole || teamCodes?.length || isTrainingMentee
       ? canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee)
       : false;
@@ -111,7 +122,7 @@ export function isNonAdminAllowedDashboardPath(
   if (cleanPath === '/dashboard/cskh-24h' || cleanPath.startsWith('/dashboard/cskh-24h/')) {
     return false;
   }
-  if (cleanPath === '/ios-app' || cleanPath.startsWith('/ios-app/')) {
+  if (isLobbyConsultingRoutePath(cleanPath)) {
     return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   }
   if (cleanPath === '/dashboard/my-cash-float' || cleanPath.startsWith('/dashboard/my-cash-float/')) {

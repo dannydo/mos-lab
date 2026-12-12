@@ -302,7 +302,13 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
       );
     }
     if (key === 'chat') return currentApp === 'chat' || pathname.startsWith('/chat');
-    return (currentApp === 'ios' || pathname.startsWith('/ios-app')) && !isInventoryPathname(pathname, currentSearch);
+    return (
+      (currentApp === 'ios' ||
+        pathname.startsWith('/ios-app') ||
+        pathname.startsWith('/dashboard/lobby-consulting') ||
+        pathname.startsWith('/lobby-consulting')) &&
+      !isInventoryPathname(pathname, currentSearch)
+    );
   };
 
   const isSuiteActive = (key: EcosystemSuiteKey) => {
