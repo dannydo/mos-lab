@@ -20,6 +20,7 @@ import {
   detectAntigravityLsEnv,
   resolveAgChatModel,
   DEFAULT_AG_CHAT_MODEL,
+  VPS_DEPLOY_TIMEOUT_MS,
 } from './ag-task-provisioner.js';
 
 const mockRequest = {
@@ -831,6 +832,10 @@ test('probeIsAntigravityPort + readAntigravityDaemonHubEnv supports Antigravity 
   }
 });
 
+test('VPS_DEPLOY_TIMEOUT_MS allows 6 minutes for production tsc build and PM2 reload', () => {
+  assert.equal(VPS_DEPLOY_TIMEOUT_MS, 360_000);
+});
+
 test('detectAntigravityLsEnv ignores unreachable ANTIGRAVITY_LS_ADDRESS env override and falls back to live hub_*.json', async () => {
   const { createServer } = await import('node:http');
   const daemonDir = await mkdtemp(join(tmpdir(), 'ag-provisioner-stale-'));
@@ -862,4 +867,8 @@ test('detectAntigravityLsEnv ignores unreachable ANTIGRAVITY_LS_ADDRESS env over
     server.close();
     await rm(daemonDir, { recursive: true, force: true });
   }
+});
+
+test('VPS_DEPLOY_TIMEOUT_MS allows 6 minutes for production tsc build and PM2 reload', () => {
+  assert.equal(VPS_DEPLOY_TIMEOUT_MS, 360_000);
 });

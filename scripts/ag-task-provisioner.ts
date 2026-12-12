@@ -35,6 +35,7 @@ import { AgChatBridgeService, type AgChatBridgeJob } from '../apps/api/src/modul
 const execFile = promisify(execFileCallback);
 const REQUEST_TIMEOUT_MS = 20_000;
 const AGENTAPI_TIMEOUT_MS = 90_000;
+export const VPS_DEPLOY_TIMEOUT_MS = 360_000;
 
 export type ProvisioningLedger = Record<string, { taskId: string; worktreePath: string }>;
 
@@ -1075,7 +1076,7 @@ async function runAutoDeployWatcherInternal(deps: {
   // 2. Deploy to VPS
   process.stdout.write('[AutoDeploy] Deploying backend to VPS live-wings...\n');
   await execFile('ssh', ['-o', 'BatchMode=yes', 'live-wings', 'bash /home/web/mos-lab/scripts/deploy-production.sh'], {
-    timeout: 180_000,
+    timeout: VPS_DEPLOY_TIMEOUT_MS,
   });
 
   // 3. Poll release preview until eligible
