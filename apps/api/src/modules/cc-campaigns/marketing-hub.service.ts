@@ -11,6 +11,7 @@ import {
   type CreateMarketingPartnerLogDto,
   type MarketingAssetApprovalStatus,
   type MarketingCampaignAssetDto,
+  type UpdateMarketingCampaignAssetDto,
   type MarketingCampaignBudgetItemDto,
   type MarketingCampaignHealth,
   type MarketingCampaignLifecycleStage,
@@ -24,6 +25,7 @@ import {
   type UpdateMarketingPartnerDto,
 } from '@mos-lab/shared';
 import { CcCampaignError, mapCampaignRow, parseDateOnly, VALID_TYPES } from './cc-campaign.mappers.js';
+import { CcCampaignPosterStorage } from './cc-campaign-poster.storage.js';
 import {
   mapAssetRow,
   mapBudgetItemRow,
@@ -366,24 +368,52 @@ export class MarketingHubService {
     return mapAssetRow(created);
   }
 
-  static async updateAssetApproval(
+  static async updateAsset(
     crm: PrismaClient,
     assetId: number,
-    approvalStatus: MarketingAssetApprovalStatus
+    input: UpdateMarketingCampaignAssetDto
   ): Promise<MarketingCampaignAssetDto> {
-    if (!VALID_ASSET_STATUSES.has(approvalStatus)) {
+    const existing = await crm.crmMarketingCampaignAsset.findUnique({ where: { id: assetId } });
+    if (!existing) throw new CcCampaignError('Không tìm thấy tài liệu.', 404);
+
+    if (input.approvalStatus !== undefined && !VALID_ASSET_STATUSES.has(input.approvalStatus)) {
       throw new CcCampaignError('Trạng thái duyệt tài liệu không hợp lệ.');
     }
+
+    const nextTitle = input.title !== undefined ? String(input.title).trim() : existing.title;
+    if (!nextTitle) throw new CcCampaignError('Tên tài liệu không được để trống.');
+
     const updated = await crm.crmMarketingCampaignAsset.update({
       where: { id: assetId },
-      data: { approvalStatus },
+      data: {
+        title: nextTitle,
+        assetType: input.assetType !== undefined ? input.assetType : existing.assetType,
+        campaignId: input.campaignId !== undefined ? input.campaignId : existing.campaignId,
+        partnerId: input.partnerId !== undefined ? input.partnerId : existing.partnerId,
+        approvalStatus: input.approvalStatus !== undefined ? input.approvalStatus : existing.approvalStatus,
+        notes: input.notes !== undefined ? (input.notes ? String(input.notes).trim() : null) : existing.notes,
+      },
       include: { campaign: { select: { name: true } }, partner: { select: { name: true } } },
     });
     return mapAssetRow(updated);
   }
 
+  static async updateAssetApproval(
+    crm: PrismaClient,
+    assetId: number,
+    approvalStatus: MarketingAssetApprovalStatus
+  ): Promise<MarketingCampaignAssetDto> {
+    return this.updateAsset(crm, assetId, { approvalStatus });
+  }
+
   static async deleteAsset(crm: PrismaClient, assetId: number): Promise<void> {
+    const existing = await crm.crmMarketingCampaignAsset.findUnique({
+      where: { id: assetId },
+      select: { id: true, assetUrl: true },
+    });
+    if (!existing) throw new CcCampaignError('Không tìm thấy tài liệu.', 404);
     await crm.crmMarketingCampaignAsset.delete({ where: { id: assetId } });
+    await CcCampaignPosterStorage.removeByUrl(existing.assetUrl);
   }
 
   static async listBudgetItems(crm: PrismaClient, campaignId?: number): Promise<MarketingCampaignBudgetItemDto[]> {

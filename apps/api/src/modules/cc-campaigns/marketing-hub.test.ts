@@ -1,7 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import os from 'node:os';
+import path from 'node:path';
 import Fastify from 'fastify';
 import jwt from '@fastify/jwt';
+import multipart from '@fastify/multipart';
 import {
   DEFAULT_WINGS_CHRISTMAS_PRESET,
   resolveMenuKeysForApiPath,
@@ -241,6 +245,7 @@ function createHubMockCrm() {
 async function buildHubApp() {
   const app = Fastify();
   await app.register(jwt, { secret: 'test-hub-secret' });
+  await app.register(multipart, { limits: { fileSize: 12 * 1024 * 1024, files: 1 } });
   const crm = createHubMockCrm();
   app.decorate('prisma', { crm, legacy: {} } as SafeAny);
   await app.register(ccCampaignRoutes, { prefix: '/api' });
@@ -407,5 +412,83 @@ test('Marketing Hub V1.1: Templates, Partner 1->N, Launch Readiness Gate, Clone,
     assert.equal(overview.totalBudgetSpent, 8_500_000);
   } finally {
     await app.close();
+  }
+});
+
+test('Marketing Hub Asset Library supports multipart Drag & Drop upload, metadata update, download & delete', async () => {
+  const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'mos-asset-test-'));
+  const prevDir = process.env.CC_CAMPAIGN_POSTER_DIR;
+  process.env.CC_CAMPAIGN_POSTER_DIR = tmpDir;
+  const app = await buildHubApp();
+  try {
+    const adminToken = app.jwt.sign({ id: 1, username: 'admin', displayName: 'Nguyễn Quang Khải', role: 'admin' });
+    const boundary = '----MosTestBoundary7d9';
+    const pngBytes = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a, 0x00, 0x00, 0x00, 0x0d]);
+
+    const bodyParts = [
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="title"\r\n\r\nPoster Noel Standee\r\n`),
+      Buffer.from(`--${boundary}\r\nContent-Disposition: form-data; name="assetType"\r\n\r\nPOSTER\r\n`),
+      Buffer.from(
+        `--${boundary}\r\nContent-Disposition: form-data; name="file"; filename="noel-standee.png"\r\nContent-Type: image/png\r\n\r\n`
+      ),
+      pngBytes,
+      Buffer.from(`\r\n--${boundary}--\r\n`),
+    ];
+    const payload = Buffer.concat(bodyParts);
+
+    const uploadRes = await app.inject({
+      method: 'POST',
+      url: '/api/marketing-hub/assets/upload',
+      headers: {
+        authorization: `Bearer ${adminToken}`,
+        'content-type': `multipart/form-data; boundary=${boundary}`,
+      },
+      payload,
+    });
+    assert.equal(uploadRes.statusCode, 200);
+    const uploaded = uploadRes.json().asset;
+    assert.equal(uploaded.title, 'Poster Noel Standee');
+    assert.equal(uploaded.fileName, 'noel-standee.png');
+    assert.equal(uploaded.sizeBytes, pngBytes.length);
+    assert.ok(uploaded.assetUrl.startsWith('/cc/campaigns/posters/'));
+
+    const storedName = uploaded.assetUrl.replace('/cc/campaigns/posters/', '');
+    assert.equal(fs.existsSync(path.join(tmpDir, storedName)), true);
+
+    // Download file with ?download=1 header
+    const dlRes = await app.inject({
+      method: 'GET',
+      url: `/api${uploaded.assetUrl}?download=1`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(dlRes.statusCode, 200);
+    assert.ok(String(dlRes.headers['content-disposition']).includes('attachment'));
+    assert.deepEqual(dlRes.rawPayload, pngBytes);
+
+    // Update metadata (rename & type change)
+    const patchRes = await app.inject({
+      method: 'PATCH',
+      url: `/api/marketing-hub/assets/${uploaded.id}`,
+      headers: { authorization: `Bearer ${adminToken}` },
+      payload: { title: 'Poster Standee Đã Duyệt', assetType: 'POLICY_DOC', approvalStatus: 'APPROVED' },
+    });
+    assert.equal(patchRes.statusCode, 200);
+    assert.equal(patchRes.json().asset.title, 'Poster Standee Đã Duyệt');
+    assert.equal(patchRes.json().asset.assetType, 'POLICY_DOC');
+    assert.equal(patchRes.json().asset.approvalStatus, 'APPROVED');
+
+    // Delete asset -> removes DB record and file on disk
+    const delRes = await app.inject({
+      method: 'DELETE',
+      url: `/api/marketing-hub/assets/${uploaded.id}`,
+      headers: { authorization: `Bearer ${adminToken}` },
+    });
+    assert.equal(delRes.statusCode, 200);
+    assert.equal(fs.existsSync(path.join(tmpDir, storedName)), false);
+  } finally {
+    await app.close();
+    if (prevDir === undefined) delete process.env.CC_CAMPAIGN_POSTER_DIR;
+    else process.env.CC_CAMPAIGN_POSTER_DIR = prevDir;
+    fs.rmSync(tmpDir, { recursive: true, force: true });
   }
 });

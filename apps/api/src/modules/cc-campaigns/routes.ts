@@ -238,7 +238,13 @@ export async function ccCampaignRoutes(fastify: FastifyInstance) {
   fastify.get('/cc/campaigns/posters/:fileName', { preHandler: adminPreHandler }, async (request, reply) => {
     try {
       const { fileName } = request.params as { fileName: string };
+      const { download } = request.query as { download?: string };
       const { buffer, contentType } = await CcCampaignPosterStorage.read(fileName);
+      if (download === '1' || download === 'true') {
+        reply.header('Content-Disposition', `attachment; filename="${fileName}"`);
+      } else {
+        reply.header('Content-Disposition', `inline; filename="${fileName}"`);
+      }
       return reply.header('Content-Type', contentType).header('Cache-Control', 'private, max-age=3600').send(buffer);
     } catch (err) {
       if ((err as NodeJS.ErrnoException)?.code === 'ENOENT') {

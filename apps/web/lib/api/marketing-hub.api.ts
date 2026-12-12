@@ -13,6 +13,7 @@ import type {
   MarketingHubOverviewResponse,
   MarketingPartnerDto,
   MarketingPartnerLogDto,
+  UpdateMarketingCampaignAssetDto,
   UpdateMarketingCampaignTaskDto,
   UpdateMarketingPartnerDto,
 } from '@mos-lab/shared';
@@ -118,12 +119,35 @@ export const marketingHubApi = {
       return res.data;
     },
 
+    uploadAsset: async (formData: FormData): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
+      const res = await api.post('/marketing-hub/assets/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60_000,
+      });
+      invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    updateAsset: async (
+      assetId: number,
+      payload: UpdateMarketingCampaignAssetDto
+    ): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
+      const res = await api.patch(`/marketing-hub/assets/${assetId}`, payload);
+      invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
     updateAssetApproval: async (
       assetId: number,
       approvalStatus: MarketingAssetApprovalStatus
     ): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
       const res = await api.patch(`/marketing-hub/assets/${assetId}`, { approvalStatus });
       invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    fetchAssetBlob: async (assetUrl: string): Promise<Blob> => {
+      const res = await api.get<Blob>(assetUrl, { responseType: 'blob' });
       return res.data;
     },
 

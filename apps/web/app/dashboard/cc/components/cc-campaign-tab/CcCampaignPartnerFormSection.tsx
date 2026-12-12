@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Input, InputNumber, Select, message } from 'antd';
+import { Input, InputNumber, Select, Upload as AntUpload, message } from 'antd';
 import { Handshake, Upload } from 'lucide-react';
 import {
   CC_PARTNER_EMAIL_STATUS_LABELS,
@@ -157,22 +157,24 @@ export function CcCampaignPartnerFormSection({ partner, setPartner }: CcCampaign
             <label className="block text-xs font-semibold text-slate-700 dark:text-slate-200">
               Poster / Ấn phẩm đính kèm
             </label>
-            <label className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg border border-amber-500/40 text-amber-600 dark:text-amber-300 text-xs font-semibold cursor-pointer hover:bg-amber-500/10">
-              <AppIcon icon={Upload} size="disclosure" />
-              <span>{uploadingPoster ? 'Đang tải...' : 'Tải ảnh Poster'}</span>
-              <input
-                type="file"
-                accept="image/jpeg,image/png,image/webp"
-                className="hidden"
-                disabled={uploadingPoster}
-                onChange={(e) => {
-                  const f = e.target.files?.[0];
-                  if (f) void handleUploadPosterFile(f);
-                  e.target.value = '';
-                }}
-              />
-            </label>
+            <span className="text-[11px] text-slate-500 dark:text-slate-400">
+              {uploadingPoster ? 'Đang tải lên...' : 'Kéo thả hoặc chọn file ≤ 5 MB'}
+            </span>
           </div>
+          <AntUpload.Dragger
+            accept="image/jpeg,image/png,image/webp"
+            showUploadList={false}
+            disabled={uploadingPoster}
+            customRequest={async (opts) => {
+              await handleUploadPosterFile(opts.file as File);
+              opts.onSuccess?.({});
+            }}
+          >
+            <div className="flex items-center justify-center gap-2 py-1 text-xs text-slate-700 dark:text-slate-200">
+              <AppIcon icon={Upload} size="disclosure" className="text-amber-500" />
+              <span>Kéo thả poster (PNG/JPG/WebP) vào đây hoặc nhấn để chọn</span>
+            </div>
+          </AntUpload.Dragger>
           <Input
             value={partner.posterUrl || ''}
             onChange={(e) => setPartner((p) => ({ ...p, posterUrl: e.target.value }))}

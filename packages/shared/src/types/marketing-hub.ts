@@ -210,6 +210,15 @@ export interface CreateMarketingCampaignAssetDto {
   notes?: string | null;
 }
 
+export interface UpdateMarketingCampaignAssetDto {
+  campaignId?: number | null;
+  partnerId?: number | null;
+  title?: string;
+  assetType?: MarketingAssetType;
+  approvalStatus?: MarketingAssetApprovalStatus;
+  notes?: string | null;
+}
+
 export interface MarketingCampaignBudgetItemDto {
   id: number;
   campaignId: number;
