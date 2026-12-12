@@ -3,175 +3,34 @@
 import React, { useCallback, useEffect, useState } from 'react';
 import { Button, Input, InputNumber, Popconfirm, Select, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { ExternalLink, Plus, Trash2 } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import {
-  MARKETING_ASSET_APPROVAL_LABELS,
-  MARKETING_ASSET_TYPE_LABELS,
   MARKETING_BUDGET_CATEGORY_LABELS,
   type CcCampaignDto,
-  type MarketingAssetApprovalStatus,
-  type MarketingAssetType,
   type MarketingBudgetCategory,
-  type MarketingCampaignAssetDto,
   type MarketingCampaignBudgetItemDto,
 } from '@mos-lab/shared';
-import { AppIcon, DataTable, SectionCard, StatCard, StatePanel, StatusTag } from '~/components/ui';
+import { AppIcon, DataTable, SectionCard, StatCard, StatePanel } from '~/components/ui';
 import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
+import { AssetFileManagerSection } from './AssetFileManagerSection';
 
 interface HubResourcesProps {
   campaigns: CcCampaignDto[];
 }
 
 export function MarketingHubAssetsTab({ campaigns }: HubResourcesProps) {
-  const [loading, setLoading] = useState(false);
-  const [assets, setAssets] = useState<MarketingCampaignAssetDto[]>([]);
-  const [campaignId, setCampaignId] = useState<number | undefined>(campaigns[0]?.id);
-  const [title, setTitle] = useState('');
-  const [assetType, setAssetType] = useState<MarketingAssetType>('POSTER');
-  const [assetUrl, setAssetUrl] = useState('');
   const { setMaiActiveContext } = useMaiAgentActions();
 
   useEffect(() => {
     setMaiActiveContext({
       module: 'marketing-hub',
       activeTab: 'assets',
-      workspaceSnapshot: {
-        assetsCount: assets.length,
-        approvedAssetsCount: assets.filter((a) => a.approvalStatus === 'APPROVED').length,
-      },
     });
-  }, [assets, setMaiActiveContext]);
+  }, [setMaiActiveContext]);
 
-  const fetchAssets = useCallback(async () => {
-    setLoading(true);
-    try {
-      const res = await apiClient.marketingHub.listAssets();
-      setAssets(res.assets || []);
-    } catch {
-      message.error('Không thể tải Asset Library.');
-    } finally {
-      setLoading(false);
-    }
-  }, []);
-
-  useEffect(() => {
-    void fetchAssets();
-  }, [fetchAssets]);
-
-  const handleAdd = async () => {
-    if (!title.trim() || !assetUrl.trim()) {
-      message.warning('Nhập tên tài liệu và URL/File.');
-      return;
-    }
-    await apiClient.marketingHub.createAsset({
-      campaignId: campaignId ?? null,
-      title: title.trim(),
-      assetType,
-      assetUrl: assetUrl.trim(),
-    });
-    setTitle('');
-    setAssetUrl('');
-    message.success('Đã thêm tài liệu vào Asset Library.');
-    void fetchAssets();
-  };
-
-  const columns: ColumnsType<MarketingCampaignAssetDto> = [
-    {
-      title: 'Tài liệu',
-      dataIndex: 'title',
-      key: 'title',
-      render: (v: string, row) => (
-        <div>
-          <div className="font-semibold text-slate-900 dark:text-slate-100">{v}</div>
-          <a href={row.assetUrl} target="_blank" rel="noreferrer" className="text-xs text-sky-600 dark:text-sky-400 inline-flex items-center gap-1">
-            <AppIcon icon={ExternalLink} size="disclosure" /> Mở tài liệu
-          </a>
-        </div>
-      ),
-    },
-    {
-      title: 'Chiến dịch / Đối tác',
-      key: 'owner',
-      render: (_, row) => <span className="text-xs">{row.campaignName || row.partnerName || 'Dùng chung'}</span>,
-    },
-    {
-      title: 'Loại',
-      dataIndex: 'assetType',
-      key: 'assetType',
-      width: 150,
-      render: (t: MarketingAssetType) => <StatusTag status="default" label={MARKETING_ASSET_TYPE_LABELS[t]} />,
-    },
-    {
-      title: 'Trạng thái duyệt',
-      dataIndex: 'approvalStatus',
-      key: 'approvalStatus',
-      width: 150,
-      render: (st: MarketingAssetApprovalStatus, row) => (
-        <Select<MarketingAssetApprovalStatus>
-          size="small"
-          value={st}
-          className="w-36"
-          onChange={async (next) => {
-            await apiClient.marketingHub.updateAssetApproval(row.id, next);
-            void fetchAssets();
-          }}
-          options={Object.entries(MARKETING_ASSET_APPROVAL_LABELS).map(([k, v]) => ({ value: k, label: v }))}
-        />
-      ),
-    },
-    {
-      title: '',
-      key: 'actions',
-      width: 60,
-      render: (_, row) => (
-        <Popconfirm
-          title="Xóa tài liệu?"
-          onConfirm={async () => {
-            await apiClient.marketingHub.deleteAsset(row.id);
-            void fetchAssets();
-          }}
-        >
-          <Button size="small" danger icon={<AppIcon icon={Trash2} size="disclosure" />} />
-        </Popconfirm>
-      ),
-    },
-  ];
-
-  return (
-    <div className="flex flex-col gap-4">
-      <SectionCard bodyPadding="12px 16px">
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-2">
-          <Select<number>
-            allowClear
-            className="md:col-span-3"
-            value={campaignId}
-            onChange={setCampaignId}
-            placeholder="Gắn với chiến dịch..."
-            options={campaigns.map((c) => ({ value: c.id, label: c.name }))}
-          />
-          <Select<MarketingAssetType>
-            className="md:col-span-2"
-            value={assetType}
-            onChange={setAssetType}
-            options={Object.entries(MARKETING_ASSET_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v }))}
-          />
-          <Input className="md:col-span-3" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tên tài liệu / Poster..." />
-          <Input className="md:col-span-3" value={assetUrl} onChange={(e) => setAssetUrl(e.target.value)} placeholder="https://..." />
-          <Button className="md:col-span-1" type="primary" icon={<AppIcon icon={Plus} size="disclosure" />} onClick={() => void handleAdd()}>
-            Thêm
-          </Button>
-        </div>
-      </SectionCard>
-
-      {loading && assets.length === 0 ? (
-        <StatePanel kind="loading" title="Đang tải Asset Library..." />
-      ) : (
-        <DataTable rowKey="id" size="middle" dataSource={assets} columns={columns} pagination={{ pageSize: 12 }} />
-      )}
-    </div>
-  );
+  return <AssetFileManagerSection campaigns={campaigns} />;
 }
 
 export function MarketingHubBudgetTab({ campaigns }: HubResourcesProps) {
@@ -274,7 +133,9 @@ export function MarketingHubBudgetTab({ campaigns }: HubResourcesProps) {
       dataIndex: 'actualAmount',
       key: 'actualAmount',
       align: 'right',
-      render: (v: number) => <span className="tabular-nums font-bold text-amber-600 dark:text-amber-400">{formatCompactVND(v)}</span>,
+      render: (v: number) => (
+        <span className="tabular-nums font-bold text-amber-600 dark:text-amber-400">{formatCompactVND(v)}</span>
+      ),
     },
     {
       title: '',
@@ -321,10 +182,30 @@ export function MarketingHubBudgetTab({ campaigns }: HubResourcesProps) {
             onChange={setCategory}
             options={Object.entries(MARKETING_BUDGET_CATEGORY_LABELS).map(([k, v]) => ({ value: k, label: v }))}
           />
-          <Input className="md:col-span-3" value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Tên khoản chi..." />
-          <InputNumber className="md:col-span-1 w-full" value={plannedAmount} min={0} onChange={(v) => setPlannedAmount(Number(v || 0))} />
-          <InputNumber className="md:col-span-2 w-full" value={actualAmount} min={0} onChange={(v) => setActualAmount(Number(v || 0))} />
-          <Button className="md:col-span-1" type="primary" icon={<AppIcon icon={Plus} size="disclosure" />} onClick={() => void handleAdd()}>
+          <Input
+            className="md:col-span-3"
+            value={title}
+            onChange={(e) => setTitle(e.target.value)}
+            placeholder="Tên khoản chi..."
+          />
+          <InputNumber
+            className="md:col-span-1 w-full"
+            value={plannedAmount}
+            min={0}
+            onChange={(v) => setPlannedAmount(Number(v || 0))}
+          />
+          <InputNumber
+            className="md:col-span-2 w-full"
+            value={actualAmount}
+            min={0}
+            onChange={(v) => setActualAmount(Number(v || 0))}
+          />
+          <Button
+            className="md:col-span-1"
+            type="primary"
+            icon={<AppIcon icon={Plus} size="disclosure" />}
+            onClick={() => void handleAdd()}
+          >
             Thêm
           </Button>
         </div>

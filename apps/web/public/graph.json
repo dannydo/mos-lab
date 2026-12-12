@@ -10200,7 +10200,7 @@
         "path": "/api/marketing-hub/overview",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 38
+        "line": 46
       }
     },
     {
@@ -10214,7 +10214,7 @@
         "path": "/api/marketing-hub/templates",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 46
+        "line": 54
       }
     },
     {
@@ -10228,7 +10228,7 @@
         "path": "/api/marketing-hub/templates",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 55
+        "line": 63
       }
     },
     {
@@ -10242,7 +10242,7 @@
         "path": "/api/marketing-hub/partners",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 68
+        "line": 76
       }
     },
     {
@@ -10256,7 +10256,7 @@
         "path": "/api/marketing-hub/partners",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 78
+        "line": 86
       }
     },
     {
@@ -10270,7 +10270,7 @@
         "path": "/api/marketing-hub/partners/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 91
+        "line": 99
       }
     },
     {
@@ -10284,7 +10284,7 @@
         "path": "/api/marketing-hub/partners/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 108
+        "line": 116
       }
     },
     {
@@ -10298,7 +10298,7 @@
         "path": "/api/marketing-hub/partners/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 121
+        "line": 129
       }
     },
     {
@@ -10312,7 +10312,7 @@
         "path": "/api/marketing-hub/partners/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 131
+        "line": 139
       }
     },
     {
@@ -10326,7 +10326,7 @@
         "path": "/api/marketing-hub/tasks",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 146
+        "line": 154
       }
     },
     {
@@ -10340,7 +10340,7 @@
         "path": "/api/marketing-hub/tasks",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 160
+        "line": 168
       }
     },
     {
@@ -10354,7 +10354,7 @@
         "path": "/api/marketing-hub/tasks/:taskId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 173
+        "line": 181
       }
     },
     {
@@ -10368,7 +10368,7 @@
         "path": "/api/marketing-hub/tasks/:taskId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 187
+        "line": 195
       }
     },
     {
@@ -10382,7 +10382,7 @@
         "path": "/api/marketing-hub/assets",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 197
+        "line": 205
       }
     },
     {
@@ -10396,7 +10396,21 @@
         "path": "/api/marketing-hub/assets",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 210
+        "line": 218
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/assets/upload",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/assets/upload",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/assets/upload",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 231
       }
     },
     {
@@ -10410,7 +10424,7 @@
         "path": "/api/marketing-hub/assets/:assetId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 223
+        "line": 285
       }
     },
     {
@@ -10424,7 +10438,7 @@
         "path": "/api/marketing-hub/assets/:assetId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 234
+        "line": 299
       }
     },
     {
@@ -10438,7 +10452,7 @@
         "path": "/api/marketing-hub/budget",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 244
+        "line": 309
       }
     },
     {
@@ -10452,7 +10466,7 @@
         "path": "/api/marketing-hub/budget",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 257
+        "line": 322
       }
     },
     {
@@ -10466,7 +10480,21 @@
         "path": "/api/marketing-hub/budget/:itemId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 270
+        "line": 335
+      }
+    },
+    {
+      "id": "route:POST:/api/marketing-hub/ai-tools/execute",
+      "type": "FastifyRoute",
+      "label": "POST /api/marketing-hub/ai-tools/execute",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/marketing-hub/ai-tools/execute",
+        "module": "cc-campaigns",
+        "handler": "inlineHandler",
+        "line": 345
       }
     },
     {
@@ -11726,7 +11754,7 @@
         "path": "/api/cskh-24h/visits",
         "module": "cskh-24h",
         "handler": "inlineHandler",
-        "line": 24
+        "line": 20
       }
     },
     {
@@ -11740,7 +11768,7 @@
         "path": "/api/cskh-24h/export",
         "module": "cskh-24h",
         "handler": "inlineHandler",
-        "line": 38
+        "line": 30
       }
     },
     {
@@ -16557,6 +16585,20 @@
         "module": "post-hub",
         "handler": "inlineHandler",
         "line": 171
+      }
+    },
+    {
+      "id": "route:GET:/api/post-hub/agent-summary",
+      "type": "FastifyRoute",
+      "label": "GET /api/post-hub/agent-summary",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/post-hub/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/post-hub/agent-summary",
+        "module": "post-hub",
+        "handler": "inlineHandler",
+        "line": 192
       }
     },
     {
@@ -23024,6 +23066,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:AiChatActionType",
+      "type": "SharedType",
+      "label": "AiChatActionType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AiChatActionType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:AiChatAction",
       "type": "SharedType",
       "label": "AiChatAction",
@@ -23032,6 +23086,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "AiChatAction",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AiExecutedToolResult",
+      "type": "SharedType",
+      "label": "AiExecutedToolResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AiExecutedToolResult",
         "package": "@mos-lab/shared"
       }
     },
@@ -23068,6 +23134,42 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "AiChatContext",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingHubAiToolName",
+      "type": "SharedType",
+      "label": "MarketingHubAiToolName",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingHubAiToolName",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingHubAiToolExecuteRequest",
+      "type": "SharedType",
+      "label": "MarketingHubAiToolExecuteRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingHubAiToolExecuteRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MarketingHubAiToolExecuteResponse",
+      "type": "SharedType",
+      "label": "MarketingHubAiToolExecuteResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MarketingHubAiToolExecuteResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -36740,6 +36842,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:UpdateMarketingCampaignAssetDto",
+      "type": "SharedType",
+      "label": "UpdateMarketingCampaignAssetDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/marketing-hub.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateMarketingCampaignAssetDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MarketingCampaignBudgetItemDto",
       "type": "SharedType",
       "label": "MarketingCampaignBudgetItemDto",
@@ -47408,6 +47522,90 @@
       }
     },
     {
+      "id": "uicomp:AskMaiHeaderButton",
+      "type": "UIComponent",
+      "label": "<AskMaiHeaderButton />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/AskMaiHeaderButton.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "AskMaiHeaderButton",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:GlobalMaiSidebar",
+      "type": "UIComponent",
+      "label": "<GlobalMaiSidebar />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/GlobalMaiSidebar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "GlobalMaiSidebar",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MaiSidebarComposer",
+      "type": "UIComponent",
+      "label": "<MaiSidebarComposer />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/MaiSidebarComposer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiSidebarComposer",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MaiSidebarHeader",
+      "type": "UIComponent",
+      "label": "<MaiSidebarHeader />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/MaiSidebarHeader.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiSidebarHeader",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MaiSidebarMessages",
+      "type": "UIComponent",
+      "label": "<MaiSidebarMessages />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/MaiSidebarMessages.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiSidebarMessages",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:GlobalMaiSidebar.test",
+      "type": "UIComponent",
+      "label": "<GlobalMaiSidebar.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/__tests__/GlobalMaiSidebar.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "GlobalMaiSidebar.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:mai-skills",
+      "type": "UIComponent",
+      "label": "<mai-skills />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/mai-skills.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "mai-skills",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MarketingCanvas",
       "type": "UIComponent",
       "label": "<MarketingCanvas />",
@@ -55840,8 +56038,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-context.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7570,
-        "lineCount": 228,
+        "sizeBytes": 7877,
+        "lineCount": 237,
         "ext": ".ts"
       }
     },
@@ -55866,8 +56064,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-orchestrator.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5465,
-        "lineCount": 161,
+        "sizeBytes": 5871,
+        "lineCount": 173,
         "ext": ".ts"
       }
     },
@@ -55892,8 +56090,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-engine-runner.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9804,
-        "lineCount": 266,
+        "sizeBytes": 10404,
+        "lineCount": 270,
         "ext": ".ts"
       }
     },
@@ -55905,8 +56103,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-fallback.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18612,
-        "lineCount": 311,
+        "sizeBytes": 22422,
+        "lineCount": 397,
         "ext": ".ts"
       }
     },
@@ -55918,8 +56116,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-prompt-and-parser.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9419,
-        "lineCount": 125,
+        "sizeBytes": 10984,
+        "lineCount": 135,
         "ext": ".ts"
       }
     },
@@ -55985,6 +56183,32 @@
       "metadata": {
         "sizeBytes": 3665,
         "lineCount": 100,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/marketing-hub-agent.service.test.ts",
+      "type": "File",
+      "label": "marketing-hub-agent.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/marketing-hub-agent.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8505,
+        "lineCount": 246,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/marketing-hub-agent.service.ts",
+      "type": "File",
+      "label": "marketing-hub-agent.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/marketing-hub-agent.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 16878,
+        "lineCount": 389,
         "ext": ".ts"
       }
     },
@@ -58297,8 +58521,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign-poster.storage.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4263,
-        "lineCount": 111,
+        "sizeBytes": 6139,
+        "lineCount": 160,
         "ext": ".ts"
       }
     },
@@ -58375,8 +58599,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11061,
-        "lineCount": 280,
+        "sizeBytes": 14308,
+        "lineCount": 355,
         "ext": ".ts"
       }
     },
@@ -58388,8 +58612,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21768,
-        "lineCount": 505,
+        "sizeBytes": 23343,
+        "lineCount": 535,
         "ext": ".ts"
       }
     },
@@ -58401,8 +58625,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17437,
-        "lineCount": 412,
+        "sizeBytes": 21128,
+        "lineCount": 495,
         "ext": ".ts"
       }
     },
@@ -58414,8 +58638,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10991,
-        "lineCount": 251,
+        "sizeBytes": 11296,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -59610,8 +59834,8 @@
       "filePath": "apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22982,
-        "lineCount": 646,
+        "sizeBytes": 23016,
+        "lineCount": 652,
         "ext": ".ts"
       }
     },
@@ -59623,8 +59847,8 @@
       "filePath": "apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24766,
-        "lineCount": 640,
+        "sizeBytes": 24838,
+        "lineCount": 651,
         "ext": ".ts"
       }
     },
@@ -59636,7 +59860,7 @@
       "filePath": "apps/api/src/modules/cskh-24h/cskh-24h.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8387,
+        "sizeBytes": 8388,
         "lineCount": 253,
         "ext": ".ts"
       }
@@ -59649,8 +59873,8 @@
       "filePath": "apps/api/src/modules/cskh-24h/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2302,
-        "lineCount": 56,
+        "sizeBytes": 2198,
+        "lineCount": 44,
         "ext": ".ts"
       }
     },
@@ -66799,8 +67023,8 @@
       "filePath": "apps/api/src/modules/post-hub/post-hub.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3576,
-        "lineCount": 113,
+        "sizeBytes": 4640,
+        "lineCount": 141,
         "ext": ".ts"
       }
     },
@@ -66812,8 +67036,8 @@
       "filePath": "apps/api/src/modules/post-hub/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8250,
-        "lineCount": 192,
+        "sizeBytes": 8770,
+        "lineCount": 207,
         "ext": ".ts"
       }
     },
@@ -75847,8 +76071,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-campaign-tab/CcCampaignPartnerFormSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9319,
-        "lineCount": 227,
+        "sizeBytes": 9439,
+        "lineCount": 229,
         "ext": ".tsx"
       }
     },
@@ -76861,8 +77085,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hCharts.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10957,
-        "lineCount": 249,
+        "sizeBytes": 11308,
+        "lineCount": 269,
         "ext": ".tsx"
       }
     },
@@ -76874,8 +77098,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hDrilldownDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10928,
-        "lineCount": 306,
+        "sizeBytes": 11108,
+        "lineCount": 323,
         "ext": ".tsx"
       }
     },
@@ -76887,8 +77111,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hKpiCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5008,
-        "lineCount": 136,
+        "sizeBytes": 5006,
+        "lineCount": 130,
         "ext": ".tsx"
       }
     },
@@ -76900,8 +77124,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hMonthlyTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8113,
-        "lineCount": 245,
+        "sizeBytes": 8053,
+        "lineCount": 241,
         "ext": ".tsx"
       }
     },
@@ -76913,8 +77137,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/components/Cskh24hStaffTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5493,
-        "lineCount": 171,
+        "sizeBytes": 5424,
+        "lineCount": 166,
         "ext": ".tsx"
       }
     },
@@ -76926,8 +77150,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10237,
-        "lineCount": 260,
+        "sizeBytes": 10410,
+        "lineCount": 271,
         "ext": ".tsx"
       }
     },
@@ -80332,8 +80556,8 @@
       "filePath": "apps/web/app/dashboard/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14980,
-        "lineCount": 370,
+        "sizeBytes": 15314,
+        "lineCount": 378,
         "ext": ".tsx"
       }
     },
@@ -80832,6 +81056,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/AssetFileManagerSection.tsx",
+      "type": "File",
+      "label": "AssetFileManagerSection.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/AssetFileManagerSection.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 18463,
+        "lineCount": 512,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/marketing-hub/components/AssetPreviewAndEditModals.tsx",
+      "type": "File",
+      "label": "AssetPreviewAndEditModals.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/marketing-hub/components/AssetPreviewAndEditModals.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8383,
+        "lineCount": 227,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx",
       "type": "File",
       "label": "MarketingCampaignDetailDrawer.tsx",
@@ -80839,8 +81089,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17323,
-        "lineCount": 433,
+        "sizeBytes": 19060,
+        "lineCount": 476,
         "ext": ".tsx"
       }
     },
@@ -80852,8 +81102,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14740,
-        "lineCount": 438,
+        "sizeBytes": 11337,
+        "lineCount": 336,
         "ext": ".tsx"
       }
     },
@@ -80865,8 +81115,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10919,
-        "lineCount": 305,
+        "sizeBytes": 7165,
+        "lineCount": 200,
         "ext": ".tsx"
       }
     },
@@ -80878,8 +81128,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7154,
-        "lineCount": 175,
+        "sizeBytes": 7881,
+        "lineCount": 196,
         "ext": ".tsx"
       }
     },
@@ -80917,8 +81167,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16278,
-        "lineCount": 454,
+        "sizeBytes": 17458,
+        "lineCount": 485,
         "ext": ".tsx"
       }
     },
@@ -91122,8 +91372,8 @@
       "filePath": "apps/web/lib/api/marketing-hub.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6075,
-        "lineCount": 155,
+        "sizeBytes": 7362,
+        "lineCount": 187,
         "ext": ".ts"
       }
     },
@@ -92552,8 +92802,8 @@
       "filePath": "packages/shared/src/types/ai-assistant.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 3348,
-        "lineCount": 133,
+        "sizeBytes": 4740,
+        "lineCount": 189,
         "ext": ".ts"
       }
     },
@@ -93579,8 +93829,8 @@
       "filePath": "packages/shared/src/types/marketing-hub.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 12982,
-        "lineCount": 442,
+        "sizeBytes": 13221,
+        "lineCount": 451,
         "ext": ".ts"
       }
     },
@@ -99158,6 +99408,13 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:POST:/api/marketing-hub/assets/upload:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/assets/upload",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:PATCH:/api/marketing-hub/assets/:assetId:ws:apps/api",
       "source": "route:PATCH:/api/marketing-hub/assets/:assetId",
       "target": "ws:apps/api",
@@ -99188,6 +99445,13 @@
     {
       "id": "edge:route:DELETE:/api/marketing-hub/budget/:itemId:ws:apps/api",
       "source": "route:DELETE:/api/marketing-hub/budget/:itemId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/marketing-hub/ai-tools/execute:ws:apps/api",
+      "source": "route:POST:/api/marketing-hub/ai-tools/execute",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -102233,6 +102497,13 @@
     {
       "id": "edge:route:PUT:/api/post-hub/submissions/:id/review:ws:apps/api",
       "source": "route:PUT:/api/post-hub/submissions/:id/review",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/post-hub/agent-summary:ws:apps/api",
+      "source": "route:GET:/api/post-hub/agent-summary",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -105871,8 +106142,22 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:AiChatActionType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AiChatActionType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:AiChatAction:ws:packages/shared",
       "source": "type:@mos-lab/shared:AiChatAction",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AiExecutedToolResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AiExecutedToolResult",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -105894,6 +106179,27 @@
     {
       "id": "edge:type:@mos-lab/shared:AiChatContext:ws:packages/shared",
       "source": "type:@mos-lab/shared:AiChatContext",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingHubAiToolName:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingHubAiToolName",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingHubAiToolExecuteRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingHubAiToolExecuteRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MarketingHubAiToolExecuteResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MarketingHubAiToolExecuteResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -113867,6 +114173,13 @@
     {
       "id": "edge:type:@mos-lab/shared:CreateMarketingCampaignAssetDto:ws:packages/shared",
       "source": "type:@mos-lab/shared:CreateMarketingCampaignAssetDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateMarketingCampaignAssetDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateMarketingCampaignAssetDto",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -122421,6 +122734,104 @@
     {
       "id": "edge:uicomp:useDashboardHeaderPolling:token:color:primary",
       "source": "uicomp:useDashboardHeaderPolling",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:AskMaiHeaderButton:ws:apps/web",
+      "source": "uicomp:AskMaiHeaderButton",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:AskMaiHeaderButton:token:color:primary",
+      "source": "uicomp:AskMaiHeaderButton",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:GlobalMaiSidebar:ws:apps/web",
+      "source": "uicomp:GlobalMaiSidebar",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:GlobalMaiSidebar:token:color:primary",
+      "source": "uicomp:GlobalMaiSidebar",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarComposer:ws:apps/web",
+      "source": "uicomp:MaiSidebarComposer",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarComposer:token:color:primary",
+      "source": "uicomp:MaiSidebarComposer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarHeader:ws:apps/web",
+      "source": "uicomp:MaiSidebarHeader",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarHeader:token:color:primary",
+      "source": "uicomp:MaiSidebarHeader",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarMessages:ws:apps/web",
+      "source": "uicomp:MaiSidebarMessages",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiSidebarMessages:token:color:primary",
+      "source": "uicomp:MaiSidebarMessages",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:GlobalMaiSidebar.test:ws:apps/web",
+      "source": "uicomp:GlobalMaiSidebar.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:GlobalMaiSidebar.test:token:color:primary",
+      "source": "uicomp:GlobalMaiSidebar.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:mai-skills:ws:apps/web",
+      "source": "uicomp:mai-skills",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:mai-skills:token:color:primary",
+      "source": "uicomp:mai-skills",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -131080,6 +131491,20 @@
     {
       "id": "edge:file:apps/api/src/modules/ai/live-customer-context.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ai/live-customer-context.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/marketing-hub-agent.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/marketing-hub-agent.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/marketing-hub-agent.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/marketing-hub-agent.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -140698,6 +141123,20 @@
     {
       "id": "edge:file:apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/AssetFileManagerSection.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/AssetFileManagerSection.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/marketing-hub/components/AssetPreviewAndEditModals.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/marketing-hub/components/AssetPreviewAndEditModals.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -163454,31 +163893,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7332,
-    "totalEdges": 9862,
+    "totalNodes": 7352,
+    "totalEdges": 9889,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 222,
-      "FastifyRoute": 976,
+      "FastifyRoute": 979,
       "Component": 95,
-      "SharedType": 2032,
+      "SharedType": 2038,
       "DesignToken": 12,
-      "UIComponent": 903,
-      "File": 3089
+      "UIComponent": 910,
+      "File": 3093
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2266,
-      "HANDLES_ROUTE": 976,
-      "RENDERS": 998,
-      "USES_TOKEN": 905,
-      "IMPORTS": 1959,
+      "EXPORTS": 2272,
+      "HANDLES_ROUTE": 979,
+      "RENDERS": 1005,
+      "USES_TOKEN": 912,
+      "IMPORTS": 1963,
       "QUERIES_MODEL": 745,
       "API_CALL": 2013
     },
-    "fastifyRouteCount": 976,
+    "fastifyRouteCount": 979,
     "prismaModelCount": 222,
     "nextPageCount": 95,
-    "sharedTypeCount": 2032
+    "sharedTypeCount": 2038
   },
   "routes": [
     {
@@ -166667,6 +167106,13 @@
       "moduleName": "cc-campaigns"
     },
     {
+      "method": "POST",
+      "path": "/api/marketing-hub/assets/upload",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
       "method": "PATCH",
       "path": "/api/marketing-hub/assets/:assetId",
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
@@ -166697,6 +167143,13 @@
     {
       "method": "DELETE",
       "path": "/api/marketing-hub/budget/:itemId",
+      "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "cc-campaigns"
+    },
+    {
+      "method": "POST",
+      "path": "/api/marketing-hub/ai-tools/execute",
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "cc-campaigns"
@@ -169742,6 +170195,13 @@
     {
       "method": "PUT",
       "path": "/api/post-hub/submissions/:id/review",
+      "filePath": "apps/api/src/modules/post-hub/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "post-hub"
+    },
+    {
+      "method": "GET",
+      "path": "/api/post-hub/agent-summary",
       "filePath": "apps/api/src/modules/post-hub/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "post-hub"

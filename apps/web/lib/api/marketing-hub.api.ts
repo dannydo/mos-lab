@@ -15,6 +15,7 @@ import type {
   MarketingHubOverviewResponse,
   MarketingPartnerDto,
   MarketingPartnerLogDto,
+  UpdateMarketingCampaignAssetDto,
   UpdateMarketingCampaignTaskDto,
   UpdateMarketingPartnerDto,
 } from '@mos-lab/shared';
@@ -41,7 +42,10 @@ export const marketingHubApi = {
       return res.data;
     },
 
-    listPartners: async (params?: { stage?: string; search?: string }): Promise<{ partners: MarketingPartnerDto[] }> => {
+    listPartners: async (params?: {
+      stage?: string;
+      search?: string;
+    }): Promise<{ partners: MarketingPartnerDto[] }> => {
       return dedupeApiGet<{ partners: MarketingPartnerDto[] }>('/marketing-hub/partners', params, 3_000);
     },
 
@@ -69,7 +73,11 @@ export const marketingHubApi = {
     },
 
     listPartnerLogs: async (partnerId: number): Promise<{ logs: MarketingPartnerLogDto[] }> => {
-      return dedupeApiGet<{ logs: MarketingPartnerLogDto[] }>(`/marketing-hub/partners/${partnerId}/logs`, undefined, 2_000);
+      return dedupeApiGet<{ logs: MarketingPartnerLogDto[] }>(
+        `/marketing-hub/partners/${partnerId}/logs`,
+        undefined,
+        2_000
+      );
     },
 
     createPartnerLog: async (
@@ -81,7 +89,10 @@ export const marketingHubApi = {
       return res.data;
     },
 
-    listTasks: async (params?: { campaignId?: number; status?: string }): Promise<{ tasks: MarketingCampaignTaskDto[] }> => {
+    listTasks: async (params?: {
+      campaignId?: number;
+      status?: string;
+    }): Promise<{ tasks: MarketingCampaignTaskDto[] }> => {
       return dedupeApiGet<{ tasks: MarketingCampaignTaskDto[] }>('/marketing-hub/tasks', params, 2_000);
     },
 
@@ -108,7 +119,10 @@ export const marketingHubApi = {
       return res.data;
     },
 
-    listAssets: async (params?: { campaignId?: number; partnerId?: number }): Promise<{ assets: MarketingCampaignAssetDto[] }> => {
+    listAssets: async (params?: {
+      campaignId?: number;
+      partnerId?: number;
+    }): Promise<{ assets: MarketingCampaignAssetDto[] }> => {
       return dedupeApiGet<{ assets: MarketingCampaignAssetDto[] }>('/marketing-hub/assets', params, 2_000);
     },
 
@@ -116,6 +130,24 @@ export const marketingHubApi = {
       payload: CreateMarketingCampaignAssetDto
     ): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
       const res = await api.post('/marketing-hub/assets', payload);
+      invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    uploadAsset: async (formData: FormData): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
+      const res = await api.post('/marketing-hub/assets/upload', formData, {
+        headers: { 'Content-Type': 'multipart/form-data' },
+        timeout: 60_000,
+      });
+      invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    updateAsset: async (
+      assetId: number,
+      payload: UpdateMarketingCampaignAssetDto
+    ): Promise<{ success: boolean; asset: MarketingCampaignAssetDto }> => {
+      const res = await api.patch(`/marketing-hub/assets/${assetId}`, payload);
       invalidateApiGetCache(HUB_CACHE_PREFIXES);
       return res.data;
     },
@@ -129,13 +161,20 @@ export const marketingHubApi = {
       return res.data;
     },
 
+    fetchAssetBlob: async (assetUrl: string): Promise<Blob> => {
+      const res = await api.get<Blob>(assetUrl, { responseType: 'blob' });
+      return res.data;
+    },
+
     deleteAsset: async (assetId: number): Promise<{ success: boolean }> => {
       const res = await api.delete(`/marketing-hub/assets/${assetId}`);
       invalidateApiGetCache(HUB_CACHE_PREFIXES);
       return res.data;
     },
 
-    listBudgetItems: async (params?: { campaignId?: number }): Promise<{ budgetItems: MarketingCampaignBudgetItemDto[] }> => {
+    listBudgetItems: async (params?: {
+      campaignId?: number;
+    }): Promise<{ budgetItems: MarketingCampaignBudgetItemDto[] }> => {
       return dedupeApiGet<{ budgetItems: MarketingCampaignBudgetItemDto[] }>('/marketing-hub/budget', params, 2_000);
     },
 

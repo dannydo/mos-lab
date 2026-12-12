@@ -8,13 +8,20 @@ import {
   type CreateMarketingPartnerDto,
   type CreateMarketingPartnerLogDto,
   type MarketingAssetApprovalStatus,
+  type MarketingAssetType,
   type MarketingHubAiToolExecuteRequest,
+  type UpdateMarketingCampaignAssetDto,
   type UpdateMarketingCampaignTaskDto,
   type UpdateMarketingPartnerDto,
 } from '@mos-lab/shared';
 import { requireAuth } from '../../middlewares/auth.js';
 import { executeMarketingHubTool } from '../ai/marketing-hub-agent.service.js';
 import { CcCampaignError } from './cc-campaign.mappers.js';
+import {
+  CcCampaignPosterStorage,
+  CcCampaignPosterStorageError,
+  MAX_CAMPAIGN_ASSET_BYTES,
+} from './cc-campaign-poster.storage.js';
 import { MarketingHubService } from './marketing-hub.service.js';
 
 async function requireMarketingHubAdmin(request: FastifyRequest, reply: FastifyReply) {
@@ -29,6 +36,9 @@ async function requireMarketingHubAdmin(request: FastifyRequest, reply: FastifyR
 function sendError(request: FastifyRequest, reply: FastifyReply, err: unknown, fallbackMessage: string) {
   if (err instanceof CcCampaignError) {
     return reply.status(err.statusCode).send({ error: 'Bad Request', message: err.message });
+  }
+  if (err instanceof CcCampaignPosterStorageError) {
+    return reply.status(400).send({ error: 'Bad Request', message: err.message });
   }
   request.log.error(err, fallbackMessage);
   return reply.status(500).send({ error: 'Internal Server Error', message: fallbackMessage });
@@ -222,14 +232,71 @@ export async function marketingHubRoutes(fastify: FastifyInstance) {
     }
   });
 
-  fastify.patch('/marketing-hub/assets/:assetId', { preHandler: adminPreHandler }, async (request, reply) => {
-    const assetId = Number((request.params as { assetId: string }).assetId);
+  fastify.post('/marketing-hub/assets/upload', { preHandler: adminPreHandler }, async (request, reply) => {
     try {
-      const body = request.body as { approvalStatus: MarketingAssetApprovalStatus };
-      const asset = await MarketingHubService.updateAssetApproval(fastify.prisma.crm, assetId, body.approvalStatus);
+      let fileBuffer: Buffer | null = null;
+      let originalFileName = '';
+      let mimeType = '';
+      const fields: Record<string, string> = {};
+
+      for await (const part of request.parts({ limits: { fileSize: MAX_CAMPAIGN_ASSET_BYTES, files: 1 } })) {
+        if (part.type === 'file') {
+          fileBuffer = await part.toBuffer();
+          originalFileName = part.filename || '';
+          mimeType = part.mimetype || '';
+        } else {
+          fields[part.fieldname] = String(part.value ?? '').trim();
+        }
+      }
+
+      if (!fileBuffer || fileBuffer.length === 0) {
+        return reply.status(400).send({ error: 'Bad Request', message: 'Vui lòng chọn hoặc kéo thả tệp cần tải lên.' });
+      }
+
+      const saved = await CcCampaignPosterStorage.saveBuffer({
+        buffer: fileBuffer,
+        mimeType,
+        fileName: originalFileName,
+      });
+
+      const campaignId = fields.campaignId ? Number(fields.campaignId) : undefined;
+      const partnerId = fields.partnerId ? Number(fields.partnerId) : undefined;
+      const fallbackTitle = originalFileName.replace(/\.[^.]+$/, '') || saved.storedFileName;
+
+      const asset = await MarketingHubService.createAsset(
+        fastify.prisma.crm,
+        {
+          campaignId: campaignId && Number.isInteger(campaignId) && campaignId > 0 ? campaignId : null,
+          partnerId: partnerId && Number.isInteger(partnerId) && partnerId > 0 ? partnerId : null,
+          title: fields.title || fallbackTitle,
+          assetType: (fields.assetType as MarketingAssetType) || 'POSTER',
+          fileName: originalFileName || saved.storedFileName,
+          assetUrl: saved.posterUrl,
+          mimeType: saved.mimeType,
+          sizeBytes: saved.sizeBytes,
+          approvalStatus: (fields.approvalStatus as MarketingAssetApprovalStatus) || 'DRAFT',
+          notes: fields.notes || null,
+        },
+        request.user
+      );
+
       return { success: true, asset };
     } catch (err) {
-      return sendError(request, reply, err, 'Không thể cập nhật trạng thái asset.');
+      return sendError(request, reply, err, 'Không thể tải lên tệp tài liệu.');
+    }
+  });
+
+  fastify.patch('/marketing-hub/assets/:assetId', { preHandler: adminPreHandler }, async (request, reply) => {
+    const assetId = Number((request.params as { assetId: string }).assetId);
+    if (!Number.isInteger(assetId) || assetId <= 0) {
+      return reply.status(400).send({ error: 'Bad Request', message: 'ID tài liệu không hợp lệ.' });
+    }
+    try {
+      const body = (request.body || {}) as UpdateMarketingCampaignAssetDto;
+      const asset = await MarketingHubService.updateAsset(fastify.prisma.crm, assetId, body);
+      return { success: true, asset };
+    } catch (err) {
+      return sendError(request, reply, err, 'Không thể cập nhật tài liệu.');
     }
   });
 

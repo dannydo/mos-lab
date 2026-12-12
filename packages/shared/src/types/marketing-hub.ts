@@ -8,45 +8,21 @@ import type {
 } from './cc-campaign.js';
 
 export type MarketingCampaignLifecycleStage =
-  | 'IDEA'
-  | 'PLANNING'
-  | 'PRODUCTION'
-  | 'APPROVAL'
-  | 'READY_TO_LAUNCH'
-  | 'LIVE'
-  | 'REVIEW'
-  | 'CLOSED';
+  'IDEA' | 'PLANNING' | 'PRODUCTION' | 'APPROVAL' | 'READY_TO_LAUNCH' | 'LIVE' | 'REVIEW' | 'CLOSED';
 
 export type MarketingCampaignHealth = 'ON_TRACK' | 'AT_RISK' | 'BLOCKED';
 
-export type MarketingPartnerPipelineStage =
-  | 'LEAD'
-  | 'CONTACTED'
-  | 'NEGOTIATING'
-  | 'ACTIVE'
-  | 'PAUSED'
-  | 'CLOSED';
+export type MarketingPartnerPipelineStage = 'LEAD' | 'CONTACTED' | 'NEGOTIATING' | 'ACTIVE' | 'PAUSED' | 'CLOSED';
 
 export type MarketingTaskStatus = 'TODO' | 'IN_PROGRESS' | 'REVIEW' | 'DONE';
 export type MarketingTaskPriority = 'LOW' | 'MEDIUM' | 'HIGH' | 'URGENT';
 
-export type MarketingAssetType =
-  | 'POSTER'
-  | 'BRIEF'
-  | 'EMAIL_TEMPLATE'
-  | 'LANDING_LINK'
-  | 'POLICY_DOC'
-  | 'OTHER';
+export type MarketingAssetType = 'POSTER' | 'BRIEF' | 'EMAIL_TEMPLATE' | 'LANDING_LINK' | 'POLICY_DOC' | 'OTHER';
 
 export type MarketingAssetApprovalStatus = 'DRAFT' | 'REVIEW' | 'APPROVED' | 'REJECTED';
 
 export type MarketingBudgetCategory =
-  | 'GIFT_COST'
-  | 'PARTNER_FEE'
-  | 'DESIGN_PRODUCTION'
-  | 'ADS_MEDIA'
-  | 'EVENT_ACTIVATION'
-  | 'OTHER';
+  'GIFT_COST' | 'PARTNER_FEE' | 'DESIGN_PRODUCTION' | 'ADS_MEDIA' | 'EVENT_ACTIVATION' | 'OTHER';
 
 export interface CcCampaignMemberDto {
   staffId?: number | null;
@@ -206,6 +182,15 @@ export interface CreateMarketingCampaignAssetDto {
   assetUrl: string;
   mimeType?: string | null;
   sizeBytes?: number | null;
+  approvalStatus?: MarketingAssetApprovalStatus;
+  notes?: string | null;
+}
+
+export interface UpdateMarketingCampaignAssetDto {
+  campaignId?: number | null;
+  partnerId?: number | null;
+  title?: string;
+  assetType?: MarketingAssetType;
   approvalStatus?: MarketingAssetApprovalStatus;
   notes?: string | null;
 }
@@ -370,7 +355,9 @@ export const MARKETING_CHANNEL_OPTIONS: readonly string[] = [
 
 export const DEFAULT_PROJECT_OWNER_NAME = 'Nguyễn Quang Khải';
 
-export function mapOperationalStatusToLifecycle(status?: CcCampaignStatus | string | null): MarketingCampaignLifecycleStage {
+export function mapOperationalStatusToLifecycle(
+  status?: CcCampaignStatus | string | null
+): MarketingCampaignLifecycleStage {
   if (status === 'ACTIVE') return 'LIVE';
   if (status === 'COMPLETED') return 'CLOSED';
   if (status === 'ARCHIVED') return 'CLOSED';
@@ -384,7 +371,16 @@ export function mapOperationalStatusToLifecycle(status?: CcCampaignStatus | stri
 export function evaluateCampaignLaunchReadiness(params: {
   campaign: Pick<
     CcCampaignDto,
-    'name' | 'campaignType' | 'ownerName' | 'businessGoal' | 'description' | 'startDate' | 'endDate' | 'partnerConfig' | 'counterConfig' | 'partnerId'
+    | 'name'
+    | 'campaignType'
+    | 'ownerName'
+    | 'businessGoal'
+    | 'description'
+    | 'startDate'
+    | 'endDate'
+    | 'partnerConfig'
+    | 'counterConfig'
+    | 'partnerId'
   >;
   tasks?: ReadonlyArray<Pick<MarketingCampaignTaskDto, 'title' | 'status' | 'isLaunchBlocker'>>;
   assets?: ReadonlyArray<Pick<MarketingCampaignAssetDto, 'id' | 'approvalStatus'>>;
@@ -430,7 +426,10 @@ export function evaluateCampaignLaunchReadiness(params: {
   const blockingTasks = tasks.filter((t) => t.isLaunchBlocker && t.status !== 'DONE');
   if (blockingTasks.length > 0) {
     missingRequirements.push(
-      `Còn ${blockingTasks.length} task chặn khởi chạy chưa hoàn thành (${blockingTasks.map((t) => t.title).slice(0, 2).join(', ')}).`
+      `Còn ${blockingTasks.length} task chặn khởi chạy chưa hoàn thành (${blockingTasks
+        .map((t) => t.title)
+        .slice(0, 2)
+        .join(', ')}).`
     );
   }
 
