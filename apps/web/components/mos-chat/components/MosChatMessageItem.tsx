@@ -14,6 +14,7 @@ import type {
 import { MosChatWorkflowCard } from '../workflows/MosChatWorkflowCard';
 import { CalendarEventCard } from '../../calendar/CalendarEventCard';
 import { MosChatCustomerCardAttachment } from './MosChatCustomerCardAttachment';
+import { MosChatGoogleDriveCard, type MosChatGoogleDriveCardActions } from './MosChatGoogleDriveCard';
 import { MosChatGoogleWorkspaceCardList } from './MosChatGoogleWorkspaceCard';
 import {
   MainMessageInlineEditor,
@@ -138,6 +139,7 @@ export interface MosChatMessageItemProps {
     note?: string | null
   ) => Promise<boolean | void> | void;
   onJoinCalendarVoiceCall?: (conversationId: string) => void;
+  googleDriveActions?: MosChatGoogleDriveCardActions;
 }
 
 export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
@@ -247,6 +249,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
     onCalendarRsvp,
     onApproveCalendarProposal,
     onJoinCalendarVoiceCall,
+    googleDriveActions,
   }) => {
     const senderNick = getMemberNickname(m.senderId);
     const activeWorkflow =
@@ -437,6 +440,13 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
               colorText={token.colorText}
               colorTextSecondary={token.colorTextSecondary}
             />
+          ) : m.driveEvent && !m.isDeleted ? (
+            <MosChatGoogleDriveCard
+              message={m}
+              driveEvent={m.driveEvent}
+              isDark={isDark}
+              actions={googleDriveActions}
+            />
           ) : (
             <MosChatMessageBubble
               m={m}
@@ -481,7 +491,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
             antdMessage={antdMessage}
           />
 
-          {!m.isDeleted && m.text && (
+          {!m.isDeleted && !m.driveEvent && m.text && (
             <MosChatGoogleWorkspaceCardList
               text={m.text}
               conversationId={activeConversation?.id}

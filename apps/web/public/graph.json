@@ -3760,6 +3760,42 @@
       }
     },
     {
+      "id": "prisma:crm:CrmChatGoogleDriveAccount",
+      "type": "PrismaModel",
+      "label": "crm.CrmChatGoogleDriveAccount",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmChatGoogleDriveAccount",
+        "tableName": "crm_chat_google_drive_accounts",
+        "fieldCount": 23,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmChatGoogleDriveEventIndex",
+      "type": "PrismaModel",
+      "label": "crm.CrmChatGoogleDriveEventIndex",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmChatGoogleDriveEventIndex",
+        "tableName": "crm_chat_google_drive_event_index",
+        "fieldCount": 19,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -10200,7 +10236,7 @@
         "path": "/api/marketing-hub/overview",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 46
+        "line": 50
       }
     },
     {
@@ -10214,7 +10250,7 @@
         "path": "/api/marketing-hub/templates",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 54
+        "line": 58
       }
     },
     {
@@ -10228,7 +10264,7 @@
         "path": "/api/marketing-hub/templates",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 63
+        "line": 67
       }
     },
     {
@@ -10242,7 +10278,7 @@
         "path": "/api/marketing-hub/partners",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 76
+        "line": 80
       }
     },
     {
@@ -10256,7 +10292,7 @@
         "path": "/api/marketing-hub/partners",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 86
+        "line": 90
       }
     },
     {
@@ -10270,7 +10306,7 @@
         "path": "/api/marketing-hub/partners/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 99
+        "line": 103
       }
     },
     {
@@ -10284,7 +10320,7 @@
         "path": "/api/marketing-hub/partners/:id",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 116
+        "line": 120
       }
     },
     {
@@ -10298,7 +10334,7 @@
         "path": "/api/marketing-hub/partners/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 129
+        "line": 133
       }
     },
     {
@@ -10312,7 +10348,7 @@
         "path": "/api/marketing-hub/partners/:id/logs",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 139
+        "line": 143
       }
     },
     {
@@ -10326,7 +10362,7 @@
         "path": "/api/marketing-hub/tasks",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 154
+        "line": 158
       }
     },
     {
@@ -10340,7 +10376,7 @@
         "path": "/api/marketing-hub/tasks",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 168
+        "line": 172
       }
     },
     {
@@ -10354,7 +10390,7 @@
         "path": "/api/marketing-hub/tasks/:taskId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 181
+        "line": 185
       }
     },
     {
@@ -10368,7 +10404,7 @@
         "path": "/api/marketing-hub/tasks/:taskId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 195
+        "line": 199
       }
     },
     {
@@ -10382,7 +10418,7 @@
         "path": "/api/marketing-hub/assets",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 205
+        "line": 209
       }
     },
     {
@@ -10396,7 +10432,7 @@
         "path": "/api/marketing-hub/assets",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 218
+        "line": 222
       }
     },
     {
@@ -10410,7 +10446,7 @@
         "path": "/api/marketing-hub/assets/upload",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 231
+        "line": 235
       }
     },
     {
@@ -10424,7 +10460,7 @@
         "path": "/api/marketing-hub/assets/:assetId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 285
+        "line": 289
       }
     },
     {
@@ -10438,7 +10474,7 @@
         "path": "/api/marketing-hub/assets/:assetId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 299
+        "line": 303
       }
     },
     {
@@ -10452,7 +10488,7 @@
         "path": "/api/marketing-hub/budget",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 309
+        "line": 313
       }
     },
     {
@@ -10466,7 +10502,7 @@
         "path": "/api/marketing-hub/budget",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 322
+        "line": 326
       }
     },
     {
@@ -10480,7 +10516,7 @@
         "path": "/api/marketing-hub/budget/:itemId",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 335
+        "line": 339
       }
     },
     {
@@ -10494,7 +10530,7 @@
         "path": "/api/marketing-hub/ai-tools/execute",
         "module": "cc-campaigns",
         "handler": "inlineHandler",
-        "line": 345
+        "line": 349
       }
     },
     {
@@ -10704,7 +10740,7 @@
         "path": "/api/chat/bootstrap",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 83
+        "line": 87
       }
     },
     {
@@ -10718,7 +10754,7 @@
         "path": "/api/chat/unread-summary",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 224
+        "line": 243
       }
     },
     {
@@ -10732,7 +10768,7 @@
         "path": "/api/chat/user-prefs",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 311
+        "line": 330
       }
     },
     {
@@ -10746,7 +10782,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 407
+        "line": 468
       }
     },
     {
@@ -10760,7 +10796,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 433
+        "line": 494
       }
     },
     {
@@ -10886,7 +10922,133 @@
         "path": "/api/chat/conversations/:id/pin",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 420
+        "line": 430
+      }
+    },
+    {
+      "id": "route:GET:/api/chat/apps/google-drive/accounts",
+      "type": "FastifyRoute",
+      "label": "GET /api/chat/apps/google-drive/accounts",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/chat/apps/google-drive/accounts",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 153
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/oauth/start",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/oauth/start",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 182
+      }
+    },
+    {
+      "id": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "FastifyRoute",
+      "label": "GET /api/chat/apps/google-drive/oauth/callback",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/chat/apps/google-drive/oauth/callback",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 211
+      }
+    },
+    {
+      "id": "route:DELETE:/api/chat/apps/google-drive/accounts/:accountId",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/chat/apps/google-drive/accounts/:accountId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/chat/apps/google-drive/accounts/:accountId",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 338
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/sync",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/sync",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/sync",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 375
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/events/:eventId/access-decision",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/events/:eventId/access-decision",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/events/:eventId/access-decision",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 415
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/events/:eventId/comment-reply",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 459
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/webhooks/gmail",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/webhooks/gmail",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/webhooks/gmail",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 495
+      }
+    },
+    {
+      "id": "route:POST:/api/chat/apps/google-drive/webhooks/drive",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/apps/google-drive/webhooks/drive",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/apps/google-drive/webhooks/drive",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 536
       }
     },
     {
@@ -18560,6 +18722,18 @@
       }
     },
     {
+      "id": "page:/dashboard/lobby-consulting",
+      "type": "Component",
+      "label": "App Page: /dashboard/lobby-consulting",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/lobby-consulting/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/lobby-consulting",
+        "apiCallsCount": 0,
+        "apiCalls": []
+      }
+    },
+    {
       "id": "page:/dashboard/loca",
       "type": "Component",
       "label": "App Page: /dashboard/loca",
@@ -18873,6 +19047,18 @@
       "filePath": "apps/web/app/ios-app/page.tsx",
       "metadata": {
         "routePath": "/ios-app",
+        "apiCallsCount": 0,
+        "apiCalls": []
+      }
+    },
+    {
+      "id": "page:/lobby-consulting",
+      "type": "Component",
+      "label": "App Page: /lobby-consulting",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/lobby-consulting/page.tsx",
+      "metadata": {
+        "routePath": "/lobby-consulting",
         "apiCallsCount": 0,
         "apiCalls": []
       }
@@ -38858,6 +39044,198 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveEventType",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveEventType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveEventType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveFileIconKind",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveFileIconKind",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveFileIconKind",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveRole",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveRole",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveRole",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveActionStatus",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveActionStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveActionStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveAccountStatus",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveAccountStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveAccountStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveAccountSummary",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveAccountSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveAccountSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveCommentReplyItem",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveCommentReplyItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveCommentReplyItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveEventCard",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveEventCard",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveEventCard",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ListMosChatGoogleDriveAccountsResponse",
+      "type": "SharedType",
+      "label": "ListMosChatGoogleDriveAccountsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ListMosChatGoogleDriveAccountsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:StartMosChatGoogleDriveOAuthRequest",
+      "type": "SharedType",
+      "label": "StartMosChatGoogleDriveOAuthRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "StartMosChatGoogleDriveOAuthRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:StartMosChatGoogleDriveOAuthResponse",
+      "type": "SharedType",
+      "label": "StartMosChatGoogleDriveOAuthResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "StartMosChatGoogleDriveOAuthResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SyncMosChatGoogleDriveRequest",
+      "type": "SharedType",
+      "label": "SyncMosChatGoogleDriveRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SyncMosChatGoogleDriveRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SyncMosChatGoogleDriveResponse",
+      "type": "SharedType",
+      "label": "SyncMosChatGoogleDriveResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SyncMosChatGoogleDriveResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SubmitMosChatGoogleDriveAccessDecisionRequest",
+      "type": "SharedType",
+      "label": "SubmitMosChatGoogleDriveAccessDecisionRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SubmitMosChatGoogleDriveAccessDecisionRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SubmitMosChatGoogleDriveCommentReplyRequest",
+      "type": "SharedType",
+      "label": "SubmitMosChatGoogleDriveCommentReplyRequest",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SubmitMosChatGoogleDriveCommentReplyRequest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveEventActionResponse",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveEventActionResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveEventActionResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MosChatThreadReply",
       "type": "SharedType",
       "label": "MosChatThreadReply",
@@ -48134,6 +48512,18 @@
       }
     },
     {
+      "id": "uicomp:MosChatGoogleDriveCard.test",
+      "type": "UIComponent",
+      "label": "<MosChatGoogleDriveCard.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/__tests__/MosChatGoogleDriveCard.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatGoogleDriveCard.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosChatGoogleWorkspace.test",
       "type": "UIComponent",
       "label": "<MosChatGoogleWorkspace.test />",
@@ -48826,6 +49216,54 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MosChatForwardedHeader",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatGoogleDriveAccountsModal",
+      "type": "UIComponent",
+      "label": "<MosChatGoogleDriveAccountsModal />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatGoogleDriveAccountsModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatGoogleDriveAccountsModal",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatGoogleDriveCard",
+      "type": "UIComponent",
+      "label": "<MosChatGoogleDriveCard />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatGoogleDriveCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatGoogleDriveCard",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatGoogleDriveHeaderAndBar",
+      "type": "UIComponent",
+      "label": "<MosChatGoogleDriveHeaderAndBar />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatGoogleDriveHeaderAndBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatGoogleDriveHeaderAndBar",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatGoogleDriveIcon",
+      "type": "UIComponent",
+      "label": "<MosChatGoogleDriveIcon />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatGoogleDriveIcon.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatGoogleDriveIcon",
         "isPrimitive": false
       }
     },
@@ -50182,6 +50620,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "usePortalDockState",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:usePortalGoogleDriveApp",
+      "type": "UIComponent",
+      "label": "<usePortalGoogleDriveApp />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/hooks/usePortalGoogleDriveApp.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "usePortalGoogleDriveApp",
         "isPrimitive": false
       }
     },
@@ -51838,6 +52288,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "mos-chat-types",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:chat-access-evaluators",
+      "type": "UIComponent",
+      "label": "<chat-access-evaluators />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/utils/chat-access-evaluators.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "chat-access-evaluators",
         "isPrimitive": false
       }
     },
@@ -54530,8 +54992,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18521011,
-        "lineCount": 408115,
+        "sizeBytes": 18657517,
+        "lineCount": 411354,
         "ext": ".ts"
       }
     },
@@ -58521,8 +58983,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/cc-campaign-poster.storage.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6139,
-        "lineCount": 160,
+        "sizeBytes": 6155,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -58599,8 +59061,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14308,
-        "lineCount": 355,
+        "sizeBytes": 14315,
+        "lineCount": 359,
         "ext": ".ts"
       }
     },
@@ -58612,8 +59074,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23343,
-        "lineCount": 535,
+        "sizeBytes": 23397,
+        "lineCount": 547,
         "ext": ".ts"
       }
     },
@@ -58625,8 +59087,8 @@
       "filePath": "apps/api/src/modules/cc-campaigns/marketing-hub.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21128,
-        "lineCount": 495,
+        "sizeBytes": 21404,
+        "lineCount": 521,
         "ext": ".ts"
       }
     },
@@ -58651,8 +59113,8 @@
       "filePath": "apps/api/src/modules/chat/chat-access.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16175,
-        "lineCount": 483,
+        "sizeBytes": 20474,
+        "lineCount": 608,
         "ext": ".ts"
       }
     },
@@ -58807,8 +59269,8 @@
       "filePath": "apps/api/src/modules/chat/chat-format.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20687,
-        "lineCount": 549,
+        "sizeBytes": 22010,
+        "lineCount": 588,
         "ext": ".ts"
       }
     },
@@ -59054,8 +59516,8 @@
       "filePath": "apps/api/src/modules/chat/chat-state-defaults.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13162,
-        "lineCount": 350,
+        "sizeBytes": 13918,
+        "lineCount": 370,
         "ext": ".ts"
       }
     },
@@ -59145,8 +59607,8 @@
       "filePath": "apps/api/src/modules/chat/chat-unread.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14092,
-        "lineCount": 385,
+        "sizeBytes": 19469,
+        "lineCount": 538,
         "ext": ".ts"
       }
     },
@@ -59264,6 +59726,110 @@
       "metadata": {
         "sizeBytes": 316,
         "lineCount": 12,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-actions.service.ts",
+      "type": "File",
+      "label": "drive-actions.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-actions.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11222,
+        "lineCount": 312,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-email-parser.service.ts",
+      "type": "File",
+      "label": "drive-email-parser.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-email-parser.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12166,
+        "lineCount": 326,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-google-api.client.ts",
+      "type": "File",
+      "label": "drive-google-api.client.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-google-api.client.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5306,
+        "lineCount": 142,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
+      "type": "File",
+      "label": "drive-oauth.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12634,
+        "lineCount": 342,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-schema.helper.ts",
+      "type": "File",
+      "label": "drive-schema.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-schema.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3834,
+        "lineCount": 92,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-sync.service.ts",
+      "type": "File",
+      "label": "drive-sync.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-sync.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 19904,
+        "lineCount": 525,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app/drive-watch.service.ts",
+      "type": "File",
+      "label": "drive-watch.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app/drive-watch.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7969,
+        "lineCount": 227,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/google-drive-app.test.ts",
+      "type": "File",
+      "label": "google-drive-app.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/google-drive-app.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 17864,
+        "lineCount": 499,
         "ext": ".ts"
       }
     },
@@ -59444,7 +60010,7 @@
       "filePath": "apps/api/src/modules/chat/repository/repo-read-and-migrate.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11186,
+        "sizeBytes": 11194,
         "lineCount": 295,
         "ext": ".ts"
       }
@@ -59483,8 +60049,8 @@
       "filePath": "apps/api/src/modules/chat/routes/bootstrap.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18971,
-        "lineCount": 481,
+        "sizeBytes": 22606,
+        "lineCount": 550,
         "ext": ".ts"
       }
     },
@@ -59509,8 +60075,21 @@
       "filePath": "apps/api/src/modules/chat/routes/conversations-read-pin.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21123,
-        "lineCount": 504,
+        "sizeBytes": 21612,
+        "lineCount": 514,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "type": "File",
+      "label": "google-drive-app.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 22149,
+        "lineCount": 569,
         "ext": ".ts"
       }
     },
@@ -59639,8 +60218,8 @@
       "filePath": "apps/api/src/modules/chat/routes/threads.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17358,
-        "lineCount": 423,
+        "sizeBytes": 19277,
+        "lineCount": 463,
         "ext": ".ts"
       }
     },
@@ -59652,8 +60231,8 @@
       "filePath": "apps/api/src/modules/chat/routes/voice-calls.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16608,
-        "lineCount": 480,
+        "sizeBytes": 16780,
+        "lineCount": 484,
         "ext": ".ts"
       }
     },
@@ -59678,8 +60257,8 @@
       "filePath": "apps/api/src/modules/chat/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3510,
-        "lineCount": 76,
+        "sizeBytes": 3649,
+        "lineCount": 78,
         "ext": ".ts"
       }
     },
@@ -80562,6 +81141,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/lobby-consulting/__tests__/LobbyConsultingRedirectPage.test.tsx",
+      "type": "File",
+      "label": "LobbyConsultingRedirectPage.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/lobby-consulting/__tests__/LobbyConsultingRedirectPage.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1468,
+        "lineCount": 41,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/lobby-consulting/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/lobby-consulting/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2138,
+        "lineCount": 67,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/loca/components/LocaColumns.tsx",
       "type": "File",
       "label": "LocaColumns.tsx",
@@ -81063,8 +81668,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/AssetFileManagerSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18463,
-        "lineCount": 512,
+        "sizeBytes": 18473,
+        "lineCount": 502,
         "ext": ".tsx"
       }
     },
@@ -81076,8 +81681,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/AssetPreviewAndEditModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8383,
-        "lineCount": 227,
+        "sizeBytes": 8430,
+        "lineCount": 230,
         "ext": ".tsx"
       }
     },
@@ -81102,8 +81707,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingCampaignDetailOpsTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11337,
-        "lineCount": 336,
+        "sizeBytes": 11389,
+        "lineCount": 342,
         "ext": ".tsx"
       }
     },
@@ -81115,8 +81720,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubAssetsAndBudgetTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7165,
-        "lineCount": 200,
+        "sizeBytes": 7416,
+        "lineCount": 222,
         "ext": ".tsx"
       }
     },
@@ -90312,6 +90917,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/lobby-consulting/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/lobby-consulting/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1047,
+        "lineCount": 38,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/login/login-page-modules/DevMockLoginPanel.tsx",
       "type": "File",
       "label": "DevMockLoginPanel.tsx",
@@ -91177,8 +91795,8 @@
       "filePath": "apps/web/lib/api/chat.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21689,
-        "lineCount": 533,
+        "sizeBytes": 23901,
+        "lineCount": 589,
         "ext": ".ts"
       }
     },
@@ -91372,8 +91990,8 @@
       "filePath": "apps/web/lib/api/marketing-hub.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7362,
-        "lineCount": 187,
+        "sizeBytes": 7456,
+        "lineCount": 202,
         "ext": ".ts"
       }
     },
@@ -92841,8 +93459,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17451,
-        "lineCount": 346,
+        "sizeBytes": 18267,
+        "lineCount": 354,
         "ext": ".ts"
       }
     },
@@ -93829,8 +94447,8 @@
       "filePath": "packages/shared/src/types/marketing-hub.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13221,
-        "lineCount": 451,
+        "sizeBytes": 13234,
+        "lineCount": 441,
         "ext": ".ts"
       }
     },
@@ -93855,8 +94473,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18294,
-        "lineCount": 503,
+        "sizeBytes": 18638,
+        "lineCount": 514,
         "ext": ".ts"
       }
     },
@@ -93920,7 +94538,7 @@
       "filePath": "packages/shared/src/types/mos-chat/actions-and-sync.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11470,
+        "sizeBytes": 11494,
         "lineCount": 443,
         "ext": ".ts"
       }
@@ -93933,8 +94551,21 @@
       "filePath": "packages/shared/src/types/mos-chat/core-entities.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13219,
-        "lineCount": 460,
+        "sizeBytes": 13405,
+        "lineCount": 464,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "type": "File",
+      "label": "google-drive-app.types.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 2988,
+        "lineCount": 114,
         "ext": ".ts"
       }
     },
@@ -93946,8 +94577,8 @@
       "filePath": "packages/shared/src/types/mos-chat/messages-and-tasks.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11027,
-        "lineCount": 430,
+        "sizeBytes": 11289,
+        "lineCount": 435,
         "ext": ".ts"
       }
     },
@@ -93972,8 +94603,8 @@
       "filePath": "packages/shared/src/types/mos-chat.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 219,
-        "lineCount": 5,
+        "sizeBytes": 273,
+        "lineCount": 6,
         "ext": ".ts"
       }
     },
@@ -96113,6 +96744,20 @@
     {
       "id": "edge:prisma:crm:CrmDailyCashInReconciliation:ws:apps/api",
       "source": "prisma:crm:CrmDailyCashInReconciliation",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmChatGoogleDriveAccount:ws:apps/api",
+      "source": "prisma:crm:CrmChatGoogleDriveAccount",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmChatGoogleDriveEventIndex:ws:apps/api",
+      "source": "prisma:crm:CrmChatGoogleDriveEventIndex",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -99648,6 +100293,69 @@
     {
       "id": "edge:route:POST:/api/chat/conversations/:id/pin:ws:apps/api",
       "source": "route:POST:/api/chat/conversations/:id/pin",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/chat/apps/google-drive/accounts:ws:apps/api",
+      "source": "route:GET:/api/chat/apps/google-drive/accounts",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/oauth/start:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/chat/apps/google-drive/oauth/callback:ws:apps/api",
+      "source": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/chat/apps/google-drive/accounts/:accountId:ws:apps/api",
+      "source": "route:DELETE:/api/chat/apps/google-drive/accounts/:accountId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/sync:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/sync",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/events/:eventId/access-decision:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/events/:eventId/access-decision",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/webhooks/gmail:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/webhooks/gmail",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/chat/apps/google-drive/webhooks/drive:ws:apps/api",
+      "source": "route:POST:/api/chat/apps/google-drive/webhooks/drive",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -103524,6 +104232,13 @@
       "label": "PAGE_OF"
     },
     {
+      "id": "edge:page:/dashboard/lobby-consulting:ws:apps/web",
+      "source": "page:/dashboard/lobby-consulting",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
       "id": "edge:page:/dashboard/loca:ws:apps/web",
       "source": "page:/dashboard/loca",
       "target": "ws:apps/web",
@@ -103694,6 +104409,13 @@
     {
       "id": "edge:page:/ios-app:ws:apps/web",
       "source": "page:/ios-app",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/lobby-consulting:ws:apps/web",
+      "source": "page:/lobby-consulting",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -115354,6 +116076,118 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveEventType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveEventType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveFileIconKind:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveFileIconKind",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveRole:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveRole",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveActionStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveActionStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveAccountStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveAccountStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveAccountSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveAccountSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveCommentReplyItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveCommentReplyItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveEventCard:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveEventCard",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ListMosChatGoogleDriveAccountsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ListMosChatGoogleDriveAccountsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:StartMosChatGoogleDriveOAuthRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:StartMosChatGoogleDriveOAuthRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:StartMosChatGoogleDriveOAuthResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:StartMosChatGoogleDriveOAuthResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SyncMosChatGoogleDriveRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SyncMosChatGoogleDriveRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SyncMosChatGoogleDriveResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SyncMosChatGoogleDriveResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SubmitMosChatGoogleDriveAccessDecisionRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SubmitMosChatGoogleDriveAccessDecisionRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SubmitMosChatGoogleDriveCommentReplyRequest:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SubmitMosChatGoogleDriveCommentReplyRequest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveEventActionResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveEventActionResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:MosChatThreadReply:ws:packages/shared",
       "source": "type:@mos-lab/shared:MosChatThreadReply",
       "target": "ws:packages/shared",
@@ -123453,6 +124287,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MosChatGoogleDriveCard.test:ws:apps/web",
+      "source": "uicomp:MosChatGoogleDriveCard.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveCard.test:token:color:primary",
+      "source": "uicomp:MosChatGoogleDriveCard.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MosChatGoogleWorkspace.test:ws:apps/web",
       "source": "uicomp:MosChatGoogleWorkspace.test",
       "target": "ws:apps/web",
@@ -124260,6 +125108,62 @@
     {
       "id": "edge:uicomp:MosChatForwardedHeader:token:color:primary",
       "source": "uicomp:MosChatForwardedHeader",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveAccountsModal:ws:apps/web",
+      "source": "uicomp:MosChatGoogleDriveAccountsModal",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveAccountsModal:token:color:primary",
+      "source": "uicomp:MosChatGoogleDriveAccountsModal",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveCard:ws:apps/web",
+      "source": "uicomp:MosChatGoogleDriveCard",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveCard:token:color:primary",
+      "source": "uicomp:MosChatGoogleDriveCard",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveHeaderAndBar:ws:apps/web",
+      "source": "uicomp:MosChatGoogleDriveHeaderAndBar",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveHeaderAndBar:token:color:primary",
+      "source": "uicomp:MosChatGoogleDriveHeaderAndBar",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveIcon:ws:apps/web",
+      "source": "uicomp:MosChatGoogleDriveIcon",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatGoogleDriveIcon:token:color:primary",
+      "source": "uicomp:MosChatGoogleDriveIcon",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -125842,6 +126746,20 @@
     {
       "id": "edge:uicomp:usePortalDockState:token:color:primary",
       "source": "uicomp:usePortalDockState",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:usePortalGoogleDriveApp:ws:apps/web",
+      "source": "uicomp:usePortalGoogleDriveApp",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:usePortalGoogleDriveApp:token:color:primary",
+      "source": "uicomp:usePortalGoogleDriveApp",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -127774,6 +128692,20 @@
     {
       "id": "edge:uicomp:mos-chat-types:token:color:primary",
       "source": "uicomp:mos-chat-types",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:chat-access-evaluators:ws:apps/web",
+      "source": "uicomp:chat-access-evaluators",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:chat-access-evaluators:token:color:primary",
+      "source": "uicomp:chat-access-evaluators",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -132791,6 +133723,62 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-actions.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-actions.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-email-parser.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-email-parser.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-google-api.client.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-google-api.client.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-schema.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-schema.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-sync.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-sync.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app/drive-watch.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app/drive-watch.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/google-drive-app.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/google-drive-app.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/chat/google-workspace/gw-auth-cache.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/chat/google-workspace/gw-auth-cache.ts",
       "target": "ws:packages/shared",
@@ -132919,6 +133907,13 @@
     {
       "id": "edge:file:apps/api/src/modules/chat/routes/conversations-read-pin.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/chat/routes/conversations-read-pin.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/routes/google-drive-app.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -140948,6 +141943,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/layout.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/layout.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/lobby-consulting/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/lobby-consulting/page.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -150410,6 +151412,27 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:POST:/api/chat/apps/google-drive/oauth/start",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:GET:/api/chat/media/:fileName",
       "source": "page:/calendar",
       "target": "route:GET:/api/chat/media/:fileName",
@@ -151911,6 +152934,27 @@
       "id": "edge:page:/chat:route:POST:/api/chat/conversations/:id/threads/:messageId/read",
       "source": "page:/chat",
       "target": "route:POST:/api/chat/conversations/:id/threads/:messageId/read",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/chat/apps/google-drive/oauth/start",
+      "source": "page:/chat",
+      "target": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "source": "page:/chat",
+      "target": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "source": "page:/chat",
+      "target": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -155590,6 +156634,27 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/chat/apps/google-drive/oauth/start",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:GET:/api/chat/media/:fileName",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/chat/media/:fileName",
@@ -157343,6 +158408,20 @@
       "id": "edge:page:/dashboard/finance/cash-flow:route:PUT:/api/cash-flow/accounts/:id",
       "source": "page:/dashboard/finance/cash-flow",
       "target": "route:PUT:/api/cash-flow/accounts/:id",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateAccount"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:GET:/api/chat/apps/google-drive/accounts",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:GET:/api/chat/apps/google-drive/accounts",
+      "type": "API_CALL",
+      "label": "CALLS cashFlow.updateAccount"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-flow:route:DELETE:/api/chat/apps/google-drive/accounts/:accountId",
+      "source": "page:/dashboard/finance/cash-flow",
+      "target": "route:DELETE:/api/chat/apps/google-drive/accounts/:accountId",
       "type": "API_CALL",
       "label": "CALLS cashFlow.updateAccount"
     },
@@ -161414,6 +162493,27 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/chat/apps/google-drive/oauth/start",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/chat/media/:fileName",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/chat/media/:fileName",
@@ -162968,6 +164068,27 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:POST:/api/chat/apps/google-drive/oauth/start",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/chat/apps/google-drive/oauth/start",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/chat/apps/google-drive/oauth/callback",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/chat/media/:fileName",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/chat/media/:fileName",
@@ -163893,31 +165014,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7352,
-    "totalEdges": 9889,
+    "totalNodes": 7401,
+    "totalEdges": 9959,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 222,
-      "FastifyRoute": 979,
-      "Component": 95,
-      "SharedType": 2038,
+      "PrismaModel": 224,
+      "FastifyRoute": 988,
+      "Component": 97,
+      "SharedType": 2054,
       "DesignToken": 12,
-      "UIComponent": 910,
-      "File": 3093
+      "UIComponent": 917,
+      "File": 3106
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2272,
-      "HANDLES_ROUTE": 979,
-      "RENDERS": 1005,
-      "USES_TOKEN": 912,
-      "IMPORTS": 1963,
+      "EXPORTS": 2290,
+      "HANDLES_ROUTE": 988,
+      "RENDERS": 1014,
+      "USES_TOKEN": 919,
+      "IMPORTS": 1973,
       "QUERIES_MODEL": 745,
-      "API_CALL": 2013
+      "API_CALL": 2030
     },
-    "fastifyRouteCount": 979,
-    "prismaModelCount": 222,
-    "nextPageCount": 95,
-    "sharedTypeCount": 2038
+    "fastifyRouteCount": 988,
+    "prismaModelCount": 224,
+    "nextPageCount": 97,
+    "sharedTypeCount": 2054
   },
   "routes": [
     {
@@ -167347,6 +168468,69 @@
       "method": "POST",
       "path": "/api/chat/conversations/:id/pin",
       "filePath": "apps/api/src/modules/chat/routes/conversations-read-pin.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/apps/google-drive/accounts",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/oauth/start",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/apps/google-drive/oauth/callback",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/chat/apps/google-drive/accounts/:accountId",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/sync",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/events/:eventId/access-decision",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/events/:eventId/comment-reply",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/webhooks/gmail",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
+      "path": "/api/chat/apps/google-drive/webhooks/drive",
+      "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "chat"
     },
@@ -172634,6 +173818,24 @@
       "modelName": "CrmDailyCashInReconciliation",
       "tableName": "crm_daily_cash_in_reconciliations",
       "fieldCount": 21,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmChatGoogleDriveAccount",
+      "tableName": "crm_chat_google_drive_accounts",
+      "fieldCount": 23,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmChatGoogleDriveEventIndex",
+      "tableName": "crm_chat_google_drive_event_index",
+      "fieldCount": 19,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

@@ -208,7 +208,7 @@ export async function loadOrMigrateRelationalChatData(
       const convObj: MosChatConversation = {
         ...payload,
         id: row.id,
-        type: (row.type as 'dm' | 'space') || 'space',
+        type: (row.type as 'dm' | 'space' | 'app') || 'space',
         name: row.name,
         subtitle: row.subtitle ?? payload.subtitle,
         roleTag: row.roleTag ?? payload.roleTag,

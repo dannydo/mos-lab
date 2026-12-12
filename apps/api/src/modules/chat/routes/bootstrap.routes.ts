@@ -16,11 +16,14 @@ import { loadWorkflowState } from '../chat-workflow.service.js';
 import {
   isDannyOrSuperAdminUser,
   canUserAccessConversation,
+  evaluateCanUserAccessGoogleDriveApp,
   evaluateCanUserAccessMosChat,
   computeUnreadCountForUser,
   pickLatestValidIso,
   resolveUserPrefKey,
+  resolveUserStaffId,
 } from '../chat-access.service.js';
+import { ensureGoogleDriveAppConversation, GOOGLE_DRIVE_APP_ID } from '../google-drive-app/drive-sync.service.js';
 import { filterAndFormatConversationsForUser, filterTasksForUser } from '../chat-format.service.js';
 import {
   MAX_UNREAD_SUMMARY_CACHE_ENTRIES,
@@ -116,6 +119,16 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
         const accessUpdatedAt = String(accessConfig?.updatedAt || '');
 
         const canAccessChat = evaluateCanUserAccessMosChat(user, staffDirectory, accessConfig);
+        const canAccessGoogleDriveApp = evaluateCanUserAccessGoogleDriveApp(user, staffDirectory, accessConfig);
+        const myStaffId = resolveUserStaffId(user, staffDirectory);
+        if (canAccessGoogleDriveApp && myStaffId > 0) {
+          const ensuredDriveConv = ensureGoogleDriveAppConversation(myStaffId, conversations);
+          if (ensuredDriveConv.created) {
+            await saveConversations(fastify, conversations, {
+              touchedConversation: ensuredDriveConv.conv,
+            });
+          }
+        }
         const userPrefKey = resolveUserPrefKey(user, staffDirectory);
         let userPrefs = userPrefsByUserKey[userPrefKey] || buildDefaultUserSidebarPrefs();
 
@@ -149,6 +162,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             staffDirectory: viewerStaffDirectory,
             accessConfig,
             canAccessChat,
+            canAccessGoogleDriveApp,
             userPrefs,
           } satisfies MosChatBootstrapResponse;
         }
@@ -165,7 +179,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
           return cached.payload;
         }
 
-        const userConversations = filterAndFormatConversationsForUser(
+        const rawUserConversations = filterAndFormatConversationsForUser(
           conversations,
           user,
           staffDirectory,
@@ -173,6 +187,9 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
           userPrefsByUserKey,
           { messageLimit }
         );
+        const userConversations = canAccessGoogleDriveApp
+          ? rawUserConversations
+          : rawUserConversations.filter((c) => !(c.type === 'app' && c.appId === GOOGLE_DRIVE_APP_ID));
         const userTasks = filterTasksForUser(tasks, conversations, user, staffDirectory);
         const wfInstanceMap = new Map<string, MosChatWorkflowInstance>();
         for (const inst of wfState.instances) {
@@ -194,6 +211,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
           staffDirectory: viewerStaffDirectory,
           accessConfig,
           canAccessChat,
+          canAccessGoogleDriveApp,
           userPrefs,
           workflowTemplates: wfState.templates,
           workflowInstances: wfState.instances,
@@ -381,8 +399,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             const currentCount = current.readMessageCountByConv?.[k];
             const incomingCount = body.readMessageCountByConv?.[k];
             const canAdvanceAnchor =
-              typeof currentCount !== 'number' ||
-              (typeof incomingCount === 'number' && incomingCount >= currentCount);
+              typeof currentCount !== 'number' || (typeof incomingCount === 'number' && incomingCount >= currentCount);
             if (canAdvanceAnchor) {
               mergedLastReadMessageIdByConv[k] = v;
             }
@@ -408,8 +425,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             const currentCount = current.readThreadReplyCountByMsg?.[k];
             const incomingCount = body.readThreadReplyCountByMsg?.[k];
             const canAdvanceAnchor =
-              typeof currentCount !== 'number' ||
-              (typeof incomingCount === 'number' && incomingCount >= currentCount);
+              typeof currentCount !== 'number' || (typeof incomingCount === 'number' && incomingCount >= currentCount);
             if (canAdvanceAnchor) {
               mergedLastReadThreadReplyIdByMsg[k] = v;
             }
@@ -503,6 +519,14 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             body.aiCopilotAllowedStaffIds !== undefined
               ? body.aiCopilotAllowedStaffIds
               : current.aiCopilotAllowedStaffIds,
+          googleDriveAppAllowedGroupKeys:
+            body.googleDriveAppAllowedGroupKeys !== undefined
+              ? body.googleDriveAppAllowedGroupKeys
+              : current.googleDriveAppAllowedGroupKeys,
+          googleDriveAppAllowedStaffIds:
+            body.googleDriveAppAllowedStaffIds !== undefined
+              ? body.googleDriveAppAllowedStaffIds
+              : current.googleDriveAppAllowedStaffIds,
           updatedAt: new Date().toISOString(),
           updatedBy: user?.displayName || user?.username || 'Danny',
         });

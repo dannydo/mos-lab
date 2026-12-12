@@ -10,6 +10,7 @@ import type {
 import { sanitizeMovedThreadDuplicates } from '../store/useChatRealtimeSync';
 import { MosChatPinnedBanner } from './MosChatPinnedBanner';
 import { MosChatMessageItem } from './MosChatMessageItem';
+import type { MosChatGoogleDriveCardActions } from './MosChatGoogleDriveCard';
 
 const EMPTY_STOPPED_READERS: SafeAny[] = [];
 const EMPTY_READ_BREAKDOWN: { seenBy: SafeAny[]; unseenBy: SafeAny[] } = { seenBy: [], unseenBy: [] };
@@ -144,6 +145,8 @@ export interface MosChatMessageFeedProps {
     note?: string | null
   ) => Promise<boolean | void> | void;
   onJoinCalendarVoiceCall?: (conversationId: string) => void;
+  googleDriveActions?: MosChatGoogleDriveCardActions;
+  messagesOverride?: MosChatMessage[] | null;
 }
 
 export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
@@ -254,6 +257,8 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
     onCalendarRsvp,
     onApproveCalendarProposal,
     onJoinCalendarVoiceCall,
+    googleDriveActions,
+    messagesOverride,
   }) => {
     const [openMoreMenuMsgId, setOpenMoreMenuMsgId] = useState<string | null>(null);
     const [loadingOlderConvId, setLoadingOlderConvId] = useState<string | null>(null);
@@ -268,7 +273,8 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
     }, [uniqueTasks]);
 
     const visibleMessages = useMemo(() => {
-      const deduplicated = sanitizeMovedThreadDuplicates(activeConversation?.messages || []);
+      const sourceList = messagesOverride ?? activeConversation?.messages ?? [];
+      const deduplicated = sanitizeMovedThreadDuplicates(sourceList);
       return deduplicated.filter(
         (m) =>
           !m.isSystemReminder &&
@@ -277,7 +283,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
           !String(m.text || '').startsWith('Đến giờ nhắc việc:') &&
           m.senderName !== 'Hà My'
       );
-    }, [activeConversation]);
+    }, [activeConversation, messagesOverride]);
 
     const msgReadBreakdownById = useMemo(() => {
       const map = new Map<string, { seenBy: SafeAny[]; unseenBy: SafeAny[] }>();
@@ -475,6 +481,7 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
                 onCalendarRsvp={onCalendarRsvp}
                 onApproveCalendarProposal={onApproveCalendarProposal}
                 onJoinCalendarVoiceCall={onJoinCalendarVoiceCall}
+                googleDriveActions={googleDriveActions}
               />
             );
           })}
@@ -541,7 +548,9 @@ export const MosChatMessageFeed: React.FC<MosChatMessageFeedProps> = React.memo(
       prev.activeThreadMessage === next.activeThreadMessage &&
       prev.isDraggingOver === next.isDraggingOver &&
       prev.getMemberNickname === next.getMemberNickname &&
-      prev.quickReactionEmojis === next.quickReactionEmojis
+      prev.quickReactionEmojis === next.quickReactionEmojis &&
+      prev.messagesOverride === next.messagesOverride &&
+      prev.googleDriveActions === next.googleDriveActions
     );
   }
 );

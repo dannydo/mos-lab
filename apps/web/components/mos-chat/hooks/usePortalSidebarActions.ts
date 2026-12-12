@@ -61,7 +61,7 @@ export function usePortalSidebarActions({
         const nextHidden = willPin ? (prev.hiddenIds || []).filter((id) => id !== convId) : prev.hiddenIds || [];
 
         const nextConvOrder: Record<string, string[]> = { ...(prev.conversationOrder || {}) };
-        const secKey = targetConv?.type === 'space' ? 'spaces' : 'dm';
+        const secKey = targetConv?.type === 'space' ? 'spaces' : targetConv?.type === 'app' ? 'apps' : 'dm';
         if (willPin) {
           const curArr = nextConvOrder[secKey] || [];
           nextConvOrder[secKey] = [convId, ...curArr.filter((id) => id !== convId)];
@@ -226,8 +226,7 @@ export function usePortalSidebarActions({
           prev.map((c) => (c.id === conv.id ? { ...c, unreadCount: Math.max(1, c.unreadCount || 1) } : c))
         );
         const unreadTargetCount = Math.max(0, (conv.messages?.length || 1) - 1);
-        const targetLastReadMsgId =
-          unreadTargetCount > 0 ? conv.messages?.[unreadTargetCount - 1]?.id : undefined;
+        const targetLastReadMsgId = unreadTargetCount > 0 ? conv.messages?.[unreadTargetCount - 1]?.id : undefined;
         updateUserSidebarPrefs((prev) => {
           const nextLastRead = { ...(prev.lastReadMessageIdByConv || {}) };
           if (targetLastReadMsgId) {

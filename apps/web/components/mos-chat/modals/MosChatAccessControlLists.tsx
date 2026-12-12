@@ -14,6 +14,7 @@ export interface MosChatAccessControlListsProps {
   borderStrong: string;
   renderUserAvatarNode: (props: SafeAny) => React.ReactNode;
   isChatTab: boolean;
+  accessConfigTab?: 'chat' | 'ai' | 'google_drive';
   accessConfig: MosChatAccessConfig;
   persistAccessConfig: (cfg: MosChatAccessConfig, silent?: boolean) => Promise<void> | void;
   staffDirectory: MosChatStaffMember[];
@@ -43,6 +44,14 @@ export interface MosChatAccessControlListsProps {
     reason: 'admin' | 'individual' | 'group' | 'none';
     matchedGroups: SpaceDepartmentOrTeamGroup[];
   };
+  isStaffMemberAllowedInGoogleDriveApp?: (
+    member: MosChatStaffMember,
+    cfg?: MosChatAccessConfig
+  ) => {
+    allowed: boolean;
+    reason: 'admin' | 'individual' | 'group' | 'none';
+    matchedGroups: SpaceDepartmentOrTeamGroup[];
+  };
 }
 
 export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps> = ({
@@ -52,6 +61,7 @@ export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps>
   borderStrong,
   renderUserAvatarNode,
   isChatTab,
+  accessConfigTab,
   accessConfig,
   persistAccessConfig,
   staffDirectory,
@@ -67,6 +77,7 @@ export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps>
   toggleIndividualStaff,
   isStaffMemberAllowedInChat,
   isStaffMemberAllowedInAi,
+  isStaffMemberAllowedInGoogleDriveApp,
 }) => {
   return (
     <>
@@ -261,7 +272,9 @@ export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps>
             filteredStaffForAccess.map((member) => {
               const status = isChatTab
                 ? isStaffMemberAllowedInChat(member, accessConfig)
-                : isStaffMemberAllowedInAi(member, accessConfig);
+                : accessConfigTab === 'google_drive' && isStaffMemberAllowedInGoogleDriveApp
+                  ? isStaffMemberAllowedInGoogleDriveApp(member, accessConfig)
+                  : isStaffMemberAllowedInAi(member, accessConfig);
               const isIndividualSelected = activeStaffIds.includes(member.id);
 
               return (

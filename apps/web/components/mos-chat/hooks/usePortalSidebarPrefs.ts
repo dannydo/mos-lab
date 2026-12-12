@@ -168,6 +168,8 @@ export function usePortalSidebarPrefs({
           allowedStaffIds: next.allowedStaffIds,
           aiCopilotAllowedGroupKeys: next.aiCopilotAllowedGroupKeys,
           aiCopilotAllowedStaffIds: next.aiCopilotAllowedStaffIds,
+          googleDriveAppAllowedGroupKeys: next.googleDriveAppAllowedGroupKeys,
+          googleDriveAppAllowedStaffIds: next.googleDriveAppAllowedStaffIds,
         });
         if (res?.accessConfig) {
           setAccessConfig(res.accessConfig);
@@ -207,6 +209,10 @@ export function usePortalSidebarPrefs({
           const b = Number(pairMatch[2]);
           return a === myStaffId || b === myStaffId;
         }
+        return Number(conv.participantStaffId) === myStaffId;
+      }
+
+      if (conv.type === 'app') {
         return Number(conv.participantStaffId) === myStaffId;
       }
 
@@ -263,6 +269,10 @@ export function usePortalSidebarPrefs({
           unread++;
         }
         return Math.max(conv.unreadCount || 0, unread) + unreadThreadTotal;
+      }
+
+      if (conv.type === 'app') {
+        return Math.max(conv.unreadCount || 0, msgs.length) + unreadThreadTotal;
       }
 
       return (conv.unreadCount || 0) + unreadThreadTotal;

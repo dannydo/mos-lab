@@ -74,6 +74,10 @@ export function resolveConversationParticipantStaffIds(
   if (conv.type === 'dm') {
     return resolveDmParticipantIds(conv, staffDirectory);
   }
+  if (conv.type === 'app') {
+    const ownerId = Number(conv.participantStaffId);
+    return Number.isFinite(ownerId) && ownerId > 0 ? [ownerId] : [];
+  }
 
   const explicitMemberNums =
     Array.isArray(conv.memberIds) && conv.memberIds.length > 0
@@ -263,8 +267,7 @@ export function computeThreadReadReceiptsForMessage(
       prefs?.readThreadAtByMsg?.[threadKey],
       prefs?.readThreadAtByMsg?.[msg.id]
     );
-    const anchorReplyId =
-      prefs?.lastReadThreadReplyIdByMsg?.[threadKey] ?? prefs?.lastReadThreadReplyIdByMsg?.[msg.id];
+    const anchorReplyId = prefs?.lastReadThreadReplyIdByMsg?.[threadKey] ?? prefs?.lastReadThreadReplyIdByMsg?.[msg.id];
     const effectiveReplyReadCount = resolveCausalityBoundedReadCount({
       items: replies,
       explicitCount: explicitReplyRead,

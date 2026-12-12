@@ -29,6 +29,7 @@ import { HeaderNotificationCenter } from '../../notification-center/HeaderNotifi
 import { AI_COPILOT_CONV_ID, isSpaceEmoji } from '../constants/chat-constants';
 import type { MosChatActiveSubtab } from '../types/mos-chat-types';
 import { MosChatHeaderOverflowMenu, type MosChatHeaderOverflowMenuProps } from './MosChatHeaderOverflowMenu';
+import { MosChatGoogleDriveIcon } from './MosChatGoogleDriveIcon';
 import { MosChatOmiCallPopover } from './MosChatOmiCallPopover';
 
 export interface MosChatDesktopHeaderProps extends MosChatHeaderOverflowMenuProps {
@@ -154,7 +155,17 @@ export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props)
           </div>
         ) : (
           <>
-            {activeConversation?.type === 'space' ? (
+            {activeConversation?.type === 'app' && activeConversation?.appId === 'google_drive' ? (
+              <div
+                className="w-8 h-8 rounded-lg flex items-center justify-center shrink-0 border"
+                style={{
+                  background: isDark ? 'rgba(15, 157, 88, 0.14)' : 'rgba(15, 157, 88, 0.08)',
+                  borderColor: isDark ? 'rgba(52, 211, 153, 0.3)' : 'rgba(15, 157, 88, 0.25)',
+                }}
+              >
+                <MosChatGoogleDriveIcon size={18} />
+              </div>
+            ) : activeConversation?.type === 'space' ? (
               <Tooltip title="Cài đặt & Cấu hình Không gian (Tên, Emoji, Màu sắc)">
                 <div
                   onClick={() => setSpaceConfigModalOpen(true)}

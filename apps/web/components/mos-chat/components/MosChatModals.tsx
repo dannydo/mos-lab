@@ -184,8 +184,8 @@ export interface MosChatModalsProps {
   accessConfigModalOpen: boolean;
   setAccessConfigModalOpen: (open: boolean) => void;
   savingAccessConfig: boolean;
-  accessConfigTab: 'chat' | 'ai';
-  setAccessConfigTab: (tab: 'chat' | 'ai') => void;
+  accessConfigTab: 'chat' | 'ai' | 'google_drive';
+  setAccessConfigTab: (tab: 'chat' | 'ai' | 'google_drive') => void;
   accessConfig: MosChatAccessConfig;
   persistAccessConfig: (cfg: MosChatAccessConfig, silent?: boolean) => Promise<void> | void;
   accessStaffSearch: string;
@@ -201,6 +201,14 @@ export interface MosChatModalsProps {
     matchedGroups: SpaceDepartmentOrTeamGroup[];
   };
   isStaffMemberAllowedInAi: (
+    member: MosChatStaffMember,
+    cfg?: MosChatAccessConfig
+  ) => {
+    allowed: boolean;
+    reason: 'admin' | 'individual' | 'group' | 'none';
+    matchedGroups: SpaceDepartmentOrTeamGroup[];
+  };
+  isStaffMemberAllowedInGoogleDriveApp?: (
     member: MosChatStaffMember,
     cfg?: MosChatAccessConfig
   ) => {

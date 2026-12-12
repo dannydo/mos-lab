@@ -149,6 +149,8 @@ export function buildDefaultAccessConfig(): MosChatAccessConfig {
     allowedStaffIds: [],
     aiCopilotAllowedGroupKeys: ['TEAM_ADMIN_MANAGER', 'TEAM_TELESALES'],
     aiCopilotAllowedStaffIds: [],
+    googleDriveAppAllowedGroupKeys: [],
+    googleDriveAppAllowedStaffIds: [],
     updatedAt: new Date().toISOString(),
   };
 }
@@ -190,6 +192,24 @@ export function normalizeAccessConfig(raw: SafeAny): MosChatAccessConfig {
           )
         )
       : [],
+    googleDriveAppAllowedGroupKeys: Array.isArray(raw.googleDriveAppAllowedGroupKeys)
+      ? Array.from(
+          new Set(
+            raw.googleDriveAppAllowedGroupKeys.filter(
+              (g: unknown): g is string => typeof g === 'string' && g.trim().length > 0
+            )
+          )
+        )
+      : [],
+    googleDriveAppAllowedStaffIds: Array.isArray(raw.googleDriveAppAllowedStaffIds)
+      ? Array.from(
+          new Set(
+            raw.googleDriveAppAllowedStaffIds
+              .map((id: unknown) => Number(id))
+              .filter((id: number) => Number.isFinite(id) && id > 0)
+          )
+        )
+      : [],
     updatedAt: typeof raw.updatedAt === 'string' ? raw.updatedAt : def.updatedAt,
     updatedBy: typeof raw.updatedBy === 'string' ? raw.updatedBy : undefined,
   };
@@ -209,7 +229,7 @@ export function buildDefaultUserSidebarPrefs(): MosChatUserSidebarPrefs {
     lastReadThreadReplyIdByMsg: {},
     collapsedSections: {},
     unreadOnlySections: {},
-    sectionOrder: ['dm', 'spaces'],
+    sectionOrder: ['dm', 'spaces', 'apps'],
     customSections: [],
     conversationOrder: {},
     updatedAt: new Date().toISOString(),
@@ -281,9 +301,9 @@ export function normalizeUserSidebarPrefs(raw: SafeAny): MosChatUserSidebarPrefs
   }
   const sectionOrderRaw = cleanStrList(raw.sectionOrder);
   const customIds = customSections.map((s) => s.id);
-  const baseOrder = sectionOrderRaw.length > 0 ? sectionOrderRaw : ['dm', 'spaces'];
-  const mergedSectionOrder = Array.from(new Set([...customIds, ...baseOrder, 'dm', 'spaces'])).filter(
-    (id) => id === 'dm' || id === 'spaces' || customIds.includes(id)
+  const baseOrder = sectionOrderRaw.length > 0 ? sectionOrderRaw : ['dm', 'spaces', 'apps'];
+  const mergedSectionOrder = Array.from(new Set([...customIds, ...baseOrder, 'dm', 'spaces', 'apps'])).filter(
+    (id) => id === 'dm' || id === 'spaces' || id === 'apps' || customIds.includes(id)
   );
 
   // Notification mode (tiered notification filtering)

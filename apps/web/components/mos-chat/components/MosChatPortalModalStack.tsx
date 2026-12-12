@@ -330,6 +330,7 @@ export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = (
       setAccessGroupFilter={aiAccess.setAccessGroupFilter}
       isStaffMemberAllowedInChat={aiAccess.isStaffMemberAllowedInChat}
       isStaffMemberAllowedInAi={aiAccess.isStaffMemberAllowedInAi}
+      isStaffMemberAllowedInGoogleDriveApp={aiAccess.isStaffMemberAllowedInGoogleDriveApp}
       quickCreateSectionModalOpen={sidebarPrefs.quickCreateSectionModalOpen}
       setQuickCreateSectionModalOpen={sidebarPrefs.setQuickCreateSectionModalOpen}
       quickCreateSectionTargetConvId={sidebarPrefs.quickCreateSectionTargetConvId}
