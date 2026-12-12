@@ -14,6 +14,7 @@ import {
   Handshake,
   ListTodo,
   Plus,
+  Sparkles,
   Wallet,
 } from 'lucide-react';
 import {
@@ -29,6 +30,7 @@ import {
   type MarketingCampaignLifecycleStage,
 } from '@mos-lab/shared';
 import { AdaptiveDrawer, AppIcon, DataTable, StatCard, StatePanel, StatusTag } from '~/components/ui';
+import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
 import {
@@ -59,6 +61,7 @@ export function MarketingCampaignDetailDrawer({
   const [detail, setDetail] = useState<MarketingCampaignDetailDto | null>(null);
   const [activeTab, setActiveTab] = useState('overview');
   const [transitioning, setTransitioning] = useState(false);
+  const { setMaiActiveContext, clearActiveCampaignContext, openSidebar } = useMaiAgentActions();
 
   const loadDetail = useCallback(async () => {
     if (!campaignId) return;
@@ -77,7 +80,39 @@ export function MarketingCampaignDetailDrawer({
     if (open && campaignId) {
       setActiveTab('overview');
       void loadDetail();
+    } else if (!open) {
+      clearActiveCampaignContext();
     }
+  }, [open, campaignId, loadDetail, clearActiveCampaignContext]);
+
+  useEffect(() => {
+    if (!open || !detail?.campaign) return;
+    setMaiActiveContext({
+      module: 'marketing-hub',
+      moduleLabel: 'Marketing & Sales Hub',
+      activeCampaignId: detail.campaign.id,
+      activeCampaignCode: detail.campaign.code,
+      activeCampaignName: detail.campaign.name,
+      activeCampaignLifecycle: detail.campaign.lifecycleStage || 'PLANNING',
+      activeCampaignHealth: detail.campaign.healthStatus || 'ON_TRACK',
+      activeDrawerTab: activeTab,
+      workspaceSnapshot: {
+        launchReadinessReady: detail.launchReadiness.ready,
+        missingRequirementsCount: detail.launchReadiness.missingRequirements.length,
+        tasksCount: detail.tasks.length,
+        assetsCount: detail.assets.length,
+        budgetItemsCount: detail.budgetItems.length,
+      },
+    });
+  }, [open, detail, activeTab, setMaiActiveContext]);
+
+  useEffect(() => {
+    if (!open || !campaignId) return;
+    const handleRefresh = () => {
+      void loadDetail();
+    };
+    window.addEventListener('mos-marketing-hub:refresh', handleRefresh);
+    return () => window.removeEventListener('mos-marketing-hub:refresh', handleRefresh);
   }, [open, campaignId, loadDetail]);
 
   const handleLifecycleChange = async (nextStage: MarketingCampaignLifecycleStage) => {
@@ -188,6 +223,14 @@ export function MarketingCampaignDetailDrawer({
       extra={
         c ? (
           <Space wrap>
+            <Button
+              size="small"
+              data-testid="drawer-ask-mai-btn"
+              icon={<AppIcon icon={Sparkles} size="disclosure" className="text-amber-500" />}
+              onClick={openSidebar}
+            >
+              Ask MAI
+            </Button>
             <Button size="small" icon={<AppIcon icon={Copy} size="disclosure" />} onClick={() => void handleClone()}>
               Nhân bản
             </Button>

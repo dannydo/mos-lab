@@ -16,6 +16,7 @@ import {
   type MarketingCampaignBudgetItemDto,
 } from '@mos-lab/shared';
 import { AppIcon, DataTable, SectionCard, StatCard, StatePanel, StatusTag } from '~/components/ui';
+import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
 
@@ -30,6 +31,18 @@ export function MarketingHubAssetsTab({ campaigns }: HubResourcesProps) {
   const [title, setTitle] = useState('');
   const [assetType, setAssetType] = useState<MarketingAssetType>('POSTER');
   const [assetUrl, setAssetUrl] = useState('');
+  const { setMaiActiveContext } = useMaiAgentActions();
+
+  useEffect(() => {
+    setMaiActiveContext({
+      module: 'marketing-hub',
+      activeTab: 'assets',
+      workspaceSnapshot: {
+        assetsCount: assets.length,
+        approvedAssetsCount: assets.filter((a) => a.approvalStatus === 'APPROVED').length,
+      },
+    });
+  }, [assets, setMaiActiveContext]);
 
   const fetchAssets = useCallback(async () => {
     setLoading(true);
@@ -169,6 +182,21 @@ export function MarketingHubBudgetTab({ campaigns }: HubResourcesProps) {
   const [title, setTitle] = useState('');
   const [plannedAmount, setPlannedAmount] = useState<number>(0);
   const [actualAmount, setActualAmount] = useState<number>(0);
+  const { setMaiActiveContext } = useMaiAgentActions();
+
+  useEffect(() => {
+    const planned = items.reduce((s, i) => s + i.plannedAmount, 0);
+    const actual = items.reduce((s, i) => s + i.actualAmount, 0);
+    setMaiActiveContext({
+      module: 'marketing-hub',
+      activeTab: 'budget',
+      workspaceSnapshot: {
+        budgetItemsCount: items.length,
+        budgetPlanned: planned,
+        budgetActual: actual,
+      },
+    });
+  }, [items, setMaiActiveContext]);
 
   const fetchBudget = useCallback(async () => {
     setLoading(true);
@@ -184,6 +212,14 @@ export function MarketingHubBudgetTab({ campaigns }: HubResourcesProps) {
 
   useEffect(() => {
     void fetchBudget();
+  }, [fetchBudget]);
+
+  useEffect(() => {
+    const handleRefresh = () => {
+      void fetchBudget();
+    };
+    window.addEventListener('mos-marketing-hub:refresh', handleRefresh);
+    return () => window.removeEventListener('mos-marketing-hub:refresh', handleRefresh);
   }, [fetchBudget]);
 
   useEffect(() => {

@@ -10,6 +10,8 @@ import type {
   MarketingCampaignAssetDto,
   MarketingCampaignBudgetItemDto,
   MarketingCampaignTaskDto,
+  MarketingHubAiToolExecuteRequest,
+  MarketingHubAiToolExecuteResponse,
   MarketingHubOverviewResponse,
   MarketingPartnerDto,
   MarketingPartnerLogDto,
@@ -147,6 +149,12 @@ export const marketingHubApi = {
 
     deleteBudgetItem: async (itemId: number): Promise<{ success: boolean }> => {
       const res = await api.delete(`/marketing-hub/budget/${itemId}`);
+      invalidateApiGetCache(HUB_CACHE_PREFIXES);
+      return res.data;
+    },
+
+    executeAiTool: async (payload: MarketingHubAiToolExecuteRequest): Promise<MarketingHubAiToolExecuteResponse> => {
+      const res = await api.post<MarketingHubAiToolExecuteResponse>('/marketing-hub/ai-tools/execute', payload);
       invalidateApiGetCache(HUB_CACHE_PREFIXES);
       return res.data;
     },

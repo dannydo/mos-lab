@@ -8,10 +8,12 @@ import {
   type CreateMarketingPartnerDto,
   type CreateMarketingPartnerLogDto,
   type MarketingAssetApprovalStatus,
+  type MarketingHubAiToolExecuteRequest,
   type UpdateMarketingCampaignTaskDto,
   type UpdateMarketingPartnerDto,
 } from '@mos-lab/shared';
 import { requireAuth } from '../../middlewares/auth.js';
+import { executeMarketingHubTool } from '../ai/marketing-hub-agent.service.js';
 import { CcCampaignError } from './cc-campaign.mappers.js';
 import { MarketingHubService } from './marketing-hub.service.js';
 
@@ -274,6 +276,16 @@ export async function marketingHubRoutes(fastify: FastifyInstance) {
       return { success: true };
     } catch (err) {
       return sendError(request, reply, err, 'Không thể xóa khoản chi ngân sách.');
+    }
+  });
+
+  fastify.post('/marketing-hub/ai-tools/execute', { preHandler: adminPreHandler }, async (request, reply) => {
+    try {
+      const body = (request.body || {}) as MarketingHubAiToolExecuteRequest;
+      const result = await executeMarketingHubTool(fastify.prisma.crm, body, request.user);
+      return result;
+    } catch (err) {
+      return sendError(request, reply, err, 'Không thể thực thi tác vụ MAI AI trên Marketing Hub.');
     }
   });
 }

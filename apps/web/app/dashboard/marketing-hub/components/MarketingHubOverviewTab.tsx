@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect } from 'react';
 import { Button, Progress } from 'antd';
 import {
   AlertTriangle,
@@ -19,6 +19,7 @@ import {
   type MarketingHubOverviewResponse,
 } from '@mos-lab/shared';
 import { AppIcon, SectionCard, StatCard, StatePanel, StatusTag } from '~/components/ui';
+import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { formatCompactVND } from '~/lib/format-utils';
 
 interface MarketingHubOverviewTabProps {
@@ -34,6 +35,26 @@ export function MarketingHubOverviewTab({
   onOpenCampaign,
   onSwitchTab,
 }: MarketingHubOverviewTabProps) {
+  const { setMaiActiveContext } = useMaiAgentActions();
+
+  useEffect(() => {
+    if (!overview) return;
+    setMaiActiveContext({
+      module: 'marketing-hub',
+      moduleLabel: 'Marketing & Sales Hub',
+      activeTab: 'overview',
+      workspaceSnapshot: {
+        projectOwner: overview.projectOwner,
+        totalCampaigns: overview.totalCampaigns,
+        liveCampaigns: overview.liveCampaigns,
+        openTasks: overview.openTasks,
+        overdueTasks: overview.overdueTasks,
+        atRiskCampaigns: overview.byHealth.AT_RISK,
+        blockedCampaigns: overview.byHealth.BLOCKED,
+      },
+    });
+  }, [overview, setMaiActiveContext]);
+
   if (loading && !overview) {
     return <StatePanel kind="loading" title="Đang tải tổng quan Marketing & Sales Hub..." />;
   }

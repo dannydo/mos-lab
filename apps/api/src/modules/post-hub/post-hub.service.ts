@@ -109,4 +109,32 @@ export class PostHubService {
   ): Promise<void> {
     return reviewSubmission(prisma, submissionId, reviewerStaffId, reviewerName, dto);
   }
+
+  /**
+   * Compact snapshot for MAI Global Agentic Workspace tools.
+   */
+  static async getAgentSummary(prisma: CrmClient): Promise<{
+    pendingCount: number;
+    approvedCount: number;
+    needsReviewCount: number;
+    topContributors: Array<{ staffId: number; staffName: string; bananaPoints: number; postCount: number }>;
+  }> {
+    const [pendingCount, approvedCount, needsReviewCount, leaderboard] = await Promise.all([
+      prisma.crmSocialPostSubmission.count({ where: { reviewStatus: 'PENDING' } }),
+      prisma.crmSocialPostSubmission.count({ where: { reviewStatus: 'APPROVED' } }),
+      prisma.crmSocialPostSubmission.count({ where: { reviewStatus: 'NEEDS_REVIEW' } }),
+      getCampaignLeaderboard(prisma, { period: 'MONTH' }),
+    ]);
+    return {
+      pendingCount,
+      approvedCount,
+      needsReviewCount,
+      topContributors: (leaderboard.data || []).slice(0, 5).map((e) => ({
+        staffId: e.staffId,
+        staffName: e.member,
+        bananaPoints: e.bananaPoints ?? 0,
+        postCount: e.submittedCount,
+      })),
+    };
+  }
 }

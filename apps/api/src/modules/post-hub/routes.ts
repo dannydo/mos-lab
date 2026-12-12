@@ -188,4 +188,19 @@ export async function postHubRoutes(fastify: FastifyInstance) {
       }
     }
   );
+
+  fastify.get(
+    '/post-hub/agent-summary',
+    { preHandler: [requireAuth, requirePostHubAcademyAccess, requireCampaignAdmin] },
+    async (_request, reply) => {
+      try {
+        const summary = await PostHubService.getAgentSummary(fastify.prisma.crm);
+        return { success: true, summary };
+      } catch (error: SafeAny) {
+        return reply
+          .status(500)
+          .send({ error: 'Internal Server Error', message: error.message || 'Không thể tải tóm tắt Post Hub' });
+      }
+    }
+  );
 }

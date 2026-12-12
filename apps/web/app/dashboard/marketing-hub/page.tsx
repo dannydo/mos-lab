@@ -39,6 +39,7 @@ import {
   StatusTag,
 } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
+import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { formatCompactVND } from '~/lib/format-utils';
 import { CcCampaignLogDrawer } from '../cc/components/cc-campaign-tab/CcCampaignLogDrawer';
 import { CcCampaignPlanDrawer } from '../cc/components/cc-campaign-tab/CcCampaignPlanDrawer';
@@ -72,6 +73,7 @@ export default function MarketingHubPage() {
 
   const [logDrawerOpen, setLogDrawerOpen] = useState(false);
   const [loggingCampaign, setLoggingCampaign] = useState<CcCampaignDto | null>(null);
+  const { setMaiActiveContext } = useMaiAgentActions();
 
   const fetchAll = useCallback(async () => {
     setLoading(true);
@@ -103,6 +105,35 @@ export default function MarketingHubPage() {
 
   useEffect(() => {
     void fetchAll();
+  }, [fetchAll]);
+
+  useEffect(() => {
+    setMaiActiveContext({
+      module: 'marketing-hub',
+      moduleLabel: 'Marketing & Sales Hub',
+      activeTab,
+      filters: { typeFilter, lifecycleFilter, healthFilter, search },
+    });
+  }, [setMaiActiveContext, activeTab, typeFilter, lifecycleFilter, healthFilter, search]);
+
+  useEffect(() => {
+    const handleRefresh = () => {
+      void fetchAll();
+    };
+    const handleNavigate = (event: Event) => {
+      const detail = (event as CustomEvent<{ tab?: string; campaignId?: number }>).detail;
+      if (detail?.tab) setActiveTab(detail.tab);
+      if (detail?.campaignId) {
+        setDetailCampaignId(detail.campaignId);
+        setDetailDrawerOpen(true);
+      }
+    };
+    window.addEventListener('mos-marketing-hub:refresh', handleRefresh);
+    window.addEventListener('mos-marketing-hub:navigate', handleNavigate);
+    return () => {
+      window.removeEventListener('mos-marketing-hub:refresh', handleRefresh);
+      window.removeEventListener('mos-marketing-hub:navigate', handleNavigate);
+    };
   }, [fetchAll]);
 
   const filteredCampaigns = useMemo(() => {

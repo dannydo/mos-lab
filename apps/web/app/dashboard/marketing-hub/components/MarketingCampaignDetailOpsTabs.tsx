@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import { Button, Checkbox, DatePicker, Input, InputNumber, Popconfirm, Select, Space, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
@@ -23,6 +23,7 @@ import {
   type MarketingTaskStatus,
 } from '@mos-lab/shared';
 import { AppIcon, DataTable, StatePanel, StatusTag } from '~/components/ui';
+import { useMaiAgentActions } from '~/context/MaiAgentContext';
 import { apiClient } from '~/lib/api-client';
 import { formatCompactVND } from '~/lib/format-utils';
 
@@ -38,6 +39,17 @@ export function CampaignTasksTab({ detail, onRefresh }: OpsTabProps) {
   const [dueDate, setDueDate] = useState<dayjs.Dayjs | null>(null);
   const [isBlocker, setIsBlocker] = useState(false);
   const [saving, setSaving] = useState(false);
+  const { setMaiActiveContext } = useMaiAgentActions();
+
+  useEffect(() => {
+    setMaiActiveContext({
+      activeDrawerTab: 'tasks',
+      workspaceSnapshot: {
+        tasksCount: detail.tasks.length,
+        openBlockersCount: detail.tasks.filter((t) => t.isLaunchBlocker && t.status !== 'DONE').length,
+      },
+    });
+  }, [detail.tasks, setMaiActiveContext]);
 
   const handleAdd = async () => {
     if (!title.trim()) {

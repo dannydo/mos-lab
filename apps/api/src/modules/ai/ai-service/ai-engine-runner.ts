@@ -47,6 +47,7 @@ export async function runAssistantEngines(params: {
   liveCustomerText: string;
   liveStaffCareerText: string;
   liveGoogleWorkspaceText: string;
+  liveMarketingHubText?: string;
   liveRoomContextText?: string;
   agConversationId?: string;
   targetChatConvId?: string;
@@ -66,6 +67,7 @@ export async function runAssistantEngines(params: {
     liveCustomerText,
     liveStaffCareerText,
     liveGoogleWorkspaceText,
+    liveMarketingHubText = '',
     liveRoomContextText = '',
     agConversationId,
     targetChatConvId,
@@ -80,8 +82,8 @@ export async function runAssistantEngines(params: {
 
   // 1. PRIMARY ENGINE: Route through Antigravity (AG) Desktop Bridge
   try {
-    const agContextInfo = `[Ngữ cảnh màn hình: Trang=${context?.page || context?.pathname || 'customers'}, Bộ lọc hiện tại=${JSON.stringify(
-      context?.currentFilter || {}
+    const agContextInfo = `[Ngữ cảnh màn hình: Module=${context?.module || context?.page || context?.pathname || 'customers'}, Tab=${context?.activeTab || 'default'}, Campaign=${context?.activeCampaignName ? `${context.activeCampaignName} (#${context.activeCampaignId || '?'})` : 'none'}, DrawerTab=${context?.activeDrawerTab || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
+      context?.filters || context?.currentFilter || {}
     )}, Số khách đang chọn=${context?.selectedCustomerCount || 0}]
 [Người dùng: ${context?.userName || 'Danny'} (ID: ${staffId}, Role: ${context?.myRole || 'staff'})]`;
 
@@ -107,7 +109,7 @@ export async function runAssistantEngines(params: {
         })
       : `${SYSTEM_PROMPT_ASSISTANT}
 
-${liveCustomerText ? `${liveCustomerText}\n` : ''}${liveStaffCareerText ? `${liveStaffCareerText}\n` : ''}${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${historyHint}${agContextInfo}
+${liveCustomerText ? `${liveCustomerText}\n` : ''}${liveStaffCareerText ? `${liveStaffCareerText}\n` : ''}${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${liveMarketingHubText ? `${liveMarketingHubText}\n` : ''}${historyHint}${agContextInfo}
 
 [Yêu cầu]:
 ${trimmedMessage}
@@ -213,11 +215,13 @@ Quy định phản hồi:
 
       const contextStr = `\n${liveCustomerText ? `${liveCustomerText}\n` : ''}${
         liveStaffCareerText ? `${liveStaffCareerText}\n` : ''
-      }${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}[Ngữ cảnh màn hình: Trang=${
-        context?.page || context?.pathname || 'customers'
-      }, Bộ lọc hiện tại=${JSON.stringify(context?.currentFilter || {})}, Số khách đang chọn=${
-        context?.selectedCustomerCount || 0
-      }]`;
+      }${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${
+        liveMarketingHubText ? `${liveMarketingHubText}\n` : ''
+      }[Ngữ cảnh màn hình: Module=${context?.module || context?.page || context?.pathname || 'customers'}, Tab=${
+        context?.activeTab || 'default'
+      }, Campaign=${context?.activeCampaignName || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
+        context?.filters || context?.currentFilter || {}
+      )}, Số khách đang chọn=${context?.selectedCustomerCount || 0}]`;
 
       if (contents.length > 0 && contents[contents.length - 1].role === 'user') {
         contents[contents.length - 1].parts[0].text += contextStr;
@@ -258,7 +262,7 @@ Quy định phản hồi:
   }
 
   return {
-    parsedResponse: generateAssistantFallback(trimmedMessage, context, liveStaffCareerText),
+    parsedResponse: generateAssistantFallback(trimmedMessage, context, liveStaffCareerText, liveMarketingHubText),
     source: 'fallback',
     agConversationId,
   };

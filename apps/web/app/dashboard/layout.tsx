@@ -12,6 +12,7 @@ import { isAdminOrSuperAdminRole, isCvRole } from '@mos-lab/shared';
 import { useTheme } from '../../context/ThemeContext';
 import { SeasonalAccentProvider } from '../../context/SeasonalAccentContext';
 import { OmiCallProvider } from '../../context/OmiCallContext';
+import { MaiAgentContextProvider } from '../../context/MaiAgentContext';
 import { useResponsiveTier } from '../../hooks/useResponsiveTier';
 import { ErrorBoundary } from '../../components/ErrorBoundary';
 import { DashboardSidebarShell } from '../../components/layout/DashboardSidebarShell';
@@ -41,6 +42,10 @@ const CvScheduleDrawer = dynamic(
 const BookingWizardDrawer = dynamic(() => import('../../components/BookingWizardDrawer'), { ssr: false });
 const AvatarPromptModal = dynamic(() => import('../../components/avatar/AvatarPromptModal'), { ssr: false });
 const MosGoogleChatPortal = dynamic(() => import('../../components/mos-chat/MosGoogleChatPortal'), { ssr: false });
+const GlobalMaiSidebar = dynamic(
+  () => import('../../components/mai/GlobalMaiSidebar').then((m) => m.GlobalMaiSidebar),
+  { ssr: false }
+);
 
 const { Content } = Layout;
 
@@ -198,7 +203,8 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
   return (
     <SeasonalAccentProvider>
       <OmiCallProvider>
-        <Layout className="dashboard-shell" style={{ minHeight: '100dvh' }} suppressHydrationWarning>
+        <MaiAgentContextProvider user={user}>
+          <Layout className="dashboard-shell" style={{ minHeight: '100dvh' }} suppressHydrationWarning>
           <DashboardSidebarShell
             isMobileTier={isMobileTier}
             collapsed={collapsed}
@@ -335,7 +341,9 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onClose={() => setIsQuickSearchCustomerDetailOpen(false)}
             />
           )}
-        </Layout>
+            <GlobalMaiSidebar />
+          </Layout>
+        </MaiAgentContextProvider>
         <DashboardOmiCallOverlays />
         {hasOpenedCvDrawer && (
           <CvScheduleDrawer

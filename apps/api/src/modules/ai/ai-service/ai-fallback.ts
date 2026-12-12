@@ -1,13 +1,99 @@
-import type { AiChatContext } from '@mos-lab/shared';
+import type { AiChatAction, AiChatContext } from '@mos-lab/shared';
 import { StaffCareerContextService } from '../staff-career-context.service.js';
 import type { ParsedAiResponse } from './ai-prompt-and-parser.js';
+
+function buildMarketingHubFallback(
+  userMessage: string,
+  context?: AiChatContext,
+  liveMarketingHubText?: string
+): ParsedAiResponse | null {
+  const lower = userMessage.toLowerCase();
+  const isMarketingContext =
+    context?.module === 'marketing-hub' ||
+    Boolean(context?.pathname?.includes('/marketing-hub')) ||
+    Boolean(context?.activeCampaignId) ||
+    /ikonic|chiến dịch|ngân sách|budget|marketing|launch|blocker|\/audit-campaign|\/budget-check|\/create-task|\/update-campaign|\/hub-overview/i.test(
+      lower
+    );
+
+  if (!isMarketingContext) return null;
+
+  const campaignId = context?.activeCampaignId ?? undefined;
+  const campaignName =
+    context?.activeCampaignName ||
+    (lower.includes('ikonic') ? 'IKONIC' : undefined) ||
+    (lower.includes('renew') ? 'Renew' : undefined);
+  const campaignLabel = campaignName ? `**${campaignName}**${campaignId ? ` (#${campaignId})` : ''}` : 'Marketing & Sales Hub';
+
+  const missingMatch = liveMarketingHubText?.match(/CHƯA ĐẠT — Thiếu:\s*(.+)/);
+  const budgetMatch = liveMarketingHubText?.match(/Ngân sách đã chi \/ Dự toán:\s*(.+)/);
+  const hubSummaryMatch = liveMarketingHubText?.match(/Tổng quan Hub[^\n]+/);
+
+  const suggestedActions: AiChatAction[] = [];
+  if (campaignId || campaignName) {
+    suggestedActions.push({
+      type: 'MARKETING_AUDIT_CAMPAIGN',
+      label: `Kiểm tra Launch Readiness (${campaignName || `#${campaignId}`})`,
+      payload: { campaignId, campaignName },
+    });
+    suggestedActions.push({
+      type: 'MARKETING_CREATE_TASK',
+      label: `Tạo task bổ sung cho ${campaignName || `chiến dịch #${campaignId}`}`,
+      payload: {
+        campaignId,
+        campaignName,
+        title: `Hoàn thiện nội dung & checklist Launch cho ${campaignName || `chiến dịch #${campaignId}`}`,
+        priority: 'HIGH',
+        isLaunchBlocker: true,
+      },
+    });
+  }
+  suggestedActions.push({
+    type: 'MARKETING_CHECK_BUDGET',
+    label: campaignName ? `Kiểm tra ngân sách ${campaignName}` : 'Kiểm tra ngân sách toàn Hub',
+    payload: { campaignId, campaignName },
+  });
+
+  const summaryLines = [
+    `Chào ${context?.userName ? `@${context.userName}` : 'anh/chị'}, MAI đã tự động nhận diện ngữ cảnh **${context?.moduleLabel || 'Marketing & Sales Hub'}**${context?.activeTab ? ` (Tab: \`${context.activeTab}\`)` : ''}${campaignName ? ` và chiến dịch ${campaignLabel}` : ''}.`,
+  ];
+
+  if (missingMatch?.[1]) {
+    summaryLines.push(`\n### 🔍 Kiểm tra Launch Readiness & Nội dung còn thiếu\n- **Trạng thái**: Chưa đạt Launch Readiness\n- **Còn thiếu**: ${missingMatch[1]}`);
+  }
+  if (budgetMatch?.[1]) {
+    summaryLines.push(`\n### 💰 Tình hình Ngân sách\n- ${budgetMatch[1]}`);
+  }
+  if (!missingMatch && !budgetMatch && hubSummaryMatch?.[0]) {
+    summaryLines.push(`\n### 📊 Dữ liệu Live Marketing Hub\n- ${hubSummaryMatch[0]}`);
+  }
+
+  summaryLines.push(
+    `\nAnh/chị có thể bấm trực tiếp các nút tác vụ bên dưới để MAI thực thi cập nhật dữ liệu lên hệ thống ngay:`
+  );
+
+  return {
+    thinking: `Phân tích ngữ cảnh Global MAI Workspace tại ${context?.module || 'marketing-hub'} (Tab=${context?.activeTab || 'overview'}, Campaign=${campaignName || campaignId || 'all'}). Đối chiếu dữ liệu live và đề xuất tác vụ thực thi trực tiếp.`,
+    content: summaryLines.join('\n'),
+    suggestedAction: suggestedActions[0]
+      ? { ...suggestedActions[0], actions: suggestedActions }
+      : null,
+    suggestedActions,
+  };
+}
 
 export function generateAssistantFallback(
   userMessage: string,
   context?: AiChatContext,
-  _liveCareerContextText?: string
+  _liveCareerContextText?: string,
+  liveMarketingHubText?: string
 ): ParsedAiResponse {
   const lower = userMessage.toLowerCase().trim();
+
+  const marketingResponse = buildMarketingHubFallback(userMessage, context, liveMarketingHubText);
+  if (marketingResponse) {
+    return marketingResponse;
+  }
 
   // 1. Greeting
   if (

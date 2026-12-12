@@ -4,6 +4,7 @@ import type { PrismaClient as CrmPrismaClient } from '../../../generated/crm-cli
 import type { PrismaClient as LegacyPrismaClient } from '../../../generated/legacy-client/index.js';
 import { ChatGoogleWorkspaceService } from '../../chat/chat-google-workspace.service.js';
 import { LiveCustomerContextService } from '../live-customer-context.service.js';
+import { buildMarketingHubContextText } from '../marketing-hub-agent.service.js';
 import { StaffCareerContextService } from '../staff-career-context.service.js';
 
 export interface ResolvedChatSession {
@@ -31,6 +32,7 @@ export interface LiveMessageContexts {
   liveCustomerText: string;
   liveStaffCareerText: string;
   liveGoogleWorkspaceText: string;
+  liveMarketingHubText: string;
 }
 
 export function resolveTargetChatScope(scope?: string): TargetChatScope {
@@ -223,5 +225,12 @@ export async function loadLiveContextsForMessage(params: {
     // non-blocking
   }
 
-  return { liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText };
+  let liveMarketingHubText = '';
+  try {
+    liveMarketingHubText = await buildMarketingHubContextText(crm, context, trimmedMessage);
+  } catch {
+    // non-blocking
+  }
+
+  return { liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText, liveMarketingHubText };
 }

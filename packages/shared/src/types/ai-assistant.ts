@@ -1,9 +1,30 @@
+export type AiChatActionType =
+  | 'APPLY_FILTER'
+  | 'EXTRACT_LIST'
+  | 'EXPLAIN_SCHEMA'
+  | 'MARKETING_AUDIT_CAMPAIGN'
+  | 'MARKETING_CHECK_BUDGET'
+  | 'MARKETING_CREATE_TASK'
+  | 'MARKETING_UPDATE_CAMPAIGN'
+  | 'MARKETING_ADD_BUDGET'
+  | 'MARKETING_CREATE_ASSET'
+  | 'NAVIGATE_TAB';
+
 export interface AiChatAction {
-  type: 'APPLY_FILTER' | 'EXTRACT_LIST' | 'EXPLAIN_SCHEMA';
+  type: AiChatActionType;
   label: string;
   payload: Record<string, unknown>;
   description?: string;
   actions?: AiChatAction[];
+}
+
+export interface AiExecutedToolResult {
+  id: string;
+  toolName: string;
+  label: string;
+  status: 'SUCCESS' | 'WARNING' | 'ERROR';
+  summary: string;
+  details?: Record<string, unknown>;
 }
 
 export interface AiChatMessage {
@@ -14,6 +35,7 @@ export interface AiChatMessage {
   thinking?: string | null;
   suggestedAction?: AiChatAction | null;
   suggestedActions?: AiChatAction[] | null;
+  executedTools?: AiExecutedToolResult[] | null;
   source?: 'ag' | 'gemini' | 'fallback';
   debugMode?: boolean;
   modelId?: string;
@@ -37,11 +59,45 @@ export interface AiChatSession {
 export interface AiChatContext {
   page?: string;
   pathname?: string;
+  module?: string;
+  moduleLabel?: string;
+  activeTab?: string;
+  activeCampaignId?: number | null;
+  activeCampaignCode?: string | null;
+  activeCampaignName?: string | null;
+  activeCampaignLifecycle?: string | null;
+  activeCampaignHealth?: string | null;
+  activeDrawerTab?: string | null;
   currentFilter?: Record<string, unknown>;
+  filters?: Record<string, unknown>;
+  workspaceSnapshot?: Record<string, unknown>;
+  skillCommand?: string;
   selectedCustomerCount?: number;
   myStaffId?: number;
   myRole?: string;
   userName?: string;
+}
+
+export type MarketingHubAiToolName =
+  | 'AUDIT_CAMPAIGN'
+  | 'CHECK_BUDGET'
+  | 'CREATE_TASK'
+  | 'UPDATE_CAMPAIGN'
+  | 'ADD_BUDGET_ITEM'
+  | 'CREATE_ASSET';
+
+export interface MarketingHubAiToolExecuteRequest {
+  tool: MarketingHubAiToolName;
+  campaignId?: number;
+  campaignName?: string;
+  payload?: Record<string, unknown>;
+}
+
+export interface MarketingHubAiToolExecuteResponse {
+  success: boolean;
+  tool: MarketingHubAiToolName;
+  summary: string;
+  data?: Record<string, unknown>;
 }
 
 export interface AiAssistantChatRequest {

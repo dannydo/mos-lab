@@ -17,6 +17,9 @@ import {
   Users,
 } from 'lucide-react';
 import type { SafeAny } from '@mos-lab/shared';
+import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
+import { useMaiAgentActions, useMaiAgentState } from '../../context/MaiAgentContext';
+import { AskMaiHeaderButton } from '../mai/AskMaiHeaderButton';
 import HeaderRoleQuickSwitch from './HeaderRoleQuickSwitch';
 import MosAppLauncher from './MosAppLauncher';
 import UserProfileDropdown from './UserProfileDropdown';
@@ -103,6 +106,11 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
   onToggleEmbeddedChat,
 }) => {
   const { token } = theme.useToken();
+  const maiState = useMaiAgentState();
+  const maiActions = useMaiAgentActions();
+  const showAskMai = maiState
+    ? maiState.canAccess
+    : process.env.NEXT_PUBLIC_ENABLE_GLOBAL_MAI_SIDEBAR !== 'false' && isAdminOrSuperAdminRole(user?.role);
 
   const utilityMenu = useMemo<MenuProps>(
     () => ({
@@ -407,6 +415,14 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
         </Suspense>
 
         <HeaderCashFloatPill user={user} />
+
+        {showAskMai && (
+          <AskMaiHeaderButton
+            isOpen={Boolean(maiState?.isOpen)}
+            themeMode={themeMode}
+            onClick={maiActions.toggleSidebar}
+          />
+        )}
 
         <HeaderNotificationCenter
           themeMode={themeMode}

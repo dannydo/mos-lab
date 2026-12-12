@@ -17,6 +17,7 @@ import {
 import { deliverBotReplyToChatScope, persistAssistantReplyAndMetadata } from './ai-chat-delivery.js';
 import { loadRecentRoomContextForDebug } from './ai-debug-mode.js';
 import { runAssistantEngines, type AgBridgeClient } from './ai-engine-runner.js';
+import { runAutoDiagnosticMarketingTools } from '../marketing-hub-agent.service.js';
 
 export async function sendAiAssistantMessage(
   crm: CrmPrismaClient,
@@ -53,7 +54,7 @@ export async function sendAiAssistantMessage(
 
   // 3. Resolve chat scope & fetch live contexts
   const { targetChatConvId, targetChatThreadId } = resolveTargetChatScope(scope);
-  const [{ liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText }, liveRoomContextText] = await Promise.all([
+  const [{ liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText, liveMarketingHubText }, liveRoomContextText, executedTools] = await Promise.all([
     loadLiveContextsForMessage({
       crm,
       staffId,
@@ -67,6 +68,15 @@ export async function sendAiAssistantMessage(
     debugMode && targetChatConvId
       ? loadRecentRoomContextForDebug({ fastify, targetChatConvId, targetChatThreadId })
       : Promise.resolve(''),
+    runAutoDiagnosticMarketingTools({
+      crm,
+      context,
+      message: trimmedMessage,
+      actor: {
+        id: staffId,
+        displayName: context?.userName,
+      },
+    }),
   ]);
 
   const effectiveModelId = modelId || (debugMode ? DEFAULT_MAI_DEBUG_MODEL_ID : undefined);
@@ -92,6 +102,7 @@ export async function sendAiAssistantMessage(
     liveCustomerText,
     liveStaffCareerText,
     liveGoogleWorkspaceText,
+    liveMarketingHubText,
     liveRoomContextText,
     agConversationId: activeAgConversationId,
     targetChatConvId,
@@ -150,6 +161,7 @@ export async function sendAiAssistantMessage(
       thinking: assistantMessageRecord.thinking,
       suggestedAction: engineResult.parsedResponse.suggestedAction,
       suggestedActions: engineResult.parsedResponse.suggestedActions,
+      executedTools: executedTools.length > 0 ? executedTools : null,
       source: engineResult.source,
       debugMode: Boolean(debugMode),
       modelId: effectiveModelId,
