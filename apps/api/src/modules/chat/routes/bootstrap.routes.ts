@@ -18,6 +18,7 @@ import {
   canUserAccessConversation,
   evaluateCanUserAccessMosChat,
   computeUnreadCountForUser,
+  pickLatestValidIso,
   resolveUserPrefKey,
 } from '../chat-access.service.js';
 import { filterAndFormatConversationsForUser, filterTasksForUser } from '../chat-format.service.js';
@@ -361,6 +362,60 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             ? body.emojiUsageBootstrappedAt.trim()
             : current.emojiUsageBootstrappedAt;
 
+        const mergedReadAtByConv: Record<string, string> = { ...(current.readAtByConv || {}) };
+        if (body.readAtByConv && typeof body.readAtByConv === 'object') {
+          for (const [k, v] of Object.entries(body.readAtByConv)) {
+            const latest = pickLatestValidIso(mergedReadAtByConv[k], typeof v === 'string' ? v : undefined);
+            if (latest) {
+              mergedReadAtByConv[k] = latest;
+            }
+          }
+        }
+
+        const mergedLastReadMessageIdByConv: Record<string, string> = {
+          ...(current.lastReadMessageIdByConv || {}),
+        };
+        if (body.lastReadMessageIdByConv && typeof body.lastReadMessageIdByConv === 'object') {
+          for (const [k, v] of Object.entries(body.lastReadMessageIdByConv)) {
+            if (typeof v !== 'string' || !v) continue;
+            const currentCount = current.readMessageCountByConv?.[k];
+            const incomingCount = body.readMessageCountByConv?.[k];
+            const canAdvanceAnchor =
+              typeof currentCount !== 'number' ||
+              (typeof incomingCount === 'number' && incomingCount >= currentCount);
+            if (canAdvanceAnchor) {
+              mergedLastReadMessageIdByConv[k] = v;
+            }
+          }
+        }
+
+        const mergedReadThreadAtByMsg: Record<string, string> = { ...(current.readThreadAtByMsg || {}) };
+        if (body.readThreadAtByMsg && typeof body.readThreadAtByMsg === 'object') {
+          for (const [k, v] of Object.entries(body.readThreadAtByMsg)) {
+            const latest = pickLatestValidIso(mergedReadThreadAtByMsg[k], typeof v === 'string' ? v : undefined);
+            if (latest) {
+              mergedReadThreadAtByMsg[k] = latest;
+            }
+          }
+        }
+
+        const mergedLastReadThreadReplyIdByMsg: Record<string, string> = {
+          ...(current.lastReadThreadReplyIdByMsg || {}),
+        };
+        if (body.lastReadThreadReplyIdByMsg && typeof body.lastReadThreadReplyIdByMsg === 'object') {
+          for (const [k, v] of Object.entries(body.lastReadThreadReplyIdByMsg)) {
+            if (typeof v !== 'string' || !v) continue;
+            const currentCount = current.readThreadReplyCountByMsg?.[k];
+            const incomingCount = body.readThreadReplyCountByMsg?.[k];
+            const canAdvanceAnchor =
+              typeof currentCount !== 'number' ||
+              (typeof incomingCount === 'number' && incomingCount >= currentCount);
+            if (canAdvanceAnchor) {
+              mergedLastReadThreadReplyIdByMsg[k] = v;
+            }
+          }
+        }
+
         const saved = await saveUserSidebarPrefs(fastify, userPrefKey, {
           ...current,
           ...body,
@@ -371,23 +426,11 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
             ? { emojiUsageBootstrappedAt: nextEmojiUsageBootstrappedAt }
             : {}),
           readMessageCountByConv: mergedReadMessageCountByConv,
-          readAtByConv: {
-            ...(current.readAtByConv || {}),
-            ...(body.readAtByConv || {}),
-          },
-          lastReadMessageIdByConv: {
-            ...(current.lastReadMessageIdByConv || {}),
-            ...(body.lastReadMessageIdByConv || {}),
-          },
+          readAtByConv: mergedReadAtByConv,
+          lastReadMessageIdByConv: mergedLastReadMessageIdByConv,
           readThreadReplyCountByMsg: mergedReadThreadReplyCountByMsg,
-          readThreadAtByMsg: {
-            ...(current.readThreadAtByMsg || {}),
-            ...(body.readThreadAtByMsg || {}),
-          },
-          lastReadThreadReplyIdByMsg: {
-            ...(current.lastReadThreadReplyIdByMsg || {}),
-            ...(body.lastReadThreadReplyIdByMsg || {}),
-          },
+          readThreadAtByMsg: mergedReadThreadAtByMsg,
+          lastReadThreadReplyIdByMsg: mergedLastReadThreadReplyIdByMsg,
           updatedAt: new Date().toISOString(),
         });
         return {

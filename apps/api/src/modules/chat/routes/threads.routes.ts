@@ -330,6 +330,9 @@ export async function registerChatThreadRoutes(fastify: FastifyInstance) {
         });
       }
 
+      const sourceIdxBeforeMove = conv.messages.findIndex((m) => m.id === sourceMessageId);
+      const precedingRootMsgId = sourceIdxBeforeMove > 0 ? conv.messages[sourceIdxBeforeMove - 1]?.id : undefined;
+
       let moveResult: ReturnType<typeof moveChatThreadItemInMemory>;
       try {
         moveResult = moveChatThreadItemInMemory(conv, tasks, {
@@ -377,6 +380,41 @@ export async function registerChatThreadRoutes(fastify: FastifyInstance) {
       }
 
       const userPrefKey = resolveUserPrefKey(user, staffDirectory);
+      if (mode === 'MERGE_ROOT_TO_THREAD' && sourceIdxBeforeMove >= 0) {
+        for (const [prefKey, p] of Object.entries(userPrefsByUserKey)) {
+          const prevReadCount = p?.readMessageCountByConv?.[conv.id];
+          const prevAnchorId = p?.lastReadMessageIdByConv?.[conv.id];
+          const needsCountAdjust = typeof prevReadCount === 'number' && prevReadCount > sourceIdxBeforeMove;
+          const needsAnchorAdjust = prevAnchorId === sourceMessageId;
+          if (!needsCountAdjust && !needsAnchorAdjust) continue;
+
+          const nextLastReadByConv = { ...(p.lastReadMessageIdByConv || {}) };
+          if (needsAnchorAdjust) {
+            if (precedingRootMsgId) {
+              nextLastReadByConv[conv.id] = precedingRootMsgId;
+            } else {
+              delete nextLastReadByConv[conv.id];
+            }
+          }
+          const adjustedPrefs: MosChatUserSidebarPrefs = {
+            ...p,
+            ...(needsCountAdjust
+              ? {
+                  readMessageCountByConv: {
+                    ...(p.readMessageCountByConv || {}),
+                    [conv.id]: Math.max(0, Math.min(conv.messages.length, prevReadCount! - 1)),
+                  },
+                }
+              : {}),
+            ...(needsAnchorAdjust ? { lastReadMessageIdByConv: nextLastReadByConv } : {}),
+          };
+          userPrefsByUserKey[prefKey] = adjustedPrefs;
+          if (prefKey !== userPrefKey) {
+            await saveUserSidebarPrefs(fastify, prefKey, adjustedPrefs);
+          }
+        }
+      }
+
       const currentSenderPrefs = userPrefsByUserKey[userPrefKey] || buildDefaultUserSidebarPrefs();
       if (moveResult.targetMessage) {
         const threadKey = `${conv.id}::${moveResult.targetMessage.id}`;
@@ -401,6 +439,8 @@ export async function registerChatThreadRoutes(fastify: FastifyInstance) {
         };
         userPrefsByUserKey[userPrefKey] = updatedSenderPrefs;
         await saveUserSidebarPrefs(fastify, userPrefKey, updatedSenderPrefs);
+      } else if (mode === 'MERGE_ROOT_TO_THREAD' && userPrefsByUserKey[userPrefKey]) {
+        await saveUserSidebarPrefs(fastify, userPrefKey, userPrefsByUserKey[userPrefKey]);
       }
 
       return {

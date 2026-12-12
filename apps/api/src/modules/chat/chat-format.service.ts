@@ -13,10 +13,26 @@ import {
   canUserAccessConversation,
   computeUnreadCountForUser,
   isStaffMentionedInChatText,
+  pickLatestValidIso,
+  resolveCausalityBoundedReadCount,
   resolveDmParticipantIds,
   resolveUserPrefKey,
   resolveUserStaffId,
 } from './chat-access.service.js';
+
+function clampReadAtNotBeforeItem(
+  readAtIso: string | undefined,
+  itemCreatedAtIso: string | null | undefined
+): string | undefined {
+  if (!itemCreatedAtIso) return readAtIso;
+  const itemMs = Date.parse(itemCreatedAtIso);
+  if (!Number.isFinite(itemMs)) return readAtIso;
+  const readMs = readAtIso ? Date.parse(readAtIso) : NaN;
+  if (!Number.isFinite(readMs) || readMs < itemMs) {
+    return itemCreatedAtIso;
+  }
+  return readAtIso;
+}
 
 export function formatTimeLabel(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('vi-VN', {
@@ -167,7 +183,7 @@ export function computeConversationReadReceipts(
       }
     }
 
-    let effectiveReadCount = 0;
+    let effectiveReadCount: number;
     if (isManualUnread) {
       effectiveReadCount =
         typeof explicitReadCount === 'number'
@@ -175,13 +191,22 @@ export function computeConversationReadReceipts(
           : Math.max(0, msgs.length - 1);
     } else {
       const inferredFromActivity = lastSeenByActivityIdx >= 0 ? lastSeenByActivityIdx + 1 : 0;
-      const rawExplicit = typeof explicitReadCount === 'number' ? explicitReadCount : 0;
-      effectiveReadCount = Math.min(msgs.length, Math.max(rawExplicit, inferredFromActivity));
+      effectiveReadCount = resolveCausalityBoundedReadCount({
+        items: msgs,
+        explicitCount: explicitReadCount,
+        anchorItemId: prefs?.lastReadMessageIdByConv?.[conv.id],
+        explicitReadAtIso: prefs?.readAtByConv?.[conv.id],
+        minFloorCount: inferredFromActivity,
+      });
     }
 
     const lastReadMsg = effectiveReadCount > 0 ? msgs[effectiveReadCount - 1] : null;
-    const readAt =
-      prefs?.readAtByConv?.[conv.id] || lastActivityIso || lastReadMsg?.createdAt || prefs?.updatedAt || conv.updatedAt;
+    const rawReadAt =
+      pickLatestValidIso(prefs?.readAtByConv?.[conv.id], lastActivityIso) ||
+      lastReadMsg?.createdAt ||
+      prefs?.updatedAt ||
+      conv.updatedAt;
+    const readAt = clampReadAtNotBeforeItem(rawReadAt, lastReadMsg?.createdAt) || conv.updatedAt;
 
     out.push({
       staffId,
@@ -234,16 +259,26 @@ export function computeThreadReadReceiptsForMessage(
     }
 
     const inferredFromReply = lastAuthoredReplyIdx >= 0 ? lastAuthoredReplyIdx + 1 : 0;
-    const rawExplicit = typeof explicitReplyRead === 'number' ? explicitReplyRead : 0;
-    const effectiveReplyReadCount = Math.min(replies.length, Math.max(rawExplicit, inferredFromReply));
+    const explicitReplyReadAtIso = pickLatestValidIso(
+      prefs?.readThreadAtByMsg?.[threadKey],
+      prefs?.readThreadAtByMsg?.[msg.id]
+    );
+    const anchorReplyId =
+      prefs?.lastReadThreadReplyIdByMsg?.[threadKey] ?? prefs?.lastReadThreadReplyIdByMsg?.[msg.id];
+    const effectiveReplyReadCount = resolveCausalityBoundedReadCount({
+      items: replies,
+      explicitCount: explicitReplyRead,
+      anchorItemId: anchorReplyId,
+      explicitReadAtIso: explicitReplyReadAtIso,
+      minFloorCount: inferredFromReply,
+    });
     const lastReadReply = effectiveReplyReadCount > 0 ? replies[effectiveReplyReadCount - 1] : null;
-    const readAt =
-      prefs?.readThreadAtByMsg?.[threadKey] ||
-      prefs?.readThreadAtByMsg?.[msg.id] ||
-      lastReplyIso ||
+    const rawReadAt =
+      pickLatestValidIso(explicitReplyReadAtIso, lastReplyIso) ||
       lastReadReply?.createdAt ||
       prefs?.updatedAt ||
       msg.createdAt;
+    const readAt = clampReadAtNotBeforeItem(rawReadAt, lastReadReply?.createdAt) || msg.createdAt;
 
     out.push({
       staffId,

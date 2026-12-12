@@ -207,7 +207,14 @@ export function usePortalReadSync({
   const markConversationReadOptimisticAndSync = useCallback(
     (convId: string, msgCount: number, lastMsgId?: string) => {
       if (!convId) return;
-      const nowIso = new Date().toISOString();
+      const targetConv = conversations.find((c) => c.id === convId);
+      const lastMsg = targetConv?.messages?.length
+        ? targetConv.messages[targetConv.messages.length - 1]
+        : undefined;
+      const lastMsgMs = lastMsg?.createdAt ? Date.parse(lastMsg.createdAt) : NaN;
+      const nowIso = new Date(
+        Number.isFinite(lastMsgMs) ? Math.max(Date.now(), lastMsgMs) : Date.now()
+      ).toISOString();
       const myStaffId = Number(currentUserStaffMember.id) || Number(currentUser?.id) || 0;
       const myName = currentUserStaffMember.displayName || currentUser?.displayName || currentUser?.username || 'Bạn';
       const myRole = currentUserStaffMember.role || currentUser?.role || 'Member';
@@ -237,7 +244,6 @@ export function usePortalReadSync({
         return;
       }
 
-      const targetConv = conversations.find((c) => c.id === convId);
       const threadRepliesUpdates: Record<string, number> = {};
       const threadAtUpdates: Record<string, string> = {};
       const threadLastReplyUpdates: Record<string, string> = {};

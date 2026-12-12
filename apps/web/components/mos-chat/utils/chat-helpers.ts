@@ -44,6 +44,7 @@ export {
   getThreadReplyReadBreakdown,
   hasUserReacted,
   hasUserReactedToMessage,
+  isReceiptCausallyValidForItem,
   isUserMessageOwner,
   toggleReactionState,
 } from './helpers/chat-messages-and-receipts';
