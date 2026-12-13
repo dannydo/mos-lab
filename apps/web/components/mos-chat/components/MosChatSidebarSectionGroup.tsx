@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import { Tooltip, Popover } from 'antd';
 import {
   FolderKanban,
@@ -8,6 +8,7 @@ import {
   Mail,
   ChevronDown,
   ChevronRight,
+  ChevronUp,
   MoreVertical,
   Check,
   ArrowUp,
@@ -23,6 +24,11 @@ import type {
   MosChatChannelNotificationOverride,
   SafeAny,
 } from '@mos-lab/shared';
+import {
+  formatCompactBadgeCount,
+  selectVisibleSectionItems,
+  type MosChatSidebarDensity,
+} from '../utils/sidebar-display-helpers';
 import type { MosChatSidebarSection } from './MosChatSidebar';
 import { MosChatSidebarConvRow } from './MosChatSidebarConvRow';
 
@@ -30,12 +36,16 @@ export interface MosChatSidebarSectionGroupProps {
   sec: MosChatSidebarSection;
   secIdx: number;
   totalSections: number;
+  sidebarDensity: MosChatSidebarDensity;
+  searchQuery: string;
   activeConversation: MosChatConversation | null;
   currentUser: SafeAny;
   userPrefs: MosChatUserSidebarPrefs;
   isDark: boolean;
   token: SafeAny;
+  surfaceBg: string;
   borderColor: string;
+  accentColor: string;
   openSectionMenuId: string | null;
   setOpenSectionMenuId: React.Dispatch<React.SetStateAction<string | null>>;
   openConvMenuId: string | null;
@@ -98,12 +108,16 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
   sec,
   secIdx,
   totalSections,
+  sidebarDensity,
+  searchQuery,
   activeConversation,
   currentUser,
   userPrefs,
   isDark,
   token,
+  surfaceBg,
   borderColor,
+  accentColor,
   openSectionMenuId,
   setOpenSectionMenuId,
   openConvMenuId,
@@ -144,10 +158,21 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
   setQuickCreateSectionName,
   setQuickCreateSectionModalOpen,
 }) => {
+  const [isExpandedMore, setIsExpandedMore] = useState(false);
   const isSectionMenuOpen = openSectionMenuId === sec.id;
   const pinnedSetForSec = new Set(userPrefs.pinnedIds || []);
-  const pinnedCountInSec = sec.items.filter((c) => pinnedSetForSec.has(c.id)).length;
-  const unpinnedCountInSec = sec.items.length - pinnedCountInSec;
+  const { visibleItems, hiddenCount, canToggleExpand } = selectVisibleSectionItems({
+    sectionId: sec.id,
+    items: sec.items,
+    activeConversationId: activeConversation?.id,
+    pinnedIds: userPrefs.pinnedIds || [],
+    isExpanded: isExpandedMore,
+    isSearching: searchQuery.trim().length > 0,
+    unreadOnly: sec.unreadOnly,
+    getEffectiveUnreadCount,
+  });
+  const pinnedCountInSec = visibleItems.filter((c) => pinnedSetForSec.has(c.id)).length;
+  const unpinnedCountInSec = visibleItems.length - pinnedCountInSec;
 
   const sectionMenuContent = (
     <div
@@ -269,12 +294,15 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
   return (
     <div className="mb-1">
       {/* Section Header */}
-      <div className="group/sec flex items-center justify-between px-1.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-wider text-slate-400 hover:bg-black/5 dark:hover:bg-white/5 transition-colors">
+      <div
+        className="group/sec sticky top-0 z-10 flex items-center justify-between h-7 px-2 rounded-md text-[11px] font-semibold uppercase tracking-[0.06em] hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+        style={{ background: surfaceBg, color: sec.isCustom ? accentColor : token.colorTextTertiary }}
+      >
         <button
           type="button"
           onClick={() => toggleCollapseSection(sec.id)}
-          className="flex items-center gap-1 min-w-0 flex-1 text-left cursor-pointer"
-          style={{ color: sec.isCustom ? '#d4a84b' : undefined }}
+          className="flex items-center gap-1.5 min-w-0 flex-1 text-left cursor-pointer"
+          style={{ color: 'inherit' }}
         >
           {sec.collapsed ? (
             <ChevronRight size={13} className="shrink-0" />
@@ -283,16 +311,16 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
           )}
           <span className="truncate">{sec.title}</span>
           {sec.unreadOnly && (
-            <span className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full text-[8.5px] font-extrabold bg-amber-500/20 text-amber-400 shrink-0">
+            <span className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full text-[9.5px] font-semibold bg-amber-500/20 text-amber-500 dark:text-amber-400 shrink-0 normal-case">
               Chưa đọc
             </span>
           )}
           {sec.collapsed && sec.unreadCount > 0 ? (
-            <span className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full bg-rose-500 text-white text-[9px] font-extrabold tabular-nums shrink-0">
-              {sec.unreadCount}
+            <span className="inline-flex items-center justify-center leading-none min-w-[18px] h-[18px] px-1.5 rounded-full bg-rose-500 text-white text-[11px] font-semibold tabular-nums shrink-0">
+              {formatCompactBadgeCount(sec.unreadCount)}
             </span>
           ) : sec.collapsed && sec.totalCount > 0 ? (
-            <span className="text-[9.5px] text-slate-500 tabular-nums shrink-0">({sec.totalCount})</span>
+            <span className="text-[11px] tabular-nums shrink-0 opacity-75">({sec.totalCount})</span>
           ) : null}
         </button>
 
@@ -310,9 +338,9 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
                 type="button"
                 aria-label={`Tuỳ chỉnh mục ${sec.title}`}
                 onClick={(e) => e.stopPropagation()}
-                className="w-5 h-5 rounded inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer opacity-70 group-hover/sec:opacity-100"
+                className="w-6 h-6 rounded-md inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer opacity-65 group-hover/sec:opacity-100 transition-opacity"
               >
-                <MoreVertical size={12} />
+                <MoreVertical size={13} />
               </button>
             </Tooltip>
           </Popover>
@@ -345,9 +373,9 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
                   onOpenSidebarCustomizeModal('conversations');
                 }
               }}
-              className="w-5 h-5 rounded inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer"
+              className="w-6 h-6 rounded-md inline-flex items-center justify-center hover:bg-black/10 dark:hover:bg-white/10 cursor-pointer opacity-75 group-hover/sec:opacity-100 transition-opacity"
             >
-              <Plus size={13} />
+              <Plus size={14} />
             </button>
           </Tooltip>
         </div>
@@ -355,8 +383,8 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
 
       {/* Section Items */}
       {!sec.collapsed &&
-        (sec.items.length === 0 ? (
-          <div className="px-2.5 py-1.5 text-[11px] text-slate-500 italic">
+        (visibleItems.length === 0 ? (
+          <div className="px-2.5 py-2 text-[12px] italic" style={{ color: token.colorTextTertiary }}>
             {sec.unreadOnly
               ? 'Không có tin nhắn chưa đọc trong mục này'
               : sec.isCustom
@@ -364,72 +392,98 @@ export const MosChatSidebarSectionGroup: React.FC<MosChatSidebarSectionGroupProp
                 : 'Chưa có cuộc trò chuyện'}
           </div>
         ) : (
-          sec.items.map((conv, itemIdx) => {
-            const isPinned = pinnedSetForSec.has(conv.id);
-            const prevItem = itemIdx > 0 ? sec.items[itemIdx - 1] : null;
-            const showPinnedSubHeader = isPinned && (!prevItem || !pinnedSetForSec.has(prevItem.id));
-            const showUnpinnedSubHeader =
-              pinnedCountInSec > 0 && !isPinned && (!prevItem || pinnedSetForSec.has(prevItem.id));
-            const isMuted = (userPrefs.mutedIds || []).includes(conv.id);
-            const effUnread = getEffectiveUnreadCount(conv);
-            const isDragTarget =
-              dragOverSidebarConvId === conv.id &&
-              draggingSidebarConv?.sectionId === sec.id &&
-              draggingSidebarConv?.convId !== conv.id;
+          <>
+            {visibleItems.map((conv, itemIdx) => {
+              const isPinned = pinnedSetForSec.has(conv.id);
+              const prevItem = itemIdx > 0 ? visibleItems[itemIdx - 1] : null;
+              const showPinnedSubHeader = isPinned && (!prevItem || !pinnedSetForSec.has(prevItem.id));
+              const showUnpinnedSubHeader =
+                pinnedCountInSec > 0 && !isPinned && (!prevItem || pinnedSetForSec.has(prevItem.id));
+              const isMuted = (userPrefs.mutedIds || []).includes(conv.id);
+              const effUnread = getEffectiveUnreadCount(conv);
+              const isDragTarget =
+                dragOverSidebarConvId === conv.id &&
+                draggingSidebarConv?.sectionId === sec.id &&
+                draggingSidebarConv?.convId !== conv.id;
 
-            return (
-              <MosChatSidebarConvRow
-                key={conv.id}
-                conv={conv}
-                sec={sec}
-                itemIdx={itemIdx}
-                pinnedCountInSec={pinnedCountInSec}
-                unpinnedCountInSec={unpinnedCountInSec}
-                showPinnedSubHeader={showPinnedSubHeader}
-                showUnpinnedSubHeader={showUnpinnedSubHeader}
-                isSelected={conv.id === activeConversation?.id}
-                isActiveConvId={conv.id === activeConversation?.id}
-                isPinned={isPinned}
-                isMuted={isMuted}
-                effUnread={effUnread}
-                isConvMenuOpen={openConvMenuId === conv.id}
-                isDraggingThis={draggingSidebarConv?.convId === conv.id}
-                isDragTarget={isDragTarget}
-                draggingSidebarConv={draggingSidebarConv}
-                setDraggingSidebarConv={setDraggingSidebarConv}
-                dragOverSidebarConvId={dragOverSidebarConvId}
-                setDragOverSidebarConvId={setDragOverSidebarConvId}
-                setOpenConvMenuId={setOpenConvMenuId}
-                currentUser={currentUser}
-                userPrefs={userPrefs}
-                isDark={isDark}
-                token={token}
-                borderColor={borderColor}
-                selectConversation={selectConversation}
-                togglePinConversation={togglePinConversation}
-                toggleManualUnreadConversation={toggleManualUnreadConversation}
-                toggleMuteConversation={toggleMuteConversation}
-                onChangeChannelNotificationOverride={onChangeChannelNotificationOverride}
-                moveConversationToSection={moveConversationToSection}
-                moveConversationOrderInSection={moveConversationOrderInSection}
-                reorderConversationByDragDrop={reorderConversationByDragDrop}
-                handleLeaveOrJoinSpace={handleLeaveOrJoinSpace}
-                formatChatPreviewWithStickers={formatChatPreviewWithStickers}
-                isConversationParticipantOnline={isConversationParticipantOnline}
-                isMessageFromCurrentUser={isMessageFromCurrentUser}
-                getMessageReadBreakdown={getMessageReadBreakdown}
-                renderReadStatusCheckmark={renderReadStatusCheckmark}
-                renderUserAvatarNode={renderUserAvatarNode}
-                setDockedConvIds={setDockedConvIds}
-                toggleHideConversation={toggleHideConversation}
-                setActiveConvId={setActiveConvId}
-                setSpaceConfigModalOpen={setSpaceConfigModalOpen}
-                setQuickCreateSectionTargetConvId={setQuickCreateSectionTargetConvId}
-                setQuickCreateSectionName={setQuickCreateSectionName}
-                setQuickCreateSectionModalOpen={setQuickCreateSectionModalOpen}
-              />
-            );
-          })
+              return (
+                <MosChatSidebarConvRow
+                  key={conv.id}
+                  conv={conv}
+                  sec={sec}
+                  itemIdx={itemIdx}
+                  sidebarDensity={sidebarDensity}
+                  pinnedCountInSec={pinnedCountInSec}
+                  unpinnedCountInSec={unpinnedCountInSec}
+                  showPinnedSubHeader={showPinnedSubHeader}
+                  showUnpinnedSubHeader={showUnpinnedSubHeader}
+                  isSelected={conv.id === activeConversation?.id}
+                  isActiveConvId={conv.id === activeConversation?.id}
+                  isPinned={isPinned}
+                  isMuted={isMuted}
+                  effUnread={effUnread}
+                  isConvMenuOpen={openConvMenuId === conv.id}
+                  isDraggingThis={draggingSidebarConv?.convId === conv.id}
+                  isDragTarget={isDragTarget}
+                  draggingSidebarConv={draggingSidebarConv}
+                  setDraggingSidebarConv={setDraggingSidebarConv}
+                  dragOverSidebarConvId={dragOverSidebarConvId}
+                  setDragOverSidebarConvId={setDragOverSidebarConvId}
+                  setOpenConvMenuId={setOpenConvMenuId}
+                  currentUser={currentUser}
+                  userPrefs={userPrefs}
+                  isDark={isDark}
+                  token={token}
+                  surfaceBg={surfaceBg}
+                  borderColor={borderColor}
+                  accentColor={accentColor}
+                  selectConversation={selectConversation}
+                  togglePinConversation={togglePinConversation}
+                  toggleManualUnreadConversation={toggleManualUnreadConversation}
+                  toggleMuteConversation={toggleMuteConversation}
+                  onChangeChannelNotificationOverride={onChangeChannelNotificationOverride}
+                  moveConversationToSection={moveConversationToSection}
+                  moveConversationOrderInSection={moveConversationOrderInSection}
+                  reorderConversationByDragDrop={reorderConversationByDragDrop}
+                  handleLeaveOrJoinSpace={handleLeaveOrJoinSpace}
+                  formatChatPreviewWithStickers={formatChatPreviewWithStickers}
+                  isConversationParticipantOnline={isConversationParticipantOnline}
+                  isMessageFromCurrentUser={isMessageFromCurrentUser}
+                  getMessageReadBreakdown={getMessageReadBreakdown}
+                  renderReadStatusCheckmark={renderReadStatusCheckmark}
+                  renderUserAvatarNode={renderUserAvatarNode}
+                  setDockedConvIds={setDockedConvIds}
+                  toggleHideConversation={toggleHideConversation}
+                  setActiveConvId={setActiveConvId}
+                  setSpaceConfigModalOpen={setSpaceConfigModalOpen}
+                  setQuickCreateSectionTargetConvId={setQuickCreateSectionTargetConvId}
+                  setQuickCreateSectionName={setQuickCreateSectionName}
+                  setQuickCreateSectionModalOpen={setQuickCreateSectionModalOpen}
+                />
+              );
+            })}
+
+            {canToggleExpand && (
+              <button
+                type="button"
+                onClick={() => setIsExpandedMore((prev) => !prev)}
+                className="w-full h-8 px-2.5 mt-0.5 rounded-lg flex items-center gap-2 text-[12px] font-medium cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
+                style={{ color: token.colorTextSecondary }}
+              >
+                {hiddenCount > 0 ? (
+                  <>
+                    <ChevronDown size={13} className="shrink-0" />
+                    <span>Xem thêm {hiddenCount} cuộc trò chuyện</span>
+                  </>
+                ) : (
+                  <>
+                    <ChevronUp size={13} className="shrink-0" />
+                    <span>Thu gọn</span>
+                  </>
+                )}
+              </button>
+            )}
+          </>
         ))}
     </div>
   );

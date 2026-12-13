@@ -3,10 +3,17 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { MosChatPresenceStatus, SafeAny } from '@mos-lab/shared';
 import type { MosChatActiveSubtab } from '../types/mos-chat-types';
+import {
+  SIDEBAR_WIDTH_DEFAULT,
+  SIDEBAR_WIDTH_MAX,
+  SIDEBAR_WIDTH_MIN,
+  type MosChatSidebarDensity,
+} from '../utils/sidebar-display-helpers';
 
 export interface PersonalLayoutSnapshot {
   panelWidth: number;
   sidebarWidth: number;
+  sidebarDensity: MosChatSidebarDensity;
   threadWidth: number;
   maximized: boolean;
   activeConvId: string;
@@ -14,16 +21,28 @@ export interface PersonalLayoutSnapshot {
 
 export interface UsePortalLayoutAndResizeParams {
   open: boolean;
+  standalone?: boolean;
   onOpen?: () => void;
   onToggle: () => void;
   currentUser?: SafeAny;
 }
 
-export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }: UsePortalLayoutAndResizeParams) {
+export function usePortalLayoutAndResize({
+  open,
+  standalone = false,
+  onOpen,
+  onToggle,
+  currentUser,
+}: UsePortalLayoutAndResizeParams) {
   const openRef = useRef<boolean>(open);
   useEffect(() => {
     openRef.current = open;
   }, [open]);
+
+  const standaloneRef = useRef<boolean>(standalone);
+  useEffect(() => {
+    standaloneRef.current = standalone;
+  }, [standalone]);
 
   const ensurePortalOpen = useCallback(() => {
     if (onOpen) {
@@ -60,7 +79,8 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
     };
     const defaults: PersonalLayoutSnapshot = {
       panelWidth: getResponsiveDefaultPanelWidth(),
-      sidebarWidth: 264,
+      sidebarWidth: SIDEBAR_WIDTH_DEFAULT,
+      sidebarDensity: 'comfortable',
       threadWidth: 440,
       maximized: false,
       activeConvId: 'space-cc',
@@ -96,8 +116,9 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
             : defaults.panelWidth,
         sidebarWidth:
           typeof parsed.sidebarWidth === 'number' && Number.isFinite(parsed.sidebarWidth)
-            ? Math.max(190, Math.min(460, Math.round(parsed.sidebarWidth)))
+            ? Math.max(SIDEBAR_WIDTH_MIN, Math.min(SIDEBAR_WIDTH_MAX, Math.round(parsed.sidebarWidth)))
             : defaults.sidebarWidth,
+        sidebarDensity: parsed.sidebarDensity === 'compact' ? 'compact' : 'comfortable',
         threadWidth: Math.max(300, Math.min(850, Math.round(rawThread))),
         maximized: typeof parsed.maximized === 'boolean' ? parsed.maximized : defaults.maximized,
         activeConvId:
@@ -123,6 +144,9 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
   );
   const [sidebarWidth, setSidebarWidth] = useState<number>(
     () => readStoredPersonalLayout(personalLayoutStorageKey).sidebarWidth
+  );
+  const [sidebarDensity, setSidebarDensity] = useState<MosChatSidebarDensity>(
+    () => readStoredPersonalLayout(personalLayoutStorageKey).sidebarDensity
   );
   const [threadWidth, setThreadWidth] = useState<number>(
     () => readStoredPersonalLayout(personalLayoutStorageKey).threadWidth
@@ -160,6 +184,7 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
 
   const panelWidthRef = useRef<number>(panelWidth);
   const sidebarWidthRef = useRef<number>(sidebarWidth);
+  const sidebarDensityRef = useRef<MosChatSidebarDensity>(sidebarDensity);
   const threadWidthRef = useRef<number>(threadWidth);
   const maximizedRef = useRef<boolean>(maximized);
   const activeConvIdRef = useRef<string>(activeConvId);
@@ -170,6 +195,9 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
   useEffect(() => {
     sidebarWidthRef.current = sidebarWidth;
   }, [sidebarWidth]);
+  useEffect(() => {
+    sidebarDensityRef.current = sidebarDensity;
+  }, [sidebarDensity]);
   useEffect(() => {
     threadWidthRef.current = threadWidth;
   }, [threadWidth]);
@@ -186,6 +214,7 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
       const next = {
         panelWidth: patch?.panelWidth ?? panelWidthRef.current,
         sidebarWidth: patch?.sidebarWidth ?? sidebarWidthRef.current,
+        sidebarDensity: patch?.sidebarDensity ?? sidebarDensityRef.current,
         threadWidth: patch?.threadWidth ?? threadWidthRef.current,
         maximized: patch?.maximized ?? maximizedRef.current,
         activeConvId: patch?.activeConvId ?? activeConvIdRef.current,
@@ -208,6 +237,7 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
     const stored = readStoredPersonalLayout(personalLayoutStorageKey);
     setPanelWidth(stored.panelWidth);
     setSidebarWidth(stored.sidebarWidth);
+    setSidebarDensity(stored.sidebarDensity);
     setThreadWidth(stored.threadWidth);
     setMaximized(stored.maximized);
     if (stored.activeConvId) {
@@ -238,12 +268,18 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
         setPanelWidth(rounded);
         persistPersonalLayout({ panelWidth: rounded, maximized: false });
       } else if (isResizingTarget === 'sidebar') {
-        const effectivePanelWidth = maximizedRef.current
-          ? Math.max(520, window.innerWidth - 224)
-          : panelWidthRef.current;
-        const panelLeftEdge = window.innerWidth - effectivePanelWidth;
-        const maxSidebarAllowed = Math.min(460, Math.max(190, effectivePanelWidth - 320));
-        const nextSidebarWidth = Math.max(190, Math.min(maxSidebarAllowed, e.clientX - panelLeftEdge));
+        const effectivePanelWidth = standaloneRef.current
+          ? window.innerWidth
+          : maximizedRef.current
+            ? Math.max(520, window.innerWidth - 224)
+            : panelWidthRef.current;
+        const panelLeftEdge = standaloneRef.current ? 0 : window.innerWidth - effectivePanelWidth;
+        const minMainColumn = standaloneRef.current ? 360 : 320;
+        const maxSidebarAllowed = Math.min(
+          SIDEBAR_WIDTH_MAX,
+          Math.max(SIDEBAR_WIDTH_MIN, effectivePanelWidth - minMainColumn)
+        );
+        const nextSidebarWidth = Math.max(SIDEBAR_WIDTH_MIN, Math.min(maxSidebarAllowed, e.clientX - panelLeftEdge));
         const rounded = Math.round(nextSidebarWidth);
         sidebarWidthRef.current = rounded;
         setSidebarWidth(rounded);
@@ -305,6 +341,9 @@ export function usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser }
     sidebarWidth,
     setSidebarWidth,
     sidebarWidthRef,
+    sidebarDensity,
+    setSidebarDensity,
+    sidebarDensityRef,
     threadWidth,
     setThreadWidth,
     threadWidthRef,

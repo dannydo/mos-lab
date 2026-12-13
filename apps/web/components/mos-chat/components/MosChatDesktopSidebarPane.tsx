@@ -70,6 +70,12 @@ export const MosChatDesktopSidebarPane: React.FC<MosChatDesktopSidebarPaneProps>
     hoverResizeHandle={layout.hoverResizeHandle}
     setHoverResizeHandle={layout.setHoverResizeHandle}
     sidebarWidthRef={layout.sidebarWidthRef}
+    sidebarDensity={layout.sidebarDensity}
+    onChangeSidebarDensity={(density) => {
+      layout.sidebarDensityRef.current = density;
+      layout.setSidebarDensity(density);
+      layout.persistPersonalLayout({ sidebarDensity: density });
+    }}
     persistPersonalLayout={layout.persistPersonalLayout}
     presence={layout.presence}
     setPresence={layout.setPresence}

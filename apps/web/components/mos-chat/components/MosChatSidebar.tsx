@@ -14,6 +14,7 @@ import type {
   SafeAny,
 } from '@mos-lab/shared';
 import type { MosChatActiveSubtab } from '../types/mos-chat-types';
+import { SIDEBAR_WIDTH_DEFAULT, type MosChatSidebarDensity } from '../utils/sidebar-display-helpers';
 import { MosChatSidebarHeader } from './MosChatSidebarHeader';
 import { MosChatSidebarSectionGroup } from './MosChatSidebarSectionGroup';
 
@@ -60,6 +61,8 @@ export interface MosChatSidebarProps {
   setSidebarFilter: (f: 'all' | 'unread' | 'spaces') => void;
   activeSubtab: MosChatActiveSubtab;
   setActiveSubtab: (t: MosChatActiveSubtab) => void;
+  sidebarDensity?: MosChatSidebarDensity;
+  onChangeSidebarDensity?: (density: MosChatSidebarDensity) => void;
 
   sidebarSections: MosChatSidebarSection[];
   visibleConversations: MosChatConversation[];
@@ -153,6 +156,8 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
     setSidebarFilter,
     activeSubtab,
     setActiveSubtab,
+    sidebarDensity = 'comfortable',
+    onChangeSidebarDensity,
     sidebarSections,
     visibleConversations,
     activeConversation,
@@ -199,7 +204,9 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
     const [dragOverSidebarConvId, setDragOverSidebarConvId] = useState<string | null>(null);
 
     return (
-      <div
+      <aside
+        aria-label="Danh sách hội thoại mOS Chat"
+        className="mos-chat-sidebar-root"
         style={{
           position: 'relative',
           width: isMobile ? '100%' : sidebarWidth,
@@ -234,30 +241,38 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
           setSidebarFilter={setSidebarFilter}
           activeSubtab={activeSubtab}
           setActiveSubtab={setActiveSubtab}
+          sidebarDensity={sidebarDensity}
+          onChangeSidebarDensity={onChangeSidebarDensity}
           visibleConversations={visibleConversations}
           uniqueTasks={uniqueTasks}
           getEffectiveUnreadCount={getEffectiveUnreadCount}
           renderUserAvatarNode={renderUserAvatarNode}
+          isDark={isDark}
           token={token}
           surfaceBg={surfaceBg}
           surfaceRaised={surfaceRaised}
           borderColor={borderColor}
+          accentColor={accentColor}
         />
 
         {/* Scrollable List of Custom Sections, DIRECT MESSAGES & SPACES */}
-        <div className="flex-1 overflow-y-auto p-1.5 space-y-1">
+        <div className="mos-chat-sidebar-scroll flex-1 overflow-y-auto px-2 py-2 space-y-2.5">
           {sidebarSections.map((sec, secIdx) => (
             <MosChatSidebarSectionGroup
               key={sec.id}
               sec={sec}
               secIdx={secIdx}
               totalSections={sidebarSections.length}
+              sidebarDensity={sidebarDensity}
+              searchQuery={searchQuery}
               activeConversation={activeConversation}
               currentUser={currentUser}
               userPrefs={userPrefs}
               isDark={isDark}
               token={token}
+              surfaceBg={surfaceBg}
               borderColor={borderColor}
+              accentColor={accentColor}
               openSectionMenuId={openSectionMenuId}
               setOpenSectionMenuId={setOpenSectionMenuId}
               openConvMenuId={openConvMenuId}
@@ -301,21 +316,24 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
           ))}
 
           {/* Hidden Conversations / Quick Customize Footer */}
-          <div className="pt-2 px-1.5 flex items-center justify-between gap-1 border-t border-white/5">
+          <div
+            className="pt-2 px-1 flex items-center justify-between gap-1"
+            style={{ borderTop: `1px solid ${borderColor}` }}
+          >
             <button
               type="button"
               onClick={() => {
                 onOpenSidebarCustomizeModal((userPrefs.hiddenIds?.length || 0) > 0 ? 'conversations' : 'sections');
               }}
-              className="w-full py-1.5 px-2 rounded-lg flex items-center justify-between gap-1.5 text-[11px] font-semibold cursor-pointer hover:bg-black/5 dark:hover:bg-white/5 transition-colors"
+              className="w-full min-h-[34px] py-1.5 px-2.5 rounded-lg flex items-center justify-between gap-2 text-[12px] font-medium cursor-pointer hover:bg-black/[0.04] dark:hover:bg-white/[0.05] transition-colors"
               style={{ color: token.colorTextSecondary }}
             >
-              <span className="inline-flex items-center gap-1.5 truncate">
-                <FolderKanban size={13} className="text-amber-500 shrink-0" />
+              <span className="inline-flex items-center gap-2 truncate">
+                <FolderKanban size={14} className="text-amber-500 shrink-0" />
                 <span className="truncate">Tuỳ chỉnh mục & danh sách</span>
               </span>
               {(userPrefs.hiddenIds?.length || 0) > 0 && (
-                <span className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full text-[9.5px] font-bold bg-amber-500/20 text-amber-400 tabular-nums shrink-0">
+                <span className="inline-flex items-center justify-center leading-none px-2 py-0.5 rounded-full text-[11px] font-semibold bg-amber-500/20 text-amber-500 dark:text-amber-400 tabular-nums shrink-0">
                   {userPrefs.hiddenIds.length} đang ẩn
                 </span>
               )}
@@ -326,7 +344,7 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
         {/* SIDEBAR DIVIDER RESIZE HANDLE */}
         {!isMobile && (
           <Tooltip
-            title="Kéo để thay đổi độ rộng cột danh sách (Nhấp đúp để đặt lại 264px)"
+            title={`Kéo để thay đổi độ rộng cột danh sách (Nhấp đúp để đặt lại ${SIDEBAR_WIDTH_DEFAULT}px)`}
             placement="right"
             mouseEnterDelay={0.5}
           >
@@ -345,9 +363,9 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
               onDoubleClick={(e) => {
                 e.preventDefault();
                 e.stopPropagation();
-                sidebarWidthRef.current = 264;
-                setSidebarWidth(264);
-                persistPersonalLayout({ sidebarWidth: 264 });
+                sidebarWidthRef.current = SIDEBAR_WIDTH_DEFAULT;
+                setSidebarWidth(SIDEBAR_WIDTH_DEFAULT);
+                persistPersonalLayout({ sidebarWidth: SIDEBAR_WIDTH_DEFAULT });
               }}
               style={{
                 position: 'absolute',
@@ -362,15 +380,24 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
                 justifyContent: 'center',
               }}
             >
+              <div
+                className="rounded-full transition-all"
+                style={{
+                  width: isResizingTarget === 'sidebar' || hoverResizeHandle === 'sidebar' ? 3 : 0,
+                  height: isResizingTarget === 'sidebar' || hoverResizeHandle === 'sidebar' ? 40 : 0,
+                  background: accentColor,
+                  opacity: isResizingTarget === 'sidebar' || hoverResizeHandle === 'sidebar' ? 0.9 : 0,
+                }}
+              />
               {isResizingTarget === 'sidebar' && (
                 <div
-                  className="px-2 py-0.5 rounded-md text-[11px] font-bold tabular-nums shadow-lg pointer-events-none"
+                  className="px-2 py-0.5 rounded-md text-[11px] font-semibold tabular-nums shadow-lg pointer-events-none"
                   style={{
                     position: 'absolute',
                     left: 10,
-                    background: '#111827',
-                    color: '#d4a84b',
-                    border: '1px solid rgba(212, 168, 75, 0.45)',
+                    background: surfaceRaised,
+                    color: accentColor,
+                    border: `1px solid ${borderColor}`,
                     whiteSpace: 'nowrap',
                   }}
                 >
@@ -380,7 +407,7 @@ export const MosChatSidebar: React.FC<MosChatSidebarProps> = React.memo(
             </div>
           </Tooltip>
         )}
-      </div>
+      </aside>
     );
   }
 );

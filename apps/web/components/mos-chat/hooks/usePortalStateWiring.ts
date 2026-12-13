@@ -115,7 +115,7 @@ export function usePortalStateWiring({
   const uniqueTasks = useMemo<MosChatTaskItem[]>(() => computeUniqueTasks(tasks), [tasks]);
 
   // ── Layer 1 ──
-  const layout = usePortalLayoutAndResize({ open, onOpen, onToggle, currentUser });
+  const layout = usePortalLayoutAndResize({ open, standalone, onOpen, onToggle, currentUser });
   const dock = usePortalDockState();
   const composerRefs = usePortalComposerRefs({
     activeConvId: layout.activeConvId,
