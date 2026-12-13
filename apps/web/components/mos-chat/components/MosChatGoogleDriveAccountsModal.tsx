@@ -11,6 +11,7 @@ export interface MosChatGoogleDriveAccountsModalProps {
   open: boolean;
   onClose: () => void;
   isDark: boolean;
+  isAdmin?: boolean;
   accounts: MosChatGoogleDriveAccountSummary[];
   oauthConfigured: boolean;
   realtimePushConfigured: boolean;
@@ -24,6 +25,7 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
   open,
   onClose,
   isDark,
+  isAdmin = false,
   accounts,
   oauthConfigured,
   realtimePushConfigured,
@@ -75,8 +77,14 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
 
       {!oauthConfigured && (
         <div className="p-2.5 rounded-xl text-[11.5px] bg-amber-500/10 border border-amber-500/30 text-amber-500">
-          Server chưa cấu hình <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code> nên chưa thể mở luồng
-          OAuth mới.
+          {isAdmin ? (
+            <>
+              Server chưa cấu hình <code>GOOGLE_DRIVE_CLIENT_ID</code> / <code>GOOGLE_DRIVE_CLIENT_SECRET</code> (hoặc{' '}
+              <code>GOOGLE_CLIENT_ID</code> / <code>GOOGLE_CLIENT_SECRET</code>) nên chưa thể mở luồng OAuth mới.
+            </>
+          ) : (
+            'Quản trị viên chưa hoàn tất cấu hình kết nối Google Drive trên máy chủ.'
+          )}
         </div>
       )}
 

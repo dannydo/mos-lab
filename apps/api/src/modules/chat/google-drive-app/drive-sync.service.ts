@@ -34,6 +34,13 @@ export function buildGoogleDriveAppConversationId(staffId: number): string {
   return `app-google-drive-${staffId}`;
 }
 
+export function scopeDriveEventDedupeKeyForStaff(staffId: number, rawDedupeKey: string): string {
+  const prefix = `s${staffId}:`;
+  const raw = String(rawDedupeKey || '').trim();
+  const scoped = raw.startsWith(prefix) ? raw : `${prefix}${raw}`;
+  return scoped.slice(0, 190);
+}
+
 export function ensureGoogleDriveAppConversation(
   staffId: number,
   conversations: MosChatConversation[]
@@ -97,21 +104,26 @@ async function persistParsedDriveEvents(params: {
   const crm = (fastify as SafeAny)?.prisma?.crm;
   if (!crm?.crmChatGoogleDriveEventIndex) return 0;
 
-  // Dedupe within batch first
+  const staffId = Number(account.staffId);
+  // Dedupe within batch first (scoped per staffId so multiple staff can receive the same shared file/comment)
   const seenKeys = new Set<string>();
-  const uniqueBatch: ParsedGoogleDriveEmailEvent[] = [];
+  const uniqueBatch: Array<ParsedGoogleDriveEmailEvent & { scopedDedupeKey: string }> = [];
   for (const ev of events) {
-    if (seenKeys.has(ev.dedupeKey)) continue;
-    seenKeys.add(ev.dedupeKey);
-    uniqueBatch.push(ev);
+    const scopedKey = scopeDriveEventDedupeKeyForStaff(staffId, ev.dedupeKey);
+    if (seenKeys.has(scopedKey)) continue;
+    seenKeys.add(scopedKey);
+    uniqueBatch.push({ ...ev, scopedDedupeKey: scopedKey });
   }
 
+  const candidateKeys = Array.from(new Set(uniqueBatch.flatMap((e) => [e.scopedDedupeKey, e.dedupeKey])));
   const existingRows = await crm.crmChatGoogleDriveEventIndex.findMany({
-    where: { dedupeKey: { in: uniqueBatch.map((e) => e.dedupeKey) } },
+    where: { staffId, dedupeKey: { in: candidateKeys } },
     select: { dedupeKey: true },
   });
   const existingKeySet = new Set<string>(existingRows.map((r: { dedupeKey: string }) => r.dedupeKey));
-  const freshEvents = uniqueBatch.filter((e) => !existingKeySet.has(e.dedupeKey));
+  const freshEvents = uniqueBatch.filter(
+    (e) => !existingKeySet.has(e.scopedDedupeKey) && !existingKeySet.has(e.dedupeKey)
+  );
   if (freshEvents.length === 0) return 0;
 
   // Enrich metadata best-effort (bounded to avoid slow syncs)
@@ -127,7 +139,6 @@ async function persistParsedDriveEvents(params: {
   // Sort chronologically so chat feed order matches history
   freshEvents.sort((a, b) => new Date(a.occurredAt).getTime() - new Date(b.occurredAt).getTime());
 
-  const staffId = Number(account.staffId);
   const convId = buildGoogleDriveAppConversationId(staffId);
   const insertedMessages: MosChatMessage[] = [];
   let touchedConvSnapshot: MosChatConversation | null = null;
@@ -151,7 +162,7 @@ async function persistParsedDriveEvents(params: {
           data: {
             staffId,
             accountId: Number(account.id),
-            dedupeKey: ev.dedupeKey,
+            dedupeKey: ev.scopedDedupeKey,
             eventType: ev.eventType,
             conversationId: convId,
             messageId,

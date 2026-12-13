@@ -8,6 +8,7 @@ import type {
   MosChatUserSidebarPrefs,
 } from '@mos-lab/shared';
 import { MosChatGoogleDriveCard } from '../components/MosChatGoogleDriveCard';
+import { MosChatGoogleDriveTopBanner } from '../components/MosChatGoogleDriveHeaderAndBar';
 import { computeSidebarSections } from '../utils/portal-sidebar-sections';
 
 function makeMessage(driveEvent: MosChatGoogleDriveEventCard): MosChatMessage {
@@ -204,5 +205,41 @@ describe('MosChatGoogleDriveCard & APPS Sidebar Section', () => {
       getEffectiveUnreadCount: (c) => c.unreadCount,
     });
     expect(sectionsWithoutApp.find((s) => s.id === 'apps')).toBeUndefined();
+  });
+
+  it('disables connect button when OAuth is unconfigured and only shows .env variable hint to Admins', () => {
+    const { rerender } = render(
+      <MosChatGoogleDriveTopBanner
+        isDark={true}
+        isAdmin={false}
+        accounts={[]}
+        needsReconnectAccounts={[]}
+        oauthConfigured={false}
+        loadingAccounts={false}
+        onConnectAccount={vi.fn()}
+        onOpenAccountsModal={vi.fn()}
+      />
+    );
+
+    const connectBtn = screen.getByRole('button', { name: /Kết nối Google Drive/i });
+    expect(connectBtn).toBeDisabled();
+    expect(screen.queryByText(/GOOGLE_DRIVE_CLIENT_SECRET/)).not.toBeInTheDocument();
+    expect(screen.getByText(/chờ quản trị viên hoàn tất cấu hình/i)).toBeInTheDocument();
+
+    rerender(
+      <MosChatGoogleDriveTopBanner
+        isDark={true}
+        isAdmin={true}
+        accounts={[]}
+        needsReconnectAccounts={[]}
+        oauthConfigured={false}
+        loadingAccounts={false}
+        onConnectAccount={vi.fn()}
+        onOpenAccountsModal={vi.fn()}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: /Kết nối Google Drive/i })).toBeDisabled();
+    expect(screen.getByText(/GOOGLE_DRIVE_CLIENT_SECRET/)).toBeInTheDocument();
   });
 });

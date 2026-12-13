@@ -3,12 +3,13 @@
 import React from 'react';
 import type { GlobalToken } from 'antd';
 import type { MessageInstance } from 'antd/es/message/interface';
-import type {
-  MosChatConversation,
-  MosChatStaffMember,
-  MosChatTaskItem,
-  MosChatWorkflowInstance,
-  SafeAny,
+import {
+  isAdminOrSuperAdminRole,
+  type MosChatConversation,
+  type MosChatStaffMember,
+  type MosChatTaskItem,
+  type MosChatWorkflowInstance,
+  type SafeAny,
 } from '@mos-lab/shared';
 import { AI_COPILOT_CONV_ID } from '../constants/chat-constants';
 import type { usePortalAiAndAccessControl } from '../hooks/usePortalAiAndAccessControl';
@@ -236,6 +237,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
         {googleDriveApp.isViewingGoogleDriveApp && (
           <MosChatGoogleDriveTopBanner
             isDark={isDark}
+            isAdmin={isAdminOrSuperAdminRole(currentUser?.role)}
             accounts={googleDriveApp.accounts}
             needsReconnectAccounts={googleDriveApp.needsReconnectAccounts}
             oauthConfigured={googleDriveApp.oauthConfigured}
@@ -566,6 +568,7 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
       open={googleDriveApp.accountsModalOpen}
       onClose={() => googleDriveApp.setAccountsModalOpen(false)}
       isDark={isDark}
+      isAdmin={isAdminOrSuperAdminRole(currentUser?.role)}
       accounts={googleDriveApp.accounts}
       oauthConfigured={googleDriveApp.oauthConfigured}
       realtimePushConfigured={googleDriveApp.realtimePushConfigured}

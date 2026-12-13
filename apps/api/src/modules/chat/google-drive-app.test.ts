@@ -7,9 +7,15 @@ import { resetChatStateStoreForTests } from './chat-state-store.js';
 import {
   decryptDriveToken,
   encryptDriveToken,
+  findConflictingDriveAccountOwner,
+  formatGoogleDriveOAuthError,
+  getGoogleDriveClientId,
+  getGoogleDriveClientSecret,
+  isGoogleDriveOAuthConfigured,
   signOAuthStateToken,
   verifyOAuthStateToken,
 } from './google-drive-app/drive-oauth.service.js';
+import { scopeDriveEventDedupeKeyForStaff } from './google-drive-app/drive-sync.service.js';
 import {
   buildDriveEventDedupeKey,
   parseGmailMessageToDriveEvent,
@@ -494,5 +500,90 @@ describe('Google Drive App — Actions (Share / Decline / Comment Reply)', () =>
     assert.equal(res.driveEvent.comment?.resolved, true);
     assert.equal(res.driveEvent.comment?.replies?.length, 1);
     assert.equal(res.driveEvent.comment?.replies?.[0].content, 'Đã duyệt');
+  });
+});
+
+describe('Google Drive App — Isolation, 1-to-1 Lock & Per-Staff Dedupe', () => {
+  it('prefers dedicated GOOGLE_DRIVE_CLIENT_* env vars and falls back to GOOGLE_CLIENT_*', () => {
+    const prevDriveId = process.env.GOOGLE_DRIVE_CLIENT_ID;
+    const prevDriveSecret = process.env.GOOGLE_DRIVE_CLIENT_SECRET;
+    const prevGoogleId = process.env.GOOGLE_CLIENT_ID;
+    const prevGoogleSecret = process.env.GOOGLE_CLIENT_SECRET;
+    try {
+      delete process.env.GOOGLE_DRIVE_CLIENT_ID;
+      delete process.env.GOOGLE_DRIVE_CLIENT_SECRET;
+      process.env.GOOGLE_CLIENT_ID = 'shared-client-id';
+      delete process.env.GOOGLE_CLIENT_SECRET;
+      assert.equal(isGoogleDriveOAuthConfigured(), false);
+
+      process.env.GOOGLE_CLIENT_SECRET = 'shared-client-secret';
+      assert.equal(getGoogleDriveClientId(), 'shared-client-id');
+      assert.equal(getGoogleDriveClientSecret(), 'shared-client-secret');
+      assert.equal(isGoogleDriveOAuthConfigured(), true);
+
+      process.env.GOOGLE_DRIVE_CLIENT_ID = 'isolated-drive-id';
+      process.env.GOOGLE_DRIVE_CLIENT_SECRET = 'isolated-drive-secret';
+      assert.equal(getGoogleDriveClientId(), 'isolated-drive-id');
+      assert.equal(getGoogleDriveClientSecret(), 'isolated-drive-secret');
+      assert.equal(isGoogleDriveOAuthConfigured(), true);
+    } finally {
+      if (prevDriveId === undefined) delete process.env.GOOGLE_DRIVE_CLIENT_ID;
+      else process.env.GOOGLE_DRIVE_CLIENT_ID = prevDriveId;
+      if (prevDriveSecret === undefined) delete process.env.GOOGLE_DRIVE_CLIENT_SECRET;
+      else process.env.GOOGLE_DRIVE_CLIENT_SECRET = prevDriveSecret;
+      if (prevGoogleId === undefined) delete process.env.GOOGLE_CLIENT_ID;
+      else process.env.GOOGLE_CLIENT_ID = prevGoogleId;
+      if (prevGoogleSecret === undefined) delete process.env.GOOGLE_CLIENT_SECRET;
+      else process.env.GOOGLE_CLIENT_SECRET = prevGoogleSecret;
+    }
+  });
+
+  it('formats access_denied OAuth errors with External Testing Test Users guidance', () => {
+    const msg = formatGoogleDriveOAuthError('access_denied');
+    assert.ok(msg.includes('Test Users'));
+    assert.ok(formatGoogleDriveOAuthError('server_error').includes('server_error'));
+  });
+
+  it('detects 1-to-1 email conflict only when another staffId owns the Google email', async () => {
+    let capturedWhere: Record<string, unknown> | null = null;
+    const makeFastify = (row: { id: number; staffId: number } | null) =>
+      ({
+        prisma: {
+          crm: {
+            crmChatGoogleDriveAccount: {
+              findFirst: async (args: { where: Record<string, unknown> }) => {
+                capturedWhere = args.where;
+                return row;
+              },
+            },
+          },
+        },
+      }) as unknown as FastifyInstance;
+
+    const conflict = await findConflictingDriveAccountOwner(
+      makeFastify({ id: 12, staffId: 9 }),
+      '  Danny@WingsLashes.com ',
+      1
+    );
+    assert.deepEqual(conflict, { id: 12, staffId: 9 });
+    assert.deepEqual(capturedWhere, {
+      googleEmail: 'danny@wingslashes.com',
+      staffId: { not: 1 },
+    });
+
+    const ok = await findConflictingDriveAccountOwner(makeFastify(null), 'danny@wingslashes.com', 1);
+    assert.equal(ok, null);
+  });
+
+  it('scopes dedupeKey per staffId, stays idempotent, and enforces max 190 chars', () => {
+    const rawKey = 'share:file-123:sender@wingslashes.com:2026-12-13';
+    const k1 = scopeDriveEventDedupeKeyForStaff(1, rawKey);
+    const k2 = scopeDriveEventDedupeKeyForStaff(2, rawKey);
+    assert.notEqual(k1, k2);
+    assert.equal(k1, `s1:${rawKey}`);
+    assert.equal(scopeDriveEventDedupeKeyForStaff(1, k1), k1);
+
+    const longKey = `share:${'a'.repeat(220)}`;
+    assert.equal(scopeDriveEventDedupeKeyForStaff(42, longKey).length, 190);
   });
 });

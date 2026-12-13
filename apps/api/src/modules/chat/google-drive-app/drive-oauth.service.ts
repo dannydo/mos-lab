@@ -41,8 +41,47 @@ export interface GoogleUserProfile {
   picture?: string;
 }
 
+export function getGoogleDriveClientId(): string {
+  return String(process.env.GOOGLE_DRIVE_CLIENT_ID || '').trim() || googleClientId();
+}
+
+export function getGoogleDriveClientSecret(): string {
+  return String(process.env.GOOGLE_DRIVE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '').trim();
+}
+
 export function isGoogleDriveOAuthConfigured(): boolean {
-  return Boolean(googleClientId() && String(process.env.GOOGLE_CLIENT_SECRET || '').trim());
+  return Boolean(getGoogleDriveClientId() && getGoogleDriveClientSecret());
+}
+
+export function formatGoogleDriveOAuthError(errorCode: string): string {
+  const normalized = String(errorCode || '')
+    .trim()
+    .toLowerCase();
+  if (normalized === 'access_denied') {
+    return 'Google từ chối cấp quyền (access_denied). Ở chế độ External Testing, email của bạn cần được Admin thêm vào danh sách Test Users trên Google Cloud Console trước khi kết nối, hoặc bạn vừa bấm Huỷ.';
+  }
+  return `Google từ chối cấp quyền: ${errorCode}`;
+}
+
+export async function findConflictingDriveAccountOwner(
+  fastify: FastifyInstance,
+  googleEmail: string,
+  staffId: number
+): Promise<{ id: number; staffId: number } | null> {
+  const normalizedEmail = String(googleEmail || '')
+    .trim()
+    .toLowerCase();
+  if (!normalizedEmail) return null;
+  const crm = (fastify as SafeAny)?.prisma?.crm;
+  if (!crm?.crmChatGoogleDriveAccount) return null;
+  const existing = await crm.crmChatGoogleDriveAccount.findFirst({
+    where: {
+      googleEmail: normalizedEmail,
+      staffId: { not: staffId },
+    },
+    select: { id: true, staffId: true },
+  });
+  return existing ? { id: Number(existing.id), staffId: Number(existing.staffId) } : null;
 }
 
 export function getGoogleDriveRedirectUri(requestOrigin?: string): string {
@@ -136,10 +175,12 @@ export function buildGoogleDriveOAuthUrl(params: { staffId: number; redirectUri:
   authUrl: string;
   state: string;
 } {
-  const clientId = googleClientId();
-  const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const clientId = getGoogleDriveClientId();
+  const clientSecret = getGoogleDriveClientSecret();
   if (!clientId || !clientSecret) {
-    throw new Error('GOOGLE_CLIENT_ID hoặc GOOGLE_CLIENT_SECRET chưa được cấu hình trên server.');
+    throw new Error(
+      'GOOGLE_DRIVE_CLIENT_ID / GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) chưa được cấu hình trên server.'
+    );
   }
 
   const codeVerifier = crypto.randomBytes(32).toString('base64url');
@@ -178,10 +219,10 @@ export async function exchangeCodeForTokens(params: {
   codeVerifier: string;
   fetchImpl?: typeof fetch;
 }): Promise<GoogleOAuthTokenResponse> {
-  const clientId = googleClientId();
-  const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const clientId = getGoogleDriveClientId();
+  const clientSecret = getGoogleDriveClientSecret();
   if (!clientId || !clientSecret) {
-    throw new Error('GOOGLE_CLIENT_SECRET chưa được cấu hình.');
+    throw new Error('GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.');
   }
   const fetchFn = params.fetchImpl || fetch;
   const body = new URLSearchParams({
@@ -244,10 +285,10 @@ export async function getValidAccessToken(
     throw new Error('Token Google đã hết hạn. Vui lòng kết nối lại tài khoản.');
   }
 
-  const clientId = googleClientId();
-  const clientSecret = String(process.env.GOOGLE_CLIENT_SECRET || '').trim();
+  const clientId = getGoogleDriveClientId();
+  const clientSecret = getGoogleDriveClientSecret();
   if (!clientId || !clientSecret) {
-    throw new Error('GOOGLE_CLIENT_SECRET chưa được cấu hình.');
+    throw new Error('GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.');
   }
 
   const refreshToken = decryptDriveToken(account.refreshTokenEnc);

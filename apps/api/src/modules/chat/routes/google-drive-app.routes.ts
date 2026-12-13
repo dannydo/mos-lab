@@ -24,7 +24,9 @@ import {
   encryptDriveToken,
   exchangeCodeForTokens,
   fetchGoogleUserProfile,
+  findConflictingDriveAccountOwner,
   formatAccountSummary,
+  formatGoogleDriveOAuthError,
   getGoogleDriveRedirectUri,
   isGoogleDriveOAuthConfigured,
   revokeGoogleTokenBestEffort,
@@ -186,12 +188,22 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
       if (!isGoogleDriveOAuthConfigured()) {
         return reply.status(400).send({
           error: 'Bad Request',
-          message: 'Server chưa cấu hình GOOGLE_CLIENT_ID và GOOGLE_CLIENT_SECRET.',
+          message:
+            'Server chưa cấu hình GOOGLE_DRIVE_CLIENT_ID / GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET).',
         });
       }
       const body = (request.body || {}) as StartMosChatGoogleDriveOAuthRequest;
       const origin = sanitizeOriginUrl(body.origin || request.headers.origin);
-      const apiOrigin = `${request.protocol}://${request.headers.host || 'localhost:4101'}`;
+      const rawProto = String(request.headers['x-forwarded-proto'] || '')
+        .split(',')[0]
+        .trim()
+        .toLowerCase();
+      const proto = rawProto === 'http' || rawProto === 'https' ? rawProto : request.protocol;
+      const rawHost = String(request.headers['x-forwarded-host'] || request.headers.host || '')
+        .split(',')[0]
+        .trim();
+      const host = rawHost || `localhost:${Number(process.env.PORT || 4001)}`;
+      const apiOrigin = `${proto}://${host}`;
       const redirectUri = getGoogleDriveRedirectUri(apiOrigin);
       const { authUrl } = buildGoogleDriveOAuthUrl({
         staffId: authCtx.staffId,
@@ -220,7 +232,7 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
       return reply.type('text/html; charset=utf-8').send(
         renderOAuthCallbackHtml({
           ok: false,
-          errorMessage: `Google từ chối cấp quyền: ${query.error}`,
+          errorMessage: formatGoogleDriveOAuthError(query.error),
           targetOrigin,
           redirectUrl,
         })
@@ -251,6 +263,22 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
       const crm = (fastify as SafeAny).prisma?.crm;
       if (!crm?.crmChatGoogleDriveAccount) {
         throw new Error('Cơ sở dữ liệu chưa sẵn sàng.');
+      }
+
+      const conflictOwner = await findConflictingDriveAccountOwner(fastify, profile.email, statePayload.staffId);
+      if (conflictOwner) {
+        await revokeGoogleTokenBestEffort(tokens.refresh_token || tokens.access_token);
+        return reply
+          .status(409)
+          .type('text/html; charset=utf-8')
+          .send(
+            renderOAuthCallbackHtml({
+              ok: false,
+              errorMessage: `Email ${profile.email} hiện đã được kết nối với một tài khoản mOS khác. Mỗi email Google chỉ được gắn cho duy nhất 1 nhân sự tại một thời điểm.`,
+              targetOrigin,
+              redirectUrl,
+            })
+          );
       }
 
       const existing = await crm.crmChatGoogleDriveAccount.findUnique({

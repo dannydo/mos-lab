@@ -9,6 +9,7 @@ import { MosChatGoogleDriveIcon } from './MosChatGoogleDriveIcon';
 
 export interface MosChatGoogleDriveTopBannerProps {
   isDark: boolean;
+  isAdmin?: boolean;
   accounts: MosChatGoogleDriveAccountSummary[];
   needsReconnectAccounts: MosChatGoogleDriveAccountSummary[];
   oauthConfigured: boolean;
@@ -19,6 +20,7 @@ export interface MosChatGoogleDriveTopBannerProps {
 
 export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerProps> = ({
   isDark,
+  isAdmin = false,
   accounts,
   needsReconnectAccounts,
   oauthConfigured,
@@ -51,12 +53,25 @@ export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerPr
             </div>
             {!oauthConfigured && (
               <div className="text-[11px] font-semibold text-amber-500 mt-1">
-                Lưu ý: Server chưa cấu hình <code>GOOGLE_CLIENT_SECRET</code> trong file <code>.env</code>.
+                {isAdmin ? (
+                  <>
+                    Lưu ý (Admin): Server chưa cấu hình <code>GOOGLE_DRIVE_CLIENT_SECRET</code> (hoặc{' '}
+                    <code>GOOGLE_CLIENT_SECRET</code>) trong file <code>.env</code>.
+                  </>
+                ) : (
+                  'Tính năng đang chờ quản trị viên hoàn tất cấu hình kết nối Google Drive trên máy chủ.'
+                )}
               </div>
             )}
           </div>
         </div>
-        <Button type="primary" icon={<Plus size={14} />} onClick={onConnectAccount} className="shrink-0">
+        <Button
+          type="primary"
+          icon={<Plus size={14} />}
+          disabled={!oauthConfigured}
+          onClick={onConnectAccount}
+          className="shrink-0"
+        >
           Kết nối Google Drive
         </Button>
       </div>
@@ -79,7 +94,7 @@ export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerPr
           <AlertTriangle size={15} className="shrink-0 text-amber-500" />
           <span className="truncate">
             Tài khoản <b>{needsReconnectAccounts.map((a) => a.googleEmail).join(', ')}</b> cần kết nối lại để tiếp tục
-            đồng bộ.
+            đồng bộ. (Chế độ External Testing yêu cầu kết nối lại định kỳ sau 7 ngày)
           </span>
         </div>
         <div className="flex items-center gap-1.5">
