@@ -1,18 +1,17 @@
 import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
-import {
-  buildHasRealComboHistorySql,
-  buildNoRealComboHistorySql,
-} from '../../services/customer-bucket-sql.helper.js';
+import { buildHasRealComboHistorySql, buildNoRealComboHistorySql } from '../../services/customer-bucket-sql.helper.js';
 import {
   ACTIVE_ELSA_NOT_EXISTS_SQL,
   LIVE_COMBO_NOT_EXISTS_SQL,
   buildBirthdayAgeWhereClauses,
+  buildBookingStatusWhereClauses,
   buildCallLogWhereClauses,
   buildCompletedServiceUsageJoin,
   buildNotComboLiveWhereClauses,
   buildSearchCondition,
   buildUserScopeWhereClauses,
+  resolveBookingStatusMode,
   subtractExcludedUserIds,
 } from '../helpers.js';
 import { CustomerListQuery, EmptyCustomerListResponse, emptyCustomerListResponse } from './customer-list.types.js';
@@ -83,6 +82,7 @@ export async function buildCustomerListSql({
     contactType,
     hasCallback,
     hasFutureBooking,
+    bookingStatus,
     dobMonth,
     birthdayPreset,
     ageMin,
@@ -181,7 +181,8 @@ export async function buildCustomerListSql({
     innerJoins += refJoinSql;
     countJoins += refJoinSql;
   }
-  if (hasFutureBooking === 'true') {
+  const bookingStatusMode = resolveBookingStatusMode({ bookingStatus, hasFutureBooking });
+  if (bookingStatusMode === 'BOOKED') {
     innerJoins += ` LEFT JOIN (
       SELECT user_id, MIN(booking_date_start) as nextBookingDate
       FROM \`order\`
@@ -256,10 +257,7 @@ export async function buildCustomerListSql({
     (daysSinceLastVisitMax !== undefined && daysSinceLastVisitMax !== '');
   if (bStr && bStr !== 'ALL') {
     if (bStr === 'SINGLE') {
-      innerWhereClauses.push(
-        buildNoRealComboHistorySql('u.id'),
-        ACTIVE_ELSA_NOT_EXISTS_SQL
-      );
+      innerWhereClauses.push(buildNoRealComboHistorySql('u.id'), ACTIVE_ELSA_NOT_EXISTS_SQL);
     } else if (bStr === 'COMBO_LIVE') {
       if (needServiceBalance) {
         innerWhereClauses.push('usb_agg.live_count > 0', ACTIVE_ELSA_NOT_EXISTS_SQL);
@@ -382,17 +380,9 @@ export async function buildCustomerListSql({
       )
     )`);
   }
-  if (hasFutureBooking === 'true') {
-    innerWhereClauses.push(`EXISTS (
-      SELECT 1 FROM \`order\` o_bk 
-      WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
-    )`);
-  } else if (hasFutureBooking === 'false') {
-    innerWhereClauses.push(`NOT EXISTS (
-      SELECT 1 FROM \`order\` o_bk 
-      WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
-    )`);
-  }
+  const bookingStatusSql = buildBookingStatusWhereClauses({ bookingStatus, hasFutureBooking });
+  innerWhereClauses.push(...bookingStatusSql.clauses);
+  innerParams.push(...bookingStatusSql.params);
   if (contacted === 'true') {
     if (contactType === 'TEXT') {
       innerWhereClauses.push(`EXISTS (
@@ -433,7 +423,7 @@ export async function buildCustomerListSql({
   } else if (sortParam === 'purchaseDate_asc' || sortParam === 'comboPurchaseDate_asc') {
     innerOrderBy = 'ORDER BY COALESCE(combo_dates.latest_combo_date, u.date_created) ASC';
   } else if (
-    hasFutureBooking === 'true' &&
+    bookingStatusMode === 'BOOKED' &&
     (sortParam === 'daysSinceLastVisit_asc' || sortParam === 'daysSinceLastVisit_desc')
   ) {
     innerOrderBy =

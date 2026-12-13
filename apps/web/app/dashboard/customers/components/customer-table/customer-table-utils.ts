@@ -1,6 +1,6 @@
 import dayjs from 'dayjs';
 import type { SortOrder } from 'antd/es/table/interface';
-import type { Customer } from '@mos-lab/shared';
+import { CALL_OUTCOME_LABELS, type Customer } from '@mos-lab/shared';
 import type { StatusType } from '~/components/ui';
 
 const CUSTOMER_TABLE_SORTABLE_FIELDS: Record<string, string> = {
@@ -39,6 +39,7 @@ export type OperationalTone = 'callback' | 'booked' | 'missed' | 'neutral';
 export interface CustomerCallResultBadge {
   status: StatusType;
   label: string;
+  tooltip?: string;
 }
 
 export const formatDuration = (secs?: number | null): string => {
@@ -82,9 +83,44 @@ export function getOperationalStatus(record: Customer): { label: string; tone: O
   };
 }
 
+const CALL_OUTCOME_BADGE_MAP: Record<string, { status: StatusType; label: string }> = {
+  BOOKED: { status: 'success', label: 'Đã đặt lịch' },
+  RENEWED: { status: 'success', label: 'Gia hạn/Mua mới' },
+  CALL_BACK: { status: 'processing', label: 'Hẹn gọi lại' },
+  PENDING: { status: 'warning', label: 'Đang suy nghĩ' },
+  NO_NEED: { status: 'default', label: 'Không nhu cầu' },
+  REFUSED: { status: 'error', label: 'Từ chối' },
+};
+
+const LEGACY_CALL_RESULT_BADGE_MAP: Record<string, { status: StatusType; label: string; tooltip?: string }> = {
+  BOOKED: { status: 'success', label: 'Đã đặt lịch (Campaign)', tooltip: 'Tự động ghi nhận từ đặt lịch Campaign' },
+  NO_NEED: { status: 'default', label: 'Không nhu cầu' },
+  THINKING: { status: 'warning', label: 'Đang suy nghĩ' },
+  ERROR: { status: 'error', label: 'Lỗi cuộc gọi' },
+  REJECTED: { status: 'error', label: 'Từ chối' },
+  CALLBACK: { status: 'processing', label: 'Hẹn gọi lại' },
+};
+
 export function getCallResult(record: Customer, labels: Record<string, string>): CustomerCallResultBadge | null {
   const result = record.lastCall?.callResult;
   if (!result) return null;
+
+  const outcome = record.lastCall?.outcome;
+  if (result === 'ANSWERED' && outcome) {
+    const outcomeBadge = CALL_OUTCOME_BADGE_MAP[outcome];
+    const fullOutcomeLabel = (CALL_OUTCOME_LABELS as Record<string, string>)[outcome] || outcome;
+    return {
+      status: outcomeBadge?.status || 'success',
+      label: outcomeBadge?.label || fullOutcomeLabel,
+      tooltip: `Có bắt máy · ${fullOutcomeLabel}`,
+    };
+  }
+
+  const legacyBadge = LEGACY_CALL_RESULT_BADGE_MAP[result];
+  if (legacyBadge) {
+    return legacyBadge;
+  }
+
   let status: StatusType = 'default';
   if (result === 'ANSWERED' || result === 'SUCCESS' || result === 'COMPLETED') status = 'success';
   else if (result === 'NO_ANSWER') status = 'warning';

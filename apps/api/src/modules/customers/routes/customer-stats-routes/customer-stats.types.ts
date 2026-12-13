@@ -41,6 +41,7 @@ export interface CustomerStatsQuery {
   contactType?: string;
   hasCallback?: string;
   hasFutureBooking?: string;
+  bookingStatus?: string;
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string;

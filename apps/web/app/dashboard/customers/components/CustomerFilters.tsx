@@ -50,6 +50,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     referralUsed,
     referralCountMin,
     referralCountMax,
+    bookingStatus = 'ALL',
     callStatuses = [],
     lastCallDaysMin,
     lastCallDaysMax,
@@ -104,6 +105,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     referralUsed,
     referralCountMin,
     referralCountMax,
+    bookingStatus,
     callStatuses,
     lastCallDaysMin,
     lastCallDaysMax,
@@ -149,6 +151,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         referralUsed,
         referralCountMin,
         referralCountMax,
+        bookingStatus,
         callStatuses,
         lastCallDaysMin,
         lastCallDaysMax,
@@ -187,6 +190,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
       referralUsed,
       referralCountMin,
       referralCountMax,
+      bookingStatus,
       callStatuses,
       lastCallDaysMin,
       lastCallDaysMax,
@@ -228,6 +232,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
 
       <CustomerFilterDrawer
         {...props}
+        bookingStatus={bookingStatus}
         callStatuses={callStatuses}
         campaignFilterMode={campaignFilterMode}
         campaignList={campaignList}

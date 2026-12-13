@@ -181,9 +181,10 @@ export async function hydrateCustomerListRows({
             createdAt: true,
             durationSec: true,
             callResult: true,
+            outcome: true,
             note: true,
           },
-          orderBy: { createdAt: 'desc' },
+          orderBy: { id: 'desc' },
         })
       : Promise.resolve([]),
     customerIds.length > 0
@@ -389,6 +390,7 @@ export async function hydrateCustomerListRows({
         createdAt: c.createdAt.toISOString(),
         durationSec: c.durationSec,
         callResult: c.callResult,
+        outcome: c.outcome ?? null,
         note: c.note,
       });
     }

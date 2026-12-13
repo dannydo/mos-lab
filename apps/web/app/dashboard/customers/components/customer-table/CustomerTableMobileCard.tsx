@@ -79,7 +79,13 @@ export function CustomerTableMobileCard({
         </div>
         <div className="customer-mobile-card-meta">
           {callResult ? (
-            <StatusTag status={callResult.status} label={callResult.label} />
+            callResult.tooltip ? (
+              <Tooltip title={callResult.tooltip}>
+                <StatusTag status={callResult.status} label={callResult.label} />
+              </Tooltip>
+            ) : (
+              <StatusTag status={callResult.status} label={callResult.label} />
+            )
           ) : (
             <span>Chưa có cuộc gọi</span>
           )}

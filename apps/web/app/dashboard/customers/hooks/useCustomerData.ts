@@ -362,6 +362,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     filterParams.ageMin !== undefined ||
     filterParams.ageMax !== undefined ||
     filterParams.isForeign !== undefined ||
+    (filterParams.bookingStatus !== undefined && filterParams.bookingStatus !== 'ALL') ||
     (filterParams.callStatuses !== undefined && filterParams.callStatuses.trim() !== '') ||
     filterParams.lastCallDaysMin !== undefined ||
     filterParams.lastCallDaysMax !== undefined ||
@@ -424,6 +425,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     ageMin: filtersHook.ageMin,
     ageMax: filtersHook.ageMax,
     isForeignFilter: filtersHook.isForeignFilter,
+    bookingStatus: filtersHook.bookingStatus,
     callStatuses: filtersHook.callStatuses,
     lastCallDaysMin: filtersHook.lastCallDaysMin,
     lastCallDaysMax: filtersHook.lastCallDaysMax,
@@ -505,6 +507,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     setAssignedStaffId: filtersHook.setAssignedStaffId,
     setAssignedDaysMin: filtersHook.setAssignedDaysMin,
     setAssignedDaysMax: filtersHook.setAssignedDaysMax,
+    setBookingStatus: filtersHook.setBookingStatus,
     setCallStatuses: filtersHook.setCallStatuses,
     setLastCallDaysMin: filtersHook.setLastCallDaysMin,
     setLastCallDaysMax: filtersHook.setLastCallDaysMax,

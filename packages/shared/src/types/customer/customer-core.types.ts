@@ -2,6 +2,8 @@ import type { CustomerOwnershipInfo } from './customer-ownership.types.js';
 
 export type BucketType = 'COMBO_LIVE' | 'COMBO_DEAD' | 'SINGLE' | 'COMBO_ELSA';
 
+export type CustomerBookingStatusFilter = 'ALL' | 'BOOKED' | 'NO_BOOKING' | 'MISSED';
+
 /** Status assigned by WingsLashes at the time a service was booked. */
 export type BookingUserServiceType =
   | 'lead'
@@ -96,6 +98,7 @@ export interface Customer {
     createdAt: string;
     durationSec: number | null;
     callResult: string | null;
+    outcome?: string | null;
     note: string | null;
   } | null;
   touchpoints?: Record<string, LocaTouchpointState>;
@@ -260,6 +263,7 @@ export interface ListCustomersParams {
   contactType?: string;
   hasCallback?: string | boolean;
   hasFutureBooking?: string | boolean;
+  bookingStatus?: CustomerBookingStatusFilter | string;
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string | boolean;

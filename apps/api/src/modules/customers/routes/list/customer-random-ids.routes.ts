@@ -3,14 +3,12 @@ import { SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
-import {
-  buildHasRealComboHistorySql,
-  buildNoRealComboHistorySql,
-} from '../../services/customer-bucket-sql.helper.js';
+import { buildHasRealComboHistorySql, buildNoRealComboHistorySql } from '../../services/customer-bucket-sql.helper.js';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import { ALLOCATION_BULK_TX_OPTIONS, AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 import {
   buildBirthdayAgeWhereClauses,
+  buildBookingStatusWhereClauses,
   buildCallLogWhereClauses,
   buildCompletedServiceUsageJoin,
   buildSearchCondition,
@@ -58,6 +56,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
       excludeFutureBooking = 'true',
       excludeUnconfirmedAllocation = 'true',
       hasFutureBooking,
+      bookingStatus,
     } = request.query as SafeAny;
 
     const limitNum = parseInt(limit, 10) || 20;
@@ -283,11 +282,10 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
           SELECT 1 FROM \`order\` o_bk 
           WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
         )`);
-      } else if (hasFutureBooking === 'true') {
-        innerWhereClauses.push(`EXISTS (
-          SELECT 1 FROM \`order\` o_bk 
-          WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
-        )`);
+      } else {
+        const bookingStatusSql = buildBookingStatusWhereClauses({ bookingStatus, hasFutureBooking });
+        innerWhereClauses.push(...bookingStatusSql.clauses);
+        innerParams.push(...bookingStatusSql.params);
       }
 
       if (search && search.trim() !== '') {

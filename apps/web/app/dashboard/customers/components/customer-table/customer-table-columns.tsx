@@ -174,7 +174,9 @@ export function buildCustomerTableColumns(params: {
       key: 'lastCallResult',
       render: (_: SafeAny, record: Customer) => {
         const result = getCallResult(record, CALL_RESULT_LABELS);
-        return result ? <StatusTag status={result.status} label={result.label} /> : '-';
+        if (!result) return '-';
+        const tag = <StatusTag status={result.status} label={result.label} />;
+        return result.tooltip ? <Tooltip title={result.tooltip}>{tag}</Tooltip> : tag;
       },
     },
     {

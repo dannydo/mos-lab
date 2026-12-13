@@ -2,6 +2,7 @@ import React from 'react';
 import { Space, Tag, Typography, theme } from 'antd';
 import { CustomerComboPackageOption, CustomerServiceFilterCategory } from '@mos-lab/shared';
 import { formatVND } from '~/lib/format-utils';
+import { BOOKING_STATUS_LABEL_MAP, formatCallStatusFilterLabel } from '../customer-filters/constants';
 
 const { Text } = Typography;
 
@@ -69,6 +70,7 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     ageMin,
     ageMax,
     isForeign,
+    bookingStatus,
     callStatuses,
     lastCallDaysMin,
     lastCallDaysMax,
@@ -83,6 +85,7 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     ageMin !== undefined ||
     ageMax !== undefined ||
     (isForeign !== undefined && isForeign !== 'all') ||
+    (bookingStatus !== undefined && bookingStatus !== 'ALL') ||
     (callStatuses && callStatuses.length > 0) ||
     lastCallDaysMin !== undefined ||
     lastCallDaysMax !== undefined ||
@@ -352,9 +355,19 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
           </Tag>
         )}
 
+        {bookingStatus && bookingStatus !== 'ALL' && (
+          <Tag color="blue" closable onClose={() => onClearFilter('bookingStatus')}>
+            Lịch hẹn: {BOOKING_STATUS_LABEL_MAP[bookingStatus] || bookingStatus}
+          </Tag>
+        )}
+
         {callStatuses && callStatuses.length > 0 && (
           <Tag color="volcano" closable onClose={() => onClearFilter('callStatuses')}>
-            Trạng thái gọi: {callStatuses.split(',').join(', ')}
+            Trạng thái gọi:{' '}
+            {callStatuses
+              .split(',')
+              .map((code: string) => formatCallStatusFilterLabel(code))
+              .join(', ')}
           </Tag>
         )}
 

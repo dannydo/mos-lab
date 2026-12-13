@@ -12868,7 +12868,7 @@
         "path": "/api/customers/random-ids",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 24
       }
     },
     {
@@ -30880,6 +30880,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BucketType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerBookingStatusFilter",
+      "type": "SharedType",
+      "label": "CustomerBookingStatusFilter",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerBookingStatusFilter",
         "package": "@mos-lab/shared"
       }
     },
@@ -60898,6 +60910,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/call-and-booking-filter.helper.ts",
+      "type": "File",
+      "label": "call-and-booking-filter.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/call-and-booking-filter.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8024,
+        "lineCount": 257,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/routes/call-and-booking-filter.test.ts",
+      "type": "File",
+      "label": "call-and-booking-filter.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/call-and-booking-filter.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4512,
+        "lineCount": 111,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/customer-allocation.routes.ts",
       "type": "File",
       "label": "customer-allocation.routes.ts",
@@ -61139,8 +61177,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-default-view.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5306,
-        "lineCount": 156,
+        "sizeBytes": 5594,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -61191,8 +61229,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12482,
-        "lineCount": 353,
+        "sizeBytes": 12230,
+        "lineCount": 347,
         "ext": ".ts"
       }
     },
@@ -61217,8 +61255,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3884,
-        "lineCount": 144,
+        "sizeBytes": 3910,
+        "lineCount": 145,
         "ext": ".ts"
       }
     },
@@ -61477,8 +61515,8 @@
       "filePath": "apps/api/src/modules/customers/routes/helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18669,
-        "lineCount": 539,
+        "sizeBytes": 16368,
+        "lineCount": 475,
         "ext": ".ts"
       }
     },
@@ -61490,8 +61528,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19271,
-        "lineCount": 513,
+        "sizeBytes": 19327,
+        "lineCount": 515,
         "ext": ".ts"
       }
     },
@@ -61529,8 +61567,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-prefilter.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15049,
-        "lineCount": 436,
+        "sizeBytes": 15357,
+        "lineCount": 442,
         "ext": ".ts"
       }
     },
@@ -61542,8 +61580,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18370,
-        "lineCount": 488,
+        "sizeBytes": 18267,
+        "lineCount": 484,
         "ext": ".ts"
       }
     },
@@ -61555,8 +61593,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2009,
-        "lineCount": 80,
+        "sizeBytes": 2035,
+        "lineCount": 81,
         "ext": ".ts"
       }
     },
@@ -61581,8 +61619,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22071,
-        "lineCount": 516,
+        "sizeBytes": 22099,
+        "lineCount": 517,
         "ext": ".ts"
       }
     },
@@ -63128,8 +63166,8 @@
       "filePath": "apps/api/src/modules/ios/__tests__/ios-customer-notes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19071,
-        "lineCount": 553,
+        "sizeBytes": 19023,
+        "lineCount": 543,
         "ext": ".ts"
       }
     },
@@ -63713,8 +63751,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.mapper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3385,
-        "lineCount": 91,
+        "sizeBytes": 3381,
+        "lineCount": 90,
         "ext": ".ts"
       }
     },
@@ -63726,8 +63764,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.repo.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9870,
-        "lineCount": 266,
+        "sizeBytes": 9863,
+        "lineCount": 262,
         "ext": ".ts"
       }
     },
@@ -63739,8 +63777,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13735,
-        "lineCount": 372,
+        "sizeBytes": 13713,
+        "lineCount": 369,
         "ext": ".ts"
       }
     },
@@ -69966,8 +70004,8 @@
       "filePath": "apps/api/src/scripts/migrate-cvl-notes-to-order-notes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10011,
-        "lineCount": 309,
+        "sizeBytes": 9998,
+        "lineCount": 306,
         "ext": ".ts"
       }
     },
@@ -77883,8 +77921,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerFilters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6652,
-        "lineCount": 257,
+        "sizeBytes": 6780,
+        "lineCount": 262,
         "ext": ".tsx"
       }
     },
@@ -78195,8 +78233,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerFilterDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20629,
-        "lineCount": 461,
+        "sizeBytes": 20837,
+        "lineCount": 465,
         "ext": ".tsx"
       }
     },
@@ -78247,8 +78285,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9558,
-        "lineCount": 255,
+        "sizeBytes": 10451,
+        "lineCount": 277,
         "ext": ".tsx"
       }
     },
@@ -78286,8 +78324,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6392,
-        "lineCount": 173,
+        "sizeBytes": 8718,
+        "lineCount": 251,
         "ext": ".ts"
       }
     },
@@ -78299,8 +78337,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11894,
-        "lineCount": 341,
+        "sizeBytes": 12297,
+        "lineCount": 349,
         "ext": ".ts"
       }
     },
@@ -78312,8 +78350,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4576,
-        "lineCount": 107,
+        "sizeBytes": 4719,
+        "lineCount": 110,
         "ext": ".ts"
       }
     },
@@ -78351,9 +78389,22 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/CustomerTableMobileCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4674,
-        "lineCount": 122,
+        "sizeBytes": 4901,
+        "lineCount": 128,
         "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/customer-table/__tests__/customer-table-utils.test.ts",
+      "type": "File",
+      "label": "customer-table-utils.test.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/customer-table/__tests__/customer-table-utils.test.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3040,
+        "lineCount": 80,
+        "ext": ".ts"
       }
     },
     {
@@ -78364,8 +78415,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/customer-table-columns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10982,
-        "lineCount": 277,
+        "sizeBytes": 11092,
+        "lineCount": 279,
         "ext": ".tsx"
       }
     },
@@ -78377,8 +78428,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/customer-table-utils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5548,
-        "lineCount": 147,
+        "sizeBytes": 7141,
+        "lineCount": 183,
         "ext": ".ts"
       }
     },
@@ -78390,8 +78441,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/filters/ActiveFilterTags.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13470,
-        "lineCount": 384,
+        "sizeBytes": 14029,
+        "lineCount": 397,
         "ext": ".tsx"
       }
     },
@@ -78429,8 +78480,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/__tests__/useCustomerList.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4124,
-        "lineCount": 150,
+        "sizeBytes": 4221,
+        "lineCount": 153,
         "ext": ".ts"
       }
     },
@@ -78455,8 +78506,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9840,
-        "lineCount": 249,
+        "sizeBytes": 10000,
+        "lineCount": 252,
         "ext": ".ts"
       }
     },
@@ -78468,8 +78519,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11193,
-        "lineCount": 262,
+        "sizeBytes": 11506,
+        "lineCount": 267,
         "ext": ".ts"
       }
     },
@@ -78494,8 +78545,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useCustomerFilterState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19102,
-        "lineCount": 571,
+        "sizeBytes": 19754,
+        "lineCount": 586,
         "ext": ".ts"
       }
     },
@@ -78520,8 +78571,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useSavedCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8351,
-        "lineCount": 288,
+        "sizeBytes": 8389,
+        "lineCount": 290,
         "ext": ".ts"
       }
     },
@@ -78559,8 +78610,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22926,
-        "lineCount": 569,
+        "sizeBytes": 23114,
+        "lineCount": 572,
         "ext": ".ts"
       }
     },
@@ -78572,8 +78623,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6678,
-        "lineCount": 153,
+        "sizeBytes": 6776,
+        "lineCount": 155,
         "ext": ".ts"
       }
     },
@@ -78585,8 +78636,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerList.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15002,
-        "lineCount": 393,
+        "sizeBytes": 15201,
+        "lineCount": 397,
         "ext": ".ts"
       }
     },
@@ -78624,8 +78675,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useRandomSelector.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5540,
-        "lineCount": 116,
+        "sizeBytes": 5672,
+        "lineCount": 117,
         "ext": ".ts"
       }
     },
@@ -90077,8 +90128,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CustomerHistoryAndSpendingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26143,
-        "lineCount": 642,
+        "sizeBytes": 26138,
+        "lineCount": 639,
         "ext": ".tsx"
       }
     },
@@ -90116,8 +90167,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CvlCustomerNotesBanner.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2617,
-        "lineCount": 68,
+        "sizeBytes": 2577,
+        "lineCount": 66,
         "ext": ".tsx"
       }
     },
@@ -94003,8 +94054,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11508,
-        "lineCount": 423,
+        "sizeBytes": 11680,
+        "lineCount": 427,
         "ext": ".ts"
       }
     },
@@ -111400,6 +111451,13 @@
     {
       "id": "edge:type:@mos-lab/shared:BucketType:ws:packages/shared",
       "source": "type:@mos-lab/shared:BucketType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerBookingStatusFilter:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerBookingStatusFilter",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -140931,6 +140989,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/customers/components/customer-table/__tests__/customer-table-utils.test.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/customer-table/__tests__/customer-table-utils.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/customers/components/customer-table/customer-table-columns.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/customers/components/customer-table/customer-table-columns.tsx",
       "target": "ws:packages/shared",
@@ -165159,31 +165224,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7408,
-    "totalEdges": 9967,
+    "totalNodes": 7412,
+    "totalEdges": 9969,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 224,
       "FastifyRoute": 988,
       "Component": 97,
-      "SharedType": 2054,
+      "SharedType": 2055,
       "DesignToken": 12,
       "UIComponent": 919,
-      "File": 3111
+      "File": 3114
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2290,
+      "EXPORTS": 2291,
       "HANDLES_ROUTE": 988,
       "RENDERS": 1016,
       "USES_TOKEN": 921,
-      "IMPORTS": 1977,
+      "IMPORTS": 1978,
       "QUERIES_MODEL": 745,
       "API_CALL": 2030
     },
     "fastifyRouteCount": 988,
     "prismaModelCount": 224,
     "nextPageCount": 97,
-    "sharedTypeCount": 2054
+    "sharedTypeCount": 2055
   },
   "routes": [
     {

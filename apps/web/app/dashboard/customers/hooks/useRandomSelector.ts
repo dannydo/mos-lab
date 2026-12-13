@@ -56,6 +56,8 @@ export const useRandomSelector = (
         birthdayPreset: filterParams.birthdayPreset,
         ageMin: filterParams.ageMin?.toString(),
         ageMax: filterParams.ageMax?.toString(),
+        bookingStatus:
+          filterParams.bookingStatus && filterParams.bookingStatus !== 'ALL' ? filterParams.bookingStatus : undefined,
         callStatuses: filterParams.callStatuses,
         lastCallDaysMin: filterParams.lastCallDaysMin?.toString(),
         lastCallDaysMax: filterParams.lastCallDaysMax?.toString(),

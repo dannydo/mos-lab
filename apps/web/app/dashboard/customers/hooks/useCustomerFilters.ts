@@ -91,6 +91,8 @@ export const useCustomerFilters = (
     setAssignedStaffId: filterState.setAssignedStaffId,
     assignedDaysMin: filterState.assignedDaysMin,
     setAssignedDaysMin: filterState.setAssignedDaysMin,
+    bookingStatus: filterState.bookingStatus,
+    setBookingStatus: filterState.setBookingStatus,
     callStatuses: filterState.callStatuses,
     setCallStatuses: filterState.setCallStatuses,
     lastCallDaysMin: filterState.lastCallDaysMin,

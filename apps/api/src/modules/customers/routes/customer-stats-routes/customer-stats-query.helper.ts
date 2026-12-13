@@ -3,6 +3,7 @@ import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import {
   buildBirthdayAgeWhereClauses,
+  buildBookingStatusWhereClauses,
   buildCallLogWhereClauses,
   buildCompletedServiceUsageJoin,
   buildSearchCondition,
@@ -59,6 +60,7 @@ export async function queryMatchingCustomerIds({
     contactType,
     hasCallback,
     hasFutureBooking,
+    bookingStatus,
     dateFrom,
     dateTo,
     dobMonth,
@@ -234,17 +236,9 @@ export async function queryMatchingCustomerIds({
           )
         )`);
   }
-  if (hasFutureBooking === 'true') {
-    innerWhereClauses.push(`EXISTS (
-          SELECT 1 FROM \`order\` o_bk 
-          WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
-        )`);
-  } else if (hasFutureBooking === 'false') {
-    innerWhereClauses.push(`NOT EXISTS (
-          SELECT 1 FROM \`order\` o_bk 
-          WHERE o_bk.user_id = u.id AND o_bk.booking_date_start > NOW() AND o_bk.order_state IN ('New', 'Confirmed')
-        )`);
-  }
+  const bookingStatusSql = buildBookingStatusWhereClauses({ bookingStatus, hasFutureBooking });
+  innerWhereClauses.push(...bookingStatusSql.clauses);
+  innerParams.push(...bookingStatusSql.params);
   if (contacted === 'true') {
     if (contactType === 'TEXT') {
       innerWhereClauses.push(`EXISTS (

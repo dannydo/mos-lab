@@ -1,5 +1,5 @@
 import type React from 'react';
-import type { CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
+import type { CustomerBookingStatusFilter, CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
 
 export type CustomerFilterOptionsRef = React.MutableRefObject<SafeAny>;
 export type CustomerFilterTriState = 'yes' | 'no' | 'all';
@@ -41,6 +41,7 @@ export interface CustomerFilterCriteria {
   birthdayPreset?: CustomerBirthdayPreset | undefined;
   ageMin?: number | undefined;
   ageMax?: number | undefined;
+  bookingStatus?: CustomerBookingStatusFilter;
   callStatuses?: string[];
   lastCallDaysMin?: number | undefined;
   lastCallDaysMax?: number | undefined;
@@ -107,6 +108,7 @@ export interface CustomerFilterParamsInput {
   birthdayPreset: CustomerBirthdayPreset | undefined;
   ageMin: number | undefined;
   ageMax: number | undefined;
+  bookingStatus: CustomerBookingStatusFilter;
   callStatuses: string[];
   lastCallDaysMin: number | undefined;
   lastCallDaysMax: number | undefined;
@@ -152,6 +154,7 @@ export interface CustomerFilterParams {
   birthdayPreset: CustomerBirthdayPreset | undefined;
   ageMin: number | undefined;
   ageMax: number | undefined;
+  bookingStatus: CustomerBookingStatusFilter | undefined;
   callStatuses: string | undefined;
   lastCallDaysMin: number | undefined;
   lastCallDaysMax: number | undefined;
@@ -222,6 +225,8 @@ export interface CustomerFilterStateCore {
   setAssignedDaysMin: React.Dispatch<React.SetStateAction<number | undefined>>;
   assignedDaysMax: number | undefined;
   setAssignedDaysMax: React.Dispatch<React.SetStateAction<number | undefined>>;
+  bookingStatus: CustomerBookingStatusFilter;
+  setBookingStatus: React.Dispatch<React.SetStateAction<CustomerBookingStatusFilter>>;
   callStatuses: string[];
   setCallStatuses: React.Dispatch<React.SetStateAction<string[]>>;
   lastCallDaysMin: number | undefined;

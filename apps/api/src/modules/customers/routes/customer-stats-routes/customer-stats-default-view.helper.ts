@@ -37,6 +37,10 @@ export function isDefaultCustomerStatsView({
     callStatuses,
     lastCallDaysMin,
     lastCallDaysMax,
+    bookingStatus,
+    hasFutureBooking,
+    hasCallback,
+    contacted,
     isForeign,
     retainedOnly,
     allocationBatchId,
@@ -66,6 +70,10 @@ export function isDefaultCustomerStatsView({
     (!callStatuses || callStatuses.trim() === '') &&
     (lastCallDaysMin === undefined || lastCallDaysMin === '') &&
     (lastCallDaysMax === undefined || lastCallDaysMax === '') &&
+    (!bookingStatus || bookingStatus.trim() === '' || bookingStatus.trim().toUpperCase() === 'ALL') &&
+    (!hasFutureBooking || hasFutureBooking === '') &&
+    hasCallback !== 'true' &&
+    contacted !== 'true' &&
     (!isForeign || isForeign === 'all') &&
     retainedOnly !== 'true' &&
     (!allocationBatchId || allocationBatchId.trim() === '') &&

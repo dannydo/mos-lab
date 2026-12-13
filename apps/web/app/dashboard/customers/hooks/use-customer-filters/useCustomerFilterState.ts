@@ -1,6 +1,7 @@
 import { useState, useCallback, useEffect, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
-import type { CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
+import type { CustomerBookingStatusFilter, CustomerComboFilterStatus, Staff } from '@mos-lab/shared';
+import { normalizeCallStatusFilterTokens } from '../../components/customer-filters/constants';
 import { useDebounce } from '../../../../../hooks/useDebounce';
 import {
   buildCurrentFilterCriteria,
@@ -85,6 +86,7 @@ export const useCustomerFilterState = (
   const [ageMax, setAgeMax] = useState<number | undefined>(undefined);
 
   // Call status & last call date filters state
+  const [bookingStatus, setBookingStatus] = useState<CustomerBookingStatusFilter>('ALL');
   const [callStatuses, setCallStatuses] = useState<string[]>([]);
   const [lastCallDaysMin, setLastCallDaysMin] = useState<number | undefined>(undefined);
   const [lastCallDaysMax, setLastCallDaysMax] = useState<number | undefined>(undefined);
@@ -176,16 +178,22 @@ export const useCustomerFilterState = (
     setBirthdayPreset(criteria.birthdayPreset);
     setAgeMin(criteria.ageMin);
     setAgeMax(criteria.ageMax);
-    setCallStatuses(
-      Array.isArray(criteria.callStatuses)
-        ? criteria.callStatuses
-        : typeof criteria.callStatuses === 'string' && criteria.callStatuses.trim() !== ''
-          ? criteria.callStatuses
-              .split(',')
-              .map((s: string) => s.trim())
-              .filter(Boolean)
-          : []
+    setBookingStatus(
+      criteria.bookingStatus === 'BOOKED' ||
+        criteria.bookingStatus === 'NO_BOOKING' ||
+        criteria.bookingStatus === 'MISSED'
+        ? criteria.bookingStatus
+        : 'ALL'
     );
+    const restoredCallStatuses = Array.isArray(criteria.callStatuses)
+      ? criteria.callStatuses
+      : typeof criteria.callStatuses === 'string' && criteria.callStatuses.trim() !== ''
+        ? criteria.callStatuses
+            .split(',')
+            .map((s: string) => s.trim())
+            .filter(Boolean)
+        : [];
+    setCallStatuses(normalizeCallStatusFilterTokens(restoredCallStatuses));
     setLastCallDaysMin(criteria.lastCallDaysMin);
     setLastCallDaysMax(criteria.lastCallDaysMax);
     const foreignVal = criteria.isForeignFilter ?? criteria.isForeign;
@@ -234,6 +242,7 @@ export const useCustomerFilterState = (
         birthdayPreset,
         ageMin,
         ageMax,
+        bookingStatus,
         callStatuses,
         lastCallDaysMin,
         lastCallDaysMax,
@@ -274,6 +283,7 @@ export const useCustomerFilterState = (
       birthdayPreset,
       ageMin,
       ageMax,
+      bookingStatus,
       callStatuses,
       lastCallDaysMin,
       lastCallDaysMax,
@@ -362,6 +372,7 @@ export const useCustomerFilterState = (
     setBirthdayPreset(undefined);
     setAgeMin(undefined);
     setAgeMax(undefined);
+    setBookingStatus('ALL');
     setCallStatuses([]);
     setLastCallDaysMin(undefined);
     setLastCallDaysMax(undefined);
@@ -440,6 +451,7 @@ export const useCustomerFilterState = (
         birthdayPreset,
         ageMin: debouncedNumeric.ageMin,
         ageMax: debouncedNumeric.ageMax,
+        bookingStatus,
         callStatuses,
         lastCallDaysMin: debouncedNumeric.lastCallDaysMin,
         lastCallDaysMax: debouncedNumeric.lastCallDaysMax,
@@ -467,6 +479,7 @@ export const useCustomerFilterState = (
       filterCustomerIds,
       dobMonth,
       birthdayPreset,
+      bookingStatus,
       callStatuses,
       isForeignFilter,
       campaignId,
@@ -536,6 +549,8 @@ export const useCustomerFilterState = (
     setAssignedDaysMin,
     assignedDaysMax,
     setAssignedDaysMax,
+    bookingStatus,
+    setBookingStatus,
     callStatuses,
     setCallStatuses,
     lastCallDaysMin,

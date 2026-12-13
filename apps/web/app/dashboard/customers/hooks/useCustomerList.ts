@@ -134,6 +134,9 @@ export const useCustomerList = (
       if (filterParams.isForeign && filterParams.isForeign !== 'all') {
         params.isForeign = filterParams.isForeign;
       }
+      if (filterParams.bookingStatus && filterParams.bookingStatus !== 'ALL') {
+        params.bookingStatus = filterParams.bookingStatus;
+      }
       if (filterParams.callStatuses && filterParams.callStatuses.trim() !== '') {
         params.callStatuses = filterParams.callStatuses;
       }
@@ -345,6 +348,7 @@ export const useCustomerList = (
                   createdAt: callLog.createdAt || new Date().toISOString(),
                   durationSec: callLog.durationSec,
                   callResult: callLog.callResult,
+                  outcome: callLog.outcome ?? null,
                   note: callLog.note,
                 },
               };

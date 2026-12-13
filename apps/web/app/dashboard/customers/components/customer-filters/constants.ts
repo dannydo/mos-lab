@@ -1,4 +1,4 @@
-import type { CustomerComboFilterStatus } from '@mos-lab/shared';
+import type { CustomerBookingStatusFilter, CustomerComboFilterStatus } from '@mos-lab/shared';
 
 export const FILTER_DRAWER_WIDTH_STORAGE_KEY = 'mos_filter_drawer_width';
 export const DEFAULT_FILTER_DRAWER_WIDTH = 620;
@@ -143,17 +143,95 @@ export const ASSIGNED_STAFF_BASE_OPTIONS = [
 
 export const BOOKER_STAFF_ROLES = new Set(['telesales', 'executive', 'manager', 'admin']);
 
-export const CALL_STATUS_OPTIONS = [
-  { value: 'BOOKED', label: '📅 BOOKED (Đã đặt hẹn)' },
-  { value: 'AGREED', label: '✅ AGREED (Đã đồng ý)' },
-  { value: 'BUSY', label: '📵 BUSY (Bận máy)' },
-  { value: 'NO_ANSWER', label: '🔇 NO_ANSWER (Không nghe máy)' },
-  { value: 'CALLBACK', label: '⏰ CALLBACK (Hẹn gọi lại)' },
-  { value: 'WRONG_NUMBER', label: '⚠️ WRONG_NUMBER (Sai số / Tắt máy)' },
-  { value: 'REJECTED', label: '❌ REJECTED (Từ chối / Khách hủy)' },
-  { value: 'CONSIDERING', label: '🤔 CONSIDERING (Cần suy nghĩ)' },
-  { value: 'NOT_CALLED', label: '⚪ NOT_CALLED (Chưa từng gọi)' },
+export const BOOKING_STATUS_OPTIONS: ReadonlyArray<{
+  value: CustomerBookingStatusFilter;
+  label: string;
+}> = [
+  { value: 'ALL', label: 'Tất cả (Không phân biệt)' },
+  { value: 'BOOKED', label: '📅 Đang có lịch hẹn' },
+  { value: 'NO_BOOKING', label: '⚪ Chưa có lịch hẹn' },
+  { value: 'MISSED', label: '⚠️ Lỡ hẹn (Missed)' },
 ];
+
+export const BOOKING_STATUS_LABEL_MAP: Record<string, string> = {
+  BOOKED: 'Đang có lịch hẹn',
+  NO_BOOKING: 'Chưa có lịch hẹn',
+  MISSED: 'Lỡ hẹn (Missed)',
+};
+
+export const CALL_STATUS_GROUPED_OPTIONS: Array<{
+  label: string;
+  options: Array<{ value: string; label: string }>;
+}> = [
+  {
+    label: 'Kết quả kết nối cuộc gọi',
+    options: [
+      { value: 'NOT_CALLED', label: '⚪ Chưa từng gọi' },
+      { value: 'ANSWERED', label: '📞 Có bắt máy (Tất cả)' },
+      { value: 'NO_ANSWER', label: '🔇 Không trả lời (Gọi nhỡ)' },
+      { value: 'BUSY', label: '📵 Máy bận' },
+      { value: 'WRONG_NUMBER', label: '⚠️ Sai số' },
+      { value: 'FAILED', label: '❌ Lỗi cuộc gọi / Không liên lạc được' },
+    ],
+  },
+  {
+    label: 'Kết quả chi tiết (khi bắt máy)',
+    options: [
+      { value: 'BOOKED', label: '📅 Đã đặt lịch hẹn mới' },
+      { value: 'CALL_BACK', label: '⏰ Hẹn gọi lại sau' },
+      { value: 'PENDING', label: '🤔 Đang suy nghĩ / Chưa chốt' },
+      { value: 'NO_NEED', label: '🚫 Không có nhu cầu' },
+      { value: 'REFUSED', label: '✋ Từ chối / Không gọi nữa' },
+    ],
+  },
+];
+
+export const CALL_STATUS_OPTIONS = CALL_STATUS_GROUPED_OPTIONS.flatMap((group) => group.options);
+
+export const CALL_STATUS_TAG_LABELS: Record<string, string> = {
+  NOT_CALLED: 'Chưa từng gọi',
+  ANSWERED: 'Có bắt máy',
+  NO_ANSWER: 'Gọi nhỡ',
+  BUSY: 'Máy bận',
+  WRONG_NUMBER: 'Sai số',
+  FAILED: 'Lỗi cuộc gọi',
+  ERROR: 'Lỗi cuộc gọi',
+  BOOKED: 'Đã đặt lịch',
+  CALL_BACK: 'Hẹn gọi lại',
+  CALLBACK: 'Hẹn gọi lại',
+  PENDING: 'Đang suy nghĩ',
+  CONSIDERING: 'Đang suy nghĩ',
+  THINKING: 'Đang suy nghĩ',
+  NO_NEED: 'Không nhu cầu',
+  REFUSED: 'Từ chối',
+  REJECTED: 'Từ chối',
+  RENEWED: 'Gia hạn/Mua mới',
+  AGREED: 'Đã đồng ý',
+};
+
+const LEGACY_CALL_STATUS_ALIASES: Record<string, string> = {
+  CALLBACK: 'CALL_BACK',
+  CONSIDERING: 'PENDING',
+  THINKING: 'PENDING',
+  REJECTED: 'REFUSED',
+  ERROR: 'FAILED',
+};
+
+export function normalizeCallStatusFilterTokens(tokens: string[]): string[] {
+  return Array.from(
+    new Set(
+      tokens
+        .map((t) => String(t).trim().toUpperCase())
+        .filter(Boolean)
+        .map((t) => LEGACY_CALL_STATUS_ALIASES[t] || t)
+    )
+  );
+}
+
+export function formatCallStatusFilterLabel(code: string): string {
+  const normalized = String(code).trim().toUpperCase();
+  return CALL_STATUS_TAG_LABELS[normalized] || normalized;
+}
 
 export const CAMPAIGN_FILTER_MODE_OPTIONS = [
   { value: 'ALL', label: 'Tất cả (Không phân biệt)' },

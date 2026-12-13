@@ -1,4 +1,5 @@
 import type {
+  CustomerBookingStatusFilter,
   CustomerComboFilterStatus,
   CustomerComboPackageOption,
   CustomerServiceFilterCategory,
@@ -65,6 +66,8 @@ export interface CustomerFiltersProps {
   setReferralCountMin: (val: number | undefined) => void;
   referralCountMax: number | undefined;
   setReferralCountMax: (val: number | undefined) => void;
+  bookingStatus?: CustomerBookingStatusFilter;
+  setBookingStatus?: (val: CustomerBookingStatusFilter) => void;
   callStatuses?: string[];
   setCallStatuses?: (val: string[]) => void;
   lastCallDaysMin?: number | undefined;

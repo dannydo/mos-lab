@@ -52,6 +52,7 @@ export async function resolveCustomerListScope({
     hsd30,
     lsd1,
     hasFutureBooking,
+    bookingStatus,
   } = query;
 
   // Pre-compute allowedUserIds before constructing innerJoins to push down predicates
@@ -383,7 +384,12 @@ export async function resolveCustomerListScope({
     }
   }
 
-  if (hasFutureBooking === 'true') {
+  const effectiveBookingMode = bookingStatus?.trim().toUpperCase();
+  const isBookedScope = effectiveBookingMode === 'BOOKED' || (!effectiveBookingMode && hasFutureBooking === 'true');
+  const isNoBookingScope =
+    effectiveBookingMode === 'NO_BOOKING' || (!effectiveBookingMode && hasFutureBooking === 'false');
+
+  if (isBookedScope) {
     const bookedScopeFilter =
       allowedUserIds !== null && allowedUserIds.length > 0 ? ` AND user_id IN (${allowedUserIds.join(',')})` : '';
     const bookedUserIds = (
@@ -406,7 +412,7 @@ export async function resolveCustomerListScope({
     if (allowedUserIds.length === 0) {
       return empty();
     }
-  } else if (hasFutureBooking === 'false' && allowedUserIds !== null && allowedUserIds.length > 0) {
+  } else if (isNoBookingScope && allowedUserIds !== null && allowedUserIds.length > 0) {
     const bookedUserIds = (
       await fastify.prisma.legacy.$queryRawUnsafe<{ user_id: number }[]>(
         `SELECT DISTINCT user_id

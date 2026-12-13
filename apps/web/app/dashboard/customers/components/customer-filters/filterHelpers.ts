@@ -1,4 +1,4 @@
-import type { CustomerComboFilterStatus } from '@mos-lab/shared';
+import type { CustomerBookingStatusFilter, CustomerComboFilterStatus } from '@mos-lab/shared';
 import type { CustomerFiltersProps } from './types';
 
 export function buildCustomerFilterParams(props: {
@@ -24,6 +24,7 @@ export function buildCustomerFilterParams(props: {
   referralUsed: 'yes' | 'no' | 'all';
   referralCountMin: number | undefined;
   referralCountMax: number | undefined;
+  bookingStatus?: CustomerBookingStatusFilter;
   callStatuses: string[];
   lastCallDaysMin: number | undefined;
   lastCallDaysMax: number | undefined;
@@ -70,6 +71,7 @@ export function buildCustomerFilterParams(props: {
     referralUsed: props.referralUsed,
     referralCountMin: props.referralCountMin,
     referralCountMax: props.referralCountMax,
+    bookingStatus: props.bookingStatus && props.bookingStatus !== 'ALL' ? props.bookingStatus : undefined,
     callStatuses: props.callStatuses.length > 0 ? props.callStatuses.join(',') : undefined,
     lastCallDaysMin: props.lastCallDaysMin,
     lastCallDaysMax: props.lastCallDaysMax,
@@ -110,6 +112,7 @@ export function countActiveCustomerFilters(props: {
   referralUsed: 'yes' | 'no' | 'all';
   referralCountMin: number | undefined;
   referralCountMax: number | undefined;
+  bookingStatus?: CustomerBookingStatusFilter;
   callStatuses?: string[];
   lastCallDaysMin?: number | undefined;
   lastCallDaysMax?: number | undefined;
@@ -151,6 +154,7 @@ export function countActiveCustomerFilters(props: {
   if (props.referralUsed !== 'all' || props.referralCountMin !== undefined || props.referralCountMax !== undefined) {
     count++;
   }
+  if (props.bookingStatus && props.bookingStatus !== 'ALL') count++;
   if (props.callStatuses && props.callStatuses.length > 0) count++;
   if (props.lastCallDaysMin !== undefined || props.lastCallDaysMax !== undefined) count++;
   if (props.assignedStaffId && props.assignedStaffId !== (props.userRole === 'telesales' ? 'me' : 'all')) count++;
@@ -201,6 +205,7 @@ export type ClearSingleFilterHandlers = Pick<
   | 'setAgeMin'
   | 'setAgeMax'
   | 'setIsForeignFilter'
+  | 'setBookingStatus'
   | 'setCallStatuses'
   | 'setLastCallDaysMin'
   | 'setLastCallDaysMax'
@@ -317,6 +322,9 @@ export function clearSingleCustomerFilter(key: string, handlers: ClearSingleFilt
       break;
     case 'isForeign':
       handlers.setIsForeignFilter?.('all');
+      break;
+    case 'bookingStatus':
+      handlers.setBookingStatus?.('ALL');
       break;
     case 'callStatuses':
       handlers.setCallStatuses?.([]);

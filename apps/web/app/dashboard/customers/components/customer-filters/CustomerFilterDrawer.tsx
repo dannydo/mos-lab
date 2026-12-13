@@ -69,6 +69,7 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
 
   const defaultAssignedStaff = props.currentUser?.role === 'telesales' ? 'me' : 'all';
   const telesalesCampaignCount =
+    (props.bookingStatus && props.bookingStatus !== 'ALL' ? 1 : 0) +
     (props.callStatuses && props.callStatuses.length > 0 ? 1 : 0) +
     (props.lastCallDaysMin !== undefined || props.lastCallDaysMax !== undefined ? 1 : 0) +
     (props.campaignId !== undefined ? 1 : 0) +
@@ -139,6 +140,7 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
   };
 
   const clearTelesalesSection = () => {
+    props.setBookingStatus?.('ALL');
     props.setCallStatuses?.([]);
     props.setLastCallDaysMin?.(undefined);
     props.setLastCallDaysMax?.(undefined);
@@ -393,6 +395,8 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
           <CustomerTelesalesAndCampaignSection
             themeMode={themeMode}
             isManagerOrAdmin={isManagerOrAdmin}
+            bookingStatus={props.bookingStatus}
+            setBookingStatus={props.setBookingStatus}
             callStatuses={props.callStatuses}
             setCallStatuses={props.setCallStatuses}
             lastCallDaysMin={props.lastCallDaysMin}
