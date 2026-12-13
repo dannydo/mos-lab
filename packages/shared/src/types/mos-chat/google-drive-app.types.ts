@@ -8,12 +8,16 @@ export type MosChatGoogleDriveActionStatus = 'PENDING' | 'APPROVED' | 'DECLINED'
 
 export type MosChatGoogleDriveAccountStatus = 'ACTIVE' | 'NEEDS_RECONNECT' | 'REVOKED';
 
+export type MosChatGoogleDriveOAuthMode = 'workspace' | 'personal';
+
 export interface MosChatGoogleDriveAccountSummary {
   id: number;
   googleEmail: string;
   displayName?: string | null;
   avatarUrl?: string | null;
   status: MosChatGoogleDriveAccountStatus;
+  oauthClientMode?: MosChatGoogleDriveOAuthMode;
+  missingRequiredScopes?: string[];
   lastError?: string | null;
   connectedAt: string;
   lastSyncedAt?: string | null;
@@ -69,12 +73,16 @@ export interface MosChatGoogleDriveEventCard {
 export interface ListMosChatGoogleDriveAccountsResponse {
   success: boolean;
   oauthConfigured: boolean;
+  workspaceOAuthConfigured?: boolean;
+  personalOAuthConfigured?: boolean;
+  workspaceDomain?: string;
   realtimePushConfigured: boolean;
   accounts: MosChatGoogleDriveAccountSummary[];
 }
 
 export interface StartMosChatGoogleDriveOAuthRequest {
   origin?: string;
+  mode?: MosChatGoogleDriveOAuthMode;
 }
 
 export interface StartMosChatGoogleDriveOAuthResponse {

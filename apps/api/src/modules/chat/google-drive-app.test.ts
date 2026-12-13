@@ -5,12 +5,14 @@ import type { MosChatAccessConfig, MosChatConversation, MosChatStaffMember } fro
 import { canUserAccessConversation, evaluateCanUserAccessGoogleDriveApp } from './chat-access.service.js';
 import { resetChatStateStoreForTests } from './chat-state-store.js';
 import {
+  buildGoogleDriveOAuthUrl,
   decryptDriveToken,
   encryptDriveToken,
   findConflictingDriveAccountOwner,
   formatGoogleDriveOAuthError,
   getGoogleDriveClientId,
   getGoogleDriveClientSecret,
+  getMissingGoogleDriveScopes,
   isGoogleDriveOAuthConfigured,
   signOAuthStateToken,
   verifyOAuthStateToken,
@@ -585,5 +587,53 @@ describe('Google Drive App — Isolation, 1-to-1 Lock & Per-Staff Dedupe', () =>
 
     const longKey = `share:${'a'.repeat(220)}`;
     assert.equal(scopeDriveEventDedupeKeyForStaff(42, longKey).length, 190);
+  });
+
+  it('builds Hybrid Dual-OAuth URLs with hd=wingslashes.com for workspace vs personal mode', () => {
+    const keys = [
+      'GOOGLE_DRIVE_WORKSPACE_CLIENT_ID',
+      'GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET',
+      'GOOGLE_DRIVE_WORKSPACE_DOMAIN',
+      'GOOGLE_DRIVE_CLIENT_ID',
+      'GOOGLE_DRIVE_CLIENT_SECRET',
+    ] as const;
+    const prev = Object.fromEntries(keys.map((k) => [k, process.env[k]]));
+    try {
+      process.env.GOOGLE_DRIVE_WORKSPACE_CLIENT_ID = 'ws-client-id';
+      process.env.GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET = 'ws-client-secret';
+      process.env.GOOGLE_DRIVE_WORKSPACE_DOMAIN = 'wingslashes.com';
+      process.env.GOOGLE_DRIVE_CLIENT_ID = 'personal-client-id';
+      process.env.GOOGLE_DRIVE_CLIENT_SECRET = 'personal-client-secret';
+
+      const base = { staffId: 1, origin: 'https://lab.masteros.app', redirectUri: 'https://api.lab.masteros.app/cb' };
+      const ws = buildGoogleDriveOAuthUrl({ ...base, mode: 'workspace' });
+      const wsUrl = new URL(ws.authUrl);
+      assert.equal(wsUrl.searchParams.get('client_id'), 'ws-client-id');
+      assert.equal(wsUrl.searchParams.get('hd'), 'wingslashes.com');
+      assert.equal(verifyOAuthStateToken(ws.state)?.clientMode, 'workspace');
+
+      const personal = buildGoogleDriveOAuthUrl({ ...base, mode: 'personal' });
+      const pUrl = new URL(personal.authUrl);
+      assert.equal(pUrl.searchParams.get('client_id'), 'personal-client-id');
+      assert.equal(pUrl.searchParams.get('hd'), null);
+      assert.equal(verifyOAuthStateToken(personal.state)?.clientMode, 'personal');
+    } finally {
+      for (const k of keys) {
+        if (prev[k] === undefined) delete process.env[k];
+        else process.env[k] = prev[k];
+      }
+    }
+  });
+
+  it('detects missing required Drive or Gmail scopes', () => {
+    assert.deepEqual(getMissingGoogleDriveScopes('openid email https://www.googleapis.com/auth/drive'), [
+      'https://www.googleapis.com/auth/gmail.readonly',
+    ]);
+    assert.deepEqual(
+      getMissingGoogleDriveScopes(
+        'openid email https://www.googleapis.com/auth/drive https://www.googleapis.com/auth/gmail.readonly'
+      ),
+      []
+    );
   });
 });

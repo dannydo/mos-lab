@@ -1,6 +1,11 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import type { MosChatGoogleDriveAccountStatus, MosChatGoogleDriveAccountSummary, SafeAny } from '@mos-lab/shared';
+import type {
+  MosChatGoogleDriveAccountStatus,
+  MosChatGoogleDriveAccountSummary,
+  MosChatGoogleDriveOAuthMode,
+  SafeAny,
+} from '@mos-lab/shared';
 import { googleClientId } from '../../auth/google-identity.service.js';
 
 export const GOOGLE_DRIVE_APP_SCOPES = [
@@ -22,6 +27,7 @@ export interface GoogleDriveOAuthStatePayload {
   codeVerifier: string;
   origin: string;
   redirectUri: string;
+  clientMode?: MosChatGoogleDriveOAuthMode;
   exp: number;
 }
 
@@ -41,6 +47,22 @@ export interface GoogleUserProfile {
   picture?: string;
 }
 
+export function getGoogleDriveWorkspaceDomain(): string {
+  return (
+    String(process.env.GOOGLE_DRIVE_WORKSPACE_DOMAIN || 'wingslashes.com')
+      .trim()
+      .toLowerCase() || 'wingslashes.com'
+  );
+}
+
+export function getGoogleDriveWorkspaceClientId(): string {
+  return String(process.env.GOOGLE_DRIVE_WORKSPACE_CLIENT_ID || '').trim();
+}
+
+export function getGoogleDriveWorkspaceClientSecret(): string {
+  return String(process.env.GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET || '').trim();
+}
+
 export function getGoogleDriveClientId(): string {
   return String(process.env.GOOGLE_DRIVE_CLIENT_ID || '').trim() || googleClientId();
 }
@@ -49,8 +71,51 @@ export function getGoogleDriveClientSecret(): string {
   return String(process.env.GOOGLE_DRIVE_CLIENT_SECRET || process.env.GOOGLE_CLIENT_SECRET || '').trim();
 }
 
-export function isGoogleDriveOAuthConfigured(): boolean {
+export function isWorkspaceGoogleDriveOAuthConfigured(): boolean {
+  return Boolean(getGoogleDriveWorkspaceClientId() && getGoogleDriveWorkspaceClientSecret());
+}
+
+export function isPersonalGoogleDriveOAuthConfigured(): boolean {
   return Boolean(getGoogleDriveClientId() && getGoogleDriveClientSecret());
+}
+
+export function isGoogleDriveOAuthConfigured(): boolean {
+  return isWorkspaceGoogleDriveOAuthConfigured() || isPersonalGoogleDriveOAuthConfigured();
+}
+
+export function resolveGoogleDriveOAuthMode(requested?: MosChatGoogleDriveOAuthMode): MosChatGoogleDriveOAuthMode {
+  if (requested === 'workspace' || requested === 'personal') {
+    return requested;
+  }
+  return isWorkspaceGoogleDriveOAuthConfigured() ? 'workspace' : 'personal';
+}
+
+export function getGoogleDriveOAuthCredentials(mode: MosChatGoogleDriveOAuthMode): {
+  clientId: string;
+  clientSecret: string;
+} {
+  if (mode === 'workspace') {
+    return {
+      clientId: getGoogleDriveWorkspaceClientId(),
+      clientSecret: getGoogleDriveWorkspaceClientSecret(),
+    };
+  }
+  return {
+    clientId: getGoogleDriveClientId(),
+    clientSecret: getGoogleDriveClientSecret(),
+  };
+}
+
+const REQUIRED_DRIVE_APP_SCOPES = [
+  'https://www.googleapis.com/auth/drive',
+  'https://www.googleapis.com/auth/gmail.readonly',
+] as const;
+
+export function getMissingGoogleDriveScopes(scopesStr?: string | null): string[] {
+  const raw = String(scopesStr || '').trim();
+  if (!raw) return [];
+  const granted = new Set(raw.split(/\s+/).filter(Boolean));
+  return REQUIRED_DRIVE_APP_SCOPES.filter((s) => !granted.has(s));
 }
 
 export function formatGoogleDriveOAuthError(errorCode: string): string {
@@ -171,15 +236,23 @@ export function verifyOAuthStateToken(token: string, nowMs: number = Date.now())
   }
 }
 
-export function buildGoogleDriveOAuthUrl(params: { staffId: number; redirectUri: string; origin: string }): {
+export function buildGoogleDriveOAuthUrl(params: {
+  staffId: number;
+  redirectUri: string;
+  origin: string;
+  mode?: MosChatGoogleDriveOAuthMode;
+}): {
   authUrl: string;
   state: string;
+  mode: MosChatGoogleDriveOAuthMode;
 } {
-  const clientId = getGoogleDriveClientId();
-  const clientSecret = getGoogleDriveClientSecret();
+  const mode = resolveGoogleDriveOAuthMode(params.mode);
+  const { clientId, clientSecret } = getGoogleDriveOAuthCredentials(mode);
   if (!clientId || !clientSecret) {
     throw new Error(
-      'GOOGLE_DRIVE_CLIENT_ID / GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) chưa được cấu hình trên server.'
+      mode === 'workspace'
+        ? 'GOOGLE_DRIVE_WORKSPACE_CLIENT_ID / GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET chưa được cấu hình trên server.'
+        : 'GOOGLE_DRIVE_CLIENT_ID / GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_ID / GOOGLE_CLIENT_SECRET) chưa được cấu hình trên server.'
     );
   }
 
@@ -194,6 +267,7 @@ export function buildGoogleDriveOAuthUrl(params: { staffId: number; redirectUri:
     codeVerifier,
     origin: params.origin,
     redirectUri: params.redirectUri,
+    clientMode: mode,
     exp: nowSec + OAUTH_STATE_TTL_SECONDS,
   };
   const state = signOAuthStateToken(statePayload);
@@ -206,23 +280,31 @@ export function buildGoogleDriveOAuthUrl(params: { staffId: number; redirectUri:
   url.searchParams.set('access_type', 'offline');
   url.searchParams.set('prompt', 'consent select_account');
   url.searchParams.set('include_granted_scopes', 'true');
+  if (mode === 'workspace') {
+    url.searchParams.set('hd', getGoogleDriveWorkspaceDomain());
+  }
   url.searchParams.set('code_challenge', codeChallenge);
   url.searchParams.set('code_challenge_method', 'S256');
   url.searchParams.set('state', state);
 
-  return { authUrl: url.toString(), state };
+  return { authUrl: url.toString(), state, mode };
 }
 
 export async function exchangeCodeForTokens(params: {
   code: string;
   redirectUri: string;
   codeVerifier: string;
+  mode?: MosChatGoogleDriveOAuthMode;
   fetchImpl?: typeof fetch;
 }): Promise<GoogleOAuthTokenResponse> {
-  const clientId = getGoogleDriveClientId();
-  const clientSecret = getGoogleDriveClientSecret();
+  const mode: MosChatGoogleDriveOAuthMode = params.mode === 'workspace' ? 'workspace' : 'personal';
+  const { clientId, clientSecret } = getGoogleDriveOAuthCredentials(mode);
   if (!clientId || !clientSecret) {
-    throw new Error('GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.');
+    throw new Error(
+      mode === 'workspace'
+        ? 'GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET chưa được cấu hình.'
+        : 'GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.'
+    );
   }
   const fetchFn = params.fetchImpl || fetch;
   const body = new URLSearchParams({
@@ -285,10 +367,14 @@ export async function getValidAccessToken(
     throw new Error('Token Google đã hết hạn. Vui lòng kết nối lại tài khoản.');
   }
 
-  const clientId = getGoogleDriveClientId();
-  const clientSecret = getGoogleDriveClientSecret();
+  const clientMode: MosChatGoogleDriveOAuthMode = account?.oauthClientMode === 'workspace' ? 'workspace' : 'personal';
+  const { clientId, clientSecret } = getGoogleDriveOAuthCredentials(clientMode);
   if (!clientId || !clientSecret) {
-    throw new Error('GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.');
+    throw new Error(
+      clientMode === 'workspace'
+        ? 'GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET chưa được cấu hình.'
+        : 'GOOGLE_DRIVE_CLIENT_SECRET (hoặc GOOGLE_CLIENT_SECRET) chưa được cấu hình.'
+    );
   }
 
   const refreshToken = decryptDriveToken(account.refreshTokenEnc);
@@ -356,12 +442,15 @@ export function formatAccountSummary(row: SafeAny): MosChatGoogleDriveAccountSum
   const now = Date.now();
   const gmailExp = row.gmailWatchExpiration ? new Date(row.gmailWatchExpiration).getTime() : 0;
   const driveExp = row.driveWatchExpiration ? new Date(row.driveWatchExpiration).getTime() : 0;
+  const oauthClientMode: MosChatGoogleDriveOAuthMode = row.oauthClientMode === 'workspace' ? 'workspace' : 'personal';
   return {
     id: Number(row.id),
     googleEmail: String(row.googleEmail || ''),
     displayName: row.displayName ?? null,
     avatarUrl: row.avatarUrl ?? null,
     status: (row.status as MosChatGoogleDriveAccountStatus) || 'ACTIVE',
+    oauthClientMode,
+    missingRequiredScopes: getMissingGoogleDriveScopes(row.scopes),
     lastError: row.lastError ?? null,
     connectedAt: row.connectedAt ? new Date(row.connectedAt).toISOString() : new Date().toISOString(),
     lastSyncedAt: row.lastSyncedAt ? new Date(row.lastSyncedAt).toISOString() : null,

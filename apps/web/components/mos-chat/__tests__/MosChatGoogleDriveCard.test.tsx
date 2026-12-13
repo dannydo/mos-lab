@@ -242,4 +242,73 @@ describe('MosChatGoogleDriveCard & APPS Sidebar Section', () => {
     expect(screen.getByRole('button', { name: /Kết nối Google Drive/i })).toBeDisabled();
     expect(screen.getByText(/GOOGLE_DRIVE_CLIENT_SECRET/)).toBeInTheDocument();
   });
+
+  it('renders dual Hybrid OAuth buttons, missing-scope warning, and connected empty state', () => {
+    const onConnectAccount = vi.fn();
+    const { rerender } = render(
+      <MosChatGoogleDriveTopBanner
+        isDark={true}
+        isAdmin={true}
+        accounts={[]}
+        needsReconnectAccounts={[]}
+        oauthConfigured={true}
+        workspaceOAuthConfigured={true}
+        personalOAuthConfigured={true}
+        workspaceDomain="wingslashes.com"
+        loadingAccounts={false}
+        onConnectAccount={onConnectAccount}
+        onOpenAccountsModal={vi.fn()}
+      />
+    );
+
+    fireEvent.click(screen.getByRole('button', { name: /Kết nối @wingslashes\.com/i }));
+    expect(onConnectAccount).toHaveBeenCalledWith('workspace');
+    fireEvent.click(screen.getByRole('button', { name: /Gmail cá nhân/i }));
+    expect(onConnectAccount).toHaveBeenCalledWith('personal');
+
+    rerender(
+      <MosChatGoogleDriveTopBanner
+        isDark={true}
+        accounts={[
+          {
+            id: 3,
+            googleEmail: 'danhdo@gmail.com',
+            status: 'ACTIVE',
+            oauthClientMode: 'personal',
+            missingRequiredScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+            connectedAt: '2026-12-13T12:00:00.000Z',
+            gmailWatchActive: false,
+            driveWatchActive: true,
+          },
+        ]}
+        needsReconnectAccounts={[]}
+        missingScopeAccounts={[
+          {
+            id: 3,
+            googleEmail: 'danhdo@gmail.com',
+            status: 'ACTIVE',
+            oauthClientMode: 'personal',
+            missingRequiredScopes: ['https://www.googleapis.com/auth/gmail.readonly'],
+            connectedAt: '2026-12-13T12:00:00.000Z',
+            gmailWatchActive: false,
+            driveWatchActive: true,
+          },
+        ]}
+        oauthConfigured={true}
+        workspaceOAuthConfigured={true}
+        personalOAuthConfigured={true}
+        workspaceDomain="wingslashes.com"
+        realtimePushConfigured={true}
+        hasMessages={false}
+        loadingAccounts={false}
+        onConnectAccount={onConnectAccount}
+        onOpenAccountsModal={vi.fn()}
+      />
+    );
+
+    expect(screen.getByTestId('gdrive-missing-scope-banner')).toBeInTheDocument();
+    expect(screen.getByTestId('gdrive-empty-connected-state')).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('button', { name: /Cấp đủ quyền \(Select all\)/i }));
+    expect(onConnectAccount).toHaveBeenLastCalledWith('personal');
+  });
 });

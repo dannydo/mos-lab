@@ -2,8 +2,8 @@
 
 import React from 'react';
 import { Button, Select } from 'antd';
-import { AlertTriangle, Plus, RefreshCw, Settings2 } from 'lucide-react';
-import type { MosChatGoogleDriveAccountSummary } from '@mos-lab/shared';
+import { AlertTriangle, CheckCircle2, Plus, RefreshCw, Settings2 } from 'lucide-react';
+import type { MosChatGoogleDriveAccountSummary, MosChatGoogleDriveOAuthMode } from '@mos-lab/shared';
 import type { DriveEventTypeFilter } from '../hooks/usePortalGoogleDriveApp';
 import { MosChatGoogleDriveIcon } from './MosChatGoogleDriveIcon';
 
@@ -12,9 +12,15 @@ export interface MosChatGoogleDriveTopBannerProps {
   isAdmin?: boolean;
   accounts: MosChatGoogleDriveAccountSummary[];
   needsReconnectAccounts: MosChatGoogleDriveAccountSummary[];
+  missingScopeAccounts?: MosChatGoogleDriveAccountSummary[];
   oauthConfigured: boolean;
+  workspaceOAuthConfigured?: boolean;
+  personalOAuthConfigured?: boolean;
+  workspaceDomain?: string;
+  realtimePushConfigured?: boolean;
+  hasMessages?: boolean;
   loadingAccounts: boolean;
-  onConnectAccount: () => void;
+  onConnectAccount: (mode?: MosChatGoogleDriveOAuthMode) => void;
   onOpenAccountsModal: () => void;
 }
 
@@ -23,12 +29,20 @@ export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerPr
   isAdmin = false,
   accounts,
   needsReconnectAccounts,
+  missingScopeAccounts = [],
   oauthConfigured,
+  workspaceOAuthConfigured = false,
+  personalOAuthConfigured = true,
+  workspaceDomain = 'wingslashes.com',
+  realtimePushConfigured = false,
+  hasMessages = true,
   loadingAccounts,
   onConnectAccount,
   onOpenAccountsModal,
 }) => {
   if (loadingAccounts && accounts.length === 0) return null;
+
+  const bothModesConfigured = Boolean(workspaceOAuthConfigured && personalOAuthConfigured);
 
   if (accounts.length === 0) {
     return (
@@ -48,7 +62,7 @@ export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerPr
             <div className="text-[13.5px] font-extrabold">Kết nối Google Drive vào mOS Chat</div>
             <div className="text-[12px] opacity-80 mt-0.5 leading-relaxed">
               Nhận thông báo khi có người chia sẻ file, duyệt yêu cầu xin quyền truy cập và trả lời bình luận
-              Docs/Sheets ngay tại đây. Hỗ trợ gắn nhiều tài khoản <code>@wingslashes.com</code> &amp;{' '}
+              Docs/Sheets ngay tại đây. Hỗ trợ gắn nhiều tài khoản <code>@{workspaceDomain}</code> &amp;{' '}
               <code>@gmail.com</code>.
             </div>
             {!oauthConfigured && (
@@ -65,51 +79,133 @@ export const MosChatGoogleDriveTopBanner: React.FC<MosChatGoogleDriveTopBannerPr
             )}
           </div>
         </div>
-        <Button
-          type="primary"
-          icon={<Plus size={14} />}
-          disabled={!oauthConfigured}
-          onClick={onConnectAccount}
-          className="shrink-0"
+        <div className="flex flex-wrap items-center gap-2 shrink-0">
+          {bothModesConfigured ? (
+            <>
+              <Button type="primary" icon={<Plus size={14} />} onClick={() => onConnectAccount('workspace')}>
+                Kết nối @{workspaceDomain}
+              </Button>
+              <Button icon={<Plus size={14} />} onClick={() => onConnectAccount('personal')}>
+                Gmail cá nhân
+              </Button>
+            </>
+          ) : workspaceOAuthConfigured ? (
+            <Button type="primary" icon={<Plus size={14} />} onClick={() => onConnectAccount('workspace')}>
+              Kết nối @{workspaceDomain}
+            </Button>
+          ) : (
+            <Button
+              type="primary"
+              icon={<Plus size={14} />}
+              disabled={!oauthConfigured}
+              onClick={() => onConnectAccount('personal')}
+            >
+              Kết nối Google Drive
+            </Button>
+          )}
+        </div>
+      </div>
+    );
+  }
+
+  const hasPersonalReconnect = needsReconnectAccounts.some((a) => a.oauthClientMode !== 'workspace');
+  const hasWorkspaceAccount = accounts.some((a) => a.oauthClientMode === 'workspace');
+  const firstMissing = missingScopeAccounts[0];
+  const missingScopeLabels = (firstMissing?.missingRequiredScopes || []).map((s) =>
+    s.includes('gmail') ? 'Gmail' : 'Google Drive'
+  );
+
+  return (
+    <div className="flex flex-col gap-2 shrink-0">
+      {needsReconnectAccounts.length > 0 && (
+        <div
+          role="status"
+          data-testid="gdrive-reconnect-banner"
+          className="mx-3 mt-2 px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[12px]"
+          style={{
+            background: isDark ? 'rgba(245, 158, 11, 0.14)' : '#fffbeb',
+            borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : '#fde68a',
+            color: isDark ? '#fcd34d' : '#92400e',
+          }}
         >
-          Kết nối Google Drive
-        </Button>
-      </div>
-    );
-  }
-
-  if (needsReconnectAccounts.length > 0) {
-    return (
-      <div
-        role="status"
-        data-testid="gdrive-reconnect-banner"
-        className="mx-3 mt-2 px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[12px] shrink-0"
-        style={{
-          background: isDark ? 'rgba(245, 158, 11, 0.14)' : '#fffbeb',
-          borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : '#fde68a',
-          color: isDark ? '#fcd34d' : '#92400e',
-        }}
-      >
-        <div className="flex items-center gap-2 min-w-0">
-          <AlertTriangle size={15} className="shrink-0 text-amber-500" />
-          <span className="truncate">
-            Tài khoản <b>{needsReconnectAccounts.map((a) => a.googleEmail).join(', ')}</b> cần kết nối lại để tiếp tục
-            đồng bộ. (Chế độ External Testing yêu cầu kết nối lại định kỳ sau 7 ngày)
-          </span>
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle size={15} className="shrink-0 text-amber-500" />
+            <span className="truncate">
+              Tài khoản <b>{needsReconnectAccounts.map((a) => a.googleEmail).join(', ')}</b> cần kết nối lại để tiếp tục
+              đồng bộ.
+              {hasPersonalReconnect ? ' (Chế độ External Testing yêu cầu kết nối lại định kỳ sau 7 ngày)' : ''}
+            </span>
+          </div>
+          <div className="flex items-center gap-1.5">
+            <Button
+              size="small"
+              type="primary"
+              onClick={() => onConnectAccount(needsReconnectAccounts[0]?.oauthClientMode)}
+            >
+              Kết nối lại 1 chạm
+            </Button>
+            <Button size="small" onClick={onOpenAccountsModal}>
+              Quản lý
+            </Button>
+          </div>
         </div>
-        <div className="flex items-center gap-1.5">
-          <Button size="small" type="primary" onClick={onConnectAccount}>
-            Kết nối lại 1 chạm
-          </Button>
-          <Button size="small" onClick={onOpenAccountsModal}>
-            Quản lý
+      )}
+
+      {missingScopeAccounts.length > 0 && (
+        <div
+          role="status"
+          data-testid="gdrive-missing-scope-banner"
+          className="mx-3 mt-2 px-3 py-2 rounded-xl border flex flex-wrap items-center justify-between gap-2 text-[12px]"
+          style={{
+            background: isDark ? 'rgba(245, 158, 11, 0.14)' : '#fffbeb',
+            borderColor: isDark ? 'rgba(245, 158, 11, 0.4)' : '#fde68a',
+            color: isDark ? '#fcd34d' : '#92400e',
+          }}
+        >
+          <div className="flex items-center gap-2 min-w-0">
+            <AlertTriangle size={15} className="shrink-0 text-amber-500" />
+            <span className="truncate">
+              Tài khoản <b>{firstMissing?.googleEmail}</b> chưa được cấp đủ quyền ({missingScopeLabels.join(', ')}) —
+              vui lòng kết nối lại và bấm <b>Select all</b> ở màn hình Google.
+            </span>
+          </div>
+          <Button size="small" type="primary" onClick={() => onConnectAccount(firstMissing?.oauthClientMode)}>
+            Cấp đủ quyền (Select all)
           </Button>
         </div>
-      </div>
-    );
-  }
+      )}
 
-  return null;
+      {!hasMessages && (
+        <div
+          data-testid="gdrive-empty-connected-state"
+          className="mx-3 mt-2 p-4 rounded-2xl border flex flex-col sm:flex-row sm:items-center justify-between gap-3"
+          style={{
+            background: isDark ? 'rgba(15, 23, 42, 0.45)' : '#f8fafc',
+            borderColor: isDark ? 'rgba(148, 163, 184, 0.2)' : '#e2e8f0',
+          }}
+        >
+          <div className="flex items-start gap-3 min-w-0">
+            <CheckCircle2 size={18} className="text-emerald-500 shrink-0 mt-0.5" />
+            <div className="min-w-0">
+              <div className="text-[13px] font-bold">
+                Đã kết nối {accounts.map((a) => a.googleEmail).join(', ')} (
+                {realtimePushConfigured ? 'Real-time Push đang bật' : 'Polling tự động'})
+              </div>
+              <div className="text-[12px] opacity-75 mt-0.5 leading-relaxed">
+                Chưa có chia sẻ file, yêu cầu xin quyền hoặc bình luận mới trong 7 ngày qua. Khi có thông báo mới từ
+                Google Drive / Docs / Sheets, thẻ tương tác sẽ xuất hiện tại đây.
+              </div>
+            </div>
+          </div>
+          {workspaceOAuthConfigured && !hasWorkspaceAccount && (
+            <Button size="small" type="primary" icon={<Plus size={13} />} onClick={() => onConnectAccount('workspace')}>
+              Kết nối @{workspaceDomain}
+            </Button>
+          )}
+        </div>
+      )}
+    </div>
+  );
 };
 
 export interface MosChatGoogleDriveBottomBarProps {

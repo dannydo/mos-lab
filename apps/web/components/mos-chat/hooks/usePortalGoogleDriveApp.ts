@@ -6,6 +6,7 @@ import type {
   MosChatConversation,
   MosChatGoogleDriveAccountSummary,
   MosChatGoogleDriveEventType,
+  MosChatGoogleDriveOAuthMode,
   MosChatGoogleDriveRole,
   MosChatMessage,
   SafeAny,
@@ -31,6 +32,9 @@ export function usePortalGoogleDriveApp({
 }: UsePortalGoogleDriveAppParams) {
   const [accounts, setAccounts] = useState<MosChatGoogleDriveAccountSummary[]>([]);
   const [oauthConfigured, setOauthConfigured] = useState<boolean>(true);
+  const [workspaceOAuthConfigured, setWorkspaceOAuthConfigured] = useState<boolean>(false);
+  const [personalOAuthConfigured, setPersonalOAuthConfigured] = useState<boolean>(true);
+  const [workspaceDomain, setWorkspaceDomain] = useState<string>('wingslashes.com');
   const [realtimePushConfigured, setRealtimePushConfigured] = useState<boolean>(false);
   const [loadingAccounts, setLoadingAccounts] = useState<boolean>(false);
   const [syncing, setSyncing] = useState<boolean>(false);
@@ -50,6 +54,11 @@ export function usePortalGoogleDriveApp({
       const res = await apiClient.chat.listGoogleDriveAccounts();
       setAccounts(Array.isArray(res.accounts) ? res.accounts : []);
       setOauthConfigured(Boolean(res.oauthConfigured));
+      setWorkspaceOAuthConfigured(Boolean(res.workspaceOAuthConfigured));
+      setPersonalOAuthConfigured(
+        res.personalOAuthConfigured !== undefined ? Boolean(res.personalOAuthConfigured) : Boolean(res.oauthConfigured)
+      );
+      if (res.workspaceDomain) setWorkspaceDomain(String(res.workspaceDomain));
       setRealtimePushConfigured(Boolean(res.realtimePushConfigured));
     } catch {
       // silent fallback
@@ -95,32 +104,35 @@ export function usePortalGoogleDriveApp({
     return () => window.removeEventListener('message', onMessage);
   }, [canAccessGoogleDriveApp, loadAccounts, fetchBootstrap, antdMessage]);
 
-  const handleConnectAccount = useCallback(async () => {
-    try {
-      const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
-      const res = await apiClient.chat.startGoogleDriveOAuth({ origin });
-      if (!res?.authUrl) {
-        antdMessage.error('Không lấy được đường dẫn xác thực Google.');
-        return;
-      }
-      if (typeof window !== 'undefined') {
-        const w = 520;
-        const h = 680;
-        const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
-        const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2);
-        const popup = window.open(
-          res.authUrl,
-          'mos_google_drive_oauth',
-          `width=${w},height=${h},left=${left},top=${top},noopener=no`
-        );
-        if (!popup) {
-          window.location.href = res.authUrl;
+  const handleConnectAccount = useCallback(
+    async (mode?: MosChatGoogleDriveOAuthMode) => {
+      try {
+        const origin = typeof window !== 'undefined' ? window.location.origin : undefined;
+        const res = await apiClient.chat.startGoogleDriveOAuth({ origin, mode });
+        if (!res?.authUrl) {
+          antdMessage.error('Không lấy được đường dẫn xác thực Google.');
+          return;
         }
+        if (typeof window !== 'undefined') {
+          const w = 520;
+          const h = 680;
+          const left = Math.max(0, window.screenX + (window.outerWidth - w) / 2);
+          const top = Math.max(0, window.screenY + (window.outerHeight - h) / 2);
+          const popup = window.open(
+            res.authUrl,
+            'mos_google_drive_oauth',
+            `width=${w},height=${h},left=${left},top=${top},noopener=no`
+          );
+          if (!popup) {
+            window.location.href = res.authUrl;
+          }
+        }
+      } catch (err: SafeAny) {
+        antdMessage.error(err?.response?.data?.message || err?.message || 'Chưa thể kết nối Google Drive.');
       }
-    } catch (err: SafeAny) {
-      antdMessage.error(err?.response?.data?.message || err?.message || 'Chưa thể kết nối Google Drive.');
-    }
-  }, [antdMessage]);
+    },
+    [antdMessage]
+  );
 
   const handleDisconnectAccount = useCallback(
     async (accountId: number, email?: string) => {
@@ -226,6 +238,11 @@ export function usePortalGoogleDriveApp({
 
   const needsReconnectAccounts = useMemo(() => accounts.filter((a) => a.status === 'NEEDS_RECONNECT'), [accounts]);
 
+  const missingScopeAccounts = useMemo(
+    () => accounts.filter((a) => (a.missingRequiredScopes?.length || 0) > 0),
+    [accounts]
+  );
+
   const filteredDriveMessages = useMemo(() => {
     if (!isViewingGoogleDriveApp || !activeConversation) return null;
     return (activeConversation.messages || []).filter((m) => {
@@ -240,7 +257,11 @@ export function usePortalGoogleDriveApp({
   return {
     accounts,
     needsReconnectAccounts,
+    missingScopeAccounts,
     oauthConfigured,
+    workspaceOAuthConfigured,
+    personalOAuthConfigured,
+    workspaceDomain,
     realtimePushConfigured,
     loadingAccounts,
     syncing,

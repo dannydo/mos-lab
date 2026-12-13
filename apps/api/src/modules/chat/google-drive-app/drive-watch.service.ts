@@ -13,6 +13,7 @@ const GMAIL_RENEW_BUFFER_MS = 24 * 60 * 60 * 1000;
 export function isRealtimePushConfigured(): boolean {
   return Boolean(
     String(process.env.GOOGLE_GMAIL_PUBSUB_TOPIC || '').trim() ||
+    String(process.env.GOOGLE_DRIVE_WORKSPACE_GMAIL_PUBSUB_TOPIC || '').trim() ||
     String(process.env.GOOGLE_DRIVE_WEBHOOK_BASE_URL || '').trim()
   );
 }
@@ -22,7 +23,12 @@ export async function registerGmailWatch(
   account: SafeAny,
   fetchImpl: typeof fetch = fetch
 ): Promise<boolean> {
-  const topicName = String(process.env.GOOGLE_GMAIL_PUBSUB_TOPIC || '').trim();
+  const isWorkspace = account?.oauthClientMode === 'workspace';
+  const topicName = String(
+    (isWorkspace ? process.env.GOOGLE_DRIVE_WORKSPACE_GMAIL_PUBSUB_TOPIC : '') ||
+      process.env.GOOGLE_GMAIL_PUBSUB_TOPIC ||
+      ''
+  ).trim();
   if (!topicName) return false;
 
   try {

@@ -29,6 +29,7 @@ export async function ensureGoogleDriveAppTables(fastify: FastifyInstance): Prom
         \`refresh_token_enc\` TEXT NULL,
         \`token_expires_at\` DATETIME(0) NULL,
         \`scopes\` TEXT NOT NULL,
+        \`oauth_client_mode\` VARCHAR(20) NULL,
         \`status\` VARCHAR(30) NOT NULL DEFAULT 'ACTIVE',
         \`last_error\` TEXT NULL,
         \`gmail_history_id\` VARCHAR(64) NULL,
@@ -77,6 +78,24 @@ export async function ensureGoogleDriveAppTables(fastify: FastifyInstance): Prom
         INDEX \`chat_gdrive_ev_conv_msg_idx\` (\`conversation_id\`, \`message_id\`)
       ) DEFAULT CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;
     `);
+
+    if (typeof crm.$queryRawUnsafe === 'function') {
+      try {
+        const cols = (await crm.$queryRawUnsafe(`
+          SELECT COLUMN_NAME FROM information_schema.COLUMNS
+          WHERE TABLE_SCHEMA = DATABASE()
+            AND TABLE_NAME = 'crm_chat_google_drive_accounts'
+            AND COLUMN_NAME = 'oauth_client_mode'
+        `)) as Array<{ COLUMN_NAME?: string }>;
+        if (!Array.isArray(cols) || cols.length === 0) {
+          await crm.$executeRawUnsafe(
+            `ALTER TABLE \`crm_chat_google_drive_accounts\` ADD COLUMN \`oauth_client_mode\` VARCHAR(20) NULL AFTER \`scopes\``
+          );
+        }
+      } catch {
+        // Ignore if column already exists or DB does not expose information_schema
+      }
+    }
 
     driveAppTablesEnsured = true;
     return true;

@@ -28,7 +28,10 @@ import {
   formatAccountSummary,
   formatGoogleDriveOAuthError,
   getGoogleDriveRedirectUri,
+  getGoogleDriveWorkspaceDomain,
   isGoogleDriveOAuthConfigured,
+  isPersonalGoogleDriveOAuthConfigured,
+  isWorkspaceGoogleDriveOAuthConfigured,
   revokeGoogleTokenBestEffort,
   verifyOAuthStateToken,
 } from '../google-drive-app/drive-oauth.service.js';
@@ -168,6 +171,9 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
       const response: ListMosChatGoogleDriveAccountsResponse = {
         success: true,
         oauthConfigured: isGoogleDriveOAuthConfigured(),
+        workspaceOAuthConfigured: isWorkspaceGoogleDriveOAuthConfigured(),
+        personalOAuthConfigured: isPersonalGoogleDriveOAuthConfigured(),
+        workspaceDomain: getGoogleDriveWorkspaceDomain(),
         realtimePushConfigured: isRealtimePushConfigured(),
         accounts: rows.map(formatAccountSummary),
       };
@@ -209,6 +215,7 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
         staffId: authCtx.staffId,
         redirectUri,
         origin,
+        mode: body.mode,
       });
       return { success: true, authUrl };
     } catch (err: SafeAny) {
@@ -254,12 +261,31 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
 
     try {
       await ensureGoogleDriveAppTables(fastify);
+      const clientMode = statePayload.clientMode === 'workspace' ? 'workspace' : 'personal';
       const tokens = await exchangeCodeForTokens({
         code: query.code,
         redirectUri: statePayload.redirectUri,
         codeVerifier: statePayload.codeVerifier,
+        mode: clientMode,
       });
       const profile = await fetchGoogleUserProfile(tokens.access_token);
+      if (clientMode === 'workspace') {
+        const expectedDomain = getGoogleDriveWorkspaceDomain();
+        if (!profile.email.endsWith(`@${expectedDomain}`)) {
+          await revokeGoogleTokenBestEffort(tokens.refresh_token || tokens.access_token);
+          return reply
+            .status(400)
+            .type('text/html; charset=utf-8')
+            .send(
+              renderOAuthCallbackHtml({
+                ok: false,
+                errorMessage: `Luồng kết nối công ty chỉ áp dụng cho email @${expectedDomain}. Vui lòng chọn nút "Gmail cá nhân" để gắn ${profile.email}.`,
+                targetOrigin,
+                redirectUrl,
+              })
+            );
+        }
+      }
       const crm = (fastify as SafeAny).prisma?.crm;
       if (!crm?.crmChatGoogleDriveAccount) {
         throw new Error('Cơ sở dữ liệu chưa sẵn sàng.');
@@ -308,6 +334,7 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
               refreshTokenEnc,
               tokenExpiresAt,
               scopes,
+              oauthClientMode: clientMode,
               status: 'ACTIVE',
               lastError: null,
             },
@@ -323,6 +350,7 @@ export async function registerChatGoogleDriveAppRoutes(fastify: FastifyInstance)
               refreshTokenEnc,
               tokenExpiresAt,
               scopes,
+              oauthClientMode: clientMode,
               status: 'ACTIVE',
             },
           });

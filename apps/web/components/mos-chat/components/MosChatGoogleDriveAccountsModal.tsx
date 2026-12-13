@@ -4,7 +4,7 @@ import React from 'react';
 import dayjs from 'dayjs';
 import { Button, Modal, Popconfirm, Tag } from 'antd';
 import { CheckCircle2, Plus, RefreshCw, Trash2, Wifi } from 'lucide-react';
-import type { MosChatGoogleDriveAccountSummary } from '@mos-lab/shared';
+import type { MosChatGoogleDriveAccountSummary, MosChatGoogleDriveOAuthMode } from '@mos-lab/shared';
 import { MosChatGoogleDriveIcon } from './MosChatGoogleDriveIcon';
 
 export interface MosChatGoogleDriveAccountsModalProps {
@@ -14,9 +14,12 @@ export interface MosChatGoogleDriveAccountsModalProps {
   isAdmin?: boolean;
   accounts: MosChatGoogleDriveAccountSummary[];
   oauthConfigured: boolean;
+  workspaceOAuthConfigured?: boolean;
+  personalOAuthConfigured?: boolean;
+  workspaceDomain?: string;
   realtimePushConfigured: boolean;
   syncing: boolean;
-  onConnectAccount: () => void;
+  onConnectAccount: (mode?: MosChatGoogleDriveOAuthMode) => void;
   onDisconnectAccount: (accountId: number, email?: string) => void;
   onSyncAccount: (accountId?: number) => void;
 }
@@ -28,6 +31,9 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
   isAdmin = false,
   accounts,
   oauthConfigured,
+  workspaceOAuthConfigured = false,
+  personalOAuthConfigured = true,
+  workspaceDomain = 'wingslashes.com',
   realtimePushConfigured,
   syncing,
   onConnectAccount,
@@ -64,15 +70,33 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
             <b>{realtimePushConfigured ? 'Real-time Push + Polling dự phòng' : 'Polling tự động theo cursor'}</b>
           </span>
         </div>
-        <Button
-          size="small"
-          type="primary"
-          icon={<Plus size={13} />}
-          disabled={!oauthConfigured}
-          onClick={onConnectAccount}
-        >
-          Thêm tài khoản
-        </Button>
+        <div className="flex flex-wrap items-center gap-1.5 shrink-0">
+          {workspaceOAuthConfigured && personalOAuthConfigured ? (
+            <>
+              <Button
+                size="small"
+                type="primary"
+                icon={<Plus size={13} />}
+                onClick={() => onConnectAccount('workspace')}
+              >
+                @{workspaceDomain}
+              </Button>
+              <Button size="small" icon={<Plus size={13} />} onClick={() => onConnectAccount('personal')}>
+                Gmail
+              </Button>
+            </>
+          ) : (
+            <Button
+              size="small"
+              type="primary"
+              icon={<Plus size={13} />}
+              disabled={!oauthConfigured}
+              onClick={() => onConnectAccount(workspaceOAuthConfigured ? 'workspace' : 'personal')}
+            >
+              Thêm tài khoản
+            </Button>
+          )}
+        </div>
       </div>
 
       {!oauthConfigured && (
@@ -119,6 +143,8 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
                         Đang hoạt động
                       </Tag>
                     )}
+                    {acc.oauthClientMode === 'workspace' ? <Tag color="cyan">Workspace</Tag> : <Tag>Personal</Tag>}
+                    {(acc.missingRequiredScopes?.length || 0) > 0 && <Tag color="warning">Thiếu quyền</Tag>}
                     {(acc.gmailWatchActive || acc.driveWatchActive) && <Tag color="blue">Push Active</Tag>}
                   </div>
                   <div className="text-[11px] opacity-70 mt-1 tabular-nums">
@@ -130,7 +156,7 @@ export const MosChatGoogleDriveAccountsModal: React.FC<MosChatGoogleDriveAccount
 
                 <div className="flex items-center gap-1.5 shrink-0">
                   {isNeedsReconnect ? (
-                    <Button size="small" type="primary" onClick={onConnectAccount}>
+                    <Button size="small" type="primary" onClick={() => onConnectAccount(acc.oauthClientMode)}>
                       Kết nối lại
                     </Button>
                   ) : (

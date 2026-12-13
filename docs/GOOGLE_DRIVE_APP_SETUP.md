@@ -135,5 +135,27 @@ Sau khi cập nhật `.env` trên server, restart / reload Fastify API (`pm2 rel
    - Từ một tài khoản Google khác, xin quyền truy cập (`ACCESS_REQUEST`), chia sẻ file (`FILE_SHARED`), hoặc `@mention` trong bình luận Google Docs/Sheets (`COMMENT_MENTION`).
    - Xác nhận tin nhắn đổ về **Google Drive [App]** trong vài giây, bấm thử **Share / Decline** và **Trả lời comment** hoạt động trơn tru.
 5. **Mở rộng cho nhân sự khác (khi sẵn sàng)**:
-   - Thêm email của nhân sự đó vào **Test Users** trên Google Cloud Console.
+   - Thêm email của nhân sự đó vào **Test Users** trên Google Cloud Console (đối với tài khoản `@gmail.com` / luồng External Testing).
    - Trong cài đặt quyền mOS Chat, Admin tích bật nhóm hoặc nhân sự cụ thể vào `googleDriveAppAllowedGroupKeys` / `googleDriveAppAllowedStaffIds`.
+
+---
+
+## Bước 7: Chế độ Hybrid (Google Workspace Internal cho `@wingslashes.com`)
+
+Để nhân sự `@wingslashes.com` mới vào **100% tự động kết nối** (không cần add Test Users, không màn hình cảnh báo _"Google hasn't verified this app"_, không hết hạn token sau 7 ngày) trong khi vẫn giữ nút phụ **Gmail cá nhân** cho `@gmail.com`:
+
+1. Đăng nhập [Google Cloud Console](https://console.cloud.google.com/) bằng tài khoản **Admin Google Workspace** (`danny.do@wingslashes.com`), tạo 1 Google Cloud Project thuộc tổ chức `wingslashes.com` (ví dụ `wings-mos-drive-internal`).
+2. Bật 3 APIs: `Google Drive API`, `Gmail API`, `Cloud Pub/Sub API`.
+3. Vào **Google Auth Platform → Audience / Branding**:
+   - Chọn **Internal** (chỉ khả dụng khi login bằng tài khoản trong Google Workspace organization `wingslashes.com`).
+   - Thêm 5 scopes (`openid`, `email`, `profile`, `drive`, `gmail.readonly`).
+4. Tạo **Web OAuth 2.0 Client** với đủ 3 Redirect URIs (`:4001`, `:4101`, `https://api.lab.masteros.app/api/chat/apps/google-drive/oauth/callback`).
+5. Tạo Pub/Sub topic `mos-chat-gmail-watch` (cấp quyền `roles/pubsub.publisher` cho `gmail-api-push@system.gserviceaccount.com`) và Push Subscription trỏ vào `https://api.lab.masteros.app/api/chat/apps/google-drive/webhooks/gmail?token=<GOOGLE_PUBSUB_VERIFY_TOKEN>` (dùng chung `GOOGLE_PUBSUB_VERIFY_TOKEN`).
+6. Điền thêm vào `apps/api/.env` (Local & Production):
+   ```env
+   GOOGLE_DRIVE_WORKSPACE_CLIENT_ID=<workspace-internal-client-id>
+   GOOGLE_DRIVE_WORKSPACE_CLIENT_SECRET=<workspace-internal-client-secret>
+   GOOGLE_DRIVE_WORKSPACE_DOMAIN=wingslashes.com
+   GOOGLE_DRIVE_WORKSPACE_GMAIL_PUBSUB_TOPIC=projects/<workspace-gcp-project-id>/topics/mos-chat-gmail-watch
+   ```
+7. Khi cả cặp `WORKSPACE` và `PERSONAL` cùng được cấu hình, giao diện mOS Chat sẽ tự động hiển thị 2 nút: **Kết nối `@wingslashes.com`** (chính, Internal) và **Gmail cá nhân** (phụ, External Testing). Mỗi tài khoản lưu `oauth_client_mode` riêng trong DB nên làm mới token và đăng ký Gmail Watch hoàn toàn độc lập.

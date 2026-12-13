@@ -3769,7 +3769,7 @@
         "dbSource": "crm",
         "modelName": "CrmChatGoogleDriveAccount",
         "tableName": "crm_chat_google_drive_accounts",
-        "fieldCount": 23,
+        "fieldCount": 24,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -10936,7 +10936,7 @@
         "path": "/api/chat/apps/google-drive/accounts",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 155
+        "line": 158
       }
     },
     {
@@ -10950,7 +10950,7 @@
         "path": "/api/chat/apps/google-drive/oauth/start",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 184
+        "line": 190
       }
     },
     {
@@ -10964,7 +10964,7 @@
         "path": "/api/chat/apps/google-drive/oauth/callback",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 223
+        "line": 230
       }
     },
     {
@@ -10978,7 +10978,7 @@
         "path": "/api/chat/apps/google-drive/accounts/:accountId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 364
+        "line": 392
       }
     },
     {
@@ -10992,7 +10992,7 @@
         "path": "/api/chat/apps/google-drive/sync",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 401
+        "line": 429
       }
     },
     {
@@ -11006,7 +11006,7 @@
         "path": "/api/chat/apps/google-drive/events/:eventId/access-decision",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 441
+        "line": 469
       }
     },
     {
@@ -11020,7 +11020,7 @@
         "path": "/api/chat/apps/google-drive/events/:eventId/comment-reply",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 485
+        "line": 513
       }
     },
     {
@@ -11034,7 +11034,7 @@
         "path": "/api/chat/apps/google-drive/webhooks/gmail",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 521
+        "line": 549
       }
     },
     {
@@ -11048,7 +11048,7 @@
         "path": "/api/chat/apps/google-drive/webhooks/drive",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 562
+        "line": 590
       }
     },
     {
@@ -12868,7 +12868,7 @@
         "path": "/api/customers/random-ids",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 24
+        "line": 21
       }
     },
     {
@@ -39116,6 +39116,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:MosChatGoogleDriveOAuthMode",
+      "type": "SharedType",
+      "label": "MosChatGoogleDriveOAuthMode",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MosChatGoogleDriveOAuthMode",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MosChatGoogleDriveAccountSummary",
       "type": "SharedType",
       "label": "MosChatGoogleDriveAccountSummary",
@@ -55028,8 +55040,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18657517,
-        "lineCount": 411354,
+        "sizeBytes": 18658902,
+        "lineCount": 411382,
         "ext": ".ts"
       }
     },
@@ -59812,8 +59824,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14218,
-        "lineCount": 383,
+        "sizeBytes": 17281,
+        "lineCount": 468,
         "ext": ".ts"
       }
     },
@@ -59825,8 +59837,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-schema.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3834,
-        "lineCount": 92,
+        "sizeBytes": 4622,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -59851,8 +59863,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-watch.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7969,
-        "lineCount": 227,
+        "sizeBytes": 8213,
+        "lineCount": 233,
         "ext": ".ts"
       }
     },
@@ -59864,8 +59876,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21892,
-        "lineCount": 590,
+        "sizeBytes": 24118,
+        "lineCount": 641,
         "ext": ".ts"
       }
     },
@@ -60124,8 +60136,8 @@
       "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23353,
-        "lineCount": 595,
+        "sizeBytes": 24626,
+        "lineCount": 623,
         "ext": ".ts"
       }
     },
@@ -60917,8 +60929,8 @@
       "filePath": "apps/api/src/modules/customers/routes/call-and-booking-filter.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8024,
-        "lineCount": 257,
+        "sizeBytes": 7964,
+        "lineCount": 252,
         "ext": ".ts"
       }
     },
@@ -61580,8 +61592,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18267,
-        "lineCount": 484,
+        "sizeBytes": 18238,
+        "lineCount": 478,
         "ext": ".ts"
       }
     },
@@ -61619,8 +61631,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-random-ids.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22099,
-        "lineCount": 517,
+        "sizeBytes": 22094,
+        "lineCount": 514,
         "ext": ".ts"
       }
     },
@@ -78402,8 +78414,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/__tests__/customer-table-utils.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3040,
-        "lineCount": 80,
+        "sizeBytes": 3358,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -78675,8 +78687,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useRandomSelector.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5672,
-        "lineCount": 117,
+        "sizeBytes": 5682,
+        "lineCount": 118,
         "ext": ".ts"
       }
     },
@@ -94704,8 +94716,8 @@
       "filePath": "packages/shared/src/types/mos-chat/google-drive-app.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2988,
-        "lineCount": 114,
+        "sizeBytes": 3283,
+        "lineCount": 122,
         "ext": ".ts"
       }
     },
@@ -116253,6 +116265,13 @@
     {
       "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveAccountStatus:ws:packages/shared",
       "source": "type:@mos-lab/shared:MosChatGoogleDriveAccountStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MosChatGoogleDriveOAuthMode:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MosChatGoogleDriveOAuthMode",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -165224,20 +165243,20 @@
     }
   ],
   "stats": {
-    "totalNodes": 7412,
-    "totalEdges": 9969,
+    "totalNodes": 7413,
+    "totalEdges": 9970,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 224,
       "FastifyRoute": 988,
       "Component": 97,
-      "SharedType": 2055,
+      "SharedType": 2056,
       "DesignToken": 12,
       "UIComponent": 919,
       "File": 3114
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2291,
+      "EXPORTS": 2292,
       "HANDLES_ROUTE": 988,
       "RENDERS": 1016,
       "USES_TOKEN": 921,
@@ -165248,7 +165267,7 @@
     "fastifyRouteCount": 988,
     "prismaModelCount": 224,
     "nextPageCount": 97,
-    "sharedTypeCount": 2055
+    "sharedTypeCount": 2056
   },
   "routes": [
     {
@@ -174036,7 +174055,7 @@
       "dbSource": "crm",
       "modelName": "CrmChatGoogleDriveAccount",
       "tableName": "crm_chat_google_drive_accounts",
-      "fieldCount": 23,
+      "fieldCount": 24,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

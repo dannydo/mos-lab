@@ -5258,6 +5258,7 @@ model CrmChatGoogleDriveAccount {
   refreshTokenEnc        String?   @map("refresh_token_enc") @db.Text
   tokenExpiresAt         DateTime? @map("token_expires_at") @db.DateTime(0)
   scopes                 String    @db.Text
+  oauthClientMode        String?   @map("oauth_client_mode") @db.VarChar(20) // workspace | personal
   status                 String    @default("ACTIVE") @db.VarChar(30) // ACTIVE | NEEDS_RECONNECT | REVOKED
   lastError              String?   @map("last_error") @db.Text
   gmailHistoryId         String?   @map("gmail_history_id") @db.VarChar(64)

@@ -240,9 +240,15 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
             isAdmin={isAdminOrSuperAdminRole(currentUser?.role)}
             accounts={googleDriveApp.accounts}
             needsReconnectAccounts={googleDriveApp.needsReconnectAccounts}
+            missingScopeAccounts={googleDriveApp.missingScopeAccounts}
             oauthConfigured={googleDriveApp.oauthConfigured}
+            workspaceOAuthConfigured={googleDriveApp.workspaceOAuthConfigured}
+            personalOAuthConfigured={googleDriveApp.personalOAuthConfigured}
+            workspaceDomain={googleDriveApp.workspaceDomain}
+            realtimePushConfigured={googleDriveApp.realtimePushConfigured}
+            hasMessages={(googleDriveApp.filteredDriveMessages?.length || 0) > 0}
             loadingAccounts={googleDriveApp.loadingAccounts}
-            onConnectAccount={() => void googleDriveApp.handleConnectAccount()}
+            onConnectAccount={(mode) => void googleDriveApp.handleConnectAccount(mode)}
             onOpenAccountsModal={() => googleDriveApp.setAccountsModalOpen(true)}
           />
         )}
@@ -571,9 +577,12 @@ export const MosChatDesktopMainColumn: React.FC<MosChatDesktopMainColumnProps> =
       isAdmin={isAdminOrSuperAdminRole(currentUser?.role)}
       accounts={googleDriveApp.accounts}
       oauthConfigured={googleDriveApp.oauthConfigured}
+      workspaceOAuthConfigured={googleDriveApp.workspaceOAuthConfigured}
+      personalOAuthConfigured={googleDriveApp.personalOAuthConfigured}
+      workspaceDomain={googleDriveApp.workspaceDomain}
       realtimePushConfigured={googleDriveApp.realtimePushConfigured}
       syncing={googleDriveApp.syncing}
-      onConnectAccount={() => void googleDriveApp.handleConnectAccount()}
+      onConnectAccount={(mode) => void googleDriveApp.handleConnectAccount(mode)}
       onDisconnectAccount={(id, email) => void googleDriveApp.handleDisconnectAccount(id, email)}
       onSyncAccount={(id) => void googleDriveApp.handleSyncNow(id)}
     />
