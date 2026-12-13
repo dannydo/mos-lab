@@ -22,6 +22,7 @@ import {
   type RawSurveyRating,
   type StaffTeamMeta,
 } from './cskh-24h-classifier.js';
+import { buildCskh24hVisitsCsv } from './cskh-24h-csv.js';
 
 /* eslint-disable @typescript-eslint/no-explicit-any -- raw SQL query rows from Prisma $queryRawUnsafe are dynamically typed. */
 type SafeAny = any;
@@ -110,14 +111,6 @@ function normalizeSearchTerm(input?: string): string {
     .normalize('NFD')
     .replace(/[\u0300-\u036f]/g, '')
     .replace(/đ/g, 'd');
-}
-
-function escapeCsvCell(val: unknown): string {
-  const str = val === null || val === undefined ? '' : String(val);
-  if (/[",\r\n]/.test(str)) {
-    return `"${str.replace(/"/g, '""')}"`;
-  }
-  return str;
 }
 
 export class Cskh24hService {
@@ -575,75 +568,7 @@ export class Cskh24hService {
   async exportVisitsCsv(fastify: FastifyInstance, params: Cskh24hVisitsQueryParams): Promise<string> {
     const res = await this.computeFiltered(fastify, params);
     const filtered = this.filterVisitRecords(res.visitRecords, params);
-
-    const headers = [
-      'Order ID',
-      'Ngày làm mi',
-      'Tháng',
-      'Khách hàng',
-      'SĐT',
-      'Chi nhánh',
-      'Nhóm dịch vụ',
-      'Dịch vụ',
-      'CV thực hiện',
-      'Gọi D+1 (24h)',
-      'Gọi D+2..3',
-      'Đã gọi <=72h',
-      'Chỉ nhắn tin',
-      'Bốc máy',
-      'Nguồn xác thực',
-      'Ngày gọi chính',
-      'Chênh lệch ngày',
-      'Người gọi',
-      'Nhóm người gọi',
-      'Book ngay ngày gọi',
-      'Book tại shop D+0',
-      'Ngày hẹn mới',
-      'Có vấn đề',
-      'Vấn đề qua gọi',
-      'Ticket BH <=6n',
-      'Nhóm vấn đề',
-      'Ghi chú cuộc gọi',
-    ];
-
-    const lines = [headers.map(escapeCsvCell).join(',')];
-    for (const v of filtered) {
-      lines.push(
-        [
-          v.orderId,
-          v.visitDate,
-          v.month,
-          v.customerName,
-          v.customerPhone,
-          v.storeName,
-          v.serviceCategory === 'NEW' ? 'Nối mới' : 'Dặm mi',
-          v.serviceNames,
-          v.technicianName || '',
-          v.calledD1 ? 'Có' : 'Không',
-          v.calledD2ToD3 ? 'Có' : 'Không',
-          v.calledWithin72h ? 'Có' : 'Không',
-          v.messageOnlyWithin72h ? 'Có' : 'Không',
-          v.answeredWithin72h ? 'Bốc máy' : 'Không',
-          v.callVerificationSource,
-          v.primaryCallDate || '',
-          v.primaryDayDiff ?? '',
-          v.primaryCallerName || '',
-          v.primaryCallerTeam || '',
-          v.rebookedSameDayAsCall ? 'Có' : 'Không',
-          v.rebookedAtShopD0 ? 'Có' : 'Không',
-          v.nextBookingDate || '',
-          v.hasAnyIssue ? 'Có' : 'Không',
-          v.hasCallIssue ? 'Có' : 'Không',
-          v.hasWarrantyTicket6d ? 'Có' : 'Không',
-          v.issueCategories.join('; '),
-          v.callNotesPreview || '',
-        ]
-          .map(escapeCsvCell)
-          .join(',')
-      );
-    }
-
-    return '\uFEFF' + lines.join('\r\n');
+    return buildCskh24hVisitsCsv(filtered);
   }
 }
 
