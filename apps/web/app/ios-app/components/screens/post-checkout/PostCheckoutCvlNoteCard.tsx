@@ -2,7 +2,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import type { IosCustomerNoteItem } from '@mos-lab/shared';
-import { CheckCircle2, Lock, PenLine, Pin, Plus } from 'lucide-react';
+import { CheckCircle2, Lock, PenLine, Plus } from 'lucide-react';
 import type { BookingItem } from '../../../state/mockData';
 import { CvFeather1Badge } from '../../ui-kit/CvFeatherLabels';
 import { PostCheckoutCvlNoteModal } from './PostCheckoutCvlNoteModal';
@@ -44,13 +44,22 @@ export function PostCheckoutCvlNoteCard({
     return out;
   }, [addedNotes, booking?.cvlNotes]);
 
+  const bookingId = booking?.id;
+  const existingOrderNote = useMemo(
+    () =>
+      mergedCvlNotes.find(
+        (item) => item.orderId && bookingId && item.orderId === bookingId && item.noteFieldKey === 'order_note'
+      ) || null,
+    [bookingId, mergedCvlNotes]
+  );
+
   const customerId = Number(booking?.customerId || 0);
   if (!customerId || customerId <= 0) {
     return null;
   }
 
   const handleCreated = (created: IosCustomerNoteItem) => {
-    setAddedNotes((prev) => [created, ...prev]);
+    setAddedNotes((prev) => [created, ...prev.filter((n) => n.id !== created.id)]);
     setSavedToast(true);
     setTimeout(() => setSavedToast(false), 3000);
     onNoteCreated?.(created);
@@ -111,20 +120,23 @@ export function PostCheckoutCvlNoteCard({
               <div
                 key={item.id}
                 className={`rounded-xl border p-2.5 space-y-1 ${
-                  item.isSticky
-                    ? isDark
-                      ? 'border-amber-500/40 bg-amber-500/8'
-                      : 'border-amber-400/60 bg-amber-50/70'
-                    : isDark
-                      ? 'border-neutral-800 bg-neutral-900/70'
-                      : 'border-neutral-200 bg-neutral-50'
+                  isDark ? 'border-neutral-800 bg-neutral-900/70' : 'border-neutral-200 bg-neutral-50'
                 }`}
               >
                 <div className="flex items-center justify-between gap-2 text-[11px]">
                   <div className="flex items-center gap-1.5 font-semibold min-w-0">
-                    <CvFeather1Badge className="text-[10px]" />
+                    {item.source === 'CVL' ? (
+                      <CvFeather1Badge className="text-[10px]" />
+                    ) : item.source === 'CC' ? (
+                      <span className="px-1.5 py-px rounded bg-indigo-500/15 text-indigo-500 text-[9.5px] font-bold">
+                        CC
+                      </span>
+                    ) : (
+                      <span className="px-1.5 py-px rounded bg-sky-500/15 text-sky-500 text-[9.5px] font-bold">
+                        CRM
+                      </span>
+                    )}
                     <span className="truncate">{item.staffName}</span>
-                    {item.isSticky && <Pin className="w-3 h-3 text-amber-500 shrink-0" strokeWidth={2} />}
                   </div>
                   <span className={`tabular-nums shrink-0 ${isDark ? 'text-neutral-400' : 'text-neutral-500'}`}>
                     {item.dateDisplay}
@@ -145,6 +157,7 @@ export function PostCheckoutCvlNoteCard({
         bookingId={booking?.id}
         orderNumber={booking?.orderNumber}
         isSimulationMode={isSimulationMode || Boolean(booking?.isSimulationBooking)}
+        existingOrderNote={existingOrderNote}
         onNoteCreated={handleCreated}
       />
     </>

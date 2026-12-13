@@ -2,7 +2,7 @@ import type { LashHistoryPhoto } from './booking-models.js';
 
 export type IosCustomerHistoryTab = 'LASH_PHOTOS' | 'ALL' | 'PAYMENTS' | 'FIX' | 'REWARDS' | 'NOTES';
 
-export type IosCustomerNoteSource = 'CVL' | 'CRM';
+export type IosCustomerNoteSource = 'CVL' | 'CC' | 'CRM';
 
 export interface IosCustomerNoteItem {
   id: number;
@@ -35,6 +35,7 @@ export interface IosCreateCustomerNotePayload {
 export interface IosCreateCustomerNoteResponse {
   success: boolean;
   note?: IosCustomerNoteItem;
+  appended?: boolean;
   error?: string;
 }
 

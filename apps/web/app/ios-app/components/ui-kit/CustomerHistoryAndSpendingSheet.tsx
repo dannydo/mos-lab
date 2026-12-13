@@ -15,10 +15,7 @@ import { useTheme } from '../../../../context/ThemeContext';
 import { CustomerLashPortfolioTab } from './customer-history/CustomerLashPortfolioTab';
 import { CustomerHistoryDiamondCard, CustomerHistoryVisitCard } from './customer-history/CustomerHistoryCards';
 import { CustomerNotesTab } from './customer-history/CustomerNotesTab';
-import {
-  readIosSessionRoleState,
-  resolveIosCustomerTipVisibility,
-} from './customer-history/iosCustomerTipVisibility';
+import { readIosSessionRoleState, resolveIosCustomerTipVisibility } from './customer-history/iosCustomerTipVisibility';
 import { LashPhotoCompareLightbox, LashPhotoComparePayload } from './customer-history/LashPhotoCompareLightbox';
 import { PostCheckoutCvlNoteModal } from '../screens/post-checkout/PostCheckoutCvlNoteModal';
 
@@ -620,8 +617,13 @@ export const CustomerHistoryAndSpendingSheet: React.FC<CustomerHistoryAndSpendin
           bookingId={booking.id}
           orderNumber={booking.orderNumber}
           isSimulationMode={Boolean(isSimulationMode || booking.isSimulationBooking)}
+          existingOrderNote={
+            customerNotes.find((n) => n.orderId === booking.id && n.noteFieldKey === 'order_note') || null
+          }
           onNoteCreated={(created) => {
-            setData((prev) => (prev ? { ...prev, notes: [created, ...(prev.notes || [])] } : prev));
+            setData((prev) =>
+              prev ? { ...prev, notes: [created, ...(prev.notes || []).filter((n) => n.id !== created.id)] } : prev
+            );
             onNoteCreated?.(created);
           }}
         />

@@ -12,13 +12,19 @@ export interface CustomerNotesTabProps {
   onOpenAddModal: () => void;
 }
 
+function isBookingNoteItem(note: IosCustomerNoteItem): boolean {
+  return note.noteFieldKey === 'order_note' || note.source === 'CVL' || note.source === 'CC';
+}
+
 export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: CustomerNotesTabProps) {
-  const [filter, setFilter] = useState<'CVL' | 'ALL'>('CVL');
+  const [filter, setFilter] = useState<'BOOKING' | 'ALL'>('BOOKING');
+
+  const bookingCount = useMemo(() => notes.filter(isBookingNoteItem).length, [notes]);
 
   const filteredNotes = useMemo(() => {
-    const base = filter === 'CVL' ? notes.filter((n) => n.source === 'CVL') : notes;
+    const base = filter === 'BOOKING' ? notes.filter(isBookingNoteItem) : notes;
     return [...base].sort((a, b) => {
-      if (a.isSticky !== b.isSticky) return a.isSticky ? -1 : 1;
+      if (filter === 'ALL' && a.isSticky !== b.isSticky) return a.isSticky ? -1 : 1;
       const ta = a.dateCreated ? new Date(a.dateCreated).getTime() : 0;
       const tb = b.dateCreated ? new Date(b.dateCreated).getTime() : 0;
       return tb - ta;
@@ -35,16 +41,16 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
         >
           <button
             type="button"
-            onClick={() => setFilter('CVL')}
+            onClick={() => setFilter('BOOKING')}
             className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
-              filter === 'CVL'
+              filter === 'BOOKING'
                 ? 'bg-[#FFB400] text-black font-bold'
                 : isDark
                   ? 'text-slate-400 hover:text-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
             }`}
           >
-            CVL ({notes.filter((n) => n.source === 'CVL').length})
+            Booking ({bookingCount})
           </button>
           <button
             type="button"
@@ -81,7 +87,7 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
           }`}
         >
           <PenLine className="w-5 h-5 mx-auto text-amber-500 opacity-80" strokeWidth={1.75} />
-          <p className="text-xs">{filter === 'CVL' ? 'Chưa có ghi chú Chuyên Viên nào.' : 'Chưa có ghi chú nào.'}</p>
+          <p className="text-xs">{filter === 'BOOKING' ? 'Chưa có ghi chú Booking nào.' : 'Chưa có ghi chú nào.'}</p>
         </div>
       ) : (
         <div className="space-y-2">
@@ -99,6 +105,10 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
                   <div className="flex items-center gap-1.5 font-semibold min-w-0">
                     {item.source === 'CVL' ? (
                       <CvFeather1Badge className="text-[10px]" />
+                    ) : item.source === 'CC' ? (
+                      <span className="px-1.5 py-px rounded bg-indigo-500/15 text-indigo-500 text-[9.5px] font-bold">
+                        CC
+                      </span>
                     ) : (
                       <span className="text-[10px] font-bold text-sky-500">CRM</span>
                     )}

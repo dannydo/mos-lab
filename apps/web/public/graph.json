@@ -10782,7 +10782,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 468
+        "line": 466
       }
     },
     {
@@ -10796,7 +10796,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 494
+        "line": 492
       }
     },
     {
@@ -10936,7 +10936,7 @@
         "path": "/api/chat/apps/google-drive/accounts",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 153
+        "line": 155
       }
     },
     {
@@ -10950,7 +10950,7 @@
         "path": "/api/chat/apps/google-drive/oauth/start",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 182
+        "line": 184
       }
     },
     {
@@ -10964,7 +10964,7 @@
         "path": "/api/chat/apps/google-drive/oauth/callback",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 211
+        "line": 223
       }
     },
     {
@@ -10978,7 +10978,7 @@
         "path": "/api/chat/apps/google-drive/accounts/:accountId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 338
+        "line": 364
       }
     },
     {
@@ -10992,7 +10992,7 @@
         "path": "/api/chat/apps/google-drive/sync",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 375
+        "line": 401
       }
     },
     {
@@ -11006,7 +11006,7 @@
         "path": "/api/chat/apps/google-drive/events/:eventId/access-decision",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 415
+        "line": 441
       }
     },
     {
@@ -11020,7 +11020,7 @@
         "path": "/api/chat/apps/google-drive/events/:eventId/comment-reply",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 459
+        "line": 485
       }
     },
     {
@@ -11034,7 +11034,7 @@
         "path": "/api/chat/apps/google-drive/webhooks/gmail",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 495
+        "line": 521
       }
     },
     {
@@ -11048,7 +11048,7 @@
         "path": "/api/chat/apps/google-drive/webhooks/drive",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 536
+        "line": 562
       }
     },
     {
@@ -48812,6 +48812,18 @@
       }
     },
     {
+      "id": "uicomp:MosChatSidebarRefactor.test",
+      "type": "UIComponent",
+      "label": "<MosChatSidebarRefactor.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/__tests__/MosChatSidebarRefactor.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatSidebarRefactor.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosChatSmartEmojiPicker.test",
       "type": "UIComponent",
       "label": "<MosChatSmartEmojiPicker.test />",
@@ -52588,6 +52600,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "resolveDmOmiCallTarget",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:sidebar-display-helpers",
+      "type": "UIComponent",
+      "label": "<sidebar-display-helpers />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/utils/sidebar-display-helpers.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "sidebar-display-helpers",
         "isPrimitive": false
       }
     },
@@ -59113,8 +59137,8 @@
       "filePath": "apps/api/src/modules/chat/chat-access.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20474,
-        "lineCount": 608,
+        "sizeBytes": 20498,
+        "lineCount": 611,
         "ext": ".ts"
       }
     },
@@ -59269,8 +59293,8 @@
       "filePath": "apps/api/src/modules/chat/chat-format.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22010,
-        "lineCount": 588,
+        "sizeBytes": 22004,
+        "lineCount": 587,
         "ext": ".ts"
       }
     },
@@ -59776,8 +59800,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12634,
-        "lineCount": 342,
+        "sizeBytes": 14218,
+        "lineCount": 383,
         "ext": ".ts"
       }
     },
@@ -59802,8 +59826,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-sync.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19904,
-        "lineCount": 525,
+        "sizeBytes": 20558,
+        "lineCount": 536,
         "ext": ".ts"
       }
     },
@@ -59828,8 +59852,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17864,
-        "lineCount": 499,
+        "sizeBytes": 21892,
+        "lineCount": 590,
         "ext": ".ts"
       }
     },
@@ -60049,8 +60073,8 @@
       "filePath": "apps/api/src/modules/chat/routes/bootstrap.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22606,
-        "lineCount": 550,
+        "sizeBytes": 22578,
+        "lineCount": 548,
         "ext": ".ts"
       }
     },
@@ -60088,8 +60112,8 @@
       "filePath": "apps/api/src/modules/chat/routes/google-drive-app.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22149,
-        "lineCount": 569,
+        "sizeBytes": 23353,
+        "lineCount": 595,
         "ext": ".ts"
       }
     },
@@ -60413,8 +60437,34 @@
       "filePath": "apps/api/src/modules/cskh-24h/cskh-24h-classifier.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23016,
-        "lineCount": 652,
+        "sizeBytes": 17857,
+        "lineCount": 501,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/cskh-24h-csv.ts",
+      "type": "File",
+      "label": "cskh-24h-csv.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/cskh-24h-csv.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2228,
+        "lineCount": 84,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/cskh-24h/cskh-24h-rules.ts",
+      "type": "File",
+      "label": "cskh-24h-rules.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/cskh-24h/cskh-24h-rules.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5875,
+        "lineCount": 182,
         "ext": ".ts"
       }
     },
@@ -60426,8 +60476,8 @@
       "filePath": "apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24838,
-        "lineCount": 651,
+        "sizeBytes": 22748,
+        "lineCount": 576,
         "ext": ".ts"
       }
     },
@@ -63078,8 +63128,8 @@
       "filePath": "apps/api/src/modules/ios/__tests__/ios-customer-notes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10896,
-        "lineCount": 323,
+        "sizeBytes": 19071,
+        "lineCount": 553,
         "ext": ".ts"
       }
     },
@@ -63656,6 +63706,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ios/services/ios-customer-notes.mapper.ts",
+      "type": "File",
+      "label": "ios-customer-notes.mapper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.mapper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3385,
+        "lineCount": 91,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ios/services/ios-customer-notes.repo.ts",
+      "type": "File",
+      "label": "ios-customer-notes.repo.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.repo.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9870,
+        "lineCount": 266,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "type": "File",
       "label": "ios-customer-notes.service.ts",
@@ -63663,8 +63739,8 @@
       "filePath": "apps/api/src/modules/ios/services/ios-customer-notes.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18363,
-        "lineCount": 504,
+        "sizeBytes": 13735,
+        "lineCount": 372,
         "ext": ".ts"
       }
     },
@@ -69879,6 +69955,19 @@
       "metadata": {
         "sizeBytes": 4817,
         "lineCount": 111,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/scripts/migrate-cvl-notes-to-order-notes.ts",
+      "type": "File",
+      "label": "migrate-cvl-notes-to-order-notes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/scripts/migrate-cvl-notes-to-order-notes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10011,
+        "lineCount": 309,
         "ext": ".ts"
       }
     },
@@ -88259,8 +88348,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/__tests__/PostCheckoutCvlNotes.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7132,
-        "lineCount": 222,
+        "sizeBytes": 7784,
+        "lineCount": 233,
         "ext": ".tsx"
       }
     },
@@ -89468,8 +89557,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5918,
-        "lineCount": 153,
+        "sizeBytes": 6422,
+        "lineCount": 166,
         "ext": ".tsx"
       }
     },
@@ -89481,8 +89570,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9917,
-        "lineCount": 266,
+        "sizeBytes": 10720,
+        "lineCount": 279,
         "ext": ".tsx"
       }
     },
@@ -89988,8 +90077,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CustomerHistoryAndSpendingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25934,
-        "lineCount": 637,
+        "sizeBytes": 26143,
+        "lineCount": 642,
         "ext": ".tsx"
       }
     },
@@ -90027,8 +90116,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CvlCustomerNotesBanner.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2113,
-        "lineCount": 53,
+        "sizeBytes": 2617,
+        "lineCount": 68,
         "ext": ".tsx"
       }
     },
@@ -90430,8 +90519,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/customer-history/CustomerNotesTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5143,
-        "lineCount": 128,
+        "sizeBytes": 5617,
+        "lineCount": 138,
         "ext": ".tsx"
       }
     },
@@ -94330,8 +94419,8 @@
       "filePath": "packages/shared/src/types/ios-app/customer-history.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 3735,
-        "lineCount": 150,
+        "sizeBytes": 3764,
+        "lineCount": 151,
         "ext": ".ts"
       }
     },
@@ -124637,6 +124726,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MosChatSidebarRefactor.test:ws:apps/web",
+      "source": "uicomp:MosChatSidebarRefactor.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatSidebarRefactor.test:token:color:primary",
+      "source": "uicomp:MosChatSidebarRefactor.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MosChatSmartEmojiPicker.test:ws:apps/web",
       "source": "uicomp:MosChatSmartEmojiPicker.test",
       "target": "ws:apps/web",
@@ -129042,6 +129145,20 @@
     {
       "id": "edge:uicomp:resolveDmOmiCallTarget:token:color:primary",
       "source": "uicomp:resolveDmOmiCallTarget",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:sidebar-display-helpers:ws:apps/web",
+      "source": "uicomp:sidebar-display-helpers",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:sidebar-display-helpers:token:color:primary",
+      "source": "uicomp:sidebar-display-helpers",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -134066,6 +134183,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h-csv.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h-csv.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h-rules.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/cskh-24h/cskh-24h-rules.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
       "target": "ws:packages/shared",
@@ -135426,6 +135557,20 @@
     {
       "id": "edge:file:apps/api/src/modules/ios/services/ios-customer-history.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ios/services/ios-customer-history.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-customer-notes.mapper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-customer-notes.mapper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ios/services/ios-customer-notes.repo.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ios/services/ios-customer-notes.repo.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -165014,8 +165159,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 7401,
-    "totalEdges": 9959,
+    "totalNodes": 7408,
+    "totalEdges": 9967,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 224,
@@ -165023,15 +165168,15 @@
       "Component": 97,
       "SharedType": 2054,
       "DesignToken": 12,
-      "UIComponent": 917,
-      "File": 3106
+      "UIComponent": 919,
+      "File": 3111
     },
     "edgeTypeCounts": {
       "EXPORTS": 2290,
       "HANDLES_ROUTE": 988,
-      "RENDERS": 1014,
-      "USES_TOKEN": 919,
-      "IMPORTS": 1973,
+      "RENDERS": 1016,
+      "USES_TOKEN": 921,
+      "IMPORTS": 1977,
       "QUERIES_MODEL": 745,
       "API_CALL": 2030
     },

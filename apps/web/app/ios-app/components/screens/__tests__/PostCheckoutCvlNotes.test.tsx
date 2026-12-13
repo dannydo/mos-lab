@@ -54,41 +54,44 @@ const BASE_BOOKING: BookingItem = {
     {
       id: 101,
       customerId: 33732,
+      orderId: 336925,
       note: 'Mắt trái nhạy băng keo giấy, lần sau dùng băng lụa.',
-      noteFieldKey: 'cvl_note',
-      source: 'CVL',
-      isSticky: true,
+      noteFieldKey: 'order_note',
+      source: 'CC',
+      isSticky: false,
       dateCreated: '2026-11-01T08:00:00.000Z',
       dateDisplay: '01/11/2026',
       timeDisplay: '15:00',
       daysAgoLabel: '18 ngày trước',
-      staffId: 46272,
-      staffName: 'Thảo Ly',
+      staffId: 48026,
+      staffName: 'Yến Vy',
     },
   ],
 };
 
-describe('Post-checkout CVL Notes (/ios-app)', () => {
+describe('Post-checkout Booking Notes (/ios-app)', () => {
   beforeEach(() => {
     vi.clearAllMocks();
   });
 
-  it('Screen14 hides existing CVL notes by default (customer-facing) while exposing private + Thêm trigger, and reveals notes when eye toggle is clicked', async () => {
+  it('Screen14 hides existing notes in customer-facing mode, previews existing order_note in modal without sticky switch, and updates in place on append', async () => {
     vi.mocked(apiClient.ios.createCustomerNote).mockResolvedValue({
       success: true,
+      appended: true,
       note: {
-        id: 501,
+        id: 101,
         customerId: 33732,
-        note: 'Nhạy cảm keo, quạt khô kỹ góc trong.',
-        noteFieldKey: 'cvl_note',
-        source: 'CVL',
-        isSticky: true,
+        orderId: 336925,
+        note: 'Mắt trái nhạy băng keo giấy, lần sau dùng băng lụa.\n[CVL - Thảo Ly]: Nhạy cảm keo, quạt khô kỹ góc trong.',
+        noteFieldKey: 'order_note',
+        source: 'CC',
+        isSticky: false,
         dateCreated: '2026-11-19T07:00:00.000Z',
         dateDisplay: '19/11/2026',
         timeDisplay: '14:00',
         daysAgoLabel: 'Hôm Nay',
-        staffId: 46272,
-        staffName: 'Thảo Ly',
+        staffId: 48026,
+        staffName: 'Yến Vy',
       },
     });
 
@@ -99,30 +102,34 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
     expect(screen.queryByTestId('post-checkout-cvl-notes-list')).toBeNull();
     expect(screen.queryByText(/Mắt trái nhạy băng keo giấy/)).toBeNull();
 
-    // Open modal and add note even on SETTLED_COMPLETED booking
+    // Open modal -> sticky switch must NOT exist, existing order_note preview must render
     fireEvent.click(screen.getByTestId('open-post-checkout-note-btn'));
+    expect(screen.queryByRole('switch')).toBeNull();
+    expect(screen.getByTestId('existing-order-note-preview')).toBeDefined();
+    expect(screen.getByText(/Ghi chú hiện có của đơn/)).toBeDefined();
+
     fireEvent.click(screen.getByRole('button', { name: 'Nhạy keo' }));
-    fireEvent.click(screen.getByRole('switch'));
-    fireEvent.click(screen.getByRole('button', { name: 'Lưu' }));
+    fireEvent.click(screen.getByRole('button', { name: 'Nối vào ghi chú' }));
 
     await waitFor(() => {
       expect(apiClient.ios.createCustomerNote).toHaveBeenCalledWith(33732, {
         note: 'Nhạy cảm keo, quạt khô kỹ góc trong.',
         tags: ['glue'],
-        isSticky: true,
+        isSticky: false,
         bookingId: 336925,
         simulationMode: false,
       });
     });
 
-    // Toggle internal visibility eye on header -> both new and prior CVL notes appear
+    // Toggle internal visibility eye on header -> updated note renders in place (count remains 1)
     fireEvent.click(screen.getByTestId('ios-staff-visibility-toggle'));
-    expect(screen.getByTestId('post-checkout-cvl-notes-list')).toBeDefined();
-    expect(screen.getByText(/Mắt trái nhạy băng keo giấy/)).toBeDefined();
-    expect(screen.getByText(/Nhạy cảm keo, quạt khô kỹ góc trong\./)).toBeDefined();
+    const list = screen.getByTestId('post-checkout-cvl-notes-list');
+    expect(list).toBeDefined();
+    expect(screen.getByText(/\[CVL - Thảo Ly\]: Nhạy cảm keo, quạt khô kỹ góc trong\./)).toBeDefined();
+    expect(screen.getByText('(1)')).toBeDefined();
   });
 
-  it('CustomerHistoryAndSpendingSheet hides GHI CHÚ tab in customerFacingMode and shows it in internal mode', async () => {
+  it('CustomerHistoryAndSpendingSheet hides GHI CHÚ tab in customerFacingMode and shows Booking tab in internal mode', async () => {
     vi.mocked(apiClient.ios.getCustomerHistory).mockResolvedValue({
       success: true,
       customerId: 33732,
@@ -175,11 +182,12 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
     await waitFor(() => {
       expect(screen.getByRole('tab', { name: /GHI CHÚ/i })).toBeDefined();
       expect(screen.getByTestId('customer-notes-tab')).toBeDefined();
+      expect(screen.getByRole('button', { name: /Booking \(1\)/ })).toBeDefined();
       expect(screen.getByText(/Mắt trái nhạy băng keo giấy/)).toBeDefined();
     });
   });
 
-  it('CvlCustomerNotesBanner renders sticky CVL notes first for next visit screens', () => {
+  it('CvlCustomerNotesBanner renders newest notes first with both CVL and CC badges', () => {
     render(
       <CvlCustomerNotesBanner
         isDark={false}
@@ -187,8 +195,21 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
           {
             id: 1,
             customerId: 33732,
-            note: 'Note thường',
-            noteFieldKey: 'cvl_note',
+            note: 'Note cũ hơn của CC',
+            noteFieldKey: 'order_note',
+            source: 'CC',
+            isSticky: false,
+            dateCreated: '2026-10-20T08:00:00.000Z',
+            dateDisplay: '20/10/2026',
+            timeDisplay: '10:00',
+            daysAgoLabel: '30 ngày trước',
+            staffName: 'Yến Vy',
+          },
+          {
+            id: 2,
+            customerId: 33732,
+            note: 'Note mới nhất của CVL',
+            noteFieldKey: 'order_note',
             source: 'CVL',
             isSticky: false,
             dateCreated: '2026-11-01T08:00:00.000Z',
@@ -197,25 +218,15 @@ describe('Post-checkout CVL Notes (/ios-app)', () => {
             daysAgoLabel: '18 ngày trước',
             staffName: 'Thảo Ly',
           },
-          {
-            id: 2,
-            customerId: 33732,
-            note: 'Note quan trọng',
-            noteFieldKey: 'cvl_note',
-            source: 'CVL',
-            isSticky: true,
-            dateCreated: '2026-10-20T08:00:00.000Z',
-            dateDisplay: '20/10/2026',
-            timeDisplay: '10:00',
-            daysAgoLabel: '30 ngày trước',
-            staffName: 'Khanh Cao',
-          },
         ]}
       />
     );
 
     const banner = screen.getByTestId('cvl-customer-notes-banner');
     const text = banner.textContent || '';
-    expect(text.indexOf('Note quan trọng')).toBeLessThan(text.indexOf('Note thường'));
+    expect(text).toContain('Ghi chú đơn gần nhất (2)');
+    expect(text).toContain('CC');
+    expect(text).toContain('CVL');
+    expect(text.indexOf('Note mới nhất của CVL')).toBeLessThan(text.indexOf('Note cũ hơn của CC'));
   });
 });

@@ -277,17 +277,15 @@ run_remote_dump() {
       # Legacy full mode
       $DUMP_CMD "$db_name" | gzip -c
     elif [ "$DUMP_MODE" = "standard" ]; then
-      # Legacy standard mode: exclude heavy log tables
-      $DUMP_CMD \
-        --ignore-table="${db_name}.item_insert_tracker" \
-        --ignore-table="${db_name}.user_sms" \
-        --ignore-table="${db_name}.user_url" \
-        --ignore-table="${db_name}.log_action_touch" \
-        --ignore-table="${db_name}.user_notification" \
-        --ignore-table="${db_name}.log_action_click" \
-        "$db_name" | gzip -c
+      # Legacy standard mode: full schema for all tables, exclude heavy log table rows
+      EXCLUDES="--ignore-table=${db_name}.item_insert_tracker --ignore-table=${db_name}.user_sms --ignore-table=${db_name}.user_url --ignore-table=${db_name}.log_action_touch --ignore-table=${db_name}.user_notification --ignore-table=${db_name}.log_action_click"
+      (
+        $DUMP_CMD --no-data --skip-triggers "$db_name"
+        $DUMP_CMD --no-create-info --skip-triggers $EXCLUDES "$db_name"
+        $DUMP_CMD --no-create-info --no-data --triggers $EXCLUDES "$db_name"
+      ) | gzip -c
     else
-      # Legacy fast mode: schema + 6 months filter for heavy transactional tables
+      # Legacy fast mode: full schema + 6 months filter for heavy transactional tables
       EXCLUDES="--ignore-table=${db_name}.item_insert_tracker --ignore-table=${db_name}.user_sms --ignore-table=${db_name}.user_url --ignore-table=${db_name}.log_action_touch --ignore-table=${db_name}.user_notification --ignore-table=${db_name}.log_action_click"
       HEAVY_TABLES="staff_bonus staff_task inventory_warehouse_order_item sales_lead_user_service_type item_attribute_value sales_lead_split_item user_call order order_service user_balance_transaction sales_lead_select order_service_progress accountant_revenue_summary user_note user_service_balance_transaction order_state"
       
@@ -297,8 +295,8 @@ run_remote_dump() {
       done
       
       (
-        # Step 1: Dump full schema WITHOUT triggers
-        $DUMP_CMD --no-data --skip-triggers $EXCLUDES "$db_name"
+        # Step 1: Dump full schema (including empty schemas for excluded log tables) WITHOUT triggers
+        $DUMP_CMD --no-data --skip-triggers "$db_name"
         
         # Step 2: Dump heavy transactional tables filtered by recent 6 months (NO triggers)
         $DUMP_CMD --no-create-info --skip-triggers $EXCLUDES --where="date_created >= DATE_SUB(NOW(), INTERVAL 6 MONTH)" "$db_name" $HEAVY_TABLES 2>/dev/null || true

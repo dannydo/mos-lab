@@ -2,9 +2,10 @@
 
 import React, { useEffect, useState } from 'react';
 import type { IosCustomerNoteItem } from '@mos-lab/shared';
-import { PenLine, Pin, X } from 'lucide-react';
+import { PenLine, X } from 'lucide-react';
 import { apiClient } from '~/lib/api-client';
 import { useTheme } from '../../../../../context/ThemeContext';
+import { CvFeather1Badge } from '../../ui-kit/CvFeatherLabels';
 
 const QUICK_CHIPS = [
   { id: 'glue', label: 'Nhạy keo', snippet: 'Nhạy cảm keo, quạt khô kỹ góc trong.' },
@@ -14,6 +15,8 @@ const QUICK_CHIPS = [
   { id: 'retain', label: 'Độ bền', snippet: 'Da vùng mí dầu, nhắc tránh tẩy trang dầu.' },
 ] as const;
 
+const MAX_NOTE_LENGTH = 1500;
+
 export interface PostCheckoutCvlNoteModalProps {
   isOpen: boolean;
   onClose: () => void;
@@ -22,6 +25,7 @@ export interface PostCheckoutCvlNoteModalProps {
   bookingId?: number;
   orderNumber?: string;
   isSimulationMode?: boolean;
+  existingOrderNote?: IosCustomerNoteItem | null;
   onNoteCreated?: (note: IosCustomerNoteItem) => void;
 }
 
@@ -33,6 +37,7 @@ export function PostCheckoutCvlNoteModal({
   bookingId,
   orderNumber,
   isSimulationMode = false,
+  existingOrderNote,
   onNoteCreated,
 }: PostCheckoutCvlNoteModalProps) {
   const { themeMode = 'dark' } = useTheme();
@@ -40,7 +45,6 @@ export function PostCheckoutCvlNoteModal({
 
   const [noteText, setNoteText] = useState('');
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
-  const [isSticky, setIsSticky] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -48,12 +52,13 @@ export function PostCheckoutCvlNoteModal({
     if (!isOpen) return;
     setNoteText('');
     setSelectedTags([]);
-    setIsSticky(false);
     setErrorMsg(null);
     setIsSubmitting(false);
   }, [isOpen, customerId, bookingId]);
 
   if (!isOpen) return null;
+
+  const hasExistingOrderNote = Boolean(existingOrderNote?.note && existingOrderNote.note.trim().length > 0);
 
   const handleToggleChip = (chip: (typeof QUICK_CHIPS)[number]) => {
     setSelectedTags((prev) => {
@@ -64,7 +69,7 @@ export function PostCheckoutCvlNoteModal({
         const trimmed = curr.trim();
         if (!trimmed) return chip.snippet;
         if (trimmed.includes(chip.snippet)) return curr;
-        return `${trimmed} ${chip.snippet}`.slice(0, 500);
+        return `${trimmed} ${chip.snippet}`.slice(0, MAX_NOTE_LENGTH);
       });
       return [...prev, chip.id];
     });
@@ -88,7 +93,7 @@ export function PostCheckoutCvlNoteModal({
       const res = await apiClient.ios.createCustomerNote(customerId, {
         note: trimmed,
         tags: selectedTags,
-        isSticky,
+        isSticky: false,
         bookingId: bookingId && bookingId > 0 ? bookingId : undefined,
         simulationMode: isSimulationMode,
       });
@@ -157,6 +162,41 @@ export function PostCheckoutCvlNoteModal({
         </div>
 
         <div className="p-4 space-y-3.5">
+          {hasExistingOrderNote && existingOrderNote && (
+            <div
+              data-testid="existing-order-note-preview"
+              className={`rounded-2xl border p-3 space-y-1.5 ${
+                isDark ? 'border-white/10 bg-[#2C2C2E]/80' : 'border-black/8 bg-[#F2F2F7]'
+              }`}
+            >
+              <div className="flex items-center justify-between gap-2 text-[11px]">
+                <span className={`font-bold ${isDark ? 'text-neutral-300' : 'text-neutral-700'}`}>
+                  Ghi chú hiện có của đơn
+                </span>
+                <span className="inline-flex items-center gap-1 font-semibold truncate">
+                  {existingOrderNote.source === 'CVL' ? (
+                    <CvFeather1Badge className="text-[9.5px]" />
+                  ) : (
+                    <span className="px-1.5 py-px rounded bg-indigo-500/15 text-indigo-500 text-[9.5px] font-bold">
+                      CC
+                    </span>
+                  )}
+                  <span className="truncate">{existingOrderNote.staffName}</span>
+                </span>
+              </div>
+              <div
+                className={`max-h-28 overflow-y-auto whitespace-pre-line text-[12px] leading-relaxed ${
+                  isDark ? 'text-neutral-200' : 'text-neutral-800'
+                }`}
+              >
+                {existingOrderNote.note}
+              </div>
+              <div className={`text-[10.5px] ${isDark ? 'text-amber-400/90' : 'text-amber-700'}`}>
+                Nội dung mới sẽ được nối thêm xuống cuối ghi chú đơn này.
+              </div>
+            </div>
+          )}
+
           {/* Quick Minimal Chips */}
           <div className="flex flex-wrap gap-1.5">
             {QUICK_CHIPS.map((chip) => {
@@ -184,9 +224,9 @@ export function PostCheckoutCvlNoteModal({
           <div className="relative">
             <textarea
               value={noteText}
-              onChange={(e) => setNoteText(e.target.value.slice(0, 500))}
+              onChange={(e) => setNoteText(e.target.value.slice(0, MAX_NOTE_LENGTH))}
               rows={3}
-              maxLength={500}
+              maxLength={MAX_NOTE_LENGTH}
               placeholder="Lưu ý cho lần ghé sau..."
               className={`w-full rounded-2xl border p-3 pb-6 text-[13px] leading-relaxed focus:outline-none focus:border-amber-400 resize-none ${
                 isDark
@@ -199,36 +239,9 @@ export function PostCheckoutCvlNoteModal({
                 isDark ? 'text-neutral-500' : 'text-neutral-400'
               }`}
             >
-              {noteText.length}/500
+              {noteText.length}/{MAX_NOTE_LENGTH}
             </span>
           </div>
-
-          {/* iOS Switch Row */}
-          <button
-            type="button"
-            role="switch"
-            aria-checked={isSticky}
-            onClick={() => setIsSticky((prev) => !prev)}
-            className={`w-full flex items-center justify-between rounded-2xl border px-3.5 py-2.5 cursor-pointer transition-colors ${
-              isDark ? 'border-white/10 bg-[#2C2C2E]' : 'border-black/8 bg-[#F2F2F7]'
-            }`}
-          >
-            <span className="inline-flex items-center gap-2 text-[12.5px] font-semibold">
-              <Pin className="w-3.5 h-3.5 text-amber-500" strokeWidth={1.75} />
-              <span>Ghim quan trọng</span>
-            </span>
-            <span
-              className={`w-10 h-6 rounded-full p-0.5 transition-colors flex items-center ${
-                isSticky ? 'bg-[#FFB400]' : isDark ? 'bg-neutral-600' : 'bg-neutral-300'
-              }`}
-            >
-              <span
-                className={`w-5 h-5 rounded-full bg-white shadow transition-transform ${
-                  isSticky ? 'translate-x-4' : 'translate-x-0'
-                }`}
-              />
-            </span>
-          </button>
 
           {errorMsg && (
             <div className="rounded-xl border border-rose-500/30 bg-rose-500/10 px-3 py-2 text-[11.5px] font-medium text-rose-500">
@@ -255,7 +268,7 @@ export function PostCheckoutCvlNoteModal({
               disabled={isSubmitting || !noteText.trim()}
               className="flex-1 py-2.5 rounded-xl bg-[#FFB400] text-black text-[12.5px] font-bold shadow-xs active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
             >
-              {isSubmitting ? 'Đang lưu...' : 'Lưu'}
+              {isSubmitting ? 'Đang lưu...' : hasExistingOrderNote ? 'Nối vào ghi chú' : 'Lưu'}
             </button>
           </div>
         </div>
