@@ -87,14 +87,29 @@ export interface MaiAgentState {
 }
 
 const ROUTE_MODULE_MAP: Array<{ prefix: string; module: string; label: string }> = [
+  { prefix: '/dashboard/bk', module: 'bk-report', label: 'Báo cáo BK' },
   { prefix: '/dashboard/marketing-hub', module: 'marketing-hub', label: 'Marketing & Sales Hub' },
   { prefix: '/dashboard/post-hub', module: 'post-hub', label: 'Chiến Thần Post Hub' },
   { prefix: '/dashboard/customers', module: 'customers', label: 'Khách hàng CRM' },
-  { prefix: '/dashboard/bug-reports', module: 'bug-reports', label: 'mOS Inbox' },
+  { prefix: '/dashboard/appointments', module: 'appointments', label: 'Lịch hẹn & Check-in' },
+  { prefix: '/dashboard/cv', module: 'cv-report', label: 'Báo cáo Chuyên Viên' },
   { prefix: '/dashboard/cc', module: 'cc-counter', label: 'Quầy CC' },
+  { prefix: '/dashboard/loca', module: 'loca', label: 'Chiến dịch LoCa' },
+  { prefix: '/dashboard/nyc', module: 'nyc', label: 'Chiến dịch NYC' },
+  { prefix: '/dashboard/cskh-24h', module: 'cskh-24h', label: 'CSKH 24h' },
+  { prefix: '/dashboard/cskh', module: 'cskh', label: 'CSKH' },
+  { prefix: '/dashboard/telesale-target', module: 'telesale-target', label: 'Mục tiêu Telesales' },
+  { prefix: '/dashboard/telesale-review', module: 'telesale-review', label: 'Review & AI Telesales' },
+  { prefix: '/dashboard/telesale-competency', module: 'telesale-competency', label: 'Năng lực Telesales' },
   { prefix: '/dashboard/telesale', module: 'telesales', label: 'Telesales' },
-  { prefix: '/dashboard/staff', module: 'staff', label: 'Nhân sự' },
   { prefix: '/dashboard/kpi', module: 'kpi', label: 'KPI & Lương thưởng' },
+  { prefix: '/dashboard/funds', module: 'funds', label: 'Quỹ & Tài chính' },
+  { prefix: '/dashboard/inventory', module: 'inventory', label: 'Kho vận' },
+  { prefix: '/dashboard/schedule-calendar', module: 'schedule-calendar', label: 'Lịch làm việc' },
+  { prefix: '/dashboard/fal', module: 'fal', label: 'FAL & Chăm sóc' },
+  { prefix: '/dashboard/staff', module: 'staff', label: 'Nhân sự' },
+  { prefix: '/dashboard/bug-reports', module: 'bug-reports', label: 'mOS Inbox' },
+  { prefix: '/dashboard/today', module: 'today', label: 'Vận hành Hôm nay' },
   { prefix: '/dashboard', module: 'dashboard', label: 'mOS Workspace' },
 ];
 
@@ -113,13 +128,21 @@ export function clampMaiWidth(width: number): number {
   return Math.max(MIN_MAI_SIDEBAR_WIDTH, Math.min(Math.min(MAX_MAI_SIDEBAR_WIDTH, viewportMax), Math.round(width)));
 }
 
-function shallowEqualRecord(a: Record<string, unknown> | undefined, b: Record<string, unknown> | undefined): boolean {
+function stableJsonEqual(a: unknown, b: unknown): boolean {
   if (a === b) return true;
-  if (!a || !b) return false;
-  const keysA = Object.keys(a);
-  const keysB = Object.keys(b);
+  if (a === null || b === null || a === undefined || b === undefined) return a === b;
+  if (typeof a !== typeof b) return false;
+  if (typeof a !== 'object') return false;
+  if (Array.isArray(a) || Array.isArray(b)) {
+    if (!Array.isArray(a) || !Array.isArray(b) || a.length !== b.length) return false;
+    return a.every((item, idx) => stableJsonEqual(item, b[idx]));
+  }
+  const recA = a as Record<string, unknown>;
+  const recB = b as Record<string, unknown>;
+  const keysA = Object.keys(recA).filter((k) => recA[k] !== undefined);
+  const keysB = Object.keys(recB).filter((k) => recB[k] !== undefined);
   if (keysA.length !== keysB.length) return false;
-  return keysA.every((k) => a[k] === b[k]);
+  return keysA.every((k) => Object.prototype.hasOwnProperty.call(recB, k) && stableJsonEqual(recA[k], recB[k]));
 }
 
 export function hasMaiContextChanged(
@@ -129,13 +152,8 @@ export function hasMaiContextChanged(
   for (const key of Object.keys(patch) as Array<keyof MaiActiveContextState>) {
     const nextVal = patch[key];
     const prevVal = prev[key];
-    if (key === 'filters' || key === 'currentFilter' || key === 'workspaceSnapshot') {
-      if (
-        !shallowEqualRecord(
-          prevVal as Record<string, unknown> | undefined,
-          nextVal as Record<string, unknown> | undefined
-        )
-      ) {
+    if (key === 'filters' || key === 'currentFilter' || key === 'workspaceSnapshot' || key === 'screenSnapshot') {
+      if (!stableJsonEqual(prevVal, nextVal)) {
         return true;
       }
     } else if (prevVal !== nextVal) {
@@ -152,7 +170,28 @@ export function extractMaiFirstName(displayName: string): string {
   return parts[parts.length - 1] || cleaned;
 }
 
+const BK_TAB_LABELS: Record<string, string> = {
+  booking: 'Booking',
+  done: 'Done',
+  revenue: 'Doanh thu',
+  tip: 'Tip',
+  thunhap: 'Thu nhập',
+  game: 'Game BK',
+  review: 'Review & AI',
+  'history-30d': 'Lịch sử 30 ngày',
+  'alloc-audit': 'Audit phân bổ',
+};
+
 export function formatMaiContextBadge(ctx: MaiActiveContextState): string {
+  if (ctx.module === 'bk-report') {
+    const parts = [ctx.moduleLabel || 'Báo cáo BK'];
+    const tabLabel = ctx.activeTab ? BK_TAB_LABELS[ctx.activeTab] || ctx.activeTab : ctx.screenSnapshot?.activeTabLabel;
+    if (tabLabel) parts.push(tabLabel);
+    const period = ctx.periodLabel || ctx.screenSnapshot?.periodLabel;
+    if (period) parts.push(period);
+    return parts.join(' · ');
+  }
+
   const parts: string[] = [];
   if (ctx.activeCampaignName) {
     parts.push(`Chiến dịch ${ctx.activeCampaignName}`);
@@ -174,7 +213,41 @@ export function formatMaiContextBadge(ctx: MaiActiveContextState): string {
     parts.push(`Tab ${ctx.activeDrawerTab}`);
   }
   parts.push(ctx.moduleLabel || 'mOS Workspace');
+  if (ctx.module !== 'marketing-hub') {
+    const tabLabel = ctx.activeTab || ctx.screenSnapshot?.activeTabLabel;
+    if (tabLabel) parts.push(tabLabel);
+    const period = ctx.periodLabel || ctx.screenSnapshot?.periodLabel;
+    if (period) parts.push(period);
+  }
   return parts.join(' · ');
+}
+
+export function formatMaiLiveMetricsSummary(ctx: MaiActiveContextState): string | null {
+  const ws = ctx.workspaceSnapshot as Record<string, unknown> | undefined;
+  const boardLen = Array.isArray(ws?.leaderboard) ? ws.leaderboard.length : 0;
+  const kpiCount = ctx.screenSnapshot?.kpis?.length || 0;
+  const tableCount = ctx.screenSnapshot?.tables?.length || 0;
+  const firstTableRows = ctx.screenSnapshot?.tables?.[0]?.rows?.length || 0;
+
+  if (boardLen > 0 && kpiCount > 0) {
+    return `Live · ${kpiCount} KPI · ${boardLen} nhân sự`;
+  }
+  if (boardLen > 0) {
+    return `Live · ${boardLen} nhân sự`;
+  }
+  if (kpiCount > 0 && firstTableRows > 0) {
+    return `Live · ${kpiCount} KPI · ${firstTableRows} dòng`;
+  }
+  if (kpiCount > 0) {
+    return `Live · ${kpiCount} KPI`;
+  }
+  if (tableCount > 0) {
+    return `Live · ${tableCount} bảng`;
+  }
+  if (ws && Object.keys(ws).length > 0) {
+    return 'Live · Đã đồng bộ state';
+  }
+  return null;
 }
 
 export function mapActionTypeToMarketingTool(type: AiChatAction['type']): MarketingHubAiToolName | null {

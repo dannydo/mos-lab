@@ -17,6 +17,7 @@ import {
 import { deliverBotReplyToChatScope, persistAssistantReplyAndMetadata } from './ai-chat-delivery.js';
 import { loadRecentRoomContextForDebug } from './ai-debug-mode.js';
 import { runAssistantEngines, type AgBridgeClient } from './ai-engine-runner.js';
+import { runAutoDiagnosticBkTools } from '../bk-report-agent.service.js';
 import { runAutoDiagnosticMarketingTools } from '../marketing-hub-agent.service.js';
 
 export async function sendAiAssistantMessage(
@@ -54,7 +55,20 @@ export async function sendAiAssistantMessage(
 
   // 3. Resolve chat scope & fetch live contexts
   const { targetChatConvId, targetChatThreadId } = resolveTargetChatScope(scope);
-  const [{ liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText, liveMarketingHubText }, liveRoomContextText, executedTools] = await Promise.all([
+  const [
+    {
+      liveCustomerText,
+      liveStaffCareerText,
+      liveGoogleWorkspaceText,
+      liveMarketingHubText,
+      liveBkReportText,
+      livePostHubText,
+      liveScreenContextText,
+    },
+    liveRoomContextText,
+    marketingTools,
+    bkTools,
+  ] = await Promise.all([
     loadLiveContextsForMessage({
       crm,
       staffId,
@@ -77,7 +91,13 @@ export async function sendAiAssistantMessage(
         displayName: context?.userName,
       },
     }),
+    runAutoDiagnosticBkTools({
+      fastify,
+      context,
+      message: trimmedMessage,
+    }),
   ]);
+  const executedTools = [...marketingTools, ...bkTools];
 
   const effectiveModelId = modelId || (debugMode ? DEFAULT_MAI_DEBUG_MODEL_ID : undefined);
   const effectiveModelLabel =
@@ -103,6 +123,9 @@ export async function sendAiAssistantMessage(
     liveStaffCareerText,
     liveGoogleWorkspaceText,
     liveMarketingHubText,
+    liveBkReportText,
+    livePostHubText,
+    liveScreenContextText,
     liveRoomContextText,
     agConversationId: activeAgConversationId,
     targetChatConvId,

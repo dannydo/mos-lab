@@ -1,7 +1,8 @@
 'use client';
 
-import { useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import { useResponsiveTier } from '~/hooks/useResponsiveTier';
+import { useMaiAgentActions } from '../../../../context/MaiAgentContext';
 import { BkAttendanceExceptionModal } from './bk-thu-nhap-tab/BkAttendanceExceptionModal';
 import { BkIncomeSummaryCards } from './bk-thu-nhap-tab/BkIncomeSummaryCards';
 import { BkPaystubBreakdownModal } from './bk-thu-nhap-tab/BkPaystubBreakdownModal';
@@ -18,6 +19,7 @@ export default function BkThuNhapTab({ dateRange, selectedStore, comparisonMode 
   const tier = useResponsiveTier();
   const isMobile = tier === 'mobile';
   const [isCompact, setIsCompact] = useState(false);
+  const { setMaiActiveContext } = useMaiAgentActions();
 
   const {
     loading,
@@ -68,6 +70,21 @@ export default function BkThuNhapTab({ dateRange, selectedStore, comparisonMode 
     dateRange,
     onRefreshPaystub: fetchPaystub,
   });
+
+  const maiWorkspaceSnapshot = useMemo(
+    () => ({
+      tab: 'thunhap',
+      summary,
+      previousSummary,
+      projectedSummary,
+      staffCount: paystubs.length,
+    }),
+    [summary, previousSummary, projectedSummary, paystubs.length]
+  );
+
+  useEffect(() => {
+    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">

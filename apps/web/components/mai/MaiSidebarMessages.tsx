@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import type { AiChatAction, AiChatMessage } from '@mos-lab/shared';
 import type { MaiActiveContextState, MaiActiveWorkItem } from '../../context/MaiAgentContext';
+import { MaiMarkdownRenderer } from './MaiMarkdownRenderer';
 import { buildContextStarterPrompts } from './mai-skills';
 
 export interface MaiSidebarMessagesProps {
@@ -26,62 +27,6 @@ export interface MaiSidebarMessagesProps {
   executedActionKeys: Record<string, boolean>;
   onSelectStarterPrompt: (prompt: string) => void;
   onExecuteAction: (action: AiChatAction, messageId: string, actionKey: string) => Promise<void>;
-}
-
-function renderFormattedLine(line: string): React.ReactNode {
-  const parts = line.split(/(\*\*[^*]+\*\*|`[^`]+`)/g);
-  return parts.map((part, idx) => {
-    if (part.startsWith('**') && part.endsWith('**')) {
-      return (
-        <strong key={idx} className="font-semibold">
-          {part.slice(2, -2)}
-        </strong>
-      );
-    }
-    if (part.startsWith('`') && part.endsWith('`')) {
-      return (
-        <code key={idx} className="px-1 py-0.5 rounded bg-black/10 dark:bg-white/10 text-[11px] font-mono">
-          {part.slice(1, -1)}
-        </code>
-      );
-    }
-    return <React.Fragment key={idx}>{part}</React.Fragment>;
-  });
-}
-
-function SimpleMarkdownBody({ content }: { content: string }) {
-  const lines = content.split('\n');
-  return (
-    <div className="space-y-1.5 text-[12.5px] leading-relaxed break-words">
-      {lines.map((raw, idx) => {
-        const line = raw.trimEnd();
-        if (!line.trim()) return <div key={idx} className="h-1" />;
-        if (line.startsWith('### ')) {
-          return (
-            <div key={idx} className="text-[13px] font-bold pt-1">
-              {renderFormattedLine(line.slice(4))}
-            </div>
-          );
-        }
-        if (line.startsWith('## ')) {
-          return (
-            <div key={idx} className="text-[13.5px] font-bold pt-1">
-              {renderFormattedLine(line.slice(3))}
-            </div>
-          );
-        }
-        if (/^[-*•]\s+/.test(line.trim())) {
-          return (
-            <div key={idx} className="flex items-start gap-1.5 pl-1">
-              <span className="mt-1.5 w-1 h-1 rounded-full bg-current opacity-60 shrink-0" />
-              <span>{renderFormattedLine(line.trim().replace(/^[-*•]\s+/, ''))}</span>
-            </div>
-          );
-        }
-        return <div key={idx}>{renderFormattedLine(line)}</div>;
-      })}
-    </div>
-  );
 }
 
 export const MaiSidebarMessages: React.FC<MaiSidebarMessagesProps> = ({
@@ -135,7 +80,7 @@ export const MaiSidebarMessages: React.FC<MaiSidebarMessagesProps> = ({
           {activeContext.activeCampaignName
             ? ` · Đang theo dõi chiến dịch ${activeContext.activeCampaignName}`
             : activeContext.moduleLabel
-              ? ` · ${activeContext.moduleLabel}`
+              ? ` · ${activeContext.moduleLabel}${activeContext.periodLabel ? ` · ${activeContext.periodLabel}` : ''}`
               : ''}
         </p>
 
@@ -251,7 +196,7 @@ export const MaiSidebarMessages: React.FC<MaiSidebarMessagesProps> = ({
                 isDark ? 'bg-[#191920] border-white/10 text-slate-100' : 'bg-white border-slate-200 text-slate-800 shadow-xs'
               }`}
             >
-              <SimpleMarkdownBody content={msg.content} />
+              <MaiMarkdownRenderer content={msg.content} isDark={isDark} />
             </div>
 
             {actionsList.length > 0 && (

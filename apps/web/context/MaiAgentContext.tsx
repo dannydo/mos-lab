@@ -11,9 +11,12 @@ import {
   type AiChatMessage,
   type AiChatSession,
   type AiExecutedToolResult,
+  type AiScreenSnapshot,
   type SafeAny,
 } from '@mos-lab/shared';
 import { apiClient } from '../lib/api-client';
+import { captureActiveScreenSnapshot } from './maiScreenSnapshot';
+import { useGlobalContextAwareness } from './useGlobalContextAwareness';
 import {
   clampMaiWidth,
   DEFAULT_MAI_SIDEBAR_WIDTH,
@@ -155,6 +158,10 @@ export function MaiAgentContextProvider({
       };
       if (prev.module !== routeMeta.module) {
         nextPatch.activeTab = undefined;
+        nextPatch.periodLabel = undefined;
+        nextPatch.dateFrom = undefined;
+        nextPatch.dateTo = undefined;
+        nextPatch.comparisonMode = undefined;
         nextPatch.activeCampaignId = null;
         nextPatch.activeCampaignCode = null;
         nextPatch.activeCampaignName = null;
@@ -163,6 +170,7 @@ export function MaiAgentContextProvider({
         nextPatch.activeDrawerTab = null;
         nextPatch.filters = undefined;
         nextPatch.workspaceSnapshot = undefined;
+        nextPatch.screenSnapshot = undefined;
       }
       if (!hasMaiContextChanged(prev, nextPatch)) return prev;
       return { ...prev, ...nextPatch };
@@ -286,6 +294,21 @@ export function MaiAgentContextProvider({
     });
   }, []);
 
+  const handleScreenSnapshot = useCallback((snapshot: AiScreenSnapshot | null) => {
+    const nextSnapshot = snapshot || undefined;
+    setActiveContext((prev) => {
+      if (!hasMaiContextChanged(prev, { screenSnapshot: nextSnapshot })) return prev;
+      return { ...prev, screenSnapshot: nextSnapshot };
+    });
+  }, []);
+
+  useGlobalContextAwareness({
+    enabled: canAccess && contextSharingEnabled,
+    isOpen,
+    pathname,
+    onSnapshot: handleScreenSnapshot,
+  });
+
   const clearActiveCampaignContext = useCallback(() => {
     setActiveContext((prev) => {
       const patch: Partial<MaiActiveContextState> = {
@@ -316,8 +339,15 @@ export function MaiAgentContextProvider({
       if (!trimmed || !canAccess) return;
 
       const currentCtx = activeContextRef.current;
+      const freshSnapshot = contextSharingRef.current ? captureActiveScreenSnapshot() : null;
       const sendContext: AiChatContext = contextSharingRef.current
-        ? { ...currentCtx, ...(options?.skillCommand ? { skillCommand: options.skillCommand } : {}) }
+        ? {
+            ...currentCtx,
+            ...(freshSnapshot || currentCtx.screenSnapshot
+              ? { screenSnapshot: freshSnapshot || currentCtx.screenSnapshot }
+              : {}),
+            ...(options?.skillCommand ? { skillCommand: options.skillCommand } : {}),
+          }
         : {
             pathname: currentCtx.pathname,
             myStaffId: currentCtx.myStaffId,
@@ -396,6 +426,31 @@ export function MaiAgentContextProvider({
       if (action.type === 'NAVIGATE_TAB') {
         if (typeof window !== 'undefined') {
           window.dispatchEvent(new CustomEvent('mos-marketing-hub:navigate', { detail: action.payload }));
+        }
+        setExecutedActionKeys((prev) => ({ ...prev, [actionKey]: true }));
+        return;
+      }
+      if (action.type === 'BK_NAVIGATE_TAB') {
+        if (typeof window !== 'undefined') {
+          if (activeContextRef.current.pathname?.startsWith('/dashboard/bk')) {
+            window.dispatchEvent(new CustomEvent('mos-bk:navigate', { detail: action.payload }));
+          } else if (typeof action.payload?.tab === 'string') {
+            window.location.assign(`/dashboard/bk?tab=${encodeURIComponent(action.payload.tab)}`);
+          }
+        }
+        setExecutedActionKeys((prev) => ({ ...prev, [actionKey]: true }));
+        return;
+      }
+      if (action.type === 'BK_SET_PERIOD') {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('mos-bk:set-period', { detail: action.payload }));
+        }
+        setExecutedActionKeys((prev) => ({ ...prev, [actionKey]: true }));
+        return;
+      }
+      if (action.type === 'APPLY_FILTER') {
+        if (typeof window !== 'undefined') {
+          window.dispatchEvent(new CustomEvent('mos-customers:apply-filter', { detail: action.payload }));
         }
         setExecutedActionKeys((prev) => ({ ...prev, [actionKey]: true }));
         return;

@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Typography } from 'antd';
 import dynamic from 'next/dynamic';
 import { Info } from 'lucide-react';
+import { useMaiAgentActions } from '../../../../context/MaiAgentContext';
 import BkLeaderboardCard from './BkLeaderboardCard';
 import { BkBookingDetailsCard } from './bk-booking-tab/BkBookingDetailsCard';
 import { BkBookingSummaryCards } from './bk-booking-tab/BkBookingSummaryCards';
@@ -19,6 +20,7 @@ export { formatStoreCode };
 export type { BkBookingTabProps };
 
 export default function BkBookingTab({ dateRange, selectedStore, comparisonMode }: BkBookingTabProps) {
+  const { setMaiActiveContext } = useMaiAgentActions();
   const {
     loading,
     detailsLoading,
@@ -67,6 +69,31 @@ export default function BkBookingTab({ dateRange, selectedStore, comparisonMode 
       }),
     [isMaskedRole, openCustomerDrawer]
   );
+
+  const maiWorkspaceSnapshot = useMemo(
+    () => ({
+      tab: 'booking',
+      summary,
+      previousSummary,
+      forecast,
+      selectedBookerName,
+      leaderboard: leaderboard.slice(0, 20).map((item) => ({
+        displayName: item.displayName,
+        totalCreatedBookings: item.totalCreatedBookings,
+        callCount: item.callCount,
+        pickupCount: item.pickupCount,
+        pickupRate: item.pickupRate,
+        doneBookings: item.doneBookings,
+        missedBookings: item.missedBookings,
+        conversionRate: item.conversionRate,
+      })),
+    }),
+    [summary, previousSummary, forecast, selectedBookerName, leaderboard]
+  );
+
+  useEffect(() => {
+    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">

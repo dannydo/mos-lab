@@ -8,7 +8,10 @@ export type AiChatActionType =
   | 'MARKETING_UPDATE_CAMPAIGN'
   | 'MARKETING_ADD_BUDGET'
   | 'MARKETING_CREATE_ASSET'
-  | 'NAVIGATE_TAB';
+  | 'NAVIGATE_TAB'
+  | 'BK_NAVIGATE_TAB'
+  | 'BK_SET_PERIOD'
+  | 'BK_RUN_DIAGNOSTIC';
 
 export interface AiChatAction {
   type: AiChatActionType;
@@ -56,12 +59,41 @@ export interface AiChatSession {
   messageCount?: number;
 }
 
+export interface AiScreenKpiSnapshot {
+  label: string;
+  value: string;
+  delta?: string;
+  subtext?: string;
+}
+
+export interface AiScreenTableSnapshot {
+  title?: string;
+  headers: string[];
+  rows: string[][];
+  totalRows?: number;
+}
+
+export interface AiScreenSnapshot {
+  capturedAt: string;
+  title?: string;
+  subtitle?: string;
+  activeTabLabel?: string;
+  periodLabel?: string;
+  kpis: AiScreenKpiSnapshot[];
+  tables: AiScreenTableSnapshot[];
+  highlights?: string[];
+}
+
 export interface AiChatContext {
   page?: string;
   pathname?: string;
   module?: string;
   moduleLabel?: string;
   activeTab?: string;
+  periodLabel?: string;
+  dateFrom?: string;
+  dateTo?: string;
+  comparisonMode?: 'month' | 'week' | 'day';
   activeCampaignId?: number | null;
   activeCampaignCode?: string | null;
   activeCampaignName?: string | null;
@@ -71,6 +103,7 @@ export interface AiChatContext {
   currentFilter?: Record<string, unknown>;
   filters?: Record<string, unknown>;
   workspaceSnapshot?: Record<string, unknown>;
+  screenSnapshot?: AiScreenSnapshot;
   skillCommand?: string;
   selectedCustomerCount?: number;
   myStaffId?: number;

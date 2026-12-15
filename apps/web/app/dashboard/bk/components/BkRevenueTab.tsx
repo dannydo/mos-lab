@@ -21,6 +21,7 @@ import {
 } from '@mos-lab/shared';
 import { formatCompactVND } from '../../../../lib/format-utils';
 import { apiClient } from '../../../../lib/api-client';
+import { useMaiAgentActions } from '../../../../context/MaiAgentContext';
 import BkLeaderboardCard from './BkLeaderboardCard';
 import { usePreviousReportPeriod } from '../../../../hooks/usePreviousReportPeriod';
 import { BkRevenueSummaryCards } from './bk-revenue/BkRevenueSummaryCards';
@@ -45,6 +46,7 @@ interface BkRevenueTabProps {
 export default function BkRevenueTab({ dateRange, selectedStore, comparisonMode }: BkRevenueTabProps) {
   const { token } = theme.useToken();
   const previousPeriod = usePreviousReportPeriod(dateRange, comparisonMode);
+  const { setMaiActiveContext } = useMaiAgentActions();
 
   const [loading, setLoading] = useState(false);
   const [detailsLoading, setDetailsLoading] = useState(false);
@@ -217,6 +219,43 @@ export default function BkRevenueTab({ dateRange, selectedStore, comparisonMode 
   );
 
   const detailColumns = useMemo(() => buildBkRevenueDetailColumns(), []);
+
+  const maiWorkspaceSnapshot = useMemo(
+    () => ({
+      tab: 'revenue',
+      summary,
+      previousSummary,
+      forecast: {
+        projectedCompletedOrders,
+        projectedRevenue,
+        projectedCommissionBonus,
+        elapsedRatioPercent,
+        isPastPeriod,
+      },
+      selectedBookerName,
+      leaderboard: leaderboard.slice(0, 20).map((item) => ({
+        displayName: item.displayName,
+        completedOrdersCount: item.completedOrdersCount,
+        totalRevenue: item.totalRevenue,
+        totalCommissionBonus: item.totalCommissionBonus,
+      })),
+    }),
+    [
+      summary,
+      previousSummary,
+      projectedCompletedOrders,
+      projectedRevenue,
+      projectedCommissionBonus,
+      elapsedRatioPercent,
+      isPastPeriod,
+      selectedBookerName,
+      leaderboard,
+    ]
+  );
+
+  useEffect(() => {
+    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">

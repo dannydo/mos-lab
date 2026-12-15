@@ -5,7 +5,8 @@ import { Dropdown } from 'antd';
 import { ArrowUp, ChevronDown, Eye, EyeOff, Plus, Sparkles, X } from 'lucide-react';
 import type { AgModelOption } from '@mos-lab/shared';
 import type { MaiActiveContextState } from '../../context/MaiAgentContext';
-import { MAI_SLASH_SKILLS, type MaiSlashSkill } from './mai-skills';
+import { formatMaiLiveMetricsSummary } from '../../context/maiAgentHelpers';
+import { getContextualMaiSkills, type MaiSlashSkill } from './mai-skills';
 
 export interface MaiSidebarComposerProps {
   isDark: boolean;
@@ -45,12 +46,15 @@ export const MaiSidebarComposer: React.FC<MaiSidebarComposerProps> = ({
     return trimmed.toLowerCase();
   }, [input]);
 
+  const contextualSkills = useMemo(() => getContextualMaiSkills(activeContext), [activeContext]);
+  const liveMetricsSummary = useMemo(() => formatMaiLiveMetricsSummary(activeContext), [activeContext]);
+
   const matchedSkills = useMemo(() => {
     if (slashQuery === null) return [];
-    return MAI_SLASH_SKILLS.filter(
+    return contextualSkills.filter(
       (s) => s.command.toLowerCase().includes(slashQuery) || s.label.toLowerCase().includes(slashQuery.slice(1))
     );
-  }, [slashQuery]);
+  }, [slashQuery, contextualSkills]);
 
   const showSlashMenu = slashQuery !== null && matchedSkills.length > 0;
 
@@ -138,24 +142,38 @@ export const MaiSidebarComposer: React.FC<MaiSidebarComposerProps> = ({
       >
         <div className="flex items-center justify-between gap-2 mb-1.5">
           {contextSharingEnabled ? (
-            <div
-              data-testid="mai-context-badge"
-              className={`inline-flex items-center gap-1.5 min-w-0 max-w-full rounded-lg px-2 py-1 text-[11px] font-medium border ${
-                isDark
-                  ? 'bg-white/[0.06] border-white/10 text-slate-200'
-                  : 'bg-white border-slate-200 text-slate-700'
-              }`}
-            >
-              <Eye size={12} className="text-amber-500 shrink-0" />
-              <span className="truncate">Đang chia sẻ: {contextBadgeLabel}</span>
-              <button
-                type="button"
-                aria-label="Tạm tắt chia sẻ ngữ cảnh"
-                onClick={() => onToggleContextSharing(false)}
-                className="ml-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer bg-transparent border-0 p-0 inline-flex"
+            <div className="flex items-center gap-1.5 min-w-0 max-w-full">
+              <div
+                data-testid="mai-context-badge"
+                className={`inline-flex items-center gap-1.5 min-w-0 max-w-full rounded-lg px-2 py-1 text-[11px] font-medium border ${
+                  isDark
+                    ? 'bg-white/[0.06] border-white/10 text-slate-200'
+                    : 'bg-white border-slate-200 text-slate-700'
+                }`}
               >
-                <X size={12} />
-              </button>
+                <Eye size={12} className="text-amber-500 shrink-0" />
+                <span className="truncate">Đang chia sẻ: {contextBadgeLabel}</span>
+                <button
+                  type="button"
+                  aria-label="Tạm tắt chia sẻ ngữ cảnh"
+                  onClick={() => onToggleContextSharing(false)}
+                  className="ml-0.5 text-slate-400 hover:text-slate-700 dark:hover:text-white cursor-pointer bg-transparent border-0 p-0 inline-flex"
+                >
+                  <X size={12} />
+                </button>
+              </div>
+              {liveMetricsSummary && (
+                <span
+                  data-testid="mai-live-metrics-pill"
+                  className={`shrink-0 rounded-md px-1.5 py-0.5 text-[10px] font-medium tabular-nums border ${
+                    isDark
+                      ? 'bg-emerald-500/15 border-emerald-400/30 text-emerald-300'
+                      : 'bg-emerald-50 border-emerald-300 text-emerald-700'
+                  }`}
+                >
+                  {liveMetricsSummary}
+                </span>
+              )}
             </div>
           ) : (
             <button
@@ -218,7 +236,7 @@ export const MaiSidebarComposer: React.FC<MaiSidebarComposerProps> = ({
               trigger={['click']}
               placement="topLeft"
               menu={{
-                items: MAI_SLASH_SKILLS.map((skill) => ({
+                items: contextualSkills.map((skill) => ({
                   key: skill.command,
                   icon: <Sparkles size={13} />,
                   label: (

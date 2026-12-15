@@ -1,9 +1,10 @@
 'use client';
 
-import { useMemo } from 'react';
+import { useEffect, useMemo } from 'react';
 import { Typography } from 'antd';
 import dynamic from 'next/dynamic';
 import { Info } from 'lucide-react';
+import { useMaiAgentActions } from '../../../../context/MaiAgentContext';
 import BkLeaderboardCard from './BkLeaderboardCard';
 import { BkDoneDetailsCard } from './bk-done-tab/BkDoneDetailsCard';
 import { BkDoneSummaryCards } from './bk-done-tab/BkDoneSummaryCards';
@@ -24,6 +25,7 @@ export { BK_DONE_LEADERBOARD_LABELS, formatStoreCode };
 export type { BkDoneTabProps };
 
 export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: BkDoneTabProps) {
+  const { setMaiActiveContext } = useMaiAgentActions();
   const {
     loading,
     detailsLoading,
@@ -80,6 +82,32 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
       }),
     [currentPage, pageSize, isMaskedRole, openCustomerDrawer]
   );
+
+  const maiWorkspaceSnapshot = useMemo(
+    () => ({
+      tab: 'done',
+      summary,
+      previousSummary,
+      forecast,
+      selectedBookerName,
+      filterStatus,
+      leaderboard: leaderboard.slice(0, 20).map((item) => ({
+        displayName: item.displayName,
+        doneCount: item.doneCount,
+        singleDoneCount: item.singleDoneCount,
+        comboLiveDoneCount: item.comboLiveDoneCount,
+        newCustomerDoneCount: item.newCustomerDoneCount,
+        missedCount: item.missedCount,
+        doneRatePercent: item.doneRatePercent,
+        totalDoneBonus: item.totalDoneBonus,
+      })),
+    }),
+    [summary, previousSummary, forecast, selectedBookerName, filterStatus, leaderboard]
+  );
+
+  useEffect(() => {
+    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">
