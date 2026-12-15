@@ -15,6 +15,7 @@ Runs periodically on Zorin AG (systemd timer `office-fleet-bridge.timer`, every 
 from __future__ import annotations
 
 import argparse
+import fcntl
 import json
 import os
 import re
@@ -493,7 +494,14 @@ def main() -> int:
 
     bridge_env = parse_env_file(env_file)
     dry_run = args.dry_run or bridge_env.get("DRY_RUN") == "1"
-    execute_tick(base_dir, bridge_env, dry_run=dry_run)
+    lock_path = base_dir / "state" / "mos-bridge.lock"
+    lock_path.parent.mkdir(parents=True, exist_ok=True)
+    with open(lock_path, "w", encoding="utf-8") as lock_fh:
+        try:
+            fcntl.flock(lock_fh.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+        except BlockingIOError:
+            return 0
+        execute_tick(base_dir, bridge_env, dry_run=dry_run)
     return 0
 
 

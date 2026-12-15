@@ -219,22 +219,23 @@ export async function processBridgeHeartbeat(
   payload: FleetBridgeHeartbeatPayload
 ): Promise<{ upserted: number; markedOffline: number }> {
   const now = new Date();
-  await fastify.prisma.crm.crmFleetAgent.upsert({
-    where: { agentName: payload.agentName || 'zorin-ag' },
-    create: {
-      agentName: payload.agentName || 'zorin-ag',
-      tailscaleIp: payload.agentTailscaleIp || null,
-      version: payload.version || null,
-      lastHeartbeatAt: now,
-      metaJson: payload.meta ? JSON.stringify(payload.meta) : null,
-    },
-    update: {
-      tailscaleIp: payload.agentTailscaleIp || null,
-      version: payload.version || null,
-      lastHeartbeatAt: now,
-      metaJson: payload.meta ? JSON.stringify(payload.meta) : null,
-    },
-  });
+  const agentName = payload.agentName || 'zorin-ag';
+  const agentData = {
+    tailscaleIp: payload.agentTailscaleIp || null,
+    version: payload.version || null,
+    lastHeartbeatAt: now,
+    metaJson: payload.meta ? JSON.stringify(payload.meta) : null,
+  };
+  try {
+    await fastify.prisma.crm.crmFleetAgent.upsert({
+      where: { agentName },
+      create: { agentName, ...agentData },
+      update: agentData,
+    });
+  } catch (err) {
+    if ((err as { code?: string })?.code !== 'P2002') throw err;
+    await fastify.prisma.crm.crmFleetAgent.update({ where: { agentName }, data: agentData });
+  }
 
   const reportedHostnames = new Set<string>();
   let upserted = 0;
@@ -252,20 +253,18 @@ export async function processBridgeHeartbeat(
     const fleetLastSeenAt = peer.lastSeenAt ? new Date(peer.lastSeenAt) : peer.online ? now : undefined;
     const fleetProvisionedAt = peer.provisionedAt ? new Date(peer.provisionedAt) : undefined;
     const fleetMetricsJson = peer.metrics ? JSON.stringify(peer.metrics) : undefined;
+    const updateData = {
+      isFleetManaged: true,
+      tailscaleIp: peer.tailscaleIp || null,
+      ...(peer.osInfo ? { osInfo: peer.osInfo } : {}),
+      fleetOnline: Boolean(peer.online),
+      ...(fleetLastSeenAt ? { fleetLastSeenAt } : {}),
+      ...(fleetProvisionedAt ? { fleetProvisionedAt } : {}),
+      ...(fleetMetricsJson !== undefined ? { fleetMetricsJson } : {}),
+    };
 
     if (existing) {
-      await fastify.prisma.crm.crmCompanyAsset.update({
-        where: { id: existing.id },
-        data: {
-          isFleetManaged: true,
-          tailscaleIp: peer.tailscaleIp || null,
-          ...(peer.osInfo ? { osInfo: peer.osInfo } : {}),
-          fleetOnline: Boolean(peer.online),
-          ...(fleetLastSeenAt ? { fleetLastSeenAt } : {}),
-          ...(fleetProvisionedAt ? { fleetProvisionedAt } : {}),
-          ...(fleetMetricsJson !== undefined ? { fleetMetricsJson } : {}),
-        },
-      });
+      await fastify.prisma.crm.crmCompanyAsset.update({ where: { id: existing.id }, data: updateData });
     } else {
       const preferredCode = buildFleetAssetCodeCandidate(hostname);
       let assetCode = preferredCode || (await generateAssetCode(fastify, 'PC_WORKSTATION'));
@@ -277,22 +276,27 @@ export async function processBridgeHeartbeat(
         assetCode = await generateAssetCode(fastify, 'PC_WORKSTATION');
       }
 
-      await fastify.prisma.crm.crmCompanyAsset.create({
-        data: {
-          assetCode,
-          name: hostname,
-          category: hostname.includes('mac') ? 'LAPTOP' : 'PC_WORKSTATION',
-          status: 'AVAILABLE',
-          isFleetManaged: true,
-          fleetHostname: hostname,
-          tailscaleIp: peer.tailscaleIp || null,
-          osInfo: peer.osInfo || null,
-          fleetOnline: Boolean(peer.online),
-          fleetLastSeenAt: fleetLastSeenAt || null,
-          fleetProvisionedAt: fleetProvisionedAt || null,
-          fleetMetricsJson: fleetMetricsJson || null,
-        },
-      });
+      try {
+        await fastify.prisma.crm.crmCompanyAsset.create({
+          data: {
+            assetCode,
+            name: hostname,
+            category: hostname.includes('mac') ? 'LAPTOP' : 'PC_WORKSTATION',
+            status: 'AVAILABLE',
+            isFleetManaged: true,
+            fleetHostname: hostname,
+            tailscaleIp: peer.tailscaleIp || null,
+            osInfo: peer.osInfo || null,
+            fleetOnline: Boolean(peer.online),
+            fleetLastSeenAt: fleetLastSeenAt || null,
+            fleetProvisionedAt: fleetProvisionedAt || null,
+            fleetMetricsJson: fleetMetricsJson || null,
+          },
+        });
+      } catch (err) {
+        if ((err as { code?: string })?.code !== 'P2002') throw err;
+        await fastify.prisma.crm.crmCompanyAsset.update({ where: { fleetHostname: hostname }, data: updateData });
+      }
     }
     upserted += 1;
   }
