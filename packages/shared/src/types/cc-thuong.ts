@@ -82,6 +82,9 @@ export interface DailySalesBonusConsultantResponse {
     projectedActualSingleNet?: number;
     projectedActualTotalGross?: number;
     projectedActualTotalNet?: number;
+    /** Canonical salon-wide Combo totals (all staff including CVL/Training), aligned with $CB Live & Financial Goals. */
+    salonComboGross?: number;
+    salonComboNet?: number;
     elapsedRatioPercent?: number;
     comparison?: DailySalesBonusPeriodComparison;
   };

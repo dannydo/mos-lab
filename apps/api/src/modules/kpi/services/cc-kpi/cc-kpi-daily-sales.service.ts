@@ -4,7 +4,10 @@ import { buildComboBalanceExistsSql } from '../../../customers/services/combo-re
 import { CcKpiDailyProjectionService } from '../../../projections/cc-kpi-daily-projection.service.js';
 import { buildExcludeTrainingCvlOrderSql, CvlTrainingMentorshipService } from '../cvl-training-mentorship.service.js';
 import { getPreviousReportPeriod } from '../report-period-comparison.js';
-import { loadCanonicalActualRevenueAllocations } from './cc-kpi-actual-revenue.helper.js';
+import {
+  loadCanonicalActualRevenueAllocations,
+  loadTrainingExcludedComboTotals,
+} from './cc-kpi-actual-revenue.helper.js';
 import {
   DEBT_COLLECTION_DATE_EXPR,
   DEBT_COLLECTION_VALID_WHERE,
@@ -316,7 +319,16 @@ export async function getCcDailySalesBonusCanonical(
 
   const isSingleConsultantFilter = Boolean(consultantId && consultantId !== 'ALL');
 
-  const [comboRows, upgradeRows, productRows, singleRows, visitRows, debtRows, actualRevenueData] = await Promise.all([
+  const [
+    comboRows,
+    upgradeRows,
+    productRows,
+    singleRows,
+    visitRows,
+    debtRows,
+    actualRevenueData,
+    trainingComboTotals,
+  ] = await Promise.all([
     fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(comboSalesQuery),
     fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(upgradeSalesQuery),
     fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(productSalesQuery),
@@ -332,6 +344,14 @@ export async function getCcDailySalesBonusCanonical(
       excludeTrainingActualSql,
       excludeTrainingBookingSql,
     }),
+    !isSingleConsultantFilter && activeTrainingPairs.length > 0
+      ? loadTrainingExcludedComboTotals(fastify, {
+          startStr,
+          queryEndAt,
+          storeFilterClause,
+          activeTrainingPairs,
+        })
+      : Promise.resolve({ comboGross: 0, comboNet: 0 }),
   ]);
 
   actualRevenueData.extraStaffProfiles.forEach((profile, userId) => {
@@ -593,7 +613,14 @@ export async function getCcDailySalesBonusCanonical(
         }
       : undefined;
 
-  const summary = buildDailyBonusSummary(result, elapsedRatio, comparison);
+  const salonTotals = !isSingleConsultantFilter
+    ? {
+        salonComboGross: actualRevenueData.salonComboGross + trainingComboTotals.comboGross,
+        salonComboNet: actualRevenueData.salonComboNet + trainingComboTotals.comboNet,
+      }
+    : undefined;
+
+  const summary = buildDailyBonusSummary(result, elapsedRatio, comparison, salonTotals);
 
   return {
     data: result,

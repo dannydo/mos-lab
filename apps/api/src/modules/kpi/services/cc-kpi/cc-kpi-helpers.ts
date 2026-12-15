@@ -224,6 +224,10 @@ export function buildDailyBonusSummary(
     actualSingleNet?: number;
     actualTotalGross?: number;
     actualTotalNet?: number;
+  },
+  salonTotals?: {
+    salonComboGross?: number;
+    salonComboNet?: number;
   }
 ) {
   const totalComboSales = Math.round(result.reduce((sum, r) => sum + (Number(r.combo_sales) || 0), 0));
@@ -296,6 +300,8 @@ export function buildDailyBonusSummary(
         }
       : {}),
     elapsedRatioPercent: Math.round(elapsedRatio * 1000) / 10,
+    ...(salonTotals?.salonComboGross !== undefined ? { salonComboGross: salonTotals.salonComboGross } : {}),
+    ...(salonTotals?.salonComboNet !== undefined ? { salonComboNet: salonTotals.salonComboNet } : {}),
     comparison,
   };
 }

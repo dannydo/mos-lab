@@ -23,6 +23,14 @@ import {
 import { buildCbDailyAndForecast } from './cb-live-telemetry/cb-telemetry-daily-forecast.js';
 import { loadCbDebtCollections } from './cb-live-telemetry/cb-debt-collection.js';
 import { getCbDrilldown } from './cb-live-telemetry/cb-drilldown.js';
+import {
+  CB_COMBO_IS_PAID_EXPR,
+  CB_COMBO_NET_EXPR,
+  CB_EFFECTIVE_DATE_EXPR,
+  CB_PRODUCT_IS_PAID_EXPR,
+  CB_PRODUCT_NET_EXPR,
+  CB_REPORT_ORDER_JOIN,
+} from './cb-live-telemetry/cb-telemetry-sql.helper.js';
 
 export class CbLiveTelemetryService {
   /**
@@ -112,26 +120,28 @@ export class CbLiveTelemetryService {
         this.getTargetConfig(fastify, selectedMonth, storeScope),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_sales_net,
-        COUNT(DISTINCT osc.id) AS combo_item_count,
-        COUNT(DISTINCT osc.order_id) AS combo_order_count
+        COALESCE(SUM(${CB_COMBO_NET_EXPR}), 0) AS combo_sales_net,
+        COUNT(DISTINCT CASE WHEN ${CB_COMBO_IS_PAID_EXPR} THEN osc.id END) AS combo_item_count,
+        COUNT(DISTINCT CASE WHEN ${CB_COMBO_IS_PAID_EXPR} THEN osc.order_id END) AS combo_order_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service_combo\` osc ON osc.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
     `),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS product_sales_net,
-        COUNT(DISTINCT op.id) AS product_item_count,
-        COUNT(DISTINCT op.order_id) AS product_order_count
+        COALESCE(SUM(${CB_PRODUCT_NET_EXPR}), 0) AS product_sales_net,
+        COUNT(DISTINCT CASE WHEN ${CB_PRODUCT_IS_PAID_EXPR} THEN op.id END) AS product_item_count,
+        COUNT(DISTINCT CASE WHEN ${CB_PRODUCT_IS_PAID_EXPR} THEN op.order_id END) AS product_order_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_product\` op ON op.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
     `),
         loadCbDebtCollections(fastify, {
@@ -151,14 +161,15 @@ export class CbLiveTelemetryService {
           ) THEN 'DUNG_GOI_NGOAI_VX'
           ELSE 'LE_KHAC'
         END AS source_group,
-        COUNT(DISTINCT o.id) AS order_count,
-        COUNT(DISTINCT osc.id) AS item_count,
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_net
+        COUNT(DISTINCT CASE WHEN ${CB_COMBO_IS_PAID_EXPR} THEN o.id END) AS order_count,
+        COUNT(DISTINCT CASE WHEN ${CB_COMBO_IS_PAID_EXPR} THEN osc.id END) AS item_count,
+        COALESCE(SUM(${CB_COMBO_NET_EXPR}), 0) AS combo_net
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service_combo\` osc ON osc.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
       GROUP BY source_group
     `),
@@ -176,9 +187,10 @@ export class CbLiveTelemetryService {
         END AS source_group,
         COUNT(DISTINCT o.id) AS done_visits_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
       GROUP BY source_group
     `),
@@ -187,12 +199,13 @@ export class CbLiveTelemetryService {
         COUNT(DISTINCT o.id) AS total_package_usage_done,
         COUNT(DISTINCT o.user_id) AS unique_pax_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service\` os ON os.order_id = o.id
       WHERE o.order_state = 'Completed'
         AND os.user_service_balance_transaction_id IS NOT NULL 
         AND os.user_service_balance_transaction_id > 0
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
     `),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
@@ -200,9 +213,10 @@ export class CbLiveTelemetryService {
         COUNT(DISTINCT o.id) AS total_done_count,
         COUNT(DISTINCT o.user_id) AS all_unique_pax_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
     `),
       ]);
@@ -325,22 +339,24 @@ export class CbLiveTelemetryService {
             const [prevComboRaw, prevProductRaw, prevDebtSummary] = await Promise.all([
               fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT
-            COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS prev_combo_sales_net
+            COALESCE(SUM(${CB_COMBO_NET_EXPR}), 0) AS prev_combo_sales_net
           FROM \`order\` o
+          ${CB_REPORT_ORDER_JOIN}
           JOIN \`order_service_combo\` osc ON osc.order_id = o.id
           WHERE o.order_state = 'Completed'
-            AND o.booking_date_start >= '${prevStart}'
-            AND o.booking_date_start <= '${prevEnd}'
+            AND ${CB_EFFECTIVE_DATE_EXPR} >= '${prevStart}'
+            AND ${CB_EFFECTIVE_DATE_EXPR} <= '${prevEnd}'
             ${storeFilterSql}
         `),
               fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT
-            COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS prev_product_sales_net
+            COALESCE(SUM(${CB_PRODUCT_NET_EXPR}), 0) AS prev_product_sales_net
           FROM \`order\` o
+          ${CB_REPORT_ORDER_JOIN}
           JOIN \`order_product\` op ON op.order_id = o.id
           WHERE o.order_state = 'Completed'
-            AND o.booking_date_start >= '${prevStart}'
-            AND o.booking_date_start <= '${prevEnd}'
+            AND ${CB_EFFECTIVE_DATE_EXPR} >= '${prevStart}'
+            AND ${CB_EFFECTIVE_DATE_EXPR} <= '${prevEnd}'
             ${storeFilterSql}
         `),
               loadCbDebtCollections(fastify, {

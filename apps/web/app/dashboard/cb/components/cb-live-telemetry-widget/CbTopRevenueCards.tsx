@@ -60,6 +60,9 @@ export function CbTopRevenueCards({
                 content={
                   <>
                     <div>
+                      <strong>• Phạm vi:</strong> Toàn chi nhánh (CC + CVL/Training) • Chưa VAT 8%
+                    </div>
+                    <div>
                       <strong>• Thực thu Net:</strong>{' '}
                       <span className="font-mono tabular-nums">{formatVnd(revenue.comboSalesNet)}</span>
                     </div>
@@ -146,6 +149,9 @@ export function CbTopRevenueCards({
                 title="Doanh Số Sản Phẩm (Chưa VAT)"
                 content={
                   <>
+                    <div>
+                      <strong>• Phạm vi:</strong> Toàn chi nhánh (CC + CVL/Training) • Chưa VAT 8%
+                    </div>
                     <div>
                       <strong>• Thực thu Net:</strong>{' '}
                       <span className="font-mono tabular-nums">{formatVnd(revenue.productSalesNet)}</span>

@@ -64,6 +64,7 @@ export default function CcThuongTab({
     selectedTxConsultantName,
     setSelectedTxConsultantName,
     totalComboSales,
+    salonComboSales,
     totalProductSales,
     totalSingleSales,
     totalSales,
@@ -121,6 +122,7 @@ export default function CcThuongTab({
           includeVat={includeVat}
           summary={summary}
           totalComboSales={totalComboSales}
+          salonComboSales={salonComboSales}
           totalProductSales={totalProductSales}
           totalSingleSales={totalSingleSales}
           totalSales={totalSales}

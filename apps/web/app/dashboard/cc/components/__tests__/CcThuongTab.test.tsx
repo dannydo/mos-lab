@@ -329,4 +329,37 @@ describe('CcThuongTab Projected Sales & Combo Conversion Rate', () => {
     expect(screen.getAllByText(/^138\.9M\s*đ$/).length).toBeGreaterThan(0);
     expect(screen.getAllByText(/^55\.6M\s*đ$/).length).toBeGreaterThan(0);
   });
+
+  it('displays Nhóm CC scope badge and Toàn salon reconciliation when salonComboNet differs from CC-only combo (MOS-BUG-295)', async () => {
+    const mockApiResponse = {
+      ...createMockApiResponse(),
+      data: [
+        {
+          ...createMockApiResponse().data[0],
+          actual_combo_gross: 113_514_400,
+          actual_combo_net: 105_060_000,
+          actual_product_gross: 5_400_000,
+          actual_product_net: 5_000_000,
+          actual_single_gross: 21_600_000,
+          actual_single_net: 20_000_000,
+        },
+      ],
+      summary: {
+        ...createMockApiResponse().summary,
+        actualComboGross: 113_514_400,
+        actualComboNet: 105_060_000,
+        salonComboGross: 143_383_600,
+        salonComboNet: 132_630_000,
+      },
+    };
+
+    vi.mocked(apiClient.gamification.getDailySalesBonusConsultants).mockResolvedValue(mockApiResponse as any);
+
+    render(<CcThuongTab includeVat={false} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('Nhóm CC')).toBeInTheDocument();
+    });
+    expect(screen.getByTestId('cc-combo-salon-reconciliation').textContent).toContain('132.6M');
+  });
 });

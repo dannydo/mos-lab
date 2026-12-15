@@ -16,6 +16,7 @@ interface CcThuongKpiCardsProps {
   includeVat: boolean;
   summary: CcThuongSummary | null;
   totalComboSales: number;
+  salonComboSales?: number;
   totalProductSales: number;
   totalSingleSales: number;
   totalSales: number;
@@ -36,6 +37,7 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
   includeVat,
   summary,
   totalComboSales,
+  salonComboSales,
   totalProductSales,
   totalSingleSales,
   totalSales,
@@ -115,6 +117,10 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
     );
   };
 
+  const hasSalonComboDiff =
+    salonComboSales !== undefined && Math.abs(Math.round(salonComboSales) - Math.round(totalComboSales)) >= 1000;
+  const comboVatLabel = includeVat ? 'Đã gồm VAT 8%' : 'Chưa VAT 8%';
+
   const cards: Array<{
     metric: ComparisonMetric;
     title: React.ReactNode;
@@ -123,14 +129,38 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
     valueColorClass: string;
     cardBorderClass?: string;
     icon: LucideIcon;
+    scopeNote?: React.ReactNode;
   }> = [
     {
       metric: 'totalComboSales',
-      title: 'Doanh Thu Combo',
+      title: (
+        <Tooltip
+          title={
+            hasSalonComboDiff
+              ? `Doanh thu Combo nhóm CC Active (${comboVatLabel}). Toàn salon (gồm CVL / ngoài CC / Training CC-006): ${Math.round(salonComboSales || 0).toLocaleString('vi-VN')} đ — khớp với $CB Live khi tắt VAT 8%.`
+              : `Doanh thu Combo nhóm CC Active (${comboVatLabel}).`
+          }
+        >
+          <span className="inline-flex items-center gap-1.5 cursor-help">
+            <span>Doanh Thu Combo</span>
+            <span className="rounded px-1 py-0.2 text-[10px] font-semibold bg-blue-500/10 text-blue-600 dark:text-blue-300">
+              Nhóm CC
+            </span>
+          </span>
+        </Tooltip>
+      ),
       value: totalComboSales,
       projected: projectedComboSales,
       valueColorClass: 'text-blue-500 dark:text-blue-400',
       icon: Gift,
+      scopeNote: hasSalonComboDiff ? (
+        <div
+          data-testid="cc-combo-salon-reconciliation"
+          className={`${subtextSizeClass} mt-1 text-slate-500 dark:text-slate-400 tabular-nums truncate`}
+        >
+          Toàn salon: <span className="font-semibold">{formatCompactVND(salonComboSales || 0)}</span>
+        </div>
+      ) : null,
     },
     {
       metric: 'totalProductSales',
@@ -151,7 +181,7 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
     {
       metric: 'totalSales',
       title: (
-        <Tooltip title="Tổng doanh thu toàn bộ dịch vụ (Combo + Sản phẩm + Single)">
+        <Tooltip title="Tổng doanh thu nhóm CC Active (Combo + Sản phẩm + Single)">
           <span className="cursor-help">∑ Doanh Thu</span>
         </Tooltip>
       ),
@@ -190,6 +220,7 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
               <AppIcon icon={card.icon} size="md" aria-hidden />
               <span>{formatCompactVND(card.value)}</span>
             </div>
+            {card.scopeNote}
           </div>
           {renderComparisonSubtext(card.value, card.metric)}
           <CcForecastSubtext
