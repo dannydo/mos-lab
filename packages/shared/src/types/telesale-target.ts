@@ -1,3 +1,5 @@
+import { isAdminOrSuperAdminRole } from './auth.js';
+
 export type TelesalePipelineStageKey = '0_30' | '31_60' | '61_120' | 'gt_120';
 
 export interface TelesaleStaffTarget {
@@ -421,4 +423,35 @@ export function getCurrentVietnamMonth(now: Date = new Date()): string {
 export function resolveTelesaleTargetMonth(month?: string | null, now: Date = new Date()): string {
   const trimmed = typeof month === 'string' ? month.trim() : '';
   return YEAR_MONTH_PATTERN.test(trimmed) ? trimmed : getCurrentVietnamMonth(now);
+}
+
+export const TELESALE_TARGET_EXPLICIT_USERNAMES = ['tamnguyen05011992@gmail.com'] as const;
+
+const TELESALE_TARGET_EXPLICIT_USERNAME_SET = new Set<string>(
+  TELESALE_TARGET_EXPLICIT_USERNAMES.map((username) => username.toLowerCase())
+);
+
+/** Returns true when the actor identity matches an explicitly whitelisted Telesale Target viewer. */
+export function isExplicitTelesaleTargetViewer(
+  actor?: { username?: string | null; email?: string | null } | null
+): boolean {
+  if (!actor) return false;
+  const normalizedUsername = actor.username?.trim().toLowerCase();
+  if (normalizedUsername && TELESALE_TARGET_EXPLICIT_USERNAME_SET.has(normalizedUsername)) {
+    return true;
+  }
+  const normalizedEmail = actor.email?.trim().toLowerCase();
+  if (normalizedEmail && TELESALE_TARGET_EXPLICIT_USERNAME_SET.has(normalizedEmail)) {
+    return true;
+  }
+  return false;
+}
+
+/** Returns true for Admin/SuperAdmin or an explicitly whitelisted Telesale Target viewer. */
+export function canAccessTelesaleTargetExplicitly(
+  actor?: { role?: string | null; username?: string | null; email?: string | null } | null
+): boolean {
+  if (!actor) return false;
+  if (isAdminOrSuperAdminRole(actor.role)) return true;
+  return isExplicitTelesaleTargetViewer(actor);
 }

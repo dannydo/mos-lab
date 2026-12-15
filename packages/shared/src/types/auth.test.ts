@@ -19,6 +19,7 @@ import {
   isNonAdminAllowedDashboardPath,
   resolveLandingRoute,
 } from './menu-access.js';
+import { canAccessTelesaleTargetExplicitly, isExplicitTelesaleTargetViewer } from './telesale-target.js';
 
 describe('Auth Role Invariants & Routing Tests', () => {
   it('should correctly identify CV roles', () => {
@@ -251,7 +252,10 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'cvll'), true);
     assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'lt', [], true), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'cc'), true);
-    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'telesales'), false);
+    assert.equal(
+      isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'telesales'),
+      false
+    );
     assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cvl'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cv'), false);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cc'), true);
@@ -349,5 +353,56 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(ownershipLookupKeys.includes('my-customers'), true);
     assert.equal(ownershipLookupKeys.includes('customers-all'), true);
     assert.equal(ownershipLookupKeys.includes('telesale-target'), true);
+  });
+
+  it('allows explicit Telesale Target viewer Đẫm Ti on /dashboard/telesale-target without leaking related routes', () => {
+    assert.equal(isExplicitTelesaleTargetViewer({ username: 'tamnguyen05011992@gmail.com' }), true);
+    assert.equal(isExplicitTelesaleTargetViewer({ email: 'TAMNGUYEN05011992@GMAIL.COM' }), true);
+    assert.equal(isExplicitTelesaleTargetViewer({ username: 'vy.dao@wingslashes.com' }), false);
+    assert.equal(isExplicitTelesaleTargetViewer(null), false);
+
+    assert.equal(canAccessTelesaleTargetExplicitly({ role: 'admin', username: 'other@wingslashes.com' }), true);
+    assert.equal(canAccessTelesaleTargetExplicitly({ role: 'manager', username: 'tamnguyen05011992@gmail.com' }), true);
+    assert.equal(canAccessTelesaleTargetExplicitly({ role: 'manager', username: 'vy.dao@wingslashes.com' }), false);
+
+    assert.equal(
+      isNonAdminAllowedDashboardPath(
+        '/dashboard/telesale-target',
+        { 'telesale-target': false, 'telesale-review': false },
+        'manager',
+        [],
+        false,
+        { username: 'tamnguyen05011992@gmail.com' }
+      ),
+      true
+    );
+    assert.equal(
+      isNonAdminAllowedDashboardPath('/dashboard/telesale-target', { 'telesale-target': false }, 'manager', [], false, {
+        username: 'vy.dao@wingslashes.com',
+      }),
+      false
+    );
+    assert.equal(
+      isNonAdminAllowedDashboardPath(
+        '/dashboard/telesale-review',
+        { 'telesale-target': false, 'telesale-review': false },
+        'manager',
+        [],
+        false,
+        { username: 'tamnguyen05011992@gmail.com' }
+      ),
+      false
+    );
+    assert.equal(
+      isNonAdminAllowedDashboardPath(
+        '/dashboard/telesale-competency',
+        { 'telesale-competency': false },
+        'manager',
+        [],
+        false,
+        { username: 'tamnguyen05011992@gmail.com' }
+      ),
+      false
+    );
   });
 });

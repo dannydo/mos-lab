@@ -26,6 +26,10 @@ interface TelesaleTargetHeaderProps {
   teamName?: string;
   refreshing: boolean;
   isFullscreen: boolean;
+  canEditConfig?: boolean;
+  canViewBk?: boolean;
+  canViewCompetency?: boolean;
+  canViewBkReview?: boolean;
   onPrevMonth: () => void;
   onNextMonth: () => void;
   onMonthChange: (newMonth: string) => void;
@@ -45,6 +49,10 @@ export function TelesaleTargetHeader({
   teamName,
   refreshing,
   isFullscreen,
+  canEditConfig = true,
+  canViewBk = true,
+  canViewCompetency = true,
+  canViewBkReview = true,
   onPrevMonth,
   onNextMonth,
   onMonthChange,
@@ -203,115 +211,123 @@ export function TelesaleTargetHeader({
         {/* Action Toolbar */}
         <div className="flex items-center gap-1.5 shrink-0">
           {/* 1. Quay về BK */}
-          <Tooltip title="Quay về trang Quản lý BK">
-            <Link href="/dashboard/bk">
-              <button
-                type="button"
-                aria-label="Về BK"
-                className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                  isDark
-                    ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
-                    : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 shadow-2xs'
-                }`}
-              >
-                <ArrowLeft className="w-3.5 h-3.5" />
-                <span className="sr-only">Về BK</span>
-              </button>
-            </Link>
-          </Tooltip>
+          {canViewBk && (
+            <Tooltip title="Quay về trang Quản lý BK">
+              <Link href="/dashboard/bk">
+                <button
+                  type="button"
+                  aria-label="Về BK"
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 text-zinc-400 hover:text-zinc-200'
+                      : 'border-slate-200 bg-white hover:bg-slate-100 text-slate-600 hover:text-slate-900 shadow-2xs'
+                  }`}
+                >
+                  <ArrowLeft className="w-3.5 h-3.5" />
+                  <span className="sr-only">Về BK</span>
+                </button>
+              </Link>
+            </Tooltip>
+          )}
 
           {/* Khung Năng Lực Telesales */}
-          <Tooltip title="Khung Năng Lực & Thăng/Giáng Bậc Telesales">
-            <Link href="/dashboard/telesale-competency">
-              <button
-                type="button"
-                aria-label="Khung Năng Lực"
-                className={`h-7 px-2 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
-                  isDark
-                    ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
-                    : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
-                }`}
-              >
-                <Trophy className="w-3.5 h-3.5 text-amber-500" />
-                <span className="text-[11px] font-semibold">Khung Năng Lực</span>
-              </button>
-            </Link>
-          </Tooltip>
+          {canViewCompetency && (
+            <Tooltip title="Khung Năng Lực & Thăng/Giáng Bậc Telesales">
+              <Link href="/dashboard/telesale-competency">
+                <button
+                  type="button"
+                  aria-label="Khung Năng Lực"
+                  className={`h-7 px-2 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
+                      : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
+                  }`}
+                >
+                  <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="text-[11px] font-semibold">Khung Năng Lực</span>
+                </button>
+              </Link>
+            </Tooltip>
+          )}
 
-          {/* 2. Bộ chọn Đội nhóm (Team Selector) */}
-          <Tooltip title="Chọn Đội nhóm áp dụng làm nguồn nhân sự cho War Room">
-            <button
-              type="button"
-              aria-label={`Team: ${teamName || 'Telesales'}`}
-              onClick={onOpenTeamSelectModal}
-              className={`h-7 px-2.5 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
-                isDark
-                  ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-300 hover:text-amber-300'
-                  : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-700 hover:text-amber-800 shadow-2xs'
-              }`}
-            >
-              <Users className={`w-3.5 h-3.5 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
-              <span className={`text-[11px] font-medium ${isDark ? 'text-zinc-300' : 'text-slate-700'}`}>
-                Team:{' '}
-                <strong className={`font-bold ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
-                  {teamName || 'Telesales'}
-                </strong>
-              </span>
-            </button>
-          </Tooltip>
+          {canEditConfig && (
+            <>
+              {/* 2. Bộ chọn Đội nhóm (Team Selector) */}
+              <Tooltip title="Chọn Đội nhóm áp dụng làm nguồn nhân sự cho War Room">
+                <button
+                  type="button"
+                  aria-label={`Team: ${teamName || 'Telesales'}`}
+                  onClick={onOpenTeamSelectModal}
+                  className={`h-7 px-2.5 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-300 hover:text-amber-300'
+                      : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-700 hover:text-amber-800 shadow-2xs'
+                  }`}
+                >
+                  <Users className={`w-3.5 h-3.5 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
+                  <span className={`text-[11px] font-medium ${isDark ? 'text-zinc-300' : 'text-slate-700'}`}>
+                    Team:{' '}
+                    <strong className={`font-bold ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+                      {teamName || 'Telesales'}
+                    </strong>
+                  </span>
+                </button>
+              </Tooltip>
 
-          <span className={`w-px h-4 shrink-0 ${isDark ? 'bg-zinc-800' : 'bg-slate-200'}`} />
+              <span className={`w-px h-4 shrink-0 ${isDark ? 'bg-zinc-800' : 'bg-slate-200'}`} />
 
-          {/* 3. Sao chép chỉ tiêu */}
-          <Tooltip title="Sao chép toàn bộ chỉ tiêu kế hoạch sang tháng mới">
-            <button
-              type="button"
-              aria-label="Sao chép"
-              onClick={onOpenCloneModal}
-              className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                isDark
-                  ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-400 hover:text-amber-300'
-                  : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-600 hover:text-amber-800 shadow-2xs'
-              }`}
-            >
-              <Copy className="w-3.5 h-3.5" />
-              <span className="sr-only">Sao chép</span>
-            </button>
-          </Tooltip>
+              {/* 3. Sao chép chỉ tiêu */}
+              <Tooltip title="Sao chép toàn bộ chỉ tiêu kế hoạch sang tháng mới">
+                <button
+                  type="button"
+                  aria-label="Sao chép"
+                  onClick={onOpenCloneModal}
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-400 hover:text-amber-300'
+                      : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-600 hover:text-amber-800 shadow-2xs'
+                  }`}
+                >
+                  <Copy className="w-3.5 h-3.5" />
+                  <span className="sr-only">Sao chép</span>
+                </button>
+              </Tooltip>
 
-          {/* 4. Cài đặt KPI */}
-          <Tooltip title="Cài đặt chỉ tiêu Done của 4 nhóm khách hàng và KPI Team">
-            <button
-              type="button"
-              aria-label="Cài đặt KPI"
-              onClick={onOpenConfigModal}
-              className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
-                isDark
-                  ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-400 hover:text-amber-300'
-                  : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-600 hover:text-amber-800 shadow-2xs'
-              }`}
-            >
-              <Settings className="w-3.5 h-3.5" />
-              <span className="sr-only">Cài Đặt KPI</span>
-            </button>
-          </Tooltip>
+              {/* 4. Cài đặt KPI */}
+              <Tooltip title="Cài đặt chỉ tiêu Done của 4 nhóm khách hàng và KPI Team">
+                <button
+                  type="button"
+                  aria-label="Cài đặt KPI"
+                  onClick={onOpenConfigModal}
+                  className={`w-7 h-7 rounded-lg border flex items-center justify-center transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-zinc-800 bg-zinc-900/80 hover:bg-zinc-800 hover:border-amber-500/40 text-zinc-400 hover:text-amber-300'
+                      : 'border-slate-200 bg-white hover:bg-slate-100 hover:border-amber-400 text-slate-600 hover:text-amber-800 shadow-2xs'
+                  }`}
+                >
+                  <Settings className="w-3.5 h-3.5" />
+                  <span className="sr-only">Cài Đặt KPI</span>
+                </button>
+              </Tooltip>
 
-          {/* Quản lý thông điệp cổ vũ TV */}
-          <Tooltip title="Quản lý kho câu thoại cổ vũ & phát loa TV">
-            <button
-              type="button"
-              aria-label="Thông điệp cổ vũ"
-              onClick={onOpenQuotesDrawer}
-              className={`h-7 px-2 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
-                isDark
-                  ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
-                  : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
-              }`}
-            >
-              <Sparkles className="w-3.5 h-3.5 text-amber-500" />
-              <span className="text-[11px] font-semibold hidden md:inline">Thông Điệp TV</span>
-            </button>
-          </Tooltip>
+              {/* Quản lý thông điệp cổ vũ TV */}
+              <Tooltip title="Quản lý kho câu thoại cổ vũ & phát loa TV">
+                <button
+                  type="button"
+                  aria-label="Thông điệp cổ vũ"
+                  onClick={onOpenQuotesDrawer}
+                  className={`h-7 px-2 rounded-lg border text-xs flex items-center gap-1.5 transition-all cursor-pointer shrink-0 ${
+                    isDark
+                      ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
+                      : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
+                  }`}
+                >
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  <span className="text-[11px] font-semibold hidden md:inline">Thông Điệp TV</span>
+                </button>
+              </Tooltip>
+            </>
+          )}
 
           {/* 5. Cập nhật số liệu tức thì (Refresh) */}
           <Tooltip title="Cập nhật số liệu tức thì">
@@ -332,17 +348,19 @@ export function TelesaleTargetHeader({
 
           <span className={`w-px h-4 shrink-0 ${isDark ? 'bg-zinc-800' : 'bg-slate-200'}`} />
 
-          <Link
-            href={`/dashboard/telesale-review?month=${selectedMonth}`}
-            className={`h-7 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 ${
-              isDark
-                ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
-                : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
-            }`}
-          >
-            <Trophy className="w-3.5 h-3.5 text-amber-500" />
-            <span className="text-[11px] font-semibold hidden md:inline">Booking Review & AI</span>
-          </Link>
+          {canViewBkReview && (
+            <Link
+              href={`/dashboard/telesale-review?month=${selectedMonth}`}
+              className={`h-7 px-2.5 rounded-lg border text-xs font-semibold flex items-center gap-1.5 transition-all shrink-0 ${
+                isDark
+                  ? 'border-amber-500/40 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300'
+                  : 'border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-800 shadow-2xs'
+              }`}
+            >
+              <Trophy className="w-3.5 h-3.5 text-amber-500" />
+              <span className="text-[11px] font-semibold hidden md:inline">Booking Review & AI</span>
+            </Link>
+          )}
 
           {/* 6. TV Monitor Hero Button */}
           <Tooltip title="Mở Chế độ TV Monitor toàn màn hình cho phòng Telesales">

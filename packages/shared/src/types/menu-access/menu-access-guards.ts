@@ -9,6 +9,7 @@ import {
   isCvRole,
 } from '../auth.js';
 import { canAccessAcademySocialRadar } from '../academy-social.js';
+import { isExplicitTelesaleTargetViewer } from '../telesale-target.js';
 import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 
 function isLobbyConsultingRoutePath(cleanPath: string): boolean {
@@ -138,6 +139,16 @@ export function isNonAdminAllowedDashboardPath(
     cleanPath.startsWith('/fm-simulator/')
   ) {
     return canAccessFmSimulator(userRole, teamCodes);
+  }
+  if (cleanPath === '/dashboard/telesale-target' || cleanPath.startsWith('/dashboard/telesale-target/')) {
+    if (
+      isExplicitTelesaleTargetViewer({
+        username: actorIdentity?.username,
+        email: actorIdentity?.email,
+      })
+    ) {
+      return true;
+    }
   }
   if (cleanPath === '/dashboard/telesale-review' || cleanPath.startsWith('/dashboard/telesale-review/')) {
     return (

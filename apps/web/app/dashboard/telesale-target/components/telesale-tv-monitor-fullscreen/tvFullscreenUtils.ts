@@ -111,10 +111,11 @@ export function persistPanelVisibility(storageKey: string, visible: boolean): vo
 export function readIsFullscreenManagerOrAdmin(): boolean {
   if (typeof window === 'undefined') return true;
   try {
-    const stored = localStorage.getItem('mos_user') || localStorage.getItem('user');
+    const stored =
+      localStorage.getItem('mos_user') || localStorage.getItem('mos_auth_user') || localStorage.getItem('user');
     if (stored) {
       const user = JSON.parse(stored);
-      return isAdminOrSuperAdminRole(user?.role) || user?.role === 'manager';
+      return isAdminOrSuperAdminRole(user?.role) || user?.role?.toLowerCase() === 'manager';
     }
   } catch {
     // Ignore malformed user payload

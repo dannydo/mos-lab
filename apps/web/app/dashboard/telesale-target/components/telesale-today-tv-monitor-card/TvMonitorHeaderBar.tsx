@@ -21,6 +21,7 @@ interface TvMonitorHeaderBarProps {
   testFireworksCheckin: boolean;
   testFireworksDone: boolean;
   isManagerOrAdmin: boolean;
+  canManageQuotes?: boolean;
   onQuickSoundToggle: () => void;
   onQuickFireworksToggle: () => void;
   onUpdateSettings: (next: Partial<TvCelebrationSettings>) => void;
@@ -46,6 +47,7 @@ export const TvMonitorHeaderBar: React.FC<TvMonitorHeaderBarProps> = ({
   testFireworksCheckin,
   testFireworksDone,
   isManagerOrAdmin,
+  canManageQuotes = true,
   onQuickSoundToggle,
   onQuickFireworksToggle,
   onUpdateSettings,
@@ -67,6 +69,7 @@ export const TvMonitorHeaderBar: React.FC<TvMonitorHeaderBarProps> = ({
       testFireworksCheckin={testFireworksCheckin}
       testFireworksDone={testFireworksDone}
       onUpdateSettings={onUpdateSettings}
+      canManageQuotes={canManageQuotes}
       onOpenQuotesDrawer={onOpenQuotesDrawer}
       onTriggerTestFireworks={onTriggerTestFireworks}
       onStopTestFireworks={onStopTestFireworks}

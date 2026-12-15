@@ -5,6 +5,7 @@ import {
   CV_DEFAULT_ALLOWED_MENU_KEYS,
   isAdminOrSuperAdminRole,
   isCvRole,
+  isExplicitTelesaleTargetViewer,
   isManagedMenuAccessKey,
   isSuperAdminRole,
   type SafeAny,
@@ -67,6 +68,10 @@ export function getSidebarGroups(
     username: _currentUser?.username,
     email: _currentUser?.email,
   });
+  const isExplicitTelesaleTarget = isExplicitTelesaleTargetViewer({
+    username: _currentUser?.username,
+    email: _currentUser?.email,
+  });
 
   const { homeGroup, crmGroup, academyGroup, operationsGroup } = buildPrimarySidebarGroups({
     normalizedRole,
@@ -123,6 +128,9 @@ export function getSidebarGroups(
       }
       if (item.key === 'academy-social-radar') {
         return canAccessSocialRadar ? [item] : [];
+      }
+      if (item.key === 'telesale-target' && isExplicitTelesaleTarget) {
+        return [item];
       }
       // Zero-Trust Admin-Only Default: Any newly added static sidebar entry not yet registered
       // in MENU_ACCESS_DEFINITIONS is strictly locked to Admin-only by default.

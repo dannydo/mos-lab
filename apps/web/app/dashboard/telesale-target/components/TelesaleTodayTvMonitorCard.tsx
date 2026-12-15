@@ -25,6 +25,7 @@ export const TelesaleTodayTvMonitorCard: React.FC<TelesaleTodayTvMonitorCardProp
   onOpenFullscreen,
   isTvOpen = false,
   liveCelebration,
+  canManageQuotes = true,
 }) => {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
@@ -64,7 +65,9 @@ export const TelesaleTodayTvMonitorCard: React.FC<TelesaleTodayTvMonitorCardProp
   return (
     <section className={getTvCardSectionClass(isDark, isHighlighted)}>
       <TelesaleTvJournalModal open={journalOpen} onClose={() => setJournalOpen(false)} initialDate={journalDate} />
-      <TelesaleTvQuotesDrawer open={quotesDrawerOpen} onClose={() => setQuotesDrawerOpen(false)} zIndex={100010} />
+      {canManageQuotes && (
+        <TelesaleTvQuotesDrawer open={quotesDrawerOpen} onClose={() => setQuotesDrawerOpen(false)} zIndex={100010} />
+      )}
 
       {/* 1. Header Bar + 2 Semicircle Arcs */}
       <div>
@@ -81,6 +84,7 @@ export const TelesaleTodayTvMonitorCard: React.FC<TelesaleTodayTvMonitorCardProp
           testFireworksCheckin={testFireworksCheckin}
           testFireworksDone={testFireworksDone}
           isManagerOrAdmin={isManagerOrAdmin}
+          canManageQuotes={canManageQuotes}
           onQuickSoundToggle={handleQuickSoundToggle}
           onQuickFireworksToggle={handleQuickFireworksToggle}
           onUpdateSettings={updateSettings}

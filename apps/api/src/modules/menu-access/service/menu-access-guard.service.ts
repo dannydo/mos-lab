@@ -4,6 +4,7 @@ import {
   getMenuAccessCategoryPolicyKey,
   isAdminOrSuperAdminRole,
   isCvRole,
+  isExplicitTelesaleTargetViewer,
   isManagedMenuAccessCategoryPolicyKey,
   isManagedMenuAccessKey,
   MENU_ACCESS_CATEGORY_DEFINITIONS,
@@ -35,6 +36,25 @@ async function hasExplicitOverrideForKeys(
   return matchingPolicies.some((policy) => policyMatchesActorScopes(policy, scopes));
 }
 
+function isTelesaleTargetApiPath(cleanPath: string): boolean {
+  return (
+    cleanPath === '/kpi/telesale-target' ||
+    cleanPath.startsWith('/kpi/telesale-target/') ||
+    cleanPath === '/telesale-target' ||
+    cleanPath.startsWith('/telesale-target/')
+  );
+}
+
+function isTelesaleTargetReadOrTvAction(cleanPath: string, method: string): boolean {
+  const normalizedMethod = method.toUpperCase();
+  if (normalizedMethod === 'GET') return true;
+  return (
+    normalizedMethod === 'POST' &&
+    (cleanPath === '/kpi/telesale-target/live-celebration-quote' ||
+      cleanPath === '/kpi/telesale-target/tv-journal/sync')
+  );
+}
+
 /**
  * API-level permission check used by `requireAuth` middleware.
  * Ensures backend API routes are locked in sync with the Unified Permission Matrix.
@@ -60,6 +80,17 @@ export async function checkMenuApiAccess(
 
   if (cleanPath.startsWith('/academy-social') && canAccessAcademySocialRadar(actor)) {
     return { allowed: true, moduleKey: 'academy-social-radar' };
+  }
+
+  if (isTelesaleTargetApiPath(cleanPath) && isExplicitTelesaleTargetViewer(actor)) {
+    if (isTelesaleTargetReadOrTvAction(cleanPath, method)) {
+      return { allowed: true, moduleKey: 'telesale-target' };
+    }
+    return {
+      allowed: false,
+      moduleKey: 'telesale-target',
+      message: 'Chỉ Admin hoặc SuperAdmin mới có quyền chỉnh sửa cấu hình Mục Tiêu Telesales.',
+    };
   }
 
   const requiredKeys = resolveMenuKeysForApiPath(cleanPath);

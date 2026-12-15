@@ -21,6 +21,7 @@ interface TvMonitorSettingsPopoverProps {
   testFireworksCheckin: boolean;
   testFireworksDone: boolean;
   onUpdateSettings: (next: Partial<TvCelebrationSettings>) => void;
+  canManageQuotes?: boolean;
   onOpenQuotesDrawer: () => void;
   onTriggerTestFireworks: (type: TestFireworksKind) => void;
   onStopTestFireworks: () => void;
@@ -38,6 +39,7 @@ export const TvMonitorSettingsPopover: React.FC<TvMonitorSettingsPopoverProps> =
   testFireworksCheckin,
   testFireworksDone,
   onUpdateSettings,
+  canManageQuotes = true,
   onOpenQuotesDrawer,
   onTriggerTestFireworks,
   onStopTestFireworks,
@@ -142,16 +144,18 @@ export const TvMonitorSettingsPopover: React.FC<TvMonitorSettingsPopoverProps> =
       </div>
 
       {/* Button: Quản lý thông điệp cổ vũ */}
-      <div className={`border-t ${dividerClass} pt-2.5`}>
-        <Button
-          type="primary"
-          icon={<Sparkles className="w-3.5 h-3.5" />}
-          className="w-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border-0 text-black flex items-center justify-center gap-1.5 shadow-sm py-1.5 h-auto cursor-pointer"
-          onClick={onOpenQuotesDrawer}
-        >
-          📣 Quản lý thông điệp cổ vũ
-        </Button>
-      </div>
+      {canManageQuotes && (
+        <div className={`border-t ${dividerClass} pt-2.5`}>
+          <Button
+            type="primary"
+            icon={<Sparkles className="w-3.5 h-3.5" />}
+            className="w-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border-0 text-black flex items-center justify-center gap-1.5 shadow-sm py-1.5 h-auto cursor-pointer"
+            onClick={onOpenQuotesDrawer}
+          >
+            📣 Quản lý thông điệp cổ vũ
+          </Button>
+        </div>
+      )}
 
       {/* Section: Test Fireworks */}
       <div className={`border-t ${dividerClass} pt-2.5 flex flex-col gap-2`}>

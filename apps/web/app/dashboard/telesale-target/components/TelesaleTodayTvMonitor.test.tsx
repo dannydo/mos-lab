@@ -242,4 +242,26 @@ describe('TelesaleTvMonitorFullscreen', () => {
     );
     expect(container.firstChild).toBeNull();
   });
+
+  it('hides Quotes Manager button in TV popovers when canManageQuotes is false while preserving TV Journal for manager', () => {
+    localStorage.setItem(
+      'mos_user',
+      JSON.stringify({ id: 12, role: 'manager', username: 'tamnguyen05011992@gmail.com' })
+    );
+    try {
+      render(<TelesaleTodayTvMonitorCard overview={mockOverview} onOpenFullscreen={vi.fn()} canManageQuotes={false} />);
+      expect(screen.getByTestId('tv-journal-card-button')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('tv-card-settings-button'));
+      expect(screen.queryByText(/Quản lý thông điệp cổ vũ/i)).not.toBeInTheDocument();
+
+      render(
+        <TelesaleTvMonitorFullscreen overview={mockOverview} open={true} onClose={vi.fn()} canManageQuotes={false} />
+      );
+      expect(screen.getByTestId('tv-journal-button')).toBeInTheDocument();
+      fireEvent.click(screen.getByTestId('tv-fullscreen-settings-button'));
+      expect(screen.queryByText(/Quản lý thông điệp cổ vũ/i)).not.toBeInTheDocument();
+    } finally {
+      localStorage.removeItem('mos_user');
+    }
+  });
 });

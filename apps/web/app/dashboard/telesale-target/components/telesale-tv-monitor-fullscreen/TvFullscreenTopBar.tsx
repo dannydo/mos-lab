@@ -133,6 +133,7 @@ interface TvFullscreenTopBarProps {
   onSettingsPopoverOpenChange: (open: boolean) => void;
   voiceSettings: TvCelebrationSettings;
   onUpdateVoiceSettings: (next: Partial<TvCelebrationSettings>) => void;
+  canManageQuotes?: boolean;
   onOpenQuotesManager: () => void;
   onTriggerDemoCelebration: ReturnType<typeof useTelesaleTvLiveCelebration>['triggerDemoCelebration'];
   onTriggerTestFireworks: (card: TvFullscreenDemoFireworkKind) => void;
@@ -164,6 +165,7 @@ export const TvFullscreenTopBar: React.FC<TvFullscreenTopBarProps> = ({
   onSettingsPopoverOpenChange,
   voiceSettings,
   onUpdateVoiceSettings,
+  canManageQuotes = true,
   onOpenQuotesManager,
   onTriggerDemoCelebration,
   onTriggerTestFireworks,
@@ -285,6 +287,7 @@ export const TvFullscreenTopBar: React.FC<TvFullscreenTopBarProps> = ({
                 isDark={isDark}
                 voiceSettings={voiceSettings}
                 onUpdateVoiceSettings={onUpdateVoiceSettings}
+                canManageQuotes={canManageQuotes}
                 onOpenQuotesManager={onOpenQuotesManager}
                 onTriggerDemoCelebration={onTriggerDemoCelebration}
                 onTriggerTestFireworks={onTriggerTestFireworks}

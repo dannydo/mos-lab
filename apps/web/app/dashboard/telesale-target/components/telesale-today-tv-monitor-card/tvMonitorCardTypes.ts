@@ -22,6 +22,7 @@ export interface TelesaleTodayTvMonitorCardProps {
   onOpenFullscreen?: () => void;
   isTvOpen?: boolean;
   liveCelebration?: ReturnType<typeof useTelesaleTvLiveCelebration>;
+  canManageQuotes?: boolean;
 }
 
 export interface TvMonitorGaugeRibbonCell {

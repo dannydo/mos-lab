@@ -8,6 +8,7 @@ export interface TelesaleTvMonitorFullscreenProps {
   onRefresh?: () => void;
   refreshing?: boolean;
   liveCelebration?: ReturnType<typeof useTelesaleTvLiveCelebration>;
+  canManageQuotes?: boolean;
 }
 
 export type TvFullscreenTier = 'rose' | 'amber' | 'emerald';

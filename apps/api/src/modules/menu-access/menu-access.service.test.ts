@@ -574,3 +574,65 @@ test('unlocks omicall menu by default for Telesales and CSKH while keeping CV an
 
   MenuAccessService.invalidateRuntimeCache();
 });
+
+test('allows explicit Telesale Target viewer Đẫm Ti read-only & TV playback APIs while blocking mutations and related routes', async () => {
+  MenuAccessService.invalidateRuntimeCache();
+  const restrictedPolicies = [
+    { menuKey: 'category:operations', isRestricted: true, rules: [] },
+    { menuKey: 'telesale-target', isRestricted: true, rules: [{ subjectType: 'TEAM', subjectId: 4 }] },
+    { menuKey: 'telesale-review', isRestricted: true, rules: [{ subjectType: 'TEAM', subjectId: 4 }] },
+    { menuKey: 'telesale-competency', isRestricted: true, rules: [] },
+    { menuKey: 'bk', isRestricted: true, rules: [{ subjectType: 'TEAM', subjectId: 4 }] },
+  ];
+
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmMenuAccessPolicy: { findMany: async () => restrictedPolicies },
+        crmStaff: { findUnique: async () => ({ legacyStaffId: null, role: 'manager' }) },
+        crmTeamMember: { findMany: async () => [] },
+        crmTeam: { findMany: async () => [{ id: 4, code: 'BK_TELESALES', parentTeamId: 3, departmentId: 3 }] },
+      },
+    },
+  } as any;
+
+  const damTi = { id: 12, role: 'manager', username: 'tamnguyen05011992@gmail.com' };
+  const otherManager = { id: 65, role: 'manager', username: 'vy.dao@wingslashes.com' };
+
+  // Allowed read & TV Monitor playback endpoints for Đẫm Ti
+  for (const [method, path] of [
+    ['GET', '/api/kpi/telesale-target'],
+    ['GET', '/api/kpi/telesale-target/months'],
+    ['GET', '/api/kpi/telesale-target/pool'],
+    ['GET', '/api/kpi/telesale-target/tv-journal'],
+    ['GET', '/api/kpi/telesale-target/celebration-quotes'],
+    ['POST', '/api/kpi/telesale-target/live-celebration-quote'],
+    ['POST', '/api/kpi/telesale-target/tv-journal/sync'],
+  ] as const) {
+    const res = await MenuAccessService.checkApiAccess(mockFastify, damTi, path, method);
+    assert.equal(res.allowed, true, `Expected Đẫm Ti to be allowed on ${method} ${path}`);
+  }
+
+  // Blocked config-mutation & unrelated module endpoints for Đẫm Ti
+  for (const [method, path] of [
+    ['POST', '/api/kpi/telesale-target/config'],
+    ['POST', '/api/kpi/telesale-target/clone'],
+    ['POST', '/api/kpi/telesale-target/select-team'],
+    ['PUT', '/api/kpi/telesale-target/celebration-quotes'],
+    ['POST', '/api/kpi/telesale-target/celebration-quotes/reset'],
+    ['GET', '/api/kpi/bk-review'],
+    ['GET', '/api/telesale-competency/overview'],
+    ['GET', '/api/kpi/bk'],
+  ] as const) {
+    const res = await MenuAccessService.checkApiAccess(mockFastify, damTi, path, method);
+    assert.equal(res.allowed, false, `Expected Đẫm Ti to be blocked on ${method} ${path}`);
+  }
+
+  // Other managers remain blocked from telesale-target
+  assert.equal(
+    (await MenuAccessService.checkApiAccess(mockFastify, otherManager, '/api/kpi/telesale-target', 'GET')).allowed,
+    false
+  );
+
+  MenuAccessService.invalidateRuntimeCache();
+});

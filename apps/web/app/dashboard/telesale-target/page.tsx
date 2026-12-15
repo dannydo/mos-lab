@@ -9,7 +9,9 @@ import { Loader2, RotateCw } from 'lucide-react';
 import {
   type TelesalePipelineStage,
   type TelesaleTargetOverview,
+  canAccessBkReview,
   getCurrentVietnamMonth,
+  isAdminOrSuperAdminRole,
   resolveTelesaleTargetMonth,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
@@ -52,6 +54,57 @@ function TelesaleTargetContent() {
   const [cloneModalOpen, setCloneModalOpen] = useState<boolean>(false);
   const [teamSelectModalOpen, setTeamSelectModalOpen] = useState<boolean>(false);
   const [quotesDrawerOpen, setQuotesDrawerOpen] = useState<boolean>(false);
+  const [currentUser, setCurrentUser] = useState<{
+    id?: number;
+    legacyStaffId?: number;
+    role?: string;
+    teamCodes?: string[];
+  } | null>(null);
+  const [menuVisibility, setMenuVisibility] = useState<Record<string, boolean>>({});
+
+  useEffect(() => {
+    try {
+      const raw =
+        localStorage.getItem('mos_user') || localStorage.getItem('mos_auth_user') || localStorage.getItem('user');
+      if (raw) {
+        const parsed = JSON.parse(raw);
+        if (parsed && typeof parsed === 'object') {
+          setCurrentUser(parsed);
+        }
+      }
+    } catch {
+      // Ignore unreadable storage
+    }
+  }, []);
+
+  useEffect(() => {
+    if (!currentUser || isAdminOrSuperAdminRole(currentUser.role)) return;
+    if (typeof apiClient?.menuAccess?.getSidebarVisibility !== 'function') return;
+    let cancelled = false;
+    apiClient.menuAccess
+      .getSidebarVisibility()
+      .then((res) => {
+        if (!cancelled && res?.data?.visibility) {
+          setMenuVisibility(res.data.visibility);
+        }
+      })
+      .catch(() => {});
+    return () => {
+      cancelled = true;
+    };
+  }, [currentUser]);
+
+  const isAdmin = isAdminOrSuperAdminRole(currentUser?.role);
+  const canEditConfig = isAdmin;
+  const canViewBk = isAdmin || menuVisibility.bk === true;
+  const canViewCompetency = isAdmin || menuVisibility['telesale-competency'] === true;
+  const canViewBkReview =
+    isAdmin ||
+    canAccessBkReview(currentUser?.role, currentUser?.teamCodes) ||
+    menuVisibility['telesale-review'] === true ||
+    menuVisibility['telesale-target'] === true;
+  const canAccessCustomers =
+    isAdmin || menuVisibility['customers-all'] === true || menuVisibility['my-customers'] === true;
 
   // Synchronize with URL query parameter
   useEffect(() => {
@@ -226,13 +279,17 @@ function TelesaleTargetContent() {
         teamName={overview?.teamName}
         refreshing={refreshing}
         isFullscreen={isFullscreen}
+        canEditConfig={canEditConfig}
+        canViewBk={canViewBk}
+        canViewCompetency={canViewCompetency}
+        canViewBkReview={canViewBkReview}
         onPrevMonth={handlePrevMonth}
         onNextMonth={handleNextMonth}
         onMonthChange={handleMonthChange}
-        onOpenTeamSelectModal={() => setTeamSelectModalOpen(true)}
-        onOpenCloneModal={() => setCloneModalOpen(true)}
-        onOpenConfigModal={() => setConfigModalOpen(true)}
-        onOpenQuotesDrawer={() => setQuotesDrawerOpen(true)}
+        onOpenTeamSelectModal={() => canEditConfig && setTeamSelectModalOpen(true)}
+        onOpenCloneModal={() => canEditConfig && setCloneModalOpen(true)}
+        onOpenConfigModal={() => canEditConfig && setConfigModalOpen(true)}
+        onOpenQuotesDrawer={() => canEditConfig && setQuotesDrawerOpen(true)}
         onRefresh={() => {
           void fetchOverview(selectedMonth, false);
         }}
@@ -302,6 +359,7 @@ function TelesaleTargetContent() {
                 isTvOpen={tvModeOpen}
                 onOpenFullscreen={() => setTvModeOpen(true)}
                 liveCelebration={liveCelebration}
+                canManageQuotes={canEditConfig}
               />
             </div>
 
@@ -329,6 +387,10 @@ function TelesaleTargetContent() {
         availableMonths={availableMonths}
         overview={overview}
         refreshing={refreshing}
+        canEditConfig={canEditConfig}
+        canAccessCustomers={canAccessCustomers}
+        currentUserRole={currentUser?.role}
+        currentStaffId={currentUser?.legacyStaffId || currentUser?.id}
         drawerOpen={drawerOpen}
         selectedStage={selectedStage}
         configModalOpen={configModalOpen}

@@ -14,6 +14,10 @@ interface TelesaleTargetOverlaysProps {
   availableMonths: string[];
   overview: TelesaleTargetOverview | null;
   refreshing: boolean;
+  canEditConfig?: boolean;
+  canAccessCustomers?: boolean;
+  currentUserRole?: string;
+  currentStaffId?: number;
   drawerOpen: boolean;
   selectedStage: TelesalePipelineStage | null;
   configModalOpen: boolean;
@@ -37,6 +41,10 @@ export function TelesaleTargetOverlays({
   availableMonths,
   overview,
   refreshing,
+  canEditConfig = true,
+  canAccessCustomers = true,
+  currentUserRole = 'admin',
+  currentStaffId,
   drawerOpen,
   selectedStage,
   configModalOpen,
@@ -61,40 +69,46 @@ export function TelesaleTargetOverlays({
         open={drawerOpen}
         onClose={onCloseDrawer}
         stage={selectedStage}
-        currentUserRole="admin"
+        currentUserRole={currentUserRole}
+        currentStaffId={currentStaffId}
+        canAccessCustomers={canAccessCustomers}
         staffList={overview?.staffTargets || []}
       />
 
-      {/* 5. MODAL: KPI TARGET CONFIGURATION */}
-      <TargetConfigModal
-        open={configModalOpen}
-        onClose={onCloseConfigModal}
-        selectedMonth={selectedMonth}
-        overview={overview}
-        onSuccess={onRefresh}
-      />
+      {canEditConfig && (
+        <>
+          {/* 5. MODAL: KPI TARGET CONFIGURATION */}
+          <TargetConfigModal
+            open={configModalOpen}
+            onClose={onCloseConfigModal}
+            selectedMonth={selectedMonth}
+            overview={overview}
+            onSuccess={onRefresh}
+          />
 
-      {/* 6. MODAL: PLAN CLONE (ANY MONTH) */}
-      <PlanCloneModal
-        open={cloneModalOpen}
-        onClose={onCloseCloneModal}
-        currentMonth={selectedMonth}
-        availableMonths={availableMonths}
-        overview={overview}
-        onSuccess={onCloneSuccess}
-      />
+          {/* 6. MODAL: PLAN CLONE (ANY MONTH) */}
+          <PlanCloneModal
+            open={cloneModalOpen}
+            onClose={onCloseCloneModal}
+            currentMonth={selectedMonth}
+            availableMonths={availableMonths}
+            overview={overview}
+            onSuccess={onCloneSuccess}
+          />
 
-      {/* 7. MODAL: SELECT TEAM (MOS-BUG-93) */}
-      <TeamSelectModal
-        open={teamSelectModalOpen}
-        onClose={onCloseTeamSelectModal}
-        currentMonth={selectedMonth}
-        overview={overview}
-        onSuccess={onRefresh}
-      />
+          {/* 7. MODAL: SELECT TEAM (MOS-BUG-93) */}
+          <TeamSelectModal
+            open={teamSelectModalOpen}
+            onClose={onCloseTeamSelectModal}
+            currentMonth={selectedMonth}
+            overview={overview}
+            onSuccess={onRefresh}
+          />
 
-      {/* 8. TV QUOTES MANAGER DRAWER */}
-      <TelesaleTvQuotesDrawer open={quotesDrawerOpen} onClose={onCloseQuotesDrawer} zIndex={100010} />
+          {/* 8. TV QUOTES MANAGER DRAWER */}
+          <TelesaleTvQuotesDrawer open={quotesDrawerOpen} onClose={onCloseQuotesDrawer} zIndex={100010} />
+        </>
+      )}
 
       {/* 7. DEDICATED FULLSCREEN TV MONITOR VIEW (MOS-BUG-71) */}
       {overview && (
@@ -105,6 +119,7 @@ export function TelesaleTargetOverlays({
           onRefresh={onRefresh}
           refreshing={refreshing}
           liveCelebration={liveCelebration}
+          canManageQuotes={canEditConfig}
         />
       )}
     </>

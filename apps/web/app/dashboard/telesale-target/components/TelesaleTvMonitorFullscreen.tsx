@@ -27,6 +27,7 @@ export const TelesaleTvMonitorFullscreen: React.FC<TelesaleTvMonitorFullscreenPr
   open,
   onClose,
   liveCelebration: externalCelebration,
+  canManageQuotes = true,
 }) => {
   const { themeMode } = useTheme();
   const isDark = themeMode === 'dark';
@@ -118,6 +119,7 @@ export const TelesaleTvMonitorFullscreen: React.FC<TelesaleTvMonitorFullscreenPr
           onSettingsPopoverOpenChange={setSettingsPopoverOpen}
           voiceSettings={voiceSettings}
           onUpdateVoiceSettings={updateVoiceSettings}
+          canManageQuotes={canManageQuotes}
           onOpenQuotesManager={handleOpenQuotesManager}
           onTriggerDemoCelebration={triggerDemoCelebration}
           onTriggerTestFireworks={triggerTestFireworks}
@@ -198,12 +200,14 @@ export const TelesaleTvMonitorFullscreen: React.FC<TelesaleTvMonitorFullscreenPr
         staffList={overview.staffTargets || []}
       />
 
-      <TelesaleTvQuotesDrawer
-        open={quotesDrawerOpen}
-        onClose={() => setQuotesDrawerOpen(false)}
-        zIndex={100010}
-        getContainer={() => fullscreenContainerRef.current || document.body}
-      />
+      {canManageQuotes && (
+        <TelesaleTvQuotesDrawer
+          open={quotesDrawerOpen}
+          onClose={() => setQuotesDrawerOpen(false)}
+          zIndex={100010}
+          getContainer={() => fullscreenContainerRef.current || document.body}
+        />
+      )}
     </div>
   );
 };

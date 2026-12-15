@@ -19,6 +19,7 @@ interface TvFullscreenSettingsPopoverProps {
   isDark: boolean;
   voiceSettings: TvCelebrationSettings;
   onUpdateVoiceSettings: (next: Partial<TvCelebrationSettings>) => void;
+  canManageQuotes?: boolean;
   onOpenQuotesManager: () => void;
   onTriggerDemoCelebration: ReturnType<typeof useTelesaleTvLiveCelebration>['triggerDemoCelebration'];
   onTriggerTestFireworks: (card: TvFullscreenDemoFireworkKind) => void;
@@ -30,6 +31,7 @@ export const TvFullscreenSettingsPopover: React.FC<TvFullscreenSettingsPopoverPr
   isDark,
   voiceSettings,
   onUpdateVoiceSettings,
+  canManageQuotes = true,
   onOpenQuotesManager,
   onTriggerDemoCelebration,
   onTriggerTestFireworks,
@@ -146,16 +148,18 @@ export const TvFullscreenSettingsPopover: React.FC<TvFullscreenSettingsPopoverPr
         />
       </div>
 
-      <div className={`border-t pt-2.5 ${dividerClass}`}>
-        <Button
-          type="primary"
-          icon={<Sparkles className="w-3.5 h-3.5" />}
-          className="w-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border-0 text-black flex items-center justify-center gap-1.5 shadow-sm py-1.5 h-auto cursor-pointer"
-          onClick={onOpenQuotesManager}
-        >
-          📣 Quản lý thông điệp cổ vũ
-        </Button>
-      </div>
+      {canManageQuotes && (
+        <div className={`border-t pt-2.5 ${dividerClass}`}>
+          <Button
+            type="primary"
+            icon={<Sparkles className="w-3.5 h-3.5" />}
+            className="w-full text-xs font-semibold bg-gradient-to-r from-amber-500 to-orange-500 hover:from-amber-400 hover:to-orange-400 border-0 text-black flex items-center justify-center gap-1.5 shadow-sm py-1.5 h-auto cursor-pointer"
+            onClick={onOpenQuotesManager}
+          >
+            📣 Quản lý thông điệp cổ vũ
+          </Button>
+        </div>
+      )}
 
       <div className={`border-t pt-2.5 flex flex-col gap-1.5 ${dividerClass}`}>
         <span className={`text-[11px] font-mono ${mutedTextClass}`}>Thử nghiệm loa (Demo):</span>

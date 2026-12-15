@@ -39,8 +39,12 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 3. Clone Target Config from Month to Month
+  // 3. Clone Target Config from Month to Month (Admin/SuperAdmin)
   fastify.post('/kpi/telesale-target/clone', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = (request as SafeAny).user;
+    if (!isAdminOrSuperAdminRole(user?.role)) {
+      return reply.status(403).send({ error: 'Chỉ Admin hoặc SuperAdmin mới có quyền sao chép chỉ tiêu KPI' });
+    }
     const { sourceMonth, targetMonth, overwrite } = request.body as TelesaleTargetCloneDto;
 
     try {
@@ -79,8 +83,12 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 5. Select Team for War Room (Manager/Admin) (MOS-BUG-93)
+  // 5. Select Team for War Room (Admin/SuperAdmin) (MOS-BUG-93)
   fastify.post('/kpi/telesale-target/select-team', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = (request as SafeAny).user;
+    if (!isAdminOrSuperAdminRole(user?.role)) {
+      return reply.status(403).send({ error: 'Chỉ Admin hoặc SuperAdmin mới có quyền đổi đội nhóm War Room' });
+    }
     const { month, teamCode } = request.body as { month: string; teamCode: string };
 
     try {
@@ -279,9 +287,12 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 11. Update Celebration Quotes Config
+  // 11. Update Celebration Quotes Config (Admin/SuperAdmin)
   fastify.put('/kpi/telesale-target/celebration-quotes', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = (request as SafeAny).user;
+    if (!isAdminOrSuperAdminRole(user?.role)) {
+      return reply.status(403).send({ error: 'Chỉ Admin hoặc SuperAdmin mới có quyền chỉnh sửa kho thông điệp TV' });
+    }
     const { quotes } = (request.body as { quotes?: SafeAny[] }) || {};
 
     if (!Array.isArray(quotes)) {
@@ -298,11 +309,15 @@ export async function registerTelesaleTargetRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 12. Reset Celebration Quotes Config to Default Library
+  // 12. Reset Celebration Quotes Config to Default Library (Admin/SuperAdmin)
   fastify.post(
     '/kpi/telesale-target/celebration-quotes/reset',
     { preHandler: [requireAuth] },
     async (request, reply) => {
+      const user = (request as SafeAny).user;
+      if (!isAdminOrSuperAdminRole(user?.role)) {
+        return reply.status(403).send({ error: 'Chỉ Admin hoặc SuperAdmin mới có quyền đặt lại kho thông điệp TV' });
+      }
       const { personaKey } = (request.body as { personaKey?: string }) || {};
 
       try {

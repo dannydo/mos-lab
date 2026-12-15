@@ -4,12 +4,14 @@ import React, { useState, useEffect } from 'react';
 import { Space, Button, Select, Tooltip, message, Row, Col } from 'antd';
 import { Phone, Calendar, User, RotateCw, Users, Loader2 } from 'lucide-react';
 import {
+  isAdminOrSuperAdminRole,
   TelesalePipelineStageKey,
   TelesaleCustomerPoolItem,
   TelesaleCustomerPoolResponse,
   TelesalePipelineStage,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
+import { useOmiCall } from '../../../../context/OmiCallContext';
 import { CopyPhoneButton, AdaptiveDrawer } from '../../../../components/ui';
 
 interface CustomerPoolDrawerProps {
@@ -18,6 +20,7 @@ interface CustomerPoolDrawerProps {
   stage: TelesalePipelineStage | null;
   currentUserRole?: string;
   currentStaffId?: number;
+  canAccessCustomers?: boolean;
   staffList?: Array<{ legacyStaffId: number; name: string }>;
 }
 
@@ -27,19 +30,24 @@ export const CustomerPoolDrawer: React.FC<CustomerPoolDrawerProps> = ({
   stage,
   currentUserRole = 'admin',
   currentStaffId,
+  canAccessCustomers = true,
   staffList = [],
 }) => {
   const [loading, setLoading] = useState(false);
   const [poolData, setPoolData] = useState<TelesaleCustomerPoolResponse | null>(null);
   const [selectedStaffFilter, setSelectedStaffFilter] = useState<string>('ALL');
 
-  const isAdmin = currentUserRole === 'admin' || currentUserRole === 'superadmin' || currentUserRole === 'manager';
+  const { makeCall, canAccessOmiCall, isAdmin: isOmiAdmin, adminOmiCallEnabled } = useOmiCall();
+  const canMakeCall = canAccessOmiCall && (!isOmiAdmin || adminOmiCallEnabled);
+  const hasAnyAction = canMakeCall || canAccessCustomers;
+  const canFilterAllStaff =
+    isAdminOrSuperAdminRole(currentUserRole) || currentUserRole?.trim().toLowerCase() === 'manager';
 
   const fetchPool = async () => {
     if (!stage) return;
     setLoading(true);
     try {
-      const bookerParam = !isAdmin && currentStaffId ? String(currentStaffId) : selectedStaffFilter;
+      const bookerParam = !canFilterAllStaff && currentStaffId ? String(currentStaffId) : selectedStaffFilter;
       const res = await apiClient.telesaleTarget.getCustomerPool({
         stage: stage.key,
         bookerId: bookerParam !== 'ALL' ? bookerParam : undefined,
@@ -61,7 +69,9 @@ export const CustomerPoolDrawer: React.FC<CustomerPoolDrawerProps> = ({
 
   const handleMakeCall = (item: TelesaleCustomerPoolItem) => {
     message.success(`Đang kết nối cuộc gọi OmiCall đến ${item.customerName} (${item.phone})...`);
-    if (typeof window !== 'undefined' && (window as any).makeOmiCall) {
+    if (canAccessOmiCall) {
+      void makeCall(item.phone, item.customerName, item.customerId);
+    } else if (typeof window !== 'undefined' && (window as any).makeOmiCall) {
       (window as any).makeOmiCall(item.phone);
     }
   };
@@ -151,8 +161,8 @@ export const CustomerPoolDrawer: React.FC<CustomerPoolDrawerProps> = ({
             </div>
           </div>
 
-          {/* Admin Booker Filter */}
-          {isAdmin && (
+          {/* Admin / Manager Booker Filter */}
+          {canFilterAllStaff && (
             <div className="flex items-center justify-between bg-zinc-900/60 border border-zinc-800/80 px-3.5 py-2.5 rounded-lg">
               <div className="flex items-center gap-2 text-zinc-300 text-xs font-medium">
                 <Users className="w-4 h-4 text-amber-400" /> Phân quyền xem data:
@@ -195,7 +205,7 @@ export const CustomerPoolDrawer: React.FC<CustomerPoolDrawerProps> = ({
                       <th className="py-2.5 px-3">Số điện thoại</th>
                       <th className="py-2.5 px-3">Chu kỳ ghé</th>
                       <th className="py-2.5 px-3">Nhân sự</th>
-                      <th className="py-2.5 px-3 text-right">Hành động</th>
+                      {hasAnyAction && <th className="py-2.5 px-3 text-right">Hành động</th>}
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-zinc-800/60">
@@ -238,39 +248,45 @@ export const CustomerPoolDrawer: React.FC<CustomerPoolDrawerProps> = ({
                               </span>
                               <div className="text-[11px] text-zinc-500 mt-0.5">CN: {r.store}</div>
                             </td>
-                            <td className="py-2.5 px-3 text-right">
-                              <Space>
-                                <Tooltip title={`Gọi OmiCall cho ${r.customerName}`}>
-                                  <Button
-                                    type="primary"
-                                    size="small"
-                                    icon={<Phone className="w-3.5 h-3.5" />}
-                                    onClick={() => handleMakeCall(r)}
-                                    className="bg-emerald-600 hover:bg-emerald-500 border-0 flex items-center"
-                                  >
-                                    Gọi
-                                  </Button>
-                                </Tooltip>
-                                <Tooltip title="Tạo lịch hẹn mới">
-                                  <Button
-                                    size="small"
-                                    icon={<Calendar className="w-3.5 h-3.5" />}
-                                    onClick={() => {
-                                      window.open(`/dashboard/customers?id=${r.customerId}&action=book`, '_blank');
-                                    }}
-                                    className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border-zinc-700 flex items-center"
-                                  >
-                                    Đặt lịch
-                                  </Button>
-                                </Tooltip>
-                              </Space>
-                            </td>
+                            {hasAnyAction && (
+                              <td className="py-2.5 px-3 text-right">
+                                <Space>
+                                  {canMakeCall && (
+                                    <Tooltip title={`Gọi OmiCall cho ${r.customerName}`}>
+                                      <Button
+                                        type="primary"
+                                        size="small"
+                                        icon={<Phone className="w-3.5 h-3.5" />}
+                                        onClick={() => handleMakeCall(r)}
+                                        className="bg-emerald-600 hover:bg-emerald-500 border-0 flex items-center"
+                                      >
+                                        Gọi
+                                      </Button>
+                                    </Tooltip>
+                                  )}
+                                  {canAccessCustomers && (
+                                    <Tooltip title="Tạo lịch hẹn mới">
+                                      <Button
+                                        size="small"
+                                        icon={<Calendar className="w-3.5 h-3.5" />}
+                                        onClick={() => {
+                                          window.open(`/dashboard/customers?id=${r.customerId}&action=book`, '_blank');
+                                        }}
+                                        className="bg-zinc-800 hover:bg-zinc-700 text-zinc-300 border-zinc-700 flex items-center"
+                                      >
+                                        Đặt lịch
+                                      </Button>
+                                    </Tooltip>
+                                  )}
+                                </Space>
+                              </td>
+                            )}
                           </tr>
                         );
                       })
                     ) : (
                       <tr>
-                        <td colSpan={5} className="py-8 text-center text-zinc-500">
+                        <td colSpan={hasAnyAction ? 5 : 4} className="py-8 text-center text-zinc-500">
                           Không tìm thấy khách hàng nào trong nhóm chu kỳ này
                         </td>
                       </tr>

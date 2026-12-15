@@ -119,10 +119,11 @@ export function computeExpectedPacingPercent(expected?: number, target?: number)
 /** Reads stored user role to determine whether Manager/Admin TV journal access is enabled. */
 export function readIsManagerOrAdmin(): boolean {
   try {
-    const stored = localStorage.getItem('mos_auth_user');
+    const stored =
+      localStorage.getItem('mos_user') || localStorage.getItem('mos_auth_user') || localStorage.getItem('user');
     if (stored) {
       const user = JSON.parse(stored);
-      return isAdminOrSuperAdminRole(user?.role) || user?.role === 'manager';
+      return isAdminOrSuperAdminRole(user?.role) || user?.role?.toLowerCase() === 'manager';
     }
   } catch {
     // Ignore unreadable storage in restricted contexts

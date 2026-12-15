@@ -296,4 +296,42 @@ describe('Sidebar Configuration CV Invariants', () => {
     ).find((g) => g.groupKey === 'grp-academy');
     expect(otherManagerAcademyGroup?.items.some((i) => i.key === 'academy-social-radar')).toBe(false);
   });
+
+  it('grants Đẫm Ti (manager) telesale-target sidebar visibility without unlocking related routes or other managers', () => {
+    const restrictedVisibility = {
+      'telesale-target': false,
+      'telesale-review': false,
+      'telesale-competency': false,
+      bk: false,
+    };
+
+    const damTiOpsGroup = getSidebarGroups(
+      'manager',
+      [],
+      true,
+      {},
+      [],
+      false,
+      restrictedVisibility,
+      {},
+      { username: 'tamnguyen05011992@gmail.com' }
+    ).find((g) => g.groupKey === 'grp-operations');
+    expect(damTiOpsGroup?.items.some((i) => i.key === 'telesale-target')).toBe(true);
+    expect(damTiOpsGroup?.items.some((i) => i.key === 'telesale-review')).toBe(false);
+    expect(damTiOpsGroup?.items.some((i) => i.key === 'telesale-competency')).toBe(false);
+
+    const otherManagerGroups = getSidebarGroups(
+      'manager',
+      [],
+      true,
+      {},
+      [],
+      false,
+      restrictedVisibility,
+      {},
+      { username: 'vy.dao@wingslashes.com' }
+    );
+    const otherOpsGroup = otherManagerGroups.find((g) => g.groupKey === 'grp-operations');
+    expect(otherOpsGroup?.items.some((i) => i.key === 'telesale-target')).toBe(false);
+  });
 });
