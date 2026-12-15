@@ -11770,7 +11770,7 @@
         "path": "/api/company-assets/bridge/desired-staff",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 22
+        "line": 18
       }
     },
     {
@@ -11784,7 +11784,7 @@
         "path": "/api/company-assets/bridge/jobs/claim",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 30
+        "line": 22
       }
     },
     {
@@ -11798,7 +11798,7 @@
         "path": "/api/company-assets/bridge/jobs/:jobId/complete",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 40
+        "line": 28
       }
     },
     {
@@ -11882,7 +11882,7 @@
         "path": "/api/company-assets/jobs",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 102
+        "line": 103
       }
     },
     {
@@ -11896,7 +11896,7 @@
         "path": "/api/company-assets/jobs",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 110
+        "line": 111
       }
     },
     {
@@ -11910,7 +11910,7 @@
         "path": "/api/company-assets/jobs/:jobId/cancel",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 123
+        "line": 124
       }
     },
     {
@@ -11924,7 +11924,7 @@
         "path": "/api/company-assets",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 136
+        "line": 138
       }
     },
     {
@@ -11938,7 +11938,7 @@
         "path": "/api/company-assets/:id",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 157
+        "line": 159
       }
     },
     {
@@ -11952,7 +11952,7 @@
         "path": "/api/company-assets",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 169
+        "line": 171
       }
     },
     {
@@ -11966,7 +11966,7 @@
         "path": "/api/company-assets/:id",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 179
+        "line": 181
       }
     },
     {
@@ -11980,7 +11980,7 @@
         "path": "/api/company-assets/:id/handovers",
         "module": "company-assets",
         "handler": "inlineHandler",
-        "line": 192
+        "line": 194
       }
     },
     {
@@ -62010,8 +62010,8 @@
       "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2638,
-        "lineCount": 73,
+        "sizeBytes": 2564,
+        "lineCount": 61,
         "ext": ".ts"
       }
     },
@@ -62023,8 +62023,8 @@
       "filePath": "apps/api/src/modules/company-assets/company-assets.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16079,
-        "lineCount": 434,
+        "sizeBytes": 16100,
+        "lineCount": 444,
         "ext": ".ts"
       }
     },
@@ -62036,8 +62036,8 @@
       "filePath": "apps/api/src/modules/company-assets/company-assets.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14479,
-        "lineCount": 395,
+        "sizeBytes": 14605,
+        "lineCount": 411,
         "ext": ".ts"
       }
     },
@@ -62049,8 +62049,8 @@
       "filePath": "apps/api/src/modules/company-assets/desired-staff.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7167,
-        "lineCount": 247,
+        "sizeBytes": 7161,
+        "lineCount": 245,
         "ext": ".ts"
       }
     },
@@ -62062,8 +62062,8 @@
       "filePath": "apps/api/src/modules/company-assets/fleet-ops.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12956,
-        "lineCount": 374,
+        "sizeBytes": 12950,
+        "lineCount": 371,
         "ext": ".ts"
       }
     },
@@ -62075,8 +62075,8 @@
       "filePath": "apps/api/src/modules/company-assets/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8025,
-        "lineCount": 205,
+        "sizeBytes": 8077,
+        "lineCount": 212,
         "ext": ".ts"
       }
     },
@@ -79313,8 +79313,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11429,
-        "lineCount": 310,
+        "sizeBytes": 11409,
+        "lineCount": 303,
         "ext": ".tsx"
       }
     },
@@ -79352,8 +79352,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8636,
-        "lineCount": 253,
+        "sizeBytes": 9158,
+        "lineCount": 268,
         "ext": ".tsx"
       }
     },
@@ -79365,8 +79365,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/_components/FleetJobsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7717,
-        "lineCount": 229,
+        "sizeBytes": 7772,
+        "lineCount": 227,
         "ext": ".tsx"
       }
     },
@@ -79391,8 +79391,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11691,
-        "lineCount": 345,
+        "sizeBytes": 11629,
+        "lineCount": 333,
         "ext": ".tsx"
       }
     },
@@ -96122,8 +96122,8 @@
       "filePath": "packages/shared/src/types/company-assets.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7543,
-        "lineCount": 302,
+        "sizeBytes": 7487,
+        "lineCount": 278,
         "ext": ".ts"
       }
     },

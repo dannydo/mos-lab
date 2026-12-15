@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useMemo, useState } from 'react';
 import { Alert, Button, Form, Popconfirm, Select, message } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import { Plus, RefreshCw, Trash2, Users } from 'lucide-react';
@@ -23,6 +23,24 @@ export function FleetAccessTab({ rules, fleetAssets, staffList, teams, loading, 
   const [syncing, setSyncing] = useState(false);
   const [form] = Form.useForm();
   const targetType = Form.useWatch('targetType', form) as FleetAccessTargetType | undefined;
+
+  const flatTeams = useMemo(() => {
+    const out: Team[] = [];
+    const seen = new Set<number>();
+    const walk = (nodes: Team[]) => {
+      for (const t of nodes) {
+        if (!seen.has(t.id)) {
+          seen.add(t.id);
+          if (t.isActive) out.push(t);
+        }
+        if (Array.isArray(t.children) && t.children.length > 0) {
+          walk(t.children);
+        }
+      }
+    };
+    walk(teams);
+    return out;
+  }, [teams]);
 
   const handleAddRule = async (values: Record<string, unknown>) => {
     setSubmitting(true);
@@ -215,12 +233,10 @@ export function FleetAccessTab({ rules, fleetAssets, staffList, teams, loading, 
                 showSearch
                 optionFilterProp="label"
                 placeholder="Chọn team..."
-                options={teams
-                  .filter((t) => t.isActive)
-                  .map((t) => ({
-                    value: t.code,
-                    label: `${t.name} (${t.code})`,
-                  }))}
+                options={flatTeams.map((t) => ({
+                  value: t.code,
+                  label: `${t.name} (${t.code})`,
+                }))}
               />
             </Form.Item>
           ) : null}
