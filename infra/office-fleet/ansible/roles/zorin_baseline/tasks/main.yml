@@ -1,0 +1,227 @@
+---
+- name: Update apt cache and install baseline office packages
+  ansible.builtin.apt:
+    update_cache: true
+    cache_valid_time: 3600
+    name:
+      - curl
+      - gnupg
+      - ca-certificates
+      - ufw
+      - unattended-upgrades
+      - cups
+      - system-config-printer
+      - htop
+      - lshw
+      - ibus-unikey
+      - im-config
+      - python3-debian
+    state: present
+
+- name: Configure unattended security upgrades
+  ansible.builtin.copy:
+    dest: /etc/apt/apt.conf.d/20auto-upgrades
+    mode: "0644"
+    content: |
+      APT::Periodic::Update-Package-Lists "1";
+      APT::Periodic::Unattended-Upgrade "1";
+      APT::Periodic::AutocleanInterval "7";
+
+- name: Download Google Chrome GPG key
+  ansible.builtin.get_url:
+    url: https://dl.google.com/linux/linux_signing_key.pub
+    dest: /usr/share/keyrings/google-chrome.asc
+    mode: "0644"
+
+- name: Remove legacy google-chrome list file if present
+  ansible.builtin.file:
+    path: /etc/apt/sources.list.d/google-chrome.list
+    state: absent
+
+- name: Add Google Chrome APT repository
+  ansible.builtin.deb822_repository:
+    name: google-chrome
+    types: [deb]
+    uris: https://dl.google.com/linux/chrome/deb/
+    suites: stable
+    components: [main]
+    architectures: [amd64]
+    signed_by: /usr/share/keyrings/google-chrome.asc
+    state: present
+
+- name: Install Google Chrome stable
+  ansible.builtin.apt:
+    name: google-chrome-stable
+    update_cache: true
+    state: present
+
+- name: Set Google Chrome as default x-www-browser
+  community.general.alternatives:
+    name: x-www-browser
+    path: /usr/bin/google-chrome-stable
+  ignore_errors: true
+
+- name: Set Google Chrome as system default desktop browser
+  ansible.builtin.copy:
+    dest: /etc/xdg/mimeapps.list
+    mode: "0644"
+    content: |
+      [Default Applications]
+      x-scheme-handler/http=google-chrome.desktop
+      x-scheme-handler/https=google-chrome.desktop
+      text/html=google-chrome.desktop
+
+- name: Ensure Google Chrome managed policy directory exists
+  ansible.builtin.file:
+    path: /etc/opt/chrome/policies/managed
+    state: directory
+    mode: "0755"
+
+- name: Configure Chrome policy allowing personal and company Gmail sign-in with Profile Picker
+  ansible.builtin.copy:
+    dest: /etc/opt/chrome/policies/managed/office-fleet.json
+    mode: "0644"
+    content: |
+      {
+        "BrowserSignin": 1,
+        "BrowserAddPersonEnabled": true,
+        "ProfilePickerOnStartupAvailability": 1,
+        "DefaultBrowserSettingEnabled": true,
+        "PromotionalTabsEnabled": false,
+        "WelcomePageOnOSUpgradeEnabled": false
+      }
+
+- name: Set IBus as default input method framework
+  ansible.builtin.command: im-config -n ibus
+  changed_when: false
+
+- name: Ensure dconf directories exist for Vietnamese Unikey input configuration
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/dconf/profile
+    - /etc/dconf/db/local.d
+
+- name: Ensure dconf user profile includes local db
+  ansible.builtin.copy:
+    dest: /etc/dconf/profile/user
+    mode: "0644"
+    content: |
+      user-db:user
+      system-db:local
+
+- name: Configure GNOME input sources with US and Vietnamese Unikey
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/01-office-input-sources
+    mode: "0644"
+    content: |
+      [org/gnome/desktop/input-sources]
+      sources=[('xkb', 'us'), ('ibus', 'Unikey')]
+
+- name: Pin Google Chrome first in the Dash/taskbar for every user (system default)
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/02-office-dash
+    mode: "0644"
+    content: |
+      [org/gnome/shell]
+      favorite-apps=['google-chrome.desktop', 'brave-origin.desktop', 'brave-browser.desktop', 'org.gnome.Nautilus.desktop', 'org.gnome.Software.desktop']
+
+- name: Update dconf database for input sources
+  ansible.builtin.command: dconf update
+  changed_when: false
+
+- name: Disable the Zorin welcome tour for every NEW account (the template is copied from /etc/skel at creation)
+  ansible.builtin.file:
+    path: /etc/skel/.config/autostart/zorin-gnome-tour-autostart.desktop
+    state: absent
+
+- name: Ensure itadmin user exists with sudo group
+  ansible.builtin.user:
+    name: "{{ itadmin_user }}"
+    groups: sudo
+    append: true
+    shell: /bin/bash
+    create_home: true
+    state: present
+
+- name: Authorize Mac AG office-fleet SSH key for itadmin
+  ansible.posix.authorized_key:
+    user: "{{ itadmin_user }}"
+    key: "{{ lookup('file', itadmin_ssh_pubkey_path) }}"
+    state: present
+
+- name: Authorize the dedicated Zorin AG key (weekly update scheduler) for itadmin
+  ansible.posix.authorized_key:
+    user: "{{ itadmin_user }}"
+    key: "{{ lookup('file', zorin_ag_pubkey_path) }}"
+    state: present
+  when: zorin_ag_pubkey_path is file
+
+- name: Grant passwordless sudo to itadmin for Ansible automation
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ itadmin_user }}"
+    mode: "0440"
+    validate: "visudo -cf %s"
+    content: |
+      {{ itadmin_user }} ALL=(ALL) NOPASSWD: ALL
+
+- name: Hide itadmin from GDM login screen
+  ansible.builtin.copy:
+    dest: "/var/lib/AccountsService/users/{{ itadmin_user }}"
+    mode: "0644"
+    content: |
+      [User]
+      SystemAccount=true
+
+- name: Check if staff user already exists
+  ansible.builtin.getent:
+    database: passwd
+    key: "{{ staff_user }}"
+  register: staff_passwd_check
+  ignore_errors: true
+
+- name: Create standard non-admin staff user if missing
+  ansible.builtin.user:
+    name: "{{ staff_user }}"
+    shell: /bin/bash
+    create_home: true
+    groups: ""
+    password: "{{ staff_default_password | password_hash('sha512') if (staff_default_password | length > 0) else omit }}"
+    state: present
+  when: staff_passwd_check is failed
+  no_log: true
+
+- name: Ensure staff user is never in sudo or adm groups
+  ansible.builtin.user:
+    name: "{{ staff_user }}"
+    groups: ""
+    append: false
+    state: present
+
+- name: Ensure pwquality drop-in directory exists
+  ansible.builtin.file:
+    path: /etc/security/pwquality.conf.d
+    state: directory
+    mode: "0755"
+
+- name: Relax password policy for staff (simple passwords, minimum 8 characters)
+  ansible.builtin.copy:
+    dest: /etc/security/pwquality.conf.d/90-office-fleet.conf
+    mode: "0644"
+    content: |
+      # Managed by office-fleet. Staff may choose simple passwords, minimum 8 characters.
+      minlen = 8
+      minclass = 0
+      dcredit = 0
+      ucredit = 0
+      lcredit = 0
+      ocredit = 0
+      dictcheck = 0
+      usercheck = 0
+      gecoscheck = 0
+      maxrepeat = 0
+      maxsequence = 0
+      difok = 1
+      enforcing = 1

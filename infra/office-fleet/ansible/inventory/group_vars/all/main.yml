@@ -1,0 +1,16 @@
+---
+# Non-secret fleet defaults (secrets are injected via env vars by `./fleet`)
+itadmin_user: itadmin
+staff_user: "{{ lookup('env', 'STAFF_USER') | default('nhanvien', true) }}"
+staff_default_password: "{{ lookup('env', 'STAFF_DEFAULT_PASSWORD') | default('', true) }}"
+itadmin_ssh_pubkey_path: "~/.ssh/id_ed25519_office_fleet.pub"
+standby_idle_seconds: 900
+zorin_ag_pubkey_path: "{{ playbook_dir }}/../../config/zorin-ag-fleet.pub"
+
+mac_ag_ts_ip: "{{ lookup('env', 'MAC_AG_TS_IP') | default('100.70.226.28', true) }}"
+zorin_ag_ts_ip: "{{ lookup('env', 'ZORIN_AG_TS_IP') | default('100.82.131.51', true) }}"
+
+beszel_port: 45876
+rustdesk_port: 21118
+beszel_hub_public_key: "{{ lookup('env', 'BESZEL_HUB_PUBLIC_KEY') | default('', true) }}"
+rustdesk_password: "{{ lookup('env', 'RUSTDESK_PASSWORD') | default('', true) }}"

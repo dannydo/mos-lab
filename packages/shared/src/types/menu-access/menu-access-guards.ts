@@ -9,6 +9,7 @@ import {
   isCvRole,
 } from '../auth.js';
 import { canAccessAcademySocialRadar } from '../academy-social.js';
+import { canManageCompanyAssets } from '../company-assets.js';
 import { isExplicitTelesaleTargetViewer } from '../telesale-target.js';
 import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 
@@ -162,6 +163,12 @@ export function isNonAdminAllowedDashboardPath(
   }
   if (isCvRole(userRole)) {
     return isCvAllowedPath(cleanPath, menuVisibility, userRole, teamCodes, isTrainingMentee);
+  }
+  if (cleanPath === '/dashboard/company-assets' || cleanPath.startsWith('/dashboard/company-assets/')) {
+    if (menuVisibility && typeof menuVisibility['company-assets'] === 'boolean') {
+      return menuVisibility['company-assets'] === true;
+    }
+    return canManageCompanyAssets(userRole);
   }
   if (
     cleanPath === '/dashboard/chat' ||
@@ -520,6 +527,7 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
   if (clean.startsWith('/cash-flow')) return ['finance-cash-flow', 'dashboard'];
   if (clean.startsWith('/daily-reconciliation')) return ['finance-daily-reconciliation'];
   if (clean.startsWith('/catalog')) return ['catalog'];
+  if (clean.startsWith('/company-assets')) return ['company-assets'];
   if (clean.startsWith('/teams')) return ['teams'];
   if (clean.startsWith('/staff') || clean.startsWith('/roles')) return ['staff-directory', 'teams'];
 

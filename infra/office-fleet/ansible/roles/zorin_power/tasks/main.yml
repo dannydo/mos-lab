@@ -1,0 +1,44 @@
+---
+# Idle standby: suspend the PC after 15 minutes without activity, both in a user session
+# and at the login screen. (Zorin's own default is "never suspend on AC power".)
+
+- name: Set the idle standby default for all users (15 minutes, suspend)
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/03-office-power
+    mode: "0644"
+    content: |
+      [org/gnome/settings-daemon/plugins/power]
+      sleep-inactive-ac-type='suspend'
+      sleep-inactive-ac-timeout={{ standby_idle_seconds }}
+      sleep-inactive-battery-type='suspend'
+      sleep-inactive-battery-timeout={{ standby_idle_seconds }}
+  register: power_dconf
+
+- name: Ensure the dconf user profile includes the local system db
+  ansible.builtin.copy:
+    dest: /etc/dconf/profile/user
+    mode: "0644"
+    content: |
+      user-db:user
+      system-db:local
+
+- name: Rebuild the dconf system database
+  ansible.builtin.command: dconf update
+  changed_when: false
+
+- name: Set the same idle standby at the login screen (GDM greeter)
+  ansible.builtin.lineinfile:
+    path: /etc/gdm3/greeter.dconf-defaults
+    regexp: '^#?\s*{{ item.key }}='
+    line: "{{ item.key }}={{ item.value }}"
+  loop:
+    - { key: sleep-inactive-ac-timeout, value: "{{ standby_idle_seconds }}" }
+    - { key: sleep-inactive-ac-type, value: "'suspend'" }
+    - { key: sleep-inactive-battery-timeout, value: "{{ standby_idle_seconds }}" }
+    - { key: sleep-inactive-battery-type, value: "'suspend'" }
+  register: power_greeter
+
+- name: Recompile the greeter defaults (same as `systemctl reload gdm3`, does not end sessions)
+  ansible.builtin.command: /usr/share/gdm/generate-config
+  when: power_greeter is changed
+  changed_when: true

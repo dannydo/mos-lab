@@ -1,0 +1,38 @@
+---
+# Centralized Office Staff Directory (copy to config/staff.yml, chmod 600, gitignored)
+# Run `./fleet sync-staff` after adding, resetting, or offboarding any employee.
+#
+# Minimal staff entry — only email + phone are required:
+#   - email: "lan@gmail.com"    # Shown as the login-screen name; pre-filled in Chrome Sign-In
+#     phone: "0901234567"       # Initial OS password. ALWAYS quote it so the leading 0 is kept!
+#     state: present            # present | locked | absent
+#     hosts: ["all"]            # ["all"] or specific hosts, e.g. ["office-zorin-0889"]
+#
+# What happens on `./fleet sync-staff`:
+#   - New account  -> created as a standard (non-admin) user, password = phone,
+#                     OS forces a NEW password at the first login (chage -d 0 / pwpolicy).
+#   - Existing     -> NOT touched: the password the employee chose is never overwritten.
+#   - Chrome       -> a Chrome profile named after the email is pre-created; at the first login
+#                     Chrome opens once on the Google sign-in page with the Gmail pre-filled.
+#
+# Optional overrides:
+#   username: "lan"               # POSIX login name; defaults to the part of the email before "@"
+#   full_name: "Nguyen Lan"       # Name shown on the login screen; defaults to the email
+#   password: "..."               # Use instead of phone if you want another initial password
+#   force_password_reset: true    # Reset the password back to phone and force a change at next login
+#
+# Offboarding: set state: locked (keeps the account, blocks login, kills sessions)
+#              or state: absent (removes the account but keeps /home for IT review).
+staff_users:
+  - username: nhanvien
+    full_name: "Nhan Vien Chung"
+    email: ""
+    phone: ""
+    state: present
+    hosts: ["all"]
+
+  # Example employee:
+  # - email: "lan@gmail.com"
+  #   phone: "0901234567"
+  #   state: present
+  #   hosts: ["all"]

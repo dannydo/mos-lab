@@ -1,0 +1,130 @@
+---
+- name: Check if RustDesk is already installed
+  ansible.builtin.command: dpkg-query -W -f='${Status}' rustdesk
+  register: rustdesk_pkg
+  failed_when: false
+  changed_when: false
+  check_mode: false
+
+- name: Fetch latest RustDesk Linux x86_64 release URL
+  ansible.builtin.uri:
+    url: https://api.github.com/repos/rustdesk/rustdesk/releases/latest
+    return_content: true
+  register: rustdesk_release
+  when: "'install ok installed' not in rustdesk_pkg.stdout"
+
+- name: Download RustDesk x86_64 deb package
+  ansible.builtin.get_url:
+    url: "{{ (rustdesk_release.json.assets | selectattr('name', 'match', '^rustdesk-.*-x86_64\\.deb$') | first).browser_download_url }}"
+    dest: /tmp/rustdesk-office.deb
+    mode: "0644"
+  when: "'install ok installed' not in rustdesk_pkg.stdout"
+
+- name: Install RustDesk deb package
+  ansible.builtin.apt:
+    deb: /tmp/rustdesk-office.deb
+    state: present
+  when: "'install ok installed' not in rustdesk_pkg.stdout"
+
+- name: Remove temporary RustDesk deb package
+  ansible.builtin.file:
+    path: /tmp/rustdesk-office.deb
+    state: absent
+
+- name: Disable Wayland in GDM3 for reliable RustDesk screen capture
+  ansible.builtin.lineinfile:
+    path: /etc/gdm3/custom.conf
+    insertafter: '^\[daemon\]'
+    regexp: '^#?WaylandEnable='
+    line: 'WaylandEnable=false'
+
+- name: Set permanent unattended RustDesk password
+  ansible.builtin.command: "rustdesk --password {{ rustdesk_password | quote }}"
+  when: rustdesk_password | length > 0
+  no_log: true
+  changed_when: true
+  notify: Restart rustdesk
+
+- name: Ensure RustDesk config directories exist
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /root/.config/rustdesk
+    - "/home/{{ staff_user }}/.config/rustdesk"
+
+- name: Enable RustDesk direct IP access inside [options] section
+  community.general.ini_file:
+    path: "{{ item }}"
+    section: options
+    option: direct-server
+    value: "'Y'"
+    create: true
+    mode: "0644"
+  loop:
+    - /root/.config/rustdesk/RustDesk2.toml
+    - "/home/{{ staff_user }}/.config/rustdesk/RustDesk2.toml"
+  notify: Restart rustdesk
+
+- name: Ensure staff RustDesk config directory is owned by staff user
+  ansible.builtin.file:
+    path: "/home/{{ staff_user }}/.config/rustdesk"
+    owner: "{{ staff_user }}"
+    group: "{{ staff_user }}"
+    recurse: true
+
+- name: Enable and start RustDesk systemd service
+  ansible.builtin.systemd:
+    name: rustdesk
+    enabled: true
+    state: started
+
+- name: Deploy Beszel Agent when Hub public key is configured
+  when: beszel_hub_public_key | length > 0
+  block:
+    - name: Check if beszel-agent binary exists
+      ansible.builtin.stat:
+        path: /usr/local/bin/beszel-agent
+      register: beszel_bin
+
+    - name: Download and install beszel-agent binary
+      ansible.builtin.shell: |
+        set -euo pipefail
+        tmpdir=$(mktemp -d)
+        curl -fsSL "https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_linux_amd64.tar.gz" -o "$tmpdir/beszel-agent.tar.gz"
+        tar -xzf "$tmpdir/beszel-agent.tar.gz" -C "$tmpdir" beszel-agent
+        install -m 0755 "$tmpdir/beszel-agent" /usr/local/bin/beszel-agent
+        rm -rf "$tmpdir"
+      args:
+        executable: /bin/bash
+      when: not beszel_bin.stat.exists
+
+    - name: Install beszel-agent systemd service
+      ansible.builtin.copy:
+        dest: /etc/systemd/system/beszel-agent.service
+        mode: "0600"
+        content: |
+          [Unit]
+          Description=Beszel Agent Service
+          After=network-online.target tailscaled.service
+
+          [Service]
+          Environment="LISTEN=:{{ beszel_port }}"
+          Environment="KEY={{ beszel_hub_public_key }}"
+          ExecStart=/usr/local/bin/beszel-agent
+          User=root
+          Restart=always
+          RestartSec=5
+
+          [Install]
+          WantedBy=multi-user.target
+      no_log: true
+      notify: Restart beszel-agent
+
+    - name: Enable and start beszel-agent service
+      ansible.builtin.systemd:
+        name: beszel-agent
+        daemon_reload: true
+        enabled: true
+        state: started

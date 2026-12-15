@@ -43,7 +43,7 @@
         "dbSource": "crm",
         "modelName": "CrmStaff",
         "tableName": "crm_staff",
-        "fieldCount": 94,
+        "fieldCount": 102,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -3863,6 +3863,96 @@
         "readOnly": false,
         "isCatalogException": false,
         "relations": ["careTaskId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCompanyAsset",
+      "type": "PrismaModel",
+      "label": "crm.CrmCompanyAsset",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCompanyAsset",
+        "tableName": "crm_company_assets",
+        "fieldCount": 32,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmAssetHandover",
+      "type": "PrismaModel",
+      "label": "crm.CrmAssetHandover",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmAssetHandover",
+        "tableName": "crm_asset_handovers",
+        "fieldCount": 15,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["assetId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFleetAccessRule",
+      "type": "PrismaModel",
+      "label": "crm.CrmFleetAccessRule",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFleetAccessRule",
+        "tableName": "crm_fleet_access_rules",
+        "fieldCount": 11,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["assetId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFleetJob",
+      "type": "PrismaModel",
+      "label": "crm.CrmFleetJob",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFleetJob",
+        "tableName": "crm_fleet_jobs",
+        "fieldCount": 15,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["assetId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmFleetAgent",
+      "type": "PrismaModel",
+      "label": "crm.CrmFleetAgent",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmFleetAgent",
+        "tableName": "crm_fleet_agents",
+        "fieldCount": 7,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
         "dbName": "mos_lab",
         "accessMode": "Read-Write (CRM)"
       }
@@ -11656,6 +11746,244 @@
       }
     },
     {
+      "id": "route:POST:/api/company-assets/bridge/heartbeat",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/bridge/heartbeat",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/bridge/heartbeat",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 9
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/bridge/desired-staff",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/bridge/desired-staff",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/bridge/desired-staff",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 22
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/bridge/jobs/claim",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/bridge/jobs/claim",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/bridge/jobs/claim",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 30
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/bridge/jobs/:jobId/complete",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/bridge/jobs/:jobId/complete",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/bridge/jobs/:jobId/complete",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 40
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/summary",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/summary",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/summary",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 60
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/bridge-status",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/bridge-status",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/bridge-status",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 65
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/access-rules",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/access-rules",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/access-rules",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 71
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/access-rules",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/access-rules",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/access-rules",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 79
+      }
+    },
+    {
+      "id": "route:DELETE:/api/company-assets/access-rules/:ruleId",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/company-assets/access-rules/:ruleId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/company-assets/access-rules/:ruleId",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 89
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/jobs",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/jobs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/jobs",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 102
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/jobs",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/jobs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/jobs",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 110
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/jobs/:jobId/cancel",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/jobs/:jobId/cancel",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/jobs/:jobId/cancel",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 123
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 136
+      }
+    },
+    {
+      "id": "route:GET:/api/company-assets/:id",
+      "type": "FastifyRoute",
+      "label": "GET /api/company-assets/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/company-assets/:id",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 157
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 169
+      }
+    },
+    {
+      "id": "route:PATCH:/api/company-assets/:id",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/company-assets/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/company-assets/:id",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 179
+      }
+    },
+    {
+      "id": "route:POST:/api/company-assets/:id/handovers",
+      "type": "FastifyRoute",
+      "label": "POST /api/company-assets/:id/handovers",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/company-assets/:id/handovers",
+        "module": "company-assets",
+        "handler": "inlineHandler",
+        "line": 192
+      }
+    },
+    {
       "id": "route:GET:/api/cs/happy-calls",
       "type": "FastifyRoute",
       "label": "GET /api/cs/happy-calls",
@@ -12226,7 +12554,7 @@
         "path": "/api/customer-care-24h/history",
         "module": "customer-care-24h",
         "handler": "inlineHandler",
-        "line": 210
+        "line": 215
       }
     },
     {
@@ -12240,7 +12568,7 @@
         "path": "/api/customer-care-24h/history/:taskId/timeline",
         "module": "customer-care-24h",
         "handler": "inlineHandler",
-        "line": 219
+        "line": 224
       }
     },
     {
@@ -12254,7 +12582,7 @@
         "path": "/api/customer-care-24h/audit-logs",
         "module": "customer-care-24h",
         "handler": "inlineHandler",
-        "line": 230
+        "line": 235
       }
     },
     {
@@ -12268,7 +12596,7 @@
         "path": "/api/customer-care-24h/settings",
         "module": "customer-care-24h",
         "handler": "inlineHandler",
-        "line": 251
+        "line": 256
       }
     },
     {
@@ -12282,7 +12610,7 @@
         "path": "/api/customer-care-24h/settings",
         "module": "customer-care-24h",
         "handler": "inlineHandler",
-        "line": 260
+        "line": 265
       }
     },
     {
@@ -13458,7 +13786,7 @@
         "path": "/api/gamification/daily-sales-bonus/config",
         "module": "gamification",
         "handler": "inlineHandler",
-        "line": 205
+        "line": 207
       }
     },
     {
@@ -13472,7 +13800,7 @@
         "path": "/api/gamification/daily-sales-bonus/config",
         "module": "gamification",
         "handler": "inlineHandler",
-        "line": 211
+        "line": 213
       }
     },
     {
@@ -15600,7 +15928,7 @@
         "path": "/api/kpi/telesale-target/config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 62
+        "line": 66
       }
     },
     {
@@ -15614,7 +15942,7 @@
         "path": "/api/kpi/telesale-target/select-team",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 83
+        "line": 87
       }
     },
     {
@@ -15628,7 +15956,7 @@
         "path": "/api/kpi/telesale-target/pool",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 100
+        "line": 108
       }
     },
     {
@@ -15642,7 +15970,7 @@
         "path": "/api/kpi/telesale-target/stream",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 134
+        "line": 142
       }
     },
     {
@@ -15656,7 +15984,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-quote",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 158
+        "line": 166
       }
     },
     {
@@ -15670,7 +15998,7 @@
         "path": "/api/kpi/telesale-target/live-celebration-audio",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 212
+        "line": 220
       }
     },
     {
@@ -15684,7 +16012,7 @@
         "path": "/api/kpi/telesale-target/tv-journal",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 239
+        "line": 247
       }
     },
     {
@@ -15698,7 +16026,7 @@
         "path": "/api/kpi/telesale-target/tv-journal/sync",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 260
+        "line": 268
       }
     },
     {
@@ -15712,7 +16040,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 272
+        "line": 280
       }
     },
     {
@@ -15726,7 +16054,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 283
+        "line": 291
       }
     },
     {
@@ -15740,7 +16068,7 @@
         "path": "/api/kpi/telesale-target/celebration-quotes/reset",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 302
+        "line": 313
       }
     },
     {
@@ -18624,6 +18952,26 @@
         "routePath": "/dashboard/chat",
         "apiCallsCount": 0,
         "apiCalls": []
+      }
+    },
+    {
+      "id": "page:/dashboard/company-assets",
+      "type": "Component",
+      "label": "App Page: /dashboard/company-assets",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/company-assets/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/company-assets",
+        "apiCallsCount": 7,
+        "apiCalls": [
+          "companyAssets.getSummary",
+          "companyAssets.list",
+          "companyAssets.listAccessRules",
+          "companyAssets.listJobs",
+          "companyAssets.getBridgeStatus",
+          "staff.list",
+          "teams.list"
+        ]
       }
     },
     {
@@ -30210,6 +30558,294 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "CcConfigResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompanyAssetCategory",
+      "type": "SharedType",
+      "label": "CompanyAssetCategory",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompanyAssetCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompanyAssetStatus",
+      "type": "SharedType",
+      "label": "CompanyAssetStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompanyAssetStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AssetHandoverAction",
+      "type": "SharedType",
+      "label": "AssetHandoverAction",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AssetHandoverAction",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetAccessTargetType",
+      "type": "SharedType",
+      "label": "FleetAccessTargetType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetAccessTargetType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetJobType",
+      "type": "SharedType",
+      "label": "FleetJobType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetJobType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetJobStatus",
+      "type": "SharedType",
+      "label": "FleetJobStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetJobStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AssetStaffBrief",
+      "type": "SharedType",
+      "label": "AssetStaffBrief",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AssetStaffBrief",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetMetricsSnapshot",
+      "type": "SharedType",
+      "label": "FleetMetricsSnapshot",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetMetricsSnapshot",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompanyAssetDto",
+      "type": "SharedType",
+      "label": "CompanyAssetDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompanyAssetDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AssetHandoverDto",
+      "type": "SharedType",
+      "label": "AssetHandoverDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AssetHandoverDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetAccessRuleDto",
+      "type": "SharedType",
+      "label": "FleetAccessRuleDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetAccessRuleDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetJobDto",
+      "type": "SharedType",
+      "label": "FleetJobDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetJobDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetAgentStatusDto",
+      "type": "SharedType",
+      "label": "FleetAgentStatusDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetAgentStatusDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompanyAssetDetailDto",
+      "type": "SharedType",
+      "label": "CompanyAssetDetailDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompanyAssetDetailDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompanyAssetsSummaryDto",
+      "type": "SharedType",
+      "label": "CompanyAssetsSummaryDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompanyAssetsSummaryDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateCompanyAssetInput",
+      "type": "SharedType",
+      "label": "CreateCompanyAssetInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateCompanyAssetInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdateCompanyAssetInput",
+      "type": "SharedType",
+      "label": "UpdateCompanyAssetInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdateCompanyAssetInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateAssetHandoverInput",
+      "type": "SharedType",
+      "label": "CreateAssetHandoverInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateAssetHandoverInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateFleetAccessRuleInput",
+      "type": "SharedType",
+      "label": "CreateFleetAccessRuleInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateFleetAccessRuleInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateFleetJobInput",
+      "type": "SharedType",
+      "label": "CreateFleetJobInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateFleetJobInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetBridgePeerReport",
+      "type": "SharedType",
+      "label": "FleetBridgePeerReport",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetBridgePeerReport",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetBridgeHeartbeatPayload",
+      "type": "SharedType",
+      "label": "FleetBridgeHeartbeatPayload",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetBridgeHeartbeatPayload",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetDesiredStaffEntry",
+      "type": "SharedType",
+      "label": "FleetDesiredStaffEntry",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetDesiredStaffEntry",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:FleetDesiredStaffResponse",
+      "type": "SharedType",
+      "label": "FleetDesiredStaffResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "FleetDesiredStaffResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -55966,8 +56602,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19041923,
-        "lineCount": 420277,
+        "sizeBytes": 19900166,
+        "lineCount": 436071,
         "ext": ".ts"
       }
     },
@@ -61354,6 +61990,97 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/company-assets/bridge-auth.ts",
+      "type": "File",
+      "label": "bridge-auth.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/bridge-auth.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1279,
+        "lineCount": 37,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/bridge.routes.ts",
+      "type": "File",
+      "label": "bridge.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2638,
+        "lineCount": 73,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/company-assets.service.ts",
+      "type": "File",
+      "label": "company-assets.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/company-assets.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 16079,
+        "lineCount": 434,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/company-assets.test.ts",
+      "type": "File",
+      "label": "company-assets.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/company-assets.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 14479,
+        "lineCount": 395,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "type": "File",
+      "label": "desired-staff.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7167,
+        "lineCount": 247,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "type": "File",
+      "label": "fleet-ops.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 12956,
+        "lineCount": 374,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/company-assets/routes.ts",
+      "type": "File",
+      "label": "routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8025,
+        "lineCount": 205,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/cs/routes.ts",
       "type": "File",
       "label": "routes.ts",
@@ -61530,8 +62257,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8948,
-        "lineCount": 241,
+        "sizeBytes": 8936,
+        "lineCount": 239,
         "ext": ".ts"
       }
     },
@@ -61543,8 +62270,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16310,
-        "lineCount": 458,
+        "sizeBytes": 16280,
+        "lineCount": 452,
         "ext": ".ts"
       }
     },
@@ -61556,8 +62283,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5968,
-        "lineCount": 168,
+        "sizeBytes": 5980,
+        "lineCount": 170,
         "ext": ".ts"
       }
     },
@@ -61582,8 +62309,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13949,
-        "lineCount": 394,
+        "sizeBytes": 13973,
+        "lineCount": 398,
         "ext": ".ts"
       }
     },
@@ -61595,8 +62322,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13769,
-        "lineCount": 399,
+        "sizeBytes": 13735,
+        "lineCount": 393,
         "ext": ".ts"
       }
     },
@@ -61608,8 +62335,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9179,
-        "lineCount": 214,
+        "sizeBytes": 9219,
+        "lineCount": 219,
         "ext": ".ts"
       }
     },
@@ -61634,8 +62361,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18723,
-        "lineCount": 543,
+        "sizeBytes": 18811,
+        "lineCount": 560,
         "ext": ".ts"
       }
     },
@@ -61647,8 +62374,8 @@
       "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11819,
-        "lineCount": 273,
+        "sizeBytes": 11859,
+        "lineCount": 278,
         "ext": ".ts"
       }
     },
@@ -63701,8 +64428,8 @@
       "filePath": "apps/api/src/modules/gamification/routes/daily-sales-bonus-config.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12293,
-        "lineCount": 280,
+        "sizeBytes": 12401,
+        "lineCount": 282,
         "ext": ".ts"
       }
     },
@@ -66223,8 +66950,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/telesale-target.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12207,
-        "lineCount": 318,
+        "sizeBytes": 13145,
+        "lineCount": 333,
         "ext": ".ts"
       }
     },
@@ -66821,8 +67548,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-drilldown.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10641,
-        "lineCount": 243,
+        "sizeBytes": 10770,
+        "lineCount": 253,
         "ext": ".ts"
       }
     },
@@ -66847,8 +67574,21 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-daily-forecast.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11462,
-        "lineCount": 288,
+        "sizeBytes": 11651,
+        "lineCount": 300,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-sql.helper.ts",
+      "type": "File",
+      "label": "cb-telemetry-sql.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-sql.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1186,
+        "lineCount": 27,
         "ext": ".ts"
       }
     },
@@ -66860,8 +67600,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23477,
-        "lineCount": 589,
+        "sizeBytes": 25337,
+        "lineCount": 635,
         "ext": ".ts"
       }
     },
@@ -66873,8 +67613,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20676,
-        "lineCount": 502,
+        "sizeBytes": 21047,
+        "lineCount": 518,
         "ext": ".ts"
       }
     },
@@ -66886,8 +67626,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-actual-revenue.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9206,
-        "lineCount": 244,
+        "sizeBytes": 13294,
+        "lineCount": 344,
         "ext": ".ts"
       }
     },
@@ -66899,8 +67639,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-daily-sales.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25447,
-        "lineCount": 609,
+        "sizeBytes": 26103,
+        "lineCount": 636,
         "ext": ".ts"
       }
     },
@@ -66912,8 +67652,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12689,
-        "lineCount": 321,
+        "sizeBytes": 12982,
+        "lineCount": 327,
         "ext": ".ts"
       }
     },
@@ -66977,8 +67717,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19789,
-        "lineCount": 553,
+        "sizeBytes": 21319,
+        "lineCount": 598,
         "ext": ".ts"
       }
     },
@@ -67510,8 +68250,8 @@
       "filePath": "apps/api/src/modules/menu-access/menu-access.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24328,
-        "lineCount": 577,
+        "sizeBytes": 27210,
+        "lineCount": 639,
         "ext": ".ts"
       }
     },
@@ -67562,8 +68302,8 @@
       "filePath": "apps/api/src/modules/menu-access/service/menu-access-core.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18013,
-        "lineCount": 481,
+        "sizeBytes": 18273,
+        "lineCount": 489,
         "ext": ".ts"
       }
     },
@@ -67575,8 +68315,8 @@
       "filePath": "apps/api/src/modules/menu-access/service/menu-access-guard.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9828,
-        "lineCount": 263,
+        "sizeBytes": 10903,
+        "lineCount": 294,
         "ext": ".ts"
       }
     },
@@ -71319,8 +72059,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18845,
-        "lineCount": 464,
+        "sizeBytes": 18987,
+        "lineCount": 466,
         "ext": ".ts"
       }
     },
@@ -77546,8 +78286,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbTopRevenueCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17409,
-        "lineCount": 383,
+        "sizeBytes": 17731,
+        "lineCount": 389,
         "ext": ".tsx"
       }
     },
@@ -77585,8 +78325,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/useCbLiveTelemetry.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6315,
-        "lineCount": 183,
+        "sizeBytes": 6589,
+        "lineCount": 188,
         "ext": ".ts"
       }
     },
@@ -77780,8 +78520,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcThuongTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10415,
-        "lineCount": 277,
+        "sizeBytes": 10480,
+        "lineCount": 279,
         "ext": ".tsx"
       }
     },
@@ -77871,8 +78611,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/__tests__/CcThuongTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12431,
-        "lineCount": 333,
+        "sizeBytes": 13571,
+        "lineCount": 366,
         "ext": ".tsx"
       }
     },
@@ -78248,8 +78988,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/CcThuongKpiCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7606,
-        "lineCount": 208,
+        "sizeBytes": 8983,
+        "lineCount": 239,
         "ext": ".tsx"
       }
     },
@@ -78313,8 +79053,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/useCcThuongData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18364,
-        "lineCount": 518,
+        "sizeBytes": 18685,
+        "lineCount": 527,
         "ext": ".ts"
       }
     },
@@ -78562,6 +79302,97 @@
       "metadata": {
         "sizeBytes": 8505,
         "lineCount": 207,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx",
+      "type": "File",
+      "label": "AssetDetailDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11429,
+        "lineCount": 310,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/AssetFormModal.tsx",
+      "type": "File",
+      "label": "AssetFormModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/AssetFormModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6152,
+        "lineCount": 148,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/AssetHandoverModal.tsx",
+      "type": "File",
+      "label": "AssetHandoverModal.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/AssetHandoverModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4294,
+        "lineCount": 118,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx",
+      "type": "File",
+      "label": "FleetAccessTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8636,
+        "lineCount": 253,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/FleetJobsTab.tsx",
+      "type": "File",
+      "label": "FleetJobsTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/FleetJobsTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7717,
+        "lineCount": 229,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/asset-labels.ts",
+      "type": "File",
+      "label": "asset-labels.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/asset-labels.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2197,
+        "lineCount": 54,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11691,
+        "lineCount": 345,
         "ext": ".tsx"
       }
     },
@@ -79002,8 +79833,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18690,
-        "lineCount": 517,
+        "sizeBytes": 19013,
+        "lineCount": 533,
         "ext": ".tsx"
       }
     },
@@ -79015,8 +79846,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/DashboardTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11756,
-        "lineCount": 334,
+        "sizeBytes": 11809,
+        "lineCount": 335,
         "ext": ".tsx"
       }
     },
@@ -79028,8 +79859,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/FollowUpTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15130,
-        "lineCount": 422,
+        "sizeBytes": 15145,
+        "lineCount": 430,
         "ext": ".tsx"
       }
     },
@@ -79041,8 +79872,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/IssueDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13623,
-        "lineCount": 309,
+        "sizeBytes": 13564,
+        "lineCount": 302,
         "ext": ".tsx"
       }
     },
@@ -79054,8 +79885,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/IssuesTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14808,
-        "lineCount": 438,
+        "sizeBytes": 14785,
+        "lineCount": 431,
         "ext": ".tsx"
       }
     },
@@ -79067,8 +79898,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/SettingsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25162,
-        "lineCount": 628,
+        "sizeBytes": 25545,
+        "lineCount": 650,
         "ext": ".tsx"
       }
     },
@@ -79080,8 +79911,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/WorkstationCustomerContext.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11511,
-        "lineCount": 271,
+        "sizeBytes": 11527,
+        "lineCount": 272,
         "ext": ".tsx"
       }
     },
@@ -79093,8 +79924,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/components/WorkstationTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24970,
-        "lineCount": 585,
+        "sizeBytes": 25130,
+        "lineCount": 591,
         "ext": ".tsx"
       }
     },
@@ -79119,8 +79950,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8842,
-        "lineCount": 287,
+        "sizeBytes": 8620,
+        "lineCount": 263,
         "ext": ".tsx"
       }
     },
@@ -87101,8 +87932,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/CustomerPoolDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12833,
-        "lineCount": 288,
+        "sizeBytes": 13768,
+        "lineCount": 304,
         "ext": ".tsx"
       }
     },
@@ -87257,8 +88088,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16742,
-        "lineCount": 385,
+        "sizeBytes": 17521,
+        "lineCount": 403,
         "ext": ".tsx"
       }
     },
@@ -87270,8 +88101,21 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetOverlays.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3302,
-        "lineCount": 113,
+        "sizeBytes": 3822,
+        "lineCount": 128,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/telesale-target/components/TelesaleTargetPermissions.test.tsx",
+      "type": "File",
+      "label": "TelesaleTargetPermissions.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetPermissions.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5895,
+        "lineCount": 191,
         "ext": ".tsx"
       }
     },
@@ -87283,8 +88127,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTodayTvMonitor.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8170,
-        "lineCount": 246,
+        "sizeBytes": 9281,
+        "lineCount": 268,
         "ext": ".tsx"
       }
     },
@@ -87296,8 +88140,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTodayTvMonitorCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5435,
-        "lineCount": 147,
+        "sizeBytes": 5544,
+        "lineCount": 151,
         "ext": ".tsx"
       }
     },
@@ -87400,8 +88244,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTvMonitorFullscreen.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7750,
-        "lineCount": 210,
+        "sizeBytes": 7869,
+        "lineCount": 214,
         "ext": ".tsx"
       }
     },
@@ -87582,8 +88426,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-today-tv-monitor-card/TvMonitorHeaderBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9950,
-        "lineCount": 245,
+        "sizeBytes": 10045,
+        "lineCount": 248,
         "ext": ".tsx"
       }
     },
@@ -87595,8 +88439,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-today-tv-monitor-card/TvMonitorSettingsPopover.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9187,
-        "lineCount": 234,
+        "sizeBytes": 9299,
+        "lineCount": 238,
         "ext": ".tsx"
       }
     },
@@ -87621,8 +88465,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-today-tv-monitor-card/tvMonitorCardStyles.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7060,
-        "lineCount": 148,
+        "sizeBytes": 7149,
+        "lineCount": 149,
         "ext": ".ts"
       }
     },
@@ -87634,8 +88478,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-today-tv-monitor-card/tvMonitorCardTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3583,
-        "lineCount": 94,
+        "sizeBytes": 3612,
+        "lineCount": 95,
         "ext": ".ts"
       }
     },
@@ -87764,8 +88608,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-tv-monitor-fullscreen/TvFullscreenSettingsPopover.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8082,
-        "lineCount": 206,
+        "sizeBytes": 8194,
+        "lineCount": 210,
         "ext": ".tsx"
       }
     },
@@ -87803,8 +88647,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-tv-monitor-fullscreen/TvFullscreenTopBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18032,
-        "lineCount": 458,
+        "sizeBytes": 18137,
+        "lineCount": 461,
         "ext": ".tsx"
       }
     },
@@ -87816,8 +88660,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-tv-monitor-fullscreen/tvFullscreenTypes.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5283,
-        "lineCount": 134,
+        "sizeBytes": 5312,
+        "lineCount": 135,
         "ext": ".ts"
       }
     },
@@ -87829,8 +88673,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/telesale-tv-monitor-fullscreen/tvFullscreenUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7233,
-        "lineCount": 159,
+        "sizeBytes": 7295,
+        "lineCount": 160,
         "ext": ".ts"
       }
     },
@@ -88037,8 +88881,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14753,
-        "lineCount": 369,
+        "sizeBytes": 16986,
+        "lineCount": 431,
         "ext": ".tsx"
       }
     },
@@ -93204,6 +94048,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/company-assets.api.ts",
+      "type": "File",
+      "label": "company-assets.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/company-assets.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4303,
+        "lineCount": 110,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/cskh-24h.api.ts",
       "type": "File",
       "label": "cskh-24h.api.ts",
@@ -93224,8 +94081,8 @@
       "filePath": "apps/web/lib/api/customer-care-24h.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6941,
-        "lineCount": 186,
+        "sizeBytes": 6968,
+        "lineCount": 191,
         "ext": ".ts"
       }
     },
@@ -93328,8 +94185,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3370,
-        "lineCount": 109,
+        "sizeBytes": 3488,
+        "lineCount": 112,
         "ext": ".ts"
       }
     },
@@ -94498,8 +95355,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4751,
-        "lineCount": 126,
+        "sizeBytes": 4794,
+        "lineCount": 127,
         "ext": ".ts"
       }
     },
@@ -94875,8 +95732,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 19351,
-        "lineCount": 373,
+        "sizeBytes": 23334,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -95226,8 +96083,8 @@
       "filePath": "packages/shared/src/types/cc-thuong.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 5071,
-        "lineCount": 179,
+        "sizeBytes": 5251,
+        "lineCount": 182,
         "ext": ".ts"
       }
     },
@@ -95254,6 +96111,19 @@
       "metadata": {
         "sizeBytes": 2681,
         "lineCount": 114,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/company-assets.ts",
+      "type": "File",
+      "label": "company-assets.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 7543,
+        "lineCount": 302,
         "ext": ".ts"
       }
     },
@@ -95382,8 +96252,8 @@
       "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8398,
-        "lineCount": 272,
+        "sizeBytes": 8417,
+        "lineCount": 277,
         "ext": ".ts"
       }
     },
@@ -95395,8 +96265,8 @@
       "filePath": "packages/shared/src/types/customer-care-24h.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 12108,
-        "lineCount": 447,
+        "sizeBytes": 12053,
+        "lineCount": 423,
         "ext": ".ts"
       }
     },
@@ -95902,8 +96772,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14771,
-        "lineCount": 507,
+        "sizeBytes": 14958,
+        "lineCount": 514,
         "ext": ".ts"
       }
     },
@@ -95915,8 +96785,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18875,
-        "lineCount": 519,
+        "sizeBytes": 19660,
+        "lineCount": 538,
         "ext": ".ts"
       }
     },
@@ -96383,8 +97253,8 @@
       "filePath": "packages/shared/src/types/telesale-target.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11268,
-        "lineCount": 425,
+        "sizeBytes": 12574,
+        "lineCount": 458,
         "ext": ".ts"
       }
     },
@@ -98228,6 +99098,41 @@
     {
       "id": "edge:prisma:crm:CrmCustomerCareAuditLog:ws:apps/api",
       "source": "prisma:crm:CrmCustomerCareAuditLog",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCompanyAsset:ws:apps/api",
+      "source": "prisma:crm:CrmCompanyAsset",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmAssetHandover:ws:apps/api",
+      "source": "prisma:crm:CrmAssetHandover",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFleetAccessRule:ws:apps/api",
+      "source": "prisma:crm:CrmFleetAccessRule",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFleetJob:ws:apps/api",
+      "source": "prisma:crm:CrmFleetJob",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmFleetAgent:ws:apps/api",
+      "source": "prisma:crm:CrmFleetAgent",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -102097,6 +103002,125 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:POST:/api/company-assets/bridge/heartbeat:ws:apps/api",
+      "source": "route:POST:/api/company-assets/bridge/heartbeat",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/bridge/desired-staff:ws:apps/api",
+      "source": "route:GET:/api/company-assets/bridge/desired-staff",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/bridge/jobs/claim:ws:apps/api",
+      "source": "route:POST:/api/company-assets/bridge/jobs/claim",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/bridge/jobs/:jobId/complete:ws:apps/api",
+      "source": "route:POST:/api/company-assets/bridge/jobs/:jobId/complete",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/summary:ws:apps/api",
+      "source": "route:GET:/api/company-assets/summary",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/bridge-status:ws:apps/api",
+      "source": "route:GET:/api/company-assets/bridge-status",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/access-rules:ws:apps/api",
+      "source": "route:GET:/api/company-assets/access-rules",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/access-rules:ws:apps/api",
+      "source": "route:POST:/api/company-assets/access-rules",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/company-assets/access-rules/:ruleId:ws:apps/api",
+      "source": "route:DELETE:/api/company-assets/access-rules/:ruleId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/jobs:ws:apps/api",
+      "source": "route:GET:/api/company-assets/jobs",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/jobs:ws:apps/api",
+      "source": "route:POST:/api/company-assets/jobs",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/jobs/:jobId/cancel:ws:apps/api",
+      "source": "route:POST:/api/company-assets/jobs/:jobId/cancel",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets:ws:apps/api",
+      "source": "route:GET:/api/company-assets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/company-assets/:id:ws:apps/api",
+      "source": "route:GET:/api/company-assets/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets:ws:apps/api",
+      "source": "route:POST:/api/company-assets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/company-assets/:id:ws:apps/api",
+      "source": "route:PATCH:/api/company-assets/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/company-assets/:id/handovers:ws:apps/api",
+      "source": "route:POST:/api/company-assets/:id/handovers",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/cs/happy-calls:ws:apps/api",
       "source": "route:GET:/api/cs/happy-calls",
       "target": "ws:apps/api",
@@ -105599,6 +106623,13 @@
     {
       "id": "edge:page:/dashboard/chat:ws:apps/web",
       "source": "page:/dashboard/chat",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:ws:apps/web",
+      "source": "page:/dashboard/company-assets",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -112326,6 +113357,174 @@
     {
       "id": "edge:type:@mos-lab/shared:CcConfigResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:CcConfigResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompanyAssetCategory:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompanyAssetCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompanyAssetStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompanyAssetStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AssetHandoverAction:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AssetHandoverAction",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetAccessTargetType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetAccessTargetType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetJobType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetJobType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetJobStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetJobStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AssetStaffBrief:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AssetStaffBrief",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetMetricsSnapshot:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetMetricsSnapshot",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompanyAssetDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompanyAssetDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AssetHandoverDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AssetHandoverDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetAccessRuleDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetAccessRuleDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetJobDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetJobDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetAgentStatusDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetAgentStatusDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompanyAssetDetailDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompanyAssetDetailDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompanyAssetsSummaryDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompanyAssetsSummaryDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateCompanyAssetInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateCompanyAssetInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdateCompanyAssetInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdateCompanyAssetInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateAssetHandoverInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateAssetHandoverInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateFleetAccessRuleInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateFleetAccessRuleInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateFleetJobInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateFleetJobInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetBridgePeerReport:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetBridgePeerReport",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetBridgeHeartbeatPayload:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetBridgeHeartbeatPayload",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetDesiredStaffEntry:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetDesiredStaffEntry",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:FleetDesiredStaffResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:FleetDesiredStaffResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -136075,6 +137274,48 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/company-assets/bridge.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/bridge.routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/company-assets.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/company-assets.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/company-assets.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/company-assets.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/desired-staff.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/fleet-ops.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/company-assets/routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/cs/services/campaign.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cs/services/campaign.service.ts",
       "target": "ws:packages/shared",
@@ -142711,6 +143952,55 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/AssetFormModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/AssetFormModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/AssetHandoverModal.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/AssetHandoverModal.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/FleetJobsTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/FleetJobsTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/asset-labels.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/asset-labels.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/cs/components/CsTipCustomerCell.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/cs/components/CsTipCustomerCell.tsx",
       "target": "ws:packages/shared",
@@ -145847,6 +147137,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/telesale-target/components/TelesaleTargetPermissions.test.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/telesale-target/components/TelesaleTargetPermissions.test.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/telesale-target/components/TelesaleTodayTvMonitor.test.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/telesale-target/components/TelesaleTodayTvMonitor.test.tsx",
       "target": "ws:packages/shared",
@@ -147592,6 +148889,13 @@
     {
       "id": "edge:file:apps/web/lib/api/chat.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/chat.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/api/company-assets.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/company-assets.api.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -150043,6 +151347,76 @@
       "id": "edge:file:apps/api/src/modules/chat/routes/threads.routes.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/chat/routes/threads.routes.ts",
       "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/company-assets.service.ts:prisma:crm:CrmCompanyAsset",
+      "source": "file:apps/api/src/modules/company-assets/company-assets.service.ts",
+      "target": "prisma:crm:CrmCompanyAsset",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/company-assets.service.ts:prisma:crm:CrmFleetJob",
+      "source": "file:apps/api/src/modules/company-assets/company-assets.service.ts",
+      "target": "prisma:crm:CrmFleetJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/company-assets.service.ts:prisma:crm:CrmFleetAgent",
+      "source": "file:apps/api/src/modules/company-assets/company-assets.service.ts",
+      "target": "prisma:crm:CrmFleetAgent",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/desired-staff.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/desired-staff.service.ts:prisma:crm:CrmTeam",
+      "source": "file:apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "target": "prisma:crm:CrmTeam",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/desired-staff.service.ts:prisma:crm:CrmFleetAccessRule",
+      "source": "file:apps/api/src/modules/company-assets/desired-staff.service.ts",
+      "target": "prisma:crm:CrmFleetAccessRule",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/fleet-ops.service.ts:prisma:crm:CrmCompanyAsset",
+      "source": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "target": "prisma:crm:CrmCompanyAsset",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/fleet-ops.service.ts:prisma:crm:CrmFleetAccessRule",
+      "source": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "target": "prisma:crm:CrmFleetAccessRule",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/fleet-ops.service.ts:prisma:crm:CrmFleetJob",
+      "source": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "target": "prisma:crm:CrmFleetJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/company-assets/fleet-ops.service.ts:prisma:crm:CrmFleetAgent",
+      "source": "file:apps/api/src/modules/company-assets/fleet-ops.service.ts",
+      "target": "prisma:crm:CrmFleetAgent",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -161100,6 +162474,391 @@
       "label": "CALLS kpi.getCcXoayReport"
     },
     {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/academy-sales/staff",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/academy-sales/staff",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/bug-reports/badge-summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/bug-reports/badge-summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/campaigns/:id/staff-performance",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/campaigns/:id/staff-performance",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/campaigns/:id/shared-pool/staff-performance",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/staff-performance",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/catalog/stats-summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/catalog/stats-summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/chat/unread-summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/chat/unread-summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:DELETE:/api/chat/conversations/:id/members/:staffId",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:DELETE:/api/chat/conversations/:id/members/:staffId",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/chat/threads/:messageId/extract-checklist",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/company-assets/bridge/desired-staff",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/company-assets/bridge/desired-staff",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/company-assets/summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/company-assets/summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/cs/dashboard/staff-rankings",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/cs/dashboard/staff-rankings",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/cs/dashboard/staff-performance",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/cs/dashboard/staff-performance",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/customers/missed/summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/customers/missed/summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/customers/staff",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/customers/staff",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/customers/:id/summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/customers/:id/summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/customers/loca-staff-activity",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/customers/loca-staff-activity",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/dashboard/shell-summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/dashboard/shell-summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/inventory/staff/onboard",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/inventory/staff/onboard",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/ios/staff/assignable",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/ios/staff/assignable",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/ios/staff/conflicts",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/ios/staff/conflicts",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/ios/staff/checkout-eligible",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/ios/staff/checkout-eligible",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/kpi/staff-levels",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/kpi/staff-levels",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/kpi/staff-levels",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/kpi/staff-levels",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/kpi/summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/kpi/summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/kpi/bk-review/admin-summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/kpi/bk-review/admin-summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/kpi/package-audit/list",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/kpi/package-audit/list",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:PATCH:/api/omicall/config/:staffId/access",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:PATCH:/api/omicall/config/:staffId/access",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:DELETE:/api/omicall/config/:staffId",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:DELETE:/api/omicall/config/:staffId",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/omicall/staff-options",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/omicall/staff-options",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/post-hub/leaderboard/:staffId/daily",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/post-hub/leaderboard/:staffId/daily",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/media/avatars/:filename",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/media/avatars/:filename",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/avatar/upload",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/avatar/upload",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/bulk-update",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/bulk-update",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:DELETE:/api/staff/:id",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:DELETE:/api/staff/:id",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/legacy",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/legacy",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/sync-legacy",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/sync-legacy",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/merge",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/merge",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/off-days",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/off-days",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/:id/off-days",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/:id/off-days",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/:id/send-onboarding-email",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/:id/send-onboarding-email",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/staff/bulk-send-onboarding-email",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/staff/bulk-send-onboarding-email",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/online-presence",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/online-presence",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/:id",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/:id",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/:id/audit-logs",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/:id/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/staff/roles/telesales-profile",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/staff/roles/telesales-profile",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:PUT:/api/staff/:id",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:PUT:/api/staff/:id",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/teams",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/teams",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/teams/:code",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/teams/:code",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/teams/staff-ids/:code",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/teams/staff-ids/:code",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/teams",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/teams",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:PUT:/api/teams/:id",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:PUT:/api/teams/:id",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:DELETE:/api/teams/:id",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:DELETE:/api/teams/:id",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:PUT:/api/teams/:id/members",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:PUT:/api/teams/:id/members",
+      "type": "API_CALL",
+      "label": "CALLS teams.list"
+    },
+    {
       "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/bug-reports/timing/dashboard",
       "source": "page:/dashboard/customer-care-24h",
       "target": "route:GET:/api/bug-reports/timing/dashboard",
@@ -168157,31 +169916,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7513,
-    "totalEdges": 10202,
+    "totalNodes": 7578,
+    "totalEdges": 10329,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 228,
-      "FastifyRoute": 1007,
-      "Component": 98,
-      "SharedType": 2100,
+      "PrismaModel": 233,
+      "FastifyRoute": 1024,
+      "Component": 99,
+      "SharedType": 2124,
       "DesignToken": 12,
       "UIComponent": 923,
-      "File": 3142
+      "File": 3160
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2340,
-      "HANDLES_ROUTE": 1007,
-      "RENDERS": 1021,
+      "EXPORTS": 2369,
+      "HANDLES_ROUTE": 1024,
+      "RENDERS": 1022,
       "USES_TOKEN": 925,
-      "IMPORTS": 2004,
-      "QUERIES_MODEL": 758,
-      "API_CALL": 2147
+      "IMPORTS": 2019,
+      "QUERIES_MODEL": 768,
+      "API_CALL": 2202
     },
-    "fastifyRouteCount": 1007,
-    "prismaModelCount": 228,
-    "nextPageCount": 98,
-    "sharedTypeCount": 2100
+    "fastifyRouteCount": 1024,
+    "prismaModelCount": 233,
+    "nextPageCount": 99,
+    "sharedTypeCount": 2124
   },
   "routes": [
     {
@@ -171944,6 +173703,125 @@
       "moduleName": "chat"
     },
     {
+      "method": "POST",
+      "path": "/api/company-assets/bridge/heartbeat",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/bridge/desired-staff",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/bridge/jobs/claim",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/bridge/jobs/:jobId/complete",
+      "filePath": "apps/api/src/modules/company-assets/bridge.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/summary",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/bridge-status",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/access-rules",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/access-rules",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/company-assets/access-rules/:ruleId",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/jobs",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/jobs",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/jobs/:jobId/cancel",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "GET",
+      "path": "/api/company-assets/:id",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/company-assets/:id",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
+      "method": "POST",
+      "path": "/api/company-assets/:id/handovers",
+      "filePath": "apps/api/src/modules/company-assets/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "company-assets"
+    },
+    {
       "method": "GET",
       "path": "/api/cs/happy-calls",
       "filePath": "apps/api/src/modules/cs/routes.ts",
@@ -175239,7 +177117,7 @@
       "dbSource": "crm",
       "modelName": "CrmStaff",
       "tableName": "crm_staff",
-      "fieldCount": 94,
+      "fieldCount": 102,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -177151,6 +179029,51 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": ["careTaskId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCompanyAsset",
+      "tableName": "crm_company_assets",
+      "fieldCount": 32,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmAssetHandover",
+      "tableName": "crm_asset_handovers",
+      "fieldCount": 15,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["assetId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFleetAccessRule",
+      "tableName": "crm_fleet_access_rules",
+      "fieldCount": 11,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["assetId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFleetJob",
+      "tableName": "crm_fleet_jobs",
+      "fieldCount": 15,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["assetId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmFleetAgent",
+      "tableName": "crm_fleet_agents",
+      "fieldCount": 7,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
     },
     {
       "dbSource": "legacy",

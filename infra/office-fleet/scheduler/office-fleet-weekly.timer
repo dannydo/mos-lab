@@ -1,0 +1,10 @@
+[Unit]
+Description=Office fleet weekly update - Sunday 22:00 (Asia/Ho_Chi_Minh)
+
+[Timer]
+OnCalendar=Sun *-*-* 22:00:00
+Persistent=true
+RandomizedDelaySec=0
+
+[Install]
+WantedBy=timers.target

@@ -1,0 +1,524 @@
+#!/usr/bin/env bash
+set -euo pipefail
+
+ROOT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+SECRETS_FILE="$ROOT_DIR/config/secrets.env"
+INVENTORY_FILE="$ROOT_DIR/ansible/inventory/hosts.yml"
+ANSIBLE_DIR="$ROOT_DIR/ansible"
+PUBKEY_FILE="${HOME}/.ssh/id_ed25519_office_fleet.pub"
+PRIVKEY_FILE="${HOME}/.ssh/id_ed25519_office_fleet"
+
+tailscale_bin() {
+  if [ -x /Applications/Tailscale.app/Contents/MacOS/Tailscale ]; then
+    echo "/Applications/Tailscale.app/Contents/MacOS/Tailscale"
+  elif command -v tailscale >/dev/null 2>&1; then
+    command -v tailscale
+  else
+    echo ""
+  fi
+}
+
+load_secrets() {
+  if [ ! -f "$SECRETS_FILE" ]; then
+    echo "ERROR: Missing $SECRETS_FILE. Copy config/secrets.env.example -> config/secrets.env"
+    exit 1
+  fi
+  set -a
+  # shellcheck disable=SC1090
+  source "$SECRETS_FILE"
+  set +a
+}
+
+usage() {
+  cat << 'EOF'
+Office Fleet Control CLI (Mac AG)
+Usage: ./fleet <command> [args]
+
+Commands:
+  doctor                  Check local tools, SSH keys, secrets, and Beszel Hub
+  discover                Scan Tailscale for tag:office-staff / office-* nodes -> update inventory
+  status                  Show discovered office workstations & online status
+  provision [host|all]    Run full setup (Chrome, Vietnamese IME, RustDesk, Beszel, UFW, lockdown)
+  sync-staff [host|all]   Sync staff accounts from config/staff.yml across fleet
+  onboard <host> [--check]
+                          One command for a NEW machine: discover, provision, bind the machine-2 staff, create accounts
+  update [host|all]       Upgrade OS packages & Google Chrome across fleet
+  weekly [host|all] [--check]
+                          Weekly maintenance now: upgrade everything, power off idle PCs (--check = dry run)
+  weekly-report           Show the last weekly run summary from Zorin AG
+  install-scheduler       Install/refresh the Sunday 22:00 weekly job on Zorin AG
+  auto-onboard on|off|status
+                          Automatic setup of NEW PCs on Zorin AG (every 5 min). Default: on
+  onboard-report          Show what the automatic onboarding did (log + counters)
+  audit [host|all]        Audit OS, CPU, RAM, disk, logged-in users, RustDesk ID
+  rdp <host>              Open RustDesk directly to <host> over Tailscale
+  lock <host>             Lock active screen on <host> immediately
+  passwd <host>           Change staff account password on <host>
+  dashboard               Open Beszel Hub (http://100.82.131.51:8090) in browser
+  build-iso               Build Full Zero-Touch Zorin OS 18.2 ISO in dist/
+  serve-bootstrap         Serve 1-line onboarding script on Zorin AG LAN (192.168.1.22:8099)
+EOF
+}
+
+cmd_doctor() {
+  echo "=== Office Fleet Doctor ==="
+  local ok=0
+  for tool in ansible ansible-playbook xorriso python3 openssl ssh; do
+    if command -v "$tool" >/dev/null 2>&1; then
+      printf "  [OK]   %-18s %s\n" "$tool" "$(command -v "$tool")"
+    else
+      printf "  [MISS] %-18s NOT FOUND\n" "$tool"
+      ok=1
+    fi
+  done
+
+  local ts
+  ts="$(tailscale_bin)"
+  if [ -n "$ts" ]; then
+    printf "  [OK]   %-18s %s\n" "tailscale" "$ts"
+  else
+    printf "  [MISS] %-18s NOT FOUND\n" "tailscale"
+    ok=1
+  fi
+
+  if [ -d /Applications/RustDesk.app ]; then
+    printf "  [OK]   %-18s /Applications/RustDesk.app\n" "RustDesk"
+  else
+    printf "  [WARN] %-18s Not installed in /Applications\n" "RustDesk"
+  fi
+
+  if [ -f "$PRIVKEY_FILE" ] && [ -f "$PUBKEY_FILE" ]; then
+    printf "  [OK]   %-18s %s\n" "SSH Fleet Key" "$PRIVKEY_FILE"
+  else
+    printf "  [MISS] %-18s Missing %s\n" "SSH Fleet Key" "$PRIVKEY_FILE"
+    ok=1
+  fi
+
+  if [ -f "$SECRETS_FILE" ]; then
+    load_secrets
+    if [ -n "${TS_AUTHKEY:-}" ] && [[ "$TS_AUTHKEY" != *"REPLACE_ME"* ]]; then
+      printf "  [OK]   %-18s configured\n" "TS_AUTHKEY"
+    else
+      printf "  [TODO] %-18s still placeholder in config/secrets.env\n" "TS_AUTHKEY"
+    fi
+    if [ -n "${BESZEL_HUB_PUBLIC_KEY:-}" ]; then
+      printf "  [OK]   %-18s configured\n" "BESZEL_HUB_KEY"
+    else
+      printf "  [TODO] %-18s empty in config/secrets.env (copy from http://100.82.131.51:8090)\n" "BESZEL_HUB_KEY"
+    fi
+  else
+    printf "  [MISS] %-18s config/secrets.env missing\n" "secrets.env"
+    ok=1
+  fi
+
+  local hub_ip="${ZORIN_AG_TS_IP:-100.82.131.51}"
+  if curl -fsI --max-time 3 "http://${hub_ip}:8090" >/dev/null 2>&1; then
+    printf "  [OK]   %-18s http://%s:8090 reachable\n" "Beszel Hub" "$hub_ip"
+  else
+    printf "  [FAIL] %-18s http://%s:8090 unreachable\n" "Beszel Hub" "$hub_ip"
+    ok=1
+  fi
+
+  return "$ok"
+}
+
+cmd_discover() {
+  local ts
+  ts="$(tailscale_bin)"
+  if [ -z "$ts" ]; then
+    echo "ERROR: Tailscale CLI not found."
+    exit 1
+  fi
+
+  local ts_json
+  ts_json="$("$ts" status --json)"
+  printf '%s' "$ts_json" | python3 -c '
+import json, sys
+
+inv_path = sys.argv[1]
+data = json.load(sys.stdin)
+peers = (data.get("Peer") or {}).values()
+
+exclude_ips = {"100.82.131.51", "100.70.226.28"}
+zorin_hosts = {}
+macos_hosts = {}
+
+for p in peers:
+    ips = p.get("TailscaleIPs") or []
+    ipv4 = next((ip for ip in ips if "." in ip), None)
+    if not ipv4 or ipv4 in exclude_ips:
+        continue
+    hostname = (p.get("HostName") or "").strip()
+    tags = p.get("Tags") or []
+    is_staff = ("tag:office-staff" in tags) or hostname.startswith("office-")
+    if not is_staff:
+        continue
+
+    os_name = (p.get("OS") or "").lower()
+    safe_name = hostname or ("office-" + ipv4.replace(".", "-"))
+    entry = {
+        "ansible_host": ipv4,
+        "online": bool(p.get("Online", False)),
+        "ts_os": os_name,
+    }
+    if os_name == "macos" or safe_name.startswith("office-mac"):
+        macos_hosts[safe_name] = entry
+    else:
+        zorin_hosts[safe_name] = entry
+
+def emit_group(hosts):
+    if not hosts:
+        return "      hosts: {}\n"
+    out = "      hosts:\n"
+    for name in sorted(hosts):
+        h = hosts[name]
+        host_ip = h["ansible_host"]
+        online_str = "true" if h["online"] else "false"
+        out += f"        {name}:\n"
+        out += f"          ansible_host: {host_ip}\n"
+        out += f"          ts_online: {online_str}\n"
+    return out
+
+content = "---\n# Managed automatically by `./fleet discover`\nall:\n  children:\n"
+content += "    office_zorin:\n" + emit_group(zorin_hosts)
+content += "    office_macos:\n" + emit_group(macos_hosts)
+content += "    office_all:\n      children:\n        office_zorin: {}\n        office_macos: {}\n"
+
+with open(inv_path, "w", encoding="utf-8") as f:
+    f.write(content)
+
+total = len(zorin_hosts) + len(macos_hosts)
+print(f"Updated {inv_path}: {len(zorin_hosts)} Zorin, {len(macos_hosts)} macOS ({total} total).")
+if total == 0:
+    print("No tag:office-staff or office-* machines found on Tailscale yet.")
+' "$INVENTORY_FILE"
+}
+
+cmd_status() {
+  local ts
+  ts="$(tailscale_bin)"
+  if [ -z "$ts" ]; then
+    echo "ERROR: Tailscale CLI not found."
+    exit 1
+  fi
+  local ts_json
+  ts_json="$("$ts" status --json)"
+  printf '%s' "$ts_json" | python3 -c '
+import json, sys
+
+data = json.load(sys.stdin)
+peers = list((data.get("Peer") or {}).values())
+exclude_ips = {"100.82.131.51", "100.70.226.28"}
+
+rows = []
+for p in peers:
+    ips = p.get("TailscaleIPs") or []
+    ipv4 = next((ip for ip in ips if "." in ip), "")
+    if not ipv4 or ipv4 in exclude_ips:
+        continue
+    hostname = p.get("HostName") or "-"
+    tags = p.get("Tags") or []
+    if ("tag:office-staff" in tags) or hostname.startswith("office-"):
+        rows.append((
+            hostname,
+            p.get("OS") or "-",
+            ipv4,
+            "ONLINE" if p.get("Online") else "OFFLINE",
+            ",".join(tags) if tags else "(untagged)",
+        ))
+
+print("%-24s %-10s %-16s %-9s %s" % ("HOSTNAME", "OS", "TAILSCALE IP", "STATE", "TAGS"))
+print("-" * 78)
+if not rows:
+    print("(No office staff workstations found yet. Onboard via USB or ./fleet serve-bootstrap)")
+else:
+    for r in sorted(rows):
+        print("%-24s %-10s %-16s %-9s %s" % r)
+'
+}
+
+run_playbook() {
+  local playbook="$1"
+  local limit="${2:-all}"
+  load_secrets
+  local extra=()
+  if [ "$limit" != "all" ]; then
+    extra+=(--limit "$limit")
+  fi
+  (
+    cd "$ANSIBLE_DIR"
+    ansible-playbook "playbooks/${playbook}" ${extra[@]+"${extra[@]}"}
+  )
+}
+
+resolve_host_ip() {
+  local target="$1"
+  python3 - "$INVENTORY_FILE" "$target" << 'PY'
+import sys, re
+
+inv_path, target = sys.argv[1], sys.argv[2]
+with open(inv_path, "r", encoding="utf-8") as f:
+    lines = f.readlines()
+
+current = None
+for line in lines:
+    m_host = re.match(r"^\s{8}([A-Za-z0-9._-]+):\s*$", line)
+    if m_host:
+        current = m_host.group(1)
+        continue
+    m_ip = re.match(r"^\s{10}ansible_host:\s*([0-9.]+)\s*$", line)
+    if m_ip and current == target:
+        print(m_ip.group(1))
+        sys.exit(0)
+
+if re.match(r"^[0-9]+\.[0-9]+\.[0-9]+\.[0-9]+$", target):
+    print(target)
+    sys.exit(0)
+sys.exit(1)
+PY
+}
+
+cmd_rdp() {
+  local target="${1:-}"
+  if [ -z "$target" ]; then
+    echo "Usage: ./fleet rdp <hostname|ip>"
+    exit 1
+  fi
+  local ip
+  if ! ip="$(resolve_host_ip "$target")"; then
+    echo "Host '$target' not in inventory. Running ./fleet discover first..."
+    cmd_discover
+    ip="$(resolve_host_ip "$target")" || { echo "ERROR: Could not resolve '$target'."; exit 1; }
+  fi
+  echo "Connecting RustDesk to $target ($ip)..."
+  echo "(Use RUSTDESK_PASSWORD from config/secrets.env when prompted)"
+  open -a RustDesk --args --connect "$ip"
+}
+
+cmd_lock() {
+  local target="${1:-}"
+  if [ -z "$target" ]; then
+    echo "Usage: ./fleet lock <hostname|office_all>"
+    exit 1
+  fi
+  load_secrets
+  (
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/lock_screen.yml -e "target_hosts=${target}"
+  )
+}
+
+cmd_passwd() {
+  local target="${1:-}"
+  if [ -z "$target" ]; then
+    echo "Usage: ./fleet passwd <hostname>"
+    exit 1
+  fi
+  load_secrets
+  local pw1 pw2
+  read -r -s -p "New password for ${STAFF_USER:-nhanvien} on ${target}: " pw1
+  echo ""
+  read -r -s -p "Confirm new password: " pw2
+  echo ""
+  if [ "$pw1" != "$pw2" ] || [ ${#pw1} -lt 6 ]; then
+    echo "ERROR: Passwords do not match or are shorter than 6 characters."
+    exit 1
+  fi
+  (
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/reset_staff_password.yml -e "target_hosts=${target}" -e "new_password=${pw1}"
+  )
+}
+
+cmd_serve_bootstrap() {
+  load_secrets
+  if [ -z "${TS_AUTHKEY:-}" ] || [[ "$TS_AUTHKEY" == *"REPLACE_ME"* ]]; then
+    echo "ERROR: TS_AUTHKEY in config/secrets.env is still empty or placeholder."
+    exit 1
+  fi
+  if [ ! -f "$PUBKEY_FILE" ]; then
+    echo "ERROR: Missing $PUBKEY_FILE"
+    exit 1
+  fi
+
+  local pubkey tmpdir
+  pubkey="$(cat "$PUBKEY_FILE")"
+  tmpdir="$(mktemp -d)"
+  trap 'rm -rf "$tmpdir"; ssh zorin "rm -rf /tmp/office-bootstrap-serve" >/dev/null 2>&1 || true' EXIT
+
+  cat << EOF > "$tmpdir/join-zorin.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+export TS_AUTHKEY=$(printf '%q' "$TS_AUTHKEY")
+export ITADMIN_PUBKEY=$(printf '%q' "$pubkey")
+export STAFF_USER=$(printf '%q' "${STAFF_USER:-nhanvien}")
+export STAFF_DEFAULT_PASSWORD=$(printf '%q' "${STAFF_DEFAULT_PASSWORD:-}")
+EOF
+  tail -n +2 "$ROOT_DIR/scripts/bootstrap-zorin.sh" >> "$tmpdir/join-zorin.sh"
+
+  cat << EOF > "$tmpdir/join-mac.sh"
+#!/usr/bin/env bash
+set -euo pipefail
+export TS_AUTHKEY=$(printf '%q' "$TS_AUTHKEY")
+export ITADMIN_PUBKEY=$(printf '%q' "$pubkey")
+export ITADMIN_PASSWORD=$(printf '%q' "${ITADMIN_PASSWORD:-ChangeMeNow!123}")
+EOF
+  tail -n +2 "$ROOT_DIR/scripts/bootstrap-mac.sh" >> "$tmpdir/join-mac.sh"
+
+  chmod 644 "$tmpdir/join-zorin.sh" "$tmpdir/join-mac.sh"
+  ssh zorin "mkdir -p /tmp/office-bootstrap-serve && chmod 755 /tmp/office-bootstrap-serve"
+  scp -q "$tmpdir/join-zorin.sh" "$tmpdir/join-mac.sh" zorin:/tmp/office-bootstrap-serve/
+
+  echo "========================================================================"
+  echo "Temporary LAN Bootstrap Server running on Zorin AG (192.168.1.22:8099)"
+  echo "Paste this 1-line command in Terminal on the office Zorin PC:"
+  echo ""
+  echo "  curl -fsSL http://192.168.1.22:8099/join-zorin.sh | sudo bash"
+  echo ""
+  echo "Or on an office Mac:"
+  echo "  curl -fsSL http://192.168.1.22:8099/join-mac.sh | sudo bash"
+  echo ""
+  echo "Press Ctrl+C when onboarding finishes (auto-deletes auth key from Zorin AG)."
+  echo "========================================================================"
+
+  ssh -t zorin "cd /tmp/office-bootstrap-serve && python3 -m http.server 8099 --bind 192.168.1.22"
+}
+
+cmd_sync_staff() {
+  local limit="${1:-all}"
+  local staff_file="${STAFF_FILE:-$ROOT_DIR/config/staff.yml}"
+  if [ ! -f "$staff_file" ]; then
+    echo "ERROR: Missing $staff_file. Copy config/staff.yml.example -> config/staff.yml"
+    exit 1
+  fi
+  load_secrets
+  local extra=()
+  if [ "$limit" != "all" ]; then
+    extra+=(--limit "$limit")
+  fi
+  (
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/sync_staff.yml -e "@${staff_file}" ${extra[@]+"${extra[@]}"}
+  )
+}
+
+cmd_weekly() {
+  local limit="all"
+  local check=()
+  local a
+  for a in "$@"; do
+    case "$a" in
+      --check) check=(--check) ;;
+      *) limit="$a" ;;
+    esac
+  done
+  load_secrets
+  local extra=()
+  if [ "$limit" != "all" ]; then
+    extra+=(--limit "$limit")
+  fi
+  (
+    cd "$ANSIBLE_DIR"
+    ansible-playbook playbooks/weekly_update.yml ${extra[@]+"${extra[@]}"} ${check[@]+"${check[@]}"}
+  )
+}
+
+cmd_onboard() {
+  local host="" check=0 a
+  for a in "$@"; do
+    case "$a" in
+      --check) check=1 ;;
+      *) host="$a" ;;
+    esac
+  done
+  if [ -z "$host" ]; then
+    echo "Usage: ./fleet onboard <hostname> [--check]"
+    echo "Online office machines (use the name of the NEW one):"
+    cmd_status
+    exit 1
+  fi
+
+  echo "[1/4] Discovering machines on Tailscale..."
+  cmd_discover
+  if ! resolve_host_ip "$host" >/dev/null; then
+    echo "ERROR: '$host' is not an online office machine. Boot it from the USB, wait for it to join Tailscale, then retry."
+    exit 1
+  fi
+
+  local staff_file="${STAFF_FILE:-$ROOT_DIR/config/staff.yml}"
+  local work_file="$staff_file"
+  local tmp=""
+  if [ "$check" = "1" ]; then
+    tmp="$(mktemp)"
+    cp "$staff_file" "$tmp"
+    work_file="$tmp"
+  fi
+
+  echo "[2/4] Binding the machine-2 staff (__NEW__) to $host..."
+  python3 -c '
+import json, sys
+path, host = sys.argv[1], sys.argv[2]
+text = open(path, encoding="utf-8").read()
+n = text.count("\"__NEW__\"")
+open(path, "w", encoding="utf-8").write(text.replace("\"__NEW__\"", json.dumps(host)))
+print("      %d staff entries bound to %s" % (n, host))
+' "$work_file" "$host"
+
+  local extra=()
+  if [ "$check" = "1" ]; then
+    extra+=(--check)
+    echo "      (--check: dry run, config/staff.yml is NOT modified and nothing is installed)"
+  fi
+
+  load_secrets
+  echo "[3/4] Provisioning $host (Chrome, Unikey, RustDesk, Beszel, lockdown, standby, tour off)..."
+  ( cd "$ANSIBLE_DIR" && ansible-playbook playbooks/provision.yml --limit "$host" ${extra[@]+"${extra[@]}"} )
+
+  echo "[4/4] Creating staff accounts on $host..."
+  ( cd "$ANSIBLE_DIR" && ansible-playbook playbooks/sync_staff.yml -e "@${work_file}" --limit "$host" ${extra[@]+"${extra[@]}"} )
+
+  [ -n "$tmp" ] && rm -f "$tmp"
+  echo
+  echo "Done. $host is set up. Staff log in with their email name and their phone number, then choose a new password."
+}
+
+cmd="${1:-help}"
+shift || true
+
+case "$cmd" in
+  doctor)          cmd_doctor ;;
+  discover)        cmd_discover ;;
+  status)          cmd_status ;;
+  provision)       run_playbook provision.yml "${1:-all}" ;;
+  sync-staff)      cmd_sync_staff "${1:-all}" ;;
+  onboard)         cmd_onboard "$@" ;;
+  update)          run_playbook update.yml "${1:-all}" ;;
+  weekly)          cmd_weekly "$@" ;;
+  weekly-report)   ssh zorin 'cat ~/office-fleet/logs/last-summary.txt 2>/dev/null || echo "No weekly run yet."' ;;
+  install-scheduler) "$ROOT_DIR/scheduler/install-on-zorin-ag.sh" ;;
+  auto-onboard)
+    case "${1:-status}" in
+      on)  ssh zorin 'rm -f ~/office-fleet/state/auto-onboard.disabled; systemctl --user enable --now office-fleet-onboard.timer && echo "automatic onboarding: ON"' ;;
+      off) ssh zorin 'touch ~/office-fleet/state/auto-onboard.disabled; systemctl --user disable --now office-fleet-onboard.timer && echo "automatic onboarding: OFF"' ;;
+      status|*) ssh zorin 'systemctl --user is-enabled office-fleet-onboard.timer 2>&1 | sed "s/^/timer: /"; [ -f ~/office-fleet/state/auto-onboard.disabled ] && echo "kill switch file: PRESENT (disabled)" || echo "kill switch file: absent"; systemctl --user list-timers office-fleet-onboard.timer --no-pager | head -n 3' ;;
+    esac ;;
+  onboard-report)
+    ssh zorin 'cd ~/office-fleet/state 2>/dev/null || exit 0
+      echo "== machines already managed (never auto-touched) =="; cat known-hosts.txt 2>/dev/null || echo "(none)"
+      echo; echo "== successful automatic onboardings =="; cat successes.log 2>/dev/null || echo "(none yet)"
+      echo; echo "== failed attempts (host: count) =="; for f in attempts/*; do [ -f "$f" ] && echo "$(basename $f): $(cat $f)"; done 2>/dev/null; echo "(end)"
+      echo; echo "== last log lines =="; tail -n 20 ~/office-fleet/logs/auto-onboard.log 2>/dev/null || echo "(log empty: nothing happened yet)"' ;;
+  audit)           run_playbook inventory_audit.yml "${1:-all}" ;;
+  rdp)             cmd_rdp "${1:-}" ;;
+  lock)            cmd_lock "${1:-}" ;;
+  passwd)          cmd_passwd "${1:-}" ;;
+  dashboard)       open "http://100.82.131.51:8090" ;;
+  build-iso)       "$ROOT_DIR/usb/build-zerotouch-iso.sh" ;;
+  serve-bootstrap) cmd_serve_bootstrap ;;
+  help|-h|--help)  usage ;;
+  *)
+    echo "Unknown command: $cmd"
+    usage
+    exit 1
+    ;;
+esac

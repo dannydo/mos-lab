@@ -17,6 +17,7 @@ import {
   CheckCircle2,
   DollarSign,
   FlaskConical,
+  Laptop,
   PhoneCall,
   QrCode,
   Settings2,
@@ -216,6 +217,15 @@ export function buildAdminAndReportSidebarGroups(params: {
       label: 'Cấu hình Đội nhóm',
       icon: <TeamOutlined />,
       path: '/dashboard/staff/teams',
+    });
+  }
+
+  if (isAdmin || normalizedRole === 'hr') {
+    systemGroupItems.push({
+      key: 'company-assets',
+      label: 'Tài Sản & Thiết Bị IT',
+      icon: <AppIcon icon={Laptop} size="sm" className="text-indigo-500" />,
+      path: '/dashboard/company-assets',
     });
   }
 

@@ -1,0 +1,49 @@
+// Tailscale ACL Policy for Danny's Office Fleet
+// Apply at: https://login.tailscale.com/admin/acls
+//
+// How it works:
+// 1. Your personal / admin devices (Mac AG, Zorin AG) are owned by your Tailscale user (autogroup:member)
+//    OR explicitly tagged tag:admin / tag:hub.
+// 2. Staff PCs (Zorin & macOS) are onboarded with an Auth Key carrying tag:office-staff
+//    (Reusable = ON, Ephemeral = OFF, Pre-approved = ON, Tags = tag:office-staff).
+// 3. Access is strictly ONE-WAY:
+//    - Mac AG (autogroup:member / tag:admin) -> can reach tag:office-staff (SSH 22, RustDesk 21118, etc.) and tag:hub
+//    - Zorin AG (tag:hub / 100.82.131.51)    -> can reach tag:office-staff on port 45876 ONLY (Beszel agent)
+//    - tag:office-staff                     -> CANNOT initiate connections to Mac AG, Zorin AG (MariaDB/Postgres/Supabase/SSH), or other staff PCs!
+//
+// Note: After pasting this ACL, optionally tag your Mac AG as tag:admin and Zorin AG as tag:hub
+// (or leave them untagged under autogroup:member — both work cleanly with the rules below).
+{
+  "tagOwners": {
+    "tag:admin":        ["autogroup:admin"],
+    "tag:hub":          ["autogroup:admin"],
+    "tag:office-staff": ["autogroup:admin"]
+  },
+
+  "acls": [
+    // Admin devices (Mac AG + untagged personal devices) can manage everything
+    {
+      "action": "accept",
+      "src":    ["autogroup:member", "tag:admin"],
+      "dst":    ["*:*"]
+    },
+
+    // Zorin AG Beszel Hub (100.82.131.51 or tag:hub) can poll Beszel Agent (45876) on staff PCs
+    {
+      "action": "accept",
+      "src":    ["100.82.131.51", "tag:hub"],
+      "dst":    ["tag:office-staff:45876"]
+    }
+
+    // No rule grants src: ["tag:office-staff"] -> all staff-initiated tailnet connections are denied by default!
+  ],
+
+  "ssh": [
+    {
+      "action": "check",
+      "src":    ["autogroup:member"],
+      "dst":    ["autogroup:self"],
+      "users":  ["autogroup:nonroot", "root"]
+    }
+  ]
+}

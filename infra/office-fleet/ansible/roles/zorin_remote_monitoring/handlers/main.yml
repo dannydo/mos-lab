@@ -1,0 +1,12 @@
+---
+- name: Restart rustdesk
+  ansible.builtin.systemd:
+    name: rustdesk
+    daemon_reload: true
+    state: restarted
+
+- name: Restart beszel-agent
+  ansible.builtin.systemd:
+    name: beszel-agent
+    daemon_reload: true
+    state: restarted

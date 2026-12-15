@@ -1,0 +1,7 @@
+[Unit]
+Description=Office fleet weekly update (runs on Zorin AG)
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+ExecStart=%h/office-fleet/weekly-update.sh

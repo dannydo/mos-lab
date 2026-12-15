@@ -1,0 +1,11 @@
+# Secrets & generated files
+config/secrets.env
+config/staff.yml
+ansible/group_vars/all/secrets.yml
+dist/
+*.iso
+*.retry
+.DS_Store
+__pycache__/
+*.pyc
+.tmp/

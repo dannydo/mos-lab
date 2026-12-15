@@ -1,0 +1,8 @@
+[Unit]
+Description=Office fleet 2-way bridge to mOS Online (runs on Zorin AG)
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=900
+ExecStart=%h/office-fleet/venv/bin/python %h/office-fleet/mos-bridge.py --once

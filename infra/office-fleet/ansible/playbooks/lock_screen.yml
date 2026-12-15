@@ -1,0 +1,15 @@
+---
+- name: Lock screen on targeted office workstations
+  hosts: "{{ target_hosts | default('office_all') }}"
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Lock all active graphical sessions on Zorin
+      ansible.builtin.command: loginctl lock-sessions
+      when: ansible_facts['system'] == 'Linux'
+      changed_when: true
+
+    - name: Sleep display / lock screen on macOS
+      ansible.builtin.command: pmset displaysleepnow
+      when: ansible_facts['system'] == 'Darwin'
+      changed_when: true

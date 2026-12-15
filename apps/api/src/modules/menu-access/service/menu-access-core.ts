@@ -240,12 +240,20 @@ export async function getCachedRestrictedPolicies(fastify: FastifyInstance): Pro
       subjectType: 'ROLE',
       subjectId,
     }));
+    const companyAssetsDefaultRules: PolicyRule[] = [{ subjectType: 'ROLE', subjectId: 7 }];
     for (const def of MENU_ACCESS_DEFINITIONS) {
       if (!configuredKeys.has(def.key) && !DEFAULT_OPEN_SET.has(def.key)) {
         snapshots.push({
           menuKey: def.key,
           isRestricted: true,
-          rules: def.key === 'omicall' ? omicallDefaultRules : def.key === 'calendar' ? calendarDefaultRules : [],
+          rules:
+            def.key === 'omicall'
+              ? omicallDefaultRules
+              : def.key === 'calendar'
+                ? calendarDefaultRules
+                : def.key === 'company-assets'
+                  ? companyAssetsDefaultRules
+                  : [],
         });
       }
     }

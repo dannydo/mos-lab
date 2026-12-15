@@ -1,0 +1,106 @@
+---
+# Weekly maintenance for the whole fleet.
+#   Zorin OS : upgrade every package (OS, Chrome, Zorin, Tailscale), then schedule a
+#              power-off in 2 minutes. The power-off re-checks at that moment and only
+#              happens when nobody is logged in; machines in use are left running.
+#   macOS    : upgrade Homebrew casks and install recommended macOS updates that do not
+#              need a restart. (Not yet exercised on a real Mac; no auto power-off.)
+# Run from the Mac with `./fleet weekly`, or from Zorin AG by the Sunday 22:00 timer.
+# Use --check for a dry run: nothing is installed or powered off.
+
+- name: Weekly maintenance - Zorin OS
+  hosts: office_zorin
+  become: true
+  gather_facts: false
+  vars:
+    weekly_poweroff_idle: true
+    poweroff_delay_seconds: 120
+  tasks:
+    - name: Re-apply the idle standby policy (15 minutes) so Zorin AG keeps every PC consistent
+      ansible.builtin.include_role:
+        name: zorin_power
+
+    - name: Keep the Zorin welcome tour template out of /etc/skel (a package upgrade must not bring it back)
+      ansible.builtin.file:
+        path: /etc/skel/.config/autostart/zorin-gnome-tour-autostart.desktop
+        state: absent
+
+    - name: Install the idle power-off helper
+      ansible.builtin.copy:
+        src: files/office-poweroff-if-idle.sh
+        dest: /usr/local/sbin/office-poweroff-if-idle
+        owner: root
+        group: root
+        mode: "0755"
+
+    - name: Upgrade all packages (OS, Google Chrome, Zorin, Tailscale)
+      ansible.builtin.apt:
+        update_cache: true
+        upgrade: dist
+        autoremove: true
+        autoclean: true
+        lock_timeout: 180
+      environment:
+        DEBIAN_FRONTEND: noninteractive
+      register: weekly_apt
+
+    - name: Check whether a reboot is pending
+      ansible.builtin.stat:
+        path: /var/run/reboot-required
+      register: weekly_reboot_flag
+
+    - name: Check the idle helper is installed (it is not during a --check dry run on a new machine)
+      ansible.builtin.stat:
+        path: /usr/local/sbin/office-poweroff-if-idle
+      register: weekly_helper
+
+    - name: Check whether anyone is using this machine right now
+      ansible.builtin.command: /usr/local/sbin/office-poweroff-if-idle --check
+      register: weekly_idle
+      changed_when: false
+      check_mode: false
+      when: weekly_helper.stat.exists
+
+    - name: Schedule power-off (re-checked at that moment, only if nobody is logged in)
+      ansible.builtin.command: >-
+        systemd-run --on-active={{ poweroff_delay_seconds }}
+        --description="office-fleet weekly power-off"
+        /usr/local/sbin/office-poweroff-if-idle --poweroff
+      when:
+        - weekly_poweroff_idle | bool
+        - (weekly_idle.stdout | default('')) is search('^IDLE')
+      changed_when: true
+
+    - name: Report result
+      ansible.builtin.debug:
+        msg: >-
+          WEEKLY_RESULT host={{ inventory_hostname }}
+          packages_changed={{ weekly_apt.changed }}
+          reboot_pending={{ weekly_reboot_flag.stat.exists }}
+          usage={{ weekly_idle.stdout | default('UNKNOWN (dry run, helper not installed yet)') }}
+          action={{ 'poweroff_scheduled' if (weekly_poweroff_idle | bool and (weekly_idle.stdout | default('')) is search('^IDLE')) else 'left_running' }}
+
+- name: Weekly maintenance - macOS
+  hosts: office_macos
+  become: true
+  gather_facts: false
+  tasks:
+    - name: Upgrade Homebrew casks if Homebrew is installed
+      ansible.builtin.shell: |
+        if [ -x /opt/homebrew/bin/brew ]; then
+          BREW_OWNER=$(stat -f '%Su' /opt/homebrew/bin/brew)
+          sudo -u "$BREW_OWNER" /opt/homebrew/bin/brew upgrade --cask || true
+        fi
+      args:
+        executable: /bin/bash
+      changed_when: false
+
+    - name: Install recommended macOS updates that do not require a restart
+      ansible.builtin.command: softwareupdate --install --recommended
+      register: weekly_mac_su
+      failed_when: false
+      changed_when: "'Downloaded' in weekly_mac_su.stdout or 'Installed' in weekly_mac_su.stdout"
+
+    - name: Report result
+      ansible.builtin.debug:
+        msg: "WEEKLY_RESULT host={{ inventory_hostname }} macos_updates_changed={{ weekly_mac_su.changed }} action=left_running"

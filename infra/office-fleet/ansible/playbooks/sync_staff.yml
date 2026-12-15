@@ -1,0 +1,25 @@
+---
+# Synchronize the staff directory (config/staff.yml) across the fleet.
+# Run through `./fleet sync-staff [host|all]`, which passes -e @config/staff.yml.
+- name: Synchronize centralized office staff accounts across fleet
+  hosts: office_all
+  become: true
+  gather_facts: true
+  vars:
+    staff_users: []
+  tasks:
+    - name: Sync staff accounts on Zorin OS
+      ansible.builtin.include_tasks: tasks/sync_staff_linux_user.yml
+      loop: "{{ staff_users }}"
+      loop_control:
+        loop_var: staff
+        label: "{{ staff.email | default(staff.username | default('entry', true), true) }}"
+      when: ansible_facts['system'] == 'Linux'
+
+    - name: Sync staff accounts on macOS
+      ansible.builtin.include_tasks: tasks/sync_staff_macos_user.yml
+      loop: "{{ staff_users }}"
+      loop_control:
+        loop_var: staff
+        label: "{{ staff.email | default(staff.username | default('entry', true), true) }}"
+      when: ansible_facts['system'] == 'Darwin'

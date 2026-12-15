@@ -1,0 +1,208 @@
+---
+- name: Check if itadmin exists on macOS
+  ansible.builtin.command: "id -u {{ itadmin_user }}"
+  register: mac_itadmin_check
+  failed_when: false
+  changed_when: false
+
+- name: Create hidden itadmin account on macOS if missing
+  ansible.builtin.shell: |
+    set -euo pipefail
+    sysadminctl -addUser "{{ itadmin_user }}" -fullName "IT Admin" -admin -password "{{ lookup('env', 'ITADMIN_PASSWORD') | default('ChangeMeNow!123', true) }}"
+    dscl . create "/Users/{{ itadmin_user }}" IsHidden 1
+  args:
+    executable: /bin/bash
+  when: mac_itadmin_check.rc != 0
+  no_log: true
+
+- name: Ensure itadmin is hidden from macOS login window
+  ansible.builtin.command: "dscl . create /Users/{{ itadmin_user }} IsHidden 1"
+  changed_when: false
+
+- name: Ensure itadmin .ssh directory exists
+  ansible.builtin.file:
+    path: "/Users/{{ itadmin_user }}/.ssh"
+    state: directory
+    owner: "{{ itadmin_user }}"
+    group: staff
+    mode: "0700"
+
+- name: Authorize Mac AG office-fleet SSH key for itadmin on macOS
+  ansible.posix.authorized_key:
+    user: "{{ itadmin_user }}"
+    key: "{{ lookup('file', itadmin_ssh_pubkey_path) }}"
+    state: present
+
+- name: Grant passwordless sudo to itadmin on macOS
+  ansible.builtin.copy:
+    dest: "/etc/sudoers.d/90-{{ itadmin_user }}"
+    mode: "0440"
+    validate: "visudo -cf %s"
+    content: |
+      {{ itadmin_user }} ALL=(ALL) NOPASSWD: ALL
+
+- name: Enable Remote Login (SSH) on macOS
+  ansible.builtin.command: systemsetup -setremotelogin on
+  changed_when: false
+  ignore_errors: true
+
+- name: Harden SSH on macOS
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-office-fleet.conf
+    mode: "0644"
+    validate: "sshd -t -f /etc/ssh/sshd_config"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      PubkeyAuthentication yes
+      AllowUsers {{ itadmin_user }}
+  ignore_errors: true
+
+- name: Check if staff user exists on macOS
+  ansible.builtin.command: "id -u {{ staff_user }}"
+  register: mac_staff_check
+  failed_when: false
+  changed_when: false
+
+- name: Create standard non-admin staff user on macOS if missing
+  ansible.builtin.command: >
+    sysadminctl -addUser "{{ staff_user }}" -fullName "Nhan Vien"
+    -password "{{ staff_default_password | default('Office123!', true) }}"
+  when: mac_staff_check.rc != 0
+  no_log: true
+
+- name: Ensure staff user is NOT in macOS admin group
+  ansible.builtin.shell: |
+    if dseditgroup -o checkmember -m "{{ staff_user }}" admin >/dev/null 2>&1; then
+      dseditgroup -o edit -d "{{ staff_user }}" -t user admin
+    fi
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Enable macOS Application Firewall
+  ansible.builtin.command: /usr/libexec/ApplicationFirewall/socketfilterfw --setglobalstate on
+  changed_when: false
+
+- name: Configure Chrome policy on macOS allowing personal and company Gmail sign-in with Profile Picker
+  ansible.builtin.shell: |
+    defaults write "/Library/Managed Preferences/com.google.Chrome" BrowserSignin -int 1
+    defaults write "/Library/Managed Preferences/com.google.Chrome" BrowserAddPersonEnabled -bool true
+    defaults write "/Library/Managed Preferences/com.google.Chrome" ProfilePickerOnStartupAvailability -int 1
+    defaults write "/Library/Managed Preferences/com.google.Chrome" DefaultBrowserSettingEnabled -bool true
+  args:
+    executable: /bin/bash
+  changed_when: false
+
+- name: Check if Homebrew is installed on macOS
+  ansible.builtin.stat:
+    path: /opt/homebrew/bin/brew
+  register: mac_brew
+
+- name: Install Google Chrome, OpenKey (Vietnamese Unikey), and RustDesk via Homebrew if available
+  ansible.builtin.shell: |
+    set -euo pipefail
+    BREW_OWNER=$(stat -f '%Su' /opt/homebrew/bin/brew)
+    sudo -u "$BREW_OWNER" /opt/homebrew/bin/brew install --cask google-chrome openkey rustdesk || true
+  args:
+    executable: /bin/bash
+  when: mac_brew.stat.exists
+  changed_when: false
+
+- name: Check if Google Chrome is installed on macOS
+  ansible.builtin.stat:
+    path: "/Applications/Google Chrome.app"
+  register: mac_chrome_app
+
+- name: Install Google Chrome directly from DMG if missing
+  ansible.builtin.shell: |
+    set -euo pipefail
+    tmpdir=$(mktemp -d)
+    mnt="$tmpdir/mnt"
+    mkdir -p "$mnt"
+    curl -fsSL "https://dl.google.com/chrome/mac/universal/stable/GGRO/googlechrome.dmg" -o "$tmpdir/chrome.dmg"
+    hdiutil attach "$tmpdir/chrome.dmg" -mountpoint "$mnt" -nobrowse -quiet
+    cp -R "$mnt/Google Chrome.app" /Applications/
+    hdiutil detach "$mnt" -quiet || true
+    rm -rf "$tmpdir"
+  args:
+    executable: /bin/bash
+  when: not mac_chrome_app.stat.exists
+
+- name: Check if OpenKey (Vietnamese Unikey) is installed on macOS
+  ansible.builtin.stat:
+    path: "/Applications/OpenKey.app"
+  register: mac_openkey_app
+
+- name: Install OpenKey directly from GitHub release if missing
+  ansible.builtin.shell: |
+    set -euo pipefail
+    tmpdir=$(mktemp -d)
+    zip_url=$(curl -fsSL https://api.github.com/repos/tuyenvm/OpenKey/releases/latest | python3 -c "import json,sys; d=json.load(sys.stdin); print(next(a['browser_download_url'] for a in d['assets'] if a['name'].endswith('.zip')))")
+    curl -fsSL "$zip_url" -o "$tmpdir/openkey.zip"
+    unzip -q "$tmpdir/openkey.zip" -d "$tmpdir/out"
+    app_path=$(find "$tmpdir/out" -maxdepth 3 -name "OpenKey.app" -print -quit)
+    if [ -n "$app_path" ]; then
+      cp -R "$app_path" /Applications/
+    fi
+    rm -rf "$tmpdir"
+  args:
+    executable: /bin/bash
+  when: not mac_openkey_app.stat.exists
+
+- name: Deploy Beszel Agent on macOS when Hub public key is configured
+  when: beszel_hub_public_key | length > 0
+  block:
+    - name: Check if beszel-agent binary exists on macOS
+      ansible.builtin.stat:
+        path: /usr/local/bin/beszel-agent
+      register: mac_beszel_bin
+
+    - name: Download beszel-agent for macOS (arm64/amd64)
+      ansible.builtin.shell: |
+        set -euo pipefail
+        ARCH=$(uname -m)
+        if [ "$ARCH" = "arm64" ]; then BARCH="arm64"; else BARCH="amd64"; fi
+        tmpdir=$(mktemp -d)
+        curl -fsSL "https://github.com/henrygd/beszel/releases/latest/download/beszel-agent_darwin_${BARCH}.tar.gz" -o "$tmpdir/beszel-agent.tar.gz"
+        tar -xzf "$tmpdir/beszel-agent.tar.gz" -C "$tmpdir" beszel-agent
+        mkdir -p /usr/local/bin
+        install -m 0755 "$tmpdir/beszel-agent" /usr/local/bin/beszel-agent
+        rm -rf "$tmpdir"
+      args:
+        executable: /bin/bash
+      when: not mac_beszel_bin.stat.exists
+
+    - name: Install Beszel Agent LaunchDaemon on macOS
+      ansible.builtin.copy:
+        dest: /Library/LaunchDaemons/com.beszel.agent.plist
+        mode: "0600"
+        content: |
+          <?xml version="1.0" encoding="UTF-8"?>
+          <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+          <plist version="1.0">
+          <dict>
+            <key>Label</key><string>com.beszel.agent</string>
+            <key>ProgramArguments</key>
+            <array>
+              <string>/usr/local/bin/beszel-agent</string>
+            </array>
+            <key>EnvironmentVariables</key>
+            <dict>
+              <key>LISTEN</key><string>:{{ beszel_port }}</string>
+              <key>KEY</key><string>{{ beszel_hub_public_key }}</string>
+            </dict>
+            <key>RunAtLoad</key><true/>
+            <key>KeepAlive</key><true/>
+          </dict>
+          </plist>
+      no_log: true
+
+    - name: Load Beszel Agent LaunchDaemon
+      ansible.builtin.shell: |
+        launchctl bootout system /Library/LaunchDaemons/com.beszel.agent.plist 2>/dev/null || true
+        launchctl bootstrap system /Library/LaunchDaemons/com.beszel.agent.plist
+      args:
+        executable: /bin/bash
+      changed_when: false

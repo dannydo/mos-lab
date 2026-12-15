@@ -377,6 +377,13 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     path: '/dashboard/staff',
   },
   {
+    key: 'company-assets',
+    label: 'Tài Sản & Thiết Bị IT',
+    groupKey: 'system',
+    groupLabel: 'Quản trị hệ thống',
+    path: '/dashboard/company-assets',
+  },
+  {
     key: 'teams',
     label: 'Cấu trúc Phòng ban & Đội nhóm',
     groupKey: 'system',

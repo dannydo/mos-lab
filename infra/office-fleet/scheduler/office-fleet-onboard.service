@@ -1,0 +1,8 @@
+[Unit]
+Description=Office fleet automatic onboarding of new PCs (runs on Zorin AG)
+After=network-online.target tailscaled.service
+
+[Service]
+Type=oneshot
+TimeoutStartSec=1800
+ExecStart=%h/office-fleet/auto-onboard.sh

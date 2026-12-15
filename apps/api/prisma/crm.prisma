@@ -108,6 +108,14 @@ model CrmStaff {
   socialQuestionsReplied  CrmSocialQuestion[] @relation("SocialQuestionReplier")
   socialReplyLogs         CrmSocialReplyLog[] @relation("SocialReplyAuthor")
   socialSalesPresence     CrmSocialSalesPresence?
+  custodianAssets         CrmCompanyAsset[]        @relation("AssetCustodian")
+  createdAssets           CrmCompanyAsset[]        @relation("AssetCreator")
+  handoversFrom           CrmAssetHandover[]       @relation("HandoverFromStaff")
+  handoversTo             CrmAssetHandover[]       @relation("HandoverToStaff")
+  handoversActed          CrmAssetHandover[]       @relation("HandoverActorStaff")
+  fleetAccessRules        CrmFleetAccessRule[]     @relation("FleetAccessStaff")
+  fleetAccessRulesCreated CrmFleetAccessRule[]     @relation("FleetAccessCreator")
+  fleetJobsRequested      CrmFleetJob[]            @relation("FleetJobRequester")
 
   @@map("crm_staff")
 }
@@ -5452,6 +5460,131 @@ model CrmCustomerCareAuditLog {
   @@index([customerId], map: "cc24_audit_customer_idx")
   @@index([createdAt], map: "cc24_audit_created_idx")
   @@map("crm_customer_care_audit_logs")
+}
+
+/// Company Assets & Office Fleet Computers (HR Asset Tracking + Zorin/Mac Fleet)
+model CrmCompanyAsset {
+  id                      Int       @id @default(autoincrement())
+  assetCode               String    @unique @map("asset_code") @db.VarChar(50)
+  name                    String    @db.VarChar(150)
+  category                String    @db.VarChar(30)
+  brand                   String?   @db.VarChar(80)
+  model                   String?   @db.VarChar(120)
+  serialNumber            String?   @unique @map("serial_number") @db.VarChar(100)
+  status                  String    @default("AVAILABLE") @db.VarChar(20)
+  location                String?   @db.VarChar(120)
+  purchaseDate            DateTime? @map("purchase_date") @db.Date
+  purchasePrice           Float?    @map("purchase_price")
+  warrantyUntil           DateTime? @map("warranty_until") @db.Date
+  notes                   String?   @db.Text
+  legacyWarehouseItemId   Int?      @map("legacy_warehouse_item_id")
+  currentCustodianStaffId Int?      @map("current_custodian_staff_id")
+  currentDepartment       String?   @map("current_department") @db.VarChar(80)
+  isFleetManaged          Boolean   @default(false) @map("is_fleet_managed") @db.TinyInt
+  fleetHostname           String?   @unique @map("fleet_hostname") @db.VarChar(100)
+  tailscaleIp             String?   @map("tailscale_ip") @db.VarChar(64)
+  osInfo                  String?   @map("os_info") @db.VarChar(120)
+  fleetOnline             Boolean   @default(false) @map("fleet_online") @db.TinyInt
+  fleetLastSeenAt         DateTime? @map("fleet_last_seen_at") @db.DateTime(0)
+  fleetProvisionedAt      DateTime? @map("fleet_provisioned_at") @db.DateTime(0)
+  fleetMetricsJson        String?   @map("fleet_metrics_json") @db.Text
+  createdByStaffId        Int?      @map("created_by_staff_id")
+  createdAt               DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt               DateTime  @updatedAt @map("updated_at") @db.DateTime(0)
+
+  currentCustodian CrmStaff?            @relation("AssetCustodian", fields: [currentCustodianStaffId], references: [id], onDelete: SetNull)
+  createdBy        CrmStaff?            @relation("AssetCreator", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+  handovers        CrmAssetHandover[]
+  accessRules      CrmFleetAccessRule[]
+  fleetJobs        CrmFleetJob[]
+
+  @@index([category])
+  @@index([status])
+  @@index([currentCustodianStaffId])
+  @@index([isFleetManaged, fleetOnline])
+  @@map("crm_company_assets")
+}
+
+/// Immutable handover / return / transfer ledger for company assets
+model CrmAssetHandover {
+  id             Int      @id @default(autoincrement())
+  assetId        Int      @map("asset_id")
+  action         String   @db.VarChar(30)
+  fromStaffId    Int?     @map("from_staff_id")
+  toStaffId      Int?     @map("to_staff_id")
+  fromDepartment String?  @map("from_department") @db.VarChar(80)
+  toDepartment   String?  @map("to_department") @db.VarChar(80)
+  actorStaffId   Int?     @map("actor_staff_id")
+  conditionNote  String?  @map("condition_note") @db.VarChar(255)
+  notes          String?  @db.Text
+  happenedAt     DateTime @default(now()) @map("happened_at") @db.DateTime(0)
+
+  asset     CrmCompanyAsset @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  fromStaff CrmStaff?       @relation("HandoverFromStaff", fields: [fromStaffId], references: [id], onDelete: SetNull)
+  toStaff   CrmStaff?       @relation("HandoverToStaff", fields: [toStaffId], references: [id], onDelete: SetNull)
+  actor     CrmStaff?       @relation("HandoverActorStaff", fields: [actorStaffId], references: [id], onDelete: SetNull)
+
+  @@index([assetId, happenedAt])
+  @@index([toStaffId])
+  @@map("crm_asset_handovers")
+}
+
+/// OS login permission rules for Office Fleet computers (per asset or global)
+model CrmFleetAccessRule {
+  id               Int      @id @default(autoincrement())
+  assetId          Int?     @map("asset_id")
+  targetType       String   @map("target_type") @db.VarChar(20)
+  staffId          Int?     @map("staff_id")
+  teamCode         String?  @map("team_code") @db.VarChar(50)
+  isEnabled        Boolean  @default(true) @map("is_enabled") @db.TinyInt
+  createdByStaffId Int?     @map("created_by_staff_id")
+  createdAt        DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  asset     CrmCompanyAsset? @relation(fields: [assetId], references: [id], onDelete: Cascade)
+  staff     CrmStaff?        @relation("FleetAccessStaff", fields: [staffId], references: [id], onDelete: Cascade)
+  createdBy CrmStaff?        @relation("FleetAccessCreator", fields: [createdByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([assetId])
+  @@index([targetType, teamCode])
+  @@index([staffId])
+  @@map("crm_fleet_access_rules")
+}
+
+/// Queued Ansible / Fleet jobs pulled and executed by Zorin AG Bridge
+model CrmFleetJob {
+  id               Int       @id @default(autoincrement())
+  assetId          Int?      @map("asset_id")
+  targetHostname   String?   @map("target_hostname") @db.VarChar(100)
+  jobType          String    @map("job_type") @db.VarChar(30)
+  status           String    @default("PENDING") @db.VarChar(20)
+  payloadJson      String?   @map("payload_json") @db.Text
+  resultSummary    String?   @map("result_summary") @db.VarChar(255)
+  outputLog        String?   @map("output_log") @db.MediumText
+  requestedByStaffId Int?    @map("requested_by_staff_id")
+  claimedByAgent   String?   @map("claimed_by_agent") @db.VarChar(100)
+  claimedAt        DateTime? @map("claimed_at") @db.DateTime(0)
+  completedAt      DateTime? @map("completed_at") @db.DateTime(0)
+  createdAt        DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+
+  asset       CrmCompanyAsset? @relation(fields: [assetId], references: [id], onDelete: SetNull)
+  requestedBy CrmStaff?        @relation("FleetJobRequester", fields: [requestedByStaffId], references: [id], onDelete: SetNull)
+
+  @@index([status, createdAt])
+  @@index([assetId, createdAt])
+  @@map("crm_fleet_jobs")
+}
+
+/// Heartbeat registry for Zorin AG bridge workers
+model CrmFleetAgent {
+  id              Int      @id @default(autoincrement())
+  agentName       String   @unique @map("agent_name") @db.VarChar(100)
+  tailscaleIp     String?  @map("tailscale_ip") @db.VarChar(64)
+  version         String?  @db.VarChar(40)
+  lastHeartbeatAt DateTime @map("last_heartbeat_at") @db.DateTime(0)
+  metaJson        String?  @map("meta_json") @db.Text
+  updatedAt       DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  @@map("crm_fleet_agents")
 }
 
 

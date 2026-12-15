@@ -1,0 +1,128 @@
+---
+- name: Deploy hardened SSH configuration for office fleet
+  ansible.builtin.copy:
+    dest: /etc/ssh/sshd_config.d/99-office-fleet.conf
+    mode: "0644"
+    validate: "sshd -t -f /etc/ssh/sshd_config"
+    content: |
+      PasswordAuthentication no
+      KbdInteractiveAuthentication no
+      PermitRootLogin no
+      PubkeyAuthentication yes
+      AllowUsers {{ itadmin_user }}
+  notify: Reload sshd
+
+- name: Ensure Polkit rules directory exists
+  ansible.builtin.file:
+    path: /etc/polkit-1/rules.d
+    state: directory
+    mode: "0755"
+
+- name: Deny PackageKit and Flatpak GUI installs for non-sudo staff
+  ansible.builtin.copy:
+    dest: /etc/polkit-1/rules.d/50-deny-staff-software.rules
+    mode: "0644"
+    content: |
+      polkit.addRule(function(action, subject) {
+          if ((action.id.indexOf("org.freedesktop.packagekit.") === 0 ||
+               action.id.indexOf("org.freedesktop.Flatpak.") === 0) &&
+              !subject.isInGroup("sudo")) {
+              return polkit.Result.NO;
+          }
+      });
+
+- name: Check if flatpak and snap binaries exist
+  ansible.builtin.stat:
+    path: "{{ item }}"
+  loop:
+    - /usr/bin/flatpak
+    - /usr/bin/snap
+  register: pkg_bins
+
+- name: Restrict flatpak and snap execution to sudo group only
+  ansible.builtin.file:
+    path: "{{ item.stat.path }}"
+    owner: root
+    group: sudo
+    mode: "0750"
+  loop: "{{ pkg_bins.results }}"
+  when: item.stat.exists
+
+- name: Make flatpak startup scripts skip users who may not run flatpak
+  ansible.builtin.replace:
+    path: "{{ item }}"
+    regexp: '^if command -v flatpak > /dev/null; then'
+    replace: 'if [ -x /usr/bin/flatpak ]; then'
+  loop:
+    - /etc/profile.d/flatpak.sh
+    - /etc/X11/Xsession.d/20flatpak
+  when: (pkg_bins.results | selectattr('item', 'equalto', '/usr/bin/flatpak') | first).stat.exists
+
+- name: Disable GNOME Software automatic downloads and install prompts via dconf
+  ansible.builtin.file:
+    path: "{{ item }}"
+    state: directory
+    mode: "0755"
+  loop:
+    - /etc/dconf/profile
+    - /etc/dconf/db/local.d
+
+- name: Ensure dconf user profile includes local db
+  ansible.builtin.copy:
+    dest: /etc/dconf/profile/user
+    mode: "0644"
+    content: |
+      user-db:user
+      system-db:local
+
+- name: Configure GNOME Software lockdown dconf settings
+  ansible.builtin.copy:
+    dest: /etc/dconf/db/local.d/00-office-software-lock
+    mode: "0644"
+    content: |
+      [org/gnome/software]
+      download-updates=false
+      allow-updates=false
+
+- name: Update dconf database
+  ansible.builtin.command: dconf update
+  changed_when: false
+
+# NOTE: Tailscale inserts `-i tailscale0 -j ACCEPT` (chain ts-input) ahead of UFW, so the
+# tailscale0 rules below do NOT restrict tailnet traffic. They only document intent and keep the
+# LAN closed (default deny). Real access control = Tailscale ACL + SSH key-only itadmin.
+- name: Allow SSH from Mac AG over Tailscale in UFW
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+    from_ip: "{{ mac_ag_ts_ip }}"
+    port: "22"
+    proto: tcp
+
+- name: Allow RustDesk direct IP from Mac AG over Tailscale in UFW
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+    from_ip: "{{ mac_ag_ts_ip }}"
+    port: "{{ rustdesk_port | string }}"
+    proto: tcp
+
+- name: Allow Beszel Agent metrics from Zorin AG over Tailscale in UFW
+  community.general.ufw:
+    rule: allow
+    interface: tailscale0
+    direction: in
+    from_ip: "{{ zorin_ag_ts_ip }}"
+    port: "{{ beszel_port | string }}"
+    proto: tcp
+
+- name: Set UFW default policies and enable firewall
+  community.general.ufw:
+    state: enabled
+    direction: "{{ item.direction }}"
+    policy: "{{ item.policy }}"
+  loop:
+    - { direction: incoming, policy: deny }
+    - { direction: outgoing, policy: allow }

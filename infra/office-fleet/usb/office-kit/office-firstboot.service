@@ -1,0 +1,14 @@
+[Unit]
+Description=Office Fleet Zero-Touch First Boot Onboarding
+After=network-online.target NetworkManager-wait-online.service
+Wants=network-online.target
+
+[Service]
+Type=oneshot
+ExecStart=/opt/office-fleet/firstboot.sh
+StandardOutput=append:/var/log/office-firstboot.log
+StandardError=append:/var/log/office-firstboot.log
+RemainAfterExit=no
+
+[Install]
+WantedBy=multi-user.target

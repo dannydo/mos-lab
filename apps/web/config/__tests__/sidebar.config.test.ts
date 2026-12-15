@@ -363,4 +363,25 @@ describe('Sidebar Configuration CV Invariants', () => {
     const otherOpsGroup = otherManagerGroups.find((g) => g.groupKey === 'grp-operations');
     expect(otherOpsGroup?.items.some((i) => i.key === 'telesale-target')).toBe(false);
   });
+
+  it('shows company-assets sidebar item for admin and hr, while hiding it from cv and telesales', () => {
+    const collectKeys = (groups: ReturnType<typeof getSidebarGroups>) => {
+      const keys = new Set<string>();
+      const walk = (items: (typeof groups)[number]['items']) => {
+        for (const it of items) {
+          keys.add(it.key);
+          if (it.children) walk(it.children);
+        }
+      };
+      for (const g of groups) walk(g.items);
+      return keys;
+    };
+
+    expect(collectKeys(getSidebarGroups('admin')).has('company-assets')).toBe(true);
+    expect(collectKeys(getSidebarGroups('super_admin')).has('company-assets')).toBe(true);
+    expect(collectKeys(getSidebarGroups('hr')).has('company-assets')).toBe(true);
+    expect(collectKeys(getSidebarGroups('cv')).has('company-assets')).toBe(false);
+    expect(collectKeys(getSidebarGroups('telesales')).has('company-assets')).toBe(false);
+    expect(getSelectedMenuKey('/dashboard/company-assets')).toBe('company-assets');
+  });
 });

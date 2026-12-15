@@ -1,0 +1,31 @@
+---
+- name: Provision Zorin OS office staff workstations
+  hosts: office_zorin
+  become: true
+  roles:
+    - zorin_baseline
+    - zorin_lockdown
+    - zorin_remote_monitoring
+    - zorin_power
+  post_tasks:
+    - name: Mark this machine as fully provisioned (only reached when every role succeeded)
+      ansible.builtin.copy:
+        dest: /etc/office-fleet-provisioned
+        owner: root
+        group: root
+        mode: "0644"
+        content: "provisioned {{ ansible_facts['date_time']['iso8601'] }}\n"
+
+- name: Provision macOS office staff workstations
+  hosts: office_macos
+  become: true
+  roles:
+    - macos_baseline
+  post_tasks:
+    - name: Mark this machine as fully provisioned (only reached when every role succeeded)
+      ansible.builtin.copy:
+        dest: /etc/office-fleet-provisioned
+        owner: root
+        group: wheel
+        mode: "0644"
+        content: "provisioned {{ ansible_facts['date_time']['iso8601'] }}\n"

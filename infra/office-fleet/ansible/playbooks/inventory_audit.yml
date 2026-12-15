@@ -1,0 +1,66 @@
+---
+- name: Audit office fleet hardware, OS, disk, users, and RustDesk IDs
+  hosts: office_all
+  become: true
+  gather_facts: true
+  tasks:
+    - name: Gather Zorin specific runtime status
+      when: ansible_facts['system'] == 'Linux'
+      block:
+        - name: Get RustDesk ID on Zorin
+          ansible.builtin.command: rustdesk --get-id
+          register: zorin_rustdesk_id
+          failed_when: false
+          changed_when: false
+
+        - name: Get Tailscale IP on Zorin
+          ansible.builtin.command: tailscale ip -4
+          register: zorin_ts_ip
+          failed_when: false
+          changed_when: false
+
+        - name: Get active logged-in users on Zorin
+          ansible.builtin.command: who
+          register: zorin_who
+          failed_when: false
+          changed_when: false
+
+        - name: Get root filesystem usage on Zorin
+          ansible.builtin.shell: df -h / | awk 'NR==2 {print $3 "/" $2 " (" $5 ")"}'
+          register: zorin_disk
+          changed_when: false
+
+        - name: Print Zorin audit summary
+          ansible.builtin.debug:
+            msg:
+              host: "{{ inventory_hostname }}"
+              os: "{{ ansible_facts['distribution'] }} {{ ansible_facts['distribution_version'] }}"
+              tailscale_ip: "{{ zorin_ts_ip.stdout | trim }}"
+              cpu_cores: "{{ ansible_facts['processor_vcpus'] | default(ansible_facts['processor_cores']) }}"
+              ram_mb: "{{ ansible_facts['memtotal_mb'] }}"
+              disk_root: "{{ zorin_disk.stdout | trim }}"
+              uptime_sec: "{{ ansible_facts['uptime_seconds'] }}"
+              rustdesk_id: "{{ zorin_rustdesk_id.stdout | default('not-installed') | trim }}"
+              active_users: "{{ zorin_who.stdout_lines }}"
+
+    - name: Gather macOS specific runtime status
+      when: ansible_facts['system'] == 'Darwin'
+      block:
+        - name: Get Tailscale IP on macOS
+          ansible.builtin.shell: /Applications/Tailscale.app/Contents/MacOS/Tailscale ip -4 2>/dev/null || tailscale ip -4 2>/dev/null || true
+          register: mac_ts_ip
+          changed_when: false
+
+        - name: Get root filesystem usage on macOS
+          ansible.builtin.shell: df -h / | awk 'NR==2 {print $3 "/" $2 " (" $5 ")"}'
+          register: mac_disk
+          changed_when: false
+
+        - name: Print macOS audit summary
+          ansible.builtin.debug:
+            msg:
+              host: "{{ inventory_hostname }}"
+              os: "macOS {{ ansible_facts['distribution_version'] }}"
+              tailscale_ip: "{{ mac_ts_ip.stdout | trim }}"
+              ram_mb: "{{ ansible_facts['memtotal_mb'] }}"
+              disk_root: "{{ mac_disk.stdout | trim }}"

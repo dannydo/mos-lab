@@ -1,0 +1,199 @@
+---
+# Included once per staff entry (loop var: staff) on Zorin OS / Linux hosts.
+
+- name: Normalize staff entry (part 1)
+  ansible.builtin.set_fact:
+    s_email: "{{ (staff.email | default('', true)) | string | trim | lower }}"
+    s_state: "{{ staff.state | default('present', true) }}"
+    s_force: "{{ staff.force_password_reset | default(false, true) | bool }}"
+    s_applies: "{{ ('all' in (staff.hosts | default(['all'], true))) or (inventory_hostname in (staff.hosts | default([], true))) }}"
+    s_pass: "{{ (staff.password | default('', true) | string) or (staff.phone | default('', true) | string) }}"
+  no_log: true
+
+- name: Normalize staff entry (part 2)
+  ansible.builtin.set_fact:
+    s_user: "{{ staff.username | default(s_email.split('@')[0], true) | string | lower | regex_replace('[^a-z0-9._-]', '_') }}"
+
+- name: Normalize staff entry (part 3)
+  ansible.builtin.set_fact:
+    s_display: "{{ staff.full_name | default(s_email, true) | default(s_user, true) }}"
+    s_active: "{{ (s_applies | bool) and (s_user | length > 0) and (s_user not in [itadmin_user, 'root']) }}"
+
+- name: Process staff account
+  when: s_active | bool
+  block:
+    - name: Check whether the account already exists
+      ansible.builtin.command: "getent passwd {{ s_user }}"
+      register: s_pre
+      failed_when: false
+      changed_when: false
+      check_mode: false
+
+    # ------------------------------------------------------------------ present
+    - name: Create or update the standard (non-admin) account
+      ansible.builtin.user:
+        name: "{{ s_user }}"
+        comment: "{{ s_display }}"
+        shell: /bin/bash
+        create_home: true
+        groups: ""
+        append: false
+        password_lock: false
+        state: present
+      when: s_state == 'present'
+
+    - name: Set the initial password for new accounts or on forced reset
+      ansible.builtin.user:
+        name: "{{ s_user }}"
+        password: "{{ s_pass | password_hash('sha512') }}"
+        update_password: always
+      when:
+        - s_state == 'present'
+        - s_pre.rc != 0 or (s_force | bool)
+        - s_pass | length > 0
+      no_log: true
+
+    - name: Force a password change at the next login
+      ansible.builtin.command: "chage -d 0 {{ s_user }}"
+      when:
+        - s_state == 'present'
+        - s_pre.rc != 0 or (s_force | bool)
+        - s_pass | length > 0
+      changed_when: true
+
+    - name: Warn when a new account has no initial password
+      ansible.builtin.debug:
+        msg: "{{ s_user }}: no phone/password provided, account created locked. Add phone and run with force_password_reset: true."
+      when:
+        - s_state == 'present'
+        - s_pre.rc != 0
+        - s_pass | length == 0
+
+    - name: Ensure per-user directories exist with correct ownership
+      ansible.builtin.file:
+        path: "/home/{{ s_user }}/{{ item }}"
+        state: directory
+        owner: "{{ s_user }}"
+        group: "{{ s_user }}"
+      loop:
+        - .config
+        - .config/rustdesk
+        - .config/autostart
+        - .local
+        - .local/bin
+      when: s_state == 'present'
+
+    - name: Remove the Zorin welcome tour autostart copied at creation (skips the tour at first login)
+      ansible.builtin.file:
+        path: "/home/{{ s_user }}/.config/autostart/zorin-gnome-tour-autostart.desktop"
+        state: absent
+      when: s_state == 'present'
+
+    - name: Enable RustDesk direct IP access for this user
+      community.general.ini_file:
+        path: "/home/{{ s_user }}/.config/rustdesk/RustDesk2.toml"
+        section: options
+        option: direct-server
+        value: "'Y'"
+        owner: "{{ s_user }}"
+        group: "{{ s_user }}"
+        mode: "0644"
+        create: true
+      when: s_state == 'present'
+
+    - name: Pre-seed the Google Chrome profile and first-login onboarding
+      when:
+        - s_state == 'present'
+        - s_email | length > 0
+      block:
+        - name: Create Chrome profile directories
+          ansible.builtin.file:
+            path: "/home/{{ s_user }}/{{ item }}"
+            state: directory
+            owner: "{{ s_user }}"
+            group: "{{ s_user }}"
+            mode: "0700"
+          loop:
+            - .config/google-chrome
+            - .config/google-chrome/Default
+
+        - name: Create the Chrome First Run marker (skips the welcome flow)
+          ansible.builtin.copy:
+            content: ""
+            dest: "/home/{{ s_user }}/.config/google-chrome/First Run"
+            owner: "{{ s_user }}"
+            group: "{{ s_user }}"
+            mode: "0600"
+            force: false
+
+        - name: Name the Chrome profile after the employee email (never overwrites an existing profile)
+          ansible.builtin.copy:
+            content: '{"profile": {"name": "{{ s_email }}"}}'
+            dest: "/home/{{ s_user }}/.config/google-chrome/Default/Preferences"
+            owner: "{{ s_user }}"
+            group: "{{ s_user }}"
+            mode: "0600"
+            force: false
+
+        - name: Check whether first-login onboarding already ran
+          ansible.builtin.stat:
+            path: "/home/{{ s_user }}/.config/google-chrome/.office_onboarded"
+          register: s_onboarded
+
+        - name: Install the one-shot Chrome onboarding launcher
+          ansible.builtin.copy:
+            dest: "/home/{{ s_user }}/.local/bin/office-chrome-onboarding.sh"
+            owner: "{{ s_user }}"
+            group: "{{ s_user }}"
+            mode: "0755"
+            content: |
+              #!/usr/bin/env bash
+              # One-shot: opens Chrome on Google sign-in with the Gmail pre-filled, then removes itself.
+              mkdir -p "$HOME/.config/google-chrome"
+              touch "$HOME/.config/google-chrome/.office_onboarded"
+              rm -f "$HOME/.config/autostart/office-chrome-onboarding.desktop"
+              exec google-chrome-stable --no-first-run --no-default-browser-check \
+                "https://accounts.google.com/ServiceLogin?Email={{ s_email | urlencode }}&continue=https%3A%2F%2Fmail.google.com%2F"
+          when: not s_onboarded.stat.exists
+
+        - name: Autostart the onboarding launcher at the first login
+          ansible.builtin.copy:
+            dest: "/home/{{ s_user }}/.config/autostart/office-chrome-onboarding.desktop"
+            owner: "{{ s_user }}"
+            group: "{{ s_user }}"
+            mode: "0644"
+            content: |
+              [Desktop Entry]
+              Type=Application
+              Name=Office Chrome Onboarding
+              Exec=/home/{{ s_user }}/.local/bin/office-chrome-onboarding.sh
+              X-GNOME-Autostart-enabled=true
+          when: not s_onboarded.stat.exists
+
+    # ------------------------------------------------------------------- locked
+    - name: Lock offboarded account
+      ansible.builtin.user:
+        name: "{{ s_user }}"
+        password_lock: true
+        shell: /usr/sbin/nologin
+      when:
+        - s_state == 'locked'
+        - s_pre.rc == 0
+
+    # ------------------------------------------------------------ locked/absent
+    - name: Terminate active sessions of offboarded account
+      ansible.builtin.command: "loginctl terminate-user {{ s_user }}"
+      failed_when: false
+      changed_when: false
+      when:
+        - s_state in ['locked', 'absent']
+        - s_pre.rc == 0
+
+    - name: Remove absent account (home directory is kept for IT review)
+      ansible.builtin.user:
+        name: "{{ s_user }}"
+        state: absent
+        remove: false
+      when:
+        - s_state == 'absent'
+        - s_pre.rc == 0

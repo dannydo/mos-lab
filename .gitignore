@@ -71,3 +71,10 @@ __pycache__/
 /output/
 /apps/api/uploads/
 .mos-next-build-locks/
+
+# Office Fleet secrets, staff directory, bridge credentials & ISOs
+infra/office-fleet/config/secrets.env
+infra/office-fleet/config/staff.yml
+infra/office-fleet/scheduler/bridge.env
+infra/office-fleet/dist/
+infra/office-fleet/ansible/inventory/hosts.yml

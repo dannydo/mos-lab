@@ -64,6 +64,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/staff/teams')) return 'teams';
   if (pathname.includes('/dashboard/staff/menu-access')) return 'menu-access';
   if (pathname.includes('/dashboard/staff')) return 'staff-directory';
+  if (pathname.includes('/dashboard/company-assets')) return 'company-assets';
   if (pathname.includes('/dashboard/referrals')) return 'referrals';
   if (pathname.includes('/dashboard/inventory/orders')) return 'inventory-orders';
   if (pathname.includes('/dashboard/inventory/print')) return 'inventory-items';

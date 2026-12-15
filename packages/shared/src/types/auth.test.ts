@@ -20,6 +20,7 @@ import {
   resolveLandingRoute,
 } from './menu-access.js';
 import { canAccessTelesaleTargetExplicitly, isExplicitTelesaleTargetViewer } from './telesale-target.js';
+import { canManageCompanyAssets, canRunFleetRemoteOps, canTriggerFleetJobType } from './company-assets.js';
 
 describe('Auth Role Invariants & Routing Tests', () => {
   it('should correctly identify CV roles', () => {
@@ -423,5 +424,38 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/dashboard'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/workstation/next'), ['__ADMIN_ONLY_DEFAULT__']);
     assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/settings'), ['__ADMIN_ONLY_DEFAULT__']);
+  });
+
+  it('enforces 2-tier permissions for Company Assets & Office Fleet (/dashboard/company-assets & /api/company-assets)', () => {
+    assert.equal(canManageCompanyAssets('admin'), true);
+    assert.equal(canManageCompanyAssets('super_admin'), true);
+    assert.equal(canManageCompanyAssets('hr'), true);
+    for (const role of ['telesales', 'cc', 'cs', 'manager', 'cv', 'technician']) {
+      assert.equal(canManageCompanyAssets(role), false);
+    }
+
+    assert.equal(canRunFleetRemoteOps('admin'), true);
+    assert.equal(canRunFleetRemoteOps('super_admin'), true);
+    assert.equal(canRunFleetRemoteOps('hr'), false);
+
+    assert.equal(canTriggerFleetJobType('hr', 'SYNC_STAFF'), true);
+    assert.equal(canTriggerFleetJobType('hr', 'LOCK_SCREEN'), false);
+    assert.equal(canTriggerFleetJobType('hr', 'RESET_PASSWORD'), false);
+    assert.equal(canTriggerFleetJobType('hr', 'WEEKLY_UPDATE'), false);
+    assert.equal(canTriggerFleetJobType('admin', 'LOCK_SCREEN'), true);
+
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/company-assets', {}, 'admin'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/company-assets', {}, 'super_admin'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/company-assets', {}, 'hr'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/company-assets', { 'company-assets': true }, 'hr'), true);
+    for (const role of ['cv', 'technician', 'telesales', 'cc', 'cs']) {
+      assert.equal(
+        isNonAdminAllowedDashboardPath('/dashboard/company-assets', {}, role),
+        false,
+        `Expected /dashboard/company-assets blocked for ${role}`
+      );
+    }
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/company-assets/summary'), ['company-assets']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/company-assets/jobs'), ['company-assets']);
   });
 });

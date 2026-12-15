@@ -1,0 +1,34 @@
+# Zorin OS 18.2 (Ubuntu 24.04 Ubiquity) — Full Zero-Touch Office Preseed
+d-i debian-installer/locale string en_US.UTF-8
+d-i keyboard-configuration/xkb-keymap select us
+d-i time/zone string Asia/Ho_Chi_Minh
+d-i clock-setup/utc boolean true
+d-i clock-setup/ntp boolean true
+
+# Automatic disk partitioning (WARNING: wipes primary disk completely)
+d-i partman-auto/method string regular
+d-i partman-auto/choose_recipe select atomic
+d-i partman-partitioning/confirm_write_new_label boolean true
+d-i partman/choose_partition select finish
+d-i partman/confirm boolean true
+d-i partman/confirm_nooverwrite boolean true
+d-i partman-md/confirm boolean true
+d-i partman-lvm/confirm boolean true
+d-i partman-lvm/confirm_nooverwrite boolean true
+
+# Dedicated IT Admin account created during install
+d-i passwd/user-fullname string IT Admin
+d-i passwd/username string itadmin
+d-i passwd/user-password-crypted password __ITADMIN_PW_HASH__
+d-i user-setup/allow-password-weak boolean true
+d-i user-setup/encrypt-home boolean false
+
+# Bootloader
+d-i grub-installer/only_debian boolean true
+d-i grub-installer/with_other_os boolean false
+
+# Stage office-kit and enable firstboot systemd service on target system
+ubiquity ubiquity/success_command string sh -c 'KIT=/cdrom/office-kit; [ -d "$KIT" ] || KIT=/isodevice/office-kit; cp -r "$KIT" /target/opt/office-fleet && chmod -R 700 /target/opt/office-fleet && chmod +x /target/opt/office-fleet/firstboot.sh && cp "$KIT/office-firstboot.service" /target/etc/systemd/system/office-firstboot.service && mkdir -p /target/etc/systemd/system/multi-user.target.wants && ln -sf /etc/systemd/system/office-firstboot.service /target/etc/systemd/system/multi-user.target.wants/office-firstboot.service'
+
+# Automatically reboot into installed OS
+ubiquity ubiquity/reboot boolean true

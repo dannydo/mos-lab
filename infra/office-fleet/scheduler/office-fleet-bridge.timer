@@ -1,0 +1,9 @@
+[Unit]
+Description=Office fleet - sync mOS desired staff and execute queued IT jobs every 2 minutes
+
+[Timer]
+OnBootSec=2min
+OnUnitActiveSec=2min
+
+[Install]
+WantedBy=timers.target
