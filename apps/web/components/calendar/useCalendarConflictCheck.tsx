@@ -115,6 +115,7 @@ export interface ConfirmCalendarConflictSaveParams {
   conflicts: MosCalendarConflictItem[];
   suggestedSlots?: MosCalendarSuggestedSlot[];
   actionLabel: string;
+  zIndex?: number;
   onApplySlot?: (slot: MosCalendarSuggestedSlot) => void;
   onConfirmProceed: () => Promise<void> | void;
 }
@@ -124,12 +125,13 @@ export function confirmCalendarConflictSave({
   conflicts,
   suggestedSlots = [],
   actionLabel,
+  zIndex,
   onApplySlot,
   onConfirmProceed,
 }: ConfirmCalendarConflictSaveParams): void {
   const nearestSlot = suggestedSlots[0];
   const modalInstance = modal.confirm({
-    zIndex: 1300,
+    zIndex: Math.max(1300, zIndex ?? 1300),
     centered: true,
     title: `Xác nhận tạo/cập nhật lịch trùng (${conflicts.length})`,
     okText: actionLabel,

@@ -3,6 +3,7 @@
 import React from 'react';
 import { Check, CheckCheck, Pin, Trash2 } from 'lucide-react';
 import type {
+  MosCalendarRsvpStatus,
   MosChatConversation,
   MosChatMessage,
   MosChatMissionActionType,
@@ -49,6 +50,18 @@ export interface MobileMessageBubbleProps {
     action: MosChatMissionActionType,
     feedback?: string
   ) => Promise<SafeAny>;
+  onOpenCalendarDetail?: (eventId: string) => void;
+  onRsvpCalendarEvent?: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => Promise<void> | void;
+  onApproveCalendarProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean> | void;
 }
 
 export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
@@ -70,6 +83,9 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
   openSeenUsersSheetForMessage,
   currentUser,
   executeMissionAction,
+  onOpenCalendarDetail,
+  onRsvpCalendarEvent,
+  onApproveCalendarProposal,
 }) => {
   if (message.isDeleted) {
     return (
@@ -236,10 +252,18 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
             event={message.calendarEvent}
             currentStaffId={currentUser?.id ? Number(currentUser.id) : null}
             compact
-            onRsvp={async (eventId, status) => {
+            onOpenDetail={onOpenCalendarDetail}
+            onRsvp={async (eventId, status, onBehalfOfStaffId) => {
+              if (onRsvpCalendarEvent) {
+                await onRsvpCalendarEvent(eventId, status, undefined, onBehalfOfStaffId);
+                return;
+              }
               await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status }).catch(() => {});
             }}
             onApproveProposal={async (eventId, decision, note) => {
+              if (onApproveCalendarProposal) {
+                return Boolean(await onApproveCalendarProposal(eventId, decision, note));
+              }
               try {
                 await apiClient.calendar.approveEvent(eventId, { decision, note: note ?? null });
                 return true;

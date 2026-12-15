@@ -420,6 +420,7 @@ export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = (
       currentStaffId={aiAccess.currentUserStaffMember?.id}
       myExecutives={calendarActions.myExecutives}
       defaultOnBehalfOfStaffId={calendarActions.calendarDraft?.onBehalfOfStaffId ?? null}
+      zIndex={1550}
       onClose={() => calendarActions.setCalendarModalOpen(false)}
       onSaved={calendarActions.handleCalendarEventSaved}
     />
@@ -429,6 +430,7 @@ export const MosChatPortalModalStack: React.FC<MosChatPortalModalStackProps> = (
       event={calendarActions.detailCalendarEvent}
       currentStaffId={aiAccess.currentUserStaffMember?.id}
       isAdmin={calendarActions.isAdmin}
+      zIndex={1550}
       onClose={() => calendarActions.setDetailCalendarOpen(false)}
       onRsvp={calendarActions.handleCalendarRsvp}
       onApproveProposal={calendarActions.handleCalendarApproval}

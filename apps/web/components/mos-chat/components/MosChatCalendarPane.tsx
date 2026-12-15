@@ -31,6 +31,7 @@ export interface MosChatCalendarPaneProps {
     note?: string | null
   ) => Promise<boolean | void> | void;
   onJoinVoiceCall?: (conversationId: string) => void;
+  onBeforeOpenFullCalendar?: () => void;
 }
 
 export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
@@ -46,6 +47,7 @@ export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
   onRsvp,
   onApproveProposal,
   onJoinVoiceCall,
+  onBeforeOpenFullCalendar,
 }) => {
   const router = useRouter();
   const [occurrences, setOccurrences] = useState<MosCalendarOccurrenceDto[]>([]);
@@ -121,7 +123,10 @@ export const MosChatCalendarPane: React.FC<MosChatCalendarPaneProps> = ({
 
           <button
             type="button"
-            onClick={() => router.push('/dashboard/calendar')}
+            onClick={() => {
+              onBeforeOpenFullCalendar?.();
+              router.push('/dashboard/calendar');
+            }}
             className="h-8 px-2.5 rounded-lg border text-xs font-semibold inline-flex items-center gap-1 cursor-pointer hover:border-amber-500"
             style={{ borderColor }}
           >

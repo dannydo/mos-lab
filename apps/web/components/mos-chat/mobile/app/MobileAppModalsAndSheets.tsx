@@ -99,6 +99,8 @@ interface MobileAppModalsAndSheetsProps {
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   videoInputRef: React.RefObject<HTMLInputElement | null>;
   handleSelectSticker: (sticker: MosChatStickerItem) => void;
+  canCreateCalendar?: boolean;
+  onCreateCalendarFromMsg?: (msg: MosChatMessage) => void;
   nav: {
     streamGallery: { open: boolean; images: MosChatGalleryImage[]; initialIndex: number };
     setStreamGallery: React.Dispatch<
@@ -215,6 +217,8 @@ export const MobileAppModalsAndSheets: React.FC<MobileAppModalsAndSheetsProps> =
   fileInputRef,
   videoInputRef,
   handleSelectSticker,
+  canCreateCalendar,
+  onCreateCalendarFromMsg,
   nav,
   taskWorkflow,
 }) => {
@@ -292,6 +296,8 @@ export const MobileAppModalsAndSheets: React.FC<MobileAppModalsAndSheetsProps> =
           setMobileView('thread');
         }}
         onCreateTaskFromMsg={taskWorkflow.handleCreateTaskFromMsg}
+        canCreateCalendar={canCreateCalendar}
+        onCreateCalendarFromMsg={onCreateCalendarFromMsg}
         onEditMessage={(msg) => setEditingMessage(msg)}
         onOpenMoveThread={(msg) => setMovingMsgForThread(msg)}
         onForwardMessage={(msg) => setForwardTarget({ message: msg })}

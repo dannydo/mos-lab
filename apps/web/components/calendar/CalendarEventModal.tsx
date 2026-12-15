@@ -82,6 +82,7 @@ export interface CalendarEventModalProps {
   savedLocations?: MosCalendarSavedLocation[];
   onSaveLocation?: (payload: SaveMosCalendarLocationRequest) => Promise<MosCalendarSavedLocation | null>;
   onDeleteSavedLocation?: (id: string) => Promise<void>;
+  zIndex?: number;
   onClose: () => void;
   onSaved: (event: MosCalendarEventDto) => void;
 }
@@ -105,6 +106,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
   savedLocations = EMPTY_SAVED_LOCATIONS,
   onSaveLocation,
   onDeleteSavedLocation,
+  zIndex = 1050,
   onClose,
   onSaved,
 }) => {
@@ -389,6 +391,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
         conflicts,
         suggestedSlots,
         actionLabel: editingEvent ? 'Vẫn lưu lịch trùng' : 'Vẫn tạo lịch trùng',
+        zIndex: Math.max(1300, zIndex + 50),
         onApplySlot: applySuggestedSlot,
         onConfirmProceed: () => performSave(payloadBase),
       });
@@ -402,7 +405,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
       open={open}
       onCancel={onClose}
       intent="form"
-      zIndex={1050}
+      zIndex={zIndex}
       destroyOnHidden
       title={
         <div className="flex items-center gap-2">
@@ -561,7 +564,7 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
 
         {/* Reminders & Category & Color */}
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
+          <div className="relative">
             <div className="text-xs font-semibold text-neutral-500 mb-1 flex items-center gap-1">
               <Bell size={12} />
               <span>Nhắc lịch tự động</span>
@@ -579,16 +582,18 @@ export const CalendarEventModal: React.FC<CalendarEventModalProps> = ({
           <div>
             <div className="text-xs font-semibold text-neutral-500 mb-1">Phân loại & Màu sắc</div>
             <div className="flex items-center gap-2">
-              <Select
-                value={category}
-                onChange={(v) => setCategory(v)}
-                className="flex-1"
-                getPopupContainer={(n) => n.parentElement || document.body}
-                options={(Object.keys(CALENDAR_CATEGORY_LABELS) as MosCalendarCategory[]).map((k) => ({
-                  value: k,
-                  label: CALENDAR_CATEGORY_LABELS[k],
-                }))}
-              />
+              <div className="relative flex-1 min-w-0">
+                <Select
+                  value={category}
+                  onChange={(v) => setCategory(v)}
+                  className="w-full"
+                  getPopupContainer={(n) => n.parentElement || document.body}
+                  options={(Object.keys(CALENDAR_CATEGORY_LABELS) as MosCalendarCategory[]).map((k) => ({
+                    value: k,
+                    label: CALENDAR_CATEGORY_LABELS[k],
+                  }))}
+                />
+              </div>
               <div className="flex items-center gap-1">
                 {COLORS.map((c) => (
                   <button

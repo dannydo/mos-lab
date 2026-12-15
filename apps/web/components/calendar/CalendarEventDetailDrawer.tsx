@@ -56,6 +56,7 @@ export interface CalendarEventDetailDrawerProps {
   currentUser?: CalendarAttendeeActionHandlers['currentUser'];
   isAdmin: boolean;
   staffDirectory?: MosChatStaffMember[];
+  zIndex?: number;
   onClose: () => void;
   onRsvp: (
     eventId: string,
@@ -81,6 +82,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   currentUser,
   isAdmin,
   staffDirectory,
+  zIndex = 1050,
   onClose,
   onRsvp,
   onApproveProposal,
@@ -98,7 +100,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
   const [submittingApproval, setSubmittingApproval] = useState(false);
 
   if (!event) {
-    return <AdaptiveDrawer open={open} onClose={onClose} title="Chi tiết lịch hẹn" intent="form" zIndex={1050} />;
+    return <AdaptiveDrawer open={open} onClose={onClose} title="Chi tiết lịch hẹn" intent="form" zIndex={zIndex} />;
   }
 
   const colorStyle = CALENDAR_COLOR_STYLES[event.color] || CALENDAR_COLOR_STYLES.amber;
@@ -135,7 +137,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
       open={open}
       onClose={onClose}
       intent="form"
-      zIndex={1050}
+      zIndex={zIndex}
       title={
         <div className="flex items-center gap-2 min-w-0">
           <span className={`w-3 h-3 rounded-full shrink-0 ${colorStyle.dotClass}`} />
@@ -176,6 +178,7 @@ export const CalendarEventDetailDrawer: React.FC<CalendarEventDetailDrawerProps>
                 okText="Xác nhận hủy"
                 cancelText="Giữ lại"
                 okButtonProps={{ danger: true }}
+                zIndex={zIndex + 50}
                 onConfirm={() => onCancelEvent(event.id, isRecurring ? cancelScope : 'ALL', occurrenceDate)}
               >
                 <button

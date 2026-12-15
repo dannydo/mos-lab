@@ -48,69 +48,91 @@ export const CalendarEventDateTimeSection: React.FC<CalendarEventDateTimeSection
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
-        <DatePicker
-          value={dateVal}
-          onChange={(d) => d && setDateVal(d)}
-          format="DD/MM/YYYY"
-          className="w-full"
-          allowClear={false}
-          getPopupContainer={(n) => n.parentElement || document.body}
-        />
+        <div className="relative">
+          <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1 sm:hidden">Ngày</div>
+          <DatePicker
+            aria-label="Ngày diễn ra"
+            value={dateVal}
+            onChange={(d) => d && setDateVal(d)}
+            format="DD/MM/YYYY"
+            className="w-full"
+            allowClear={false}
+            getPopupContainer={(n) => n.parentElement || document.body}
+          />
+        </div>
         {!allDay && (
-          <>
-            <TimePicker
-              value={startTime}
-              onChange={(t) => {
-                if (!t) return;
-                setStartTime(t);
-                if (t.isAfter(endTime) || t.isSame(endTime)) {
-                  setEndTime(t.add(1, 'hour'));
-                }
-              }}
-              format="HH:mm"
-              minuteStep={5}
-              className="w-full"
-              allowClear={false}
-              getPopupContainer={(n) => n.parentElement || document.body}
-            />
-            <TimePicker
-              value={endTime}
-              onChange={(t) => t && setEndTime(t)}
-              format="HH:mm"
-              minuteStep={5}
-              className="w-full"
-              allowClear={false}
-              getPopupContainer={(n) => n.parentElement || document.body}
-            />
-          </>
+          <div className="grid grid-cols-2 gap-2 sm:contents">
+            <div className="relative">
+              <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1 sm:hidden">
+                Bắt đầu
+              </div>
+              <TimePicker
+                aria-label="Giờ bắt đầu"
+                value={startTime}
+                onChange={(t) => {
+                  if (!t) return;
+                  setStartTime(t);
+                  if (t.isAfter(endTime) || t.isSame(endTime)) {
+                    setEndTime(t.add(1, 'hour'));
+                  }
+                }}
+                format="HH:mm"
+                minuteStep={5}
+                className="w-full"
+                allowClear={false}
+                getPopupContainer={(n) => n.parentElement || document.body}
+              />
+            </div>
+            <div className="relative">
+              <div className="text-[11px] font-medium text-neutral-500 dark:text-neutral-400 mb-1 sm:hidden">
+                Kết thúc
+              </div>
+              <TimePicker
+                aria-label="Giờ kết thúc"
+                value={endTime}
+                onChange={(t) => t && setEndTime(t)}
+                format="HH:mm"
+                minuteStep={5}
+                className="w-full"
+                allowClear={false}
+                getPopupContainer={(n) => n.parentElement || document.body}
+              />
+            </div>
+          </div>
         )}
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1">
         <div className="flex items-center gap-2">
           <Repeat size={14} className="text-neutral-400 shrink-0" />
-          <Select
-            value={recurrenceFreq}
-            onChange={(v) => setRecurrenceFreq(v)}
-            className="w-full"
-            getPopupContainer={(n) => n.parentElement || document.body}
-            options={[
-              { value: 'NONE', label: 'Không lặp lại' },
-              { value: 'DAILY', label: 'Lặp hàng ngày' },
-              { value: 'WEEKLY', label: 'Lặp hàng tuần' },
-              { value: 'MONTHLY', label: 'Lặp hàng tháng' },
-            ]}
-          />
+          <div className="relative flex-1 min-w-0">
+            <Select
+              aria-label="Tần suất lặp lại"
+              value={recurrenceFreq}
+              onChange={(v) => setRecurrenceFreq(v)}
+              className="w-full"
+              getPopupContainer={(n) => n.parentElement || document.body}
+              options={[
+                { value: 'NONE', label: 'Không lặp lại' },
+                { value: 'DAILY', label: 'Lặp hàng ngày' },
+                { value: 'WEEKLY', label: 'Lặp hàng tuần' },
+                { value: 'MONTHLY', label: 'Lặp hàng tháng' },
+              ]}
+            />
+          </div>
         </div>
         {recurrenceFreq !== 'NONE' && (
-          <DatePicker
-            value={recurrenceUntil}
-            onChange={(d) => setRecurrenceUntil(d)}
-            format="DD/MM/YYYY"
-            placeholder="Lặp đến ngày (tuỳ chọn)"
-            className="w-full"
-            getPopupContainer={(n) => n.parentElement || document.body}
-          />
+          <div className="relative">
+            <DatePicker
+              aria-label="Lặp đến ngày"
+              value={recurrenceUntil}
+              onChange={(d) => setRecurrenceUntil(d)}
+              format="DD/MM/YYYY"
+              placeholder="Lặp đến ngày (tuỳ chọn)"
+              className="w-full"
+              getPopupContainer={(n) => n.parentElement || document.body}
+            />
+          </div>
         )}
       </div>
     </div>

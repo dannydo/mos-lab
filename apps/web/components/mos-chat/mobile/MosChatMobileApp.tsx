@@ -2,18 +2,12 @@
 
 import React, { useMemo, useRef, useState } from 'react';
 import { message as antdMessage } from 'antd';
-import {
-  canCreateCalendarEvents,
-  isAdminOrSuperAdminRole,
-  type MosCalendarEditScope,
-  type MosCalendarEventDto,
-  type MosCalendarRsvpStatus,
-  type MosChatCustomerCard,
-  type MosChatImageAttachment,
-  type MosChatMessage,
-  type MosChatThreadReply,
+import type {
+  MosChatCustomerCard,
+  MosChatImageAttachment,
+  MosChatMessage,
+  MosChatThreadReply,
 } from '@mos-lab/shared';
-import { apiClient } from '../../../lib/api-client';
 import { CalendarEventDetailDrawer } from '../../calendar/CalendarEventDetailDrawer';
 import { CalendarEventModal } from '../../calendar/CalendarEventModal';
 import { MosChatCalendarPane } from '../components/MosChatCalendarPane';
@@ -35,6 +29,7 @@ import { useTheme } from '../../../context/ThemeContext';
 import '../../../app/ios-app/ios-typography.css';
 import { useIosFontScale } from '../../../app/ios-app/state/useIosFontScale';
 import { useMobileAppNavigation, type MobileInitialNavTarget } from './app/useMobileAppNavigation';
+import { useMobileCalendarWorkflow } from './app/useMobileCalendarWorkflow';
 import { useMobileTaskWorkflow } from './app/useMobileTaskWorkflow';
 import { MobileAppModalsAndSheets } from './app/MobileAppModalsAndSheets';
 
@@ -84,6 +79,7 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
     frequentEmojis,
     recordEmojiUsed,
     resetEmojiUsage,
+    refresh,
   } = useMosChat();
 
   const resolvedFontStaffId =
@@ -91,14 +87,15 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
     undefined;
   useIosFontScale(resolvedFontStaffId);
 
-  const [mobileCalendarModalOpen, setMobileCalendarModalOpen] = useState(false);
-  const [mobileCalendarEditing, setMobileCalendarEditing] = useState<MosCalendarEventDto | null>(null);
-  const [mobileCalendarOccDate, setMobileCalendarOccDate] = useState<string | null>(null);
-  const [mobileCalendarDetailOpen, setMobileCalendarDetailOpen] = useState(false);
-  const [mobileCalendarDetailEvent, setMobileCalendarDetailEvent] = useState<MosCalendarEventDto | null>(null);
-  const [mobileCalendarTick, setMobileCalendarTick] = useState(0);
-  const isMobileCalendarAdmin = isAdminOrSuperAdminRole(currentUser?.role);
-  const canCreateMobileCalendar = canCreateCalendarEvents(currentUser?.role);
+  const calendarWorkflow = useMobileCalendarWorkflow({
+    currentUser,
+    activeConversation,
+    staffDirectory,
+    setActiveConvId,
+    setActiveSubtab,
+    setMobileView,
+    refresh,
+  });
 
   const [spaceConfigModalOpen, setSpaceConfigModalOpen] = useState<boolean>(false);
   const [spaceMembersModalOpen, setSpaceMembersModalOpen] = useState<boolean>(false);
@@ -266,6 +263,9 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
                 }}
                 onOpenGallery={nav.handleOpenStreamGallery}
                 onOpenPinnedTab={() => setActiveSubtab('pinned')}
+                onOpenCalendarDetail={(eventId) => void calendarWorkflow.openEventDetail(eventId)}
+                onRsvpCalendarEvent={calendarWorkflow.handleCalendarRsvp}
+                onApproveCalendarProposal={calendarWorkflow.handleCalendarApproveProposal}
               />
               {activeConversation?.type === 'app' ? null : (
                 <MosChatMobileComposer
@@ -305,39 +305,18 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
           {activeSubtab === 'calendar' && (
             <MosChatCalendarPane
               activeConversation={activeConversation}
-              currentStaffId={resolvedFontStaffId ?? null}
-              isAdmin={canCreateMobileCalendar}
+              currentStaffId={calendarWorkflow.currentStaffId}
+              isAdmin={calendarWorkflow.canCreateCalendar}
               isDark={isDark}
               surfaceBg="var(--mos-surface)"
               borderColor="var(--mos-surface-border)"
-              refreshTick={mobileCalendarTick}
-              onOpenCreate={() => {
-                setMobileCalendarEditing(null);
-                setMobileCalendarOccDate(null);
-                setMobileCalendarModalOpen(true);
-              }}
-              onOpenDetail={async (eventId) => {
-                try {
-                  const res = await apiClient.calendar.getEvent(eventId);
-                  if (res.event) {
-                    setMobileCalendarDetailEvent(res.event);
-                    setMobileCalendarDetailOpen(true);
-                  }
-                } catch {
-                  antdMessage.error('Không thể mở chi tiết lịch hẹn.');
-                }
-              }}
-              onRsvp={async (eventId: string, rsvpStatus: MosCalendarRsvpStatus) => {
-                try {
-                  const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus });
-                  setMobileCalendarDetailEvent((prev) => (prev && prev.id === eventId ? res.event : prev));
-                  setMobileCalendarTick((t) => t + 1);
-                  antdMessage.success('Đã cập nhật phản hồi tham gia.');
-                } catch {
-                  antdMessage.error('Không thể cập nhật RSVP.');
-                }
-              }}
+              refreshTick={calendarWorkflow.calendarRefreshTick}
+              onOpenCreate={calendarWorkflow.openCreateForConversation}
+              onOpenDetail={(eventId) => void calendarWorkflow.openEventDetail(eventId)}
+              onRsvp={calendarWorkflow.handleCalendarRsvp}
+              onApproveProposal={calendarWorkflow.handleCalendarApproveProposal}
               onJoinVoiceCall={onStartVoiceCall}
+              onBeforeOpenFullCalendar={onClose}
             />
           )}
 
@@ -454,74 +433,46 @@ export const MosChatMobileApp: React.FC<MosChatMobileAppProps> = ({
         fileInputRef={fileInputRef}
         videoInputRef={videoInputRef}
         handleSelectSticker={handleSelectSticker}
+        canCreateCalendar={calendarWorkflow.canCreateCalendar}
+        onCreateCalendarFromMsg={(msg) => void calendarWorkflow.openCreateFromMessage(msg, activeConversation)}
         nav={nav}
         taskWorkflow={taskWorkflow}
       />
 
       <CalendarEventModal
-        open={mobileCalendarModalOpen}
-        editingEvent={mobileCalendarEditing}
-        occurrenceDate={mobileCalendarOccDate}
-        draft={
-          !mobileCalendarEditing && activeConversation
-            ? {
-                conversationId: activeConversation.id,
-                conversationName: activeConversation.name,
-                locationType: activeConversation.type === 'space' ? 'MOS_VOICE_CALL' : 'NONE',
-                locationLabel: activeConversation.name,
-              }
-            : null
-        }
+        open={calendarWorkflow.calendarModalOpen}
+        editingEvent={calendarWorkflow.editingCalendarEvent}
+        occurrenceDate={calendarWorkflow.calendarOccurrenceDate}
+        draft={calendarWorkflow.calendarDraft}
         staffDirectory={staffDirectory}
         conversations={conversations}
-        currentStaffId={resolvedFontStaffId ?? null}
-        onClose={() => setMobileCalendarModalOpen(false)}
-        onSaved={() => {
-          setMobileCalendarTick((t) => t + 1);
-          antdMessage.success(mobileCalendarEditing ? 'Đã cập nhật lịch hẹn.' : 'Đã tạo lịch hẹn.');
-        }}
+        currentStaffId={calendarWorkflow.currentStaffId}
+        myExecutives={calendarWorkflow.myExecutives}
+        defaultOnBehalfOfStaffId={calendarWorkflow.calendarDraft?.onBehalfOfStaffId ?? null}
+        savedLocations={calendarWorkflow.savedLocations}
+        onSaveLocation={calendarWorkflow.handleSaveLocation}
+        onDeleteSavedLocation={calendarWorkflow.handleDeleteSavedLocation}
+        zIndex={1550}
+        onClose={() => calendarWorkflow.setCalendarModalOpen(false)}
+        onSaved={calendarWorkflow.handleCalendarSaved}
       />
 
       <CalendarEventDetailDrawer
-        open={mobileCalendarDetailOpen}
-        event={mobileCalendarDetailEvent}
-        currentStaffId={resolvedFontStaffId ?? null}
-        isAdmin={isMobileCalendarAdmin}
-        onClose={() => setMobileCalendarDetailOpen(false)}
-        onRsvp={async (eventId, status, note) => {
-          const res = await apiClient.calendar.rsvpEvent(eventId, { rsvpStatus: status, rsvpNote: note });
-          setMobileCalendarDetailEvent(res.event);
-          setMobileCalendarTick((t) => t + 1);
-        }}
-        onApproveProposal={async (eventId, decision, note) => {
-          try {
-            const res = await apiClient.calendar.approveEvent(eventId, { decision, note: note ?? null });
-            setMobileCalendarDetailEvent(res.event);
-            setMobileCalendarTick((t) => t + 1);
-            antdMessage.success(decision === 'APPROVE' ? 'Đã duyệt chốt lịch hẹn.' : 'Đã gửi phản hồi đổi giờ.');
-            return true;
-          } catch {
-            antdMessage.error('Không thể duyệt đề xuất lịch hẹn.');
-            return false;
-          }
-        }}
-        onEdit={(ev, occDate) => {
-          setMobileCalendarDetailOpen(false);
-          setMobileCalendarEditing(ev);
-          setMobileCalendarOccDate(occDate || null);
-          setMobileCalendarModalOpen(true);
-        }}
-        onCancelEvent={async (eventId: string, scope: MosCalendarEditScope, occDate?: string | null) => {
-          await apiClient.calendar.cancelEvent(eventId, {
-            editScope: scope,
-            occurrenceDate: occDate || undefined,
-          });
-          setMobileCalendarDetailOpen(false);
-          setMobileCalendarTick((t) => t + 1);
-          antdMessage.success('Đã hủy lịch hẹn.');
-        }}
+        open={calendarWorkflow.detailCalendarOpen}
+        event={calendarWorkflow.detailCalendarEvent}
+        occurrenceDate={calendarWorkflow.detailOccurrenceDate}
+        currentStaffId={calendarWorkflow.currentStaffId}
+        isAdmin={calendarWorkflow.isAdmin}
+        staffDirectory={staffDirectory}
+        zIndex={1550}
+        onClose={() => calendarWorkflow.setDetailCalendarOpen(false)}
+        onRsvp={calendarWorkflow.handleCalendarRsvp}
+        onApproveProposal={calendarWorkflow.handleCalendarApproveProposal}
+        onEdit={calendarWorkflow.openEditEvent}
+        onCancelEvent={calendarWorkflow.handleCancelCalendarEvent}
+        onJumpToChat={calendarWorkflow.handleJumpToChat}
         onJoinVoiceCall={(convId) => {
-          setMobileCalendarDetailOpen(false);
+          calendarWorkflow.setDetailCalendarOpen(false);
           onStartVoiceCall?.(convId);
         }}
       />

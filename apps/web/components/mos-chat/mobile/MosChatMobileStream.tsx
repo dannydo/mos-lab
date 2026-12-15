@@ -14,7 +14,7 @@ import {
   CornerDownRight,
 } from 'lucide-react';
 import dayjs from 'dayjs';
-import type { MosChatMessage } from '@mos-lab/shared';
+import type { MosCalendarRsvpStatus, MosChatMessage } from '@mos-lab/shared';
 import { useMosChat } from '../context/MosChatContext';
 import { useTheme } from '../../../context/ThemeContext';
 import { AI_COPILOT_CONV_ID, isSpaceEmoji } from '../constants/chat-constants';
@@ -25,12 +25,27 @@ export interface MosChatMobileStreamProps {
   onOpenThread: (msg: MosChatMessage) => void;
   onOpenGallery?: (message: MosChatMessage, attachmentIndex: number) => void;
   onOpenPinnedTab?: () => void;
+  onOpenCalendarDetail?: (eventId: string) => void;
+  onRsvpCalendarEvent?: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => Promise<void> | void;
+  onApproveCalendarProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean> | void;
 }
 
 export const MosChatMobileStream: React.FC<MosChatMobileStreamProps> = ({
   onOpenThread,
   onOpenGallery,
   onOpenPinnedTab,
+  onOpenCalendarDetail,
+  onRsvpCalendarEvent,
+  onApproveCalendarProposal,
 }) => {
   const { themeMode = 'dark' } = useTheme();
   const isDark = themeMode === 'dark';
@@ -420,6 +435,9 @@ export const MosChatMobileStream: React.FC<MosChatMobileStreamProps> = ({
                   prevMessage={idx > 0 ? group.items[idx - 1] : undefined}
                   onOpenThread={onOpenThread}
                   onOpenGallery={onOpenGallery}
+                  onOpenCalendarDetail={onOpenCalendarDetail}
+                  onRsvpCalendarEvent={onRsvpCalendarEvent}
+                  onApproveCalendarProposal={onApproveCalendarProposal}
                 />
               ))}
             </div>

@@ -5,6 +5,7 @@ import {
   MessageSquareReply,
   Copy,
   Pin,
+  CalendarPlus,
   CheckSquare,
   Trash2,
   Share2,
@@ -36,6 +37,8 @@ export interface MosChatMobileReactionSheetProps {
   onClose: () => void;
   onOpenThread: (msg: MosChatMessage) => void;
   onCreateTaskFromMsg: (msg: MosChatMessage) => void;
+  canCreateCalendar?: boolean;
+  onCreateCalendarFromMsg?: (msg: MosChatMessage) => void;
   onEditMessage?: (msg: MosChatMessage) => void;
   onOpenMoveThread?: (msg: MosChatMessage) => void;
   onForwardMessage?: (msg: MosChatMessage) => void;
@@ -46,6 +49,8 @@ export const MosChatMobileReactionSheet: React.FC<MosChatMobileReactionSheetProp
   onClose,
   onOpenThread,
   onCreateTaskFromMsg,
+  canCreateCalendar,
+  onCreateCalendarFromMsg,
   onEditMessage,
   onOpenMoveThread,
   onForwardMessage,
@@ -391,6 +396,20 @@ export const MosChatMobileReactionSheet: React.FC<MosChatMobileReactionSheetProp
                 <CheckSquare className={`w-4 h-4 ${isDark ? 'text-emerald-400' : 'text-emerald-600'}`} />
                 <span className="font-medium">Giao việc từ tin nhắn này</span>
               </button>
+
+              {canCreateCalendar && !message.isDeleted && onCreateCalendarFromMsg && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    onClose();
+                    onCreateCalendarFromMsg(message);
+                  }}
+                  className="w-full flex items-center gap-3 px-3 py-2.5 text-sm text-[var(--mos-text)] hover:bg-[var(--mos-surface-muted)] rounded-xl transition-colors active:scale-98"
+                >
+                  <CalendarPlus className={`w-4 h-4 ${isDark ? 'text-sky-400' : 'text-sky-600'}`} />
+                  <span className="font-medium">Tạo lịch hẹn từ tin nhắn này</span>
+                </button>
+              )}
 
               {canEdit && (
                 <button

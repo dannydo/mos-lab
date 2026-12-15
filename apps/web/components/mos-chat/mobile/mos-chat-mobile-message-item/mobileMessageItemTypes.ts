@@ -1,4 +1,4 @@
-import type { MosChatImageAttachment, MosChatMessage } from '@mos-lab/shared';
+import type { MosCalendarRsvpStatus, MosChatImageAttachment, MosChatMessage } from '@mos-lab/shared';
 
 export interface MosChatMobileMessageItemProps {
   message: MosChatMessage;
@@ -6,6 +6,18 @@ export interface MosChatMobileMessageItemProps {
   onOpenThread?: (msg: MosChatMessage) => void;
   onOpenGallery?: (message: MosChatMessage, attachmentIndex: number) => void;
   onOpenCustomer?: (customerId: number) => void;
+  onOpenCalendarDetail?: (eventId: string) => void;
+  onRsvpCalendarEvent?: (
+    eventId: string,
+    status: MosCalendarRsvpStatus,
+    note?: string | null,
+    onBehalfOfStaffId?: number | null
+  ) => Promise<void> | void;
+  onApproveCalendarProposal?: (
+    eventId: string,
+    decision: 'APPROVE' | 'REJECT',
+    note?: string | null
+  ) => Promise<boolean> | void;
 }
 
 export interface PartitionedMobileAttachments {

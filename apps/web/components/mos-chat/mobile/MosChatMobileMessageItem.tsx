@@ -22,7 +22,16 @@ import {
 export type { MosChatMobileMessageItemProps } from './mos-chat-mobile-message-item/mobileMessageItemTypes';
 
 export const MosChatMobileMessageItem: React.FC<MosChatMobileMessageItemProps> = React.memo(
-  ({ message, prevMessage, onOpenThread, onOpenGallery, onOpenCustomer }) => {
+  ({
+    message,
+    prevMessage,
+    onOpenThread,
+    onOpenGallery,
+    onOpenCustomer,
+    onOpenCalendarDetail,
+    onRsvpCalendarEvent,
+    onApproveCalendarProposal,
+  }) => {
     const { themeMode = 'dark' } = useTheme();
     const isDark = themeMode === 'dark';
     const {
@@ -154,6 +163,9 @@ export const MosChatMobileMessageItem: React.FC<MosChatMobileMessageItemProps> =
           openSeenUsersSheetForMessage={openSeenUsersSheetForMessage}
           currentUser={currentUser}
           executeMissionAction={executeMissionAction}
+          onOpenCalendarDetail={onOpenCalendarDetail}
+          onRsvpCalendarEvent={onRsvpCalendarEvent}
+          onApproveCalendarProposal={onApproveCalendarProposal}
         />
 
         {/* Reactions Bar Below Bubble */}
