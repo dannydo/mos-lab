@@ -30718,6 +30718,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:AssetLoginAccountDto",
+      "type": "SharedType",
+      "label": "AssetLoginAccountDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/company-assets.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AssetLoginAccountDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:CompanyAssetDetailDto",
       "type": "SharedType",
       "label": "CompanyAssetDetailDto",
@@ -62023,8 +62035,8 @@
       "filePath": "apps/api/src/modules/company-assets/company-assets.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16100,
-        "lineCount": 444,
+        "sizeBytes": 16494,
+        "lineCount": 454,
         "ext": ".ts"
       }
     },
@@ -62036,8 +62048,8 @@
       "filePath": "apps/api/src/modules/company-assets/company-assets.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14605,
-        "lineCount": 411,
+        "sizeBytes": 15185,
+        "lineCount": 424,
         "ext": ".ts"
       }
     },
@@ -62049,8 +62061,8 @@
       "filePath": "apps/api/src/modules/company-assets/desired-staff.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7161,
-        "lineCount": 245,
+        "sizeBytes": 9494,
+        "lineCount": 309,
         "ext": ".ts"
       }
     },
@@ -62062,8 +62074,8 @@
       "filePath": "apps/api/src/modules/company-assets/fleet-ops.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12950,
-        "lineCount": 371,
+        "sizeBytes": 13209,
+        "lineCount": 375,
         "ext": ".ts"
       }
     },
@@ -79313,8 +79325,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/_components/AssetDetailDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11409,
-        "lineCount": 303,
+        "sizeBytes": 11521,
+        "lineCount": 306,
         "ext": ".tsx"
       }
     },
@@ -79341,6 +79353,19 @@
       "metadata": {
         "sizeBytes": 4294,
         "lineCount": 118,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/company-assets/_components/AssetLoginGuideCard.tsx",
+      "type": "File",
+      "label": "AssetLoginGuideCard.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/company-assets/_components/AssetLoginGuideCard.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7658,
+        "lineCount": 181,
         "ext": ".tsx"
       }
     },
@@ -96122,8 +96147,8 @@
       "filePath": "packages/shared/src/types/company-assets.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7487,
-        "lineCount": 278,
+        "sizeBytes": 7782,
+        "lineCount": 290,
         "ext": ".ts"
       }
     },
@@ -113448,6 +113473,13 @@
     {
       "id": "edge:type:@mos-lab/shared:FleetAgentStatusDto:ws:packages/shared",
       "source": "type:@mos-lab/shared:FleetAgentStatusDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AssetLoginAccountDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AssetLoginAccountDto",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -143973,6 +144005,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/company-assets/_components/AssetLoginGuideCard.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/company-assets/_components/AssetLoginGuideCard.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/company-assets/_components/FleetAccessTab.tsx",
       "target": "ws:packages/shared",
@@ -169916,31 +169955,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7578,
-    "totalEdges": 10329,
+    "totalNodes": 7580,
+    "totalEdges": 10331,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 233,
       "FastifyRoute": 1024,
       "Component": 99,
-      "SharedType": 2124,
+      "SharedType": 2125,
       "DesignToken": 12,
       "UIComponent": 923,
-      "File": 3160
+      "File": 3161
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2369,
+      "EXPORTS": 2370,
       "HANDLES_ROUTE": 1024,
       "RENDERS": 1022,
       "USES_TOKEN": 925,
-      "IMPORTS": 2019,
+      "IMPORTS": 2020,
       "QUERIES_MODEL": 768,
       "API_CALL": 2202
     },
     "fastifyRouteCount": 1024,
     "prismaModelCount": 233,
     "nextPageCount": 99,
-    "sharedTypeCount": 2124
+    "sharedTypeCount": 2125
   },
   "routes": [
     {

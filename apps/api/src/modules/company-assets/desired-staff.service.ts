@@ -1,6 +1,6 @@
 import crypto from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
-import type { FleetDesiredStaffEntry, FleetDesiredStaffResponse } from '@mos-lab/shared';
+import type { AssetLoginAccountDto, FleetDesiredStaffEntry, FleetDesiredStaffResponse } from '@mos-lab/shared';
 
 interface StaffRow {
   id: number;
@@ -23,10 +23,16 @@ export function normalizeVietnamPhone(raw?: string | null): string | null {
 }
 
 export function deriveLoginEmail(staff: Pick<StaffRow, 'username' | 'email' | 'legacyStaffId'>): string | null {
-  const emailCandidate = (staff.email || '').trim().toLowerCase();
-  if (emailCandidate.includes('@')) return emailCandidate;
   const usernameCandidate = (staff.username || '').trim().toLowerCase();
+  const emailCandidate = (staff.email || '').trim().toLowerCase();
+  if (usernameCandidate.includes('@') && !usernameCandidate.endsWith('@masteros.app')) {
+    return usernameCandidate;
+  }
+  if (emailCandidate.includes('@') && !emailCandidate.endsWith('@masteros.app')) {
+    return emailCandidate;
+  }
   if (usernameCandidate.includes('@')) return usernameCandidate;
+  if (emailCandidate.includes('@')) return emailCandidate;
   return null;
 }
 
@@ -241,4 +247,60 @@ export async function buildDesiredFleetStaff(fastify: FastifyInstance): Promise<
     generatedAt: new Date().toISOString(),
     staff: entries,
   };
+}
+
+export async function buildAssetLoginAccounts(
+  fastify: FastifyInstance,
+  params: { fleetHostname?: string | null; custodianStaffId?: number | null }
+): Promise<AssetLoginAccountDto[]> {
+  const desired = await buildDesiredFleetStaff(fastify);
+  const hostname = (params.fleetHostname || '').trim();
+  const custodianId = params.custodianStaffId ?? null;
+  const accounts: AssetLoginAccountDto[] = [];
+  let hasCustodian = false;
+
+  for (const entry of desired.staff) {
+    if (!entry.email) continue;
+    const applies = entry.hosts.includes('all') || (hostname && entry.hosts.includes(hostname));
+    const isCustodian = Boolean(custodianId && entry.staffId === custodianId);
+    if (!applies && !isCustodian) continue;
+    if (entry.reason === 'OFFBOARDED' && !isCustodian) continue;
+    if (isCustodian) hasCustodian = true;
+
+    accounts.push({
+      staffId: entry.staffId ?? null,
+      displayName: entry.fullName,
+      loginEmail: entry.email,
+      osUsername: entry.username || derivePosixUsername(entry.email),
+      initialPassword: entry.initialPassword ?? null,
+      state: entry.state,
+      reason: entry.reason ?? null,
+      isCustodian,
+    });
+  }
+
+  if (custodianId && !hasCustodian && fastify.prisma.crm.crmStaff?.findUnique) {
+    const custodian = await fastify.prisma.crm.crmStaff.findUnique({
+      where: { id: custodianId },
+      select: { id: true, username: true, email: true, displayName: true, phone: true, legacyStaffId: true },
+    });
+    if (custodian) {
+      const loginEmail = deriveLoginEmail(custodian) || custodian.username;
+      accounts.unshift({
+        staffId: custodian.id,
+        displayName: custodian.displayName,
+        loginEmail,
+        osUsername: derivePosixUsername(loginEmail),
+        initialPassword: normalizeVietnamPhone(custodian.phone),
+        state: 'locked',
+        reason: 'NO_ACCESS_RULE',
+        isCustodian: true,
+      });
+    }
+  }
+
+  accounts.sort(
+    (a, b) => Number(b.isCustodian) - Number(a.isCustodian) || a.displayName.localeCompare(b.displayName, 'vi')
+  );
+  return accounts;
 }

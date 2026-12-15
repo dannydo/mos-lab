@@ -15,6 +15,7 @@ import {
   FLEET_JOB_TYPE_LABELS,
   HANDOVER_ACTION_META,
 } from './asset-labels';
+import { AssetLoginGuideCard } from './AssetLoginGuideCard';
 
 interface AssetDetailDrawerProps {
   assetId: number | null;
@@ -279,6 +280,8 @@ export function AssetDetailDrawer({
               </div>
             </SectionCard>
           ) : null}
+
+          <AssetLoginGuideCard detail={detail} />
 
           <SectionCard title="Lịch sử bàn giao & thu hồi">
             <DataTable

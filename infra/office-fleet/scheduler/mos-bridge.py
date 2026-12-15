@@ -253,7 +253,9 @@ def run_ansible_playbook(
 
     tmp_files: list[Path] = []
     try:
-        inv_fd, inv_name = tempfile.mkstemp(prefix="bridge-inv-", suffix=".yml")
+        inv_dir = ansible_dir / "inventory"
+        inv_dir.mkdir(parents=True, exist_ok=True)
+        inv_fd, inv_name = tempfile.mkstemp(prefix=".bridge-inv-", suffix=".yml", dir=str(inv_dir))
         os.chmod(inv_name, 0o600)
         with os.fdopen(inv_fd, "w", encoding="utf-8") as f:
             f.write(inventory_text)
@@ -263,6 +265,10 @@ def run_ansible_playbook(
         cmd = [str(ansible_bin), "-i", str(inv_path), str(playbook_path)]
         if limit_host:
             cmd += ["--limit", limit_host]
+
+        group_vars = inv_dir / "group_vars" / "all" / "main.yml"
+        if group_vars.is_file():
+            cmd += ["-e", f"@{group_vars}"]
 
         mac_pub = base_dir / "keys" / "mac-ag.pub"
         zorin_pub = Path.home() / ".ssh" / "id_ed25519_office_fleet.pub"

@@ -2,6 +2,7 @@ import type { FastifyInstance } from 'fastify';
 import type {
   AssetHandoverAction,
   AssetHandoverDto,
+  AssetLoginAccountDto,
   AssetStaffBrief,
   CompanyAssetCategory,
   CompanyAssetDetailDto,
@@ -17,6 +18,7 @@ import type {
   SafeAny,
   UpdateCompanyAssetInput,
 } from '@mos-lab/shared';
+import { buildAssetLoginAccounts } from './desired-staff.service.js';
 
 export class CompanyAssetsServiceError extends Error {
   constructor(
@@ -291,11 +293,19 @@ export async function getAssetDetail(fastify: FastifyInstance, assetId: number):
   if (!row) {
     throw new CompanyAssetsServiceError('Không tìm thấy tài sản này.', 404);
   }
+  let loginAccounts: AssetLoginAccountDto[] | undefined;
+  if (row.isFleetManaged) {
+    loginAccounts = await buildAssetLoginAccounts(fastify, {
+      fleetHostname: row.fleetHostname,
+      custodianStaffId: row.currentCustodianStaffId,
+    });
+  }
   return {
     ...mapAssetDto(row),
     handovers: (row.handovers || []).map(mapHandoverDto),
     accessRules: (row.accessRules || []).map(mapAccessRuleDto),
     recentJobs: (row.fleetJobs || []).map(mapFleetJobDto),
+    ...(loginAccounts ? { loginAccounts } : {}),
   };
 }
 

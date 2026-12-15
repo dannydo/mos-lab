@@ -180,10 +180,22 @@ export interface FleetAgentStatusDto {
   meta?: Record<string, unknown> | null;
 }
 
+export interface AssetLoginAccountDto {
+  staffId?: number | null;
+  displayName: string;
+  loginEmail: string;
+  osUsername: string;
+  initialPassword?: string | null;
+  state: 'present' | 'locked';
+  reason?: string | null;
+  isCustodian: boolean;
+}
+
 export interface CompanyAssetDetailDto extends CompanyAssetDto {
   handovers: AssetHandoverDto[];
   accessRules: FleetAccessRuleDto[];
   recentJobs: FleetJobDto[];
+  loginAccounts?: AssetLoginAccountDto[];
 }
 
 export interface CompanyAssetsSummaryDto {

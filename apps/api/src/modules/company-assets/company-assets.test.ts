@@ -3,7 +3,7 @@ import test from 'node:test';
 import Fastify from 'fastify';
 import type { SafeAny } from '@mos-lab/shared';
 import { companyAssetsRoutes } from './routes.js';
-import { buildDesiredFleetStaff } from './desired-staff.service.js';
+import { buildAssetLoginAccounts, buildDesiredFleetStaff, deriveLoginEmail } from './desired-staff.service.js';
 import { scrubJobOutput } from './fleet-ops.service.js';
 
 function createMockCrmPrisma(initialState?: {
@@ -407,4 +407,20 @@ test('buildDesiredFleetStaff handles team rules, missing phones, and auto-locks 
   assert.equal(byEmail.get('nghiviec@gmail.com')?.state, 'locked');
   assert.equal(byEmail.get('nghiviec@gmail.com')?.reason, 'OFFBOARDED');
   assert.deepEqual(byEmail.get('nghiviec@gmail.com')?.hosts, ['all']);
+
+  assert.equal(
+    deriveLoginEmail({ username: 'phuongpb04@gmail.com', email: 'bichphuong@masteros.app', legacyStaffId: 501 }),
+    'phuongpb04@gmail.com'
+  );
+
+  const machineAccounts = await buildAssetLoginAccounts({ prisma: mock.prisma } as SafeAny, {
+    fleetHostname: 'office-zorin-0889',
+    custodianStaffId: 22,
+  });
+  assert.equal(machineAccounts[0]?.isCustodian, true);
+  assert.equal(machineAccounts[0]?.loginEmail, 'phuongpb04@gmail.com');
+  assert.equal(
+    machineAccounts.some((a) => a.reason === 'OFFBOARDED'),
+    false
+  );
 });
