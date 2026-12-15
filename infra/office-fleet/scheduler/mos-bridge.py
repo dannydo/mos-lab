@@ -21,6 +21,7 @@ import os
 import re
 import subprocess
 import tempfile
+import time
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -29,6 +30,31 @@ from typing import Any
 HOST_NAME_RE = re.compile(r"^(office-(zorin|mac)-[0-9a-f]{4})(?:-\d+)?$")
 MAX_LOG_CHARS = 24000
 MAX_JOBS_PER_TICK = 3
+HW_CACHE_TTL_SECONDS = 86400
+OEM_PLACEHOLDER_RE = re.compile(
+    r"^(to be filled by o\.?e\.?m\.?|default string|system (manufacturer|product name|serial number|version)"
+    r"|not (specified|applicable|available)|none|null|n/a|na|unknown|0+|123456789+)$",
+    re.IGNORECASE,
+)
+BRAND_ALIASES = {
+    "INTEL": "Intel",
+    "GIGABYTE": "Gigabyte",
+    "GIGABYTE TECHNOLOGY CO., LTD.": "Gigabyte",
+    "DELL": "Dell",
+    "DELL INC.": "Dell",
+    "LENOVO": "Lenovo",
+    "ASUS": "ASUS",
+    "ASUSTEK COMPUTER INC.": "ASUS",
+    "HP": "HP",
+    "HEWLETT-PACKARD": "HP",
+    "MSI": "MSI",
+    "MICRO-STAR INTERNATIONAL CO., LTD.": "MSI",
+    "ASROCK": "ASRock",
+    "APPLE": "Apple",
+    "APPLE INC.": "Apple",
+    "ACER": "Acer",
+}
+STANDARD_RAM_GB = (4, 8, 12, 16, 24, 32, 48, 64, 96, 128)
 
 JOB_PLAYBOOK_MAP = {
     "SYNC_STAFF": "playbooks/sync_staff.yml",
@@ -145,6 +171,204 @@ def fetch_beszel_metrics(beszel_url: str) -> dict[str, dict[str, Any]]:
             "beszelStatus": rec.get("status") or "unknown",
         }
     return metrics_by_host
+
+
+def _clean_hw_val(val: str | None) -> str | None:
+    cleaned = str(val or "").strip()
+    if not cleaned or OEM_PLACEHOLDER_RE.match(cleaned):
+        return None
+    return cleaned
+
+
+def _normalize_brand(val: str | None) -> str | None:
+    cleaned = _clean_hw_val(val)
+    if not cleaned:
+        return None
+    return BRAND_ALIASES.get(cleaned.upper(), cleaned)[:80]
+
+
+def _shorten_cpu(val: str | None) -> str | None:
+    cleaned = _clean_hw_val(val)
+    if not cleaned:
+        return None
+    cleaned = re.sub(r"\((?:R|TM)\)", "", cleaned, flags=re.IGNORECASE)
+    cleaned = re.sub(r"\bCPU\b", "", cleaned)
+    cleaned = re.sub(r"@\s*[\d.]+\s*[GM]Hz", "", cleaned, flags=re.IGNORECASE)
+    return re.sub(r"\s+", " ", cleaned).strip() or None
+
+
+def _compute_ram_gb(dmi_ram_mb_raw: str | None, mem_kb_raw: str | None) -> int | None:
+    try:
+        dmi_mb = int(str(dmi_ram_mb_raw or "").strip())
+        if dmi_mb > 0:
+            return max(1, round(dmi_mb / 1024))
+    except ValueError:
+        pass
+    try:
+        mem_kb = int(str(mem_kb_raw or "").strip())
+        if mem_kb > 0:
+            gib = mem_kb / 1048576.0
+            for std in STANDARD_RAM_GB:
+                if std * 0.88 <= gib <= std * 1.05:
+                    return std
+            return max(1, round(gib))
+    except ValueError:
+        pass
+    return None
+
+
+def parse_linux_hardware_output(raw: str) -> dict[str, str | None]:
+    """Parse KEY=VALUE output from the remote Linux hardware probe into Asset fields."""
+    kv: dict[str, str] = {}
+    for line in raw.splitlines():
+        if "=" not in line:
+            continue
+        k, v = line.split("=", 1)
+        kv[k.strip()] = v.strip()
+
+    brand = _normalize_brand(kv.get("VENDOR")) or _normalize_brand(kv.get("BOARD_VENDOR"))
+    product = _clean_hw_val(kv.get("PRODUCT")) or _clean_hw_val(kv.get("BOARD_NAME"))
+    board_name = _clean_hw_val(kv.get("BOARD_NAME"))
+    cpu = _shorten_cpu(kv.get("CPU"))
+    cores = _clean_hw_val(kv.get("CORES"))
+    ram_gb = _compute_ram_gb(kv.get("DMI_RAM_MB"), kv.get("MEM_KB"))
+    disk = _clean_hw_val((kv.get("DISK") or "").rstrip("; "))
+    serial = _clean_hw_val(kv.get("SERIAL")) or _clean_hw_val(kv.get("BOARD_SERIAL"))
+    os_info = _clean_hw_val(kv.get("OS"))
+
+    prov_raw = (kv.get("PROVISIONED_AT") or "").strip()
+    provisioned_at: str | None = None
+    if prov_raw.startswith("provisioned "):
+        provisioned_at = prov_raw.split(" ", 1)[1].strip() or None
+
+    model_parts = [p for p in (product, cpu, f"{ram_gb} GB RAM" if ram_gb else None) if p]
+    model = " · ".join(model_parts)[:120] if model_parts else None
+
+    specs_parts: list[str] = []
+    if cpu:
+        specs_parts.append(f"CPU: {cpu} ({cores} nhân)" if cores else f"CPU: {cpu}")
+    if ram_gb:
+        specs_parts.append(f"RAM: {ram_gb} GB")
+    if disk:
+        specs_parts.append(f"Ổ cứng: {disk}")
+    board_desc = " ".join(p for p in (brand, board_name or product) if p)
+    if board_desc:
+        specs_parts.append(f"Mainboard: {board_desc}")
+
+    return {
+        "brand": brand[:80] if brand else None,
+        "model": model,
+        "serialNumber": serial[:100] if serial else None,
+        "osInfo": os_info[:120] if os_info else None,
+        "specsSummary": " · ".join(specs_parts) if specs_parts else None,
+        "provisionedAt": provisioned_at,
+    }
+
+
+_LINUX_HW_PROBE_SCRIPT = """
+VENDOR=$(cat /sys/class/dmi/id/sys_vendor 2>/dev/null || true)
+PRODUCT=$(cat /sys/class/dmi/id/product_name 2>/dev/null || true)
+BOARD_VENDOR=$(cat /sys/class/dmi/id/board_vendor 2>/dev/null || true)
+BOARD_NAME=$(cat /sys/class/dmi/id/board_name 2>/dev/null || true)
+SERIAL=$(sudo -n cat /sys/class/dmi/id/product_serial 2>/dev/null || true)
+BOARD_SERIAL=$(sudo -n cat /sys/class/dmi/id/board_serial 2>/dev/null || true)
+CPU=$(LC_ALL=C lscpu 2>/dev/null | awk -F: '/Model name/ {gsub(/^[ \\t]+/, "", $2); print $2; exit}')
+CORES=$(nproc 2>/dev/null || true)
+DMI_RAM_MB=$(sudo -n dmidecode -t 17 2>/dev/null | awk '/Size: [0-9]+ (MB|GB)/ {val=$2; if ($3=="GB") val*=1024; sum+=val} END {if (sum>0) printf "%d", sum}')
+MEM_KB=$(awk '/MemTotal/ {print $2; exit}' /proc/meminfo 2>/dev/null || true)
+DISK=$(LC_ALL=C lsblk -d -o SIZE,MODEL,TRAN -n 2>/dev/null | awk '$1!="0B" && $0 !~ /usb/ {gsub(/ +/, " "); sub(/^ /, ""); items[++n]=$0} END {for(i=1;i<=n && i<=3;i++) printf "%s%s", items[i], (i<n && i<3 ? "; " : "")}')
+OS=$(. /etc/os-release 2>/dev/null && printf '%s' "$PRETTY_NAME" || true)
+PROVISIONED_AT=$(cat /etc/office-fleet-provisioned 2>/dev/null | head -n 1 || true)
+printf 'VENDOR=%s\\nPRODUCT=%s\\nBOARD_VENDOR=%s\\nBOARD_NAME=%s\\nSERIAL=%s\\nBOARD_SERIAL=%s\\nCPU=%s\\nCORES=%s\\nDMI_RAM_MB=%s\\nMEM_KB=%s\\nDISK=%s\\nOS=%s\\nPROVISIONED_AT=%s\\n' \
+  "$VENDOR" "$PRODUCT" "$BOARD_VENDOR" "$BOARD_NAME" "$SERIAL" "$BOARD_SERIAL" "$CPU" "$CORES" "$DMI_RAM_MB" "$MEM_KB" "$DISK" "$OS" "$PROVISIONED_AT"
+"""
+
+
+def probe_linux_hardware(tailscale_ip: str, ssh_key: Path) -> dict[str, str | None] | None:
+    cmd = [
+        "ssh",
+        "-i",
+        str(ssh_key),
+        "-o",
+        "IdentitiesOnly=yes",
+        "-o",
+        "BatchMode=yes",
+        "-o",
+        "ConnectTimeout=4",
+        "-o",
+        "StrictHostKeyChecking=no",
+        "-o",
+        "UserKnownHostsFile=/dev/null",
+        f"itadmin@{tailscale_ip}",
+        "LC_ALL=C bash -s",
+    ]
+    try:
+        proc = subprocess.run(cmd, input=_LINUX_HW_PROBE_SCRIPT, text=True, capture_output=True, timeout=12)
+    except Exception:
+        return None
+    if proc.returncode != 0 or not proc.stdout.strip():
+        return None
+    parsed = parse_linux_hardware_output(proc.stdout)
+    return parsed if any(parsed.values()) else None
+
+
+def _is_macos_peer(peer: dict[str, Any]) -> bool:
+    os_l = (peer.get("osInfo") or "").lower()
+    return "macos" in os_l or "darwin" in os_l or (peer.get("hostname") or "").startswith("office-mac-")
+
+
+def load_hw_cache(base_dir: Path) -> dict[str, Any]:
+    cache_path = base_dir / "state" / "hw-cache.json"
+    if not cache_path.is_file():
+        return {}
+    try:
+        data = json.loads(cache_path.read_text(encoding="utf-8"))
+        return data if isinstance(data, dict) else {}
+    except Exception:
+        return {}
+
+
+def save_hw_cache(base_dir: Path, cache: dict[str, Any]) -> None:
+    cache_path = base_dir / "state" / "hw-cache.json"
+    cache_path.parent.mkdir(parents=True, exist_ok=True)
+    tmp_path = cache_path.with_suffix(".tmp")
+    tmp_path.write_text(json.dumps(cache, ensure_ascii=False, indent=2), encoding="utf-8")
+    os.chmod(tmp_path, 0o600)
+    os.replace(tmp_path, cache_path)
+
+
+def enrich_peers_with_hardware(base_dir: Path, peers: list[dict[str, Any]], dry_run: bool = False) -> None:
+    cache = load_hw_cache(base_dir)
+    ssh_key = Path.home() / ".ssh" / "id_ed25519_office_fleet"
+    now = time.time()
+    dirty = False
+
+    for p in peers:
+        hostname = p["hostname"]
+        ip = p.get("tailscaleIp")
+        entry = cache.get(hostname)
+        valid_cache = (
+            isinstance(entry, dict)
+            and entry.get("tailscaleIp") == ip
+            and (now - float(entry.get("probedAt") or 0)) < HW_CACHE_TTL_SECONDS
+            and isinstance(entry.get("data"), dict)
+        )
+        if not valid_cache and p.get("online") and not dry_run and not _is_macos_peer(p) and ssh_key.is_file():
+            probed = probe_linux_hardware(str(ip), ssh_key)
+            if probed:
+                cache[hostname] = {"tailscaleIp": ip, "probedAt": now, "data": probed}
+                entry = cache[hostname]
+                dirty = True
+
+        hw_data = (entry or {}).get("data") if isinstance(entry, dict) else None
+        if isinstance(hw_data, dict):
+            for field in ("brand", "model", "serialNumber", "specsSummary", "provisionedAt", "osInfo"):
+                val = hw_data.get(field)
+                if val:
+                    p[field] = val
+
+    if dirty:
+        save_hw_cache(base_dir, cache)
 
 
 def build_staff_users_payload(desired_staff: list[dict[str, Any]], secrets: dict[str, str]) -> list[dict[str, Any]]:
@@ -409,6 +633,7 @@ def execute_tick(base_dir: Path, bridge_env: dict[str, str], dry_run: bool = Fal
         metrics = beszel_map.get(p["hostname"])
         if metrics:
             p["metrics"] = metrics
+    enrich_peers_with_hardware(base_dir, peers, dry_run=dry_run)
 
     api_request(
         api_url,

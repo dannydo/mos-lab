@@ -29,6 +29,30 @@ const STAFF_BRIEF_SELECT = {
 } as const;
 
 const MAX_JOB_LOG_BYTES = 32 * 1024;
+const GENERIC_OS_LABELS = new Set(['linux', 'macos', 'windows']);
+const OEM_PLACEHOLDER_PATTERNS = [
+  /^to be filled by o\.?e\.?m\.?$/i,
+  /^default string$/i,
+  /^system (manufacturer|product name|serial number|version)$/i,
+  /^not (specified|applicable|available)$/i,
+  /^(none|null|n\/a|unknown|na)$/i,
+  /^0+$/,
+  /^123456789+$/,
+];
+
+function isGenericOsInfo(val?: string | null): boolean {
+  const norm = String(val || '')
+    .trim()
+    .toLowerCase();
+  return !norm || GENERIC_OS_LABELS.has(norm);
+}
+
+function cleanHardwareText(val: string | null | undefined, maxLen: number): string | null {
+  const cleaned = String(val || '').trim();
+  if (!cleaned) return null;
+  if (OEM_PLACEHOLDER_PATTERNS.some((re) => re.test(cleaned))) return null;
+  return cleaned.slice(0, maxLen);
+}
 
 export function scrubJobOutput(raw?: string | null): string | null {
   if (!raw) return null;
@@ -247,8 +271,39 @@ export async function processBridgeHeartbeat(
 
     const existing = await fastify.prisma.crm.crmCompanyAsset.findUnique({
       where: { fleetHostname: hostname },
-      select: { id: true, assetCode: true },
+      select: {
+        id: true,
+        assetCode: true,
+        brand: true,
+        model: true,
+        serialNumber: true,
+        osInfo: true,
+        notes: true,
+      },
     });
+
+    const candidateBrand = cleanHardwareText(peer.brand, 80);
+    const candidateModel = cleanHardwareText(peer.model, 120);
+    const candidateNotes = cleanHardwareText(peer.specsSummary, 2000);
+    const candidateSerial = cleanHardwareText(peer.serialNumber, 100);
+    const rawOsInfo = cleanHardwareText(peer.osInfo, 120);
+
+    const resolveUniqueSerial = async (): Promise<string | null> => {
+      if (!candidateSerial) return null;
+      const owner = await fastify.prisma.crm.crmCompanyAsset.findFirst({
+        where: { serialNumber: candidateSerial },
+        select: { id: true },
+      });
+      return owner && owner.id !== existing?.id ? null : candidateSerial;
+    };
+
+    const nextOsInfo =
+      rawOsInfo && (!isGenericOsInfo(rawOsInfo) || isGenericOsInfo(existing?.osInfo)) ? rawOsInfo : undefined;
+    const nextBrand = !cleanHardwareText(existing?.brand, 80) && candidateBrand ? candidateBrand : undefined;
+    const nextModel = !cleanHardwareText(existing?.model, 120) && candidateModel ? candidateModel : undefined;
+    const nextNotes = !String(existing?.notes || '').trim() && candidateNotes ? candidateNotes : undefined;
+    const nextSerial =
+      !cleanHardwareText(existing?.serialNumber, 100) && candidateSerial ? await resolveUniqueSerial() : undefined;
 
     const fleetLastSeenAt = peer.lastSeenAt ? new Date(peer.lastSeenAt) : peer.online ? now : undefined;
     const fleetProvisionedAt = peer.provisionedAt ? new Date(peer.provisionedAt) : undefined;
@@ -256,7 +311,11 @@ export async function processBridgeHeartbeat(
     const updateData = {
       isFleetManaged: true,
       tailscaleIp: peer.tailscaleIp || null,
-      ...(peer.osInfo ? { osInfo: peer.osInfo } : {}),
+      ...(nextOsInfo ? { osInfo: nextOsInfo } : {}),
+      ...(nextBrand ? { brand: nextBrand } : {}),
+      ...(nextModel ? { model: nextModel } : {}),
+      ...(nextNotes ? { notes: nextNotes } : {}),
+      ...(nextSerial ? { serialNumber: nextSerial } : {}),
       fleetOnline: Boolean(peer.online),
       ...(fleetLastSeenAt ? { fleetLastSeenAt } : {}),
       ...(fleetProvisionedAt ? { fleetProvisionedAt } : {}),
@@ -283,10 +342,14 @@ export async function processBridgeHeartbeat(
             name: hostname,
             category: hostname.includes('mac') ? 'LAPTOP' : 'PC_WORKSTATION',
             status: 'AVAILABLE',
+            brand: candidateBrand,
+            model: candidateModel,
+            serialNumber: nextSerial ?? null,
+            notes: candidateNotes,
             isFleetManaged: true,
             fleetHostname: hostname,
             tailscaleIp: peer.tailscaleIp || null,
-            osInfo: peer.osInfo || null,
+            osInfo: rawOsInfo,
             fleetOnline: Boolean(peer.online),
             fleetLastSeenAt: fleetLastSeenAt || null,
             fleetProvisionedAt: fleetProvisionedAt || null,

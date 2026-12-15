@@ -77,6 +77,12 @@ function createMockCrmPrisma(initialState?: {
         if (where.assetCode !== undefined) return state.assets.find((a) => a.assetCode === where.assetCode) || null;
         return null;
       },
+      findFirst: async ({ where }: SafeAny) => {
+        if (where?.serialNumber !== undefined) {
+          return state.assets.find((a) => a.serialNumber === where.serialNumber) || null;
+        }
+        return state.assets[0] || null;
+      },
       create: async ({ data }: SafeAny) => {
         const now = new Date();
         const row = { id: genId(), createdAt: now, updatedAt: now, currentCustodian: null, ...data };
@@ -296,6 +302,11 @@ test('Bridge token auth, heartbeat auto-registration, and secret scrubbing work 
             hostname: 'office-zorin-2a91',
             tailscaleIp: '100.120.10.5',
             osInfo: 'Zorin OS 18.2',
+            brand: 'Intel',
+            model: 'AIO-H110D39M · Intel Core i5-7400 · 16 GB RAM',
+            serialNumber: 'MB-202410102024',
+            specsSummary: 'CPU: Intel Core i5-7400 (4 nhân) · RAM: 16 GB',
+            provisionedAt: '2026-12-15T16:29:30Z',
             online: true,
           },
         ],
@@ -306,6 +317,49 @@ test('Bridge token auth, heartbeat auto-registration, and secret scrubbing work 
     assert.equal(mock.state.assets.length, 1);
     assert.equal(mock.state.assets[0].assetCode, 'WL-PC-2A91');
     assert.equal(mock.state.assets[0].fleetOnline, true);
+    assert.equal(mock.state.assets[0].brand, 'Intel');
+    assert.equal(mock.state.assets[0].model, 'AIO-H110D39M · Intel Core i5-7400 · 16 GB RAM');
+    assert.equal(mock.state.assets[0].serialNumber, 'MB-202410102024');
+    assert.equal(mock.state.assets[0].osInfo, 'Zorin OS 18.2');
+    assert.equal(mock.state.assets[0].notes, 'CPU: Intel Core i5-7400 (4 nhân) · RAM: 16 GB');
+
+    // Subsequent generic heartbeat never downgrades OS or overwrites existing hardware fields;
+    // duplicate factory serial from a second PC degrades safely to serialNumber=null.
+    const hbRes2 = await app.inject({
+      method: 'POST',
+      url: '/company-assets/bridge/heartbeat',
+      headers: { authorization: 'Bearer test-bridge-secret-token-123' },
+      payload: {
+        agentName: 'zorin-ag',
+        peers: [
+          {
+            hostname: 'office-zorin-2a91',
+            tailscaleIp: '100.120.10.5',
+            osInfo: 'linux',
+            brand: 'OtherBrand',
+            model: 'OtherModel',
+            specsSummary: 'OtherNotes',
+            online: true,
+          },
+          {
+            hostname: 'office-zorin-99bb',
+            tailscaleIp: '100.120.10.6',
+            osInfo: 'Zorin OS 18.2',
+            brand: 'Intel',
+            model: 'AIO-H110D39M · Intel Core i5-7400 · 16 GB RAM',
+            serialNumber: 'MB-202410102024',
+            online: true,
+          },
+        ],
+      },
+    });
+    assert.equal(hbRes2.statusCode, 200);
+    assert.equal(mock.state.assets[0].osInfo, 'Zorin OS 18.2');
+    assert.equal(mock.state.assets[0].brand, 'Intel');
+    assert.equal(mock.state.assets[0].model, 'AIO-H110D39M · Intel Core i5-7400 · 16 GB RAM');
+    assert.equal(mock.state.assets[0].notes, 'CPU: Intel Core i5-7400 (4 nhân) · RAM: 16 GB');
+    assert.equal(mock.state.assets[1].assetCode, 'WL-PC-99BB');
+    assert.equal(mock.state.assets[1].serialNumber, null);
 
     // Offline transition on next heartbeat without that peer
     const hbOffline = await app.inject({
@@ -314,7 +368,7 @@ test('Bridge token auth, heartbeat auto-registration, and secret scrubbing work 
       headers: { authorization: 'Bearer test-bridge-secret-token-123' },
       payload: { agentName: 'zorin-ag', peers: [] },
     });
-    assert.equal(hbOffline.json().markedOffline, 1);
+    assert.equal(hbOffline.json().markedOffline, 2);
     assert.equal(mock.state.assets[0].fleetOnline, false);
 
     assert.equal(

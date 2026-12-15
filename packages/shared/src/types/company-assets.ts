@@ -257,6 +257,10 @@ export interface FleetBridgePeerReport {
   hostname: string;
   tailscaleIp: string;
   osInfo?: string | null;
+  brand?: string | null;
+  model?: string | null;
+  serialNumber?: string | null;
+  specsSummary?: string | null;
   online: boolean;
   lastSeenAt?: string | null;
   provisionedAt?: string | null;

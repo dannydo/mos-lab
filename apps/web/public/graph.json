@@ -62048,8 +62048,8 @@
       "filePath": "apps/api/src/modules/company-assets/company-assets.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15185,
-        "lineCount": 424,
+        "sizeBytes": 17619,
+        "lineCount": 481,
         "ext": ".ts"
       }
     },
@@ -62061,8 +62061,8 @@
       "filePath": "apps/api/src/modules/company-assets/desired-staff.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9494,
-        "lineCount": 309,
+        "sizeBytes": 9495,
+        "lineCount": 307,
         "ext": ".ts"
       }
     },
@@ -62074,8 +62074,8 @@
       "filePath": "apps/api/src/modules/company-assets/fleet-ops.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13209,
-        "lineCount": 375,
+        "sizeBytes": 15758,
+        "lineCount": 436,
         "ext": ".ts"
       }
     },
@@ -79364,8 +79364,8 @@
       "filePath": "apps/web/app/dashboard/company-assets/_components/AssetLoginGuideCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7658,
-        "lineCount": 181,
+        "sizeBytes": 7683,
+        "lineCount": 179,
         "ext": ".tsx"
       }
     },
@@ -96147,8 +96147,8 @@
       "filePath": "packages/shared/src/types/company-assets.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7782,
-        "lineCount": 290,
+        "sizeBytes": 7896,
+        "lineCount": 294,
         "ext": ".ts"
       }
     },

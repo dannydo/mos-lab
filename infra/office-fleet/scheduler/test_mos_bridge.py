@@ -177,6 +177,34 @@ class MosBridgeTests(unittest.TestCase):
             self.assertEqual(completes[0][2]["status"], "FAILED")
             self.assertIn("offline", completes[0][2]["outputLog"])
 
+    def test_parse_linux_hardware_output_filters_oem_placeholders_and_formats_specs(self):
+        raw = "\n".join(
+            [
+                "VENDOR=INTEL",
+                "PRODUCT=AIO-H110D39M",
+                "BOARD_VENDOR=INTEL",
+                "BOARD_NAME=AIO-H110D39M",
+                "SERIAL=To be filled by O.E.M",
+                "BOARD_SERIAL=MB-202410102024",
+                "CPU=Intel(R) Core(TM) i5-7400 CPU @ 3.00GHz",
+                "CORES=4",
+                "DMI_RAM_MB=",
+                "MEM_KB=16148000",
+                "DISK=238.5G faspeed K7-256G-CD sata",
+                "OS=Zorin OS 18.2",
+                "PROVISIONED_AT=provisioned 2026-12-15T16:29:30Z",
+            ]
+        )
+        parsed = mos_bridge.parse_linux_hardware_output(raw)
+        self.assertEqual(parsed["brand"], "Intel")
+        self.assertEqual(parsed["model"], "AIO-H110D39M · Intel Core i5-7400 · 16 GB RAM")
+        self.assertEqual(parsed["serialNumber"], "MB-202410102024")
+        self.assertEqual(parsed["osInfo"], "Zorin OS 18.2")
+        self.assertEqual(parsed["provisionedAt"], "2026-12-15T16:29:30Z")
+        self.assertIn("CPU: Intel Core i5-7400 (4 nhân)", parsed["specsSummary"] or "")
+        self.assertIn("RAM: 16 GB", parsed["specsSummary"] or "")
+        self.assertIn("Ổ cứng: 238.5G faspeed K7-256G-CD sata", parsed["specsSummary"] or "")
+
 
 if __name__ == "__main__":
     unittest.main()
