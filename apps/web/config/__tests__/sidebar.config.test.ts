@@ -184,6 +184,35 @@ describe('Sidebar Configuration CV Invariants', () => {
     expect(getSelectedMenuKey('/dashboard/cskh-24h')).toBe('cskh-24h');
   });
 
+  it('shows Customer Care 24h strictly for admin/super_admin and hides it for non-admins (MOS-FEAT-296)', () => {
+    const collectKeys = (groups: ReturnType<typeof getSidebarGroups>) => {
+      const keys = new Set<string>();
+      const walk = (items: (typeof groups)[number]['items']) => {
+        for (const item of items) {
+          keys.add(item.key);
+          if (item.children) walk(item.children);
+        }
+      };
+      groups.forEach((g) => walk(g.items));
+      return keys;
+    };
+
+    expect(collectKeys(getSidebarGroups('admin')).has('customer-care-24h')).toBe(true);
+    expect(collectKeys(getSidebarGroups('super_admin')).has('customer-care-24h')).toBe(true);
+    for (const role of ['cs', 'cskh', 'telesales', 'manager', 'cc', 'cv']) {
+      expect(
+        collectKeys(
+          getSidebarGroups(role, [], true, {}, [], false, {
+            'customer-care-24h': true,
+            cs: true,
+            'cs-hub': true,
+          })
+        ).has('customer-care-24h')
+      ).toBe(false);
+    }
+    expect(getSelectedMenuKey('/dashboard/customer-care-24h')).toBe('customer-care-24h');
+  });
+
   it('keeps mOS Mission (bug-reports) and labs-hub hidden for manager by default and shows them when granted', () => {
     const collectKeys = (groups: ReturnType<typeof getSidebarGroups>) => {
       const keys = new Set<string>();

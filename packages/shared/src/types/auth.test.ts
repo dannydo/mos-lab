@@ -251,7 +251,10 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'cvll'), true);
     assert.equal(isCvAllowedPath('/dashboard/lobby-consulting', undefined, 'lt', [], true), true);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'cc'), true);
-    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'telesales'), false);
+    assert.equal(
+      isNonAdminAllowedDashboardPath('/dashboard/lobby-consulting', { dashboard: true }, 'telesales'),
+      false
+    );
     assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cvl'), true);
     assert.equal(isNonAdminAllowedDashboardPath('/lobby-consulting', { dashboard: true }, 'cv'), false);
     assert.equal(isNonAdminAllowedDashboardPath('/dashboard/my-cash-float', { dashboard: true }, 'cc'), true);
@@ -349,5 +352,24 @@ describe('Auth Role Invariants & Routing Tests', () => {
     assert.equal(ownershipLookupKeys.includes('my-customers'), true);
     assert.equal(ownershipLookupKeys.includes('customers-all'), true);
     assert.equal(ownershipLookupKeys.includes('telesale-target'), true);
+  });
+
+  it('locks Customer Care 24h (/dashboard/customer-care-24h & /api/customer-care-24h/*) strictly to Admin/SuperAdmin (UI-010)', () => {
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/customer-care-24h', {}, 'admin'), true);
+    assert.equal(isNonAdminAllowedDashboardPath('/dashboard/customer-care-24h', {}, 'super_admin'), true);
+    for (const role of ['cs', 'cskh', 'manager', 'telesales', 'cc', 'cv']) {
+      assert.equal(
+        isNonAdminAllowedDashboardPath(
+          '/dashboard/customer-care-24h',
+          { 'customer-care-24h': true, 'cs-hub': true, dashboard: true },
+          role
+        ),
+        false,
+        `Expected /dashboard/customer-care-24h to be blocked for role ${role}`
+      );
+    }
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/dashboard'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/workstation/next'), ['__ADMIN_ONLY_DEFAULT__']);
+    assert.deepEqual(resolveMenuKeysForApiPath('/api/customer-care-24h/settings'), ['__ADMIN_ONLY_DEFAULT__']);
   });
 });

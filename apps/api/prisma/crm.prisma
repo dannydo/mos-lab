@@ -5306,6 +5306,154 @@ model CrmChatGoogleDriveEventIndex {
   @@map("crm_chat_google_drive_event_index")
 }
 
+// ═══════════════════════════════════════════════════════════════════
+// Customer Care 24h Module (MOS-FEAT-296)
+// ═══════════════════════════════════════════════════════════════════
+
+model CrmCustomerCareTask {
+  id                Int       @id @default(autoincrement())
+  orderId           Int       @unique @map("order_id")
+  customerId        Int       @map("customer_id")
+  storeId           Int?      @map("store_id")
+  storeName         String?   @map("store_name") @db.VarChar(150)
+  serviceNames      String?   @map("service_names") @db.VarChar(500)
+  serviceCategory   String?   @map("service_category") @db.VarChar(30)
+  technicianId      Int?      @map("technician_id")
+  technicianName    String?   @map("technician_name") @db.VarChar(150)
+  ccStaffId         Int?      @map("cc_staff_id")
+  bookerStaffId     Int?      @map("booker_staff_id")
+  doneAt            DateTime  @map("done_at") @db.DateTime(0)
+  dueAt             DateTime  @map("due_at") @db.DateTime(0)
+  status            String    @default("POOL") @db.VarChar(20)
+  lockedByStaffId   Int?      @map("locked_by_staff_id")
+  lockedAt          DateTime? @map("locked_at") @db.DateTime(0)
+  lockExpiresAt     DateTime? @map("lock_expires_at") @db.DateTime(0)
+  lockVersion       Int       @default(0) @map("lock_version")
+  handledByStaffId  Int?      @map("handled_by_staff_id")
+  completedAt       DateTime? @map("completed_at") @db.DateTime(0)
+  careChannel       String?   @map("care_channel") @db.VarChar(20)
+  careOutcome       String?   @map("care_outcome") @db.VarChar(30)
+  feedbackSentiment String?   @map("feedback_sentiment") @db.VarChar(20)
+  satisfactionScore Int?      @map("satisfaction_score") @db.TinyInt
+  feedbackTagsJson  String?   @map("feedback_tags_json") @db.Text
+  feedbackSummary   String?   @map("feedback_summary") @db.Text
+  careNote          String?   @map("care_note") @db.Text
+  attemptCount      Int       @default(0) @map("attempt_count")
+  source            String    @default("AUTO_24H") @db.VarChar(30)
+  createdAt         DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt         DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  followUps CrmCustomerCareFollowUp[]
+  issues    CrmCustomerCareIssue[]
+  audits    CrmCustomerCareAuditLog[]
+
+  @@index([status, dueAt], map: "cc24_task_status_due_idx")
+  @@index([customerId], map: "cc24_task_customer_idx")
+  @@index([lockedByStaffId, status], map: "cc24_task_lock_staff_idx")
+  @@index([handledByStaffId, completedAt], map: "cc24_task_handled_idx")
+  @@index([storeId, doneAt], map: "cc24_task_store_done_idx")
+  @@index([doneAt], map: "cc24_task_done_idx")
+  @@index([technicianId], map: "cc24_task_tech_idx")
+  @@map("crm_customer_care_tasks")
+}
+
+model CrmCustomerCareFollowUp {
+  id                 Int       @id @default(autoincrement())
+  careTaskId         Int       @map("care_task_id")
+  customerId         Int       @map("customer_id")
+  orderId            Int       @map("order_id")
+  sequenceNo         Int       @default(1) @map("sequence_no")
+  triggerReason      String    @map("trigger_reason") @db.VarChar(30)
+  status             String    @default("PENDING") @db.VarChar(20)
+  assignedStaffId    Int?      @map("assigned_staff_id")
+  lockedByStaffId    Int?      @map("locked_by_staff_id")
+  lockedAt           DateTime? @map("locked_at") @db.DateTime(0)
+  scheduledAt        DateTime  @map("scheduled_at") @db.DateTime(0)
+  completedAt        DateTime? @map("completed_at") @db.DateTime(0)
+  completedByStaffId Int?      @map("completed_by_staff_id")
+  outcome            String?   @db.VarChar(30)
+  note               String?   @db.Text
+  createdAt          DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt          DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  careTask CrmCustomerCareTask    @relation(fields: [careTaskId], references: [id], onDelete: Cascade)
+  issues   CrmCustomerCareIssue[]
+
+  @@unique([careTaskId, sequenceNo], map: "cc24_fu_task_seq_uniq")
+  @@index([status, scheduledAt], map: "cc24_fu_status_sched_idx")
+  @@index([customerId], map: "cc24_fu_customer_idx")
+  @@index([assignedStaffId, status], map: "cc24_fu_assign_idx")
+  @@map("crm_customer_care_follow_ups")
+}
+
+model CrmCustomerCareIssue {
+  id                         Int       @id @default(autoincrement())
+  issueCode                  String    @unique @map("issue_code") @db.VarChar(30)
+  careTaskId                 Int?      @map("care_task_id")
+  followUpId                 Int?      @map("follow_up_id")
+  linkedCsTicketId           Int?      @map("linked_cs_ticket_id")
+  orderId                    Int?      @map("order_id")
+  customerId                 Int       @map("customer_id")
+  storeId                    Int?      @map("store_id")
+  storeName                  String?   @map("store_name") @db.VarChar(150)
+  serviceNames               String?   @map("service_names") @db.VarChar(500)
+  technicianId               Int?      @map("technician_id")
+  technicianName             String?   @map("technician_name") @db.VarChar(150)
+  category                   String    @db.VarChar(40)
+  severity                   String    @default("MEDIUM") @db.VarChar(20)
+  stage                      String    @default("RECEIVED") @db.VarChar(30)
+  assignedDepartment         String?   @map("assigned_department") @db.VarChar(30)
+  assignedStaffId            Int?      @map("assigned_staff_id")
+  reportedByStaffId          Int       @map("reported_by_staff_id")
+  title                      String    @db.VarChar(255)
+  description                String    @db.Text
+  resolutionSummary          String?   @map("resolution_summary") @db.Text
+  customerVerificationNote   String?   @map("customer_verification_note") @db.Text
+  customerSatisfiedAfterFix  Boolean?  @map("customer_satisfied_after_fix")
+  slaDueAt                   DateTime? @map("sla_due_at") @db.DateTime(0)
+  transferredAt              DateTime? @map("transferred_at") @db.DateTime(0)
+  resolvedAt                 DateTime? @map("resolved_at") @db.DateTime(0)
+  resolvedByStaffId          Int?      @map("resolved_by_staff_id")
+  verifiedAt                 DateTime? @map("verified_at") @db.DateTime(0)
+  verifiedByStaffId          Int?      @map("verified_by_staff_id")
+  createdAt                  DateTime  @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt                  DateTime  @default(now()) @updatedAt @map("updated_at") @db.DateTime(0)
+
+  careTask CrmCustomerCareTask?     @relation(fields: [careTaskId], references: [id], onDelete: SetNull)
+  followUp CrmCustomerCareFollowUp? @relation(fields: [followUpId], references: [id], onDelete: SetNull)
+
+  @@index([stage, severity], map: "cc24_issue_stage_sev_idx")
+  @@index([customerId], map: "cc24_issue_customer_idx")
+  @@index([assignedDepartment, stage], map: "cc24_issue_dept_stage_idx")
+  @@index([assignedStaffId, stage], map: "cc24_issue_staff_stage_idx")
+  @@index([storeId, createdAt], map: "cc24_issue_store_created_idx")
+  @@index([careTaskId], map: "cc24_issue_task_idx")
+  @@map("crm_customer_care_issues")
+}
+
+model CrmCustomerCareAuditLog {
+  id           Int      @id @default(autoincrement())
+  entityType   String   @map("entity_type") @db.VarChar(30)
+  entityId     Int      @map("entity_id")
+  careTaskId   Int?     @map("care_task_id")
+  customerId   Int?     @map("customer_id")
+  action       String   @db.VarChar(50)
+  actorStaffId Int?     @map("actor_staff_id")
+  actorName    String?  @map("actor_name") @db.VarChar(150)
+  beforeJson   String?  @map("before_json") @db.LongText
+  afterJson    String?  @map("after_json") @db.LongText
+  metadataJson String?  @map("metadata_json") @db.LongText
+  createdAt    DateTime @default(now()) @map("created_at") @db.DateTime(0)
+
+  careTask CrmCustomerCareTask? @relation(fields: [careTaskId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId], map: "cc24_audit_entity_idx")
+  @@index([careTaskId], map: "cc24_audit_task_idx")
+  @@index([customerId], map: "cc24_audit_customer_idx")
+  @@index([createdAt], map: "cc24_audit_created_idx")
+  @@map("crm_customer_care_audit_logs")
+}
+
 
 
 
