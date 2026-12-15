@@ -189,13 +189,19 @@ export async function postHubRoutes(fastify: FastifyInstance) {
     }
   );
 
-  fastify.get(
+  fastify.get<{ Querystring: { includeRaw?: string; period?: SocialPostLeaderboardPeriod } }>(
     '/post-hub/agent-summary',
     { preHandler: [requireAuth, requirePostHubAcademyAccess, requireCampaignAdmin] },
-    async (_request, reply) => {
+    async (request, reply) => {
       try {
-        const summary = await PostHubService.getAgentSummary(fastify.prisma.crm);
-        return { success: true, summary };
+        const period =
+          request.query?.period && REPORTING_PERIODS.has(request.query.period) ? request.query.period : 'MONTH';
+        const includeRaw = request.query?.includeRaw === 'true';
+        const [summary, rawData] = await Promise.all([
+          PostHubService.getAgentSummary(fastify.prisma.crm),
+          includeRaw ? PostHubService.getAgentRawData(fastify.prisma.crm, { period }) : Promise.resolve(undefined),
+        ]);
+        return includeRaw ? { success: true, summary, rawData } : { success: true, summary };
       } catch (error: SafeAny) {
         return reply
           .status(500)

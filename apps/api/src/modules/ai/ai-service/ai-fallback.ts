@@ -1,5 +1,6 @@
 import type { AiChatAction, AiChatContext } from '@mos-lab/shared';
 import { StaffCareerContextService } from '../staff-career-context.service.js';
+import { buildBkReportFallback, buildScreenContextFallback } from './ai-fallback-bk.js';
 import type { ParsedAiResponse } from './ai-prompt-and-parser.js';
 
 function buildMarketingHubFallback(
@@ -86,9 +87,16 @@ export function generateAssistantFallback(
   userMessage: string,
   context?: AiChatContext,
   _liveCareerContextText?: string,
-  liveMarketingHubText?: string
+  liveMarketingHubText?: string,
+  liveBkReportText?: string,
+  liveScreenContextText?: string
 ): ParsedAiResponse {
   const lower = userMessage.toLowerCase().trim();
+
+  const bkResponse = buildBkReportFallback(userMessage, context, liveBkReportText, liveScreenContextText);
+  if (bkResponse) {
+    return bkResponse;
+  }
 
   const marketingResponse = buildMarketingHubFallback(userMessage, context, liveMarketingHubText);
   if (marketingResponse) {
@@ -381,7 +389,13 @@ export function generateAssistantFallback(
     };
   }
 
-  // 7. Generic response
+  // 7. Generic Screen Context fallback (for any non-customer page with visible KPIs/tables)
+  const screenResponse = buildScreenContextFallback(userMessage, context, liveScreenContextText);
+  if (screenResponse) {
+    return screenResponse;
+  }
+
+  // 8. Generic response
   return {
     thinking:
       'Tiếp nhận câu hỏi mở từ nhân sự. Phản hồi thông tin nghiệp vụ và đề xuất các hỗ trợ tiếp theo trong không gian làm việc.',

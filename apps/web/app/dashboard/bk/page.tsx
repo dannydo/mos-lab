@@ -1,7 +1,7 @@
 'use client';
 
 import '../../suppress-warnings';
-import React, { useState, useEffect } from 'react';
+import React, { useState, useEffect, useCallback } from 'react';
 import { useRouter } from 'next/navigation';
 import { Typography, Button, Card, Dropdown, theme, Space, Tabs } from 'antd';
 import {
@@ -22,6 +22,7 @@ import dynamic from 'next/dynamic';
 
 import { Spin } from 'antd';
 import { IconButton, ReportPeriodNavigator } from '../../../components/ui';
+import { useMaiAgentActions } from '../../../context/MaiAgentContext';
 
 const BkBookingTab = dynamic(() => import('./components/BkBookingTab'), {
   ssr: false,
@@ -115,6 +116,7 @@ const { Title, Text } = Typography;
 export default function BkDashboardPage() {
   const { token } = theme.useToken();
   const router = useRouter();
+  const { setMaiActiveContext } = useMaiAgentActions();
 
   const [viewMode, setViewMode] = useState<'month' | 'week' | 'day'>('month');
   const [referenceDate, setReferenceDate] = useState<Dayjs>(dayjs());
@@ -145,7 +147,7 @@ export default function BkDashboardPage() {
     }
   }, []);
 
-  const handleTabChange = (key: string) => {
+  const handleTabChange = useCallback((key: string) => {
     setActiveTab(key);
     if (typeof window !== 'undefined') {
       localStorage.setItem('bk_active_tab', key);
@@ -153,7 +155,7 @@ export default function BkDashboardPage() {
       url.searchParams.set('tab', key);
       window.history.replaceState(null, '', url.pathname + url.search);
     }
-  };
+  }, []);
 
   // Update date range when viewMode or referenceDate changes
   useEffect(() => {
@@ -173,10 +175,10 @@ export default function BkDashboardPage() {
     setReferenceDate(dates[0]);
   };
 
-  const handleViewModeChange = (mode: 'month' | 'week' | 'day') => {
+  const handleViewModeChange = useCallback((mode: 'month' | 'week' | 'day') => {
     setIsCustomRange(false);
     setViewMode(mode);
-  };
+  }, []);
 
   const handleValueChange = (date: Dayjs) => {
     setIsCustomRange(false);
@@ -184,16 +186,19 @@ export default function BkDashboardPage() {
   };
 
   // Navigate date backward / forward
-  const handleNavigate = (direction: number) => {
-    setIsCustomRange(false);
-    if (viewMode === 'month') {
-      setReferenceDate((prev) => prev.add(direction, 'month'));
-    } else if (viewMode === 'week') {
-      setReferenceDate((prev) => prev.add(direction, 'week'));
-    } else {
-      setReferenceDate((prev) => prev.add(direction, 'day'));
-    }
-  };
+  const handleNavigate = useCallback(
+    (direction: number) => {
+      setIsCustomRange(false);
+      if (viewMode === 'month') {
+        setReferenceDate((prev) => prev.add(direction, 'month'));
+      } else if (viewMode === 'week') {
+        setReferenceDate((prev) => prev.add(direction, 'week'));
+      } else {
+        setReferenceDate((prev) => prev.add(direction, 'day'));
+      }
+    },
+    [viewMode]
+  );
 
   // Format label for date button
   const getPeriodLabel = () => {
@@ -213,6 +218,63 @@ export default function BkDashboardPage() {
       return referenceDate.format('DD/MM/YYYY');
     }
   };
+
+  const periodLabel = getPeriodLabel();
+  const dateFromStr = dateRange[0].format('YYYY-MM-DD');
+  const dateToStr = dateRange[1].format('YYYY-MM-DD');
+
+  useEffect(() => {
+    setMaiActiveContext({
+      module: 'bk-report',
+      moduleLabel: 'Báo cáo BK',
+      activeTab,
+      periodLabel,
+      dateFrom: dateFromStr,
+      dateTo: dateToStr,
+      comparisonMode: viewMode,
+      filters: {
+        storeId: selectedStore,
+        bookerId: selectedBooker,
+        viewMode,
+        isCustomRange,
+      },
+    });
+  }, [setMaiActiveContext, activeTab, periodLabel, dateFromStr, dateToStr, viewMode, selectedStore, selectedBooker, isCustomRange]);
+
+  useEffect(() => {
+    const allowedTabs = new Set([
+      'booking',
+      'done',
+      'tip',
+      'revenue',
+      'thunhap',
+      'game',
+      'review',
+      'history-30d',
+      'alloc-audit',
+    ]);
+    const onNavigate = (event: Event) => {
+      const detail = (event as CustomEvent<{ tab?: string }>).detail;
+      if (detail?.tab && allowedTabs.has(detail.tab)) {
+        handleTabChange(detail.tab);
+      }
+    };
+    const onSetPeriod = (event: Event) => {
+      const detail = (event as CustomEvent<{ mode?: 'month' | 'week' | 'day'; direction?: number }>).detail;
+      if (detail?.mode && ['month', 'week', 'day'].includes(detail.mode)) {
+        handleViewModeChange(detail.mode);
+      }
+      if (typeof detail?.direction === 'number' && detail.direction !== 0) {
+        handleNavigate(detail.direction);
+      }
+    };
+    window.addEventListener('mos-bk:navigate', onNavigate);
+    window.addEventListener('mos-bk:set-period', onSetPeriod);
+    return () => {
+      window.removeEventListener('mos-bk:navigate', onNavigate);
+      window.removeEventListener('mos-bk:set-period', onSetPeriod);
+    };
+  }, [handleTabChange, handleViewModeChange, handleNavigate]);
 
   const leaderboardTabItems = [
     {

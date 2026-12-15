@@ -48,6 +48,9 @@ export async function runAssistantEngines(params: {
   liveStaffCareerText: string;
   liveGoogleWorkspaceText: string;
   liveMarketingHubText?: string;
+  liveBkReportText?: string;
+  livePostHubText?: string;
+  liveScreenContextText?: string;
   liveRoomContextText?: string;
   agConversationId?: string;
   targetChatConvId?: string;
@@ -68,6 +71,9 @@ export async function runAssistantEngines(params: {
     liveStaffCareerText,
     liveGoogleWorkspaceText,
     liveMarketingHubText = '',
+    liveBkReportText = '',
+    livePostHubText = '',
+    liveScreenContextText = '',
     liveRoomContextText = '',
     agConversationId,
     targetChatConvId,
@@ -79,10 +85,15 @@ export async function runAssistantEngines(params: {
   } = params;
 
   let debugBridgeFailureReason = '';
+  const isTestEnv =
+    process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
 
   // 1. PRIMARY ENGINE: Route through Antigravity (AG) Desktop Bridge
   try {
-    const agContextInfo = `[Ngữ cảnh màn hình: Module=${context?.module || context?.page || context?.pathname || 'customers'}, Tab=${context?.activeTab || 'default'}, Campaign=${context?.activeCampaignName ? `${context.activeCampaignName} (#${context.activeCampaignId || '?'})` : 'none'}, DrawerTab=${context?.activeDrawerTab || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
+    const periodInfo =
+      context?.periodLabel ||
+      (context?.dateFrom && context?.dateTo ? `${context.dateFrom}..${context.dateTo}` : 'current');
+    const agContextInfo = `[Ngữ cảnh màn hình: Pathname=${context?.pathname || 'unknown'}, Module=${context?.module || context?.page || 'dashboard'}, ModuleLabel=${context?.moduleLabel || 'mOS Workspace'}, Tab=${context?.activeTab || 'default'}, Period=${periodInfo}, Campaign=${context?.activeCampaignName ? `${context.activeCampaignName} (#${context.activeCampaignId || '?'})` : 'none'}, DrawerTab=${context?.activeDrawerTab || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
       context?.filters || context?.currentFilter || {}
     )}, Số khách đang chọn=${context?.selectedCustomerCount || 0}]
 [Người dùng: ${context?.userName || 'Danny'} (ID: ${staffId}, Role: ${context?.myRole || 'staff'})]`;
@@ -109,7 +120,7 @@ export async function runAssistantEngines(params: {
         })
       : `${SYSTEM_PROMPT_ASSISTANT}
 
-${liveCustomerText ? `${liveCustomerText}\n` : ''}${liveStaffCareerText ? `${liveStaffCareerText}\n` : ''}${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${liveMarketingHubText ? `${liveMarketingHubText}\n` : ''}${historyHint}${agContextInfo}
+${liveCustomerText ? `${liveCustomerText}\n` : ''}${liveStaffCareerText ? `${liveStaffCareerText}\n` : ''}${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${liveMarketingHubText ? `${liveMarketingHubText}\n` : ''}${liveBkReportText ? `${liveBkReportText}\n` : ''}${livePostHubText ? `${livePostHubText}\n` : ''}${liveScreenContextText ? `${liveScreenContextText}\n` : ''}${historyHint}${agContextInfo}
 
 [Yêu cầu]:
 ${trimmedMessage}
@@ -128,8 +139,6 @@ Quy định phản hồi:
       : `[mOS AI - MAI] ${trimmedMessage.slice(0, 40)}`;
     const localTimeoutMs = debugMode ? 420_000 : 240_000;
     const remoteTimeoutMs = debugMode ? 360_000 : 150_000;
-    const isTestEnv =
-      process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
 
     if ((!isTestEnv || debugMode) && (await agBridge.isLocalAgAvailable())) {
       const agResult = await agBridge.executeLocalAgPrompt(agConversationId, promptForAg, agTitle, {
@@ -200,7 +209,7 @@ Quy định phản hồi:
 
   // 2. SECONDARY ENGINE FALLBACK: Gemini 2.5 Flash / Smart Domain Fallback
   const geminiApiKey = process.env.GEMINI_API_KEY;
-  if (geminiApiKey) {
+  if (geminiApiKey && !isTestEnv) {
     try {
       const geminiUrl = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${geminiApiKey}`;
       const contents: Array<{ role: string; parts: Array<{ text: string }> }> = [];
@@ -213,13 +222,18 @@ Quy định phản hồi:
         });
       }
 
+      const periodInfo =
+        context?.periodLabel ||
+        (context?.dateFrom && context?.dateTo ? `${context.dateFrom}..${context.dateTo}` : 'current');
       const contextStr = `\n${liveCustomerText ? `${liveCustomerText}\n` : ''}${
         liveStaffCareerText ? `${liveStaffCareerText}\n` : ''
       }${liveGoogleWorkspaceText ? `${liveGoogleWorkspaceText}\n` : ''}${
         liveMarketingHubText ? `${liveMarketingHubText}\n` : ''
-      }[Ngữ cảnh màn hình: Module=${context?.module || context?.page || context?.pathname || 'customers'}, Tab=${
+      }${liveBkReportText ? `${liveBkReportText}\n` : ''}${livePostHubText ? `${livePostHubText}\n` : ''}${
+        liveScreenContextText ? `${liveScreenContextText}\n` : ''
+      }[Ngữ cảnh màn hình: Pathname=${context?.pathname || 'unknown'}, Module=${context?.module || context?.page || 'dashboard'}, ModuleLabel=${context?.moduleLabel || 'mOS Workspace'}, Tab=${
         context?.activeTab || 'default'
-      }, Campaign=${context?.activeCampaignName || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
+      }, Period=${periodInfo}, Campaign=${context?.activeCampaignName || 'none'}, Bộ lọc hiện tại=${JSON.stringify(
         context?.filters || context?.currentFilter || {}
       )}, Số khách đang chọn=${context?.selectedCustomerCount || 0}]`;
 
@@ -239,7 +253,7 @@ Quy định phản hồi:
         contents,
         generationConfig: {
           temperature: 0.6,
-          maxOutputTokens: 1024,
+          maxOutputTokens: 2500,
         },
       };
 
@@ -262,7 +276,14 @@ Quy định phản hồi:
   }
 
   return {
-    parsedResponse: generateAssistantFallback(trimmedMessage, context, liveStaffCareerText, liveMarketingHubText),
+    parsedResponse: generateAssistantFallback(
+      trimmedMessage,
+      context,
+      liveStaffCareerText,
+      liveMarketingHubText,
+      liveBkReportText,
+      liveScreenContextText
+    ),
     source: 'fallback',
     agConversationId,
   };

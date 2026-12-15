@@ -59,9 +59,74 @@ export const MAI_SLASH_SKILLS: MaiSlashSkill[] = [
     description: 'Báo cáo nhanh doanh thu thực đạt, target và các mốc sắp tới',
     promptTemplate: () => '/hub-overview Tóm tắt KPI tổng quan Marketing & Sales Hub, doanh thu và các milestone ưu tiên.',
   },
+  {
+    command: '/bk-report',
+    label: 'Báo cáo toàn diện đội Booking',
+    description: 'Phân tích Done, Doanh thu Net, AOV, tỷ lệ chuyển đổi và dự báo cuối kỳ',
+    promptTemplate: (ctx) =>
+      ctx.periodLabel
+        ? `/bk-report Đánh giá và báo cáo toàn diện tình hình đặt lịch, Done và Doanh thu Net của đội Booking trong kỳ ${ctx.periodLabel}.`
+        : '/bk-report Đánh giá và báo cáo tình hình đặt lịch của đội Booking nhé.',
+  },
+  {
+    command: '/bk-coaching',
+    label: 'Phân tích nhân sự & độ tập trung BK',
+    description: 'Đánh giá Top 2 đóng góp, AOV nổi bật và các nhân sự cần hỗ trợ/coaching',
+    promptTemplate: (ctx) =>
+      ctx.periodLabel
+        ? `/bk-coaching Phân tích chi tiết bảng xếp hạng nhân sự BK kỳ ${ctx.periodLabel}: độ tập trung Top 2, AOV và nhân sự cần hỗ trợ.`
+        : '/bk-coaching Phân tích bảng xếp hạng nhân sự BK, độ tập trung và nhân sự cần hỗ trợ.',
+  },
+  {
+    command: '/screen-summary',
+    label: 'Tóm tắt dữ liệu màn hình hiện tại',
+    description: 'Đọc các KPI, bảng số liệu và bộ lọc đang mở trên màn hình hiện tại',
+    promptTemplate: (ctx) =>
+      `/screen-summary Đọc và phân tích các số liệu chính đang hiển thị trên màn hình ${ctx.moduleLabel || 'hiện tại'}.`,
+  },
 ];
 
+export function getContextualMaiSkills(ctx: MaiActiveContextState): MaiSlashSkill[] {
+  if (ctx.module === 'bk-report') {
+    const bkCommands = new Set(['/bk-report', '/bk-coaching', '/screen-summary']);
+    return [
+      ...MAI_SLASH_SKILLS.filter((s) => bkCommands.has(s.command)),
+      ...MAI_SLASH_SKILLS.filter((s) => !bkCommands.has(s.command)),
+    ];
+  }
+  return MAI_SLASH_SKILLS;
+}
+
 export function buildContextStarterPrompts(ctx: MaiActiveContextState): Array<{ label: string; prompt: string }> {
+  if (ctx.module === 'bk-report') {
+    const periodSuffix = ctx.periodLabel ? ` (${ctx.periodLabel})` : '';
+    return [
+      {
+        label: `Đánh giá & báo cáo đội Booking${periodSuffix}`,
+        prompt: 'Đánh giá và báo cáo tình hình đặt lịch của đội Booking nhé.',
+      },
+      {
+        label: 'Phân tích AOV, độ tập trung & coaching',
+        prompt: `/bk-coaching Phân tích AOV, độ tập trung Top 2 và nhân sự cần hỗ trợ trong kỳ${periodSuffix}.`,
+      },
+      {
+        label: 'So sánh kỳ trước & dự báo cuối tháng',
+        prompt: `/bk-report So sánh Done, Doanh thu Net kỳ này với kỳ trước và dự báo chốt kỳ${periodSuffix}.`,
+      },
+    ];
+  }
+  if (ctx.module === 'post-hub') {
+    return [
+      {
+        label: 'Tóm tắt hàng chờ duyệt & Banana Points',
+        prompt: '/screen-summary Tổng hợp số bài chờ duyệt, phân bổ Facebook/TikTok và top đóng góp Post Hub.',
+      },
+      {
+        label: 'Đánh giá tiến độ Chiến Thần Post Hub',
+        prompt: 'Phân tích dữ liệu Chiến Thần Post Hub đang hiển thị và đề xuất việc cần duyệt ưu tiên.',
+      },
+    ];
+  }
   if (ctx.activeCampaignName) {
     return [
       {

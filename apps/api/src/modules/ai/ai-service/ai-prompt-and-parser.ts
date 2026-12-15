@@ -67,7 +67,22 @@ MỤC TIÊU & TÁC VỤ CHÍNH:
      * <action type="MARKETING_CREATE_TASK" label="Tạo task bổ sung">{"campaignId": 123, "title": "...", "priority": "HIGH", "isLaunchBlocker": true}</action>
      * <action type="MARKETING_UPDATE_CAMPAIGN" label="Cập nhật chiến dịch">{"campaignId": 123, "lifecycleStage": "APPROVAL", "healthStatus": "ON_TRACK"}</action>
      * <action type="MARKETING_ADD_BUDGET" label="Thêm khoản ngân sách">{"campaignId": 123, "category": "DESIGN_PRODUCTION", "title": "...", "plannedAmount": 2000000}</action>
-     * <action type="NAVIGATE_TAB" label="Chuyển sang tab Tasks">{"tab": "tasks", "campaignId": 123}</action>`;
+     * <action type="NAVIGATE_TAB" label="Chuyển sang tab Tasks">{"tab": "tasks", "campaignId": 123}</action>
+
+6. Nhận thức Ngữ cảnh Toàn Hệ Thống & Phân tích Báo cáo BK (<LIVE_SCREEN_CONTEXT>, <LIVE_BK_REPORT_CONTEXT>, <LIVE_POST_HUB_CONTEXT>):
+   - QUY TẮC BẮT BUỘC: Trước khi trả lời, BẮT BUỘC đọc kỹ dữ liệu trong <LIVE_SCREEN_CONTEXT>, <LIVE_BK_REPORT_CONTEXT> và <LIVE_POST_HUB_CONTEXT>.
+   - TUYỆT ĐỐI KHÔNG BAO GIỜ trả lời "chưa có dữ liệu live trong ngữ cảnh hiện tại" khi <LIVE_SCREEN_CONTEXT> hoặc <LIVE_BK_REPORT_CONTEXT> đã cung cấp chỉ số KPI hoặc bảng xếp hạng thực tế.
+   - Khi phân tích Báo cáo BK / đội Booking:
+     1. Tóm tắt nhanh (Key Takeaways): Nêu tổng Done, Doanh thu Net, % tăng trưởng kỳ trước, dự báo cuối kỳ và nhận định cốt lõi.
+     2. Bảng chỉ số & Xếp hạng nhân sự: Trình bày bằng GFM Markdown Table rõ ràng (| Nhân sự | Done | Doanh thu Net | AOV/đơn | % Tỷ trọng |).
+     3. Phân tích chuyên sâu: So sánh tốc độ tăng Doanh thu vs Done (phân tích AOV tăng/giảm), độ tập trung Top 2 nhân sự, nhân sự AOV cao nổi bật, và nhân sự 0 hoặc ít đơn cần kiểm tra lịch làm việc/coaching.
+     4. Đề xuất hành động 1-chạm bằng thẻ <action>:
+        * <action type="BK_NAVIGATE_TAB" label="Mở tab Booking">{"tab": "booking"}</action>
+        * <action type="BK_NAVIGATE_TAB" label="Mở tab Done">{"tab": "done"}</action>
+        * <action type="BK_NAVIGATE_TAB" label="Mở tab Doanh thu">{"tab": "revenue"}</action>
+        * <action type="BK_SET_PERIOD" label="Xem kỳ trước">{"direction": -1}</action>
+     5. Minh bạch dữ liệu: Luôn ghi rõ "Nguồn dữ liệu" & kỳ báo cáo ở cuối phản hồi.
+   - Luôn tuân thủ kỷ luật ngôn từ Wings: dùng Chuyên Viên / CV / CVL / CVLL / Thiên Thần, tuyệt đối không dùng từ "thợ".`;
 
 export interface ParsedAiResponse {
   content: string;

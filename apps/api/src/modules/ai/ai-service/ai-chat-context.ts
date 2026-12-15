@@ -3,8 +3,11 @@ import type { FastifyInstance } from 'fastify';
 import type { PrismaClient as CrmPrismaClient } from '../../../generated/crm-client/index.js';
 import type { PrismaClient as LegacyPrismaClient } from '../../../generated/legacy-client/index.js';
 import { ChatGoogleWorkspaceService } from '../../chat/chat-google-workspace.service.js';
+import { PostHubService } from '../../post-hub/post-hub.service.js';
+import { buildBkReportContextText } from '../bk-report-agent.service.js';
 import { LiveCustomerContextService } from '../live-customer-context.service.js';
 import { buildMarketingHubContextText } from '../marketing-hub-agent.service.js';
+import { buildScreenContextText } from '../screen-context.formatter.js';
 import { StaffCareerContextService } from '../staff-career-context.service.js';
 
 export interface ResolvedChatSession {
@@ -33,6 +36,9 @@ export interface LiveMessageContexts {
   liveStaffCareerText: string;
   liveGoogleWorkspaceText: string;
   liveMarketingHubText: string;
+  liveBkReportText: string;
+  livePostHubText: string;
+  liveScreenContextText: string;
 }
 
 export function resolveTargetChatScope(scope?: string): TargetChatScope {
@@ -232,5 +238,57 @@ export async function loadLiveContextsForMessage(params: {
     // non-blocking
   }
 
-  return { liveCustomerText, liveStaffCareerText, liveGoogleWorkspaceText, liveMarketingHubText };
+  let liveBkReportText = '';
+  try {
+    liveBkReportText = await buildBkReportContextText(fastify, context, trimmedMessage);
+  } catch {
+    // non-blocking
+  }
+
+  let livePostHubText = '';
+  try {
+    const wantsPostHub =
+      context?.module === 'post-hub' ||
+      Boolean(context?.pathname?.includes('/post-hub')) ||
+      /post-hub|chiến thần|đăng bài|banana/i.test(trimmedMessage);
+    if (wantsPostHub && crm?.crmSocialPostSubmission && typeof crm.crmSocialPostSubmission.count === 'function') {
+      const raw = await PostHubService.getAgentRawData(crm);
+      const topLine = raw.topContributors
+        .map((c) => `${c.staffName} (${c.bananaPoints}đ · ${c.postCount} bài)`)
+        .join(', ');
+      const pendingLine = raw.recentPendingQueue
+        .slice(0, 6)
+        .map((p) => `[#${p.id}] ${p.authorName} (${p.platform}, ${p.reviewStatus})`)
+        .join('; ');
+      livePostHubText = [
+        `<LIVE_POST_HUB_CONTEXT period="${raw.period}">`,
+        `Trạng thái bài đăng: Chờ duyệt=${raw.countsByStatus.pending}, Đã duyệt=${raw.countsByStatus.approved}, Cần xem lại=${raw.countsByStatus.needsReview}, Từ chối=${raw.countsByStatus.rejected}`,
+        `Phân bổ nền tảng (100 bài gần nhất): Facebook=${raw.countsByPlatform.facebook}, TikTok=${raw.countsByPlatform.tiktok}`,
+        topLine ? `Top đóng góp: ${topLine}` : '',
+        pendingLine ? `Hàng chờ duyệt gần đây: ${pendingLine}` : '',
+        `</LIVE_POST_HUB_CONTEXT>`,
+      ]
+        .filter(Boolean)
+        .join('\n');
+    }
+  } catch {
+    // non-blocking
+  }
+
+  let liveScreenContextText = '';
+  try {
+    liveScreenContextText = buildScreenContextText(context);
+  } catch {
+    // non-blocking
+  }
+
+  return {
+    liveCustomerText,
+    liveStaffCareerText,
+    liveGoogleWorkspaceText,
+    liveMarketingHubText,
+    liveBkReportText,
+    livePostHubText,
+    liveScreenContextText,
+  };
 }
