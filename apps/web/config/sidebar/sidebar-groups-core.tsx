@@ -14,6 +14,7 @@ import {
   CalendarDays,
   Egg,
   GraduationCap,
+  Headphones,
   LayoutDashboard,
   Megaphone,
   Presentation,
@@ -219,7 +220,18 @@ export function buildPrimarySidebarGroups(params: {
       label: 'Trung Tâm CSKH',
       icon: <CustomerServiceOutlined />,
       path: '/dashboard/cskh',
-    }
+    },
+    ...(isAdmin
+      ? [
+          {
+            key: 'customer-care-24h',
+            label: 'Customer Care 24h',
+            icon: <AppIcon icon={Headphones} size="sm" className="text-sky-500" />,
+            path: '/dashboard/customer-care-24h',
+            keywords: ['cskh 24h', 'customer care 24h', 'workstation'],
+          },
+        ]
+      : [])
   );
 
   if (isLocaAllowed) {

@@ -37,6 +37,7 @@ import { campaignRoutes } from './modules/campaigns/routes.js';
 import { csRoutes } from './modules/cs/routes.js';
 import { qaShopRoutes } from './modules/qa-shop/routes.js';
 import { cskh24hRoutes } from './modules/cskh-24h/routes.js';
+import { customerCare24hRoutes } from './modules/customer-care-24h/routes.js';
 import { falRoutes } from './modules/fal/routes.js';
 import { postHubRoutes } from './modules/post-hub/routes.js';
 import { academySalesRoutes } from './modules/academy-sales/routes.js';
@@ -390,6 +391,7 @@ const start = async () => {
     await server.register(campaignRoutes, { prefix: '/api' });
     await server.register(csRoutes, { prefix: '/api' });
     await server.register(cskh24hRoutes, { prefix: '/api' });
+    await server.register(customerCare24hRoutes, { prefix: '/api' });
     await server.register(qaShopRoutes, { prefix: '/api' });
     await server.register(falRoutes, { prefix: '/api' });
     await server.register(postHubRoutes, { prefix: '/api' });

@@ -8,6 +8,7 @@ import { startRecordingAnalyzer } from '../modules/omicall/analyzer.js';
 import { startProjectionWorker } from '../modules/projections/projection-worker.service.js';
 import { ExperienceJournalService } from '../modules/experience-journal/experience-journal.service.js';
 import { registerHappyCallCron } from '../modules/cs/services/happy-call-cron.service.js';
+import { registerCustomerCare24hCron } from '../modules/customer-care-24h/customer-care-24h-automation.service.js';
 import { startBkReviewScheduler } from '../modules/kpi/services/bk-review/bk-review-scheduler.service.js';
 
 /**
@@ -22,6 +23,7 @@ export function registerStandaloneBackgroundWorkers(fastify: FastifyInstance): v
   startBugReportCleanup(fastify);
   startRequestClassifierWorkerHealthMonitor(fastify);
   registerHappyCallCron(fastify);
+  registerCustomerCare24hCron(fastify);
   startBkReviewScheduler(fastify);
 
   const cleanupExperienceJournal = () =>

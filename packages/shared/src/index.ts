@@ -121,3 +121,5 @@ export * from './types/cc-campaign.js';
 export * from './types/marketing-hub.js';
 export * from './types/daily-reconciliation.js';
 export * from './utils/daily-reconciliation-parser.js';
+export * from './types/customer-care-24h.js';
+export * from './types/customer-care-24h-settings.js';

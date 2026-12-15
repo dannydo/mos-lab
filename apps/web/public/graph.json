@@ -3796,6 +3796,78 @@
       }
     },
     {
+      "id": "prisma:crm:CrmCustomerCareTask",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerCareTask",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerCareTask",
+        "tableName": "crm_customer_care_tasks",
+        "fieldCount": 34,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCustomerCareFollowUp",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerCareFollowUp",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerCareFollowUp",
+        "tableName": "crm_customer_care_follow_ups",
+        "fieldCount": 19,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["careTaskId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCustomerCareIssue",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerCareIssue",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerCareIssue",
+        "tableName": "crm_customer_care_issues",
+        "fieldCount": 33,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["careTaskId", "followUpId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCustomerCareAuditLog",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerCareAuditLog",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerCareAuditLog",
+        "tableName": "crm_customer_care_audit_logs",
+        "fieldCount": 13,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["careTaskId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -11934,6 +12006,286 @@
       }
     },
     {
+      "id": "route:GET:/api/customer-care-24h/meta",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/meta",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/meta",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 62
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/dashboard",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/dashboard",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 71
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/automation/scan",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/automation/scan",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 80
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/workstation/current",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/workstation/current",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 89
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/workstation/next",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/workstation/next",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 100
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/workstation/:taskId/release",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/workstation/:taskId/release",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 111
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/workstation/:taskId/submit",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/workstation/:taskId/submit",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 122
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/follow-ups",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/follow-ups",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 132
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/follow-ups",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/follow-ups",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 141
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/follow-ups/:id/complete",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/follow-ups/:id/complete",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 150
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/follow-ups/:id/cancel",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/follow-ups/:id/cancel",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 160
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/issues",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/issues",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/issues",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 171
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/issues/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/issues/:id",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 180
+      }
+    },
+    {
+      "id": "route:POST:/api/customer-care-24h/issues",
+      "type": "FastifyRoute",
+      "label": "POST /api/customer-care-24h/issues",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customer-care-24h/issues",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 191
+      }
+    },
+    {
+      "id": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/customer-care-24h/issues/:id/stage",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/customer-care-24h/issues/:id/stage",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 200
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/history",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/history",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/history",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 210
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/history/:taskId/timeline",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/history/:taskId/timeline",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 219
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/audit-logs",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/audit-logs",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 230
+      }
+    },
+    {
+      "id": "route:GET:/api/customer-care-24h/settings",
+      "type": "FastifyRoute",
+      "label": "GET /api/customer-care-24h/settings",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customer-care-24h/settings",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 251
+      }
+    },
+    {
+      "id": "route:PUT:/api/customer-care-24h/settings",
+      "type": "FastifyRoute",
+      "label": "PUT /api/customer-care-24h/settings",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/customer-care-24h/settings",
+        "module": "customer-care-24h",
+        "handler": "inlineHandler",
+        "line": 260
+      }
+    },
+    {
       "id": "route:POST:/api/customers/assign",
       "type": "FastifyRoute",
       "label": "POST /api/customers/assign",
@@ -16750,20 +17102,6 @@
       }
     },
     {
-      "id": "route:GET:/api/post-hub/agent-summary",
-      "type": "FastifyRoute",
-      "label": "GET /api/post-hub/agent-summary",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/post-hub/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/post-hub/agent-summary",
-        "module": "post-hub",
-        "handler": "inlineHandler",
-        "line": 192
-      }
-    },
-    {
       "id": "route:GET:/api/qa-shop/templates",
       "type": "FastifyRoute",
       "label": "GET /api/qa-shop/templates",
@@ -18322,6 +18660,18 @@
         "routePath": "/dashboard/cskh-24h",
         "apiCallsCount": 0,
         "apiCalls": []
+      }
+    },
+    {
+      "id": "page:/dashboard/customer-care-24h",
+      "type": "Component",
+      "label": "App Page: /dashboard/customer-care-24h",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/customer-care-24h",
+        "apiCallsCount": 3,
+        "apiCalls": ["customerCare24h.getMeta", "customerCare24h.getDashboard", "customerCare24h.triggerAutomationScan"]
       }
     },
     {
@@ -23308,6 +23658,42 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "AiChatSession",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AiScreenKpiSnapshot",
+      "type": "SharedType",
+      "label": "AiScreenKpiSnapshot",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AiScreenKpiSnapshot",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AiScreenTableSnapshot",
+      "type": "SharedType",
+      "label": "AiScreenTableSnapshot",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AiScreenTableSnapshot",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:AiScreenSnapshot",
+      "type": "SharedType",
+      "label": "AiScreenSnapshot",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/ai-assistant.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "AiScreenSnapshot",
         "package": "@mos-lab/shared"
       }
     },
@@ -31384,6 +31770,498 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "CustomerOwnershipLookupResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareTemplateItem",
+      "type": "SharedType",
+      "label": "CustomerCareTemplateItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareTemplateItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareRolePermissionEntry",
+      "type": "SharedType",
+      "label": "CustomerCareRolePermissionEntry",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareRolePermissionEntry",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hSettings",
+      "type": "SharedType",
+      "label": "CustomerCare24hSettings",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hSettings",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UnconfiguredCare24hFieldMeta",
+      "type": "SharedType",
+      "label": "UnconfiguredCare24hFieldMeta",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UnconfiguredCare24hFieldMeta",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hSettingsResponse",
+      "type": "SharedType",
+      "label": "CustomerCare24hSettingsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hSettingsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareTaskStatus",
+      "type": "SharedType",
+      "label": "CustomerCareTaskStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareTaskStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareChannel",
+      "type": "SharedType",
+      "label": "CustomerCareChannel",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareChannel",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareOutcome",
+      "type": "SharedType",
+      "label": "CustomerCareOutcome",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareOutcome",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareSentiment",
+      "type": "SharedType",
+      "label": "CustomerCareSentiment",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareSentiment",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareFollowUpTrigger",
+      "type": "SharedType",
+      "label": "CustomerCareFollowUpTrigger",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareFollowUpTrigger",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareFollowUpStatus",
+      "type": "SharedType",
+      "label": "CustomerCareFollowUpStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareFollowUpStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareIssueStage",
+      "type": "SharedType",
+      "label": "CustomerCareIssueStage",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareIssueStage",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareIssueSeverity",
+      "type": "SharedType",
+      "label": "CustomerCareIssueSeverity",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareIssueSeverity",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareIssueCategory",
+      "type": "SharedType",
+      "label": "CustomerCareIssueCategory",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareIssueCategory",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareDepartment",
+      "type": "SharedType",
+      "label": "CustomerCareDepartment",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareDepartment",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCareAuditEntityType",
+      "type": "SharedType",
+      "label": "CustomerCareAuditEntityType",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCareAuditEntityType",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCarePoolPriority",
+      "type": "SharedType",
+      "label": "CustomerCarePoolPriority",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCarePoolPriority",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hStoreOption",
+      "type": "SharedType",
+      "label": "CustomerCare24hStoreOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hStoreOption",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hStaffOption",
+      "type": "SharedType",
+      "label": "CustomerCare24hStaffOption",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hStaffOption",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hAutomationScanResult",
+      "type": "SharedType",
+      "label": "CustomerCare24hAutomationScanResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hAutomationScanResult",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hDashboardQuery",
+      "type": "SharedType",
+      "label": "CustomerCare24hDashboardQuery",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hDashboardQuery",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hDashboardSummary",
+      "type": "SharedType",
+      "label": "CustomerCare24hDashboardSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hDashboardSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hBreakdownRow",
+      "type": "SharedType",
+      "label": "CustomerCare24hBreakdownRow",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hBreakdownRow",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hDashboardResponse",
+      "type": "SharedType",
+      "label": "CustomerCare24hDashboardResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hDashboardResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hTaskSummary",
+      "type": "SharedType",
+      "label": "CustomerCare24hTaskSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hTaskSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hComboEntitlement",
+      "type": "SharedType",
+      "label": "CustomerCare24hComboEntitlement",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hComboEntitlement",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hSuggestedTemplate",
+      "type": "SharedType",
+      "label": "CustomerCare24hSuggestedTemplate",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hSuggestedTemplate",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hWorkstationProfile",
+      "type": "SharedType",
+      "label": "CustomerCare24hWorkstationProfile",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hWorkstationProfile",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hWorkstationContext",
+      "type": "SharedType",
+      "label": "CustomerCare24hWorkstationContext",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hWorkstationContext",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SubmitCareWorkstationDto",
+      "type": "SharedType",
+      "label": "SubmitCareWorkstationDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SubmitCareWorkstationDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hFollowUpItem",
+      "type": "SharedType",
+      "label": "CustomerCare24hFollowUpItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hFollowUpItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hFollowUpListResponse",
+      "type": "SharedType",
+      "label": "CustomerCare24hFollowUpListResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hFollowUpListResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateFollowUpDto",
+      "type": "SharedType",
+      "label": "CreateFollowUpDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateFollowUpDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CompleteFollowUpDto",
+      "type": "SharedType",
+      "label": "CompleteFollowUpDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CompleteFollowUpDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hIssueItem",
+      "type": "SharedType",
+      "label": "CustomerCare24hIssueItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hIssueItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hIssueListResponse",
+      "type": "SharedType",
+      "label": "CustomerCare24hIssueListResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hIssueListResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreateCareIssueDto",
+      "type": "SharedType",
+      "label": "CreateCareIssueDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreateCareIssueDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:TransitionCareIssueDto",
+      "type": "SharedType",
+      "label": "TransitionCareIssueDto",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "TransitionCareIssueDto",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hHistoryItem",
+      "type": "SharedType",
+      "label": "CustomerCare24hHistoryItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hHistoryItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hAuditLogItem",
+      "type": "SharedType",
+      "label": "CustomerCare24hAuditLogItem",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hAuditLogItem",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerCare24hHistoryTimelineResponse",
+      "type": "SharedType",
+      "label": "CustomerCare24hHistoryTimelineResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerCare24hHistoryTimelineResponse",
         "package": "@mos-lab/shared"
       }
     },
@@ -47948,6 +48826,18 @@
       }
     },
     {
+      "id": "uicomp:MaiMarkdownRenderer",
+      "type": "UIComponent",
+      "label": "<MaiMarkdownRenderer />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/MaiMarkdownRenderer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiMarkdownRenderer",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MaiSidebarComposer",
       "type": "UIComponent",
       "label": "<MaiSidebarComposer />",
@@ -47992,6 +48882,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "GlobalMaiSidebar.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MaiContextAndMarkdown.test",
+      "type": "UIComponent",
+      "label": "<MaiContextAndMarkdown.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/__tests__/MaiContextAndMarkdown.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiContextAndMarkdown.test",
         "isPrimitive": false
       }
     },
@@ -48628,6 +49530,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MosChatMobileAvatar.test",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatMobileCalendarBug294.test",
+      "type": "UIComponent",
+      "label": "<MosChatMobileCalendarBug294.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/__tests__/MosChatMobileCalendarBug294.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatMobileCalendarBug294.test",
         "isPrimitive": false
       }
     },
@@ -51268,6 +52182,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "useMobileAppNavigation",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:useMobileCalendarWorkflow",
+      "type": "UIComponent",
+      "label": "<useMobileCalendarWorkflow />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/mobile/app/useMobileCalendarWorkflow.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "useMobileCalendarWorkflow",
         "isPrimitive": false
       }
     },
@@ -55040,8 +55966,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18658902,
-        "lineCount": 411382,
+        "sizeBytes": 19041923,
+        "lineCount": 420277,
         "ext": ".ts"
       }
     },
@@ -56548,8 +57474,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-context.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7877,
-        "lineCount": 237,
+        "sizeBytes": 10017,
+        "lineCount": 295,
         "ext": ".ts"
       }
     },
@@ -56574,8 +57500,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-orchestrator.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5871,
-        "lineCount": 173,
+        "sizeBytes": 6308,
+        "lineCount": 196,
         "ext": ".ts"
       }
     },
@@ -56600,8 +57526,21 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-engine-runner.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10406,
-        "lineCount": 270,
+        "sizeBytes": 11523,
+        "lineCount": 291,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/ai-service/ai-fallback-bk.ts",
+      "type": "File",
+      "label": "ai-fallback-bk.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/ai-service/ai-fallback-bk.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 15474,
+        "lineCount": 360,
         "ext": ".ts"
       }
     },
@@ -56613,8 +57552,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-fallback.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22422,
-        "lineCount": 397,
+        "sizeBytes": 22976,
+        "lineCount": 411,
         "ext": ".ts"
       }
     },
@@ -56626,8 +57565,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-prompt-and-parser.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10984,
-        "lineCount": 135,
+        "sizeBytes": 12892,
+        "lineCount": 150,
         "ext": ".ts"
       }
     },
@@ -56680,6 +57619,32 @@
       "metadata": {
         "sizeBytes": 4577,
         "lineCount": 133,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/bk-report-agent.service.test.ts",
+      "type": "File",
+      "label": "bk-report-agent.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/bk-report-agent.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13973,
+        "lineCount": 408,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/bk-report-agent.service.ts",
+      "type": "File",
+      "label": "bk-report-agent.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/bk-report-agent.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 20234,
+        "lineCount": 461,
         "ext": ".ts"
       }
     },
@@ -56823,6 +57788,19 @@
       "metadata": {
         "sizeBytes": 566,
         "lineCount": 13,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/screen-context.formatter.ts",
+      "type": "File",
+      "label": "screen-context.formatter.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/screen-context.formatter.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5109,
+        "lineCount": 120,
         "ext": ".ts"
       }
     },
@@ -60528,6 +61506,149 @@
       "metadata": {
         "sizeBytes": 2198,
         "lineCount": 44,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-audit.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3689,
+        "lineCount": 119,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-automation.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 8948,
+        "lineCount": 241,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-dashboard.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 16310,
+        "lineCount": 458,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts",
+      "type": "File",
+      "label": "customer-care-24h-enrichment.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5968,
+        "lineCount": 168,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-follow-up.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10504,
+        "lineCount": 305,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-issue.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13949,
+        "lineCount": 394,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-pool.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 13769,
+        "lineCount": 399,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts",
+      "type": "File",
+      "label": "customer-care-24h-settings.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9179,
+        "lineCount": 214,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts",
+      "type": "File",
+      "label": "customer-care-24h-workstation.helper.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9729,
+        "lineCount": 259,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/customer-care-24h.test.ts",
+      "type": "File",
+      "label": "customer-care-24h.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/customer-care-24h.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 18723,
+        "lineCount": 543,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customer-care-24h/routes.ts",
+      "type": "File",
+      "label": "routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11819,
+        "lineCount": 273,
         "ext": ".ts"
       }
     },
@@ -67728,8 +68849,8 @@
       "filePath": "apps/api/src/modules/post-hub/post-hub.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4640,
-        "lineCount": 141,
+        "sizeBytes": 8112,
+        "lineCount": 229,
         "ext": ".ts"
       }
     },
@@ -67741,8 +68862,8 @@
       "filePath": "apps/api/src/modules/post-hub/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8770,
-        "lineCount": 207,
+        "sizeBytes": 9264,
+        "lineCount": 213,
         "ext": ".ts"
       }
     },
@@ -70198,8 +71319,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18696,
-        "lineCount": 462,
+        "sizeBytes": 18845,
+        "lineCount": 464,
         "ext": ".ts"
       }
     },
@@ -70328,8 +71449,8 @@
       "filePath": "apps/api/src/workers/register-background-workers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3336,
-        "lineCount": 63,
+        "sizeBytes": 3492,
+        "lineCount": 65,
         "ext": ".ts"
       }
     },
@@ -73669,8 +74790,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkBookingTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4105,
-        "lineCount": 123,
+        "sizeBytes": 5041,
+        "lineCount": 150,
         "ext": ".tsx"
       }
     },
@@ -73721,8 +74842,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkDoneTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4747,
-        "lineCount": 150,
+        "sizeBytes": 5738,
+        "lineCount": 178,
         "ext": ".tsx"
       }
     },
@@ -73838,8 +74959,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkRevenueTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13426,
-        "lineCount": 356,
+        "sizeBytes": 14519,
+        "lineCount": 395,
         "ext": ".tsx"
       }
     },
@@ -73890,8 +75011,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkThuNhapTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4070,
-        "lineCount": 137,
+        "sizeBytes": 4614,
+        "lineCount": 154,
         "ext": ".tsx"
       }
     },
@@ -74605,8 +75726,8 @@
       "filePath": "apps/web/app/dashboard/bk/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11920,
-        "lineCount": 394,
+        "sizeBytes": 14000,
+        "lineCount": 456,
         "ext": ".tsx"
       }
     },
@@ -75022,7 +76143,7 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "sizeBytes": 11230,
-        "lineCount": 288,
+        "lineCount": 289,
         "ext": ".tsx"
       }
     },
@@ -77870,6 +78991,136 @@
       "metadata": {
         "sizeBytes": 10410,
         "lineCount": 271,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx",
+      "type": "File",
+      "label": "CareHistoryTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 18690,
+        "lineCount": 517,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/DashboardTab.tsx",
+      "type": "File",
+      "label": "DashboardTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/DashboardTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11756,
+        "lineCount": 334,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/FollowUpTab.tsx",
+      "type": "File",
+      "label": "FollowUpTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/FollowUpTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 15130,
+        "lineCount": 422,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/IssueDetailDrawer.tsx",
+      "type": "File",
+      "label": "IssueDetailDrawer.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/IssueDetailDrawer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 13623,
+        "lineCount": 309,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/IssuesTab.tsx",
+      "type": "File",
+      "label": "IssuesTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/IssuesTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 14808,
+        "lineCount": 438,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/SettingsTab.tsx",
+      "type": "File",
+      "label": "SettingsTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/SettingsTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 25162,
+        "lineCount": 628,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/WorkstationCustomerContext.tsx",
+      "type": "File",
+      "label": "WorkstationCustomerContext.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/WorkstationCustomerContext.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 11511,
+        "lineCount": 271,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/WorkstationTab.tsx",
+      "type": "File",
+      "label": "WorkstationTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/WorkstationTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 24970,
+        "lineCount": 585,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/components/care-24h-labels.ts",
+      "type": "File",
+      "label": "care-24h-labels.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/components/care-24h-labels.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4868,
+        "lineCount": 118,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customer-care-24h/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customer-care-24h/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8842,
+        "lineCount": 287,
         "ext": ".tsx"
       }
     },
@@ -91966,6 +93217,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/customer-care-24h.api.ts",
+      "type": "File",
+      "label": "customer-care-24h.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/customer-care-24h.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6941,
+        "lineCount": 186,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/customers.api.ts",
       "type": "File",
       "label": "customers.api.ts",
@@ -92064,8 +93328,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3242,
-        "lineCount": 106,
+        "sizeBytes": 3370,
+        "lineCount": 109,
         "ext": ".ts"
       }
     },
@@ -93234,8 +94498,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4650,
-        "lineCount": 124,
+        "sizeBytes": 4751,
+        "lineCount": 126,
         "ext": ".ts"
       }
     },
@@ -93572,8 +94836,8 @@
       "filePath": "packages/shared/src/types/ai-assistant.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4740,
-        "lineCount": 189,
+        "sizeBytes": 5433,
+        "lineCount": 222,
         "ext": ".ts"
       }
     },
@@ -93611,8 +94875,8 @@
       "filePath": "packages/shared/src/types/auth.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18267,
-        "lineCount": 354,
+        "sizeBytes": 19351,
+        "lineCount": 373,
         "ext": ".ts"
       }
     },
@@ -94107,6 +95371,32 @@
       "metadata": {
         "sizeBytes": 2321,
         "lineCount": 84,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/customer-care-24h-settings.ts",
+      "type": "File",
+      "label": "customer-care-24h-settings.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/customer-care-24h-settings.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 8398,
+        "lineCount": 272,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/customer-care-24h.ts",
+      "type": "File",
+      "label": "customer-care-24h.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/customer-care-24h.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 12108,
+        "lineCount": 447,
         "ext": ".ts"
       }
     },
@@ -94625,8 +95915,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18638,
-        "lineCount": 514,
+        "sizeBytes": 18875,
+        "lineCount": 519,
         "ext": ".ts"
       }
     },
@@ -96910,6 +98200,34 @@
     {
       "id": "edge:prisma:crm:CrmChatGoogleDriveEventIndex:ws:apps/api",
       "source": "prisma:crm:CrmChatGoogleDriveEventIndex",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCustomerCareTask:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerCareTask",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCustomerCareFollowUp:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerCareFollowUp",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCustomerCareIssue:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerCareIssue",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCustomerCareAuditLog:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerCareAuditLog",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -100954,6 +102272,146 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/customer-care-24h/meta:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/meta",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/dashboard:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/dashboard",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/automation/scan:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/automation/scan",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/workstation/current:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/workstation/current",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/workstation/next:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/workstation/next",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/workstation/:taskId/release:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/workstation/:taskId/submit:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/follow-ups:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/follow-ups",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/follow-ups:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/follow-ups",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/follow-ups/:id/complete:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/follow-ups/:id/cancel:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/issues:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/issues",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/issues/:id:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/issues/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customer-care-24h/issues:ws:apps/api",
+      "source": "route:POST:/api/customer-care-24h/issues",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/customer-care-24h/issues/:id/stage:ws:apps/api",
+      "source": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/history:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/history",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/history/:taskId/timeline:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/audit-logs:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/audit-logs",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customer-care-24h/settings:ws:apps/api",
+      "source": "route:GET:/api/customer-care-24h/settings",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/customer-care-24h/settings:ws:apps/api",
+      "source": "route:PUT:/api/customer-care-24h/settings",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:POST:/api/customers/assign:ws:apps/api",
       "source": "route:POST:/api/customers/assign",
       "target": "ws:apps/api",
@@ -103362,13 +104820,6 @@
       "label": "REGISTERED_IN"
     },
     {
-      "id": "edge:route:GET:/api/post-hub/agent-summary:ws:apps/api",
-      "source": "route:GET:/api/post-hub/agent-summary",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
       "id": "edge:route:GET:/api/qa-shop/templates:ws:apps/api",
       "source": "route:GET:/api/qa-shop/templates",
       "target": "ws:apps/api",
@@ -104169,6 +105620,13 @@
     {
       "id": "edge:page:/dashboard/cskh-24h:ws:apps/web",
       "source": "page:/dashboard/cskh-24h",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:ws:apps/web",
+      "source": "page:/dashboard/customer-care-24h",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -107046,6 +108504,27 @@
     {
       "id": "edge:type:@mos-lab/shared:AiChatSession:ws:packages/shared",
       "source": "type:@mos-lab/shared:AiChatSession",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AiScreenKpiSnapshot:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AiScreenKpiSnapshot",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AiScreenTableSnapshot:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AiScreenTableSnapshot",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:AiScreenSnapshot:ws:packages/shared",
+      "source": "type:@mos-lab/shared:AiScreenSnapshot",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -111757,6 +113236,293 @@
     {
       "id": "edge:type:@mos-lab/shared:CustomerOwnershipLookupResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:CustomerOwnershipLookupResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareTemplateItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareTemplateItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareRolePermissionEntry:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareRolePermissionEntry",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hSettings:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hSettings",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UnconfiguredCare24hFieldMeta:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UnconfiguredCare24hFieldMeta",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hSettingsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hSettingsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareTaskStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareTaskStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareChannel:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareChannel",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareOutcome:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareOutcome",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareSentiment:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareSentiment",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareFollowUpTrigger:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareFollowUpTrigger",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareFollowUpStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareFollowUpStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareIssueStage:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareIssueStage",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareIssueSeverity:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareIssueSeverity",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareIssueCategory:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareIssueCategory",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareDepartment:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareDepartment",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCareAuditEntityType:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCareAuditEntityType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCarePoolPriority:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCarePoolPriority",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hStoreOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hStoreOption",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hStaffOption:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hStaffOption",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hAutomationScanResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hAutomationScanResult",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hDashboardQuery:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hDashboardQuery",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hDashboardSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hDashboardSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hBreakdownRow:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hBreakdownRow",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hDashboardResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hDashboardResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hTaskSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hTaskSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hComboEntitlement:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hComboEntitlement",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hSuggestedTemplate:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hSuggestedTemplate",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hWorkstationProfile:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hWorkstationProfile",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hWorkstationContext:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hWorkstationContext",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SubmitCareWorkstationDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SubmitCareWorkstationDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hFollowUpItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hFollowUpItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hFollowUpListResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hFollowUpListResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateFollowUpDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateFollowUpDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CompleteFollowUpDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CompleteFollowUpDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hIssueItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hIssueItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hIssueListResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hIssueListResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreateCareIssueDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreateCareIssueDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:TransitionCareIssueDto:ws:packages/shared",
+      "source": "type:@mos-lab/shared:TransitionCareIssueDto",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hHistoryItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hHistoryItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hAuditLogItem:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hAuditLogItem",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerCare24hHistoryTimelineResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerCare24hHistoryTimelineResponse",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -123767,6 +125533,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MaiMarkdownRenderer:ws:apps/web",
+      "source": "uicomp:MaiMarkdownRenderer",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiMarkdownRenderer:token:color:primary",
+      "source": "uicomp:MaiMarkdownRenderer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MaiSidebarComposer:ws:apps/web",
       "source": "uicomp:MaiSidebarComposer",
       "target": "ws:apps/web",
@@ -123818,6 +125598,20 @@
     {
       "id": "edge:uicomp:GlobalMaiSidebar.test:token:color:primary",
       "source": "uicomp:GlobalMaiSidebar.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MaiContextAndMarkdown.test:ws:apps/web",
+      "source": "uicomp:MaiContextAndMarkdown.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiContextAndMarkdown.test:token:color:primary",
+      "source": "uicomp:MaiContextAndMarkdown.test",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -124560,6 +126354,20 @@
     {
       "id": "edge:uicomp:MosChatMobileAvatar.test:token:color:primary",
       "source": "uicomp:MosChatMobileAvatar.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatMobileCalendarBug294.test:ws:apps/web",
+      "source": "uicomp:MosChatMobileCalendarBug294.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatMobileCalendarBug294.test:token:color:primary",
+      "source": "uicomp:MosChatMobileCalendarBug294.test",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -127640,6 +129448,20 @@
     {
       "id": "edge:uicomp:useMobileAppNavigation:token:color:primary",
       "source": "uicomp:useMobileAppNavigation",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:useMobileCalendarWorkflow:ws:apps/web",
+      "source": "uicomp:useMobileCalendarWorkflow",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:useMobileCalendarWorkflow:token:color:primary",
+      "source": "uicomp:useMobileCalendarWorkflow",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -132580,6 +134402,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/ai/ai-service/ai-fallback-bk.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/ai-service/ai-fallback-bk.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/ai/ai-service/ai-fallback.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ai/ai-service/ai-fallback.ts",
       "target": "ws:packages/shared",
@@ -132610,6 +134439,20 @@
     {
       "id": "edge:file:apps/api/src/modules/ai/ai.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ai/ai.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/bk-report-agent.service.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/bk-report-agent.service.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/bk-report-agent.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/bk-report-agent.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -132673,6 +134516,13 @@
     {
       "id": "edge:file:apps/api/src/modules/ai/routes.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/ai/routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/ai/screen-context.formatter.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/ai/screen-context.formatter.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -134290,6 +136140,83 @@
     {
       "id": "edge:file:apps/api/src/modules/cskh-24h/routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/cskh-24h/routes.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customer-care-24h/routes.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -140854,6 +142781,76 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/DashboardTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/DashboardTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/FollowUpTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/FollowUpTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/IssueDetailDrawer.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/IssueDetailDrawer.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/IssuesTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/IssuesTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/SettingsTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/SettingsTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/WorkstationCustomerContext.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/WorkstationCustomerContext.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/WorkstationTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/WorkstationTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/components/care-24h-labels.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/components/care-24h-labels.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customer-care-24h/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customer-care-24h/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/customers/components/AllocationBatchHeader.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/customers/components/AllocationBatchHeader.tsx",
       "target": "ws:packages/shared",
@@ -145607,6 +147604,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/customer-care-24h.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/customer-care-24h.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/customers.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/customers.api.ts",
       "target": "ws:packages/shared",
@@ -148186,6 +150190,97 @@
       "id": "edge:file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/cskh-24h/cskh-24h.service.ts",
       "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts:prisma:crm:CrmCustomerCareAuditLog",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-audit.service.ts",
+      "target": "prisma:crm:CrmCustomerCareAuditLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts:prisma:crm:CrmCustomerCareTask",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-automation.service.ts",
+      "target": "prisma:crm:CrmCustomerCareTask",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts:prisma:crm:CrmCustomerCareTask",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "target": "prisma:crm:CrmCustomerCareTask",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts:prisma:crm:CrmCustomerCareFollowUp",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "target": "prisma:crm:CrmCustomerCareFollowUp",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts:prisma:crm:CrmCustomerCareIssue",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-dashboard.service.ts",
+      "target": "prisma:crm:CrmCustomerCareIssue",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-enrichment.helper.ts",
+      "target": "prisma:crm:CrmStaff",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts:prisma:crm:CrmCustomerCareFollowUp",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-follow-up.service.ts",
+      "target": "prisma:crm:CrmCustomerCareFollowUp",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts:prisma:crm:CrmCustomerCareIssue",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-issue.service.ts",
+      "target": "prisma:crm:CrmCustomerCareIssue",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts:prisma:crm:CrmCallLog",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
+      "target": "prisma:crm:CrmCallLog",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts:prisma:crm:CrmCustomerCareTask",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-pool.service.ts",
+      "target": "prisma:crm:CrmCustomerCareTask",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts:prisma:crm:CrmConfig",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-settings.service.ts",
+      "target": "prisma:crm:CrmConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts:prisma:crm:CrmCustomerCareTask",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts",
+      "target": "prisma:crm:CrmCustomerCareTask",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts:prisma:crm:CrmCustomerCareIssue",
+      "source": "file:apps/api/src/modules/customer-care-24h/customer-care-24h-workstation.helper.ts",
+      "target": "prisma:crm:CrmCustomerCareIssue",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -151767,6 +153862,146 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/automation/scan",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/workstation/current",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/workstation/next",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/follow-ups",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/follow-ups",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/issues",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/issues/:id",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customer-care-24h/issues",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/history",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:POST:/api/customers/assign",
       "source": "page:/calendar",
       "target": "route:POST:/api/customers/assign",
@@ -153289,6 +155524,146 @@
       "id": "edge:page:/chat:route:POST:/api/cs/tickets/:id/comments",
       "source": "page:/chat",
       "target": "route:POST:/api/cs/tickets/:id/comments",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/automation/scan",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/workstation/current",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/workstation/next",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/follow-ups",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/follow-ups",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/issues",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/issues/:id",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customer-care-24h/issues",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "source": "page:/chat",
+      "target": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/history",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/chat",
+      "target": "route:PUT:/api/customer-care-24h/settings",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -156989,6 +159364,146 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/automation/scan",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/workstation/current",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/workstation/next",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/follow-ups",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/follow-ups",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/issues",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/issues/:id",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customer-care-24h/issues",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/history",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PUT:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:POST:/api/customers/assign",
       "source": "page:/dashboard/architecture",
       "target": "route:POST:/api/customers/assign",
@@ -158585,6 +161100,97 @@
       "label": "CALLS kpi.getCcXoayReport"
     },
     {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/bug-reports/timing/dashboard",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/bug-reports/timing/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/cs/dashboard/stats",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/cs/dashboard/stats",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/cs/dashboard/staff-rankings",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/cs/dashboard/staff-rankings",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/cs/dashboard/rating-trends",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/cs/dashboard/rating-trends",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/cs/dashboard/staff-performance",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/cs/dashboard/staff-performance",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getMeta"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/dashboard/vat-config",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/dashboard/vat-config",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:PUT:/api/dashboard/vat-config",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:PUT:/api/dashboard/vat-config",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/dashboard/today/revenue-detail",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/dashboard/today/revenue-detail",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/dashboard/today/revenue-hourly",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/dashboard/today/revenue-hourly",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/dashboard/today",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/dashboard/today",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customer-care-24h:route:GET:/api/dashboard/shell-summary",
+      "source": "page:/dashboard/customer-care-24h",
+      "target": "route:GET:/api/dashboard/shell-summary",
+      "type": "API_CALL",
+      "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
       "id": "edge:page:/dashboard/finance/cash-float:route:PUT:/api/academy-sales/workshops/:workshopId/display-settings",
       "source": "page:/dashboard/finance/cash-float",
       "target": "route:PUT:/api/academy-sales/workshops/:workshopId/display-settings",
@@ -158602,6 +161208,20 @@
       "id": "edge:page:/dashboard/finance/cash-float:route:PUT:/api/cash-float/admin/settings",
       "source": "page:/dashboard/finance/cash-float",
       "target": "route:PUT:/api/cash-float/admin/settings",
+      "type": "API_CALL",
+      "label": "CALLS cashFloat.getSettings"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-float:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/finance/cash-float",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS cashFloat.getSettings"
+    },
+    {
+      "id": "edge:page:/dashboard/finance/cash-float:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/finance/cash-float",
+      "target": "route:PUT:/api/customer-care-24h/settings",
       "type": "API_CALL",
       "label": "CALLS cashFloat.getSettings"
     },
@@ -161063,6 +163683,13 @@
       "label": "CALLS ccCampaigns.getReport"
     },
     {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
       "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/customers/missed/log",
       "source": "page:/dashboard/marketing-hub",
       "target": "route:POST:/api/customers/missed/log",
@@ -161269,6 +163896,13 @@
       "id": "edge:page:/dashboard:route:GET:/api/cs/dashboard/staff-performance",
       "source": "page:/dashboard",
       "target": "route:GET:/api/cs/dashboard/staff-performance",
+      "type": "API_CALL",
+      "label": "CALLS dashboard.getToday"
+    },
+    {
+      "id": "edge:page:/dashboard:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/dashboard",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
       "type": "API_CALL",
       "label": "CALLS dashboard.getToday"
     },
@@ -162848,6 +165482,146 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/automation/scan",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/workstation/current",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/workstation/next",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/follow-ups",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/follow-ups",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/issues",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/issues/:id",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customer-care-24h/issues",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/history",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PUT:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customers/assign",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/customers/assign",
@@ -164423,6 +167197,146 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/meta",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/meta",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/dashboard",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/dashboard",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/automation/scan",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/automation/scan",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/workstation/current",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/workstation/current",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/workstation/next",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/workstation/next",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/release",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/workstation/:taskId/submit",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/follow-ups",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/follow-ups",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/follow-ups",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/complete",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/follow-ups/:id/cancel",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/issues",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/issues/:id",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/issues/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customer-care-24h/issues",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customer-care-24h/issues",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "source": "page:/wings-garden",
+      "target": "route:PATCH:/api/customer-care-24h/issues/:id/stage",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/history",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/history",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/history/:taskId/timeline",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/audit-logs",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/audit-logs",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:GET:/api/customer-care-24h/settings",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PUT:/api/customer-care-24h/settings",
+      "source": "page:/wings-garden",
+      "target": "route:PUT:/api/customer-care-24h/settings",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:POST:/api/customers/assign",
       "source": "page:/wings-garden",
       "target": "route:POST:/api/customers/assign",
@@ -165243,31 +168157,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7413,
-    "totalEdges": 9970,
+    "totalNodes": 7513,
+    "totalEdges": 10202,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 224,
-      "FastifyRoute": 988,
-      "Component": 97,
-      "SharedType": 2056,
+      "PrismaModel": 228,
+      "FastifyRoute": 1007,
+      "Component": 98,
+      "SharedType": 2100,
       "DesignToken": 12,
-      "UIComponent": 919,
-      "File": 3114
+      "UIComponent": 923,
+      "File": 3142
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2292,
-      "HANDLES_ROUTE": 988,
-      "RENDERS": 1016,
-      "USES_TOKEN": 921,
-      "IMPORTS": 1978,
-      "QUERIES_MODEL": 745,
-      "API_CALL": 2030
+      "EXPORTS": 2340,
+      "HANDLES_ROUTE": 1007,
+      "RENDERS": 1021,
+      "USES_TOKEN": 925,
+      "IMPORTS": 2004,
+      "QUERIES_MODEL": 758,
+      "API_CALL": 2147
     },
-    "fastifyRouteCount": 988,
-    "prismaModelCount": 224,
-    "nextPageCount": 97,
-    "sharedTypeCount": 2056
+    "fastifyRouteCount": 1007,
+    "prismaModelCount": 228,
+    "nextPageCount": 98,
+    "sharedTypeCount": 2100
   },
   "routes": [
     {
@@ -169205,6 +172119,146 @@
       "moduleName": "cskh-24h"
     },
     {
+      "method": "GET",
+      "path": "/api/customer-care-24h/meta",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/dashboard",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/automation/scan",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/workstation/current",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/workstation/next",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/workstation/:taskId/release",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/workstation/:taskId/submit",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/follow-ups",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/follow-ups",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/follow-ups/:id/complete",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/follow-ups/:id/cancel",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/issues",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/issues/:id",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customer-care-24h/issues",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/customer-care-24h/issues/:id/stage",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/history",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/history/:taskId/timeline",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/audit-logs",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customer-care-24h/settings",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customer-care-24h/settings",
+      "filePath": "apps/api/src/modules/customer-care-24h/routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customer-care-24h"
+    },
+    {
       "method": "POST",
       "path": "/api/customers/assign",
       "filePath": "apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.ts",
@@ -171608,13 +174662,6 @@
     {
       "method": "PUT",
       "path": "/api/post-hub/submissions/:id/review",
-      "filePath": "apps/api/src/modules/post-hub/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "post-hub"
-    },
-    {
-      "method": "GET",
-      "path": "/api/post-hub/agent-summary",
       "filePath": "apps/api/src/modules/post-hub/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "post-hub"
@@ -174068,6 +177115,42 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerCareTask",
+      "tableName": "crm_customer_care_tasks",
+      "fieldCount": 34,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerCareFollowUp",
+      "tableName": "crm_customer_care_follow_ups",
+      "fieldCount": 19,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["careTaskId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerCareIssue",
+      "tableName": "crm_customer_care_issues",
+      "fieldCount": 33,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["careTaskId", "followUpId"]
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerCareAuditLog",
+      "tableName": "crm_customer_care_audit_logs",
+      "fieldCount": 13,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["careTaskId"]
     },
     {
       "dbSource": "legacy",

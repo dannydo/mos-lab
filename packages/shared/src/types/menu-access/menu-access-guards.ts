@@ -123,6 +123,9 @@ export function isNonAdminAllowedDashboardPath(
   if (cleanPath === '/dashboard/cskh-24h' || cleanPath.startsWith('/dashboard/cskh-24h/')) {
     return false;
   }
+  if (cleanPath === '/dashboard/customer-care-24h' || cleanPath.startsWith('/dashboard/customer-care-24h/')) {
+    return false;
+  }
   if (isLobbyConsultingRoutePath(cleanPath)) {
     return canAccessIosConsultationApp(userRole, teamCodes, isTrainingMentee);
   }
@@ -323,14 +326,16 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
 
-  // 2.56. Admin-Only CC Campaigns, Marketing Hub V1.1, Academy Social Radar & CSKH 24h Report (Điều răn UI-010 Zero-Trust)
+  // 2.56. Admin-Only CC Campaigns, Marketing Hub V1.1, Academy Social Radar, CSKH 24h Report & Customer Care 24h (Điều răn UI-010 Zero-Trust)
   if (
     clean.startsWith('/cc/campaigns') ||
     clean.startsWith('/kpi/cc-campaigns') ||
     clean.startsWith('/marketing-hub') ||
     clean.startsWith('/academy-social') ||
     clean === '/cskh-24h' ||
-    clean.startsWith('/cskh-24h/')
+    clean.startsWith('/cskh-24h/') ||
+    clean === '/customer-care-24h' ||
+    clean.startsWith('/customer-care-24h/')
   ) {
     return ['__ADMIN_ONLY_DEFAULT__'];
   }
