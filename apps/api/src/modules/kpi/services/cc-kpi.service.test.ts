@@ -23,6 +23,7 @@ import {
 import {
   allocateActualRevenueShares,
   loadCanonicalActualRevenueAllocations,
+  loadTrainingExcludedComboTotals,
 } from './cc-kpi/cc-kpi-actual-revenue.helper.js';
 import { computeNetVndFromGross, filterValidDebtPaymentRows } from './cc-kpi/debt-collection-query.helper.js';
 
@@ -456,6 +457,8 @@ test('allocateActualRevenueShares enforces active-CC 50/50 splits and excludes C
 
   assert.match(capturedQueries[0] || '', /os_tr\.order_id = o\.id/);
   assert.equal(actualResult.extraStaffProfiles.size, 0);
+  assert.equal(actualResult.salonComboGross, 3_240_000);
+  assert.equal(actualResult.salonComboNet, 3_000_000);
   assert.deepEqual(actualResult.allocations, [
     {
       saleDate: '2026-12-05',
@@ -549,4 +552,46 @@ test('MOS-BUG-280: filterValidDebtPaymentRows keeps partial Completed debt payme
     [5610, 5609]
   );
   assert.equal(computeNetVndFromGross(1_527_500), 1_414_352);
+});
+
+test('MOS-BUG-295: loadTrainingExcludedComboTotals sums canonical combo revenue for active training mentee orders', async () => {
+  const mockFastify = {
+    prisma: {
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('FROM report_order ro')) {
+            return [{ order_id: 340775, total_price: 3_801_600 }];
+          }
+          if (sql.includes('FROM `order_service_combo`')) {
+            return [{ order_id: 340775, total_price: 3_801_600, tax_amount: 281_600 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as Parameters<typeof loadTrainingExcludedComboTotals>[0];
+
+  const trainingTotals = await loadTrainingExcludedComboTotals(mockFastify, {
+    startStr: '2026-12-01',
+    queryEndAt: '2026-12-31 23:59:59',
+    storeFilterClause: '',
+    activeTrainingPairs: [
+      {
+        id: 'ep-2026-12-tuyet-ngoc',
+        menteeLegacyStaffId: 45515,
+        menteeDisplayName: 'Tuyết Ngọc',
+        mentorLegacyStaffId: 48026,
+        mentorDisplayName: 'Yến Vy',
+        storeCode: 'EP',
+        startDate: '2026-12-01',
+        endDate: '2026-12-31',
+        fixedAllowanceVnd: 1_000_000,
+        menteeBonusShareRate: 0.5,
+        minComboRateThreshold: 0.2,
+        isActive: true,
+      },
+    ],
+  });
+
+  assert.deepEqual(trainingTotals, { comboGross: 3_801_600, comboNet: 3_520_000 });
 });

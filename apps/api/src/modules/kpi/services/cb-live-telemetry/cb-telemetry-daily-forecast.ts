@@ -1,5 +1,12 @@
 import { FastifyInstance } from 'fastify';
 import type { CbDailyRecord, CbForecastTelemetry, CbTargetConfig, SafeAny } from '@mos-lab/shared';
+import {
+  CB_COMBO_IS_PAID_EXPR,
+  CB_COMBO_NET_EXPR,
+  CB_EFFECTIVE_DATE_EXPR,
+  CB_PRODUCT_NET_EXPR,
+  CB_REPORT_ORDER_JOIN,
+} from './cb-telemetry-sql.helper.js';
 
 export interface CbDailyAndForecastParams {
   startStr: string;
@@ -56,7 +63,7 @@ export async function buildCbDailyAndForecast(
     await Promise.all([
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d') AS day_val,
         CASE 
           WHEN COALESCE(o.combo_sale_required, 0) <> 0 THEN 'VONG_XANH'
           WHEN EXISTS (
@@ -67,65 +74,70 @@ export async function buildCbDailyAndForecast(
           ) THEN 'DUNG_GOI_NGOAI_VX'
           ELSE 'LE_KHAC'
         END AS source_group,
-        COUNT(DISTINCT o.id) AS combo_order_count,
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_net
+        COUNT(DISTINCT CASE WHEN ${CB_COMBO_IS_PAID_EXPR} THEN o.id END) AS combo_order_count,
+        COALESCE(SUM(${CB_COMBO_NET_EXPR}), 0) AS combo_net
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service_combo\` osc ON osc.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d'), source_group
+      GROUP BY DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d'), source_group
     `),
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(osc.total_price - osc.tax_amount, 0), osc.service_price - osc.discount_amount - osc.tax_amount, 0))), 0) AS combo_net
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d') AS day_val,
+        COALESCE(SUM(${CB_COMBO_NET_EXPR}), 0) AS combo_net
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service_combo\` osc ON osc.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
+      GROUP BY DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d')
     `),
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
-        COALESCE(SUM(GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0))), 0) AS product_net
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d') AS day_val,
+        COALESCE(SUM(${CB_PRODUCT_NET_EXPR}), 0) AS product_net
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_product\` op ON op.order_id = o.id
       WHERE o.order_state = 'Completed'
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
+      GROUP BY DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d')
     `),
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS green_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       WHERE o.order_state = 'Completed'
         AND COALESCE(o.combo_sale_required, 0) <> 0
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
+      GROUP BY DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d')
     `),
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val,
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d') AS day_val,
         COUNT(DISTINCT o.id) AS usage_count
       FROM \`order\` o
+      ${CB_REPORT_ORDER_JOIN}
       JOIN \`order_service\` os ON os.order_id = o.id
       WHERE o.order_state = 'Completed'
         AND os.user_service_balance_transaction_id IS NOT NULL 
         AND os.user_service_balance_transaction_id > 0
-        AND o.booking_date_start >= '${startStr}'
-        AND o.booking_date_start <= '${endStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= '${startStr}'
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= '${endStr}'
         ${storeFilterSql}
-      GROUP BY DATE_FORMAT(o.booking_date_start, '%Y-%m-%d')
+      GROUP BY DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d')
     `),
     ]);
 

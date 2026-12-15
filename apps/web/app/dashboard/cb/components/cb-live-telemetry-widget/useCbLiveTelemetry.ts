@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback, useMemo } from 'react';
+import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { Form, message } from 'antd';
 import dayjs from 'dayjs';
 import type { CbDrilldownItem, CbLiveTelemetryResponse, CbTargetConfig } from '@mos-lab/shared';
@@ -33,8 +33,11 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number, externalMonth
 
   // Chế độ xem bảng ngày: mặc định Đến hôm nay để ẩn dòng tương lai 0M
   const [dailyViewMode, setDailyViewMode] = useState<CbDailyViewMode>('TO_TODAY');
+  const isFetchingRef = useRef(false);
 
   const fetchTelemetry = useCallback(async () => {
+    if (isFetchingRef.current) return;
+    isFetchingRef.current = true;
     try {
       const res = await apiClient.kpi.getCbLiveTelemetry({
         month: selectedMonth,
@@ -46,6 +49,7 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number, externalMonth
     } catch (err: unknown) {
       setError(err instanceof Error ? err.message : 'Không thể kết nối đường truyền Live Streaming.');
     } finally {
+      isFetchingRef.current = false;
       setLoading(false);
     }
   }, [selectedMonth, storeScope]);
@@ -56,10 +60,11 @@ export function useCbLiveTelemetry(autoRefreshIntervalSec: number, externalMonth
     fetchTelemetry();
   }, [fetchTelemetry]);
 
-  // Auto-polling when live streaming is enabled
+  // Auto-polling when live streaming is enabled (skip when tab is hidden to avoid ERR_NETWORK)
   useEffect(() => {
     if (!isLive) return;
     const interval = setInterval(() => {
+      if (typeof document !== 'undefined' && document.hidden) return;
       fetchTelemetry();
     }, autoRefreshIntervalSec * 1000);
     return () => clearInterval(interval);

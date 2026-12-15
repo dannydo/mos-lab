@@ -204,11 +204,11 @@ test('Dashboard $CB daily breakdown aggregates November 2026 rows using DATE_FOR
     storeScope: 'DE_THAM_ESTELLA',
   });
 
-  // Verify SQL uses DATE_FORMAT(..., '%Y-%m-%d') rather than raw DATE(...)
+  // Verify SQL uses DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start), '%Y-%m-%d') rather than raw DATE(...)
   const dailySqls = seenSql.filter((s) => s.includes('AS day_val'));
   assert.equal(dailySqls.length, 5);
   for (const sql of dailySqls) {
-    assert.ok(sql.includes("DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS day_val"));
+    assert.ok(sql.includes("DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start), '%Y-%m-%d') AS day_val"));
   }
 
   assert.equal(result.daily.length, 30);
@@ -582,7 +582,53 @@ test('Dashboard $CB Drilldown uses valid legacy schema columns for COMBO, PRODUC
     assert.ok(!/\bos\.service_title\b/.test(sql), 'SQL must not reference non-existent os.service_title');
     assert.ok(!/\bo\.tax_amount\b/.test(sql), 'SQL must not reference non-existent o.tax_amount');
     assert.ok(sql.includes('user_profile'), 'SQL must join user_profile for customer name');
-    assert.ok(sql.includes("DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i')"), 'SQL must format booking_date_start');
+    assert.ok(
+      sql.includes("DATE_FORMAT(COALESCE(ro.actual_booking_date_start, o.booking_date_start), '%Y-%m-%d %H:%i')"),
+      'SQL must format actual check-in / booking_date_start'
+    );
     assert.deepEqual(params, ['2026-12-01 00:00:00', '2026-12-31 23:59:59']);
   }
+});
+
+test('Dashboard $CB Live Telemetry caps 0đ orders and anchors on actual_booking_date_start (MOS-BUG-295)', async () => {
+  const seenSql: string[] = [];
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: { findUnique: async () => null },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          seenSql.push(sql);
+          if (sql.includes('combo_sales_net')) {
+            return [{ combo_sales_net: 132_630_000, combo_order_count: 38, combo_item_count: 40 }];
+          }
+          if (sql.includes('product_sales_net')) {
+            return [{ product_sales_net: 5_000_000, product_order_count: 5, product_item_count: 5 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const result = await CbLiveTelemetryService.getTelemetry(mockFastify, {
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+
+  assert.equal(result.revenue.comboSalesNet, 132_630_000);
+  const comboSql = seenSql.find((s) => s.includes('combo_sales_net')) || '';
+  assert.ok(comboSql.includes('WHEN COALESCE(o.total_price, 0) <= 0 THEN 0'));
+  assert.ok(!comboSql.includes('NULLIF(osc.total_price'));
+  assert.ok(comboSql.includes('COALESCE(ro.actual_booking_date_start, o.booking_date_start)'));
+
+  const drilldown = await CbLiveTelemetryService.getDrilldown(mockFastify, {
+    category: 'COMBO',
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+  assert.deepEqual(drilldown, []);
+  const drilldownComboSql = seenSql.find((s) => s.includes('JOIN `order_service_combo` osc') && s.includes('LIMIT')) || '';
+  assert.ok(drilldownComboSql.includes('AND COALESCE(o.total_price, 0) > 0'));
 });

@@ -1,5 +1,5 @@
 import { FastifyInstance } from 'fastify';
-import { SafeAny } from '@mos-lab/shared';
+import { CvlTrainingMentorshipPair, SafeAny } from '@mos-lab/shared';
 import { computeOrderRevenueBreakdown } from '../../../customers/routes/dashboard/dashboard-today-cc.helper.js';
 import { splitCcShares } from './cc-kpi-helpers.js';
 
@@ -83,6 +83,8 @@ export async function loadCanonicalActualRevenueAllocations(
 ): Promise<{
   allocations: ActualRevenueOrderAllocation[];
   extraStaffProfiles: Map<number, { displayName: string; avatar: string | null }>;
+  salonComboGross: number;
+  salonComboNet: number;
 }> {
   const {
     startStr,
@@ -95,7 +97,7 @@ export async function loadCanonicalActualRevenueAllocations(
   } = params;
 
   if (targetStaffIds.length === 0) {
-    return { allocations: [], extraStaffProfiles: new Map() };
+    return { allocations: [], extraStaffProfiles: new Map(), salonComboGross: 0, salonComboNet: 0 };
   }
 
   const rawOrders: SafeAny[] = await fastify.prisma.legacy.$queryRawUnsafe(`
@@ -135,7 +137,7 @@ export async function loadCanonicalActualRevenueAllocations(
   }
 
   if (orders.length === 0) {
-    return { allocations: [], extraStaffProfiles: new Map() };
+    return { allocations: [], extraStaffProfiles: new Map(), salonComboGross: 0, salonComboNet: 0 };
   }
 
   const orderIds = orders.map((o) => Number(o.order_id));
@@ -172,6 +174,8 @@ export async function loadCanonicalActualRevenueAllocations(
 
   const allocations: ActualRevenueOrderAllocation[] = [];
   const referencedStaffIds = new Set<number>();
+  let salonComboGross = 0;
+  let salonComboNet = 0;
 
   for (const o of orders) {
     const orderId = Number(o.order_id);
@@ -180,6 +184,8 @@ export async function loadCanonicalActualRevenueAllocations(
     const orderServices = servicesByOrder.get(orderId) || [];
 
     const rev = computeOrderRevenueBreakdown(Number(o.total_price || 0), orderCombos, orderProducts, orderServices);
+    salonComboGross += Math.round(rev.finalRevCombo);
+    salonComboNet += Math.round(rev.finalNetCombo);
 
     const ccIn =
       orderCombos.find((c) => c.check_in_staff_id)?.check_in_staff_id ||
@@ -239,5 +245,99 @@ export async function loadCanonicalActualRevenueAllocations(
     }
   }
 
-  return { allocations, extraStaffProfiles };
+  return { allocations, extraStaffProfiles, salonComboGross, salonComboNet };
+}
+
+/**
+ * Loads canonical Combo revenue (Gross & Net) from orders excluded under CC-006
+ * training mentorship rules so Admin views can reconcile CC-only totals with salon-wide $CB Live.
+ */
+export async function loadTrainingExcludedComboTotals(
+  fastify: FastifyInstance,
+  params: {
+    startStr: string;
+    queryEndAt: string;
+    storeFilterClause: string;
+    activeTrainingPairs: CvlTrainingMentorshipPair[];
+  }
+): Promise<{ comboGross: number; comboNet: number }> {
+  const { startStr, queryEndAt, storeFilterClause, activeTrainingPairs } = params;
+  const active = (activeTrainingPairs || []).filter(
+    (p) =>
+      p.isActive &&
+      Number.isInteger(p.menteeLegacyStaffId) &&
+      p.menteeLegacyStaffId > 0 &&
+      /^\d{4}-\d{2}-\d{2}$/.test(p.startDate) &&
+      /^\d{4}-\d{2}-\d{2}$/.test(p.endDate)
+  );
+  if (active.length === 0) return { comboGross: 0, comboNet: 0 };
+
+  const buildClause = (dateExpr: string) =>
+    active
+      .map(
+        (p) =>
+          `(os_tr.assigned_staff_id = ${p.menteeLegacyStaffId} AND DATE(${dateExpr}) BETWEEN '${p.startDate}' AND '${p.endDate}')`
+      )
+      .join(' OR ');
+
+  const rawOrders: SafeAny[] = await fastify.prisma.legacy.$queryRawUnsafe(`
+    SELECT o.id AS order_id, o.total_price
+    FROM report_order ro
+    INNER JOIN \`order\` o ON o.id = ro.order_id
+    WHERE o.order_state = 'Completed'
+      AND ro.actual_booking_date_start >= '${startStr} 00:00:00'
+      AND ro.actual_booking_date_start <= '${queryEndAt}'
+      ${storeFilterClause}
+      AND EXISTS (SELECT 1 FROM \`order_service_combo\` osc_ex WHERE osc_ex.order_id = o.id)
+      AND EXISTS (SELECT 1 FROM \`order_service\` os_tr WHERE os_tr.order_id = o.id AND (${buildClause('ro.actual_booking_date_start')}))
+    UNION ALL
+    SELECT o.id AS order_id, o.total_price
+    FROM \`order\` o
+    LEFT JOIN report_order ro ON ro.order_id = o.id
+    WHERE o.order_state = 'Completed'
+      AND ro.actual_booking_date_start IS NULL
+      AND o.booking_date_start >= '${startStr} 00:00:00'
+      AND o.booking_date_start <= '${queryEndAt}'
+      ${storeFilterClause}
+      AND EXISTS (SELECT 1 FROM \`order_service_combo\` osc_ex WHERE osc_ex.order_id = o.id)
+      AND EXISTS (SELECT 1 FROM \`order_service\` os_tr WHERE os_tr.order_id = o.id AND (${buildClause('o.booking_date_start')}))
+  `);
+
+  const seen = new Set<number>();
+  const orders: SafeAny[] = [];
+  for (const row of rawOrders) {
+    const id = Number(row.order_id || 0);
+    if (!id || seen.has(id)) continue;
+    seen.add(id);
+    orders.push(row);
+  }
+  if (orders.length === 0) return { comboGross: 0, comboNet: 0 };
+
+  const chunk = orders.map((o) => Number(o.order_id)).join(',');
+  const [combos, products, services] = await Promise.all([
+    fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+      `SELECT order_id, total_price, tax_amount FROM \`order_service_combo\` WHERE order_id IN (${chunk})`
+    ),
+    fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+      `SELECT order_id, total_price, tax_amount FROM \`order_product\` WHERE order_id IN (${chunk})`
+    ),
+    fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+      `SELECT order_id, tax_amount FROM \`order_service\` WHERE order_id IN (${chunk})`
+    ),
+  ]);
+
+  let comboGross = 0;
+  let comboNet = 0;
+  for (const o of orders) {
+    const orderId = Number(o.order_id);
+    const rev = computeOrderRevenueBreakdown(
+      Number(o.total_price || 0),
+      combos.filter((c) => Number(c.order_id) === orderId),
+      products.filter((p) => Number(p.order_id) === orderId),
+      services.filter((s) => Number(s.order_id) === orderId)
+    );
+    comboGross += Math.round(rev.finalRevCombo);
+    comboNet += Math.round(rev.finalNetCombo);
+  }
+  return { comboGross, comboNet };
 }

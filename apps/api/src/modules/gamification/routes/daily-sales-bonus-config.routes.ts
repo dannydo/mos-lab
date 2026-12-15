@@ -128,6 +128,8 @@ export function registerDailySalesBonusConfigAndConsultantRoutes(fastify: Fastif
                   projectedActualSingleNet: { type: 'number' },
                   projectedActualTotalGross: { type: 'number' },
                   projectedActualTotalNet: { type: 'number' },
+                  salonComboGross: { type: 'number' },
+                  salonComboNet: { type: 'number' },
                   elapsedRatioPercent: { type: 'number' },
                   comparison: {
                     type: 'object',

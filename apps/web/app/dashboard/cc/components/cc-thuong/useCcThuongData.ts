@@ -37,6 +37,8 @@ export interface CcThuongSummary {
   projectedActualSingleNet?: number;
   projectedActualTotalGross?: number;
   projectedActualTotalNet?: number;
+  salonComboGross?: number;
+  salonComboNet?: number;
   elapsedRatioPercent?: number;
   comparison?: DailySalesBonusPeriodComparison;
 }
@@ -227,6 +229,12 @@ export function useCcThuongData({
     () => Math.round(mappedData.reduce((acc, curr) => acc + (curr.actualComboDisplay || 0), 0)),
     [mappedData]
   );
+
+  const salonComboSales = useMemo(() => {
+    if (!summary) return undefined;
+    const raw = includeVat ? summary.salonComboGross : summary.salonComboNet;
+    return raw !== undefined ? Math.round(raw) : undefined;
+  }, [summary, includeVat]);
 
   const totalProductSales = useMemo(
     () => Math.round(mappedData.reduce((acc, curr) => acc + (curr.actualProductDisplay || 0), 0)),
@@ -496,6 +504,7 @@ export function useCcThuongData({
     selectedTxConsultantName,
     setSelectedTxConsultantName,
     totalComboSales,
+    salonComboSales,
     totalProductSales,
     totalSingleSales,
     totalSales,

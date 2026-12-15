@@ -8,6 +8,12 @@ import {
   filterValidDebtPaymentRows,
 } from '../cc-kpi/debt-collection-query.helper.js';
 import { resolveCbStoreScope } from './cb-target-config.js';
+import {
+  CB_COMBO_NET_EXPR,
+  CB_EFFECTIVE_DATE_EXPR,
+  CB_PRODUCT_NET_EXPR,
+  CB_REPORT_ORDER_JOIN,
+} from './cb-telemetry-sql.helper.js';
 
 const CUSTOMER_NAME_EXPR = `COALESCE(
   NULLIF(TRIM(up_cust.full_name), ''),
@@ -108,10 +114,10 @@ export async function getCbDrilldown(
           `
         SELECT 
           o.id,
-          DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i') AS booking_date_start,
+          DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d %H:%i') AS booking_date_start,
           COALESCE(csl.client_store_name, 'Unknown') AS store_name,
           ${CUSTOMER_NAME_EXPR} AS customer_name,
-          GREATEST(0, COALESCE(NULLIF(osc.total_price - COALESCE(osc.tax_amount, 0), 0), osc.service_price - osc.discount_amount - COALESCE(osc.tax_amount, 0), 0)) AS amount_net,
+          ${CB_COMBO_NET_EXPR} AS amount_net,
           CASE 
             WHEN COALESCE(o.combo_sale_required, 0) <> 0 THEN 'Nguồn: Vòng Xanh'
             WHEN EXISTS (
@@ -124,15 +130,17 @@ export async function getCbDrilldown(
           END AS source_tag,
           COALESCE(sl.service_name, CONCAT('Gói #', osc.service_id)) AS details
         FROM \`order\` o
+        ${CB_REPORT_ORDER_JOIN}
         JOIN \`order_service_combo\` osc ON osc.order_id = o.id
         LEFT JOIN \`client_store_language\` csl ON csl.client_store_id = o.client_store_id AND csl.language_id = 1
         LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
         LEFT JOIN \`service_language\` sl ON sl.service_id = osc.service_id AND sl.language_id = 1
         WHERE o.order_state = 'Completed'
-          AND o.booking_date_start >= ?
-          AND o.booking_date_start <= ?
+          AND COALESCE(o.total_price, 0) > 0
+          AND ${CB_EFFECTIVE_DATE_EXPR} >= ?
+          AND ${CB_EFFECTIVE_DATE_EXPR} <= ?
           ${storeFilterSql}
-        ORDER BY o.booking_date_start DESC
+        ORDER BY ${CB_EFFECTIVE_DATE_EXPR} DESC
         LIMIT ${limit}
       `,
           startStr,
@@ -146,21 +154,23 @@ export async function getCbDrilldown(
           `
         SELECT 
           o.id,
-          DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i') AS booking_date_start,
+          DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d %H:%i') AS booking_date_start,
           COALESCE(csl.client_store_name, 'Unknown') AS store_name,
           ${CUSTOMER_NAME_EXPR} AS customer_name,
-          GREATEST(0, COALESCE(NULLIF(op.total_price - COALESCE(op.tax_amount, 0), 0), 0)) AS amount_net,
+          ${CB_PRODUCT_NET_EXPR} AS amount_net,
           COALESCE(pl.product_name, CONCAT('Sản phẩm #', op.product_id)) AS details
         FROM \`order\` o
+        ${CB_REPORT_ORDER_JOIN}
         JOIN \`order_product\` op ON op.order_id = o.id
         LEFT JOIN \`client_store_language\` csl ON csl.client_store_id = o.client_store_id AND csl.language_id = 1
         LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
         LEFT JOIN \`product_language\` pl ON pl.product_id = op.product_id AND pl.language_id = 1
         WHERE o.order_state = 'Completed'
-          AND o.booking_date_start >= ?
-          AND o.booking_date_start <= ?
+          AND COALESCE(o.total_price, 0) > 0
+          AND ${CB_EFFECTIVE_DATE_EXPR} >= ?
+          AND ${CB_EFFECTIVE_DATE_EXPR} <= ?
           ${storeFilterSql}
-        ORDER BY o.booking_date_start DESC
+        ORDER BY ${CB_EFFECTIVE_DATE_EXPR} DESC
         LIMIT ${limit}
       `,
           startStr,
@@ -174,21 +184,21 @@ export async function getCbDrilldown(
           `
         SELECT 
           o.id,
-          DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i') AS booking_date_start,
+          DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d %H:%i') AS booking_date_start,
           COALESCE(csl.client_store_name, 'Unknown') AS store_name,
           ${CUSTOMER_NAME_EXPR} AS customer_name,
           GREATEST(0, COALESCE(o.total_price, 0) - COALESCE(ro.tax_amount, 0)) AS amount_net,
           CASE WHEN EXISTS (SELECT 1 FROM \`order_service_combo\` osc WHERE osc.order_id = o.id) THEN 'Đã chốt gói' ELSE 'Chưa chốt gói' END AS details
         FROM \`order\` o
-        LEFT JOIN \`report_order\` ro ON ro.order_id = o.id
+        ${CB_REPORT_ORDER_JOIN}
         LEFT JOIN \`client_store_language\` csl ON csl.client_store_id = o.client_store_id AND csl.language_id = 1
         LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
         WHERE o.order_state = 'Completed'
           AND COALESCE(o.combo_sale_required, 0) <> 0
-          AND o.booking_date_start >= ?
-          AND o.booking_date_start <= ?
+          AND ${CB_EFFECTIVE_DATE_EXPR} >= ?
+          AND ${CB_EFFECTIVE_DATE_EXPR} <= ?
           ${storeFilterSql}
-        ORDER BY o.booking_date_start DESC
+        ORDER BY ${CB_EFFECTIVE_DATE_EXPR} DESC
         LIMIT ${limit}
       `,
           startStr,
@@ -202,7 +212,7 @@ export async function getCbDrilldown(
         `
       SELECT 
         o.id,
-        DATE_FORMAT(o.booking_date_start, '%Y-%m-%d %H:%i') AS booking_date_start,
+        DATE_FORMAT(${CB_EFFECTIVE_DATE_EXPR}, '%Y-%m-%d %H:%i') AS booking_date_start,
         COALESCE(csl.client_store_name, 'Unknown') AS store_name,
         ${CUSTOMER_NAME_EXPR} AS customer_name,
         GREATEST(0, COALESCE(o.total_price, 0) - COALESCE(ro.tax_amount, 0)) AS amount_net,
@@ -219,17 +229,17 @@ export async function getCbDrilldown(
         ) AS details
       FROM \`order\` o
       JOIN \`order_service\` os ON os.order_id = o.id
-      LEFT JOIN \`report_order\` ro ON ro.order_id = o.id
+      ${CB_REPORT_ORDER_JOIN}
       LEFT JOIN \`client_store_language\` csl ON csl.client_store_id = o.client_store_id AND csl.language_id = 1
       LEFT JOIN \`user_profile\` up_cust ON up_cust.user_id = o.user_id
       LEFT JOIN \`service_language\` sl ON sl.service_id = os.service_id AND sl.language_id = 1
       WHERE o.order_state = 'Completed'
         AND os.user_service_balance_transaction_id IS NOT NULL 
         AND os.user_service_balance_transaction_id > 0
-        AND o.booking_date_start >= ?
-        AND o.booking_date_start <= ?
+        AND ${CB_EFFECTIVE_DATE_EXPR} >= ?
+        AND ${CB_EFFECTIVE_DATE_EXPR} <= ?
         ${storeFilterSql}
-      ORDER BY o.booking_date_start DESC
+      ORDER BY ${CB_EFFECTIVE_DATE_EXPR} DESC
       LIMIT ${limit}
     `,
         startStr,
