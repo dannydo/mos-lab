@@ -26,7 +26,7 @@ import urllib.request
 from pathlib import Path
 from typing import Any
 
-HOST_NAME_RE = re.compile(r"^office-(zorin|mac)-[0-9a-f]{4}$")
+HOST_NAME_RE = re.compile(r"^(office-(zorin|mac)-[0-9a-f]{4})(?:-\d+)?$")
 MAX_LOG_CHARS = 24000
 MAX_JOBS_PER_TICK = 3
 
@@ -74,12 +74,22 @@ def scrub_secrets(text: str, extra_secrets: list[str] | None = None) -> str:
     return cleaned
 
 
+def _normalize_last_seen(raw: Any) -> str | None:
+    """Normalize Tailscale LastSeen timestamps, dropping Go's zero-time placeholder."""
+    val = str(raw or "").strip()
+    if not val or val.startswith("0001-01-01"):
+        return None
+    return val
+
+
 def extract_office_peers(tailscale_json: dict[str, Any]) -> list[dict[str, Any]]:
-    peers: list[dict[str, Any]] = []
+    by_canonical: dict[str, tuple[tuple[int, str, int], dict[str, Any]]] = {}
     for peer in (tailscale_json.get("Peer") or {}).values():
-        hostname = (peer.get("HostName") or "").strip()
-        if not HOST_NAME_RE.match(hostname):
+        raw_hostname = (peer.get("HostName") or "").strip()
+        match = HOST_NAME_RE.match(raw_hostname)
+        if not match:
             continue
+        hostname = match.group(1)
         tags = peer.get("Tags") or []
         if "tag:office-staff" not in tags:
             continue
@@ -89,16 +99,24 @@ def extract_office_peers(tailscale_json: dict[str, Any]) -> list[dict[str, Any]]
             continue
         os_name = (peer.get("OS") or "").strip() or None
         online = bool(peer.get("Online"))
-        last_seen = peer.get("LastSeen") or None
-        peers.append(
-            {
-                "hostname": hostname,
-                "tailscaleIp": ipv4,
-                "osInfo": os_name,
-                "online": online,
-                "lastSeenAt": last_seen,
-            }
+        last_seen = _normalize_last_seen(peer.get("LastSeen"))
+        rank = (
+            1 if online else 0,
+            "9999-99-99T99:99:99Z" if (online and not last_seen) else (last_seen or ""),
+            1 if raw_hostname == hostname else 0,
         )
+        candidate = {
+            "hostname": hostname,
+            "tailscaleIp": ipv4,
+            "osInfo": os_name,
+            "online": online,
+            "lastSeenAt": last_seen,
+        }
+        existing = by_canonical.get(hostname)
+        if existing is None or rank > existing[0]:
+            by_canonical[hostname] = (rank, candidate)
+
+    peers = [entry[1] for entry in by_canonical.values()]
     peers.sort(key=lambda item: item["hostname"])
     return peers
 

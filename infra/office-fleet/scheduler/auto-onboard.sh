@@ -33,18 +33,27 @@ MAX_ATTEMPTS=3
 TODAY="$(date +%F)"
 PY="$BASE/venv/bin/python"
 
-# 1) Candidates: online, tagged, correctly named office PCs  ->  "name ip os"
+# 1) Candidates: online, tagged, correctly named office PCs (dedupe reinstall suffixes like -1) -> "name ip os"
 CANDIDATES="$(tailscale status --json | "$PY" -c '
 import json, re, sys
 test = sys.argv[1]
 data = json.load(sys.stdin)
+best = {}
 for p in (data.get("Peer") or {}).values():
-    name = (p.get("HostName") or "").strip()
+    raw_name = (p.get("HostName") or "").strip()
     ip = next((i for i in (p.get("TailscaleIPs") or []) if "." in i), "")
-    ok_name = re.fullmatch(r"office-(zorin|mac)-[0-9a-f]{4}", name) is not None
+    m = re.fullmatch(r"(office-(zorin|mac)-[0-9a-f]{4})(?:-\d+)?", raw_name)
     tagged = "tag:office-staff" in (p.get("Tags") or [])
-    if name and ip and p.get("Online") and ((ok_name and tagged) or name == test):
-        print(name, ip, (p.get("OS") or "").lower())
+    if not (raw_name and ip and p.get("Online") and ((m and tagged) or raw_name == test)):
+        continue
+    base = m.group(1) if m else raw_name
+    last_seen = (p.get("LastSeen") or "").strip()
+    seen_key = "9999-99-99T99:99:99Z" if (not last_seen or last_seen.startswith("0001-01-01")) else last_seen
+    rank = (seen_key, 1 if raw_name == base else 0)
+    if base not in best or rank > best[base][0]:
+        best[base] = (rank, (base, ip, (p.get("OS") or "").lower()))
+for base in sorted(best):
+    print(*best[base][1])
 ' "$TEST_HOST")"
 
 [ -z "$CANDIDATES" ] && exit 0
@@ -61,13 +70,14 @@ cd "$BASE/ansible" || exit 1
 while read -r NAME IP OS; do
   [ -z "$NAME" ] && continue
 
-  # Machines we already manage (listed by hand, or added after a successful onboarding) are never touched
-  if [ "$NAME" != "$TEST_HOST" ] && grep -qx "$NAME" "$STATE/known-hosts.txt" 2>/dev/null; then
+  # Optional explicit opt-out list (never auto-touch hosts listed here)
+  if [ "$NAME" != "$TEST_HOST" ] && grep -qx "$NAME" "$STATE/skip-hosts.txt" 2>/dev/null; then
     continue
   fi
 
   # 2) Already provisioned? (ssh rc 0 = marker present, 1 = missing, 255 = cannot connect yet)
-  ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 -o StrictHostKeyChecking=accept-new \
+  ssh -i "$KEY" -o IdentitiesOnly=yes -o BatchMode=yes -o ConnectTimeout=10 \
+      -o StrictHostKeyChecking=no -o UserKnownHostsFile=/dev/null \
       "itadmin@$IP" 'test -f /etc/office-fleet-provisioned' >/dev/null 2>&1
   RC=$?
   if [ "$RC" -eq 0 ] && [ "$NAME" != "$TEST_HOST" ]; then
@@ -83,6 +93,11 @@ while read -r NAME IP OS; do
     if [ "${DONE_TODAY:-0}" -ge "$MAX_PER_DAY" ]; then
       log "[$NAME] NEW machine but today's limit ($MAX_PER_DAY) is reached -> run ./fleet onboard $NAME manually"
       continue
+    fi
+    PREV_IP="$(cat "$STATE/attempts/$NAME.ip" 2>/dev/null || true)"
+    if [ "$PREV_IP" != "$IP" ]; then
+      rm -f "$STATE/attempts/$NAME"
+      printf '%s\n' "$IP" > "$STATE/attempts/$NAME.ip"
     fi
     TRIES="$(cat "$STATE/attempts/$NAME" 2>/dev/null || echo 0)"
     if [ "$TRIES" -ge "$MAX_ATTEMPTS" ]; then
@@ -110,8 +125,10 @@ while read -r NAME IP OS; do
   } > "$INV"
 
   # 5) Staff file for THIS machine: bind the __NEW__ entries once per change of that list
+  STAFF_SRC="$BASE/staff.yml"
+  [ -s "$BASE/staff.from-mos.yml" ] && STAFF_SRC="$BASE/staff.from-mos.yml"
   EFFECTIVE="$STATE/staff-$NAME.yml"
-  BOUND="$("$PY" - "$BASE/staff.yml" "$EFFECTIVE" "$NAME" "$STATE/new_consumed.txt" << 'PYEOF'
+  BOUND="$("$PY" - "$STAFF_SRC" "$EFFECTIVE" "$NAME" "$STATE/new_consumed.txt" << 'PYEOF'
 import sys, yaml
 src, dst, host, consumed_path = sys.argv[1:5]
 data = yaml.safe_load(open(src, encoding="utf-8").read()) or {}
@@ -139,6 +156,7 @@ PYEOF
   CHECK_ARGS=()
   [ "$CHECK" = "1" ] && CHECK_ARGS=(--check)
   COMMON=(-i "$INV" --limit "$NAME"
+          -e "@inventory/group_vars/all/main.yml"
           -e "itadmin_ssh_pubkey_path=$BASE/keys/mac-ag.pub"
           -e "zorin_ag_pubkey_path=$HOME/.ssh/id_ed25519_office_fleet.pub")
 
@@ -155,7 +173,7 @@ PYEOF
       log "[$NAME] DRY RUN OK (nothing installed, no state written). new-staff binding: ${BOUND:-none}. Log: $HLOG"
     else
       echo "$TODAY $NAME" >> "$STATE/successes.log"
-      echo "$NAME" >> "$STATE/known-hosts.txt"
+      grep -qx "$NAME" "$STATE/known-hosts.txt" 2>/dev/null || echo "$NAME" >> "$STATE/known-hosts.txt"
       rm -f "$STATE/attempts/$NAME"
       case "$BOUND" in bound:*) echo "${BOUND#bound:}" | tr ',' '\n' >> "$STATE/new_consumed.txt" ;; esac
       log "[$NAME] ONBOARDED OK (new-staff binding: ${BOUND:-none}). Log: $HLOG"

@@ -15,22 +15,32 @@ OFFLINE="$LOGDIR/offline-$TS.txt"
 
 # 1) Build the inventory from Tailscale: online office PCs are targeted, offline ones are listed.
 tailscale status --json | python3 -c '
-import json, sys
+import json, re, sys
 inv_path, off_path = sys.argv[1], sys.argv[2]
 data = json.load(sys.stdin)
-zorin, macos, offline = {}, {}, []
+best = {}
 for p in (data.get("Peer") or {}).values():
-    name = (p.get("HostName") or "").strip()
+    raw_name = (p.get("HostName") or "").strip()
     tags = p.get("Tags") or []
-    if "tag:office-staff" not in tags and not name.startswith("office-"):
+    if "tag:office-staff" not in tags and not raw_name.startswith("office-"):
         continue
     ip = next((i for i in (p.get("TailscaleIPs") or []) if "." in i), None)
-    if not ip or not name:
+    if not ip or not raw_name:
         continue
-    if not p.get("Online"):
-        offline.append(name)
+    base = re.sub(r"-\d+$", "", raw_name)
+    online = bool(p.get("Online"))
+    last_seen = (p.get("LastSeen") or "").strip()
+    norm_seen = "" if (not last_seen or last_seen.startswith("0001-01-01")) else last_seen
+    rank = (1 if online else 0, "9999-99-99T99:99:99Z" if (online and not norm_seen) else norm_seen, 1 if raw_name == base else 0)
+    if base not in best or rank > best[base][0]:
+        best[base] = (rank, online, ip, (p.get("OS") or "").lower())
+
+zorin, macos, offline = {}, {}, []
+for base, (_, online, ip, os_name) in sorted(best.items()):
+    if not online:
+        offline.append(base)
         continue
-    (macos if (p.get("OS") or "").lower() == "macos" else zorin)[name] = ip
+    (macos if os_name == "macos" else zorin)[base] = ip
 def group(d):
     if not d:
         return "      hosts: {}\n"

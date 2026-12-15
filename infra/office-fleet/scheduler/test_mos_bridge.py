@@ -54,6 +54,52 @@ class MosBridgeTests(unittest.TestCase):
         self.assertTrue(peers[1]["online"])
         self.assertFalse(peers[0]["online"])
 
+    def test_extract_office_peers_dedupes_reinstalled_and_offline_duplicates(self):
+        ts = {
+            "Peer": {
+                "old_0889": {
+                    "HostName": "office-zorin-0889",
+                    "Tags": ["tag:office-staff"],
+                    "TailscaleIPs": ["100.126.190.80"],
+                    "OS": "linux",
+                    "Online": False,
+                    "LastSeen": "2026-12-15T15:59:09Z",
+                },
+                "new_0889": {
+                    "HostName": "office-zorin-0889-1",
+                    "Tags": ["tag:office-staff"],
+                    "TailscaleIPs": ["100.100.200.5"],
+                    "OS": "linux",
+                    "Online": True,
+                    "LastSeen": "0001-01-01T00:00:00Z",
+                },
+                "older_3a4c": {
+                    "HostName": "office-zorin-3a4c",
+                    "Tags": ["tag:office-staff"],
+                    "TailscaleIPs": ["100.112.191.10"],
+                    "OS": "linux",
+                    "Online": False,
+                    "LastSeen": "2026-12-14T10:00:00Z",
+                },
+                "newer_3a4c": {
+                    "HostName": "office-zorin-3a4c-2",
+                    "Tags": ["tag:office-staff"],
+                    "TailscaleIPs": ["100.112.191.18"],
+                    "OS": "linux",
+                    "Online": False,
+                    "LastSeen": "2026-12-15T18:00:00Z",
+                },
+            }
+        }
+        peers = mos_bridge.extract_office_peers(ts)
+        self.assertEqual([p["hostname"] for p in peers], ["office-zorin-0889", "office-zorin-3a4c"])
+        self.assertEqual(peers[0]["tailscaleIp"], "100.100.200.5")
+        self.assertTrue(peers[0]["online"])
+        self.assertIsNone(peers[0]["lastSeenAt"])
+        self.assertEqual(peers[1]["tailscaleIp"], "100.112.191.18")
+        self.assertFalse(peers[1]["online"])
+        self.assertEqual(peers[1]["lastSeenAt"], "2026-12-15T18:00:00Z")
+
     def test_build_staff_users_payload_injects_local_fallback_password(self):
         desired = [
             {"username": "nhanvien", "email": "", "fullName": "Nhan Vien Chung", "state": "present", "hosts": ["all"]},
