@@ -187,7 +187,7 @@ Quy định phản hồi:
     return {
       parsedResponse: {
         content:
-          `⚠️ **Không thể chạy AG Debug Mode** vì cầu nối Antigravity (Win AG / Mac Bridge) hiện đang offline hoặc quá thời gian chờ${detail}.\n\n` +
+          `⚠️ **Không thể chạy AG Debug Mode** vì cầu nối Antigravity (Zorin AG / Mac Bridge) hiện đang offline hoặc quá thời gian chờ${detail}.\n\n` +
           `Anh Danny vui lòng kiểm tra daemon \`ag-task-provisioner\` và Antigravity Language Server rồi thử lại nhé (chế độ Debug không fallback sang Gemini để tránh trả lời mò).`,
         thinking: null,
         suggestedAction: null,

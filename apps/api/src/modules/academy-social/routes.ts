@@ -92,7 +92,7 @@ export function startSocialRadarSlaScheduler(fastify: FastifyInstance): () => vo
 }
 
 export async function academySocialRoutes(fastify: FastifyInstance) {
-  // ── Win AG Worker Endpoints (Signed Worker Token, NOT JWT) ───────────────────
+  // ── Zorin AG Worker Endpoints (Signed Worker Token, NOT JWT) ───────────────────
   fastify.get(
     '/academy-social/worker/config',
     { preHandler: [requireSocialCrawlerWorkerAuth] },

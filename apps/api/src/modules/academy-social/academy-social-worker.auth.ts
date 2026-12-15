@@ -21,7 +21,7 @@ export function isValidWorkerToken(providedToken: string | undefined, expectedTo
 }
 
 /**
- * Signed worker authentication for the Win AG crawler daemon.
+ * Signed worker authentication for the Zorin AG crawler daemon.
  * Fails closed when SOCIAL_CRAWLER_WORKER_TOKEN is missing in production.
  */
 export async function requireSocialCrawlerWorkerAuth(request: FastifyRequest, reply: FastifyReply) {

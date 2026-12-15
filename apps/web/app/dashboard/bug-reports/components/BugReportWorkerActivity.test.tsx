@@ -27,14 +27,14 @@ describe('InboxWorkerLiveBar', () => {
     },
   ] as unknown as BugReportSummary[];
 
-  it('renders both Win AG and Mac AG workers with 2-slot pills', () => {
+  it('renders both Zorin AG and Mac AG workers with 2-slot pills', () => {
     const healthWithDualWorkers = {
       state: 'ONLINE',
       lastHeartbeatAt: '2026-09-21T03:00:00.000Z',
       workers: {
         agWin: {
           id: 'AG_WIN',
-          name: 'Win AG',
+          name: 'Zorin AG',
           isOnline: true,
           lastSeenAt: '2026-09-21T03:00:00.000Z',
           activeCodingCount: 1,
@@ -88,7 +88,7 @@ describe('InboxWorkerLiveBar', () => {
     );
 
     // Dual-AG short worker names & slots
-    expect(screen.getByText('Win AG')).toBeDefined();
+    expect(screen.getByText('Zorin AG')).toBeDefined();
     expect(screen.getByText('Mac AG')).toBeDefined();
     expect(screen.queryByText('Codex')).toBeNull();
     expect(screen.getByText('1/2 slot')).toBeDefined();
@@ -105,14 +105,14 @@ describe('InboxWorkerLiveBar', () => {
     expect(mockOnOpen).toHaveBeenCalledWith(5);
   });
 
-  it('renders idle ready states when both Win AG and Mac AG are online', () => {
+  it('renders idle ready states when both Zorin AG and Mac AG are online', () => {
     const healthIdleOnline = {
       state: 'ONLINE',
       lastHeartbeatAt: '2026-09-21T03:00:00.000Z',
       workers: {
         agWin: {
           id: 'AG_WIN',
-          name: 'Win AG',
+          name: 'Zorin AG',
           isOnline: true,
           lastSeenAt: '2026-09-21T03:00:00.000Z',
           activeCodingCount: 0,

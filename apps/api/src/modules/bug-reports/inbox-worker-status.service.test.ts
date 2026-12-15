@@ -110,7 +110,7 @@ test('InboxWorkerStatusService assigns active tasks to correct worker based on e
   assert.equal(status.codex.activeTask.title, 'Thêm Game BK');
 });
 
-test('InboxWorkerStatusService tracks Win AG and Mac AG heartbeats and 2-slot caps separately', async () => {
+test('InboxWorkerStatusService tracks Zorin AG and Mac AG heartbeats and 2-slot caps separately', async () => {
   InboxWorkerStatusService.resetForTesting();
   const now = new Date('2026-11-18T10:00:00.000Z');
 
@@ -151,7 +151,7 @@ test('InboxWorkerStatusService tracks Win AG and Mac AG heartbeats and 2-slot ca
     },
   };
 
-  InboxWorkerStatusService.recordHeartbeat('AG', 'danny-win-ag', fastifyMock as never, now);
+  InboxWorkerStatusService.recordHeartbeat('AG', 'danny-zorin-ag', fastifyMock as never, now);
   InboxWorkerStatusService.recordHeartbeat(
     'AG',
     'danny-antigravity-desktop',

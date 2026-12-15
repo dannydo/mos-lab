@@ -29,7 +29,7 @@ export const INBOX_IMPLEMENTATION_JOB_STATUSES = [
 export type InboxImplementationJobStatus = (typeof INBOX_IMPLEMENTATION_JOB_STATUSES)[number];
 
 /** Code, tests, commits and releases belong to a visible IDE/AG task.
- * Win AG (`AG_WIN`) is the default worker, with `AUTO` overflow and `AG_MAC` secondary. */
+ * Zorin AG (`AG_WIN`) is the default worker, with `AUTO` overflow and `AG_MAC` secondary. */
 export const INBOX_IMPLEMENTATION_EXECUTION_OWNERS = ['AG_WIN', 'AG_MAC', 'IDE', 'AG', 'AUTO'] as const;
 export type InboxImplementationExecutionOwner = (typeof INBOX_IMPLEMENTATION_EXECUTION_OWNERS)[number];
 
@@ -42,15 +42,15 @@ export function isSupportedImplementationOwner(owner?: string | null): boolean {
 }
 
 export function classifyAgNodeFromProvisionerId(provisionerId?: string | null): 'AG_WIN' | 'AG_MAC' {
-  return /\bwin\b|win-ag|windows/i.test(String(provisionerId || '')) ? 'AG_WIN' : 'AG_MAC';
+  return /\b(win|zorin)\b|(win|zorin)-ag|windows/i.test(String(provisionerId || '')) ? 'AG_WIN' : 'AG_MAC';
 }
 
 export function getExecutionOwnerDisplayName(owner?: string | null): string {
-  if (owner === 'AG_WIN') return 'Win AG';
+  if (owner === 'AG_WIN') return 'Zorin AG';
   if (owner === 'AG_MAC') return 'Mac AG';
   if (owner === 'AG') return 'Antigravity';
   if (owner === 'IDE') return 'Codex IDE';
-  return 'Win AG (Auto-overflow)';
+  return 'Zorin AG (Auto-overflow)';
 }
 
 /** Antigravity model tier selected by Danny when approving code/test execution. */

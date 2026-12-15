@@ -318,7 +318,7 @@ export function SocialWorkbenchTab({
         <StatePanel
           kind="empty"
           title="Chưa có câu hỏi nào khớp bộ lọc"
-          description="Khi crawler trên Win AG đẩy dữ liệu về (hoặc bấm Tạo dữ liệu mẫu), câu hỏi sẽ hiện tức thì tại đây."
+          description="Khi crawler trên Zorin AG đẩy dữ liệu về (hoặc bấm Tạo dữ liệu mẫu), câu hỏi sẽ hiện tức thì tại đây."
         />
       ) : (
         <div className="grid grid-cols-1 gap-4 lg:grid-cols-12">

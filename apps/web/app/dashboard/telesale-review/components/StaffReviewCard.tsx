@@ -361,7 +361,7 @@ export function StaffReviewCard({
         ) : liveFallbackSolutions && liveFallbackSolutions.length > 0 ? (
           <div className="space-y-3">
             <div className="text-xs font-black uppercase tracking-wide wings-num-ink">
-              🎯 3 QUEST GỢI Ý TỪ SỐ LIỆU LIVE (Chốt kỳ Review để mở Rương Bí Kíp AI Win AG)
+              🎯 3 QUEST GỢI Ý TỪ SỐ LIỆU LIVE (Chốt kỳ Review để mở Rương Bí Kíp AI Zorin AG)
             </div>
             <div className="space-y-3">
               {liveFallbackSolutions.map((sol) => (

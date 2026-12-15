@@ -189,7 +189,7 @@ export function registerBugReportInboxAdminRoutes(fastify: FastifyInstance) {
             ? executionOwner === 'AG_WIN' || executionOwner === 'AG_MAC' || executionOwner === 'AG'
               ? `Đã tạo handoff cho ${getExecutionOwnerDisplayName(executionOwner)}. Hãy thực hiện code/test trong Antigravity.`
               : executionOwner === 'AUTO'
-                ? 'Đã xếp hàng code/test tự động (Win AG ưu tiên, tràn sang Mac AG nếu đầy slot/offline).'
+                ? 'Đã xếp hàng code/test tự động (Zorin AG ưu tiên, tràn sang Mac AG nếu đầy slot/offline).'
                 : 'Đã tạo IDE handoff. Hãy thực hiện code/test trong Codex IDE hiển thị.'
             : outcome.planRequested
               ? 'Đã lưu duyệt triển khai; worker đang tạo plan native khớp source hiện hành.'

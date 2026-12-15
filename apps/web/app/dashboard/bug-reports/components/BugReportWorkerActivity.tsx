@@ -133,7 +133,7 @@ function MinimalWorkerPill({
   const isOnline = worker.isOnline;
   const activeTask = worker.activeTask;
   const shortName =
-    worker.id === 'AG_WIN' ? 'Win AG' : worker.id === 'AG_MAC' ? 'Mac AG' : worker.id === 'AG' ? 'AG' : 'Codex';
+    worker.id === 'AG_WIN' ? 'Zorin AG' : worker.id === 'AG_MAC' ? 'Mac AG' : worker.id === 'AG' ? 'AG' : 'Codex';
   const isAgNode = worker.id === 'AG_WIN' || worker.id === 'AG_MAC' || worker.id === 'AG';
   const hasSlotInfo = isAgNode && typeof worker.maxCodingSlots === 'number';
   const maxSlots = worker.maxCodingSlots ?? 2;
@@ -219,13 +219,14 @@ export function InboxWorkerLiveBar({
 }) {
   const winWorker: InboxWorkerStatusSummary = health?.workers?.agWin ?? {
     id: 'AG_WIN',
-    name: 'Win AG',
+    name: 'Zorin AG',
     isOnline: Boolean(health?.state === 'ONLINE' && health?.workers?.ag?.isOnline),
     lastSeenAt: health?.lastHeartbeatAt ?? null,
     activeCodingCount: 0,
     maxCodingSlots: 2,
     activeTask:
-      liveWorker && liveWorker.workerId?.toLowerCase().includes('win')
+      liveWorker &&
+      (liveWorker.workerId?.toLowerCase().includes('win') || liveWorker.workerId?.toLowerCase().includes('zorin'))
         ? {
             ticketId: liveWorker.ticketId,
             ticketKey: liveWorker.ticketKey,
@@ -244,7 +245,10 @@ export function InboxWorkerLiveBar({
     activeCodingCount: 0,
     maxCodingSlots: 2,
     activeTask:
-      liveWorker && !liveWorker.workerId?.toLowerCase().includes('win') && !liveWorker.workerId?.startsWith('ide-')
+      liveWorker &&
+      !liveWorker.workerId?.toLowerCase().includes('win') &&
+      !liveWorker.workerId?.toLowerCase().includes('zorin') &&
+      !liveWorker.workerId?.startsWith('ide-')
         ? {
             ticketId: liveWorker.ticketId,
             ticketKey: liveWorker.ticketKey,

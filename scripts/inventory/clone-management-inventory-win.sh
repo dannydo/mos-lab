@@ -176,4 +176,4 @@ mariadb "${MYSQL_ARGS[@]}" "${TARGET_DB}" -e "
   SELECT id, inventory_warehouse_id, item_state, check_state, total_quantity, total_quantity_checked
   FROM inventory_warehouse_check WHERE id IN (6062, 6063) ORDER BY id;
 "
-echo "==> Done: ${TARGET_DB} is ready for isolated Win AG inventory testing."
+echo "==> Done: ${TARGET_DB} is ready for isolated Zorin AG inventory testing."

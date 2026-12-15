@@ -239,7 +239,7 @@ test('discoverSocialCrawlSources marks already-added targets and returns valid c
   }
 });
 
-test('discovery broker queues a job for Win AG worker and resolves when result arrives', async () => {
+test('discovery broker queues a job for Zorin AG worker and resolves when result arrives', async () => {
   clearPendingDiscoveryJobsForTest();
   const { jobId, promise } = enqueueDiscoveryJob(
     {
@@ -307,7 +307,7 @@ test('canAccessAcademySocialRadar & route guard grant Vy Dao (manager) full acce
   );
 });
 
-test('analyzeSocialQuestionWithAi uses Win AG primary first and skips Gemini when Win AG succeeds', async () => {
+test('analyzeSocialQuestionWithAi uses Zorin AG primary first and skips Gemini when Zorin AG succeeds', async () => {
   let geminiCalled = false;
   const legacyTerm = `${'th'}\u1ee3 mi`;
   const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
@@ -354,14 +354,14 @@ test('analyzeSocialQuestionWithAi uses Win AG primary first and skips Gemini whe
   assert.ok(result.aiDrafts.some((d) => d.content.includes('Chuyên Viên Mi')));
 });
 
-test('analyzeSocialQuestionWithAi falls back to Gemini 2.5 Flash when Win AG fails or returns invalid JSON', async () => {
+test('analyzeSocialQuestionWithAi falls back to Gemini 2.5 Flash when Zorin AG fails or returns invalid JSON', async () => {
   const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
 
   const result = await analyzeSocialQuestionWithAi(fakeFastify, {
     platform: 'TIKTOK',
     content: 'Keo nối mi nào bền cho người mới học ạ?',
     winAgRunner: async () => {
-      throw new Error('Win AG bridge offline');
+      throw new Error('Zorin AG bridge offline');
     },
     geminiRunner: async () =>
       JSON.stringify({
@@ -383,7 +383,7 @@ test('analyzeSocialQuestionWithAi falls back to Gemini 2.5 Flash when Win AG fai
   assert.equal(result.aiDrafts.length, 2);
 });
 
-test('analyzeSocialQuestionWithAi falls back to deterministic KB when both Win AG and Gemini fail', async () => {
+test('analyzeSocialQuestionWithAi falls back to deterministic KB when both Zorin AG and Gemini fail', async () => {
   const fakeFastify = { prisma: {}, log: { warn: () => {} } } as never;
 
   const result = await analyzeSocialQuestionWithAi(fakeFastify, {

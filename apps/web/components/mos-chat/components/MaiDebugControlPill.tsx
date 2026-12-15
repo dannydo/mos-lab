@@ -186,7 +186,7 @@ export const MaiDebugControlPill: React.FC<MaiDebugControlPillProps> = ({
       <Tooltip
         title={
           debugMode
-            ? 'Đang bật chế độ AG Debug (MAI được đọc code, chạy test & kiểm tra flow trên máy Win AG) — Chỉ Super Admin'
+            ? 'Đang bật chế độ AG Debug (MAI được đọc code, chạy test & kiểm tra flow trên máy Zorin AG) — Chỉ Super Admin'
             : 'Bật chế độ AG Debug để cùng @MAI kiểm tra code, test flow ngay trong phòng chat này (Chỉ Super Admin)'
         }
       >

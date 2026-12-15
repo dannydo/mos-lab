@@ -43,7 +43,7 @@ export function extractFacebookGroupSearchItems(params: {
       intervalMinutes: 25,
       priority: 90,
       browserProfileName: 'fb-main',
-      snippet: 'Tìm trực tiếp từ Facebook Search bằng profile đã đăng nhập trên Win AG',
+      snippet: 'Tìm trực tiếp từ Facebook Search bằng profile đã đăng nhập trên Zorin AG',
       relevanceScore: Math.max(78, 95 - results.length * 2),
       discoveryOrigin: 'LIVE_SEARCH',
     });
@@ -82,7 +82,7 @@ export function extractTikTokSearchItems(params: {
       intervalMinutes: 40,
       priority: 78,
       browserProfileName: 'tiktok-main',
-      snippet: 'Tìm trực tiếp trên TikTok Search bằng profile trên Win AG',
+      snippet: 'Tìm trực tiếp trên TikTok Search bằng profile trên Zorin AG',
       relevanceScore: Math.max(72, 86 - results.length * 2),
       discoveryOrigin: 'LIVE_SEARCH',
     });
@@ -143,7 +143,7 @@ async function discoverFacebookGroupsViaWinAg(
   } catch (err: unknown) {
     return {
       candidates: [],
-      warning: `Lỗi tìm Group Facebook trên Win AG: ${err instanceof Error ? err.message : 'Unknown error'}`,
+      warning: `Lỗi tìm Group Facebook trên Zorin AG: ${err instanceof Error ? err.message : 'Unknown error'}`,
     };
   } finally {
     await context.close().catch(() => undefined);
@@ -166,7 +166,7 @@ async function discoverTikTokViaWinAg(
       intervalMinutes: 30,
       priority: 86,
       browserProfileName: 'tiktok-main',
-      snippet: 'Quét trực tiếp kết quả tìm kiếm TikTok theo từ khóa trên Win AG',
+      snippet: 'Quét trực tiếp kết quả tìm kiếm TikTok theo từ khóa trên Zorin AG',
       relevanceScore: 88,
       discoveryOrigin: 'SMART_QUERY',
     },

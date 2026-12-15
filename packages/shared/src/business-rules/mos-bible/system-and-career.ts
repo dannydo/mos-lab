@@ -6,12 +6,12 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     book: 'SYSTEM',
     title: 'Inbox implementation phải có cổng commit và deploy tách biệt',
     summary:
-      'Code, test, commit và deploy chỉ diễn ra trong Antigravity IDE (Win AG mặc định 2 slot, Mac AG phụ 2 slot hoặc Auto-overflow) và Codex IDE hiển thị. Win AG là Primary cho AutoClarify, AutoPlan và MAI Chat Bridge (tự failover sang Mac AG nếu Win AG offline > 45 giây). Inbox giữ cổng duyệt, handoff và receipt đã kiểm chứng; commit và deploy vẫn là hai quyết định Danny tách biệt.',
+      'Code, test, commit và deploy chỉ diễn ra trong Antigravity IDE (Zorin AG mặc định 2 slot, Mac AG phụ 2 slot hoặc Auto-overflow) và Codex IDE hiển thị. Zorin AG là Primary cho AutoClarify, AutoPlan và MAI Chat Bridge (tự failover sang Mac AG nếu Zorin AG offline > 45 giây). Inbox giữ cổng duyệt, handoff và receipt đã kiểm chứng; commit và deploy vẫn là hai quyết định Danny tách biệt.',
     commandments: [
       'APPROVED triage không tự là quyền chạy code: Danny phải thực hiện hành động Duyệt code/test riêng, ticket phải READY, có priority và có native plan khớp source version.',
-      'Mặc định định tuyến implementation sang Win AG (AG_WIN, tối đa 2 slot song song), hỗ trợ chọn AUTO (tràn sang Mac AG khi Win AG đủ 2/2 slot hoặc offline > 45 giây) hoặc chỉ định trực tiếp Mac AG (AG_MAC, tối đa 2 slot song song). Win AG đảm nhận Primary cho AutoClarify, AutoPlan và AgChatBridge (MAI), tự failover sang Mac AG nếu Win AG offline > 45 giây.',
-      'Inbox tạo một implementation job có owner xác định, source/plan-version-bound cùng một provisioning request ID. Local companion (systemd trên Win AG / launchd trên Mac AG, config 0600 riêng bearer) tự poll, lease request rồi tạo đúng một task/worktree hiển thị; request ID và ledger 0600 khiến restart/reconnect hoàn tất task cũ thay vì tạo task thứ hai.',
-      'Nonce handoff chỉ được sinh sau khi companion báo task ID và server bind atomically đúng request đang lease. Inbox chiếu rõ trạng thái theo máy thực thi (Win AG / Mac AG / Codex IDE). Revoked, stale, thiếu quyền hoặc callback khác request bị từ chối không giao nonce, không audit/comment/notification; provisioning tạm không có task là retryable.',
+      'Mặc định định tuyến implementation sang Zorin AG (AG_WIN, tối đa 2 slot song song), hỗ trợ chọn AUTO (tràn sang Mac AG khi Zorin AG đủ 2/2 slot hoặc offline > 45 giây) hoặc chỉ định trực tiếp Mac AG (AG_MAC, tối đa 2 slot song song). Zorin AG đảm nhận Primary cho AutoClarify, AutoPlan và AgChatBridge (MAI), tự failover sang Mac AG nếu Zorin AG offline > 45 giây.',
+      'Inbox tạo một implementation job có owner xác định, source/plan-version-bound cùng một provisioning request ID. Local companion (systemd trên Zorin AG / launchd trên Mac AG, config 0600 riêng bearer) tự poll, lease request rồi tạo đúng một task/worktree hiển thị; request ID và ledger 0600 khiến restart/reconnect hoàn tất task cũ thay vì tạo task thứ hai.',
+      'Nonce handoff chỉ được sinh sau khi companion báo task ID và server bind atomically đúng request đang lease. Inbox chiếu rõ trạng thái theo máy thực thi (Zorin AG / Mac AG / Codex IDE). Revoked, stale, thiếu quyền hoặc callback khác request bị từ chối không giao nonce, không audit/comment/notification; provisioning tạm không có task là retryable.',
       'IDE/AG receipt chỉ được ghi sau khi worker đã code/test. Receipt của task đã bind đi qua bridge bearer riêng, đối chiếu task/job/nonce/source/plan/quality gate/trạng thái trong một transaction; browser không gửi nonce. Thiếu, cũ, sai, revoked, task khác hoặc không có quyền bị từ chối không ghi gì; replay không nhân audit.',
       'Danny duyệt commit chỉ cấp nonce commit cho đúng candidate đã review. Task đã bind nhận nonce qua bridge bearer riêng, ghi commit SHA hợp lệ và push nhánh lên origin để đảm bảo khả năng failover liên máy; ticket mới sang chờ duyệt deploy. Replay cùng SHA trả kết quả idempotent, không tạo audit thứ hai.',
       'Danny duyệt deploy chỉ là xác nhận quyền phát hành cho đúng commit/manifest. Inbox không tự deploy, push, merge, accept hay close ticket; release publisher mới có thể gửi receipt sau khi production đã chạy.',
@@ -19,14 +19,14 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
       'Sau release đã xác minh, người báo là người nghiệm thu mặc định. Ticket/audit/next action/Inbox notification được thay đổi cùng transaction; người báo yêu cầu sửa thêm phải quay lại Agent phân tích và cần approval mới.',
     ],
     rationale:
-      'Tự động hóa đa máy (Win AG + Mac AG) phải giảm thao tác lặp lại và tăng tốc song song nhưng không được vượt qua cổng quyết định của Danny hay làm mất bằng chứng review trước commit/deploy.',
+      'Tự động hóa đa máy (Zorin AG + Mac AG) phải giảm thao tác lặp lại và tăng tốc song song nhưng không được vượt qua cổng quyết định của Danny hay làm mất bằng chứng review trước commit/deploy.',
     examples: [
-      'Plan/source khớp và Danny bấm Duyệt code/test (mặc định Win AG): Win AG tạo worktree/task, chạy code/test và gửi receipt một lần, rồi Inbox chờ duyệt commit.',
-      'Khi Win AG đủ 2/2 slot và Danny chọn AUTO: Mac AG tự động tiếp nhận ticket tràn tải mà vẫn tuân thủ đủ 3 cổng duyệt.',
+      'Plan/source khớp và Danny bấm Duyệt code/test (mặc định Zorin AG): Zorin AG tạo worktree/task, chạy code/test và gửi receipt một lần, rồi Inbox chờ duyệt commit.',
+      'Khi Zorin AG đủ 2/2 slot và Danny chọn AUTO: Mac AG tự động tiếp nhận ticket tràn tải mà vẫn tuân thủ đủ 3 cổng duyệt.',
     ],
     tags: [
       'mOS Inbox',
-      'Win AG',
+      'Zorin AG',
       'Mac AG',
       'Codex IDE',
       'implementation',

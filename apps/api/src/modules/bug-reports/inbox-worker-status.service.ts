@@ -233,7 +233,7 @@ export class InboxWorkerStatusService {
     return {
       agWin: {
         id: 'AG_WIN',
-        name: 'Win AG',
+        name: 'Zorin AG',
         isOnline: winOnline,
         lastSeenAt: this.agWinLastSeenAt?.toISOString() ?? null,
         activeCodingCount: winCodingCount,

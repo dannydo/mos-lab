@@ -2062,7 +2062,7 @@ test('IDE provisioning cannot bind a task after its local creation lease expires
   );
 });
 
-test('Antigravity (AG) task bridge claims provisioning for Win AG default and adopts it to AG_WIN', async () => {
+test('Antigravity (AG) task bridge claims provisioning for Zorin AG default and adopts it to AG_WIN', async () => {
   InboxWorkerStatusService.resetForTesting();
   const job = {
     id: 'ag-job-1',
@@ -2125,7 +2125,7 @@ test('Antigravity task bridge provisioning blocks when 2 coding sessions are alr
   assert.equal(claimed, null);
 });
 
-test('Mac AG holds off AUTO tasks while Win AG is online with free slots, and overflows when Win AG is full', async () => {
+test('Mac AG holds off AUTO tasks while Zorin AG is online with free slots, and overflows when Zorin AG is full', async () => {
   InboxWorkerStatusService.resetForTesting();
   const now = new Date();
   let winCount = 1;

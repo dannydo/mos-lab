@@ -58,7 +58,7 @@ export function BkReviewQuickCard() {
           <div className="text-xs sm:text-sm text-slate-600 dark:text-slate-300 space-y-0.5">
             {hasDraft && summary.latestDraft ? (
               <div>
-                Nháp mới nhất: <span className="font-semibold">{summary.latestDraft.title}</span> — AI Win AG đang{' '}
+                Nháp mới nhất: <span className="font-semibold">{summary.latestDraft.title}</span> — AI Zorin AG đang{' '}
                 {summary.latestDraft.aiStatus === 'ANALYZING_WIN_AG' ? 'phân tích...' : 'sẵn sàng phát hành 1 chạm.'}
               </div>
             ) : summary.latestPublished ? (
@@ -69,7 +69,7 @@ export function BkReviewQuickCard() {
                 {summary.pendingStaffCount > 0 ? ` • ${summary.pendingStaffCount} NV chưa xong` : ''}
               </div>
             ) : (
-              <div>Mở Báo Cáo BK → Review &amp; AI để chốt kỳ Review Ngày / Tuần / Tháng với AI Win AG.</div>
+              <div>Mở Báo Cáo BK → Review &amp; AI để chốt kỳ Review Ngày / Tuần / Tháng với AI Zorin AG.</div>
             )}
           </div>
         </div>

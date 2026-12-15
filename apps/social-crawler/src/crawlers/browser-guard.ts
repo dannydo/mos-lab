@@ -53,7 +53,7 @@ export function detectCheckpointOrCaptcha(input: {
     return {
       blocked: true,
       status: 'EXPIRED',
-      reason: `Phiên đăng nhập ${input.platform} đã hết hạn. Vui lòng mở login-profile trên Win AG để đăng nhập lại.`,
+      reason: `Phiên đăng nhập ${input.platform} đã hết hạn. Vui lòng mở login-profile trên Zorin AG để đăng nhập lại.`,
     };
   }
 

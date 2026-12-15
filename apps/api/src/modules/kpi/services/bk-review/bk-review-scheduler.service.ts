@@ -192,7 +192,7 @@ async function runAutoDraftCycle(fastify: FastifyInstance, cfg: BkReviewAutoSche
         publishStatus: 'DRAFT',
         autoNotifyChat: false,
       },
-      { crmStaffId: 1, displayName: 'Auto-Draft Win AG' }
+      { crmStaffId: 1, displayName: 'Auto-Draft Zorin AG' }
     );
   }
 }
@@ -219,7 +219,7 @@ async function runAutoNudgeAndAdminSummary(
           const ok = await sendBkReviewChatDm(
             fastify,
             entry.crmStaffId,
-            `⏰ **Nhắc nhẹ hoàn thành Review BK (${snap.title})**\nBạn vẫn đang ở trạng thái \`${entry.coachingStatus}\`. Hãy vào đoán giải pháp để mở khóa AI Win AG & bấm **Tôi đã hiểu & Cam kết thực hiện** nhé:\n👉 /dashboard/telesale-review?snapshotId=${snap.id}`
+            `⏰ **Nhắc nhẹ hoàn thành Review BK (${snap.title})**\nBạn vẫn đang ở trạng thái \`${entry.coachingStatus}\`. Hãy vào đoán giải pháp để mở khóa AI Zorin AG & bấm **Tôi đã hiểu & Cam kết thực hiện** nhé:\n👉 /dashboard/telesale-review?snapshotId=${snap.id}`
           );
           if (ok) {
             await fastify.prisma.crm.crmBkReviewStaffEntry

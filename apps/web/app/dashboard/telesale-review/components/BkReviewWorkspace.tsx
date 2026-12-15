@@ -184,7 +184,7 @@ function BkReviewWorkspaceInner({ embedded = false }: BkReviewWorkspaceProps) {
     }
   }, [embedded, initialSnapshotIdParam, selectedSnapshotId, viewerIsAdmin, snapshotsList]);
 
-  // Poll every 3s while Win AG AI is running
+  // Poll every 3s while Zorin AG AI is running
   useEffect(() => {
     if (selectedSnapshotId === 'LIVE' || !activeSnapshot) return;
     const needsPoll =
@@ -237,7 +237,7 @@ function BkReviewWorkspaceInner({ embedded = false }: BkReviewWorkspaceProps) {
     setReanalyzing(true);
     try {
       await apiClient.bkReview.reanalyzeSnapshot(activeSnapshot.id);
-      message.info('Đã gửi yêu cầu phân tích lại bằng AI Win AG...');
+      message.info('Đã gửi yêu cầu phân tích lại bằng AI Zorin AG...');
       await loadSnapshotDetail(activeSnapshot.id, true);
     } catch {
       message.error('Không thể kích hoạt phân tích lại');
@@ -285,9 +285,9 @@ function BkReviewWorkspaceInner({ embedded = false }: BkReviewWorkspaceProps) {
 
   const aiBadge = activeSnapshot ? (
     activeSnapshot.aiStatus === 'ANALYZING_WIN_AG' ? (
-      <StatusTag status="processing" label="AI Win AG đang phân tích..." />
+      <StatusTag status="processing" label="AI Zorin AG đang phân tích..." />
     ) : activeSnapshot.aiSource === 'WIN_AG' ? (
-      <StatusTag status="success" label="AI Win AG" />
+      <StatusTag status="success" label="AI Zorin AG" />
     ) : activeSnapshot.aiSource === 'GEMINI_FALLBACK' ? (
       <StatusTag status="warning" label="Dự phòng Gemini" />
     ) : (
@@ -317,7 +317,7 @@ function BkReviewWorkspaceInner({ embedded = false }: BkReviewWorkspaceProps) {
                   Booking Review &amp; AI Coaching (BK Telesales)
                 </h2>
                 <div className="text-xs text-slate-500 dark:text-slate-400">
-                  Theo dõi KPI Ngày / Tuần / Tháng • Happy Call • Auto-Draft &amp; Closed-Loop Coaching cùng AI Win AG
+                  Theo dõi KPI Ngày / Tuần / Tháng • Happy Call • Auto-Draft &amp; Closed-Loop Coaching cùng AI Zorin AG
                 </div>
               </div>
             </div>
@@ -337,7 +337,7 @@ function BkReviewWorkspaceInner({ embedded = false }: BkReviewWorkspaceProps) {
                   loading={reanalyzing}
                   onClick={handleReanalyze}
                 >
-                  Phân tích lại bằng Win AG
+                  Phân tích lại bằng Zorin AG
                 </Button>
               )}
               {embedded && (

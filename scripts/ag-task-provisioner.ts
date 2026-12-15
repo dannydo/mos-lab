@@ -1037,7 +1037,7 @@ async function runAutoDeployWatcherInternal(deps: {
     `[${new Date().toISOString()}] [AutoDeploy] Danny deploy approval detected for ${deployJob.ticketKey} (${deployJob.commitSha.slice(0, 8)}). Starting pipeline...\n`
   );
 
-  // Ensure commitSha is available locally (supports cross-machine failover Win AG <-> Mac AG)
+  // Ensure commitSha is available locally (supports cross-machine failover Zorin AG <-> Mac AG)
   const hasCommitLocally = await execFile('git', ['-C', mainRepo, 'cat-file', '-e', `${deployJob.commitSha}^{commit}`])
     .then(() => true)
     .catch(() => false);

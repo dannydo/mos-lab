@@ -55898,7 +55898,7 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-admin.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20046,
+        "sizeBytes": 20048,
         "lineCount": 506,
         "ext": ".ts"
       }
@@ -55911,7 +55911,7 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22749,
+        "sizeBytes": 22757,
         "lineCount": 583,
         "ext": ".ts"
       }
@@ -55937,7 +55937,7 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-discovery.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19623,
+        "sizeBytes": 19627,
         "lineCount": 501,
         "ext": ".ts"
       }
@@ -56002,7 +56002,7 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social-worker.auth.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1616,
+        "sizeBytes": 1618,
         "lineCount": 45,
         "ext": ".ts"
       }
@@ -56015,7 +56015,7 @@
       "filePath": "apps/api/src/modules/academy-social/academy-social.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15061,
+        "sizeBytes": 15073,
         "lineCount": 402,
         "ext": ".ts"
       }
@@ -56028,7 +56028,7 @@
       "filePath": "apps/api/src/modules/academy-social/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15835,
+        "sizeBytes": 15837,
         "lineCount": 430,
         "ext": ".ts"
       }
@@ -56587,7 +56587,7 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-debug-mode.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9813,
+        "sizeBytes": 9815,
         "lineCount": 251,
         "ext": ".ts"
       }
@@ -56600,7 +56600,7 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-engine-runner.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10404,
+        "sizeBytes": 10406,
         "lineCount": 270,
         "ext": ".ts"
       }
@@ -57354,7 +57354,7 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-implementation.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 92314,
+        "sizeBytes": 92320,
         "lineCount": 2537,
         "ext": ".ts"
       }
@@ -57367,7 +57367,7 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-implementation.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 168029,
+        "sizeBytes": 168033,
         "lineCount": 4207,
         "ext": ".ts"
       }
@@ -57445,7 +57445,7 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-worker-status.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6745,
+        "sizeBytes": 6749,
         "lineCount": 177,
         "ext": ".ts"
       }
@@ -57458,7 +57458,7 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-worker-status.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11327,
+        "sizeBytes": 11329,
         "lineCount": 292,
         "ext": ".ts"
       }
@@ -57562,7 +57562,7 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18910,
+        "sizeBytes": 18912,
         "lineCount": 432,
         "ext": ".ts"
       }
@@ -59824,8 +59824,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app/drive-oauth.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17281,
-        "lineCount": 468,
+        "sizeBytes": 17305,
+        "lineCount": 472,
         "ext": ".ts"
       }
     },
@@ -59876,8 +59876,8 @@
       "filePath": "apps/api/src/modules/chat/google-drive-app.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24118,
-        "lineCount": 641,
+        "sizeBytes": 24113,
+        "lineCount": 640,
         "ext": ".ts"
       }
     },
@@ -64361,7 +64361,7 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-review.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18556,
+        "sizeBytes": 18564,
         "lineCount": 436,
         "ext": ".ts"
       }
@@ -65440,7 +65440,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18110,
+        "sizeBytes": 18118,
         "lineCount": 420,
         "ext": ".ts"
       }
@@ -65518,7 +65518,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-redaction.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6727,
+        "sizeBytes": 6733,
         "lineCount": 194,
         "ext": ".ts"
       }
@@ -65544,7 +65544,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-scheduler.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11749,
+        "sizeBytes": 11753,
         "lineCount": 284,
         "ext": ".ts"
       }
@@ -65570,7 +65570,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-snapshot.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22051,
+        "sizeBytes": 22059,
         "lineCount": 584,
         "ext": ".ts"
       }
@@ -65583,7 +65583,7 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-review/bk-review-workflow.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16377,
+        "sizeBytes": 16381,
         "lineCount": 461,
         "ext": ".ts"
       }
@@ -72993,7 +72993,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourceDiscoveryDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11563,
+        "sizeBytes": 11567,
         "lineCount": 320,
         "ext": ".tsx"
       }
@@ -73006,7 +73006,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialSourcesAndWorkersTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14917,
+        "sizeBytes": 14925,
         "lineCount": 388,
         "ext": ".tsx"
       }
@@ -73019,7 +73019,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/SocialWorkbenchTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27583,
+        "sizeBytes": 27585,
         "lineCount": 647,
         "ext": ".tsx"
       }
@@ -73045,7 +73045,7 @@
       "filePath": "apps/web/app/dashboard/academy-leads/social-radar/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11085,
+        "sizeBytes": 11093,
         "lineCount": 311,
         "ext": ".tsx"
       }
@@ -74852,7 +74852,7 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19612,
+        "sizeBytes": 19614,
         "lineCount": 437,
         "ext": ".tsx"
       }
@@ -74930,7 +74930,7 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportImplementationStatusCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6940,
+        "sizeBytes": 6948,
         "lineCount": 161,
         "ext": ".tsx"
       }
@@ -75008,7 +75008,7 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportWorkerActivity.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5243,
+        "sizeBytes": 5253,
         "lineCount": 182,
         "ext": ".tsx"
       }
@@ -75021,8 +75021,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportWorkerActivity.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11087,
-        "lineCount": 285,
+        "sizeBytes": 11230,
+        "lineCount": 288,
         "ext": ".tsx"
       }
     },
@@ -75164,7 +75164,7 @@
       "filePath": "apps/web/app/dashboard/bug-reports/hooks/useBugReportDetail.helpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3554,
+        "sizeBytes": 3560,
         "lineCount": 96,
         "ext": ".ts"
       }
@@ -85733,7 +85733,7 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/BkReviewWorkspace.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25959,
+        "sizeBytes": 25971,
         "lineCount": 631,
         "ext": ".tsx"
       }
@@ -85746,7 +85746,7 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/BlindCoachingPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17741,
+        "sizeBytes": 17765,
         "lineCount": 440,
         "ext": ".tsx"
       }
@@ -85772,7 +85772,7 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/PublishSnapshotModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5754,
+        "sizeBytes": 5762,
         "lineCount": 151,
         "ext": ".tsx"
       }
@@ -85798,7 +85798,7 @@
       "filePath": "apps/web/app/dashboard/telesale-review/components/StaffReviewCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17151,
+        "sizeBytes": 17153,
         "lineCount": 387,
         "ext": ".tsx"
       }
@@ -92805,7 +92805,7 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/system-and-career.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 53975,
+        "sizeBytes": 54003,
         "lineCount": 566,
         "ext": ".ts"
       }
@@ -93702,7 +93702,7 @@
       "filePath": "packages/shared/src/types/bug-report/implementation-gates.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17019,
+        "sizeBytes": 17041,
         "lineCount": 503,
         "ext": ".ts"
       }

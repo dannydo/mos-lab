@@ -65,7 +65,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
       return;
     }
     if (combinedLen < 30) {
-      message.warning('Nội dung giải pháp và lý do cần ít nhất 30 ký tự để AI Win AG phân tích.');
+      message.warning('Nội dung giải pháp và lý do cần ít nhất 30 ký tự để AI Zorin AG phân tích.');
       return;
     }
     setSubmittingGuess(true);
@@ -79,7 +79,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
         setSelectedCommitments(res.entry.aiSolutions.map((s) => s.title));
       }
       triggerConfetti();
-      message.success('🎉 Mở Rương Bí Kíp thành công! Cùng xem kèo với AI Win AG nhé!');
+      message.success('🎉 Mở Rương Bí Kíp thành công! Cùng xem kèo với AI Zorin AG nhé!');
     } catch (err: unknown) {
       const errMsg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
@@ -104,7 +104,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
     } catch (err: unknown) {
       const errMsg =
         (err as { response?: { data?: { error?: string } } })?.response?.data?.error ||
-        'Không thể gửi câu hỏi tới AI Win AG';
+        'Không thể gửi câu hỏi tới AI Zorin AG';
       message.error(errMsg);
     } finally {
       setAskingAi(false);
@@ -144,10 +144,10 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
               <Gift className="w-6 h-6" />
             </div>
             <div>
-              <div className="text-sm sm:text-base font-black wings-num-ink">🎁 RƯƠNG BÍ KÍP AI WIN AG ĐANG KHÓA</div>
+              <div className="text-sm sm:text-base font-black wings-num-ink">🎁 RƯƠNG BÍ KÍP AI ZORIN AG ĐANG KHÓA</div>
               <div className="text-xs text-slate-600 dark:text-slate-300">
                 Thử thách Idol: Tự đề xuất 1–3 nước đi chiến lược dựa trên số liệu của bạn để mở rương &amp; so kèo tư
-                duy cùng AI Win AG!
+                duy cùng AI Zorin AG!
               </div>
             </div>
           </div>
@@ -246,7 +246,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
   // 3. UNLOCKED / GAMIFIED COACHING STATE
   const sourceLabel =
     entry.aiGuessComparison?.aiSource === 'WIN_AG' || entry.aiSource === 'WIN_AG'
-      ? 'AI Win AG'
+      ? 'AI Zorin AG'
       : entry.aiGuessComparison?.aiSource === 'GEMINI_FALLBACK' || entry.aiSource === 'GEMINI_FALLBACK'
         ? 'Dự phòng Gemini'
         : 'Phân tích hệ thống';
@@ -255,7 +255,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
     <div className="space-y-4">
       <BkReviewCelebrationOverlay active={showConfetti} />
 
-      {/* Staff Guess vs AI Win AG Coach Scoreboard */}
+      {/* Staff Guess vs AI Zorin AG Coach Scoreboard */}
       <div className="bk-glam-card p-4 sm:p-5 space-y-3">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
@@ -291,11 +291,11 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
           </div>
 
           <div className="rounded-xl border border-amber-300/60 dark:border-amber-600/40 bg-amber-50/50 dark:bg-amber-950/25 p-3.5 space-y-1.5">
-            <div className="wings-card-label">✨ COACH AI WIN AG NHẬN XÉT</div>
+            <div className="wings-card-label">✨ COACH AI ZORIN AG NHẬN XÉT</div>
             {entry.coachingStatus === 'COMPARING' && !entry.aiGuessComparison ? (
               <div className="text-xs font-bold text-pink-600 dark:text-pink-300 animate-pulse flex items-center gap-1.5">
                 <Sparkles className="w-3.5 h-3.5" />
-                <span>AI Win AG đang chấm điểm &amp; đối chiếu nước đi của bạn...</span>
+                <span>AI Zorin AG đang chấm điểm &amp; đối chiếu nước đi của bạn...</span>
               </div>
             ) : entry.aiGuessComparison ? (
               <div className="space-y-1.5 text-xs">
@@ -333,11 +333,11 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
         </div>
       </div>
 
-      {/* Interactive Q&A with Win AG AI */}
+      {/* Interactive Q&A with Zorin AG AI */}
       <div className="bk-glam-card p-4 space-y-3">
         <div className="flex items-center gap-1.5 text-xs font-black uppercase wings-num-ink">
           <MessageSquarePlus className="w-4 h-4 text-pink-500" />
-          <span>💬 HỎI THÊM COACH AI WIN AG ({entry.qaHistory.length}/5 lượt)</span>
+          <span>💬 HỎI THÊM COACH AI ZORIN AG ({entry.qaHistory.length}/5 lượt)</span>
         </div>
 
         {entry.qaHistory.length > 0 && (
@@ -349,7 +349,7 @@ export function BlindCoachingPanel({ entry, isAdmin, onEntryUpdated }: BlindCoac
               >
                 <div className="font-bold text-slate-800 dark:text-slate-100">Bạn hỏi: {turn.question}</div>
                 <div className="text-slate-600 dark:text-slate-300 leading-relaxed whitespace-pre-wrap">
-                  Coach ({turn.aiSource === 'WIN_AG' ? 'Win AG' : turn.aiSource}): {turn.answer}
+                  Coach ({turn.aiSource === 'WIN_AG' ? 'Zorin AG' : turn.aiSource}): {turn.answer}
                 </div>
               </div>
             ))}

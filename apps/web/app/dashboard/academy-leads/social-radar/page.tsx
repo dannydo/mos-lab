@@ -133,7 +133,7 @@ export default function AcademySocialRadarPage() {
       (evt) => {
         if (evt.type === 'HEARTBEAT') return;
         if (evt.type === 'WORKER_ALERT') {
-          const alertMsg = String(evt.payload?.alertMessage || 'Một profile crawler trên Win AG cần kiểm tra!');
+          const alertMsg = String(evt.payload?.alertMessage || 'Một profile crawler trên Zorin AG cần kiểm tra!');
           message.warning(alertMsg);
           void loadManagementData();
           return;
@@ -188,7 +188,7 @@ export default function AcademySocialRadarPage() {
             Wings Academy Social Radar
           </span>
         }
-        subtitle="Săn câu hỏi nối mi đa kênh (Facebook · TikTok · YouTube · Website · Blog) từ Win AG & phân chia nhiều Sales xử lý song song"
+        subtitle="Săn câu hỏi nối mi đa kênh (Facebook · TikTok · YouTube · Website · Blog) từ Zorin AG & phân chia nhiều Sales xử lý song song"
         extra={
           <div className="flex flex-wrap items-center gap-3">
             <StatusTag
@@ -228,7 +228,7 @@ export default function AcademySocialRadarPage() {
         <Alert
           type="warning"
           showIcon
-          message="Cảnh báo Profile Crawler trên Win AG"
+          message="Cảnh báo Profile Crawler trên Zorin AG"
           description={alertedNodes.map((n) => `${n.displayName}: ${n.lastAlertMessage}`).join(' | ')}
         />
       )}
@@ -278,7 +278,7 @@ export default function AcademySocialRadarPage() {
             label: (
               <span className="inline-flex items-center gap-1.5">
                 <AppIcon icon={Server} size={14} />
-                Nguồn Crawl & Win AG ({sources.length})
+                Nguồn Crawl & Zorin AG ({sources.length})
               </span>
             ),
             children: <SocialSourcesAndWorkersTab sources={sources} workers={workers} onRefresh={loadManagementData} />,

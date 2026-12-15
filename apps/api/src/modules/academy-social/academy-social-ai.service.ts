@@ -385,7 +385,7 @@ async function runWinAgFirstSocialPrompt(
   const isTestEnv =
     process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
 
-  // 1. Primary Engine: Win AG Bridge (local LS or remote Win AG poller)
+  // 1. Primary Engine: Zorin AG Bridge (local LS or remote Zorin AG poller)
   try {
     let winAgRaw: string | null = null;
     if (params.winAgRunner) {
@@ -420,13 +420,13 @@ async function runWinAgFirstSocialPrompt(
     }
     if (params.winAgRunner || (!isTestEnv && AgChatBridgeService.isRemotePollerActive())) {
       fastify?.log?.warn?.(
-        '[AcademySocialAI] Win AG failed or returned invalid JSON, falling back to Gemini 2.5 Flash'
+        '[AcademySocialAI] Zorin AG failed or returned invalid JSON, falling back to Gemini 2.5 Flash'
       );
     }
   } catch (err) {
     fastify?.log?.warn?.(
       { err },
-      '[AcademySocialAI] Win AG execution failed or timed out, falling back to Gemini 2.5 Flash'
+      '[AcademySocialAI] Zorin AG execution failed or timed out, falling back to Gemini 2.5 Flash'
     );
   }
 

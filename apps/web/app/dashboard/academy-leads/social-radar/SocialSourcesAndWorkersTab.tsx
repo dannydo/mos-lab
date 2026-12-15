@@ -92,7 +92,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
         message.success('Đã cập nhật nguồn crawl.');
       } else {
         await apiClient.academySocial.createSource(payload);
-        message.success('Đã thêm nguồn crawl mới cho Win AG.');
+        message.success('Đã thêm nguồn crawl mới cho Zorin AG.');
       }
       setDrawerOpen(false);
       await onRefresh();
@@ -167,7 +167,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
       render: (val: number) => <span className="tabular-nums">{val} phút</span>,
     },
     {
-      title: 'Profile Win AG',
+      title: 'Profile Zorin AG',
       dataIndex: 'browserProfileName',
       width: 130,
       render: (val: string | null) => val || <span className="text-slate-400">API / RSS</span>,
@@ -231,7 +231,7 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
         title={
           <span className="inline-flex items-center gap-2">
             <AppIcon icon={Server} size={16} />
-            Trạng thái Crawler Node trên Win AG (100.125.211.109)
+            Trạng thái Crawler Node trên Zorin AG (100.80.22.111)
           </span>
         }
         className="p-4"
@@ -239,8 +239,8 @@ export function SocialSourcesAndWorkersTab({ sources, workers, onRefresh }: Soci
         {workers.length === 0 ? (
           <StatePanel
             kind="empty"
-            title="Chưa nhận được Heartbeat từ Win AG"
-            description="Khi dịch vụ @mos-lab/social-crawler trên Win AG khởi chạy, trạng thái từng trình duyệt Facebook/TikTok sẽ tự cập nhật tại đây."
+            title="Chưa nhận được Heartbeat từ Zorin AG"
+            description="Khi dịch vụ @mos-lab/social-crawler trên Zorin AG khởi chạy, trạng thái từng trình duyệt Facebook/TikTok sẽ tự cập nhật tại đây."
           />
         ) : (
           <div className="grid grid-cols-1 gap-3 md:grid-cols-2">

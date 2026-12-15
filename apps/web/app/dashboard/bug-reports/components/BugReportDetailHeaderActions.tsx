@@ -186,8 +186,8 @@ export function BugReportDetailHeaderActions({
               description={
                 <div className="max-w-md space-y-2.5">
                   <div>
-                    AI chỉ làm trong worktree riêng; mặc định đẩy về Win AG (có thể chọn Auto-overflow hoặc Mac AG). Sau
-                    đó ticket sẽ chờ Danny duyệt commit.
+                    AI chỉ làm trong worktree riêng; mặc định đẩy về Zorin AG (có thể chọn Auto-overflow hoặc Mac AG).
+                    Sau đó ticket sẽ chờ Danny duyệt commit.
                   </div>
                   <div className="space-y-1.5 pt-1">
                     <Text strong className="block text-xs">

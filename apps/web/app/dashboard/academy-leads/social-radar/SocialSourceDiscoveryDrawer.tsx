@@ -289,13 +289,13 @@ export function SocialSourceDiscoveryDrawer({ open, onClose, onSourcesAdded }: S
         {searching ? (
           <StatePanel
             kind="loading"
-            title="Win AG đang trực tiếp tìm Group Facebook, TikTok, YouTube & Diễn đàn (5–15 giây)..."
+            title="Zorin AG đang trực tiếp tìm Group Facebook, TikTok, YouTube & Diễn đàn (5–15 giây)..."
           />
         ) : !hasSearched ? (
           <StatePanel
             kind="empty"
             title="Nhập từ khóa và bấm Tìm nguồn tự động"
-            description="Hệ thống sẽ tìm các Group Facebook, từ khóa TikTok, chủ đề YouTube, Website/Forum và Blog RSS phù hợp để bạn tick chọn trước khi đưa vào Win AG crawl."
+            description="Hệ thống sẽ tìm các Group Facebook, từ khóa TikTok, chủ đề YouTube, Website/Forum và Blog RSS phù hợp để bạn tick chọn trước khi đưa vào Zorin AG crawl."
           />
         ) : (
           <DataTable<DiscoveredSocialSourceCandidate>

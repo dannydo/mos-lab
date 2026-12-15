@@ -120,7 +120,7 @@ test('validateStaffGuessPayload rejects trivial spam and accepts meaningful solu
   assert.equal(valid.ok, true);
 });
 
-test('runWinAgFirstPrompt prioritizes Win AG and falls back to Gemini when Win AG fails/offline', async () => {
+test('runWinAgFirstPrompt prioritizes Zorin AG and falls back to Gemini when Zorin AG fails/offline', async () => {
   const fastify = { log: { warn: () => {} } } as unknown as FastifyInstance;
 
   const winAgRes = await runWinAgFirstPrompt(fastify, {
@@ -136,7 +136,7 @@ test('runWinAgFirstPrompt prioritizes Win AG and falls back to Gemini when Win A
     prompt: 'test',
     title: 'test',
     winAgRunner: async () => {
-      throw new Error('Win AG offline');
+      throw new Error('Zorin AG offline');
     },
     geminiRunner: async () => '{"fallback":true}',
   });

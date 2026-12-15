@@ -376,7 +376,7 @@ export async function notifyAdminsDraftReady(
   snapshot: { id: number; title: string; entriesCount: number }
 ): Promise<void> {
   const adminIds = await resolveNotifyAdminStaffIds(fastify);
-  const text = `📝 **Nháp AI Review BK đã sẵn sàng (${snapshot.title})**\n• AI Win AG đã phân tích xong số liệu Team & ${snapshot.entriesCount} nhân viên BK.\n• Bấm vào **Báo Cáo BK → Review & AI** để xem trước, thêm Lời nhắn Sếp & Duyệt phát hành 1 chạm:\n👉 /dashboard/bk?tab=review&snapshotId=${snapshot.id}`;
+  const text = `📝 **Nháp AI Review BK đã sẵn sàng (${snapshot.title})**\n• AI Zorin AG đã phân tích xong số liệu Team & ${snapshot.entriesCount} nhân viên BK.\n• Bấm vào **Báo Cáo BK → Review & AI** để xem trước, thêm Lời nhắn Sếp & Duyệt phát hành 1 chạm:\n👉 /dashboard/bk?tab=review&snapshotId=${snapshot.id}`;
 
   await Promise.all(adminIds.map((staffId) => sendBkReviewChatDm(fastify, staffId, text)));
 }
@@ -447,7 +447,7 @@ export async function remindPendingStaffEntries(
     const ok = await sendBkReviewChatDm(
       fastify,
       entry.crmStaffId,
-      `⏰ **Nhắc hoàn thành Review KPI (${snap.title})**\nBạn vẫn đang ở trạng thái \`${entry.coachingStatus}\`. Hãy vào tự đoán giải pháp, xem lý giải của AI Win AG và bấm **Tôi đã hiểu & Cam kết thực hiện** nhé:\n👉 /dashboard/telesale-review?snapshotId=${snap.id}`
+      `⏰ **Nhắc hoàn thành Review KPI (${snap.title})**\nBạn vẫn đang ở trạng thái \`${entry.coachingStatus}\`. Hãy vào tự đoán giải pháp, xem lý giải của AI Zorin AG và bấm **Tôi đã hiểu & Cam kết thực hiện** nhé:\n👉 /dashboard/telesale-review?snapshotId=${snap.id}`
     );
     if (ok) {
       sentCount++;

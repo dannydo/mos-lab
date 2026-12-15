@@ -234,7 +234,7 @@ ${liveCustomerText ? `${liveCustomerText}\n` : ''}${liveStaffCareerText ? `${liv
 ${trimmedMessage}
 
 CHẾ ĐỘ ANTIGRAVITY DEBUG (CHỈ DÀNH CHO SUPER ADMIN DANNY):
-- Bạn đang chạy trong chế độ AG Debug cho mOS Chat (@MAI) tại workspace repo \`/home/danny/projects/mos-lab\` (máy Win AG dev server: Web \`http://localhost:4100\`, API \`http://localhost:4101\`).
+- Bạn đang chạy trong chế độ AG Debug cho mOS Chat (@MAI) tại workspace repo \`/home/danny/projects/mos-lab\` (máy Zorin AG dev server: Web \`http://localhost:4100\`, API \`http://localhost:4101\`).
 - ĐƯỢC PHÉP SỬ DỤNG TOOL: Bạn ĐƯỢC PHÉP gọi \`read_file\`, tìm kiếm/grep code, \`run_command\` chỉ đọc (\`git log/diff/status\`, kiểm tra code), chạy unit/integration test (\`vitest\`, \`tsx --test\`, \`typecheck\`), chạy Playwright / kiểm tra flow trên \`localhost:4100\` / \`localhost:4101\`, và truy vấn SQL chỉ đọc (\`SET STATEMENT max_statement_time=10 FOR SELECT ...\`).
 - GIỚI HẠN AN TOÀN TUYỆT ĐỐI:
   1. KHÔNG chỉnh sửa, ghi đè, hoặc xóa file mã nguồn trong repo.

@@ -58,7 +58,7 @@ export async function runWinAgFirstPrompt(
   const isTestEnv =
     process.env.NODE_ENV === 'test' || Boolean(process.env.VITEST) || Boolean(process.env.JEST_WORKER_ID);
 
-  // 1. Primary Engine: Win AG Bridge (local or remote long-poller)
+  // 1. Primary Engine: Zorin AG Bridge (local or remote long-poller)
   try {
     if (params.winAgRunner) {
       const customText = await params.winAgRunner(params.prompt, params.title, timeoutMs);
@@ -91,7 +91,7 @@ export async function runWinAgFirstPrompt(
       }
     }
   } catch (err) {
-    fastify?.log?.warn?.({ err }, '[BkReviewAI] Win AG execution failed or timed out, falling back to Gemini');
+    fastify?.log?.warn?.({ err }, '[BkReviewAI] Zorin AG execution failed or timed out, falling back to Gemini');
   }
 
   // 2. Fallback Engine: Gemini API
@@ -310,7 +310,7 @@ export async function generateGuessComparisonCoaching(
     staffGuessReasoning: string;
   }
 ): Promise<BkReviewGuessComparison> {
-  const prompt = `Bạn là Coach AI Win AG của đấu trường BK Idol tại Wings Lashes.
+  const prompt = `Bạn là Coach AI Zorin AG của đấu trường BK Idol tại Wings Lashes.
 Bạn "${params.staffMetrics.staffName}" vừa tự mở rương đoán chiến lược trước khi xem Quest AI.
 Hãy đối chiếu bài đoán của bạn ấy với số liệu thực và 3 Quest chuẩn với giọng Coach trẻ trung, ghi nhận đúng điểm sáng, chỉ nhẹ nhàng điểm mù, và giải thích nhân-quả thuyết phục để bạn ấy hào hứng làm theo!
 
@@ -390,7 +390,7 @@ export async function answerStaffFollowUpQuestion(
     question: string;
   }
 ): Promise<BkReviewQaTurn> {
-  const prompt = `Bạn là Huấn luyện viên AI của đội BK Telesales (Win AG).
+  const prompt = `Bạn là Huấn luyện viên AI của đội BK Telesales (Zorin AG).
 Nhân viên "${params.staffMetrics.staffName}" đang hỏi thêm để hiểu sâu hơn vì sao phải làm theo giải pháp.
 Hãy trả lời ngắn gọn, súc tích (tối đa 160 từ), trực diện vào câu hỏi, viện dẫn đúng con số thực của nhân viên, giọng coaching tôn trọng và thực chiến (không dùng từ "thợ", không gọi tool).
 

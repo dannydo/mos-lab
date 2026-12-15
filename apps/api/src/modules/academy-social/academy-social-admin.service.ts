@@ -248,7 +248,7 @@ export async function recordWorkerHeartbeat(
   const alertMessage =
     input.alertMessage ||
     (flaggedProfile
-      ? `Profile ${flaggedProfile.profileName} (${flaggedProfile.platform}) gặp trạng thái ${flaggedProfile.status}: ${flaggedProfile.message || 'Cần kiểm tra đăng nhập trên Win AG.'}`
+      ? `Profile ${flaggedProfile.profileName} (${flaggedProfile.platform}) gặp trạng thái ${flaggedProfile.status}: ${flaggedProfile.message || 'Cần kiểm tra đăng nhập trên Zorin AG.'}`
       : null);
 
   const row = await fastify.prisma.crm.crmSocialWorkerNode.upsert({

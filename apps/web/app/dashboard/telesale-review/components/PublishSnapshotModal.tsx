@@ -54,8 +54,8 @@ export function PublishSnapshotModal({
       window.dispatchEvent(new Event('bk-review-workflow-updated'));
       message.success(
         publishMode === 'DRAFT'
-          ? 'Đã tạo bản Nháp & kích hoạt AI Win AG phân tích! Admin xem trước rồi bấm Phát hành.'
-          : 'Đã chốt & phát hành Snapshot số liệu cùng AI Win AG!'
+          ? 'Đã tạo bản Nháp & kích hoạt AI Zorin AG phân tích! Admin xem trước rồi bấm Phát hành.'
+          : 'Đã chốt & phát hành Snapshot số liệu cùng AI Zorin AG!'
       );
       onCreated(res.snapshot);
       onClose();
@@ -77,7 +77,7 @@ export function PublishSnapshotModal({
       title={
         <div className="flex items-center gap-2 font-bold">
           <Camera className="w-4 h-4 text-amber-500" />
-          <span>Chốt Số Liệu &amp; Chạy AI Review (Win AG)</span>
+          <span>Chốt Số Liệu &amp; Chạy AI Review (Zorin AG)</span>
         </div>
       }
       footer={
@@ -95,8 +95,8 @@ export function PublishSnapshotModal({
             Kỳ chốt: {periodType} • Ngày chốt: {cutoffDate}
           </div>
           <div className="text-slate-600 dark:text-slate-300">
-            Hệ thống sẽ lưu cứng số liệu Team &amp; từng nhân viên BK, chạy AI Win AG phân tích điểm tốt / chưa tốt / 3
-            giải pháp kèm lý do &ldquo;Vì sao&rdquo;, và khóa phần giải pháp để nhân viên tự đoán trước.
+            Hệ thống sẽ lưu cứng số liệu Team &amp; từng nhân viên BK, chạy AI Zorin AG phân tích điểm tốt / chưa tốt /
+            3 giải pháp kèm lý do &ldquo;Vì sao&rdquo;, và khóa phần giải pháp để nhân viên tự đoán trước.
           </div>
         </div>
 

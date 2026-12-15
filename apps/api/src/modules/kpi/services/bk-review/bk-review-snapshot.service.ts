@@ -267,7 +267,7 @@ export async function createBkReviewSnapshot(
         sendBkReviewChatDm(
           fastify,
           entry.crmStaffId,
-          `📊 **Chốt số liệu Review BK (${title})**${teamNoteSnippet}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở trang Review, tự đề xuất giải pháp cải thiện để mở khóa phân tích của AI Win AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${created.id}`
+          `📊 **Chốt số liệu Review BK (${title})**${teamNoteSnippet}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở trang Review, tự đề xuất giải pháp cải thiện để mở khóa phân tích của AI Zorin AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${created.id}`
         )
       )
     )
@@ -279,7 +279,7 @@ export async function createBkReviewSnapshot(
       .catch(() => {});
   }
 
-  // Kick off Win AG AI analysis asynchronously so the HTTP response returns immediately
+  // Kick off Zorin AG AI analysis asynchronously so the HTTP response returns immediately
   void runSnapshotAiBackground(fastify, created.id);
 
   const streaks = await computeCommitmentStreaksByStaff(
@@ -333,7 +333,7 @@ export async function publishBkReviewSnapshot(
         return sendBkReviewChatDm(
           fastify,
           entry.crmStaffId,
-          `📊 **Kỳ Review BK đã mở (${updated.title})**${teamNoteSnippet}${personalNote}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở bài Review, tự đề xuất giải pháp để mở khóa AI Win AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${updated.id}`
+          `📊 **Kỳ Review BK đã mở (${updated.title})**${teamNoteSnippet}${personalNote}\n• KPI: **${entry.metricsJson ? (entry.metricsJson as SafeAny).doneActual : 0}/${entry.metricsJson ? (entry.metricsJson as SafeAny).kpiDoneTarget : 0} Done**\n• Hãy mở bài Review, tự đề xuất giải pháp để mở khóa AI Zorin AG & cam kết hành động nhé:\n👉 /dashboard/telesale-review?snapshotId=${updated.id}`
         );
       })
     )
@@ -477,7 +477,7 @@ export async function submitStaffGuess(
     },
   });
 
-  // Run Win AG coaching comparison asynchronously so submit returns immediately with unlocked AI solutions
+  // Run Zorin AG coaching comparison asynchronously so submit returns immediately with unlocked AI solutions
   void (async () => {
     try {
       const comparison = await generateGuessComparisonCoaching(fastify, {

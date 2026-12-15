@@ -204,7 +204,7 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 6. Create Immutable Snapshot & Trigger Win AG AI Review (Admin / SuperAdmin ONLY)
+  // 6. Create Immutable Snapshot & Trigger Zorin AG AI Review (Admin / SuperAdmin ONLY)
   fastify.post('/kpi/bk-review/snapshots', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const viewer = await resolveViewerContext(fastify, request);
@@ -244,7 +244,7 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 8. Re-run AI Analysis via Win AG (Admin / SuperAdmin ONLY)
+  // 8. Re-run AI Analysis via Zorin AG (Admin / SuperAdmin ONLY)
   fastify.post('/kpi/bk-review/snapshots/:id/reanalyze', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const viewer = await resolveViewerContext(fastify, request);
@@ -386,7 +386,7 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 11. Staff submits guess -> unlocks AI solutions & triggers Win AG comparison
+  // 11. Staff submits guess -> unlocks AI solutions & triggers Zorin AG comparison
   fastify.post('/kpi/bk-review/entries/:entryId/guess', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const viewer = await resolveViewerContext(fastify, request);
@@ -405,7 +405,7 @@ export async function registerBkReviewRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // 12. Staff asks AI Win AG follow-up question
+  // 12. Staff asks AI Zorin AG follow-up question
   fastify.post('/kpi/bk-review/entries/:entryId/ask-ai', { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const viewer = await resolveViewerContext(fastify, request);

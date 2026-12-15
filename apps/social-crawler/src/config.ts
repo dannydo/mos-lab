@@ -24,7 +24,7 @@ export function loadCrawlerConfig(): CrawlerConfig {
     mosApiBaseUrl: (process.env.MOS_API_BASE_URL || 'http://localhost:4101/api').replace(/\/+$/, ''),
     workerToken: process.env.SOCIAL_CRAWLER_WORKER_TOKEN || 'dev-social-worker-token',
     workerKey: process.env.WORKER_KEY || 'win-ag-primary',
-    workerDisplayName: process.env.WORKER_DISPLAY_NAME || 'Win AG 24/7 Crawler',
+    workerDisplayName: process.env.WORKER_DISPLAY_NAME || 'Zorin AG 24/7 Crawler',
     hostName: os.hostname(),
     redisUrl: process.env.REDIS_URL || 'redis://127.0.0.1:6379',
     youtubeApiKey: process.env.YOUTUBE_API_KEY?.trim() || '',

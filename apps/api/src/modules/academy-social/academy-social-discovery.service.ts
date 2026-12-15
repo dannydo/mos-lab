@@ -165,7 +165,7 @@ export async function discoverSocialCrawlSources(
   const candidates: DiscoveredSocialSourceCandidate[] = [];
   const warnings: string[] = [];
 
-  // 1. Prefer live Playwright + residential search executed by an online Win AG worker node
+  // 1. Prefer live Playwright + residential search executed by an online Zorin AG worker node
   const recentThreshold = new Date(Date.now() - 3 * 60 * 1000);
   const onlineWorker = fastify.prisma?.crm?.crmSocialWorkerNode?.findFirst
     ? await fastify.prisma.crm.crmSocialWorkerNode.findFirst({
@@ -195,7 +195,7 @@ export async function discoverSocialCrawlSources(
       }
       warnings.push(...workerResult.warnings);
     } else {
-      warnings.push('Worker Win AG đang bận quét bài nên tạm chuyển sang chế độ gợi ý nhanh.');
+      warnings.push('Worker Zorin AG đang bận quét bài nên tạm chuyển sang chế độ gợi ý nhanh.');
     }
   }
 

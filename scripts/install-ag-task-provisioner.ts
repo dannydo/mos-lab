@@ -25,7 +25,7 @@ function isGitRepository(path: string): boolean {
 
 export function defaultConfigText(repository: string, platform: NodeJS.Platform = process.platform): string {
   const root = resolve(homedir(), '.antigravity/worktrees/ag-provisioned');
-  const provisionerId = platform === 'linux' ? 'danny-win-ag' : 'danny-antigravity-desktop';
+  const provisionerId = platform === 'linux' ? 'danny-zorin-ag' : 'danny-antigravity-desktop';
   return [
     `MOS_AG_PROVISIONER_REPOSITORY=${repository}`,
     `MOS_AG_PROVISIONER_WORKTREE_ROOT=${root}`,
@@ -62,7 +62,7 @@ export function renderSystemdUnit(repository: string, pnpm: string): string {
     .filter(Boolean)
     .join(':');
   return `[Unit]
-Description=mOS Antigravity Inbox Provisioner & AutoPlan Daemon (Win AG)
+Description=mOS Antigravity Inbox Provisioner & AutoPlan Daemon (Zorin AG)
 After=network-online.target
 Wants=network-online.target
 

@@ -1010,7 +1010,7 @@ export class InboxImplementationService {
     });
     if (!candidate?.ideProvisioningRequestId) return null;
     const modelTier = extractModelTierFromLabel(candidate.progressLabel);
-    const nodeLabel = callerNode === 'AG_WIN' ? 'Win AG' : 'Mac AG';
+    const nodeLabel = callerNode === 'AG_WIN' ? 'Zorin AG' : 'Mac AG';
     const leaseToken = randomUUID();
     const claimed = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
       where: {
@@ -1942,7 +1942,7 @@ export class InboxImplementationService {
             note: isAgExecutionOwner(executionOwner)
               ? `Danny đã duyệt ${getExecutionOwnerDisplayName(executionOwner)} chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.`
               : executionOwner === 'AUTO'
-                ? 'Danny đã duyệt Auto-overflow (Win AG mặc định, tự tràn sang Mac AG khi đầy slot/offline) chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.'
+                ? 'Danny đã duyệt Auto-overflow (Zorin AG mặc định, tự tràn sang Mac AG khi đầy slot/offline) chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.'
                 : 'Danny đã duyệt AI chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.',
             beforeJson: snapshot(report),
             afterJson: snapshot(
