@@ -413,21 +413,7 @@ ${commentsSection}
 }
 
 export function detectAntigravityProjectId(): string {
-  if (process.env.ANTIGRAVITY_PROJECT_ID) return process.env.ANTIGRAVITY_PROJECT_ID;
-  try {
-    const glob = execSync(
-      'ls -t ~/.gemini/antigravity/brain/*/.system_generated/terminals/*.env 2>/dev/null | head -n 1',
-      { encoding: 'utf8', shell: '/bin/bash' }
-    ).trim();
-    if (glob && existsSync(glob)) {
-      const content = readFileSync(glob, 'utf8');
-      const m = content.match(/export ANTIGRAVITY_PROJECT_ID=([a-f0-9-]+)/);
-      if (m && m[1]) return m[1];
-    }
-  } catch {
-    // fallback
-  }
-  return 'd11eea1e-9cc3-4836-8438-73472d18e72f';
+  return AgChatBridgeService.detectAntigravityProjectId();
 }
 
 export function probeIsAntigravityPort(port: number): Promise<{ ok: boolean; csrfToken?: string } | null> {
@@ -646,7 +632,6 @@ export async function spawnAntigravitySession(
   const detectedEnv = await detectAntigravityLsEnv();
   const lsAddress = detectedEnv.ANTIGRAVITY_LS_ADDRESS;
   const csrfToken = detectedEnv.ANTIGRAVITY_CSRF_TOKEN;
-  const projectId = detectedEnv.ANTIGRAVITY_PROJECT_ID || detectAntigravityProjectId();
 
   if (lsAddress && csrfToken) {
     try {
@@ -665,6 +650,7 @@ export async function spawnAntigravitySession(
         'x-codeium-csrf-token': csrfToken,
       };
 
+      // Antigravity 2.40+ rejects StartCascade when both workspaceUris and projectEnvConfig are sent.
       const startRes = await fetcher(`http://${lsAddress}/exa.language_server_pb.LanguageServerService/StartCascade`, {
         method: 'POST',
         headers: rpcHeaders,
@@ -673,10 +659,6 @@ export async function spawnAntigravitySession(
           cascadeId: requestedCascadeId,
           requestedModel: planModel,
           workspaceUris: [workspaceUri],
-          projectEnvConfig: {
-            projectId,
-            defaultProjectEnvironment: {},
-          },
         }),
         signal: AbortSignal.timeout(REQUEST_TIMEOUT_MS),
       });
@@ -2273,11 +2255,7 @@ export async function main() {
     while (true) {
       try {
         await bridgeJson(fetch, `${config.apiUrl}/ag-task-bridge/deploy/next`, {
-          headers: {
-            ...bridgeHeaders(token, config.provisionerId),
-            'x-execution-engine': 'AG',
-            'x-ag-provisioner-id': config.provisionerId,
-          },
+          headers: bridgeHeaders(token, config.provisionerId),
         });
       } catch {
         // Ignore network blips

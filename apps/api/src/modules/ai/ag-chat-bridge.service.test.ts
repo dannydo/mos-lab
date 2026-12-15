@@ -201,3 +201,23 @@ describe('AgChatBridgeService debug & model metadata propagation', () => {
     assert.match(offlineResult.parsedResponse.content, /Không thể chạy AG Debug Mode/);
   });
 });
+
+describe('AgChatBridgeService.detectAntigravityProjectId', () => {
+  it('reads new-convo-last-selected-project from app_storage.json when env and terminals/*.env are absent', async () => {
+    const dir = await mkdtemp(join(tmpdir(), 'ag-app-storage-'));
+    try {
+      const storagePath = join(dir, 'app_storage.json');
+      await writeFile(
+        storagePath,
+        JSON.stringify({
+          'new-convo-last-selected-project': '672cb0cc-7afc-49a1-a33d-5b998a91043a',
+          projectsOrder: '["672cb0cc-7afc-49a1-a33d-5b998a91043a"]',
+        })
+      );
+      const projectId = AgChatBridgeService.detectAntigravityProjectId({}, [storagePath]);
+      assert.equal(projectId, '672cb0cc-7afc-49a1-a33d-5b998a91043a');
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});

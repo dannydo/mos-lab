@@ -6,6 +6,7 @@ import { homedir } from 'node:os';
 import { resolve } from 'node:path';
 import { promisify } from 'node:util';
 import { extractThinkingAndAction, type ParsedAiResponse } from './ai.service.js';
+import { detectAntigravityProjectId as resolveAntigravityProjectId } from './ag-ls-env.js';
 
 const execFile = promisify(execFileCallback);
 const AGENTAPI_TIMEOUT_MS = 180_000;
@@ -115,22 +116,8 @@ export class AgChatBridgeService {
   /**
    * Detect Antigravity project ID
    */
-  static detectAntigravityProjectId(env: NodeJS.ProcessEnv = process.env): string {
-    if (env.ANTIGRAVITY_PROJECT_ID) return env.ANTIGRAVITY_PROJECT_ID;
-    try {
-      const glob = execSync(
-        'ls -t ~/.gemini/antigravity/brain/*/.system_generated/terminals/*.env 2>/dev/null | head -n 1',
-        { encoding: 'utf8', shell: '/bin/bash' }
-      ).trim();
-      if (glob && existsSync(glob)) {
-        const content = readFileSync(glob, 'utf8');
-        const m = content.match(/export ANTIGRAVITY_PROJECT_ID=([a-f0-9-]+)/);
-        if (m && m[1]) return m[1];
-      }
-    } catch {
-      // fallback
-    }
-    return 'd11eea1e-9cc3-4836-8438-73472d18e72f';
+  static detectAntigravityProjectId(env: NodeJS.ProcessEnv = process.env, appStorageCandidates?: string[]): string {
+    return resolveAntigravityProjectId(env, appStorageCandidates);
   }
 
   /**
