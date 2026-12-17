@@ -1,10 +1,18 @@
 import { FastifyInstance } from 'fastify';
 import { BkTipLeaderboardEntry, BkTipRecord, SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
-import { getBkSalaryConfig, computeBkOrderCheckins } from '../../services/bk-salary.service.js';
-import { buildOrderCustomerTipSubquery } from '../cv-tip-routes/cv-tip.helpers.js';
 import {
-  buildBkOrderDateWindowCondition,
+  computeBkOrderCheckins,
+  getActiveBkTelesalesIds,
+  getBkSalaryConfig,
+  resolveBkTelesalesStaffScope,
+} from '../../services/bk-salary.service.js';
+import {
+  actualCheckinQueryParams,
+  buildActualCheckinOrdersCte,
+  buildOrderCustomerTipSubquery,
+} from '../cv-tip-routes/cv-tip.helpers.js';
+import {
   buildBkStoreFilter,
   createBkSwrCacheState,
   parseBkDateRangeParts,
@@ -13,6 +21,17 @@ import {
 
 const tipLeaderboardSwrState = createBkSwrCacheState();
 const tipDetailsSwrState = createBkSwrCacheState();
+
+function createEmptyTipSummary() {
+  return {
+    totalBookingsCount: 0,
+    tippedBookingsCount: 0,
+    totalSingleCustomerTip: 0,
+    totalComboCustomerTip: 0,
+    totalCustomerTip: 0,
+    totalBkTipBonus: 0,
+  };
+}
 
 function buildComboOrderIdSet(
   comboSoldOrderRows: SafeAny[],
@@ -45,19 +64,20 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
     const { startPart, endPart } = parseBkDateRangeParts(dateFrom, dateTo);
 
     try {
-      const config = await getBkSalaryConfig(fastify);
-      const activeBkIds = config.activeBkIds;
-      if (activeBkIds.length === 0) {
+      const [config, activeTelesalesIds] = await Promise.all([
+        getBkSalaryConfig(fastify),
+        getActiveBkTelesalesIds(fastify),
+      ]);
+      if (activeTelesalesIds.length === 0) {
         return reply.send({
           leaderboard: [],
-          summary: { totalBookingsCount: 0, tippedBookingsCount: 0, totalCustomerTip: 0, totalBkTipBonus: 0 },
+          summary: createEmptyTipSummary(),
         });
       }
 
-      const bkIdsStr = activeBkIds.join(',');
+      const bkIdsStr = activeTelesalesIds.join(',');
       const storeFilter = buildBkStoreFilter(storeId);
-      const dateWindowCondition = buildBkOrderDateWindowCondition(startPart, endPart);
-      const cacheKey = `bk:tip:leaderboard:${startPart}:${endPart}:${storeId || 'ALL'}`;
+      const cacheKey = `bk:tip:leaderboard:v2:${startPart}:${endPart}:${storeId || 'ALL'}`;
 
       return await resolveWithBkSwrCache({
         fastify,
@@ -67,13 +87,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
         cacheTtlMs: 600_000,
         logTag: '[BkTipLeaderboard]',
         compute: async () => {
+          const checkinCte = buildActualCheckinOrdersCte();
+          const checkinParams = actualCheckinQueryParams(startPart, endPart);
           const bkOrderTipSubquery = buildOrderCustomerTipSubquery(
-            'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
-            `WHERE st_svc.tip_amount > 0
-              AND o_tip.order_state = 'Completed'
-              AND o_tip.created_staff_id IN (${bkIdsStr})
-              AND o_tip.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
-              AND o_tip.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY`
+            'JOIN filtered_orders fo_tip ON fo_tip.orderId = st_svc.order_id',
+            'WHERE st_svc.tip_amount > 0'
           );
 
           const profilesSql = `
@@ -88,35 +106,32 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
           `;
 
           const tippedOrdersSql = `
+            ${checkinCte}
             SELECT 
-              o.id as orderId,
+              fo.orderId as orderId,
               o.created_staff_id as bookerId,
               MAX(ord_tip.customer_tip_100) as customer_tip_100
-            FROM \`order\` o
+            FROM filtered_orders fo
+            JOIN \`order\` o ON o.id = fo.orderId
             JOIN (
               ${bkOrderTipSubquery}
-            ) ord_tip ON ord_tip.order_id = o.id
-            LEFT JOIN report_order ro ON o.id = ro.order_id
-            WHERE o.order_state = 'Completed'
-              AND o.created_staff_id IN (${bkIdsStr})
-              AND o.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
-              AND o.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY
-              AND ${dateWindowCondition}
+            ) ord_tip ON ord_tip.order_id = fo.orderId
+            LEFT JOIN \`client_store\` cs ON cs.id = o.client_store_id
+            WHERE o.created_staff_id IN (${bkIdsStr})
               ${storeFilter}
-            GROUP BY o.id, o.created_staff_id
+            GROUP BY fo.orderId, o.created_staff_id
           `;
 
-          const [rows, tippedOrders, { orderCheckinMap }] = await Promise.all([
+          const [rows, tippedOrders, { orderCheckinMap, singleDoneMap, comboLiveDoneMap }] = await Promise.all([
             fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(profilesSql),
-            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(tippedOrdersSql),
-            computeBkOrderCheckins(fastify, startPart, endPart, activeBkIds, storeFilter),
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(tippedOrdersSql, ...checkinParams),
+            computeBkOrderCheckins(fastify, startPart, endPart, activeTelesalesIds, storeFilter),
           ]);
 
           const tippedOrderIds = tippedOrders.map((to) => Number(to.orderId));
           const comboSoldOrderRows = await queryComboSoldOrderRows(fastify, tippedOrderIds);
           const comboOrderIdSet = buildComboOrderIdSet(comboSoldOrderRows, orderCheckinMap);
 
-          const totalBookingsByBooker = new Map<number, number>();
           const tippedBookingsByBooker = new Map<number, number>();
           const singleTipByBooker = new Map<number, number>();
           const comboTipByBooker = new Map<number, number>();
@@ -125,7 +140,6 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
             const bId = Number(to.bookerId);
             const oId = Number(to.orderId);
             const tip = Number(to.customer_tip_100 || 0);
-            totalBookingsByBooker.set(bId, (totalBookingsByBooker.get(bId) || 0) + 1);
             if (tip > 0) {
               tippedBookingsByBooker.set(bId, (tippedBookingsByBooker.get(bId) || 0) + 1);
             }
@@ -146,8 +160,9 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
           const leaderboard: BkTipLeaderboardEntry[] = rows
             .map((r) => {
               const bookerId = Number(r.bookerId);
-              const totalBookingsCount = totalBookingsByBooker.get(bookerId) || 0;
               const tippedBookingsCount = tippedBookingsByBooker.get(bookerId) || 0;
+              const doneCountForBooker = (singleDoneMap?.get(bookerId) || 0) + (comboLiveDoneMap?.get(bookerId) || 0);
+              const totalBookingsCount = Math.max(tippedBookingsCount, doneCountForBooker);
               const singleCustomerTip = Math.round(singleTipByBooker.get(bookerId) || 0);
               const comboCustomerTip = Math.round(comboTipByBooker.get(bookerId) || 0);
               const totalCustomerTip = singleCustomerTip + comboCustomerTip;
@@ -208,16 +223,22 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
     const { startPart, endPart } = parseBkDateRangeParts(dateFrom, dateTo);
 
     try {
-      const config = await getBkSalaryConfig(fastify);
+      const [config, activeTelesalesIds] = await Promise.all([
+        getBkSalaryConfig(fastify),
+        getActiveBkTelesalesIds(fastify),
+      ]);
+      const targetBkIds = resolveBkTelesalesStaffScope(activeTelesalesIds, bookerId);
+      if (targetBkIds.length === 0) {
+        return reply.send({
+          data: [],
+          total: 0,
+          summary: createEmptyTipSummary(),
+        });
+      }
 
-      const targetBkIds = bookerId && bookerId !== 'ALL' ? [Number(bookerId)] : config.activeBkIds;
-      const bookerFilter =
-        bookerId && bookerId !== 'ALL'
-          ? `AND o.created_staff_id = ${Number(bookerId)}`
-          : `AND o.created_staff_id IN (${targetBkIds.join(',')})`;
+      const bookerFilter = `AND o.created_staff_id IN (${targetBkIds.join(',')})`;
       const storeFilter = buildBkStoreFilter(storeId);
-      const dateWindowCondition = buildBkOrderDateWindowCondition(startPart, endPart);
-      const cacheKey = `bk:tip:details:${startPart}:${endPart}:${bookerId || 'ALL'}:${storeId || 'ALL'}`;
+      const cacheKey = `bk:tip:details:v2:${startPart}:${endPart}:${bookerId || 'ALL'}:${storeId || 'ALL'}`;
 
       return await resolveWithBkSwrCache({
         fastify,
@@ -227,44 +248,43 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
         cacheTtlMs: 600_000,
         logTag: '[BkTipDetails]',
         compute: async () => {
+          const checkinCte = buildActualCheckinOrdersCte();
+          const checkinParams = actualCheckinQueryParams(startPart, endPart);
           const bkDetailsTipSubquery = buildOrderCustomerTipSubquery(
-            'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
-            `WHERE st_svc.tip_amount > 0
-              AND o_tip.order_state = 'Completed'
-              AND o_tip.created_staff_id IN (${targetBkIds.join(',')})
-              AND o_tip.booking_date_start >= '${startPart} 00:00:00' - INTERVAL 2 DAY
-              AND o_tip.booking_date_start <= '${endPart} 23:59:59' + INTERVAL 2 DAY`
+            'JOIN filtered_orders fo_tip ON fo_tip.orderId = st_svc.order_id',
+            'WHERE st_svc.tip_amount > 0'
           );
 
           const sql = `
+            ${checkinCte}
             SELECT 
               o.id as orderId,
-              COALESCE(ro.actual_booking_date_start, o.booking_date_start) as checkinTime,
+              o.user_id as customerId,
+              fo.checkinTime as checkinTime,
               COALESCE(up_c.full_name, 'Khách hàng') as clientName,
               up_c.avatar as clientAvatar,
               UPPER(COALESCE(cs.client_store_key, 'PXL')) as store,
               COALESCE(up_b.full_name, 'Booker') as bookerName,
               up_b.avatar as bookerAvatar,
               COALESCE(MAX(ord_tip.customer_tip_100), 0) as totalCustomerTip
-            FROM \`order\` o
+            FROM filtered_orders fo
+            JOIN \`order\` o ON o.id = fo.orderId
             JOIN (
               ${bkDetailsTipSubquery}
-            ) ord_tip ON ord_tip.order_id = o.id
-            LEFT JOIN report_order ro ON o.id = ro.order_id
+            ) ord_tip ON ord_tip.order_id = fo.orderId
             LEFT JOIN \`user_profile\` up_c ON up_c.user_id = o.user_id
             LEFT JOIN \`user_profile\` up_b ON up_b.user_id = o.created_staff_id
             LEFT JOIN \`client_store\` cs ON cs.id = o.client_store_id
-            WHERE o.order_state = 'Completed'
-              AND ${dateWindowCondition}
+            WHERE 1=1
               ${bookerFilter}
               ${storeFilter}
-            GROUP BY o.id, ro.actual_booking_date_start, o.booking_date_start, up_c.full_name, up_c.avatar, cs.client_store_key, up_b.full_name, up_b.avatar
+            GROUP BY o.id, o.user_id, fo.checkinTime, up_c.full_name, up_c.avatar, cs.client_store_key, up_b.full_name, up_b.avatar
             ORDER BY checkinTime DESC
             LIMIT 500
           `;
 
           const [rows, { orderCheckinMap }] = await Promise.all([
-            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql),
+            fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(sql, ...checkinParams),
             computeBkOrderCheckins(fastify, startPart, endPart, targetBkIds, storeFilter),
           ]);
           const orderIds = rows.map((r) => Number(r.orderId));
@@ -292,6 +312,7 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
 
             return {
               orderId: ordId,
+              customerId: r.customerId ? Number(r.customerId) : undefined,
               checkinTime: r.checkinTime ? new Date(r.checkinTime).toISOString() : '',
               clientName: String(r.clientName),
               clientAvatar: r.clientAvatar ? String(r.clientAvatar) : null,

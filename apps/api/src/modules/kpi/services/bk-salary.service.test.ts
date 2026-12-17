@@ -8,7 +8,9 @@ import {
   fetchBkAttendanceMap,
   fetchBkExceptionAdjustedAttendanceMap,
   getActiveBkTelesalesIds,
+  getBkPaystubData,
   getBkWorkDaysOverrides,
+  getCustomerTipAmountByOrderIds,
   getMissedRateBonus,
   getMissedRateBonusInfo,
   isStaffTelesalesExecutive,
@@ -651,4 +653,73 @@ test('getMissedRateBonus only awards/penalizes when doneCount >= 100 (BK-006 & u
   const infoOver100 = getMissedRateBonusInfo(0, undefined, 100, 100);
   assert.equal(infoOver100.bonus, 1000000);
   assert.equal(infoOver100.missedLevelRate, 10);
+});
+
+test('getCustomerTipAmountByOrderIds uses per-service tip subquery so multi-service tips are summed', async () => {
+  const capturedSql: string[] = [];
+  const fastify = {
+    prisma: {
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          capturedSql.push(sql);
+          return [{ orderId: 3001, customerTip: 150000 }];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const tips = await getCustomerTipAmountByOrderIds(fastify, [3001]);
+
+  assert.equal(capturedSql.length, 1);
+  assert.match(capturedSql[0], /SUM\(svc\.svc_customer_tip\) AS customer_tip_100/);
+  assert.match(capturedSql[0], /GROUP BY st_svc\.order_id, COALESCE\(st_svc\.order_service_id, 0\)/);
+  assert.match(capturedSql[0], /o_tip\.order_state = 'Completed'/);
+  assert.equal(tips.get(3001), 150000);
+});
+
+test('getBkPaystubData aggregates multi-service customer tips per service on Completed orders only', async () => {
+  const capturedSql: string[] = [];
+  const fastify = {
+    log: { error: () => undefined },
+    prisma: {
+      crm: {
+        crmConfig: { findUnique: async () => null },
+        crmHolidayPeriod: { findMany: async () => [] },
+        crmHolidayPayrollLedger: { findMany: async () => [] },
+        crmHolidayStaffWork: { findMany: async () => [] },
+        crmTelesalesAttendanceException: { findMany: async () => [] },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          capturedSql.push(sql);
+          if (sql.includes('up.user_id as staffId')) {
+            return [
+              {
+                staffId: 50670,
+                staffName: 'Bích Phượng',
+                avatar: null,
+                store: 'DT',
+                doneCount: 10,
+                missedCount: 0,
+                totalCount: 10,
+                totalRevenue: 5000000,
+                totalCustomerTip: 250000,
+              },
+            ];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const result = await getBkPaystubData(fastify, '2026-12-01', '2026-12-15', [50670], '');
+
+  const paystubSql = capturedSql.find((s) => s.includes('up.user_id as staffId'));
+  assert.ok(paystubSql);
+  assert.match(paystubSql, /SUM\(svc\.svc_customer_tip\) AS customer_tip_100/);
+  assert.match(paystubSql, /CASE WHEN o\.order_state = 'Completed' THEN st\.customer_tip_100 ELSE 0 END/);
+  assert.equal(result.summary.totalCustomerTip, 250000);
+  assert.equal(result.summary.totalTipBonus, 17500);
+  assert.equal(result.data[0].tipBonus, 17500);
 });
