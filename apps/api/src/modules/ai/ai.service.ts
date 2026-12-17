@@ -123,6 +123,9 @@ export class AiAssistantService {
       context?: AiChatContext;
       debugMode?: boolean;
       modelId?: string;
+      mosBearerToken?: string | null;
+      actorUsername?: string | null;
+      actorEmail?: string | null;
     },
     legacyPrisma?: LegacyPrismaClient,
     fastify?: FastifyInstance

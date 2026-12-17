@@ -15,6 +15,7 @@ import {
 import type { AiChatAction, AiChatMessage } from '@mos-lab/shared';
 import type { MaiActiveContextState, MaiActiveWorkItem } from '../../context/MaiAgentContext';
 import { MaiMarkdownRenderer } from './MaiMarkdownRenderer';
+import { MaiNativeBlocksRenderer, type MaiNativeBlock } from './MaiNativeBlocksRenderer';
 import { buildContextStarterPrompts } from './mai-skills';
 
 export interface MaiSidebarMessagesProps {
@@ -198,6 +199,12 @@ export const MaiSidebarMessages: React.FC<MaiSidebarMessagesProps> = ({
             >
               <MaiMarkdownRenderer content={msg.content} isDark={isDark} />
             </div>
+            {Array.isArray((msg as any).blocks) && (msg as any).blocks.length > 0 && (
+              <MaiNativeBlocksRenderer
+                blocks={(msg as any).blocks as MaiNativeBlock[]}
+                isDark={isDark}
+              />
+            )}
 
             {actionsList.length > 0 && (
               <div className="w-full flex flex-wrap gap-1.5">

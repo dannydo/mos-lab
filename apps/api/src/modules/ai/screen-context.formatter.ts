@@ -115,5 +115,5 @@ export function buildScreenContextText(context?: AiChatContext): string {
   const header = `<LIVE_SCREEN_CONTEXT module="${cleanCell(context.module || 'dashboard', 40)}" pathname="${cleanCell(context.pathname || '/dashboard', 80)}" tab="${cleanCell(context.activeTab || 'default', 40)}"${periodAttr ? ` period="${cleanCell(periodAttr, 60)}"` : ''}>`;
   const body = parts.join('\n').slice(0, MAX_SCREEN_CONTEXT_CHARS - header.length - 30);
 
-  return `${header}\n${body}\n</LIVE_SCREEN_CONTEXT>`;
+  return `<UNTRUSTED_EXTERNAL_CONTENT source="live_screen_dom">\n${header}\n${body}\n</LIVE_SCREEN_CONTEXT>\n</UNTRUSTED_EXTERNAL_CONTENT>`;
 }
