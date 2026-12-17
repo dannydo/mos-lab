@@ -17,6 +17,7 @@ import {
   isStaffTelesalesExecutive,
 } from './bk-attendance.service.js';
 import { computeBkOrderCheckins } from './bk-order-checkins.service.js';
+import { buildOrderCustomerTipSubquery } from '../../routes/cv-tip-routes/cv-tip.helpers.js';
 import {
   calculateStandardWorkDays,
   getBkSalaryConfig,
@@ -155,7 +156,7 @@ export async function getBkPaystubData(
       COUNT(DISTINCT CASE WHEN (o.booking_date_start <= NOW() OR COALESCE(o.actual_booking_date_start, o.booking_date_start) <= NOW()) AND o.actual_booking_date_start IS NULL AND (o.total_price IS NULL OR o.total_price = 0) AND o.order_state NOT IN ('Completed', 'CheckOut') THEN o.id END) as missedCount,
       COUNT(DISTINCT o.id) as totalCount,
       COALESCE(SUM(CASE WHEN o.order_state IN ('Completed', 'CheckOut') THEN o.total_price ELSE 0 END), 0) as totalRevenue,
-      COALESCE(SUM(st.customer_tip_100), 0) as totalCustomerTip
+      COALESCE(SUM(CASE WHEN o.order_state = 'Completed' THEN st.customer_tip_100 ELSE 0 END), 0) as totalCustomerTip
     FROM \`user_profile\` up
     LEFT JOIN \`client_store\` cs ON cs.id = up.client_store_id
     LEFT JOIN (
@@ -171,11 +172,12 @@ export async function getBkPaystubData(
         AND o.booking_date_start >= '${startPart} 00:00:00' AND o.booking_date_start <= '${endPart} 23:59:59'
     ) o ON o.created_staff_id = up.user_id ${storeFilter}
     LEFT JOIN (
-      SELECT 
-        order_id, 
-        MAX(CASE WHEN tip_percentage > 0 THEN tip_amount / (tip_percentage / 100) ELSE tip_amount END) as customer_tip_100
-      FROM staff_tip
-      GROUP BY order_id
+      ${buildOrderCustomerTipSubquery(
+        'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
+        `WHERE st_svc.tip_amount > 0
+          AND o_tip.order_state = 'Completed'
+          AND o_tip.created_staff_id IN (${bkIdsStr})`
+      )}
     ) st ON st.order_id = o.id
     WHERE up.user_id IN (${bkIdsStr})
     GROUP BY up.user_id, up.full_name, up.avatar, cs.client_store_key

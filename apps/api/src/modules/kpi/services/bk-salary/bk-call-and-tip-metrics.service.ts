@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { buildOrderCustomerTipSubquery } from '../../routes/cv-tip-routes/cv-tip.helpers.js';
 
 export interface BkCallMetrics {
   callCount: number;
@@ -161,9 +162,9 @@ export async function getBkCallMetricsByLegacyStaffIds(
 }
 
 /**
- * Reconstructs the customer's full tip from the staff-tip ledger. A single
- * customer tip can be split across staff (for example 20% and 10% rows), so
- * the maximum normalized share represents the paid customer-tip amount once.
+ * Reconstructs each order's full customer tip from the staff-tip ledger using
+ * the canonical per-service subquery so multi-service tips are summed while
+ * per-service staff splits are deduplicated.
  */
 export async function getCustomerTipAmountByOrderIds(
   fastify: FastifyInstance,
@@ -176,14 +177,16 @@ export async function getCustomerTipAmountByOrderIds(
 
   const rows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
     SELECT
-      st.order_id AS orderId,
-      MAX(CASE WHEN st.tip_percentage > 0 THEN st.tip_amount / (st.tip_percentage / 100) ELSE st.tip_amount END) AS customerTip
-    FROM staff_tip st
-    JOIN \`order\` o ON o.id = st.order_id
-    WHERE st.order_id IN (${validOrderIds.join(',')})
-      AND st.tip_amount > 0
-      AND o.order_state = 'Completed'
-    GROUP BY st.order_id
+      ord_tip.order_id AS orderId,
+      ord_tip.customer_tip_100 AS customerTip
+    FROM (
+      ${buildOrderCustomerTipSubquery(
+        'JOIN `order` o_tip ON o_tip.id = st_svc.order_id',
+        `WHERE st_svc.order_id IN (${validOrderIds.join(',')})
+          AND st_svc.tip_amount > 0
+          AND o_tip.order_state = 'Completed'`
+      )}
+    ) ord_tip
   `);
 
   rows.forEach((row) => tipsByOrder.set(Number(row.orderId), Math.round(Number(row.customerTip || 0))));
