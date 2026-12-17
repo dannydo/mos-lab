@@ -44,6 +44,8 @@ export interface CustomerListQuery {
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string;
+  potentialOnly?: string;
+  potentialBasketId?: string;
   allocationBatchId?: string;
   dobMonth?: string;
   birthdayPreset?: 'today' | 'this_month' | 'next_month';

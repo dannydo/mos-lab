@@ -13,6 +13,7 @@ import { registerCustomerAllocationRoutes } from './routes/customer-allocation.r
 import { registerAppointmentsRoutes } from './routes/appointments.routes.js';
 import { registerCvStatusRoutes } from './routes/cv-status.routes.js';
 import { registerCustomerElsaRoutes } from './routes/customer-elsa.routes.js';
+import { registerCustomerPotentialBasketRoutes } from './routes/customer-potential-basket.routes.js';
 
 export { resolveEffectiveAssignedStaffId } from './routes/helpers.js';
 
@@ -34,4 +35,5 @@ export async function customerRoutes(fastify: FastifyInstance) {
   await registerAppointmentsRoutes(fastify);
   await registerCvStatusRoutes(fastify);
   await registerCustomerElsaRoutes(fastify);
+  await registerCustomerPotentialBasketRoutes(fastify);
 }

@@ -5,6 +5,7 @@ import { Badge, Button, Tooltip } from 'antd';
 import { Crosshair, Eraser, Filter, Save } from 'lucide-react';
 import type {
   CustomerComboPackageOption,
+  CustomerPotentialBasketSummary,
   CustomerServiceFilterCategory,
   CustomerServiceFilterOption,
 } from '@mos-lab/shared';
@@ -31,6 +32,7 @@ export interface CustomerFilterToolbarProps {
   serviceFilterCategories: CustomerServiceFilterCategory[];
   comboPackageOptions?: CustomerComboPackageOption[];
   campaignList: SafeAny[];
+  potentialBaskets?: CustomerPotentialBasketSummary[];
 }
 
 export const CustomerFilterToolbar: React.FC<CustomerFilterToolbarProps> = ({
@@ -51,6 +53,7 @@ export const CustomerFilterToolbar: React.FC<CustomerFilterToolbarProps> = ({
   serviceFilterCategories,
   comboPackageOptions,
   campaignList,
+  potentialBaskets = [],
 }) => {
   return (
     <div className="customer-filter-workspace">
@@ -120,6 +123,7 @@ export const CustomerFilterToolbar: React.FC<CustomerFilterToolbarProps> = ({
         serviceFilterCategories={serviceFilterCategories}
         comboPackageOptions={comboPackageOptions}
         campaignList={campaignList}
+        potentialBaskets={potentialBaskets}
       />
     </div>
   );

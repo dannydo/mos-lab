@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
+import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { resolveOrderCountsFilter, subtractExcludedUserIds } from '../helpers.js';
 import { CustomerListQuery, EmptyCustomerListResponse, emptyCustomerListResponse } from './customer-list.types.js';
 
@@ -42,6 +43,8 @@ export async function resolveCustomerListScope({
     assignedDaysMin,
     assignedDaysMax,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
     allocationBatchId,
     campaignId,
     campaignFilterMode,
@@ -142,6 +145,23 @@ export async function resolveCustomerListScope({
       allowedUserIds = allowedUserIds.filter((id) => retSet.has(id));
     } else {
       allowedUserIds = retainedUserIds;
+    }
+  }
+
+  if (potentialOnly === 'true' || (potentialBasketId && potentialBasketId.trim() !== '')) {
+    const basketUserIds = await CustomerPotentialBasketService.resolveFilterCustomerIds(
+      fastify,
+      adminUser.id,
+      potentialBasketId
+    );
+    if (basketUserIds.length === 0) {
+      return empty();
+    }
+    if (allowedUserIds !== null) {
+      const bSet = new Set(basketUserIds);
+      allowedUserIds = allowedUserIds.filter((id) => bSet.has(id));
+    } else {
+      allowedUserIds = basketUserIds;
     }
   }
 

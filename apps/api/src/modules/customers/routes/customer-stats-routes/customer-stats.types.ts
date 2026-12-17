@@ -45,6 +45,8 @@ export interface CustomerStatsQuery {
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string;
+  potentialOnly?: string;
+  potentialBasketId?: string;
   allocationBatchId?: string;
   dobMonth?: string;
   birthdayPreset?: 'today' | 'this_month' | 'next_month';
@@ -65,6 +67,7 @@ export interface CustomerStatsResult {
   single: number;
   comboElsa: number;
   notComboLive: number;
+  potentialBasket?: number;
   hsd30: number;
   lsd1: number;
 }
@@ -92,6 +95,7 @@ export const createEmptyCustomerStats = (): CustomerStatsResult => ({
   single: 0,
   comboElsa: 0,
   notComboLive: 0,
+  potentialBasket: 0,
   hsd30: 0,
   lsd1: 0,
 });

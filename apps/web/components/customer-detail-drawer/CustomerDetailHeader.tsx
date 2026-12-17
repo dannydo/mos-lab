@@ -3,10 +3,23 @@
 import React from 'react';
 import dayjs from 'dayjs';
 import { Avatar, Button, Popconfirm, Space, Tooltip } from 'antd';
-import { ExternalLink, FilePenLine, Mic, Pencil, Phone, PhoneForwarded, Trash2, Undo2, User } from 'lucide-react';
-import { maskPhoneNumber } from '@mos-lab/shared';
+import {
+  Bookmark,
+  BookmarkCheck,
+  ExternalLink,
+  FilePenLine,
+  Mic,
+  Pencil,
+  Phone,
+  PhoneForwarded,
+  Trash2,
+  Undo2,
+  User,
+} from 'lucide-react';
+import { maskPhoneNumber, type CustomerPotentialBasketTag } from '@mos-lab/shared';
 import { CopyPhoneButton, StatusTag } from '~/components/ui';
 import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
+import { getPotentialBasketColorMeta } from '~/components/customers/potential-basket/potentialBasketColors';
 import { resolveCustomerAvatarUrl } from '~/lib/customer-avatar';
 import CalendarPlusIcon from '../icons/CalendarPlusIcon';
 
@@ -30,6 +43,7 @@ export interface CustomerDetailHeaderProps {
   onOpenEditModal: () => void;
   onOpenNoteModal: () => void;
   onOpenBookingWizard: () => void;
+  onOpenPotentialBasketModal?: () => void;
 }
 
 export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
@@ -52,10 +66,15 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
   onOpenEditModal,
   onOpenNoteModal,
   onOpenBookingWizard,
+  onOpenPotentialBasketModal,
 }) => {
   const isDark = themeMode === 'dark';
   const mutedTextClass = isDark ? 'text-slate-300' : 'text-slate-600';
   const avatarSrc = resolveCustomerAvatarUrl(customer.avatar, customer.id);
+  const potentialBaskets: CustomerPotentialBasketTag[] = Array.isArray(customer.potentialBaskets)
+    ? customer.potentialBaskets
+    : [];
+  const isPinnedPotential = potentialBaskets.length > 0;
 
   return (
     <div className="customer-detail-header flex w-full items-center justify-between pr-3">
@@ -112,6 +131,21 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
               prefix
               showAssignedDate
             />
+            {potentialBaskets.map((tag) => {
+              const meta = getPotentialBasketColorMeta(tag.color);
+              return (
+                <Tooltip
+                  key={tag.basketId}
+                  title={tag.note ? `${tag.basketName} · Ghi chú: ${tag.note}` : `Giỏ tiềm năng: ${tag.basketName}`}
+                >
+                  <StatusTag
+                    status={meta.tagColor as SafeAny}
+                    label={`★ ${tag.basketName}`}
+                    className="rounded px-1.5 py-0.5 text-[10px] font-semibold leading-4"
+                  />
+                </Tooltip>
+              );
+            })}
           </div>
 
           <div
@@ -286,6 +320,29 @@ export const CustomerDetailHeader: React.FC<CustomerDetailHeaderProps> = ({
             onClick={onOpenNoteModal}
           />
         </Tooltip>
+
+        {onOpenPotentialBasketModal && (
+          <Tooltip
+            title={
+              isPinnedPotential
+                ? `Giỏ tiềm năng: ${potentialBaskets.map((t) => t.basketName).join(', ')} (Bấm để chỉnh sửa)`
+                : 'Ghim & phân loại vào Giỏ Tiềm Năng'
+            }
+          >
+            <Button
+              className={`customer-detail-action font-bold ${
+                isPinnedPotential
+                  ? 'border-amber-500 bg-amber-500 text-white hover:border-amber-400 hover:bg-amber-400'
+                  : isDark
+                    ? 'border-amber-500/40 text-amber-400'
+                    : 'border-amber-400 text-amber-700'
+              }`}
+              type={isPinnedPotential ? 'primary' : 'default'}
+              icon={isPinnedPotential ? <BookmarkCheck className="h-3.5 w-3.5" /> : <Bookmark className="h-3.5 w-3.5" />}
+              onClick={onOpenPotentialBasketModal}
+            />
+          </Tooltip>
+        )}
 
         <Tooltip title="Đặt Lịch Hẹn">
           <Button

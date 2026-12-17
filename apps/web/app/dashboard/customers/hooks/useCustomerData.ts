@@ -4,7 +4,14 @@ import { useState, useEffect, useCallback, useMemo, useRef } from 'react';
 import { useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
 import { apiClient } from '../../../../lib/api-client';
-import { canManageCustomerAllocation, isCvRole, Customer, Staff, BookerAllocationBatchSummary } from '@mos-lab/shared';
+import {
+  canManageCustomerAllocation,
+  isCvRole,
+  Customer,
+  CustomerPotentialBasketSummary,
+  Staff,
+  BookerAllocationBatchSummary,
+} from '@mos-lab/shared';
 
 // Import sub-hooks
 import { useCustomerFilters } from './useCustomerFilters';
@@ -276,6 +283,39 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
   const [myBatches, setMyBatches] = useState<BookerAllocationBatchSummary[]>([]);
   const [myBatchesLoading, setMyBatchesLoading] = useState(false);
 
+  // Personal Potential Customer Baskets state
+  const [potentialBaskets, setPotentialBaskets] = useState<CustomerPotentialBasketSummary[]>([]);
+  const [potentialTotalUniqueCount, setPotentialTotalUniqueCount] = useState(0);
+  const [potentialBasketsLoading, setPotentialBasketsLoading] = useState(false);
+
+  const fetchPotentialBaskets = useCallback(async () => {
+    if (!currentUser || isCvRole(currentUser.role)) return;
+    setPotentialBasketsLoading(true);
+    try {
+      const res = await apiClient.customers.getPotentialBaskets();
+      setPotentialBaskets(res.baskets || []);
+      setPotentialTotalUniqueCount(res.totalUniqueCustomers || 0);
+    } catch (err) {
+      console.error('Failed to load potential baskets:', err);
+    } finally {
+      setPotentialBasketsLoading(false);
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (currentUser && !isCvRole(currentUser.role)) {
+      fetchPotentialBaskets();
+    }
+  }, [currentUser, fetchPotentialBaskets]);
+
+  useEffect(() => {
+    const handleRefreshBaskets = () => {
+      void fetchPotentialBaskets();
+    };
+    window.addEventListener('mos-customer-updated', handleRefreshBaskets);
+    return () => window.removeEventListener('mos-customer-updated', handleRefreshBaskets);
+  }, [fetchPotentialBaskets]);
+
   const activeTab = filtersHook.activeTab;
   const selectedBatchId = filtersHook.selectedBatchId;
   const setSelectedBatchId = filtersHook.setSelectedBatchId;
@@ -357,6 +397,8 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     filterParams.assignedDaysMin !== undefined ||
     filterParams.assignedDaysMax !== undefined ||
     filterParams.retainedOnly === 'true' ||
+    (filtersHook.activeTab !== 'POTENTIAL' && filterParams.potentialOnly === 'true') ||
+    filterParams.potentialBasketId !== undefined ||
     filterParams.dobMonth !== undefined ||
     filterParams.birthdayPreset !== undefined ||
     filterParams.ageMin !== undefined ||
@@ -420,6 +462,13 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     assignedDaysMin: filtersHook.assignedDaysMin,
     assignedDaysMax: filtersHook.assignedDaysMax,
     retainedOnly: filtersHook.retainedOnly,
+    potentialOnly: filtersHook.potentialOnly,
+    potentialBasketId: filtersHook.potentialBasketId,
+    potentialBaskets,
+    potentialTotalUniqueCount,
+    potentialBasketsLoading,
+    setPotentialBaskets,
+    fetchPotentialBaskets,
     dobMonth: filtersHook.dobMonth,
     birthdayPreset: filtersHook.birthdayPreset,
     ageMin: filtersHook.ageMin,
@@ -512,6 +561,8 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
     setLastCallDaysMin: filtersHook.setLastCallDaysMin,
     setLastCallDaysMax: filtersHook.setLastCallDaysMax,
     setRetainedOnly: filtersHook.setRetainedOnly,
+    setPotentialOnly: filtersHook.setPotentialOnly,
+    setPotentialBasketId: filtersHook.setPotentialBasketId,
     setDobMonth: filtersHook.setDobMonth,
     setBirthdayPreset: filtersHook.setBirthdayPreset,
     setAgeMin: filtersHook.setAgeMin,

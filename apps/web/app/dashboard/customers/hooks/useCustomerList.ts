@@ -31,6 +31,7 @@ export const useCustomerList = (
     single: 0,
     notComboLive: 0,
     comboElsa: 0,
+    potentialBasket: 0,
   });
 
   const listCacheRef = useRef<Map<string, { data: Customer[]; total: number; timestamp: number }>>(new Map());
@@ -119,6 +120,12 @@ export const useCustomerList = (
       if (filterParams.retainedOnly) {
         params.retainedOnly = filterParams.retainedOnly;
       }
+      if (filterParams.potentialOnly) {
+        params.potentialOnly = filterParams.potentialOnly;
+      }
+      if (filterParams.potentialBasketId !== undefined) {
+        params.potentialBasketId = filterParams.potentialBasketId.toString();
+      }
       if (filterParams.dobMonth !== undefined) {
         params.dobMonth = filterParams.dobMonth.toString();
       }
@@ -186,6 +193,7 @@ export const useCustomerList = (
           single: data.single,
           notComboLive: data.notComboLive,
           comboElsa: data.comboElsa ?? 0,
+          potentialBasket: data.potentialBasket ?? 0,
         };
         setStats(normalizedStats);
         statsCacheRef.current.set(cacheKey, { stats: normalizedStats, timestamp: Date.now() });
@@ -225,7 +233,11 @@ export const useCustomerList = (
           limit: limit.toString(),
           sort: filterParams.sortField,
         };
-        if (filterParams.activeTab !== 'ALL' && filterParams.activeTab !== 'ALLOCATION') {
+        if (
+          filterParams.activeTab !== 'ALL' &&
+          filterParams.activeTab !== 'ALLOCATION' &&
+          filterParams.activeTab !== 'POTENTIAL'
+        ) {
           baseParams.bucket = filterParams.activeTab;
         }
         const params = buildSharedCustomerFilterParams(baseParams, {

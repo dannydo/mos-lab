@@ -14,6 +14,7 @@ import type {
   CreateCustomerInput,
   CreateCustomerResponse,
   CreateElsaReservationInput,
+  CreatePotentialBasketInput,
   Customer,
   CustomerAllocationBatch,
   CustomerAllocationItem,
@@ -22,6 +23,8 @@ import type {
   CustomerElsaReservation,
   CustomerHistoryEntry,
   CustomerOwnershipLookupResponse,
+  CustomerPotentialBasketSummary,
+  CustomerPotentialBasketTag,
   CustomerServiceFilterOptionsResponse,
   CustomerStatsResponse,
   CustomerWeeklyProgress,
@@ -37,6 +40,8 @@ import type {
   LocaStaffActivityResponse,
   MissedLog,
   MissedSummaryStats,
+  PinPotentialCustomersInput,
+  PotentialBasketsListResponse,
   Promotion,
   RandomIdsResponse,
   RecallAllocationBatchDto,
@@ -45,9 +50,12 @@ import type {
   RevokePreviewResponse,
   SaveMissedLogInput,
   Service,
+  SetCustomerPotentialBasketsInput,
   Staff,
   TouchpointStatus,
+  UnpinPotentialCustomersInput,
   UpdateBookingRequest,
+  UpdatePotentialBasketInput,
 } from '@mos-lab/shared';
 
 import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiGet, ApiRequestOptions } from './base';
@@ -213,6 +221,67 @@ export const customersApi = {
     },
     getRetainQuota: async (): Promise<{ retainedCount: number; quotaLimit: number; remainingQuota: number }> => {
       return dedupeInFlightApiGet('/customers/booker-retain-quota');
+    },
+    getPotentialBaskets: async (options?: ApiRequestOptions): Promise<PotentialBasketsListResponse> => {
+      return dedupeInFlightApiGet<PotentialBasketsListResponse>('/customers/potential-baskets', undefined, options);
+    },
+    createPotentialBasket: async (
+      data: CreatePotentialBasketInput
+    ): Promise<{ success: boolean; basket: CustomerPotentialBasketSummary }> => {
+      const response = await api.post('/customers/potential-baskets', data);
+      invalidateApiGetCache(['/customers/potential-baskets', '/customers/stats']);
+      return response.data;
+    },
+    updatePotentialBasket: async (
+      basketId: number,
+      data: UpdatePotentialBasketInput
+    ): Promise<{ success: boolean; basket: CustomerPotentialBasketSummary }> => {
+      const response = await api.patch(`/customers/potential-baskets/${basketId}`, data);
+      invalidateApiGetCache(['/customers/potential-baskets']);
+      return response.data;
+    },
+    deletePotentialBasket: async (basketId: number): Promise<{ success: boolean }> => {
+      const response = await api.delete(`/customers/potential-baskets/${basketId}`);
+      invalidateApiGetCache(['/customers/potential-baskets', '/customers/stats']);
+      return response.data;
+    },
+    pinToPotentialBaskets: async (
+      data: PinPotentialCustomersInput
+    ): Promise<{
+      success: boolean;
+      message: string;
+      pinnedCount: number;
+      basketIds: number[];
+      response: PotentialBasketsListResponse;
+    }> => {
+      const response = await api.post('/customers/potential-baskets/items', data);
+      invalidateApiGetCache(['/customers/potential-baskets', '/customers/stats']);
+      return response.data;
+    },
+    setCustomerPotentialBaskets: async (
+      customerId: number,
+      data: SetCustomerPotentialBasketsInput
+    ): Promise<{
+      success: boolean;
+      message: string;
+      customerId: number;
+      potentialBaskets: CustomerPotentialBasketTag[];
+    }> => {
+      const response = await api.put(`/customers/potential-baskets/customers/${customerId}`, data);
+      invalidateApiGetCache(['/customers/potential-baskets', '/customers/stats']);
+      return response.data;
+    },
+    unpinFromPotentialBaskets: async (
+      data: UnpinPotentialCustomersInput
+    ): Promise<{
+      success: boolean;
+      message: string;
+      removedCount: number;
+      response: PotentialBasketsListResponse;
+    }> => {
+      const response = await api.post('/customers/potential-baskets/items/remove', data);
+      invalidateApiGetCache(['/customers/potential-baskets', '/customers/stats']);
+      return response.data;
     },
     getStaff: async (params?: Record<string, unknown>): Promise<Staff[]> => {
       const response = await api.get('/customers/staff', { params });

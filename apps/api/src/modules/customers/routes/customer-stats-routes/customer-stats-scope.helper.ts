@@ -1,6 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
+import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { buildRealComboUsersUnionSql } from '../../services/customer-bucket-sql.helper.js';
 import { resolveOrderCountsFilter } from '../helpers.js';
 import { CustomerStatsLiveUsbInfo, CustomerStatsQuery, CustomerStatsUser } from './customer-stats.types.js';
@@ -49,6 +50,8 @@ export async function resolveCustomerStatsScope({
     assignedDaysMin,
     assignedDaysMax,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
     allocationBatchId,
     campaignId,
     campaignFilterMode,
@@ -138,6 +141,18 @@ export async function resolveCustomerStatsScope({
       allowedUserIds,
       retainedAssignments.map((a) => a.legacyUserId)
     );
+  }
+
+  if (potentialOnly === 'true' || (potentialBasketId && potentialBasketId.trim() !== '')) {
+    const basketUserIds = await CustomerPotentialBasketService.resolveFilterCustomerIds(
+      fastify,
+      adminUser.id,
+      potentialBasketId
+    );
+    if (basketUserIds.length === 0) {
+      return { isEmpty: true };
+    }
+    allowedUserIds = intersectAllowedIds(allowedUserIds, basketUserIds);
   }
 
   if (allocationBatchId && allocationBatchId.trim() !== '') {

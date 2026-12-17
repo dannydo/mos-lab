@@ -1,6 +1,10 @@
 import React from 'react';
 import { Space, Tag, Typography, theme } from 'antd';
-import { CustomerComboPackageOption, CustomerServiceFilterCategory } from '@mos-lab/shared';
+import {
+  CustomerComboPackageOption,
+  CustomerPotentialBasketSummary,
+  CustomerServiceFilterCategory,
+} from '@mos-lab/shared';
 import { formatVND } from '~/lib/format-utils';
 import { BOOKING_STATUS_LABEL_MAP, formatCallStatusFilterLabel } from '../customer-filters/constants';
 
@@ -22,6 +26,7 @@ interface ActiveFilterTagsProps {
   serviceFilterCategories?: CustomerServiceFilterCategory[];
   comboPackageOptions?: CustomerComboPackageOption[];
   campaignList?: SafeAny[];
+  potentialBaskets?: CustomerPotentialBasketSummary[];
   /** Keeps filter context compact when it belongs in a one-line toolbar. */
   inline?: boolean;
 }
@@ -35,6 +40,7 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
   serviceFilterCategories = [],
   comboPackageOptions = [],
   campaignList = [],
+  potentialBaskets = [],
   inline = false,
 }) => {
   const { token } = theme.useToken();
@@ -65,6 +71,8 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     assignedDaysMin,
     assignedDaysMax,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
     dobMonth,
     birthdayPreset,
     ageMin,
@@ -90,6 +98,8 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
     lastCallDaysMin !== undefined ||
     lastCallDaysMax !== undefined ||
     campaignId !== undefined ||
+    potentialOnly === 'true' ||
+    potentialBasketId !== undefined ||
     Boolean(comboCategories) ||
     Boolean(comboPackageKeys) ||
     (comboStatus !== undefined && comboStatus !== 'ALL_OWNED') ||
@@ -169,6 +179,19 @@ export const ActiveFilterTags: React.FC<ActiveFilterTagsProps> = ({
         {retainedOnly === 'true' && (
           <Tag color="gold" closable onClose={() => onClearFilter('retainedOnly')}>
             📌 Chỉ Data đã giữ
+          </Tag>
+        )}
+
+        {(potentialOnly === 'true' || potentialBasketId !== undefined) && (
+          <Tag
+            color="gold"
+            closable
+            onClose={() => onClearFilter(potentialBasketId !== undefined ? 'potentialBasketId' : 'potentialOnly')}
+          >
+            ⭐{' '}
+            {potentialBasketId !== undefined
+              ? `Giỏ: ${potentialBaskets.find((b) => b.id === potentialBasketId)?.name || `#${potentialBasketId}`}`
+              : 'Giỏ Tiềm Năng'}
           </Tag>
         )}
 

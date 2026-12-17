@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { BucketType, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { CustomerOwnershipService } from '../../services/customer-ownership.service.js';
+import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
 import {
   buildNonLashesUnderSql,
@@ -21,6 +22,7 @@ interface HydrateCustomerListRowsParams {
   dateFrom?: string;
   dateTo?: string;
   userRole?: string;
+  staffId?: number;
 }
 
 export async function hydrateCustomerListRows({
@@ -33,6 +35,7 @@ export async function hydrateCustomerListRows({
   dateFrom,
   dateTo,
   userRole,
+  staffId,
 }: HydrateCustomerListRowsParams) {
   const dataResult =
     pageIds.length > 0
@@ -94,6 +97,7 @@ export async function hydrateCustomerListRows({
     pageComboOrderUsers,
     elsaReservations,
     ownershipMap,
+    potentialBasketTagsMap,
   ] = await Promise.all([
     customerIds.length > 0
       ? fastify.prisma.crm.crmCustomerAssignment.findMany({
@@ -252,6 +256,9 @@ export async function hydrateCustomerListRows({
         })
       : Promise.resolve([]),
     CustomerOwnershipService.resolveOwnershipMap(fastify, customerIds),
+    staffId && customerIds.length > 0
+      ? CustomerPotentialBasketService.getCustomerTagsMap(fastify, staffId, customerIds)
+      : Promise.resolve(new Map()),
   ]);
 
   const orderMetricMap = new Map(pageOrderMetrics.map((metric) => [Number(metric.userId), metric]));
@@ -499,6 +506,7 @@ export async function hydrateCustomerListRows({
       lastCall: lastCallVal,
       touchpoints: userTouchpoints,
       newComboDetails,
+      potentialBaskets: potentialBasketTagsMap.get(Number(row.id)) || [],
     };
   });
 

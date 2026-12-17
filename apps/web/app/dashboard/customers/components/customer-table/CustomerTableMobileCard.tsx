@@ -2,10 +2,11 @@
 
 import type { Key } from 'react';
 import { Avatar, Button, Checkbox, Tooltip } from 'antd';
-import { CheckCircle2, Phone, Plus, User } from 'lucide-react';
+import { Bookmark, BookmarkCheck, CheckCircle2, Phone, Plus, User } from 'lucide-react';
 import { CALL_RESULT_LABELS, type Customer } from '@mos-lab/shared';
 import { AppIcon, CopyPhoneButton, StatusTag } from '~/components/ui';
 import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
+import { getPotentialBasketColorMeta } from '~/components/customers/potential-basket/potentialBasketColors';
 import { formatVND } from '../../../../../lib/format-utils';
 import { CustomerOperationalStatus } from './CustomerOperationalStatus';
 import { getCallResult } from './customer-table-utils';
@@ -21,11 +22,11 @@ interface CustomerTableMobileCardProps {
   dailyPlanList: number[];
   addingIds: number[];
   handleAddToPlan?: (customerId: number) => void;
+  handleOpenPotentialPinModal?: (customer: Customer) => void;
 }
 
 export function CustomerTableMobileCard({
   record,
-  isManagerOrAdmin,
   selectedRowKeys,
   onChangeSelectedRowKeys,
   openDetailModal,
@@ -34,33 +35,37 @@ export function CustomerTableMobileCard({
   dailyPlanList,
   addingIds,
   handleAddToPlan,
+  handleOpenPotentialPinModal,
 }: CustomerTableMobileCardProps) {
   const isSelected = selectedRowKeys.some((key) => String(key) === String(record.id));
   const callResult = getCallResult(record, CALL_RESULT_LABELS);
   const isPlanned = dailyPlanList.includes(record.id);
+  const isPinnedPotential = (record.potentialBaskets?.length || 0) > 0;
 
   return (
     <div className="customer-mobile-card">
       <div className="customer-mobile-card-header">
-        {isManagerOrAdmin && (
-          <Checkbox
-            checked={isSelected}
-            aria-label={`Chọn ${record.name}`}
-            onChange={(event) => {
-              onChangeSelectedRowKeys(
-                event.target.checked
-                  ? [...selectedRowKeys, record.id]
-                  : selectedRowKeys.filter((key) => String(key) !== String(record.id))
-              );
-            }}
-          />
-        )}
+        <Checkbox
+          checked={isSelected}
+          aria-label={`Chọn ${record.name}`}
+          onChange={(event) => {
+            onChangeSelectedRowKeys(
+              event.target.checked
+                ? [...selectedRowKeys, record.id]
+                : selectedRowKeys.filter((key) => String(key) !== String(record.id))
+            );
+          }}
+        />
         <div className="customer-mobile-card-identity">
           <Avatar src={record.avatar || undefined} icon={<AppIcon icon={User} size={14} />} />
           <button type="button" className="customer-mobile-card-open min-w-0" onClick={() => openDetailModal(record)}>
             <div className="customer-mobile-card-name">
               <span>{record.name}</span>
               {record.isForeign && <StatusTag status="purple" label="🌐 Nước ngoài" />}
+              {record.potentialBaskets?.slice(0, 2).map((tag) => {
+                const meta = getPotentialBasketColorMeta(tag.color);
+                return <StatusTag key={tag.basketId} status={meta.tagColor as SafeAny} label={`★ ${tag.basketName}`} />;
+              })}
             </div>
             {record.phone && (
               <div className="flex items-center gap-1">
@@ -110,6 +115,16 @@ export function CustomerTableMobileCard({
           </Button>
         )}
         <Button onClick={() => openDetailModal(record)}>Hồ sơ</Button>
+        {handleOpenPotentialPinModal && (
+          <Tooltip title={isPinnedPotential ? 'Sửa giỏ tiềm năng' : 'Đưa vào giỏ tiềm năng'}>
+            <Button
+              type={isPinnedPotential ? 'primary' : 'default'}
+              aria-label={isPinnedPotential ? 'Sửa giỏ tiềm năng' : 'Đưa vào giỏ tiềm năng'}
+              icon={<AppIcon icon={isPinnedPotential ? BookmarkCheck : Bookmark} size={14} />}
+              onClick={() => handleOpenPotentialPinModal(record)}
+            />
+          </Tooltip>
+        )}
         {handleAddToPlan && (
           <Tooltip title={isPlanned ? 'Đã lên lịch gọi' : 'Lên lịch gọi'}>
             <Button

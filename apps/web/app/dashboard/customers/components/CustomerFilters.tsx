@@ -58,6 +58,9 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     assignedDaysMin,
     assignedDaysMax,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
+    potentialBaskets = [],
     dobMonth,
     birthdayPreset,
     ageMin,
@@ -113,6 +116,8 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
     assignedDaysMin,
     assignedDaysMax,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
     dobMonth,
     birthdayPreset,
     ageMin,
@@ -160,6 +165,8 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         assignedDaysMin,
         assignedDaysMax,
         retainedOnly,
+        potentialOnly,
+        potentialBasketId,
         dobMonth,
         birthdayPreset,
         ageMin,
@@ -199,6 +206,8 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
       assignedDaysMin,
       assignedDaysMax,
       retainedOnly,
+      potentialOnly,
+      potentialBasketId,
       dobMonth,
       birthdayPreset,
       ageMin,
@@ -228,6 +237,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         serviceFilterCategories={serviceFilterCategories}
         comboPackageOptions={comboPackageOptions}
         campaignList={campaignList}
+        potentialBaskets={potentialBaskets}
       />
 
       <CustomerFilterDrawer

@@ -2,6 +2,7 @@ import type {
   CustomerBookingStatusFilter,
   CustomerComboFilterStatus,
   CustomerComboPackageOption,
+  CustomerPotentialBasketSummary,
   CustomerServiceFilterCategory,
   CustomerServiceFilterOption,
 } from '@mos-lab/shared';
@@ -82,6 +83,11 @@ export interface CustomerFiltersProps {
   setAssignedDaysMax?: (val: number | undefined) => void;
   retainedOnly?: boolean;
   setRetainedOnly?: (val: boolean) => void;
+  potentialOnly?: boolean;
+  setPotentialOnly?: (val: boolean) => void;
+  potentialBasketId?: number | undefined;
+  setPotentialBasketId?: (val: number | undefined) => void;
+  potentialBaskets?: CustomerPotentialBasketSummary[];
   dobMonth?: number | string | undefined;
   setDobMonth?: (val: number | string | undefined) => void;
   birthdayPreset?: 'today' | 'this_month' | 'next_month' | undefined;

@@ -43,6 +43,8 @@ export function isDefaultCustomerStatsView({
     contacted,
     isForeign,
     retainedOnly,
+    potentialOnly,
+    potentialBasketId,
     allocationBatchId,
     ids,
     campaignId,
@@ -76,6 +78,8 @@ export function isDefaultCustomerStatsView({
     contacted !== 'true' &&
     (!isForeign || isForeign === 'all') &&
     retainedOnly !== 'true' &&
+    potentialOnly !== 'true' &&
+    (!potentialBasketId || potentialBasketId.trim() === '') &&
     (!allocationBatchId || allocationBatchId.trim() === '') &&
     (!ids || ids.trim() === '') &&
     (!campaignId || campaignId.trim() === '' || (campaignFilterMode || '').toUpperCase() === 'ALL')
