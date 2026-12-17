@@ -37,6 +37,8 @@ export interface CustomerFilterCriteria {
   assignedDaysMin: number | undefined;
   assignedDaysMax: number | undefined;
   retainedOnly?: boolean;
+  potentialOnly?: boolean;
+  potentialBasketId?: number;
   dobMonth?: number | string | undefined;
   birthdayPreset?: CustomerBirthdayPreset | undefined;
   ageMin?: number | undefined;
@@ -102,6 +104,8 @@ export interface CustomerFilterParamsInput {
   assignedDaysMin: number | undefined;
   assignedDaysMax: number | undefined;
   retainedOnly: boolean;
+  potentialOnly: boolean;
+  potentialBasketId: number | undefined;
   selectedBatchId: number | undefined;
   filterCustomerIds: string | undefined;
   dobMonth: number | string | undefined;
@@ -148,6 +152,8 @@ export interface CustomerFilterParams {
   assignedDaysMin: number | undefined;
   assignedDaysMax: number | undefined;
   retainedOnly: string | undefined;
+  potentialOnly: string | undefined;
+  potentialBasketId: number | undefined;
   allocationBatchId: number | undefined;
   ids: string | undefined;
   dobMonth: number | string | undefined;
@@ -235,6 +241,10 @@ export interface CustomerFilterStateCore {
   setLastCallDaysMax: React.Dispatch<React.SetStateAction<number | undefined>>;
   retainedOnly: boolean;
   setRetainedOnly: React.Dispatch<React.SetStateAction<boolean>>;
+  potentialOnly: boolean;
+  setPotentialOnly: React.Dispatch<React.SetStateAction<boolean>>;
+  potentialBasketId: number | undefined;
+  setPotentialBasketId: React.Dispatch<React.SetStateAction<number | undefined>>;
   filterCustomerIds: string | undefined;
   setFilterCustomerIds: React.Dispatch<React.SetStateAction<string | undefined>>;
   dobMonth: number | string | undefined;

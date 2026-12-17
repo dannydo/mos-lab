@@ -2,7 +2,13 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Form } from 'antd';
-import { canViewCustomerTipHistory, isAdminOrSuperAdminRole, shouldMaskCustomerPhone } from '@mos-lab/shared';
+import {
+  canViewCustomerTipHistory,
+  isAdminOrSuperAdminRole,
+  isCvRole,
+  shouldMaskCustomerPhone,
+  type CustomerPotentialBasketSummary,
+} from '@mos-lab/shared';
 import { useTheme } from '~/context/ThemeContext';
 import { useOmiCall } from '~/context/OmiCallContext';
 import { useResponsiveTier } from '~/hooks/useResponsiveTier';
@@ -123,6 +129,24 @@ export function useCustomerDetailDrawerState({
 
   const [activeTabKey, setActiveTabKey] = useState<string>('bookings');
   const [isNoteModalOpen, setIsNoteModalOpen] = useState(false);
+  const [isPotentialBasketModalOpen, setIsPotentialBasketModalOpen] = useState(false);
+  const [potentialBaskets, setPotentialBaskets] = useState<CustomerPotentialBasketSummary[]>([]);
+
+  const loadPotentialBaskets = useCallback(async () => {
+    if (!currentUser || isCvRole(currentUser.role)) return;
+    try {
+      const res = await apiClient.customers.getPotentialBaskets();
+      setPotentialBaskets(res.baskets || []);
+    } catch {
+      // non-blocking
+    }
+  }, [currentUser]);
+
+  useEffect(() => {
+    if (open && currentUser && !isCvRole(currentUser.role)) {
+      void loadPotentialBaskets();
+    }
+  }, [open, currentUser, loadPotentialBaskets]);
 
   const hookTabChangeRef = useRef(hookTabChange);
   hookTabChangeRef.current = hookTabChange;
@@ -188,6 +212,11 @@ export function useCustomerDetailDrawerState({
     handleTabChange,
     isNoteModalOpen,
     setIsNoteModalOpen,
+    isPotentialBasketModalOpen,
+    setIsPotentialBasketModalOpen,
+    potentialBaskets,
+    setPotentialBaskets,
+    loadPotentialBaskets,
     rescheduleAlert,
     closeRescheduleAlert,
     handleRescheduleRequest,

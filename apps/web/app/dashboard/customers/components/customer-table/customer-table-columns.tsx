@@ -3,10 +3,11 @@
 import { Avatar, Button, Space, Tooltip } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
 import dayjs from 'dayjs';
-import { CheckCircle2, MessageSquare, Phone, Plus, User } from 'lucide-react';
+import { CheckCircle2, Bookmark, BookmarkCheck, MessageSquare, Phone, Plus, User } from 'lucide-react';
 import { CALL_RESULT_LABELS, type Customer } from '@mos-lab/shared';
 import { AppIcon, CopyPhoneButton, StatusTag, TableIndexHeader } from '~/components/ui';
 import { CustomerOwnershipBadge } from '~/components/customers/CustomerOwnershipBadge';
+import { getPotentialBasketColorMeta } from '~/components/customers/potential-basket/potentialBasketColors';
 import { formatVND } from '../../../../../lib/format-utils';
 import { CustomerOperationalStatus } from './CustomerOperationalStatus';
 import { formatDuration, getCallResult, resolveCustomerColumnSortOrder } from './customer-table-utils';
@@ -22,6 +23,7 @@ export function buildCustomerTableColumns(params: {
   addingIds: number[];
   handleAddToPlan?: (customerId: number) => void;
   handleOpenSmsModal?: (customer: Customer) => void;
+  handleOpenPotentialPinModal?: (customer: Customer) => void;
 }): ColumnsType<Customer> {
   const {
     currentPage,
@@ -34,6 +36,7 @@ export function buildCustomerTableColumns(params: {
     addingIds,
     handleAddToPlan,
     handleOpenSmsModal,
+    handleOpenPotentialPinModal,
   } = params;
 
   return [
@@ -85,6 +88,33 @@ export function buildCustomerTableColumns(params: {
                 </Tooltip>
               )}
               {record.isForeign && <StatusTag status="purple" label="🌐 Nước ngoài" className="text-[10px] px-1" />}
+              {record.potentialBaskets &&
+                record.potentialBaskets.slice(0, 2).map((tag) => {
+                  const meta = getPotentialBasketColorMeta(tag.color);
+                  return (
+                    <Tooltip
+                      key={tag.basketId}
+                      title={tag.note ? `${tag.basketName} · Ghi chú: ${tag.note}` : `Giỏ tiềm năng: ${tag.basketName}`}
+                    >
+                      <StatusTag
+                        status={meta.tagColor as SafeAny}
+                        label={`★ ${tag.basketName}`}
+                        className="text-[10px] px-1.5"
+                      />
+                    </Tooltip>
+                  );
+                })}
+              {record.potentialBaskets && record.potentialBaskets.length > 2 && (
+                <Tooltip
+                  title={record.potentialBaskets.map((tag) => tag.basketName).join(', ')}
+                >
+                  <StatusTag
+                    status="gold"
+                    label={`+${record.potentialBaskets.length - 2}`}
+                    className="text-[10px] px-1.5"
+                  />
+                </Tooltip>
+              )}
             </div>
             {record.phone && (
               <div className="text-xs font-medium text-amber-800 dark:text-amber-400 flex items-center gap-1 mt-0.5 tabular-nums">
@@ -232,13 +262,36 @@ export function buildCustomerTableColumns(params: {
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 110,
+      width: 144,
       align: 'center' as const,
       render: (_: SafeAny, record: Customer) => {
         const isPlanned = dailyPlanList.includes(record.id);
         const isAdding = addingIds.includes(record.id);
+        const isPinnedPotential = (record.potentialBaskets?.length || 0) > 0;
+        const potentialTooltip = isPinnedPotential
+          ? `Trong giỏ: ${record.potentialBaskets!.map((t) => t.basketName).join(', ')} (Bấm để sửa)`
+          : 'Ghim & phân loại vào giỏ tiềm năng';
         return (
           <Space size="small">
+            {handleOpenPotentialPinModal && (
+              <Tooltip title={potentialTooltip}>
+                <Button
+                  type={isPinnedPotential ? 'primary' : 'default'}
+                  size="small"
+                  aria-label={potentialTooltip}
+                  icon={<AppIcon icon={isPinnedPotential ? BookmarkCheck : Bookmark} size={13} />}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    handleOpenPotentialPinModal(record);
+                  }}
+                  className={
+                    isPinnedPotential
+                      ? 'border-amber-500 bg-amber-500 text-white hover:border-amber-400 hover:bg-amber-400'
+                      : 'border-amber-400/60 text-amber-600 dark:border-amber-500/40 dark:text-amber-400'
+                  }
+                />
+              </Tooltip>
+            )}
             <Tooltip title={isPlanned ? 'Đã lên lịch gọi' : 'Lên lịch gọi'}>
               <Button
                 type={isPlanned ? 'dashed' : 'primary'}

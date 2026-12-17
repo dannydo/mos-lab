@@ -4,7 +4,9 @@ import React from 'react';
 import dynamic from 'next/dynamic';
 import { Button } from 'antd';
 import { AlertCircle, AlertTriangle } from 'lucide-react';
+import type { CustomerPotentialBasketSummary } from '@mos-lab/shared';
 import { AdaptiveModal } from '~/components/ui';
+import { PotentialBasketAssignModal } from '../customers/potential-basket/PotentialBasketAssignModal';
 import type { RescheduleAlertState } from './types';
 
 const RescheduleBookingModal = dynamic(
@@ -72,6 +74,11 @@ export interface CustomerDetailModalsProps {
   saveLoading: boolean;
   isNoteModalOpen: boolean;
   onCloseNoteModal: () => void;
+  isPotentialBasketModalOpen?: boolean;
+  onClosePotentialBasketModal?: () => void;
+  potentialBaskets?: CustomerPotentialBasketSummary[];
+  onPotentialBasketsChange?: (baskets: CustomerPotentialBasketSummary[]) => void;
+  onPotentialBasketSaved?: () => Promise<void>;
   bookingWizardOpen: boolean;
   onCloseBookingWizard: () => void;
   onRefreshAllDetails: () => Promise<void>;
@@ -111,6 +118,11 @@ export const CustomerDetailModals: React.FC<CustomerDetailModalsProps> = ({
   saveLoading,
   isNoteModalOpen,
   onCloseNoteModal,
+  isPotentialBasketModalOpen = false,
+  onClosePotentialBasketModal,
+  potentialBaskets = [],
+  onPotentialBasketsChange,
+  onPotentialBasketSaved,
   bookingWizardOpen,
   onCloseBookingWizard,
   onRefreshAllDetails,
@@ -222,6 +234,22 @@ export const CustomerDetailModals: React.FC<CustomerDetailModalsProps> = ({
             onCloseNoteModal();
             void onRefreshAllDetails();
           }}
+        />
+      )}
+
+      {isPotentialBasketModalOpen && customer && onClosePotentialBasketModal && (
+        <PotentialBasketAssignModal
+          open={isPotentialBasketModalOpen}
+          onClose={onClosePotentialBasketModal}
+          mode="single"
+          customer={customer}
+          baskets={potentialBaskets}
+          onBasketsChange={onPotentialBasketsChange}
+          onSuccess={async () => {
+            await onRefreshAllDetails();
+            await onPotentialBasketSaved?.();
+          }}
+          zIndex={2200}
         />
       )}
 

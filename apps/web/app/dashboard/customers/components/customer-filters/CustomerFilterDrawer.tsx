@@ -74,6 +74,7 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
     (props.lastCallDaysMin !== undefined || props.lastCallDaysMax !== undefined ? 1 : 0) +
     (props.campaignId !== undefined ? 1 : 0) +
     (props.retainedOnly ? 1 : 0) +
+    (props.potentialOnly || props.potentialBasketId !== undefined ? 1 : 0) +
     (props.assignedStaffId && props.assignedStaffId !== defaultAssignedStaff ? 1 : 0) +
     (props.assignedDaysMin !== undefined || props.assignedDaysMax !== undefined ? 1 : 0);
 
@@ -147,6 +148,8 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
     props.setCampaignId?.(undefined);
     props.setCampaignFilterMode?.('ALL');
     props.setRetainedOnly?.(false);
+    props.setPotentialOnly?.(false);
+    props.setPotentialBasketId?.(undefined);
     props.setAssignedStaffId(defaultAssignedStaff);
     props.setAssignedDaysMin?.(undefined);
     props.setAssignedDaysMax?.(undefined);

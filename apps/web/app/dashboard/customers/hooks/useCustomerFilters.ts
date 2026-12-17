@@ -103,6 +103,10 @@ export const useCustomerFilters = (
     setAssignedDaysMax: filterState.setAssignedDaysMax,
     retainedOnly: filterState.retainedOnly,
     setRetainedOnly: filterState.setRetainedOnly,
+    potentialOnly: filterState.potentialOnly,
+    setPotentialOnly: filterState.setPotentialOnly,
+    potentialBasketId: filterState.potentialBasketId,
+    setPotentialBasketId: filterState.setPotentialBasketId,
     filterCustomerIds: filterState.filterCustomerIds,
     setFilterCustomerIds: filterState.setFilterCustomerIds,
 

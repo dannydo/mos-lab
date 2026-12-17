@@ -248,3 +248,47 @@ export function getFilterCardClass(themeMode: string): string {
 export function getFilterFieldLabelClass(themeMode: string): string {
   return themeMode === 'dark' ? 'text-xs text-slate-400' : 'text-xs text-slate-500 dark:text-slate-400';
 }
+
+export const CUSTOMER_PRESET_FILTERS = [
+  {
+    id: 'preset_nyc_30',
+    name: 'NYC 30 (0 - 30 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 0, daysSinceLastVisitMax: 30 },
+  },
+  {
+    id: 'preset_nyc_60',
+    name: 'NYC 60 (31 - 60 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 31, daysSinceLastVisitMax: 60 },
+  },
+  {
+    id: 'preset_nyc_90',
+    name: 'NYC 90 (61 - 90 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 61, daysSinceLastVisitMax: 90 },
+  },
+  {
+    id: 'preset_nyc_180',
+    name: 'NYC 180 (91 - 180 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 91, daysSinceLastVisitMax: 180 },
+  },
+  {
+    id: 'preset_nyc_365',
+    name: 'NYC 365 (181 - 365 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 181, daysSinceLastVisitMax: 365 },
+  },
+  {
+    id: 'preset_nyc_365plus',
+    name: 'NYC 365+ (> 365 ngày)',
+    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 366 },
+  },
+];
+
+export const CUSTOMER_SORT_OPTIONS = [
+  { value: 'assignedAt_desc', label: 'Phân bổ mới nhất' },
+  { value: 'id_desc', label: 'Mới nhất' },
+  { value: 'name_asc', label: 'Tên A → Z' },
+  { value: 'name_desc', label: 'Tên Z → A' },
+  { value: 'daysSinceLastVisit_desc', label: 'Chưa ghé lâu nhất' },
+  { value: 'daysSinceLastVisit_asc', label: 'Chưa ghé gần đây' },
+  { value: 'totalSpent_desc', label: 'Chi tiêu giảm dần' },
+  { value: 'totalSpent_asc', label: 'Chi tiêu tăng dần' },
+];

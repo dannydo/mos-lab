@@ -111,6 +111,11 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
     handleSaveEdit,
     saveLoading,
     isNoteModalOpen,
+    isPotentialBasketModalOpen,
+    setIsPotentialBasketModalOpen,
+    potentialBaskets,
+    setPotentialBaskets,
+    loadPotentialBaskets,
     bookingWizardOpen,
   } = state;
 
@@ -121,7 +126,13 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
       intent="detail"
       className="customer-detail-overlay"
       zIndex={zIndex}
-      maskClosable={!isNoteModalOpen && !isEditModalOpen && !rescheduleModalVisible && !bookingWizardOpen}
+      maskClosable={
+        !isNoteModalOpen &&
+        !isEditModalOpen &&
+        !rescheduleModalVisible &&
+        !bookingWizardOpen &&
+        !isPotentialBasketModalOpen
+      }
       title={
         customer && (
           <CustomerDetailHeader
@@ -151,6 +162,7 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
             onOpenEditModal={handleOpenEditModal}
             onOpenNoteModal={() => setIsNoteModalOpen(true)}
             onOpenBookingWizard={() => setBookingWizardOpen(true)}
+            onOpenPotentialBasketModal={() => setIsPotentialBasketModalOpen(true)}
           />
         )
       }
@@ -265,6 +277,17 @@ const CustomerDetailDrawer: React.FC<CustomerDetailDrawerProps> = ({
         saveLoading={saveLoading}
         isNoteModalOpen={isNoteModalOpen}
         onCloseNoteModal={() => setIsNoteModalOpen(false)}
+        isPotentialBasketModalOpen={isPotentialBasketModalOpen}
+        onClosePotentialBasketModal={() => setIsPotentialBasketModalOpen(false)}
+        potentialBaskets={potentialBaskets}
+        onPotentialBasketsChange={setPotentialBaskets}
+        onPotentialBasketSaved={async () => {
+          await loadPotentialBaskets();
+          onUpdate?.();
+          if (typeof window !== 'undefined') {
+            window.dispatchEvent(new CustomEvent('mos-customer-updated'));
+          }
+        }}
         bookingWizardOpen={bookingWizardOpen}
         onCloseBookingWizard={() => setBookingWizardOpen(false)}
         onRefreshAllDetails={refreshAllDetails}

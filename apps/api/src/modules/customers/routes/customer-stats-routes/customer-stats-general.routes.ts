@@ -3,6 +3,7 @@ import { requireAuth } from '../../../../middlewares/auth.js';
 import { cachedOrCompute } from '../../../../plugins/cache.js';
 import { SafeAny, isCvRole } from '@mos-lab/shared';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
+import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
 import { parseServiceFilterIds, resolveEffectiveAssignedStaffId, createRouteHelpers } from '../helpers.js';
 import { CustomerStatsQuery, CustomerStatsUser, createEmptyCustomerStats } from './customer-stats.types.js';
@@ -38,6 +39,8 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
       trash,
       hsd30,
       lsd1,
+      potentialOnly,
+      potentialBasketId,
     } = query;
 
     const adminUser = request.user as CustomerStatsUser;
@@ -61,6 +64,7 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
         : resolveEffectiveAssignedStaffId(adminUser, bucket, assignedStaffId);
 
     const isPersonalScope = effectiveAssignedStaffId === 'me';
+    const hasPotentialFilter = potentialOnly === 'true' || Boolean(potentialBasketId && potentialBasketId.trim() !== '');
     const sortedQueryKey = Object.keys(query)
       .filter(
         (k) => (query as Record<string, unknown>)[k] !== undefined && (query as Record<string, unknown>)[k] !== ''
@@ -68,19 +72,21 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
       .sort()
       .map((k) => `${k}=${String((query as Record<string, unknown>)[k])}`)
       .join('&');
-    const actorCacheSegment = isPersonalScope
-      ? `staff-${adminUser?.id || 0}`
-      : hasGlobalRescheduleAccess
-        ? 'global'
-        : adminUser?.role || '';
+    const actorCacheSegment =
+      isPersonalScope || hasPotentialFilter
+        ? `staff-${adminUser?.id || 0}`
+        : hasGlobalRescheduleAccess
+          ? 'global'
+          : adminUser?.role || '';
     const cacheKey = `cust_stats:${actorCacheSegment}:${dbVersion}:sched-${hasGlobalRescheduleAccess}:${sortedQueryKey}`;
 
     try {
-      return await cachedOrCompute(
-        fastify,
-        cacheKey,
-        60_000,
-        async () => {
+      const [statsResult, potentialBasket] = await Promise.all([
+        cachedOrCompute(
+          fastify,
+          cacheKey,
+          60_000,
+          async () => {
           // Determine what joins and select fields we need in the inner query to optimize performance
           const needSpent =
             (totalSpentMin !== undefined && totalSpentMin !== '') ||
@@ -157,7 +163,13 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
           });
         },
         { swrMs: 120_000 }
-      );
+      ),
+      CustomerPotentialBasketService.countUniqueCustomersForUser(fastify, adminUser),
+    ]);
+      return {
+        ...statsResult,
+        potentialBasket,
+      };
     } catch (error: SafeAny) {
       fastify.log.error(error as Error, 'Get customers stats error:');
       return reply.status(500).send({

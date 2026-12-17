@@ -15,6 +15,10 @@ import CustomerBulkActions from './components/CustomerBulkActions';
 import CustomerTable from './components/CustomerTable';
 import { RetainDataButton } from './components/RetainDataButton';
 import AllocationBatchHeader from './components/AllocationBatchHeader';
+import { PotentialBasketBar } from './components/PotentialBasketBar';
+import { CUSTOMER_PRESET_FILTERS, CUSTOMER_SORT_OPTIONS } from './components/customer-filters/constants';
+import { PotentialBasketAssignModal } from '../../../components/customers/potential-basket/PotentialBasketAssignModal';
+import { apiClient } from '../../../lib/api-client';
 
 const CustomerRandomSelectorModal = dynamic(() => import('./components/CustomerRandomSelectorModal'), { ssr: false });
 import {
@@ -42,39 +46,6 @@ const AssignmentHistoryDrawer = dynamic(
   () => import('./components/AssignmentHistoryDrawer').then((m) => m.AssignmentHistoryDrawer),
   { ssr: false }
 );
-
-const PRESET_FILTERS = [
-  {
-    id: 'preset_nyc_30',
-    name: 'NYC 30 (0 - 30 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 0, daysSinceLastVisitMax: 30 },
-  },
-  {
-    id: 'preset_nyc_60',
-    name: 'NYC 60 (31 - 60 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 31, daysSinceLastVisitMax: 60 },
-  },
-  {
-    id: 'preset_nyc_90',
-    name: 'NYC 90 (61 - 90 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 61, daysSinceLastVisitMax: 90 },
-  },
-  {
-    id: 'preset_nyc_180',
-    name: 'NYC 180 (91 - 180 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 91, daysSinceLastVisitMax: 180 },
-  },
-  {
-    id: 'preset_nyc_365',
-    name: 'NYC 365 (181 - 365 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 181, daysSinceLastVisitMax: 365 },
-  },
-  {
-    id: 'preset_nyc_365plus',
-    name: 'NYC 365+ (> 365 ngày)',
-    criteria: { bucket: 'NOT_COMBO_LIVE', daysSinceLastVisitMin: 366 },
-  },
-];
 
 function CustomersPageContent() {
   const router = useRouter();
@@ -180,6 +151,32 @@ function CustomersPageContent() {
     batchId: null,
   });
 
+  const [potentialModalState, setPotentialModalState] = React.useState<{
+    open: boolean;
+    mode: 'single' | 'bulk';
+    customer: SafeAny | null;
+  }>({ open: false, mode: 'single', customer: null });
+  const [bulkUnpinningPotential, setBulkUnpinningPotential] = React.useState(false);
+
+  const handleBulkUnpinPotential = React.useCallback(async () => {
+    const ids = data.selectedRowKeys.map((k) => Number(k)).filter((id) => Number.isInteger(id) && id > 0);
+    if (ids.length === 0) return;
+    setBulkUnpinningPotential(true);
+    try {
+      const res = await apiClient.customers.unpinFromPotentialBaskets({
+        customerIds: ids,
+        basketId: data.potentialBasketId,
+      });
+      message.success(res.message);
+      data.setSelectedRowKeys([]);
+      await Promise.all([data.fetchPotentialBaskets(), data.refreshListAndStats()]);
+    } catch (error: SafeAny) {
+      message.error(error?.response?.data?.message || 'Không thể gỡ khách hàng khỏi giỏ');
+    } finally {
+      setBulkUnpinningPotential(false);
+    }
+  }, [data]);
+
   const isManagerOrAdmin = canManageCustomerAllocation(data.currentUser?.role);
   const isMaskedRole = shouldMaskCustomerPhone(data.currentUser?.role);
   const { lookupLoading, lookupItems } = usePhoneOwnershipLookup({
@@ -188,17 +185,7 @@ function CustomersPageContent() {
     listCount: data.customers.length,
     enabled: !isCv,
   });
-  const sortOptions = [
-    { value: 'assignedAt_desc', label: 'Phân bổ mới nhất' },
-    { value: 'id_desc', label: 'Mới nhất' },
-    { value: 'name_asc', label: 'Tên A → Z' },
-    { value: 'name_desc', label: 'Tên Z → A' },
-    { value: 'daysSinceLastVisit_desc', label: 'Chưa ghé lâu nhất' },
-    { value: 'daysSinceLastVisit_asc', label: 'Chưa ghé gần đây' },
-    { value: 'totalSpent_desc', label: 'Chi tiêu giảm dần' },
-    { value: 'totalSpent_asc', label: 'Chi tiêu tăng dần' },
-  ];
-  const activeSortLabel = sortOptions.find((option) => option.value === data.sortField)?.label ?? 'Sắp xếp';
+  const activeSortLabel = CUSTOMER_SORT_OPTIONS.find((option) => option.value === data.sortField)?.label ?? 'Sắp xếp';
   const handleSortChange = (value: string) => {
     data.setSortField(value);
     data.setCurrentPage(1);
@@ -254,7 +241,7 @@ function CustomersPageContent() {
               themeMode={themeMode}
               totalCustomers={data.total}
               customersLoading={data.loading}
-              PRESET_FILTERS={PRESET_FILTERS}
+              PRESET_FILTERS={CUSTOMER_PRESET_FILTERS}
               onOpenRandomModal={isManagerOrAdmin ? () => data.setRandomModalVisible(true) : undefined}
             />
           </>
@@ -302,7 +289,7 @@ function CustomersPageContent() {
             {isMobile ? (
               <Dropdown
                 menu={{
-                  items: sortOptions.map((option) => ({ key: option.value, label: option.label })),
+                  items: CUSTOMER_SORT_OPTIONS.map((option) => ({ key: option.value, label: option.label })),
                   onClick: ({ key }) => handleSortChange(String(key)),
                   selectable: true,
                   selectedKeys: [data.sortField],
@@ -318,7 +305,7 @@ function CustomersPageContent() {
                 style={{ width: 170 }}
                 aria-label="Sắp xếp danh sách khách hàng"
                 onChange={handleSortChange}
-                options={sortOptions}
+                options={CUSTOMER_SORT_OPTIONS}
               />
             )}
           </div>
@@ -368,6 +355,10 @@ function CustomersPageContent() {
         onRefresh={data.refreshListAndStats}
         randomBatchId={data.randomBatchId}
         defaultCampaignId={data.campaignId}
+        onOpenPotentialPin={() => setPotentialModalState({ open: true, mode: 'bulk', customer: null })}
+        showBulkUnpinPotential={data.activeTab === 'POTENTIAL' || data.potentialOnly}
+        onBulkUnpinPotential={() => void handleBulkUnpinPotential()}
+        bulkUnpinPotentialLoading={bulkUnpinningPotential}
       />
 
       <Tabs
@@ -375,6 +366,9 @@ function CustomersPageContent() {
         activeKey={data.activeTab}
         onChange={(key) => {
           data.setActiveTab(key);
+          if (key !== 'POTENTIAL' && data.potentialBasketId !== undefined && !data.potentialOnly) {
+            data.setPotentialBasketId(undefined);
+          }
           data.setCurrentPage(1);
           localStorage.setItem('mos_customers_active_tab', key);
         }}
@@ -383,6 +377,19 @@ function CustomersPageContent() {
           {
             key: 'ALL',
             label: getTabLabel('ALL', 'Tất cả', data.stats.total),
+          },
+          {
+            key: 'POTENTIAL',
+            label: (
+              <Space size={6}>
+                <span>⭐ Giỏ tiềm năng</span>
+                <Badge
+                  count={data.potentialTotalUniqueCount || data.stats.potentialBasket || 0}
+                  overflowCount={99999}
+                  color={token.colorWarning}
+                />
+              </Space>
+            ),
           },
           {
             key: 'COMBO_LIVE',
@@ -424,6 +431,23 @@ function CustomersPageContent() {
           },
         ]}
       />
+
+      {data.activeTab === 'POTENTIAL' && (
+        <PotentialBasketBar
+          baskets={data.potentialBaskets}
+          totalUniqueCustomers={data.potentialTotalUniqueCount}
+          selectedBasketId={data.potentialBasketId}
+          onSelectBasket={(bId) => {
+            data.setPotentialBasketId(bId);
+            data.setCurrentPage(1);
+          }}
+          onRefreshBaskets={async () => {
+            await Promise.all([data.fetchPotentialBaskets(), data.refreshListAndStats()]);
+          }}
+          onOpenFilterDrawer={() => data.setFilterDrawerVisible(true)}
+          loading={data.potentialBasketsLoading}
+        />
+      )}
 
       {data.activeTab === 'ALLOCATION' && (
         <AllocationBatchHeader
@@ -502,6 +526,25 @@ function CustomersPageContent() {
         addingIds={data.addingIds}
         handleAddToPlan={data.handleAddToPlan}
         handleOpenSmsModal={handleOpenSmsModal}
+        handleOpenPotentialPinModal={(customer) =>
+          setPotentialModalState({ open: true, mode: 'single', customer })
+        }
+      />
+
+      <PotentialBasketAssignModal
+        open={potentialModalState.open}
+        onClose={() => setPotentialModalState((prev) => ({ ...prev, open: false }))}
+        mode={potentialModalState.mode}
+        customer={potentialModalState.customer}
+        customerIds={data.selectedRowKeys.map((k) => Number(k)).filter((id) => Number.isInteger(id) && id > 0)}
+        baskets={data.potentialBaskets}
+        onBasketsChange={data.setPotentialBaskets}
+        onSuccess={async () => {
+          if (potentialModalState.mode === 'bulk') {
+            data.setSelectedRowKeys([]);
+          }
+          await Promise.all([data.fetchPotentialBaskets(), data.refreshListAndStats()]);
+        }}
       />
 
       {data.randomModalVisible ? (

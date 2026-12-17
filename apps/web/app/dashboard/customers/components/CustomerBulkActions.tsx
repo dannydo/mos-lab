@@ -3,6 +3,7 @@
 import React, { useEffect, useMemo, useState } from 'react';
 import { Alert, Space, Button, Typography, Popconfirm, Select, Dropdown } from 'antd';
 import { TeamOutlined, DeleteOutlined, WarningOutlined, RocketOutlined, MoreOutlined } from '@ant-design/icons';
+import { Bookmark, BookmarkMinus } from 'lucide-react';
 import { RevokeAssignmentModal } from './RevokeAssignmentModal';
 import { RetainDataButton } from './RetainDataButton';
 import { AddToCampaignModal } from '../../../../components/campaign/AddToCampaignModal';
@@ -70,6 +71,10 @@ interface CustomerBulkActionsProps {
   onRefresh?: () => void;
   randomBatchId?: string | null;
   defaultCampaignId?: number;
+  onOpenPotentialPin?: () => void;
+  showBulkUnpinPotential?: boolean;
+  onBulkUnpinPotential?: () => void;
+  bulkUnpinPotentialLoading?: boolean;
 }
 
 const CustomerBulkActions = React.memo(function CustomerBulkActions({
@@ -92,6 +97,10 @@ const CustomerBulkActions = React.memo(function CustomerBulkActions({
   onRefresh,
   randomBatchId,
   defaultCampaignId,
+  onOpenPotentialPin,
+  showBulkUnpinPotential = false,
+  onBulkUnpinPotential,
+  bulkUnpinPotentialLoading = false,
 }: CustomerBulkActionsProps) {
   const [revokeModalVisible, setRevokeModalVisible] = useState(false);
   const [addToCampaignModalVisible, setAddToCampaignModalVisible] = useState(false);
@@ -218,7 +227,7 @@ const CustomerBulkActions = React.memo(function CustomerBulkActions({
     }
   };
 
-  if (selectedRowKeys.length === 0 || !isManagerOrAdmin) {
+  if (selectedRowKeys.length === 0) {
     return null;
   }
 
@@ -252,251 +261,301 @@ const CustomerBulkActions = React.memo(function CustomerBulkActions({
             <Button onClick={() => setSelectedRowKeys([])} style={{ borderRadius: '6px' }}>
               Hủy
             </Button>
-            <RetainDataButton
-              mode="bulk-compact"
-              selectedRowKeys={selectedRowKeys}
-              onSuccess={() => {
-                setSelectedRowKeys([]);
-                if (onRefresh) onRefresh();
-              }}
-            />
-            <Button
-              type="primary"
-              icon={<TeamOutlined />}
-              onClick={() => setAssignModalVisible(true)}
-              style={{ borderRadius: '6px', fontWeight: 600 }}
-            >
-              Phân bổ data
-            </Button>
-            <Dropdown
-              trigger={['click']}
-              menu={{
-                items: [
-                  {
-                    key: 'campaign',
-                    icon: <CampaignPlusIcon fontSize={16} badgeBg="#047857" />,
-                    label: 'Thêm vào chiến dịch',
-                    onClick: () => setAddToCampaignModalVisible(true),
-                  },
-                  {
-                    key: 'revoke',
-                    danger: true,
-                    icon: <WarningOutlined />,
-                    label: 'Thu hồi data',
-                    onClick: () => setRevokeModalVisible(true),
-                  },
-                  { type: 'divider' },
-                  {
-                    key: 'delete',
-                    danger: true,
-                    icon: <DeleteOutlined />,
-                    label: 'Xóa hàng loạt',
-                    onClick: () => setMobileDeleteConfirmVisible(true),
-                  },
-                ],
-              }}
-            >
-              <Button aria-label="Thao tác khác" icon={<MoreOutlined />} />
-            </Dropdown>
+            {onOpenPotentialPin && (
+              <Button
+                type="primary"
+                icon={<Bookmark className="h-3.5 w-3.5" />}
+                onClick={onOpenPotentialPin}
+                className="rounded-md font-semibold"
+              >
+                Đưa vào giỏ
+              </Button>
+            )}
+            {showBulkUnpinPotential && onBulkUnpinPotential && (
+              <Button
+                danger
+                icon={<BookmarkMinus className="h-3.5 w-3.5" />}
+                loading={bulkUnpinPotentialLoading}
+                onClick={onBulkUnpinPotential}
+                className="rounded-md font-semibold"
+              >
+                Bỏ khỏi giỏ
+              </Button>
+            )}
+            {isManagerOrAdmin && (
+              <>
+                <RetainDataButton
+                  mode="bulk-compact"
+                  selectedRowKeys={selectedRowKeys}
+                  onSuccess={() => {
+                    setSelectedRowKeys([]);
+                    if (onRefresh) onRefresh();
+                  }}
+                />
+                <Button
+                  type="primary"
+                  icon={<TeamOutlined />}
+                  onClick={() => setAssignModalVisible(true)}
+                  style={{ borderRadius: '6px', fontWeight: 600 }}
+                >
+                  Phân bổ data
+                </Button>
+                <Dropdown
+                  trigger={['click']}
+                  menu={{
+                    items: [
+                      {
+                        key: 'campaign',
+                        icon: <CampaignPlusIcon fontSize={16} badgeBg="#047857" />,
+                        label: 'Thêm vào chiến dịch',
+                        onClick: () => setAddToCampaignModalVisible(true),
+                      },
+                      {
+                        key: 'revoke',
+                        danger: true,
+                        icon: <WarningOutlined />,
+                        label: 'Thu hồi data',
+                        onClick: () => setRevokeModalVisible(true),
+                      },
+                      { type: 'divider' },
+                      {
+                        key: 'delete',
+                        danger: true,
+                        icon: <DeleteOutlined />,
+                        label: 'Xóa hàng loạt',
+                        onClick: () => setMobileDeleteConfirmVisible(true),
+                      },
+                    ],
+                  }}
+                >
+                  <Button aria-label="Thao tác khác" icon={<MoreOutlined />} />
+                </Dropdown>
+              </>
+            )}
           </Space>
         ) : (
           <Space flex-wrap="wrap">
             <Button onClick={() => setSelectedRowKeys([])} style={{ borderRadius: '6px' }}>
               Hủy chọn
             </Button>
-            <RetainDataButton
-              mode="bulk"
-              selectedRowKeys={selectedRowKeys}
-              onSuccess={() => {
-                setSelectedRowKeys([]);
-                if (onRefresh) onRefresh();
-              }}
-            />
-            <Button
-              type="primary"
-              icon={<TeamOutlined />}
-              onClick={() => setAssignModalVisible(true)}
-              style={{ borderRadius: '6px', fontWeight: 600 }}
-            >
-              Phân bổ data
-            </Button>
-
-            <Button
-              type="primary"
-              icon={<CampaignPlusIcon fontSize={16} badgeBg="#047857" />}
-              onClick={() => setAddToCampaignModalVisible(true)}
-              style={{
-                background: '#10b981',
-                borderColor: '#10b981',
-                borderRadius: '6px',
-                fontWeight: 600,
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-              }}
-            >
-              Thêm vào chiến dịch
-            </Button>
-
-            {isManagerOrAdmin && (
+            {onOpenPotentialPin && (
               <Button
-                danger
-                icon={<WarningOutlined />}
-                onClick={() => setRevokeModalVisible(true)}
-                style={{ borderRadius: '6px', fontWeight: 600 }}
+                type="primary"
+                icon={<Bookmark className="h-3.5 w-3.5" />}
+                onClick={onOpenPotentialPin}
+                className="rounded-md font-semibold"
               >
-                Thu hồi data
+                Đưa vào giỏ tiềm năng
               </Button>
             )}
-
-            {isManagerOrAdmin && (
-              <Popconfirm
-                title={`Anh/chị có chắc chắn muốn xóa ${selectedRowKeys.length} khách hàng đã chọn không?`}
-                onConfirm={handleBulkDeleteCustomers}
-                okText="Xóa"
-                cancelText="Hủy"
-                okButtonProps={{ danger: true, loading: bulkDeleteLoading }}
+            {showBulkUnpinPotential && onBulkUnpinPotential && (
+              <Button
+                danger
+                icon={<BookmarkMinus className="h-3.5 w-3.5" />}
+                loading={bulkUnpinPotentialLoading}
+                onClick={onBulkUnpinPotential}
+                className="rounded-md font-semibold"
               >
+                Bỏ khỏi giỏ
+              </Button>
+            )}
+            {isManagerOrAdmin && (
+              <>
+                <RetainDataButton
+                  mode="bulk"
+                  selectedRowKeys={selectedRowKeys}
+                  onSuccess={() => {
+                    setSelectedRowKeys([]);
+                    if (onRefresh) onRefresh();
+                  }}
+                />
                 <Button
-                  danger
                   type="primary"
-                  icon={<DeleteOutlined />}
-                  loading={bulkDeleteLoading}
+                  icon={<TeamOutlined />}
+                  onClick={() => setAssignModalVisible(true)}
                   style={{ borderRadius: '6px', fontWeight: 600 }}
                 >
-                  Xóa hàng loạt
+                  Phân bổ data
                 </Button>
-              </Popconfirm>
+
+                <Button
+                  type="primary"
+                  icon={<CampaignPlusIcon fontSize={16} badgeBg="#047857" />}
+                  onClick={() => setAddToCampaignModalVisible(true)}
+                  style={{
+                    background: '#10b981',
+                    borderColor: '#10b981',
+                    borderRadius: '6px',
+                    fontWeight: 600,
+                    display: 'inline-flex',
+                    alignItems: 'center',
+                    gap: '6px',
+                  }}
+                >
+                  Thêm vào chiến dịch
+                </Button>
+
+                <Button
+                  danger
+                  icon={<WarningOutlined />}
+                  onClick={() => setRevokeModalVisible(true)}
+                  style={{ borderRadius: '6px', fontWeight: 600 }}
+                >
+                  Thu hồi data
+                </Button>
+
+                <Popconfirm
+                  title={`Anh/chị có chắc chắn muốn xóa ${selectedRowKeys.length} khách hàng đã chọn không?`}
+                  onConfirm={handleBulkDeleteCustomers}
+                  okText="Xóa"
+                  cancelText="Hủy"
+                  okButtonProps={{ danger: true, loading: bulkDeleteLoading }}
+                >
+                  <Button
+                    danger
+                    type="primary"
+                    icon={<DeleteOutlined />}
+                    loading={bulkDeleteLoading}
+                    style={{ borderRadius: '6px', fontWeight: 600 }}
+                  >
+                    Xóa hàng loạt
+                  </Button>
+                </Popconfirm>
+              </>
             )}
           </Space>
         )}
       </div>
 
-      <RevokeAssignmentModal
-        visible={revokeModalVisible}
-        onClose={() => setRevokeModalVisible(false)}
-        onSuccess={() => {
-          setSelectedRowKeys([]);
-          if (onRefresh) onRefresh();
-        }}
-        customerIds={selectedNumericIds}
-        staffList={staffList}
-        parentBatchId={randomBatchId}
-      />
-
-      <AddToCampaignModal
-        visible={addToCampaignModalVisible}
-        onClose={() => setAddToCampaignModalVisible(false)}
-        selectedCustomerIds={selectedNumericIds}
-        initialCampaignId={defaultCampaignId}
-        onSuccess={() => {
-          setSelectedRowKeys([]);
-          if (onRefresh) onRefresh();
-        }}
-      />
-
-      <AdaptiveModal
-        intent="confirm"
-        open={mobileDeleteConfirmVisible}
-        title="Xóa khách hàng đã chọn?"
-        onCancel={() => setMobileDeleteConfirmVisible(false)}
-        onOk={async () => {
-          await handleBulkDeleteCustomers();
-          setMobileDeleteConfirmVisible(false);
-        }}
-        okText="Xóa"
-        cancelText="Hủy"
-        confirmLoading={bulkDeleteLoading}
-        okButtonProps={{ danger: true }}
-      >
-        Bạn sắp xóa {selectedRowKeys.length} khách hàng đã chọn. Khách hàng sẽ được chuyển vào thùng rác.
-      </AdaptiveModal>
-
-      {/* MODAL PHÂN BỔ DATA */}
-      <AdaptiveModal
-        intent="form"
-        className="customer-allocation-overlay"
-        title={`Phân bổ ${selectedRowKeys.length} khách hàng`}
-        open={assignModalVisible}
-        onOk={() => handleAssignCustomers(undefined, randomBatchId)}
-        onCancel={() => {
-          setAssignModalVisible(false);
-          setTargetRole(undefined);
-          setTargetGroupId(undefined);
-          setTargetStaffId(undefined);
-        }}
-        confirmLoading={assigning}
-        okText="Xác nhận Phân bổ"
-        cancelText="Hủy"
-        okButtonProps={{
-          disabled: !targetStaffId,
-        }}
-      >
-        <div style={{ margin: '16px 0' }}>
-          <ResponsiveFormGrid columns={2}>
-            <ResponsiveFormField>
-              <p className="mb-2">1. Chọn vai trò (tùy chọn):</p>
-              <Select
-                showSearch
-                allowClear
-                className="w-full"
-                placeholder="Tất cả vai trò"
-                value={targetRole}
-                onChange={handleRoleChange}
-                filterOption={vietnameseSearchFilter}
-                getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
-                options={roleOptions}
-              />
-            </ResponsiveFormField>
-            <ResponsiveFormField>
-              <p className="mb-2">2. Chọn nhóm (tùy chọn):</p>
-              <Select
-                showSearch
-                allowClear
-                className="w-full"
-                placeholder="Tất cả nhóm"
-                loading={teamsLoading}
-                value={targetGroupId}
-                onChange={handleGroupChange}
-                filterOption={vietnameseSearchFilter}
-                getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
-                options={groupOptions}
-              />
-            </ResponsiveFormField>
-            <ResponsiveFormField fullWidth>
-              <p className="mb-2">
-                3. Chọn nhân sự nhận phân bổ{' '}
-                <Text type="secondary" className="tabular-nums">
-                  ({filteredStaff.length} nhân sự)
-                </Text>
-                :
-              </p>
-              <Select
-                showSearch
-                className="w-full"
-                placeholder="Tìm và chọn nhân sự..."
-                value={targetStaffId}
-                onChange={(value) => setTargetStaffId(value)}
-                notFoundContent="Không có nhân sự phù hợp"
-                filterOption={vietnameseSearchFilter}
-                getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
-                options={filteredStaff.map((staff) => ({
-                  value: staff.id,
-                  label: staffDetailLabel(staff),
-                }))}
-              />
-            </ResponsiveFormField>
-          </ResponsiveFormGrid>
-
-          <Alert
-            className="mt-4"
-            type="info"
-            showIcon
-            message="Assignment được giữ lâu dài"
-            description="Sau khi nhân sự nhận phân bổ chấp nhận, data chỉ rời danh sách khi Quản lý chủ động thu hồi hoặc phân bổ lại."
+      {isManagerOrAdmin && (
+        <>
+          <RevokeAssignmentModal
+            visible={revokeModalVisible}
+            onClose={() => setRevokeModalVisible(false)}
+            onSuccess={() => {
+              setSelectedRowKeys([]);
+              if (onRefresh) onRefresh();
+            }}
+            customerIds={selectedNumericIds}
+            staffList={staffList}
+            parentBatchId={randomBatchId}
           />
-        </div>
-      </AdaptiveModal>
+
+          <AddToCampaignModal
+            visible={addToCampaignModalVisible}
+            onClose={() => setAddToCampaignModalVisible(false)}
+            selectedCustomerIds={selectedNumericIds}
+            initialCampaignId={defaultCampaignId}
+            onSuccess={() => {
+              setSelectedRowKeys([]);
+              if (onRefresh) onRefresh();
+            }}
+          />
+
+          <AdaptiveModal
+            intent="confirm"
+            open={mobileDeleteConfirmVisible}
+            title="Xóa khách hàng đã chọn?"
+            onCancel={() => setMobileDeleteConfirmVisible(false)}
+            onOk={async () => {
+              await handleBulkDeleteCustomers();
+              setMobileDeleteConfirmVisible(false);
+            }}
+            okText="Xóa"
+            cancelText="Hủy"
+            confirmLoading={bulkDeleteLoading}
+            okButtonProps={{ danger: true }}
+          >
+            Bạn sắp xóa {selectedRowKeys.length} khách hàng đã chọn. Khách hàng sẽ được chuyển vào thùng rác.
+          </AdaptiveModal>
+
+          {/* MODAL PHÂN BỔ DATA */}
+          <AdaptiveModal
+            intent="form"
+            className="customer-allocation-overlay"
+            title={`Phân bổ ${selectedRowKeys.length} khách hàng`}
+            open={assignModalVisible}
+            onOk={() => handleAssignCustomers(undefined, randomBatchId)}
+            onCancel={() => {
+              setAssignModalVisible(false);
+              setTargetRole(undefined);
+              setTargetGroupId(undefined);
+              setTargetStaffId(undefined);
+            }}
+            confirmLoading={assigning}
+            okText="Xác nhận Phân bổ"
+            cancelText="Hủy"
+            okButtonProps={{
+              disabled: !targetStaffId,
+            }}
+          >
+            <div style={{ margin: '16px 0' }}>
+              <ResponsiveFormGrid columns={2}>
+                <ResponsiveFormField>
+                  <p className="mb-2">1. Chọn vai trò (tùy chọn):</p>
+                  <Select
+                    showSearch
+                    allowClear
+                    className="w-full"
+                    placeholder="Tất cả vai trò"
+                    value={targetRole}
+                    onChange={handleRoleChange}
+                    filterOption={vietnameseSearchFilter}
+                    getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+                    options={roleOptions}
+                  />
+                </ResponsiveFormField>
+                <ResponsiveFormField>
+                  <p className="mb-2">2. Chọn nhóm (tùy chọn):</p>
+                  <Select
+                    showSearch
+                    allowClear
+                    className="w-full"
+                    placeholder="Tất cả nhóm"
+                    loading={teamsLoading}
+                    value={targetGroupId}
+                    onChange={handleGroupChange}
+                    filterOption={vietnameseSearchFilter}
+                    getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+                    options={groupOptions}
+                  />
+                </ResponsiveFormField>
+                <ResponsiveFormField fullWidth>
+                  <p className="mb-2">
+                    3. Chọn nhân sự nhận phân bổ{' '}
+                    <Text type="secondary" className="tabular-nums">
+                      ({filteredStaff.length} nhân sự)
+                    </Text>
+                    :
+                  </p>
+                  <Select
+                    showSearch
+                    className="w-full"
+                    placeholder="Tìm và chọn nhân sự..."
+                    value={targetStaffId}
+                    onChange={(value) => setTargetStaffId(value)}
+                    notFoundContent="Không có nhân sự phù hợp"
+                    filterOption={vietnameseSearchFilter}
+                    getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+                    options={filteredStaff.map((staff) => ({
+                      value: staff.id,
+                      label: staffDetailLabel(staff),
+                    }))}
+                  />
+                </ResponsiveFormField>
+              </ResponsiveFormGrid>
+
+              <Alert
+                className="mt-4"
+                type="info"
+                showIcon
+                message="Assignment được giữ lâu dài"
+                description="Sau khi nhân sự nhận phân bổ chấp nhận, data chỉ rời danh sách khi Quản lý chủ động thu hồi hoặc phân bổ lại."
+              />
+            </div>
+          </AdaptiveModal>
+        </>
+      )}
     </>
   );
 });

@@ -112,6 +112,72 @@ export interface Customer {
     cvName?: string;
   } | null;
   elsaReservation?: CustomerElsaReservation | null;
+  potentialBaskets?: CustomerPotentialBasketTag[];
+}
+
+export type PotentialBasketColor =
+  | 'amber'
+  | 'emerald'
+  | 'sky'
+  | 'rose'
+  | 'purple'
+  | 'cyan'
+  | 'orange'
+  | 'indigo';
+
+export interface CustomerPotentialBasketTag {
+  basketId: number;
+  basketName: string;
+  color: PotentialBasketColor | string;
+  note?: string | null;
+  pinnedAt: string;
+}
+
+export interface CustomerPotentialBasketSummary {
+  id: number;
+  name: string;
+  color: PotentialBasketColor | string;
+  description: string | null;
+  sortOrder: number;
+  itemCount: number;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface PotentialBasketsListResponse {
+  baskets: CustomerPotentialBasketSummary[];
+  totalUniqueCustomers: number;
+}
+
+export interface CreatePotentialBasketInput {
+  name: string;
+  color?: PotentialBasketColor | string;
+  description?: string | null;
+}
+
+export interface UpdatePotentialBasketInput {
+  name?: string;
+  color?: PotentialBasketColor | string;
+  description?: string | null;
+  sortOrder?: number;
+}
+
+export interface PinPotentialCustomersInput {
+  customerIds: number[];
+  basketIds?: number[];
+  newBasketName?: string;
+  newBasketColor?: PotentialBasketColor | string;
+  note?: string | null;
+}
+
+export interface SetCustomerPotentialBasketsInput {
+  basketIds: number[];
+  note?: string | null;
+}
+
+export interface UnpinPotentialCustomersInput {
+  customerIds: number[];
+  basketId?: number;
 }
 
 export interface CustomerElsaReservation {
@@ -153,6 +219,7 @@ export interface CustomerStats {
   comboDead: number;
   single: number;
   comboElsa?: number;
+  potentialBasket?: number;
 }
 
 /**
@@ -267,6 +334,8 @@ export interface ListCustomersParams {
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string | boolean;
+  potentialOnly?: string | boolean;
+  potentialBasketId?: number | string;
   allocationBatchId?: string;
   isForeign?: 'all' | 'foreign' | 'local' | boolean | string;
   /** Filter by NYC campaign participation history */
@@ -335,6 +404,7 @@ export interface CustomerStatsResponse {
   single: number;
   notComboLive: number;
   comboElsa?: number;
+  potentialBasket?: number;
   hsd30?: number;
   lsd1?: number;
 }

@@ -116,6 +116,8 @@ model CrmStaff {
   fleetAccessRules        CrmFleetAccessRule[]     @relation("FleetAccessStaff")
   fleetAccessRulesCreated CrmFleetAccessRule[]     @relation("FleetAccessCreator")
   fleetJobsRequested      CrmFleetJob[]            @relation("FleetJobRequester")
+  potentialBaskets        CrmCustomerPotentialBasket[] @relation("PotentialBasketOwner")
+  potentialBasketItems    CrmCustomerPotentialBasketItem[] @relation("PotentialBasketItemOwner")
 
   @@map("crm_staff")
 }
@@ -5585,6 +5587,44 @@ model CrmFleetAgent {
   updatedAt       DateTime @updatedAt @map("updated_at") @db.DateTime(0)
 
   @@map("crm_fleet_agents")
+}
+
+/// Personal potential customer classification baskets owned per staff member
+model CrmCustomerPotentialBasket {
+  id          Int      @id @default(autoincrement())
+  staffId     Int      @map("staff_id")
+  name        String   @db.VarChar(80)
+  color       String   @default("amber") @db.VarChar(24)
+  description String?  @db.VarChar(255)
+  sortOrder   Int      @default(0) @map("sort_order")
+  createdAt   DateTime @default(now()) @map("created_at") @db.DateTime(0)
+  updatedAt   DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  staff CrmStaff                         @relation("PotentialBasketOwner", fields: [staffId], references: [id], onDelete: Cascade)
+  items CrmCustomerPotentialBasketItem[]
+
+  @@unique([staffId, name], map: "cust_pot_basket_staff_name_uniq")
+  @@index([staffId, sortOrder, id], map: "cust_pot_basket_staff_sort_idx")
+  @@map("crm_customer_potential_baskets")
+}
+
+/// Customers manually pinned and classified into a staff member's potential basket
+model CrmCustomerPotentialBasketItem {
+  id           Int      @id @default(autoincrement())
+  basketId     Int      @map("basket_id")
+  staffId      Int      @map("staff_id")
+  legacyUserId Int      @map("legacy_user_id")
+  note         String?  @db.VarChar(500)
+  pinnedAt     DateTime @default(now()) @map("pinned_at") @db.DateTime(0)
+  updatedAt    DateTime @updatedAt @map("updated_at") @db.DateTime(0)
+
+  basket CrmCustomerPotentialBasket @relation(fields: [basketId], references: [id], onDelete: Cascade)
+  staff  CrmStaff                   @relation("PotentialBasketItemOwner", fields: [staffId], references: [id], onDelete: Cascade)
+
+  @@unique([basketId, legacyUserId], map: "cust_pot_item_basket_user_uniq")
+  @@index([staffId, legacyUserId], map: "cust_pot_item_staff_user_idx")
+  @@index([staffId, pinnedAt], map: "cust_pot_item_staff_pinned_idx")
+  @@map("crm_customer_potential_basket_items")
 }
 
 

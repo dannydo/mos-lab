@@ -71,6 +71,8 @@ export const useCustomerFilterState = (
   const [referralCountMax, setReferralCountMax] = useState<number | undefined>(undefined);
 
   const [retainedOnly, setRetainedOnly] = useState<boolean>(false);
+  const [potentialOnly, setPotentialOnly] = useState<boolean>(false);
+  const [potentialBasketId, setPotentialBasketId] = useState<number | undefined>(undefined);
   const [filterCustomerIds, setFilterCustomerIds] = useState<string | undefined>(undefined);
 
   const [assignedStaffId, setAssignedStaffId] = useState<string>(
@@ -174,6 +176,12 @@ export const useCustomerFilterState = (
     setAssignedDaysMin(criteria.assignedDaysMin);
     setAssignedDaysMax(criteria.assignedDaysMax);
     setRetainedOnly(Boolean(criteria.retainedOnly && criteria.retainedOnly !== 'false'));
+    setPotentialOnly(Boolean(criteria.potentialOnly && criteria.potentialOnly !== 'false'));
+    setPotentialBasketId(
+      criteria.potentialBasketId !== undefined && criteria.potentialBasketId !== null
+        ? Number(criteria.potentialBasketId) || undefined
+        : undefined
+    );
     setDobMonth(criteria.dobMonth);
     setBirthdayPreset(criteria.birthdayPreset);
     setAgeMin(criteria.ageMin);
@@ -238,6 +246,8 @@ export const useCustomerFilterState = (
         assignedDaysMin,
         assignedDaysMax,
         retainedOnly,
+        potentialOnly,
+        potentialBasketId,
         dobMonth,
         birthdayPreset,
         ageMin,
@@ -279,6 +289,8 @@ export const useCustomerFilterState = (
       assignedDaysMin,
       assignedDaysMax,
       retainedOnly,
+      potentialOnly,
+      potentialBasketId,
       dobMonth,
       birthdayPreset,
       ageMin,
@@ -378,6 +390,8 @@ export const useCustomerFilterState = (
     setLastCallDaysMax(undefined);
     setIsForeignFilter('all');
     setRetainedOnly(false);
+    setPotentialOnly(false);
+    setPotentialBasketId(undefined);
     setFilterCustomerIds(undefined);
     setCampaignId(undefined);
     setCampaignFilterMode('ALL');
@@ -445,6 +459,8 @@ export const useCustomerFilterState = (
         assignedDaysMin: debouncedNumeric.assignedDaysMin,
         assignedDaysMax: debouncedNumeric.assignedDaysMax,
         retainedOnly,
+        potentialOnly,
+        potentialBasketId,
         selectedBatchId,
         filterCustomerIds,
         dobMonth,
@@ -475,6 +491,8 @@ export const useCustomerFilterState = (
       referralUsed,
       assignedStaffId,
       retainedOnly,
+      potentialOnly,
+      potentialBasketId,
       selectedBatchId,
       filterCustomerIds,
       dobMonth,
@@ -559,6 +577,10 @@ export const useCustomerFilterState = (
     setLastCallDaysMax,
     retainedOnly,
     setRetainedOnly,
+    potentialOnly,
+    setPotentialOnly,
+    potentialBasketId,
+    setPotentialBasketId,
     filterCustomerIds,
     setFilterCustomerIds,
     dobMonth,

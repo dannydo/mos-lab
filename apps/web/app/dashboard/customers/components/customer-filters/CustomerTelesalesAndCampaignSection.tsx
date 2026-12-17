@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { Form, Select } from 'antd';
-import { Phone, Pin, Rocket, Users } from 'lucide-react';
+import { Bookmark, Phone, Pin, Rocket, Users } from 'lucide-react';
 import { vietnameseSearchFilter } from '@mos-lab/shared';
 import FilterSectionHeader from '~/components/filters/FilterSectionHeader';
 import RangeFilterField from '~/components/filters/RangeFilterField';
@@ -35,6 +35,11 @@ export type CustomerTelesalesAndCampaignSectionProps = Pick<
   | 'campaignList'
   | 'retainedOnly'
   | 'setRetainedOnly'
+  | 'potentialOnly'
+  | 'setPotentialOnly'
+  | 'potentialBasketId'
+  | 'setPotentialBasketId'
+  | 'potentialBaskets'
   | 'assignedStaffId'
   | 'setAssignedStaffId'
   | 'assignedDaysMin'
@@ -65,6 +70,11 @@ export const CustomerTelesalesAndCampaignSection: React.FC<CustomerTelesalesAndC
   campaignList = [],
   retainedOnly,
   setRetainedOnly,
+  potentialOnly,
+  setPotentialOnly,
+  potentialBasketId,
+  setPotentialBasketId,
+  potentialBaskets = [],
   assignedStaffId,
   setAssignedStaffId,
   assignedDaysMin,
@@ -216,6 +226,51 @@ export const CustomerTelesalesAndCampaignSection: React.FC<CustomerTelesalesAndC
               setActiveFilterId(null);
             }}
             options={RETAINED_ONLY_OPTIONS}
+          />
+        </Form.Item>
+
+        <Form.Item
+          label={
+            <span className={`${labelClass} inline-flex items-center gap-1`}>
+              <AppIcon icon={Bookmark} size={12} className="text-amber-500" />
+              <span>Giỏ Khách Hàng Tiềm Năng (Cá nhân)</span>
+            </span>
+          }
+          className="mb-3"
+        >
+          <Select
+            aria-label="Lọc theo giỏ khách hàng tiềm năng cá nhân"
+            value={
+              potentialBasketId !== undefined
+                ? `basket:${potentialBasketId}`
+                : potentialOnly
+                  ? 'ANY_POTENTIAL'
+                  : 'ALL'
+            }
+            getPopupContainer={(triggerNode) => triggerNode.parentElement || document.body}
+            className="w-full"
+            onChange={(val) => {
+              if (val === 'ALL') {
+                setPotentialOnly?.(false);
+                setPotentialBasketId?.(undefined);
+              } else if (val === 'ANY_POTENTIAL') {
+                setPotentialOnly?.(true);
+                setPotentialBasketId?.(undefined);
+              } else if (String(val).startsWith('basket:')) {
+                const parsedId = Number(String(val).slice('basket:'.length));
+                setPotentialOnly?.(true);
+                setPotentialBasketId?.(Number.isInteger(parsedId) && parsedId > 0 ? parsedId : undefined);
+              }
+              setActiveFilterId(null);
+            }}
+            options={[
+              { value: 'ALL', label: 'Tất cả khách hàng' },
+              { value: 'ANY_POTENTIAL', label: '⭐ Chỉ KH trong Giỏ Tiềm Năng của tôi' },
+              ...potentialBaskets.map((b) => ({
+                value: `basket:${b.id}`,
+                label: `🏷️ ${b.name} (${b.itemCount} KH)`,
+              })),
+            ]}
           />
         </Form.Item>
 

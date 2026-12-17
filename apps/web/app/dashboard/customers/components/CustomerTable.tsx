@@ -37,6 +37,7 @@ interface CustomerTableProps {
   addingIds?: number[];
   handleAddToPlan?: (customerId: number) => void;
   handleOpenSmsModal?: (customer: Customer) => void;
+  handleOpenPotentialPinModal?: (customer: Customer) => void;
 }
 
 const CustomerTable = React.memo(
@@ -59,6 +60,7 @@ const CustomerTable = React.memo(
       addingIds = [],
       handleAddToPlan,
       handleOpenSmsModal,
+      handleOpenPotentialPinModal,
     },
     ref
   ) {
@@ -80,6 +82,7 @@ const CustomerTable = React.memo(
           addingIds,
           handleAddToPlan,
           handleOpenSmsModal,
+          handleOpenPotentialPinModal,
         }),
       [
         canMakeCall,
@@ -92,6 +95,7 @@ const CustomerTable = React.memo(
         addingIds,
         handleAddToPlan,
         handleOpenSmsModal,
+        handleOpenPotentialPinModal,
       ]
     );
 
@@ -141,19 +145,15 @@ const CustomerTable = React.memo(
           size="small"
           loading={loading || configLoading}
           onChange={handleTableChange}
-          rowSelection={
-            isManagerOrAdmin
-              ? {
-                  selectedRowKeys,
-                  onChange: (newSelectedRowKeys) => {
-                    setSelectedRowKeys(newSelectedRowKeys);
-                  },
-                  columnTitle: <span className="sr-only">Chọn khách hàng</span>,
-                  getCheckboxProps: getSelectionCheckboxProps,
-                  preserveSelectedRowKeys: true,
-                }
-              : undefined
-          }
+          rowSelection={{
+            selectedRowKeys,
+            onChange: (newSelectedRowKeys) => {
+              setSelectedRowKeys(newSelectedRowKeys);
+            },
+            columnTitle: <span className="sr-only">Chọn khách hàng</span>,
+            getCheckboxProps: getSelectionCheckboxProps,
+            preserveSelectedRowKeys: true,
+          }}
           columnPriority={{ ...CUSTOMER_COLUMN_PRIORITY }}
           mobileRecordKey={(record) => record.id}
           mobileEmptyDescription="Không tìm thấy khách hàng phù hợp"
@@ -169,6 +169,7 @@ const CustomerTable = React.memo(
               dailyPlanList={dailyPlanList}
               addingIds={addingIds}
               handleAddToPlan={handleAddToPlan}
+              handleOpenPotentialPinModal={handleOpenPotentialPinModal}
             />
           )}
           stickyPrimaryColumn

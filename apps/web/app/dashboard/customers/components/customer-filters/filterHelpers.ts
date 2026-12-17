@@ -32,6 +32,8 @@ export function buildCustomerFilterParams(props: {
   assignedDaysMin: number | undefined;
   assignedDaysMax: number | undefined;
   retainedOnly: boolean | undefined;
+  potentialOnly?: boolean | undefined;
+  potentialBasketId?: number | undefined;
   dobMonth: number | string | undefined;
   birthdayPreset: 'today' | 'this_month' | 'next_month' | undefined;
   ageMin: number | undefined;
@@ -79,6 +81,8 @@ export function buildCustomerFilterParams(props: {
     assignedDaysMin: props.assignedDaysMin,
     assignedDaysMax: props.assignedDaysMax,
     retainedOnly: props.retainedOnly ? 'true' : undefined,
+    potentialOnly: props.potentialOnly ? 'true' : undefined,
+    potentialBasketId: props.potentialBasketId,
     dobMonth: props.dobMonth,
     birthdayPreset: props.birthdayPreset,
     ageMin: props.ageMin,
@@ -121,6 +125,8 @@ export function countActiveCustomerFilters(props: {
   assignedDaysMin: number | undefined;
   assignedDaysMax: number | undefined;
   retainedOnly: boolean | undefined;
+  potentialOnly?: boolean | undefined;
+  potentialBasketId?: number | undefined;
   dobMonth: number | string | undefined;
   birthdayPreset: 'today' | 'this_month' | 'next_month' | undefined;
   ageMin: number | undefined;
@@ -160,6 +166,7 @@ export function countActiveCustomerFilters(props: {
   if (props.assignedStaffId && props.assignedStaffId !== (props.userRole === 'telesales' ? 'me' : 'all')) count++;
   if (props.assignedDaysMin !== undefined || props.assignedDaysMax !== undefined) count++;
   if (props.retainedOnly) count++;
+  if (props.potentialOnly || props.potentialBasketId !== undefined) count++;
   if (props.dobMonth !== undefined || props.birthdayPreset !== undefined) count++;
   if (props.ageMin !== undefined || props.ageMax !== undefined) count++;
   if (props.isForeignFilter && props.isForeignFilter !== 'all') count++;
@@ -200,6 +207,8 @@ export type ClearSingleFilterHandlers = Pick<
   | 'setAssignedDaysMin'
   | 'setAssignedDaysMax'
   | 'setRetainedOnly'
+  | 'setPotentialOnly'
+  | 'setPotentialBasketId'
   | 'setDobMonth'
   | 'setBirthdayPreset'
   | 'setAgeMin'
@@ -307,6 +316,13 @@ export function clearSingleCustomerFilter(key: string, handlers: ClearSingleFilt
       break;
     case 'retainedOnly':
       handlers.setRetainedOnly?.(false);
+      break;
+    case 'potentialOnly':
+      handlers.setPotentialOnly?.(false);
+      handlers.setPotentialBasketId?.(undefined);
+      break;
+    case 'potentialBasketId':
+      handlers.setPotentialBasketId?.(undefined);
       break;
     case 'dobMonth':
       handlers.setDobMonth?.(undefined);

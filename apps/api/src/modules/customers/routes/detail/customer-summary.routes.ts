@@ -6,6 +6,7 @@ import { TeamService } from '../../../teams/team.service.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { CustomerOwnershipService } from '../../services/customer-ownership.service.js';
+import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
 import {
   buildCustomerBalanceAggJoinSql,
@@ -122,6 +123,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
         referredUsers,
         elsaReservation,
         activeComboBalances,
+        potentialBasketTagsMap,
       ] = await Promise.all([
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(customerSql, customerId, customerId),
         fastify.prisma.legacy.user_contact.findMany({ where: { user_id: customerId } }),
@@ -237,6 +239,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
            ORDER BY usb.date_created DESC`,
           customerId
         ),
+        CustomerPotentialBasketService.getCustomerTagsMap(fastify, user.id, [customerId]).catch(() => new Map()),
       ]);
 
       if (customerResult.length === 0) {
@@ -400,6 +403,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
                 updatedAt: elsaReservation.updatedAt.toISOString(),
               }
             : null,
+          potentialBaskets: potentialBasketTagsMap.get(customerId) || [],
         },
         stats: {
           totalSpent,
