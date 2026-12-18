@@ -632,3 +632,46 @@ test('Dashboard $CB Live Telemetry caps 0đ orders and anchors on actual_booking
   const drilldownComboSql = seenSql.find((s) => s.includes('JOIN `order_service_combo` osc') && s.includes('LIMIT')) || '';
   assert.ok(drilldownComboSql.includes('AND COALESCE(o.total_price, 0) > 0'));
 });
+
+test('Dashboard $CB Live Telemetry computes ccGroupComboSalesNet and nonCcComboSalesNet reconciliation (MOS-BUG-295)', async () => {
+  const mockFastify = {
+    prisma: {
+      crm: {
+        crmConfig: { findUnique: async () => null },
+        crmTeam: {
+          findUnique: async () => ({
+            members: [{ legacyStaffId: 48026, isActive: true }],
+          }),
+        },
+      },
+      legacy: {
+        $queryRawUnsafe: async (sql: string) => {
+          if (sql.includes('combo_sales_net')) {
+            return [{ combo_sales_net: 180_724_000, combo_order_count: 50, combo_item_count: 55 }];
+          }
+          if (sql.includes('product_sales_net')) {
+            return [{ product_sales_net: 5_092_593, product_order_count: 4, product_item_count: 5 }];
+          }
+          if (sql.includes('FROM report_order ro') && sql.includes('LEFT JOIN `client_store` cs')) {
+            return [
+              { order_id: 1, total_price: 162_771_120, client_store_id: 16, sale_date: '2026-12-10', store_code: 'EP' },
+            ];
+          }
+          if (sql.includes('FROM `order_service_combo`')) {
+            return [{ order_id: 1, total_price: 162_771_120, tax_amount: 12_057_120, check_in_staff_id: 48026, check_out_staff_id: 48026 }];
+          }
+          return [];
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  const result = await CbLiveTelemetryService.getTelemetry(mockFastify, {
+    month: '2026-12',
+    storeScope: 'DE_THAM_ESTELLA',
+  });
+
+  assert.equal(result.revenue.comboSalesNet, 180_724_000);
+  assert.equal(result.revenue.ccGroupComboSalesNet, 150_714_000);
+  assert.equal(result.revenue.nonCcComboSalesNet, 30_010_000);
+});

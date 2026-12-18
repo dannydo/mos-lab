@@ -117,8 +117,28 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
     );
   };
 
+  const salonComboNet =
+    summary?.salonComboNet !== undefined
+      ? Math.round(summary.salonComboNet)
+      : !includeVat && salonComboSales !== undefined
+        ? Math.round(salonComboSales)
+        : undefined;
+  const ccComboNet =
+    summary?.actualComboNet !== undefined
+      ? Math.round(summary.actualComboNet)
+      : !includeVat
+        ? Math.round(totalComboSales)
+        : undefined;
   const hasSalonComboDiff =
-    salonComboSales !== undefined && Math.abs(Math.round(salonComboSales) - Math.round(totalComboSales)) >= 1000;
+    (salonComboNet !== undefined &&
+      ccComboNet !== undefined &&
+      Math.abs(salonComboNet - ccComboNet) >= 1000) ||
+    (salonComboSales !== undefined && Math.abs(Math.round(salonComboSales) - Math.round(totalComboSales)) >= 1000);
+  const salonDeltaNet =
+    salonComboNet !== undefined && ccComboNet !== undefined ? Math.max(0, salonComboNet - ccComboNet) : undefined;
+  const displaySalonNet =
+    salonComboNet ??
+    (salonComboSales !== undefined ? Math.round(includeVat ? salonComboSales / 1.08 : salonComboSales) : undefined);
   const comboVatLabel = includeVat ? 'Đã gồm VAT 8%' : 'Chưa VAT 8%';
 
   const cards: Array<{
@@ -136,8 +156,14 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
       title: (
         <Tooltip
           title={
-            hasSalonComboDiff
-              ? `Doanh thu Combo nhóm CC Active (${comboVatLabel}). Toàn salon (gồm CVL / ngoài CC / Training CC-006): ${Math.round(salonComboSales || 0).toLocaleString('vi-VN')} đ — khớp với $CB Live khi tắt VAT 8%.`
+            hasSalonComboDiff && displaySalonNet !== undefined
+              ? `Nhóm CC Active (${comboVatLabel}): ${Math.round(totalComboSales).toLocaleString('vi-VN')} đ${
+                  includeVat && ccComboNet !== undefined ? ` (${ccComboNet.toLocaleString('vi-VN')} đ chưa VAT)` : ''
+                }. Toàn salon ($CB Live, chưa VAT 8%): ${displaySalonNet.toLocaleString('vi-VN')} đ${
+                  salonDeltaNet !== undefined && salonDeltaNet >= 1000
+                    ? ` (gồm +${salonDeltaNet.toLocaleString('vi-VN')} đ Ngoài CC / Training CC-006)`
+                    : ''
+                }.`
               : `Doanh thu Combo nhóm CC Active (${comboVatLabel}).`
           }
         >
@@ -153,14 +179,23 @@ export const CcThuongKpiCards: React.FC<CcThuongKpiCardsProps> = ({
       projected: projectedComboSales,
       valueColorClass: 'text-blue-500 dark:text-blue-400',
       icon: Gift,
-      scopeNote: hasSalonComboDiff ? (
-        <div
-          data-testid="cc-combo-salon-reconciliation"
-          className={`${subtextSizeClass} mt-1 text-slate-500 dark:text-slate-400 tabular-nums truncate`}
-        >
-          Toàn salon: <span className="font-semibold">{formatCompactVND(salonComboSales || 0)}</span>
-        </div>
-      ) : null,
+      scopeNote:
+        hasSalonComboDiff && displaySalonNet !== undefined ? (
+          <div
+            data-testid="cc-combo-salon-reconciliation"
+            className={`${subtextSizeClass} mt-1.5 rounded-lg border border-blue-200/80 bg-blue-50/75 px-2 py-1 text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300 tabular-nums`}
+          >
+            <div className="flex items-center justify-between gap-1">
+              <span className="truncate font-medium">$CB Live Net:</span>
+              <span className="font-bold whitespace-nowrap">{formatCompactVND(displaySalonNet)}</span>
+            </div>
+            {salonDeltaNet !== undefined && salonDeltaNet >= 1000 ? (
+              <div className="text-[10.5px] text-slate-600 dark:text-slate-400 truncate">
+                +{formatCompactVND(salonDeltaNet).replace(/\s*đ$/, '')} Ngoài CC / CVL
+              </div>
+            ) : null}
+          </div>
+        ) : null,
     },
     {
       metric: 'totalProductSales',

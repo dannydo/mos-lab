@@ -337,4 +337,27 @@ describe('$CB Sales Command Board (MOS-FEAT-156)', () => {
     expect(await screen.findByText('Lỗi tải dữ liệu sản phẩm')).toBeInTheDocument();
     expect(screen.queryByText('#340857 • Amy')).not.toBeInTheDocument();
   });
+
+  it('displays Nhóm CC (Daily Bonus) reconciliation inside DOANH SỐ GÓI when ccGroupComboSalesNet differs from Toàn salon (MOS-BUG-295)', () => {
+    const mock = buildMockTelemetryResponse();
+    mock.revenue.comboSalesNet = 180_724_000;
+    mock.revenue.ccGroupComboSalesNet = 150_714_000;
+    mock.revenue.nonCcComboSalesNet = 30_010_000;
+
+    render(
+      <CbTopRevenueCards
+        revenue={mock.revenue}
+        targets={mock.targets}
+        isConfigured
+        periodState="in_progress"
+        onOpenDrilldown={vi.fn()}
+      />
+    );
+
+    expect(screen.getByText('Toàn salon')).toBeInTheDocument();
+    const rec = screen.getByTestId('cb-combo-cc-reconciliation');
+    expect(rec.textContent).toContain('Daily Bonus (Nhóm CC)');
+    expect(rec.textContent).toContain('150,7M');
+    expect(rec.textContent).toContain('30,0M');
+  });
 });

@@ -23,6 +23,7 @@ import {
 import { buildCbDailyAndForecast } from './cb-live-telemetry/cb-telemetry-daily-forecast.js';
 import { loadCbDebtCollections } from './cb-live-telemetry/cb-debt-collection.js';
 import { getCbDrilldown } from './cb-live-telemetry/cb-drilldown.js';
+import { computeCbCcComboReconciliation } from './cb-live-telemetry/cb-telemetry-cc-reconciliation.js';
 import {
   CB_COMBO_IS_PAID_EXPR,
   CB_COMBO_NET_EXPR,
@@ -100,7 +101,7 @@ export class CbLiveTelemetryService {
 
     // Branch Store Scope Filter (Guideline: Default is De Tham [6] + Estella [16])
     const { storeScope, storeFilterSql, debtStoreFilterSql } = resolveCbStoreScope(params.storeScope, params.storeId);
-    const cacheKey = `kpi:cb-live-telemetry:${selectedMonth}:${startStr.slice(0, 10)}:${endStr.slice(0, 10)}:${storeScope}`;
+    const cacheKey = `kpi:cb-live-telemetry:v2:${selectedMonth}:${startStr.slice(0, 10)}:${endStr.slice(0, 10)}:${storeScope}`;
     const ttlMs = periodState === 'closed' ? 600_000 : 30_000;
     const swrMs = periodState === 'closed' ? 1_800_000 : 120_000;
     const isRefresh = params.refresh === true || params.refresh === 'true' || params.refresh === '1';
@@ -380,7 +381,7 @@ export class CbLiveTelemetryService {
           })()
         : Promise.resolve(undefined);
 
-      const [{ daily, forecast, pacingStatus, isCurrentMonth }, comparison] = await Promise.all([
+      const [{ daily, forecast, pacingStatus, isCurrentMonth }, comparison, ccReconciliation] = await Promise.all([
         buildCbDailyAndForecast(fastify, {
           startStr,
           endStr,
@@ -394,6 +395,12 @@ export class CbLiveTelemetryService {
           dailyDebtMap,
         }),
         comparisonPromise,
+        computeCbCcComboReconciliation(fastify, {
+          startStr,
+          endStr,
+          storeFilterSql,
+          salonComboSalesNet: comboSalesNet,
+        }),
       ]);
 
       // % Đạt các thẻ chính + Run-rate Dự kiến
@@ -434,6 +441,12 @@ export class CbLiveTelemetryService {
         targets,
         revenue: {
           comboSalesNet,
+          ...(ccReconciliation
+            ? {
+                ccGroupComboSalesNet: ccReconciliation.ccGroupComboSalesNet,
+                nonCcComboSalesNet: ccReconciliation.nonCcComboSalesNet,
+              }
+            : {}),
           productSalesNet,
           debtCollectedNet,
           debtCollectedOrderCount,

@@ -39,6 +39,15 @@ export function CbTopRevenueCards({
   const debtCollectedNet = revenue.debtCollectedNet || 0;
   const hasDebtCollected = debtCollectedNet > 0;
   const hasComparison = Boolean(revenue.comparison);
+  const hasCcComboDiff =
+    revenue.ccGroupComboSalesNet !== undefined &&
+    Math.abs(Math.round(revenue.comboSalesNet) - Math.round(revenue.ccGroupComboSalesNet)) >= 1000;
+  const nonCcComboNet =
+    revenue.nonCcComboSalesNet !== undefined
+      ? Math.round(revenue.nonCcComboSalesNet)
+      : revenue.ccGroupComboSalesNet !== undefined
+        ? Math.max(0, Math.round(revenue.comboSalesNet) - Math.round(revenue.ccGroupComboSalesNet))
+        : 0;
 
   return (
     <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
@@ -52,6 +61,9 @@ export function CbTopRevenueCards({
             <span className="inline-flex items-center gap-1.5 font-bold tracking-wide text-slate-700 dark:text-slate-200">
               <ComboIcon size={15} />
               <span>DOANH SỐ GÓI</span>
+              <span className="rounded px-1.5 py-0.2 text-[10px] font-semibold tracking-normal bg-blue-50 text-blue-700 dark:bg-blue-500/15 dark:text-blue-300">
+                Toàn salon
+              </span>
             </span>
             <div className="flex items-center gap-1">
               <CbInfoPopover
@@ -66,6 +78,18 @@ export function CbTopRevenueCards({
                       <strong>• Thực thu Net:</strong>{' '}
                       <span className="font-mono tabular-nums">{formatVnd(revenue.comboSalesNet)}</span>
                     </div>
+                    {hasCcComboDiff && revenue.ccGroupComboSalesNet !== undefined && (
+                      <>
+                        <div>
+                          <strong>• Nhóm CC (Daily Bonus):</strong>{' '}
+                          <span className="font-mono tabular-nums">{formatVnd(revenue.ccGroupComboSalesNet)}</span>
+                        </div>
+                        <div>
+                          <strong>• Ngoài CC / Training (CC-006):</strong>{' '}
+                          <span className="font-mono tabular-nums">{formatVnd(nonCcComboNet)}</span>
+                        </div>
+                      </>
+                    )}
                     <div>
                       <strong>• Số lượng:</strong> {revenue.comboOrderCount} đơn ({revenue.comboItemCount} gói)
                     </div>
@@ -110,6 +134,22 @@ export function CbTopRevenueCards({
               <span className="text-slate-400 dark:text-slate-500 italic">Chưa đặt MT</span>
             )}
           </div>
+          {hasCcComboDiff && revenue.ccGroupComboSalesNet !== undefined && (
+            <div
+              data-testid="cb-combo-cc-reconciliation"
+              className="mt-2 rounded-lg border border-blue-200/80 bg-blue-50/75 px-2 py-1 text-[11px] text-blue-700 dark:border-blue-500/25 dark:bg-blue-500/10 dark:text-blue-300 tabular-nums"
+            >
+              <div className="flex items-center justify-between gap-1.5">
+                <span className="font-medium truncate">Daily Bonus (Nhóm CC):</span>
+                <span className="font-bold whitespace-nowrap">{formatMillions(revenue.ccGroupComboSalesNet)}</span>
+              </div>
+              {nonCcComboNet >= 1000 && (
+                <div className="text-[10px] text-slate-600 dark:text-slate-400 truncate">
+                  +{formatMillions(nonCcComboNet)} Ngoài CC / CVL Training
+                </div>
+              )}
+            </div>
+          )}
         </div>
 
         {showPeriodMetrics && (
