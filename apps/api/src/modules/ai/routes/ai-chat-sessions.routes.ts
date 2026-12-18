@@ -7,6 +7,7 @@ import { getAvailableAgModels, getLiveAgModelIdSet } from '../ag-models-registry
 import { isStrictSuperAdminUser, validateAiDebugAndModelRequest } from '../ai-service/ai-debug-mode.js';
 import { AI_SESSION_AUDIT_PURPOSE, AI_SESSION_AUDIT_REASON_MIN } from '../ai-session-access.js';
 import { isDannyOrSuperAdminUser } from '../../chat/chat-access.service.js';
+import { fetchUnifiedMaiSessionDetail, fetchUnifiedMaiSessions } from '../mai-unified-client.service.js';
 
 export function registerAiChatSessionRoutes(fastify: FastifyInstance) {
   // Super Admin Only: List available Antigravity models for @MAI
@@ -34,8 +35,53 @@ export function registerAiChatSessionRoutes(fastify: FastifyInstance) {
     async (request, reply) => {
       const staffId = request.user.id;
       const scope = request.query?.scope || 'customers';
-      const sessions = await AiAssistantService.listSessions(fastify.prisma.crm, staffId, scope);
-      return reply.send({ sessions });
+      const [localSessions, unifiedItems] = await Promise.all([
+        AiAssistantService.listSessions(fastify.prisma.crm, staffId, scope),
+        fetchUnifiedMaiSessions(
+          {
+            staffId,
+            username: request.user.username,
+            email: request.user.email,
+            displayName: request.user.displayName,
+            role: request.user.role,
+          },
+          30,
+        ),
+      ]);
+      const localUnifiedIds = new Set(
+        localSessions
+          .map((ls) => (ls.metadata && typeof ls.metadata === 'object' ? String((ls.metadata as Record<string, unknown>).unifiedConversationId || '') : ''))
+          .filter(Boolean),
+      );
+      const taggedLocal = localSessions.map((ls) => ({
+        ...ls,
+        metadata: { ...(ls.metadata || {}), surface: 'mos_lab_sidebar', surfaceBadge: 'mOS' },
+      }));
+      const mappedUnified = unifiedItems
+        .filter((it) => it && it.id && !localUnifiedIds.has(String(it.id)) && !String(it.id).startsWith('mos_'))
+        .map((it) => {
+          const badge = String(it.surface_badge || 'Admin');
+          const rawTitle = String(it.title || 'Hội thoại MAI');
+          return {
+            id: String(it.id),
+            staffId,
+            title: rawTitle.startsWith(`[${badge}]`) ? rawTitle : `[${badge}] ${rawTitle}`,
+            scope: 'unified',
+            metadata: {
+              surface: String(it.surface || 'wings_admin'),
+              surfaceBadge: badge,
+              surfaceLabel: String(it.surface_label_vi || badge),
+              workspace: String(it.workspace || 'global'),
+              unified: true,
+            },
+            createdAt: String(it.created_at || new Date().toISOString()),
+            updatedAt: String(it.updated_at || new Date().toISOString()),
+          };
+        });
+      const merged = [...taggedLocal, ...mappedUnified].sort(
+        (a, b) => new Date(b.updatedAt).getTime() - new Date(a.updatedAt).getTime(),
+      );
+      return reply.send({ sessions: merged });
     }
   );
 
@@ -66,6 +112,47 @@ export function registerAiChatSessionRoutes(fastify: FastifyInstance) {
         }
       );
 
+      if (outcome.status === 'not_found' && (request.params.id.startsWith('conv_') || request.params.id.startsWith('legacy_'))) {
+        const unifiedConv = await fetchUnifiedMaiSessionDetail(
+          {
+            staffId: user.id,
+            username: user.username,
+            email: user.email,
+            displayName: user.displayName,
+            role: user.role,
+          },
+          request.params.id,
+        );
+        if (unifiedConv) {
+          const turns = Array.isArray(unifiedConv.turns) ? unifiedConv.turns : [];
+          return reply.send({
+            session: {
+              id: String(unifiedConv.id),
+              staffId: user.id,
+              title: String(unifiedConv.title || 'Hội thoại MAI'),
+              scope: 'unified',
+              metadata: {
+                surface: unifiedConv.surface || 'wings_admin',
+                surfaceBadge: unifiedConv.surface_badge || 'Admin',
+                unified: true,
+              },
+              createdAt: String(unifiedConv.created_at || new Date().toISOString()),
+              updatedAt: String(unifiedConv.updated_at || new Date().toISOString()),
+            },
+            messages: turns.map((t: Record<string, any>, idx: number) => ({
+              id: String(t.id || `u_${idx}`),
+              sessionId: String(unifiedConv.id),
+              role: t.role === 'assistant' ? 'assistant' : 'user',
+              content: String(t.content || ''),
+              thinking: null,
+              suggestedAction: null,
+              suggestedActions: null,
+              createdAt: String(t.timestamp || unifiedConv.updated_at || new Date().toISOString()),
+            })),
+            access: { mode: 'owner', readOnly: false, sharingEnabled: false },
+          });
+        }
+      }
       if (outcome.status === 'not_found') {
         return reply.status(404).send({ error: 'Session not found or unauthorized' });
       }
@@ -153,6 +240,10 @@ export function registerAiChatSessionRoutes(fastify: FastifyInstance) {
         });
       }
 
+      const authHeader = typeof request.headers.authorization === 'string' ? request.headers.authorization : '';
+      const bearerMatch = authHeader.match(/^Bearer\s+(.+)$/i);
+      const mosBearerToken = bearerMatch ? bearerMatch[1].trim() : null;
+
       const response = await AiAssistantService.sendMessage(
         fastify.prisma.crm,
         staffId,
@@ -162,6 +253,9 @@ export function registerAiChatSessionRoutes(fastify: FastifyInstance) {
           scope,
           debugMode: validation.debugMode,
           modelId: validation.modelId,
+          mosBearerToken,
+          actorUsername: request.user.username,
+          actorEmail: request.user.email || null,
           context: {
             ...context,
             myStaffId: staffId,

@@ -149,7 +149,7 @@ export const MosChatDesktopHeader: React.FC<MosChatDesktopHeaderProps> = (props)
             <div className="min-w-0">
               <div className="font-extrabold text-[13.5px] truncate">Kho Công Việc & Nhắc Hẹn</div>
               <div className="text-[11px] text-slate-400">
-                {uniqueTasks.filter((t) => !t.done).length} đầu việc chưa xong
+                {uniqueTasks.filter((t) => !t.done && !t.archived).length} đầu việc chưa xong
               </div>
             </div>
           </div>

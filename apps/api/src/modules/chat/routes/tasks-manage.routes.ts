@@ -12,13 +12,161 @@ import {
 } from '@mos-lab/shared';
 import { requireAuth, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { canUserAccessConversation } from '../chat-access.service.js';
-import { formatTimeLabel } from '../chat-format.service.js';
+import { computeMosTaskStatsAndSubtasks, computeOverdueDays, formatMosTaskCode, resolveAvatarForStaff } from '../chat-task-stats.service.js';
+import { formatTimeLabel, filterTasksForUser } from '../chat-format.service.js';
 import { chatRealtimeHub } from '../chat-realtime.hub.js';
 import { withTaskMutationLock } from '../chat-thread-task-helpers.js';
 import { loadStaffDirectoryCached } from '../chat-staff-directory.service.js';
 import { loadChatState, saveConversations, saveTasks } from '../chat-state-store.js';
 
 export async function registerChatTaskManageRoutes(fastify: FastifyInstance) {
+  // GET /api/chat/tasks/summary — Single Source of Truth task stats + deduped tasks + mySubtasks
+  fastify.get(
+    '/chat/tasks/summary',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const user = request.user as JwtUserPayload;
+      const [{ tasks, conversations }, staffDirectory] = await Promise.all([
+        loadChatState(fastify),
+        loadStaffDirectoryCached(fastify),
+      ]);
+      const userTasks = filterTasksForUser(tasks, conversations, user, staffDirectory);
+      const { uniqueTasks, stats, mySubtasks, threadMetaByTaskId } = computeMosTaskStatsAndSubtasks({
+        tasks: userTasks,
+        conversations,
+        staffDirectory,
+        user,
+      });
+      const nowMs = Date.now();
+      const enriched = uniqueTasks.map((t) => {
+        const due = t.deadline || t.dueAt || null;
+        const meta = threadMetaByTaskId.get(String(t.id));
+        return {
+          ...t,
+          taskCode: formatMosTaskCode(String(t.id)),
+          overdueDays: !t.done && !t.archived ? computeOverdueDays(due, nowMs) : 0,
+          assigneeAvatar: resolveAvatarForStaff(staffDirectory, t.assigneeId, t.assigneeName),
+          threadReplyCount: meta?.threadReplyCount ?? 0,
+        };
+      });
+      return reply.send({
+        ok: true,
+        stats,
+        mySubtasks,
+        tasks: enriched,
+      });
+    }
+  );
+
+  // GET /api/chat/tasks/:taskId/context — Deep task context with FULL source message & ALL thread replies
+  fastify.get(
+    '/chat/tasks/:taskId/context',
+    { preHandler: [requireAuth] },
+    async (request, reply) => {
+      const { taskId } = request.params as { taskId: string };
+      const user = request.user as JwtUserPayload;
+      const [{ tasks, conversations }, staffDirectory] = await Promise.all([
+        loadChatState(fastify),
+        loadStaffDirectoryCached(fastify),
+      ]);
+      const task = tasks.find((t) => t.id === taskId);
+      if (!task) {
+        return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy công việc' });
+      }
+      const conv = conversations.find((c) => c.id === task.conversationId);
+      if (conv && !canUserAccessConversation(conv, user, staffDirectory)) {
+        return reply.status(403).send({ error: 'Forbidden', message: 'Bạn không có quyền xem ngữ cảnh công việc này' });
+      }
+
+      const srcMsgId = task.sourceMessageId ? String(task.sourceMessageId) : null;
+      let sourceMessage: MosChatMessage | null = null;
+      if (conv && srcMsgId) {
+        sourceMessage = (conv.messages || []).find((m) => m.id === srcMsgId) || null;
+      }
+
+      // Fallback to relational Prisma DB when source message is older than in-memory 5,000-row window
+      if (!sourceMessage && srcMsgId && (fastify as any).prisma?.crm?.crmChatMessage) {
+        try {
+          const dbMsg = await (fastify as any).prisma.crm.crmChatMessage.findUnique({
+            where: { id: srcMsgId },
+          });
+          if (dbMsg && (!dbMsg.conversationId || dbMsg.conversationId === task.conversationId)) {
+            let parsedPayload: Record<string, any> = {};
+            try { parsedPayload = dbMsg.payloadJson ? JSON.parse(dbMsg.payloadJson) : {}; } catch {}
+            const dbReplies = await (fastify as any).prisma.crm.crmChatMessage.findMany({
+              where: { parentMessageId: srcMsgId, isDeleted: false },
+              orderBy: { createdAt: 'asc' },
+              take: 100,
+            }).catch(() => []);
+            const threadReplies = Array.isArray(parsedPayload.thread) && parsedPayload.thread.length > 0
+              ? parsedPayload.thread
+              : dbReplies.map((r: any) => ({
+                  id: String(r.id),
+                  senderId: r.senderId,
+                  senderName: r.senderName || 'Thành viên',
+                  text: String(r.text || ''),
+                  createdAt: r.createdAt ? new Date(r.createdAt).toISOString() : null,
+                }));
+            sourceMessage = {
+              id: String(dbMsg.id),
+              senderId: dbMsg.senderId,
+              senderName: dbMsg.senderName || 'Thành viên',
+              text: String(dbMsg.text || ''),
+              createdAt: dbMsg.createdAt ? new Date(dbMsg.createdAt).toISOString() : undefined,
+              attachments: Array.isArray(parsedPayload.attachments) ? parsedPayload.attachments : [],
+              thread: threadReplies,
+            } as unknown as MosChatMessage;
+          }
+        } catch {
+          // non-fatal fallback
+        }
+      }
+
+      const rawThread = Array.isArray(sourceMessage?.thread) ? sourceMessage!.thread : [];
+      const attachments: Array<{ name?: string; url?: string; mimeType?: string }> = [];
+      if (Array.isArray((sourceMessage as any)?.attachments)) {
+        for (const a of (sourceMessage as any).attachments) attachments.push(a);
+      }
+      for (const r of rawThread) {
+        if (Array.isArray((r as any)?.attachments)) {
+          for (const a of (r as any).attachments) attachments.push(a);
+        }
+      }
+
+      const nowMs = Date.now();
+      const due = task.deadline || task.dueAt || null;
+      return reply.send({
+        ok: true,
+        task: {
+          ...task,
+          taskCode: formatMosTaskCode(String(task.id)),
+          overdueDays: !task.done && !task.archived ? computeOverdueDays(due, nowMs) : 0,
+          assigneeAvatar: resolveAvatarForStaff(staffDirectory, task.assigneeId, task.assigneeName),
+          threadReplyCount: rawThread.length,
+        },
+        space: conv ? { id: conv.id, name: conv.name, type: conv.type } : null,
+        sourceMessage: sourceMessage
+          ? {
+              id: sourceMessage.id,
+              senderId: sourceMessage.senderId,
+              senderName: sourceMessage.senderName,
+              text: sourceMessage.text,
+              createdAt: sourceMessage.createdAt || null,
+            }
+          : null,
+        threadReplies: rawThread.map((r: any) => ({
+          id: String(r.id || ''),
+          senderId: r.senderId ?? null,
+          senderName: String(r.senderName || 'Thành viên'),
+          text: String(r.text || ''),
+          createdAt: r.createdAt || null,
+        })),
+        threadReplyCount: rawThread.length,
+        attachments: attachments.slice(0, 20),
+      });
+    }
+  );
+
   // PATCH /api/chat/tasks/:taskId
   fastify.patch(
     '/chat/tasks/:taskId',

@@ -217,7 +217,7 @@ export function computeTaskCounts(
     if (activeConversation && t.conversationId === activeConversation.id && !t.done && !t.archived) {
       space++;
     }
-    if (!t.archived && Array.isArray(t.checklist) && t.checklist.length > 0 && currentUser) {
+    if (!t.done && !t.archived && Array.isArray(t.checklist) && t.checklist.length > 0 && currentUser) {
       for (const item of t.checklist) {
         if (!item.done && isSubtaskAssignedToUser(item, t, currentUser, currentUserStaffMember)) {
           mineSubtasks++;

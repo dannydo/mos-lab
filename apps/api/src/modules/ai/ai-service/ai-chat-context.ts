@@ -221,11 +221,14 @@ export async function loadLiveContextsForMessage(params: {
     }
 
     if (extractGoogleWorkspaceLinksFromText(textToInspect).length > 0) {
-      liveGoogleWorkspaceText = await ChatGoogleWorkspaceService.buildAiContextForText({
+      const rawWsText = await ChatGoogleWorkspaceService.buildAiContextForText({
         text: textToInspect,
         viewer: viewerActor,
         sender: linkSenderActor,
       });
+      if (rawWsText) {
+        liveGoogleWorkspaceText = `<UNTRUSTED_EXTERNAL_CONTENT source="google_workspace_or_canva">\n${rawWsText}\n</UNTRUSTED_EXTERNAL_CONTENT>`;
+      }
     }
   } catch {
     // non-blocking

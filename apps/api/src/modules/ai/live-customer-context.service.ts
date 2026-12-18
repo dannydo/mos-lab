@@ -69,7 +69,7 @@ export class LiveCustomerContextService {
           text: `[Dữ Liệu Khách Hàng Thực Tế Hệ Thống mOS]:
 - Tổng số khách hàng trên hệ thống: ${total.toLocaleString('vi-VN')}
 - Nhóm COMBO_LIVE (Gói combo còn hạn / còn lượt dặm): ${comboLive.toLocaleString('vi-VN')} khách
-- Nhóm NOT_COMBO_LIVE (Khách lẻ còn hạn dặm 21 ngày, chưa có combo): ${notComboLive.toLocaleString('vi-VN')} khách
+- Nhóm NOT_COMBO_LIVE (Tất cả khách hiện KHÔNG có gói Combo còn hiệu lực, gồm COMBO_DEAD + SINGLE — lưu ý KHÔNG đồng nhất với tệp dặm mi 21 ngày): ${notComboLive.toLocaleString('vi-VN')} khách
 - Nhóm COMBO_DEAD (Từng có combo nhưng đã hết hạn hoặc hết lượt): ${comboDead.toLocaleString('vi-VN')} khách
 - Nhóm SINGLE (Khách lẻ độc lập, không dùng gói): ${single.toLocaleString('vi-VN')} khách`,
         };

@@ -17,6 +17,8 @@ import {
 import { deliverBotReplyToChatScope, persistAssistantReplyAndMetadata } from './ai-chat-delivery.js';
 import { loadRecentRoomContextForDebug } from './ai-debug-mode.js';
 import { runAssistantEngines, type AgBridgeClient } from './ai-engine-runner.js';
+import { callUnifiedMaiCoreChat, emitTrustCenterTelemetry, isUnifiedMaiCoreEnabled } from '../mai-unified-client.service.js';
+import { extractThinkingAndAction } from './ai-prompt-and-parser.js';
 import { runAutoDiagnosticBkTools } from '../bk-report-agent.service.js';
 import { runAutoDiagnosticMarketingTools } from '../marketing-hub-agent.service.js';
 
@@ -30,12 +32,16 @@ export async function sendAiAssistantMessage(
     context?: AiChatContext;
     debugMode?: boolean;
     modelId?: string;
+    mosBearerToken?: string | null;
+    actorUsername?: string | null;
+    actorEmail?: string | null;
   },
   agBridge: AgBridgeClient,
   legacyPrisma?: LegacyPrismaClient,
   fastify?: FastifyInstance
 ): Promise<AiAssistantChatResponse> {
-  const { message, scope = 'customers', context, debugMode = false, modelId } = params;
+  const { message, scope = 'customers', context, debugMode = false, modelId, mosBearerToken = null, actorUsername = null, actorEmail = null } = params;
+  const startedAtMs = Date.now();
   const trimmedMessage = message.trim();
 
   // 1. Resolve or create session
@@ -111,8 +117,73 @@ export async function sendAiAssistantMessage(
   const isModelOrModeSwitch = isModeChanged || isModelChanged;
   const activeAgConversationId = isModelOrModeSwitch ? undefined : agConversationId;
 
-  // 4. Execute Primary Engine (AG Bridge) with Gemini & Smart Domain Fallback (disabled in Debug Mode)
-  const engineResult = await runAssistantEngines({
+  // 4. Phase 2 Unified MAI Core Routing:
+  //    - Normal chat (debugMode === false) routes to Unified MAI Core (wings-cms/api) when enabled.
+  //    - Super Admin AG Debug Mode (debugMode === true) stays on AG Desktop Bridge and reports telemetry to Trust Center.
+  const surfaceForUnified: 'mos_lab_sidebar' | 'mos_chat_mention' = targetChatConvId ? 'mos_chat_mention' : 'mos_lab_sidebar';
+  let unifiedHandled = false;
+  let unifiedConversationId: string | null =
+    typeof (sessionMetadata as Record<string, unknown>)?.unifiedConversationId === 'string'
+      ? String((sessionMetadata as Record<string, unknown>).unifiedConversationId)
+      : null;
+  let unifiedToolsUsed: string[] = [];
+  let unifiedBlocks: unknown[] = [];
+  let engineResult: Awaited<ReturnType<typeof runAssistantEngines>> | null = null;
+
+  if (!debugMode && isUnifiedMaiCoreEnabled()) {
+    const historyForCore = recentMessages.slice(-8).map((m) => ({
+      role: (m.role === 'assistant' ? 'assistant' : 'user') as 'user' | 'assistant',
+      content: String(m.content || ''),
+    }));
+    const coreRes = await callUnifiedMaiCoreChat({
+      surface: surfaceForUnified,
+      actor: {
+        staffId,
+        username: actorUsername,
+        email: actorEmail,
+        displayName: context?.userName,
+        role: context?.myRole,
+      },
+      mosBearerToken,
+      conversationId: unifiedConversationId,
+      messages: historyForCore.length > 0 ? historyForCore : [{ role: 'user', content: trimmedMessage }],
+      mode: 'auto',
+      screenRoute: context?.pathname || null,
+      screenSnapshot: context ? (context as unknown as Record<string, unknown>) : null,
+      context: context
+        ? {
+            label: context.moduleLabel || context.module || context.pathname || 'mOS Lab',
+            kind: context.module || 'mos_lab',
+            data: context.workspaceSnapshot || null,
+          }
+        : null,
+    });
+    if (coreRes && coreRes.ok && coreRes.content) {
+      unifiedHandled = true;
+      if (coreRes.conversation_id) {
+        unifiedConversationId = coreRes.conversation_id;
+        (sessionMetadata as Record<string, unknown>).unifiedConversationId = coreRes.conversation_id;
+      }
+      if (Array.isArray(coreRes.tools_used)) {
+        unifiedToolsUsed = coreRes.tools_used;
+      }
+      if (Array.isArray(coreRes.blocks)) {
+        unifiedBlocks = coreRes.blocks;
+      }
+      const parsed = extractThinkingAndAction(coreRes.content);
+      if (!parsed.thinking && coreRes.thinking) {
+        parsed.thinking = coreRes.thinking;
+      }
+      engineResult = {
+        parsedResponse: parsed,
+        source: 'gemini',
+        agConversationId: activeAgConversationId,
+      };
+    }
+  }
+
+  // Fallback / AG Debug Mode -> local engine runner
+  if (!engineResult) engineResult = await runAssistantEngines({
     sessionId: session.id,
     staffId,
     trimmedMessage,
@@ -160,6 +231,32 @@ export async function sendAiAssistantMessage(
     modelLabel: effectiveModelLabel,
   });
 
+  // Emit Trust Center telemetry when handled by AG Debug Mode or local fallback (Unified Core already logs its own run)
+  if (!unifiedHandled) {
+    void emitTrustCenterTelemetry({
+      surface: debugMode ? 'mos_ag_debug' : surfaceForUnified,
+      engine_source: engineResult.source === 'ag' ? 'ag_bridge' : engineResult.source,
+      actor: {
+        staffId,
+        username: actorUsername,
+        email: actorEmail,
+        displayName: context?.userName,
+        role: context?.myRole,
+      },
+      workspace: context?.module || 'operations',
+      mode: debugMode ? 'deep_think' : 'ask',
+      external_session_id: session.id,
+      conversation_id: unifiedConversationId,
+      user_message: trimmedMessage,
+      assistant_reply: assistantMessageRecord.content,
+      status: engineResult.source === 'fallback' ? 'partial_result' : 'completed',
+      tools_used: [...executedTools.map((t) => t.toolName), ...unifiedToolsUsed],
+      duration_ms: Date.now() - startedAtMs,
+      context_label: context?.moduleLabel || context?.pathname || scope,
+      persist_conversation: true,
+    });
+  }
+
   return {
     sessionId: session.id,
     source: engineResult.source,
@@ -185,6 +282,7 @@ export async function sendAiAssistantMessage(
       suggestedAction: engineResult.parsedResponse.suggestedAction,
       suggestedActions: engineResult.parsedResponse.suggestedActions,
       executedTools: executedTools.length > 0 ? executedTools : null,
+      ...(unifiedBlocks.length > 0 ? { blocks: unifiedBlocks } : {}),
       source: engineResult.source,
       debugMode: Boolean(debugMode),
       modelId: effectiveModelId,

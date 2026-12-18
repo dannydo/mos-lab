@@ -11,6 +11,7 @@ import {
 } from '@mos-lab/shared';
 import { requireAuth, type JwtUserPayload } from '../../../middlewares/auth.js';
 import { bootstrapEmojiUsageFromConversations } from '../chat-emoji-usage.js';
+import { computeMosTaskStatsAndSubtasks } from '../chat-task-stats.service.js';
 import { ChatMissionBridgeService } from '../chat-mission-bridge.service.js';
 import { loadWorkflowState } from '../chat-workflow.service.js';
 import {
@@ -203,11 +204,19 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
           }
         }
 
-        const payload: MosChatBootstrapResponse = {
+        const taskStatsResult = computeMosTaskStatsAndSubtasks({
+          tasks: userTasks,
+          conversations,
+          staffDirectory,
+          user,
+        });
+        const payload = {
           version,
           unchanged: false,
           conversations: userConversations,
           tasks: userTasks,
+          taskStats: taskStatsResult.stats,
+          mySubtasks: taskStatsResult.mySubtasks,
           staffDirectory: viewerStaffDirectory,
           accessConfig,
           canAccessChat,
@@ -215,7 +224,7 @@ export async function registerChatBootstrapRoutes(fastify: FastifyInstance) {
           userPrefs,
           workflowTemplates: wfState.templates,
           workflowInstances: wfState.instances,
-          storageEngine: 'PRISMA_RELATIONAL',
+          storageEngine: 'PRISMA_RELATIONAL' as const,
         };
 
         if (hasMemoryChatCache()) {

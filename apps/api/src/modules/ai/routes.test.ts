@@ -7,8 +7,26 @@ import { aiRoutes } from './routes.js';
 import type { UserRole } from '@mos-lab/shared';
 import { extractThinkingAndAction, generateAssistantFallback } from './ai.service.js';
 
+test('AI Voice Chat route rejects unauthenticated requests with 401 Unauthorized', async () => {
+  const app = Fastify();
+  app.decorateRequest('jwtVerify', async function () {
+    throw new Error('Missing token');
+  });
+  await app.register(aiRoutes);
+
+  const res = await app.inject({
+    method: 'POST',
+    url: '/ai/voice-chat',
+    payload: { message: 'Xin chào' },
+  });
+  assert.equal(res.statusCode, 401);
+});
+
 test('AI Voice Chat route returns 400 when message is missing or empty', async () => {
   const app = Fastify();
+  app.decorateRequest('jwtVerify', async function () {
+    this.user = { id: 101, username: 'staff_101', displayName: 'Staff 101', role: 'staff' as UserRole };
+  });
   await app.register(aiRoutes);
 
   const res1 = await app.inject({
@@ -28,6 +46,9 @@ test('AI Voice Chat route returns 400 when message is missing or empty', async (
 
 test('AI Voice Chat route returns smart domain response when message is provided', async () => {
   const app = Fastify();
+  app.decorateRequest('jwtVerify', async function () {
+    this.user = { id: 101, username: 'staff_101', displayName: 'Staff 101', role: 'staff' as UserRole };
+  });
   await app.register(aiRoutes);
 
   const res = await app.inject({

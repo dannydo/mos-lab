@@ -1,5 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import axios from 'axios';
+import { requireAuth } from '../../../middlewares/auth.js';
+import { emitTrustCenterTelemetry } from '../mai-unified-client.service.js';
 
 const SYSTEM_PROMPT = `Bạn là mOS Voice Copilot — Trợ lý điều hành AI bằng giọng nói của hệ thống mOS Lab (chuỗi salon Wings Lashes).
 
@@ -61,7 +63,7 @@ function generateFallbackResponse(userMessage: string, pathname?: string): strin
 }
 
 export function registerAiVoiceChatRoutes(fastify: FastifyInstance) {
-  fastify.post<{ Body: VoiceChatBody }>('/ai/voice-chat', async (request, reply) => {
+  fastify.post<{ Body: VoiceChatBody }>('/ai/voice-chat', { preHandler: [requireAuth] }, async (request, reply) => {
     const { message, context, history } = request.body || {};
 
     if (!message || typeof message !== 'string' || !message.trim()) {
@@ -136,6 +138,24 @@ export function registerAiVoiceChatRoutes(fastify: FastifyInstance) {
         throw new Error('Gemini API returned empty candidate text');
       }
 
+      void emitTrustCenterTelemetry({
+        surface: 'mos_voice',
+        engine_source: 'gemini',
+        actor: {
+          staffId: request.user?.id,
+          username: request.user?.username,
+          email: request.user?.email,
+          displayName: request.user?.displayName || context?.userName,
+          role: request.user?.role || context?.userRole,
+        },
+        workspace: 'operations',
+        mode: 'ask',
+        user_message: trimmedMsg,
+        assistant_reply: replyText,
+        status: 'completed',
+        context_label: context?.pathname || 'mOS Voice',
+        persist_conversation: false,
+      });
       return reply.send({
         reply: replyText,
         source: 'gemini',
@@ -144,6 +164,25 @@ export function registerAiVoiceChatRoutes(fastify: FastifyInstance) {
       fastify.log.error(err, 'Gemini voice-chat error, serving fallback response');
       const fallbackReply = generateFallbackResponse(trimmedMsg, context?.pathname);
       const errorMessage = (err as { message?: string } | null | undefined)?.message || 'API request failed';
+      void emitTrustCenterTelemetry({
+        surface: 'mos_voice',
+        engine_source: 'fallback',
+        actor: {
+          staffId: request.user?.id,
+          username: request.user?.username,
+          email: request.user?.email,
+          displayName: request.user?.displayName || context?.userName,
+          role: request.user?.role || context?.userRole,
+        },
+        workspace: 'operations',
+        mode: 'ask',
+        user_message: trimmedMsg,
+        assistant_reply: fallbackReply,
+        status: 'partial_result',
+        error_message: errorMessage,
+        context_label: context?.pathname || 'mOS Voice',
+        persist_conversation: false,
+      });
       return reply.send({
         reply: fallbackReply,
         source: 'fallback',

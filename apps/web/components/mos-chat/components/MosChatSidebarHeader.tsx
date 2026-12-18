@@ -99,7 +99,7 @@ export const MosChatSidebarHeader: React.FC<MosChatSidebarHeaderProps> = ({
     if ((userPrefs.mutedIds || []).includes(c.id)) return s;
     return s + getEffectiveUnreadCount(c);
   }, 0);
-  const openTasksCount = uniqueTasks.filter((t) => !t.done).length;
+  const openTasksCount = uniqueTasks.filter((t) => !t.done && !t.archived).length;
 
   const isAllActive = sidebarFilter === 'all' && activeSubtab !== 'tasks';
   const isUnreadActive = sidebarFilter === 'unread' && activeSubtab !== 'tasks';
