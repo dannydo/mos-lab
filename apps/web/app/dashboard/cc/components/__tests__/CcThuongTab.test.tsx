@@ -360,6 +360,46 @@ describe('CcThuongTab Projected Sales & Combo Conversion Rate', () => {
     await waitFor(() => {
       expect(screen.getByText('Nhóm CC')).toBeInTheDocument();
     });
-    expect(screen.getByTestId('cc-combo-salon-reconciliation').textContent).toContain('132.6M');
+    const rec = screen.getByTestId('cc-combo-salon-reconciliation');
+    expect(rec.textContent).toContain('$CB Live');
+    expect(rec.textContent).toContain('132.6M');
+    expect(rec.textContent).toContain('27.6M');
+  });
+
+  it('always keeps $CB Live Toàn salon Net reconciliation aligned even when VAT 8% toggle is ON (MOS-BUG-295)', async () => {
+    const mockApiResponse = {
+      ...createMockApiResponse(),
+      data: [
+        {
+          ...createMockApiResponse().data[0],
+          actual_combo_gross: 162_826_800,
+          actual_combo_net: 150_714_000,
+          actual_product_gross: 4_400_000,
+          actual_product_net: 4_070_075,
+          actual_single_gross: 78_718_140,
+          actual_single_net: 72_698_131,
+        },
+      ],
+      summary: {
+        ...createMockApiResponse().summary,
+        actualComboGross: 162_826_800,
+        actualComboNet: 150_714_000,
+        salonComboGross: 195_331_200,
+        salonComboNet: 180_724_000,
+      },
+    };
+
+    vi.mocked(apiClient.gamification.getDailySalesBonusConsultants).mockResolvedValue(mockApiResponse as any);
+
+    render(<CcThuongTab includeVat />);
+
+    await waitFor(() => {
+      expect(screen.getByTestId('cc-combo-salon-reconciliation')).toBeInTheDocument();
+    });
+    const rec = screen.getByTestId('cc-combo-salon-reconciliation');
+    // Shows 180.7M (Net matching $CB Live) instead of 195.3M Gross
+    expect(rec.textContent).toContain('180.7M');
+    expect(rec.textContent).toContain('30M');
+    expect(rec.textContent).not.toContain('195.3M');
   });
 });

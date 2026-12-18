@@ -9,6 +9,8 @@ export interface CbRevenueComparison extends ReportPeriodComparison {
 
 export interface CbRevenueTelemetry {
   comboSalesNet: number;
+  ccGroupComboSalesNet?: number;
+  nonCcComboSalesNet?: number;
   productSalesNet: number;
   debtCollectedNet?: number;
   debtCollectedOrderCount?: number;

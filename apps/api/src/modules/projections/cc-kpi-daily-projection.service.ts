@@ -47,12 +47,24 @@ function payloadRevision(value: unknown): string {
   return createHash('sha256').update(JSON.stringify(value)).digest('hex');
 }
 
-function responseFromPayload(value: unknown): { data: DailyRow[]; activeStaff: Array<Record<string, unknown>> } {
+function responseFromPayload(value: unknown): {
+  data: DailyRow[];
+  activeStaff: Array<Record<string, unknown>>;
+  salonComboGross?: number;
+  salonComboNet?: number;
+} {
   if (!value || typeof value !== 'object') return { data: [], activeStaff: [] };
-  const payload = value as { data?: unknown; activeStaff?: unknown };
+  const payload = value as {
+    data?: unknown;
+    activeStaff?: unknown;
+    salonComboGross?: unknown;
+    salonComboNet?: unknown;
+  };
   return {
     data: Array.isArray(payload.data) ? (payload.data as DailyRow[]) : [],
     activeStaff: Array.isArray(payload.activeStaff) ? (payload.activeStaff as Array<Record<string, unknown>>) : [],
+    ...(payload.salonComboGross !== undefined ? { salonComboGross: asNumber(payload.salonComboGross) } : {}),
+    ...(payload.salonComboNet !== undefined ? { salonComboNet: asNumber(payload.salonComboNet) } : {}),
   };
 }
 
@@ -98,10 +110,24 @@ export class CcKpiDailyProjectionService {
     ) {
       dates.push(dateKey(current));
     }
+    const summarySalonComboGross =
+      dates.length === 1 && response.summary?.salonComboGross !== undefined
+        ? asNumber(response.summary.salonComboGross)
+        : undefined;
+    const summarySalonComboNet =
+      dates.length === 1 && response.summary?.salonComboNet !== undefined
+        ? asNumber(response.summary.salonComboNet)
+        : undefined;
+
     await Promise.all(
       dates.map(async (businessDate) => {
         const data = byDate.get(businessDate) || [];
-        const payload = { data, activeStaff: response.activeStaff || [] };
+        const payload = {
+          data,
+          activeStaff: response.activeStaff || [],
+          ...(summarySalonComboGross !== undefined ? { salonComboGross: summarySalonComboGross } : {}),
+          ...(summarySalonComboNet !== undefined ? { salonComboNet: summarySalonComboNet } : {}),
+        };
         // JSON round-trip makes the persisted boundary explicit and prevents
         // non-serializable runtime values crossing into the CRM read model.
         const storedPayload = JSON.parse(JSON.stringify(payload));
@@ -201,6 +227,17 @@ export class CcKpiDailyProjectionService {
               )
             );
 
+    const allHaveSalonTotals =
+      !consultantId &&
+      responsePayloads.length > 0 &&
+      responsePayloads.every((payload) => payload.salonComboNet !== undefined);
+    const salonTotals = allHaveSalonTotals
+      ? {
+          salonComboGross: responsePayloads.reduce((sum, payload) => sum + (payload.salonComboGross || 0), 0),
+          salonComboNet: responsePayloads.reduce((sum, payload) => sum + (payload.salonComboNet || 0), 0),
+        }
+      : undefined;
+
     const summary = buildDailyBonusSummary(
       data.map((row) => ({
         combo_sales: asNumber(row.combo_sales),
@@ -219,7 +256,9 @@ export class CcKpiDailyProjectionService {
             }
           : {}),
       })),
-      elapsedRatio
+      elapsedRatio,
+      undefined,
+      salonTotals
     );
 
     return {
