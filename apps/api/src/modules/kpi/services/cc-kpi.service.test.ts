@@ -17,6 +17,7 @@ import {
   resolveCcDailyBonusTierRate,
   resolveCcCashBonus,
   resolveCcLedgerCashBonus,
+  resolveCcTrainingAdjustedCashBonus,
   resolveFalRule,
   splitCcShares,
 } from './cc-kpi.service.js';
@@ -594,4 +595,74 @@ test('MOS-BUG-295: loadTrainingExcludedComboTotals sums canonical combo revenue 
   });
 
   assert.deepEqual(trainingTotals, { comboGross: 3_801_600, comboNet: 3_520_000 });
+});
+
+test('resolveCcTrainingAdjustedCashBonus strips Level inflation caused by excluded Training Mentee points (CC-006)', () => {
+  // Without excluded Mentee points: keep exact DB ledger Cash row
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: 1_300,
+      cashBonusRows: 1,
+      calculatedLevel: 15,
+      isSplit: false,
+      hasExcludedMenteePoints: false,
+    }),
+    1_300
+  );
+
+  // With excluded Mentee points: cap inflated Lv 20 (1,300đ) down to clean Lv 15 (975đ)
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: 1_300,
+      cashBonusRows: 1,
+      calculatedLevel: 15,
+      isSplit: false,
+      hasExcludedMenteePoints: true,
+    }),
+    975
+  );
+
+  // 50/50 split shift preserves half-VND clean level bonus (15 * 65 / 2 = 487.5)
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: 650,
+      cashBonusRows: 1,
+      calculatedLevel: 15,
+      isSplit: true,
+      hasExcludedMenteePoints: true,
+    }),
+    487.5
+  );
+
+  // Preserves FAL 0đ, negative forfeitures, and missing Cash rows
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: 0,
+      cashBonusRows: 1,
+      calculatedLevel: 15,
+      isSplit: false,
+      hasExcludedMenteePoints: true,
+    }),
+    0
+  );
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: -130,
+      cashBonusRows: 1,
+      calculatedLevel: 15,
+      isSplit: false,
+      hasExcludedMenteePoints: true,
+    }),
+    -130
+  );
+  assert.equal(
+    resolveCcTrainingAdjustedCashBonus({
+      dbCashBonus: 975,
+      cashBonusRows: 0,
+      calculatedLevel: 15,
+      isSplit: false,
+      hasExcludedMenteePoints: true,
+    }),
+    0
+  );
 });

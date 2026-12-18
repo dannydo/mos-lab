@@ -371,4 +371,77 @@ describe('CVL Training Mentorship Shared Rules & Zero-Trust Access', () => {
     assert.equal(uDec.status, 'PENDING_GRADUATION');
     assert.equal(uDec.pendingPair?.id, 'unresolved-nov');
   });
+
+  it('recognizes graduated Nov 2026 CVLs as OFFICIAL in Dec 2026 even when crm_career_progressions is unsynced (CV)', () => {
+    const { pairs } = DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG;
+
+    for (const staffId of [46272, 13783]) {
+      const oct = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV',
+        pairs,
+        periodStartYmd: '2026-10-01',
+        periodEndYmd: '2026-10-31',
+        todayYmd: '2026-12-18',
+      });
+      assert.equal(oct.isCvlInPeriod, false);
+      assert.equal(oct.status, 'CV');
+
+      const nov = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: 'CV',
+        pairs,
+        periodStartYmd: '2026-11-01',
+        periodEndYmd: '2026-11-30',
+        todayYmd: '2026-12-18',
+      });
+      assert.equal(nov.isCvlInPeriod, true);
+      assert.equal(nov.status, 'TRAINING');
+
+      const dec = resolveCvlStatusForPeriod({
+        legacyStaffId: staffId,
+        officialRole: null,
+        pairs,
+        periodStartYmd: '2026-12-01',
+        periodEndYmd: '2026-12-31',
+        todayYmd: '2026-12-18',
+      });
+      assert.equal(dec.isCvlInPeriod, true);
+      assert.equal(dec.status, 'OFFICIAL');
+
+      assert.equal(
+        resolveCvlTrainingLifecycleStatus({
+          legacyStaffId: staffId,
+          currentRole: 'CV',
+          pairs,
+          todayYmd: '2026-12-18',
+        }).status,
+        'OFFICIAL'
+      );
+    }
+
+    // Subsequent RETURNED_TO_CV overrides prior GRADUATED fallback
+    const demotedPairs: CvlTrainingMentorshipPair[] = [
+      ...pairs,
+      {
+        ...defaultPair,
+        id: 'dt-2026-12-demote-khanh',
+        menteeLegacyStaffId: 13783,
+        startDate: '2026-12-01',
+        endDate: '2026-12-15',
+        outcome: 'RETURNED_TO_CV',
+        isActive: true,
+      },
+    ];
+    const janAfterDemote = resolveCvlStatusForPeriod({
+      legacyStaffId: 13783,
+      officialRole: 'CV',
+      pairs: demotedPairs,
+      periodStartYmd: '2027-01-01',
+      periodEndYmd: '2027-01-31',
+      todayYmd: '2027-01-10',
+    });
+    assert.equal(janAfterDemote.isCvlInPeriod, false);
+    assert.equal(janAfterDemote.status, 'CV');
+  });
 });

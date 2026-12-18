@@ -8,6 +8,7 @@ import {
   CcShiftHoursSummary,
   CcTipSummary,
   computeBatchOffDayWorkDates,
+  isLegacyManagedCcMentorshipAllowanceDescription,
 } from './cc-paystub.helpers.js';
 
 export function indexCcPaystubSources(
@@ -37,13 +38,19 @@ export function indexCcPaystubSources(
 
   const legacyOffWeekExtraMap = new Map<number, number>();
 
-  // 2. Phụ cấp lịch sử từ legacy staff_payroll_extra
+  // 2. Phụ cấp lịch sử từ legacy staff_payroll_extra (loại trừ thưởng Buddy/Mentor đã được mOS tự tính)
   sources.extraSupportRows.forEach((r: SafeAny) => {
     const uid = Number(r.user_id);
     const desc = String(r.description || '').trim();
     const amt = Math.round(Number(r.amount || 0));
     if (/off tuần|làm off/i.test(desc)) {
       legacyOffWeekExtraMap.set(uid, (legacyOffWeekExtraMap.get(uid) || 0) + amt);
+      return;
+    }
+    if (
+      (sources.mentorBreakdownsByCc.get(uid)?.length || 0) > 0 &&
+      isLegacyManagedCcMentorshipAllowanceDescription(desc)
+    ) {
       return;
     }
     extraSupportMap.set(uid, (extraSupportMap.get(uid) || 0) + amt);

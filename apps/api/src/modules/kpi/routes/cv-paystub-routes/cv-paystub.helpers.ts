@@ -276,6 +276,16 @@ export function buildSocialSecurityBreakdown(
   };
 }
 
+export function isLegacyManagedMentorshipAllowanceDescription(desc: string): boolean {
+  return /\bbuddy\b|tr[aá]ch\s*nhi[eệ]m\s*buddy|mentor\s*cvl?|đ[aà]o\s*t[aạ]o\s*cvl?/i.test(desc);
+}
+
+export function isLegacyManagedCvlAllowanceDescription(desc: string): boolean {
+  return /(\bcv\s*l[oô]ng\b|\bcvl\b|\bcvll\b|20%\s*tip|\+2k\s*\/\s*(gi[oờ]|h)|thu\s*n[oợ]\s*cvl?|b[aá]n\s*(combo|serum)\s*cvl?)/i.test(
+    desc
+  );
+}
+
 export function createEmptyCvPaystubResponse(includeTimeBonus: boolean): CvPaystubResponse {
   return {
     data: [],

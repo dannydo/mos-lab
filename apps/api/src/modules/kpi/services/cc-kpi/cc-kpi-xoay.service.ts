@@ -1,7 +1,11 @@
 import { FastifyInstance } from 'fastify';
 import { CcXoayReportResponse, SafeAny } from '@mos-lab/shared';
 import { getFalReadModelMap } from '../../../fal/fal.service.js';
-import { buildExcludeTrainingCvlOrderSql, CvlTrainingMentorshipService } from '../cvl-training-mentorship.service.js';
+import {
+  buildExcludeTrainingCvlOrderSql,
+  buildMatchTrainingCvlOrderSql,
+  CvlTrainingMentorshipService,
+} from '../cvl-training-mentorship.service.js';
 import { getPreviousReportPeriod } from '../report-period-comparison.js';
 import {
   CcKpiFilters,
@@ -11,7 +15,7 @@ import {
   filterActiveCcTargets,
   formatStoreCode,
   parseDateRange,
-  resolveCcLedgerCashBonus,
+  resolveCcTrainingAdjustedCashBonus,
 } from './cc-kpi-helpers.js';
 import { parseServiceSpecs } from './cc-kpi-specs-and-leaderboard.js';
 import { getActiveCcStaffIds } from './cc-kpi-staff-and-tip.service.js';
@@ -60,6 +64,7 @@ export async function getCcXoayReport(fastify: FastifyInstance, filters: CcKpiFi
     return cached;
   }
   const excludeTrainingXoaySql = buildExcludeTrainingCvlOrderSql(activeTrainingPairs, 'o.id', 'ro.date');
+  const matchTrainingXoaySql = buildMatchTrainingCvlOrderSql(activeTrainingPairs, 'o.id', 'ro.date');
 
   let activeCcFilter = '';
   if (activeCcIds && activeCcIds.length > 0) {
@@ -212,8 +217,10 @@ export async function getCcXoayReport(fastify: FastifyInstance, filters: CcKpiFi
     ]),
   ]);
 
-  // Query staff_bonus grouped by order_service_id and user_id for fast lookup via direct JOIN
-  const bonusRows = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+  // Query staff_bonus grouped by order_service_id and user_id for fast lookup via direct JOIN,
+  // plus earliest excluded Training Mentee order timestamp per CC to strip Level inflation (CC-006).
+  const [bonusRows, excludedMenteeRows] = await Promise.all([
+    fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
       SELECT 
         sb.order_service_id,
         sb.user_id,
@@ -243,7 +250,35 @@ export async function getCcXoayReport(fastify: FastifyInstance, filters: CcKpiFi
         ${storeFilter}
         ${excludeTrainingXoaySql}
       GROUP BY sb.order_service_id, sb.user_id
-    `);
+    `),
+    matchTrainingXoaySql
+      ? fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT
+            sb.user_id,
+            CAST(MIN(ro.actual_booking_date_start) AS CHAR) AS firstExcludedAt
+          FROM staff_bonus sb
+          JOIN order_service os ON sb.order_service_id = os.id
+          JOIN \`order\` o ON os.order_id = o.id
+          JOIN report_order ro ON o.id = ro.order_id
+          WHERE ro.date BETWEEN '${monthStartStr}' AND '${endStr}'
+            AND ro.actual_booking_date_start <= '${queryEndAt}'
+            AND o.order_state = 'Completed'
+            AND sb.bonus_type = 'BonusPoint'
+            ${activeCcFilter}
+            ${storeFilter}
+            ${matchTrainingXoaySql}
+          GROUP BY sb.user_id
+          HAVING SUM(sb.bonus_amount) > 0
+        `)
+      : Promise.resolve([]),
+  ]);
+
+  const excludedMenteeFirstAtMap = new Map<number, string>();
+  for (const em of excludedMenteeRows) {
+    if (em.firstExcludedAt) {
+      excludedMenteeFirstAtMap.set(Number(em.user_id), String(em.firstExcludedAt));
+    }
+  }
 
   const bonusMap = new Map<string, SafeAny>();
   for (const b of bonusRows) {
@@ -345,9 +380,15 @@ export async function getCcXoayReport(fastify: FastifyInstance, filters: CcKpiFi
       const fal = falMap.get(Number(row.order_service_id)) || null;
 
       const cashBonusRows = Number(sbData.cashBonusRows || 0);
-      const consultantBonus = resolveCcLedgerCashBonus({
+      const isSplitShift = checkInId > 0 && checkOutId > 0 && checkInId !== checkOutId;
+      const firstExcludedAt = excludedMenteeFirstAtMap.get(targetStaffId);
+      const hasExcludedMenteePoints = Boolean(firstExcludedAt && String(row.checkinStr || '') >= firstExcludedAt);
+      const consultantBonus = resolveCcTrainingAdjustedCashBonus({
         dbCashBonus: Number(sbData.dbCashBonus || 0),
         cashBonusRows,
+        calculatedLevel,
+        isSplit: isSplitShift,
+        hasExcludedMenteePoints,
       });
 
       const dateOnly = String(row.dateOnlyStr || '').substring(0, 10);

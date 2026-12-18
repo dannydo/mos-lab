@@ -133,6 +133,28 @@ export function resolveCcLedgerCashBonus(input: { dbCashBonus: number; cashBonus
 }
 
 /**
+ * Loại bỏ phần thưởng CC Xoay bị đội Level do các điểm từ đơn Mentee CVL đang Training (CC-006)
+ * đã bị Legacy cộng dồn trước khi mOS loại trừ các ca đó.
+ */
+export function resolveCcTrainingAdjustedCashBonus(input: {
+  dbCashBonus: number;
+  cashBonusRows: number;
+  calculatedLevel: number;
+  isSplit: boolean;
+  hasExcludedMenteePoints: boolean;
+}): number {
+  const ledgerBonus = resolveCcLedgerCashBonus({
+    dbCashBonus: input.dbCashBonus,
+    cashBonusRows: input.cashBonusRows,
+  });
+  if (!input.hasExcludedMenteePoints || ledgerBonus <= 0) {
+    return ledgerBonus;
+  }
+  const cleanLevelBonus = calculateCcBonus(input.calculatedLevel, input.isSplit);
+  return Math.min(ledgerBonus, cleanLevelBonus);
+}
+
+/**
  * Builds the CC Xoay figures used by the income/paystub report from the same
  * posted Cash Bonus rows as the Xoay detail report. Keep fractional shares
  * intact until each consultant's final total is rounded once.

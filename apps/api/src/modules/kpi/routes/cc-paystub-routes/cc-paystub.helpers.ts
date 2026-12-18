@@ -254,6 +254,10 @@ export function buildSocialSecurityBreakdown(
   };
 }
 
+export function isLegacyManagedCcMentorshipAllowanceDescription(desc: string): boolean {
+  return /\bbuddy\b|tr[aá]ch\s*nhi[eệ]m\s*buddy|mentor\s*cvl?|đ[aà]o\s*t[aạ]o\s*cvl?/i.test(desc);
+}
+
 export function createEmptyCcPaystubResponse(): CcPaystubResponse {
   return {
     data: [],

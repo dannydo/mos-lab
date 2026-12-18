@@ -2,15 +2,11 @@ import { FastifyInstance } from 'fastify';
 import { CvlTrainingMentorshipPair, SafeAny, intersectDateRanges } from '@mos-lab/shared';
 import { ISO_DATE_RE, extractLegacyOrderDateYmd } from './cvl-training-mentorship.helpers.js';
 
-/**
- * Xây dựng mệnh đề SQL loại trừ mọi đơn hàng thuộc về Mentee CVL đang trong kỳ Training.
- * Dùng cho tất cả báo cáo của CC (CC Xoay, CC Daily Sales Bonus, CC Tip, CC Paystub)
- * theo Điều răn CC-006: "Tất cả CC check-in/out giúp CVL không nhận được gì hết từ CVL, kể cả bonus vòng xoay."
- */
-export function buildExcludeTrainingCvlOrderSql(
+function buildTrainingCvlOrderExistsSql(
   pairs: CvlTrainingMentorshipPair[],
   orderIdExpr: string,
-  orderDateExpr: string
+  orderDateExpr: string,
+  negate: boolean
 ): string {
   const active = (pairs || []).filter(
     (p) =>
@@ -27,7 +23,32 @@ export function buildExcludeTrainingCvlOrderSql(
       `(os_tr.assigned_staff_id = ${p.menteeLegacyStaffId} AND DATE(${orderDateExpr}) BETWEEN '${p.startDate}' AND '${p.endDate}')`
   );
 
-  return ` AND NOT EXISTS (SELECT 1 FROM \`order_service\` os_tr WHERE os_tr.order_id = ${orderIdExpr} AND (${clauses.join(' OR ')}))`;
+  return ` AND ${negate ? 'NOT ' : ''}EXISTS (SELECT 1 FROM \`order_service\` os_tr WHERE os_tr.order_id = ${orderIdExpr} AND (${clauses.join(' OR ')}))`;
+}
+
+/**
+ * Xây dựng mệnh đề SQL loại trừ mọi đơn hàng thuộc về Mentee CVL đang trong kỳ Training.
+ * Dùng cho tất cả báo cáo của CC (CC Xoay, CC Daily Sales Bonus, CC Tip, CC Paystub)
+ * theo Điều răn CC-006: "Tất cả CC check-in/out giúp CVL không nhận được gì hết từ CVL, kể cả bonus vòng xoay."
+ */
+export function buildExcludeTrainingCvlOrderSql(
+  pairs: CvlTrainingMentorshipPair[],
+  orderIdExpr: string,
+  orderDateExpr: string
+): string {
+  return buildTrainingCvlOrderExistsSql(pairs, orderIdExpr, orderDateExpr, true);
+}
+
+/**
+ * Xây dựng mệnh đề SQL chỉ khớp các đơn hàng thuộc về Mentee CVL đang trong kỳ Training
+ * (dùng để phát hiện điểm/thưởng CC bị tính lạm vào Level từ các ca Mentee đã loại trừ).
+ */
+export function buildMatchTrainingCvlOrderSql(
+  pairs: CvlTrainingMentorshipPair[],
+  orderIdExpr: string,
+  orderDateExpr: string
+): string {
+  return buildTrainingCvlOrderExistsSql(pairs, orderIdExpr, orderDateExpr, false);
 }
 
 /**

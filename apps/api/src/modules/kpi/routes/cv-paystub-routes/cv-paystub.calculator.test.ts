@@ -353,3 +353,50 @@ test('HânEmBé (47510) receives +2K/h (27.5K -> 29.5K) on regularHours when unl
     calcMock.mock.restore();
   }
 });
+
+test('Dec 2026 recognizes graduated Nov CVLs without synced progression and prevents double-counting legacy CVL extra rows', async () => {
+  const calcMock = mock.method(
+    CareerProgressionService,
+    'calculateCvPlusRewardsForStaff',
+    async (_f: SafeAny, staffId: number) => createMockRewardSnapshot(staffId)
+  );
+
+  try {
+    const validIds = [46272, 13783];
+    const sources = createBaseSources({
+      // Only Nov GRADUATED pairs exist in allTrainingPairs; cvPlusProgressions is empty (unsynced DB)
+      allTrainingPairs: DEFAULT_CVL_TRAINING_MENTORSHIP_CONFIG.pairs.filter((p) => p.startDate === '2026-11-01'),
+      activeTrainingPairs: [],
+      cvPlusProgressions: [],
+      extraSupportRows: [
+        { user_id: 13783, amount: 620_600, description: 'Thưởng Bonus +2K/Giờ CV Lông' },
+        { user_id: 13783, amount: 1_070_272, description: 'Thưởng Bonus 20% Tip CV Lông' },
+        { user_id: 13783, amount: 1_850_000, description: 'Thưởng Bonus DT Bán Combo CV Lông' },
+        { user_id: 13783, amount: 100_000, description: 'Thưởng Bonus Bán Serum CV Lông' },
+        { user_id: 13783, amount: 200_000, description: 'Thưởng DT Thu Nợ CV Lông' },
+        { user_id: 13783, amount: 150_000, description: 'Nhập bonus 1 bộ lỗi' },
+      ],
+    });
+
+    const indexed = await indexPaystubSources(mockFastify, validIds, '2026-12-01', '2026-12-31', sources);
+    const res = buildCvPaystubResponse(staffProfiles.slice(2, 4), '2026-12-31', indexed);
+
+    const ly = res.data.find((r) => r.staffId === 46272);
+    const khanh = res.data.find((r) => r.staffId === 13783);
+    assert.ok(ly && khanh);
+
+    assert.equal(ly.isCvPlus, true);
+    assert.equal(ly.cvlTrainingStatus, 'OFFICIAL');
+    assert.equal(khanh.isCvPlus, true);
+    assert.equal(khanh.cvlTrainingStatus, 'OFFICIAL');
+
+    // Only the non-CVL manual bonus (150,000đ) remains in otherAllowances; all 5 CVL extra rows were skipped
+    assert.equal(khanh.otherAllowances, 150_000);
+    assert.deepEqual(
+      khanh.otherAllowancesDetails?.map((d) => d.description),
+      ['Nhập bonus 1 bộ lỗi']
+    );
+  } finally {
+    calcMock.mock.restore();
+  }
+});

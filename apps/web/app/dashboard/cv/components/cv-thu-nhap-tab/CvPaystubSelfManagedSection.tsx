@@ -29,6 +29,11 @@ export function CvPaystubSelfManagedSection({ breakdown }: CvPaystubSelfManagedS
     (breakdown.debtCollectionCount || 0) > 0 ||
     (breakdown.debtCollectionBonusTotal || 0) > 0 ||
     (breakdown.debtCollectionDetails?.length || 0) > 0;
+  const legacyExtraToEnter =
+    (breakdown.deltaHourlyWage || 0) +
+    (breakdown.comboBonusTotal || 0) +
+    (breakdown.serumBonusTotal || 0) +
+    (breakdown.debtCollectionBonusTotal || 0);
 
   return (
     <div className="p-4 rounded-xl border border-amber-300 dark:border-amber-700/60 bg-gradient-to-br from-amber-500/10 via-amber-500/5 to-transparent dark:from-amber-950/30 dark:via-amber-950/15 dark:to-transparent space-y-4">
@@ -204,6 +209,18 @@ export function CvPaystubSelfManagedSection({ breakdown }: CvPaystubSelfManagedS
         </div>
         <div className="text-base font-extrabold text-amber-600 dark:text-amber-400 tabular-nums">
           +{formatVND(breakdown.totalAdditionalIncome || 0)}
+        </div>
+      </div>
+
+      {/* HR Legacy Payroll Double-Pay Guardrail */}
+      <div className="flex items-start gap-2 px-3 py-2 rounded-lg border border-amber-300/80 dark:border-amber-700/60 bg-amber-50/90 dark:bg-amber-950/30 text-[11px] text-amber-900 dark:text-amber-200 leading-relaxed">
+        <AlertTriangle className="w-4 h-4 text-amber-600 dark:text-amber-400 shrink-0 mt-0.5" />
+        <div className="tabular-nums">
+          <strong>Lưu ý HR chốt lương Legacy:</strong> Phần Tip tư vấn (+20% ={' '}
+          <strong>+{formatVND(breakdown.deltaTipBonus || 0)}</strong>) đã được gộp sẵn vào cột Tip 90% (
+          <code>staff_tip</code>) trên Legacy — <strong>KHÔNG</strong> nhập thêm vào <code>staff_payroll_extra</code>.
+          Tổng 4 khoản cần nhập bổ sung (nếu chốt qua Legacy):{' '}
+          <strong className="text-amber-700 dark:text-amber-300">{formatVND(legacyExtraToEnter)}</strong>.
         </div>
       </div>
 

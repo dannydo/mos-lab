@@ -17,6 +17,7 @@ import {
   buildExcludeOtherMenteeTrainingOrderSql,
   buildExcludeTrainingCvlOrderSql,
   buildIsMenteeTrainingWindowSql,
+  buildMatchTrainingCvlOrderSql,
   findMatchingTrainingPairForOrderImpl,
   queryTransferredCcTipsByMenteeImpl,
 } from './cvl-training-mentorship/cvl-training-mentorship.sql.js';
@@ -41,6 +42,7 @@ export {
   buildExcludeOtherMenteeTrainingOrderSql,
   buildExcludeTrainingCvlOrderSql,
   buildIsMenteeTrainingWindowSql,
+  buildMatchTrainingCvlOrderSql,
   createFastifyLegacyTipExecutor,
   createMysqlPoolTipExecutor,
   formatLegacyDateTimeString,

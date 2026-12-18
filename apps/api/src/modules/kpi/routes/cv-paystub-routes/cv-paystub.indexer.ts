@@ -19,6 +19,8 @@ import {
   SeniorityBonusRule,
   SocialSecurityInfo,
   computeBatchOffDayWorkDates,
+  isLegacyManagedCvlAllowanceDescription,
+  isLegacyManagedMentorshipAllowanceDescription,
 } from './cv-paystub.helpers.js';
 
 export async function indexPaystubSources(
@@ -53,6 +55,49 @@ export async function indexPaystubSources(
   }
   const sortedSeniorityBonusRules = [...seniorityBonusConfig].sort((a, b) => b.minMonths - a.minMonths);
 
+  const progressionByLegacyId = new Map<number, SafeAny>();
+  (sources.cvPlusProgressions || []).forEach((p: SafeAny) => {
+    if (p.staff?.legacyStaffId) {
+      progressionByLegacyId.set(Number(p.staff.legacyStaffId), p);
+    }
+  });
+
+  const todayYmd = getVietnamDateYmd();
+  const cvPlusStaffMap = new Map<number, SafeAny>();
+  const officialCvlRoleMap = new Map<number, string>();
+  const cvlPeriodStatusMap = new Map<number, ResolveCvlStatusForPeriodResult>();
+
+  for (const legacyStaffId of validStaffIds) {
+    const progression = progressionByLegacyId.get(legacyStaffId);
+    const officialRole = progression
+      ? progression.currentRole === 'CV_PLUS' || progression.currentRole === 'CV_PLUS_PLUS'
+        ? progression.currentRole
+        : 'CV_PLUS'
+      : null;
+    const promotedAtYmd = progression?.promotedAt ? getVietnamDateYmd(new Date(progression.promotedAt)) : null;
+
+    const periodStatus = resolveCvlStatusForPeriod({
+      legacyStaffId,
+      officialRole,
+      promotedAtYmd,
+      pairs: sources.allTrainingPairs || [],
+      periodStartYmd: startPart,
+      periodEndYmd: endPart,
+      todayYmd,
+    });
+    cvlPeriodStatusMap.set(legacyStaffId, periodStatus);
+
+    if (periodStatus.isCvlInPeriod) {
+      cvPlusStaffMap.set(legacyStaffId, {
+        staffId: progression?.staffId ?? legacyStaffId,
+        staff: { legacyStaffId },
+      });
+    }
+    if (periodStatus.status === 'OFFICIAL') {
+      officialCvlRoleMap.set(legacyStaffId, officialRole || 'CV_PLUS');
+    }
+  }
+
   const extraSupportDetailsMap = new Map<number, CvOtherAllowanceItem[]>();
   const extraSupportMap = new Map<number, number>();
 
@@ -74,7 +119,7 @@ export async function indexPaystubSources(
 
   const legacyOffWeekExtraMap = new Map<number, number>();
 
-  // 2. Phụ cấp lịch sử từ legacy staff_payroll_extra (nếu có)
+  // 2. Phụ cấp lịch sử từ legacy staff_payroll_extra (loại trừ các khoản đã được mOS tự tính để chống double-count)
   sources.extraSupportRows.forEach((r: SafeAny) => {
     const uid = Number(r.user_id);
     const desc = String(r.description || '').trim();
@@ -84,6 +129,11 @@ export async function indexPaystubSources(
     // Track off-week overtime entries separately to avoid duplicate counting with offDaysWorkWage
     if (/off tuần|làm off/i.test(desc)) {
       legacyOffWeekExtraMap.set(uid, (legacyOffWeekExtraMap.get(uid) || 0) + amt);
+      return;
+    }
+    if (isLegacyManagedMentorshipAllowanceDescription(desc)) {
+      if ((sources.mentorBreakdownsByStaff.get(uid)?.length || 0) > 0) return;
+    } else if (cvPlusStaffMap.has(uid) && isLegacyManagedCvlAllowanceDescription(desc)) {
       return;
     }
     extraSupportMap.set(uid, (extraSupportMap.get(uid) || 0) + amt);
@@ -211,49 +261,6 @@ export async function indexPaystubSources(
       ...(parsedCvPlusToCvPlusPlus?.hourlyWageOverrides || {}),
     },
   };
-
-  const progressionByLegacyId = new Map<number, SafeAny>();
-  (sources.cvPlusProgressions || []).forEach((p: SafeAny) => {
-    if (p.staff?.legacyStaffId) {
-      progressionByLegacyId.set(Number(p.staff.legacyStaffId), p);
-    }
-  });
-
-  const todayYmd = getVietnamDateYmd();
-  const cvPlusStaffMap = new Map<number, SafeAny>();
-  const officialCvlRoleMap = new Map<number, string>();
-  const cvlPeriodStatusMap = new Map<number, ResolveCvlStatusForPeriodResult>();
-
-  for (const legacyStaffId of validStaffIds) {
-    const progression = progressionByLegacyId.get(legacyStaffId);
-    const officialRole = progression
-      ? progression.currentRole === 'CV_PLUS' || progression.currentRole === 'CV_PLUS_PLUS'
-        ? progression.currentRole
-        : 'CV_PLUS'
-      : null;
-    const promotedAtYmd = progression?.promotedAt ? getVietnamDateYmd(new Date(progression.promotedAt)) : null;
-
-    const periodStatus = resolveCvlStatusForPeriod({
-      legacyStaffId,
-      officialRole,
-      promotedAtYmd,
-      pairs: sources.allTrainingPairs || [],
-      periodStartYmd: startPart,
-      periodEndYmd: endPart,
-      todayYmd,
-    });
-    cvlPeriodStatusMap.set(legacyStaffId, periodStatus);
-
-    if (periodStatus.isCvlInPeriod) {
-      cvPlusStaffMap.set(legacyStaffId, {
-        staffId: progression?.staffId ?? legacyStaffId,
-        staff: { legacyStaffId },
-      });
-    }
-    if (periodStatus.status === 'OFFICIAL' && officialRole) {
-      officialCvlRoleMap.set(legacyStaffId, officialRole);
-    }
-  }
 
   // Pre-calculate CVL reward snapshots for all active CVL staff (chế độ kỳ lương thực tế ACTUAL_PAYROLL)
   const cvPlusRewardMap = new Map<number, CvPlusRewardSnapshot>();

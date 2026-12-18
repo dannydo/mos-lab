@@ -366,7 +366,9 @@ export function resolveCvlTrainingLifecycleStatus(params: {
     return { status: 'PENDING_GRADUATION', pendingPair };
   }
 
-  if (isOfficialRole) {
+  const latestPair = menteePairs[0];
+  const graduatedFallback = latestPair?.outcome === 'GRADUATED' && today > latestPair.endDate.slice(0, 10);
+  if (isOfficialRole || graduatedFallback) {
     return { status: 'OFFICIAL' };
   }
   return { status: 'CV' };
@@ -449,6 +451,11 @@ export function resolveCvlStatusForPeriod(params: ResolveCvlStatusForPeriodParam
     } else if (!promotedAt || promotedAt <= end) {
       return { isCvlInPeriod: true, status: 'OFFICIAL' };
     }
+  }
+
+  const latestPairUpToPeriod = menteePairs.find((p) => p.endDate.slice(0, 10) < end);
+  if (!isOfficialRole && latestPairUpToPeriod?.outcome === 'GRADUATED') {
+    return { isCvlInPeriod: true, status: 'OFFICIAL' };
   }
 
   // 3. Pending graduation in period (unresolved training pair ended before this period and before today)

@@ -151,8 +151,11 @@ export function PaystubPerformanceBonusSection({ record }: PaystubPerformanceBon
                     Thu nhập tăng thêm của {detail.menteeDisplayName}:{' '}
                     <strong>+{formatVND(detail.menteeTotalAdditionalIncome)}đ</strong> (+2k/h:{' '}
                     {formatVND(detail.menteeDeltaHourlyWage)}đ &bull; +20% Tip: {formatVND(detail.menteeDeltaTipBonus)}đ
-                    &bull; Combo: {formatVND(detail.menteeComboBonusTotal)}đ &bull; Dưỡng mi:{' '}
-                    {formatVND(detail.menteeSerumBonusTotal)}đ)
+                    &bull; Combo: {formatVND(detail.menteeComboBonusTotal)}đ
+                    {(detail.menteeDebtCollectionBonusTotal || 0) > 0
+                      ? ` • Thu nợ: ${formatVND(detail.menteeDebtCollectionBonusTotal || 0)}đ`
+                      : ''}{' '}
+                    &bull; Dưỡng mi: {formatVND(detail.menteeSerumBonusTotal)}đ)
                   </div>
                   {detail.isUnlocked ? (
                     <div className="text-[10.5px] text-amber-700 dark:text-amber-300 tabular-nums font-medium">
@@ -164,6 +167,11 @@ export function PaystubPerformanceBonusSection({ record }: PaystubPerformanceBon
                       Mentee dưới ngưỡng {thresholdPct}% bán gói: Mentor không nhận 1M cứng và 50% thưởng
                     </div>
                   )}
+                  <div className="text-[10px] text-amber-800/90 dark:text-amber-300/90 leading-snug pt-0.5">
+                    <strong>Lưu ý HR chốt lương Legacy:</strong> Legacy PHP chưa tự trừ ca/doanh số Mentee khỏi CC Xoay
+                    &amp; Doanh số ngày — đối chiếu tổng thưởng CC theo mOS (đã loại ca &amp; điểm Mentee) để tránh trả
+                    đúp.
+                  </div>
                 </div>
               </td>
               <td

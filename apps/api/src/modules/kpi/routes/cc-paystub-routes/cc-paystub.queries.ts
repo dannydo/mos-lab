@@ -213,6 +213,7 @@ export async function fetchCcPaystubSources(
       AND st.date_created_only <= '${endPart}'
       AND st.is_academy = 0
       AND st.tip_currency_id IN (1, 2)
+      AND (st.order_id IS NULL OR o.order_state = 'Completed')
       ${excludeTrainingCcTipSql}
     GROUP BY st.user_id
   `;
