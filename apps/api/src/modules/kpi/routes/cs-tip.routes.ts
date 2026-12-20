@@ -1,6 +1,10 @@
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../../middlewares/auth.js';
 import {
+  CsStaffTipDetailsResponse,
+  CsStaffTipLeaderboardEntry,
+  CsStaffTipLeaderboardResponse,
+  CsStaffTipRecord,
   CsTipGroupMetrics,
   CsTipQueryParams,
   CsTipRecord,
@@ -12,6 +16,27 @@ import {
 } from '@mos-lab/shared';
 import { buildComboLiveAtBookingSql } from '../../customers/services/combo-recognition.service.js';
 import { buildOrderCustomerTipSubquery } from './cv-tip-routes/cv-tip.helpers.js';
+import { getActiveBkCsIds, getBkSalaryConfig } from '../services/bk-salary.service.js';
+import {
+  computeCreatedStaffTipDetails,
+  computeCreatedStaffTipLeaderboard,
+  StaffTipSummaryData,
+} from '../services/staff-tip-report.service.js';
+import { createBkSwrCacheState } from './bk-routes/bk-route.helpers.js';
+
+const csStaffTipLeaderboardSwrState = createBkSwrCacheState();
+const csStaffTipDetailsSwrState = createBkSwrCacheState();
+
+function mapCsStaffTipSummary(summary: StaffTipSummaryData) {
+  return {
+    totalBookingsCount: summary.totalBookingsCount,
+    tippedBookingsCount: summary.tippedBookingsCount,
+    totalSingleCustomerTip: summary.totalSingleCustomerTip,
+    totalComboCustomerTip: summary.totalComboCustomerTip,
+    totalCustomerTip: summary.totalCustomerTip,
+    totalCsTipBonus: summary.totalTipBonus,
+  };
+}
 
 const ISO_DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
 
@@ -391,6 +416,114 @@ export async function registerCsTipRoutes(fastify: FastifyInstance): Promise<voi
         error: 'Internal Server Error',
         message: 'Lỗi khi truy vấn số liệu Báo Cáo CS Tip.',
       });
+    }
+  });
+
+  // GET /kpi/cs/tip/leaderboard — Per-CSKH staff tip leaderboard (same mechanism as BK Tip)
+  fastify.get('/kpi/cs/tip/leaderboard', { preHandler: [requireAuth] }, async (request, reply) => {
+    const { dateFrom, dateTo, storeId } = request.query as {
+      dateFrom?: string;
+      dateTo?: string;
+      storeId?: string;
+    };
+
+    try {
+      const [config, activeCsIds] = await Promise.all([getBkSalaryConfig(fastify), getActiveBkCsIds(fastify)]);
+
+      const result = await computeCreatedStaffTipLeaderboard({
+        fastify,
+        activeStaffIds: activeCsIds,
+        tipsPercent: config.tipsPercent || 7,
+        dateFrom,
+        dateTo,
+        storeId,
+        cacheKeyPrefix: 'cs:staff-tip',
+        swrState: csStaffTipLeaderboardSwrState,
+        logTag: '[CsStaffTipLeaderboard]',
+        defaultDisplayPrefix: 'CS',
+      });
+
+      const leaderboard: CsStaffTipLeaderboardEntry[] = result.leaderboard.map((entry) => ({
+        rank: entry.rank,
+        staffId: entry.staffId,
+        displayName: entry.displayName,
+        avatar: entry.avatar,
+        store: entry.store,
+        totalBookingsCount: entry.totalBookingsCount,
+        tippedBookingsCount: entry.tippedBookingsCount,
+        singleCustomerTip: entry.singleCustomerTip,
+        comboCustomerTip: entry.comboCustomerTip,
+        totalCustomerTip: entry.totalCustomerTip,
+        totalCsTipBonus: entry.totalTipBonus,
+      }));
+
+      const payload: CsStaffTipLeaderboardResponse = {
+        leaderboard,
+        summary: mapCsStaffTipSummary(result.summary),
+      };
+
+      return payload;
+    } catch (err: SafeAny) {
+      fastify.log.error(err as SafeAny, 'Error fetching CS staff tip leaderboard');
+      return reply
+        .status(500)
+        .send({ error: 'Internal Server Error', message: 'Lỗi tải Leaderboard Tip Nhân Viên CS.' });
+    }
+  });
+
+  // GET /kpi/cs/tip/details — Per-CSKH staff tip details (same mechanism as BK Tip)
+  fastify.get('/kpi/cs/tip/details', { preHandler: [requireAuth] }, async (request, reply) => {
+    const { staffId, dateFrom, dateTo, storeId } = request.query as {
+      staffId?: string;
+      dateFrom?: string;
+      dateTo?: string;
+      storeId?: string;
+    };
+
+    try {
+      const [config, activeCsIds] = await Promise.all([getBkSalaryConfig(fastify), getActiveBkCsIds(fastify)]);
+
+      const result = await computeCreatedStaffTipDetails({
+        fastify,
+        activeStaffIds: activeCsIds,
+        requestedStaffId: staffId,
+        tipsPercent: config.tipsPercent || 7,
+        dateFrom,
+        dateTo,
+        storeId,
+        cacheKeyPrefix: 'cs:staff-tip',
+        swrState: csStaffTipDetailsSwrState,
+        logTag: '[CsStaffTipDetails]',
+        defaultStaffLabel: 'CSKH',
+      });
+
+      const data: CsStaffTipRecord[] = result.data.map((item) => ({
+        orderId: item.orderId,
+        customerId: item.customerId,
+        checkinTime: item.checkinTime,
+        clientName: item.clientName,
+        clientAvatar: item.clientAvatar,
+        store: item.store,
+        staffId: item.staffId,
+        staffName: item.staffName,
+        staffAvatar: item.staffAvatar,
+        totalCustomerTip: item.totalCustomerTip,
+        csTipAmount: item.tipAmount,
+        csTipPercentage: item.tipPercentage,
+        isCombo: item.isCombo,
+        bookingCategory: item.bookingCategory,
+      }));
+
+      const payload: CsStaffTipDetailsResponse = {
+        data,
+        total: result.total,
+        summary: mapCsStaffTipSummary(result.summary),
+      };
+
+      return payload;
+    } catch (err: SafeAny) {
+      fastify.log.error(err as SafeAny, 'Error fetching CS staff tip details');
+      return reply.status(500).send({ error: 'Internal Server Error', message: 'Lỗi tải chi tiết Tip Nhân Viên CS.' });
     }
   });
 }

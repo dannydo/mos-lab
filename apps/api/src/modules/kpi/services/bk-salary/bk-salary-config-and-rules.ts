@@ -63,16 +63,32 @@ export async function getActiveBkTelesalesIds(fastify: FastifyInstance): Promise
 }
 
 /**
+ * Resolves active CSKH (CS) staff IDs from the `BK_CS` team, falling back to
+ * `ACTIVE_BK_CS_STAFF_CONFIG`.
+ */
+export async function getActiveBkCsIds(fastify: FastifyInstance): Promise<number[]> {
+  return TeamService.getActiveStaffIdsWithFallback(fastify, 'BK_CS', 'ACTIVE_BK_CS_STAFF_CONFIG');
+}
+
+/**
+ * Keeps detail requests within the active team roster, including when a caller
+ * supplies an explicit staff/booker ID.
+ */
+export function resolveStaffScope(activeIds: number[], requestedStaffId?: string): number[] {
+  if (!requestedStaffId || requestedStaffId === 'ALL') {
+    return activeIds;
+  }
+
+  const staffId = Number(requestedStaffId);
+  return Number.isInteger(staffId) && activeIds.includes(staffId) ? [staffId] : [];
+}
+
+/**
  * Keeps Booking detail requests within the active BK_TELESALES roster, including
  * when a caller supplies an explicit Booker ID.
  */
 export function resolveBkTelesalesStaffScope(activeTelesalesIds: number[], requestedBookerId?: string): number[] {
-  if (!requestedBookerId || requestedBookerId === 'ALL') {
-    return activeTelesalesIds;
-  }
-
-  const bookerId = Number(requestedBookerId);
-  return Number.isInteger(bookerId) && activeTelesalesIds.includes(bookerId) ? [bookerId] : [];
+  return resolveStaffScope(activeTelesalesIds, requestedBookerId);
 }
 
 export async function getBkWorkDaysOverrides(fastify: FastifyInstance): Promise<Record<string, number>> {

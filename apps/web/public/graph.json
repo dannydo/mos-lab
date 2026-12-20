@@ -43,7 +43,7 @@
         "dbSource": "crm",
         "modelName": "CrmStaff",
         "tableName": "crm_staff",
-        "fieldCount": 102,
+        "fieldCount": 104,
         "readOnly": false,
         "isCatalogException": false,
         "relations": [],
@@ -3958,6 +3958,42 @@
       }
     },
     {
+      "id": "prisma:crm:CrmCustomerPotentialBasket",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerPotentialBasket",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerPotentialBasket",
+        "tableName": "crm_customer_potential_baskets",
+        "fieldCount": 10,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
+      "id": "prisma:crm:CrmCustomerPotentialBasketItem",
+      "type": "PrismaModel",
+      "label": "crm.CrmCustomerPotentialBasketItem",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCustomerPotentialBasketItem",
+        "tableName": "crm_customer_potential_basket_items",
+        "fieldCount": 9,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": ["basketId"],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:legacy:client_store_language",
       "type": "PrismaModel",
       "label": "legacy.client_store_language",
@@ -7276,7 +7312,7 @@
         "path": "/api/ai/ag-models",
         "module": "ai",
         "handler": "inlineHandler",
-        "line": 13
+        "line": 14
       }
     },
     {
@@ -7305,6 +7341,90 @@
         "module": "ai",
         "handler": "inlineHandler",
         "line": 159
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/bk-report",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/bk-report",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/bk-report",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 20
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/marketing-hub",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/marketing-hub",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/marketing-hub",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 47
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/post-hub",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/post-hub",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/post-hub",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 101
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/staff-career",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/staff-career",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/staff-career",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 113
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/customer-buckets",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/customer-buckets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/customer-buckets",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 132
+      }
+    },
+    {
+      "id": "route:POST:/api/internal/mai-tools/workspace-doc",
+      "type": "FastifyRoute",
+      "label": "POST /api/internal/mai-tools/workspace-doc",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/internal/mai-tools/workspace-doc",
+        "module": "ai",
+        "handler": "inlineHandler",
+        "line": 149
       }
     },
     {
@@ -10902,7 +11022,7 @@
         "path": "/api/chat/bootstrap",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 87
+        "line": 88
       }
     },
     {
@@ -10916,7 +11036,7 @@
         "path": "/api/chat/unread-summary",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 243
+        "line": 252
       }
     },
     {
@@ -10930,7 +11050,7 @@
         "path": "/api/chat/user-prefs",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 330
+        "line": 339
       }
     },
     {
@@ -10944,7 +11064,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 466
+        "line": 475
       }
     },
     {
@@ -10958,7 +11078,7 @@
         "path": "/api/chat/access-config",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 492
+        "line": 501
       }
     },
     {
@@ -11606,6 +11726,34 @@
       }
     },
     {
+      "id": "route:GET:/api/chat/tasks/summary",
+      "type": "FastifyRoute",
+      "label": "GET /api/chat/tasks/summary",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/chat/tasks/summary",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 24
+      }
+    },
+    {
+      "id": "route:GET:/api/chat/tasks/:taskId/context",
+      "type": "FastifyRoute",
+      "label": "GET /api/chat/tasks/:taskId/context",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/chat/tasks/:taskId/context",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 62
+      }
+    },
+    {
       "id": "route:PATCH:/api/chat/tasks/:taskId",
       "type": "FastifyRoute",
       "label": "PATCH /api/chat/tasks/:taskId",
@@ -11616,7 +11764,7 @@
         "path": "/api/chat/tasks/:taskId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 171
       }
     },
     {
@@ -11630,7 +11778,7 @@
         "path": "/api/chat/tasks/:taskId",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 391
+        "line": 539
       }
     },
     {
@@ -13174,6 +13322,104 @@
       }
     },
     {
+      "id": "route:GET:/api/customers/potential-baskets",
+      "type": "FastifyRoute",
+      "label": "GET /api/customers/potential-baskets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customers/potential-baskets",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 30
+      }
+    },
+    {
+      "id": "route:POST:/api/customers/potential-baskets",
+      "type": "FastifyRoute",
+      "label": "POST /api/customers/potential-baskets",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customers/potential-baskets",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 39
+      }
+    },
+    {
+      "id": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "FastifyRoute",
+      "label": "PATCH /api/customers/potential-baskets/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "PATCH",
+        "path": "/api/customers/potential-baskets/:id",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 53
+      }
+    },
+    {
+      "id": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "FastifyRoute",
+      "label": "DELETE /api/customers/potential-baskets/:id",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "DELETE",
+        "path": "/api/customers/potential-baskets/:id",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 69
+      }
+    },
+    {
+      "id": "route:POST:/api/customers/potential-baskets/items",
+      "type": "FastifyRoute",
+      "label": "POST /api/customers/potential-baskets/items",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customers/potential-baskets/items",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 80
+      }
+    },
+    {
+      "id": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "FastifyRoute",
+      "label": "PUT /api/customers/potential-baskets/customers/:customerId",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "PUT",
+        "path": "/api/customers/potential-baskets/customers/:customerId",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 98
+      }
+    },
+    {
+      "id": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "FastifyRoute",
+      "label": "POST /api/customers/potential-baskets/items/remove",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/customers/potential-baskets/items/remove",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 125
+      }
+    },
+    {
       "id": "route:GET:/api/customers/loca-stats",
       "type": "FastifyRoute",
       "label": "GET /api/customers/loca-stats",
@@ -13212,7 +13458,7 @@
         "path": "/api/customers/stats",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 20
+        "line": 21
       }
     },
     {
@@ -13506,7 +13752,7 @@
         "path": "/api/customers/:id/summary",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 21
+        "line": 22
       }
     },
     {
@@ -15312,7 +15558,7 @@
         "path": "/api/kpi/bk/tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 38
+        "line": 33
       }
     },
     {
@@ -15326,7 +15572,7 @@
         "path": "/api/kpi/bk/tip/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 200
+        "line": 90
       }
     },
     {
@@ -15522,7 +15768,35 @@
         "path": "/api/kpi/cs-tip",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 82
+        "line": 107
+      }
+    },
+    {
+      "id": "route:GET:/api/kpi/cs/tip/leaderboard",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/cs/tip/leaderboard",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/cs/tip/leaderboard",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 423
+      }
+    },
+    {
+      "id": "route:GET:/api/kpi/cs/tip/details",
+      "type": "FastifyRoute",
+      "label": "GET /api/kpi/cs/tip/details",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/kpi/cs/tip/details",
+        "module": "kpi",
+        "handler": "inlineHandler",
+        "line": 473
       }
     },
     {
@@ -19030,8 +19304,8 @@
       "filePath": "apps/web/app/dashboard/customers/page.tsx",
       "metadata": {
         "routePath": "/dashboard/customers",
-        "apiCallsCount": 0,
-        "apiCalls": []
+        "apiCallsCount": 1,
+        "apiCalls": ["customers.unpinFromPotentialBaskets"]
       }
     },
     {
@@ -30934,6 +31208,66 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:CsStaffTipRecord",
+      "type": "SharedType",
+      "label": "CsStaffTipRecord",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cs-tip.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CsStaffTipRecord",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CsStaffTipLeaderboardEntry",
+      "type": "SharedType",
+      "label": "CsStaffTipLeaderboardEntry",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cs-tip.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CsStaffTipLeaderboardEntry",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CsStaffTipSummary",
+      "type": "SharedType",
+      "label": "CsStaffTipSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cs-tip.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CsStaffTipSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CsStaffTipLeaderboardResponse",
+      "type": "SharedType",
+      "label": "CsStaffTipLeaderboardResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cs-tip.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CsStaffTipLeaderboardResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CsStaffTipDetailsResponse",
+      "type": "SharedType",
+      "label": "CsStaffTipDetailsResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/cs-tip.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CsStaffTipDetailsResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:HappyCallStatus",
       "type": "SharedType",
       "label": "HappyCallStatus",
@@ -31986,6 +32320,114 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "Customer",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:PotentialBasketColor",
+      "type": "SharedType",
+      "label": "PotentialBasketColor",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "PotentialBasketColor",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerPotentialBasketTag",
+      "type": "SharedType",
+      "label": "CustomerPotentialBasketTag",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerPotentialBasketTag",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CustomerPotentialBasketSummary",
+      "type": "SharedType",
+      "label": "CustomerPotentialBasketSummary",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CustomerPotentialBasketSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:PotentialBasketsListResponse",
+      "type": "SharedType",
+      "label": "PotentialBasketsListResponse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "PotentialBasketsListResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CreatePotentialBasketInput",
+      "type": "SharedType",
+      "label": "CreatePotentialBasketInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CreatePotentialBasketInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UpdatePotentialBasketInput",
+      "type": "SharedType",
+      "label": "UpdatePotentialBasketInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UpdatePotentialBasketInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:PinPotentialCustomersInput",
+      "type": "SharedType",
+      "label": "PinPotentialCustomersInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "PinPotentialCustomersInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:SetCustomerPotentialBasketsInput",
+      "type": "SharedType",
+      "label": "SetCustomerPotentialBasketsInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "SetCustomerPotentialBasketsInput",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:UnpinPotentialCustomersInput",
+      "type": "SharedType",
+      "label": "UnpinPotentialCustomersInput",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "UnpinPotentialCustomersInput",
         "package": "@mos-lab/shared"
       }
     },
@@ -48394,6 +48836,42 @@
       }
     },
     {
+      "id": "uicomp:PotentialBasketAssignModal",
+      "type": "UIComponent",
+      "label": "<PotentialBasketAssignModal />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customers/potential-basket/PotentialBasketAssignModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "PotentialBasketAssignModal",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:PotentialBasketManageModal",
+      "type": "UIComponent",
+      "label": "<PotentialBasketManageModal />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customers/potential-basket/PotentialBasketManageModal.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "PotentialBasketManageModal",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:potentialBasketColors",
+      "type": "UIComponent",
+      "label": "<potentialBasketColors />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/customers/potential-basket/potentialBasketColors.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "potentialBasketColors",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:DailyCallsMobileCard",
       "type": "UIComponent",
       "label": "<DailyCallsMobileCard />",
@@ -49482,6 +49960,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MaiMarkdownRenderer",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MaiNativeBlocksRenderer",
+      "type": "UIComponent",
+      "label": "<MaiNativeBlocksRenderer />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mai/MaiNativeBlocksRenderer.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MaiNativeBlocksRenderer",
         "isPrimitive": false
       }
     },
@@ -56614,8 +57104,8 @@
       "filePath": "apps/api/src/generated/crm-client/index.d.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19900166,
-        "lineCount": 436071,
+        "sizeBytes": 20165024,
+        "lineCount": 440770,
         "ext": ".ts"
       }
     },
@@ -58083,8 +58573,8 @@
       "filePath": "apps/api/src/modules/ai/ag-chat-bridge.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8511,
-        "lineCount": 204,
+        "sizeBytes": 9326,
+        "lineCount": 224,
         "ext": ".ts"
       }
     },
@@ -58096,8 +58586,21 @@
       "filePath": "apps/api/src/modules/ai/ag-chat-bridge.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22570,
-        "lineCount": 639,
+        "sizeBytes": 22180,
+        "lineCount": 626,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/ag-ls-env.ts",
+      "type": "File",
+      "label": "ag-ls-env.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/ag-ls-env.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1981,
+        "lineCount": 51,
         "ext": ".ts"
       }
     },
@@ -58122,8 +58625,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-context.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10017,
-        "lineCount": 295,
+        "sizeBytes": 10186,
+        "lineCount": 298,
         "ext": ".ts"
       }
     },
@@ -58148,8 +58651,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-chat-orchestrator.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6308,
-        "lineCount": 196,
+        "sizeBytes": 10550,
+        "lineCount": 294,
         "ext": ".ts"
       }
     },
@@ -58213,8 +58716,8 @@
       "filePath": "apps/api/src/modules/ai/ai-service/ai-prompt-and-parser.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12892,
-        "lineCount": 150,
+        "sizeBytes": 13308,
+        "lineCount": 153,
         "ext": ".ts"
       }
     },
@@ -58265,8 +58768,8 @@
       "filePath": "apps/api/src/modules/ai/ai.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4577,
-        "lineCount": 133,
+        "sizeBytes": 4686,
+        "lineCount": 136,
         "ext": ".ts"
       }
     },
@@ -58304,8 +58807,21 @@
       "filePath": "apps/api/src/modules/ai/live-customer-context.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3665,
+        "sizeBytes": 3766,
         "lineCount": 100,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/ai/mai-unified-client.service.ts",
+      "type": "File",
+      "label": "mai-unified-client.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/mai-unified-client.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9347,
+        "lineCount": 268,
         "ext": ".ts"
       }
     },
@@ -58382,8 +58898,8 @@
       "filePath": "apps/api/src/modules/ai/routes/ai-chat-sessions.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6998,
-        "lineCount": 180,
+        "sizeBytes": 11141,
+        "lineCount": 274,
         "ext": ".ts"
       }
     },
@@ -58401,6 +58917,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "type": "File",
+      "label": "mai-internal-tools.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7571,
+        "lineCount": 171,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/ai/routes/voice-chat.routes.ts",
       "type": "File",
       "label": "voice-chat.routes.ts",
@@ -58408,8 +58937,8 @@
       "filePath": "apps/api/src/modules/ai/routes/voice-chat.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6679,
-        "lineCount": 155,
+        "sizeBytes": 8161,
+        "lineCount": 194,
         "ext": ".ts"
       }
     },
@@ -58421,8 +58950,8 @@
       "filePath": "apps/api/src/modules/ai/routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20603,
-        "lineCount": 554,
+        "sizeBytes": 21356,
+        "lineCount": 575,
         "ext": ".ts"
       }
     },
@@ -58434,8 +58963,8 @@
       "filePath": "apps/api/src/modules/ai/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 566,
-        "lineCount": 13,
+        "sizeBytes": 697,
+        "lineCount": 15,
         "ext": ".ts"
       }
     },
@@ -58447,7 +58976,7 @@
       "filePath": "apps/api/src/modules/ai/screen-context.formatter.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5109,
+        "sizeBytes": 5195,
         "lineCount": 120,
         "ext": ".ts"
       }
@@ -61248,6 +61777,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/chat/chat-task-stats.service.ts",
+      "type": "File",
+      "label": "chat-task-stats.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/chat-task-stats.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11523,
+        "lineCount": 302,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/chat/chat-task-write-through.test.ts",
       "type": "File",
       "label": "chat-task-write-through.test.ts",
@@ -61723,8 +62265,8 @@
       "filePath": "apps/api/src/modules/chat/routes/bootstrap.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22578,
-        "lineCount": 548,
+        "sizeBytes": 22907,
+        "lineCount": 557,
         "ext": ".ts"
       }
     },
@@ -61879,8 +62421,8 @@
       "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20018,
-        "lineCount": 451,
+        "sizeBytes": 26484,
+        "lineCount": 599,
         "ext": ".ts"
       }
     },
@@ -62074,8 +62616,8 @@
       "filePath": "apps/api/src/modules/company-assets/fleet-ops.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15758,
-        "lineCount": 436,
+        "sizeBytes": 15768,
+        "lineCount": 438,
         "ext": ".ts"
       }
     },
@@ -62466,6 +63008,19 @@
       "metadata": {
         "sizeBytes": 3437,
         "lineCount": 72,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/customer-potential-basket.test.ts",
+      "type": "File",
+      "label": "customer-potential-basket.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/customer-potential-basket.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 10644,
+        "lineCount": 277,
         "ext": ".ts"
       }
     },
@@ -62977,6 +63532,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "type": "File",
+      "label": "customer-potential-basket.routes.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5345,
+        "lineCount": 143,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/routes/customer-referrals.helper.ts",
       "type": "File",
       "label": "customer-referrals.helper.ts",
@@ -63049,8 +63617,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-default-view.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5594,
-        "lineCount": 164,
+        "sizeBytes": 5731,
+        "lineCount": 168,
         "ext": ".ts"
       }
     },
@@ -63062,8 +63630,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-general.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6195,
-        "lineCount": 170,
+        "sizeBytes": 6730,
+        "lineCount": 182,
         "ext": ".ts"
       }
     },
@@ -63114,8 +63682,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats-scope.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11151,
-        "lineCount": 317,
+        "sizeBytes": 11696,
+        "lineCount": 332,
         "ext": ".ts"
       }
     },
@@ -63127,8 +63695,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-stats-routes/customer-stats.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 3910,
-        "lineCount": 145,
+        "sizeBytes": 4016,
+        "lineCount": 149,
         "ext": ".ts"
       }
     },
@@ -63348,8 +63916,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19699,
-        "lineCount": 446,
+        "sizeBytes": 20021,
+        "lineCount": 450,
         "ext": ".ts"
       }
     },
@@ -63400,8 +63968,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19327,
-        "lineCount": 515,
+        "sizeBytes": 19725,
+        "lineCount": 523,
         "ext": ".ts"
       }
     },
@@ -63413,8 +63981,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-main.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6657,
-        "lineCount": 188,
+        "sizeBytes": 6689,
+        "lineCount": 189,
         "ext": ".ts"
       }
     },
@@ -63439,8 +64007,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-prefilter.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15357,
-        "lineCount": 442,
+        "sizeBytes": 16022,
+        "lineCount": 462,
         "ext": ".ts"
       }
     },
@@ -63465,8 +64033,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2035,
-        "lineCount": 81,
+        "sizeBytes": 2091,
+        "lineCount": 83,
         "ext": ".ts"
       }
     },
@@ -63530,8 +64098,8 @@
       "filePath": "apps/api/src/modules/customers/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1973,
-        "lineCount": 38,
+        "sizeBytes": 2131,
+        "lineCount": 40,
         "ext": ".ts"
       }
     },
@@ -63818,6 +64386,19 @@
       "metadata": {
         "sizeBytes": 9859,
         "lineCount": 281,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
+      "type": "File",
+      "label": "customer-potential-basket.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 21703,
+        "lineCount": 636,
         "ext": ".ts"
       }
     },
@@ -66338,8 +66919,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6098,
-        "lineCount": 180,
+        "sizeBytes": 7784,
+        "lineCount": 220,
         "ext": ".ts"
       }
     },
@@ -66351,8 +66932,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14064,
-        "lineCount": 329,
+        "sizeBytes": 5094,
+        "lineCount": 153,
         "ext": ".ts"
       }
     },
@@ -66442,8 +67023,21 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8987,
-        "lineCount": 275,
+        "sizeBytes": 9185,
+        "lineCount": 279,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.test.ts",
+      "type": "File",
+      "label": "cc-paystub.indexer.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3480,
+        "lineCount": 92,
         "ext": ".ts"
       }
     },
@@ -66455,8 +67049,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5481,
-        "lineCount": 163,
+        "sizeBytes": 5762,
+        "lineCount": 170,
         "ext": ".ts"
       }
     },
@@ -66468,8 +67062,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.queries.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10772,
-        "lineCount": 288,
+        "sizeBytes": 10835,
+        "lineCount": 289,
         "ext": ".ts"
       }
     },
@@ -66546,8 +67140,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5434,
-        "lineCount": 161,
+        "sizeBytes": 11193,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -66559,8 +67153,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16899,
-        "lineCount": 397,
+        "sizeBytes": 21615,
+        "lineCount": 528,
         "ext": ".ts"
       }
     },
@@ -66624,8 +67218,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.calculator.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13841,
-        "lineCount": 356,
+        "sizeBytes": 16013,
+        "lineCount": 403,
         "ext": ".ts"
       }
     },
@@ -66650,8 +67244,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9850,
-        "lineCount": 296,
+        "sizeBytes": 10285,
+        "lineCount": 306,
         "ext": ".ts"
       }
     },
@@ -66663,8 +67257,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.indexer.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10897,
-        "lineCount": 303,
+        "sizeBytes": 11309,
+        "lineCount": 310,
         "ext": ".ts"
       }
     },
@@ -67469,8 +68063,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-salary/bk-call-and-tip-metrics.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7245,
-        "lineCount": 192,
+        "sizeBytes": 7302,
+        "lineCount": 195,
         "ext": ".ts"
       }
     },
@@ -67495,8 +68089,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-salary/bk-paystub-and-worklogs.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19033,
-        "lineCount": 553,
+        "sizeBytes": 19226,
+        "lineCount": 555,
         "ext": ".ts"
       }
     },
@@ -67508,8 +68102,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-salary/bk-salary-config-and-rules.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8848,
-        "lineCount": 234,
+        "sizeBytes": 9422,
+        "lineCount": 250,
         "ext": ".ts"
       }
     },
@@ -67521,8 +68115,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-salary.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22629,
-        "lineCount": 655,
+        "sizeBytes": 25227,
+        "lineCount": 726,
         "ext": ".ts"
       }
     },
@@ -67534,8 +68128,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-salary.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1167,
-        "lineCount": 43,
+        "sizeBytes": 1208,
+        "lineCount": 45,
         "ext": ".ts"
       }
     },
@@ -67579,6 +68173,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-cc-reconciliation.ts",
+      "type": "File",
+      "label": "cb-telemetry-cc-reconciliation.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-cc-reconciliation.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2470,
+        "lineCount": 68,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-daily-forecast.ts",
       "type": "File",
       "label": "cb-telemetry-daily-forecast.ts",
@@ -67612,8 +68219,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 25337,
-        "lineCount": 635,
+        "sizeBytes": 27019,
+        "lineCount": 678,
         "ext": ".ts"
       }
     },
@@ -67625,8 +68232,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cb-live-telemetry.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21047,
-        "lineCount": 518,
+        "sizeBytes": 21575,
+        "lineCount": 531,
         "ext": ".ts"
       }
     },
@@ -67664,8 +68271,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12982,
-        "lineCount": 327,
+        "sizeBytes": 13744,
+        "lineCount": 349,
         "ext": ".ts"
       }
     },
@@ -67703,8 +68310,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-xoay.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19043,
-        "lineCount": 444,
+        "sizeBytes": 20771,
+        "lineCount": 485,
         "ext": ".ts"
       }
     },
@@ -67729,8 +68336,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21319,
-        "lineCount": 598,
+        "sizeBytes": 23074,
+        "lineCount": 669,
         "ext": ".ts"
       }
     },
@@ -67742,8 +68349,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cc-kpi.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6085,
-        "lineCount": 183,
+        "sizeBytes": 6161,
+        "lineCount": 185,
         "ext": ".ts"
       }
     },
@@ -67846,8 +68453,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship/cvl-training-mentorship.sql.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7381,
-        "lineCount": 195,
+        "sizeBytes": 8110,
+        "lineCount": 216,
         "ext": ".ts"
       }
     },
@@ -67872,8 +68479,8 @@
       "filePath": "apps/api/src/modules/kpi/services/cvl-training-mentorship.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5942,
-        "lineCount": 163,
+        "sizeBytes": 6008,
+        "lineCount": 165,
         "ext": ".ts"
       }
     },
@@ -67965,6 +68572,19 @@
       "metadata": {
         "sizeBytes": 21959,
         "lineCount": 613,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/services/staff-tip-report.service.ts",
+      "type": "File",
+      "label": "staff-tip-report.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/staff-tip-report.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 14195,
+        "lineCount": 406,
         "ext": ".ts"
       }
     },
@@ -69627,8 +70247,8 @@
       "filePath": "apps/api/src/modules/projections/cc-kpi-daily-projection.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8680,
-        "lineCount": 233,
+        "sizeBytes": 10128,
+        "lineCount": 272,
         "ext": ".ts"
       }
     },
@@ -78142,8 +78762,8 @@
       "filePath": "apps/web/app/dashboard/cb/__tests__/CbDashboard.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12082,
-        "lineCount": 341,
+        "sizeBytes": 12935,
+        "lineCount": 364,
         "ext": ".tsx"
       }
     },
@@ -78298,8 +78918,8 @@
       "filePath": "apps/web/app/dashboard/cb/components/cb-live-telemetry-widget/CbTopRevenueCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17731,
-        "lineCount": 389,
+        "sizeBytes": 19990,
+        "lineCount": 429,
         "ext": ".tsx"
       }
     },
@@ -78623,8 +79243,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/__tests__/CcThuongTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13571,
-        "lineCount": 366,
+        "sizeBytes": 15018,
+        "lineCount": 406,
         "ext": ".tsx"
       }
     },
@@ -79000,8 +79620,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/cc-thuong/CcThuongKpiCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8983,
-        "lineCount": 239,
+        "sizeBytes": 10782,
+        "lineCount": 274,
         "ext": ".tsx"
       }
     },
@@ -79422,6 +80042,45 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/cs/components/CsStaffTipSummaryCards.tsx",
+      "type": "File",
+      "label": "CsStaffTipSummaryCards.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cs/components/CsStaffTipSummaryCards.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6551,
+        "lineCount": 150,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cs/components/CsStaffTipTab.test.tsx",
+      "type": "File",
+      "label": "CsStaffTipTab.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cs/components/CsStaffTipTab.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3484,
+        "lineCount": 126,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/cs/components/CsStaffTipTab.tsx",
+      "type": "File",
+      "label": "CsStaffTipTab.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cs/components/CsStaffTipTab.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 23088,
+        "lineCount": 568,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/cs/components/CsTipCustomerCell.test.tsx",
       "type": "File",
       "label": "CsTipCustomerCell.test.tsx",
@@ -79481,8 +80140,8 @@
       "filePath": "apps/web/app/dashboard/cs/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14681,
-        "lineCount": 409,
+        "sizeBytes": 15436,
+        "lineCount": 430,
         "ext": ".tsx"
       }
     },
@@ -80027,8 +80686,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerBulkActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18218,
-        "lineCount": 505,
+        "sizeBytes": 21011,
+        "lineCount": 564,
         "ext": ".tsx"
       }
     },
@@ -80040,8 +80699,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerFilters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6780,
-        "lineCount": 262,
+        "sizeBytes": 7031,
+        "lineCount": 272,
         "ext": ".tsx"
       }
     },
@@ -80066,8 +80725,21 @@
       "filePath": "apps/web/app/dashboard/customers/components/CustomerTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6787,
-        "lineCount": 213,
+        "sizeBytes": 6901,
+        "lineCount": 214,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/PotentialBasketBar.tsx",
+      "type": "File",
+      "label": "PotentialBasketBar.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/PotentialBasketBar.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 9359,
+        "lineCount": 200,
         "ext": ".tsx"
       }
     },
@@ -80159,6 +80831,19 @@
       "metadata": {
         "sizeBytes": 8378,
         "lineCount": 243,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/customers/components/__tests__/CustomerPotentialBasket.test.tsx",
+      "type": "File",
+      "label": "CustomerPotentialBasket.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/customers/components/__tests__/CustomerPotentialBasket.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 5549,
+        "lineCount": 159,
         "ext": ".tsx"
       }
     },
@@ -80352,8 +81037,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerFilterDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20837,
-        "lineCount": 465,
+        "sizeBytes": 20996,
+        "lineCount": 468,
         "ext": ".tsx"
       }
     },
@@ -80365,8 +81050,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerFilterToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4587,
-        "lineCount": 127,
+        "sizeBytes": 4745,
+        "lineCount": 131,
         "ext": ".tsx"
       }
     },
@@ -80404,8 +81089,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/CustomerTelesalesAndCampaignSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10451,
-        "lineCount": 277,
+        "sizeBytes": 12538,
+        "lineCount": 332,
         "ext": ".tsx"
       }
     },
@@ -80443,8 +81128,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8718,
-        "lineCount": 251,
+        "sizeBytes": 10284,
+        "lineCount": 295,
         "ext": ".ts"
       }
     },
@@ -80456,8 +81141,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12297,
-        "lineCount": 349,
+        "sizeBytes": 12919,
+        "lineCount": 365,
         "ext": ".ts"
       }
     },
@@ -80469,8 +81154,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4719,
-        "lineCount": 110,
+        "sizeBytes": 4982,
+        "lineCount": 116,
         "ext": ".ts"
       }
     },
@@ -80508,8 +81193,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/CustomerTableMobileCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4901,
-        "lineCount": 128,
+        "sizeBytes": 5943,
+        "lineCount": 143,
         "ext": ".tsx"
       }
     },
@@ -80534,8 +81219,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/customer-table/customer-table-columns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11092,
-        "lineCount": 279,
+        "sizeBytes": 13690,
+        "lineCount": 332,
         "ext": ".tsx"
       }
     },
@@ -80560,8 +81245,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/filters/ActiveFilterTags.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14029,
-        "lineCount": 397,
+        "sizeBytes": 14776,
+        "lineCount": 420,
         "ext": ".tsx"
       }
     },
@@ -80625,8 +81310,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/filterHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10000,
-        "lineCount": 252,
+        "sizeBytes": 10312,
+        "lineCount": 258,
         "ext": ".ts"
       }
     },
@@ -80638,8 +81323,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/types.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11506,
-        "lineCount": 267,
+        "sizeBytes": 11924,
+        "lineCount": 277,
         "ext": ".ts"
       }
     },
@@ -80664,8 +81349,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useCustomerFilterState.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19754,
-        "lineCount": 586,
+        "sizeBytes": 20555,
+        "lineCount": 608,
         "ext": ".ts"
       }
     },
@@ -80690,8 +81375,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/use-customer-filters/useSavedCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8389,
-        "lineCount": 290,
+        "sizeBytes": 8519,
+        "lineCount": 296,
         "ext": ".ts"
       }
     },
@@ -80729,8 +81414,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23114,
-        "lineCount": 572,
+        "sizeBytes": 24925,
+        "lineCount": 623,
         "ext": ".ts"
       }
     },
@@ -80742,8 +81427,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerFilters.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6776,
-        "lineCount": 155,
+        "sizeBytes": 6988,
+        "lineCount": 159,
         "ext": ".ts"
       }
     },
@@ -80755,8 +81440,8 @@
       "filePath": "apps/web/app/dashboard/customers/hooks/useCustomerList.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15201,
-        "lineCount": 397,
+        "sizeBytes": 15612,
+        "lineCount": 409,
         "ext": ".ts"
       }
     },
@@ -80807,8 +81492,8 @@
       "filePath": "apps/web/app/dashboard/customers/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21040,
-        "lineCount": 595,
+        "sizeBytes": 23316,
+        "lineCount": 638,
         "ext": ".tsx"
       }
     },
@@ -81080,8 +81765,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-thu-nhap-tab/CvPaystubSelfManagedSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20925,
-        "lineCount": 366,
+        "sizeBytes": 22084,
+        "lineCount": 383,
         "ext": ".tsx"
       }
     },
@@ -94086,6 +94771,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/cs-staff-tip.api.ts",
+      "type": "File",
+      "label": "cs-staff-tip.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/cs-staff-tip.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 782,
+        "lineCount": 27,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/cskh-24h.api.ts",
       "type": "File",
       "label": "cskh-24h.api.ts",
@@ -94119,8 +94817,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22270,
-        "lineCount": 551,
+        "sizeBytes": 25138,
+        "lineCount": 620,
         "ext": ".ts"
       }
     },
@@ -94210,8 +94908,8 @@
       "filePath": "apps/web/lib/api/index.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3488,
-        "lineCount": 112,
+        "sizeBytes": 3598,
+        "lineCount": 115,
         "ext": ".ts"
       }
     },
@@ -96056,8 +96754,8 @@
       "filePath": "packages/shared/src/types/cb-telemetry.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4644,
-        "lineCount": 162,
+        "sizeBytes": 4708,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -96160,8 +96858,8 @@
       "filePath": "packages/shared/src/types/cs-tip.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1596,
-        "lineCount": 72,
+        "sizeBytes": 2780,
+        "lineCount": 123,
         "ext": ".ts"
       }
     },
@@ -96225,8 +96923,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11680,
-        "lineCount": 427,
+        "sizeBytes": 13230,
+        "lineCount": 497,
         "ext": ".ts"
       }
     },
@@ -96355,8 +97053,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.test.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 12421,
-        "lineCount": 375,
+        "sizeBytes": 14601,
+        "lineCount": 448,
         "ext": ".ts"
       }
     },
@@ -96368,8 +97066,8 @@
       "filePath": "packages/shared/src/types/cvl-training-mentorship.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 17112,
-        "lineCount": 472,
+        "sizeBytes": 17499,
+        "lineCount": 479,
         "ext": ".ts"
       }
     },
@@ -99163,6 +99861,20 @@
       "label": "DEFINED_IN"
     },
     {
+      "id": "edge:prisma:crm:CrmCustomerPotentialBasket:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerPotentialBasket",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCustomerPotentialBasketItem:ws:apps/api",
+      "source": "prisma:crm:CrmCustomerPotentialBasketItem",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
       "id": "edge:prisma:legacy:client_store_language:ws:apps/api",
       "source": "prisma:legacy:client_store_language",
       "target": "ws:apps/api",
@@ -100803,6 +101515,48 @@
     {
       "id": "edge:route:POST:/api/ai/avatar-nudge-message:ws:apps/api",
       "source": "route:POST:/api/ai/avatar-nudge-message",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/bk-report:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/bk-report",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/marketing-hub:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/marketing-hub",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/post-hub:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/post-hub",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/staff-career:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/staff-career",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/customer-buckets:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/customer-buckets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/internal/mai-tools/workspace-doc:ws:apps/api",
+      "source": "route:POST:/api/internal/mai-tools/workspace-doc",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -102957,6 +103711,20 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/chat/tasks/summary:ws:apps/api",
+      "source": "route:GET:/api/chat/tasks/summary",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/chat/tasks/:taskId/context:ws:apps/api",
+      "source": "route:GET:/api/chat/tasks/:taskId/context",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:PATCH:/api/chat/tasks/:taskId:ws:apps/api",
       "source": "route:PATCH:/api/chat/tasks/:taskId",
       "target": "ws:apps/api",
@@ -103736,6 +104504,55 @@
     {
       "id": "edge:route:GET:/api/customers/:id/notes:ws:apps/api",
       "source": "route:GET:/api/customers/:id/notes",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/customers/potential-baskets:ws:apps/api",
+      "source": "route:GET:/api/customers/potential-baskets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customers/potential-baskets:ws:apps/api",
+      "source": "route:POST:/api/customers/potential-baskets",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PATCH:/api/customers/potential-baskets/:id:ws:apps/api",
+      "source": "route:PATCH:/api/customers/potential-baskets/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:DELETE:/api/customers/potential-baskets/:id:ws:apps/api",
+      "source": "route:DELETE:/api/customers/potential-baskets/:id",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customers/potential-baskets/items:ws:apps/api",
+      "source": "route:POST:/api/customers/potential-baskets/items",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:PUT:/api/customers/potential-baskets/customers/:customerId:ws:apps/api",
+      "source": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:POST:/api/customers/potential-baskets/items/remove:ws:apps/api",
+      "source": "route:POST:/api/customers/potential-baskets/items/remove",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -104912,6 +105729,20 @@
     {
       "id": "edge:route:GET:/api/kpi/cs-tip:ws:apps/api",
       "source": "route:GET:/api/kpi/cs-tip",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/kpi/cs/tip/leaderboard:ws:apps/api",
+      "source": "route:GET:/api/kpi/cs/tip/leaderboard",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
+      "id": "edge:route:GET:/api/kpi/cs/tip/details:ws:apps/api",
+      "source": "route:GET:/api/kpi/cs/tip/details",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -113604,6 +114435,41 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:CsStaffTipRecord:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CsStaffTipRecord",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CsStaffTipLeaderboardEntry:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CsStaffTipLeaderboardEntry",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CsStaffTipSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CsStaffTipSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CsStaffTipLeaderboardResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CsStaffTipLeaderboardResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CsStaffTipDetailsResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CsStaffTipDetailsResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:HappyCallStatus:ws:packages/shared",
       "source": "type:@mos-lab/shared:HappyCallStatus",
       "target": "ws:packages/shared",
@@ -114215,6 +115081,69 @@
     {
       "id": "edge:type:@mos-lab/shared:Customer:ws:packages/shared",
       "source": "type:@mos-lab/shared:Customer",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:PotentialBasketColor:ws:packages/shared",
+      "source": "type:@mos-lab/shared:PotentialBasketColor",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerPotentialBasketTag:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerPotentialBasketTag",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CustomerPotentialBasketSummary:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CustomerPotentialBasketSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:PotentialBasketsListResponse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:PotentialBasketsListResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CreatePotentialBasketInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CreatePotentialBasketInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UpdatePotentialBasketInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UpdatePotentialBasketInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:PinPotentialCustomersInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:PinPotentialCustomersInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:SetCustomerPotentialBasketsInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:SetCustomerPotentialBasketsInput",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:UnpinPotentialCustomersInput:ws:packages/shared",
+      "source": "type:@mos-lab/shared:UnpinPotentialCustomersInput",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -125504,6 +126433,48 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:PotentialBasketAssignModal:ws:apps/web",
+      "source": "uicomp:PotentialBasketAssignModal",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:PotentialBasketAssignModal:token:color:primary",
+      "source": "uicomp:PotentialBasketAssignModal",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:PotentialBasketManageModal:ws:apps/web",
+      "source": "uicomp:PotentialBasketManageModal",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:PotentialBasketManageModal:token:color:primary",
+      "source": "uicomp:PotentialBasketManageModal",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:potentialBasketColors:ws:apps/web",
+      "source": "uicomp:potentialBasketColors",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:potentialBasketColors:token:color:primary",
+      "source": "uicomp:potentialBasketColors",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:DailyCallsMobileCard:ws:apps/web",
       "source": "uicomp:DailyCallsMobileCard",
       "target": "ws:apps/web",
@@ -126773,6 +127744,20 @@
     {
       "id": "edge:uicomp:MaiMarkdownRenderer:token:color:primary",
       "source": "uicomp:MaiMarkdownRenderer",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MaiNativeBlocksRenderer:ws:apps/web",
+      "source": "uicomp:MaiNativeBlocksRenderer",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MaiNativeBlocksRenderer:token:color:primary",
+      "source": "uicomp:MaiNativeBlocksRenderer",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -136942,6 +137927,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/chat/chat-task-stats.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/chat-task-stats.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/chat/chat-thread-task-helpers.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/chat/chat-thread-task-helpers.ts",
       "target": "ws:packages/shared",
@@ -137502,6 +138494,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/customer-potential-basket.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/customer-potential-basket.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/allocation/assign-revoke.routes.test.ts",
       "target": "ws:packages/shared",
@@ -137707,6 +138706,13 @@
     {
       "id": "edge:file:apps/api/src/modules/customers/routes/customer-notes.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/routes/customer-notes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -138057,6 +139063,13 @@
     {
       "id": "edge:file:apps/api/src/modules/customers/services/customer-ownership.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/customer-ownership.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -139245,6 +140258,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cc-paystub-routes/cc-paystub.indexer.ts",
       "target": "ws:packages/shared",
@@ -139905,6 +140925,13 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/services/salary-calculator.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/salary-calculator.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/staff-tip-report.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/staff-tip-report.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -144040,6 +145067,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/cs/components/CsStaffTipSummaryCards.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cs/components/CsStaffTipSummaryCards.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/cs/components/CsStaffTipTab.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/cs/components/CsStaffTipTab.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/cs/components/CsTipCustomerCell.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/cs/components/CsTipCustomerCell.tsx",
       "target": "ws:packages/shared",
@@ -144210,6 +145251,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/customers/components/CustomerTable.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/customers/components/CustomerTable.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/customers/components/PotentialBasketBar.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/customers/components/PotentialBasketBar.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -148940,6 +149988,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/cs-staff-tip.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/cs-staff-tip.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/cskh-24h.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/cskh-24h.api.ts",
       "target": "ws:packages/shared",
@@ -151383,6 +152438,13 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/chat/routes/tasks-manage.routes.ts:prisma:crm:CrmChatMessage",
+      "source": "file:apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
+      "target": "prisma:crm:CrmChatMessage",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/chat/routes/threads.routes.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/chat/routes/threads.routes.ts",
       "target": "prisma:crm:CrmStaff",
@@ -152405,6 +153467,27 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts:prisma:crm:CrmCustomerAssignment",
+      "source": "file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
+      "target": "prisma:crm:CrmCustomerAssignment",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts:prisma:crm:CrmCustomerPotentialBasket",
+      "source": "file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
+      "target": "prisma:crm:CrmCustomerPotentialBasket",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts:prisma:crm:CrmCustomerPotentialBasketItem",
+      "source": "file:apps/api/src/modules/customers/services/customer-potential-basket.service.ts",
+      "target": "prisma:crm:CrmCustomerPotentialBasketItem",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/services/cv-attendance.service.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/customers/services/cv-attendance.service.ts",
       "target": "prisma:crm:CrmStaff",
@@ -153360,6 +154443,13 @@
       "id": "edge:file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-target-config.ts:prisma:crm:CrmConfig",
       "source": "file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-target-config.ts",
       "target": "prisma:crm:CrmConfig",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-cc-reconciliation.ts:prisma:crm:CrmTeam",
+      "source": "file:apps/api/src/modules/kpi/services/cb-live-telemetry/cb-telemetry-cc-reconciliation.ts",
+      "target": "prisma:crm:CrmTeam",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -154820,6 +155910,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:POST:/api/internal/mai-tools/customer-buckets",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/internal/mai-tools/customer-buckets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:GET:/api/auth/dev-directory",
       "source": "page:/calendar",
       "target": "route:GET:/api/auth/dev-directory",
@@ -155667,6 +156764,55 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:GET:/api/customers/potential-baskets",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/potential-baskets",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/calendar",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/calendar",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/calendar",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/calendar:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/calendar",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:GET:/api/customers/loca-stats",
       "source": "page:/calendar",
       "target": "route:GET:/api/customers/loca-stats",
@@ -156482,6 +157628,13 @@
       "id": "edge:page:/chat:route:POST:/api/ai/avatar-nudge-message",
       "source": "page:/chat",
       "target": "route:POST:/api/ai/avatar-nudge-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/internal/mai-tools/customer-buckets",
+      "source": "page:/chat",
+      "target": "route:POST:/api/internal/mai-tools/customer-buckets",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -157329,6 +158482,55 @@
       "id": "edge:page:/chat:route:GET:/api/customers/:id/notes",
       "source": "page:/chat",
       "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:GET:/api/customers/potential-baskets",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customers/potential-baskets",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/chat",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/chat",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/chat",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/chat:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/chat",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -158666,6 +159868,13 @@
       "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/cc-leaderboard",
       "source": "page:/dashboard/academy-leads/lead-manager",
       "target": "route:GET:/api/kpi/cc-leaderboard",
+      "type": "API_CALL",
+      "label": "CALLS academySales.updateLead"
+    },
+    {
+      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/cs/tip/leaderboard",
+      "source": "page:/dashboard/academy-leads/lead-manager",
+      "target": "route:GET:/api/kpi/cs/tip/leaderboard",
       "type": "API_CALL",
       "label": "CALLS academySales.updateLead"
     },
@@ -160322,6 +161531,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/internal/mai-tools/customer-buckets",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/internal/mai-tools/customer-buckets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:GET:/api/auth/dev-directory",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/auth/dev-directory",
@@ -161165,6 +162381,55 @@
       "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/:id/notes",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/potential-baskets",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customers/potential-baskets",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/architecture",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/dashboard/architecture",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/architecture:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/architecture",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -162240,6 +163505,20 @@
       "label": "CALLS kpi.getCcXoayReport"
     },
     {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/cs/tip/leaderboard",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/cs/tip/leaderboard",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
+      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/cs/tip/details",
+      "source": "page:/dashboard/cc",
+      "target": "route:GET:/api/kpi/cs/tip/details",
+      "type": "API_CALL",
+      "label": "CALLS kpi.getCcXoayReport"
+    },
+    {
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/cv-discipline",
       "source": "page:/dashboard/cc",
       "target": "route:GET:/api/kpi/cv-discipline",
@@ -162520,6 +163799,13 @@
       "label": "CALLS staff.list"
     },
     {
+      "id": "edge:page:/dashboard/company-assets:route:POST:/api/internal/mai-tools/staff-career",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:POST:/api/internal/mai-tools/staff-career",
+      "type": "API_CALL",
+      "label": "CALLS staff.list"
+    },
+    {
       "id": "edge:page:/dashboard/company-assets:route:GET:/api/bug-reports/badge-summary",
       "source": "page:/dashboard/company-assets",
       "target": "route:GET:/api/bug-reports/badge-summary",
@@ -162560,6 +163846,13 @@
       "target": "route:DELETE:/api/chat/conversations/:id/members/:staffId",
       "type": "API_CALL",
       "label": "CALLS staff.list"
+    },
+    {
+      "id": "edge:page:/dashboard/company-assets:route:GET:/api/chat/tasks/summary",
+      "source": "page:/dashboard/company-assets",
+      "target": "route:GET:/api/chat/tasks/summary",
+      "type": "API_CALL",
+      "label": "CALLS companyAssets.getSummary"
     },
     {
       "id": "edge:page:/dashboard/company-assets:route:POST:/api/chat/threads/:messageId/extract-checklist",
@@ -162987,6 +164280,524 @@
       "target": "route:GET:/api/dashboard/shell-summary",
       "type": "API_CALL",
       "label": "CALLS customerCare24h.getDashboard"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/campaigns/:id/customers",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/campaigns/:id/customers",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/campaigns/:id/transfer-customers",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/campaigns/:id/transfer-customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "source": "page:/dashboard/customers",
+      "target": "route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/campaigns/:id/customers/batch-remove",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/campaigns/:id/customers/batch-remove",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/assign",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/assign",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/revoke/preview",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/revoke/preview",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/revoke",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/revoke",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/unassign",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/unassign",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/assignment-history",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/assignment-history",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/assignment-history/:batchId/details",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/assignment-history/:batchId/details",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/assignment-history/undo",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/assignment-history/undo",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/assignment-timeline",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/assignment-timeline",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/retain",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/retain",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/booker-retain-quota",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/booker-retain-quota",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/appointments",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/appointments",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/missed/log",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/missed/log",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/missed/summary",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/missed/summary",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/booking/:id/logs",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/booking/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/booking",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/booking",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/booking/:id/promotions",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/booking/:id/promotions",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:DELETE:/api/customers/booking/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:DELETE:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/booking-slots",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/booking-slots",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:PUT:/api/customers/booking/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:PUT:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:PUT:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/customers",
+      "target": "route:PUT:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/elsa-reservation/release",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/elsa-reservation/release",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/elsa/reminders",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/elsa/reminders",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/services",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/services",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/service-filter-options",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/service-filter-options",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/staff",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/staff",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/promotions",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/promotions",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/referrals",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/referrals",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/create-options",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/create-options",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/create",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/create",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/notes",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/notes/:noteId/pin",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/pin",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/notes",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/potential-baskets",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/potential-baskets",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/dashboard/customers",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/loca-stats",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/loca-stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/nyc-stats",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/nyc-stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/stats",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/cv-schedule-roster",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/cv-schedule-roster",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/cv-realtime-status",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/cv-realtime-status",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:DELETE:/api/customers/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:DELETE:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/bulk-delete",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/bulk-delete",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/:id/restore",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/:id/restore",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/history",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/history",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:PUT:/api/customers/:id",
+      "source": "page:/dashboard/customers",
+      "target": "route:PUT:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/detailed",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/detailed",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/bookings",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/bookings",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/calls",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/calls",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/:id/summary",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/:id/summary",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/ownership-lookup",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/random-ids",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/random-ids",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/loca-staff-activity",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/loca-staff-activity",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/customers/loca-touchpoint",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/customers/loca-touchpoint",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/loca-touchpoints",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/ios/customers/lookup",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/ios/customers/lookup",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/ios/customers/:customerId/history",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/ios/customers/:customerId/history",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:POST:/api/ios/customers/:customerId/notes",
+      "source": "page:/dashboard/customers",
+      "target": "route:POST:/api/ios/customers/:customerId/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
     },
     {
       "id": "edge:page:/dashboard/finance/cash-float:route:PUT:/api/academy-sales/workshops/:workshopId/display-settings",
@@ -164914,6 +166725,13 @@
       "label": "CALLS ccCampaigns.clone"
     },
     {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/internal/mai-tools/bk-report",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/internal/mai-tools/bk-report",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
       "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/auth/login",
       "source": "page:/dashboard/marketing-hub",
       "target": "route:POST:/api/auth/login",
@@ -165507,6 +167325,13 @@
       "target": "route:GET:/api/kpi/booking-audit-logs",
       "type": "API_CALL",
       "label": "CALLS ccCampaigns.deleteLog"
+    },
+    {
+      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.remove"
     },
     {
       "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/fal/logs/:orderServiceId/explanation",
@@ -166398,6 +168223,55 @@
       "label": "CALLS customers.getReferrals"
     },
     {
+      "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/potential-baskets",
+      "source": "page:/dashboard/referrals",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:POST:/api/customers/potential-baskets",
+      "source": "page:/dashboard/referrals",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/referrals",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/referrals",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/dashboard/referrals",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/dashboard/referrals",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/referrals",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
       "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/loca-stats",
       "source": "page:/dashboard/referrals",
       "target": "route:GET:/api/customers/loca-stats",
@@ -166821,6 +168695,13 @@
       "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/ai/avatar-nudge-message",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:POST:/api/ai/avatar-nudge-message",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/internal/mai-tools/customer-buckets",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/internal/mai-tools/customer-buckets",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -167668,6 +169549,55 @@
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers/:id/notes",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers/potential-baskets",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customers/potential-baskets",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -168540,6 +170470,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:POST:/api/internal/mai-tools/customer-buckets",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/internal/mai-tools/customer-buckets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/auth/dev-directory",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/auth/dev-directory",
@@ -169387,6 +171324,55 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/customers/potential-baskets",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customers/potential-baskets",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/wings-garden",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/wings-garden",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/wings-garden",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/wings-garden:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/wings-garden",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/customers/loca-stats",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/customers/loca-stats",
@@ -169955,31 +171941,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7580,
-    "totalEdges": 10331,
+    "totalNodes": 7633,
+    "totalEdges": 10515,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 233,
-      "FastifyRoute": 1024,
+      "PrismaModel": 235,
+      "FastifyRoute": 1041,
       "Component": 99,
-      "SharedType": 2125,
+      "SharedType": 2139,
       "DesignToken": 12,
-      "UIComponent": 923,
-      "File": 3161
+      "UIComponent": 927,
+      "File": 3177
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2370,
-      "HANDLES_ROUTE": 1024,
-      "RENDERS": 1022,
-      "USES_TOKEN": 925,
-      "IMPORTS": 2020,
-      "QUERIES_MODEL": 768,
-      "API_CALL": 2202
+      "EXPORTS": 2386,
+      "HANDLES_ROUTE": 1041,
+      "RENDERS": 1026,
+      "USES_TOKEN": 929,
+      "IMPORTS": 2030,
+      "QUERIES_MODEL": 773,
+      "API_CALL": 2330
     },
-    "fastifyRouteCount": 1024,
-    "prismaModelCount": 233,
+    "fastifyRouteCount": 1041,
+    "prismaModelCount": 235,
     "nextPageCount": 99,
-    "sharedTypeCount": 2125
+    "sharedTypeCount": 2139
   },
   "routes": [
     {
@@ -171519,6 +173505,48 @@
       "method": "POST",
       "path": "/api/ai/avatar-nudge-message",
       "filePath": "apps/api/src/modules/ai/routes/avatar-ai.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/bk-report",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/marketing-hub",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/post-hub",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/staff-career",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/customer-buckets",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "ai"
+    },
+    {
+      "method": "POST",
+      "path": "/api/internal/mai-tools/workspace-doc",
+      "filePath": "apps/api/src/modules/ai/routes/mai-internal-tools.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "ai"
     },
@@ -173672,6 +175700,20 @@
       "moduleName": "chat"
     },
     {
+      "method": "GET",
+      "path": "/api/chat/tasks/summary",
+      "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "GET",
+      "path": "/api/chat/tasks/:taskId/context",
+      "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
       "method": "PATCH",
       "path": "/api/chat/tasks/:taskId",
       "filePath": "apps/api/src/modules/chat/routes/tasks-manage.routes.ts",
@@ -174452,6 +176494,55 @@
       "method": "GET",
       "path": "/api/customers/:id/notes",
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "GET",
+      "path": "/api/customers/potential-baskets",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/potential-baskets",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "PATCH",
+      "path": "/api/customers/potential-baskets/:id",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "DELETE",
+      "path": "/api/customers/potential-baskets/:id",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/potential-baskets/items",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "PUT",
+      "path": "/api/customers/potential-baskets/customers/:customerId",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "POST",
+      "path": "/api/customers/potential-baskets/items/remove",
+      "filePath": "apps/api/src/modules/customers/routes/customer-potential-basket.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "customers"
     },
@@ -175627,6 +177718,20 @@
     {
       "method": "GET",
       "path": "/api/kpi/cs-tip",
+      "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kpi/cs/tip/leaderboard",
+      "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "kpi"
+    },
+    {
+      "method": "GET",
+      "path": "/api/kpi/cs/tip/details",
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "kpi"
@@ -177156,7 +179261,7 @@
       "dbSource": "crm",
       "modelName": "CrmStaff",
       "tableName": "crm_staff",
-      "fieldCount": 102,
+      "fieldCount": 104,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
@@ -179113,6 +181218,24 @@
       "readOnly": false,
       "isCatalogException": false,
       "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerPotentialBasket",
+      "tableName": "crm_customer_potential_baskets",
+      "fieldCount": 10,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCustomerPotentialBasketItem",
+      "tableName": "crm_customer_potential_basket_items",
+      "fieldCount": 9,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": ["basketId"]
     },
     {
       "dbSource": "legacy",

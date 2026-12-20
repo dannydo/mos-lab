@@ -69,3 +69,54 @@ export interface CsTipQueryParams {
   page?: number;
   limit?: number;
 }
+
+export interface CsStaffTipRecord {
+  orderId: number;
+  checkinTime: string;
+  clientName: string;
+  clientAvatar?: string | null;
+  store: string;
+  staffId?: number;
+  staffName: string;
+  staffAvatar?: string | null;
+  totalCustomerTip: number;
+  csTipAmount: number;
+  csTipPercentage: number;
+  customerId?: number;
+  isCombo?: boolean;
+  bookingCategory?: 'SINGLE' | 'COMBO';
+}
+
+export interface CsStaffTipLeaderboardEntry {
+  rank: number;
+  staffId: number;
+  displayName: string;
+  avatar?: string | null;
+  store: string;
+  totalBookingsCount: number;
+  tippedBookingsCount: number;
+  totalCustomerTip: number;
+  singleCustomerTip: number;
+  comboCustomerTip: number;
+  totalCsTipBonus: number;
+}
+
+export interface CsStaffTipSummary {
+  totalBookingsCount: number;
+  tippedBookingsCount: number;
+  totalCustomerTip: number;
+  totalSingleCustomerTip?: number;
+  totalComboCustomerTip?: number;
+  totalCsTipBonus: number;
+}
+
+export interface CsStaffTipLeaderboardResponse {
+  leaderboard: CsStaffTipLeaderboardEntry[];
+  summary: CsStaffTipSummary;
+}
+
+export interface CsStaffTipDetailsResponse {
+  data: CsStaffTipRecord[];
+  total: number;
+  summary: CsStaffTipSummary;
+}

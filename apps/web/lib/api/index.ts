@@ -35,6 +35,7 @@ import { marketingHubApi } from './marketing-hub.api';
 import { cskh24hApi } from './cskh-24h.api';
 import { customerCare24hApi } from './customer-care-24h.api';
 import { companyAssetsApi } from './company-assets.api';
+import { csStaffTipApi } from './cs-staff-tip.api';
 
 export * from './base';
 export * from './dashboard-shell.api';
@@ -63,6 +64,7 @@ export * from './academy-social.api';
 export * from './cskh-24h.api';
 export * from './customer-care-24h.api';
 export * from './company-assets.api';
+export * from './cs-staff-tip.api';
 
 export const apiClient = {
   ...payrollApi,
@@ -105,6 +107,7 @@ export const apiClient = {
   cs: {
     ...telecomApi.cs,
     ...kpiApi.cs,
+    ...csStaffTipApi,
   },
 };
 

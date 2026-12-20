@@ -2,32 +2,49 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { MemoryCache } from '../../../plugins/cache.js';
 import { registerCsTipRoutes } from './cs-tip.routes.js';
 
-test('registerCsTipRoutes registers GET /kpi/cs-tip route correctly', async () => {
-  let registeredPath = '';
-  let registeredMethod = '';
+function createMockReply() {
+  return {
+    statusCode: 200,
+    body: null as SafeAny,
+    status(code: number) {
+      this.statusCode = code;
+      return this;
+    },
+    send(payload: SafeAny) {
+      this.body = payload;
+      return this;
+    },
+  };
+}
+
+test('registerCsTipRoutes registers CS tip fund and CS staff tip routes', async () => {
+  const registeredRoutes: Array<{ method: string; path: string }> = [];
 
   const mockFastify = {
     get: (path: string, _opts: unknown, _handler: unknown) => {
-      registeredPath = path;
-      registeredMethod = 'GET';
+      registeredRoutes.push({ method: 'GET', path });
     },
   } as unknown as FastifyInstance;
 
   await registerCsTipRoutes(mockFastify);
 
-  assert.equal(registeredPath, '/kpi/cs-tip');
-  assert.equal(registeredMethod, 'GET');
+  assert.deepEqual(registeredRoutes, [
+    { method: 'GET', path: '/kpi/cs-tip' },
+    { method: 'GET', path: '/kpi/cs/tip/leaderboard' },
+    { method: 'GET', path: '/kpi/cs/tip/details' },
+  ]);
 });
 
 test('CS Tip 3% bonus calculation and response formatting', async () => {
-  let routeHandler: (request: SafeAny, reply: SafeAny) => Promise<SafeAny> = async () => {};
+  const routes = new Map<string, (request: SafeAny, reply: SafeAny) => Promise<SafeAny>>();
   const capturedSql: string[] = [];
 
   const mockFastify = {
-    get: (_path: string, _opts: SafeAny, handler: SafeAny) => {
-      routeHandler = handler;
+    get: (path: string, _opts: SafeAny, handler: SafeAny) => {
+      routes.set(path, handler);
     },
     prisma: {
       legacy: {
@@ -114,6 +131,8 @@ test('CS Tip 3% bonus calculation and response formatting', async () => {
     },
   };
 
+  const routeHandler = routes.get('/kpi/cs-tip');
+  assert.ok(routeHandler);
   await routeHandler(mockRequest, mockReply);
 
   assert.ok(sentPayload);
@@ -157,4 +176,145 @@ test('CS Tip 3% bonus calculation and response formatting', async () => {
     assert.match(sql, /GROUP BY st_svc\.order_id, COALESCE\(st_svc\.order_service_id, 0\)/);
     assert.match(sql, /SUM\(svc\.svc_customer_tip\) AS customer_tip_100/);
   }
+});
+
+function registerCsStaffTipHarness(sqlHandler: (sql: string, params: SafeAny[]) => Promise<SafeAny[]> | SafeAny[]) {
+  const routes = new Map<string, (req: SafeAny, reply: SafeAny) => Promise<SafeAny>>();
+  const cache = new MemoryCache();
+  const inspectedTeamCodes: string[] = [];
+  const mockFastify = {
+    cache,
+    get: (path: string, _opts: SafeAny, handler: (req: SafeAny, reply: SafeAny) => Promise<SafeAny>) => {
+      routes.set(path, handler);
+    },
+    log: { error: () => {}, warn: () => {} },
+    prisma: {
+      legacy: {
+        $queryRawUnsafe: async (sql: string, ...params: SafeAny[]) => sqlHandler(sql, params),
+      },
+      crm: {
+        crmConfig: {
+          findUnique: async () => null,
+        },
+        crmStaff: {
+          findMany: async () => [],
+        },
+        crmTeam: {
+          findUnique: async ({ where }: { where: { code: string } }) => {
+            inspectedTeamCodes.push(where.code);
+            return {
+              members: [
+                { legacyStaffId: 43554, isActive: true },
+                { legacyStaffId: 52454, isActive: true },
+              ],
+            };
+          },
+        },
+      },
+    },
+  } as unknown as FastifyInstance;
+
+  registerCsTipRoutes(mockFastify);
+  return { routes, inspectedTeamCodes };
+}
+
+test('GET /kpi/cs/tip/leaderboard scopes to BK_CS, uses 7% share like BK, splits single vs combo tips, and sorts DESC', async () => {
+  const { routes, inspectedTeamCodes } = registerCsStaffTipHarness((sql) => {
+    if (sql.includes('SELECT user_id FROM user_profile')) {
+      return [{ user_id: 43554 }, { user_id: 52454 }];
+    }
+    if (sql.includes('up.user_id as bookerId') && !sql.includes('ord_tip')) {
+      return [
+        { bookerId: 43554, displayName: 'Bảo Hân', avatar: null, store: 'DT' },
+        { bookerId: 52454, displayName: 'Phương Giao', avatar: null, store: 'EP' },
+      ];
+    }
+    if (sql.includes('ord_tip.customer_tip_100')) {
+      return [
+        { orderId: 1001, bookerId: 43554, customer_tip_100: 100000 },
+        { orderId: 1002, bookerId: 52454, customer_tip_100: 250000 },
+        { orderId: 1003, bookerId: 52454, customer_tip_100: 50000 },
+      ];
+    }
+    if (sql.includes('FROM order_service_combo')) {
+      return [{ order_id: 1002 }];
+    }
+    return [];
+  });
+
+  const handler = routes.get('/kpi/cs/tip/leaderboard');
+  assert.ok(handler);
+  const reply = createMockReply();
+  const body =
+    (await handler({ query: { dateFrom: '2099-01-01', dateTo: '2099-01-31', storeId: 'de-tham' } }, reply)) ||
+    reply.body;
+
+  assert.equal(reply.statusCode, 200);
+  assert.deepEqual(inspectedTeamCodes, ['BK_CS']);
+  assert.equal(body.leaderboard.length, 2);
+  assert.equal(body.leaderboard[0].staffId, 52454);
+  assert.equal(body.leaderboard[0].rank, 1);
+  assert.equal(body.leaderboard[0].comboCustomerTip, 250000);
+  assert.equal(body.leaderboard[0].singleCustomerTip, 50000);
+  assert.equal(body.leaderboard[0].totalCustomerTip, 300000);
+  assert.equal(body.leaderboard[0].totalCsTipBonus, 21000); // 7% of 300,000
+  assert.equal(body.leaderboard[1].staffId, 43554);
+  assert.equal(body.leaderboard[1].rank, 2);
+  assert.equal(body.leaderboard[1].totalCsTipBonus, 7000); // 7% of 100,000
+  assert.equal(body.summary.totalCustomerTip, 400000);
+  assert.equal(body.summary.totalCsTipBonus, 28000);
+});
+
+test('GET /kpi/cs/tip/details returns itemized records for active BK_CS staff and rejects outside staffId', async () => {
+  const { routes, inspectedTeamCodes } = registerCsStaffTipHarness((sql) => {
+    if (sql.includes('SELECT user_id FROM user_profile')) {
+      return [{ user_id: 43554 }, { user_id: 52454 }];
+    }
+    if (sql.includes('ord_tip.customer_tip_100')) {
+      return [
+        {
+          orderId: 3001,
+          customerId: 9101,
+          staffId: 43554,
+          checkinTime: '2099-02-10T10:00:00Z',
+          clientName: 'Ngọc Anh',
+          clientAvatar: null,
+          store: 'DE-THAM',
+          bookerName: 'Bảo Hân',
+          bookerAvatar: null,
+          totalCustomerTip: 200000,
+        },
+      ];
+    }
+    if (sql.includes('FROM order_service_combo')) {
+      return [{ order_id: 3001 }];
+    }
+    return [];
+  });
+
+  const handler = routes.get('/kpi/cs/tip/details');
+  assert.ok(handler);
+
+  const validReply = createMockReply();
+  const validBody =
+    (await handler({ query: { dateFrom: '2099-02-01', dateTo: '2099-02-28', staffId: '43554' } }, validReply)) ||
+    validReply.body;
+
+  assert.equal(validReply.statusCode, 200);
+  assert.deepEqual(inspectedTeamCodes, ['BK_CS']);
+  assert.equal(validBody.total, 1);
+  assert.equal(validBody.data[0].staffName, 'Bảo Hân');
+  assert.equal(validBody.data[0].csTipAmount, 14000); // 7% of 200,000
+  assert.equal(validBody.data[0].csTipPercentage, 7);
+  assert.equal(validBody.data[0].bookingCategory, 'COMBO');
+
+  const outsideReply = createMockReply();
+  const outsideBody =
+    (await handler({ query: { dateFrom: '2099-02-01', dateTo: '2099-02-28', staffId: '99999' } }, outsideReply)) ||
+    outsideReply.body;
+
+  assert.equal(outsideReply.statusCode, 200);
+  assert.deepEqual(outsideBody.data, []);
+  assert.equal(outsideBody.total, 0);
+  assert.equal(outsideBody.summary.totalCsTipBonus, 0);
 });

@@ -4,7 +4,7 @@ import '../../suppress-warnings';
 import React, { useState, useEffect, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
 import { Card, Tabs, Button, DatePicker, Space, Segmented, Tooltip, Select } from 'antd';
-import { ChevronLeft, ChevronRight, Calendar, Store, DollarSign } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Calendar, Store, DollarSign, Gift } from 'lucide-react';
 import dayjs from 'dayjs';
 import isoWeek from 'dayjs/plugin/isoWeek';
 import dynamic from 'next/dynamic';
@@ -16,6 +16,11 @@ dayjs.extend(isoWeek);
 const CsTipTab = dynamic(() => import('./components/CsTipTab'), {
   ssr: false,
   loading: () => <div className="p-12 text-center text-slate-500">Đang tải dữ liệu Báo Cáo CS...</div>,
+});
+
+const CsStaffTipTab = dynamic(() => import('./components/CsStaffTipTab'), {
+  ssr: false,
+  loading: () => <div className="p-12 text-center text-slate-500">Đang tải dữ liệu Tip Nhân Viên CS...</div>,
 });
 
 type DateMode = 'day' | 'week' | 'month' | 'custom';
@@ -32,7 +37,7 @@ function CsSalaryReportContent() {
       const tabParam = searchParams?.get('tab');
       const savedTab = localStorage.getItem('cs-salary-active-tab');
       const initialTab = tabParam || savedTab;
-      if (initialTab && ['tip'].includes(initialTab)) {
+      if (initialTab && ['tip', 'staff-tip'].includes(initialTab)) {
         return initialTab;
       }
     }
@@ -238,6 +243,22 @@ function CsSalaryReportContent() {
           selectedStore={selectedStore}
           comparisonMode={dateMode === 'custom' ? 'month' : dateMode}
           dateRange={dateFrom && dateTo ? [dayjs(dateFrom), dayjs(dateTo)] : null}
+        />
+      ),
+    },
+    {
+      key: 'staff-tip',
+      label: (
+        <span className="cs-dashboard-tab-label inline-flex items-center gap-1.5 font-semibold text-sm">
+          <AppIcon icon={Gift} size="sm" />
+          <span>Tip Nhân Viên CS</span>
+        </span>
+      ),
+      children: (
+        <CsStaffTipTab
+          dateRange={dateFrom && dateTo ? [dayjs(dateFrom), dayjs(dateTo)] : null}
+          selectedStore={selectedStore}
+          comparisonMode={dateMode === 'custom' ? 'month' : dateMode}
         />
       ),
     },
