@@ -1,3 +1,4 @@
+import { DASHBOARD_FEATURES } from '@mos-lab/shared';
 import type {
   ColumnConfig,
   PinnedLinkItem,
@@ -43,6 +44,8 @@ import type {
 } from '@mos-lab/shared';
 
 import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, ApiRequestOptions } from './base';
+
+const falPrefix = DASHBOARD_FEATURES.fal.apiPrefix;
 
 export const systemApi = {
   frontendTelemetry: {
@@ -168,7 +171,7 @@ export const systemApi = {
         total: number;
         page: number;
         limit: number;
-      }>('/fal/cases', { params });
+      }>(`${falPrefix}/cases`, { params });
       return response.data;
     },
     submitLogExplanation: async (
@@ -176,14 +179,14 @@ export const systemApi = {
       data: { explanation: string; explanationChannel?: string }
     ) => {
       const response = await api.post<{ success: boolean; data: FalLogExplanationRecord }>(
-        `/fal/logs/${orderServiceId}/explanation`,
+        `${falPrefix}/logs/${orderServiceId}/explanation`,
         data
       );
       return response.data;
     },
     approveLog: async (orderServiceId: number, data: { approved: boolean; rejectionReason?: string }) => {
       const response = await api.post<{ success: boolean; data: FalLogExplanationRecord }>(
-        `/fal/logs/${orderServiceId}/approval`,
+        `${falPrefix}/logs/${orderServiceId}/approval`,
         data
       );
       return response.data;

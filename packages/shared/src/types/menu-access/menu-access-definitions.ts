@@ -1,3 +1,4 @@
+import { REGISTERED_DASHBOARD_FEATURES } from './feature-registry.js';
 import type {
   MenuAccessCategoryDefinition,
   MenuAccessDefinition,
@@ -340,27 +341,7 @@ export const MENU_ACCESS_DEFINITIONS: readonly MenuAccessDefinition[] = [
     groupLabel: 'Vận hành cuộc gọi',
     path: '/dashboard/omicall',
   },
-  {
-    key: 'qa-shop',
-    label: 'QA & QC Shop',
-    groupKey: 'quality',
-    groupLabel: 'QA / QC',
-    path: '/dashboard/qa-shop',
-  },
-  {
-    key: 'fal-control-tower',
-    label: 'FAL Control Tower',
-    groupKey: 'quality',
-    groupLabel: 'QA / QC',
-    path: '/dashboard/fal',
-  },
-  {
-    key: 'holiday-work',
-    label: 'Lịch nghỉ lễ',
-    groupKey: 'schedule',
-    groupLabel: 'Nhân sự & lịch làm việc',
-    path: '/dashboard/holiday-work',
-  },
+  ...REGISTERED_DASHBOARD_FEATURES.map((feature) => feature.menu),
 
   { key: 'kpi', label: 'KPI hiệu suất', groupKey: 'reports', groupLabel: 'Báo cáo & KPI', path: '/dashboard/kpi' },
   { key: 'cb', label: 'Dashboard $CB (Live)', groupKey: 'reports', groupLabel: 'Báo cáo & KPI', path: '/dashboard/cb' },

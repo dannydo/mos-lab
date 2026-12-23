@@ -1,4 +1,4 @@
-import { FalReadModel } from '@mos-lab/shared';
+import { DASHBOARD_FEATURES, type FalReadModel } from '@mos-lab/shared';
 import { FastifyInstance } from 'fastify';
 import { requireAuth, requireRole } from '../../middlewares/auth.js';
 import { cachedOrCompute } from '../../plugins/cache.js';
@@ -364,8 +364,10 @@ async function countLegacyFalRows(fastify: FastifyInstance, options: FalListOpti
   return Number(result?.total || 0);
 }
 
+const falPrefix = DASHBOARD_FEATURES.fal.apiPrefix;
+
 export async function falRoutes(fastify: FastifyInstance) {
-  fastify.get('/fal/cases', { preHandler: [requireAuth] }, async (request) => {
+  fastify.get(`${falPrefix}/cases`, { preHandler: [requireAuth] }, async (request) => {
     const query = request.query as { rule?: string; dateFrom?: string; dateTo?: string; page?: string; limit?: string };
     const page = Math.max(1, Number(query.page) || 1);
     const limit = Math.min(500, Math.max(1, Number(query.limit) || 100));
@@ -473,7 +475,7 @@ export async function falRoutes(fastify: FastifyInstance) {
     );
   });
 
-  fastify.post('/fal/logs/:orderServiceId/explanation', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.post(`${falPrefix}/logs/:orderServiceId/explanation`, { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as CurrentUser;
     if (!canExplainLog(user.role))
       return reply.status(403).send({ error: 'Forbidden', message: 'Chỉ CC/Quản lý/Admin có thể giải trình Log.' });
@@ -517,7 +519,7 @@ export async function falRoutes(fastify: FastifyInstance) {
   });
 
   fastify.post(
-    '/fal/logs/:orderServiceId/approval',
+    `${falPrefix}/logs/:orderServiceId/approval`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager', 'oc'])] },
     async (request, reply) => {
       const user = request.user as CurrentUser;

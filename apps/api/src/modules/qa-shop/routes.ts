@@ -1,15 +1,18 @@
+import { DASHBOARD_FEATURES } from '@mos-lab/shared';
 import { FastifyInstance, FastifyRequest, FastifyReply } from 'fastify';
 import { requireAuth } from '../../middlewares/auth.js';
 import { qaShopService } from './qa-shop.service.js';
 import { QaChecklistSection, QaShopBranchCode, QaImportSheetInput, QaSaveAuditInput } from '@mos-lab/shared';
 import { requireQaShopAccess } from './qa-shop-access.js';
 
+const qaShopPrefix = DASHBOARD_FEATURES.qaShop.apiPrefix;
+
 export async function qaShopRoutes(fastify: FastifyInstance) {
   fastify.addHook('preHandler', requireQaShopAccess);
 
   // 1. Get Templates List
   fastify.get(
-    '/qa-shop/templates',
+    `${qaShopPrefix}/templates`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -25,7 +28,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 2. Get Template Detail by ID or Code
   fastify.get(
-    '/qa-shop/templates/:idOrCode',
+    `${qaShopPrefix}/templates/:idOrCode`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -44,7 +47,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 3. Import or Sync Template from Google Sheet
   fastify.post(
-    '/qa-shop/templates/import-sheet',
+    `${qaShopPrefix}/templates/import-sheet`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -63,7 +66,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 3c. Clone Template from Source Branch to Target Branch
   fastify.post(
-    '/qa-shop/templates/clone',
+    `${qaShopPrefix}/templates/clone`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -88,7 +91,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 3b. Update Template Sections & Items (CRUD)
   fastify.put(
-    '/qa-shop/templates/:branchCode',
+    `${qaShopPrefix}/templates/:branchCode`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -108,7 +111,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 4. Get List of Audits
   fastify.get(
-    '/qa-shop/audits',
+    `${qaShopPrefix}/audits`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -136,7 +139,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 5. Get Audit Detail by ID
   fastify.get(
-    '/qa-shop/audits/:id',
+    `${qaShopPrefix}/audits/:id`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -155,7 +158,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 6. Save / Submit Audit Form
   fastify.post(
-    '/qa-shop/audits',
+    `${qaShopPrefix}/audits`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -176,7 +179,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 7. Get Action Tickets
   fastify.get(
-    '/qa-shop/tickets',
+    `${qaShopPrefix}/tickets`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -192,7 +195,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 8. Patch / Update Action Ticket
   fastify.patch(
-    '/qa-shop/tickets/:id',
+    `${qaShopPrefix}/tickets/:id`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
@@ -218,7 +221,7 @@ export async function qaShopRoutes(fastify: FastifyInstance) {
 
   // 9. Get QA Analytics & Compliance Stats
   fastify.get(
-    '/qa-shop/analytics',
+    `${qaShopPrefix}/analytics`,
     { preHandler: [requireAuth] },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {

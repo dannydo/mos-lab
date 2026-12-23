@@ -1,3 +1,4 @@
+import { DASHBOARD_FEATURES } from '@mos-lab/shared';
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import type {
   AnnualHolidayCalendarQuery,
@@ -32,8 +33,10 @@ function sendError(fastify: FastifyInstance, reply: FastifyReply, error: unknown
   return reply.status(500).send({ error: 'INTERNAL_SERVER_ERROR', message: 'Không thể xử lý nghiệp vụ ngày lễ.' });
 }
 
+const holidayWorkPrefix = DASHBOARD_FEATURES.holidayWork.apiPrefix;
+
 export async function holidayWorkRoutes(fastify: FastifyInstance) {
-  fastify.get('/holiday-work/calendar', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${holidayWorkPrefix}/calendar`, { preHandler: [requireAuth] }, async (request, reply) => {
     try {
       const query = request.query as AnnualHolidayCalendarQuery;
       const currentYear = Number(
@@ -46,7 +49,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   });
 
   fastify.get(
-    '/holiday-work/periods',
+    `${holidayWorkPrefix}/periods`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager'])] },
     async (request, reply) => {
       try {
@@ -58,7 +61,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods',
+    `${holidayWorkPrefix}/periods`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -75,7 +78,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    '/holiday-work/periods/:holidayId',
+    `${holidayWorkPrefix}/periods/:holidayId`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -94,7 +97,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    '/holiday-work/periods/:holidayId',
+    `${holidayWorkPrefix}/periods/:holidayId`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager'])] },
     async (request, reply) => {
       try {
@@ -109,7 +112,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/coverage',
+    `${holidayWorkPrefix}/periods/:holidayId/coverage`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -128,7 +131,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    '/holiday-work/periods/:holidayId/coverage/:coverageId',
+    `${holidayWorkPrefix}/periods/:holidayId/coverage/:coverageId`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -148,7 +151,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    '/holiday-work/periods/:holidayId/branch-coverage',
+    `${holidayWorkPrefix}/periods/:holidayId/branch-coverage`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -167,7 +170,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/roster',
+    `${holidayWorkPrefix}/periods/:holidayId/roster`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager'])] },
     async (request, reply) => {
       try {
@@ -186,7 +189,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.put(
-    '/holiday-work/periods/:holidayId/roster/:rosterId',
+    `${holidayWorkPrefix}/periods/:holidayId/roster/:rosterId`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager'])] },
     async (request, reply) => {
       try {
@@ -206,7 +209,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/candidates/generate',
+    `${holidayWorkPrefix}/periods/:holidayId/candidates/generate`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager'])] },
     async (request, reply) => {
       try {
@@ -224,7 +227,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/payroll/recalculate',
+    `${holidayWorkPrefix}/periods/:holidayId/payroll/recalculate`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -242,7 +245,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/publish',
+    `${holidayWorkPrefix}/periods/:holidayId/publish`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -256,7 +259,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/payroll/lock',
+    `${holidayWorkPrefix}/periods/:holidayId/payroll/lock`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -270,7 +273,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/periods/:holidayId/payroll/adjustments',
+    `${holidayWorkPrefix}/periods/:holidayId/payroll/adjustments`,
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async (request, reply) => {
       try {
@@ -289,7 +292,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.get(
-    '/holiday-work/performance-events',
+    `${holidayWorkPrefix}/performance-events`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager', 'cc', 'qa_qc'])] },
     async (request, reply) => {
       try {
@@ -303,7 +306,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/performance-events',
+    `${holidayWorkPrefix}/performance-events`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager', 'cc', 'qa_qc'])] },
     async (request, reply) => {
       try {
@@ -320,7 +323,7 @@ export async function holidayWorkRoutes(fastify: FastifyInstance) {
   );
 
   fastify.post(
-    '/holiday-work/performance-events/:eventId/review',
+    `${holidayWorkPrefix}/performance-events/:eventId/review`,
     { preHandler: [requireAuth, requireRole(['admin', 'manager', 'qa_qc'])] },
     async (request, reply) => {
       try {

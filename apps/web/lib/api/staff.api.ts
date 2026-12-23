@@ -1,3 +1,4 @@
+import { DASHBOARD_FEATURES } from '@mos-lab/shared';
 import type {
   AnnualHolidayCalendarQuery,
   AnnualHolidayCalendarResponse,
@@ -37,6 +38,8 @@ import type {
 } from '@mos-lab/shared';
 
 import { api, dedupeApiGet, invalidateApiGetCache, ApiRequestOptions } from './base';
+
+const holidayWorkPrefix = DASHBOARD_FEATURES.holidayWork.apiPrefix;
 
 export const staffApi = {
   staff: {
@@ -160,33 +163,33 @@ export const staffApi = {
   },
   holidayWork: {
     getAnnualCalendar: async (params?: AnnualHolidayCalendarQuery): Promise<AnnualHolidayCalendarResponse> => {
-      const response = await api.get('/holiday-work/calendar', { params });
+      const response = await api.get(`${holidayWorkPrefix}/calendar`, { params });
       return response.data;
     },
     listPeriods: async (params?: HolidayPeriodQuery): Promise<HolidayPeriodListResponse> => {
-      const response = await api.get('/holiday-work/periods', { params });
+      const response = await api.get(`${holidayWorkPrefix}/periods`, { params });
       return response.data;
     },
     getWorkspace: async (holidayId: number): Promise<HolidayWorkspaceResponse> => {
-      const response = await api.get(`/holiday-work/periods/${holidayId}`);
+      const response = await api.get(`${holidayWorkPrefix}/periods/${holidayId}`);
       return response.data;
     },
     createPeriod: async (data: UpsertHolidayPeriodRequest): Promise<HolidayActionResponse<HolidayPeriod>> => {
-      const response = await api.post('/holiday-work/periods', data);
+      const response = await api.post(`${holidayWorkPrefix}/periods`, data);
       return response.data;
     },
     updatePeriod: async (
       holidayId: number,
       data: UpsertHolidayPeriodRequest
     ): Promise<HolidayActionResponse<HolidayPeriod>> => {
-      const response = await api.put(`/holiday-work/periods/${holidayId}`, data);
+      const response = await api.put(`${holidayWorkPrefix}/periods/${holidayId}`, data);
       return response.data;
     },
     createCoverage: async (
       holidayId: number,
       data: UpsertHolidayCoverageRequest
     ): Promise<HolidayActionResponse<HolidayCoverageRequirement>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/coverage`, data);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/coverage`, data);
       return response.data;
     },
     updateCoverage: async (
@@ -194,21 +197,21 @@ export const staffApi = {
       coverageId: number,
       data: UpsertHolidayCoverageRequest
     ): Promise<HolidayActionResponse<HolidayCoverageRequirement>> => {
-      const response = await api.put(`/holiday-work/periods/${holidayId}/coverage/${coverageId}`, data);
+      const response = await api.put(`${holidayWorkPrefix}/periods/${holidayId}/coverage/${coverageId}`, data);
       return response.data;
     },
     upsertBranchCoverage: async (
       holidayId: number,
       data: UpsertHolidayBranchCoverageRequest
     ): Promise<HolidayActionResponse<HolidayCoverageRequirement[]>> => {
-      const response = await api.put(`/holiday-work/periods/${holidayId}/branch-coverage`, data);
+      const response = await api.put(`${holidayWorkPrefix}/periods/${holidayId}/branch-coverage`, data);
       return response.data;
     },
     createRoster: async (
       holidayId: number,
       data: UpsertHolidayRosterRequest
     ): Promise<HolidayActionResponse<HolidayRosterEntry>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/roster`, data);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/roster`, data);
       return response.data;
     },
     updateRoster: async (
@@ -216,47 +219,47 @@ export const staffApi = {
       rosterId: number,
       data: UpsertHolidayRosterRequest
     ): Promise<HolidayActionResponse<HolidayRosterEntry>> => {
-      const response = await api.put(`/holiday-work/periods/${holidayId}/roster/${rosterId}`, data);
+      const response = await api.put(`${holidayWorkPrefix}/periods/${holidayId}/roster/${rosterId}`, data);
       return response.data;
     },
     generateCandidates: async (holidayId: number): Promise<HolidayActionResponse<HolidayCandidateScore[]>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/candidates/generate`);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/candidates/generate`);
       return response.data;
     },
     recalculatePayroll: async (holidayId: number): Promise<HolidayActionResponse<HolidayPayrollLedgerEntry[]>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/payroll/recalculate`);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/payroll/recalculate`);
       return response.data;
     },
     publish: async (holidayId: number): Promise<HolidayActionResponse<HolidayPeriod>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/publish`);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/publish`);
       return response.data;
     },
     lockPayroll: async (holidayId: number): Promise<HolidayActionResponse<HolidayWorkspaceResponse>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/payroll/lock`);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/payroll/lock`);
       return response.data;
     },
     createPayrollAdjustment: async (
       holidayId: number,
       data: CreateHolidayPayrollAdjustmentRequest
     ): Promise<HolidayActionResponse<HolidayPayrollAdjustment>> => {
-      const response = await api.post(`/holiday-work/periods/${holidayId}/payroll/adjustments`, data);
+      const response = await api.post(`${holidayWorkPrefix}/periods/${holidayId}/payroll/adjustments`, data);
       return response.data;
     },
     listPerformanceEvents: async (params?: StaffPerformanceEventQuery): Promise<StaffPerformanceEventListResponse> => {
-      const response = await api.get('/holiday-work/performance-events', { params });
+      const response = await api.get(`${holidayWorkPrefix}/performance-events`, { params });
       return response.data;
     },
     createPerformanceEvent: async (
       data: CreateStaffPerformanceEventRequest
     ): Promise<HolidayActionResponse<StaffPerformanceEvent>> => {
-      const response = await api.post('/holiday-work/performance-events', data);
+      const response = await api.post(`${holidayWorkPrefix}/performance-events`, data);
       return response.data;
     },
     reviewPerformanceEvent: async (
       eventId: number,
       data: { status: 'VERIFIED' | 'REJECTED'; rejectionReason?: string }
     ): Promise<HolidayActionResponse<StaffPerformanceEvent>> => {
-      const response = await api.post(`/holiday-work/performance-events/${eventId}/review`, data);
+      const response = await api.post(`${holidayWorkPrefix}/performance-events/${eventId}/review`, data);
       return response.data;
     },
   },

@@ -11,6 +11,7 @@ import {
 import { canAccessAcademySocialRadar } from '../academy-social.js';
 import { canManageCompanyAssets } from '../company-assets.js';
 import { isExplicitTelesaleTargetViewer } from '../telesale-target.js';
+import { ADMIN_FEATURES, findAdminDashboard, REGISTERED_DASHBOARD_FEATURES } from './feature-registry.js';
 import { MENU_ACCESS_DEFINITIONS } from './menu-access-definitions.js';
 
 function isLobbyConsultingRoutePath(cleanPath: string): boolean {
@@ -108,6 +109,7 @@ export function isNonAdminAllowedDashboardPath(
   if (isAdminOrSuperAdminRole(userRole)) return true;
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
+  if (findAdminDashboard(cleanPath)) return false;
   // Zero-Trust UI-010: Academy Social Radar is strictly Admin-only by default
   // (plus explicitly whitelisted Academy managers) and must intercept BEFORE
   // the broader `/dashboard/academy-leads` prefix match.
@@ -288,6 +290,10 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
         .replace(/^\/+/, '')
         .replace(/^api\/+/, '')
     ).replace(/\/+$/, '') || '/';
+
+  if (ADMIN_FEATURES.some(({ apiPrefix }) => clean === apiPrefix || clean.startsWith(apiPrefix + '/'))) {
+    return ['__ADMIN_ONLY_DEFAULT__'];
+  }
 
   // 1. Core session, profile, chat, notifications, and shell bootstrap endpoints
   if (
@@ -503,9 +509,8 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
   }
 
   // 6. Quality, Schedule, Academy, Labs, System
-  if (clean.startsWith('/qa-shop')) return ['qa-shop'];
-  if (clean.startsWith('/fal')) return ['fal-control-tower'];
-  if (clean.startsWith('/holiday-work')) return ['holiday-work'];
+  const feature = REGISTERED_DASHBOARD_FEATURES.find(({ apiPrefix }) => clean.startsWith(apiPrefix));
+  if (feature) return [feature.menu.key];
   if (clean.startsWith('/post-hub')) return ['post-hub'];
   if (clean.startsWith('/academy-workshops')) return ['academy-workshops'];
   if (clean.startsWith('/academy')) {

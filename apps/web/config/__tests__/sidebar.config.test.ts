@@ -1,6 +1,20 @@
 import { describe, expect, it } from 'vitest';
-import { canAccessFmSimulator } from '@mos-lab/shared';
+import { canAccessFmSimulator, MENU_ACCESS_DEFINITIONS, resolveMenuKeysForApiPath } from '@mos-lab/shared';
 import { getSidebarGroups, getSelectedMenuKey } from '../sidebar.config';
+
+it.each([
+  ['qa-shop', 'QA & QC Shop', 'qa-shop', 'templates'],
+  ['fal-control-tower', 'FAL Control Tower', 'fal', 'cases'],
+  ['holiday-work', 'Lịch nghỉ lễ', 'holiday-work', 'calendar'],
+])('keeps navigation and API access aligned for %s', (key, label, slug, endpoint) => {
+  const menu = { key, label, path: `/dashboard/${slug}` };
+  const items = getSidebarGroups('admin').flatMap((group) => group.items);
+  expect(items.filter((item) => item.key === key)).toMatchObject([menu]);
+  expect(MENU_ACCESS_DEFINITIONS.filter((item) => item.key === key)).toMatchObject([menu]);
+  expect(getSelectedMenuKey(menu.path)).toBe(key);
+  expect(getSelectedMenuKey(`${menu.path}/detail`)).toBe(key);
+  expect(resolveMenuKeysForApiPath(`/api/${slug}/${endpoint}?branchCode=EP`)).toEqual([key]);
+});
 
 describe('Sidebar Configuration CV Invariants', () => {
   const cvRoles = [

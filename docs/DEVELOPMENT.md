@@ -19,6 +19,12 @@ pnpm --filter @mos-lab/api prisma:generate
 pnpm dev
 ```
 
+## Scaffold an admin dashboard
+
+Run `pnpm feature:new stock-insights --title "Báo cáo tồn kho" --dry-run` from the repository root to preview the files. Omit `--dry-run` to create the dashboard, DTO, Fastify GET route, SDK method and access test. The registry adds the system menu and restricts access to admin and super_admin. The GET handler returns an empty list until you connect the domain service.
+
+Run `pnpm --filter @mos-lab/shared build`, then `pnpm --filter @mos-lab/web exec vitest run app/dashboard/stock-insights` with your slug.
+
 ## Canonical commands
 
 | Intent                     | Command                               | Coverage                                                                     |

@@ -26,7 +26,7 @@ import {
   WalletCards,
   Warehouse,
 } from 'lucide-react';
-import { isFmRole, type SafeAny } from '@mos-lab/shared';
+import { ADMIN_FEATURES, DASHBOARD_FEATURES, isFmRole, type SafeAny } from '@mos-lab/shared';
 import { AppIcon } from '../../components/ui/AppIcon';
 import type { SidebarGroupConfig, SidebarItemConfig } from './sidebar-types';
 
@@ -195,6 +195,11 @@ export function buildAdminAndReportSidebarGroups(params: {
 
   // Group 7: NHÂN SỰ, KHO & HỆ THỐNG (merges HR/Schedule + Inventory + System)
   const systemGroupItems: SidebarItemConfig[] = [];
+  if (isAdmin) {
+    for (const { menu } of ADMIN_FEATURES) {
+      systemGroupItems.push({ key: menu.key, label: menu.label, path: menu.path, icon: <SolutionOutlined /> });
+    }
+  }
   if (isAdmin || ['manager', 'hr', 'lead'].includes(normalizedRole)) {
     systemGroupItems.push({
       key: 'staff-directory',
@@ -205,10 +210,10 @@ export function buildAdminAndReportSidebarGroups(params: {
   }
 
   systemGroupItems.push({
-    key: 'holiday-work',
-    label: 'Lịch nghỉ lễ',
+    key: DASHBOARD_FEATURES.holidayWork.menu.key,
+    label: DASHBOARD_FEATURES.holidayWork.menu.label,
     icon: <AppIcon icon={CalendarClock} size="sm" />,
-    path: '/dashboard/holiday-work',
+    path: DASHBOARD_FEATURES.holidayWork.menu.path,
   });
 
   if (isAdmin || ['manager', 'hr', 'lead'].includes(normalizedRole)) {

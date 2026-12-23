@@ -1,4 +1,4 @@
-import type { SafeAny } from '@mos-lab/shared';
+import { DASHBOARD_FEATURES, findAdminDashboard, type SafeAny } from '@mos-lab/shared';
 
 export function getSelectedMenuKey(
   pathname: string,
@@ -7,10 +7,12 @@ export function getSelectedMenuKey(
   _activeTab?: string | null
 ): string {
   if (pathname === '/dashboard') return 'dashboard';
+  const adminFeature = findAdminDashboard(pathname);
+  if (adminFeature) return adminFeature.menu.key;
   if (pathname.includes('/dashboard/today')) return 'today';
   if (pathname.includes('/dashboard/branches') || pathname.includes('/branches')) return 'branches';
-  if (pathname.includes('/dashboard/fal')) return 'fal-control-tower';
-  if (pathname.includes('/dashboard/holiday-work')) return 'holiday-work';
+  if (pathname.includes(DASHBOARD_FEATURES.fal.menu.path)) return DASHBOARD_FEATURES.fal.menu.key;
+  if (pathname.includes(DASHBOARD_FEATURES.holidayWork.menu.path)) return DASHBOARD_FEATURES.holidayWork.menu.key;
   if (pathname.includes('/dashboard/customers')) {
     return assignedStaffId === 'me' ? 'my-customers' : 'customers-all';
   }
@@ -44,7 +46,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/plans')) return 'plans';
   if (pathname.includes('/dashboard/calls')) return 'calls';
   if (pathname.includes('/dashboard/omicall')) return 'omicall';
-  if (pathname.includes('/dashboard/qa-shop')) return 'qa-shop';
+  if (pathname.includes(DASHBOARD_FEATURES.qaShop.menu.path)) return DASHBOARD_FEATURES.qaShop.menu.key;
   if (pathname.includes('/dashboard/kpi')) return 'kpi';
   if (pathname.includes('/dashboard/labs')) return 'labs-hub';
   if (pathname.includes('/dashboard/career-path')) return 'career-path';

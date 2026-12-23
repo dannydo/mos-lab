@@ -30,7 +30,7 @@ import {
   UsersRound,
   WalletCards,
 } from 'lucide-react';
-import { canAccessIosConsultationApp, type SafeAny } from '@mos-lab/shared';
+import { canAccessIosConsultationApp, DASHBOARD_FEATURES, type SafeAny } from '@mos-lab/shared';
 import { AppIcon } from '../../components/ui/AppIcon';
 import type { SidebarGroupConfig, SidebarItemConfig } from './sidebar-types';
 
@@ -444,19 +444,19 @@ export function buildPrimarySidebarGroups(params: {
       path: '/dashboard/telesale-competency',
     },
     {
-      key: 'qa-shop',
-      label: 'QA & QC Shop',
+      key: DASHBOARD_FEATURES.qaShop.menu.key,
+      label: DASHBOARD_FEATURES.qaShop.menu.label,
       icon: <SafetyCertificateOutlined />,
-      path: '/dashboard/qa-shop',
+      path: DASHBOARD_FEATURES.qaShop.menu.path,
     },
   ];
 
   if (['admin', 'manager', 'oc', 'cc'].includes(normalizedRole)) {
     operationsItems.push({
-      key: 'fal-control-tower',
-      label: 'FAL Control Tower',
+      key: DASHBOARD_FEATURES.fal.menu.key,
+      label: DASHBOARD_FEATURES.fal.menu.label,
       icon: <SafetyCertificateOutlined />,
-      path: '/dashboard/fal',
+      path: DASHBOARD_FEATURES.fal.menu.path,
     });
   }
 
