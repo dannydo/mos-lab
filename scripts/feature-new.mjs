@@ -2,6 +2,7 @@ import { parseArgs } from 'node:util';
 import { existsSync, readFileSync, writeFileSync, unlinkSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
+import { require as loadTs } from 'tsx/cjs/api';
 
 process.chdir(fileURLToPath(new URL('..', import.meta.url)));
 
@@ -13,7 +14,10 @@ function generate(slug, title, preview) {
     throw new Error('Dùng tên dạng kebab-case, tối đa 60 ký tự.');
   }
   if (!title.trim() || /[\r\n]/.test(title)) throw new Error('Tên hiển thị phải có nội dung trên một dòng.');
-  const name = slug.split('-').map((part) => part[0].toUpperCase() + part.slice(1)).join('');
+  const name = slug
+    .split('-')
+    .map((part) => part[0].toUpperCase() + part.slice(1))
+    .join('');
   const id = name[0].toLowerCase() + name.slice(1);
   const registry = 'packages/shared/src/types/menu-access/feature-registry.ts';
   const shared = 'packages/shared/src/index.ts';
@@ -23,10 +27,21 @@ function generate(slug, title, preview) {
   const backend = 'apps/api/src/modules/' + slug;
   const definitions = read('packages/shared/src/types/menu-access/menu-access-definitions.ts');
   const existing = read(registry) + definitions;
-  if (existsSync(dashboard) || existsSync(backend) || existing.includes("'" + slug + "'") ||
-      existing.includes("'/dashboard/" + slug + "'") || existing.includes("'/"+ slug + "'") ||
-      existing.includes('  ' + id + ': {') || read(server).includes(id + 'Routes') ||
-      read(sdk).includes(id + 'Api') || ['api', 'constructor', 'prototype'].includes(id)) {
+  const { businessFeatures } = loadTs('./feature-catalog.ts', import.meta.url);
+  if (slug === 'ios-billing' || businessFeatures.some(({ keys }) => keys.includes(slug) || keys.includes(id))) {
+    throw new Error('Tên đã đăng ký trong Feature Registry: ' + slug);
+  }
+  if (
+    existsSync(dashboard) ||
+    existsSync(backend) ||
+    existing.includes("'" + slug + "'") ||
+    existing.includes("'/dashboard/" + slug + "'") ||
+    existing.includes("'/" + slug + "'") ||
+    existing.includes('  ' + id + ': {') ||
+    read(server).includes(id + 'Routes') ||
+    read(sdk).includes(id + 'Api') ||
+    ['api', 'constructor', 'prototype'].includes(id)
+  ) {
     throw new Error('Tên hoặc đường dẫn đã được sử dụng: ' + slug);
   }
 
@@ -46,7 +61,10 @@ function generate(slug, title, preview) {
     changes.set(file, content.trimEnd() + '\n');
   }
 
-  insert(registry, '  // feature:new', `  ${id}: {
+  insert(
+    registry,
+    '  // feature:new',
+    `  ${id}: {
     menu: {
       key: '${slug}',
       label: ${JSON.stringify(title.trim())},
@@ -55,19 +73,31 @@ function generate(slug, title, preview) {
       path: '/dashboard/${slug}',
     },
     apiPrefix: '/${slug}',
-  },`);
+  },`
+  );
   insert(shared, "export * from './types/menu-access.js';", `export * from './types/${slug}.js';`);
-  insert(server, "import { qaShopRoutes } from './modules/qa-shop/routes.js';",
-    `import { ${id}Routes } from './modules/${slug}/routes.js';`);
-  insert(server, "    await server.register(qaShopRoutes, { prefix: '/api' });",
-    `    await server.register(${id}Routes, { prefix: '/api' });`);
+  insert(
+    server,
+    "import { qaShopRoutes } from './modules/qa-shop/routes.js';",
+    `import { ${id}Routes } from './modules/${slug}/routes.js';`
+  );
+  insert(
+    server,
+    "    await server.register(qaShopRoutes, { prefix: '/api' });",
+    `    await server.register(${id}Routes, { prefix: '/api' });`
+  );
   insert(sdk, "import { qaShopApi } from './qa-shop.api';", `import { ${id}Api } from './${slug}.api';`);
   insert(sdk, '  ...qaShopApi,', `  ...${id}Api,`);
 
-  create(`packages/shared/src/types/${slug}.ts`, `export interface ${name}Response {
+  create(
+    `packages/shared/src/types/${slug}.ts`,
+    `export interface ${name}Response {
   items: { id: string; label: string }[];
-}`);
-  create(backend + '/routes.ts', `import type { FastifyInstance } from 'fastify';
+}`
+  );
+  create(
+    backend + '/routes.ts',
+    `import type { FastifyInstance } from 'fastify';
 import { ADMIN_DASHBOARDS, type ${name}Response } from '@mos-lab/shared';
 import { requireAuth, requireRole } from '../../middlewares/auth.js';
 
@@ -77,8 +107,11 @@ export async function ${id}Routes(server: FastifyInstance) {
     { preHandler: [requireAuth, requireRole(['admin'])] },
     async () => ({ items: [] })
   );
-}`);
-  create(`apps/web/lib/api/${slug}.api.ts`, `import { ADMIN_DASHBOARDS, type ${name}Response } from '@mos-lab/shared';
+}`
+  );
+  create(
+    `apps/web/lib/api/${slug}.api.ts`,
+    `import { ADMIN_DASHBOARDS, type ${name}Response } from '@mos-lab/shared';
 import { api } from './base';
 
 export const ${id}Api = {
@@ -86,8 +119,11 @@ export const ${id}Api = {
     const response = await api.get<${name}Response>(ADMIN_DASHBOARDS.${id}.apiPrefix, { signal });
     return response.data;
   },
-};`);
-  create(dashboard + '/page.tsx', `'use client';
+};`
+  );
+  create(
+    dashboard + '/page.tsx',
+    `'use client';
 
 import { useEffect, useState } from 'react';
 import { ADMIN_DASHBOARDS, type ${name}Response } from '@mos-lab/shared';
@@ -120,8 +156,11 @@ export default function ${name}Page() {
       )}
     </FeaturePage>
   );
-}`);
-  create(dashboard + '/access.test.ts', `import { expect, it } from 'vitest';
+}`
+  );
+  create(
+    dashboard + '/access.test.ts',
+    `import { expect, it } from 'vitest';
 import { isNonAdminAllowedDashboardPath, resolveMenuKeysForApiPath } from '@mos-lab/shared';
 import { getSelectedMenuKey, getSidebarGroups } from '~/config/sidebar.config';
 
@@ -136,7 +175,8 @@ it('restricts ${slug} to administrators', () => {
     expect(groups.flatMap((group) => group.items).some((item) => item.key === '${slug}')).toBe(allowed);
     expect(isNonAdminAllowedDashboardPath(path, grants, role)).toBe(allowed);
   }
-});`);
+});`
+  );
 
   // Git checks every hunk before applying the set. Use only working files, including untracked registry files.
   let patch = '';
@@ -144,7 +184,7 @@ it('restricts ${slug} to administrators', () => {
     const exists = originals.has(file);
     const before = originals.get(file) ?? '';
     if (exists && !before.endsWith('\n')) throw new Error('Thiếu dòng cuối trong ' + file);
-    const lines = (value) => value ? value.slice(0, -1).split('\n') : [];
+    const lines = (value) => (value ? value.slice(0, -1).split('\n') : []);
     const oldLines = lines(before);
     const newLines = lines(content);
     if (newLines.length >= 650) throw new Error('Vượt giới hạn 650 dòng: ' + file);
@@ -158,7 +198,7 @@ it('restricts ${slug} to administrators', () => {
   }
   execFileSync('git', ['apply', '--whitespace=nowarn', ...(preview ? ['--check'] : []), '-'], { input: patch });
   console.log(preview ? 'Xem trước' : 'Đã tạo', '/dashboard/' + slug, '(admin, super_admin)');
-  if (!preview) console.log('pnpm --filter @mos-lab/shared build\npnpm --filter @mos-lab/web exec vitest run app/dashboard/' + slug);
+  if (!preview) console.log('pnpm --filter @mos-lab/shared build\npnpm feature:test ' + slug);
 }
 
 try {

@@ -1,4 +1,6 @@
 import { describe, it } from 'node:test';
+import childProcess from 'node:child_process';
+import { syncBuiltinESMExports } from 'node:module';
 import assert from 'node:assert/strict';
 import { mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -203,7 +205,13 @@ describe('AgChatBridgeService debug & model metadata propagation', () => {
 });
 
 describe('AgChatBridgeService.detectAntigravityProjectId', () => {
-  it('reads new-convo-last-selected-project from app_storage.json when env and terminals/*.env are absent', async () => {
+  it('reads new-convo-last-selected-project from app_storage.json when env and terminals/*.env are absent', async (t) => {
+    const terminal = t.mock.method(childProcess, 'execSync', () => '');
+    syncBuiltinESMExports();
+    t.after(() => {
+      terminal.mock.restore();
+      syncBuiltinESMExports();
+    });
     const dir = await mkdtemp(join(tmpdir(), 'ag-app-storage-'));
     try {
       const storagePath = join(dir, 'app_storage.json');
@@ -211,7 +219,7 @@ describe('AgChatBridgeService.detectAntigravityProjectId', () => {
         storagePath,
         JSON.stringify({
           'new-convo-last-selected-project': '672cb0cc-7afc-49a1-a33d-5b998a91043a',
-          projectsOrder: '["672cb0cc-7afc-49a1-a33d-5b998a91043a"]',
+          projectsOrder: '["00000000-0000-0000-0000-000000000001"]',
         })
       );
       const projectId = AgChatBridgeService.detectAntigravityProjectId({}, [storagePath]);

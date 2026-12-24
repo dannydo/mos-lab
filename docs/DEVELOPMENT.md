@@ -19,11 +19,23 @@ pnpm --filter @mos-lab/api prisma:generate
 pnpm dev
 ```
 
+## Feature Registry
+
+Run `pnpm feature:context --help` for feature groups and aliases. For example, `pnpm feature:context my-customers` lists both customer views and their shared modules. `pnpm feature:test inventory-orders` runs the inventory group. The aliases on each line use the same test scope. Some groups have only registry or sidebar coverage. Check the listed test files for domain coverage.
+
+Maintain existing business modules in `packages/shared/src/types/menu-access/business-features.ts`. Link each screen to its Fastify modules, SDK, shared types and component directories. The CLI derives menu aliases from page paths. CI checks alias uniqueness, coverage of the permission matrix, source paths, plugin registrations and SDK exports. Access grants come from the menu policy.
+
+Run `pnpm feature:test fal` or `pnpm feature:test ios-billing` to execute the tests listed by `feature:context`. Dashboard selections include the registry and sidebar checks plus tests in the dashboard, component and API module folders. Billing includes checkout and billing tests and Web tests referencing the billing helpers. API selections build shared and generate Prisma clients before running the selected Node tests.
+
+Use `pnpm feature:context ios-billing` for the checkout modules inside the iOS app.
+
+Run `pnpm feature:check` after editing a registered dashboard. CI checks both configurable and admin-only entries against the source sidebar, access guards, page, Fastify registration and SDK wiring. The check uses the module layout generated below. Shared SDK exceptions live in `scripts/feature-catalog.ts`.
+
 ## Scaffold an admin dashboard
 
 Run `pnpm feature:new stock-insights --title "Báo cáo tồn kho" --dry-run` from the repository root to preview the files. Omit `--dry-run` to create the dashboard, DTO, Fastify GET route, SDK method and access test. The registry adds the system menu and restricts access to admin and super_admin. The GET handler returns an empty list until you connect the domain service.
 
-Run `pnpm --filter @mos-lab/shared build`, then `pnpm --filter @mos-lab/web exec vitest run app/dashboard/stock-insights` with your slug.
+Run `pnpm --filter @mos-lab/shared build`, then `pnpm feature:test stock-insights` with your slug.
 
 ## Canonical commands
 

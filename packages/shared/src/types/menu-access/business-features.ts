@@ -1,0 +1,182 @@
+// Tooling metadata only. Several dashboards can share one plugin or SDK.
+// Module keys are Fastify directories. SDK and DTO names omit file extensions.
+interface BusinessModule {
+  sdk?: string;
+  types: string[];
+  routes?: string[];
+}
+
+export const BUSINESS_MODULES = {
+  'academy-sales': { sdk: 'academy', types: ['academy-sales', 'academy-campaign', 'academy-students'] },
+  'academy-social': { sdk: 'academy-social', types: ['academy-social'] },
+  'academy-workshops': { sdk: 'academy', types: ['academy-workshop'], routes: ['routes', 'public.routes'] },
+  ai: { sdk: 'ai', types: ['ai-assistant'] },
+  allocation: { sdk: 'customers', types: ['allocation'] },
+  auth: { sdk: 'system', types: ['auth'] },
+  bible: { sdk: 'bible', types: ['mos-bible'], routes: ['bible.routes'] },
+  'bug-reports': { sdk: 'bug-reports', types: ['bug-report'] },
+  calendar: { sdk: 'calendar', types: ['mos-calendar'], routes: ['calendar.routes'] },
+  calls: { sdk: 'customers', types: ['call'] },
+  campaigns: { sdk: 'campaigns', types: ['campaign'] },
+  career: { sdk: 'career', types: ['career-progression'], routes: ['career.routes'] },
+  'cash-float': { sdk: 'cash-float', types: ['cash-float'] },
+  'cash-flow': { sdk: 'cash-flow', types: ['cash-flow'] },
+  catalog: { sdk: 'catalog', types: ['catalog'] },
+  'cc-campaigns': { sdk: 'cc-campaigns', types: ['cc-campaign'], routes: ['routes', 'marketing-hub.routes'] },
+  chat: { sdk: 'chat', types: ['mos-chat'] },
+  'company-assets': { sdk: 'company-assets', types: ['company-assets'] },
+  cs: { sdk: 'telecom', types: ['cs', 'cs-tip'] },
+  'cskh-24h': { sdk: 'cskh-24h', types: ['cskh-24h'] },
+  'customer-care-24h': { sdk: 'customer-care-24h', types: ['customer-care-24h', 'customer-care-24h-settings'] },
+  customers: { sdk: 'customers', types: ['customer'] },
+  'daily-reconciliation': { sdk: 'daily-reconciliation', types: ['daily-reconciliation'] },
+  'dashboard-shell': { sdk: 'dashboard-shell', types: ['dashboard'] },
+  'experience-journal': { sdk: 'system', types: ['experience-journal'] },
+  'fm-maps': { sdk: 'fm-maps', types: ['fm-maps'], routes: ['fm-maps.routes'] },
+  'fm-quests': { sdk: 'fm-quests', types: ['fm-quests'], routes: ['fm-quests.routes'] },
+  funds: { sdk: 'funds', types: ['fund'] },
+  gamification: { sdk: 'kpi', types: ['bk-game'] },
+  health: { sdk: 'system', types: [] },
+  inventory: { sdk: 'inventory', types: ['inventory'] },
+  ios: { sdk: 'ios', types: ['ios-app', 'ios-promotions', 'ios-post-checkout'] },
+  kpi: { sdk: 'kpi', types: ['kpi'] },
+  'menu-access': { sdk: 'system', types: ['menu-access'] },
+  notifications: { sdk: 'notifications', types: ['mos-notifications'] },
+  omicall: { sdk: 'telecom', types: ['omicall'] },
+  'payroll-ledger': { sdk: 'payroll', types: ['payroll-ledger', 'payroll-adjustment'] },
+  pilot: { sdk: 'pilot', types: ['pilot'] },
+  plans: { sdk: 'customers', types: ['plan'] },
+  projections: { types: ['projection'], routes: [] },
+  'post-hub': { sdk: 'campaigns', types: ['social-posts'] },
+  roles: { sdk: 'system', types: ['auth'] },
+  sms: { sdk: 'campaigns', types: ['sms'] },
+  staff: { sdk: 'staff', types: ['staff'] },
+  'table-config': { sdk: 'system', types: ['table-config'] },
+  teams: { sdk: 'staff', types: ['team'] },
+  telemetry: { sdk: 'system', types: ['frontend-telemetry'] },
+  'telesale-competency': {
+    sdk: 'telesale-competency',
+    types: ['telesale-competency'],
+    routes: ['telesale-competency.routes'],
+  },
+  'ui-experiences': { sdk: 'system', types: ['ui-experience'] },
+  'user-preferences': { sdk: 'system', types: ['pinned-links'], routes: ['pinned-links.routes'] },
+  'wings-garden': { sdk: 'wings-garden', types: ['wings-garden'] },
+} satisfies Record<string, BusinessModule>;
+
+type ModuleKey = keyof typeof BUSINESS_MODULES;
+interface BusinessFeature {
+  modules: ModuleKey[];
+  // Paths relative to apps/web/app. Default to dashboard/<key>.
+  pages?: string[];
+  components?: string[];
+  sdk?: string[];
+  types?: string[];
+  aliases?: string[];
+}
+
+export const BUSINESS_FEATURES: Record<string, BusinessFeature> = {
+  dashboard: {
+    pages: ['dashboard'],
+    modules: ['dashboard-shell', 'customers'],
+    sdk: ['telecom'],
+    components: ['dashboard'],
+  },
+  today: { modules: ['customers'], sdk: ['telecom'], types: ['dashboard'] },
+  'schedule-calendar': { modules: ['customers', 'staff'], components: ['booking'] },
+  calendar: { modules: ['calendar'], pages: ['dashboard/calendar', 'calendar'], components: ['calendar'] },
+  branches: { modules: ['catalog'], pages: ['dashboard/branches', 'branches'] },
+  customers: {
+    modules: ['customers', 'allocation', 'plans', 'campaigns', 'teams', 'projections'],
+    components: ['customers', 'customer-detail', 'customer-detail-drawer', 'allocation'],
+  },
+  referrals: { modules: ['customers'] },
+  loca: { modules: ['campaigns', 'customers', 'plans', 'kpi'] },
+  nyc: { modules: ['campaigns', 'customers', 'plans', 'allocation', 'kpi'], components: ['campaign'] },
+  cskh: { modules: ['cs', 'customers'] },
+  appointments: { modules: ['customers', 'sms'], components: ['booking'] },
+  'academy-leads': {
+    modules: ['academy-sales', 'academy-social', 'academy-workshops'],
+    aliases: ['academy-social-radar'],
+  },
+  'post-hub': { modules: ['post-hub'] },
+  plans: { modules: ['plans'] },
+  calls: { modules: ['calls', 'staff'], components: ['daily-calls-table', 'call-log-modal'] },
+  'telesale-target': { modules: ['kpi', 'teams', 'menu-access'], types: ['telesale-target'] },
+  'telesale-review': { modules: ['kpi'], sdk: ['bk-review'], types: ['bk-review'] },
+  omicall: { modules: ['omicall'], components: ['omicall', 'omicall-widget'] },
+  kpi: { modules: ['kpi', 'staff', 'customers'] },
+  cb: { modules: ['kpi'], types: ['cb-telemetry'] },
+  cc: {
+    modules: ['kpi', 'cc-campaigns', 'gamification', 'notifications', 'projections'],
+    components: ['cc-thu-nhap'],
+    sdk: ['marketing-hub'],
+    types: ['cc-tip', 'cc-diamond', 'cc-xoay', 'cc-thuong'],
+  },
+  cv: { modules: ['kpi'], types: ['cv', 'cv-speed', 'cv-discipline', 'cvl-training-mentorship'] },
+  bk: { modules: ['kpi', 'staff', 'teams', 'roles'], types: ['bk', 'bk-game'] },
+  cs: { modules: ['cs', 'kpi'], sdk: ['cs-staff-tip'] },
+  staff: {
+    modules: ['staff', 'teams', 'roles', 'menu-access', 'auth'],
+    components: ['staff'],
+    aliases: ['menu-access'],
+  },
+  'company-assets': { modules: ['company-assets', 'staff', 'teams'] },
+  catalog: { modules: ['catalog'] },
+  architecture: { modules: ['auth'] },
+  'design-system': { modules: ['auth'], components: ['design-system'] },
+  labs: { modules: [] },
+  diagrams: { modules: [] },
+  'career-path': { modules: ['career'] },
+  'pilot-dark-lashes': { modules: ['pilot'] },
+  'payroll-pilot': { modules: ['payroll-ledger'] },
+  'financial-goals': { modules: ['kpi'], sdk: ['financial-goals'], types: ['financial-goals'] },
+  'telesale-competency': { modules: ['telesale-competency'] },
+  'bug-reports': { modules: ['bug-reports', 'experience-journal', 'telemetry'], components: ['bug-reports'] },
+  'mos-bible': { modules: ['bible'], components: ['mos-bible'], pages: [] },
+  funds: { modules: ['funds', 'staff'] },
+  'my-cash-float': { modules: ['cash-float'], components: ['cash-float'] },
+  'cash-float': { pages: ['dashboard/finance/cash-float'], modules: ['cash-float'], components: ['cash-float'] },
+  'cash-flow': { pages: ['dashboard/finance/cash-flow'], modules: ['cash-flow'] },
+  'daily-reconciliation': { pages: ['dashboard/finance/daily-reconciliation'], modules: ['daily-reconciliation'] },
+  chat: { modules: ['chat'], pages: ['dashboard/chat', 'chat'], components: ['mos-chat'] },
+  'cskh-24h': { modules: ['cskh-24h'] },
+  'customer-care-24h': { modules: ['customer-care-24h'] },
+  'fm-simulator': {
+    modules: ['fm-quests', 'fm-maps'],
+    pages: ['dashboard/fm-simulator', 'fm-simulator'],
+    components: ['fm-simulator', 'fm-maps'],
+  },
+  'pnl-simulator': { modules: [], pages: ['dashboard/pnl-simulator', 'pnl-simulator'], components: ['fm-simulator'] },
+  inventory: {
+    modules: ['inventory'],
+    aliases: [
+      'inventory-parent',
+      'inventory-items',
+      'inventory-orders',
+      'inventory-limits',
+      'inventory-assign',
+      'inventory-assets',
+      'inventory-scan-logs',
+      'inventory-catalog',
+      'inventory-jobs',
+    ],
+  },
+  'lobby-consulting': { modules: ['ios'], pages: ['dashboard/lobby-consulting', 'lobby-consulting'] },
+  'marketing-hub': {
+    modules: ['cc-campaigns'],
+    sdk: ['marketing-hub'],
+    types: ['marketing-hub'],
+    components: ['marketing'],
+  },
+  'ios-app': { pages: ['ios-app'], modules: ['ios'] },
+  'wings-garden': { pages: ['wings-garden'], modules: ['wings-garden'] },
+  auth: { pages: ['login'], modules: ['auth'] },
+  notifications: { pages: [], modules: ['notifications'], components: ['notification-center'] },
+  'payroll-adjustment-lab': {
+    pages: ['payroll-adjustment-lab'],
+    modules: ['payroll-ledger'],
+    types: ['payroll-adjustment-lab'],
+  },
+  'payroll-native-cc-run': { pages: ['payroll-native-cc-run'], modules: ['payroll-ledger', 'health'] },
+};

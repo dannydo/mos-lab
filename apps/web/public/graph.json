@@ -13938,48 +13938,6 @@
       }
     },
     {
-      "id": "route:GET:/api/fal/cases",
-      "type": "FastifyRoute",
-      "label": "GET /api/fal/cases",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/fal/cases",
-        "module": "fal",
-        "handler": "inlineHandler",
-        "line": 368
-      }
-    },
-    {
-      "id": "route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "type": "FastifyRoute",
-      "label": "POST /api/fal/logs/:orderServiceId/explanation",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/fal/logs/:orderServiceId/explanation",
-        "module": "fal",
-        "handler": "inlineHandler",
-        "line": 476
-      }
-    },
-    {
-      "id": "route:POST:/api/fal/logs/:orderServiceId/approval",
-      "type": "FastifyRoute",
-      "label": "POST /api/fal/logs/:orderServiceId/approval",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/fal/logs/:orderServiceId/approval",
-        "module": "fal",
-        "handler": "preHandler",
-        "line": 519
-      }
-    },
-    {
       "id": "route:GET:/api/fm-maps/gbp/locations",
       "type": "FastifyRoute",
       "label": "GET /api/fm-maps/gbp/locations",
@@ -14103,258 +14061,6 @@
         "module": "health",
         "handler": "inlineHandler",
         "line": 29
-      }
-    },
-    {
-      "id": "route:GET:/api/holiday-work/calendar",
-      "type": "FastifyRoute",
-      "label": "GET /api/holiday-work/calendar",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/holiday-work/calendar",
-        "module": "holiday-work",
-        "handler": "inlineHandler",
-        "line": 36
-      }
-    },
-    {
-      "id": "route:GET:/api/holiday-work/periods",
-      "type": "FastifyRoute",
-      "label": "GET /api/holiday-work/periods",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/holiday-work/periods",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 48
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 60
-      }
-    },
-    {
-      "id": "route:PUT:/api/holiday-work/periods/:holidayId",
-      "type": "FastifyRoute",
-      "label": "PUT /api/holiday-work/periods/:holidayId",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "PUT",
-        "path": "/api/holiday-work/periods/:holidayId",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 77
-      }
-    },
-    {
-      "id": "route:GET:/api/holiday-work/periods/:holidayId",
-      "type": "FastifyRoute",
-      "label": "GET /api/holiday-work/periods/:holidayId",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/holiday-work/periods/:holidayId",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 96
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/coverage",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/coverage",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/coverage",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 111
-      }
-    },
-    {
-      "id": "route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "type": "FastifyRoute",
-      "label": "PUT /api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "PUT",
-        "path": "/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 130
-      }
-    },
-    {
-      "id": "route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
-      "type": "FastifyRoute",
-      "label": "PUT /api/holiday-work/periods/:holidayId/branch-coverage",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "PUT",
-        "path": "/api/holiday-work/periods/:holidayId/branch-coverage",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 150
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/roster",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/roster",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/roster",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 169
-      }
-    },
-    {
-      "id": "route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "type": "FastifyRoute",
-      "label": "PUT /api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "PUT",
-        "path": "/api/holiday-work/periods/:holidayId/roster/:rosterId",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 188
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/candidates/generate",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/candidates/generate",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 208
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/payroll/recalculate",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 226
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/publish",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/publish",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/publish",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 244
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/payroll/lock",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/payroll/lock",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 258
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/periods/:holidayId/payroll/adjustments",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 272
-      }
-    },
-    {
-      "id": "route:GET:/api/holiday-work/performance-events",
-      "type": "FastifyRoute",
-      "label": "GET /api/holiday-work/performance-events",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/holiday-work/performance-events",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 291
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/performance-events",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/performance-events",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/performance-events",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 305
-      }
-    },
-    {
-      "id": "route:POST:/api/holiday-work/performance-events/:eventId/review",
-      "type": "FastifyRoute",
-      "label": "POST /api/holiday-work/performance-events/:eventId/review",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/holiday-work/performance-events/:eventId/review",
-        "module": "holiday-work",
-        "handler": "preHandler",
-        "line": 322
       }
     },
     {
@@ -15796,7 +15502,7 @@
         "path": "/api/kpi/cs/tip/details",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 473
+        "line": 475
       }
     },
     {
@@ -17701,160 +17407,6 @@
         "module": "post-hub",
         "handler": "inlineHandler",
         "line": 171
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/templates",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/templates",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/templates",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 11
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/templates/:idOrCode",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/templates/:idOrCode",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/templates/:idOrCode",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 27
-      }
-    },
-    {
-      "id": "route:POST:/api/qa-shop/templates/import-sheet",
-      "type": "FastifyRoute",
-      "label": "POST /api/qa-shop/templates/import-sheet",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/qa-shop/templates/import-sheet",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 46
-      }
-    },
-    {
-      "id": "route:POST:/api/qa-shop/templates/clone",
-      "type": "FastifyRoute",
-      "label": "POST /api/qa-shop/templates/clone",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/qa-shop/templates/clone",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 65
-      }
-    },
-    {
-      "id": "route:PUT:/api/qa-shop/templates/:branchCode",
-      "type": "FastifyRoute",
-      "label": "PUT /api/qa-shop/templates/:branchCode",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "PUT",
-        "path": "/api/qa-shop/templates/:branchCode",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 90
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/audits",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/audits",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/audits",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 110
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/audits/:id",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/audits/:id",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/audits/:id",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 138
-      }
-    },
-    {
-      "id": "route:POST:/api/qa-shop/audits",
-      "type": "FastifyRoute",
-      "label": "POST /api/qa-shop/audits",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "POST",
-        "path": "/api/qa-shop/audits",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 157
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/tickets",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/tickets",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/tickets",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 178
-      }
-    },
-    {
-      "id": "route:PATCH:/api/qa-shop/tickets/:id",
-      "type": "FastifyRoute",
-      "label": "PATCH /api/qa-shop/tickets/:id",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "PATCH",
-        "path": "/api/qa-shop/tickets/:id",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 194
-      }
-    },
-    {
-      "id": "route:GET:/api/qa-shop/analytics",
-      "type": "FastifyRoute",
-      "label": "GET /api/qa-shop/analytics",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/qa-shop/analytics",
-        "module": "qa-shop",
-        "handler": "inlineHandler",
-        "line": 220
       }
     },
     {
@@ -57058,188 +56610,6 @@
       }
     },
     {
-      "id": "file:apps/api/src/generated/crm-client/client.d.ts",
-      "type": "File",
-      "label": "client.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/client.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 23,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/default.d.ts",
-      "type": "File",
-      "label": "default.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/default.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 23,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/edge.d.ts",
-      "type": "File",
-      "label": "edge.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/edge.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 25,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/index.d.ts",
-      "type": "File",
-      "label": "index.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/index.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 20165024,
-        "lineCount": 440770,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/runtime/index-browser.d.ts",
-      "type": "File",
-      "label": "index-browser.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/runtime/index-browser.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 11915,
-        "lineCount": 371,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/runtime/library.d.ts",
-      "type": "File",
-      "label": "library.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/runtime/library.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 129753,
-        "lineCount": 3983,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/crm-client/wasm.d.ts",
-      "type": "File",
-      "label": "wasm.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/crm-client/wasm.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 25,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/client.d.ts",
-      "type": "File",
-      "label": "client.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/client.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 23,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/default.d.ts",
-      "type": "File",
-      "label": "default.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/default.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 23,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/edge.d.ts",
-      "type": "File",
-      "label": "edge.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/edge.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 25,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/index.d.ts",
-      "type": "File",
-      "label": "index.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/index.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 983545,
-        "lineCount": 25990,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/runtime/index-browser.d.ts",
-      "type": "File",
-      "label": "index-browser.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/runtime/index-browser.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 11915,
-        "lineCount": 371,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/runtime/library.d.ts",
-      "type": "File",
-      "label": "library.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/runtime/library.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 129753,
-        "lineCount": 3983,
-        "ext": ".ts"
-      }
-    },
-    {
-      "id": "file:apps/api/src/generated/legacy-client/wasm.d.ts",
-      "type": "File",
-      "label": "wasm.d.ts",
-      "category": "Source File",
-      "filePath": "apps/api/src/generated/legacy-client/wasm.d.ts",
-      "packageName": "@mos-lab/api",
-      "metadata": {
-        "sizeBytes": 25,
-        "lineCount": 1,
-        "ext": ".ts"
-      }
-    },
-    {
       "id": "file:apps/api/src/middlewares/auth.test.ts",
       "type": "File",
       "label": "auth.test.ts",
@@ -58573,8 +57943,8 @@
       "filePath": "apps/api/src/modules/ai/ag-chat-bridge.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9326,
-        "lineCount": 224,
+        "sizeBytes": 9618,
+        "lineCount": 232,
         "ext": ".ts"
       }
     },
@@ -64598,6 +63968,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/dashboard-shell/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/dashboard-shell/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 709,
+        "lineCount": 17,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/dashboard-shell/routes.ts",
       "type": "File",
       "label": "routes.ts",
@@ -64683,8 +64066,8 @@
       "filePath": "apps/api/src/modules/fal/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 27106,
-        "lineCount": 561,
+        "sizeBytes": 27208,
+        "lineCount": 563,
         "ext": ".ts"
       }
     },
@@ -65079,6 +64462,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/health/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/health/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 599,
+        "lineCount": 16,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/health/routes.ts",
       "type": "File",
       "label": "routes.ts",
@@ -65125,8 +64521,8 @@
       "filePath": "apps/api/src/modules/holiday-work/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12494,
-        "lineCount": 346,
+        "sizeBytes": 12743,
+        "lineCount": 349,
         "ext": ".ts"
       }
     },
@@ -67153,8 +66549,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cs-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21615,
-        "lineCount": 528,
+        "sizeBytes": 21633,
+        "lineCount": 530,
         "ext": ".ts"
       }
     },
@@ -69896,8 +69292,8 @@
       "filePath": "apps/api/src/modules/pilot/pilot.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 51016,
-        "lineCount": 1481,
+        "sizeBytes": 51358,
+        "lineCount": 1491,
         "ext": ".ts"
       }
     },
@@ -70106,6 +69502,19 @@
       "metadata": {
         "sizeBytes": 8899,
         "lineCount": 247,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/plans/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/plans/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 551,
+        "lineCount": 13,
         "ext": ".ts"
       }
     },
@@ -70416,8 +69825,8 @@
       "filePath": "apps/api/src/modules/qa-shop/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8779,
-        "lineCount": 234,
+        "sizeBytes": 8969,
+        "lineCount": 237,
         "ext": ".ts"
       }
     },
@@ -70457,6 +69866,19 @@
       "metadata": {
         "sizeBytes": 11383,
         "lineCount": 351,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/sms/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/sms/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 899,
+        "lineCount": 17,
         "ext": ".ts"
       }
     },
@@ -70665,6 +70087,19 @@
       "metadata": {
         "sizeBytes": 11616,
         "lineCount": 312,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/table-config/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/table-config/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 855,
+        "lineCount": 19,
         "ext": ".ts"
       }
     },
@@ -71055,6 +70490,19 @@
       "metadata": {
         "sizeBytes": 10917,
         "lineCount": 351,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/user-preferences/routes.test.ts",
+      "type": "File",
+      "label": "routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/user-preferences/routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 865,
+        "lineCount": 22,
         "ext": ".ts"
       }
     },
@@ -72719,6 +72167,19 @@
       "metadata": {
         "sizeBytes": 9497,
         "lineCount": 151,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/test/route-test-app.ts",
+      "type": "File",
+      "label": "route-test-app.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/test/route-test-app.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 612,
+        "lineCount": 17,
         "ext": ".ts"
       }
     },
@@ -82291,6 +81752,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/diagrams/page.test.tsx",
+      "type": "File",
+      "label": "page.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/diagrams/page.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 827,
+        "lineCount": 26,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/diagrams/page.tsx",
       "type": "File",
       "label": "page.tsx",
@@ -84055,6 +83529,19 @@
       "metadata": {
         "sizeBytes": 6115,
         "lineCount": 197,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/labs/page.test.tsx",
+      "type": "File",
+      "label": "page.test.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/labs/page.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 743,
+        "lineCount": 16,
         "ext": ".tsx"
       }
     },
@@ -93497,6 +92984,84 @@
       }
     },
     {
+      "id": "file:apps/web/app/ios-app/state/billing/cart-updates.ts",
+      "type": "File",
+      "label": "cart-updates.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/cart-updates.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3649,
+        "lineCount": 110,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/billing/checkout-snapshot.ts",
+      "type": "File",
+      "label": "checkout-snapshot.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/checkout-snapshot.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4082,
+        "lineCount": 95,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/billing/line-totals.ts",
+      "type": "File",
+      "label": "line-totals.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/line-totals.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8080,
+        "lineCount": 215,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/billing/promotions.ts",
+      "type": "File",
+      "label": "promotions.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/promotions.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4557,
+        "lineCount": 114,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/billing/tip-snapshot.ts",
+      "type": "File",
+      "label": "tip-snapshot.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/tip-snapshot.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2633,
+        "lineCount": 79,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/app/ios-app/state/billing/vietqr.ts",
+      "type": "File",
+      "label": "vietqr.ts",
+      "category": "Source File",
+      "filePath": "apps/web/app/ios-app/state/billing/vietqr.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2615,
+        "lineCount": 61,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/app/ios-app/state/checkoutComboSelectionHelpers.ts",
       "type": "File",
       "label": "checkoutComboSelectionHelpers.ts",
@@ -93556,8 +93121,8 @@
       "filePath": "apps/web/app/ios-app/state/iosBillingMath.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24848,
-        "lineCount": 650,
+        "sizeBytes": 236,
+        "lineCount": 7,
         "ext": ".ts"
       }
     },
@@ -95051,8 +94616,8 @@
       "filePath": "apps/web/lib/api/qa-shop.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3184,
-        "lineCount": 87,
+        "sizeBytes": 3388,
+        "lineCount": 90,
         "ext": ".ts"
       }
     },
@@ -95064,8 +94629,8 @@
       "filePath": "apps/web/lib/api/staff.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10422,
-        "lineCount": 264,
+        "sizeBytes": 10671,
+        "lineCount": 267,
         "ext": ".ts"
       }
     },
@@ -95103,8 +94668,8 @@
       "filePath": "apps/web/lib/api/system.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15763,
-        "lineCount": 396,
+        "sizeBytes": 15894,
+        "lineCount": 399,
         "ext": ".ts"
       }
     },
@@ -97488,6 +97053,32 @@
       }
     },
     {
+      "id": "file:packages/shared/src/types/menu-access/business-features.ts",
+      "type": "File",
+      "label": "business-features.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/menu-access/business-features.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 9114,
+        "lineCount": 183,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/menu-access/feature-registry.ts",
+      "type": "File",
+      "label": "feature-registry.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/menu-access/feature-registry.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 1675,
+        "lineCount": 57,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "type": "File",
       "label": "menu-access-definitions.ts",
@@ -97495,8 +97086,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-definitions.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14958,
-        "lineCount": 514,
+        "sizeBytes": 14624,
+        "lineCount": 495,
         "ext": ".ts"
       }
     },
@@ -97508,8 +97099,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 19660,
-        "lineCount": 538,
+        "sizeBytes": 19928,
+        "lineCount": 543,
         "ext": ".ts"
       }
     },
@@ -97534,8 +97125,8 @@
       "filePath": "packages/shared/src/types/menu-access.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 163,
-        "lineCount": 4,
+        "sizeBytes": 214,
+        "lineCount": 5,
         "ext": ".ts"
       }
     },
@@ -104817,27 +104408,6 @@
       "label": "REGISTERED_IN"
     },
     {
-      "id": "edge:route:GET:/api/fal/cases:ws:apps/api",
-      "source": "route:GET:/api/fal/cases",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/fal/logs/:orderServiceId/explanation:ws:apps/api",
-      "source": "route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/fal/logs/:orderServiceId/approval:ws:apps/api",
-      "source": "route:POST:/api/fal/logs/:orderServiceId/approval",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
       "id": "edge:route:GET:/api/fm-maps/gbp/locations:ws:apps/api",
       "source": "route:GET:/api/fm-maps/gbp/locations",
       "target": "ws:apps/api",
@@ -104896,132 +104466,6 @@
     {
       "id": "edge:route:GET:/api/health:ws:apps/api",
       "source": "route:GET:/api/health",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/holiday-work/calendar:ws:apps/api",
-      "source": "route:GET:/api/holiday-work/calendar",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/holiday-work/periods:ws:apps/api",
-      "source": "route:GET:/api/holiday-work/periods",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PUT:/api/holiday-work/periods/:holidayId:ws:apps/api",
-      "source": "route:PUT:/api/holiday-work/periods/:holidayId",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/holiday-work/periods/:holidayId:ws:apps/api",
-      "source": "route:GET:/api/holiday-work/periods/:holidayId",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/coverage:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/coverage",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId:ws:apps/api",
-      "source": "route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage:ws:apps/api",
-      "source": "route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/roster:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/roster",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId:ws:apps/api",
-      "source": "route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/candidates/generate:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/publish:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/publish",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/payroll/lock:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/holiday-work/performance-events:ws:apps/api",
-      "source": "route:GET:/api/holiday-work/performance-events",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/performance-events:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/performance-events",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/holiday-work/performance-events/:eventId/review:ws:apps/api",
-      "source": "route:POST:/api/holiday-work/performance-events/:eventId/review",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -106695,83 +106139,6 @@
     {
       "id": "edge:route:PUT:/api/post-hub/submissions/:id/review:ws:apps/api",
       "source": "route:PUT:/api/post-hub/submissions/:id/review",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/templates:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/templates",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/templates/:idOrCode:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/templates/:idOrCode",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/qa-shop/templates/import-sheet:ws:apps/api",
-      "source": "route:POST:/api/qa-shop/templates/import-sheet",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/qa-shop/templates/clone:ws:apps/api",
-      "source": "route:POST:/api/qa-shop/templates/clone",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PUT:/api/qa-shop/templates/:branchCode:ws:apps/api",
-      "source": "route:PUT:/api/qa-shop/templates/:branchCode",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/audits:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/audits",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/audits/:id:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/audits/:id",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:POST:/api/qa-shop/audits:ws:apps/api",
-      "source": "route:POST:/api/qa-shop/audits",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/tickets:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/tickets",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:PATCH:/api/qa-shop/tickets/:id:ws:apps/api",
-      "source": "route:PATCH:/api/qa-shop/tickets/:id",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/qa-shop/analytics:ws:apps/api",
-      "source": "route:GET:/api/qa-shop/analytics",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -149547,6 +148914,41 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/ios-app/state/billing/cart-updates.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/billing/cart-updates.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/state/billing/checkout-snapshot.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/billing/checkout-snapshot.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/state/billing/line-totals.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/billing/line-totals.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/state/billing/promotions.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/billing/promotions.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/ios-app/state/billing/tip-snapshot.ts:ws:packages/shared",
+      "source": "file:apps/web/app/ios-app/state/billing/tip-snapshot.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/ios-app/state/checkoutComboSelectionHelpers.ts:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/state/checkoutComboSelectionHelpers.ts",
       "target": "ws:packages/shared",
@@ -149570,13 +148972,6 @@
     {
       "id": "edge:file:apps/web/app/ios-app/state/iosBillingCheckoutBuilders.ts:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/state/iosBillingCheckoutBuilders.ts",
-      "target": "ws:packages/shared",
-      "type": "IMPORTS",
-      "label": "IMPORTS_PACKAGE"
-    },
-    {
-      "id": "edge:file:apps/web/app/ios-app/state/iosBillingMath.ts:ws:packages/shared",
-      "source": "file:apps/web/app/ios-app/state/iosBillingMath.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -156967,13 +156362,6 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/calendar:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/calendar",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS auth.me"
-    },
-    {
       "id": "edge:page:/calendar:route:GET:/api/inventory/me/permissions",
       "source": "page:/calendar",
       "target": "route:GET:/api/inventory/me/permissions",
@@ -158689,13 +158077,6 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/chat:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/chat",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS auth.me"
-    },
-    {
       "id": "edge:page:/chat:route:GET:/api/inventory/me/permissions",
       "source": "page:/chat",
       "target": "route:GET:/api/inventory/me/permissions",
@@ -159903,13 +159284,6 @@
       "id": "edge:page:/dashboard/academy-leads/social-radar:route:GET:/api/academy-social/analytics",
       "source": "page:/dashboard/academy-leads/social-radar",
       "target": "route:GET:/api/academy-social/analytics",
-      "type": "API_CALL",
-      "label": "CALLS academySocial.getAnalytics"
-    },
-    {
-      "id": "edge:page:/dashboard/academy-leads/social-radar:route:GET:/api/qa-shop/analytics",
-      "source": "page:/dashboard/academy-leads/social-radar",
-      "target": "route:GET:/api/qa-shop/analytics",
       "type": "API_CALL",
       "label": "CALLS academySocial.getAnalytics"
     },
@@ -162588,13 +161962,6 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/architecture:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/dashboard/architecture",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS auth.me"
-    },
-    {
       "id": "edge:page:/dashboard/architecture:route:GET:/api/inventory/me/permissions",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/inventory/me/permissions",
@@ -165087,132 +164454,6 @@
       "label": "CALLS dailyReconciliation.getDay"
     },
     {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/calendar",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:GET:/api/holiday-work/calendar",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/periods",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:GET:/api/holiday-work/periods",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:PUT:/api/holiday-work/periods/:holidayId",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/periods/:holidayId",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:GET:/api/holiday-work/periods/:holidayId",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/coverage",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/coverage",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:PUT:/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:PUT:/api/holiday-work/periods/:holidayId/branch-coverage",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/roster",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/roster",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:PUT:/api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/candidates/generate",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/publish",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/publish",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/lock",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/holiday-work/performance-events",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:GET:/api/holiday-work/performance-events",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/performance-events",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/performance-events",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
-      "id": "edge:page:/dashboard/finance/daily-reconciliation:route:POST:/api/holiday-work/performance-events/:eventId/review",
-      "source": "page:/dashboard/finance/daily-reconciliation",
-      "target": "route:POST:/api/holiday-work/performance-events/:eventId/review",
-      "type": "API_CALL",
-      "label": "CALLS dailyReconciliation.getDay"
-    },
-    {
       "id": "edge:page:/dashboard/finance/daily-reconciliation:route:GET:/api/plans/today",
       "source": "page:/dashboard/finance/daily-reconciliation",
       "target": "route:GET:/api/plans/today",
@@ -166030,20 +165271,6 @@
       "target": "route:GET:/api/pilot/inventory",
       "type": "API_CALL",
       "label": "CALLS inventory.getOrderDetail"
-    },
-    {
-      "id": "edge:page:/dashboard/inventory/orders:route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "source": "page:/dashboard/inventory/orders",
-      "target": "route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "type": "API_CALL",
-      "label": "CALLS inventory.getOrders"
-    },
-    {
-      "id": "edge:page:/dashboard/inventory/orders:route:POST:/api/fal/logs/:orderServiceId/approval",
-      "source": "page:/dashboard/inventory/orders",
-      "target": "route:POST:/api/fal/logs/:orderServiceId/approval",
-      "type": "API_CALL",
-      "label": "CALLS inventory.getOrders"
     },
     {
       "id": "edge:page:/dashboard/inventory/orders:route:GET:/api/inventory/me/permissions",
@@ -167334,20 +166561,6 @@
       "label": "CALLS ccCampaigns.remove"
     },
     {
-      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "source": "page:/dashboard/marketing-hub",
-      "target": "route:POST:/api/fal/logs/:orderServiceId/explanation",
-      "type": "API_CALL",
-      "label": "CALLS ccCampaigns.deleteLog"
-    },
-    {
-      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/fal/logs/:orderServiceId/approval",
-      "source": "page:/dashboard/marketing-hub",
-      "target": "route:POST:/api/fal/logs/:orderServiceId/approval",
-      "type": "API_CALL",
-      "label": "CALLS ccCampaigns.deleteLog"
-    },
-    {
       "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/ios/services/catalog",
       "source": "page:/dashboard/marketing-hub",
       "target": "route:GET:/api/ios/services/catalog",
@@ -167465,13 +166678,6 @@
       "target": "route:POST:/api/omicall/logs/:id/self-assessment",
       "type": "API_CALL",
       "label": "CALLS ccCampaigns.deleteLog"
-    },
-    {
-      "id": "edge:page:/dashboard/marketing-hub:route:POST:/api/qa-shop/templates/clone",
-      "source": "page:/dashboard/marketing-hub",
-      "target": "route:POST:/api/qa-shop/templates/clone",
-      "type": "API_CALL",
-      "label": "CALLS ccCampaigns.clone"
     },
     {
       "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/staff/:id/audit-logs",
@@ -169756,13 +168962,6 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/dashboard/staff/menu-access:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/dashboard/staff/menu-access",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS auth.me"
-    },
-    {
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/inventory/me/permissions",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/inventory/me/permissions",
@@ -171527,13 +170726,6 @@
       "label": "CALLS auth.me"
     },
     {
-      "id": "edge:page:/wings-garden:route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "source": "page:/wings-garden",
-      "target": "route:POST:/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "type": "API_CALL",
-      "label": "CALLS auth.me"
-    },
-    {
       "id": "edge:page:/wings-garden:route:GET:/api/inventory/me/permissions",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/inventory/me/permissions",
@@ -171941,28 +171133,28 @@
     }
   ],
   "stats": {
-    "totalNodes": 7633,
-    "totalEdges": 10515,
+    "totalNodes": 7604,
+    "totalEdges": 10458,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 235,
-      "FastifyRoute": 1041,
+      "FastifyRoute": 1009,
       "Component": 99,
       "SharedType": 2139,
       "DesignToken": 12,
       "UIComponent": 927,
-      "File": 3177
+      "File": 3180
     },
     "edgeTypeCounts": {
       "EXPORTS": 2386,
-      "HANDLES_ROUTE": 1041,
+      "HANDLES_ROUTE": 1009,
       "RENDERS": 1026,
       "USES_TOKEN": 929,
-      "IMPORTS": 2030,
+      "IMPORTS": 2034,
       "QUERIES_MODEL": 773,
-      "API_CALL": 2330
+      "API_CALL": 2301
     },
-    "fastifyRouteCount": 1041,
+    "fastifyRouteCount": 1009,
     "prismaModelCount": 235,
     "nextPageCount": 99,
     "sharedTypeCount": 2139
@@ -176807,27 +175999,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/fal/cases",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "fal"
-    },
-    {
-      "method": "POST",
-      "path": "/api/fal/logs/:orderServiceId/explanation",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "fal"
-    },
-    {
-      "method": "POST",
-      "path": "/api/fal/logs/:orderServiceId/approval",
-      "filePath": "apps/api/src/modules/fal/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "fal"
-    },
-    {
-      "method": "GET",
       "path": "/api/fm-maps/gbp/locations",
       "filePath": "apps/api/src/modules/fm-maps/fm-maps.routes.ts",
       "handler": "inlineHandler",
@@ -176888,132 +176059,6 @@
       "filePath": "apps/api/src/modules/health/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "health"
-    },
-    {
-      "method": "GET",
-      "path": "/api/holiday-work/calendar",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "GET",
-      "path": "/api/holiday-work/periods",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/holiday-work/periods/:holidayId",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "GET",
-      "path": "/api/holiday-work/periods/:holidayId",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/coverage",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/holiday-work/periods/:holidayId/coverage/:coverageId",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/holiday-work/periods/:holidayId/branch-coverage",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/roster",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/holiday-work/periods/:holidayId/roster/:rosterId",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/candidates/generate",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/payroll/recalculate",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/publish",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/payroll/lock",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/periods/:holidayId/payroll/adjustments",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "GET",
-      "path": "/api/holiday-work/performance-events",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/performance-events",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
-    },
-    {
-      "method": "POST",
-      "path": "/api/holiday-work/performance-events/:eventId/review",
-      "filePath": "apps/api/src/modules/holiday-work/routes.ts",
-      "handler": "preHandler",
-      "moduleName": "holiday-work"
     },
     {
       "method": "GET",
@@ -178687,83 +177732,6 @@
       "filePath": "apps/api/src/modules/post-hub/routes.ts",
       "handler": "inlineHandler",
       "moduleName": "post-hub"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/templates",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/templates/:idOrCode",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "POST",
-      "path": "/api/qa-shop/templates/import-sheet",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "POST",
-      "path": "/api/qa-shop/templates/clone",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "PUT",
-      "path": "/api/qa-shop/templates/:branchCode",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/audits",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/audits/:id",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "POST",
-      "path": "/api/qa-shop/audits",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/tickets",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "PATCH",
-      "path": "/api/qa-shop/tickets/:id",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
-    },
-    {
-      "method": "GET",
-      "path": "/api/qa-shop/analytics",
-      "filePath": "apps/api/src/modules/qa-shop/routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "qa-shop"
     },
     {
       "method": "GET",

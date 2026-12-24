@@ -1,7 +1,15 @@
-import test from 'node:test';
+import test, { type TestContext } from 'node:test';
 import assert from 'node:assert/strict';
 import type { SafeAny } from '@mos-lab/shared';
 import { PilotService } from './pilot.service.js';
+import axios from 'axios';
+
+// Exercise the local rules even on machines configured for Gemini.
+function useOfflinePilot(t: TestContext) {
+  t.mock.method(axios, 'post', async () => {
+    throw new Error('Offline pilot fixture');
+  });
+}
 
 test('PilotService: calculateFinancials with defaults', () => {
   const result = PilotService.calculateFinancials({});
@@ -1095,7 +1103,8 @@ test('PilotService: saveAssessment PASS transitions to ASSESSED; FAIL transition
   assert.ok(checkedOutFail.checkOutAt);
 });
 
-test('PilotAiService: heuristic analysis returns accurate recommendation for healthy lashes', async () => {
+test('PilotAiService: heuristic analysis returns accurate recommendation for healthy lashes', async (t) => {
+  useOfflinePilot(t);
   const { PilotAiService } = await import('./pilot-ai.service.js');
   const fakeFastify: SafeAny = {
     log: { warn: () => {}, info: () => {}, error: () => {} },
@@ -1112,6 +1121,7 @@ test('PilotAiService: heuristic analysis returns accurate recommendation for hea
     technicianNotes: 'Mi tự nhiên chưa từng uốn hay nối',
   });
 
+  assert.equal(result.modelUsed, 'heuristic-rules-engine');
   assert.equal(result.suitability, 'PASS');
   assert.ok((result.suitabilityScore ?? 0) >= 80);
   assert.ok(result.lashProfile.summary.length > 0);
@@ -1121,7 +1131,8 @@ test('PilotAiService: heuristic analysis returns accurate recommendation for hea
   assert.equal(result.method, 'MACRO_15X');
 });
 
-test('PilotAiService: heuristic analysis flags NOT_SUITABLE for severely damaged lashes', async () => {
+test('PilotAiService: heuristic analysis flags NOT_SUITABLE for severely damaged lashes', async (t) => {
+  useOfflinePilot(t);
   const { PilotAiService } = await import('./pilot-ai.service.js');
   const fakeFastify: SafeAny = {
     log: { warn: () => {}, info: () => {}, error: () => {} },
@@ -1138,13 +1149,15 @@ test('PilotAiService: heuristic analysis flags NOT_SUITABLE for severely damaged
     technicianNotes: 'Khách mới uốn lỗi bên ngoài tuần trước, mi bị sun ngọn nặng',
   });
 
+  assert.equal(result.modelUsed, 'heuristic-rules-engine');
   assert.equal(result.suitability, 'NOT_SUITABLE');
   assert.ok((result.suitabilityScore ?? 100) < 60);
   assert.ok(result.riskAttention.length > 0);
   assert.ok(result.recommendation.alternativeCare != null);
 });
 
-test('PilotService: aiAnalyzeSession persists AI assessment JSON to session', async () => {
+test('PilotService: aiAnalyzeSession persists AI assessment JSON to session', async (t) => {
+  useOfflinePilot(t);
   let savedData: SafeAny = null;
   const mockDbSession = {
     id: 202,
@@ -1202,7 +1215,14 @@ test('PilotService: getSopEmpiricalStats aggregates empirical metrics accurately
         crmPilotSopStep: {
           count: async () => 7,
           findMany: async () => [
-            { id: 1, pilotCode: 'DARK_LASHES', name: 'Kiểm tra & làm sạch mi', stepOrder: 1, targetMinutes: 5, isActive: true },
+            {
+              id: 1,
+              pilotCode: 'DARK_LASHES',
+              name: 'Kiểm tra & làm sạch mi',
+              stepOrder: 1,
+              targetMinutes: 5,
+              isActive: true,
+            },
             { id: 2, pilotCode: 'DARK_LASHES', name: 'Làm mềm', stepOrder: 2, targetMinutes: 15, isActive: true },
           ],
         },
@@ -1390,7 +1410,9 @@ test('PilotService: Hạng mục 3 Material SOP - default initialization, calcul
   assert.equal(endorsedDoc.expertReviewer, 'Cô Giang Đàm');
   assert.ok(endorsedDoc.solutionNorms.every((s) => s.status === 'VERIFIED' && s.verifiedBy === 'Cô Giang Đàm'));
   assert.ok(endorsedDoc.glueRodStandards.every((g) => g.status === 'VERIFIED' && g.verifiedBy === 'Cô Giang Đàm'));
-  assert.ok(endorsedDoc.sanitizationProcedures.every((p) => p.status === 'VERIFIED' && p.verifiedBy === 'Cô Giang Đàm'));
+  assert.ok(
+    endorsedDoc.sanitizationProcedures.every((p) => p.status === 'VERIFIED' && p.verifiedBy === 'Cô Giang Đàm')
+  );
   assert.equal(endorsedDoc.summary.verifiedCount, endorsedDoc.summary.totalItemsCount);
   assert.equal(endorsedDoc.summary.pendingReviewCount, 0);
 
@@ -1476,5 +1498,8 @@ test('PilotService: Hạng mục 1 SOP Preparation Category 1 - get, update crit
   // 4. Delete the evidence file
   const docAfterDelete = await PilotService.deleteSopPrepEvidence(fakeFastify, 2, uploadedFile.id);
   const crit2AfterDelete = docAfterDelete.criteria.find((c) => c.id === 2);
-  assert.equal(crit2AfterDelete?.evidenceFiles.some((f) => f.id === uploadedFile.id), false);
+  assert.equal(
+    crit2AfterDelete?.evidenceFiles.some((f) => f.id === uploadedFile.id),
+    false
+  );
 });

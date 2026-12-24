@@ -1,5 +1,7 @@
 import type { MenuAccessDefinition } from './menu-access.types.js';
 
+export { BUSINESS_FEATURES, BUSINESS_MODULES } from './business-features.js';
+
 interface DashboardFeature {
   menu: MenuAccessDefinition & { path: `/dashboard/${string}` };
   apiPrefix: `/${string}`;
