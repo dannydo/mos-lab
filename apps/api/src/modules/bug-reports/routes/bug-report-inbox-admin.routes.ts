@@ -1,6 +1,5 @@
 import type { FastifyInstance } from 'fastify';
 import {
-  getExecutionOwnerDisplayName,
   type ApproveBugReportImplementationCommitRequest,
   type ApproveBugReportImplementationDeployRequest,
   type ApproveBugReportImplementationRequest,
@@ -186,11 +185,7 @@ export function registerBugReportInboxAdminRoutes(fastify: FastifyInstance) {
           success: true,
           data: { reportId: id, ...outcome },
           message: outcome.implementationQueued
-            ? executionOwner === 'AG_WIN' || executionOwner === 'AG_MAC' || executionOwner === 'AG'
-              ? `Đã tạo handoff cho ${getExecutionOwnerDisplayName(executionOwner)}. Hãy thực hiện code/test trong Antigravity.`
-              : executionOwner === 'AUTO'
-                ? 'Đã xếp hàng code/test tự động (Zorin AG ưu tiên, tràn sang Mac AG nếu đầy slot/offline).'
-                : 'Đã tạo IDE handoff. Hãy thực hiện code/test trong Codex IDE hiển thị.'
+            ? 'Đã xếp hàng code/test theo cấu hình đã duyệt.'
             : outcome.planRequested
               ? 'Đã lưu duyệt triển khai; worker đang tạo plan native khớp source hiện hành.'
               : 'Đã lưu duyệt triển khai.',

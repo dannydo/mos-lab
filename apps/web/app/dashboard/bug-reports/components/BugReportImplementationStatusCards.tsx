@@ -3,6 +3,7 @@
 import { Alert, Typography } from 'antd';
 import {
   getExecutionOwnerDisplayName,
+  MISSION_AG_MODELS,
   isAgExecutionOwner,
   type BugReportDetail,
   type InboxImplementationModelTier,
@@ -19,11 +20,13 @@ export const EXECUTION_OWNER_LABELS: Record<'AG_WIN' | 'AUTO' | 'AG_MAC', string
 };
 
 export const MODEL_TIER_LABELS: Record<InboxImplementationModelTier, string> = {
-  hydrogen: '🚀 Hydrogen — Gemini 4 Hydrogen (Mặc định)',
-  orchestrator_neon: '✨ Orchestrator (Neon) — Đa tác nhân Neon (Thế hệ mới nhất)',
-  orchestrator_carbon: '🎼 Orchestrator (Carbon) — Đa tác nhân Carbon (Task lớn/phức tạp)',
-  orchestrator_argon: '🧠 Orchestrator (Argon) — Đa tác nhân Argon (Suy luận sâu)',
-  flash: '⚡ Flash 3.8 — Gemini 3.8 Flash (Nhanh · Tiết kiệm token)',
+  codex: 'Codex (cấu hình trên máy)',
+  ...MISSION_AG_MODELS,
+  hydrogen: 'Gemini Hydrogen',
+  orchestrator_neon: 'Orchestrator (Neon)',
+  orchestrator_carbon: 'Orchestrator (Carbon)',
+  orchestrator_argon: 'Orchestrator (Argon)',
+  flash: 'Gemini 3.8 Flash',
 };
 
 export function getModelTierLabel(tier: string | undefined): string | null {
@@ -73,7 +76,7 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
                   : implementation.ideHandoff.phase === 'IDE_PROVISIONING_LEASED'
                     ? `${agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker'} đang tạo task`
                     : `Đang chờ ${
-                        agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker (Win/Mac)'
+                        agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker (Zorin/Mac)'
                       } nhận handoff`
             }
             description={
@@ -84,7 +87,7 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
                 </div>
                 {implementation.modelTier ? (
                   <div>
-                    <Text strong>Model đã chọn cho Antigravity </Text>
+                    <Text strong>Công cụ và model </Text>
                     <Text code>{getModelTierLabel(implementation.modelTier)}</Text>
                   </div>
                 ) : null}

@@ -1,6 +1,7 @@
 'use client';
 
 import { Button, Dropdown, Popconfirm, Radio, Typography } from 'antd';
+import { isMissionAgModel } from '@mos-lab/shared';
 import type {
   BugPriority,
   BugReportDetail,
@@ -10,7 +11,7 @@ import type {
 } from '@mos-lab/shared';
 import { CheckCircle2, Clock, Gavel, HelpCircle, RefreshCw, Send } from 'lucide-react';
 import { AppIcon } from '../../../../components/ui';
-import { EXECUTION_OWNER_LABELS, MODEL_TIER_LABELS } from './BugReportImplementationStatusCards';
+import { EXECUTION_OWNER_LABELS } from './BugReportImplementationStatusCards';
 import styles from './BugReportDetailDrawer.module.css';
 
 const { Text } = Typography;
@@ -74,6 +75,12 @@ export function BugReportDetailHeaderActions({
   onOpenExceptionClose,
   onOpenShare,
 }: BugReportDetailHeaderActionsProps) {
+  const agModel = isMissionAgModel(activeModelTier) ? activeModelTier : 'gemini-helium-high';
+  const family = agModel.startsWith('gemini-helium-') ? 'gemini-helium' : 'gemini-4-hydrogen';
+  const effort = agModel.slice(family.length + 1);
+  const selectAgModel = (id: string) => {
+    if (isMissionAgModel(id)) onModelTierChange(id);
+  };
   const approvalItems = (['P0', 'P1', 'P2', 'P3'] as BugPriority[]).map((item) => ({
     key: item,
     label: `Duyệt triển khai ${item}`,
@@ -186,14 +193,15 @@ export function BugReportDetailHeaderActions({
               description={
                 <div className="max-w-md space-y-2.5">
                   <div>
-                    Worker đang bật trên máy đã chọn sẽ nhận việc trong worktree riêng. Sau đó ticket sẽ chờ Danny duyệt
-                    commit.
+                    Ticket sẽ chờ đúng công cụ trên máy đã chọn chạy code/test trong worktree riêng, sau đó chờ Danny
+                    duyệt commit.
                   </div>
                   <div className="space-y-1.5 pt-1">
                     <Text strong className="block text-xs">
-                      Chọn máy thực thi:
+                      Máy thực thi
                     </Text>
                     <Radio.Group
+                      name="mission-machine"
                       value={activeExecutionOwner}
                       onChange={(e) => onExecutionOwnerChange(e.target.value as 'AG_WIN' | 'AUTO' | 'AG_MAC')}
                       className="flex flex-col gap-1.5"
@@ -211,30 +219,50 @@ export function BugReportDetailHeaderActions({
                   </div>
                   <div className="space-y-1.5 pt-1">
                     <Text strong className="block text-xs">
-                      Model khi Antigravity nhận việc (Codex dùng cấu hình trên máy)
+                      Công cụ
                     </Text>
                     <Radio.Group
-                      value={activeModelTier}
-                      onChange={(e) => onModelTierChange(e.target.value as InboxImplementationModelTier)}
-                      className="flex flex-col gap-1.5"
+                      name="mission-engine"
+                      aria-label="Công cụ"
+                      value={activeModelTier === 'codex' ? 'codex' : 'ag'}
+                      onChange={(e) => onModelTierChange(e.target.value === 'codex' ? 'codex' : 'gemini-helium-high')}
                     >
-                      <Radio value="hydrogen" className="whitespace-nowrap">
-                        {MODEL_TIER_LABELS.hydrogen}
-                      </Radio>
-                      <Radio value="orchestrator_neon" className="whitespace-nowrap">
-                        {MODEL_TIER_LABELS.orchestrator_neon}
-                      </Radio>
-                      <Radio value="orchestrator_carbon" className="whitespace-nowrap">
-                        {MODEL_TIER_LABELS.orchestrator_carbon}
-                      </Radio>
-                      <Radio value="orchestrator_argon" className="whitespace-nowrap">
-                        {MODEL_TIER_LABELS.orchestrator_argon}
-                      </Radio>
-                      <Radio value="flash" className="whitespace-nowrap">
-                        {MODEL_TIER_LABELS.flash}
-                      </Radio>
+                      <Radio value="codex">Codex</Radio>
+                      <Radio value="ag">Antigravity</Radio>
                     </Radio.Group>
                   </div>
+                  {activeModelTier === 'codex' ? (
+                    <Text type="secondary">Codex dùng model đã cấu hình trên máy thực thi.</Text>
+                  ) : (
+                    <div className="space-y-1.5">
+                      <Text strong className="block text-xs">
+                        Model Antigravity
+                      </Text>
+                      <Radio.Group
+                        name="mission-model"
+                        aria-label="Model Antigravity"
+                        value={family}
+                        onChange={(e) => selectAgModel(`${e.target.value}-${effort}`)}
+                      >
+                        <Radio value="gemini-helium">Gemini Helium</Radio>
+                        <Radio value="gemini-4-hydrogen">Gemini Hydrogen</Radio>
+                      </Radio.Group>
+                      <Text strong className="block text-xs">
+                        Mức suy luận
+                      </Text>
+                      <Radio.Group
+                        name="mission-effort"
+                        aria-label="Mức suy luận"
+                        value={effort}
+                        onChange={(e) => selectAgModel(`${family}-${e.target.value}`)}
+                        optionType="button"
+                        options={['Low', 'Medium', 'High', 'XHigh'].map((label) => ({
+                          label,
+                          value: label.toLowerCase(),
+                        }))}
+                      />
+                    </div>
+                  )}
                 </div>
               }
               okText="Duyệt code/test"

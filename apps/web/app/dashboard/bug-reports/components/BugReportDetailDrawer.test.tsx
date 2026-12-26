@@ -325,16 +325,11 @@ describe('BugReportDetailDrawer behavior', () => {
     expect(props.approveImplementation).not.toHaveBeenCalled();
     fireEvent.click(screen.getAllByRole('button', { name: 'Duyệt code/test' }).at(-1)!);
     await waitFor(() =>
-      expect(props.approveImplementation).toHaveBeenCalledExactlyOnceWith(
-        props.reportId,
-        undefined,
-        'AG_WIN',
-        'hydrogen'
-      )
+      expect(props.approveImplementation).toHaveBeenCalledExactlyOnceWith(props.reportId, undefined, 'AG_WIN', 'codex')
     );
   });
 
-  it('pre-selects hydrogen for tickets and allows overriding model tier and machine in the confirmation popup', async () => {
+  it('selects a machine, tool and supported Antigravity model for code/test', async () => {
     const props = propsFor(
       makeDetail({
         status: 'APPROVED',
@@ -353,18 +348,22 @@ describe('BugReportDetailDrawer behavior', () => {
 
     const macRadio = screen.getByRole('radio', { name: /Máy Mac chính/i });
     fireEvent.click(macRadio);
-    const neonRadio = screen.getByRole('radio', { name: /Orchestrator \(Neon\)/i });
-    fireEvent.click(neonRadio);
-    expect(screen.getByRole('radio', { name: /Orchestrator \(Carbon\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Orchestrator \(Argon\)/i })).toBeInTheDocument();
-    expect(screen.getByRole('radio', { name: /Flash 3\.8/i })).toBeInTheDocument();
+    const radio = (name: string) => screen.getByRole('radio', { name });
+    expect(radio('Codex')).toBeChecked();
+    expect(screen.queryByText('Gemini Helium')).toBeNull();
+    fireEvent.click(radio('Antigravity'));
+    expect(radio('Gemini Helium')).toBeChecked();
+    expect(radio('High')).toBeChecked();
+    expect(screen.queryByText(/Orchestrator|Flash 3\.8|Carbon|Neon|Argon/i)).toBeNull();
+    fireEvent.click(radio('Gemini Hydrogen'));
+    fireEvent.click(radio('XHigh'));
     fireEvent.click(screen.getAllByRole('button', { name: 'Duyệt code/test' }).at(-1)!);
     await waitFor(() =>
       expect(props.approveImplementation).toHaveBeenCalledExactlyOnceWith(
         props.reportId,
         undefined,
         'AG_MAC',
-        'orchestrator_neon'
+        'gemini-4-hydrogen-xhigh'
       )
     );
   });

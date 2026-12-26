@@ -45,7 +45,7 @@ import type { useBugReports } from '../hooks/useBugReports';
 const { Text } = Typography;
 
 export function recommendDefaultModelTier(_detail: BugReportDetail | null): InboxImplementationModelTier {
-  return 'hydrogen';
+  return 'codex';
 }
 
 type BugReportDetailDrawerProps = BugReportDetailOptions &

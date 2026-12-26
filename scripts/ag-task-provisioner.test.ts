@@ -548,6 +548,24 @@ test('probeIsAntigravityPort rejects non-antigravity HTTP ports', async () => {
   }
 });
 
+test('Mission resolves the exact enabled model on the host and refuses unavailable selections', async () => {
+  const fetcher: typeof fetch = async () =>
+    Response.json({
+      clientModelConfigs: [
+        { modelId: 'gemini-4-hydrogen-high', modelOrAlias: { model: 'M525' } },
+        { modelId: 'gemini-helium-high', modelOrAlias: { model: 'M556' } },
+        { modelId: 'gemini-helium-low', disabled: true, modelOrAlias: { model: 'M558' } },
+      ],
+    });
+  const resolveModel = (id: string) => resolveAntigravityPlanModel(id, 'localhost:1234', 'test', fetcher);
+  assert.equal(await resolveModel('gemini-helium-high'), 'M556');
+  assert.equal(await resolveModel('gemini-4-hydrogen-high'), 'M525');
+  await assert.rejects(resolveModel('gemini-helium-low'), /unavailable/);
+  await assert.rejects(resolveModel('gemini-helium-medium'), /unavailable/);
+  await assert.rejects(resolveModel('codex'), /Codex worker/);
+  await assert.rejects(resolveAntigravityPlanModel('gemini-helium-high'), /unavailable/);
+});
+
 test('resolveAntigravityPlanModel and resolveAgentApiModelArg map hydrogen, orchestrator_neon, orchestrator_carbon, orchestrator_argon, and flash cleanly', async () => {
   assert.equal(normalizeProvisionerModelTier(undefined), 'hydrogen');
   assert.equal(await resolveAntigravityPlanModel(undefined), 'gemini-4-hydrogen-high');
