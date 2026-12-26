@@ -1,12 +1,13 @@
 'use client';
 
-import { Button, Tooltip, Typography } from 'antd';
+import { Button, Switch, Tooltip, Typography } from 'antd';
 import type {
   BugReportLiveWorkerActivity,
   BugReportSummary,
   InboxWorkerStatusSummary,
   RequestClassifierWorkerHealth,
 } from '@mos-lab/shared';
+import type { useMissionWorkers } from '../hooks/useMissionWorkers';
 import type { LucideIcon } from 'lucide-react';
 import { Bot, Monitor, RefreshCw, Sparkles } from 'lucide-react';
 import { AppIcon } from '../../../../components/ui';
@@ -119,80 +120,187 @@ function WorkerDebugTooltip({ worker, reports }: { worker: InboxWorkerStatusSumm
   );
 }
 
+type Controls = ReturnType<typeof useMissionWorkers>;
+
+function EngineSwitches({
+  controls,
+  canManage,
+  host,
+}: {
+  controls: Controls;
+  canManage: boolean;
+  host: 'MAC' | 'ZORIN';
+}) {
+  const machine = host === 'MAC' ? 'Mac' : 'Zorin';
+  return (
+    <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+      {(['CODEX', 'AG'] as const).map((engine) => {
+        const id = `${engine}_${host}` as const;
+        const state = controls.workers.find((item) => item.id === id);
+        const label = engine === 'CODEX' ? 'Codex' : 'Antigravity';
+        const status =
+          !state || state.enabled === null
+            ? 'Chưa kết nối'
+            : !state.enabled
+              ? 'Đã tắt'
+              : state.ready
+                ? 'Online'
+                : 'Offline';
+        const title =
+          state?.enabled && !state.ready
+            ? engine === 'AG'
+              ? 'Đã bật nhận việc. Mở Antigravity trên ' + machine + ' để kết nối.'
+              : 'Đã bật nhận việc. Kiểm tra Codex trên ' + machine + '.'
+            : 'Bật hoặc tắt nhận Mission mới. Ticket đang chạy sẽ tiếp tục.';
+        return (
+          <Tooltip key={id} title={title}>
+            <div className="inline-flex items-center gap-1.5 text-xs">
+              <span className="font-medium text-slate-700 dark:text-slate-200">{label}</span>
+              <span
+                className={
+                  status === 'Online'
+                    ? 'text-emerald-700 dark:text-emerald-400'
+                    : status === 'Offline'
+                      ? 'text-amber-700 dark:text-amber-400'
+                      : 'text-slate-500 dark:text-slate-400'
+                }
+              >
+                {status}
+              </span>
+              {canManage && (
+                <Switch
+                  size="small"
+                  aria-label={label + ' ' + machine}
+                  checked={state?.enabled === true}
+                  disabled={state?.enabled == null || controls.pending !== null}
+                  loading={controls.pending === id}
+                  onChange={(enabled) => void controls.toggle(id, enabled)}
+                />
+              )}
+            </div>
+          </Tooltip>
+        );
+      })}
+    </div>
+  );
+}
+
 function MinimalWorkerPill({
   worker,
   onOpen,
   reports,
   icon,
+  controls,
+  canManage = false,
 }: {
+  controls?: Controls;
+  canManage?: boolean;
   worker: InboxWorkerStatusSummary;
   onOpen: (id: number) => void;
   reports: BugReportSummary[];
   icon: LucideIcon;
 }) {
-  const isOnline = worker.isOnline;
+  const host = worker.id === 'AG_WIN' ? 'ZORIN' : 'MAC';
+  const isOnline = controls
+    ? controls.workers.some((w) => w.id.endsWith('_' + host) && w.enabled && w.ready)
+    : worker.isOnline;
   const activeTask = worker.activeTask;
-  const shortName =
-    worker.id === 'AG_WIN' ? 'Zorin AG' : worker.id === 'AG_MAC' ? 'Mac AG' : worker.id === 'AG' ? 'AG' : 'Codex';
+  const shortName = controls
+    ? host === 'ZORIN'
+      ? 'Zorin'
+      : 'Mac'
+    : worker.id === 'AG_WIN'
+      ? 'Zorin AG'
+      : worker.id === 'AG_MAC'
+        ? 'Mac AG'
+        : worker.id === 'AG'
+          ? 'AG'
+          : 'Codex';
   const isAgNode = worker.id === 'AG_WIN' || worker.id === 'AG_MAC' || worker.id === 'AG';
   const hasSlotInfo = isAgNode && typeof worker.maxCodingSlots === 'number';
   const maxSlots = worker.maxCodingSlots ?? 2;
   const isSlotsFull = (worker.activeCodingCount ?? 0) >= maxSlots;
 
   return (
-    <Tooltip title={<WorkerDebugTooltip worker={worker} reports={reports} />} placement="bottom">
-      <div className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors hover:bg-slate-200/50 dark:hover:bg-slate-800/60">
-        <AppIcon
-          icon={icon}
-          size="sm"
-          className={
-            worker.id === 'AG_WIN'
-              ? 'text-emerald-600 dark:text-emerald-400'
-              : isAgNode
-                ? 'text-indigo-600 dark:text-indigo-400'
-                : 'text-sky-600 dark:text-sky-400'
-          }
-        />
-        <span className="font-semibold tracking-tight text-slate-800 dark:text-slate-200">{shortName}</span>
-        <span
-          className={`size-2 shrink-0 rounded-full transition-shadow ${
-            isOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]' : 'bg-slate-400 dark:bg-slate-600'
-          }`}
-        />
-        <span className="text-[11px] text-slate-500 dark:text-slate-400">{isOnline ? 'Online' : 'Offline'}</span>
+    <div className="flex flex-wrap items-center gap-2 py-1">
+      <Tooltip
+        title={
+          <WorkerDebugTooltip
+            worker={{
+              ...worker,
+              isOnline,
+              name: shortName,
+              lastSeenAt: controls
+                ? (controls.workers
+                    .filter((w) => w.id.endsWith('_' + host))
+                    .map((w) => w.lastSeenAt)
+                    .sort()
+                    .at(-1) ?? null)
+                : worker.lastSeenAt,
+            }}
+            reports={reports}
+          />
+        }
+        placement="bottom"
+      >
+        <div className="inline-flex cursor-pointer items-center gap-1.5 rounded-md px-2 py-0.5 text-xs transition-colors hover:bg-slate-200/50 dark:hover:bg-slate-800/60">
+          <AppIcon
+            icon={icon}
+            size="sm"
+            className={
+              worker.id === 'AG_WIN'
+                ? 'text-emerald-600 dark:text-emerald-400'
+                : isAgNode
+                  ? 'text-indigo-600 dark:text-indigo-400'
+                  : 'text-sky-600 dark:text-sky-400'
+            }
+          />
+          <span className="font-semibold tracking-tight text-slate-800 dark:text-slate-200">{shortName}</span>
+          {!controls && (
+            <>
+              <span
+                className={`size-2 shrink-0 rounded-full transition-shadow ${
+                  isOnline ? 'bg-emerald-500 shadow-[0_0_6px_rgba(16,185,129,0.6)]' : 'bg-slate-400 dark:bg-slate-600'
+                }`}
+              />
+              <span className="text-[11px] text-slate-500 dark:text-slate-400">{isOnline ? 'Online' : 'Offline'}</span>
+            </>
+          )}
 
-        {hasSlotInfo && (
-          <span
-            className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums border leading-none ${
-              isSlotsFull
-                ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:bg-amber-400/10 dark:text-amber-400 dark:border-amber-400/20'
-                : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:border-emerald-400/20'
-            }`}
-          >
-            {worker.activeCodingCount ?? 0}/{worker.maxCodingSlots} slot
-          </span>
-        )}
-
-        {activeTask && (
-          <span className="ml-1 inline-flex items-center gap-1 border-l border-slate-300/60 pl-1.5 dark:border-slate-700/60">
-            <Button
-              type="link"
-              size="small"
-              className="!h-auto !p-0 !text-xs font-semibold text-sky-600 hover:underline dark:text-sky-400"
-              onClick={(e) => {
-                e.stopPropagation();
-                onOpen(activeTask.ticketId);
-              }}
+          {hasSlotInfo && (
+            <span
+              className={`inline-flex items-center rounded px-1.5 py-0.5 text-[10px] font-semibold tabular-nums border leading-none ${
+                isSlotsFull
+                  ? 'bg-amber-500/10 text-amber-600 border-amber-500/20 dark:bg-amber-400/10 dark:text-amber-400 dark:border-amber-400/20'
+                  : 'bg-emerald-500/10 text-emerald-600 border-emerald-500/20 dark:bg-emerald-400/10 dark:text-emerald-400 dark:border-emerald-400/20'
+              }`}
             >
-              {activeTask.ticketKey}
-            </Button>
-            <span className="font-normal text-[10px] text-slate-500 dark:text-slate-400">
-              ({livePhaseLabel(activeTask.phase)})
+              {worker.activeCodingCount ?? 0}/{worker.maxCodingSlots} slot
             </span>
-          </span>
-        )}
-      </div>
-    </Tooltip>
+          )}
+
+          {activeTask && (
+            <span className="ml-1 inline-flex items-center gap-1 border-l border-slate-300/60 pl-1.5 dark:border-slate-700/60">
+              <Button
+                type="link"
+                size="small"
+                className="!h-auto !p-0 !text-xs font-semibold text-sky-600 hover:underline dark:text-sky-400"
+                onClick={(e) => {
+                  e.stopPropagation();
+                  onOpen(activeTask.ticketId);
+                }}
+              >
+                {activeTask.ticketKey}
+              </Button>
+              <span className="font-normal text-[10px] text-slate-500 dark:text-slate-400">
+                ({livePhaseLabel(activeTask.phase)})
+              </span>
+            </span>
+          )}
+        </div>
+      </Tooltip>
+      {controls && <EngineSwitches controls={controls} canManage={canManage} host={host} />}
+    </div>
   );
 }
 
@@ -208,7 +316,11 @@ export function InboxWorkerLiveBar({
   loading,
   error,
   onRefresh,
+  controls,
+  canManage,
 }: {
+  controls?: Controls;
+  canManage?: boolean;
   reports: BugReportSummary[];
   onOpen: (id: number) => void;
   liveWorker: BugReportLiveWorkerActivity | null;
@@ -262,20 +374,40 @@ export function InboxWorkerLiveBar({
   return (
     <div className="flex items-center justify-between gap-3 rounded-lg border border-slate-200/80 bg-slate-50/70 px-2.5 py-1 text-xs shadow-xs dark:border-slate-800/80 dark:bg-slate-900/40">
       <div className="flex flex-wrap items-center gap-2">
-        <MinimalWorkerPill worker={winWorker} onOpen={onOpen} reports={reports} icon={Monitor} />
-        <span className="h-3.5 w-px bg-slate-200 dark:bg-slate-800" />
-        <MinimalWorkerPill worker={macWorker} onOpen={onOpen} reports={reports} icon={Sparkles} />
+        <MinimalWorkerPill
+          controls={controls}
+          canManage={canManage}
+          worker={winWorker}
+          onOpen={onOpen}
+          reports={reports}
+          icon={Monitor}
+        />
+        <span className="hidden h-4 w-px bg-slate-200 dark:bg-slate-800 xl:block" />
+        <MinimalWorkerPill
+          controls={controls}
+          canManage={canManage}
+          worker={macWorker}
+          onOpen={onOpen}
+          reports={reports}
+          icon={Sparkles}
+        />
       </div>
 
       <div className="flex items-center gap-1.5">
+        {controls?.error && (
+          <span role="alert" className="text-rose-600 dark:text-rose-400">
+            {controls.error}
+          </span>
+        )}
         {error && (
           <Tooltip title={error}>
             <span className="size-2 rounded-full bg-rose-500 shadow-[0_0_6px_rgba(244,63,94,0.6)]" />
           </Tooltip>
         )}
-        <Tooltip title="Tải lại trạng thái worker (Debug)">
+        <Tooltip title="Tải lại trạng thái worker">
           <button
             type="button"
+            aria-label="Tải lại trạng thái worker"
             onClick={onRefresh}
             className="inline-flex size-6 items-center justify-center rounded text-slate-400 transition-colors hover:bg-slate-200/60 hover:text-slate-700 dark:hover:bg-slate-800 dark:hover:text-slate-200"
           >

@@ -45,6 +45,8 @@ import type {
   RequestBugReportPlanChangesRequest,
   RequestClassificationJob,
   RequestClassifierWorkerHealth,
+  MissionWorkerId,
+  MissionWorkerState,
   RequestConversation,
   RetryBugReportImplementationRequest,
   RetryBugReportImplementationResponse,
@@ -134,6 +136,16 @@ export const bugReportsApi = {
     },
     list: async (params: BugReportListQuery, options?: ApiRequestOptions): Promise<BugReportListResponse> => {
       return dedupeApiGet<BugReportListResponse>('/bug-reports', params as Record<string, unknown>, 5000, options);
+    },
+    missionWorkers: async (): Promise<MissionWorkerState[]> => {
+      const response = await api.get<{ data: MissionWorkerState[] }>('/bug-reports/mission-workers');
+      return response.data.data;
+    },
+    setMissionWorker: async (id: MissionWorkerId, enabled: boolean): Promise<MissionWorkerState[]> => {
+      const response = await api.patch<{ data: MissionWorkerState[] }>(`/bug-reports/mission-workers/${id}`, {
+        enabled,
+      });
+      return response.data.data;
     },
     workerHealth: async (options?: ApiRequestOptions): Promise<RequestClassifierWorkerHealth> => {
       const response = await dedupeApiGet<{ data: RequestClassifierWorkerHealth }>(

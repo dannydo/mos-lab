@@ -161,6 +161,17 @@ export interface RequestClassifierWorkerHealth {
   workers?: InboxDualWorkersHealth;
 }
 
+export const MISSION_WORKER_IDS = ['CODEX_ZORIN', 'AG_ZORIN', 'CODEX_MAC', 'AG_MAC'] as const;
+export type MissionWorkerId = (typeof MISSION_WORKER_IDS)[number];
+
+export interface MissionWorkerState {
+  id: MissionWorkerId;
+  /** null when the local controller cannot reach the machine. */
+  enabled: boolean | null;
+  ready: boolean;
+  lastSeenAt: string | null;
+}
+
 export interface InboxWorkerStatusSummary {
   id: 'AG_WIN' | 'AG_MAC' | 'AG' | 'IDE';
   name: string;

@@ -947,13 +947,13 @@ const PROVISIONING_CLAIM_ORDER_BY = [{ ideProvisioningAttemptCount: 'asc' as con
 
 export class InboxImplementationService {
   /**
-   * Gives an opted-in local companion one bounded creation request. The stable
-   * request id lets a crashed companion finish the task it already created,
-   * rather than starting a second Codex task after reconnecting.
+   * A stable request id lets a companion resume provisioning after a crash.
+   * Prefer live Zorin availability over legacy heartbeats for AUTO routing.
    */
   static async claimAgTaskProvisioning(
     fastify: FastifyInstance,
-    provisionerId: unknown
+    provisionerId: unknown,
+    zorinAvailable?: boolean
   ): Promise<InboxIdeTaskProvisioningRequest | null> {
     const rawProvisionerId = safeWorkerId(provisionerId);
     const callerNode = classifyAgNodeFromProvisionerId(rawProvisionerId);
@@ -968,7 +968,7 @@ export class InboxImplementationService {
     if (callerNode === 'AG_WIN') {
       eligibleOwners = ['AG_WIN', 'AUTO', 'AG'];
     } else {
-      const winOnline = await InboxWorkerStatusService.isNodeOnline(fastify, 'AG_WIN', now);
+      const winOnline = zorinAvailable ?? (await InboxWorkerStatusService.isNodeOnline(fastify, 'AG_WIN', now));
       const winCount = await InboxWorkerStatusService.countNodeActiveCodingSessions(fastify, 'AG_WIN');
       if (winOnline && winCount < MAX_CODING_SLOTS_PER_NODE) {
         eligibleOwners = ['AG_MAC'];

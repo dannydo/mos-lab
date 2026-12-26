@@ -1,3 +1,4 @@
+import { registerMissionWorkers } from './routes/mission-workers.routes.js';
 import type { FastifyInstance } from 'fastify';
 import { registerBugReportIdeBridgeRoutes } from './routes/bug-report-ide-bridge.routes.js';
 import { registerBugReportInboxAdminRoutes } from './routes/bug-report-inbox-admin.routes.js';
@@ -14,6 +15,7 @@ import { registerBugReportWorkerImplRoutes } from './routes/bug-report-worker-im
 export { canManageBugInbox, canReadBugInbox, consumeClassifierWorkerRateLimit, isValidAgentAuthorization };
 
 export async function bugReportRoutes(fastify: FastifyInstance) {
+  registerMissionWorkers(fastify);
   registerBugReportIdeBridgeRoutes(fastify);
   registerBugReportReporterRoutes(fastify);
   registerBugReportInboxAdminRoutes(fastify);
