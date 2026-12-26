@@ -40,6 +40,13 @@ import { ExperienceJournalService } from '../experience-journal/experience-journ
 import { Prisma } from '../../generated/crm-client/index.js';
 import { makeReleaseManifest, readReleaseManifest, matchesReleaseManifest } from './inbox-release-manifest.js';
 import { cleanReleaseUrl } from './bug-report.service.js';
+import {
+  LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE,
+  MAX_DANNY_RETRY_SEQUENCE,
+  qualityGateRecoveryRootCauseForRetrySequence,
+  recoveryCandidate,
+  type QualityGateRecoveryRootCause,
+} from './service/quality-gate-recovery.js';
 
 const LEASE_MS = 12 * 60 * 1000;
 const IDE_PROVISIONING_LEASE_MS = 2 * 60 * 1000;
@@ -50,9 +57,6 @@ const JOB_TTL_MS = 7 * 24 * 60 * 60 * 1000;
 const REVIEW_RETENTION_MS = 30 * 24 * 60 * 60 * 1000;
 const FAILURE_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const IMPLEMENTATION_CHECKPOINT_LIMIT = 1;
-// A separate, explicit Danny action is required for every retry. The cap keeps
-// terminal failures reviewable without turning the worker into an auto-loop.
-const MAX_DANNY_RETRY_SEQUENCE = 2;
 const WORKER_RECOVERY_RETRY_FAILURE_CODES = new Set(['CODEX_EXEC_EXIT_1']);
 const SCHEMA_RECOVERY_RETRY_FAILURE_CODES = new Set(['CODEX_EXEC_EXIT_1']);
 const QUALITY_GATE_RECOVERY_RETRY_FAILURE_CODES = new Set(['QUALITY_GATE_FAILED']);
@@ -60,14 +64,6 @@ const BUILD_LOCK_RECOVERY_RETRY_FAILURE_CODES = new Set(['QUALITY_GATE_FAILED'])
 const SCHEMA_RECOVERY_DIAGNOSTIC_ACTION = 'WORKER_READONLY_DIAGNOSTIC_PASSED';
 const SCHEMA_RECOVERY_ROOT_CAUSE = 'STRICT_RESPONSE_SCHEMA_REQUIRED_FIELDS';
 const QUALITY_GATE_RECOVERY_DIAGNOSTIC_ACTION = 'WORKER_VISUAL_QA_SELF_CHECK';
-const QUALITY_GATE_RECOVERY_ROOT_CAUSE = 'SANDBOX_PORT_BINDING';
-const LEGACY_GAME_BK_PRIVATE_QA_FAILURE_CODE = 'PRIVATE_QA_MANAGER_ASSERTION_FAILED';
-const LEGACY_GAME_BK_PRIVATE_QA_ROOT_CAUSE = 'LEGACY_GAME_BK_PRIVATE_QA_MANAGER_ASSERTION_FAILED';
-const LEGACY_GAME_BK_PRIVATE_QA_COMMAND =
-  'Worker-owned Playwright Game BK visual QA at /dashboard/bk?tab=game (private synthetic manager and participant sessions)';
-type QualityGateRecoveryRootCause =
-  typeof QUALITY_GATE_RECOVERY_ROOT_CAUSE | typeof LEGACY_GAME_BK_PRIVATE_QA_ROOT_CAUSE;
-const LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE = 4;
 const execFileAsync = promisify(execFile);
 
 const ALL_IMPLEMENTATION_OWNERS = ['AG_WIN', 'AG_MAC', 'AG', 'IDE', 'AUTO'] as const;
@@ -269,51 +265,7 @@ export function canAuthorizeSchemaRecoveryRetry(
   }
 }
 
-function qualityGateRecoveryRootCause(testsJson: string | null | undefined): QualityGateRecoveryRootCause | null {
-  try {
-    const tests = JSON.parse(testsJson || '[]') as Array<{
-      status?: unknown;
-      failureCode?: unknown;
-      command?: unknown;
-    }>;
-    if (!Array.isArray(tests)) return null;
-    if (tests.some((test) => test?.status === 'FAILED' && test.failureCode === QUALITY_GATE_RECOVERY_ROOT_CAUSE)) {
-      return QUALITY_GATE_RECOVERY_ROOT_CAUSE;
-    }
-    const failedTests = tests.filter((test) => test?.status === 'FAILED');
-    return failedTests.length === 1 &&
-      failedTests[0]?.failureCode === LEGACY_GAME_BK_PRIVATE_QA_FAILURE_CODE &&
-      failedTests[0]?.command === LEGACY_GAME_BK_PRIVATE_QA_COMMAND
-      ? LEGACY_GAME_BK_PRIVATE_QA_ROOT_CAUSE
-      : null;
-  } catch {
-    return null;
-  }
-}
-
-function qualityGateRecoveryRootCauseForRetrySequence(
-  retrySequence: number,
-  testsJson: string | null | undefined
-): QualityGateRecoveryRootCause | null {
-  const rootCause = qualityGateRecoveryRootCause(testsJson);
-  if (rootCause === QUALITY_GATE_RECOVERY_ROOT_CAUSE && retrySequence === MAX_DANNY_RETRY_SEQUENCE) {
-    return rootCause;
-  }
-  if (
-    rootCause === LEGACY_GAME_BK_PRIVATE_QA_ROOT_CAUSE &&
-    retrySequence === LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE
-  ) {
-    return rootCause;
-  }
-  return null;
-}
-
-/**
- * This is an exceptional, single recovery for the exact Game BK private
- * manager visual-QA failure. It does not reopen the general retry budget: the
- * trusted worker must first prove that its private harness can start Next and
- * run both synthetic role contexts for this same terminal job.
- */
+/** One recovery after a matching trusted self-check, subject to Danny approval. */
 export function canAuthorizeQualityGateRecoveryRetry(
   source: {
     id: string;
@@ -339,7 +291,9 @@ export function canAuthorizeQualityGateRecoveryRetry(
       jobId?: unknown;
       rootCause?: unknown;
       selfCheck?: unknown;
+      ipcCheck?: unknown;
     };
+    if (rootCause === 'CODEX_SANDBOX_IPC' && evidence.ipcCheck !== 'PASSED') return false;
     return evidence.jobId === source.id && evidence.rootCause === rootCause && evidence.selfCheck === 'PASSED';
   } catch {
     return false;
@@ -2349,6 +2303,7 @@ export class InboxImplementationService {
         id: true,
         retrySequence: true,
         testsJson: true,
+        risksAndRollback: true,
         report: {
           select: {
             implementationActiveJobId: true,
@@ -2361,10 +2316,11 @@ export class InboxImplementationService {
           },
         },
       },
+      orderBy: { updatedAt: 'desc' },
       take: 8,
     });
     return jobs.flatMap((job) => {
-      const rootCause = qualityGateRecoveryRootCauseForRetrySequence(job.retrySequence, job.testsJson);
+      const rootCause = recoveryCandidate(job);
       if (
         job.report.implementationActiveJobId !== job.id ||
         !rootCause ||
@@ -2393,7 +2349,8 @@ export class InboxImplementationService {
     id: string,
     raw: unknown
   ): Promise<boolean> {
-    const result = raw && typeof raw === 'object' ? (raw as { selfCheck?: unknown; rootCause?: unknown }) : {};
+    const result =
+      raw && typeof raw === 'object' ? (raw as { selfCheck?: unknown; rootCause?: unknown; ipcCheck?: unknown }) : {};
     if (result.selfCheck !== 'PASSED') {
       throw new InboxImplementationError(
         'Chẩn đoán cổng kiểm thử không hợp lệ.',
@@ -2410,6 +2367,7 @@ export class InboxImplementationService {
         retrySequence: true,
         failureCode: true,
         testsJson: true,
+        risksAndRollback: true,
         report: {
           select: {
             implementationActiveJobId: true,
@@ -2423,12 +2381,13 @@ export class InboxImplementationService {
         },
       },
     });
+    const rootCause = job && recoveryCandidate(job);
     if (
       !job ||
       job.report.implementationActiveJobId !== job.id ||
       job.status !== 'FAILED' ||
       job.failureCode !== 'QUALITY_GATE_FAILED' ||
-      !qualityGateRecoveryRootCauseForRetrySequence(job.retrySequence, job.testsJson)
+      !rootCause
     ) {
       throw new InboxImplementationError(
         'Chẩn đoán chỉ áp dụng cho đúng job quality gate đã ghi nhận category recovery.',
@@ -2436,8 +2395,7 @@ export class InboxImplementationService {
         'QUALITY_GATE_SELF_CHECK_NOT_ELIGIBLE'
       );
     }
-    const rootCause = qualityGateRecoveryRootCauseForRetrySequence(job.retrySequence, job.testsJson);
-    if (!rootCause || result.rootCause !== rootCause) {
+    if (result.rootCause !== rootCause || (rootCause === 'CODEX_SANDBOX_IPC' && result.ipcCheck !== 'PASSED')) {
       throw new InboxImplementationError(
         'Chẩn đoán cổng kiểm thử không khớp failure category đã ghi nhận.',
         422,
@@ -2448,6 +2406,7 @@ export class InboxImplementationService {
       jobId: job.id,
       rootCause,
       selfCheck: 'PASSED',
+      ...(rootCause === 'CODEX_SANDBOX_IPC' ? { ipcCheck: 'PASSED' } : {}),
       harness: 'private-synthetic-visual-qa-v1',
     });
     const existing = job.report.audits.some((audit) =>
@@ -2465,12 +2424,18 @@ export class InboxImplementationService {
     if (existing) return false;
     const now = new Date();
     await fastify.prisma.crm.$transaction(async (tx) => {
-      await tx.crmBugReport.update({ where: { id: job.reportId }, data: { updatedAt: now } });
+      await tx.crmBugReport.update({
+        where: { id: job.reportId, implementationActiveJobId: job.id },
+        data: { updatedAt: now },
+      });
       await tx.crmBugReportAudit.create({
         data: {
           reportId: job.reportId,
           action: QUALITY_GATE_RECOVERY_DIAGNOSTIC_ACTION,
-          note: 'Worker đã xác minh private visual QA harness bằng hai session tổng hợp; chỉ category QA đã ghi nhận có thể retry lại.',
+          note:
+            rootCause === 'CODEX_SANDBOX_IPC'
+              ? 'Worker đã chạy kiểm tra UI qua tsx và Playwright với hai phiên giả lập cho đúng job.'
+              : 'Worker đã xác minh Playwright với hai phiên giả lập cho đúng job.',
           afterJson: evidence,
         },
       });

@@ -11,6 +11,8 @@ import type {
 } from '@mos-lab/shared';
 import {
   configuredWorkspace,
+  execFileAsync,
+  PNPM_EXECUTABLE,
   formatInboxFollowUpFailure,
   formatInboxPlanFailure,
   inboxFollowUpFailureCode,
@@ -332,27 +334,45 @@ export async function processQualityGateRecoverySelfChecks(): Promise<boolean> {
         candidate
       ): candidate is {
         id: string;
-        rootCause: 'SANDBOX_PORT_BINDING' | 'LEGACY_GAME_BK_PRIVATE_QA_MANAGER_ASSERTION_FAILED';
+        rootCause: 'SANDBOX_PORT_BINDING' | 'CODEX_SANDBOX_IPC' | 'LEGACY_GAME_BK_PRIVATE_QA_MANAGER_ASSERTION_FAILED';
       } =>
         /^[a-f0-9-]{36}$/i.test(candidate.id) &&
         (candidate.rootCause === 'SANDBOX_PORT_BINDING' ||
+          candidate.rootCause === 'CODEX_SANDBOX_IPC' ||
           candidate.rootCause === 'LEGACY_GAME_BK_PRIVATE_QA_MANAGER_ASSERTION_FAILED')
     );
   if (!candidates.length) return false;
 
-  const selfCheck = await runPrivateVisualQaSelfCheck(configuredWorkspace());
+  const workspace = configuredWorkspace();
+  const selfCheck = await runPrivateVisualQaSelfCheck(workspace);
   if (!selfCheck.passed) {
     console.log(
       `Private visual QA self-check did not pass code=${selfCheck.failureCode ?? 'PRIVATE_QA_PREPARE_FAILED'}; no recovery retry was enabled.`
     );
     return false;
   }
+  const needsIpc = candidates.some((candidate) => candidate.rootCause === 'CODEX_SANDBOX_IPC');
+  const ipcPassed =
+    needsIpc &&
+    (await execFileAsync(PNPM_EXECUTABLE, ['check:ui-contract'], {
+      cwd: workspace,
+      timeout: 120_000,
+    }).then(
+      () => true,
+      () => false
+    ));
+  let recorded = false;
   for (const candidate of candidates) {
+    if (candidate.rootCause === 'CODEX_SANDBOX_IPC' && !ipcPassed) continue;
     await workerFetch(`/request-classifier/inbox-implementations/${candidate.id}/quality-gate-recovery-self-check`, {
       method: 'POST',
-      body: JSON.stringify({ selfCheck: 'PASSED', rootCause: candidate.rootCause }),
+      body: JSON.stringify({
+        selfCheck: 'PASSED',
+        rootCause: candidate.rootCause,
+        ...(candidate.rootCause === 'CODEX_SANDBOX_IPC' ? { ipcCheck: 'PASSED' } : {}),
+      }),
     });
+    recorded = true;
   }
-  console.log('Private visual QA self-check recorded for eligible terminal jobs.');
-  return true;
+  return recorded;
 }

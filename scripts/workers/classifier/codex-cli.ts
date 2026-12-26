@@ -22,7 +22,7 @@ export const IMPLEMENTATION_LEASE_RENEWAL_ATTEMPTS = 3;
 export const IMPLEMENTATION_LEASE_RENEWAL_BACKOFF_MS = 2_000;
 export const IMPLEMENTATION_PREFLIGHT_CACHE_MS = 5 * 60 * 1000;
 export const WORKER_FETCH_TIMEOUT_MS = 20_000;
-export const PNPM_EXECUTABLE = '/opt/homebrew/bin/pnpm';
+export const PNPM_EXECUTABLE = process.platform === 'linux' ? '/usr/bin/pnpm' : '/opt/homebrew/bin/pnpm';
 export const execFileAsync = promisify(execFile);
 
 const MACOS_CODEX_CANDIDATES = [
