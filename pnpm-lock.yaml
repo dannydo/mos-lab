@@ -8,6 +8,9 @@ importers:
 
   .:
     devDependencies:
+      '@mos-lab/shared':
+        specifier: workspace:*
+        version: link:packages/shared
       axe-core:
         specifier: ^4.12.1
         version: 4.12.1
@@ -32,6 +35,9 @@ importers:
       turbo:
         specifier: ^2.3.3
         version: 2.10.4
+      ws:
+        specifier: 8.21.1
+        version: 8.21.1
 
   apps/ads-portal:
     dependencies:

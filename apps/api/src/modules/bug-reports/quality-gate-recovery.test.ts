@@ -1,0 +1,78 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { canAuthorizeQualityGateRecoveryRetry, InboxImplementationService } from './inbox-implementation.service.js';
+import { recoveryCandidate } from './service/quality-gate-recovery.js';
+
+const tests = [
+  { command: 'mOS Codex verification', status: 'FAILED' },
+  { command: 'pnpm verify:quick', status: 'FAILED' },
+  { command: 'pnpm check:ui-contract', status: 'FAILED' },
+  { command: 'node --import tsx scripts/check-ui-contract.ts', status: 'PASSED' },
+  { command: 'pnpm exec playwright screenshot --browser chromium app.html desktop.png', status: 'FAILED' },
+  { command: 'pnpm exec playwright screenshot --channel chrome app.html mobile.png', status: 'FAILED' },
+];
+const job = {
+  id: 'active-ide-job',
+  reportId: 12,
+  status: 'FAILED',
+  failureCode: 'QUALITY_GATE_FAILED',
+  retrySequence: 2,
+  testsJson: JSON.stringify(tests),
+  risksAndRollback: 'tsx EPERM khi mở IPC. Chromium bị chặn socket.',
+  report: { implementationActiveJobId: 'active-ide-job', audits: [] },
+};
+
+test('legacy Codex recovery rejects unrelated failures, missing IPC evidence and further retries', () => {
+  assert.equal(recoveryCandidate(job), 'CODEX_SANDBOX_IPC');
+  assert.equal(recoveryCandidate({ ...job, risksAndRollback: 'Chromium timeout' }), null);
+  assert.equal(recoveryCandidate({ ...job, retrySequence: 3 }), null);
+  for (const entries of [
+    tests.slice(0, 4),
+    tests.filter((entry) => entry.status !== 'PASSED'),
+    [...tests, { status: 'FAILED', command: 'pnpm typecheck' }],
+    [...tests, { status: 'NOT_RUN', command: 'pnpm test' }],
+    tests.map((entry) => ({ ...entry, failureCode: 'VISUAL_REGRESSION' })),
+  ]) {
+    assert.equal(recoveryCandidate({ ...job, testsJson: JSON.stringify(entries) }), null);
+  }
+});
+
+test('requires IPC and private browser proof for the same active job before Danny may authorize recovery', async () => {
+  const audits: Array<{ action: string; afterJson: string }> = [];
+  const activeJob = { ...job, report: { ...job.report, audits } };
+  const crm = {
+    crmInboxImplementationJob: {
+      findMany: async () => [activeJob, { ...job, id: 'stale' }],
+      findUnique: async () => activeJob,
+    },
+    $transaction: async (callback: (tx: unknown) => Promise<void>) =>
+      callback({
+        crmBugReport: {
+          update: async ({ where }: { where: unknown }) =>
+            assert.deepEqual(where, { id: job.reportId, implementationActiveJobId: job.id }),
+        },
+        crmBugReportAudit: { create: async ({ data }: { data: (typeof audits)[number] }) => audits.push(data) },
+      }),
+  };
+  const app = { prisma: { crm } } as never;
+  const service = InboxImplementationService;
+  const rootCause = 'CODEX_SANDBOX_IPC';
+  assert.deepEqual(await service.qualityGateRecoverySelfCheckCandidates(app), [{ id: job.id, rootCause }]);
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(job, null), false);
+  const proof = { rootCause, selfCheck: 'PASSED', ipcCheck: 'PASSED' };
+  await assert.rejects(service.recordQualityGateRecoverySelfCheck(app, job.id, { ...proof, ipcCheck: 'FAILED' }));
+  await assert.rejects(service.recordQualityGateRecoverySelfCheck(app, job.id, { ...proof, selfCheck: 'FAILED' }));
+  assert.equal(await service.recordQualityGateRecoverySelfCheck(app, job.id, proof), true);
+  assert.equal(await service.recordQualityGateRecoverySelfCheck(app, job.id, proof), false);
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(job, audits[0]), true);
+  assert.deepEqual(await service.qualityGateRecoverySelfCheckCandidates(app), []);
+  assert.equal(
+    canAuthorizeQualityGateRecoveryRetry(job, {
+      action: audits[0].action,
+      afterJson: JSON.stringify({ jobId: job.id, rootCause, selfCheck: 'PASSED' }),
+    }),
+    false
+  );
+  assert.equal(canAuthorizeQualityGateRecoveryRetry({ ...job, id: 'other' }, audits[0]), false);
+  assert.equal(canAuthorizeQualityGateRecoveryRetry({ ...job, retrySequence: 3 }, audits[0]), false);
+});

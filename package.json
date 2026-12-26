@@ -63,6 +63,7 @@
     "prepare": "husky"
   },
   "devDependencies": {
+    "@mos-lab/shared": "workspace:*",
     "axe-core": "^4.12.1",
     "husky": "^9.1.7",
     "lint-staged": "^17.0.8",
@@ -70,7 +71,8 @@
     "prettier": "^3.9.5",
     "puppeteer": "^25.3.0",
     "tsx": "^4.19.2",
-    "turbo": "^2.3.3"
+    "turbo": "^2.3.3",
+    "ws": "8.21.1"
   },
   "lint-staged": {
     "*.{ts,tsx,js,mjs,json,css,md}": "prettier --write",
