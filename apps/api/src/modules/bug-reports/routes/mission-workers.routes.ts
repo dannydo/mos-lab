@@ -38,7 +38,7 @@ export async function claimMission(app: FastifyInstance, provisioner: string) {
   const states = await readState(app);
   const state = states.find((worker) => worker.id === id);
   if (!state?.enabled || !state.ready) return null;
-  const zorinAvailable = states.some((row) => row.id.endsWith('_ZORIN') && row.enabled && row.ready);
+  const zorinAvailable = states.some((row) => row.id === `${engine}_ZORIN` && row.enabled && row.ready);
   InboxWorkerStatusService.recordHeartbeat('AG', provisioner, app);
   return InboxImplementationService.claimAgTaskProvisioning(app, provisioner, zorinAvailable);
 }

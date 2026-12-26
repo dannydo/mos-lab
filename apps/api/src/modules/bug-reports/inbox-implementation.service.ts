@@ -5,6 +5,7 @@ import type { FastifyInstance } from 'fastify';
 import {
   classifyAgNodeFromProvisionerId,
   formatBugReportKey,
+  INBOX_IMPLEMENTATION_MODEL_TIERS,
   getExecutionOwnerDisplayName,
   isAgExecutionOwner,
   isSupportedImplementationOwner,
@@ -25,6 +26,14 @@ import {
   removeVietnameseTones,
 } from '@mos-lab/shared';
 import { inboxImplementationSourceVersion } from './inbox-implementation-version.js';
+import {
+  extractModelTierFromLabel,
+  missionFilter,
+  missionOwner,
+  pendingMission,
+  retryMissionLabel,
+} from './mission-model.js';
+export { extractModelTierFromLabel, normalizeInboxModelTier, stripModelTierMarker } from './mission-model.js';
 import { InboxPlanService } from './inbox-plan.service.js';
 import { InboxWorkerStatusService, MAX_CODING_SLOTS_PER_NODE } from './inbox-worker-status.service.js';
 import { ExperienceJournalService } from '../experience-journal/experience-journal.service.js';
@@ -437,42 +446,6 @@ function isCurrentExecution(source: GateSource, sourceVersion: string, planVersi
 
 function safeBranchName(ticketKey: string, id: string): string {
   return `codex/inbox/${ticketKey.toLowerCase().replace(/[^a-z0-9-]/g, '-')}-${id.slice(0, 8)}`.slice(0, 160);
-}
-
-export function normalizeInboxModelTier(value: unknown): InboxImplementationModelTier | undefined {
-  const normalized = String(value || '')
-    .trim()
-    .toLowerCase();
-  if (
-    normalized === 'hydrogen' ||
-    normalized === 'orchestrator_neon' ||
-    normalized === 'orchestrator_carbon' ||
-    normalized === 'orchestrator_argon' ||
-    normalized === 'flash'
-  ) {
-    return normalized;
-  }
-  // Backward-compatible mapping for historical approvals/labels
-  if (normalized === 'pro') return 'orchestrator_argon';
-  if (normalized === 'flash_lite') return 'flash';
-  return undefined;
-}
-
-const MODEL_TIER_LABEL_PATTERN =
-  /\[model:(hydrogen|orchestrator_neon|orchestrator_carbon|orchestrator_argon|flash|flash_lite|pro)\]/i;
-const MODEL_TIER_LABEL_STRIP_PATTERN =
-  /\s*\[model:(?:hydrogen|orchestrator_neon|orchestrator_carbon|orchestrator_argon|flash|flash_lite|pro)\]/gi;
-
-export function extractModelTierFromLabel(label: string | null | undefined): InboxImplementationModelTier | undefined {
-  if (!label) return undefined;
-  const match = label.match(MODEL_TIER_LABEL_PATTERN);
-  return match ? normalizeInboxModelTier(match[1]) : undefined;
-}
-
-export function stripModelTierMarker(label: string | null | undefined): string | null {
-  if (!label) return null;
-  const stripped = label.replace(MODEL_TIER_LABEL_STRIP_PATTERN, '').trim();
-  return stripped || null;
 }
 
 function snapshot(source: GateSource, extra?: Record<string, unknown>) {
@@ -956,6 +929,7 @@ export class InboxImplementationService {
     zorinAvailable?: boolean
   ): Promise<InboxIdeTaskProvisioningRequest | null> {
     const rawProvisionerId = safeWorkerId(provisionerId);
+    const engine = /codex/i.test(rawProvisionerId) ? 'CODEX' : 'AG';
     const callerNode = classifyAgNodeFromProvisionerId(rawProvisionerId);
     const now = new Date();
 
@@ -984,6 +958,7 @@ export class InboxImplementationService {
         ideTaskId: null,
         ideHandoffRevokedAt: null,
         ideProvisioningRequestId: { not: null },
+        AND: missionFilter(engine),
         OR: buildProvisioningClaimableFilter(now),
       },
       include: {
@@ -1010,7 +985,7 @@ export class InboxImplementationService {
     });
     if (!candidate?.ideProvisioningRequestId) return null;
     const modelTier = extractModelTierFromLabel(candidate.progressLabel);
-    const nodeLabel = callerNode === 'AG_WIN' ? 'Zorin AG' : 'Mac AG';
+    const nodeLabel = missionOwner(callerNode, modelTier);
     const leaseToken = randomUUID();
     const claimed = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
       where: {
@@ -1019,6 +994,7 @@ export class InboxImplementationService {
         ideTaskId: null,
         ideHandoffRevokedAt: null,
         ideProvisioningRequestId: candidate.ideProvisioningRequestId,
+        AND: missionFilter(engine),
         OR: buildProvisioningClaimableFilter(now),
       },
       data: {
@@ -1071,6 +1047,7 @@ export class InboxImplementationService {
         ideTaskId: null,
         ideHandoffRevokedAt: null,
         ideProvisioningRequestId: { not: null },
+        AND: missionFilter('IDE'),
         OR: buildProvisioningClaimableFilter(now),
       },
       include: {
@@ -1104,6 +1081,7 @@ export class InboxImplementationService {
         ideTaskId: null,
         ideHandoffRevokedAt: null,
         ideProvisioningRequestId: candidate.ideProvisioningRequestId,
+        AND: missionFilter('IDE'),
         OR: buildProvisioningClaimableFilter(now),
       },
       data: {
@@ -1161,9 +1139,7 @@ export class InboxImplementationService {
     const backoffMs = Math.min(300_000, 60_000 * 2 ** (attemptCount - 1));
     const retryAfter = new Date(Date.now() + backoffMs);
     const modelTier = extractModelTierFromLabel(existingJob?.progressLabel);
-    const ownerLabel = existingJob?.executionOwner
-      ? getExecutionOwnerDisplayName(existingJob.executionOwner)
-      : 'Codex IDE';
+    const ownerLabel = existingJob?.executionOwner ? missionOwner(existingJob.executionOwner, modelTier) : 'Codex IDE';
     const progressLabel = modelTier
       ? `Chờ ${ownerLabel} tạo handoff cục bộ. [model:${modelTier}]`
       : `Chờ ${ownerLabel} tạo handoff cục bộ.`;
@@ -1581,7 +1557,7 @@ export class InboxImplementationService {
       data: {
         startedAt: job.startedAt || new Date(),
         lastProgressAt: new Date(),
-        progressLabel: `${getExecutionOwnerDisplayName(job.executionOwner)} đang triển khai code và kiểm thử`,
+        progressLabel: `${missionOwner(job.executionOwner, extractModelTierFromLabel(job.progressLabel))} đang triển khai code và kiểm thử`,
       },
     });
     const comments = await fastify.prisma.crm.crmBugReportComment.findMany({
@@ -1874,7 +1850,10 @@ export class InboxImplementationService {
     executionOwner: InboxImplementationExecutionOwner = 'AG_WIN',
     modelTier?: InboxImplementationModelTier
   ) {
-    const normalizedModelTier = normalizeInboxModelTier(modelTier);
+    const normalizedModelTier = INBOX_IMPLEMENTATION_MODEL_TIERS.find((tier) => tier === modelTier);
+    if (modelTier !== undefined && (!normalizedModelTier || executionOwner === 'IDE')) {
+      throw new InboxImplementationError('Công cụ hoặc model không còn hỗ trợ. Vui lòng chọn lại.', 422);
+    }
     const approvalResult = await fastify.prisma.crm.$transaction(async (tx) => {
       await tx.$queryRaw(Prisma.sql`SELECT id FROM crm_bug_reports WHERE id = ${reportId} FOR UPDATE`);
       const report = await tx.crmBugReport.findUnique({
@@ -1939,11 +1918,7 @@ export class InboxImplementationService {
             reportId,
             actorStaffId,
             action: 'IMPLEMENTATION_APPROVED',
-            note: isAgExecutionOwner(executionOwner)
-              ? `Danny đã duyệt ${getExecutionOwnerDisplayName(executionOwner)} chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.`
-              : executionOwner === 'AUTO'
-                ? 'Danny đã duyệt Auto-overflow (Zorin AG mặc định, tự tràn sang Mac AG khi đầy slot/offline) chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.'
-                : 'Danny đã duyệt AI chỉ sửa code và chạy kiểm thử trong worktree riêng; commit, push và deploy vẫn cần duyệt riêng.',
+            note: `Danny đã duyệt ${missionOwner(executionOwner, normalizedModelTier)} chạy code/test trong worktree riêng. Commit, push và deploy cần duyệt riêng.`,
             beforeJson: snapshot(report),
             afterJson: snapshot(
               {
@@ -1952,14 +1927,16 @@ export class InboxImplementationService {
                 comments: report.comments,
                 inboxPlanJobs: report.inboxPlanJobs,
               },
-              normalizedModelTier ? { modelTier: normalizedModelTier } : undefined
+              { executionOwner, modelTier: normalizedModelTier }
             ),
           },
         });
       }
       return { sourceVersion, alreadyApproved };
     });
-    const queued = await this.enqueueApproved(fastify, reportId, executionOwner, normalizedModelTier);
+    const queued = approvalResult.alreadyApproved
+      ? await this.enqueueApproved(fastify, reportId)
+      : await this.enqueueApproved(fastify, reportId, executionOwner, normalizedModelTier);
     const refreshed = await fastify.prisma.crm.crmBugReport.findUnique({
       where: { id: reportId },
       include: implementationReportInclude(),
@@ -1974,7 +1951,7 @@ export class InboxImplementationService {
   static async enqueueApproved(
     fastify: FastifyInstance,
     reportId: number,
-    executionOwner: InboxImplementationExecutionOwner = 'AG_WIN',
+    requestedOwner?: InboxImplementationExecutionOwner,
     modelTier?: InboxImplementationModelTier
   ): Promise<boolean> {
     const report = await fastify.prisma.crm.crmBugReport.findUnique({
@@ -2014,22 +1991,7 @@ export class InboxImplementationService {
       return false;
     }
 
-    let resolvedModelTier = normalizeInboxModelTier(modelTier);
-    if (!resolvedModelTier && fastify.prisma.crm.crmBugReportAudit?.findFirst) {
-      try {
-        const latestApprovalAudit = await fastify.prisma.crm.crmBugReportAudit.findFirst({
-          where: { reportId, action: 'IMPLEMENTATION_APPROVED' },
-          orderBy: { createdAt: 'desc' },
-        });
-        const parsedAfter = safeJsonValue(latestApprovalAudit?.afterJson ?? null) as { modelTier?: unknown } | null;
-        resolvedModelTier = normalizeInboxModelTier(parsedAfter?.modelTier);
-      } catch {
-        // Non-blocking fallback
-      }
-    }
-
-    const baseProgressLabel = `Chờ ${getExecutionOwnerDisplayName(executionOwner)} tạo handoff cục bộ.`;
-
+    const { executionOwner, progressLabel } = await pendingMission(fastify, reportId, requestedOwner, modelTier);
     const planVersion = gate.plan.planVersion;
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
@@ -2044,7 +2006,7 @@ export class InboxImplementationService {
           executionOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: resolvedModelTier ? `${baseProgressLabel} [model:${resolvedModelTier}]` : baseProgressLabel,
+          progressLabel,
           expiresAt: new Date(Date.now() + JOB_TTL_MS),
         },
       });
@@ -2109,6 +2071,7 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
+    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     const queued = await fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2123,7 +2086,7 @@ export class InboxImplementationService {
           executionOwner: retryOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: `Chờ ${getExecutionOwnerDisplayName(retryOwner)} tạo handoff cục bộ.`,
+          progressLabel,
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });
@@ -2210,6 +2173,7 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
+    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2224,7 +2188,7 @@ export class InboxImplementationService {
           executionOwner: retryOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: `Chờ ${getExecutionOwnerDisplayName(retryOwner)} tạo handoff cục bộ.`,
+          progressLabel,
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });
@@ -2309,6 +2273,7 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
+    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2323,7 +2288,7 @@ export class InboxImplementationService {
           executionOwner: retryOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: `Chờ ${getExecutionOwnerDisplayName(retryOwner)} tạo handoff cục bộ.`,
+          progressLabel,
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });
@@ -2563,6 +2528,7 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
+    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2577,7 +2543,7 @@ export class InboxImplementationService {
           executionOwner: retryOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: `Chờ ${getExecutionOwnerDisplayName(retryOwner)} tạo handoff cục bộ.`,
+          progressLabel,
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });
@@ -2662,6 +2628,7 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
+    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2676,7 +2643,7 @@ export class InboxImplementationService {
           executionOwner: retryOwner,
           executionPhase: 'IDE_PROVISIONING_PENDING',
           ideProvisioningRequestId: randomUUID(),
-          progressLabel: `Chờ ${getExecutionOwnerDisplayName(retryOwner)} tạo handoff cục bộ.`,
+          progressLabel,
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });

@@ -1,5 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
+import { INBOX_IMPLEMENTATION_MODEL_TIERS } from '@mos-lab/shared';
+import { pendingMission, extractModelTierFromLabel, stripModelTierMarker } from './mission-model.js';
 import Fastify from 'fastify';
 import { bugReportRoutes } from './routes.js';
 import { InboxImplementationService } from './inbox-implementation.service.js';
@@ -57,6 +59,8 @@ test('worker readiness, independent persistent switches and gated provisioning',
   assert.equal(claim.mock.calls[0].arguments[2], false);
   db.set('MISSION_READY_CODEX_ZORIN', '1' + new Date().toISOString());
   db.set('MISSION_SWITCH_CODEX_ZORIN', 'off');
+  db.set('MISSION_SWITCH_AG_ZORIN', 'on');
+  db.set('MISSION_READY_AG_ZORIN', '1' + new Date().toISOString());
   assert.equal((await change('danhdo@gmail.com', false)).statusCode, 200);
   const rows = (await sync()).json().data;
   assert.equal(rows[0].enabled, false);
@@ -74,4 +78,63 @@ test('worker readiness, independent persistent switches and gated provisioning',
   db.set('MISSION_SWITCH_CODEX_ZORIN', 'on');
   await poll();
   assert.equal(claim.mock.calls[2].arguments[2], true);
+});
+
+test('Mission preserves the approved model on retry and isolates both selection and lease by tool', async () => {
+  for (const modelTier of INBOX_IMPLEMENTATION_MODEL_TIERS) {
+    const codex = modelTier === 'codex';
+    const filter = [
+      {
+        OR: [
+          { progressLabel: null },
+          { progressLabel: { not: { contains: codex ? '[model:gemini-' : '[model:codex]' } } },
+        ],
+      },
+    ];
+    const job = {
+      id: 'test-job',
+      ideProvisioningRequestId: 'test-request',
+      reportId: 28,
+      report: { id: 28, requestType: 'FEATURE', title: 'Test' },
+      progressLabel: '',
+    };
+    const app = {
+      prisma: {
+        crm: {
+          crmBugReportAudit: {
+            findFirst: async () => ({ afterJson: JSON.stringify({ modelTier, executionOwner: 'AUTO' }) }),
+          },
+          crmInboxImplementationJob: {
+            count: async () => 0,
+            findFirst: async ({ where }: { where: { AND: unknown } }) => {
+              assert.deepEqual(where.AND, filter);
+              return job;
+            },
+            updateMany: async ({ where, data }: { where: { AND: unknown }; data: { progressLabel: string } }) => {
+              assert.deepEqual(where.AND, filter);
+              assert.equal(extractModelTierFromLabel(data.progressLabel), modelTier);
+              assert.match(data.progressLabel, codex ? /Zorin Codex/ : /Zorin AG/);
+              return { count: 1 };
+            },
+          },
+        },
+      },
+    };
+    const pending = await pendingMission(app as never, job.reportId);
+    assert.equal(pending.executionOwner, 'AUTO');
+    job.progressLabel = pending.progressLabel;
+    assert.equal(stripModelTierMarker(job.progressLabel)?.includes('[model:'), false);
+    const claim = await InboxImplementationService.claimAgTaskProvisioning(
+      app as never,
+      codex ? 'danny-zorin-codex' : 'danny-zorin-ag'
+    );
+    assert.equal(claim?.modelTier, modelTier);
+  }
+});
+
+test('retired model selections are rejected before recording a new approval', async () => {
+  await assert.rejects(
+    InboxImplementationService.approve({} as never, 28, 1, undefined, 'AG_WIN', 'flash'),
+    /không còn hỗ trợ/
+  );
 });

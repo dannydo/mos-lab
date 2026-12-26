@@ -24,6 +24,9 @@ import { basename, dirname, relative, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import {
   isAllowedAgModelId,
+  isMissionAgModel,
+  type LegacyInboxModelTier,
+  type MissionAgModel,
   type InboxIdeTaskProvisioningRequest,
   type InboxImplementationModelTier,
   type InboxFollowUpWorkerJob,
@@ -468,7 +471,7 @@ function buildAgentApiProcessEnv(detectedEnv: Record<string, string>): NodeJS.Pr
   return env;
 }
 
-const AGENTAPI_MODEL_ID_BY_TIER: Record<InboxImplementationModelTier, string> = {
+const AGENTAPI_MODEL_ID_BY_TIER: Record<LegacyInboxModelTier, string> = {
   hydrogen: 'gemini-4-hydrogen-high',
   orchestrator_neon: 'gemini-pro-orchestrator-neon',
   orchestrator_carbon: 'gemini-pro-orchestrator',
@@ -476,28 +479,22 @@ const AGENTAPI_MODEL_ID_BY_TIER: Record<InboxImplementationModelTier, string> = 
   flash: 'gemini-3.8-flash-high',
 };
 
-const DEFAULT_AG_MODEL_ENUM_BY_TIER: Record<InboxImplementationModelTier, string> = {
-  hydrogen: 'gemini-4-hydrogen-high', // Gemini 4 Hydrogen (High)
-  orchestrator_neon: 'gemini-pro-orchestrator-neon', // Orchestrator (Neon)
-  orchestrator_carbon: 'gemini-pro-orchestrator', // Orchestrator (Carbon)
-  orchestrator_argon: 'gemini-pro-orchestrator-argon', // Orchestrator (Argon)
-  flash: 'MODEL_PLACEHOLDER_M318', // Gemini 3.8 Flash (High)
+const legacyLabels: Record<LegacyInboxModelTier, RegExp> = {
+  hydrogen: /Hydrogen.*\(High\)/i,
+  orchestrator_neon: /Orchestrator.*Neon/i,
+  orchestrator_carbon: /Orchestrator.*Carbon/i,
+  orchestrator_argon: /Orchestrator.*Argon/i,
+  flash: /Flash.*\(High\)/i,
 };
 
-export function normalizeProvisionerModelTier(modelTier?: string | null): InboxImplementationModelTier {
+export function normalizeProvisionerModelTier(modelTier?: string | null): LegacyInboxModelTier | MissionAgModel {
   const normalized = (modelTier || '').trim().toLowerCase();
-  if (normalized === 'hydrogen' || normalized === 'gemini-4-hydrogen-high') return 'hydrogen';
-  if (normalized === 'orchestrator_neon' || normalized === 'gemini-pro-orchestrator-neon') {
-    return 'orchestrator_neon';
-  }
-  if (normalized === 'orchestrator_carbon' || normalized === 'gemini-pro-orchestrator') {
-    return 'orchestrator_carbon';
-  }
-  if (normalized === 'orchestrator_argon' || normalized === 'gemini-pro-orchestrator-argon' || normalized === 'pro') {
-    return 'orchestrator_argon';
-  }
-  if (normalized === 'flash' || normalized === 'gemini-3.8-flash-high' || normalized === 'flash_lite') {
-    return 'flash';
+  if (isMissionAgModel(normalized)) return normalized;
+  if (normalized === 'codex') throw new Error('Codex jobs require the Codex worker');
+  if (normalized === 'pro') return 'orchestrator_argon';
+  if (normalized === 'flash_lite') return 'flash';
+  for (const key of Object.keys(AGENTAPI_MODEL_ID_BY_TIER) as LegacyInboxModelTier[]) {
+    if (key === normalized || AGENTAPI_MODEL_ID_BY_TIER[key] === normalized) return key;
   }
   return 'hydrogen';
 }
@@ -514,7 +511,8 @@ export function resolveAgentApiModelArg(modelTier?: string | null): string {
   ) {
     return trimmed;
   }
-  return AGENTAPI_MODEL_ID_BY_TIER[normalizeProvisionerModelTier(trimmed || process.env.MOS_AG_MODEL)];
+  const tier = normalizeProvisionerModelTier(trimmed || process.env.MOS_AG_MODEL);
+  return isMissionAgModel(tier) ? tier : AGENTAPI_MODEL_ID_BY_TIER[tier];
 }
 
 export async function resolveAntigravityPlanModel(
@@ -529,11 +527,11 @@ export async function resolveAntigravityPlanModel(
     return normalized.toUpperCase();
   }
   const tier = normalizeProvisionerModelTier(normalized);
-  const fallbackEnum = DEFAULT_AG_MODEL_ENUM_BY_TIER[tier];
-
-  if (!lsAddress || !csrfToken) {
-    return fallbackEnum;
-  }
+  const fallback = () => {
+    if (isMissionAgModel(tier)) throw new Error(`Antigravity model unavailable on this host: ${tier}`);
+    return tier === 'flash' ? 'MODEL_PLACEHOLDER_M318' : AGENTAPI_MODEL_ID_BY_TIER[tier];
+  };
+  if (!lsAddress || !csrfToken) return fallback();
 
   try {
     const res = await fetcher(
@@ -552,28 +550,16 @@ export async function resolveAntigravityPlanModel(
       const data = (await res.json()) as {
         clientModelConfigs?: Array<{
           label?: string;
+          modelId?: string;
           disabled?: boolean;
           modelOrAlias?: { model?: string; alias?: string };
         }>;
       };
       const configs = (data.clientModelConfigs || []).filter((c) => !c.disabled && c.modelOrAlias?.model);
-      const match =
-        tier === 'hydrogen'
-          ? configs.find((c) => /Hydrogen.*\(High\)/i.test(c.label || '')) ||
-            configs.find((c) => /Hydrogen/i.test(c.label || '')) ||
-            configs.find((c) => c.modelOrAlias?.model === 'gemini-4-hydrogen-high')
-          : tier === 'orchestrator_neon'
-            ? configs.find((c) => /Orchestrator.*Neon/i.test(c.label || '')) ||
-              configs.find((c) => c.modelOrAlias?.model === 'gemini-pro-orchestrator-neon')
-            : tier === 'orchestrator_carbon'
-              ? configs.find((c) => /Orchestrator.*Carbon/i.test(c.label || '')) ||
-                configs.find((c) => c.modelOrAlias?.model === 'gemini-pro-orchestrator')
-              : tier === 'orchestrator_argon'
-                ? configs.find((c) => /Orchestrator.*Argon/i.test(c.label || '')) ||
-                  configs.find((c) => c.modelOrAlias?.model === 'gemini-pro-orchestrator-argon')
-                : configs.find((c) => /Flash.*\(High\)/i.test(c.label || '')) ||
-                  configs.find((c) => /Flash/i.test(c.label || '')) ||
-                  configs.find((c) => c.modelOrAlias?.model === 'gemini-3.8-flash-high');
+      const match = isMissionAgModel(tier)
+        ? configs.find((c) => c.modelId === tier)
+        : configs.find((c) => legacyLabels[tier].test(c.label || '')) ||
+          configs.find((c) => c.modelOrAlias?.model === AGENTAPI_MODEL_ID_BY_TIER[tier]);
       if (match?.modelOrAlias?.model) {
         return match.modelOrAlias.model;
       }
@@ -582,7 +568,7 @@ export async function resolveAntigravityPlanModel(
     // Fallback to static enum mapping
   }
 
-  return fallbackEnum;
+  return fallback();
 }
 
 export function buildAntigravityCascadeConfig(planModel: string) {
@@ -708,12 +694,14 @@ export async function spawnAntigravitySession(
       );
       return cascadeId;
     } catch (rpcErr) {
+      if (isMissionAgModel(modelTier)) throw rpcErr;
       process.stderr.write(
         `[Provisioner] Direct StartCascade RPC failed (${rpcErr instanceof Error ? rpcErr.message : String(rpcErr)}), falling back to agentapi CLI...\n`
       );
     }
   }
 
+  if (isMissionAgModel(modelTier)) throw new Error('Antigravity model verification requires a running server');
   const command = resolveAgentApiCommand();
   const modelArg = [`--model=${resolveAgentApiModelArg(modelTier)}`];
   const args = command.endsWith('language_server')
@@ -806,11 +794,12 @@ export async function sendMessageToAntigravitySession(
       if (sendRes.ok) {
         return;
       }
-    } catch {
-      // Fallback to agentapi CLI
+    } catch (error) {
+      if (modelTier && isMissionAgModel(modelTier)) throw error;
     }
   }
 
+  if (modelTier && isMissionAgModel(modelTier)) throw new Error(`Unable to send with model ${modelTier}`);
   const command = resolveAgentApiCommand();
   const titleArg = title ? [`--title=${title}`] : [];
   const args = command.endsWith('language_server')
@@ -843,6 +832,7 @@ export async function getOrCreateAntigravitySession(
         resolvedTier
       );
     } catch (err) {
+      if (isMissionAgModel(resolvedTier)) throw err;
       process.stderr.write(
         `[Provisioner] Failed to notify existing session ${existing.conversationId}: ${err instanceof Error ? err.message : String(err)}\n`
       );

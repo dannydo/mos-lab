@@ -53,15 +53,37 @@ export function getExecutionOwnerDisplayName(owner?: string | null): string {
   return 'Zorin AG (Auto-overflow)';
 }
 
-/** Antigravity model tier selected by Danny when approving code/test execution. */
+/** Verified Antigravity model IDs. Resolve the actual enum on the executing host. */
+export const MISSION_AG_MODELS = {
+  'gemini-helium-low': 'Gemini Helium (Low)',
+  'gemini-helium-medium': 'Gemini Helium (Medium)',
+  'gemini-helium-high': 'Gemini Helium (High)',
+  'gemini-helium-xhigh': 'Gemini Helium (XHigh)',
+  'gemini-4-hydrogen-low': 'Gemini Hydrogen (Low)',
+  'gemini-4-hydrogen-medium': 'Gemini Hydrogen (Medium)',
+  'gemini-4-hydrogen-high': 'Gemini Hydrogen (High)',
+  'gemini-4-hydrogen-xhigh': 'Gemini Hydrogen (XHigh)',
+} as const;
+export type MissionAgModel = keyof typeof MISSION_AG_MODELS;
+export function isMissionAgModel(value: string): value is MissionAgModel {
+  return Object.prototype.hasOwnProperty.call(MISSION_AG_MODELS, value);
+}
+
 export const INBOX_IMPLEMENTATION_MODEL_TIERS = [
+  'codex',
+  ...Object.keys(MISSION_AG_MODELS).filter(isMissionAgModel),
+] as const;
+
+/** Existing approvals, in-flight jobs and receipts can still contain these identifiers. */
+export const LEGACY_INBOX_MODEL_TIERS = [
   'hydrogen',
   'orchestrator_neon',
   'orchestrator_carbon',
   'orchestrator_argon',
   'flash',
 ] as const;
-export type InboxImplementationModelTier = (typeof INBOX_IMPLEMENTATION_MODEL_TIERS)[number];
+export type LegacyInboxModelTier = (typeof LEGACY_INBOX_MODEL_TIERS)[number];
+export type InboxImplementationModelTier = (typeof INBOX_IMPLEMENTATION_MODEL_TIERS)[number] | LegacyInboxModelTier;
 
 /** Safe, durable IDE task locator rendered by Inbox; never includes the receipt nonce. */
 export interface BugReportIdeHandoffState {
