@@ -487,11 +487,23 @@ test('resolveMentorshipOutcomeImpl transitions pair & CRM progression across GRA
   ];
   const progressionOps: Array<{ currentRole: string; status: string }> = [];
   const staffRoles: string[] = [];
+  const changes: string[] = [];
 
   const fakeFastify = {
     prisma: {
       crm: {
+        async $transaction(run: (tx: unknown) => Promise<void>) {
+          await run(this);
+        },
+        crmStaffAudit: {
+          async create({ data }: { data: { newValue: string } }) {
+            changes.push(data.newValue);
+          },
+        },
         crmStaff: {
+          async findUniqueOrThrow() {
+            return { role: staffRoles.at(-1) ?? 'cv' };
+          },
           async findFirst() {
             return { id: 901 };
           },
@@ -560,6 +572,7 @@ test('resolveMentorshipOutcomeImpl transitions pair & CRM progression across GRA
   assert.equal(afterReturn.pairs[1]?.outcome, 'RETURNED_TO_CV');
   assert.deepEqual(progressionOps.at(-1), { currentRole: 'CV', status: 'IN_PROGRESS' });
   assert.equal(staffRoles.at(-1), 'cv');
+  assert.deepEqual(changes, ['cv_plus', 'cv']);
 
   CvlTrainingMentorshipService.clearCache();
 });

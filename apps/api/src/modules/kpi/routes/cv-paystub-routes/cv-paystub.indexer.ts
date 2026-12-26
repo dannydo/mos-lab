@@ -62,6 +62,7 @@ export async function indexPaystubSources(
     }
   });
 
+  const staffById = new Map(sources.crmStaffs.map((staff) => [staff.legacyStaffId, staff]));
   const todayYmd = getVietnamDateYmd();
   const cvPlusStaffMap = new Map<number, SafeAny>();
   const officialCvlRoleMap = new Map<number, string>();
@@ -69,12 +70,18 @@ export async function indexPaystubSources(
 
   for (const legacyStaffId of validStaffIds) {
     const progression = progressionByLegacyId.get(legacyStaffId);
-    const officialRole = progression
-      ? progression.currentRole === 'CV_PLUS' || progression.currentRole === 'CV_PLUS_PLUS'
-        ? progression.currentRole
-        : 'CV_PLUS'
-      : null;
-    const promotedAtYmd = progression?.promotedAt ? getVietnamDateYmd(new Date(progression.promotedAt)) : null;
+    const staff = staffById.get(legacyStaffId);
+    const audits = staff?.staffAuditsReceived ?? [];
+    const audit = audits.find((entry) => getVietnamDateYmd(entry.createdAt) <= endPart);
+    const lastChange = progression?.promotedAt;
+    const hasProgression = lastChange && getVietnamDateYmd(lastChange) <= endPart;
+    // Staff edits and career actions can both change a role. Use the last effective decision.
+    const useAudit = audit && (!hasProgression || audit.createdAt >= lastChange);
+    const effectiveAt = useAudit ? audit.createdAt : hasProgression ? lastChange : null;
+    const role = useAudit ? audit.newValue : hasProgression ? progression.currentRole : null;
+    const fallback = audits.at(-1)?.oldValue ?? (!lastChange ? (progression?.currentRole ?? staff?.role) : null);
+    const officialRole = String(role ?? fallback ?? '').toUpperCase();
+    const promotedAtYmd = effectiveAt ? getVietnamDateYmd(effectiveAt) : null;
 
     const periodStatus = resolveCvlStatusForPeriod({
       legacyStaffId,
@@ -89,12 +96,12 @@ export async function indexPaystubSources(
 
     if (periodStatus.isCvlInPeriod) {
       cvPlusStaffMap.set(legacyStaffId, {
-        staffId: progression?.staffId ?? legacyStaffId,
+        staffId: progression?.staffId ?? staff?.id ?? legacyStaffId,
         staff: { legacyStaffId },
       });
     }
     if (periodStatus.status === 'OFFICIAL') {
-      officialCvlRoleMap.set(legacyStaffId, officialRole || 'CV_PLUS');
+      officialCvlRoleMap.set(legacyStaffId, officialRole === 'CVLL' ? 'CV_PLUS_PLUS' : officialRole || 'CV_PLUS');
     }
   }
 

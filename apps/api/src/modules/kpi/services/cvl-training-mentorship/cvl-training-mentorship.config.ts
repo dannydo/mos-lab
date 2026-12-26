@@ -13,6 +13,7 @@ import {
   resolveCvlTrainingLifecycleStatus,
   validateStrictOneToOneMentorshipPairs,
 } from '@mos-lab/shared';
+import { recordCareerRole } from '../../../career/career-service/career-role-history.js';
 import { TeamService } from '../../../teams/team.service.js';
 import {
   clearReconcileCooldown,
@@ -53,7 +54,8 @@ export async function getMentorshipConfig(fastify: FastifyInstance): Promise<Cvl
 export async function saveMentorshipConfig(
   fastify: FastifyInstance,
   payload: Partial<CvlTrainingMentorshipConfig>,
-  updatedBy?: string
+  updatedBy?: string,
+  decision?: { staffId: number; role: 'CV' | 'CV_PLUS'; actorId: number }
 ): Promise<CvlTrainingMentorshipConfig> {
   const rawPairs = Array.isArray(payload?.pairs) ? payload.pairs : [];
   const pairs: CvlTrainingMentorshipPair[] = [];
@@ -79,7 +81,7 @@ export async function saveMentorshipConfig(
     updatedBy: updatedBy || 'admin',
   };
 
-  await fastify.prisma.crm.crmConfig.upsert({
+  const configWrite = {
     where: { key: CVL_TRAINING_MENTORSHIP_CONFIG_KEY },
     create: {
       key: CVL_TRAINING_MENTORSHIP_CONFIG_KEY,
@@ -88,7 +90,18 @@ export async function saveMentorshipConfig(
     update: {
       value: JSON.stringify(nextConfig),
     },
-  });
+  };
+  if (decision) {
+    await fastify.prisma.crm.$transaction(
+      async (tx) => {
+        await recordCareerRole(tx, decision.staffId, decision.role, decision.actorId);
+        await tx.crmConfig.upsert(configWrite);
+      },
+      { isolationLevel: 'Serializable' }
+    );
+  } else {
+    await fastify.prisma.crm.crmConfig.upsert(configWrite);
+  }
 
   setCachedMentorshipConfig(nextConfig, Date.now());
   clearReconcileCooldown();
@@ -334,32 +347,12 @@ export async function resolveMentorshipOutcomeImpl(
       resolvedBy: actor.name,
       ...(input.note ? { note: input.note } : {}),
     };
-    const saved = await saveMentorshipConfig(fastify, { pairs: nextPairs }, actor.name);
-    if (crmStaff) {
-      await fastify.prisma.crm.crmCareerProgression.upsert({
-        where: { staffId: crmStaff.id },
-        create: {
-          staffId: crmStaff.id,
-          currentRole: 'CV_PLUS',
-          targetRole: 'CV_PLUS_PLUS',
-          status: 'PROMOTED',
-          promotedAt: new Date(),
-          promotedBy: actor.id,
-        },
-        update: {
-          currentRole: 'CV_PLUS',
-          targetRole: 'CV_PLUS_PLUS',
-          status: 'PROMOTED',
-          promotedAt: new Date(),
-          promotedBy: actor.id,
-        },
-      });
-      await fastify.prisma.crm.crmStaff.update({
-        where: { id: crmStaff.id },
-        data: { role: 'cv_plus' },
-      });
-    }
-    return saved;
+    return saveMentorshipConfig(
+      fastify,
+      { pairs: nextPairs },
+      actor.name,
+      crmStaff ? { staffId: crmStaff.id, role: 'CV_PLUS', actorId: actor.id } : undefined
+    );
   }
 
   if (input.action === 'RETURN_TO_CV') {
@@ -374,30 +367,12 @@ export async function resolveMentorshipOutcomeImpl(
       resolvedBy: actor.name,
       ...(input.note ? { note: input.note } : {}),
     };
-    const saved = await saveMentorshipConfig(fastify, { pairs: nextPairs }, actor.name);
-    if (crmStaff) {
-      await fastify.prisma.crm.crmCareerProgression.upsert({
-        where: { staffId: crmStaff.id },
-        create: {
-          staffId: crmStaff.id,
-          currentRole: 'CV',
-          targetRole: 'CV_PLUS',
-          status: 'IN_PROGRESS',
-          promotedBy: actor.id,
-        },
-        update: {
-          currentRole: 'CV',
-          targetRole: 'CV_PLUS',
-          status: 'IN_PROGRESS',
-          promotedBy: actor.id,
-        },
-      });
-      await fastify.prisma.crm.crmStaff.update({
-        where: { id: crmStaff.id },
-        data: { role: 'cv' },
-      });
-    }
-    return saved;
+    return saveMentorshipConfig(
+      fastify,
+      { pairs: nextPairs },
+      actor.name,
+      crmStaff ? { staffId: crmStaff.id, role: 'CV', actorId: actor.id } : undefined
+    );
   }
 
   // EXTEND

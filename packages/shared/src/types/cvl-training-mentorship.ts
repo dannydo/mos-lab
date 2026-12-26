@@ -409,6 +409,21 @@ export function resolveCvlStatusForPeriod(params: ResolveCvlStatusForPeriodParam
     .filter((p) => p.menteeLegacyStaffId === staffId && p.isActive)
     .sort((a, b) => b.endDate.localeCompare(a.endDate));
 
+  const roleUpper = String(params.officialRole || '').toUpperCase();
+  const isOfficialRole =
+    roleUpper === 'CV_PLUS' || roleUpper === 'CV_PLUS_PLUS' || roleUpper === 'CVL' || roleUpper === 'CVLL';
+
+  // A dated decision supersedes earlier graduations, including a return to regular CV.
+  if (
+    roleUpper &&
+    !isOfficialRole &&
+    promotedAt &&
+    promotedAt <= end &&
+    !menteePairs.some((pair) => pair.startDate > promotedAt && pair.startDate <= end)
+  ) {
+    return { isCvlInPeriod: false, status: 'CV' };
+  }
+
   // 1. Overlapping training period (prefer non-RETURNED_TO_CV pairs first, then fallback)
   const overlappingPairs = menteePairs.filter((p) => isDateRangeOverlapping(p.startDate, p.endDate, start, end));
   const trainingPair = overlappingPairs.find((p) => p.outcome !== 'RETURNED_TO_CV') || overlappingPairs[0];
@@ -419,11 +434,6 @@ export function resolveCvlStatusForPeriod(params: ResolveCvlStatusForPeriodParam
       trainingPair,
     };
   }
-
-  // 2. Official CVL in period
-  const roleUpper = String(params.officialRole || '').toUpperCase();
-  const isOfficialRole =
-    roleUpper === 'CV_PLUS' || roleUpper === 'CV_PLUS_PLUS' || roleUpper === 'CVL' || roleUpper === 'CVLL';
 
   if (isOfficialRole) {
     if (menteePairs.length > 0) {
@@ -454,7 +464,7 @@ export function resolveCvlStatusForPeriod(params: ResolveCvlStatusForPeriodParam
   }
 
   const latestPairUpToPeriod = menteePairs.find((p) => p.endDate.slice(0, 10) < end);
-  if (!isOfficialRole && latestPairUpToPeriod?.outcome === 'GRADUATED') {
+  if (!roleUpper && latestPairUpToPeriod?.outcome === 'GRADUATED') {
     return { isCvlInPeriod: true, status: 'OFFICIAL' };
   }
 

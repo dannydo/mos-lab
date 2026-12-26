@@ -260,6 +260,13 @@ export async function fetchCvPaystubSources(
         legacyStaffId: true,
         joinedAt: true,
         seniorityOffset: true,
+        id: true,
+        role: true,
+        staffAuditsReceived: {
+          where: { fieldName: 'role' },
+          select: { createdAt: true, newValue: true, oldValue: true },
+          orderBy: [{ createdAt: 'desc' }, { id: 'desc' }],
+        },
       },
     }),
     fastify.prisma.crm.crmConfig.findUnique({ where: { key: 'CV_SENIORITY_BONUS_CONFIG' } }).catch((error: unknown) => {
@@ -288,10 +295,8 @@ export async function fetchCvPaystubSources(
     fastify.prisma.crm.crmCareerProgression.findMany({
       where: {
         staff: { legacyStaffId: { in: validStaffIds } },
-        OR: [{ targetRole: 'CV_PLUS', status: 'PROMOTED' }, { currentRole: { in: ['CV_PLUS', 'CV_PLUS_PLUS'] } }],
-        promotedAt: { not: null },
       },
-      include: { staff: true },
+      select: { staffId: true, currentRole: true, promotedAt: true, staff: { select: { legacyStaffId: true } } },
     }),
   ]);
 

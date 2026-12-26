@@ -220,6 +220,62 @@ test('Nov 2026 paystub treats HânEmBé (47510) & Tuyết Ngọc (45515) as regu
   }
 });
 
+test('income follows dated CV demotions and later promotions without rewriting past periods', async (t) => {
+  t.mock.method(CareerProgressionService, 'calculateCvPlusRewardsForStaff', async (_f: SafeAny, staffId: number) =>
+    createMockRewardSnapshot(staffId)
+  );
+  const sources = createBaseSources();
+  const ids = [46272, 13783];
+  const demoted = new Date('2026-12-15T01:00:00Z');
+  const promoted = new Date('2026-12-31T17:00:00Z'); // Jan 1 in Vietnam
+  // Ly was reassigned through career management. Khanh changed via the staff profile.
+  Object.assign(sources.cvPlusProgressions[0], { currentRole: 'CV', promotedAt: demoted, status: 'IN_PROGRESS' });
+  const khanh = sources.crmStaffs.find((row) => row.legacyStaffId === 13783)!;
+  khanh.staffAuditsReceived = [{ oldValue: 'cv_plus', newValue: 'cv', createdAt: demoted }];
+  const read = async (start: string, end: string) => {
+    const index = await indexPaystubSources(mockFastify, ids, start, end, sources);
+    return buildCvPaystubResponse(staffProfiles.slice(2), end, index).data;
+  };
+  const checkRegular = async () => {
+    const rows = await read('2026-12-01', '2026-12-31');
+    assert.equal(rows.length, 2);
+    for (const row of rows) {
+      assert.equal(row.isCvPlus, false);
+      assert.equal(row.cvPlusBreakdown, null);
+      assert.equal(row.cvlTrainingStatus, null);
+    }
+  };
+  await checkRegular();
+  const trainee = sources.cvPlusProgressions[0];
+  const duringTraining = new Date('2026-11-20T01:00:00Z');
+  trainee.promotedAt = duringTraining;
+  const november = await read('2026-11-01', '2026-11-30');
+  assert.equal(november.find((row) => row.staffId === 46272)?.isCvPlus, false);
+  assert.equal(november.find((row) => row.staffId === 13783)?.cvlTrainingStatus, 'TRAINING');
+  for (const staff of sources.crmStaffs.filter((row) => ids.includes(Number(row.legacyStaffId)))) {
+    staff.staffAuditsReceived = [
+      { oldValue: 'cv', newValue: 'cv_plus', createdAt: promoted },
+      { oldValue: 'cv_plus', newValue: 'cv', createdAt: demoted },
+      { oldValue: 'cv', newValue: 'cv_plus', createdAt: new Date('2026-12-01T00:00:00Z') },
+    ];
+  }
+  for (const progression of sources.cvPlusProgressions) {
+    Object.assign(progression, { currentRole: 'CV_PLUS', promotedAt: promoted });
+  }
+  await checkRegular();
+  for (const [start, end, status] of [
+    ['2026-11-01', '2026-11-30', 'TRAINING'],
+    ['2026-12-01', '2026-12-14', 'OFFICIAL'],
+    ['2027-01-01', '2027-01-31', 'OFFICIAL'],
+  ]) {
+    const rows = await read(start, end);
+    assert.deepEqual(
+      rows.map((row) => row.cvlTrainingStatus),
+      [status, status]
+    );
+  }
+});
+
 test('Dec 2026 paystub shows HânEmBé & Tuyết Ngọc as TRAINING and Thảo Ly & Khanh Cao as OFFICIAL', async () => {
   const calcMock = mock.method(
     CareerProgressionService,

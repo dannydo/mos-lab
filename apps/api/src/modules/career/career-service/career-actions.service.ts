@@ -1,7 +1,7 @@
 import type { FastifyInstance } from 'fastify';
 import type { CareerRole, StaffCareerStatus } from '@mos-lab/shared';
 import { getCareerConfig } from './career-config.service.js';
-import { resolveNextTargetRole } from './career-helpers.js';
+import { recordCareerRole } from './career-role-history.js';
 import { getStaffProgression } from './career-progression.service.js';
 
 /**
@@ -64,34 +64,8 @@ export async function promoteCareerStaff(
     throw new Error(reason);
   }
 
-  const now = new Date();
-  const targetRole = resolveNextTargetRole(newRole);
-
-  // 1. Update Career Progression record
-  await fastify.prisma.crm.crmCareerProgression.upsert({
-    where: { staffId },
-    create: {
-      staffId,
-      currentRole: newRole,
-      targetRole,
-      status: 'PROMOTED',
-      promotedAt: now,
-      promotedBy: actorId,
-    },
-    update: {
-      currentRole: newRole,
-      targetRole,
-      status: 'PROMOTED',
-      promotedAt: now,
-      promotedBy: actorId,
-    },
-  });
-
-  // 2. Update role in crmStaff
-  const roleKey = newRole.toLowerCase();
-  await fastify.prisma.crm.crmStaff.update({
-    where: { id: staffId },
-    data: { role: roleKey },
+  await fastify.prisma.crm.$transaction((tx) => recordCareerRole(tx, staffId, newRole, actorId, 'PROMOTED'), {
+    isolationLevel: 'Serializable',
   });
 
   return getStaffProgression(fastify, staffId);
@@ -107,33 +81,8 @@ export async function setCareerStaffRole(
   actorId: number,
   _reason?: string
 ): Promise<StaffCareerStatus> {
-  const now = new Date();
-  const targetRole = resolveNextTargetRole(newRole);
-  const statusValue = newRole === 'CV' ? 'IN_PROGRESS' : 'PROMOTED';
-
-  await fastify.prisma.crm.crmCareerProgression.upsert({
-    where: { staffId },
-    create: {
-      staffId,
-      currentRole: newRole,
-      targetRole,
-      status: statusValue,
-      promotedAt: now,
-      promotedBy: actorId,
-    },
-    update: {
-      currentRole: newRole,
-      targetRole,
-      status: statusValue,
-      promotedAt: now,
-      promotedBy: actorId,
-    },
-  });
-
-  const roleKey = newRole.toLowerCase();
-  await fastify.prisma.crm.crmStaff.update({
-    where: { id: staffId },
-    data: { role: roleKey },
+  await fastify.prisma.crm.$transaction((tx) => recordCareerRole(tx, staffId, newRole, actorId), {
+    isolationLevel: 'Serializable',
   });
 
   return getStaffProgression(fastify, staffId);

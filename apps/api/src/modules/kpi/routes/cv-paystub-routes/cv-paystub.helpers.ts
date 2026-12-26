@@ -47,6 +47,9 @@ export interface SocialSecurityInfo {
 }
 
 export interface CrmStaffSeniorityRow {
+  id?: number;
+  role?: string;
+  staffAuditsReceived?: { createdAt: Date; newValue: string | null; oldValue: string | null }[];
   legacyStaffId: number | null;
   joinedAt: Date | null;
   seniorityOffset: number | null;
