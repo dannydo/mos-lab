@@ -72,10 +72,10 @@ export function applyOptimisticApprovalStage(
 }
 
 export function buildApprovalQueuedNote(executionOwner?: InboxImplementationExecutionOwner): string {
-  if (executionOwner === 'AG_WIN') return 'Đã duyệt cho Zorin AG; đang xếp hàng handoff.';
-  if (executionOwner === 'AG_MAC') return 'Đã duyệt cho Mac AG; đang xếp hàng handoff.';
+  if (executionOwner === 'AG_WIN') return 'Đã duyệt cho Zorin; đang xếp hàng handoff.';
+  if (executionOwner === 'AG_MAC') return 'Đã duyệt cho Mac; đang xếp hàng handoff.';
   if (executionOwner === 'AG') return 'Đã duyệt cho Antigravity (AG); đang xếp hàng handoff.';
-  return 'Đã duyệt code/test; đang xếp hàng cho Zorin AG (tự tràn sang Mac AG nếu đầy slot).';
+  return 'Đã duyệt code/test; đang xếp hàng cho Zorin (tự tràn sang Mac nếu đầy slot).';
 }
 
 export function buildApprovalSuccessMessage(
@@ -83,8 +83,8 @@ export function buildApprovalSuccessMessage(
   executionOwner?: InboxImplementationExecutionOwner
 ): string {
   if (outcome.implementationQueued) {
-    if (executionOwner === 'AG_WIN') return 'Đã tạo job code/test cho Zorin AG.';
-    if (executionOwner === 'AG_MAC') return 'Đã tạo job code/test cho Mac AG.';
+    if (executionOwner === 'AG_WIN') return 'Đã tạo job code/test cho Zorin.';
+    if (executionOwner === 'AG_MAC') return 'Đã tạo job code/test cho Mac.';
     if (executionOwner === 'AG') return 'Đã tạo job code/test cho Antigravity (AG).';
     return 'Đã tạo job code/test trong worktree riêng.';
   }

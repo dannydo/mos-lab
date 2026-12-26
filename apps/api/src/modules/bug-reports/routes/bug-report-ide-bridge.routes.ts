@@ -1,3 +1,4 @@
+import { claimMission } from './mission-workers.routes.js';
 import type { FastifyInstance } from 'fastify';
 import {
   classifyAgNodeFromProvisionerId,
@@ -28,18 +29,12 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
       const provisionerId = String(
         request.headers['x-ide-provisioner-id'] || request.headers['x-ag-provisioner-id'] || ''
       );
-      if (engine === 'AG') {
-        InboxWorkerStatusService.recordHeartbeat('AG', provisionerId, fastify);
-      } else {
-        InboxWorkerStatusService.recordHeartbeat('IDE', provisionerId, fastify);
-      }
-      const requestData =
-        engine === 'AG'
-          ? await InboxImplementationService.claimAgTaskProvisioning(
-              fastify,
-              request.headers['x-ide-provisioner-id'] || request.headers['x-ag-provisioner-id']
-            )
-          : await InboxImplementationService.claimIdeTaskProvisioning(fastify, request.headers['x-ide-provisioner-id']);
+      if (engine === 'AG') return reply.send({ success: true, data: await claimMission(fastify, provisionerId) });
+      InboxWorkerStatusService.recordHeartbeat('IDE', provisionerId, fastify);
+      const requestData = await InboxImplementationService.claimIdeTaskProvisioning(
+        fastify,
+        request.headers['x-ide-provisioner-id']
+      );
       return reply.send({ success: true, data: requestData });
     } catch (error) {
       return sendError(fastify, reply, error, 'Claim IDE task provisioning failed');
@@ -51,11 +46,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
       const provisionerId = String(
         request.headers['x-ag-provisioner-id'] || request.headers['x-ide-provisioner-id'] || ''
       );
-      InboxWorkerStatusService.recordHeartbeat('AG', provisionerId, fastify);
-      const requestData = await InboxImplementationService.claimAgTaskProvisioning(
-        fastify,
-        request.headers['x-ide-provisioner-id'] || request.headers['x-ag-provisioner-id']
-      );
+      const requestData = await claimMission(fastify, provisionerId);
       return reply.send({ success: true, data: requestData });
     } catch (error) {
       return sendError(fastify, reply, error, 'Claim AG task provisioning failed');

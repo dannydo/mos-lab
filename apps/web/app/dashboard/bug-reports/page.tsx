@@ -39,6 +39,7 @@ import { InboxWorkerLiveBar } from './components/BugReportWorkerActivity';
 import dynamic from 'next/dynamic';
 import { CLARIFICATION_FILTER_LABELS, STATUS_LABELS } from './bug-report-presenters';
 import { useBugReports } from './hooks/useBugReports';
+import { useMissionWorkers } from './hooks/useMissionWorkers';
 import { useRequestClassifierWorkerHealth } from './hooks/useRequestClassifierWorkerHealth';
 import { apiClient } from '../../../lib/api-client';
 
@@ -76,6 +77,7 @@ function BugReportsPageContent() {
   const searchParams = useSearchParams();
   const inbox = useBugReports();
   const workerHealth = useRequestClassifierWorkerHealth();
+  const missionWorkers = useMissionWorkers();
   const [selectedId, setSelectedId] = useState<number | null>(() =>
     parseReportIdFromQuery(searchParams?.get('reportId') ?? null, searchParams?.get('selected') ?? null)
   );
@@ -351,13 +353,18 @@ function BugReportsPageContent() {
         }}
       >
         <InboxWorkerLiveBar
+          controls={missionWorkers}
+          canManage={canTriage}
           reports={inbox.data}
           liveWorker={inbox.summary.liveWorker}
           onOpen={setSelectedId}
           health={workerHealth.health}
           loading={workerHealth.loading}
           error={workerHealth.error}
-          onRefresh={() => void workerHealth.refresh()}
+          onRefresh={() => {
+            void workerHealth.refresh();
+            void missionWorkers.refresh();
+          }}
         />
       </ResourceListPage>
       <BugReportWorkflowModal open={workflowOpen} onClose={() => setWorkflowOpen(false)} />

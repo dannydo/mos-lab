@@ -179,3 +179,40 @@ describe('InboxWorkerLiveBar', () => {
     expect(mockOnRefresh).toHaveBeenCalledTimes(1);
   });
 });
+
+it('keeps all four switches independent of the node heartbeat and limits controls to managers', () => {
+  const toggle = vi.fn();
+  const controls: NonNullable<Parameters<typeof InboxWorkerLiveBar>[0]['controls']> = {
+    workers: [
+      { id: 'CODEX_MAC', enabled: true, ready: true, lastSeenAt: null },
+      { id: 'AG_MAC', enabled: true, ready: false, lastSeenAt: null },
+      { id: 'CODEX_ZORIN', enabled: false, ready: true, lastSeenAt: null },
+      { id: 'AG_ZORIN', enabled: false, ready: false, lastSeenAt: null },
+    ],
+    pending: null,
+    error: '',
+    toggle,
+    refresh: vi.fn(),
+  };
+  const props = {
+    controls,
+    reports: [],
+    onOpen: vi.fn(),
+    liveWorker: null,
+    health: null,
+    loading: false,
+    error: null,
+    onRefresh: vi.fn(),
+  };
+  const view = render(<InboxWorkerLiveBar {...props} canManage />);
+  expect(screen.getAllByRole('switch')).toHaveLength(4);
+  expect(screen.getAllByText('Online')).toHaveLength(1);
+  expect(screen.getAllByText('Offline')).toHaveLength(1);
+  expect(screen.getAllByText('Đã tắt')).toHaveLength(2);
+  fireEvent.click(screen.getByRole('switch', { name: 'Codex Zorin' }));
+  expect(toggle).toHaveBeenCalledWith('CODEX_ZORIN', true);
+  fireEvent.click(screen.getByRole('switch', { name: 'Antigravity Mac' }));
+  expect(toggle).toHaveBeenCalledWith('AG_MAC', false);
+  view.rerender(<InboxWorkerLiveBar {...props} canManage={false} />);
+  expect(screen.queryAllByRole('switch')).toHaveLength(0);
+});
