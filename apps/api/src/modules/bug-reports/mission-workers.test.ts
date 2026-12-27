@@ -138,3 +138,26 @@ test('retired model selections are rejected before recording a new approval', as
     /không còn hỗ trợ/
   );
 });
+
+test('repeated Zorin handoff polls preserve the Codex label and routing marker', async () => {
+  const job = {
+    id: 'job-1234',
+    status: 'PENDING',
+    executionOwner: 'AG_WIN',
+    executionPhase: 'IDE_HANDOFF_READY',
+    ideReceiptNonce: 'fixture',
+    progressLabel: 'Zorin Codex đang tạo handoff cục bộ. [model:codex]',
+  };
+  const crm = {
+    crmBugReportComment: { findMany: async () => [] },
+    crmInboxImplementationJob: {
+      findFirst: async () => job,
+      update: async ({ data }: { data: { progressLabel: string } }) => Object.assign(job, data),
+    },
+  };
+  for (let i = 0; i < 2; i++) {
+    await InboxImplementationService.receiveIdeTaskHandoff({ prisma: { crm } } as never, 'thread-1234');
+    assert.equal(extractModelTierFromLabel(job.progressLabel), 'codex');
+    assert.equal(stripModelTierMarker(job.progressLabel), 'Zorin Codex đang triển khai code và kiểm thử');
+  }
+});
