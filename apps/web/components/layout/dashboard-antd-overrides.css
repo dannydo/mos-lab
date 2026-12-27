@@ -3095,7 +3095,7 @@
 }
 
 .dashboard-header {
-  gap: 8px;
+  gap: 12px;
   height: var(--mos-header-height) !important;
   line-height: 1 !important;
   min-width: 0;
@@ -3103,21 +3103,33 @@
 }
 
 .dashboard-header-left,
-.dashboard-header-right {
+.dashboard-header-right,
+.dashboard-header-account {
   align-items: center;
   display: flex;
-  min-width: 0;
 }
 
 .dashboard-header-left {
-  flex: 1 1 auto;
   gap: 8px;
-  overflow: visible;
 }
 
 .dashboard-header-right {
-  flex: 0 1 auto;
+  gap: 8px;
+}
+
+.dashboard-header-account {
+  border-inline-start: 1px solid var(--mos-seasonal-border, var(--mos-surface-border));
   gap: 6px;
+  padding-inline-start: 8px;
+}
+
+.dashboard-header-pill {
+  height: var(--mos-control-height);
+}
+
+.dashboard-header-launcher > button {
+  width: var(--mos-control-height);
+  height: var(--mos-control-height);
 }
 
 .mos-header-action-indicator {
@@ -3148,6 +3160,7 @@
 }
 
 .mos-header-action-indicator__status {
+  border-radius: 50%;
   height: var(--mos-header-status-dot-size) !important;
   inset-inline-end: var(--mos-header-status-dot-inset) !important;
   min-width: var(--mos-header-status-dot-size) !important;
@@ -3372,39 +3385,36 @@
 
 @media (max-width: 767px), (max-width: 960px) and (max-height: 480px) and (orientation: landscape) {
   .dashboard-header {
+    --mos-control-height: 44px;
     position: sticky !important;
     top: 0;
     z-index: 100;
     padding-top: env(safe-area-inset-top, 0px) !important;
     height: calc(var(--mos-header-height) + env(safe-area-inset-top, 0px)) !important;
-    padding-inline: max(8px, env(safe-area-inset-left, 0px)) !important;
+    padding-inline: max(8px, env(safe-area-inset-left, 0px)) max(8px, env(safe-area-inset-right, 0px)) !important;
     flex-wrap: nowrap !important;
   }
 
-  .dashboard-header-left {
-    flex: 0 0 auto;
+  .dashboard-header-left,
+  .dashboard-header-right,
+  .dashboard-header-account {
     gap: 4px;
-    overflow: visible;
   }
 
-  .dashboard-header-right {
-    flex: 0 0 auto;
-    gap: 4px;
-    flex-wrap: nowrap;
-  }
-
-  .mos-header-action-indicator--count.mos-header-action-indicator--visible {
-    align-items: center;
-    flex-basis: calc(var(--mos-control-height) + 8px);
-    height: var(--mos-control-height);
-    justify-content: flex-start;
-    width: calc(var(--mos-control-height) + 8px);
+  .dashboard-header-account {
+    border: 0;
+    padding: 0;
   }
 
   .mos-header-action-indicator--count .mos-header-action-indicator__count {
     inset-inline-end: 0;
     top: 0;
     transform: none;
+  }
+
+  .dashboard-header-launcher > button > span {
+    inset-inline-end: 0;
+    top: 0;
   }
 
   .mos-header-action-indicator--count-overflow {
@@ -3424,20 +3434,17 @@
   }
 }
 
-/* At 320px the six required 44px header targets need a tighter shell, not
-   smaller touch targets. Keep the normal 12px page gutter everywhere else. */
+/* Seven 44px touch targets fit at 320px by tightening the gaps. */
 @media (max-width: 359px) {
   .dashboard-header {
-    gap: 2px;
-    padding-inline: 8px !important;
-  }
-
-  .dashboard-header-left {
     gap: 4px;
+    padding-inline: 4px !important;
   }
 
-  .dashboard-header-right {
-    gap: 2px;
+  .dashboard-header-left,
+  .dashboard-header-right,
+  .dashboard-header-account {
+    gap: 0;
   }
 }
 

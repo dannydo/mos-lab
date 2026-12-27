@@ -2,6 +2,7 @@
 
 import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
+import { theme } from 'antd';
 import { Wallet } from 'lucide-react';
 import {
   canAccessIosConsultationApp,
@@ -13,91 +14,93 @@ import {
 import { apiClient } from '../../lib/api-client';
 import { AppIcon } from '../ui/AppIcon';
 
-interface HeaderCashFloatPillProps {
-  user: SafeAny;
+interface HeaderCashFloatAction {
+  href: string;
+  label: string;
+  status: 'default' | 'warning' | 'error' | 'success';
 }
 
-export const HeaderCashFloatPill: React.FC<HeaderCashFloatPillProps> = ({ user }) => {
+export function useHeaderCashFloatAction(user: SafeAny): HeaderCashFloatAction | null {
   const role = String(user?.role || '').trim();
   const teamCodes = Array.isArray(user?.teamCodes) ? user.teamCodes : undefined;
   const isTrainingMentee = Boolean(user?.isTrainingMentee);
   const canManage = canManageBranchCashFloat(role);
   const canSelfFloat = !canManage && canAccessIosConsultationApp(role, teamCodes, isTrainingMentee);
 
-  const [overview, setOverview] = useState<StaffCashFloatOverviewDto | null>(null);
-  const [mySummary, setMySummary] = useState<ActorCashFloatSummaryDto | null>(null);
+  const userId = user?.id;
+  const [overview, setOverview] = useState<{ userId: unknown; data: StaffCashFloatOverviewDto }>();
+  const [wallet, setWallet] = useState<{ userId: unknown; data: ActorCashFloatSummaryDto }>();
 
   useEffect(() => {
     let cancelled = false;
-    if (!user?.id || (!canManage && !canSelfFloat)) return;
+    if (!userId || (!canManage && !canSelfFloat)) return;
 
     if (canManage) {
       void apiClient.cashFloat
         .getAdminOverview()
         .then((res) => {
-          if (!cancelled) setOverview(res.overview);
+          if (!cancelled) setOverview({ userId, data: res.overview });
         })
         .catch(() => {});
     } else if (canSelfFloat) {
       void apiClient.cashFloat
         .getMyWallet('since_sweep')
         .then((res) => {
-          if (!cancelled) setMySummary(res.summary);
+          if (!cancelled) setWallet({ userId, data: res.summary });
         })
         .catch(() => {});
     }
     return () => {
       cancelled = true;
     };
-  }, [user?.id, canManage, canSelfFloat]);
+  }, [userId, canManage, canSelfFloat]);
 
   if (canManage) {
-    const overdue = overview?.overdueSweepCount || 0;
-    const open = overview?.openSweepCount || 0;
-    const cls =
-      overdue > 0
-        ? 'border-red-500/40 bg-red-500/10 text-red-600 dark:text-red-400'
-        : open > 0
-          ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400'
-          : 'border-slate-300/60 dark:border-neutral-700 bg-black/5 dark:bg-white/5 text-slate-700 dark:text-neutral-200';
-    const label = overdue > 0 ? `Quỹ CN · ${overdue} quá hạn` : open > 0 ? `Quỹ CN · ${open} chờ duyệt` : 'Quỹ CN';
-
-    return (
-      <Link
-        href="/dashboard/finance/cash-float"
-        data-testid="header-cash-float-pill"
-        className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold tabular-nums transition hover:opacity-85 ${cls}`}
-      >
-        <AppIcon icon={Wallet} size="action" />
-        <span>{label}</span>
-      </Link>
-    );
+    const summary = overview?.userId === userId ? overview?.data : undefined;
+    const overdue = summary?.overdueSweepCount || 0;
+    const open = summary?.openSweepCount || 0;
+    return {
+      href: '/dashboard/finance/cash-float',
+      label: overdue > 0 ? `Quỹ CN · ${overdue} quá hạn` : open > 0 ? `Quỹ CN · ${open} chờ duyệt` : 'Quỹ CN',
+      status: overdue > 0 ? 'error' : open > 0 ? 'warning' : 'default',
+    };
   }
 
+  const mySummary = wallet?.userId === userId ? wallet?.data : undefined;
   if (canSelfFloat && mySummary?.hasWallet) {
     const isPending = mySummary.status === 'PENDING_ACCEPTANCE';
     const needsSweep = mySummary.needsSweepSoon;
-    const cls =
-      isPending || needsSweep
-        ? 'border-amber-500/40 bg-amber-500/10 text-amber-600 dark:text-amber-400'
-        : 'border-emerald-500/35 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300';
     const label = isPending
       ? `Nhận quỹ ${Math.round(mySummary.baseFloatAmount / 1000)}K`
       : needsSweep
         ? `Nộp QR ${Math.round(mySummary.excessAmount / 1000)}K`
         : `Ví: ${Math.round(mySummary.currentBalance / 1000)}K`;
-
-    return (
-      <Link
-        href="/dashboard/my-cash-float"
-        data-testid="header-cash-float-pill"
-        className={`hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full border text-xs font-semibold tabular-nums transition hover:opacity-85 ${cls}`}
-      >
-        <AppIcon icon={Wallet} size="action" />
-        <span>{label}</span>
-      </Link>
-    );
+    return { href: '/dashboard/my-cash-float', label, status: isPending || needsSweep ? 'warning' : 'success' };
   }
 
   return null;
+}
+
+export const HeaderCashFloatPill: React.FC<{ action: HeaderCashFloatAction }> = ({ action }) => {
+  const { token } = theme.useToken();
+  const { href, label, status } = action;
+  const palette = {
+    default: [token.colorBgContainer, token.colorBorder, token.colorTextSecondary],
+    warning: [token.colorWarningBg, token.colorWarningBorder, token.colorWarningText],
+    error: [token.colorErrorBg, token.colorErrorBorder, token.colorErrorText],
+    success: [token.colorSuccessBg, token.colorSuccessBorder, token.colorSuccessText],
+  };
+  const [background, borderColor, color] = palette[status];
+
+  return (
+    <Link
+      href={href}
+      data-testid="header-cash-float-pill"
+      className="dashboard-header-pill inline-flex items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold tabular-nums whitespace-nowrap transition hover:opacity-85"
+      style={{ background, borderColor, color }}
+    >
+      <AppIcon icon={Wallet} size="action" />
+      <span>{label}</span>
+    </Link>
+  );
 };

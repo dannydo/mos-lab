@@ -83,7 +83,7 @@ describe('DashboardLayoutShell extracted components', () => {
       onToggleTheme: vi.fn(),
       desktopDensity: 'standard' as const,
       setDesktopDensity: vi.fn(),
-      isMobileTier: false,
+      responsiveTier: 'desktop' as const,
       isImpersonating: false,
       routeVisibility: {},
       onlineMembers: [
@@ -98,7 +98,6 @@ describe('DashboardLayoutShell extracted components', () => {
       workingCvCount: 4,
       pendingAllocationCount: 2,
       dailyCallsCount: 5,
-      bugAttentionCount: 1,
       effectiveCanAccessMosChat: true,
       chatDisplayMode: 'embedded' as const,
       isMosChatOpen: false,
@@ -127,6 +126,8 @@ describe('DashboardLayoutShell extracted components', () => {
 
     expect(document.querySelector('[data-header-action="quick-search"]')).not.toBeNull();
     expect(screen.getByRole('button', { name: 'Mở KPI đội telesales của Ngọc Điệp' })).toBeInTheDocument();
+    expect(screen.getByRole('link', { name: 'Quỹ CN' })).toHaveAttribute('href', '/dashboard/finance/cash-float');
+    expect(screen.getByRole('button', { name: 'Ask MAI' })).toBeInTheDocument();
 
     rerender(
       <DashboardHeaderBar
@@ -138,5 +139,26 @@ describe('DashboardLayoutShell extracted components', () => {
 
     expect(document.querySelector('[data-header-action="quick-search"]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Mở KPI đội telesales của Ngọc Điệp' })).toBeNull();
+
+    rerender(
+      <DashboardHeaderBar
+        {...baseProps}
+        responsiveTier="mobile"
+        user={{ id: 1, role: 'admin', displayName: 'Danny' }}
+        isCvAccount={false}
+      />
+    );
+
+    expect(screen.getByRole('button', { name: 'Mở điều hướng' })).toBeInTheDocument();
+    expect(screen.queryByRole('link', { name: 'Quỹ CN' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask MAI' })).toBeNull();
+    const utilities = screen.getByRole('button', { name: /Menu tiện ích/ });
+    fireEvent.click(utilities);
+    expect(utilities).toHaveAttribute('aria-expanded', 'true');
+    expect(screen.getByRole('menuitem', { name: 'Quỹ CN' })).toBeInTheDocument();
+    expect(screen.getByRole('menuitem', { name: 'Ask MAI' })).toBeInTheDocument();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Book lịch hẹn' }));
+    expect(baseProps.onOpenBookingWizard).toHaveBeenCalledOnce();
+    expect(utilities).toHaveAttribute('aria-expanded', 'false');
   });
 });

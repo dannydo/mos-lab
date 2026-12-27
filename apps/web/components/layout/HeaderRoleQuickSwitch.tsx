@@ -88,6 +88,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
   const { themeMode } = useTheme();
   const responsiveTier = useResponsiveTier();
   const isMobileTier = responsiveTier === 'mobile';
+  const isTabletTier = responsiveTier === 'tablet';
 
   const savedAdminRole =
     typeof window !== 'undefined' ? (window.localStorage.getItem('mos_ios_selected_role') as string | null) : null;
@@ -135,7 +136,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
           <HeaderIconButton
             action="customer-consultation"
             label="Vào Tư vấn & Checkout khách hàng"
-            desktopLabel={roleGroup === 'ADMIN_MANAGER' && !isMobileTier ? 'Tư vấn KH' : undefined}
+            desktopLabel={roleGroup === 'ADMIN_MANAGER' && !isMobileTier && !isTabletTier ? 'Tư vấn KH' : undefined}
             icon={ECOSYSTEM_ICONS.ios}
             tone="accent"
             showTooltip={!isMobileTier}
@@ -154,6 +155,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
                 type="button"
                 data-header-quick-link={item.key}
                 aria-label={item.label}
+                title={isTabletTier ? item.label : undefined}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleNavigate(item)}
                 style={{
@@ -179,10 +181,10 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
                         ? 'rgba(255,255,255,0.12)'
                         : 'rgba(0,0,0,0.1)',
                 }}
-                className="inline-flex items-center justify-center gap-1.5 px-2.5 py-1.5 rounded-full border text-xs font-semibold leading-none transition-all active:scale-95 whitespace-nowrap cursor-pointer"
+                className={`dashboard-header-pill inline-flex items-center justify-center gap-1.5 rounded-full border text-xs font-semibold leading-none transition-all active:scale-95 whitespace-nowrap cursor-pointer ${isTabletTier ? 'w-[var(--mos-control-height)]' : 'px-2.5'}`}
               >
                 <Icon size={14} className="flex-shrink-0" />
-                <span>{item.shortLabel}</span>
+                {!isTabletTier && <span>{item.shortLabel}</span>}
               </button>
             );
           })}

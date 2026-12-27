@@ -1,6 +1,7 @@
 'use client';
 
-import React, { Suspense, useMemo } from 'react';
+import React, { Suspense, useState } from 'react';
+import { useRouter } from 'next/navigation';
 import { Button, Dropdown, Layout, Tag, theme, type MenuProps } from 'antd';
 import {
   BarChart3,
@@ -13,10 +14,11 @@ import {
   MessageSquare,
   PanelRightOpen,
   Search,
-  UserRound,
+  Sparkles,
   Users,
+  Wallet,
 } from 'lucide-react';
-import type { SafeAny } from '@mos-lab/shared';
+import type { ResponsiveTier, SafeAny } from '@mos-lab/shared';
 import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { useMaiAgentActions, useMaiAgentState } from '../../context/MaiAgentContext';
 import { AskMaiHeaderButton } from '../mai/AskMaiHeaderButton';
@@ -24,20 +26,21 @@ import HeaderRoleQuickSwitch from './HeaderRoleQuickSwitch';
 import MosAppLauncher from './MosAppLauncher';
 import UserProfileDropdown from './UserProfileDropdown';
 import { HeaderNotificationCenter } from '../notification-center/HeaderNotificationCenter';
-import { HeaderCashFloatPill } from './HeaderCashFloatPill';
+import { HeaderCashFloatPill, useHeaderCashFloatAction } from './HeaderCashFloatPill';
 import { HeaderActionIndicator } from '../ui/HeaderActionIndicator';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { ChatDeepLinkWatcher, type MosChatNavOptions } from './useDashboardChatShell';
 import type { DashboardOnlineMember } from './useDashboardHeaderPolling';
 
 const { Header } = Layout;
+const VISIBLE_ONLINE_MEMBER_LIMIT = 3;
 
 export interface DashboardHeaderBarProps {
   themeMode: 'light' | 'dark';
   onToggleTheme: () => void;
   desktopDensity: 'compact' | 'standard' | 'comfortable';
   setDesktopDensity: (density: 'compact' | 'standard' | 'comfortable') => void;
-  isMobileTier: boolean;
+  responsiveTier: ResponsiveTier;
   user: SafeAny;
   isCvAccount: boolean;
   isImpersonating: boolean;
@@ -46,7 +49,6 @@ export interface DashboardHeaderBarProps {
   workingCvCount: number;
   pendingAllocationCount: number;
   dailyCallsCount: number;
-  bugAttentionCount: number;
   effectiveCanAccessMosChat: boolean;
   chatDisplayMode: 'embedded' | 'tab';
   isMosChatOpen: boolean;
@@ -74,7 +76,7 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
   onToggleTheme,
   desktopDensity,
   setDesktopDensity,
-  isMobileTier,
+  responsiveTier,
   user,
   isCvAccount,
   isImpersonating,
@@ -83,7 +85,6 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
   workingCvCount,
   pendingAllocationCount,
   dailyCallsCount,
-  bugAttentionCount,
   effectiveCanAccessMosChat,
   chatDisplayMode,
   isMosChatOpen,
@@ -106,114 +107,124 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
   onToggleEmbeddedChat,
 }) => {
   const { token } = theme.useToken();
+  const router = useRouter();
+  const isMobileTier = responsiveTier === 'mobile';
+  const compactActions = isMobileTier || responsiveTier === 'tablet';
+  const [utilitiesOpen, setUtilitiesOpen] = useState(false);
+  const cashFloatAction = useHeaderCashFloatAction(user);
   const maiState = useMaiAgentState();
   const maiActions = useMaiAgentActions();
   const showAskMai = maiState
     ? maiState.canAccess
     : process.env.NEXT_PUBLIC_ENABLE_GLOBAL_MAI_SIDEBAR !== 'false' && isAdminOrSuperAdminRole(user?.role);
 
-  const utilityMenu = useMemo<MenuProps>(
-    () => ({
-      items: [
-        ...(isMobileTier
-          ? [
-              {
-                key: 'profile-sheet',
-                icon: <UserRound size={16} aria-hidden />,
-                label: (
-                  <span className="flex items-center justify-between gap-3">
-                    <span>Hồ sơ & Giao diện</span>
-                    {bugAttentionCount > 0 && (
-                      <span className="inline-flex items-center rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-500 leading-none">
-                        {bugAttentionCount}
-                      </span>
-                    )}
-                  </span>
-                ),
-                onClick: () => onProfileSheetOpenChange(true),
-              },
-            ]
-          : []),
-        ...(!isCvAccount
-          ? [
-              {
-                key: 'cv-schedule',
-                icon: <Users size={16} aria-hidden />,
-                label: (
-                  <span className="flex items-center justify-between gap-3">
-                    <span>Lịch CV & Hàng chờ tua</span>
-                    {workingCvCount > 0 && (
-                      <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-500 leading-none">
-                        {workingCvCount}
-                      </span>
-                    )}
-                  </span>
-                ),
-                onClick: onOpenCvDrawer,
-              },
-              {
-                key: 'book-appointment',
-                icon: <CalendarPlus size={16} aria-hidden />,
-                label: 'Book lịch hẹn',
-                onClick: onOpenBookingWizard,
-              },
-            ]
-          : []),
-        ...(!isCvAccount && pendingAllocationCount > 0
-          ? [
-              {
-                key: 'pending-allocation',
-                icon: <Clock3 size={16} aria-hidden />,
-                label: (
-                  <span className="flex items-center justify-between gap-3">
-                    <span>Đợt data chờ xác nhận</span>
-                    <span className="inline-flex items-center rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-500 leading-none">
-                      {pendingAllocationCount}
+  const visibleOnlineMembers = compactActions ? [] : onlineMembers.slice(0, VISIBLE_ONLINE_MEMBER_LIMIT);
+  const overflowOnlineMembers = onlineMembers.slice(visibleOnlineMembers.length);
+  const cashFloatNeedsAttention = cashFloatAction?.status === 'warning' || cashFloatAction?.status === 'error';
+  const utilityMenu: MenuProps = {
+    onClick: () => setUtilitiesOpen(false),
+    triggerSubMenuAction: compactActions ? 'click' : 'hover',
+    items: [
+      ...(compactActions && cashFloatAction
+        ? [
+            {
+              key: 'cash-float',
+              icon: <Wallet size={16} aria-hidden />,
+              label: <span className="tabular-nums">{cashFloatAction.label}</span>,
+              danger: cashFloatAction.status === 'error',
+              onClick: () => router.push(cashFloatAction.href),
+            },
+          ]
+        : []),
+      ...(compactActions && showAskMai
+        ? [
+            {
+              key: 'ask-mai',
+              icon: <Sparkles size={16} aria-hidden />,
+              label: 'Ask MAI',
+              onClick: maiActions.toggleSidebar,
+            },
+          ]
+        : []),
+      ...(!isCvAccount
+        ? [
+            {
+              key: 'cv-schedule',
+              icon: <Users size={16} aria-hidden />,
+              label: (
+                <span className="flex items-center justify-between gap-3">
+                  <span>Lịch CV & Hàng chờ tua</span>
+                  {workingCvCount > 0 && (
+                    <span className="inline-flex items-center rounded-full bg-emerald-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-emerald-500 leading-none">
+                      {workingCvCount}
                     </span>
+                  )}
+                </span>
+              ),
+              onClick: onOpenCvDrawer,
+            },
+            {
+              key: 'book-appointment',
+              icon: <CalendarPlus size={16} aria-hidden />,
+              label: 'Book lịch hẹn',
+              onClick: onOpenBookingWizard,
+            },
+          ]
+        : []),
+      ...(!isCvAccount && overflowOnlineMembers.length > 0
+        ? [
+            {
+              key: 'online-members',
+              icon: <Users size={16} aria-hidden />,
+              label: 'Telesales đang online',
+              children: overflowOnlineMembers.map((member) => ({
+                key: `online-${member.id || member.initials}`,
+                label: member.name,
+                onClick: () => onOpenTelesalesMember(member.id || member.initials),
+              })),
+            },
+          ]
+        : []),
+      ...(!isCvAccount && pendingAllocationCount > 0
+        ? [
+            {
+              key: 'pending-allocation',
+              icon: <Clock3 size={16} aria-hidden />,
+              label: (
+                <span className="flex items-center justify-between gap-3">
+                  <span>Đợt data chờ xác nhận</span>
+                  <span className="inline-flex items-center rounded-full bg-amber-500/15 px-1.5 py-0.5 text-[11px] font-semibold tabular-nums text-amber-500 leading-none">
+                    {pendingAllocationCount}
                   </span>
-                ),
-                onClick: onOpenPendingAllocation,
-              },
-            ]
-          : []),
-        ...(!isCvAccount
-          ? [
-              {
-                key: 'telesales-dashboard',
-                icon: <BarChart3 size={16} aria-hidden />,
-                label: 'KPI Đội Telesales',
-                onClick: () => onOpenTelesalesMember('DD'),
-              },
-            ]
-          : []),
-        ...(isImpersonating
-          ? [
-              {
-                key: 'exit-impersonation',
-                icon: <LogOut size={16} aria-hidden />,
-                danger: true,
-                label: 'Thoát giả lập',
-                onClick: onExitImpersonation,
-              },
-            ]
-          : []),
-      ],
-    }),
-    [
-      isMobileTier,
-      bugAttentionCount,
-      isCvAccount,
-      workingCvCount,
-      pendingAllocationCount,
-      isImpersonating,
-      onProfileSheetOpenChange,
-      onOpenCvDrawer,
-      onOpenBookingWizard,
-      onOpenPendingAllocation,
-      onOpenTelesalesMember,
-      onExitImpersonation,
-    ]
-  );
+                </span>
+              ),
+              onClick: onOpenPendingAllocation,
+            },
+          ]
+        : []),
+      ...(!isCvAccount
+        ? [
+            {
+              key: 'telesales-dashboard',
+              icon: <BarChart3 size={16} aria-hidden />,
+              label: 'KPI Đội Telesales',
+              onClick: () => onOpenTelesalesMember('DD'),
+            },
+          ]
+        : []),
+      ...(isImpersonating
+        ? [
+            {
+              key: 'exit-impersonation',
+              icon: <LogOut size={16} aria-hidden />,
+              danger: true,
+              label: 'Thoát giả lập',
+              onClick: onExitImpersonation,
+            },
+          ]
+        : []),
+    ],
+  };
 
   return (
     <Header
@@ -230,7 +241,11 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
       }}
     >
       <div className="dashboard-header-left">
+        {isMobileTier && (
+          <HeaderIconButton action="navigation" label="Mở điều hướng" icon={Menu} onClick={onToggleSidebar} />
+        )}
         <MosAppLauncher
+          className="dashboard-header-launcher"
           currentApp="general"
           userRole={user?.role}
           teamCodes={user?.teamCodes}
@@ -241,9 +256,6 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           onOpenChat={() => onOpenChatWithMode()}
           onOpenProfile={() => onProfileSheetOpenChange(true)}
         />
-        {isMobileTier && (
-          <HeaderIconButton action="navigation" label="Mở điều hướng" icon={Menu} onClick={onToggleSidebar} />
-        )}
         {!isCvAccount && (
           <HeaderIconButton
             action="quick-search"
@@ -263,7 +275,7 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
         )}
       </div>
       <div className="dashboard-header-right">
-        {isImpersonating && (
+        {isImpersonating && !compactActions && (
           <Tag
             className="dashboard-desktop-only"
             color="warning"
@@ -299,9 +311,9 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           </Tag>
         )}
 
-        {!isCvAccount && onlineMembers.length > 0 && (
-          <div className="dashboard-online-member-stack dashboard-desktop-only">
-            {onlineMembers.map((m, idx) => (
+        {!isCvAccount && visibleOnlineMembers.length > 0 && (
+          <div className="dashboard-online-member-stack">
+            {visibleOnlineMembers.map((m, idx) => (
               <button
                 key={m.id}
                 type="button"
@@ -383,23 +395,42 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           </div>
         )}
 
-        {(utilityMenu.items?.length || 0) > 0 && (
-          <Dropdown menu={utilityMenu} placement="bottomRight" arrow>
+        {!compactActions && cashFloatAction && <HeaderCashFloatPill action={cashFloatAction} />}
+
+        {!compactActions && showAskMai && (
+          <AskMaiHeaderButton
+            isOpen={Boolean(maiState?.isOpen)}
+            themeMode={themeMode}
+            onClick={maiActions.toggleSidebar}
+          />
+        )}
+
+        {Boolean(utilityMenu.items?.length) && (
+          <Dropdown
+            autoFocus
+            menu={utilityMenu}
+            open={utilitiesOpen}
+            placement="bottomRight"
+            trigger={['click']}
+            onOpenChange={setUtilitiesOpen}
+          >
             <HeaderActionIndicator
               variant="status"
-              active={pendingAllocationCount > 0 || (isMobileTier && bugAttentionCount > 0)}
+              active={(!isCvAccount && pendingAllocationCount > 0) || (compactActions && cashFloatNeedsAttention)}
               color={token.colorWarning}
             >
               <HeaderIconButton
                 action="utilities"
                 label={
-                  pendingAllocationCount > 0
+                  !isCvAccount && pendingAllocationCount > 0
                     ? `Menu tiện ích, ${pendingAllocationCount} đợt data chờ xác nhận`
-                    : isMobileTier && bugAttentionCount > 0
-                      ? `Menu tiện ích, ${bugAttentionCount} phản hồi báo lỗi cần xem`
+                    : compactActions && cashFloatNeedsAttention
+                      ? 'Menu tiện ích, quỹ cần xử lý'
                       : 'Menu tiện ích'
                 }
                 icon={EllipsisVertical}
+                aria-haspopup="menu"
+                aria-expanded={utilitiesOpen}
                 showTooltip={false}
               />
             </HeaderActionIndicator>
@@ -414,107 +445,98 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           />
         </Suspense>
 
-        <HeaderCashFloatPill user={user} />
-
-        {showAskMai && (
-          <AskMaiHeaderButton
-            isOpen={Boolean(maiState?.isOpen)}
+        <div className="dashboard-header-account">
+          <HeaderNotificationCenter
             themeMode={themeMode}
-            onClick={maiActions.toggleSidebar}
-          />
-        )}
-
-        <HeaderNotificationCenter
-          themeMode={themeMode}
-          onOpenChat={(convId, msgId, payload) => {
-            onOpenChatWithMode(undefined, {
-              conversationId: convId,
-              messageId: msgId,
-              openTab: (payload?.openTab as 'chat' | 'tasks' | 'pinned') || undefined,
-              taskId: (payload?.taskId as string) || undefined,
-            });
-          }}
-        />
-
-        {effectiveCanAccessMosChat && (
-          <Dropdown
-            trigger={['contextMenu']}
-            placement="bottomRight"
-            menu={{
-              items: [
-                {
-                  key: 'open-embedded',
-                  label: 'Mở cửa sổ nhúng (Trượt phải)',
-                  icon: <PanelRightOpen size={16} />,
-                  onClick: () => {
-                    onSetChatDisplayMode('embedded');
-                    onOpenChatWithMode('embedded');
-                  },
-                },
-                {
-                  key: 'open-tab',
-                  label: 'Mở tab trình duyệt mới (/chat)',
-                  icon: <ExternalLink size={16} />,
-                  onClick: () => {
-                    onSetChatDisplayMode('tab');
-                    onOpenChatWithMode('tab');
-                  },
-                },
-                { type: 'divider' },
-                {
-                  key: 'current-mode',
-                  disabled: true,
-                  label: (
-                    <span className="text-xs text-slate-400">
-                      Mặc định: {chatDisplayMode === 'embedded' ? 'Cửa sổ nhúng' : 'Tab mới'} (Click phải để đổi)
-                    </span>
-                  ),
-                },
-              ],
+            onOpenChat={(convId, msgId, payload) => {
+              onOpenChatWithMode(undefined, {
+                conversationId: convId,
+                messageId: msgId,
+                openTab: (payload?.openTab as 'chat' | 'tasks' | 'pinned') || undefined,
+                taskId: (payload?.taskId as string) || undefined,
+              });
             }}
-          >
-            <div>
-              <HeaderActionIndicator variant="count" count={mosChatUnreadCount}>
-                <HeaderIconButton
-                  action="mos-chat"
-                  label={
-                    mosChatUnreadCount > 0
-                      ? `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J) · ${mosChatUnreadCount} tin chưa đọc · ${mosChatTaskCount} nhắc hẹn`
-                      : `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J)`
-                  }
-                  icon={MessageSquare}
-                  tone={isMosChatOpen ? 'accent' : 'quiet'}
-                  aria-pressed={isMosChatOpen}
-                  onClick={() => {
-                    if (chatDisplayMode === 'embedded') {
-                      onToggleEmbeddedChat();
-                    } else {
-                      onOpenChatWithMode('tab');
-                    }
-                  }}
-                />
-              </HeaderActionIndicator>
-            </div>
-          </Dropdown>
-        )}
+          />
 
-        <UserProfileDropdown
-          user={user}
-          isImpersonating={isImpersonating}
-          onExitImpersonation={onExitImpersonation}
-          desktopDensity={desktopDensity}
-          setDesktopDensity={setDesktopDensity}
-          onOpenTelesalesDashboard={() => onOpenTelesalesMember('DD')}
-          onLogout={onLogout}
-          onAvatarUpdated={onAvatarUpdated}
-          themeMode={themeMode}
-          onToggleTheme={onToggleTheme}
-          dailyCallsCount={dailyCallsCount}
-          onOpenDailyCalls={onOpenDailyCalls}
-          hideTrigger={isMobileTier}
-          externalOpen={isProfileSheetOpen}
-          onExternalOpenChange={onProfileSheetOpenChange}
-        />
+          {effectiveCanAccessMosChat && (
+            <Dropdown
+              trigger={['contextMenu']}
+              placement="bottomRight"
+              menu={{
+                items: [
+                  {
+                    key: 'open-embedded',
+                    label: 'Mở cửa sổ nhúng (Trượt phải)',
+                    icon: <PanelRightOpen size={16} />,
+                    onClick: () => {
+                      onSetChatDisplayMode('embedded');
+                      onOpenChatWithMode('embedded');
+                    },
+                  },
+                  {
+                    key: 'open-tab',
+                    label: 'Mở tab trình duyệt mới (/chat)',
+                    icon: <ExternalLink size={16} />,
+                    onClick: () => {
+                      onSetChatDisplayMode('tab');
+                      onOpenChatWithMode('tab');
+                    },
+                  },
+                  { type: 'divider' },
+                  {
+                    key: 'current-mode',
+                    disabled: true,
+                    label: (
+                      <span className="text-xs text-slate-400">
+                        Mặc định: {chatDisplayMode === 'embedded' ? 'Cửa sổ nhúng' : 'Tab mới'} (Click phải để đổi)
+                      </span>
+                    ),
+                  },
+                ],
+              }}
+            >
+              <div>
+                <HeaderActionIndicator variant="count" count={mosChatUnreadCount}>
+                  <HeaderIconButton
+                    action="mos-chat"
+                    label={
+                      mosChatUnreadCount > 0
+                        ? `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J) · ${mosChatUnreadCount} tin chưa đọc · ${mosChatTaskCount} nhắc hẹn`
+                        : `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J)`
+                    }
+                    icon={MessageSquare}
+                    tone={isMosChatOpen ? 'accent' : 'quiet'}
+                    aria-pressed={isMosChatOpen}
+                    onClick={() => {
+                      if (chatDisplayMode === 'embedded') {
+                        onToggleEmbeddedChat();
+                      } else {
+                        onOpenChatWithMode('tab');
+                      }
+                    }}
+                  />
+                </HeaderActionIndicator>
+              </div>
+            </Dropdown>
+          )}
+
+          <UserProfileDropdown
+            user={user}
+            isImpersonating={isImpersonating}
+            onExitImpersonation={onExitImpersonation}
+            desktopDensity={desktopDensity}
+            setDesktopDensity={setDesktopDensity}
+            onOpenTelesalesDashboard={() => onOpenTelesalesMember('DD')}
+            onLogout={onLogout}
+            onAvatarUpdated={onAvatarUpdated}
+            themeMode={themeMode}
+            onToggleTheme={onToggleTheme}
+            dailyCallsCount={dailyCallsCount}
+            onOpenDailyCalls={onOpenDailyCalls}
+            externalOpen={isProfileSheetOpen}
+            onExternalOpenChange={onProfileSheetOpenChange}
+          />
+        </div>
       </div>
     </Header>
   );

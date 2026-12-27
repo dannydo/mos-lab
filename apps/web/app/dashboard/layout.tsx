@@ -228,7 +228,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               onToggleTheme={toggleTheme}
               desktopDensity={desktopDensity}
               setDesktopDensity={setDesktopDensity}
-              isMobileTier={isMobileTier}
+              responsiveTier={responsiveTier}
               user={user}
               isCvAccount={isCvAccount}
               isImpersonating={isImpersonating}
@@ -237,7 +237,6 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
               workingCvCount={polling.workingCvCount}
               pendingAllocationCount={polling.pendingAllocationCount}
               dailyCallsCount={polling.dailyCallsCount}
-              bugAttentionCount={bugAttentionCount}
               effectiveCanAccessMosChat={chatShell.effectiveCanAccessMosChat}
               chatDisplayMode={chatShell.chatDisplayMode}
               isMosChatOpen={chatShell.isMosChatOpen}

@@ -21,7 +21,7 @@ export const AskMaiHeaderButton: React.FC<AskMaiHeaderButtonProps> = ({ isOpen, 
         aria-label="Ask MAI"
         aria-pressed={isOpen}
         onClick={onClick}
-        className={`inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold leading-none transition-all cursor-pointer select-none border ${
+        className={`dashboard-header-pill inline-flex items-center justify-center gap-1.5 h-8 px-3 rounded-full text-xs font-semibold leading-none transition-all cursor-pointer select-none border ${
           isDark
             ? isOpen
               ? 'bg-[#1f190d] text-[#f6d983] border-[#e6c77a] shadow-[0_0_0_2px_rgba(230,199,122,0.22)]'
