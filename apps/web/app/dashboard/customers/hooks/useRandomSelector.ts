@@ -30,6 +30,7 @@ export const useRandomSelector = (
         totalVisitsMin: filterParams.totalVisitsMin?.toString(),
         totalVisitsMax: filterParams.totalVisitsMax?.toString(),
         serviceIds: filterParams.serviceIds,
+        shampooMinutes: filterParams.shampooMinutes,
         serviceVisitCountMin: filterParams.serviceVisitCountMin?.toString(),
         serviceVisitCountMax: filterParams.serviceVisitCountMax?.toString(),
         comboServiceIds: filterParams.comboServiceIds,

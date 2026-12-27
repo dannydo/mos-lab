@@ -86,6 +86,7 @@ export const useCustomerList = (
       if (filterParams.totalSpentMax !== undefined) params.totalSpentMax = filterParams.totalSpentMax.toString();
       if (filterParams.totalVisitsMin !== undefined) params.totalVisitsMin = filterParams.totalVisitsMin.toString();
       if (filterParams.totalVisitsMax !== undefined) params.totalVisitsMax = filterParams.totalVisitsMax.toString();
+      if (filterParams.shampooMinutes) params.shampooMinutes = filterParams.shampooMinutes;
       if (filterParams.serviceIds) params.serviceIds = filterParams.serviceIds;
       if (filterParams.serviceVisitCountMin !== undefined)
         params.serviceVisitCountMin = filterParams.serviceVisitCountMin.toString();

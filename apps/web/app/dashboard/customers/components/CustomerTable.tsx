@@ -3,7 +3,8 @@
 import React from 'react';
 import type { TableProps } from 'antd';
 import type { ColumnsType } from 'antd/es/table';
-import { canManageCustomerAllocation, type Customer } from '@mos-lab/shared';
+import { ShampooDrawer } from './shampoo/ShampooDrawer';
+import { isAdminOrSuperAdminRole, canManageCustomerAllocation, type Customer } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { useOmiCall } from '../../../../context/OmiCallContext';
 import { ResizableHeaderCell } from '../../../../components/ResizableHeaderCell';
@@ -31,6 +32,7 @@ interface CustomerTableProps {
   selectedRowKeys: React.Key[];
   setSelectedRowKeys: (keys: React.Key[]) => void;
   currentUser: SafeAny;
+  onShampooChange?: () => void;
   openDetailModal: (customer: Customer) => void;
   sentinelRef?: SafeAny;
   dailyPlanList?: number[];
@@ -55,6 +57,7 @@ const CustomerTable = React.memo(
       selectedRowKeys,
       setSelectedRowKeys,
       currentUser,
+      onShampooChange,
       openDetailModal,
       dailyPlanList = [],
       addingIds = [],
@@ -69,9 +72,13 @@ const CustomerTable = React.memo(
     const canMakeCall = canAccessOmiCall && (!isAdmin || adminOmiCallEnabled);
     const isManagerOrAdmin = canManageCustomerAllocation(currentUser?.role);
 
+    const [shampooCustomer, setShampooCustomer] = React.useState<Customer | null>(null);
+    const openShampoo = isAdminOrSuperAdminRole(currentUser?.role) ? setShampooCustomer : undefined;
+
     const columns: ColumnsType<Customer> = React.useMemo<ColumnsType<Customer>>(
       () =>
         buildCustomerTableColumns({
+          openShampoo,
           currentPage,
           pageSize,
           sortField,
@@ -85,6 +92,7 @@ const CustomerTable = React.memo(
           handleOpenPotentialPinModal,
         }),
       [
+        openShampoo,
         canMakeCall,
         makeCall,
         openDetailModal,
@@ -159,6 +167,7 @@ const CustomerTable = React.memo(
           mobileEmptyDescription="Không tìm thấy khách hàng phù hợp"
           mobileRenderer={(record) => (
             <CustomerTableMobileCard
+              openShampoo={openShampoo}
               record={record}
               isManagerOrAdmin={isManagerOrAdmin}
               selectedRowKeys={selectedRowKeys}
@@ -198,6 +207,9 @@ const CustomerTable = React.memo(
           className="customer-data-table"
         />
 
+        {openShampoo && shampooCustomer && (
+          <ShampooDrawer key={shampooCustomer.id} customer={shampooCustomer} onClose={() => setShampooCustomer(null)} onChange={onShampooChange} />
+        )}
         <TableConfigDrawer
           visible={configVisible}
           onClose={closeConfig}

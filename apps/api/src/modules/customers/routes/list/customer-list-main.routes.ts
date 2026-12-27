@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny, isCvRole } from '@mos-lab/shared';
+import { guardShampooFilter } from '../dark-shampoo-filter.js';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
@@ -15,7 +16,7 @@ export async function registerCustomerListMainRoutes(fastify: FastifyInstance) {
 
   // GET /api/customers
   // Query legs DB, compute buckets, handle pagination, search, sorting
-  fastify.get('/customers', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get('/customers', { preHandler: [requireAuth, guardShampooFilter] }, async (request, reply) => {
     const query = request.query as CustomerListQuery;
     const {
       bucket,

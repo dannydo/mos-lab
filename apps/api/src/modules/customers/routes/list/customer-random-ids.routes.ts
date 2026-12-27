@@ -1,5 +1,6 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
+import { addShampooFilter, guardShampooFilter } from '../dark-shampoo-filter.js';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { resolveComboBalanceFilter } from '../../services/customer-combo-filter.service.js';
@@ -18,7 +19,7 @@ import {
 export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) {
   // GET /api/customers/random-ids
   // Retrieve random customer IDs matching the current filters (only unassigned by default)
-  fastify.get('/customers/random-ids', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get('/customers/random-ids', { preHandler: [requireAuth, guardShampooFilter] }, async (request, reply) => {
     const {
       bucket,
       search,
@@ -29,6 +30,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
       totalSpentMax,
       totalVisitsMin,
       totalVisitsMax,
+      shampooMinutes,
       serviceIds,
       serviceVisitCountMin,
       serviceVisitCountMax,
@@ -145,6 +147,7 @@ export async function registerCustomerRandomIdsRoutes(fastify: FastifyInstance) 
         )`,
       ];
       const innerParams: SafeAny[] = [];
+      addShampooFilter(shampooMinutes, innerWhereClauses, innerParams);
 
       const currentUser = (request as SafeAny).user;
       const adminUser = await fastify.prisma.crm.crmStaff.findFirst({

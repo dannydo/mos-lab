@@ -507,6 +507,7 @@ function CustomersPageContent() {
       )}
 
       <CustomerTable
+        onShampooChange={refreshListAndStats}
         ref={tableRef}
         customers={data.customers}
         loading={data.loading}

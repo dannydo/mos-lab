@@ -3,7 +3,7 @@
 import React, { useMemo } from 'react';
 import { Form, Select } from 'antd';
 import { Ban, Clock, Layers, LayoutGrid, PackageCheck, Sparkles } from 'lucide-react';
-import { vietnameseSearchFilter } from '@mos-lab/shared';
+import { vietnameseSearchFilter, SHAMPOO_FILTERS, isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import FilterSectionHeader from '~/components/filters/FilterSectionHeader';
 import RangeFilterField from '~/components/filters/RangeFilterField';
 import { AppIcon } from '~/components/ui';
@@ -13,6 +13,7 @@ import type { CustomerFiltersProps } from './types';
 
 export type CustomerComboAndServiceSectionProps = Pick<
   CustomerFiltersProps,
+  | 'currentUser'
   | 'themeMode'
   | 'serviceIds'
   | 'setServiceIds'
@@ -50,6 +51,7 @@ const COMBO_STATUS_ICONS = {
 
 export const CustomerComboAndServiceSection: React.FC<CustomerComboAndServiceSectionProps> = ({
   themeMode,
+  currentUser,
   serviceIds,
   setServiceIds,
   serviceCategories,
@@ -183,7 +185,8 @@ export const CustomerComboAndServiceSection: React.FC<CustomerComboAndServiceSec
     comboRemainingMax !== undefined ||
     comboExpiringDaysMax !== undefined;
 
-  const hasServiceActive = serviceIds.length > 0 || serviceCategories.length > 0;
+  const isCatalogCategory = (key: string) => !SHAMPOO_FILTERS.some(option => option.key === key);
+  const hasServiceActive = serviceIds.length > 0 || serviceCategories.some(isCatalogCategory);
   const activeStatusMeta = COMBO_STATUS_OPTIONS.find((item) => item.value === comboStatus);
   const showRemainingControls = comboStatus !== 'EXPIRED' && comboStatus !== 'NOT_OWNED';
 
@@ -320,6 +323,22 @@ export const CustomerComboAndServiceSection: React.FC<CustomerComboAndServiceSec
         )}
       </div>
 
+      {isAdminOrSuperAdminRole(currentUser?.role) && (
+        <section className="rounded-xl border border-slate-200 p-3.5 dark:border-slate-800">
+          <h4 className="font-semibold">Gội Đầu Bóng Tối</h4>
+          <p className="mb-2 text-xs text-slate-600 dark:text-slate-300">Lịch Pilot theo gói, loại trừ ca đã hủy</p>
+          <FilterQuickChips
+            ariaLabel="Gội Đầu Bóng Tối"
+            options={SHAMPOO_FILTERS.map(({key, minutes}) => ({key, label: minutes + ' phút'}))}
+            isSelected={key => serviceCategories.includes(key)}
+            onToggle={key => {
+              setServiceCategories(serviceCategories.includes(key) ? serviceCategories.filter(item => item !== key) : [...serviceCategories, key]);
+              setActiveFilterId(null);
+            }}
+          />
+        </section>
+      )}
+
       {/* SUB-BLOCK 2: THỂ LOẠI & DỊCH VỤ ĐÃ LÀM */}
       <div className="rounded-xl border border-slate-200/90 bg-slate-50/70 p-3.5 dark:border-slate-800 dark:bg-slate-950/60">
         <FilterSectionHeader
@@ -342,7 +361,7 @@ export const CustomerComboAndServiceSection: React.FC<CustomerComboAndServiceSec
                 ? serviceCategories.filter((item) => item !== key)
                 : [...serviceCategories, key];
               setServiceCategories(nextCategories);
-              if (nextCategories.length === 0 && serviceIds.length === 0) {
+              if (!nextCategories.some(isCatalogCategory) && serviceIds.length === 0) {
                 setServiceVisitCountMin(undefined);
                 setServiceVisitCountMax(undefined);
               }
@@ -375,7 +394,7 @@ export const CustomerComboAndServiceSection: React.FC<CustomerComboAndServiceSec
             onChange={(values: string[]) => {
               const nextIds = (values || []).map(Number).filter((id) => Number.isInteger(id) && id > 0);
               setServiceIds(nextIds);
-              if (nextIds.length === 0 && serviceCategories.length === 0) {
+              if (nextIds.length === 0 && !serviceCategories.some(isCatalogCategory)) {
                 setServiceVisitCountMin(undefined);
                 setServiceVisitCountMax(undefined);
               }

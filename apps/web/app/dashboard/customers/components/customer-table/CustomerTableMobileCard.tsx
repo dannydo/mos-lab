@@ -17,6 +17,7 @@ interface CustomerTableMobileCardProps {
   selectedRowKeys: Key[];
   onChangeSelectedRowKeys: (keys: Key[]) => void;
   openDetailModal: (customer: Customer) => void;
+  openShampoo?: (customer: Customer) => void;
   canMakeCall: boolean;
   makeCall: (phone: string, name: string, id: number, avatar?: string) => void;
   dailyPlanList: number[];
@@ -30,6 +31,7 @@ export function CustomerTableMobileCard({
   selectedRowKeys,
   onChangeSelectedRowKeys,
   openDetailModal,
+  openShampoo,
   canMakeCall,
   makeCall,
   dailyPlanList,
@@ -115,6 +117,7 @@ export function CustomerTableMobileCard({
           </Button>
         )}
         <Button onClick={() => openDetailModal(record)}>Hồ sơ</Button>
+        {openShampoo && <Button onClick={() => openShampoo(record)}>Gội đầu</Button>}
         {handleOpenPotentialPinModal && (
           <Tooltip title={isPinnedPotential ? 'Sửa giỏ tiềm năng' : 'Đưa vào giỏ tiềm năng'}>
             <Button

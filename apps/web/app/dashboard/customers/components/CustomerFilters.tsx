@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { canManageCustomerAllocation } from '@mos-lab/shared';
+import { canManageCustomerAllocation, SHAMPOO_FILTERS, isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { useResponsiveTier } from '~/hooks/useResponsiveTier';
 import SaveFilterModal from './filters/SaveFilterModal';
 import { CustomerFilterDrawer } from './customer-filters/CustomerFilterDrawer';
@@ -234,7 +234,7 @@ const CustomerFilters = React.memo(function CustomerFilters(props: CustomerFilte
         onClearFilter={onClearFilter}
         staffList={staffList}
         serviceFilterOptions={serviceFilterOptions}
-        serviceFilterCategories={serviceFilterCategories}
+        serviceFilterCategories={isAdminOrSuperAdminRole(currentUser?.role) ? [...serviceFilterCategories, ...SHAMPOO_FILTERS] : serviceFilterCategories}
         comboPackageOptions={comboPackageOptions}
         campaignList={campaignList}
         potentialBaskets={potentialBaskets}

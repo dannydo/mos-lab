@@ -408,6 +408,9 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     return ['schedule-calendar', 'my-appointments', 'today', 'my-customers', 'customers-all'];
   }
   if (clean.startsWith('/branches')) return ['branches', 'dashboard'];
+  if (/^\/customers\/(?:[^/]+\/)?dark-shampoo(?:\/|$)/.test(clean)) {
+    return ['__ADMIN_ONLY_DEFAULT__'];
+  }
   if (clean.startsWith('/customers/today')) {
     return ['today', 'dashboard', 'my-customers', 'customers-all', 'cc', 'bk', 'cs'];
   }

@@ -1,3 +1,4 @@
+import { addShampooFilter } from '../dark-shampoo-filter.js';
 import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import { buildHasRealComboHistorySql, buildNoRealComboHistorySql } from '../../services/customer-bucket-sql.helper.js';
@@ -226,6 +227,7 @@ export async function buildCustomerListSql({
 
   const innerWhereClauses: string[] = [];
   const innerParams: SafeAny[] = [];
+  addShampooFilter(query.shampooMinutes, innerWhereClauses, innerParams);
 
   if (trash === 'true') {
     innerWhereClauses.push('up.is_deleted = 1');

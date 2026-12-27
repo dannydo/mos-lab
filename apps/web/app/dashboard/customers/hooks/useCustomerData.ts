@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import dayjs from 'dayjs';
 import { apiClient } from '../../../../lib/api-client';
 import {
+  SHAMPOO_FILTERS,
   canManageCustomerAllocation,
   isCvRole,
   Customer,
@@ -131,6 +132,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
   const prevFilterParamsRef = useRef<{
     key: string;
     value: Omit<typeof rawFilterParams, 'serviceCategories' | 'comboCategories' | 'comboPackageKeys'> & {
+      shampooMinutes: string | undefined;
       comboServiceIds: string | undefined;
       comboPriceIds: string | undefined;
     };
@@ -144,6 +146,8 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
       .split(',')
       .map((key) => key.trim())
       .filter(Boolean);
+    const shampooMinutes = SHAMPOO_FILTERS.filter(({ key }) => selectedCategoryKeys.includes(key))
+      .map(({ minutes }) => minutes).join(',');
     const categoryServiceIds =
       selectedCategoryKeys.length > 0
         ? serviceFilterCategories
@@ -191,6 +195,7 @@ export function useCustomerData(options?: UseCustomerDataOptions) {
 
     const nextParams = {
       ...requestParams,
+      shampooMinutes: shampooMinutes || undefined,
       serviceIds: serviceIds.length > 0 ? serviceIds.join(',') : undefined,
       comboServiceIds: comboServiceIds.length > 0 ? comboServiceIds.join(',') : undefined,
       comboPriceIds: comboPriceIds.length > 0 ? comboPriceIds.join(',') : undefined,
