@@ -365,7 +365,7 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
       'Tạo động lực đồng hành thực chất 1-kèm-1 giữa Mentor (CC hoặc CVL/CVLL có kinh nghiệm) và Chuyên Viên Tự Chủ mới thăng cấp mà không nhân đôi chi phí thưởng trên cùng một đơn hàng, đồng thời bảo toàn minh bạch quyền lợi trước và sau khi tốt nghiệp CVL chính thức.',
     examples: [
       'Tháng 11/2026 tại Đề Thám, CC Diễm Hương kèm CVL Thảo Ly (01/11 – 30/11): Ca của Thảo Ly dù Diễm Hương, Thục Nghi hay Quang Khải CC bấm Check-out giùm thì các CC đều nhận 0đ/0pts trên ca đó; toàn bộ gói Combo, Dưỡng mi và +20% Tip ghi nhận vào Thu nhập CV của Thảo Ly. Cuối tháng Thảo Ly đạt ≥ 20% Combo và có tổng đãi ngộ CVL tăng thêm là 3.400.000đ -> Diễm Hương nhận 1.000.000đ + 50% × 3.400.000đ = 2.700.000đ trong Thu nhập CC.',
-      'Đề Thám tháng 12/2026, Thảo Ly và Khanh Cao đã về CV. Bảng Thu nhập CV lấy cấp gần nhất có hiệu lực đến cuối kỳ theo giờ Việt Nam. Khi hạ về CV, ẩn nhãn và dòng đãi ngộ CVL. Kỳ Training tháng 11 và thưởng Mentor vẫn tính theo lịch sử. Nếu được nâng lại, cấp mới áp dụng từ kỳ nâng cấp.',
+      'Đề Thám tháng 12/2026, Thảo Ly và Khanh Cao đã về CV. Khi hạ về CV, phiếu lương áp dụng cấp CV từ đầu tháng theo giờ Việt Nam, chỉ tính phần tip kỹ thuật 70% và loại phần đãi ngộ CVL. Kỳ Training tháng 11 và thưởng Mentor vẫn tính theo lịch sử. Nếu được nâng lại, cấp mới áp dụng từ kỳ nâng cấp.',
       'CN Estella Place (EP) kỳ Training 01/12/2026 – 31/12/2026: 2 CV được mở quyền /ios-app kèm cặp 1-kèm-1 là Quang Khải CC → HânEmBé và Yến Vy → Tuyết Ngọc. Cả hai cặp áp dụng nguyên công thức 1.000.000đ + 50% × totalAdditionalIncome khi Mentee đạt ≥ 20,0% Combo; mọi CC bấm Check-in/Check-out giùm đơn của 2 Mentee nhận 0đ và 0 điểm từ đơn đó.',
     ],
     tags: [
@@ -393,7 +393,7 @@ export const MOS_BIBLE_REWARDS_AND_PAYROLL_COMMANDMENTS: readonly MosBibleComman
     ],
     routeScopes: ['/dashboard/cc', '/dashboard/cv', '/dashboard/career-path', '/ios-app'],
     status: 'REVISED',
-    version: '1.4.0',
+    version: '1.5.0',
     effectiveFrom: '2026-12-01',
     sources: [
       {

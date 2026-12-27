@@ -67,21 +67,31 @@ export async function indexPaystubSources(
   const cvPlusStaffMap = new Map<number, SafeAny>();
   const officialCvlRoleMap = new Map<number, string>();
   const cvlPeriodStatusMap = new Map<number, ResolveCvlStatusForPeriodResult>();
+  const returnedToCv = new Set<number>();
+  const month = endPart.slice(0, 7);
+  const singleMonth = startPart.startsWith(month);
+  // A return to CV applies from the first day of the payroll month, even for a partial report.
+  function appliesToReport(date: Date, role: string | null) {
+    const day = getVietnamDateYmd(date);
+    return day <= endPart || (singleMonth && role?.toUpperCase() === 'CV' && day.startsWith(month));
+  }
 
   for (const legacyStaffId of validStaffIds) {
     const progression = progressionByLegacyId.get(legacyStaffId);
     const staff = staffById.get(legacyStaffId);
     const audits = staff?.staffAuditsReceived ?? [];
-    const audit = audits.find((entry) => getVietnamDateYmd(entry.createdAt) <= endPart);
+    const audit = audits.find((entry) => appliesToReport(entry.createdAt, entry.newValue));
     const lastChange = progression?.promotedAt;
-    const hasProgression = lastChange && getVietnamDateYmd(lastChange) <= endPart;
+    const hasProgression = lastChange && appliesToReport(lastChange, progression.currentRole);
     // Staff edits and career actions can both change a role. Use the last effective decision.
     const useAudit = audit && (!hasProgression || audit.createdAt >= lastChange);
     const effectiveAt = useAudit ? audit.createdAt : hasProgression ? lastChange : null;
     const role = useAudit ? audit.newValue : hasProgression ? progression.currentRole : null;
     const fallback = audits.at(-1)?.oldValue ?? (!lastChange ? (progression?.currentRole ?? staff?.role) : null);
     const officialRole = String(role ?? fallback ?? '').toUpperCase();
-    const promotedAtYmd = effectiveAt ? getVietnamDateYmd(effectiveAt) : null;
+    const decisionDay = effectiveAt ? getVietnamDateYmd(effectiveAt) : null;
+    const isReturnMonth = singleMonth && officialRole === 'CV' && decisionDay?.startsWith(month);
+    const promotedAtYmd = isReturnMonth && decisionDay && decisionDay > endPart ? endPart : decisionDay;
 
     const periodStatus = resolveCvlStatusForPeriod({
       legacyStaffId,
@@ -93,6 +103,7 @@ export async function indexPaystubSources(
       todayYmd,
     });
     cvlPeriodStatusMap.set(legacyStaffId, periodStatus);
+    if (isReturnMonth && periodStatus.status === 'CV') returnedToCv.add(legacyStaffId);
 
     if (periodStatus.isCvlInPeriod) {
       cvPlusStaffMap.set(legacyStaffId, {
@@ -140,7 +151,7 @@ export async function indexPaystubSources(
     }
     if (isLegacyManagedMentorshipAllowanceDescription(desc)) {
       if ((sources.mentorBreakdownsByStaff.get(uid)?.length || 0) > 0) return;
-    } else if (cvPlusStaffMap.has(uid) && isLegacyManagedCvlAllowanceDescription(desc)) {
+    } else if ((cvPlusStaffMap.has(uid) || returnedToCv.has(uid)) && isLegacyManagedCvlAllowanceDescription(desc)) {
       return;
     }
     extraSupportMap.set(uid, (extraSupportMap.get(uid) || 0) + amt);
@@ -201,14 +212,16 @@ export async function indexPaystubSources(
 
   const cvTipMap = new Map<number, CvTipSummary>();
   sources.cvTipBonusRows.forEach((r: SafeAny) => {
-    const totalTip = Math.round(Number(r.total_cv_tip || 0));
-    const baseTechTip = Math.min(totalTip, Math.round(Number(r.base_tech_tip ?? r.total_cv_tip ?? 0)));
+    const staffId = Number(r.staff_id);
+    const recordedTip = Math.round(Number(r.total_cv_tip || 0));
+    const baseTechTip = Math.min(recordedTip, Math.round(Number(r.base_tech_tip ?? recordedTip)));
+    const totalTip = returnedToCv.has(staffId) ? baseTechTip : recordedTip;
     const consultDeltaTip = Math.max(0, totalTip - baseTechTip);
-    cvTipMap.set(Number(r.staff_id), { totalTip, baseTechTip, consultDeltaTip });
+    cvTipMap.set(staffId, { totalTip, baseTechTip, consultDeltaTip });
   });
   // Cộng hoàn trả phần Tip tư vấn/checkout (+10%/+20%) mà CC bấm giùm cho Mentee CVL trong kỳ Training (Điều răn CC-006)
   for (const [menteeId, transferredTip] of sources.transferredTrainingTipMap.entries()) {
-    if (transferredTip <= 0) continue;
+    if (transferredTip <= 0 || returnedToCv.has(menteeId)) continue;
     const current = cvTipMap.get(menteeId) || { totalTip: 0, baseTechTip: 0, consultDeltaTip: 0 };
     cvTipMap.set(menteeId, {
       totalTip: current.totalTip + transferredTip,

@@ -265,15 +265,49 @@ test('income follows dated CV demotions and later promotions without rewriting p
   await checkRegular();
   for (const [start, end, status] of [
     ['2026-11-01', '2026-11-30', 'TRAINING'],
-    ['2026-12-01', '2026-12-14', 'OFFICIAL'],
+    ['2026-12-01', '2026-12-14', null],
     ['2027-01-01', '2027-01-31', 'OFFICIAL'],
-  ]) {
+  ] as const) {
     const rows = await read(start, end);
     assert.deepEqual(
       rows.map((row) => row.cvlTrainingStatus),
       [status, status]
     );
   }
+});
+
+test('return to CV removes only the CVL tip delta from gross and net for the entire month', async () => {
+  const sources = createBaseSources({
+    cvTipBonusRows: [
+      { staff_id: 46272, total_cv_tip: 5_285_300, base_tech_tip: 5_165_300 },
+      { staff_id: 13783, total_cv_tip: 3_604_860, base_tech_tip: 3_604_860 },
+    ],
+  });
+  for (const p of sources.cvPlusProgressions) {
+    Object.assign(p, { currentRole: 'CV', status: 'IN_PROGRESS', promotedAt: new Date('2026-12-02T13:00:00Z') });
+  }
+  const read = async (end: string) => {
+    const indexed = await indexPaystubSources(mockFastify, [46272, 13783], end.slice(0, 8) + '01', end, sources);
+    return buildCvPaystubResponse(staffProfiles.slice(2), end, indexed);
+  };
+  const month = await read('2026-12-31');
+  assert.equal(month.data.find((row) => row.staffId === 46272)?.cvTipBonus, 5_165_300);
+  assert.equal(month.data.find((row) => row.staffId === 13783)?.cvTipBonus, 3_604_860);
+  assert.equal(month.summary.totalCvTipBonus, 8_770_160);
+  const trainingPairs = sources.allTrainingPairs;
+  sources.cvPlusProgressions = [];
+  sources.allTrainingPairs = [];
+  const original = await read('2026-12-31');
+  assert.equal(original.summary.grandTotalIncome - month.summary.grandTotalIncome, 120_000);
+  assert.ok(original.summary.grandTotalNetIncome != null && month.summary.grandTotalNetIncome != null);
+  assert.equal(original.summary.grandTotalNetIncome - month.summary.grandTotalNetIncome, 120_000);
+  sources.allTrainingPairs = trainingPairs;
+  sources.crmStaffs.find((row) => row.legacyStaffId === 46272)!.staffAuditsReceived = [
+    { oldValue: 'cv_plus', newValue: 'cv', createdAt: new Date('2026-12-02T13:00:00Z') },
+  ];
+  sources.transferredTrainingTipMap.set(46272, 20_000);
+  const firstDay = await read('2026-12-01');
+  assert.equal(firstDay.data.find((row) => row.staffId === 46272)?.cvTipBonus, 5_165_300);
 });
 
 test('Dec 2026 paystub shows HânEmBé & Tuyết Ngọc as TRAINING and Thảo Ly & Khanh Cao as OFFICIAL', async () => {
