@@ -41,6 +41,7 @@ import { Prisma } from '../../generated/crm-client/index.js';
 import { makeReleaseManifest, readReleaseManifest, matchesReleaseManifest } from './inbox-release-manifest.js';
 import { cleanReleaseUrl } from './bug-report.service.js';
 import {
+  CODEX_VISUAL_RETRY_SEQUENCE,
   LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE,
   MAX_DANNY_RETRY_SEQUENCE,
   qualityGateRecoveryRootCauseForRetrySequence,
@@ -1506,12 +1507,14 @@ export class InboxImplementationService {
         409,
         'IDE_TASK_HANDOFF_UNAVAILABLE'
       );
+    const tier = extractModelTierFromLabel(job.progressLabel);
+    const label = `${missionOwner(job.executionOwner, tier)} đang triển khai code và kiểm thử`;
     await fastify.prisma.crm.crmInboxImplementationJob.update({
       where: { id: job.id },
       data: {
         startedAt: job.startedAt || new Date(),
         lastProgressAt: new Date(),
-        progressLabel: `${missionOwner(job.executionOwner, extractModelTierFromLabel(job.progressLabel))} đang triển khai code và kiểm thử`,
+        progressLabel: tier ? `${label} [model:${tier}]` : label,
       },
     });
     const comments = await fastify.prisma.crm.crmBugReportComment.findMany({
@@ -2296,11 +2299,15 @@ export class InboxImplementationService {
     const jobs = await fastify.prisma.crm.crmInboxImplementationJob.findMany({
       where: {
         status: 'FAILED',
-        retrySequence: { in: [MAX_DANNY_RETRY_SEQUENCE, LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE] },
+        retrySequence: {
+          in: [MAX_DANNY_RETRY_SEQUENCE, CODEX_VISUAL_RETRY_SEQUENCE, LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE],
+        },
         failureCode: 'QUALITY_GATE_FAILED',
       },
       select: {
         id: true,
+        reportId: true,
+        executionOwner: true,
         retrySequence: true,
         testsJson: true,
         risksAndRollback: true,
@@ -2363,6 +2370,7 @@ export class InboxImplementationService {
       select: {
         id: true,
         reportId: true,
+        executionOwner: true,
         status: true,
         retrySequence: true,
         failureCode: true,

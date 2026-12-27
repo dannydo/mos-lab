@@ -76,3 +76,41 @@ test('requires IPC and private browser proof for the same active job before Dann
   assert.equal(canAuthorizeQualityGateRecoveryRetry({ ...job, id: 'other' }, audits[0]), false);
   assert.equal(canAuthorizeQualityGateRecoveryRetry({ ...job, retrySequence: 3 }, audits[0]), false);
 });
+
+test('Zorin browser launch failure needs matching ticket, passing focused tests and fresh worker proof', async () => {
+  const visual = { command: 'node output/mos-feat-12-playwright-visual.mjs', status: 'FAILED', failureCode: null };
+  const focused = { command: 'pnpm test', status: 'PASSED' };
+  const failed = {
+    ...job,
+    executionOwner: 'AG_WIN',
+    retrySequence: 3,
+    testsJson: JSON.stringify([tests[0], focused, visual]),
+    risksAndRollback: 'Chromium bị sandbox chặn thao tác socket khi khởi động, nên chưa tạo được ảnh.',
+  };
+  const rootCause = 'CODEX_SANDBOX_IPC';
+  assert.equal(recoveryCandidate(failed), rootCause);
+  for (const change of [
+    { executionOwner: 'AG_MAC' },
+    { reportId: 13 },
+    { retrySequence: 4 },
+    { risksAndRollback: 'Chromium assertion failed' },
+    { testsJson: JSON.stringify([tests[0], visual]) },
+    { testsJson: JSON.stringify([tests[0], { ...focused, status: 'FAILED' }, visual]) },
+    { testsJson: JSON.stringify([tests[0], focused, { ...visual, failureCode: 'VISUAL_REGRESSION' }]) },
+    { testsJson: JSON.stringify([tests[0], focused, { ...visual, command: visual.command + ' extra' }]) },
+  ])
+    assert.equal(recoveryCandidate({ ...failed, ...change }), null);
+  const app = {
+    prisma: { crm: { crmInboxImplementationJob: { findMany: async () => [failed] } } },
+  } as never;
+  assert.deepEqual(await InboxImplementationService.qualityGateRecoverySelfCheckCandidates(app), [
+    { id: job.id, rootCause },
+  ]);
+  const diagnostic = (jobId: string, ipcCheck: string) => ({
+    action: 'WORKER_VISUAL_QA_SELF_CHECK',
+    afterJson: JSON.stringify({ jobId, rootCause, ipcCheck, selfCheck: 'PASSED' }),
+  });
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic('previous', 'PASSED')), false);
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic(job.id, 'FAILED')), false);
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic(job.id, 'PASSED')), true);
+});

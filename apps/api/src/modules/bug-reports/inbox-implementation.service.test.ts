@@ -982,7 +982,7 @@ test('queues only the active sequence-four exact Game BK manager assertion for a
   ]);
   assert.deepEqual(where, {
     status: 'FAILED',
-    retrySequence: { in: [2, 4] },
+    retrySequence: { in: [2, 3, 4] },
     failureCode: 'QUALITY_GATE_FAILED',
   });
 });
