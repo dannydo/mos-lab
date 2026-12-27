@@ -3710,6 +3710,36 @@ model CrmAiChatMessage {
   @@map("crm_ai_chat_messages")
 }
 
+model CrmDarkShampooSession {
+  id             Int       @id @default(autoincrement())
+  requestId      String    @unique @map("request_id") @db.Char(36)
+  customerId     Int       @map("customer_id") @db.UnsignedInt
+  minutes        Int
+  scheduledAt    DateTime  @map("scheduled_at") @db.DateTime(3)
+  branch         String    @db.VarChar(120)
+  technician     String    @db.VarChar(120)
+  status         String    @default("BOOKED") @db.VarChar(20)
+  checkedInAt    DateTime? @map("checked_in_at") @db.DateTime(3)
+  completedAt    DateTime? @map("completed_at") @db.DateTime(3)
+  scalp          String    @db.Text
+  hair           String    @db.Text
+  beforePhoto    String    @map("before_photo") @db.LongText
+  afterPhoto     String    @map("after_photo") @db.LongText
+  steps          Json
+  materials      String    @db.Text
+  revenue        Int       @default(0)
+  materialCost   Int       @default(0) @map("material_cost")
+  technicianCost Int       @default(0) @map("technician_cost")
+  rating         Int?
+  feedback       String    @db.Text
+  followUp       String    @map("follow_up") @db.Text
+  version        Int       @default(1)
+
+  @@index([customerId, scheduledAt])
+  @@index([status, minutes, customerId])
+  @@map("crm_dark_shampoo_sessions")
+}
+
 // ═══════════════════════════════════════════
 // Pilot Dark Lashes (Uốn Mi Bóng Tối) - 30-Day Pilot Tracker
 // ═══════════════════════════════════════════

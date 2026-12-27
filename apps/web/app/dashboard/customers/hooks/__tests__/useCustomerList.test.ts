@@ -42,6 +42,7 @@ describe('useCustomerList', () => {
       showTrash: false,
       sortField: 'totalSpent_desc',
       isForeign: 'foreign',
+      shampooMinutes: '30,90',
       dobMonth: 5,
       ageMin: 25,
       ageMax: 35,
@@ -68,6 +69,7 @@ describe('useCustomerList', () => {
         page: '1',
         limit: '20',
         sort: 'totalSpent_desc',
+        shampooMinutes: '30,90',
         bucket: 'NOT_COMBO_LIVE',
         search: '0901',
         isForeign: 'foreign',
@@ -84,6 +86,7 @@ describe('useCustomerList', () => {
 
     expect(apiClient.customers.getStats).toHaveBeenCalledWith(
       expect.objectContaining({
+        shampooMinutes: '30,90',
         search: '0901',
         isForeign: 'foreign',
         dobMonth: '5',

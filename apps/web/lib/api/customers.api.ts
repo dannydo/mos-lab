@@ -1,4 +1,5 @@
 import type {
+  ShampooBooking, ShampooSummary, ShampooSession, ShampooMetrics, ShampooUpdate,
   AllocationAuditQueryParams,
   AllocationAuditStatsResponse,
   AllocationHistoryQueryParams,
@@ -62,6 +63,16 @@ import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiG
 
 export const customersApi = {
   customers: {
+    shampooHistory: async (id: number) =>
+      (await api.get<ShampooSummary[]>(`/customers/${id}/dark-shampoo`)).data,
+    shampooSession: async (id: number, sessionId: number) =>
+      (await api.get<ShampooSession>(`/customers/${id}/dark-shampoo/${sessionId}`)).data,
+    shampooMetrics: async () =>
+      (await api.get<ShampooMetrics[]>('/customers/dark-shampoo/metrics')).data,
+    bookShampoo: async (id: number, data: ShampooBooking) =>
+      (await api.post<ShampooSession>(`/customers/${id}/dark-shampoo`, data)).data,
+    updateShampoo: async (id: number, sessionId: number, data: ShampooUpdate) =>
+      (await api.patch<ShampooSession>(`/customers/${id}/dark-shampoo/${sessionId}`, data)).data,
     list: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<ListCustomersResponse> => {
       return dedupeInFlightApiGet<ListCustomersResponse>('/customers', params, options);
     },
@@ -69,6 +80,7 @@ export const customersApi = {
       return dedupeInFlightApiGet<CustomerOwnershipLookupResponse>('/customers/ownership-lookup', { phone }, options);
     },
     getStats: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<CustomerStatsResponse> => {
+      if (params.shampooMinutes) return dedupeInFlightApiGet<CustomerStatsResponse>('/customers/stats', params, options);
       return swrApiGet<CustomerStatsResponse>('/customers/stats', params as Record<string, unknown>, {
         ...options,
         ttlMs: 20_000,

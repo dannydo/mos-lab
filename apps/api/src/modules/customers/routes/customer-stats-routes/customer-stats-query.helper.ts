@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { addShampooFilter } from '../dark-shampoo-filter.js';
 import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
 import {
@@ -98,6 +99,7 @@ export async function queryMatchingCustomerIds({
 
   const innerWhereClauses: string[] = [];
   const innerParams: SafeAny[] = [];
+  addShampooFilter(query.shampooMinutes, innerWhereClauses, innerParams);
 
   // Filter out or in deleted users based on trash flag
   if (trash === 'true') {

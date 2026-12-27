@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { guardShampooFilter } from '../dark-shampoo-filter.js';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { cachedOrCompute } from '../../../../plugins/cache.js';
 import { SafeAny, isCvRole } from '@mos-lab/shared';
@@ -18,7 +19,7 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
 
   // GET /api/customers/stats
   // Return count per bucket (COMBO_LIVE, COMBO_DEAD, SINGLE)
-  fastify.get('/customers/stats', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get('/customers/stats', { preHandler: [requireAuth, guardShampooFilter] }, async (request, reply) => {
     const query = request.query as CustomerStatsQuery;
     const {
       bucket,
@@ -83,7 +84,7 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
     try {
       const [statsResult, potentialBasket] = await Promise.all([
         cachedOrCompute(
-          fastify,
+          query.shampooMinutes ? undefined : fastify,
           cacheKey,
           60_000,
           async () => {
@@ -115,7 +116,7 @@ export async function registerCustomerGeneralStatsRoutes(fastify: FastifyInstanc
           const needOrderCounts = needSpent || needVisits;
 
           if (
-            isDefaultCustomerStatsView({
+            !query.shampooMinutes && isDefaultCustomerStatsView({
               query,
               effectiveAssignedStaffId,
               needSpent,

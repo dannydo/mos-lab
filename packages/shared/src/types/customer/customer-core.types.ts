@@ -290,6 +290,7 @@ export interface ListCustomersParams {
   totalVisitsMax?: number | string;
   /** Comma-separated legacy service IDs. A customer matches when they completed any selected service. */
   serviceIds?: string;
+  shampooMinutes?: string;
   /** Number of completed orders containing a selected service. */
   serviceVisitCountMin?: number | string;
   serviceVisitCountMax?: number | string;

@@ -19,6 +19,7 @@ export function buildCustomerTableColumns(params: {
   canMakeCall: boolean;
   makeCall: (phone: string, name: string, id: number, avatar?: string) => void;
   openDetailModal: (customer: Customer) => void;
+  openShampoo?: (customer: Customer) => void;
   dailyPlanList: number[];
   addingIds: number[];
   handleAddToPlan?: (customerId: number) => void;
@@ -262,7 +263,7 @@ export function buildCustomerTableColumns(params: {
     {
       title: 'Thao tác',
       key: 'actions',
-      width: 144,
+      width: params.openShampoo ? 226 : 144,
       align: 'center' as const,
       render: (_: SafeAny, record: Customer) => {
         const isPlanned = dailyPlanList.includes(record.id);
@@ -273,6 +274,7 @@ export function buildCustomerTableColumns(params: {
           : 'Ghim & phân loại vào giỏ tiềm năng';
         return (
           <Space size="small">
+            {params.openShampoo && <Button size="small" onClick={() => params.openShampoo?.(record)}>Gội đầu</Button>}
             {handleOpenPotentialPinModal && (
               <Tooltip title={potentialTooltip}>
                 <Button

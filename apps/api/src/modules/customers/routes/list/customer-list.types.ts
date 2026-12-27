@@ -14,6 +14,7 @@ export interface CustomerListQuery {
   totalVisitsMin?: string;
   totalVisitsMax?: string;
   serviceIds?: string;
+  shampooMinutes?: string;
   serviceVisitCountMin?: string;
   serviceVisitCountMax?: string;
   comboServiceIds?: string;

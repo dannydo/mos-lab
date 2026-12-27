@@ -102,6 +102,23 @@ function createCustomerFilterTestApp() {
   return { app, legacyQueries };
 }
 
+test('shampoo packages filter list, count and random selection without legacy service joins', async t => {
+  const {app, legacyQueries} = createCustomerFilterTestApp();
+  t.after(()=>app.close());
+  await registerCustomerListRoutes(app);
+  for (const path of ['/customers','/customers/random-ids']) {
+    assert.equal((await app.inject(path+'?shampooMinutes=45')).statusCode,400);
+    assert.equal((await app.inject(path+'?shampooMinutes=30,90')).statusCode,200);
+  }
+  const selected = legacyQueries.filter(({sql})=>sql.includes('crm_dark_shampoo_sessions'));
+  assert.equal(selected.length,3);
+  for (const {sql,params} of selected) {
+    assert.match(sql,/shampoo.status <> 'CANCELLED'/);
+    assert.doesNotMatch(sql,/completedServiceVisitCount/);
+    assert.deepEqual(params.slice(0,2),[30,90]);
+  }
+});
+
 test('GET /customers applies isForeign and birthday/age SQL predicates across full dataset', async () => {
   const { app, legacyQueries } = createCustomerFilterTestApp();
   await registerCustomerListRoutes(app);

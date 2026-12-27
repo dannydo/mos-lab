@@ -328,6 +328,7 @@ export const CustomerFilterDrawer: React.FC<CustomerFilterDrawerProps> = (props)
           onClearSection={clearComboAndServiceSection}
         >
           <CustomerComboAndServiceSection
+            currentUser={props.currentUser}
             themeMode={themeMode}
             serviceIds={props.serviceIds}
             setServiceIds={props.setServiceIds}
