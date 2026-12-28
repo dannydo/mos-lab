@@ -44,7 +44,10 @@ import {
   CODEX_VISUAL_RETRY_SEQUENCE,
   LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE,
   MAX_DANNY_RETRY_SEQUENCE,
-  qualityGateRecoveryRootCauseForRetrySequence,
+  CHECKOUT_DRAFT_JOB,
+  checkedDraftHash,
+  validatedDraft,
+  canAuthorizeQualityGateRecoveryRetry,
   recoveryCandidate,
   type QualityGateRecoveryRootCause,
 } from './service/quality-gate-recovery.js';
@@ -60,7 +63,6 @@ const FAILURE_RETENTION_MS = 14 * 24 * 60 * 60 * 1000;
 const IMPLEMENTATION_CHECKPOINT_LIMIT = 1;
 const WORKER_RECOVERY_RETRY_FAILURE_CODES = new Set(['CODEX_EXEC_EXIT_1']);
 const SCHEMA_RECOVERY_RETRY_FAILURE_CODES = new Set(['CODEX_EXEC_EXIT_1']);
-const QUALITY_GATE_RECOVERY_RETRY_FAILURE_CODES = new Set(['QUALITY_GATE_FAILED']);
 const BUILD_LOCK_RECOVERY_RETRY_FAILURE_CODES = new Set(['QUALITY_GATE_FAILED']);
 const SCHEMA_RECOVERY_DIAGNOSTIC_ACTION = 'WORKER_READONLY_DIAGNOSTIC_PASSED';
 const SCHEMA_RECOVERY_ROOT_CAUSE = 'STRICT_RESPONSE_SCHEMA_REQUIRED_FIELDS';
@@ -266,40 +268,7 @@ export function canAuthorizeSchemaRecoveryRetry(
   }
 }
 
-/** One recovery after a matching trusted self-check, subject to Danny approval. */
-export function canAuthorizeQualityGateRecoveryRetry(
-  source: {
-    id: string;
-    status: string;
-    retrySequence: number;
-    failureCode: string | null;
-    testsJson?: string | null;
-  },
-  diagnostic: { action: string; afterJson: string | null } | null | undefined
-): boolean {
-  const rootCause = qualityGateRecoveryRootCauseForRetrySequence(source.retrySequence, source.testsJson);
-  if (
-    source.status !== 'FAILED' ||
-    !source.failureCode ||
-    !QUALITY_GATE_RECOVERY_RETRY_FAILURE_CODES.has(source.failureCode) ||
-    !rootCause ||
-    diagnostic?.action !== QUALITY_GATE_RECOVERY_DIAGNOSTIC_ACTION
-  ) {
-    return false;
-  }
-  try {
-    const evidence = JSON.parse(diagnostic.afterJson || '{}') as {
-      jobId?: unknown;
-      rootCause?: unknown;
-      selfCheck?: unknown;
-      ipcCheck?: unknown;
-    };
-    if (rootCause === 'CODEX_SANDBOX_IPC' && evidence.ipcCheck !== 'PASSED') return false;
-    return evidence.jobId === source.id && evidence.rootCause === rootCause && evidence.selfCheck === 'PASSED';
-  } catch {
-    return false;
-  }
-}
+export { canAuthorizeQualityGateRecoveryRetry } from './service/quality-gate-recovery.js';
 
 /**
  * A one-time, named recovery for a verified Next build-directory lock. This
@@ -939,6 +908,16 @@ export class InboxImplementationService {
       orderBy: PROVISIONING_CLAIM_ORDER_BY,
     });
     if (!candidate?.ideProvisioningRequestId) return null;
+    let recoveryPatchHash: string | undefined;
+    if (candidate.retryOfJobId === CHECKOUT_DRAFT_JOB) {
+      const proof = await fastify.prisma.crm.crmBugReportAudit.findFirst({
+        where: { reportId: candidate.reportId, action: QUALITY_GATE_RECOVERY_DIAGNOSTIC_ACTION },
+        orderBy: { id: 'desc' },
+        select: { afterJson: true },
+      });
+      recoveryPatchHash = checkedDraftHash(proof?.afterJson, { ...candidate, id: candidate.retryOfJobId });
+      if (!recoveryPatchHash || callerNode !== 'AG_WIN' || engine !== 'CODEX') return null;
+    }
     const modelTier = extractModelTierFromLabel(candidate.progressLabel);
     const nodeLabel = missionOwner(callerNode, modelTier);
     const leaseToken = randomUUID();
@@ -975,6 +954,7 @@ export class InboxImplementationService {
     return {
       jobId: candidate.id,
       ...(candidate.retryOfJobId ? { retryOfJobId: candidate.retryOfJobId } : {}),
+      ...(recoveryPatchHash ? { recoveryPatchHash } : {}),
       requestId: candidate.ideProvisioningRequestId,
       reportId: candidate.reportId,
       ticketKey: formatBugReportKey(
@@ -2330,6 +2310,7 @@ export class InboxImplementationService {
       if (
         job.report.implementationActiveJobId !== job.id ||
         !rootCause ||
+        rootCause === 'VERIFIED_CHECKOUT_DRAFT' ||
         job.report.audits.some((audit) =>
           canAuthorizeQualityGateRecoveryRetry(
             {
@@ -2356,7 +2337,9 @@ export class InboxImplementationService {
     raw: unknown
   ): Promise<boolean> {
     const result =
-      raw && typeof raw === 'object' ? (raw as { selfCheck?: unknown; rootCause?: unknown; ipcCheck?: unknown }) : {};
+      raw && typeof raw === 'object'
+        ? (raw as { selfCheck?: unknown; rootCause?: unknown; ipcCheck?: unknown; draft?: unknown })
+        : {};
     if (result.selfCheck !== 'PASSED') {
       throw new InboxImplementationError(
         'Chẩn đoán cổng kiểm thử không hợp lệ.',
@@ -2372,6 +2355,8 @@ export class InboxImplementationService {
         executionOwner: true,
         status: true,
         retrySequence: true,
+        sourceVersion: true,
+        planVersion: true,
         failureCode: true,
         testsJson: true,
         risksAndRollback: true,
@@ -2402,7 +2387,12 @@ export class InboxImplementationService {
         'QUALITY_GATE_SELF_CHECK_NOT_ELIGIBLE'
       );
     }
-    if (result.rootCause !== rootCause || (rootCause === 'CODEX_SANDBOX_IPC' && result.ipcCheck !== 'PASSED')) {
+    const draft = rootCause === 'VERIFIED_CHECKOUT_DRAFT' ? validatedDraft(result.draft, job) : null;
+    if (
+      result.rootCause !== rootCause ||
+      (rootCause === 'VERIFIED_CHECKOUT_DRAFT' && !draft) ||
+      (rootCause === 'CODEX_SANDBOX_IPC' && result.ipcCheck !== 'PASSED')
+    ) {
       throw new InboxImplementationError(
         'Chẩn đoán cổng kiểm thử không khớp failure category đã ghi nhận.',
         422,
@@ -2414,7 +2404,7 @@ export class InboxImplementationService {
       rootCause,
       selfCheck: 'PASSED',
       ...(rootCause === 'CODEX_SANDBOX_IPC' ? { ipcCheck: 'PASSED' } : {}),
-      harness: 'private-synthetic-visual-qa-v1',
+      ...(draft ? { draft, harness: 'verified-checkout-v1' } : { harness: 'private-synthetic-visual-qa-v1' }),
     });
     const existing = job.report.audits.some((audit) =>
       canAuthorizeQualityGateRecoveryRetry(
@@ -2422,6 +2412,8 @@ export class InboxImplementationService {
           id: job.id,
           status: job.status,
           retrySequence: job.retrySequence,
+          sourceVersion: job.sourceVersion,
+          planVersion: job.planVersion,
           failureCode: job.failureCode,
           testsJson: job.testsJson,
         },
@@ -2439,8 +2431,9 @@ export class InboxImplementationService {
         data: {
           reportId: job.reportId,
           action: QUALITY_GATE_RECOVERY_DIAGNOSTIC_ACTION,
-          note:
-            rootCause === 'CODEX_SANDBOX_IPC'
+          note: draft
+            ? 'Bản nháp ghi nợ đã qua kiểm thử API, Web, giao diện, Playwright và verify:quick.'
+            : rootCause === 'CODEX_SANDBOX_IPC'
               ? 'Worker đã chạy kiểm tra UI qua tsx và Playwright với hai phiên giả lập cho đúng job.'
               : 'Worker đã xác minh Playwright với hai phiên giả lập cho đúng job.',
           afterJson: evidence,
@@ -2500,7 +2493,10 @@ export class InboxImplementationService {
     const id = randomUUID();
     const ticketKey = formatBugReportKey(report.id, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
-    const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
+    const progressLabel =
+      failed.id === CHECKOUT_DRAFT_JOB
+        ? (await pendingMission(fastify, reportId, 'AG_WIN', 'codex')).progressLabel
+        : await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.crmInboxImplementationJob.create({
@@ -2546,7 +2542,7 @@ export class InboxImplementationService {
           // below that database boundary so the authorization transaction
           // cannot create a job and then roll back while writing its audit.
           action: 'DANNY_GATE_RECOVERY_RETRY_AUTH',
-          note: 'Đã xác nhận một retry cuối sau khi cổng kiểm thử được sửa và kiểm chứng. Job mới chỉ chạy code/test trong worktree riêng; commit và deploy vẫn bị chặn bởi quality gate.',
+          note: 'Danny đã duyệt một lượt khôi phục sau kiểm thử. Worker cần chạy lại code/test và dừng trước bước duyệt commit.',
           beforeJson: snapshot(report),
           afterJson: snapshot({
             ...report,

@@ -183,6 +183,17 @@ function progressResult(
   };
 }
 
+export function canRecoverGate(
+  value: ImplementationProgressSnapshot,
+  audits: ReadonlyArray<{ action: string; afterJson?: string | null }>
+) {
+  const audit = [...audits].reverse().find((item) => item.action === 'WORKER_VISUAL_QA_SELF_CHECK');
+  return canAuthorizeQualityGateRecoveryRetry(
+    { ...value, id: value.id || '', retrySequence: value.retrySequence ?? -1 },
+    audit ? { action: audit.action, afterJson: audit.afterJson ?? null } : null
+  );
+}
+
 export function implementationStateDto(
   value: (ImplementationProgressSnapshot & { id?: string }) | null | undefined,
   audits: Array<{ action: string; afterJson: string | null }> = []
@@ -233,16 +244,7 @@ export function implementationStateDto(
       { ...value, id: value.id || '', retrySequence: value.retrySequence ?? -1 },
       [...audits].reverse().find((audit) => audit.action === 'WORKER_READONLY_DIAGNOSTIC_PASSED')
     ),
-    canAuthorizeQualityGateRecoveryRetry: canAuthorizeQualityGateRecoveryRetry(
-      {
-        id: value.id || '',
-        status: value.status,
-        retrySequence: value.retrySequence ?? -1,
-        failureCode: value.failureCode,
-        testsJson: value.testsJson,
-      },
-      [...audits].reverse().find((audit) => audit.action === 'WORKER_VISUAL_QA_SELF_CHECK')
-    ),
+    canAuthorizeQualityGateRecoveryRetry: canRecoverGate(value, audits),
     canAuthorizeBuildLockRecoveryRetry: canAuthorizeBuildLockRecoveryRetry({
       ...value,
       retrySequence: value.retrySequence ?? -1,
@@ -315,7 +317,9 @@ function implementationStage(source: AgentProgressSource, fallbackAt: Date | nul
   if (['FAILED', 'STALE', 'EXPIRED'].includes(implementation.status)) {
     return {
       stage: 'IMPLEMENTATION_FAILED',
-      note: implementationFailureNote(implementation),
+      note: canRecoverGate(implementation, source.audits)
+        ? 'Đã xác minh bản sửa. Chờ Danny duyệt chạy lại code/test.'
+        : implementationFailureNote(implementation),
       updatedAt: implementation.updatedAt.toISOString(),
     };
   }

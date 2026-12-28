@@ -422,6 +422,8 @@ export async function listAgentBugQueue(fastify: FastifyInstance): Promise<Agent
         take: 1,
         select: {
           id: true,
+          sourceVersion: true,
+          planVersion: true,
           status: true,
           executionPhase: true,
           progressLabel: true,

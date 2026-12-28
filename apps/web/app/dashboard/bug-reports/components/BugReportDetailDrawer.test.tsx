@@ -428,11 +428,7 @@ describe('BugReportDetailDrawer behavior', () => {
 
   const recoveryCases = [
     ['canAuthorizeBuildLockRecoveryRetry', 'authorizeBuildLockRecoveryRetry', 'Cho phép retry sau khi sửa lock build'],
-    [
-      'canAuthorizeQualityGateRecoveryRetry',
-      'authorizeQualityGateRecoveryRetry',
-      'Cho phép retry sau khi sửa cổng kiểm thử',
-    ],
+    ['canAuthorizeQualityGateRecoveryRetry', 'authorizeQualityGateRecoveryRetry', 'Duyệt chạy lại code/test'],
     ['canAuthorizeSchemaRecoveryRetry', 'authorizeSchemaRecoveryRetry', 'Cho phép retry sau khi sửa schema'],
     ['canAuthorizeWorkerRecoveryRetry', 'authorizeWorkerRecoveryRetry', 'Cho phép retry sau khi sửa Worker'],
     ['canRetryImplementation', 'retryImplementation', 'Chạy tiếp code/test'],

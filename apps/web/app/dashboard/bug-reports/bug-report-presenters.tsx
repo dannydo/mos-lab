@@ -244,6 +244,14 @@ export function bugReportWorkerActivity(
   if (implementation.status === 'RELEASED') {
     return { headline: 'Đã deploy · chờ người báo nghiệm thu', elapsed, evidence, active: false };
   }
+  if (implementation.status === 'FAILED' && implementation.canAuthorizeQualityGateRecoveryRetry) {
+    return {
+      headline: 'Đã xác minh bản sửa · chờ duyệt chạy lại',
+      elapsed,
+      evidence: report.agentProgress.note,
+      active: false,
+    };
+  }
   if (['FAILED', 'STALE', 'EXPIRED'].includes(implementation.status)) {
     return {
       headline: MISSION_FAILURE_LABELS[missionFailureCategory(implementation.failure, implementation.failureCode)],

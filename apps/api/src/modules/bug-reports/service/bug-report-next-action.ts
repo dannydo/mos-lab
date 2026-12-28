@@ -13,7 +13,6 @@ import {
   type BugReportStatus,
 } from '@mos-lab/shared';
 import {
-  canAuthorizeQualityGateRecoveryRetry,
   canAuthorizeSchemaRecoveryRetry,
   canAuthorizeWorkerRecoveryRetry,
   canRetryInboxImplementation,
@@ -21,6 +20,7 @@ import {
 import { AGENT_READABLE_STATUSES, BugReportError } from './bug-report-filters.js';
 import {
   bugReportAgentProgress,
+  canRecoverGate,
   implementationFailureDto,
   implementationFailureNote,
   implementationProgressNote,
@@ -162,27 +162,12 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
           implementation.updatedAt
         );
       }
-      const qualityGateDiagnosticAudit = [...source.audits]
-        .reverse()
-        .find((audit) => audit.action === 'WORKER_VISUAL_QA_SELF_CHECK');
-      const canRecoverQualityGate = canAuthorizeQualityGateRecoveryRetry(
-        {
-          id: implementation.id || '',
-          status: implementation.status,
-          retrySequence,
-          failureCode: implementation.failureCode,
-          testsJson: implementation.testsJson,
-        },
-        qualityGateDiagnosticAudit
-          ? { action: qualityGateDiagnosticAudit.action, afterJson: qualityGateDiagnosticAudit.afterJson ?? null }
-          : null
-      );
-      if (canRecoverQualityGate) {
+      if (canRecoverGate(implementation, source.audits)) {
         return nextAction(
           'DANNY',
           'RETRY_IMPLEMENTATION',
-          'Cho phép retry sau khi sửa cổng kiểm thử',
-          'Cổng kiểm thử đã được sửa và xác minh. Danny có thể cấp đúng một lượt code/test cuối có audit.',
+          'Duyệt chạy lại code/test',
+          'Đã xác minh bản sửa. Danny có thể cấp một lượt code/test cuối có ghi nhận trong lịch sử.',
           implementation.updatedAt
         );
       }

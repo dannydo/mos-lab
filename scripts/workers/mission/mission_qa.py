@@ -170,19 +170,61 @@ def previous_diagnostic(receipt, old):
     return repair_reason(tests) or ''
 
 
+def restore_reviewed_patch(job, path, previous_files):
+    """Only the exact draft digest bound to this recovery by the bridge is eligible."""
+    digest = job['recoveryPatchHash']
+    if not re.fullmatch(r'[0-9a-f]{64}', digest) or not isinstance(job['reportId'], int):
+        return False
+    common = subprocess.check_output(
+        ['git', 'rev-parse', '--path-format=absolute', '--git-common-dir'], cwd=path, timeout=10, text=True)
+    repo = Path(common.strip()).parent
+    draft = repo / 'output' / f"mission-review-{job['reportId']}"
+    if draft.resolve() != draft or not draft.is_dir():
+        return False
+    names = subprocess.check_output(
+        ['git', '-c', 'core.quotePath=false', 'diff', '--name-only', '-z', 'HEAD'], cwd=draft, timeout=30)
+    if not names or not set(names.decode().rstrip('\0').split('\0')).issubset(previous_files):
+        return False
+    patch = subprocess.check_output(
+        ['git', '-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD'],
+        cwd=draft, timeout=50)
+    if hashlib.sha256(patch.strip()).hexdigest() != digest:
+        return False
+    return subprocess.run(['git', 'apply', '--whitespace=nowarn', '-'], input=patch, cwd=path,
+                          timeout=50, stderr=subprocess.DEVNULL).returncode == 0
+
+
 def resume_draft(job, path, state, trees):
     """Copy only a verified diff from the exact linked job. Never modify the old branch."""
+    def unavailable():
+        if job.get('recoveryPatchHash'):
+            raise RuntimeError('Verified recovery requires matching prior job and plan')
+        return ''
+
     prior_id = job.get('retryOfJobId')
     if not prior_id or not re.fullmatch(r'[0-9a-f-]{36}', prior_id):
-        return ''
+        return unavailable()
     file = state / ('job-' + prior_id + '.json')
     if not file.is_file() or file.is_symlink():
-        return ''
+        return unavailable()
     prior = json.loads(file.read_text())
     if (prior.get('jobId') != prior_id or prior.get('stage') != 'failed'
             or any(prior.get(k) != job[k] for k in ('ticketKey', 'reportId', 'sourceVersion', 'planVersion'))):
-        return ''
+        return unavailable()
     receipt = prior['receipt']
+    if job.get('recoveryPatchHash'):
+        if subprocess.check_output(['git', 'status', '--porcelain'], cwd=path, timeout=50):
+            raise RuntimeError('Verified recovery requires a clean worktree')
+        if not restore_reviewed_patch(job, path, receipt.get('changedFiles', [])):
+            raise RuntimeError('Verified recovery draft missing, changed or conflicting')
+        job['restoredFrom'] = prior_id
+        # prepare() built the base revision. The checkout tests import shared/dist.
+        shared = path / 'packages' / 'shared'
+        build = subprocess.run([str(shared / 'node_modules/.bin/tsc')], cwd=shared,
+                               timeout=120, capture_output=True)
+        if build.returncode:
+            return 'Bản nháp đã khôi phục. Chạy pnpm --filter @mos-lab/shared build và sửa lỗi trước khi kiểm thử.'
+        return 'Bản nháp đã sửa được khôi phục. Rà soát lại và chạy đủ kiểm thử cho lượt này.'
     old = trees / ('ide-' + prior_id)
     if not old.is_dir() or old.is_symlink() or not receipt.get('patchHash'):
         return repair_reason(receipt['result']['tests']) or ''

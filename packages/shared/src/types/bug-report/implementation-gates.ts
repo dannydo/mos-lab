@@ -107,6 +107,7 @@ export interface InboxIdeTaskRecentComment {
 export interface InboxIdeTaskProvisioningRequest {
   jobId: string;
   retryOfJobId?: string;
+  recoveryPatchHash?: string;
   requestId: string;
   reportId: number;
   ticketKey: string;
@@ -370,11 +371,19 @@ export interface AuthorizeBugReportQualityGateRecoveryRetryRequest {
   acknowledged: true;
 }
 
-/** Worker-only, sanitized proof that the private visual-QA harness can run again. */
-export interface RecordInboxImplementationQualityGateSelfCheckRequest {
-  selfCheck: 'PASSED';
-  rootCause: 'SANDBOX_PORT_BINDING';
+export interface VerifiedDraftCheck {
+  jobId: string;
+  sourceVersion: string;
+  planVersion: string;
+  baseCommit: string;
+  patchHash: string;
+  exitCodes: Record<'API_DEBT' | 'WEB_PAYMENT' | 'UI_CONTRACT' | 'PLAYWRIGHT_VISUAL' | 'VERIFY_QUICK', number>;
 }
+
+/** Worker-only proof. A repaired draft always requires a new code/test handoff. */
+export type RecordInboxImplementationQualityGateSelfCheckRequest =
+  | { selfCheck: 'PASSED'; rootCause: 'SANDBOX_PORT_BINDING' }
+  | { selfCheck: 'PASSED'; rootCause: 'VERIFIED_CHECKOUT_DRAFT'; draft: VerifiedDraftCheck };
 
 /** The worker receives identifiers only; ticket content remains server-side. */
 export interface InboxImplementationQualityGateSelfCheckCandidate {

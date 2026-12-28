@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { canAuthorizeQualityGateRecoveryRetry, InboxImplementationService } from './inbox-implementation.service.js';
-import { recoveryCandidate } from './service/quality-gate-recovery.js';
+import { CHECKOUT_DRAFT_JOB, recoveryCandidate } from './service/quality-gate-recovery.js';
 
 const tests = [
   { command: 'mOS Codex verification', status: 'FAILED' },
@@ -113,4 +113,56 @@ test('Zorin browser launch failure needs matching ticket, passing focused tests 
   assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic('previous', 'PASSED')), false);
   assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic(job.id, 'FAILED')), false);
   assert.equal(canAuthorizeQualityGateRecoveryRetry(failed, diagnostic(job.id, 'PASSED')), true);
+});
+
+test('checkout recovery is limited to the failed job, matching versions and five passing checks', () => {
+  const checkout = {
+    ...job,
+    id: CHECKOUT_DRAFT_JOB,
+    executionOwner: 'AG_WIN',
+    reportId: 300,
+    sourceVersion: 'source',
+    planVersion: 'plan',
+    testsJson: JSON.stringify([
+      { command: 'node --import tsx --test apps/api/src/modules/ios/ios-checkout-debt.test.ts', status: 'PASSED' },
+      { command: 'pnpm check:ui-contract', status: 'PASSED' },
+      { command: 'node output/mos-feat-300-playwright-visual.mjs', status: 'PASSED' },
+      {
+        command: 'pnpm verify:quick',
+        status: 'FAILED',
+        failureCode: 'VERIFY_QUICK_FAILED',
+        failureSummary: 'Lệnh trả mã 1.',
+      },
+    ]),
+  };
+  const rootCause = 'VERIFIED_CHECKOUT_DRAFT';
+  assert.equal(recoveryCandidate(checkout), rootCause);
+  for (const change of [{ reportId: 301 }, { id: 'other' }, { executionOwner: 'AG_MAC' }, { retrySequence: 3 }]) {
+    assert.equal(recoveryCandidate({ ...checkout, ...change }), null);
+  }
+  const exitCodes = { API_DEBT: 0, WEB_PAYMENT: 0, UI_CONTRACT: 0, PLAYWRIGHT_VISUAL: 0, VERIFY_QUICK: 0 };
+  const draft = {
+    jobId: checkout.id,
+    sourceVersion: checkout.sourceVersion,
+    planVersion: checkout.planVersion,
+    baseCommit: 'a'.repeat(40),
+    patchHash: 'b'.repeat(64),
+    exitCodes,
+  };
+  const proof = (data: unknown) => ({
+    action: 'WORKER_VISUAL_QA_SELF_CHECK',
+    afterJson: JSON.stringify({ jobId: checkout.id, rootCause, selfCheck: 'PASSED', draft: data }),
+  });
+  assert.equal(canAuthorizeQualityGateRecoveryRetry(checkout, proof(draft)), true);
+  for (const change of [
+    { jobId: 'other' },
+    { sourceVersion: 'stale' },
+    { planVersion: 'stale' },
+    { patchHash: 'invalid' },
+    { exitCodes: { ...exitCodes, VERIFY_QUICK: 1 } },
+    { exitCodes: { ...exitCodes, WEB_PAYMENT: '0' } },
+    { exitCodes: { ...exitCodes, API_DEBT: undefined } },
+  ]) {
+    assert.equal(canAuthorizeQualityGateRecoveryRetry(checkout, proof({ ...draft, ...change })), false);
+  }
 });

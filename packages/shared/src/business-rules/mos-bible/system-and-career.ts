@@ -14,6 +14,7 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
       'Nonce handoff chỉ được sinh sau khi companion báo task ID và server bind atomically đúng request đang lease. Inbox chiếu rõ trạng thái theo máy thực thi (Zorin AG / Mac AG / Codex IDE). Revoked, stale, thiếu quyền hoặc callback khác request bị từ chối không giao nonce, không audit/comment/notification; provisioning tạm không có task là retryable.',
       'IDE/AG receipt chỉ được ghi sau khi worker đã code/test. Receipt của task đã bind đi qua bridge bearer riêng, đối chiếu task/job/nonce/source/plan/quality gate/trạng thái trong một transaction; browser không gửi nonce. Thiếu, cũ, sai, revoked, task khác hoặc không có quyền bị từ chối không ghi gì; replay không nhân audit.',
       'Codex trên Zorin được tự sửa tối đa hai lượt trong cùng worktree và handoff code/test. Dừng khi lỗi lặp lại, hạ tầng lỗi hoặc handoff mất hiệu lực. Mỗi lượt cần bằng chứng thực thi mới và phải qua đủ cổng kiểm thử. Danny duyệt riêng từng job liên kết, chỉ tạo lại từ đầu khi bản nháp không còn dùng được.',
+      'Riêng MOS-FEAT-300, Danny có thể duyệt một lượt khôi phục có audit trên Zorin sau khi xác minh đúng bản nháp ghi nợ, phiên bản yêu cầu, kế hoạch và đủ kết quả kiểm thử. Worker kiểm tra lại mã băm, chạy lại toàn bộ kiểm thử và dừng trước khi commit.',
       'Danny duyệt commit chỉ cấp nonce commit cho đúng candidate đã review. Task đã bind nhận nonce qua bridge bearer riêng, ghi commit SHA hợp lệ và push nhánh lên origin để đảm bảo khả năng failover liên máy; ticket mới sang chờ duyệt deploy. Replay cùng SHA trả kết quả idempotent, không tạo audit thứ hai.',
       'Danny duyệt deploy chỉ là xác nhận quyền phát hành cho đúng commit/manifest. Inbox không tự deploy, push, merge, accept hay close ticket; release publisher mới có thể gửi receipt sau khi production đã chạy.',
       'AutoDeploy dùng worktree riêng từ origin/main và khóa theo job, commit cùng lượt duyệt. Dừng khi Git xung đột hoặc đã thử ba lượt. Mission hiển thị nguyên nhân để Danny kiểm tra và duyệt lại.',
@@ -39,7 +40,7 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     ],
     routeScopes: ['/dashboard/bug-reports'],
     status: 'ACTIVE',
-    version: '1.36.0',
+    version: '1.37.0',
     effectiveFrom: '2026-12-28',
     sources: [
       { label: 'Codex Zorin · kiểm thử và tự sửa trong handoff', reference: 'scripts/workers/mission/mission.py' },

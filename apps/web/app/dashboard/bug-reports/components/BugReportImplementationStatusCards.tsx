@@ -145,7 +145,9 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
         </SectionCard>
       ) : null}
 
-      {implementation.failure ? (
+      {implementation.canAuthorizeQualityGateRecoveryRetry ? (
+        <Alert showIcon type="info" message="Bản sửa đã được xác minh. Chờ Danny duyệt chạy lại code/test." />
+      ) : implementation.failure ? (
         <SectionCard
           title={MISSION_FAILURE_LABELS[missionFailureCategory(implementation.failure, implementation.failureCode)]}
         >

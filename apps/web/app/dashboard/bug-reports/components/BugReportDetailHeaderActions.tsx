@@ -311,14 +311,14 @@ export function BugReportDetailHeaderActions({
             ) : detail.implementation?.canAuthorizeQualityGateRecoveryRetry ? (
               <Popconfirm
                 classNames={{ root: styles.confirmationPopup }}
-                title="Cho phép một retry sau khi sửa cổng kiểm thử?"
-                description="Cổng kiểm thử đã được sửa và xác minh. Hệ thống tạo đúng một worktree code/test mới; commit, push, merge, deploy và migration vẫn không tự chạy."
+                title="Duyệt một lượt khôi phục?"
+                description="Worker đã xác minh bản sửa. Lượt này sẽ chạy lại code/test trong worktree riêng, sau đó chờ duyệt commit."
                 okText="Cho phép retry"
                 cancelText="Chưa cho phép"
                 onConfirm={onAuthorizeQualityGateRecoveryRetry}
               >
                 <Button type="primary" loading={saving} icon={<AppIcon icon={RefreshCw} size="sm" />}>
-                  Cho phép retry sau khi sửa cổng kiểm thử
+                  Duyệt chạy lại code/test
                 </Button>
               </Popconfirm>
             ) : detail.implementation?.canAuthorizeSchemaRecoveryRetry ? (
