@@ -210,3 +210,38 @@ describe('MOS-FEAT-283: Tháo Mi (Removal) Booking & Consultation Flow', () => {
     expect(screen.getAllByText('108.000đ').length).toBeGreaterThanOrEqual(1);
   });
 });
+
+describe('MOS-BUG-304: tư vấn chỉnh mi', () => {
+  it.each(['Fix', 'Adjust', 'Log'])('saves and restores %s with a live combo', async (serviceType) => {
+    const onSave = vi.fn();
+    const onAutoSaveDraft = vi.fn();
+    const booking = makeRemovalBooking({ serviceType: 'Normal', serviceName: 'Flawless Mink', servicePrice: 770000 });
+    const props = {
+      onSave,
+      onAutoSaveDraft,
+      onBack: vi.fn(),
+      actor: { staffId: 101, name: 'CV', tier: 'CVL' as const, avatar: '', badgeLabel: 'CVL' },
+    };
+    const view = render(<Screen03ConsultationMatrix booking={booking} {...props} />);
+    const button = () => screen.getByRole('button', { name: new RegExp('^' + serviceType) });
+    fireEvent.click(button());
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    const expected = { serviceType, skuPrice: 0, upgradePrice: 0, cvPoints: 0 };
+    await waitFor(() => expect(onAutoSaveDraft.mock.calls[0]?.[2]).toMatchObject(expected), { timeout: 2500 });
+    fireEvent.click(screen.getByRole('button', { name: /LƯU TƯ VẤN & BẮT ĐẦU LÀM MI/i }));
+    expect(onSave.mock.calls[0][2]).toMatchObject(expected);
+    const saved = {
+      ...booking,
+      serviceType,
+      isPackageSaleOnly: false,
+      serviceName: onSave.mock.calls[0][2].skuName,
+      servicePrice: 0,
+    };
+    expect(computeFreshBillingLineTotals(saved).serviceTotal).toBe(0);
+    view.unmount();
+    render(<Screen03ConsultationMatrix booking={saved} {...props} />);
+    expect(button().getAttribute('aria-pressed')).toBe('true');
+    fireEvent.click(screen.getByRole('button', { name: /^Mới$/ }));
+    expect(button().getAttribute('aria-pressed')).toBe('false');
+  });
+});

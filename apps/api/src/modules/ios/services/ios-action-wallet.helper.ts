@@ -1,4 +1,8 @@
 import {
+  isIosFalBooking,
+  isIosFalServiceType,
+  isPackageSaleOnlyBooking,
+  resolveServicePriceSplit,
   normalizeSelectedUnderCombos,
   normalizeSelectedUpperCombos,
   resolveEffectiveUpgradePrice,
@@ -23,6 +27,45 @@ export const MUTATIVE_ACTIONS_AFTER_SETTLE = new Set([
   'SAVE_PRE_CHECKOUT_PAYMENT',
   'SAVE_TIP',
 ]);
+
+export function consultationPricingPatch(body: SafeAny, current: BookingOverrideRecord): BookingOverrideRecord {
+  const sku = body.skuPricing;
+  const serviceType = sku?.serviceType || current.serviceType;
+  const serviceName = sku?.skuName || current.serviceName;
+  const servicePrice = sku?.skuPrice ?? current.servicePrice;
+  if (isIosFalServiceType(serviceType) && !isPackageSaleOnlyBooking(current)) {
+    const attrs = { ...current.attributes, ...body.attributes };
+    const { underServicePrice } = resolveServicePriceSplit({
+      servicePrice,
+      serviceName,
+      hasUnderMink: attrs.hasUnderMink,
+      underMinkServiceType: attrs.underMinkServiceType,
+    });
+    return {
+      serviceType,
+      serviceName,
+      isPackageSaleOnly: false,
+      servicePrice: attrs.hasUnderMink ? underServicePrice : 0,
+      comboRedemption: null,
+      upgradePrice: 0,
+      cvRotationPoints: attrs.hasUnderMink ? (sku?.cvPoints ?? 0) : 0,
+      cvRotationBreakdown: sku?.cvBreakdown,
+    };
+  }
+  return {
+    serviceType,
+    serviceName,
+    servicePrice,
+    comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
+    ...(body.action === 'SAVE_CONSULTATION_DRAFT' && !isIosFalBooking(current)
+      ? {}
+      : {
+          upgradePrice: sku?.upgradePrice ?? current.upgradePrice,
+          cvRotationPoints: sku?.cvPoints ?? current.cvRotationPoints,
+          cvRotationBreakdown: sku?.cvBreakdown ?? current.cvRotationBreakdown,
+        }),
+  };
+}
 
 export function extractComboWalletSelectionPatch(body: SafeAny, current: BookingOverrideRecord): BookingOverrideRecord {
   const hasUpperId = body?.selectedUpperComboBalanceId !== undefined;

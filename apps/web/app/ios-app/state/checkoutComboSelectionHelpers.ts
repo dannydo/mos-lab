@@ -1,4 +1,5 @@
 import {
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   type ComboTodayUsageMode,
   type CvToCvPlusRequirements,
@@ -74,6 +75,7 @@ export interface CheckoutComboSelectionController {
 
 export function resolveCheckoutBaseServicePrice(booking?: BookingItem | null, resolvedServiceName?: string): number {
   if (isPackageSaleOnlyBooking(booking)) return 0;
+  if (isIosFalBooking(booking)) return booking?.servicePrice ?? 0;
   const serviceName = resolvedServiceName || booking?.serviceName || '';
   const menuDetail = getWingsMenuDetail(
     booking?.attributes?.material || serviceName || '',

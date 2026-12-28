@@ -1,5 +1,6 @@
 import {
   calculateIosItemizedPromotionDiscounts,
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   normalizeSelectedUnderCombos,
   normalizeSelectedUpperCombos,
@@ -67,6 +68,8 @@ export function computeFreshBillingLineTotals(
   primaryPromotion: IosPromotionOption | null;
 } {
   const resolvedWallets = resolveActiveBookingComboWallets({
+    serviceType: booking.serviceType,
+    isPackageSaleOnly: booking.isPackageSaleOnly,
     comboWallets: booking.comboWallets,
     comboLiveStatus: booking.comboLiveStatus,
     underMinkComboStatus: booking.underMinkComboStatus,
@@ -109,7 +112,7 @@ export function computeFreshBillingLineTotals(
   const subtotal = serviceTotal + comboTotal + productTotal;
   const vatRate = booking.billing?.vatRate ?? 0.08;
   const isSessionWaivedIntoNewCombo = Boolean(
-    !isLogSale && primaryUpperCombo && primaryUpperCombo.todaySingleServiceWaived !== false
+    !isLogSale && !isIosFalBooking(booking) && primaryUpperCombo && primaryUpperCombo.todaySingleServiceWaived !== false
   );
   const effectiveUpgradePrice = resolveBookingEffectiveUpgradePrice(booking, {
     hasUnderMinkCombo: !isLogSale && hasUnderMinkComboActive,

@@ -2,6 +2,7 @@
 
 import { useCallback, useMemo, useState } from 'react';
 import {
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   isRemovalOnlyBooking,
   type ComboTodayUsageMode,
@@ -62,7 +63,9 @@ export function useUpsellComboExpiry({
   const rawUpperMode: ComboTodayUsageMode =
     manualUpperMode && manualUpperMode.bookingId === booking?.id ? manualUpperMode.mode : defaultUpperMode;
   const upperTodayUsageMode: ComboTodayUsageMode =
-    !isExistingComboLive && rawUpperMode === 'USE_OLD_COMBO' ? defaultUpperMode : rawUpperMode;
+    isIosFalBooking(booking) || (!isExistingComboLive && rawUpperMode === 'USE_OLD_COMBO')
+      ? defaultUpperMode
+      : rawUpperMode;
   const rawUnderMode: ComboTodayUsageMode =
     manualUnderMode && manualUnderMode.bookingId === booking?.id ? manualUnderMode.mode : defaultUnderMode;
   const underTodayUsageMode: ComboTodayUsageMode =

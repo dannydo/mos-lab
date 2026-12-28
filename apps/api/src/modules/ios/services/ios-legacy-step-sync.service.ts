@@ -190,18 +190,10 @@ export async function syncIosStepWithLegacyPhp(
     const catalog = deps?.resolveCatalog
       ? await deps.resolveCatalog(pool, bookingId, mergedOverride)
       : await resolveLegacyOrderCatalogSnapshot(pool, {
+          ...mergedOverride,
           orderId: bookingId,
-          serviceName: mergedOverride.serviceName,
-          servicePrice: mergedOverride.servicePrice,
-          serviceType: mergedOverride.serviceType,
-          attributes: mergedOverride.attributes,
           hasUnderMink: mergedOverride.attributes?.hasUnderMink,
           underMinkServiceType: mergedOverride.attributes?.underMinkServiceType,
-          selectedCombo: mergedOverride.selectedCombo,
-          selectedCombos: mergedOverride.selectedCombos,
-          selectedUnderCombo: mergedOverride.selectedUnderCombo,
-          selectedUnderCombos: mergedOverride.selectedUnderCombos,
-          cartProducts: mergedOverride.cartProducts,
         });
 
     if (!catalog.orderExists || catalog.upperService.serviceId <= 0) {

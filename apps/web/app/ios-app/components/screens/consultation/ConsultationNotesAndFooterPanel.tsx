@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import type { IosCustomerNoteItem } from '@mos-lab/shared';
+import type { IosConsultationServiceType, IosCustomerNoteItem } from '@mos-lab/shared';
 import { FileText, ShieldCheck, CheckCircle2, Lock, ArrowRight, Clock, Gift } from 'lucide-react';
 import { ComboIcon } from '~/components/ui';
 import { CvFeather2Badge } from '../../ui-kit/CvFeatherLabels';
@@ -39,7 +39,7 @@ interface ConsultationNotesAndFooterPanelProps {
   triggerMandatoryLashCheckGuard: () => void;
   handleSubmit: () => void;
   comboPurchaseTotal: number;
-  serviceType?: 'Normal' | 'Retain' | 'Removal';
+  serviceType?: IosConsultationServiceType;
   showStaffRewards?: boolean;
   bookingId?: number;
   isSimulationMode?: boolean;

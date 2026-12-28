@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import { IosCartProductItem, isRemovalOnlyBooking, SafeAny } from '@mos-lab/shared';
+import { IosCartProductItem, isPackageSaleOnlyBooking, isRemovalOnlyBooking, SafeAny } from '@mos-lab/shared';
 import { inferComboTotalSessions, inferLegacyUpperServiceKeyCandidates } from './ios-legacy-catalog-keys.helper.js';
 import { resolveMultiComboCatalogMatches } from './ios-legacy-multi-combo-fallback.service.js';
 
@@ -11,6 +11,8 @@ export interface LegacyCatalogServiceMatch {
   singlePriceId: number;
   singlePriceAmount: number;
   balancePriceId: number;
+  fixPriceId?: number;
+  adjustPriceId?: number;
   logPriceId?: number;
   staffSurveySetId: number;
   customerSurveySetId: number;
@@ -65,6 +67,7 @@ export interface ResolveLegacyCatalogParams {
   serviceName?: string;
   servicePrice?: number;
   serviceType?: string;
+  isPackageSaleOnly?: boolean;
   attributes?: SafeAny;
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
@@ -84,10 +87,7 @@ async function resolveUpperServiceId(
     return existingServiceId;
   }
 
-  const isLogSale =
-    String(params.serviceType || '')
-      .trim()
-      .toLowerCase() === 'log';
+  const isLogSale = isPackageSaleOnlyBooking(params);
   const primaryUpper = params.selectedCombos?.[0] ?? params.selectedCombo;
   const primaryUnder = params.selectedUnderCombos?.[0] ?? params.selectedUnderCombo;
   if (isLogSale && !primaryUpper && primaryUnder) {
@@ -232,18 +232,29 @@ async function resolveServiceMatch(
   );
 
   const [priceRows] = await pool.query<mysql.RowDataPacket[]>(
-    `SELECT id, service_price_package_key AS packageKey, service_price
+    `SELECT id, service_price_package_key AS packageKey, service_price_type AS priceType, service_price
      FROM service_price
      WHERE service_id = ?
        AND is_disabled = 0
-       AND service_price_package_key IN ('single', 'balance', 'log')
+       AND currency_id = 2
+       AND (service_price_package_key IN ('single', 'balance', 'log', 'fix', 'adjust')
+            OR service_price_type IN ('Fix', 'Adjust', 'Log'))
      ORDER BY id ASC`,
     [serviceId]
   );
 
-  const singleRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'single') || priceRows[0];
-  const balanceRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'balance') || singleRow;
-  const logRow = priceRows.find((r) => String(r.packageKey).toLowerCase() === 'log');
+  const priceType = (row: mysql.RowDataPacket) => String(row.priceType).toLowerCase();
+  const packageKey = (row: mysql.RowDataPacket) => String(row.packageKey).toLowerCase();
+  const regularRows = priceRows.filter((row) => !['fix', 'adjust', 'log'].includes(priceType(row)));
+  const singleRow = regularRows.find((row) => packageKey(row) === 'single');
+  const balanceRow = regularRows.find((row) => packageKey(row) === 'balance') || singleRow;
+  const isFree = (row: mysql.RowDataPacket) => row.service_price != null && Number(row.service_price) === 0;
+  const falPriceId = (type: string) => {
+    const match =
+      priceRows.find((row) => isFree(row) && priceType(row) === type) ??
+      regularRows.find((row) => isFree(row) && packageKey(row) === type);
+    return Number(match?.id || 0);
+  };
 
   return {
     serviceId,
@@ -251,7 +262,9 @@ async function resolveServiceMatch(
     singlePriceId: Number(singleRow?.id || 0),
     singlePriceAmount: Number(singleRow?.service_price ?? fallbackPrice ?? 0),
     balancePriceId: Number(balanceRow?.id || singleRow?.id || 0),
-    logPriceId: Number(logRow?.id || 0),
+    fixPriceId: falPriceId('fix'),
+    adjustPriceId: falPriceId('adjust'),
+    logPriceId: falPriceId('log'),
     staffSurveySetId: Number(svcRows?.[0]?.staffSurveySetId || 0),
     customerSurveySetId: Number(svcRows?.[0]?.customerSurveySetId || 0),
   };
@@ -380,12 +393,7 @@ export async function resolveLegacyOrderCatalogSnapshot(
   }
 
   const isPureUnderLogComboOnly =
-    isPureUnderOrder &&
-    String(params.serviceType || '')
-      .trim()
-      .toLowerCase() === 'log' &&
-    !primarySelectedCombo &&
-    Boolean(primarySelectedUnderCombo);
+    isPureUnderOrder && isPackageSaleOnlyBooking(params) && !primarySelectedCombo && Boolean(primarySelectedUnderCombo);
 
   const { upperCombos, underCombos } = await resolveMultiComboCatalogMatches({
     pool,

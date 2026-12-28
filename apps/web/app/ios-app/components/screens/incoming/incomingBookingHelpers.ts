@@ -1,4 +1,5 @@
 import {
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
   resolveBookingEffectiveUpgradePrice,
@@ -412,6 +413,7 @@ export function resolveBookingCvRotationPoints(b: BookingItem): number {
   if (typeof b.cvRotationPoints === 'number' && Number.isFinite(b.cvRotationPoints) && b.cvRotationPoints > 0) {
     return Math.round(b.cvRotationPoints);
   }
+  if (isIosFalBooking(b)) return 0;
   const spec = resolveCanonicalBookingLashSpec(b);
   const menuDetail = getWingsMenuDetail(spec.material, spec.countNum, spec.volume);
   const combined = `${b.serviceType || ''} ${b.serviceName || ''}`.toLowerCase();
@@ -477,9 +479,7 @@ export function getDoneBookingSummary(b: BookingItem) {
 
   const hasBilledTotals = Boolean(
     b.billing &&
-      (b.billing.completedAt !== undefined ||
-        b.billing.grandTotal !== undefined ||
-        b.billing.serviceTotal !== undefined)
+    (b.billing.completedAt !== undefined || b.billing.grandTotal !== undefined || b.billing.serviceTotal !== undefined)
   );
   const billedServiceTotal = Number(b.billing?.serviceTotal ?? 0);
   const serviceDiscount = Number(b.billing?.serviceDiscountAmount ?? 0);
@@ -492,13 +492,9 @@ export function getDoneBookingSummary(b: BookingItem) {
   const billedCustomerPaidExTip = hasBilledTotals
     ? b.billing?.grandTotal !== undefined
       ? Math.max(0, Number(b.billing.grandTotal) - tipAmount)
-      : Math.max(
-          0,
-          billedServiceTotal + soldComboPrice + productTotal - promoDiscount + vatAmount - diamondDiscount
-        )
+      : Math.max(0, billedServiceTotal + soldComboPrice + productTotal - promoDiscount + vatAmount - diamondDiscount)
     : 0;
-  const soldComboPaidAmount =
-    soldComboPrice > 0 ? (hasBilledTotals ? billedCustomerPaidExTip : soldComboPrice) : 0;
+  const soldComboPaidAmount = soldComboPrice > 0 ? (hasBilledTotals ? billedCustomerPaidExTip : soldComboPrice) : 0;
 
   let upgradeOrPaidAmount = 0;
   if (hasBilledTotals) {
@@ -535,7 +531,9 @@ export function getDoneBookingSummary(b: BookingItem) {
   }
 
   const pendingCounterAmount =
-    grandTotal > 0 ? grandTotal : Math.max(0, soldComboPrice + upgradeOrPaidAmount + productTotal + vatAmount + tipAmount);
+    grandTotal > 0
+      ? grandTotal
+      : Math.max(0, soldComboPrice + upgradeOrPaidAmount + productTotal + vatAmount + tipAmount);
   const settlementStatus = b.billing?.settlementStatus;
   const isPendingCheckout = isDoneBookingPendingCheckout(b);
   const paymentMethod = b.billing?.paymentMethod;

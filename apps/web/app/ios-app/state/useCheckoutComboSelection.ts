@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   checkWelcomeComboEligibility,
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
   normalizeComboQuantity,
@@ -135,8 +136,10 @@ export function useCheckoutComboSelection({
   const existingUnderExpirySnapshot = useMemo(() => extractExistingUnderExpirySnapshot(booking), [booking]);
 
   const isLogSale = isPackageSaleOnlyBooking(booking);
+  const isFal = isIosFalBooking(booking);
   const isExistingUpperComboLive = Boolean(
     !isLogSale &&
+    !isFal &&
     booking?.comboLiveStatus?.isComboLive &&
     !booking?.comboLiveStatus?.isExpired &&
     (booking?.comboLiveStatus?.remainingSessions ?? 0) > 0
@@ -163,7 +166,7 @@ export function useCheckoutComboSelection({
       booking?.underMinkComboStatus?.remainingSessions,
     ]
   );
-  const todaySingleUpperPrice = isLogSale ? 0 : rawTodaySingleUpperPrice;
+  const todaySingleUpperPrice = isLogSale || isFal ? 0 : rawTodaySingleUpperPrice;
   const todaySingleUnderPrice = isLogSale ? 0 : rawTodaySingleUnderPrice;
 
   const todayServiceType: 'Normal' | 'Retain' = booking?.serviceType === 'Retain' ? 'Retain' : 'Normal';
@@ -430,6 +433,7 @@ export function useCheckoutComboSelection({
 
   const handleChangeUpperUsageMode = useCallback(
     (mode: ComboTodayUsageMode) => {
+      if (isFal) return;
       if (upperComboCart.length > 0) {
         handleApplyComboCarts({
           upperCart: upperComboCart,
@@ -452,6 +456,7 @@ export function useCheckoutComboSelection({
       });
     },
     [
+      isFal,
       upperComboCart,
       underComboCart,
       handleApplyComboCarts,

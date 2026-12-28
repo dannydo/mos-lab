@@ -4,6 +4,8 @@ import { useCallback, useRef, Dispatch, SetStateAction, MutableRefObject } from 
 import {
   calculateActorTipBreakdown,
   hasCompleteNaturalLashAttributes,
+  isIosFalBooking,
+  isIosFalServiceType,
   resolveActiveBookingComboWallets,
   resolveEffectiveServiceTotal,
   sumSelectedCombosPrice,
@@ -252,7 +254,9 @@ export function useIosConsultationAndCheckIn({
           const nextServiceName =
             skuPricing?.skuName ||
             (b.serviceName && !b.serviceName.toLowerCase().includes('any') ? b.serviceName : 'HyperLight 550');
-          const nextServicePrice = skuPricing?.skuPrice || b.servicePrice;
+          const nextServicePrice = skuPricing?.skuPrice ?? b.servicePrice;
+          const serviceType = skuPricing?.serviceType || b.serviceType || 'Normal';
+          const isPackageSaleOnly = isIosFalServiceType(skuPricing?.serviceType) ? false : b.isPackageSaleOnly;
           const nextUpgradePrice = skuPricing?.upgradePrice ?? b.upgradePrice ?? 0;
           const originalBookedServiceName =
             b.originalBookedServiceName && !b.originalBookedServiceName.toLowerCase().includes('any')
@@ -261,6 +265,8 @@ export function useIosConsultationAndCheckIn({
           const originalBookedServicePrice = b.originalBookedServicePrice || b.servicePrice;
 
           const resolvedWallets = resolveActiveBookingComboWallets({
+            serviceType,
+            isPackageSaleOnly,
             comboWallets: b.comboWallets,
             comboLiveStatus: b.comboLiveStatus,
             underMinkComboStatus: b.underMinkComboStatus,
@@ -271,20 +277,25 @@ export function useIosConsultationAndCheckIn({
             bookedServiceName: nextServiceName,
           });
           const isClientComboLive = resolvedWallets.isRedeemingUpperToday;
+          const comboRedemption =
+            resolvedWallets.skipUpperCombo || isIosFalBooking({ serviceType, isPackageSaleOnly })
+              ? null
+              : b.comboRedemption;
           const hasUnderMinkComboActive = resolvedWallets.isRedeemingUnderToday;
           const comboPrice = sumSelectedCombosPrice(nextCombos) + sumSelectedCombosPrice(nextUnderCombos);
           const effectiveServiceTotal = resolveEffectiveServiceTotal({
             servicePrice: nextServicePrice,
             upgradePrice: nextUpgradePrice,
             serviceName: nextServiceName,
-            serviceType: skuPricing?.serviceType || b.serviceType,
+            serviceType,
+            isPackageSaleOnly,
             isComboLive: isClientComboLive,
             hasUnderMink: attributes.hasUnderMink,
             underMinkServiceType: attributes.underMinkServiceType,
             hasUnderMinkCombo: hasUnderMinkComboActive,
             selectedCombo: nextCombo,
             selectedUnderCombo: nextUnderCombo,
-            comboRedemption: resolvedWallets.skipUpperCombo ? null : b.comboRedemption,
+            comboRedemption,
           });
           const productTotal = (b.cartProducts || []).reduce((s, p) => s + p.price * p.quantity, 0);
           const subtotal = effectiveServiceTotal + comboPrice + productTotal;
@@ -326,7 +337,9 @@ export function useIosConsultationAndCheckIn({
           return {
             ...b,
             attributes: mergedAttributes,
-            serviceType: skuPricing?.serviceType || b.serviceType || 'Normal',
+            serviceType,
+            isPackageSaleOnly,
+            comboRedemption,
             serviceName: nextServiceName,
             servicePrice: nextServicePrice,
             originalBookedServiceName,
@@ -456,6 +469,20 @@ export function useIosConsultationAndCheckIn({
             });
             return {
               ...b,
+              ...(skuPricing?.serviceType && (isIosFalServiceType(skuPricing.serviceType) || isIosFalBooking(b))
+                ? {
+                    originalBookedServicePrice: b.originalBookedServicePrice ?? b.servicePrice,
+                    originalBookedServiceName: b.originalBookedServiceName || b.serviceName,
+                    serviceType: skuPricing.serviceType,
+                    isPackageSaleOnly: false,
+                    serviceName: skuPricing.skuName ?? b.serviceName,
+                    servicePrice: skuPricing.skuPrice ?? b.servicePrice,
+                    upgradePrice: skuPricing.upgradePrice ?? 0,
+                    cvRotationPoints: skuPricing.cvPoints,
+                    cvRotationBreakdown: skuPricing.cvBreakdown,
+                    comboRedemption: null,
+                  }
+                : {}),
               attributes: { ...(b.attributes || {}), ...attributes } as BookingItem['attributes'],
               customerNote: notes !== undefined ? notes : b.customerNote,
               selectedCombo: draftLists.nextCombo,

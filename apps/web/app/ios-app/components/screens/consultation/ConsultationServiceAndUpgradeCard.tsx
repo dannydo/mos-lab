@@ -1,6 +1,7 @@
 'use client';
 
 import React from 'react';
+import { IOS_FAL_TYPES, isIosFalServiceType, type IosConsultationServiceType } from '@mos-lab/shared';
 import { Zap, Check, Sparkles, RotateCw, Scissors } from 'lucide-react';
 import type {
   ComboPurchaseExpiryResult,
@@ -21,6 +22,12 @@ import {
 import { ConsultationComboSelectorSection } from './ConsultationComboSelectorSection';
 import { ConsultationComboUpgradeBox } from './ConsultationComboUpgradeBox';
 import { ConsultationUnderMinkStrip } from './ConsultationUnderMinkStrip';
+
+const falReasons = {
+  Fix: 'Lỗi kỹ thuật',
+  Adjust: 'Lỗi tư vấn',
+  Log: 'Khách đổi ý',
+};
 
 interface ConsultationServiceAndUpgradeCardProps {
   isDark: boolean;
@@ -58,8 +65,8 @@ interface ConsultationServiceAndUpgradeCardProps {
   isOverridden: boolean;
   overrideReason: string;
   handleRestoreAutoRule: () => void;
-  serviceType: 'Normal' | 'Retain' | 'Removal';
-  handleRequestServiceTypeChange: (targetType: 'Normal' | 'Retain' | 'Removal') => void;
+  serviceType: IosConsultationServiceType;
+  handleRequestServiceTypeChange: (targetType: IosConsultationServiceType) => void;
   totalUpgradeAmount: number;
   comboBaseServicePrice: number;
   comboBaseRetainPrice: number;
@@ -183,6 +190,7 @@ export function ConsultationServiceAndUpgradeCard({
   resolvedWallets,
   onSelectComboWallet,
 }: ConsultationServiceAndUpgradeCardProps) {
+  const isFal = isIosFalServiceType(serviceType);
   const isOldComboExpired = Boolean(comboLiveStatus?.isExpired && (comboLiveStatus?.remainingSessions || 0) > 0);
   const isSkipUpperWithLiveWallet = Boolean(
     resolvedWallets?.skipUpperCombo && (resolvedWallets?.liveUpperWallets?.length ?? 0) > 0
@@ -202,11 +210,13 @@ export function ConsultationServiceAndUpgradeCard({
             <Zap className="w-3 h-3 fill-current" />
           </span>
           <span className={`text-[12px] font-extrabold truncate text-[var(--mos-text)]`}>
-            {isComboLive || isOldComboExpired
-              ? formatComboName(comboName)
-              : isSkipUpperWithLiveWallet
-                ? 'Đi Lẻ Lần Này (Giữ Gói)'
-                : 'Khách Lẻ'}
+            {isFal
+              ? `${serviceType} · ${falReasons[serviceType]}`
+              : isComboLive || isOldComboExpired
+                ? formatComboName(comboName)
+                : isSkipUpperWithLiveWallet
+                  ? 'Đi Lẻ Lần Này (Giữ Gói)'
+                  : 'Khách Lẻ'}
           </span>
         </div>
         <div className="flex items-center gap-1 shrink-0 tabular-nums">
@@ -251,7 +261,7 @@ export function ConsultationServiceAndUpgradeCard({
         </div>
       </div>
 
-      {serviceType !== 'Removal' && resolvedWallets && resolvedWallets.upperWallets.length > 0 && (
+      {!isFal && serviceType !== 'Removal' && resolvedWallets && resolvedWallets.upperWallets.length > 0 && (
         <ComboWalletSelectorList
           wallets={resolvedWallets.upperWallets}
           selectedBalanceId={resolvedWallets.selectedUpperComboBalanceId}
@@ -376,8 +386,11 @@ export function ConsultationServiceAndUpgradeCard({
         </div>
       )}
 
-      {/* 3 Nút chọn chế độ: Mới / Dặm / Tháo Mi */}
-      <div className="bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] p-1 rounded-xl grid grid-cols-3 gap-1">
+      <div
+        role="group"
+        aria-label="Loại dịch vụ mi trên"
+        className="bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] p-1 rounded-xl grid grid-cols-3 gap-1"
+      >
         <button
           type="button"
           aria-pressed={serviceType === 'Normal'}
@@ -423,10 +436,32 @@ export function ConsultationServiceAndUpgradeCard({
           <Scissors className="w-3.5 h-3.5 shrink-0" />
           <span className="truncate">Tháo Mi</span>
         </button>
+        {IOS_FAL_TYPES.map((type) => (
+          <button
+            key={type}
+            type="button"
+            aria-pressed={serviceType === type}
+            onClick={() => handleRequestServiceTypeChange(type)}
+            className={`flex flex-col items-center justify-center rounded-lg py-1.5 cursor-pointer transition-colors ${
+              serviceType === type
+                ? 'bg-amber-400 text-black shadow-xs'
+                : 'bg-[var(--mos-surface)] text-[var(--mos-text)] hover:bg-amber-400/15'
+            }`}
+          >
+            <span className="text-xs font-bold">{type}</span>
+            <span className="text-[10px]">{falReasons[type]}</span>
+          </button>
+        ))}
       </div>
+      {isFal && (
+        <p role="status" className="text-xs text-[var(--mos-text-muted)] tabular-nums">
+          Mi trên · 0 đ{comboRemainingSessions > 0 && ' · Giữ lượt combo'}
+          {serviceType === 'Log' && ' · Ghi lý do khách đổi ý vào ghi chú. Thưởng Log cần được duyệt.'}
+        </p>
+      )}
 
       {/* Card Nâng Cấp Dịch Vụ Từ Gói Combo */}
-      {isComboLive && serviceType !== 'Removal' && totalUpgradeAmount > 0 && (
+      {isComboLive && (serviceType === 'Normal' || serviceType === 'Retain') && totalUpgradeAmount > 0 && (
         <ConsultationComboUpgradeBox
           serviceType={serviceType}
           comboBaseServicePrice={comboBaseServicePrice}

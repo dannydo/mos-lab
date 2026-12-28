@@ -6,6 +6,7 @@ import {
   matchComboCategoryAndVolumeFromBooking,
   getComboPackagesForCategoryAndVolume,
   getUnderLashComboPackages,
+  isIosFalServiceType,
   resolveServicePriceSplit,
   type ComboTodayUsageMode,
   type MatchedComboPackageOption,
@@ -279,7 +280,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
       volumeStr: selectedVolume,
       designId: selectedStyle,
       colorStr: selectedColor,
-      originalBookedPrice: booking?.servicePrice || 550000,
+      originalBookedPrice: booking?.originalBookedServicePrice || booking?.servicePrice || 550000,
       serviceType,
       hasUnderMink,
       underMinkServiceType,
@@ -291,6 +292,7 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     selectedVolume,
     selectedStyle,
     selectedColor,
+    booking?.originalBookedServicePrice,
     booking?.servicePrice,
     serviceType,
     hasUnderMink,
@@ -329,8 +331,8 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
   const existingUpperExpirySnapshot = useMemo(() => extractExistingUpperExpirySnapshot(booking), [upperSnapKey]);
   const existingUnderExpirySnapshot = useMemo(() => extractExistingUnderExpirySnapshot(booking), [underSnapKey]);
   const defaultUpperUsageMode = useMemo(
-    () => resolveDefaultUpperTodayUsageMode(booking),
-    [upperSnapKey, savedUsageKey]
+    () => resolveDefaultUpperTodayUsageMode(booking && { ...booking, serviceType, isPackageSaleOnly: false }),
+    [upperSnapKey, savedUsageKey, serviceType]
   );
   const defaultUnderUsageMode = useMemo(
     () => resolveDefaultUnderTodayUsageMode(booking, hasUnderMink),
@@ -350,8 +352,11 @@ export function useConsultationComboAndUpgrade({ booking, design }: UseConsultat
     manualUpperUsageEdit && manualUpperUsageEdit.bookingId === booking?.id
       ? manualUpperUsageEdit.mode
       : defaultUpperUsageMode;
-  const upperTodayUsageMode: ComboTodayUsageMode =
-    !isComboLive && rawUpperTodayUsageMode === 'USE_OLD_COMBO' ? defaultUpperUsageMode : rawUpperTodayUsageMode;
+  const upperTodayUsageMode: ComboTodayUsageMode = isIosFalServiceType(serviceType)
+    ? 'RETAIL_OR_VOUCHER'
+    : !isComboLive && rawUpperTodayUsageMode === 'USE_OLD_COMBO'
+      ? defaultUpperUsageMode
+      : rawUpperTodayUsageMode;
   const rawUnderTodayUsageMode: ComboTodayUsageMode =
     manualUnderUsageEdit && manualUnderUsageEdit.bookingId === booking?.id
       ? manualUnderUsageEdit.mode
