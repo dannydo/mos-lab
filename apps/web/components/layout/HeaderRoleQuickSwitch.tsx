@@ -44,6 +44,7 @@ export interface HeaderRoleQuickSwitchProps {
   menuVisibility?: Record<string, boolean> | null;
   onOpenChat?: () => void;
   onNavigate?: () => void;
+  showConsultationAction?: boolean;
   /**
    * - 'header-icon': renders the consultation HeaderIconButton + desktop quick-links inside dashboard-header
    * - 'sub-header': renders the sleek quick-switch link bar right below dashboard-header on mobile/tablet (or all tiers for CV🪶/CC)
@@ -61,6 +62,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
   menuVisibility,
   onOpenChat,
   onNavigate,
+  showConsultationAction = true,
   variant = 'header-icon',
 }) => {
   let pathname = '';
@@ -132,7 +134,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
 
     return (
       <div className="inline-flex items-center gap-1.5" data-testid="header-role-quick-switch">
-        {showConsultIcon && (
+        {showConsultationAction && showConsultIcon && (
           <HeaderIconButton
             action="customer-consultation"
             label="Vào Tư vấn & Checkout khách hàng"
@@ -155,7 +157,7 @@ export const HeaderRoleQuickSwitch: React.FC<HeaderRoleQuickSwitchProps> = ({
                 type="button"
                 data-header-quick-link={item.key}
                 aria-label={item.label}
-                title={isTabletTier ? item.label : undefined}
+                title={item.label}
                 aria-current={active ? 'page' : undefined}
                 onClick={() => handleNavigate(item)}
                 style={{

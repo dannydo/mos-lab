@@ -1,4 +1,5 @@
 import type { IosSimulationMenteeOption, SafeAny } from '@mos-lab/shared';
+import type { ReactNode } from 'react';
 import type { ActiveActorProfile, IosBranchConfig, IosUserRole } from '../../../app/ios-app/state/useIosAppState';
 
 export type UnifiedProfileAppContext = 'general' | 'chat' | 'ios';
@@ -20,6 +21,7 @@ export interface UnifiedProfileSheetProps {
   dailyCallsCount?: number;
   onOpenDailyCalls?: () => void;
   onOpenTelesalesDashboard?: () => void;
+  primaryAction?: ReactNode;
   // iOS-App context
   actor?: ActiveActorProfile;
   iosRole?: IosUserRole;

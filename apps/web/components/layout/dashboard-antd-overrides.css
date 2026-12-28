@@ -3095,6 +3095,7 @@
 }
 
 .dashboard-header {
+  container: dashboard-topbar / inline-size;
   gap: 12px;
   height: var(--mos-header-height) !important;
   line-height: 1 !important;
@@ -3104,6 +3105,8 @@
 
 .dashboard-header-left,
 .dashboard-header-right,
+.dashboard-header-work,
+.dashboard-header-online,
 .dashboard-header-account {
   align-items: center;
   display: flex;
@@ -3115,6 +3118,52 @@
 
 .dashboard-header-right {
   gap: 8px;
+}
+
+.dashboard-header-work {
+  gap: 8px;
+}
+
+.dashboard-header-online {
+  gap: 4px;
+}
+
+.dashboard-header-work:has(button, a) {
+  border-inline-start: 1px solid var(--mos-seasonal-border, var(--mos-surface-border));
+  margin-inline-start: 4px;
+  padding-inline-start: 12px;
+}
+
+.dashboard-header-impersonation {
+  max-width: 220px;
+}
+
+@container dashboard-topbar (max-width: 1260px) {
+  .dashboard-header-impersonation {
+    display: none !important;
+  }
+}
+
+@container dashboard-topbar (max-width: 1050px) {
+  .dashboard-header-work .mos-header-action--labeled.ant-btn,
+  .dashboard-header-online .mos-header-action--labeled.ant-btn,
+  .dashboard-header-work [data-header-quick-link] {
+    gap: 0;
+    padding-inline: 0 !important;
+    width: var(--mos-control-height);
+  }
+
+  .dashboard-header-work .mos-header-action__label,
+  .dashboard-header-online .mos-header-action__label,
+  .dashboard-header-work [data-header-quick-link] > span {
+    display: none;
+  }
+}
+
+@container dashboard-topbar (max-width: 720px) {
+  .dashboard-header-online .dashboard-online-member-stack {
+    display: none;
+  }
 }
 
 .dashboard-header-account {
@@ -3373,10 +3422,31 @@
 
 .dashboard-online-member-action {
   border-radius: 999px;
+  position: relative;
 }
 
-.dashboard-online-member-avatar {
+.dashboard-online-member-action + .dashboard-online-member-action {
+  margin-inline-start: -10px;
+}
+
+.dashboard-online-member-avatar.ant-avatar {
+  border-style: solid;
+  border-width: 2px;
+  font-size: 11px;
+  font-weight: 700;
   transition: transform var(--mos-motion-duration) ease;
+}
+
+.dashboard-online-member-status {
+  border-radius: 50%;
+  border-style: solid;
+  border-width: 2px;
+  bottom: 0;
+  height: 8px;
+  inset-inline-end: 0;
+  pointer-events: none;
+  position: absolute;
+  width: 8px;
 }
 
 .dashboard-online-member-action:hover .dashboard-online-member-avatar {

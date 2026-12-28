@@ -14,7 +14,6 @@ import {
   MessageSquare,
   PanelRightOpen,
   Search,
-  Sparkles,
   Users,
   Wallet,
 } from 'lucide-react';
@@ -22,18 +21,19 @@ import type { ResponsiveTier, SafeAny } from '@mos-lab/shared';
 import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import { useMaiAgentActions, useMaiAgentState } from '../../context/MaiAgentContext';
 import { AskMaiHeaderButton } from '../mai/AskMaiHeaderButton';
+import HeaderLeftToolbar from './HeaderLeftToolbar';
+import { HeaderOnlineStaff } from './HeaderOnlineStaff';
 import HeaderRoleQuickSwitch from './HeaderRoleQuickSwitch';
 import MosAppLauncher from './MosAppLauncher';
 import UserProfileDropdown from './UserProfileDropdown';
 import { HeaderNotificationCenter } from '../notification-center/HeaderNotificationCenter';
-import { HeaderCashFloatPill, useHeaderCashFloatAction } from './HeaderCashFloatPill';
+import { useHeaderCashFloatAction } from './useHeaderCashFloatAction';
 import { HeaderActionIndicator } from '../ui/HeaderActionIndicator';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { ChatDeepLinkWatcher, type MosChatNavOptions } from './useDashboardChatShell';
 import type { DashboardOnlineMember } from './useDashboardHeaderPolling';
 
 const { Header } = Layout;
-const VISIBLE_ONLINE_MEMBER_LIMIT = 3;
 
 export interface DashboardHeaderBarProps {
   themeMode: 'light' | 'dark';
@@ -118,14 +118,19 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
     ? maiState.canAccess
     : process.env.NEXT_PUBLIC_ENABLE_GLOBAL_MAI_SIDEBAR !== 'false' && isAdminOrSuperAdminRole(user?.role);
 
-  const visibleOnlineMembers = compactActions ? [] : onlineMembers.slice(0, VISIBLE_ONLINE_MEMBER_LIMIT);
-  const overflowOnlineMembers = onlineMembers.slice(visibleOnlineMembers.length);
+  const onlineMenuItems: MenuProps['items'] = onlineMembers.length
+    ? onlineMembers.map((member) => ({
+        key: member.id || member.initials,
+        label: member.name,
+        onClick: () => onOpenTelesalesMember(member.id || member.initials),
+      }))
+    : [{ key: 'empty', label: 'Chưa thấy ai online', disabled: true }];
   const cashFloatNeedsAttention = cashFloatAction?.status === 'warning' || cashFloatAction?.status === 'error';
   const utilityMenu: MenuProps = {
     onClick: () => setUtilitiesOpen(false),
     triggerSubMenuAction: compactActions ? 'click' : 'hover',
     items: [
-      ...(compactActions && cashFloatAction
+      ...(cashFloatAction
         ? [
             {
               key: 'cash-float',
@@ -136,17 +141,7 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
             },
           ]
         : []),
-      ...(compactActions && showAskMai
-        ? [
-            {
-              key: 'ask-mai',
-              icon: <Sparkles size={16} aria-hidden />,
-              label: 'Ask MAI',
-              onClick: maiActions.toggleSidebar,
-            },
-          ]
-        : []),
-      ...(!isCvAccount
+      ...(compactActions && !isCvAccount
         ? [
             {
               key: 'cv-schedule',
@@ -166,22 +161,18 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
             {
               key: 'book-appointment',
               icon: <CalendarPlus size={16} aria-hidden />,
-              label: 'Book lịch hẹn',
+              label: 'Đặt lịch hẹn',
               onClick: onOpenBookingWizard,
             },
           ]
         : []),
-      ...(!isCvAccount && overflowOnlineMembers.length > 0
+      ...(compactActions && !isCvAccount
         ? [
             {
               key: 'online-members',
               icon: <Users size={16} aria-hidden />,
-              label: 'Telesales đang online',
-              children: overflowOnlineMembers.map((member) => ({
-                key: `online-${member.id || member.initials}`,
-                label: member.name,
-                onClick: () => onOpenTelesalesMember(member.id || member.initials),
-              })),
+              label: 'Ai đang online',
+              children: onlineMenuItems,
             },
           ]
         : []),
@@ -226,6 +217,40 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
     ],
   };
 
+  const utilitiesTrigger = Boolean(utilityMenu.items?.length) && (
+    <Dropdown
+      autoFocus
+      menu={utilityMenu}
+      open={utilitiesOpen}
+      placement={isMobileTier ? 'bottomRight' : 'bottomLeft'}
+      trigger={['click']}
+      onOpenChange={setUtilitiesOpen}
+    >
+      <HeaderActionIndicator
+        variant="status"
+        active={(!isCvAccount && pendingAllocationCount > 0) || cashFloatNeedsAttention}
+        color={token.colorWarning}
+      >
+        <HeaderIconButton
+          action="utilities"
+          label={
+            !isCvAccount && pendingAllocationCount > 0
+              ? `Menu tiện ích, ${pendingAllocationCount} đợt data chờ xác nhận`
+              : cashFloatNeedsAttention
+                ? 'Menu tiện ích, quỹ cần xử lý'
+                : 'Menu tiện ích'
+          }
+          icon={EllipsisVertical}
+          desktopLabel={!compactActions ? 'Vận hành' : undefined}
+          aria-haspopup="menu"
+          aria-expanded={utilitiesOpen}
+          title="Tiện ích vận hành"
+          showTooltip={false}
+        />
+      </HeaderActionIndicator>
+    </Dropdown>
+  );
+
   return (
     <Header
       className="dashboard-header"
@@ -265,22 +290,41 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           />
         )}
         {!isMobileTier && (
-          <HeaderRoleQuickSwitch
-            userRole={user?.role}
-            teamCodes={user?.teamCodes}
-            isTrainingMentee={Boolean(user?.isTrainingMentee)}
-            unreadChatCount={mosChatUnreadCount}
-            menuVisibility={routeVisibility}
-          />
+          <div role="group" aria-label="Vận hành" className="dashboard-header-work">
+            <HeaderRoleQuickSwitch
+              userRole={user?.role}
+              teamCodes={user?.teamCodes}
+              isTrainingMentee={Boolean(user?.isTrainingMentee)}
+              unreadChatCount={mosChatUnreadCount}
+              menuVisibility={routeVisibility}
+              showConsultationAction={false}
+            />
+
+            {!compactActions && !isCvAccount && (
+              <>
+                <HeaderLeftToolbar onOpenCvDrawer={onOpenCvDrawer} workingCvCount={workingCvCount} />
+                <HeaderIconButton
+                  action="book-appointment"
+                  label="Đặt lịch hẹn"
+                  desktopLabel="Đặt lịch"
+                  icon={CalendarPlus}
+                  onClick={onOpenBookingWizard}
+                />
+              </>
+            )}
+            {utilitiesTrigger}
+          </div>
         )}
       </div>
       <div className="dashboard-header-right">
+        {isMobileTier && utilitiesTrigger}
         {isImpersonating && !compactActions && (
           <Tag
-            className="dashboard-desktop-only"
+            className="dashboard-header-impersonation"
+            title={user?.displayName}
             color="warning"
             style={{
-              marginRight: '16px',
+              marginInlineEnd: 0,
               display: 'flex',
               alignItems: 'center',
               gap: '8px',
@@ -290,7 +334,10 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
               background: themeMode === 'dark' ? '#2b2111' : '#fffbe6',
             }}
           >
-            <span style={{ color: themeMode === 'dark' ? '#ffd666' : '#d46b08', fontSize: '13px' }}>
+            <span
+              className="truncate"
+              style={{ color: themeMode === 'dark' ? '#ffd666' : '#d46b08', fontSize: '13px' }}
+            >
               Đang giả lập: <strong>{user?.displayName}</strong>
             </span>
             <Button
@@ -311,132 +358,6 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           </Tag>
         )}
 
-        {!isCvAccount && visibleOnlineMembers.length > 0 && (
-          <div className="dashboard-online-member-stack">
-            {visibleOnlineMembers.map((m, idx) => (
-              <button
-                key={m.id}
-                type="button"
-                className="dashboard-online-member-action"
-                aria-label={`Mở KPI đội telesales của ${m.name}`}
-                title={m.name}
-                onClick={() => onOpenTelesalesMember(m.id || m.initials)}
-                style={{
-                  position: 'relative',
-                  marginLeft: idx > 0 ? '-10px' : '0',
-                  zIndex: 20 - idx,
-                }}
-              >
-                <div
-                  className="dashboard-online-member-avatar avatar-breath select-none"
-                  style={{
-                    width: '32px',
-                    height: '32px',
-                    minWidth: '32px',
-                    minHeight: '32px',
-                    maxWidth: '32px',
-                    maxHeight: '32px',
-                    borderRadius: '50%',
-                    overflow: 'hidden',
-                    WebkitMaskImage: '-webkit-radial-gradient(white, black)',
-                    maskImage: 'radial-gradient(white, black)',
-                    WebkitTransform: 'translateZ(0)',
-                    transform: 'translateZ(0)',
-                    position: 'relative',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    fontSize: '11px',
-                    fontWeight: 'bold',
-                    color: '#ffffff',
-                    background: m.color,
-                    borderColor: themeMode === 'dark' ? '#000000' : '#ffffff',
-                    borderWidth: '2px',
-                    borderStyle: 'solid',
-                    boxSizing: 'border-box',
-                  }}
-                >
-                  {m.avatarUrl ? (
-                    <img
-                      src={m.avatarUrl}
-                      alt={m.name}
-                      style={{
-                        width: '32px',
-                        height: '32px',
-                        minWidth: '32px',
-                        minHeight: '32px',
-                        maxWidth: '32px',
-                        maxHeight: '32px',
-                        objectFit: 'cover',
-                        borderRadius: '50%',
-                        display: 'block',
-                      }}
-                    />
-                  ) : (
-                    m.initials
-                  )}
-                </div>
-                <span
-                  style={{
-                    position: 'absolute',
-                    bottom: '0px',
-                    right: '0px',
-                    width: '8px',
-                    height: '8px',
-                    backgroundColor: '#22c55e',
-                    borderRadius: '50%',
-                    border: `2px solid ${themeMode === 'dark' ? '#000000' : '#ffffff'}`,
-                    zIndex: 10,
-                    pointerEvents: 'none',
-                  }}
-                />
-              </button>
-            ))}
-          </div>
-        )}
-
-        {!compactActions && cashFloatAction && <HeaderCashFloatPill action={cashFloatAction} />}
-
-        {!compactActions && showAskMai && (
-          <AskMaiHeaderButton
-            isOpen={Boolean(maiState?.isOpen)}
-            themeMode={themeMode}
-            onClick={maiActions.toggleSidebar}
-          />
-        )}
-
-        {Boolean(utilityMenu.items?.length) && (
-          <Dropdown
-            autoFocus
-            menu={utilityMenu}
-            open={utilitiesOpen}
-            placement="bottomRight"
-            trigger={['click']}
-            onOpenChange={setUtilitiesOpen}
-          >
-            <HeaderActionIndicator
-              variant="status"
-              active={(!isCvAccount && pendingAllocationCount > 0) || (compactActions && cashFloatNeedsAttention)}
-              color={token.colorWarning}
-            >
-              <HeaderIconButton
-                action="utilities"
-                label={
-                  !isCvAccount && pendingAllocationCount > 0
-                    ? `Menu tiện ích, ${pendingAllocationCount} đợt data chờ xác nhận`
-                    : compactActions && cashFloatNeedsAttention
-                      ? 'Menu tiện ích, quỹ cần xử lý'
-                      : 'Menu tiện ích'
-                }
-                icon={EllipsisVertical}
-                aria-haspopup="menu"
-                aria-expanded={utilitiesOpen}
-                showTooltip={false}
-              />
-            </HeaderActionIndicator>
-          </Dropdown>
-        )}
-
         <Suspense fallback={null}>
           <ChatDeepLinkWatcher
             onOpenChat={({ conversationId, messageId, aiSessionId }) => {
@@ -444,6 +365,10 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
             }}
           />
         </Suspense>
+
+        {!compactActions && !isCvAccount && (
+          <HeaderOnlineStaff members={onlineMembers} menuItems={onlineMenuItems} onOpenMember={onOpenTelesalesMember} />
+        )}
 
         <div className="dashboard-header-account">
           <HeaderNotificationCenter
@@ -533,6 +458,19 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
             onToggleTheme={onToggleTheme}
             dailyCallsCount={dailyCallsCount}
             onOpenDailyCalls={onOpenDailyCalls}
+            primaryAction={
+              showAskMai ? (
+                <AskMaiHeaderButton
+                  className="w-full"
+                  isOpen={Boolean(maiState?.isOpen)}
+                  themeMode={themeMode}
+                  onClick={() => {
+                    onProfileSheetOpenChange(false);
+                    maiActions.openSidebar();
+                  }}
+                />
+              ) : undefined
+            }
             externalOpen={isProfileSheetOpen}
             onExternalOpenChange={onProfileSheetOpenChange}
           />

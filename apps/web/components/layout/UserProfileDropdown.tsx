@@ -28,6 +28,7 @@ interface UserProfileDropdownProps {
   onToggleTheme?: () => void;
   dailyCallsCount?: number;
   onOpenDailyCalls?: () => void;
+  primaryAction?: React.ReactNode;
   /** Hide top-right avatar trigger on compact viewports where profile is opened via 9-dot Launcher or Utility menu */
   hideTrigger?: boolean;
   externalOpen?: boolean;
@@ -45,6 +46,7 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
   onAvatarUpdated,
   dailyCallsCount = 0,
   onOpenDailyCalls,
+  primaryAction,
   hideTrigger = false,
   externalOpen,
   onExternalOpenChange,
@@ -117,6 +119,7 @@ export const UserProfileDropdown: React.FC<UserProfileDropdownProps> = ({
           onAvatarUpdated={onAvatarUpdated}
           dailyCallsCount={dailyCallsCount}
           onOpenDailyCalls={onOpenDailyCalls}
+          primaryAction={primaryAction}
         />
       ) : null}
     </>

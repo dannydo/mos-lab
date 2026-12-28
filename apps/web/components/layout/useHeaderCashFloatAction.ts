@@ -1,9 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
-import Link from 'next/link';
-import { theme } from 'antd';
-import { Wallet } from 'lucide-react';
+import { useEffect, useState } from 'react';
 import {
   canAccessIosConsultationApp,
   canManageBranchCashFloat,
@@ -12,7 +9,6 @@ import {
   type StaffCashFloatOverviewDto,
 } from '@mos-lab/shared';
 import { apiClient } from '../../lib/api-client';
-import { AppIcon } from '../ui/AppIcon';
 
 interface HeaderCashFloatAction {
   href: string;
@@ -80,27 +76,3 @@ export function useHeaderCashFloatAction(user: SafeAny): HeaderCashFloatAction |
 
   return null;
 }
-
-export const HeaderCashFloatPill: React.FC<{ action: HeaderCashFloatAction }> = ({ action }) => {
-  const { token } = theme.useToken();
-  const { href, label, status } = action;
-  const palette = {
-    default: [token.colorBgContainer, token.colorBorder, token.colorTextSecondary],
-    warning: [token.colorWarningBg, token.colorWarningBorder, token.colorWarningText],
-    error: [token.colorErrorBg, token.colorErrorBorder, token.colorErrorText],
-    success: [token.colorSuccessBg, token.colorSuccessBorder, token.colorSuccessText],
-  };
-  const [background, borderColor, color] = palette[status];
-
-  return (
-    <Link
-      href={href}
-      data-testid="header-cash-float-pill"
-      className="dashboard-header-pill inline-flex items-center gap-1.5 rounded-full border px-2.5 text-xs font-semibold tabular-nums whitespace-nowrap transition hover:opacity-85"
-      style={{ background, borderColor, color }}
-    >
-      <AppIcon icon={Wallet} size="action" />
-      <span>{label}</span>
-    </Link>
-  );
-};

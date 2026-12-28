@@ -20,12 +20,12 @@ export const HeaderLeftToolbar: React.FC<HeaderLeftToolbarProps> = ({ onOpenCvDr
 
   return (
     <div className="dashboard-header-schedule-cluster">
-      <HeaderActionIndicator variant="count" surface="accent" count={workingCvCount} color={token.colorSuccessActive}>
+      <HeaderActionIndicator variant="count" count={workingCvCount} color={token.colorSuccessActive}>
         <HeaderIconButton
           action="cv-schedule"
           label={scheduleLabel}
+          desktopLabel="Lịch CV"
           icon={Users}
-          tone="accent"
           onClick={onOpenCvDrawer}
         />
       </HeaderActionIndicator>

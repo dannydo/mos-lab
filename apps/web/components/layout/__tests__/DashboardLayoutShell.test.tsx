@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { fireEvent, render, screen } from '@testing-library/react';
+import { fireEvent, render, screen, within } from '@testing-library/react';
 import { DashboardHeaderBar } from '../DashboardHeaderBar';
 import { DashboardSidebarShell } from '../DashboardSidebarShell';
 import { openMosChatWindow } from '../useDashboardChatShell';
@@ -20,7 +20,9 @@ vi.mock('../HeaderRoleQuickSwitch', () => ({
 }));
 
 vi.mock('../UserProfileDropdown', () => ({
-  default: () => <div data-testid="mock-user-profile-dropdown" />,
+  default: ({ primaryAction, externalOpen }: { primaryAction?: React.ReactNode; externalOpen?: boolean }) => (
+    <div data-testid="mock-user-profile-dropdown">{externalOpen && primaryAction}</div>
+  ),
 }));
 
 vi.mock('../../notification-center/HeaderNotificationCenter', () => ({
@@ -125,9 +127,39 @@ describe('DashboardLayoutShell extracted components', () => {
     );
 
     expect(document.querySelector('[data-header-action="quick-search"]')).not.toBeNull();
-    expect(screen.getByRole('button', { name: 'Mở KPI đội telesales của Ngọc Điệp' })).toBeInTheDocument();
-    expect(screen.getByRole('link', { name: 'Quỹ CN' })).toHaveAttribute('href', '/dashboard/finance/cash-float');
-    expect(screen.getByRole('button', { name: 'Ask MAI' })).toBeInTheDocument();
+    const online = within(screen.getByRole('group', { name: 'Nhân sự đang online' }));
+    expect(online.getByRole('button', { name: 'Mở KPI đội telesales của Ngọc Điệp' })).toBeInTheDocument();
+    fireEvent.click(online.getByRole('button', { name: 'Ai đang online, 1 người' }));
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Ngọc Điệp' }));
+    expect(baseProps.onOpenTelesalesMember).toHaveBeenCalledWith('42');
+    const work = within(screen.getByRole('group', { name: 'Vận hành' }));
+    const desktopBooking = work.getByRole('button', { name: 'Đặt lịch hẹn' });
+    fireEvent.click(desktopBooking);
+    expect(baseProps.onOpenBookingWizard).toHaveBeenCalledOnce();
+    fireEvent.click(work.getByRole('button', { name: /Lịch CV và hàng chờ tua/ }));
+    expect(baseProps.onOpenCvDrawer).toHaveBeenCalledOnce();
+    expect(screen.queryByRole('link', { name: 'Quỹ CN' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Ask MAI' })).toBeNull();
+    fireEvent.click(work.getByRole('button', { name: /Menu tiện ích/ }));
+    expect(screen.getByRole('menuitem', { name: 'Quỹ CN' })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Đặt lịch hẹn' })).toBeNull();
+    fireEvent.click(work.getByRole('button', { name: /Menu tiện ích/ }));
+
+    rerender(
+      <DashboardHeaderBar
+        {...baseProps}
+        isProfileSheetOpen
+        onlineMembers={[]}
+        user={{ id: 1, role: 'admin', displayName: 'Danny' }}
+        isCvAccount={false}
+      />
+    );
+    fireEvent.click(within(screen.getByTestId('mock-user-profile-dropdown')).getByRole('button', { name: 'Ask MAI' }));
+    expect(baseProps.onProfileSheetOpenChange).toHaveBeenCalledWith(false);
+    const emptyPresence = screen.getByRole('button', { name: 'Ai đang online' });
+    fireEvent.click(emptyPresence);
+    expect(screen.getByRole('menuitem', { name: 'Chưa thấy ai online' })).toHaveAttribute('aria-disabled', 'true');
+    fireEvent.click(emptyPresence);
 
     rerender(
       <DashboardHeaderBar
@@ -139,6 +171,8 @@ describe('DashboardLayoutShell extracted components', () => {
 
     expect(document.querySelector('[data-header-action="quick-search"]')).toBeNull();
     expect(screen.queryByRole('button', { name: 'Mở KPI đội telesales của Ngọc Điệp' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Đặt lịch hẹn' })).toBeNull();
+    expect(screen.queryByRole('group', { name: 'Nhân sự đang online' })).toBeNull();
 
     rerender(
       <DashboardHeaderBar
@@ -156,9 +190,10 @@ describe('DashboardLayoutShell extracted components', () => {
     fireEvent.click(utilities);
     expect(utilities).toHaveAttribute('aria-expanded', 'true');
     expect(screen.getByRole('menuitem', { name: 'Quỹ CN' })).toBeInTheDocument();
-    expect(screen.getByRole('menuitem', { name: 'Ask MAI' })).toBeInTheDocument();
-    fireEvent.click(screen.getByRole('menuitem', { name: 'Book lịch hẹn' }));
-    expect(baseProps.onOpenBookingWizard).toHaveBeenCalledOnce();
+    expect(screen.getByText('Ai đang online', { exact: true })).toBeInTheDocument();
+    expect(screen.queryByRole('menuitem', { name: 'Ask MAI' })).toBeNull();
+    fireEvent.click(screen.getByRole('menuitem', { name: 'Đặt lịch hẹn' }));
+    expect(baseProps.onOpenBookingWizard).toHaveBeenCalledTimes(2);
     expect(utilities).toHaveAttribute('aria-expanded', 'false');
   });
 });

@@ -34,6 +34,7 @@ export const UnifiedProfileSheet: React.FC<UnifiedProfileSheetProps> = ({
   dailyCallsCount = 0,
   onOpenDailyCalls,
   onOpenTelesalesDashboard,
+  primaryAction,
   actor,
   iosRole,
   canSwitchRole = false,
@@ -124,6 +125,8 @@ export const UnifiedProfileSheet: React.FC<UnifiedProfileSheetProps> = ({
             onExitImpersonation={onExitImpersonation}
             scopeText={scopeText}
           />
+
+          {primaryAction}
 
           {/* 3. Giao diện & Tông màu (3 Modes + Font Scale + 7 Color Themes) */}
           <MobileThemeSelectorBlock
