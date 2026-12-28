@@ -3,6 +3,7 @@ import { describe, it } from 'node:test';
 import {
   calculateComboPurchaseExpiry,
   isPackageSaleOnlyBooking,
+  resolveActiveBookingComboWallets,
   resolveCheckoutTipBaseAmount,
   resolveEffectiveServiceTotal,
 } from '@mos-lab/shared';
@@ -12,7 +13,8 @@ import { createIosDualModeBooking } from '../services/ios-booking-create.service
 import { computeCanonicalCvRotationPoints } from '../services/ios-cv-points.helper.js';
 import { buildLegacyOrderPayloads, LegacyOrderCatalogSnapshot } from '../services/ios-legacy-payload.mapper.js';
 import { resolveEffectiveLegacyWalletFlags } from '../services/ios-legacy-wallet-reconciler.service.js';
-import { createInMemoryConfigStore } from '../services/ios-overrides.service.js';
+import { executeIosBookingAction } from '../services/ios-actions.service.js';
+import { createOverrideRepository, createInMemoryConfigStore } from '../services/ios-overrides.service.js';
 
 const CVL_ACTOR: IosAuthContext = {
   id: 101,
@@ -55,6 +57,103 @@ function createLogCatalogSnapshot(): LegacyOrderCatalogSnapshot {
     customerHappySurveyAnswers: {},
   };
 }
+
+describe('MOS-BUG-304: tư vấn chỉnh mi', () => {
+  for (const [serviceType, priceId] of [
+    ['Fix', '1503'],
+    ['Adjust', '1504'],
+    ['Log', '1505'],
+  ]) {
+    it(`saves ${serviceType} through consultation and uses its zero-price legacy SKU`, async () => {
+      const repo = createOverrideRepository(createInMemoryConfigStore());
+      const bookingId = 900000304;
+      const attributes = {
+        naturalLashLength: '8 - 10mm',
+        naturalLashThickness: '0.07 - 0.10mm',
+        naturalLashCount: '60 - 80 sợi',
+        naturalLashDensity: 'Trung bình',
+        lashTrail: 'Bình thường',
+        eyeShape: 'Mắt hạnh nhân',
+        lashHealth: 'Khỏe',
+        medicalProblem: 'Không có',
+      };
+      for (const action of ['SAVE_CONSULTATION_DRAFT', 'SAVE_CONSULTATION']) {
+        const result = await executeIosBookingAction(
+          CVL_ACTOR,
+          {
+            action,
+            bookingId,
+            attributes,
+            selectedUpperComboBalanceId: 88,
+            comboRedemption: { redeemSession: true, balanceId: 88 },
+            skuPricing: {
+              serviceType,
+              skuName: serviceType + ' · Flawless Mink',
+              skuPrice: 770000,
+              upgradePrice: 50000,
+              cvPoints: 40,
+            },
+          },
+          repo,
+          undefined,
+          { simulationMode: true }
+        );
+        assert.equal(result.statusCode, 200);
+        const saved = await repo.loadBookingOverride(bookingId);
+        assert.ok(saved);
+        assert.equal(saved.serviceType, serviceType);
+        assert.equal(saved.isPackageSaleOnly, false);
+        assert.equal(isPackageSaleOnlyBooking(saved), false);
+        assert.equal(saved.servicePrice, 0);
+        assert.equal(saved.upgradePrice, 0);
+        assert.equal(saved.cvRotationPoints, 0);
+        assert.equal(saved.comboRedemption, null);
+        assert.equal(resolveEffectiveLegacyWalletFlags(saved).effectiveRedeemUpper, false);
+        if (action === 'SAVE_CONSULTATION') assert.equal(saved.status, 'SERVICING');
+      }
+
+      const catalog = createLogCatalogSnapshot();
+      catalog.upperService.fixPriceId = 1503;
+      catalog.upperService.adjustPriceId = 1504;
+      const input = {
+        orderId: bookingId,
+        assignedStaffId: 101,
+        catalog,
+        serviceType,
+        isPackageSaleOnly: false,
+        servicePrice: 0,
+        isComboLive: true,
+        upgradePrice: 50000,
+      };
+      const wallet = resolveActiveBookingComboWallets({
+        ...input,
+        selectedUpperComboBalanceId: 88,
+        comboLiveStatus: { balanceId: 88, isComboLive: true, remainingSessions: 3, comboName: 'Demo' },
+      });
+      assert.equal(wallet.isRedeemingUpperToday, false);
+      assert.equal(wallet.selectedUpperComboBalanceId, 88);
+      assert.equal(wallet.skipUpperCombo, false);
+      assert.equal(
+        resolveActiveBookingComboWallets({
+          comboWallets: wallet.allWallets,
+          selectedUpperComboBalanceId: wallet.selectedUpperComboBalanceId,
+          skipUpperCombo: wallet.skipUpperCombo,
+          serviceType: 'Normal',
+        }).isRedeemingUpperToday,
+        true
+      );
+      const payload = buildLegacyOrderPayloads(input);
+      assert.equal(payload.consultationPayload.selected_service[0].service_price_id, priceId);
+      assert.equal(payload.paymentUpdatePayload.selected_service[0].service_price_id, priceId);
+      assert.equal(payload.selectedService[0].upgrade_price, '0');
+      assert.equal(resolveEffectiveServiceTotal({ ...input, hasUnderMink: true, servicePrice: 390000 }), 390000);
+      delete catalog.upperService.fixPriceId;
+      delete catalog.upperService.adjustPriceId;
+      delete catalog.upperService.logPriceId;
+      assert.throws(() => buildLegacyOrderPayloads(input), /Thiếu mã giá/);
+    });
+  }
+});
 
 describe('MOS-BUG-277: Bán gói không làm mi (Lịch Log)', () => {
   it('shared pricing, expiry, and CV rotation helpers enforce 0đ service and 100% untouched sessions', () => {

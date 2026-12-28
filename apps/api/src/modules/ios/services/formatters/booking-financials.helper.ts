@@ -2,6 +2,7 @@ import {
   calculateActorTipBreakdown,
   calculateIosItemizedPromotionDiscounts,
   calculateIosPreviewCartBonuses,
+  isPackageSaleOnlyBooking,
   IosCartProductItem,
   IosPromotionOption,
   IosSettlementStatus,
@@ -82,12 +83,7 @@ export function computeBookingFinancials(params: {
   const underComboTotal = sumSelectedCombosPrice(normalizedUnderCombos);
   const comboTotal = upperComboTotal + underComboTotal;
 
-  const isLogSale = Boolean(
-    isPackageSaleOnly ||
-    String(serviceType || '')
-      .trim()
-      .toLowerCase() === 'log'
-  );
+  const isLogSale = isPackageSaleOnlyBooking({ serviceType, isPackageSaleOnly });
   const normalizedSelectedCombo = primaryUpper ? { todaySingleServiceWaived: !isLogSale, ...primaryUpper } : null;
   const normalizedSelectedUnderCombo = primaryUnder ? { todaySingleServiceWaived: !isLogSale, ...primaryUnder } : null;
 

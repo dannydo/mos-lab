@@ -1,7 +1,13 @@
 'use client';
 
 import { useState, useMemo, useEffect, useRef, type SetStateAction } from 'react';
-import { isRemovalOnlyBooking, resolveActiveBookingComboWallets } from '@mos-lab/shared';
+import {
+  type IosConsultationServiceType,
+  isIosFalServiceType,
+  isPackageSaleOnlyBooking,
+  isRemovalOnlyBooking,
+  resolveActiveBookingComboWallets,
+} from '@mos-lab/shared';
 import type { BookingItem } from '../../../state/mockData';
 import type { InfoModalType } from '../LashConsultationInfoModal';
 import {
@@ -53,7 +59,11 @@ export function useLashDesignSelection(booking?: BookingItem) {
     }
   }, []);
 
-  const resolvedWallets = useMemo(() => resolveActiveBookingComboWallets(booking || {}), [booking]);
+  // Keep the original wallet selection available when switching back to Mới or Dặm.
+  const resolvedWallets = useMemo(
+    () => resolveActiveBookingComboWallets({ ...booking, serviceType: undefined }),
+    [booking]
+  );
   const effectiveComboLiveStatus = resolvedWallets.effectiveComboLiveStatus;
   const effectiveUnderMinkComboStatus = resolvedWallets.effectiveUnderMinkComboStatus;
 
@@ -202,15 +212,18 @@ export function useLashDesignSelection(booking?: BookingItem) {
   });
   const selectedColor = useMemo(() => selectedColors.join(' + '), [selectedColors]);
   const isInitialRemoval = isRemovalOnlyBooking(booking);
-  const resolvedInitialServiceType: 'Normal' | 'Retain' | 'Removal' = isInitialRemoval
-    ? 'Removal'
-    : booking?.attributes?.isOverridden && (booking?.serviceType === 'Normal' || booking?.serviceType === 'Retain')
+  const resolvedInitialServiceType: IosConsultationServiceType =
+    isIosFalServiceType(booking?.serviceType) && !isPackageSaleOnlyBooking(booking)
       ? booking.serviceType
-      : expectedAutoServiceType;
+      : isInitialRemoval
+        ? 'Removal'
+        : booking?.attributes?.isOverridden && (booking?.serviceType === 'Normal' || booking?.serviceType === 'Retain')
+          ? booking.serviceType
+          : expectedAutoServiceType;
 
   const [selectedVolume, setSelectedVolume] = useState<string>(autoComboSpec.volume || initialMat.defaultVolume);
   const [selectedCount, setSelectedCount] = useState<string>(autoComboSpec.count || initialMat.defaultCount);
-  const [serviceType, setServiceType] = useState<'Normal' | 'Retain' | 'Removal'>(resolvedInitialServiceType);
+  const [serviceType, setServiceType] = useState<IosConsultationServiceType>(resolvedInitialServiceType);
 
   // Trạng thái CVL Override & Cảnh báo xác nhận
   const [hasManualMaterialEdit, setHasManualMaterialEdit] = useState<boolean>(false);
@@ -257,7 +270,7 @@ export function useLashDesignSelection(booking?: BookingItem) {
 
     if (walletChanged) {
       prevWalletSelectionKeyRef.current = currentWalletKey;
-      setServiceType(expectedAutoServiceType);
+      setServiceType((current) => (isIosFalServiceType(current) ? current : expectedAutoServiceType));
       if (!hasManualMaterialEdit) {
         setSelectedMaterial(initialMat.id);
         setSelectedVolume(
@@ -370,13 +383,12 @@ export function useLashDesignSelection(booking?: BookingItem) {
     applyMaterialSelectionDirect(mat);
   };
 
-  // Khi CVL bấm chuyển giữa Nối Mới / Giá Dặm / Tháo Mi
-  const handleRequestServiceTypeChange = (targetType: 'Normal' | 'Retain' | 'Removal') => {
+  const handleRequestServiceTypeChange = (targetType: IosConsultationServiceType) => {
     if (targetType === serviceType) return;
 
-    if (targetType === 'Removal') {
-      setServiceType('Removal');
-      setHasUnderMink(false);
+    if (targetType === 'Removal' || isIosFalServiceType(targetType)) {
+      setServiceType(targetType);
+      if (targetType === 'Removal') setHasUnderMink(false);
       setIsOverridden(false);
       setOverrideReason('');
       return;
@@ -525,7 +537,7 @@ export function useLashDesignSelection(booking?: BookingItem) {
     setInfoModalKey,
     showStaffRewards,
     setShowStaffRewards,
-    isComboLive,
+    isComboLive: !isIosFalServiceType(serviceType) && isComboLive,
     comboName,
     comboRemainingSessions,
     lastVisitDate,

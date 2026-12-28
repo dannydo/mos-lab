@@ -12,6 +12,7 @@ import { type SettleLegacyOrderBridgeDeps } from './ios-legacy-bridge.service.js
 import { persistProgressPhotoToCloud } from './ios-photos.service.js';
 import {
   MUTATIVE_ACTIONS_AFTER_SETTLE,
+  consultationPricingPatch,
   extractComboWalletSelectionPatch,
   extractMultiComboOverridePatch,
   buildSelectComboWalletOverride,
@@ -193,10 +194,7 @@ export async function executeIosBookingAction(
         attributes: mergedDraftAttrs,
         notes: body.notes !== undefined ? body.notes : current.notes,
         ...extractMultiComboOverridePatch(body, current),
-        comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
-        serviceName: body.skuPricing?.skuName || current.serviceName,
-        servicePrice: body.skuPricing?.skuPrice ?? current.servicePrice,
-        serviceType: body.skuPricing?.serviceType || current.serviceType,
+        ...consultationPricingPatch(body, current),
         draftSavedAt: new Date().toISOString(),
       };
       if (
@@ -258,13 +256,7 @@ export async function executeIosBookingAction(
             : actorStaffName,
         attributes: mergedAttrs,
         ...extractMultiComboOverridePatch(body, current),
-        comboRedemption: body.comboRedemption !== undefined ? body.comboRedemption : current.comboRedemption,
-        serviceName: body.skuPricing?.skuName || current.serviceName,
-        servicePrice: body.skuPricing?.skuPrice ?? current.servicePrice,
-        serviceType: body.skuPricing?.serviceType || current.serviceType,
-        upgradePrice: body.skuPricing?.upgradePrice ?? current.upgradePrice,
-        cvRotationPoints: body.skuPricing?.cvPoints ?? current.cvRotationPoints,
-        cvRotationBreakdown: body.skuPricing?.cvBreakdown ?? current.cvRotationBreakdown,
+        ...consultationPricingPatch(body, current),
         consultedByStaffId: actorStaffId,
         consultedByStaffName: actorStaffName,
         consultedAt: new Date().toISOString(),

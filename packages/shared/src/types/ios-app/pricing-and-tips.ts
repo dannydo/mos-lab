@@ -8,6 +8,8 @@ import type {
   NaturalLashConsultationAttributes,
 } from './booking-models.js';
 import type { ActorTipBreakdown, IosBookingItem } from './booking-contracts.js';
+import { isIosFalBooking, isPackageSaleOnlyBooking } from './service-types.js';
+export { isPackageSaleOnlyBooking } from './service-types.js';
 
 export function hasCompleteNaturalLashAttributes(attrs?: NaturalLashConsultationAttributes | null): boolean {
   if (!attrs) return false;
@@ -228,18 +230,6 @@ export function resolveServicePriceSplit(params: {
   return { upperServicePrice: 0, underServicePrice: baseServicePrice };
 }
 
-export function isPackageSaleOnlyBooking(
-  booking?: { serviceType?: string | null; isPackageSaleOnly?: boolean } | null
-): boolean {
-  if (!booking) return false;
-  if (booking.isPackageSaleOnly === true) return true;
-  return (
-    String(booking.serviceType || '')
-      .trim()
-      .toLowerCase() === 'log'
-  );
-}
-
 export function isRemovalOnlyBooking(
   booking?: { serviceId?: number | null; serviceType?: string | null; serviceName?: string | null } | null
 ): boolean {
@@ -289,6 +279,8 @@ export function resolveEffectiveServiceTotal(params: {
     params.selectedUnderCombo && params.selectedUnderCombo.todaySingleServiceWaived !== false
   );
 
+  if (isIosFalBooking(params)) return isUnderWaivedByNewCombo ? 0 : underServicePrice;
+
   if (params.comboRedemption) {
     const redemptionPay = Math.max(0, Number(params.comboRedemption.totalCustomerPayToday ?? 0));
     const extraUnderCharge = isUnderWaivedByNewCombo ? 0 : underServicePrice;
@@ -333,7 +325,7 @@ export function resolveEffectiveUpgradePrice(params: {
   selectedUnderCombo?: Partial<IosSelectedUnderCombo> | null;
   comboRedemption?: Partial<IosComboRedemption> | null;
 }): number {
-  if (isPackageSaleOnlyBooking({ serviceType: params.serviceType, isPackageSaleOnly: params.isPackageSaleOnly })) {
+  if (isPackageSaleOnlyBooking(params) || isIosFalBooking(params)) {
     return 0;
   }
   const { underServicePrice } = resolveServicePriceSplit({

@@ -45,6 +45,7 @@ export interface RawIosOrderSnapshot {
   service_key: string | null;
   is_temporary: number | null;
   service_type: string;
+  has_log_origin?: boolean;
   staff_name: string;
   staff_avatar: string | null;
   assigned_staff_id: number | null;
@@ -174,6 +175,9 @@ export async function fetchLiveOrderSnapshots(
              os.id AS os_id,
              os.order_id,
              os.service_type,
+             CASE WHEN os.service_type = 'Log' THEN EXISTS (
+               SELECT 1 FROM order_service origin_log WHERE origin_log.next_log_order_service_id = os.id
+             ) ELSE 0 END AS has_log_origin,
              os.promotion_id AS os_promotion_id,
              os.service_price AS os_service_price,
              os.discount_amount AS os_discount_amount,
@@ -464,6 +468,7 @@ export async function fetchLiveOrderSnapshots(
       service_key: os?.service_key ? String(os.service_key) : null,
       is_temporary: os?.is_temporary !== undefined && os?.is_temporary !== null ? Number(os.is_temporary) : null,
       service_type: os?.service_type ? String(os.service_type) : 'Normal',
+      has_log_origin: Number(os?.has_log_origin) === 1,
       staff_name: os?.staff_name ? String(os.staff_name) : 'Chưa phân công',
       staff_avatar: os?.staff_avatar ? String(os.staff_avatar) : null,
       assigned_staff_id: os?.assigned_staff_id ? Number(os.assigned_staff_id) : null,

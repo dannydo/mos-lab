@@ -1,5 +1,5 @@
 import mysql from 'mysql2/promise';
-import { isPackageSaleOnlyBooking } from '@mos-lab/shared';
+import { isIosFalBooking, isPackageSaleOnlyBooking } from '@mos-lab/shared';
 import { BookingOverrideRecord } from './ios-overrides.service.js';
 
 export interface TargetWalletSlot {
@@ -19,7 +19,7 @@ export interface EffectiveLegacyWalletFlags {
 
 export function resolveEffectiveLegacyWalletFlags(mergedOverride: BookingOverrideRecord): EffectiveLegacyWalletFlags {
   const isLogPackageSale = isPackageSaleOnlyBooking(mergedOverride);
-  const skipUpperCombo = isLogPackageSale || Boolean(mergedOverride.skipUpperCombo);
+  const skipUpperCombo = isLogPackageSale || isIosFalBooking(mergedOverride) || Boolean(mergedOverride.skipUpperCombo);
   const skipUnderCombo = isLogPackageSale || Boolean(mergedOverride.skipUnderCombo);
   const rawUpperId = Number(
     mergedOverride.selectedUpperComboBalanceId || mergedOverride.comboRedemption?.balanceId || 0

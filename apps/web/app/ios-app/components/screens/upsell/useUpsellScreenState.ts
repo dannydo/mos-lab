@@ -8,6 +8,7 @@ import {
   getLashFamilyInfo,
   getUnderLashComboPackages,
   getWingsComboCategory,
+  isIosFalBooking,
   isPackageSaleOnlyBooking,
   isRemovalOnlyBooking,
   matchComboCategoryAndVolumeFromBooking,
@@ -245,7 +246,7 @@ export function useUpsellScreenState({
     [upperComboCart, matchedPackages, selectedNewComboId]
   );
 
-  const servicePrice = isPackageSaleLog ? 0 : booking?.servicePrice || 770000;
+  const servicePrice = isPackageSaleLog ? 0 : (booking?.servicePrice ?? 770000);
   const serviceName =
     booking?.serviceName || (isPackageSaleLog ? 'Lịch Log Bán Gói (Không làm mi)' : 'Flawless Mink 770');
   const hasUnderMinkComboActive = !isPackageSaleLog && resolvedWallets.isRedeemingUnderToday;
@@ -269,7 +270,8 @@ export function useUpsellScreenState({
       hasUnderMinkComboActive,
     ]
   );
-  const effectiveUpperSinglePrice = isPackageSaleLog ? 0 : upperServicePrice > 0 ? upperServicePrice : servicePrice;
+  const effectiveUpperSinglePrice =
+    isPackageSaleLog || isIosFalBooking(booking) ? 0 : upperServicePrice > 0 ? upperServicePrice : servicePrice;
 
   const customerName = (booking?.customerName || 'Chị Trúc').replace(/\s*\(\s*Khách\s*Mới\s*\)/i, '').trim();
   const customerPhone = booking?.customerPhone || '';

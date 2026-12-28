@@ -79,7 +79,14 @@ export function applySimulationDraftOverride(
   const comboRedemption = override.comboRedemption !== undefined ? override.comboRedemption : draft.comboRedemption;
   const upgradePrice = Number(override.upgradePrice ?? draft.upgradePrice ?? 0);
 
+  const selection = {
+    serviceType: override.serviceType || draft.serviceType,
+    isPackageSaleOnly: override.isPackageSaleOnly ?? draft.isPackageSaleOnly,
+  };
+  const servicePrice = Number(override.servicePrice ?? draft.servicePrice ?? 0);
+  const serviceName = override.upgradedServiceName || override.serviceName || draft.serviceName;
   const resolvedSimWallets = resolveActiveBookingComboWallets({
+    ...selection,
     comboWallets: draft.comboWallets,
     comboLiveStatus: draft.comboLiveStatus,
     underMinkComboStatus: draft.underMinkComboStatus,
@@ -93,9 +100,10 @@ export function applySimulationDraftOverride(
   });
 
   const financials = computeBookingFinancials({
-    servicePrice: Number(draft.servicePrice || 0),
+    servicePrice,
+    ...selection,
     upgradePrice,
-    serviceName: override.upgradedServiceName || draft.serviceName,
+    serviceName,
     isComboLive: resolvedSimWallets.isRedeemingUpperToday,
     hasUnderMink: Boolean(mergedAttributes?.hasUnderMink),
     underMinkServiceType: mergedAttributes?.underMinkServiceType,
@@ -121,6 +129,10 @@ export function applySimulationDraftOverride(
 
   return {
     ...draft,
+    ...selection,
+    servicePrice,
+    cvRotationPoints: override.cvRotationPoints ?? draft.cvRotationPoints,
+    cvRotationBreakdown: override.cvRotationBreakdown ?? draft.cvRotationBreakdown,
     comboLiveStatus: resolvedSimWallets.effectiveComboLiveStatus,
     underMinkComboStatus: resolvedSimWallets.effectiveUnderMinkComboStatus,
     comboWallets: resolvedSimWallets.allWallets,
@@ -130,7 +142,7 @@ export function applySimulationDraftOverride(
     skipUnderCombo: resolvedSimWallets.skipUnderCombo,
     status: (override.status || draft.status || 'INCOMING') as IosBookingItem['status'],
     orderState: override.orderState || draft.orderState || 'Confirmed',
-    serviceName: override.upgradedServiceName || draft.serviceName,
+    serviceName,
     upgradePrice,
     assignedStaffId,
     assignedStaffName: override.assignedStaffName || draft.assignedStaffName,
@@ -237,6 +249,8 @@ export function enrichSimulationBookings(params: {
     const applySimWalletResolution = (target: IosBookingItem): IosBookingItem => {
       if (!hasSimWalletOverride) return target;
       const resolved = resolveActiveBookingComboWallets({
+        serviceType: target.serviceType,
+        isPackageSaleOnly: target.isPackageSaleOnly,
         comboWallets: target.comboWallets,
         comboLiveStatus: target.comboLiveStatus,
         underMinkComboStatus: target.underMinkComboStatus,

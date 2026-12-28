@@ -353,6 +353,7 @@ export function Screen03ConsultationMatrix({
               upgradePrice: pricing.totalUpgradeAmount,
               serviceName: pricing.livePricingAndCvPoints.skuName,
               serviceType: design.serviceType,
+              isPackageSaleOnly: false,
               attributes: {
                 ...(booking?.attributes || {
                   style: design.selectedStyle,

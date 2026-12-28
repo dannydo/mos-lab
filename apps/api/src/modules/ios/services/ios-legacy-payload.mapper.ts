@@ -4,6 +4,7 @@ import {
   IosPaymentBreakdown,
   IosPaymentMethod,
   IosPromotionOption,
+  isIosFalServiceType,
   isPackageSaleOnlyBooking,
   isRemovalOnlyBooking,
   resolveEffectiveServiceTotal,
@@ -172,9 +173,10 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   } = input;
 
   const isPackageSaleLog = isPackageSaleOnlyBooking({ serviceType, isPackageSaleOnly });
+  const falType = !isPackageSaleLog && isIosFalServiceType(serviceType) ? serviceType : null;
   const isRemovalBooking =
     !isPackageSaleLog && isRemovalOnlyBooking({ serviceId: catalog.upperService.serviceId, serviceType, serviceName });
-  const upgradePrice = isPackageSaleLog || isRemovalBooking ? 0 : rawUpgradePrice;
+  const upgradePrice = isPackageSaleLog || isRemovalBooking || falType ? 0 : rawUpgradePrice;
   const {
     primarySelectedCombo,
     primarySelectedUnderCombo,
@@ -201,12 +203,23 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     comboRedemption,
     catalog,
   });
-  const upperUsesBalancePackage = !isRemovalBooking && rawUpperUsesBalance;
-  const upperPriceId = isPackageSaleLog
-    ? catalog.upperService.logPriceId || catalog.upperService.singlePriceId
-    : upperUsesBalancePackage
-      ? catalog.upperService.balancePriceId || catalog.upperService.singlePriceId
-      : catalog.upperService.singlePriceId;
+  const upperUsesBalancePackage = !falType && !isRemovalBooking && rawUpperUsesBalance;
+  const falPrices = {
+    Fix: catalog.upperService.fixPriceId,
+    Adjust: catalog.upperService.adjustPriceId,
+    Log: catalog.upperService.logPriceId,
+  };
+  const falPriceId = falType && falPrices[falType];
+  if (falType && !falPriceId) {
+    throw new Error(`Thiếu mã giá ${falType} cho dịch vụ mi trên.`);
+  }
+  const upperPriceId =
+    falPriceId ||
+    (isPackageSaleLog
+      ? catalog.upperService.logPriceId || catalog.upperService.singlePriceId
+      : upperUsesBalancePackage
+        ? catalog.upperService.balancePriceId || catalog.upperService.singlePriceId
+        : catalog.upperService.singlePriceId);
   const normalizedUpperCombo = primarySelectedCombo
     ? { todaySingleServiceWaived: !isPackageSaleLog, ...primarySelectedCombo }
     : null;
@@ -214,7 +227,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     ? { todaySingleServiceWaived: !isPackageSaleLog, ...primarySelectedUnderCombo }
     : null;
   const effectiveServiceTotal = resolveEffectiveServiceTotal({
-    servicePrice: Number(servicePrice || catalog.upperService.singlePriceAmount || 0),
+    servicePrice: falType ? servicePrice : Number(servicePrice || catalog.upperService.singlePriceAmount || 0),
     upgradePrice: Number(upgradePrice || 0),
     serviceName,
     serviceType,
@@ -247,7 +260,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
   const comboPromotion = input.comboPromotion ?? null;
   const underComboPromotion = input.underComboPromotion ?? null;
   const isSessionWaivedIntoNewCombo = Boolean(
-    !isPackageSaleLog && hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false
+    !falType && !isPackageSaleLog && hasUpperComboPurchase && selectedCombo?.todaySingleServiceWaived !== false
   );
   const hasSuspendedSessionPromo = Boolean(
     isSessionWaivedIntoNewCombo && (appliedPromotion || servicePromotion || input.promotionId === null)
@@ -306,15 +319,16 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
 
   const chargeIncludesSingleUnder = Boolean(includeUnderServiceSlot && !underUsesBalancePackage);
   const upperServiceChargeCap =
-    (upperUsesBalancePackage
+    (falType || upperUsesBalancePackage
       ? 0
       : Math.max(0, Math.round(Number(catalog.upperService.singlePriceAmount || effectiveServiceTotal)))) +
     Math.max(0, Math.round(Number(upgradePrice || 0)));
-  const upperServiceDiscount = isPackageSaleLog
-    ? 0
-    : chargeIncludesSingleUnder && serviceDiscount > 0
-      ? Math.min(upperServiceChargeCap, serviceDiscount)
-      : serviceDiscount;
+  const upperServiceDiscount =
+    falType || isPackageSaleLog
+      ? 0
+      : chargeIncludesSingleUnder && serviceDiscount > 0
+        ? Math.min(upperServiceChargeCap, serviceDiscount)
+        : serviceDiscount;
   const underServiceDiscount = isPackageSaleLog
     ? 0
     : chargeIncludesSingleUnder && serviceDiscount > 0

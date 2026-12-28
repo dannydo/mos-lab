@@ -5,8 +5,11 @@ import {
   type IosCustomerComboWalletItem,
   normalizeComboDateYmd,
 } from './combo-expiry-date-wallet.js';
+import { isIosFalBooking } from '../../types/ios-app/service-types.js';
 
 export interface ResolveActiveBookingComboWalletsInput {
+  serviceType?: string | null;
+  isPackageSaleOnly?: boolean;
   comboWallets?: IosCustomerComboWalletItem[] | null;
   comboLiveStatus?: {
     balanceId?: number;
@@ -355,6 +358,10 @@ export function resolveActiveBookingComboWallets(
     displayUnderWallet = suggestedUnder || sortedUnderWallets[0] || null;
   }
 
+  // Keep the wallet selection across edits, even when this service uses no session.
+  const selectedUpperComboBalanceId =
+    activeUpperWallet && activeUpperWallet.balanceId > 0 ? activeUpperWallet.balanceId : null;
+  if (isIosFalBooking(input)) activeUpperWallet = null;
   const isRedeemingUpperToday = Boolean(activeUpperWallet);
   const isRedeemingUnderToday = Boolean(activeUnderWallet);
 
@@ -457,11 +464,7 @@ export function resolveActiveBookingComboWallets(
     activeUnderWallet,
     displayUpperWallet,
     displayUnderWallet,
-    selectedUpperComboBalanceId: skipUpperCombo
-      ? null
-      : activeUpperWallet && activeUpperWallet.balanceId > 0
-        ? activeUpperWallet.balanceId
-        : null,
+    selectedUpperComboBalanceId,
     selectedUnderComboBalanceId: skipUnderCombo
       ? null
       : activeUnderWallet && activeUnderWallet.balanceId > 0

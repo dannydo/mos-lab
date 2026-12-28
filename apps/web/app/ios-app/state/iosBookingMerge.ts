@@ -39,6 +39,8 @@ function applyResolvedWalletMerge(base: BookingItem, preferLocal: boolean, exist
   const skipUpperCombo = resolveComboField(existing.skipUpperCombo, base.skipUpperCombo, true);
   const skipUnderCombo = resolveComboField(existing.skipUnderCombo, base.skipUnderCombo, true);
   const resolved = resolveActiveBookingComboWallets({
+    serviceType: base.serviceType,
+    isPackageSaleOnly: base.isPackageSaleOnly,
     comboWallets: base.comboWallets || existing.comboWallets,
     comboLiveStatus: base.comboLiveStatus || existing.comboLiveStatus,
     underMinkComboStatus: base.underMinkComboStatus || existing.underMinkComboStatus,
@@ -201,8 +203,9 @@ export function mergeServerBookingsWithLocalState(
             ? incoming.serviceName
             : existing?.serviceName || incoming.serviceName,
         servicePrice: preferLocalComboAndPricing
-          ? existing?.servicePrice || incoming.servicePrice
+          ? (existing?.servicePrice ?? incoming.servicePrice)
           : (incoming.servicePrice ?? existing?.servicePrice),
+        isPackageSaleOnly: preferLocalComboAndPricing ? existing?.isPackageSaleOnly : incoming.isPackageSaleOnly,
         serviceType: preferLocalComboAndPricing
           ? existing?.serviceType || incoming.serviceType
           : incoming.serviceType || existing?.serviceType,
@@ -310,8 +313,9 @@ export function mergeServerBookingsWithLocalState(
           customerDateOfBirth: incoming.customerDateOfBirth ?? existing.customerDateOfBirth,
           serviceName: resolvedServiceName,
           servicePrice: preferLocalComboAndPricing
-            ? existing.servicePrice || incoming.servicePrice
-            : incoming.servicePrice || existing.servicePrice,
+            ? (existing.servicePrice ?? incoming.servicePrice)
+            : (incoming.servicePrice ?? existing.servicePrice),
+          isPackageSaleOnly: preferLocalComboAndPricing ? existing?.isPackageSaleOnly : incoming.isPackageSaleOnly,
           serviceType: preferLocalComboAndPricing
             ? existing.serviceType || incoming.serviceType
             : incoming.serviceType || existing.serviceType,
@@ -465,6 +469,8 @@ export function buildBookingsResponseSignature(data: IosBookingListResponse): st
         b.billing?.serviceTotal ?? '',
         b.billing?.vatAmount ?? '',
         b.billing?.tipAmount ?? '',
+        b.serviceType ?? '',
+        b.isPackageSaleOnly ?? '',
         b.servicePrice ?? '',
         b.upgradePrice ?? '',
         b.comboRedemption?.totalCustomerPayToday ?? '',

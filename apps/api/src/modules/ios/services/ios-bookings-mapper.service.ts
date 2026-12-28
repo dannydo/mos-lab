@@ -4,6 +4,7 @@ import {
   IosBookingStatus,
   IosCartProductItem,
   IosPromotionOption,
+  isIosFalServiceType,
   isPackageSaleOnlyBooking,
   NaturalLashConsultationAttributes,
   normalizeCustomerDateOfBirth,
@@ -90,9 +91,12 @@ export function mapLiveOrdersToBookings(params: {
     const resolvedServiceType = override.serviceType || r.service_type || 'Normal';
     const isPackageSaleLog = isPackageSaleOnlyBooking({
       serviceType: resolvedServiceType,
-      isPackageSaleOnly: override.isPackageSaleOnly,
+      isPackageSaleOnly: override.isPackageSaleOnly ?? (r.has_log_origin ? false : undefined),
     });
-    const servicePrice = isPackageSaleLog ? 0 : resolveCanonicalBookedServicePrice(r, override.servicePrice);
+    const isFal = !isPackageSaleLog && isIosFalServiceType(resolvedServiceType);
+    const servicePrice = isFal
+      ? Number(override.servicePrice ?? r.os_service_price ?? 0)
+      : resolveCanonicalBookedServicePrice(r, override.servicePrice, isPackageSaleLog, resolvedServiceType);
     const orderNum = r.order_number ? `BK-${r.order_number}` : `BK-${r.id}`;
     const note = r.booking_note || '';
     const rawVisits = Number(r.total_visits) || 0;
@@ -173,6 +177,8 @@ export function mapLiveOrdersToBookings(params: {
     );
 
     const resolvedWallets = resolveActiveBookingComboWallets({
+      serviceType: resolvedServiceType,
+      isPackageSaleOnly: isPackageSaleLog,
       comboWallets: preHydratedExpiryBooking.comboWallets,
       comboLiveStatus: preHydratedExpiryBooking.comboLiveStatus,
       underMinkComboStatus: preHydratedExpiryBooking.underMinkComboStatus,
@@ -354,6 +360,9 @@ export function mapLiveOrdersToBookings(params: {
     if (isPackageSaleLog) {
       resolvedCvPoints = 0;
       resolvedCvBreakdown = undefined;
+    } else if (isFal) {
+      resolvedCvPoints = r.ledger_cv_points ?? override.cvRotationPoints ?? 0;
+      resolvedCvBreakdown = r.ledger_cv_breakdown || override.cvRotationBreakdown;
     } else if (typeof override.cvRotationPoints === 'number' && override.cvRotationPoints > 0) {
       resolvedCvPoints = Math.round(override.cvRotationPoints);
       resolvedCvBreakdown = override.cvRotationBreakdown;
@@ -401,7 +410,7 @@ export function mapLiveOrdersToBookings(params: {
       bookingDateYmd: targetDate,
       serviceName: effectiveServiceName,
       serviceType: resolvedServiceType,
-      ...(isPackageSaleLog ? { isPackageSaleOnly: true } : {}),
+      isPackageSaleOnly: isPackageSaleLog,
       servicePrice,
       serviceDuration: duration,
       bookerName: r.booker_name,

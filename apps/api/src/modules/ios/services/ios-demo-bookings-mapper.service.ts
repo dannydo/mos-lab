@@ -69,7 +69,7 @@ export function buildDemoModeBookings(params: {
       serviceType: resolvedDemoServiceType,
       isPackageSaleOnly: override.isPackageSaleOnly ?? (mock as unknown as IosBookingItem).isPackageSaleOnly,
     });
-    const servicePrice = isDemoPackageSaleLog ? 0 : Number(override.servicePrice ?? mock.servicePrice) || 550000;
+    const servicePrice = isDemoPackageSaleLog ? 0 : Number(override.servicePrice ?? mock.servicePrice ?? 550000);
     const rawUpgradePrice = Number(override.upgradePrice ?? mock.upgradePrice ?? 0);
     const selectedCombos = normalizeSelectedUpperCombos({
       selectedCombo: override.selectedCombo !== undefined ? override.selectedCombo : (mock.selectedCombo ?? null),
@@ -116,6 +116,8 @@ export function buildDemoModeBookings(params: {
       todayVn
     );
     const resolvedDemoWallets = resolveActiveBookingComboWallets({
+      serviceType: resolvedDemoServiceType,
+      isPackageSaleOnly: isDemoPackageSaleLog,
       comboWallets: preHydratedDemo.comboWallets,
       comboLiveStatus: preHydratedDemo.comboLiveStatus,
       underMinkComboStatus: preHydratedDemo.underMinkComboStatus,
@@ -205,7 +207,7 @@ export function buildDemoModeBookings(params: {
       orderState: override.orderState || (mock as unknown as IosBookingItem).orderState,
       serviceName: stripNewLashLabel(override.serviceName || mock.serviceName),
       serviceType: resolvedDemoServiceType,
-      ...(isDemoPackageSaleLog ? { isPackageSaleOnly: true } : {}),
+      isPackageSaleOnly: isDemoPackageSaleLog,
       servicePrice,
       assignedStaffId,
       assignedStaffName,

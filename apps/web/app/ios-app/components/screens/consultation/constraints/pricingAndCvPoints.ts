@@ -1,4 +1,4 @@
-import { formatComboName as sharedFormatComboName, isRemovalOnlyBooking } from '@mos-lab/shared';
+import { formatComboName as sharedFormatComboName, isIosFalServiceType, isRemovalOnlyBooking } from '@mos-lab/shared';
 import type { CustomerTypeMeta, LashRotationPointsBreakdown } from './constraintTypesAndOptions';
 import { resolveMaterialSpec } from './materialCatalogData';
 import { getWingsMenuDetail } from './wingsMenuLookup';
@@ -349,7 +349,7 @@ export function calculateLashPricingAndCvPoints(params: {
   designId?: string;
   colorStr?: string;
   originalBookedPrice?: number;
-  serviceType?: string; // "Normal" | "Retain" | "Fix" | "Adjust"
+  serviceType?: string;
   hasUnderMink?: boolean;
   underMinkServiceType?: 'Normal' | 'Retain';
   hasUnderMinkCombo?: boolean;
@@ -367,7 +367,11 @@ export function calculateLashPricingAndCvPoints(params: {
     hasUnderMinkCombo = false,
   } = params;
 
-  if (String(serviceType || '').trim().toLowerCase() === 'removal') {
+  if (
+    String(serviceType || '')
+      .trim()
+      .toLowerCase() === 'removal'
+  ) {
     const skuPrice = 100_000;
     const vatRate = 0.08;
     const vatAmount = Math.round(skuPrice * vatRate);
@@ -421,16 +425,18 @@ export function calculateLashPricingAndCvPoints(params: {
   const underMinkFibers = hasUnderMink ? 30 : 0;
   const underMinkDuration = hasUnderMink ? 30 : 0;
 
-  const skuPrice = skuInfo.price + underMinkPrice;
+  const isFal = isIosFalServiceType(serviceType);
+  const skuPrice = (isFal ? 0 : skuInfo.price) + underMinkPrice;
   const underSkuSuffix = isUnderMinkComboDeducted
     ? `Trừ Gói Mi Dưới (${isUnderMinkRetain ? 'Dặm' : 'Mới'} · 0đ)`
     : isUnderMinkRetain
       ? 'Dặm 250K'
       : 'Mới 390K';
-  const skuName = hasUnderMink ? `${skuInfo.skuName} + Mi Dưới (${underSkuSuffix})` : skuInfo.skuName;
+  const upperName = isFal ? `${serviceType} · ${skuInfo.skuName.replace(/\s*\d+K\b/i, '')}` : skuInfo.skuName;
+  const skuName = hasUnderMink ? `${upperName} + Mi Dưới (${underSkuSuffix})` : upperName;
 
   const originalPrice = originalBookedPrice;
-  const upgradePrice = Math.max(0, skuPrice - originalPrice);
+  const upgradePrice = isFal ? 0 : Math.max(0, skuPrice - originalPrice);
 
   const vatRate = 0.08;
   const vatAmount = Math.round(skuPrice * vatRate);
@@ -438,17 +444,19 @@ export function calculateLashPricingAndCvPoints(params: {
   const upgradeVat = Math.round(upgradePrice * vatRate);
   const upgradePriceWithVat = upgradePrice + upgradeVat;
 
-  const classPts = skuInfo.classPts;
-  const fanPts = skuInfo.fanPts;
-  const typePts = getCvXoayTypePoints(serviceType, alwaysFullSet);
-  const lashPts = skuInfo.lashPts;
-  const designPts = getLashDesignPoints(designId);
-  const colorPts = getLashColorPoints(colorStr);
+  const classPts = isFal ? 0 : skuInfo.classPts;
+  const fanPts = isFal ? 0 : skuInfo.fanPts;
+  const typePts = isFal ? 0 : getCvXoayTypePoints(serviceType, alwaysFullSet);
+  const lashPts = isFal ? 0 : skuInfo.lashPts;
+  const designPts = isFal ? 0 : getLashDesignPoints(designId);
+  const colorPts = isFal ? 0 : getLashColorPoints(colorStr);
 
   const upperSetPoints = classPts + fanPts + typePts + lashPts + designPts + colorPts;
-  const upperSetBreakdownLabel = `Class +${classPts} · Fan +${fanPts} · Type +${typePts} · Lash +${lashPts} · Design +${designPts}${
-    colorPts > 0 ? ` · Color +${colorPts}` : ''
-  }`;
+  const upperSetBreakdownLabel = isFal
+    ? `${serviceType} · Chờ đối soát FAL`
+    : `Class +${classPts} · Fan +${fanPts} · Type +${typePts} · Lash +${lashPts} · Design +${designPts}${
+        colorPts > 0 ? ` · Color +${colorPts}` : ''
+      }`;
 
   const serviceSetsCount: 1 | 2 = hasUnderMink ? 2 : 1;
   const underClassPts = hasUnderMink ? 5 : 0;
@@ -500,7 +508,7 @@ export function calculateLashPricingAndCvPoints(params: {
     summaryLabel,
     breakdownLabel,
     isRetain,
-    serviceType: isRetain ? 'Retain' : 'Normal',
+    serviceType: isFal ? serviceType : isRetain ? 'Retain' : 'Normal',
     hasUnderMink,
     underMinkServiceType: resolvedUnderMinkType,
     isUnderMinkComboDeducted,
