@@ -13,7 +13,6 @@ import {
   normalizeSelectedUpperCombos,
   resolveActiveBookingComboWallets,
   resolveBookingEffectiveUpgradePrice,
-  sumFixedAmountPromotionFaceValues,
   sumSelectedCombosPrice,
   summarizeIosPromotionVatImpact,
 } from '@mos-lab/shared';
@@ -26,6 +25,8 @@ import { resolveDisplayServiceName } from './LashMaterialConstraintMatrix';
 import { CvFeather1Badge } from '../ui-kit/CvFeatherLabels';
 import { IosStaffVisibilityToggle } from '../ui-kit/IosStaffVisibilityToggle';
 import { CustomerPortfolioTriggerButton } from '../ui-kit/CustomerPortfolioTriggerButton';
+import { CustomerReceiptActions } from './checkout/CustomerReceiptActions';
+import { getReceiptPromotion } from './checkout/receiptPromotion';
 import { ThermalReceiptComboItemsSection, ThermalServiceComboSubnote } from './checkout/ReceiptComboExpiryLine';
 import { ThermalReceiptFooterStatusBlocks } from './checkout/ThermalReceiptFooterStatusBlocks';
 import { ThermalReceiptStaffRewardsBox } from './checkout/ThermalReceiptStaffRewardsBox';
@@ -46,6 +47,7 @@ interface Screen14ThermalReceiptDoneProps {
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   isAdmin?: boolean;
   isSimulationMode?: boolean;
+  isDemoMode?: boolean;
   isReadOnlyMentorView?: boolean;
   onRefreshDb?: () => Promise<unknown> | void;
   onFinishOrder: () => void;
@@ -68,6 +70,7 @@ export function Screen14ThermalReceiptDone({
   cvPlusRules,
   isAdmin = false,
   isSimulationMode = false,
+  isDemoMode = false,
   isReadOnlyMentorView = false,
   onRefreshDb,
   onFinishOrder,
@@ -100,14 +103,14 @@ export function Screen14ThermalReceiptDone({
     setShowStaffRewards(false);
     setIsPostCheckoutOpen(false);
   }, [booking?.id]);
-  const customerName = booking?.customerName || 'Chị Trúc';
-  const customerPhone = (booking?.customerPhone || '0933.779.207').replace(/\*+\s*/g, '').trim();
-  const assignedStaff = booking?.assignedStaffName || 'Thảo Ly';
+  const customerName = booking?.customerName || 'Khách hàng';
+  const customerPhone = booking?.customerPhone?.trim();
+  const assignedStaff = booking?.assignedStaffName || '—';
   const checkInStaff = booking?.checkInStaffName || assignedStaff;
   const checkOutStaff = booking?.checkOutStaffName || assignedStaff;
   const isLogSale = isPackageSaleOnlyBooking(booking);
   const serviceName = resolveDisplayServiceName(booking);
-  const servicePrice = isLogSale ? 0 : booking?.servicePrice || 770000;
+  const servicePrice = isLogSale ? 0 : booking?.servicePrice ?? 0;
   const selectedCombos = normalizeSelectedUpperCombos(booking);
   const selectedUnderCombos = normalizeSelectedUnderCombos(booking);
   const selectedCombo = selectedCombos[0] ?? booking?.selectedCombo ?? null;
@@ -116,7 +119,7 @@ export function Screen14ThermalReceiptDone({
   const cartProducts = booking?.cartProducts || [];
   const tipAmount = booking?.billing?.tipAmount ?? 0;
   const diamondUsed = booking?.billing?.diamondUsed || 0;
-  const diamondDiscountAmount = booking?.billing?.diamondDiscountAmount || diamondUsed * 1000;
+  const diamondDiscountAmount = booking?.billing?.diamondDiscountAmount ?? diamondUsed * 1000;
   const resolvedWallets = resolveActiveBookingComboWallets(booking || {});
   const hasUnderMinkCombo = !isLogSale && resolvedWallets.isRedeemingUnderToday;
   const effectiveServiceCharge = resolveEffectiveServiceTotal({
@@ -137,26 +140,12 @@ export function Screen14ThermalReceiptDone({
     selectedCombo,
     selectedUnderCombo,
   });
+  const serviceAmount = booking.billing?.serviceTotal ?? effectiveServiceCharge;
   const vatRate = booking?.billing?.vatRate ?? 0.08;
-  const subtotal =
-    booking?.billing?.subtotal !== undefined
-      ? booking.billing.subtotal
-      : effectiveServiceCharge +
-        sumSelectedCombosPrice(selectedCombos) +
-        sumSelectedCombosPrice(selectedUnderCombos) +
-        cartProducts.reduce((s, p) => s + p.price * p.quantity, 0);
-  const activePromoNames = Array.from(
-    new Set(
-      [booking?.servicePromotion?.name, ...cartProducts.map((p) => p.appliedPromotion?.name)].filter((v): v is string =>
-        Boolean(v)
-      )
-    )
-  );
-  const promotionName =
-    activePromoNames.length > 1
-      ? `${activePromoNames.length} ưu đãi`
-      : (activePromoNames[0] ?? booking?.appliedPromotion?.name ?? booking?.billing?.promotionName ?? null);
-  const promotionDiscountAmount = booking?.billing?.promotionDiscountAmount ?? 0;
+  const comboTotal = sumSelectedCombosPrice(selectedCombos) + sumSelectedCombosPrice(selectedUnderCombos);
+  const productTotal = cartProducts.reduce((s, p) => s + p.price * p.quantity, 0);
+  const subtotal = booking.billing?.subtotal ?? serviceAmount + comboTotal + productTotal;
+  const { promotionName, promotionDiscountAmount, fixedVoucherFaceTotal } = getReceiptPromotion(booking);
   const subtotalAfterDiscount = Math.max(0, subtotal - promotionDiscountAmount);
   const vatAmount = booking?.billing?.vatAmount ?? Math.round(subtotalAfterDiscount * vatRate);
   const promoVatImpact = summarizeIosPromotionVatImpact({
@@ -165,25 +154,12 @@ export function Screen14ThermalReceiptDone({
     vatRate,
     vatAmountAfterDiscount: vatAmount,
   });
-  const fixedVoucherFaceTotal = sumFixedAmountPromotionFaceValues([
-    {
-      promotion:
-        booking?.servicePromotion ?? (!cartProducts.some((p) => p.appliedPromotion) ? booking?.appliedPromotion : null),
-      appliedDiscount: promotionDiscountAmount,
-    },
-    ...cartProducts.map((p) => ({
-      promotion: p.appliedPromotion,
-      appliedDiscount: promotionDiscountAmount,
-    })),
-  ]);
   const grandTotal =
     booking?.billing?.grandTotal !== undefined
       ? booking.billing.grandTotal
       : Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount);
 
   const isCheckoutStaffCc = actor?.tier === 'CC' || booking?.checkOutStaffTier === 'CC';
-  const comboTotal = sumSelectedCombosPrice(selectedCombos) + sumSelectedCombosPrice(selectedUnderCombos);
-  const productTotal = cartProducts.reduce((s, p) => s + p.price * p.quantity, 0);
   const previewBonuses = calculateIosPreviewCartBonuses({
     comboTotal,
     productTotal,
@@ -200,6 +176,13 @@ export function Screen14ThermalReceiptDone({
   const serumBonus = isCheckoutStaffCc ? 0 : previewBonuses.serumBonus;
   const settlementStatus = booking?.billing?.settlementStatus;
   const isPendingCounter = settlementStatus === 'PENDING_COUNTER_SETTLEMENT';
+  const paymentMethod = formatIosPaymentMethodLabel({
+    grandTotal,
+    diamondUsed,
+    paymentMethod: booking?.billing?.paymentMethod,
+    paymentBreakdown: booking?.billing?.paymentBreakdown,
+    isPendingCounter,
+  });
   const actorTipBreakdown = calculateActorTipBreakdown(booking, actor, tipAmount);
   const tipEarned = actorTipBreakdown.actorEarnedAmount;
 
@@ -276,7 +259,7 @@ export function Screen14ThermalReceiptDone({
             PHIẾU THANH TOÁN & GHI NHẬN CA
           </div>
           <div className={`text-[11px] text-[var(--mos-text-muted)] font-mono`}>
-            HĐ: #{booking?.orderNumber || 'BK-336925'}
+            HĐ: #{booking?.orderNumber || `BK-${booking.id}`}
             {showStaffRewards ? ` · ${isPendingCounter ? 'Chờ Quầy thu ngân chốt' : 'Hoàn tất'}` : ''}
           </div>
           {showStaffRewards && (
@@ -306,7 +289,7 @@ export function Screen14ThermalReceiptDone({
           <div className="flex items-center justify-between">
             <span>Khách hàng:</span>
             <strong className={`font-bold text-[var(--mos-text)]`}>
-              {customerName} ({customerPhone})
+              {customerName}{customerPhone && ` (${customerPhone})`}
             </strong>
           </div>
           {showStaffRewards && (
@@ -353,14 +336,14 @@ export function Screen14ThermalReceiptDone({
                 comboRedemption={comboRedemption}
                 selectedCombo={selectedCombo}
                 selectedUnderCombo={selectedUnderCombo}
-                effectiveServiceCharge={effectiveServiceCharge}
+                effectiveServiceCharge={serviceAmount}
               />
             </div>
             <div className="text-right shrink-0">
               <span className={`tabular-nums font-bold text-[var(--mos-text)]`}>
-                {effectiveServiceCharge.toLocaleString('vi-VN')} đ
+                {serviceAmount.toLocaleString('vi-VN')} đ
               </span>
-              {!comboRedemption && effectiveServiceCharge < servicePrice && (
+              {!comboRedemption && serviceAmount < servicePrice && (
                 <span
                   className={`text-[10px] ${isDark ? 'text-neutral-500' : 'text-gray-400'} line-through block tabular-nums`}
                 >
@@ -480,13 +463,7 @@ export function Screen14ThermalReceiptDone({
             <span
               className={`font-bold ${isDark ? 'text-neutral-200 bg-neutral-800' : 'text-black bg-gray-100'} px-2 py-0.5 rounded text-right`}
             >
-              {formatIosPaymentMethodLabel({
-                grandTotal,
-                diamondUsed,
-                paymentMethod: booking?.billing?.paymentMethod,
-                paymentBreakdown: booking?.billing?.paymentBreakdown,
-                isPendingCounter,
-              })}
+              {paymentMethod}
             </span>
           </div>
 
@@ -518,6 +495,21 @@ export function Screen14ThermalReceiptDone({
         )}
       </div>
 
+      {!isDemoMode && !isSimulationMode && !isReadOnlyMentorView && (
+        <CustomerReceiptActions
+          key={booking.id}
+          booking={booking}
+          branchInfo={branchInfo}
+          serviceName={serviceName}
+          serviceAmount={serviceAmount}
+          promotionName={promotionName}
+          vatAmount={vatAmount}
+          vatRate={vatRate}
+          diamondDiscountAmount={diamondDiscountAmount}
+          paymentMethod={paymentMethod}
+          isDark={isDark}
+        />
+      )}
       <PostCheckoutCvlNoteCard
         booking={booking}
         isDark={isDark}

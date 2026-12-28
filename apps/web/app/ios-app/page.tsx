@@ -459,6 +459,7 @@ function IosAppInner() {
             cvPlusRules={state.staffStats?.cvPlusRules}
             isAdmin={state.isAdmin}
             isSimulationMode={state.isSimulationMode}
+            isDemoMode={isDemoMode}
             isReadOnlyMentorView={state.isReadOnlyMentorView}
             onRefreshDb={() => state.refreshDb()}
             onFinishOrder={state.handleFinishOrder}
