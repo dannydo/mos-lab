@@ -2,7 +2,7 @@ import { createHash } from 'node:crypto';
 import mysql from 'mysql2/promise';
 import { IosBookingProgress, IosServicingRound, resolveActiveServicingRound, SafeAny } from '@mos-lab/shared';
 import { getLegacyPool } from './db-pools.js';
-import { DEMO_BOOKING_IDS, LegacyPhpEndpointCaller } from './ios-legacy-bridge.service.js';
+import { DEMO_BOOKING_IDS, type LegacyPhpEndpointCaller } from './ios-legacy-transport.service.js';
 import { BookingOverrideRecord } from './ios-overrides.service.js';
 import { extractRawBase64ForLegacyPhp, persistProgressPhotoToCloud } from './ios-photos.service.js';
 import {
@@ -224,6 +224,22 @@ function resolveProgressActionRound(mergedOverride: BookingOverrideRecord): IosS
   return resolveActiveServicingRound(mergedOverride as SafeAny);
 }
 
+const SERVICE_RELEASED_STATES = new Set([
+  'ServiceCompleted',
+  'Service Completed',
+  'CheckOut',
+  'Check-out',
+  'Completed',
+]);
+
+export function hasLegacyReleasedStaff(orderState: string): boolean {
+  return SERVICE_RELEASED_STATES.has(orderState.trim());
+}
+
+function singleServiceCompleted(upperState?: string, progressState?: string): boolean {
+  return upperState === 'ServiceCompleted' || progressState === 'ServiceCompleted';
+}
+
 export function resolveIncompleteOrderServiceIdsForDone(
   activeOrderServiceIds: number[],
   mergedOverride: BookingOverrideRecord
@@ -232,12 +248,34 @@ export function resolveIncompleteOrderServiceIdsForDone(
   const upperDone = prog?.lastLegacyUpperState === 'ServiceCompleted' || prog?.upperCompleted === true;
   const underDone = prog?.lastLegacyUnderState === 'ServiceCompleted';
   if (activeOrderServiceIds.length === 1) {
-    return prog?.lastLegacyUpperState === 'ServiceCompleted' ? [] : activeOrderServiceIds;
+    const completed = singleServiceCompleted(prog?.lastLegacyUpperState, prog?.lastLegacyProgressState);
+    return completed ? [] : activeOrderServiceIds;
   }
   if (activeOrderServiceIds.length > 1) {
     return activeOrderServiceIds.filter((_, idx) => (idx === 0 ? !upperDone : idx === 1 ? !underDone : true));
   }
   return activeOrderServiceIds;
+}
+
+// OPS-001: service/done trả CV và CVL về tua ngay. Chỉ bù các lượt còn thiếu khi đồng bộ lại.
+export async function completePendingLegacyServices(params: {
+  orderState: string;
+  orderServiceIds: number[];
+  mergedOverride: BookingOverrideRecord;
+  assignedStaffId: number;
+  withAuth: SyncServicingRoundsParams['withAuth'];
+  callPhp: LegacyPhpEndpointCaller;
+}): Promise<void> {
+  const { orderState, orderServiceIds, mergedOverride, assignedStaffId, withAuth, callPhp } = params;
+  if (assignedStaffId <= 0 || hasLegacyReleasedStaff(orderState)) return;
+
+  for (const osId of resolveIncompleteOrderServiceIdsForDone(orderServiceIds, mergedOverride)) {
+    const result = await callPhp(
+      '/order/service/done',
+      withAuth(assignedStaffId, { order_service_id: String(osId), assigned_staff_id: String(assignedStaffId) })
+    );
+    if (!result.ok) throw new Error(result.message || `Legacy service/done returned code ${result.code}`);
+  }
 }
 
 async function uploadServiceEndPhotoIfUnsent(params: {
@@ -373,6 +411,14 @@ export async function syncServicingRoundsToLegacyPhp(
       lastLegacyUpperPhotoSigs: nextUpperSigs,
       lastLegacyUnderPhotoSigs: previousLastLegacyUnderPhotoSigs,
     };
+  }
+
+  const alreadyCompleted =
+    mappedState === 'ServiceCompleted' &&
+    activeOsIds.length === 1 &&
+    singleServiceCompleted(previousLastLegacyUpperState, previousLastLegacyProgressState);
+  if (hasLegacyReleasedStaff(catalogCurrentOrderState) || alreadyCompleted) {
+    return { synced: false, status: 'SKIPPED' };
   }
 
   const round = resolveProgressActionRound(mergedOverride);

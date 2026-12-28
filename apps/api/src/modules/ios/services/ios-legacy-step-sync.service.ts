@@ -11,8 +11,8 @@ import {
 import { buildLegacyOrderPayloads, resolveLegacyOrderCatalogSnapshot } from './ios-legacy-payload.mapper.js';
 import { BookingOverrideRecord } from './ios-overrides.service.js';
 import {
+  completePendingLegacyServices,
   persistRetainCountsByServiceIndex,
-  resolveIncompleteOrderServiceIdsForDone,
   syncServicingRoundsToLegacyPhp,
 } from './ios-progress-sync.helper.js';
 
@@ -66,7 +66,6 @@ export interface SyncIosStepResult {
 }
 
 const PRE_CHECKIN_STATES = new Set(['New', 'Confirmed', 'Parking', '']);
-const DONE_OR_LATER_STATES = new Set(['ServiceCompleted', 'CheckOut', 'Completed']);
 
 function mapOverrideOrderStateToLegacyServiceState(rawOrderState: string | undefined): string | null {
   const normalized = String(rawOrderState || '').trim();
@@ -408,32 +407,27 @@ export async function syncIosStepWithLegacyPhp(
       });
     }
 
-    if (action === 'COMPLETE_SURVEY' || action === 'SAVE_SURVEY') {
-      if (assignedStaffId <= 0) {
-        return { synced: false, status: 'SKIPPED' };
-      }
-      if (PRE_CHECKIN_STATES.has(effectiveOrderState) || effectiveOrderState === 'CheckIn') {
+    const isStaffSurvey = action === 'COMPLETE_SURVEY' || action === 'SAVE_SURVEY';
+    if (isStaffSurvey && assignedStaffId <= 0) return { synced: false, status: 'SKIPPED' };
+
+    if (isStaffSurvey || action === 'SAVE_UPSELL_AND_CHECKOUT') {
+      const checkInRes = await ensureCheckedIn();
+      if (!checkInRes.ok) return { synced: false, status: 'DEFERRED', warning: checkInRes.warning };
+      if (assignedStaffId > 0 && effectiveOrderState === 'CheckIn') {
         const consultRes = await ensureConsulted();
-        if (!consultRes.ok) {
-          return { synced: false, status: 'DEFERRED', warning: consultRes.warning };
-        }
+        if (!consultRes.ok) return { synced: false, status: 'DEFERRED', warning: consultRes.warning };
       }
-      if (!DONE_OR_LATER_STATES.has(effectiveOrderState)) {
-        const pendingOsIds = resolveIncompleteOrderServiceIdsForDone(activeOrderServiceIds, mergedOverride);
-        for (const osId of pendingOsIds) {
-          const doneRes = await callPhp(
-            '/order/service/done',
-            withAuth(assignedStaffId, { order_service_id: String(osId), assigned_staff_id: String(assignedStaffId) })
-          );
-          if (!doneRes.ok) {
-            return {
-              synced: false,
-              status: 'DEFERRED',
-              warning: doneRes.message || `Legacy service/done returned code ${doneRes.code}`,
-            };
-          }
-        }
-      }
+      await completePendingLegacyServices({
+        orderState: effectiveOrderState,
+        orderServiceIds: activeOrderServiceIds,
+        mergedOverride,
+        assignedStaffId,
+        withAuth,
+        callPhp,
+      });
+    }
+
+    if (isStaffSurvey) {
       if (Object.keys(catalog.staffFiveStarSurveyAnswers || {}).length > 0) {
         await callPhp(
           '/order/survey/staff/update',
@@ -449,25 +443,6 @@ export async function syncIosStepWithLegacyPhp(
     }
 
     if (action === 'SAVE_UPSELL_AND_CHECKOUT') {
-      const checkInRes = await ensureCheckedIn();
-      if (!checkInRes.ok) {
-        return { synced: false, status: 'DEFERRED', warning: checkInRes.warning };
-      }
-      if (assignedStaffId > 0 && effectiveOrderState === 'CheckIn') {
-        const consultRes = await ensureConsulted();
-        if (!consultRes.ok) {
-          return { synced: false, status: 'DEFERRED', warning: consultRes.warning };
-        }
-      }
-      if (assignedStaffId > 0 && !DONE_OR_LATER_STATES.has(effectiveOrderState)) {
-        const pendingOsIds = resolveIncompleteOrderServiceIdsForDone(activeOrderServiceIds, mergedOverride);
-        for (const osId of pendingOsIds) {
-          await callPhp(
-            '/order/service/done',
-            withAuth(assignedStaffId, { order_service_id: String(osId), assigned_staff_id: String(assignedStaffId) })
-          );
-        }
-      }
       for (const prod of catalog.products) {
         await callPhp(
           '/order/product/update',

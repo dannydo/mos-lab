@@ -4,6 +4,7 @@ import { getCrmPool, getLegacyPool } from './db-pools.js';
 import { CvlTrainingMentorshipService } from '../../kpi/services/cvl-training-mentorship.service.js';
 import { BookingOverrideRecord, LegacySettlementReceipt } from './ios-overrides.service.js';
 import { syncOverrideUpgradePriceFromComboState } from './ios-action-wallet.helper.js';
+import { completePendingLegacyServices, hasLegacyReleasedStaff } from './ios-progress-sync.helper.js';
 import { syncSettledComboExpiryInLegacyDb } from './ios-combo-expiry.service.js';
 import { runPostPaymentMultiComboFallbackAndExpirySync } from './ios-legacy-multi-combo-fallback.service.js';
 import {
@@ -322,41 +323,29 @@ export async function settleIosOrderWithLegacyPhp(
       }
     };
 
-    if (built.preConsultationUpperAttrPayload) {
-      const preRes = await callPhp(
-        '/order/booking/consultation',
-        withAuth(checkInStaffId, built.preConsultationUpperAttrPayload)
-      );
-      if (!preRes.ok) {
-        return {
-          settlementStatus: 'BRIDGE_DEFERRED',
-          orderState: wantsImmediateComplete ? 'Completed' : 'CheckOut',
-          settledAt: nowIso,
-          idempotentHit: false,
-          warning: preRes.message || `Legacy pre-consultation returned code ${preRes.code}`,
-        };
+    // Thanh toán ngay đã gửi dịch vụ và combo qua payment/update. Đơn chờ quầy
+    // vẫn cần lưu các lựa chọn này qua consultation trước khi dừng ở CheckOut.
+    if (!hasLegacyReleasedStaff(catalog.currentOrderState) || !built.shouldSettleCompletedImmediately) {
+      if (built.preConsultationUpperAttrPayload) {
+        const preRes = await callPhp(
+          '/order/booking/consultation',
+          withAuth(checkInStaffId, built.preConsultationUpperAttrPayload)
+        );
+        if (!preRes.ok) throw new Error(preRes.message || `Legacy pre-consultation returned code ${preRes.code}`);
+        await syncOrderServiceIds();
+        const waitStep =
+          deps.waitNextSecond ||
+          (deps.callEndpoint ? async () => {} : () => new Promise<void>((resolve) => setTimeout(resolve, 1100)));
+        await waitStep();
       }
-      await syncOrderServiceIds();
-      const waitStep =
-        deps.waitNextSecond ||
-        (deps.callEndpoint ? async () => {} : () => new Promise<void>((resolve) => setTimeout(resolve, 1100)));
-      await waitStep();
-    }
 
-    const consultRes = await callPhp(
-      '/order/booking/consultation',
-      withAuth(checkInStaffId, built.consultationPayload)
-    );
-    if (!consultRes.ok) {
-      return {
-        settlementStatus: 'BRIDGE_DEFERRED',
-        orderState: wantsImmediateComplete ? 'Completed' : 'CheckOut',
-        settledAt: nowIso,
-        idempotentHit: false,
-        warning: consultRes.message || `Legacy consultation returned code ${consultRes.code}`,
-      };
+      const consultRes = await callPhp(
+        '/order/booking/consultation',
+        withAuth(checkInStaffId, built.consultationPayload)
+      );
+      if (!consultRes.ok) throw new Error(consultRes.message || `Legacy consultation returned code ${consultRes.code}`);
+      await syncOrderServiceIds();
     }
-    await syncOrderServiceIds();
 
     // Đồng bộ chính xác hạn sử dụng (date_expired) & cứu buổi gói hết hạn theo Kinh Thánh COMBO-004
     await syncSettledComboExpiryInLegacyDb(pool, {
@@ -390,13 +379,15 @@ export async function settleIosOrderWithLegacyPhp(
       );
     }
 
-    // Bước 4: Hoàn tất ca kỹ thuật (/order/service/done -> kích hoạt FAL-001 ưu tiên xoay tua)
-    for (const osId of activeOrderServiceIds) {
-      await callPhp(
-        '/order/service/done',
-        withAuth(assignedStaffId, { order_service_id: String(osId), assigned_staff_id: String(assignedStaffId) })
-      );
-    }
+    // Dùng trạng thái trước khi cập nhật hóa đơn để giữ đúng thời điểm CV trở về tua.
+    await completePendingLegacyServices({
+      orderState: catalog.currentOrderState,
+      orderServiceIds: activeOrderServiceIds,
+      mergedOverride,
+      assignedStaffId,
+      withAuth,
+      callPhp,
+    });
 
     const hasStaffSurveyAnswers = Object.keys(catalog.staffFiveStarSurveyAnswers || {}).length > 0;
     const hasCustomerSurveyAnswers = Object.keys(catalog.customerHappySurveyAnswers || {}).length > 0;
