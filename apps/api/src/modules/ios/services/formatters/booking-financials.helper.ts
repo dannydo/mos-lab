@@ -208,6 +208,14 @@ export function computeBookingFinancials(params: {
           ? 'PENDING_COUNTER_SETTLEMENT'
           : rawSettlement;
 
+  const grandTotal = Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount);
+  const debtAmount = overrideBilling?.debtAmount ?? 0;
+  const payment = resolveNormalizedPaymentBreakdown(
+    grandTotal - debtAmount,
+    overrideBilling?.paymentMethod || (settlementStatus === 'PENDING_COUNTER_SETTLEMENT' ? 'CASH' : 'VIETQR'),
+    overrideBilling?.paymentBreakdown
+  );
+
   return {
     cvRewardBreakdown: {
       techTipPercent: isTrainingCvlOrder ? 90 : 70,
@@ -244,16 +252,9 @@ export function computeBookingFinancials(params: {
       serviceTotal: effectiveServiceTotal,
       comboTotal,
       productTotal,
-      paymentMethod: resolveNormalizedPaymentBreakdown(
-        Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount),
-        overrideBilling?.paymentMethod || (settlementStatus === 'PENDING_COUNTER_SETTLEMENT' ? 'CASH' : 'VIETQR'),
-        overrideBilling?.paymentBreakdown
-      ).paymentMethod,
-      paymentBreakdown: resolveNormalizedPaymentBreakdown(
-        Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount),
-        overrideBilling?.paymentMethod || (settlementStatus === 'PENDING_COUNTER_SETTLEMENT' ? 'CASH' : 'VIETQR'),
-        overrideBilling?.paymentBreakdown
-      ).breakdown,
+      paymentMethod: payment.paymentMethod,
+      paymentBreakdown: payment.breakdown,
+      debtAmount,
       settlementStatus,
       bankTransferRef: overrideBilling?.bankTransferRef,
       posTransactionId: overrideBilling?.posTransactionId,
@@ -316,7 +317,7 @@ export function computeBookingFinancials(params: {
       ...(overrideBilling?.preCheckoutNote ? { preCheckoutNote: String(overrideBilling.preCheckoutNote) } : {}),
       zaloConsent: overrideBilling?.zaloConsent,
       completedAt: overrideBilling?.completedAt,
-      grandTotal: Math.max(0, subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountAmount),
+      grandTotal,
     },
   };
 }

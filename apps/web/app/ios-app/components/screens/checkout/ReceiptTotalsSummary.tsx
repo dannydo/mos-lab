@@ -20,6 +20,7 @@ export interface ReceiptTotalsSummaryProps {
   customerDiamondBalance?: number;
   maxDiamondCanUse?: number;
   finalGrandTotal: number;
+  debtAmount?: number;
   showStaffRewards: boolean;
 }
 
@@ -38,11 +39,12 @@ export function ReceiptTotalsSummary({
   customerDiamondBalance,
   maxDiamondCanUse,
   finalGrandTotal,
+  debtAmount = 0,
   showStaffRewards,
 }: ReceiptTotalsSummaryProps) {
   const currentDiamondBalance = customerDiamondBalance ?? booking?.diamondBalance ?? 0;
   const preCheckoutSummary = computePreCheckoutPaymentSummary({
-    grandTotal: finalGrandTotal,
+    grandTotal: finalGrandTotal - debtAmount,
     billing: booking?.billing,
   });
   const promoVatImpact = summarizeIosPromotionVatImpact({
@@ -198,6 +200,12 @@ export function ReceiptTotalsSummary({
         </span>
       </div>
 
+      {debtAmount > 0 && (
+        <div className="flex justify-between text-sm font-semibold text-[var(--mos-text)]">
+          <span>Khách trả sau</span>
+          <span className="tabular-nums">{debtAmount.toLocaleString('vi-VN')}đ</span>
+        </div>
+      )}
       {preCheckoutSummary.hasPreCheckoutPayment && (
         <div
           data-testid="receipt-precheckout-summary"

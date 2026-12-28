@@ -107,6 +107,36 @@ describe('Bill cho khách ở bước hoàn tất', () => {
     expect(finish).not.toHaveBeenCalled();
   });
 
+  it.each([
+    ['PENDING_COUNTER_SETTLEMENT', 'CheckOut', 'Chờ quầy xác nhận'],
+    ['BRIDGE_DEFERRED', 'CheckOut', 'Chờ quầy xác nhận'],
+    ['SETTLED_COMPLETED', 'Completed', 'Đã thu'],
+  ] as const)('separates debt on printed and shared receipts for %s', async (settlementStatus, orderState, label) => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    vi.stubGlobal('navigator', { share });
+    vi.spyOn(window, 'print').mockImplementation(() => {});
+    const partial: BookingItem = {
+      ...booking,
+      orderState,
+      billing: { ...booking.billing!, debtAmount: 300000, settlementStatus },
+    };
+    render(<Screen14ThermalReceiptDone booking={partial} onFinishOrder={vi.fn()} />);
+    expect(screen.getByText(label).parentElement).toHaveTextContent('2.862.000 đ');
+    fireEvent.click(printButton());
+    const printed = sheet()?.textContent;
+    window.dispatchEvent(new Event('afterprint'));
+    fireEvent.click(shareButton());
+    await waitFor(() => expect(shareButton()).toBeEnabled());
+    for (const content of [printed, share.mock.calls[0][0].text]) {
+      expect(content).toContain('Tổng thanh toán: 3.162.000 đ');
+      expect(content).toContain(label);
+      expect(content).toContain('2.862.000 đ');
+      expect(content).toContain('Ghi nợ');
+      expect(content).toContain('300.000 đ');
+      expect(content).not.toContain('PRIVATE_');
+    }
+  });
+
   it('keeps cancellation silent and provides selectable text on share, clipboard or print failure', async () => {
     const share = vi
       .fn()

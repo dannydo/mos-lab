@@ -413,16 +413,19 @@ export function resolveNormalizedPaymentBreakdown(
 
 export function formatIosPaymentMethodLabel(params: {
   grandTotal: number;
+  debtAmount?: number;
   diamondUsed?: number;
   paymentMethod?: string | null;
   paymentBreakdown?: Partial<IosPaymentBreakdown> | null;
   isPendingCounter?: boolean;
 }): string {
   const { grandTotal, diamondUsed = 0, paymentMethod, paymentBreakdown, isPendingCounter = false } = params;
+  const debtAmount = params.debtAmount ?? 0;
+  if (debtAmount > 0 && debtAmount === grandTotal) return 'Ghi nợ toàn bộ';
   if (grandTotal === 0 && diamondUsed > 0) {
     return '💎 100% Ví Kim Cương';
   }
-  const normalized = resolveNormalizedPaymentBreakdown(grandTotal, paymentMethod, paymentBreakdown);
+  const normalized = resolveNormalizedPaymentBreakdown(grandTotal - debtAmount, paymentMethod, paymentBreakdown);
   if (normalized.isMixed) {
     const parts: string[] = [];
     if (normalized.breakdown.vietqrAmount > 0) {
@@ -481,6 +484,26 @@ export function computePreCheckoutPaymentSummary(params: {
     overpaidAmount,
     hasPreCheckoutPayment: preCheckoutTotalPaid > 0,
     isFullyPrepaid: preCheckoutTotalPaid > 0 && remainingDue === 0 && overpaidAmount === 0,
+  };
+}
+
+/** Payment channels include prepayments. Debt stays on the invoice, outside those channels. */
+export function computeIosCheckoutCollection(
+  grandTotal: number,
+  tipAmount: number,
+  debtAmount: number,
+  prepaid: IosPreCheckoutPaymentSummary
+) {
+  const remainingTip = Math.max(0, tipAmount - prepaid.preCheckoutTipAmount);
+  const maxDebt = Math.max(0, prepaid.remainingDue - remainingTip);
+  const isDebtValid = Number.isSafeInteger(debtAmount) && debtAmount >= 0 && debtAmount <= maxDebt;
+  const appliedDebt = isDebtValid ? debtAmount : 0;
+  return {
+    remainingTip,
+    maxDebt,
+    isDebtValid,
+    amountDueAtCheckout: prepaid.remainingDue - appliedDebt,
+    collectedTotal: grandTotal - appliedDebt,
   };
 }
 

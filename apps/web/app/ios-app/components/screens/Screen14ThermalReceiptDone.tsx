@@ -7,6 +7,7 @@ import {
   countSelectedComboUnits,
   formatIosPaymentMethodLabel,
   getVietnamDateYmd,
+  isDoneBookingPendingCheckout,
   isDoneBookingPendingPostCheckoutAdjustment,
   isPackageSaleOnlyBooking,
   normalizeSelectedUnderCombos,
@@ -174,10 +175,11 @@ export function Screen14ThermalReceiptDone({
   const totalComboUnits = countSelectedComboUnits(selectedCombos) + countSelectedComboUnits(selectedUnderCombos);
   const comboBonus = isCheckoutStaffCc ? 0 : previewBonuses.comboBonus;
   const serumBonus = isCheckoutStaffCc ? 0 : previewBonuses.serumBonus;
-  const settlementStatus = booking?.billing?.settlementStatus;
-  const isPendingCounter = settlementStatus === 'PENDING_COUNTER_SETTLEMENT';
+  const isPendingCounter = isDoneBookingPendingCheckout(booking);
+  const debtAmount = booking?.billing?.debtAmount ?? 0;
   const paymentMethod = formatIosPaymentMethodLabel({
     grandTotal,
+    debtAmount,
     diamondUsed,
     paymentMethod: booking?.billing?.paymentMethod,
     paymentBreakdown: booking?.billing?.paymentBreakdown,
@@ -276,7 +278,9 @@ export function Screen14ThermalReceiptDone({
                 }`}
               >
                 {isPendingCounter
-                  ? '⏳ Chờ Quầy thu Tiền mặt / POS · Đã khóa thưởng Checkout'
+                  ? booking.billing?.settlementStatus === 'BRIDGE_DEFERRED'
+                    ? 'Chờ đồng bộ thanh toán'
+                    : '⏳ Chờ Quầy thu Tiền mặt / POS · Đã khóa thưởng Checkout'
                   : '✓ Đã hoàn tất & Ghi sổ kế toán · Báo Cáo CV'}
               </span>
             </div>
@@ -456,6 +460,18 @@ export function Screen14ThermalReceiptDone({
             <span>TỔNG THANH TOÁN:</span>
             <span className="tabular-nums text-[18px] text-[#FF9500]">{grandTotal.toLocaleString('vi-VN')} đ</span>
           </div>
+          {debtAmount > 0 && (
+            <div className="space-y-1 text-sm font-semibold tabular-nums text-[var(--mos-text)]">
+              <div className="flex justify-between">
+                <span>{isPendingCounter ? 'Chờ quầy xác nhận' : 'Đã thu'}</span>
+                <span>{(grandTotal - debtAmount).toLocaleString('vi-VN')} đ</span>
+              </div>
+              <div className="flex justify-between">
+                <span>Ghi nợ</span>
+                <span>{debtAmount.toLocaleString('vi-VN')} đ</span>
+              </div>
+            </div>
+          )}
           <div
             className={`flex justify-between items-center text-[11px] ${isDark ? 'text-neutral-400' : 'text-gray-600'} font-medium`}
           >

@@ -1,12 +1,6 @@
 import mysql from 'mysql2/promise';
-import {
-  hasCompleteNaturalLashAttributes,
-  IosPaymentBreakdown,
-  IosPaymentMethod,
-  IosSettlementStatus,
-  NaturalLashConsultationAttributes,
-  SafeAny,
-} from '@mos-lab/shared';
+import { hasCompleteNaturalLashAttributes, NaturalLashConsultationAttributes, SafeAny } from '@mos-lab/shared';
+import type { LegacySettlementReceipt } from './ios-actions.types.js';
 import { getCrmPool } from './db-pools.js';
 
 export const LEGACY_LIVE_OVERRIDES_KEY = 'IOS_APP_LIVE_BOOKING_OVERRIDES';
@@ -28,17 +22,7 @@ export interface CustomerComboExpiryOverrideEntry {
 }
 
 export type BookingOverrideRecord = Record<string, SafeAny>;
-
-export interface LegacySettlementReceipt {
-  bookingId: number;
-  settlementStatus: IosSettlementStatus;
-  orderState: string;
-  paymentMethod: IosPaymentMethod;
-  paymentBreakdown?: IosPaymentBreakdown;
-  grandTotal: number;
-  bankTransferRef?: string;
-  settledAt: string;
-}
+export type { LegacySettlementReceipt };
 
 export interface CrmConfigStoreAdapter {
   getOne(key: string): Promise<string | null>;

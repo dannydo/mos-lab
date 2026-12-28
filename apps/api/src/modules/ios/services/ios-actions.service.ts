@@ -21,6 +21,7 @@ import {
 import { persistIncomingRoundPhotosToCloud, persistRetainCountsByServiceIndex } from './ios-progress-sync.helper.js';
 import { executePostCheckoutAdjustmentAction } from './ios-post-checkout-adjustment.service.js';
 import {
+  checkCheckoutDebt,
   executeCompleteOrderTransition,
   resolveSavePromotionOverride,
   runPostSaveLegacyStepSync,
@@ -464,6 +465,8 @@ export async function executeIosBookingAction(
         isSimulationMode,
       });
     } else if (action === 'COMPLETE_ORDER' || action === 'COMPLETE_CHECKOUT') {
+      const debtResult = checkCheckoutDebt(current, body, isAlreadySettledOrder);
+      if (debtResult) return debtResult;
       nextOverride = await executeCompleteOrderTransition({
         authUser,
         bookingId,

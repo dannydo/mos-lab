@@ -17,6 +17,10 @@ export interface CheckoutPaymentMethodSectionProps {
   paymentBreakdown: IosPaymentBreakdown;
   onChangeSplitAmount: (channel: PaymentChannelKey, amount: number) => void;
   finalGrandTotal: number;
+  debtAmount?: number;
+  maxDebt?: number;
+  isDebtValid?: boolean;
+  onChangeDebt?: (amount: number) => void;
   effectiveDiamondUsed: number;
   diamondDiscountAmount: number;
   transferProofPhoto: string | null;
@@ -93,6 +97,10 @@ export function CheckoutPaymentMethodSection({
   paymentBreakdown,
   onChangeSplitAmount,
   finalGrandTotal,
+  debtAmount = 0,
+  maxDebt = 0,
+  isDebtValid = true,
+  onChangeDebt,
   effectiveDiamondUsed,
   diamondDiscountAmount,
   transferProofPhoto,
@@ -131,7 +139,8 @@ export function CheckoutPaymentMethodSection({
   const activeChannelCount = [hasVietqr, hasPos, hasCash].filter(Boolean).length;
   const isPureVietqrOrZero = finalGrandTotal === 0 || (!hasPos && !hasCash);
   const needsPosProof = finalGrandTotal > 0 && hasPos && !transferProofPhoto;
-  const isActionDisabled = (finalGrandTotal > 0 && !isAllocationValid) || needsPosProof;
+  const debtOnly = isDebtValid && debtAmount > 0 && finalGrandTotal === 0;
+  const isActionDisabled = !isDebtValid || !isAllocationValid || needsPosProof;
 
   const getChannelAmount = (id: PaymentChannelKey): number => {
     if (id === 'VIETQR') return vietqrAmount;
@@ -141,8 +150,51 @@ export function CheckoutPaymentMethodSection({
 
   return (
     <>
-      {/* Section 2: Hình Thức Thanh Toán */}
-      <div>
+      {onChangeDebt && (debtAmount > 0 || (!isSettled && maxDebt > 0)) && (
+        <div
+          className={`rounded-2xl border p-3 space-y-2 text-sm ${isDark ? 'bg-neutral-900 border-neutral-800 text-neutral-100' : 'bg-white border-neutral-200 text-neutral-900'}`}
+        >
+          <label className="flex items-center justify-between gap-2 font-semibold">
+            Ghi nợ
+            <span className="flex items-center gap-1">
+              <input
+                aria-label="Số tiền ghi nợ"
+                aria-invalid={!isDebtValid}
+                inputMode="numeric"
+                readOnly={isSettled}
+                placeholder="0"
+                className={`w-36 rounded-lg px-2 py-1.5 text-right tabular-nums text-base focus:ring-2 focus:ring-amber-500 ${isDark ? 'bg-neutral-800' : 'bg-neutral-100'}`}
+                value={debtAmount ? debtAmount.toLocaleString('vi-VN') : ''}
+                onChange={(event) => {
+                  const input = event.currentTarget;
+                  if (!/^[\d.]*$/.test(input.value)) return;
+                  const previous = debtAmount ? debtAmount.toLocaleString('vi-VN') : '';
+                  const { numeric, formatted, nextCaretDigits } = formatThousandSeparatedInput(
+                    input.value,
+                    previous,
+                    input.selectionStart
+                  );
+                  onChangeDebt(numeric);
+                  const caret = caretIndexAfterNDigits(formatted, nextCaretDigits);
+                  requestAnimationFrame(() => input.setSelectionRange(caret, caret));
+                }}
+              />
+              đ
+            </span>
+          </label>
+          {isDebtValid ? (
+            <div className="flex justify-between">
+              <span>{isSettled ? 'Đã thu khi chốt' : 'Cần thu lần này'}</span>
+              <strong className="tabular-nums">{finalGrandTotal.toLocaleString('vi-VN')}đ</strong>
+            </div>
+          ) : (
+            <p role="alert" className={`text-xs tabular-nums ${isDark ? 'text-red-300' : 'text-red-700'}`}>
+              Tối đa {maxDebt.toLocaleString('vi-VN')}đ sau khi trừ tiền đã thu và Tip còn lại.
+            </p>
+          )}
+        </div>
+      )}
+      <div hidden={debtOnly}>
         <div className="flex items-center justify-between px-1 mb-1.5 gap-2">
           <span className="text-[11px] font-black text-neutral-400 uppercase tracking-wider">Hình Thức Thanh Toán</span>
           {finalGrandTotal > 0 && !isSettled && (
@@ -165,7 +217,7 @@ export function CheckoutPaymentMethodSection({
           )}
         </div>
 
-        {finalGrandTotal === 0 ? (
+        {debtOnly ? null : finalGrandTotal === 0 ? (
           <div
             className={`${
               isDark ? 'bg-emerald-950/40 border-emerald-500/40' : 'bg-emerald-50 border-emerald-300'
@@ -523,23 +575,27 @@ export function CheckoutPaymentMethodSection({
                     : 'bg-[#FFB400] text-black active:scale-98 cursor-pointer'
             }`}
           >
-            {finalGrandTotal === 0
-              ? preCheckoutTotalPaid > 0 && effectiveDiamondUsed === 0
-                ? `Xác Nhận Hoàn Tất & Xuất Hóa Đơn (Đã Thu Đủ ${preCheckoutTotalPaid.toLocaleString('vi-VN')}đ)`
-                : `Xác Nhận Chốt Đơn (Trừ ${effectiveDiamondUsed.toLocaleString('vi-VN')} 💎 · 0đ)`
-              : !isAllocationValid
-                ? `Vui Lòng Chia Đủ ${finalGrandTotal.toLocaleString('vi-VN')}đ`
-                : needsPosProof
-                  ? '🔒 Bắt Buộc Chụp Biên Lai POS Để Chốt Đơn'
-                  : activeChannelCount > 1 && hasVietqr
-                    ? `Mở Mã QR (${vietqrAmount.toLocaleString('vi-VN')}đ) · Tổng ${finalGrandTotal.toLocaleString('vi-VN')}đ`
-                    : activeChannelCount > 1
-                      ? `Xác Nhận Thu Kết Hợp · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
-                      : hasVietqr
-                        ? `Mở Mã QR Thanh Toán · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
-                        : hasPos
-                          ? `Xác Nhận Quẹt Thẻ (POS) · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
-                          : `Xác Nhận Thu Tiền Mặt · ${finalGrandTotal.toLocaleString('vi-VN')}đ`}
+            {!isDebtValid
+              ? 'Kiểm tra số tiền ghi nợ'
+              : debtOnly
+                ? `Xác nhận ghi nợ ${debtAmount.toLocaleString('vi-VN')}đ`
+                : finalGrandTotal === 0
+                  ? preCheckoutTotalPaid > 0 && effectiveDiamondUsed === 0
+                    ? `Xác Nhận Hoàn Tất & Xuất Hóa Đơn (Đã Thu Đủ ${preCheckoutTotalPaid.toLocaleString('vi-VN')}đ)`
+                    : `Xác Nhận Chốt Đơn (Trừ ${effectiveDiamondUsed.toLocaleString('vi-VN')} 💎 · 0đ)`
+                  : !isAllocationValid
+                    ? `Vui Lòng Chia Đủ ${finalGrandTotal.toLocaleString('vi-VN')}đ`
+                    : needsPosProof
+                      ? '🔒 Bắt Buộc Chụp Biên Lai POS Để Chốt Đơn'
+                      : activeChannelCount > 1 && hasVietqr
+                        ? `Mở Mã QR (${vietqrAmount.toLocaleString('vi-VN')}đ) · Tổng ${finalGrandTotal.toLocaleString('vi-VN')}đ`
+                        : activeChannelCount > 1
+                          ? `Xác Nhận Thu Kết Hợp · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
+                          : hasVietqr
+                            ? `Mở Mã QR Thanh Toán · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
+                            : hasPos
+                              ? `Xác Nhận Quẹt Thẻ (POS) · ${finalGrandTotal.toLocaleString('vi-VN')}đ`
+                              : `Xác Nhận Thu Tiền Mặt · ${finalGrandTotal.toLocaleString('vi-VN')}đ`}
           </button>
         )}
       </div>

@@ -1,4 +1,6 @@
 import {
+  computeIosCheckoutCollection,
+  computePreCheckoutPaymentSummary,
   IosPromotionOption,
   isPromotionEligibleForCustomer,
   resolveNormalizedPaymentBreakdown,
@@ -85,6 +87,78 @@ export async function resolveSavePromotionOverride(params: {
   };
 }
 
+/** Validate under the booking lock, before persisting proof or settling with PHP. */
+export function checkCheckoutDebt(
+  current: BookingOverrideRecord,
+  body: SafeAny,
+  alreadySettled: boolean
+): ExecuteIosActionResult | undefined {
+  const previousDebt = current.billing?.debtAmount ?? 0;
+  const debt = body.billing?.debtAmount;
+  if (!previousDebt && (debt === undefined || debt === 0)) return;
+
+  const reject = (error: string, statusCode = 400) => ({ statusCode, payload: { success: false, error } });
+  const channels = ['vietqrAmount', 'cashAmount', 'posAmount'] as const;
+  if (alreadySettled) {
+    if (
+      debt !== previousDebt ||
+      body.billing?.grandTotal !== current.billing?.grandTotal ||
+      channels.some((key) => body.billing?.paymentBreakdown?.[key] !== current.billing?.paymentBreakdown?.[key])
+    ) {
+      return reject('Đơn đã chốt, không thể thay đổi công nợ.', 409);
+    }
+    // Replaying a completed order must not post a second cash entry.
+    return {
+      statusCode: 200,
+      payload: {
+        success: true,
+        bookingId: body.bookingId,
+        action: body.action,
+        override: current,
+        updatedOverride: current,
+        settlementStatus: current.billing.settlementStatus,
+        cloudSynced: true,
+      },
+    };
+  }
+  if (debt === undefined) return reject('Vui lòng tải lại đơn và xác nhận khoản nợ đang chờ chốt.', 409);
+
+  const billing = { ...current.billing, ...body.billing };
+  const { grandTotal, tipAmount = 0, paymentBreakdown, subtotal, vatAmount, promotionDiscountAmount = 0 } = billing;
+  const validAmount = (value: number) => Number.isSafeInteger(value) && value >= 0;
+  const diamondDiscount = (billing.diamondUsed ?? 0) * 1000;
+  const taxableTotal = Math.max(0, subtotal - promotionDiscountAmount);
+  if (
+    ![grandTotal, tipAmount, subtotal, vatAmount, promotionDiscountAmount, diamondDiscount].every(validAmount) ||
+    !validAmount(billing.diamondUsed ?? 0) ||
+    vatAmount !== Math.round(taxableTotal * 0.08) ||
+    (billing.diamondDiscountAmount ?? diamondDiscount) !== diamondDiscount ||
+    grandTotal !== taxableTotal + vatAmount + tipAmount - diamondDiscount
+  ) {
+    return reject('Tổng hóa đơn không khớp với tạm tính, giảm giá, VAT, Tip và Kim Cương.');
+  }
+  const prepaid = computePreCheckoutPaymentSummary({ grandTotal, billing: current.billing });
+  const submitted = computePreCheckoutPaymentSummary({ grandTotal, billing });
+  if (
+    submitted.preCheckoutTipAmount !== prepaid.preCheckoutTipAmount ||
+    channels.some((key) => submitted.preCheckoutBreakdown[key] !== prepaid.preCheckoutBreakdown[key])
+  ) {
+    return reject('Khoản thu trước đã thay đổi. Vui lòng tải lại đơn để đối soát.', 409);
+  }
+  const collection = computeIosCheckoutCollection(grandTotal, tipAmount, debt, prepaid);
+  if (!collection.isDebtValid) return reject('Số nợ phải là số đồng nguyên trong phần còn phải thu, trừ Tip.');
+
+  let paid = 0;
+  for (const channel of channels) {
+    const amount = paymentBreakdown?.[channel];
+    if (!validAmount(amount) || amount < prepaid.preCheckoutBreakdown[channel]) {
+      return reject('Kiểm tra số tiền từng hình thức thanh toán và khoản đã thu trước.');
+    }
+    paid += amount;
+  }
+  if (paid !== collection.collectedTotal) return reject('Tiền thực thu cộng công nợ phải bằng tổng hóa đơn.');
+}
+
 export async function executeCompleteOrderTransition(params: {
   authUser: IosAuthContext;
   bookingId: number;
@@ -136,7 +210,7 @@ export async function executeCompleteOrderTransition(params: {
     persistedProofPhoto = await persistProgressPhotoToCloud(bookingId, 'payment_proof', persistedProofPhoto);
   }
   const normalizedCheckoutPayment = resolveNormalizedPaymentBreakdown(
-    Number(rawBilling.grandTotal ?? 0),
+    Number(rawBilling.grandTotal ?? 0) - (rawBilling.debtAmount ?? 0),
     rawBilling.paymentMethod,
     rawBilling.paymentBreakdown
   );
@@ -177,6 +251,7 @@ export async function executeCompleteOrderTransition(params: {
     underComboPromotion: resolvedPromos.underComboPromotion,
     billing: {
       ...rawBilling,
+      ...(rawBilling.debtAmount > 0 ? { paymentMethod: normalizedCheckoutPayment.paymentMethod } : {}),
       ...(persistedProofPhoto ? { transferProofPhoto: persistedProofPhoto } : {}),
       ...(normalizedCheckoutPayment.breakdown.posAmount > 0 && persistedProofPhoto
         ? { posProofPhotoUrl: persistedProofPhoto }
@@ -222,7 +297,10 @@ export async function executeCompleteOrderTransition(params: {
 
   const nextOverride: BookingOverrideRecord = {
     ...draftOverride,
-    orderState: settlement.orderState,
+    orderState:
+      rawBilling.debtAmount > 0 && settlement.settlementStatus === 'BRIDGE_DEFERRED'
+        ? 'CheckOut'
+        : settlement.orderState,
     billing: {
       ...draftOverride.billing,
       settlementStatus: settlement.settlementStatus,

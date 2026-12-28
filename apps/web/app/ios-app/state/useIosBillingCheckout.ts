@@ -235,25 +235,19 @@ export function useIosBillingCheckout({
       promotionSelection?: PaymentPromotionSelection
     ) => {
       const completedAt = new Date().toISOString();
-      let calculatedBilling: any = null;
-      let promoActionSnapshot: Record<string, any> = {};
-
-      updateActiveBooking((prev) => {
-        const result = buildChoosePaymentBookingUpdate(prev, {
-          method,
-          chosenTip,
-          chosenDiamond,
-          proofPhoto,
-          zaloConsent,
-          promotionSelection,
-          actor,
-          completedAt,
-          hasActiveCashFloatWallet,
-        });
-        calculatedBilling = result.calculatedBilling;
-        promoActionSnapshot = result.promoActionSnapshot;
-        return result.nextBooking;
+      if (!activeBooking || Number(activeBooking.id) !== Number(activeBookingId)) return;
+      const { calculatedBilling, promoActionSnapshot, nextBooking } = buildChoosePaymentBookingUpdate(activeBooking, {
+        method,
+        chosenTip,
+        chosenDiamond,
+        proofPhoto,
+        zaloConsent,
+        promotionSelection,
+        actor,
+        completedAt,
+        hasActiveCashFloatWallet,
       });
+      updateActiveBooking(() => nextBooking);
 
       dispatchCompleteOrder({
         ...promoActionSnapshot,
@@ -277,9 +271,11 @@ export function useIosBillingCheckout({
       setCurrentStep(15);
     },
     [
+      activeBooking,
       activeBookingId,
       actor,
       dispatchCompleteOrder,
+      hasActiveCashFloatWallet,
       isSimulationMode,
       pendingReferral,
       setBookingSegment,
@@ -370,9 +366,8 @@ export function useIosBillingCheckout({
   // Step 15: Finish Order
   const handleFinishOrder = useCallback(() => {
     const completedAt = new Date().toISOString();
-    let alreadyCompleted = false;
+    const alreadyCompleted = activeBooking?.status === 'DONE' && Boolean(activeBooking.billing?.completedAt);
     updateActiveBooking((prev) => {
-      alreadyCompleted = Boolean(prev.status === 'DONE' && prev.billing?.completedAt);
       return {
         ...prev,
         status: 'DONE',
@@ -399,7 +394,15 @@ export function useIosBillingCheckout({
     }
     setBookingSegment('DONE');
     setCurrentStep(1);
-  }, [activeBookingId, dispatchCompleteOrder, refreshDb, setBookingSegment, setCurrentStep, updateActiveBooking]);
+  }, [
+    activeBooking,
+    activeBookingId,
+    dispatchCompleteOrder,
+    refreshDb,
+    setBookingSegment,
+    setCurrentStep,
+    updateActiveBooking,
+  ]);
 
   return {
     handleGoToBilling,

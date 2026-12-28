@@ -372,13 +372,15 @@ export function usePostCheckoutComboSheetState({
 
   const newGrandTotal =
     Math.max(0, lineTotals.subtotalAfterDiscount + lineTotals.vatAmount - diamondUsed * 1000) + tipAmount;
-  const previousPaidTotal = Math.max(0, Math.round(Number(booking.billing?.grandTotal ?? 0)));
+  const debtAmount = booking.billing?.debtAmount ?? 0;
+  const previousPaidTotal = Math.max(0, Math.round(Number(booking.billing?.grandTotal ?? 0)) - debtAmount);
   const isAlreadySettledCompleted = booking.billing?.settlementStatus === 'SETTLED_COMPLETED';
 
   const delta = useMemo(
     () =>
       computePostCheckoutFinancialDelta({
         previousPaidTotal,
+        debtAmount,
         previousPaymentMethod: booking.billing?.paymentMethod,
         previousPaymentBreakdown: booking.billing?.paymentBreakdown,
         newGrandTotal,
@@ -391,6 +393,7 @@ export function usePostCheckoutComboSheetState({
       }),
     [
       previousPaidTotal,
+      debtAmount,
       booking.billing,
       newGrandTotal,
       paymentMode,
@@ -440,6 +443,10 @@ export function usePostCheckoutComboSheetState({
   const isCheckoutCc = selectedStaff?.tier === 'CC' && !booking.isTrainingCvlOrder;
 
   const handleSubmitAdjustment = async () => {
+    if (debtAmount > 0 && newGrandTotal < debtAmount + tipAmount) {
+      setErrorMsg('Tổng mới phải đủ cho khoản nợ và Tip.');
+      return;
+    }
     if (delta.requiresReason && !reason.trim()) {
       setErrorMsg('Vui lòng nhập lý do điều chỉnh / hủy thanh toán cũ.');
       return;

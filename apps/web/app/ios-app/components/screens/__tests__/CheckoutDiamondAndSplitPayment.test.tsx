@@ -3,6 +3,8 @@ import { fireEvent, render, screen } from '@testing-library/react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { apiClient } from '~/lib/api-client';
 import { Screen12CheckoutBilling } from '../Screen12CheckoutBilling';
+import { Screen14ThermalReceiptDone } from '../Screen14ThermalReceiptDone';
+import { buildChoosePaymentBookingUpdate } from '../../../state/iosBillingCheckoutBuilders';
 import { formatThousandSeparatedInput } from '../checkout/CheckoutPaymentMethodSection';
 import type { BookingItem } from '../../../state/mockData';
 
@@ -51,6 +53,129 @@ describe('Screen12CheckoutBilling custom Diamond input & 3-way split payment', (
       count: 0,
       promotions: [],
     });
+  });
+
+  it('keeps prepaid cash, Tip and Diamond separate from debt through QR and receipt', () => {
+    const booking = makeBooking({
+      billing: {
+        subtotal: 880000,
+        serviceTotal: 880000,
+        productTotal: 0,
+        paymentMethod: 'VIETQR',
+        tipAmount: 20000,
+        tipCvShare: 14000,
+        tipCcShare: 4000,
+        diamondUsed: 50,
+        diamondDiscountAmount: 50000,
+        preCheckoutServicePaidAmount: 100000,
+        preCheckoutPaymentMethod: 'CASH',
+        transferProofPhoto: 'data:image/jpeg;base64,qa',
+        grandTotal: 920400,
+      },
+    });
+    const onChoosePayment = vi.fn();
+    const { rerender } = render(
+      <Screen12CheckoutBilling booking={booking} onBack={vi.fn()} onChoosePayment={onChoosePayment} />
+    );
+    const input = screen.getByLabelText('Số tiền ghi nợ');
+    fireEvent.change(input, { target: { value: '800401' } });
+    expect(screen.getByRole('alert')).toHaveTextContent('800.400đ');
+    expect(screen.getByRole('button', { name: 'Chốt đơn' })).toBeDisabled();
+    expect(screen.getByRole('button', { name: 'Kiểm tra số tiền ghi nợ' })).toBeDisabled();
+    fireEvent.change(input, { target: { value: '300000' } });
+    fireEvent.click(screen.getByRole('button', { name: /Mở Mã QR Thanh Toán · 520\.400đ/i }));
+    fireEvent.click(screen.getByRole('button', { name: /ĐÃ NHẬN TIỀN THÀNH CÔNG/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Khách không dùng Zalo/i }));
+    const [method, chosenTip, chosenDiamond, proofPhoto, zaloConsent, promotionSelection] =
+      onChoosePayment.mock.calls[0];
+    expect(promotionSelection).toMatchObject({
+      debtAmount: 300000,
+      paymentBreakdown: { cashAmount: 100000, vietqrAmount: 520400, posAmount: 0 },
+    });
+    const { nextBooking } = buildChoosePaymentBookingUpdate(booking, {
+      method,
+      chosenTip,
+      chosenDiamond,
+      proofPhoto,
+      zaloConsent,
+      promotionSelection,
+      actor: { staffId: 1, name: 'QA', tier: 'CC', badgeLabel: 'CC' },
+      completedAt: '2026-12-28T08:00:00.000Z',
+    });
+    expect(nextBooking.billing).toMatchObject({
+      grandTotal: 920400,
+      debtAmount: 300000,
+      paymentBreakdown: promotionSelection.paymentBreakdown,
+    });
+    rerender(<Screen14ThermalReceiptDone booking={nextBooking} onFinishOrder={vi.fn()} />);
+    expect(screen.getByText('Đã thu').parentElement).toHaveTextContent('620.400 đ');
+    expect(screen.getByText('Ghi nợ').parentElement).toHaveTextContent('300.000 đ');
+  });
+
+  it('sends only the cash collected by a CVL to counter settlement', () => {
+    const actor = { staffId: 10, name: 'CV Demo', tier: 'CVL', badgeLabel: 'CVL' } as const;
+    const booking = makeBooking({ diamondBalance: 0, assignedStaffId: actor.staffId });
+    const onChoosePayment = vi.fn();
+    render(
+      <Screen12CheckoutBilling actor={actor} booking={booking} onBack={vi.fn()} onChoosePayment={onChoosePayment} />
+    );
+    fireEvent.change(screen.getByLabelText('Số tiền ghi nợ'), { target: { value: '300000' } });
+    fireEvent.click(screen.getByText('Tiền mặt (Cash)'));
+    fireEvent.click(screen.getByRole('button', { name: /Xác Nhận Thu Tiền Mặt · 650\.400đ/i }));
+    fireEvent.click(screen.getByRole('button', { name: /Khách không dùng Zalo/i }));
+    const [method, chosenTip, chosenDiamond, proofPhoto, zaloConsent, promotionSelection] =
+      onChoosePayment.mock.calls[0];
+    const { calculatedBilling } = buildChoosePaymentBookingUpdate(booking, {
+      actor,
+      method,
+      chosenTip,
+      chosenDiamond,
+      proofPhoto,
+      zaloConsent,
+      promotionSelection,
+      completedAt: '2026-12-28T08:00:00.000Z',
+    });
+    expect(calculatedBilling).toMatchObject({
+      grandTotal: 950400,
+      debtAmount: 300000,
+      settlementStatus: 'PENDING_COUNTER_SETTLEMENT',
+      paymentBreakdown: { cashAmount: 650400, vietqrAmount: 0, posAmount: 0 },
+    });
+  });
+
+  it('reopens a pending counter order without counting the prepaid part twice', () => {
+    const booking = makeBooking({
+      status: 'DONE',
+      orderState: 'CheckOut',
+      billing: {
+        subtotal: 880000,
+        serviceTotal: 880000,
+        productTotal: 0,
+        paymentMethod: 'MIXED',
+        settlementStatus: 'PENDING_COUNTER_SETTLEMENT',
+        tipAmount: 0,
+        tipCvShare: 0,
+        tipCcShare: 0,
+        preCheckoutServicePaidAmount: 200000,
+        preCheckoutPaymentMethod: 'VIETQR',
+        paymentBreakdown: { cashAmount: 450400, vietqrAmount: 200000, posAmount: 0 },
+        grandTotal: 950400,
+        debtAmount: 300000,
+      },
+    });
+    render(<Screen12CheckoutBilling booking={booking} onBack={vi.fn()} onChoosePayment={vi.fn()} />);
+    expect(screen.getByLabelText('Số tiền ghi nợ')).toHaveValue('300.000');
+    expect(screen.getByRole('button', { name: /Xác Nhận Thu Tiền Mặt · 450\.400đ/ })).toBeEnabled();
+  });
+
+  it('allows full debt and restores the original amount on clearing the field', () => {
+    render(<Screen12CheckoutBilling booking={makeBooking()} onBack={vi.fn()} onChoosePayment={vi.fn()} />);
+    const input = screen.getByLabelText('Số tiền ghi nợ');
+    fireEvent.change(input, { target: { value: '950400' } });
+    expect(screen.getByRole('button', { name: /Xác nhận ghi nợ 950\.400đ/ })).toBeEnabled();
+    expect(screen.queryByText(/ĐÃ THANH TOÁN 100% BẰNG VÍ/)).toBeNull();
+    fireEvent.change(input, { target: { value: '' } });
+    expect(screen.getByRole('button', { name: /Mở Mã QR Thanh Toán · 950\.400đ/ })).toBeEnabled();
   });
 
   it('allows typing an arbitrary Diamond amount, +/- stepping, and clamping to customer balance', () => {

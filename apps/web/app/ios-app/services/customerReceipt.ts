@@ -13,6 +13,7 @@ export interface CustomerReceipt {
   diamondDiscountAmount?: number;
   tipAmount: number;
   total: number;
+  debtAmount?: number;
   paymentMethod: string;
   pending?: boolean;
 }
@@ -37,6 +38,12 @@ function receiptLines(receipt: CustomerReceipt) {
   if (receipt.tipAmount > 0) lines.push({ label: 'Tiền tip', amount: money(receipt.tipAmount) });
   if (receipt.diamondDiscountAmount) {
     lines.push({ label: 'Ví Kim Cương', amount: money(-receipt.diamondDiscountAmount) });
+  }
+  if (receipt.debtAmount && receipt.debtAmount > 0) {
+    lines.push(
+      { label: receipt.pending ? 'Chờ quầy xác nhận' : 'Đã thu', amount: money(receipt.total - receipt.debtAmount) },
+      { label: 'Ghi nợ', amount: money(receipt.debtAmount) }
+    );
   }
 
   return {

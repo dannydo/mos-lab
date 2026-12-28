@@ -408,15 +408,17 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     Math.round(Number(billing?.grandTotal ?? subtotalAfterDiscount + vatAmount + tipAmount - diamondDiscountVnd))
   );
 
+  const debtAmount = billing?.debtAmount ?? 0;
+  const collectedTotal = grandTotal - debtAmount;
   const normalizedPayment = resolveNormalizedPaymentBreakdown(
-    grandTotal,
+    collectedTotal,
     billing?.paymentMethod,
     billing?.paymentBreakdown
   );
   const paymentMethod = normalizedPayment.paymentMethod;
   const shouldSettleCompletedImmediately = shouldAutoCompleteLegacyOrder(
     paymentMethod,
-    grandTotal,
+    collectedTotal,
     settlementActorTier,
     normalizedPayment.breakdown,
     hasActiveCashFloatWallet
@@ -501,7 +503,7 @@ export function buildLegacyOrderPayloads(input: BuildLegacyPaymentPayloadInput):
     paid_credit_amount: String(diamondCredits),
     discount_amount: String(orderDiscountTotal),
     prepaid_amount: '0',
-    debt_amount: '0',
+    debt_amount: String(debtAmount),
     deposit_amount: '0',
     tip_amount: String(tipAmount),
     tax_amount: String(vatAmount),

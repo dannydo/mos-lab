@@ -50,6 +50,7 @@ export interface PaymentPromotionSelection {
   underComboPromotion?: IosPromotionOption | null;
   cartProducts?: CartProductItem[];
   paymentBreakdown?: IosPaymentBreakdown;
+  debtAmount?: number;
   tipTransferProofPhoto?: string;
   qrSplitTipSeparate?: boolean;
 }
@@ -382,8 +383,9 @@ export function buildChoosePaymentBookingUpdate(
     comboRedemption: nextBookingDraft.comboRedemption ?? null,
   };
 
+  const debtAmount = promotionSelection?.debtAmount ?? prev.billing?.debtAmount ?? 0;
   const normalizedPayment = resolveNormalizedPaymentBreakdown(
-    grandTotal,
+    grandTotal - debtAmount,
     method,
     promotionSelection?.paymentBreakdown ?? (method === 'MIXED' ? prev.billing?.paymentBreakdown : undefined)
   );
@@ -411,6 +413,7 @@ export function buildChoosePaymentBookingUpdate(
     productDiscountAmount,
     paymentMethod: normalizedPayment.paymentMethod,
     paymentBreakdown: normalizedPayment.breakdown,
+    debtAmount,
     settlementStatus: optimisticSettlement,
     vatRate,
     vatAmount,

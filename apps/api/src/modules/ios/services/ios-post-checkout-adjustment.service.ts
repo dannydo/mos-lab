@@ -333,10 +333,9 @@ export async function executePostCheckoutAdjustmentAction(params: {
     isTrainingCvlOrder,
   });
 
-  const previousPaidTotal = Math.max(
-    0,
-    Math.round(Number(current.billing?.grandTotal ?? baseline?.paidTotal ?? beforeSnapshot.grandTotal ?? 0))
-  );
+  const debtAmount = current.billing?.debtAmount ?? 0;
+  const previousTotal = current.billing?.grandTotal ?? baseline?.paidTotal ?? beforeSnapshot.grandTotal ?? 0;
+  const previousPaidTotal = Math.max(0, Math.round(Number(previousTotal)) - debtAmount);
   const previousPaymentMethod = (current.billing?.paymentMethod ||
     baseline?.paymentMethod ||
     beforeSnapshot.paymentMethod ||
@@ -381,7 +380,11 @@ export async function executePostCheckoutAdjustmentAction(params: {
     isTrainingCvlOrder,
   });
 
+  if (debtAmount > 0 && rawAfterSnapshot.grandTotal < debtAmount + nextTipAmount) {
+    return { statusCode: 400, payload: { success: false, error: 'Tổng mới phải đủ cho khoản nợ và Tip.' } };
+  }
   const delta = computePostCheckoutFinancialDelta({
+    debtAmount,
     previousPaidTotal,
     previousPaymentMethod,
     previousPaymentBreakdown,
@@ -396,13 +399,8 @@ export async function executePostCheckoutAdjustmentAction(params: {
 
   const reason = String((isApproveAction ? pendingDraft?.reason : body?.reason) || body?.reason || '').trim();
   if (!isApproveAction && delta.requiresReason && !reason) {
-    return {
-      statusCode: 400,
-      payload: {
-        success: false,
-        error: 'Vui lòng nhập lý do điều chỉnh / hủy thanh toán cũ trên đơn đã hoàn tất.',
-      },
-    };
+    const error = 'Vui lòng nhập lý do điều chỉnh / hủy thanh toán cũ trên đơn đã hoàn tất.';
+    return { statusCode: 400, payload: { success: false, error } };
   }
 
   const afterSnapshot: IosPostCheckoutSnapshot = {

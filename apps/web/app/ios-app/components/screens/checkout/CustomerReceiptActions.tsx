@@ -75,6 +75,7 @@ function buildCustomerReceipt(props: CustomerReceiptActionsProps): CustomerRecei
     tipAmount: billing.tipAmount ?? 0,
     diamondDiscountAmount: props.diamondDiscountAmount,
     total: billing.grandTotal,
+    debtAmount: billing.debtAmount,
     paymentMethod: props.paymentMethod,
     pending: isDoneBookingPendingCheckout(booking),
   };

@@ -134,6 +134,7 @@ export interface CanAdjustDoneBookingPostCheckoutParams {
 
 export interface ComputePostCheckoutFinancialDeltaParams {
   previousPaidTotal: number;
+  debtAmount?: number;
   previousPaymentMethod?: IosPaymentMethod;
   previousPaymentBreakdown?: Partial<IosPaymentBreakdown> | null;
   newGrandTotal: number;
@@ -237,6 +238,7 @@ export function computePostCheckoutFinancialDelta(
 ): ComputePostCheckoutFinancialDeltaResult {
   const previousPaidTotal = Math.max(0, Math.round(Number(params.previousPaidTotal || 0)));
   const newGrandTotal = Math.max(0, Math.round(Number(params.newGrandTotal || 0)));
+  const newCollectedTotal = Math.max(0, newGrandTotal - (params.debtAmount ?? 0));
   const previousNormalized = resolveNormalizedPaymentBreakdown(
     previousPaidTotal,
     params.previousPaymentMethod,
@@ -247,11 +249,11 @@ export function computePostCheckoutFinancialDelta(
   const requestedMode: IosPostCheckoutPaymentMode =
     params.requestedMode === 'VOID_AND_RECOLLECT' ? 'VOID_AND_RECOLLECT' : 'TOP_UP';
   const effectiveMode: IosPostCheckoutPaymentMode =
-    newGrandTotal < previousPaidTotal ? 'VOID_AND_RECOLLECT' : requestedMode;
+    newCollectedTotal < previousPaidTotal ? 'VOID_AND_RECOLLECT' : requestedMode;
 
   const computeBranch = () => {
     if (effectiveMode === 'TOP_UP') {
-      const deltaAmount = Math.max(0, Math.round(newGrandTotal - previousPaidTotal));
+      const deltaAmount = Math.max(0, Math.round(newCollectedTotal - previousPaidTotal));
       const normalizedDelta = resolveNormalizedPaymentBreakdown(
         deltaAmount,
         params.deltaPaymentMethod,
@@ -267,13 +269,13 @@ export function computePostCheckoutFinancialDelta(
         amountToCollectNow: deltaAmount,
         deltaPaymentMethod: normalizedDelta.paymentMethod,
         deltaPaymentBreakdown: normalizedDelta.breakdown,
-        combinedPaymentMethod: resolveCombinedPaymentMethod(newGrandTotal, combinedPaymentBreakdown),
+        combinedPaymentMethod: resolveCombinedPaymentMethod(newCollectedTotal, combinedPaymentBreakdown),
         combinedPaymentBreakdown,
       };
     }
 
-    const deltaAmount = Math.round(newGrandTotal - previousPaidTotal);
-    const amountToCollectNow = newGrandTotal;
+    const deltaAmount = Math.round(newCollectedTotal - previousPaidTotal);
+    const amountToCollectNow = newCollectedTotal;
     const normalizedDelta = resolveNormalizedPaymentBreakdown(
       amountToCollectNow,
       params.deltaPaymentMethod,
@@ -299,9 +301,7 @@ export function computePostCheckoutFinancialDelta(
   } = computeBranch();
 
   const canActorApproveCounter = Boolean(params.isAdmin || canDirectlySettleCounterPayment(params.actorTier));
-  const requiresReason = Boolean(
-    params.isAlreadySettledCompleted && (effectiveMode === 'VOID_AND_RECOLLECT' || newGrandTotal < previousPaidTotal)
-  );
+  const requiresReason = params.isAlreadySettledCompleted && effectiveMode === 'VOID_AND_RECOLLECT';
   const hasCounterCashOrPosNow = deltaPaymentBreakdown.cashAmount > 0 || deltaPaymentBreakdown.posAmount > 0;
   const requiresCounterApproval =
     !canActorApproveCounter &&

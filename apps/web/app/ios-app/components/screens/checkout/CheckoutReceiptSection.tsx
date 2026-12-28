@@ -78,6 +78,7 @@ export interface CheckoutReceiptSectionProps {
   maxDiamondCanUse?: number;
   isSettled?: boolean;
   finalGrandTotal: number;
+  debtAmount?: number;
   showStaffRewards: boolean;
   onToggleShowStaffRewards?: () => void;
   onEditService?: () => void;
@@ -129,6 +130,7 @@ export function CheckoutReceiptSection({
   maxDiamondCanUse,
   isSettled = false,
   finalGrandTotal,
+  debtAmount,
   showStaffRewards,
   onToggleShowStaffRewards,
   onEditService,
@@ -539,6 +541,7 @@ export function CheckoutReceiptSection({
             customerDiamondBalance={customerDiamondBalance}
             maxDiamondCanUse={maxDiamondCanUse}
             finalGrandTotal={finalGrandTotal}
+            debtAmount={debtAmount}
             showStaffRewards={showStaffRewards}
           />
         </div>

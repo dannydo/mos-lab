@@ -466,6 +466,7 @@ export function buildBookingsResponseSignature(data: IosBookingListResponse): st
         b.billing?.completedAt || '',
         b.billing?.settlementStatus || '',
         b.billing?.grandTotal ?? '',
+        b.billing?.debtAmount ?? 0,
         b.billing?.serviceTotal ?? '',
         b.billing?.vatAmount ?? '',
         b.billing?.tipAmount ?? '',

@@ -1,12 +1,7 @@
 'use client';
 
 import React from 'react';
-import {
-  canDirectlySettleCounterPayment,
-  type IosPaymentBreakdown,
-  type IosPaymentMethod,
-  type IosPromotionOption,
-} from '@mos-lab/shared';
+import { canDirectlySettleCounterPayment, type IosPromotionOption } from '@mos-lab/shared';
 import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { IosStaffVisibilityToggle } from '../ui-kit/IosStaffVisibilityToggle';
@@ -19,7 +14,7 @@ import { CheckoutTipAndDiamondSection } from './checkout/CheckoutTipAndDiamondSe
 import { CheckoutPaymentMethodSection } from './checkout/CheckoutPaymentMethodSection';
 import { CheckoutBillingOverlays } from './checkout/CheckoutBillingOverlays';
 import { CheckoutStatusBanners } from './checkout/CheckoutStatusBanners';
-import { useCheckoutBillingState } from './checkout/useCheckoutBillingState';
+import { type CheckoutChoosePaymentHandler, useCheckoutBillingState } from './checkout/useCheckoutBillingState';
 
 interface Screen12CheckoutBillingProps {
   booking?: BookingItem;
@@ -28,32 +23,7 @@ interface Screen12CheckoutBillingProps {
   cvPlusRules?: Partial<CvToCvPlusRequirements>;
   pendingReferral?: { referrerUserId: number; referrerName: string; referrerPhone: string } | null;
   onBack: () => void;
-  onChoosePayment: (
-    method: IosPaymentMethod,
-    tipAmount?: number,
-    diamondUsed?: number,
-    proofPhoto?: string,
-    zaloConsent?: {
-      agreed: boolean;
-      phone: string;
-      sentAt?: string;
-      voucherCode?: string;
-    },
-    promotionSelection?: {
-      promotionId?: number | null;
-      appliedPromotion?: IosPromotionOption | null;
-      servicePromotionId?: number | null;
-      servicePromotion?: IosPromotionOption | null;
-      comboPromotionId?: number | null;
-      comboPromotion?: IosPromotionOption | null;
-      underComboPromotionId?: number | null;
-      underComboPromotion?: IosPromotionOption | null;
-      cartProducts?: BookingItem['cartProducts'];
-      paymentBreakdown?: IosPaymentBreakdown;
-      tipTransferProofPhoto?: string;
-      qrSplitTipSeparate?: boolean;
-    }
-  ) => void;
+  onChoosePayment: CheckoutChoosePaymentHandler;
   onSavePromotion?: (promotion: IosPromotionOption | null, target?: SavePromotionTarget) => void;
   onUpdateCartProducts?: (cartProducts: NonNullable<BookingItem['cartProducts']>) => void;
   onSelectComboWallet?: SelectComboWalletHandler;
@@ -175,6 +145,10 @@ export function Screen12CheckoutBilling({
     finalGrandTotal,
     preCheckoutSummary,
     amountDueAtCheckout,
+    debtAmount,
+    setDebtAmount,
+    maxDebt,
+    isDebtValid,
     tipBaseAmount,
     percentTipSuggestions,
     effectivePaymentSplit,
@@ -220,6 +194,7 @@ export function Screen12CheckoutBilling({
             ) : (
               <button
                 onClick={handleProceed}
+                disabled={!isDebtValid}
                 className="text-[#FFB400] font-semibold text-base py-1 px-1 active:opacity-60 cursor-pointer"
               >
                 Chốt đơn
@@ -241,8 +216,8 @@ export function Screen12CheckoutBilling({
           dualComboTotalBonus={dualComboBonus.totalBonus}
           isPendingCounterSettlement={Boolean(booking && isDoneBookingPendingCheckout(booking))}
           canDirectCounterSettle={canDirectlySettleCounterPayment(actor?.tier, { hasActiveCashFloatWallet })}
-          pendingGrandTotal={amountDueAtCheckout > 0 ? amountDueAtCheckout : Number(booking?.billing?.grandTotal || 0)}
-          pendingTipAmount={tipAmount > 0 ? tipAmount : Number(booking?.billing?.tipAmount || 0)}
+          pendingGrandTotal={amountDueAtCheckout}
+          pendingTipAmount={Math.max(0, tipAmount - preCheckoutSummary.preCheckoutTipAmount)}
           pendingPaymentMethod={booking?.billing?.paymentMethod || selectedMethod}
         />
 
@@ -297,6 +272,7 @@ export function Screen12CheckoutBilling({
           maxDiamondCanUse={maxDiamondCanUse}
           isSettled={isSettled}
           finalGrandTotal={finalGrandTotal}
+          debtAmount={isDebtValid ? debtAmount : 0}
           showStaffRewards={showStaffRewards}
           onToggleShowStaffRewards={() => setShowStaffRewards((prev) => !prev)}
           onEditService={isSettled ? undefined : onEditService}
@@ -347,6 +323,10 @@ export function Screen12CheckoutBilling({
             setCustomPaymentSplit((prev) => ({ ...prev, [key]: amount }));
           }}
           finalGrandTotal={amountDueAtCheckout}
+          debtAmount={debtAmount}
+          onChangeDebt={setDebtAmount}
+          maxDebt={maxDebt}
+          isDebtValid={isDebtValid}
           preCheckoutTotalPaid={preCheckoutSummary.preCheckoutTotalPaid}
           effectiveDiamondUsed={effectiveDiamondUsed}
           diamondDiscountAmount={diamondDiscountAmount}

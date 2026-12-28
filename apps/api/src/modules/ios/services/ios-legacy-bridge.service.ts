@@ -122,16 +122,14 @@ export async function settleIosOrderWithLegacyPhp(
     };
   }
 
-  const requestedGrandTotal = Math.max(0, Math.round(Number(mergedOverride.billing?.grandTotal ?? 0)));
-  const normalizedRequested = resolveNormalizedPaymentBreakdown(
-    requestedGrandTotal,
-    mergedOverride.billing?.paymentMethod,
-    mergedOverride.billing?.paymentBreakdown
-  );
+  const { grandTotal = 0, debtAmount = 0, paymentMethod, paymentBreakdown } = mergedOverride.billing ?? {};
+  const requestedGrandTotal = Math.max(0, Math.round(Number(grandTotal)));
+  const collectedTotal = requestedGrandTotal - debtAmount;
+  const normalizedRequested = resolveNormalizedPaymentBreakdown(collectedTotal, paymentMethod, paymentBreakdown);
   const requestedMethod = normalizedRequested.paymentMethod;
   const wantsImmediateComplete = shouldAutoCompleteLegacyOrder(
     requestedMethod,
-    requestedGrandTotal,
+    collectedTotal,
     settlementActorTier,
     normalizedRequested.breakdown,
     hasActiveCashFloatWallet
@@ -148,6 +146,7 @@ export async function settleIosOrderWithLegacyPhp(
     existingReceipt?.settlementStatus === 'PENDING_COUNTER_SETTLEMENT' &&
     !wantsImmediateComplete &&
     existingReceipt.paymentMethod === requestedMethod &&
+    (existingReceipt.debtAmount ?? 0) === debtAmount &&
     sameBreakdown &&
     Math.round(Number(existingReceipt.grandTotal ?? 0)) === requestedGrandTotal;
 
@@ -199,6 +198,7 @@ export async function settleIosOrderWithLegacyPhp(
         orderState: 'Completed',
         paymentMethod: requestedMethod,
         paymentBreakdown: normalizedRequested.breakdown,
+        debtAmount,
         grandTotal: requestedGrandTotal,
         bankTransferRef: mergedOverride.billing?.bankTransferRef,
         settledAt: nowIso,
@@ -413,6 +413,7 @@ export async function settleIosOrderWithLegacyPhp(
         orderState: 'CheckOut',
         paymentMethod: built.paymentMethod,
         paymentBreakdown: built.paymentBreakdown,
+        debtAmount,
         grandTotal: built.grandTotal,
         settledAt: nowIso,
       });
@@ -505,6 +506,7 @@ export async function settleIosOrderWithLegacyPhp(
       orderState: 'Completed',
       paymentMethod: built.paymentMethod,
       paymentBreakdown: built.paymentBreakdown,
+      debtAmount,
       grandTotal: built.grandTotal,
       bankTransferRef: built.bankTransferRef || undefined,
       settledAt: nowIso,

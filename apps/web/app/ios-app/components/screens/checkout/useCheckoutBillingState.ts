@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import {
   combinePaymentBreakdowns,
+  computeIosCheckoutCollection,
   computePreCheckoutPaymentSummary,
   isPackageSaleOnlyBooking,
   resolveActiveBookingComboWallets,
@@ -14,6 +15,7 @@ import {
   type IosScannedProductCatalogMatch,
 } from '@mos-lab/shared';
 import { BookingItem, isDoneBookingPendingCheckout } from '../../../state/mockData';
+import type { PaymentZaloConsent, PaymentPromotionSelection } from '../../../state/iosBillingCheckoutBuilders';
 import type { ActiveActorProfile } from '../../../state/useIosAppState';
 import {
   buildPercentageTipSuggestions,
@@ -36,26 +38,8 @@ export type CheckoutChoosePaymentHandler = (
   tipAmount?: number,
   diamondUsed?: number,
   proofPhoto?: string,
-  zaloConsent?: {
-    agreed: boolean;
-    phone: string;
-    sentAt?: string;
-    voucherCode?: string;
-  },
-  promotionSelection?: {
-    promotionId?: number | null;
-    appliedPromotion?: IosPromotionOption | null;
-    servicePromotionId?: number | null;
-    servicePromotion?: IosPromotionOption | null;
-    comboPromotionId?: number | null;
-    comboPromotion?: IosPromotionOption | null;
-    underComboPromotionId?: number | null;
-    underComboPromotion?: IosPromotionOption | null;
-    cartProducts?: BookingItem['cartProducts'];
-    paymentBreakdown?: IosPaymentBreakdown;
-    tipTransferProofPhoto?: string;
-    qrSplitTipSeparate?: boolean;
-  }
+  zaloConsent?: PaymentZaloConsent,
+  promotionSelection?: PaymentPromotionSelection
 ) => void;
 
 export interface UseCheckoutBillingStateParams {
@@ -95,11 +79,24 @@ export function useCheckoutBillingState({
         booking?.billing?.paymentBreakdown?.cashAmount || 0,
       ].filter((v) => v > 0).length > 1
   );
-  const [customPaymentSplit, setCustomPaymentSplit] = useState<IosPaymentBreakdown>(() => ({
-    vietqrAmount: Math.max(0, Math.round(booking?.billing?.paymentBreakdown?.vietqrAmount || 0)),
-    posAmount: Math.max(0, Math.round(booking?.billing?.paymentBreakdown?.posAmount || 0)),
-    cashAmount: Math.max(0, Math.round(booking?.billing?.paymentBreakdown?.cashAmount || 0)),
-  }));
+  const [customPaymentSplit, setCustomPaymentSplit] = useState<IosPaymentBreakdown>(() => {
+    const billing = booking?.billing;
+    const { preCheckoutBreakdown } = computePreCheckoutPaymentSummary({
+      grandTotal: billing?.grandTotal ?? 0,
+      billing,
+    });
+    const remaining = (key: keyof IosPaymentBreakdown) =>
+      Math.max(0, Math.round(billing?.paymentBreakdown?.[key] ?? 0) - preCheckoutBreakdown[key]);
+    return {
+      vietqrAmount: remaining('vietqrAmount'),
+      posAmount: remaining('posAmount'),
+      cashAmount: remaining('cashAmount'),
+    };
+  });
+  const [debtAmount, setDebtAmount] = useState(booking?.billing?.debtAmount ?? 0);
+  useEffect(() => {
+    setDebtAmount(booking?.billing?.debtAmount ?? 0);
+  }, [booking?.id, booking?.billing?.debtAmount]);
   const [tipAmount, setTipAmount] = useState<number>(booking?.billing?.tipAmount ?? 0);
   const [activeTipPercent, setActiveTipPercent] = useState<number | null>(null);
   const [isCustomTipOpen, setIsCustomTipOpen] = useState<boolean>(false);
@@ -356,10 +353,13 @@ export function useCheckoutBillingState({
     () => computePreCheckoutPaymentSummary({ grandTotal: finalGrandTotal, billing: booking?.billing }),
     [finalGrandTotal, booking?.billing]
   );
-  const amountDueAtCheckout = preCheckoutSummary.hasPreCheckoutPayment
-    ? preCheckoutSummary.remainingDue
-    : finalGrandTotal;
-  const remainingUnpaidTip = Math.max(0, tipAmount - preCheckoutSummary.preCheckoutTipAmount);
+  const {
+    amountDueAtCheckout,
+    collectedTotal,
+    remainingTip: remainingUnpaidTip,
+    maxDebt,
+    isDebtValid,
+  } = computeIosCheckoutCollection(finalGrandTotal, tipAmount, debtAmount, preCheckoutSummary);
 
   const effectivePaymentSplit: IosPaymentBreakdown = useMemo(
     () =>
@@ -384,17 +384,13 @@ export function useCheckoutBillingState({
       ),
     [amountDueAtCheckout, isSplitPaymentMode, selectedMethod, effectivePaymentSplit]
   );
-  const normalizedEffectivePayment = useMemo(
-    () =>
-      preCheckoutSummary.hasPreCheckoutPayment
-        ? combinePaymentBreakdowns(
-            finalGrandTotal,
-            preCheckoutSummary.preCheckoutBreakdown,
-            normalizedRemainingPayment.breakdown
-          )
-        : normalizedRemainingPayment,
-    [finalGrandTotal, preCheckoutSummary, normalizedRemainingPayment]
-  );
+  const normalizedEffectivePayment = preCheckoutSummary.hasPreCheckoutPayment
+    ? combinePaymentBreakdowns(
+        collectedTotal,
+        preCheckoutSummary.preCheckoutBreakdown,
+        normalizedRemainingPayment.breakdown
+      )
+    : normalizedRemainingPayment;
   const vietQrTransferAmount = amountDueAtCheckout === 0 ? 0 : effectivePaymentSplit.vietqrAmount;
   const qrInfo = buildCheckoutVietQrInfo({
     booking,
@@ -432,6 +428,7 @@ export function useCheckoutBillingState({
     sentAt?: string;
     voucherCode?: string;
   }) => {
+    if (!isDebtValid || isSettled) return;
     onChoosePayment(
       normalizedEffectivePayment.paymentMethod,
       tipAmount,
@@ -452,6 +449,7 @@ export function useCheckoutBillingState({
         underComboPromotion: null,
         cartProducts,
         paymentBreakdown: normalizedEffectivePayment.breakdown,
+        debtAmount,
         tipTransferProofPhoto: tipTransferProofPhoto || undefined,
         qrSplitTipSeparate: qrSplitMode === 'SEPARATE',
       }
@@ -480,6 +478,7 @@ export function useCheckoutBillingState({
   );
 
   const handleProceed = () => {
+    if (!isDebtValid || isSettled) return;
     if (
       amountDueAtCheckout > 0 &&
       (!isPaymentAllocationValid || (effectivePaymentSplit.posAmount > 0 && !transferProofPhoto))
@@ -587,6 +586,10 @@ export function useCheckoutBillingState({
     finalGrandTotal,
     preCheckoutSummary,
     amountDueAtCheckout,
+    debtAmount,
+    setDebtAmount,
+    maxDebt,
+    isDebtValid,
     tipBaseAmount,
     percentTipSuggestions,
     effectivePaymentSplit,

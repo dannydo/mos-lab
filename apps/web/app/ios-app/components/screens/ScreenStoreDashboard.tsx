@@ -55,7 +55,10 @@ export function ScreenStoreDashboard({
     const servicingBookings = bookings.filter((b) => b.status === 'SERVICING' || b.status === 'CHECKED_IN');
     const incomingBookings = bookings.filter((b) => b.status === 'INCOMING');
 
-    const liveRevenue = doneBookings.reduce((sum, b) => sum + Number(b.billing?.grandTotal ?? b.servicePrice ?? 0), 0);
+    const liveRevenue = doneBookings.reduce(
+      (sum, b) => sum + Math.max(0, Number(b.billing?.grandTotal ?? b.servicePrice ?? 0) - (b.billing?.debtAmount ?? 0)),
+      0
+    );
     const uniqueStaff = new Set<number>();
     bookings.forEach((b) => {
       if (b.assignedStaffId && Number(b.assignedStaffId) > 0) uniqueStaff.add(Number(b.assignedStaffId));
