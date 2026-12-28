@@ -4,6 +4,7 @@ import { useState } from 'react';
 import { Alert, Avatar, Button, Image, List, Typography } from 'antd';
 import {
   type BugReportDetail,
+  needsCleanWorktree,
   type BugReportPlanReviewCandidate,
   type InboxImplementationModelTier,
   isDeferredBugReport,
@@ -481,11 +482,15 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
       <AdaptiveModal
         intent="confirm"
         open={retryConfirmationOpen}
-        title="Tạo đúng một retry sạch?"
+        title={
+          needsCleanWorktree(detail?.implementation?.failureCode ?? null)
+            ? 'Tạo lại worktree và chạy code/test?'
+            : 'Duyệt thêm một lượt code/test?'
+        }
         onCancel={() => setRetryConfirmationOpen(false)}
         footer={[
           <Button key="cancel" onClick={() => setRetryConfirmationOpen(false)}>
-            Chưa retry
+            Để sau
           </Button>,
           <Button
             key="confirm"
@@ -496,13 +501,13 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
               void retryCodeExecution();
             }}
           >
-            Tạo retry
+            Duyệt chạy
           </Button>,
         ]}
       >
         <p>
-          Lượt cũ được giữ nguyên để review. Retry chỉ tạo một handoff IDE mới để chạy code/test; không cấp lease Worker
-          Mac, không commit, push, merge, deploy hay migration.
+          Lượt này dùng một lần chạy trong hạn mức. Codex trên Zorin sẽ khôi phục bản nháp nếu còn đủ dữ liệu và khớp
+          với kết quả trước. Nếu cần, worker sẽ tạo lại từ đầu. Commit và deploy cần duyệt riêng.
         </p>
       </AdaptiveModal>
       {shareOpen && detail && (

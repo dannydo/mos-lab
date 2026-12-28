@@ -435,7 +435,7 @@ describe('BugReportDetailDrawer behavior', () => {
     ],
     ['canAuthorizeSchemaRecoveryRetry', 'authorizeSchemaRecoveryRetry', 'Cho phép retry sau khi sửa schema'],
     ['canAuthorizeWorkerRecoveryRetry', 'authorizeWorkerRecoveryRetry', 'Cho phép retry sau khi sửa Worker'],
-    ['canRetryImplementation', 'retryImplementation', 'Tạo retry sạch'],
+    ['canRetryImplementation', 'retryImplementation', 'Chạy tiếp code/test'],
   ] as const;
 
   it.each(recoveryCases)(
@@ -458,7 +458,7 @@ describe('BugReportDetailDrawer behavior', () => {
       }
       fireEvent.click(trigger);
       const confirmation = await screen.findByRole('button', {
-        name: flag === 'canRetryImplementation' ? 'Tạo retry' : 'Cho phép retry',
+        name: flag === 'canRetryImplementation' ? 'Duyệt chạy' : 'Cho phép retry',
       });
       expect(props[action]).not.toHaveBeenCalled();
       fireEvent.click(confirmation);

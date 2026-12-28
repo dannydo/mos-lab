@@ -974,6 +974,7 @@ export class InboxImplementationService {
     }));
     return {
       jobId: candidate.id,
+      ...(candidate.retryOfJobId ? { retryOfJobId: candidate.retryOfJobId } : {}),
       requestId: candidate.ideProvisioningRequestId,
       reportId: candidate.reportId,
       ticketKey: formatBugReportKey(
@@ -1059,6 +1060,7 @@ export class InboxImplementationService {
     }));
     return {
       jobId: candidate.id,
+      ...(candidate.retryOfJobId ? { retryOfJobId: candidate.retryOfJobId } : {}),
       requestId: candidate.ideProvisioningRequestId,
       reportId: candidate.reportId,
       ticketKey: formatBugReportKey(
@@ -1983,10 +1985,7 @@ export class InboxImplementationService {
     }
   }
 
-  /**
-   * Danny's explicit retry authority creates a new, linked execution record.
-   * Terminal evidence remains immutable; only the new row can ever be leased.
-   */
+  /** Danny approves one linked job. The terminal receipt stays immutable. */
   static async retryFailed(fastify: FastifyInstance, reportId: number, actorStaffId: number): Promise<boolean> {
     const report = await fastify.prisma.crm.crmBugReport.findUnique({
       where: { id: reportId },
@@ -2071,7 +2070,7 @@ export class InboxImplementationService {
           reportId,
           actorStaffId,
           action: 'AGENT_IMPLEMENTATION_RETRY_QUEUED',
-          note: 'Danny đã xác nhận retry sạch; handoff Codex IDE mới liên kết job terminal cũ và vẫn dừng trước commit.',
+          note: 'Danny đã duyệt một lượt code/test liên kết với bản ghi cũ. Cần duyệt riêng trước khi commit.',
           beforeJson: snapshot(report),
           afterJson: snapshot({
             ...report,
@@ -2809,7 +2808,15 @@ export class InboxImplementationService {
     }
     if (isAgExecutionOwner(job.executionOwner) || job.executionOwner === 'IDE') {
       const engineLabel = getExecutionOwnerDisplayName(job.executionOwner);
-      const deployProgressLabel = `${engineLabel} đang tự động merge main và triển khai production...`;
+      const deployApproval = {
+        executionPhase: 'DEPLOY_APPROVED',
+        progressLabel: `${engineLabel} đang tự động merge main và triển khai production...`,
+        attemptCount: 0,
+        leasedBy: null,
+        leaseExpiresAt: null,
+        progressCount: { increment: 1 },
+        updatedAt: new Date(),
+      };
       return fastify.prisma.crm.$transaction(async (tx) => {
         await tx.$queryRaw(Prisma.sql`SELECT id FROM crm_bug_reports WHERE id = ${reportId} FOR UPDATE`);
         const unchanged = await tx.crmInboxImplementationJob.findUnique({ where: { id: job.id } });
@@ -2822,11 +2829,7 @@ export class InboxImplementationService {
           if (unchanged.executionPhase !== 'DEPLOY_APPROVED') {
             await tx.crmInboxImplementationJob.updateMany({
               where: { id: job.id },
-              data: {
-                executionPhase: 'DEPLOY_APPROVED',
-                progressLabel: deployProgressLabel,
-                updatedAt: new Date(),
-              },
+              data: deployApproval,
             });
           }
           return true;
@@ -2843,11 +2846,7 @@ export class InboxImplementationService {
         });
         await tx.crmInboxImplementationJob.updateMany({
           where: { id: job.id },
-          data: {
-            executionPhase: 'DEPLOY_APPROVED',
-            progressLabel: deployProgressLabel,
-            updatedAt: new Date(),
-          },
+          data: deployApproval,
         });
         if (typeof (tx as { crmBugReport?: { update?: unknown } }).crmBugReport?.update === 'function') {
           await tx.crmBugReport.update({
@@ -3839,7 +3838,7 @@ export class InboxImplementationService {
         data: {
           status: 'RELEASED',
           executionPhase: 'AWAITING_REPORTER_ACCEPTANCE',
-          ...(ide ? { failureCode: null } : {}),
+          ...(ide ? { failureCode: null, leasedBy: null, leaseExpiresAt: null } : {}),
           retainUntil: new Date(now.getTime() + REVIEW_RETENTION_MS),
         },
       });

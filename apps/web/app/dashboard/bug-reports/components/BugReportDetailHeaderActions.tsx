@@ -1,7 +1,7 @@
 'use client';
 
 import { Button, Dropdown, Popconfirm, Radio, Typography } from 'antd';
-import { isMissionAgModel } from '@mos-lab/shared';
+import { isMissionAgModel, needsCleanWorktree } from '@mos-lab/shared';
 import type {
   BugPriority,
   BugReportDetail,
@@ -354,7 +354,9 @@ export function BugReportDetailHeaderActions({
                 icon={<AppIcon icon={RefreshCw} size="sm" />}
                 onClick={onOpenRetryConfirmation}
               >
-                Tạo retry sạch
+                {needsCleanWorktree(detail.implementation?.failureCode ?? null)
+                  ? 'Tạo retry sạch'
+                  : 'Chạy tiếp code/test'}
               </Button>
             ))}
           {showQueuedCommit && (
@@ -406,7 +408,7 @@ export function BugReportDetailHeaderActions({
             <Popconfirm
               classNames={{ root: styles.confirmationPopup }}
               title="Duyệt deploy commit đã review?"
-              description="Worker Mac sẽ merge đúng commit vào main, push, chạy pipeline production và chỉ bàn giao khi release marker khớp."
+              description="AutoDeploy kiểm tra đúng commit đã duyệt và chỉ bàn giao khi xác minh được phiên bản production."
               okText="Duyệt deploy"
               cancelText="Chưa duyệt"
               okButtonProps={{ loading: saving, disabled: saving || deployApprovalReceived }}
@@ -418,7 +420,7 @@ export function BugReportDetailHeaderActions({
                 disabled={saving || deployApprovalReceived}
                 icon={<AppIcon icon={CheckCircle2} size="sm" />}
               >
-                Duyệt deploy
+                {detail.implementation?.phase === 'DEPLOY_BLOCKED' ? 'Duyệt chạy lại deploy' : 'Duyệt deploy'}
               </Button>
             </Popconfirm>
           )}

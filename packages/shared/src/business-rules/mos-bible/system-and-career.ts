@@ -13,8 +13,10 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
       'Inbox tạo một implementation job có owner xác định, source/plan-version-bound cùng một provisioning request ID. Local companion (systemd trên Zorin AG / launchd trên Mac AG, config 0600 riêng bearer) tự poll, lease request rồi tạo đúng một task/worktree hiển thị; request ID và ledger 0600 khiến restart/reconnect hoàn tất task cũ thay vì tạo task thứ hai.',
       'Nonce handoff chỉ được sinh sau khi companion báo task ID và server bind atomically đúng request đang lease. Inbox chiếu rõ trạng thái theo máy thực thi (Zorin AG / Mac AG / Codex IDE). Revoked, stale, thiếu quyền hoặc callback khác request bị từ chối không giao nonce, không audit/comment/notification; provisioning tạm không có task là retryable.',
       'IDE/AG receipt chỉ được ghi sau khi worker đã code/test. Receipt của task đã bind đi qua bridge bearer riêng, đối chiếu task/job/nonce/source/plan/quality gate/trạng thái trong một transaction; browser không gửi nonce. Thiếu, cũ, sai, revoked, task khác hoặc không có quyền bị từ chối không ghi gì; replay không nhân audit.',
+      'Codex trên Zorin được tự sửa tối đa hai lượt trong cùng worktree và handoff code/test. Dừng khi lỗi lặp lại, hạ tầng lỗi hoặc handoff mất hiệu lực. Mỗi lượt cần bằng chứng thực thi mới và phải qua đủ cổng kiểm thử. Danny duyệt riêng từng job liên kết, chỉ tạo lại từ đầu khi bản nháp không còn dùng được.',
       'Danny duyệt commit chỉ cấp nonce commit cho đúng candidate đã review. Task đã bind nhận nonce qua bridge bearer riêng, ghi commit SHA hợp lệ và push nhánh lên origin để đảm bảo khả năng failover liên máy; ticket mới sang chờ duyệt deploy. Replay cùng SHA trả kết quả idempotent, không tạo audit thứ hai.',
       'Danny duyệt deploy chỉ là xác nhận quyền phát hành cho đúng commit/manifest. Inbox không tự deploy, push, merge, accept hay close ticket; release publisher mới có thể gửi receipt sau khi production đã chạy.',
+      'AutoDeploy dùng worktree riêng từ origin/main và khóa theo job, commit cùng lượt duyệt. Dừng khi Git xung đột hoặc đã thử ba lượt. Mission hiển thị nguyên nhân để Danny kiểm tra và duyệt lại.',
       'IDE release publisher chỉ được gửi metadata release bất biến sau khi production đã chạy, bằng bearer token riêng; server tự đối chiếu manifest review (job/source/plan/base commit/hash bản diff/files/tests), approval code/test hiện hành, approval commit và deploy gắn đúng manifest, nội dung commit thật trong Git và release API/web Production. Candidate có thể nối sau một hotfix control-plane chỉ khi base là ancestor, hotfix xen giữa không chạm bất kỳ file reviewed nào và hash diff từ parent trực tiếp của candidate vẫn khớp; các trường hợp khác bị từ chối. Job ở deploy-review được phép giữ projection `APPROVED` hoặc `IN_PROGRESS`; owner khác hoặc trạng thái khác đều bị từ chối. Một giao dịch ghi job/resolution/audit nguồn IDE/checkpoint/comment/thông báo rồi chuyển chờ người báo nghiệm thu; retry cùng receipt không nhân đôi, receipt cũ không áp lại sau reopen.',
       'Sau release đã xác minh, người báo là người nghiệm thu mặc định. Ticket/audit/next action/Inbox notification được thay đổi cùng transaction; người báo yêu cầu sửa thêm phải quay lại Agent phân tích và cần approval mới.',
     ],
@@ -37,9 +39,10 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     ],
     routeScopes: ['/dashboard/bug-reports'],
     status: 'ACTIVE',
-    version: '1.35.0',
-    effectiveFrom: '2026-11-18',
+    version: '1.36.0',
+    effectiveFrom: '2026-12-28',
     sources: [
+      { label: 'Codex Zorin · kiểm thử và tự sửa trong handoff', reference: 'scripts/workers/mission/mission.py' },
       {
         label: 'IDE release evidence and atomic checkpoint',
         reference: 'apps/api/src/modules/bug-reports/inbox-ide-release.service.ts',

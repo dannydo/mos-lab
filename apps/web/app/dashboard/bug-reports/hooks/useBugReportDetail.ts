@@ -79,9 +79,11 @@ export function useBugReportDetail({
 
   const hydrateForm = useCallback(
     (report: BugReportDetail) => {
+      const blocked = report.implementation?.phase === 'DEPLOY_BLOCKED';
+      if (blocked) setDeployApprovalReceived(false);
       const effectiveReport = applyOptimisticApprovalStage(report, {
         commitApprovalReceived,
-        deployApprovalReceived,
+        deployApprovalReceived: deployApprovalReceived && !blocked,
       });
       setDetail(effectiveReport);
       setStatus(effectiveReport.status);
@@ -358,11 +360,7 @@ export function useBugReportDetail({
 
   const retryCodeExecution = useCallback(
     () =>
-      runQueuedRetryAction(
-        retryImplementation,
-        'Đã tạo đúng một retry liên kết trong worktree mới.',
-        'Không thể retry implementation.'
-      ),
+      runQueuedRetryAction(retryImplementation, 'Đã duyệt thêm một lượt code/test.', 'Không thể retry implementation.'),
     [retryImplementation, runQueuedRetryAction]
   );
 

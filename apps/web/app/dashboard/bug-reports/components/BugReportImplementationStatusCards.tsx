@@ -4,6 +4,8 @@ import { Alert, Typography } from 'antd';
 import {
   getExecutionOwnerDisplayName,
   MISSION_AG_MODELS,
+  missionFailureCategory,
+  MISSION_FAILURE_LABELS,
   isAgExecutionOwner,
   type BugReportDetail,
   type InboxImplementationModelTier,
@@ -53,7 +55,7 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
 
   return (
     <>
-      {implementation.ideHandoff ? (
+      {implementation.ideHandoff && !['FAILED', 'EXPIRED', 'STALE'].includes(implementation.status) ? (
         <SectionCard
           title={
             agOwned
@@ -116,6 +118,10 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
         </SectionCard>
       ) : null}
 
+      {implementation.phase === 'DEPLOY_BLOCKED' ? (
+        <Alert type="error" showIcon message="AutoDeploy đã dừng" description={implementation.progressLabel} />
+      ) : null}
+
       {implementation.deploymentLane ? (
         <SectionCard title="Lộ trình phát hành đề xuất">
           <Alert
@@ -140,14 +146,20 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
       ) : null}
 
       {implementation.failure ? (
-        <SectionCard title="Vì sao worker dừng">
+        <SectionCard
+          title={MISSION_FAILURE_LABELS[missionFailureCategory(implementation.failure, implementation.failureCode)]}
+        >
           <Alert
             type="warning"
             showIcon
-            message={implementation.failure.summary}
+            message={<span className="wrap-anywhere">{implementation.failure.summary}</span>}
             description={
               <div className="space-y-1">
-                {implementation.failure.command ? <Text code>{implementation.failure.command}</Text> : null}
+                {implementation.failure.command ? (
+                  <Text code className="wrap-anywhere">
+                    {implementation.failure.command}
+                  </Text>
+                ) : null}
                 <div>
                   <Text type="secondary" className="tabular-nums">
                     {implementation.failure.code ? `${implementation.failure.code} · ` : ''}

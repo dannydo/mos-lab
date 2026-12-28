@@ -1,3 +1,4 @@
+import { availableDeployments, registerMissionDeployRoutes } from './mission-deploy.routes.js';
 import { claimMission } from './mission-workers.routes.js';
 import type { FastifyInstance } from 'fastify';
 import {
@@ -53,6 +54,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
     }
   });
 
+  registerMissionDeployRoutes(fastify);
   fastify.get('/ag-task-bridge/deploy/next', { preHandler: [requireIdeTaskBridge] }, async (request, reply) => {
     try {
       const provisionerId = String(
@@ -60,18 +62,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
       );
       InboxWorkerStatusService.recordHeartbeat('AG', provisionerId, fastify);
       const callerNode = classifyAgNodeFromProvisionerId(provisionerId);
-      const jobs = await fastify.prisma.crm.crmInboxImplementationJob.findMany({
-        where: {
-          status: 'AWAITING_DEPLOY_REVIEW',
-          executionPhase: 'DEPLOY_APPROVED',
-          commitSha: { not: null },
-        },
-        include: {
-          report: { select: { id: true, requestType: true, title: true } },
-        },
-        orderBy: { updatedAt: 'asc' },
-        take: 5,
-      });
+      const jobs = await availableDeployments(fastify);
       let job: (typeof jobs)[number] | null = null;
       for (const candidate of jobs) {
         const ownerNode: 'AG_WIN' | 'AG_MAC' = candidate.executionOwner === 'AG_WIN' ? 'AG_WIN' : 'AG_MAC';
@@ -87,6 +78,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
         success: true,
         data: {
           jobId: job.id,
+          revision: job.progressCount,
           reportId: job.reportId,
           ticketKey: formatBugReportKey(job.reportId, job.report?.requestType === 'FEATURE' ? 'FEATURE' : 'BUG'),
           title: job.report?.title || '',

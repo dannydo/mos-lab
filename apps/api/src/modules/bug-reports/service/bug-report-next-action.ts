@@ -1,5 +1,6 @@
 import {
   BUG_REPORT_AGENT_UPDATE_STAGES,
+  needsCleanWorktree,
   getExecutionOwnerDisplayName,
   isSupportedImplementationOwner,
   type BugPriority,
@@ -20,6 +21,7 @@ import {
 import { AGENT_READABLE_STATUSES, BugReportError } from './bug-report-filters.js';
 import {
   bugReportAgentProgress,
+  implementationFailureDto,
   implementationFailureNote,
   implementationProgressNote,
   latestAgentActivity,
@@ -119,6 +121,8 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
   const implementation = source.implementation;
   if (implementation && ['FAILED', 'STALE', 'EXPIRED'].includes(implementation.status)) {
     const retrySequence = implementation.retrySequence ?? 0;
+    const failure = implementationFailureDto(implementation);
+    const category = failure?.category;
     if (!canRetryInboxImplementation({ status: implementation.status, retrySequence })) {
       const canRecoverWorker = canAuthorizeWorkerRecoveryRetry({
         status: implementation.status,
@@ -185,15 +189,27 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
       return nextAction(
         'SYSTEM',
         'NONE',
-        'Đang chờ khắc phục cổng kiểm thử',
-        'Các lượt retry hợp lệ đã dùng hết. Hệ thống phải xử lý lỗi build đã được ghi nhận trước khi có thể tạo lượt chạy mới.',
+        category === 'CODE'
+          ? 'Cần rà soát mã nguồn'
+          : category === 'EVIDENCE'
+            ? 'Cần xác minh kiểm thử'
+            : 'Đang chờ khắc phục cổng kiểm thử',
+        failure?.summary ?? 'Cần rà soát kết quả và quyền thực thi trước khi chạy tiếp.',
         implementation.updatedAt
       );
     }
     return nextAction(
       'DANNY',
       'RETRY_IMPLEMENTATION',
-      'Quyết định retry',
+      needsCleanWorktree(implementation.failureCode)
+        ? 'Tạo lại worktree'
+        : category === 'CODE'
+          ? 'Rà soát lỗi code/test'
+          : category === 'EVIDENCE'
+            ? 'Kiểm tra bằng chứng'
+            : category === 'INFRASTRUCTURE'
+              ? 'Kiểm tra môi trường'
+              : 'Rà soát lượt chạy',
       implementationFailureNote(implementation),
       implementation.status === 'RUNNING'
         ? (implementation.lastProgressAt ?? implementation.updatedAt)
@@ -223,6 +239,15 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
     );
   }
   if (implementation?.status === 'AWAITING_DEPLOY_REVIEW') {
+    if (implementation.executionPhase === 'DEPLOY_BLOCKED') {
+      return nextAction(
+        'DANNY',
+        'REVIEW_DEPLOY',
+        'Kiểm tra lỗi deploy',
+        implementation.progressLabel || 'AutoDeploy đã dừng. Cần kiểm tra trước khi duyệt lại.',
+        implementation.updatedAt
+      );
+    }
     if (implementation.executionPhase === 'DEPLOY_APPROVED') {
       const engineLabel =
         implementation.executionOwner === 'IDE'
@@ -232,7 +257,7 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
         'AGENT',
         'CONTINUE_IMPLEMENTATION',
         'Đang triển khai production',
-        `${engineLabel} đang tự động merge main và triển khai pipeline production. Chờ xác thực release marker.`,
+        implementation.progressLabel || `${engineLabel} đang triển khai production và xác minh release marker.`,
         implementation.updatedAt
       );
     }
@@ -318,7 +343,7 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
     return nextAction(
       'DANNY',
       'RETRY_IMPLEMENTATION',
-      'Quyết định retry',
+      'Rà soát lượt chạy',
       'Lượt implementation trước đã dừng an toàn. Danny có thể tạo đúng một retry liên kết sau khi rà soát lỗi và worktree cũ.',
       latestActivity.createdAt
     );

@@ -14,6 +14,8 @@ import {
   type BugReportSummary,
   type InboxTimingBucket,
   isDeferredBugReport,
+  missionFailureCategory,
+  MISSION_FAILURE_LABELS,
   formatVietnamDateTime,
 } from '@mos-lab/shared';
 import dayjs from 'dayjs';
@@ -221,8 +223,21 @@ export function bugReportWorkerActivity(
     return { headline: 'Code/test xong · chờ duyệt commit', elapsed, evidence, active: false };
   }
   if (implementation.status === 'AWAITING_DEPLOY_REVIEW') {
+    if (implementation.phase === 'DEPLOY_BLOCKED') {
+      return {
+        headline: 'AutoDeploy đã dừng',
+        elapsed,
+        evidence: implementation.progressLabel || report.agentProgress.note,
+        active: false,
+      };
+    }
     if (implementation.phase === 'DEPLOY_APPROVED') {
-      return { headline: 'Đã duyệt deploy · Đang triển khai', elapsed, evidence, active: true };
+      return {
+        headline: 'Đã duyệt deploy · Đang triển khai',
+        elapsed,
+        evidence: implementation.progressLabel || evidence,
+        active: true,
+      };
     }
     return { headline: 'Commit xong · chờ duyệt deploy', elapsed, evidence, active: false };
   }
@@ -231,9 +246,9 @@ export function bugReportWorkerActivity(
   }
   if (['FAILED', 'STALE', 'EXPIRED'].includes(implementation.status)) {
     return {
-      headline: 'Worker dừng an toàn · cần retry',
+      headline: MISSION_FAILURE_LABELS[missionFailureCategory(implementation.failure, implementation.failureCode)],
       elapsed,
-      evidence: report.agentProgress.note || evidence,
+      evidence: implementation.failure?.summary || report.agentProgress.note || evidence,
       active: false,
     };
   }

@@ -1,3 +1,5 @@
+import { autoDeploy } from './workers/mission/auto-deploy.ts';
+export type { AutoDeployJob } from './workers/mission/auto-deploy.ts';
 import { randomUUID } from 'node:crypto';
 import { get as httpGet } from 'node:http';
 import { spawn, execFile as execFileCallback, execSync } from 'node:child_process';
@@ -954,17 +956,6 @@ export function readCheckpointToken(): string {
   return readToken();
 }
 
-export type AutoDeployJob = {
-  jobId: string;
-  reportId: number;
-  ticketKey: string;
-  title: string;
-  commitSha: string;
-  branchName: string;
-};
-
-let isAutoDeployRunning = false;
-
 export async function runAutoDeployWatcher(deps: {
   apiUrl: string;
   token: string;
@@ -972,154 +963,11 @@ export async function runAutoDeployWatcher(deps: {
   provisionerId?: string;
   notifyVoice?: (message: string) => Promise<void>;
 }): Promise<'IDLE' | 'DEPLOYED'> {
-  if (isAutoDeployRunning) {
-    return 'IDLE';
-  }
-  isAutoDeployRunning = true;
-  try {
-    return await runAutoDeployWatcherInternal(deps);
-  } finally {
-    isAutoDeployRunning = false;
-  }
-}
-
-async function runAutoDeployWatcherInternal(deps: {
-  apiUrl: string;
-  token: string;
-  repository: string;
-  provisionerId?: string;
-  notifyVoice?: (message: string) => Promise<void>;
-}): Promise<'IDLE' | 'DEPLOYED'> {
-  let res: Response;
-  try {
-    res = await fetch(`${deps.apiUrl}/ag-task-bridge/deploy/next`, {
-      headers: bridgeHeaders(deps.token, deps.provisionerId),
-    });
-  } catch {
-    return 'IDLE';
-  }
-  if (!res.ok) return 'IDLE';
-
-  const payload = (await res.json()) as { data?: AutoDeployJob | null };
-  const deployJob = payload?.data;
-  if (!deployJob || !deployJob.commitSha) return 'IDLE';
-
-  const mainRepo = resolve(deps.repository);
-  process.stdout.write(
-    `[${new Date().toISOString()}] [AutoDeploy] Danny deploy approval detected for ${deployJob.ticketKey} (${deployJob.commitSha.slice(0, 8)}). Starting pipeline...\n`
-  );
-
-  // Ensure commitSha is available locally (supports cross-machine failover Zorin AG <-> Mac AG)
-  const hasCommitLocally = await execFile('git', ['-C', mainRepo, 'cat-file', '-e', `${deployJob.commitSha}^{commit}`])
-    .then(() => true)
-    .catch(() => false);
-  if (!hasCommitLocally) {
-    process.stdout.write(`[AutoDeploy] Fetching remote commit ${deployJob.commitSha.slice(0, 8)} from origin...\n`);
-    if (deployJob.branchName) {
-      await execFile('git', ['-C', mainRepo, 'fetch', 'origin', deployJob.branchName]).catch(() =>
-        execFile('git', ['-C', mainRepo, 'fetch', 'origin'])
-      );
-    } else {
-      await execFile('git', ['-C', mainRepo, 'fetch', 'origin']);
-    }
-  }
-
-  // 1. Merge into main if not already an ancestor
-  const isAncestor = await execFile('git', ['-C', mainRepo, 'merge-base', '--is-ancestor', deployJob.commitSha, 'main'])
-    .then(() => true)
-    .catch(() => false);
-
-  if (!isAncestor) {
-    process.stdout.write(`[AutoDeploy] Merging ${deployJob.commitSha.slice(0, 8)} into main...\n`);
-    await execFile('git', ['-C', mainRepo, 'checkout', 'main']);
-    await execFile('git', ['-C', mainRepo, 'pull', '--ff-only', 'origin', 'main']);
-    await execFile('git', [
-      '-C',
-      mainRepo,
-      'merge',
-      deployJob.commitSha,
-      '-m',
-      `deploy(inbox): merge ${deployJob.ticketKey} ${deployJob.title.replace(/"/g, '')}`,
-    ]);
-    await execFile('git', ['-C', mainRepo, 'push', 'origin', 'main']);
-  }
-
-  // 2. Deploy to VPS
-  process.stdout.write('[AutoDeploy] Deploying backend to VPS live-wings...\n');
-  await execFile('ssh', ['-o', 'BatchMode=yes', 'live-wings', 'bash /home/web/mos-lab/scripts/deploy-production.sh'], {
-    timeout: 180_000,
+  return autoDeploy({
+    ...deps,
+    headers: bridgeHeaders(deps.token, deps.provisionerId),
+    checkpointToken: readCheckpointToken,
   });
-
-  // 3. Poll release preview until eligible
-  process.stdout.write(`[AutoDeploy] Waiting for release verification for ticket ${deployJob.reportId}...\n`);
-  const verifyStart = Date.now();
-  let releaseToken: unknown = null;
-  while (Date.now() - verifyStart < 5 * 60 * 1000) {
-    try {
-      const previewRes = await fetch(`${deps.apiUrl}/ag-task-bridge/reports/${deployJob.reportId}/release-preview`, {
-        headers: { Authorization: `Bearer ${deps.token}`, Accept: 'application/json' },
-      });
-      if (previewRes.ok) {
-        const previewPayload = (await previewRes.json()) as {
-          data?: { eligible: boolean; token?: unknown };
-        };
-        if (previewPayload?.data?.eligible && previewPayload.data.token) {
-          releaseToken = previewPayload.data.token;
-          break;
-        }
-      }
-    } catch {
-      // Retry transient error
-    }
-    await new Promise((r) => setTimeout(r, 5_000));
-  }
-
-  if (!releaseToken) {
-    throw new Error(`Production release verification timed out for ticket ${deployJob.reportId}.`);
-  }
-
-  // 4. Post release checkpoint
-  process.stdout.write(`[AutoDeploy] Posting release checkpoint for ticket ${deployJob.reportId}...\n`);
-  const checkpointToken = readCheckpointToken();
-  const rawToken = releaseToken as {
-    jobId: string;
-    manifestDigest: string;
-    commitSha: string;
-    apiRelease: string;
-    webRelease: string | null;
-  };
-  const checkpointPayload = {
-    jobId: rawToken.jobId,
-    manifestDigest: rawToken.manifestDigest,
-    commitSha: rawToken.commitSha,
-    apiRelease: rawToken.apiRelease,
-    webRelease: rawToken.webRelease,
-  };
-  const checkpointRes = await fetch(`${deps.apiUrl}/ide-release-checkpoints/${deployJob.reportId}`, {
-    method: 'POST',
-    headers: {
-      Authorization: `Bearer ${checkpointToken}`,
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-    body: JSON.stringify(checkpointPayload),
-  });
-
-  if (!checkpointRes.ok) {
-    throw new Error(`Release checkpoint failed (${checkpointRes.status}): ${await checkpointRes.text()}`);
-  }
-
-  process.stdout.write(
-    `[${new Date().toISOString()}] [AutoDeploy] Ticket ${deployJob.ticketKey} released and closed successfully!\n`
-  );
-
-  if (deps.notifyVoice) {
-    await deps.notifyVoice(
-      `Anh Danny ơi, em đã tự động deploy xong ticket ${deployJob.ticketKey} lên production và đóng ticket rồi ạ.`
-    );
-  }
-
-  return 'DEPLOYED';
 }
 
 export function readGeminiApiKey(): string {

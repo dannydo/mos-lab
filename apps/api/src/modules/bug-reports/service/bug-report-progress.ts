@@ -1,6 +1,7 @@
 import type { CrmBugReport } from '../../../generated/crm-client/index.js';
 import {
   classifyDeploymentLane,
+  missionFailureCategory,
   getExecutionOwnerDisplayName,
   isAgExecutionOwner,
   isSupportedImplementationOwner,
@@ -259,11 +260,13 @@ function implementationDeploymentLane(value: ImplementationProgressSnapshot) {
   return changedFiles.length ? classifyDeploymentLane(changedFiles) : null;
 }
 
-function implementationFailureDto(value: ImplementationProgressSnapshot): BugReportImplementationFailure | null {
+export function implementationFailureDto(value: ImplementationProgressSnapshot): BugReportImplementationFailure | null {
   if (!value.failureCode) return null;
   const tests = safeJsonParse<Array<Record<string, unknown>>>(value.testsJson ?? null, []);
-  const failures = tests.filter((test) => test?.status === 'FAILED');
+  const failures = Array.isArray(tests) ? tests.filter((test) => test?.status === 'FAILED') : [];
   const failed =
+    failures.find((test) => String(test.failureCode ?? '').startsWith('INFRA_')) ??
+    failures.find((test) => test.failureCode && test.command === 'mOS Codex verification') ??
     [...failures].reverse().find((test) => clipped(test.failureCode, 80) !== 'ARCHIVE_FILENAME_ENCODING') ??
     failures[0];
   const command = clipped(failed?.command, 300) || null;
@@ -273,12 +276,13 @@ function implementationFailureDto(value: ImplementationProgressSnapshot): BugRep
     (command
       ? `Lệnh ${command} không đạt, nhưng worker chưa lưu tóm tắt lỗi an toàn.`
       : 'Worker dừng an toàn nhưng chưa lưu được điều kiện lỗi cụ thể.');
-  return {
+  const failure = {
     command,
     code,
     summary,
     occurredAt: value.completedAt?.toISOString() ?? value.updatedAt.toISOString(),
   };
+  return { ...failure, category: missionFailureCategory(failure, value.failureCode) };
 }
 
 export function implementationFailureNote(value: ImplementationProgressSnapshot): string {
@@ -323,10 +327,17 @@ function implementationStage(source: AgentProgressSource, fallbackAt: Date | nul
     };
   }
   if (implementation.status === 'AWAITING_DEPLOY_REVIEW') {
+    if (implementation.executionPhase === 'DEPLOY_BLOCKED') {
+      return {
+        stage: 'AWAITING_DANNY_DEPLOY_APPROVAL',
+        note: implementation.progressLabel || 'AutoDeploy đã dừng. Cần kiểm tra trước khi duyệt lại.',
+        updatedAt: implementation.updatedAt.toISOString(),
+      };
+    }
     if (implementation.executionPhase === 'DEPLOY_APPROVED') {
       return {
         stage: 'QUEUED_FOR_DEPLOY',
-        note: 'Danny đã duyệt deploy; đang tự động merge main và triển khai production.',
+        note: implementation.progressLabel || 'Danny đã duyệt deploy, đang triển khai production.',
         updatedAt: implementation.updatedAt.toISOString(),
       };
     }

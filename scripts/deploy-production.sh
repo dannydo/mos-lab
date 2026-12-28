@@ -22,7 +22,14 @@ if ! flock -n 200; then
 fi
 
 echo '[VPS] Pulling approved main commit...'
-git pull --ff-only
+if [[ -n "${EXPECTED_DEPLOY_COMMIT:-}" ]]; then
+  git fetch origin refs/heads/main
+  [[ "$(git rev-parse FETCH_HEAD)" == "$EXPECTED_DEPLOY_COMMIT" ]]
+  git merge --ff-only "$EXPECTED_DEPLOY_COMMIT"
+  [[ "$(git rev-parse HEAD)" == "$EXPECTED_DEPLOY_COMMIT" ]]
+else
+  git pull --ff-only
+fi
 DEPLOY_COMMIT="$(git rev-parse HEAD)"
 echo "[VPS] Deploying ${DEPLOY_COMMIT}"
 

@@ -1,0 +1,109 @@
+"""Offline regression tests. No bridge, credentials, or running worker required."""
+from copy import deepcopy
+import importlib
+import json
+from pathlib import Path
+import shlex
+import sys
+import tempfile
+import time
+import unittest
+from unittest.mock import Mock, patch
+
+from codex_runner import Codex
+from mission_qa import Diagnostic, resume_draft, run_checked, verified_tests
+
+
+def result(command):
+    return dict(summary='Đã sửa', risksAndRollback='Khôi phục bản nháp',
+                tests=[dict(command=command, status='PASSED')])
+
+
+def event(command, code=0):
+    return dict(type='commandExecution', command=command, status='completed', exitCode=code)
+
+
+class MissionTests(unittest.TestCase):
+    def test_quoted_script_and_failed_replay(self):
+        script = """node -e "console.log('abc')" """
+        argv = ['/bin/bash', '-lc', script]
+        for cmd in (argv, shlex.join(argv), script):
+            self.assertIsNone(verified_tests(result(script), [event(cmd)], ['file'], True))
+        for events in ([event('echo ' + script)], [event(script), event(script, 1)], [event(script, None)],
+                       [event(script, False)], [dict(event(script), status='declined')], []):
+            self.assertIsNotNone(verified_tests(result(script), events, ['file'], True))
+
+    def test_turn_isolation(self):
+        client = Codex('.')
+        client.thread, client.turn_id = 'thread', 'turn'
+        for thread, turn in [('other', 'turn'), ('thread', 'previous'), ('thread', 'turn')]:
+            params = dict(threadId=thread, turnId=turn, item=event('pnpm test'))
+            client.events.put(dict(method='item/completed', params=params))
+            client.receive(time.monotonic() + 1)
+        self.assertEqual(client.commands, [event('pnpm test')])
+
+    def test_compiler_diagnostic(self):
+        diag = Diagnostic('/work')
+        diag.observe('@mos-lab/web:lint: /work/apps/web/billing.ts')
+        diag.observe('@mos-lab/web:lint:   396:6  error  Existing memoization could not be preserved')
+        self.assertEqual(diag.failure, ('LINT_FAILED', 'apps/web/billing.ts:396:6 · Existing memoization could not be preserved'))
+        diag = Diagnostic('/work')
+        diag.observe('src/secret.ts(1,2): error TS1000: token=abc')
+        self.assertIsNone(diag.failure)
+        diag.observe('src/file.ts(10,3): error TS2322: Type mismatch')
+        self.assertEqual(diag.failure, ('TYPECHECK_FAILED', 'src/file.ts(10,3) · TS2322 · Type mismatch'))
+
+    def test_streamed_diagnostics(self):
+        diag = Diagnostic('.')
+        cmd = [sys.executable, '-c', "import sys; print('listen EPERM',file=sys.stderr);sys.exit(1)"]
+        self.assertEqual(run_checked(cmd, '.', 5, lambda: None, diag), 1)
+        self.assertEqual(diag.failure[0], 'INFRA_EPERM')
+
+    def test_draft_scope_and_integrity(self):
+        with tempfile.TemporaryDirectory(dir='.') as directory:
+            root = Path(directory).resolve()
+            prior_id = 'a' * 36
+            old = root / ('ide-' + prior_id)
+            old.mkdir()
+            receipt = dict(result=result('test'), patchHash='mismatch')
+            prior = dict(jobId=prior_id, ticketKey='MOS-BUG-1', reportId=1, sourceVersion='s',
+                         planVersion='p', stage='failed', receipt=receipt)
+            state = root / ('job-' + prior_id + '.json')
+            state.write_text(json.dumps(prior))
+            job = dict(prior, jobId='b' * 36, retryOfJobId=prior_id)
+            with patch('mission_qa.subprocess.check_output', side_effect=[b'', b'patch']) as git, \
+                    patch('mission_qa.subprocess.run') as apply:
+                resume_draft(dict(job, planVersion='new'), root, root, root)
+                git.assert_not_called()
+                resume_draft(job, root, root, root)
+                apply.assert_not_called()
+
+    def test_repair_bound_and_fresh_gates(self):
+        config = 'MOS_AG_PROVISIONER_REPOSITORY=.\nMOS_AG_PROVISIONER_API_URL=https://api.lab.masteros.app/api'
+        with patch.dict(sys.modules, control=Mock(HOST='ZORIN')), \
+                patch.object(Path, 'stat', return_value=Mock(st_mode=0o600)), \
+                patch.object(Path, 'is_symlink', return_value=False), \
+                patch.object(Path, 'read_text', return_value=config):
+            worker = importlib.import_module('mission')
+        for causes, expected in [(['LINT_FAILED', None], True), (['INFRA_EPERM'], False),
+                                 (['TEST_FAILED'] * 2, False), (['LINT_FAILED', 'TYPECHECK_FAILED', 'TEST_FAILED'], False)]:
+            job = dict(jobId='123', ticketKey='MOS-BUG-1')
+            client = Mock(commands=[event('pnpm test')])
+            client.run.side_effect = [deepcopy(result('pnpm test')) for _ in causes]
+            gates = [[dict(command='pnpm verify:quick', status='FAILED' if code else 'PASSED',
+                           failureCode=code, failureSummary='file.ts:3:1')] for code in causes]
+            with patch.object(worker, 'handoff'), patch.object(worker, 'save'), \
+                    patch.object(worker, 'artifacts', return_value=dict(changedFiles=['file.ts'], patchHash='abc')), \
+                    patch.object(worker, 'worker_tests', side_effect=gates) as qa:
+                worker.code_and_verify(client, Path('.'), job, 'start')
+                self.assertEqual(qa.call_count, len(causes))
+                self.assertEqual(job['ok'], expected)
+                self.assertEqual(job['stage'], 'submit')
+                if len(causes) > 1:
+                    self.assertIn('file.ts:3:1', client.run.call_args.args[0])
+                if expected:
+                    self.assertTrue(all(t['status'] == 'PASSED' for t in job['receipt']['result']['tests']))
+
+
+if __name__ == '__main__':
+    unittest.main()

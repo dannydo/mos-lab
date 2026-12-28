@@ -106,6 +106,7 @@ export interface InboxIdeTaskRecentComment {
 /** A bounded local-only request. It never contains a receipt nonce or task prompt. */
 export interface InboxIdeTaskProvisioningRequest {
   jobId: string;
+  retryOfJobId?: string;
   requestId: string;
   reportId: number;
   ticketKey: string;
@@ -160,7 +161,7 @@ export interface BugReportImplementationState {
   deploymentLane?: DeploymentLaneDecision | null;
   /** The durable retry-chain position, exposed so the Inbox never guesses retry authority. */
   retrySequence: number;
-  /** Server-authoritative: an ordinary clean retry is still within its bounded budget. */
+  /** Server-authoritative: an ordinary linked retry is still within its bounded budget. */
   canRetryImplementation: boolean;
   /** Server-authoritative: a single recovery retry is allowed only for a known Worker failure. */
   canAuthorizeWorkerRecoveryRetry: boolean;
@@ -222,11 +223,40 @@ export type RecordInboxIdeCommitReceiptResponse = ActionResponse<{
   outcome: 'RECORDED' | 'DUPLICATE';
 }>;
 
+export type MissionFailureCategory = 'CODE' | 'EVIDENCE' | 'INFRASTRUCTURE' | 'UNKNOWN';
+
+export const MISSION_FAILURE_LABELS: Record<MissionFailureCategory, string> = {
+  CODE: 'Lỗi mã nguồn hoặc kiểm thử',
+  EVIDENCE: 'Thiếu bằng chứng kiểm thử',
+  INFRASTRUCTURE: 'Lỗi môi trường chạy',
+  UNKNOWN: 'Cần kiểm tra kết quả',
+};
+
 export interface BugReportImplementationFailure {
+  category?: MissionFailureCategory;
   command: string | null;
   code: string | null;
   summary: string;
   occurredAt: string | null;
+}
+
+export function missionFailureCategory(
+  failure: BugReportImplementationFailure | null,
+  jobCode: string | null
+): MissionFailureCategory {
+  if (failure?.category) return failure.category;
+  const code = failure?.code || jobCode || '';
+  if (/^(INFRA_|SANDBOX_|CODEX_|LEASE_|WORKTREE_|BUILD_LOCK)|_TIMEOUT$/.test(code)) return 'INFRASTRUCTURE';
+  if (/^(EVIDENCE_|PLAYWRIGHT_EVIDENCE_|NO_CHANGES)/.test(code)) return 'EVIDENCE';
+  if (/^(LINT_|TYPECHECK_|TYPESCRIPT_|TEST_|FOCUSED_TEST_|VERIFY_QUICK_|UI_CONTRACT_|PLAYWRIGHT_VISUAL_)/.test(code))
+    return 'CODE';
+  if (failure?.command === 'mOS Codex verification') return 'EVIDENCE';
+  if (failure?.command === 'Codex execution') return 'INFRASTRUCTURE';
+  return 'UNKNOWN';
+}
+
+export function needsCleanWorktree(jobCode: string | null) {
+  return Boolean(jobCode && /^WORKTREE_(LOST|MISSING|CORRUPT)(_|$)/.test(jobCode));
 }
 
 export interface InboxImplementationWorkerJob {

@@ -107,6 +107,17 @@ describe('bugReportWorkerActivity', () => {
     });
     expect(deployApproved).toMatchObject({ headline: 'Đã duyệt deploy · Đang triển khai', active: true });
 
+    const blocked = bugReportWorkerActivity({
+      ...baseReport,
+      implementation: {
+        ...reviewImplementation,
+        status: 'AWAITING_DEPLOY_REVIEW',
+        phase: 'DEPLOY_BLOCKED',
+        progressLabel: 'Git gặp xung đột',
+      },
+    });
+    expect(blocked).toMatchObject({ headline: 'AutoDeploy đã dừng', evidence: 'Git gặp xung đột', active: false });
+
     const failed = bugReportWorkerActivity({
       ...baseReport,
       agentProgress: { ...baseReport.agentProgress, note: 'Quality gate chưa đạt.' },
@@ -123,7 +134,10 @@ describe('bugReportWorkerActivity', () => {
         },
       },
     });
-    expect(failed).toMatchObject({ headline: 'Worker dừng an toàn · cần retry', evidence: 'Quality gate chưa đạt.' });
+    expect(failed).toMatchObject({
+      headline: 'Lỗi mã nguồn hoặc kiểm thử',
+      evidence: 'TypeScript không khớp kiểu dữ liệu đầu vào.',
+    });
   });
 });
 
