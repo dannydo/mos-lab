@@ -3,6 +3,8 @@
 import React, { Suspense } from 'react';
 import { Button, Drawer, Layout, theme } from 'antd';
 import { LeftOutlined, RightOutlined } from '@ant-design/icons';
+import { X } from 'lucide-react';
+import { HeaderIconButton } from '../ui/HeaderIconButton';
 import dayjs from 'dayjs';
 import type { SafeAny } from '@mos-lab/shared';
 import SidebarNav from './SidebarNav';
@@ -48,7 +50,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
     <>
       <h1 className="sr-only">WINGS LASHES Management System</h1>
       <div
-        className="flex items-center justify-center transition-all duration-200"
+        className="relative flex items-center justify-center transition-all duration-200"
         style={{
           height: navCollapsed ? '44px' : '52px',
           background: themeMode === 'dark' ? '#000000' : token.colorBgContainer,
@@ -60,6 +62,16 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
         }}
       >
         {navCollapsed ? 'WL' : 'WINGS LASHES'}
+        {isMobileTier && (
+          <div className="absolute right-1">
+            <HeaderIconButton
+              action="close-navigation"
+              label="Đóng điều hướng"
+              icon={X}
+              onClick={onCloseMobileNavigation}
+            />
+          </div>
+        )}
       </div>
       <Suspense fallback={null}>
         <div className="sidebar-nav-scroll-region">

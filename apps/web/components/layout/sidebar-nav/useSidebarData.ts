@@ -14,12 +14,14 @@ interface UseSidebarDataParams {
   userRole?: string;
   userIdentity?: { username?: string | null; email?: string | null };
   isCvAccount: boolean;
+  directory?: boolean;
 }
 
-export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSidebarDataParams) {
+export function useSidebarData({ userRole, userIdentity, isCvAccount, directory = false }: UseSidebarDataParams) {
   const [activeCampaigns, setActiveCampaigns] = useState<SafeAny[]>([]);
   const [academySidebarCampaigns, setAcademySidebarCampaigns] = useState<SafeAny[]>([]);
   const [academyAccess, setAcademyAccess] = useState(false);
+  const [visibilityStatus, setVisibilityStatus] = useState<'loading' | 'ready' | 'failed'>('loading');
   const [menuVisibility, setMenuVisibility] = useState<Record<string, boolean>>({});
   const [categoryVisibility, setCategoryVisibility] = useState<Record<string, boolean>>({});
   const [bugInboxApprovalCount, setBugInboxApprovalCount] = useState(0);
@@ -75,11 +77,13 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       .then((response) => {
         setMenuVisibility(response.data.visibility || {});
         setCategoryVisibility(response.data.categoryVisibility || {});
+        setVisibilityStatus('ready');
       })
       // Preserve the base sidebar when the policy service is temporarily unavailable.
       .catch(() => {
         setMenuVisibility({});
         setCategoryVisibility({});
+        setVisibilityStatus('failed');
       });
   }, []);
 
@@ -171,6 +175,7 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
   }, [fetchMenuVisibility, userRole]);
 
   useEffect(() => {
+    if (directory) return;
     const initialTimer = window.setTimeout(() => {
       fetchBugInboxApprovalCount();
     }, 300);
@@ -186,9 +191,10 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       window.clearInterval(interval);
       window.removeEventListener(BUG_INBOX_UPDATED_EVENT, refresh);
     };
-  }, [canTriageBugInbox, fetchBugInboxApprovalCount]);
+  }, [canTriageBugInbox, directory, fetchBugInboxApprovalCount]);
 
   useEffect(() => {
+    if (directory) return;
     if (!isAdmin || isCvAccount) {
       setBkReviewActionCount(0);
       return;
@@ -207,9 +213,10 @@ export function useSidebarData({ userRole, userIdentity, isCvAccount }: UseSideb
       window.clearInterval(interval);
       window.removeEventListener('bk-review-workflow-updated', refresh);
     };
-  }, [isAdmin, isCvAccount, fetchBkReviewActionCount]);
+  }, [directory, isAdmin, isCvAccount, fetchBkReviewActionCount]);
 
   return {
+    visibilityStatus,
     activeCampaigns,
     academySidebarCampaigns,
     academyAccess,

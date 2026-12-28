@@ -136,9 +136,10 @@ export function buildPrimarySidebarGroups(params: {
     },
     {
       key: 'calendar',
-      label: 'Lịch hẹn nội bộ',
+      label: 'mOS Calendar',
+      keywords: ['lịch hẹn nội bộ', 'lịch họp'],
       icon: <AppIcon icon={CalendarDays} size="sm" />,
-      path: '/dashboard/calendar',
+      path: '/calendar',
     },
     {
       key: 'branches',

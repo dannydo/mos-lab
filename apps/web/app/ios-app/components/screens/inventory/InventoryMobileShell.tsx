@@ -100,7 +100,7 @@ export function InventoryMobileShell({
     <div className="flex-1 flex flex-col min-h-0 bg-black text-white">
       {/* Compact Top Ecosystem & Role Preview Bar */}
       <div className="bg-neutral-950 border-b border-neutral-800 px-2 py-1.5 flex items-center justify-between gap-2 shrink-0">
-        <MosAppLauncher currentApp="ios" shape="circle" onOpenProfile={onOpenSettings} />
+        <MosAppLauncher currentApp="ios" onOpenProfile={onOpenSettings} />
 
         {isAdmin ? (
           <div className="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar">

@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo } from 'react';
+import { MosAppLauncher } from '../../../../components/layout/MosAppLauncher';
 import { useTheme } from '../../../../context/ThemeContext';
 import { IosNavigationBar } from '../ui-kit/IosNavigationBar';
 import { CvFeather1Badge } from '../ui-kit/CvFeatherLabels';
@@ -56,7 +57,8 @@ export function ScreenStoreDashboard({
     const incomingBookings = bookings.filter((b) => b.status === 'INCOMING');
 
     const liveRevenue = doneBookings.reduce(
-      (sum, b) => sum + Math.max(0, Number(b.billing?.grandTotal ?? b.servicePrice ?? 0) - (b.billing?.debtAmount ?? 0)),
+      (sum, b) =>
+        sum + Math.max(0, Number(b.billing?.grandTotal ?? b.servicePrice ?? 0) - (b.billing?.debtAmount ?? 0)),
       0
     );
     const uniqueStaff = new Set<number>();
@@ -158,7 +160,8 @@ export function ScreenStoreDashboard({
   return (
     <div className="flex flex-col h-full bg-[var(--background)] text-[var(--mos-text)]">
       <IosNavigationBar
-        title="Quản Lý Salon (Store Manager)"
+        title="Quản lý salon"
+        leftAction={<MosAppLauncher currentApp="ios" onOpenProfile={onOpenSettings} />}
         rightAction={{
           label: 'Cài đặt',
           onClick: onOpenSettings || (() => {}),

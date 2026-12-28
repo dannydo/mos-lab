@@ -29,16 +29,6 @@ export const MENU_OPEN_KEYS_STORAGE_KEY = 'mos_menu_openKeys';
 export const PINNED_EMPTY_PLACEHOLDER_KEY = 'pinned-empty-placeholder';
 export const PINNED_DEFAULT_VISIBLE_LIMIT = 5;
 
-const MOBILE_EXCLUDED_GROUP_KEYS = new Set(['grp-diagrams']);
-const MOBILE_EXCLUDED_ITEM_KEYS = new Set([
-  'catalog',
-  'architecture',
-  'diagrams',
-  'menu-access',
-  'design-system',
-  'teams',
-]);
-
 export function getPinnedIconComponent(iconName?: string): LucideIcon {
   switch (iconName) {
     case 'Bookmark':
@@ -186,26 +176,6 @@ export function findActiveGroupKey(groups: SidebarGroupConfig[], selectedKey: st
     }
   }
   return null;
-}
-
-export function filterMobileSidebarGroups(groups: SidebarGroupConfig[]): SidebarGroupConfig[] {
-  const filterItemList = (items: SidebarItemConfig[]): SidebarItemConfig[] =>
-    items.flatMap((item) => {
-      if (MOBILE_EXCLUDED_ITEM_KEYS.has(item.key)) return [];
-      if (item.children?.length) {
-        const children = filterItemList(item.children);
-        return children.length > 0 ? [{ ...item, children }] : [];
-      }
-      return [item];
-    });
-
-  return groups
-    .filter((group) => !MOBILE_EXCLUDED_GROUP_KEYS.has(group.groupKey))
-    .map((group) => ({
-      ...group,
-      items: filterItemList(group.items),
-    }))
-    .filter((group) => group.items.length > 0);
 }
 
 export function buildMenuItemLookup(groups: SidebarGroupConfig[]): MenuItemLookup {

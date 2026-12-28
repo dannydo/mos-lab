@@ -192,7 +192,7 @@ export function Screen01IncomingBookings({
     >
       {/* 1. Single Native iOS Navigation Bar (Clean 1-row layout) */}
       <div
-        className="h-12 px-3 border-b flex items-center justify-between gap-1.5 z-10 flex-shrink-0 transition-colors"
+        className="h-12 px-1 min-[360px]:px-3 border-b flex items-center justify-between gap-1.5 z-10 flex-shrink-0 transition-colors"
         style={{ backgroundColor: 'var(--mos-surface)', borderColor: 'var(--mos-surface-border)' }}
       >
         {/* Left: [9-Dot App Launcher] + Tên chi nhánh viết tắt ("ĐT" / "EP") + Refresh */}
@@ -203,7 +203,6 @@ export function Screen01IncomingBookings({
             teamCodes={teamCodes}
             displayName={actorName}
             onOpenProfile={onOpenProfileMenu}
-            shape="circle"
           />
           <div
             className="flex items-center gap-1 border rounded-full pl-2 pr-1.5 py-1 shadow-xs"
@@ -274,7 +273,7 @@ export function Screen01IncomingBookings({
 
             <button
               onClick={() => onDateOffsetChange?.(0)}
-              className="px-1.5 sm:px-2 py-0.5 flex items-center gap-1 cursor-pointer active:opacity-75"
+              className="px-1 min-[360px]:px-1.5 sm:px-2 py-0.5 flex items-center max-[360px]:flex-col gap-1 cursor-pointer active:opacity-75"
               title={dateOffset !== 0 ? 'Bấm để về lại Hôm nay' : undefined}
             >
               <span

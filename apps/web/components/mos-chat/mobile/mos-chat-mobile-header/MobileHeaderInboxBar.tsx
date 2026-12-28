@@ -66,7 +66,6 @@ export const MobileHeaderInboxBar: React.FC<MobileHeaderInboxBarProps> = ({
             unreadChatCount={totalUnreadCount}
             onAfterNavigate={() => onClose?.()}
             onOpenProfile={onOpenThemeSheet}
-            shape="circle"
           />
           <button
             type="button"

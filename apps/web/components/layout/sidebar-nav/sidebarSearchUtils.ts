@@ -1,5 +1,7 @@
-import type React from 'react';
+import React from 'react';
+import { AppIcon } from '../../ui/AppIcon';
 import { removeVietnameseTones, type SafeAny } from '@mos-lab/shared';
+import { getEcosystemApps } from '../../../config/ecosystem-nav';
 import type { SidebarGroupConfig, SidebarItemConfig } from '../../../config/sidebar.config';
 import type { SidebarEcosystemModel } from './sidebarNavTypes';
 
@@ -34,7 +36,7 @@ export function buildSearchableSidebarEntries(params: {
 
   const entries: SearchableSidebarEntry[] = [];
   const seenKeys = new Set<string>();
-  const seenHrefs = new Set<string>();
+  const byHref = new Map<string, SearchableSidebarEntry>();
 
   let hasNycParent = false;
   let hasAcademyCampaigns = false;
@@ -42,18 +44,19 @@ export function buildSearchableSidebarEntries(params: {
   let academyIcon: React.ReactNode;
 
   const pushEntry = (entry: Omit<SearchableSidebarEntry, 'searchText'>, extraKeywords: string[] = []) => {
-    const cleanHref = entry.href ? entry.href.split('#')[0] || entry.href : '';
     if (seenKeys.has(entry.key)) return;
-    if (cleanHref && !cleanHref.startsWith('#') && seenHrefs.has(entry.href)) return;
     seenKeys.add(entry.key);
-    if (entry.href && !entry.href.startsWith('#')) {
-      seenHrefs.add(entry.href);
+    const searchText = removeVietnameseTones([entry.label, entry.breadcrumb, ...extraKeywords].join(' '));
+    const existing = byHref.get(entry.href);
+    if (existing) {
+      // Keep the dashboard label and its search aliases when a service opens the same page.
+      existing.searchText += ' ' + searchText;
+      existing.badgeCount ??= entry.badgeCount;
+      return;
     }
-    const rawText = [entry.label, entry.breadcrumb, ...extraKeywords].filter(Boolean).join(' ');
-    entries.push({
-      ...entry,
-      searchText: removeVietnameseTones(rawText),
-    });
+    const result = { ...entry, searchText };
+    byHref.set(entry.href, result);
+    entries.push(result);
   };
 
   const walkItems = (items: SidebarItemConfig[], parents: string[]) => {
@@ -131,43 +134,37 @@ export function buildSearchableSidebarEntries(params: {
 
   // Include authorized Ecosystem destinations & utility apps
   if (ecosystemModel) {
-    for (const app of ecosystemModel.coreApps) {
-      if (app.key === 'general') continue;
+    const aliases: Record<string, string> = {
+      ios: 'tu van thanh toan checkout',
+      chat: 'tin nhan noi bo mai ai',
+      general: 'trang chu crm tong quan',
+      calendar: 'lich hen noi bo lich hop',
+      reports: 'mos reports bao cao',
+      bible: 'kinh thanh quy tac quiz',
+      mission: 'nhiem vu ticket',
+      inventory: 'kho vat tu',
+    };
+    for (const app of getEcosystemApps(ecosystemModel)) {
       pushEntry(
         {
           key: `eco-${app.key}`,
           label: app.label,
-          breadcrumb: `Ứng dụng liên kết · ${app.subtitle}`,
+          breadcrumb: `Ứng dụng mOS · ${app.subtitle}`,
           href: app.href,
+          icon: React.createElement(AppIcon, { icon: app.icon, size: 'sm' }),
           badgeCount: app.badgeCount,
-          action: app.key === 'chat' ? 'open-chat' : undefined,
+          action: app.key === 'chat' ? 'open-chat' : 'action' in app ? app.action : undefined,
         },
-        [app.subtitle, app.key === 'ios' ? 'tu van thanh toan qr' : 'tin nhan noi bo mai ai']
+        [aliases[app.key] || '']
       );
-    }
-
-    for (const suite of ecosystemModel.suiteApps) {
-      if (suite.comingSoon) continue;
-      if (suite.key === 'wings-garden' || suite.key === 'bible') {
+      if ('secondaryAction' in app && app.secondaryAction) {
         pushEntry(
           {
-            key: `eco-${suite.key}`,
-            label: suite.label,
-            breadcrumb: `Hệ sinh thái · ${suite.subtitle}`,
-            href: suite.href,
-            badgeCount: suite.badgeCount,
-            action: suite.action === 'open-bible' ? 'open-bible' : undefined,
-          },
-          [suite.subtitle, suite.key === 'bible' ? 'kinh thanh quy tac quiz' : 'thien duong noi long']
-        );
-      }
-      if (suite.secondaryAction) {
-        pushEntry(
-          {
-            key: `eco-${suite.secondaryAction.key}`,
-            label: suite.secondaryAction.label,
-            breadcrumb: 'Hệ sinh thái · mOS Kho',
-            href: suite.secondaryAction.href,
+            key: `eco-${app.secondaryAction.key}`,
+            label: app.secondaryAction.label,
+            breadcrumb: `Ứng dụng mOS · ${app.label}`,
+            href: app.secondaryAction.href,
+            icon: React.createElement(AppIcon, { icon: app.secondaryAction.icon, size: 'sm' }),
           },
           ['quet ma qr kho vat tu']
         );
@@ -181,6 +178,7 @@ export function buildSearchableSidebarEntries(params: {
           label: footer.label,
           breadcrumb: `Tiện ích · ${footer.subtitle}`,
           href: footer.href,
+          icon: React.createElement(AppIcon, { icon: footer.icon, size: 'sm' }),
           badgeCount: footer.badgeCount,
           action: footer.action === 'open-feedback' ? 'open-feedback' : undefined,
         },

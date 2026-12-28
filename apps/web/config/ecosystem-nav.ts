@@ -112,9 +112,17 @@ export function isMissionPathname(pathname: string): boolean {
 
 export function isLabPathname(pathname: string): boolean {
   const clean = pathname.split('?')[0];
-  return ['/dashboard/labs', '/dashboard/pilot-dark-lashes', '/dashboard/payroll-pilot'].some(
-    (prefix) => clean === prefix || clean.startsWith(`${prefix}/`)
-  );
+  return [
+    '/dashboard/labs',
+    '/dashboard/pilot-dark-lashes',
+    '/dashboard/payroll-pilot',
+    '/dashboard/fm-simulator',
+    '/dashboard/pnl-simulator',
+    '/fm-simulator',
+    '/pnl-simulator',
+    '/payroll-adjustment-lab',
+    '/payroll-native-cc-run',
+  ].some((prefix) => clean === prefix || clean.startsWith(`${prefix}/`));
 }
 
 export function isWingsGardenPathname(pathname: string): boolean {
@@ -143,6 +151,42 @@ export function isInventoryPathname(pathname: string, search?: string): boolean 
     return new URLSearchParams(queryStr).get('role')?.toUpperCase() === 'INVENTORY';
   }
   return false;
+}
+
+export type EcosystemDestination = EcosystemAppItem | EcosystemSuiteItem;
+
+// Explicit surface wins for Chat embedded over another service.
+export function resolveActiveService(currentApp: EcosystemAppKey, pathname: string, search?: string) {
+  if (currentApp === 'chat' || pathname === '/chat' || pathname === '/dashboard/chat') return 'chat';
+  if (isInventoryPathname(pathname, search)) return 'inventory';
+  if (currentApp === 'ios' || ['/ios-app', '/dashboard/lobby-consulting', '/lobby-consulting'].includes(pathname)) {
+    return 'ios';
+  }
+  if (isCalendarPathname(pathname)) return 'calendar';
+  if (isReportPathname(pathname)) return 'reports';
+  if (isMissionPathname(pathname)) return 'mission';
+  if (isLabPathname(pathname)) return 'lab';
+  if (isWingsGardenPathname(pathname)) return 'wings-garden';
+  return 'general';
+}
+
+const serviceOrder: EcosystemDestination['key'][] = [
+  'general',
+  'chat',
+  'calendar',
+  'ios',
+  'reports',
+  'mission',
+  'bible',
+  'lab',
+  'wings-garden',
+  'inventory',
+];
+
+export function getEcosystemApps(model: { coreApps: EcosystemAppItem[]; suiteApps: EcosystemSuiteItem[] }) {
+  return [...model.coreApps, ...model.suiteApps.filter((item) => !item.comingSoon)].sort(
+    (a, b) => serviceOrder.indexOf(a.key) - serviceOrder.indexOf(b.key)
+  );
 }
 
 /**
@@ -238,14 +282,14 @@ export function resolveGeneralLandingHref(
     if (firstOperationalKey) {
       const def = MENU_ACCESS_DEFINITIONS.find((item) => item.key === firstOperationalKey);
       if (def?.path && def.path.startsWith('/')) {
-        return def.path.split('?')[0] || '/dashboard';
+        return def.path;
       }
     }
     const firstAllowed = MENU_ACCESS_DEFINITIONS.find(
       (def) => menuVisibility[def.key] === true && def.path.startsWith('/')
     );
     if (firstAllowed?.path) {
-      return firstAllowed.path.split('?')[0] || '/dashboard';
+      return firstAllowed.path;
     }
   }
   if (isCvRole(userRole)) return '/dashboard/cv';

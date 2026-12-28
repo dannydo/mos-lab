@@ -126,7 +126,6 @@ export const MosChatSidebarHeader: React.FC<MosChatSidebarHeaderProps> = ({
             teamCodes={currentUser?.teamCodes}
             displayName={currentUser?.displayName}
             onAfterNavigate={standalone ? undefined : () => onClose?.()}
-            shape="rounded"
           />
           <Tooltip title="Đổi trạng thái: Đang hoạt động / Không làm phiền (Tắt chuông)">
             <button

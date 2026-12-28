@@ -107,6 +107,21 @@ describe('HeaderRoleQuickSwitch & MosAppLauncher', () => {
     expect(mockPush).toHaveBeenCalledWith('/ios-app?role=CC');
   });
 
+  it('marks only Chat when embedded over a report and returns keyboard focus to the launcher', () => {
+    render(<MosAppLauncher currentApp="chat" userRole="admin" />);
+    const trigger = screen.getByTestId('mos-app-launcher-btn');
+    fireEvent.click(trigger);
+    const grid = screen.getByRole('navigation', { name: 'Ứng dụng mOS' });
+    const chat = grid.querySelector<HTMLElement>('[data-launcher-app="chat"]')!;
+    expect(Array.from(grid.querySelectorAll('[aria-current="page"]'))).toEqual([chat]);
+    chat.focus();
+    fireEvent.keyDown(chat, { key: 'ArrowRight' });
+    expect(document.activeElement).toBe(grid.querySelector('[data-launcher-suite="calendar"]'));
+    fireEvent.keyDown(document.activeElement!, { key: 'Escape' });
+    expect(screen.queryByTestId('mos-app-launcher-panel')).toBeNull();
+    expect(document.activeElement).toBe(trigger);
+  });
+
   it('triggers onOpenProfile when tapping identity row inside MosAppLauncher', () => {
     const onOpenProfile = vi.fn();
     render(

@@ -1,9 +1,22 @@
 'use client';
 
 import React, { useEffect, useRef, useState } from 'react';
-import { Check, ChevronDown, ChevronLeft, ChevronRight, Menu, Moon, RefreshCw, Search, Sun, X } from 'lucide-react';
+import {
+  Check,
+  ChevronDown,
+  ChevronLeft,
+  ChevronRight,
+  Menu,
+  MessageSquare,
+  Moon,
+  RefreshCw,
+  Search,
+  Sun,
+  X,
+} from 'lucide-react';
 import { toVnDateParts } from '@mos-lab/shared';
 import { useTheme } from '../../context/ThemeContext';
+import { HeaderIconButton } from '../ui/HeaderIconButton';
 import { MosAppLauncher } from '../layout/MosAppLauncher';
 import { HeaderNotificationCenter } from '../notification-center/HeaderNotificationCenter';
 import { DESKTOP_VIEW_OPTIONS, type CalendarViewMode } from './calendar-types';
@@ -85,15 +98,14 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
   }, [viewMenuOpen]);
 
   return (
-    <header className="h-14 shrink-0 px-2.5 sm:px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0e131f] flex items-center justify-between gap-2 z-30">
+    <header className="relative flex-wrap md:flex-nowrap md:h-14 shrink-0 px-1 sm:px-4 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0e131f] flex items-center justify-between gap-x-0 md:gap-x-2 z-30">
       {/* Left Cluster: App Launcher + Sidebar Toggle + Google Calendar Emblem + Date Nav */}
-      <div className="flex items-center gap-1.5 sm:gap-2.5 min-w-0">
+      <div className="flex items-center h-14 gap-0 sm:gap-2.5 min-w-0">
         <MosAppLauncher
           currentApp="general"
           userRole={currentUser?.role}
           teamCodes={currentUser?.teamCodes}
           displayName={currentUser?.displayName}
-          shape="circle"
         />
 
         <button
@@ -102,13 +114,13 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
           aria-label={sidebarOpen ? 'Thu gọn thanh lịch bên trái' : 'Mở thanh lịch bên trái'}
           aria-expanded={sidebarOpen}
           title="Ẩn/hiện lịch nhỏ & bộ lọc"
-          className="w-9 h-9 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
+          className="size-11 md:size-9 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer shrink-0 transition-colors"
         >
           <Menu size={18} />
         </button>
 
         {/* Calendar Emblem */}
-        <div className="hidden sm:flex items-center gap-2 pr-1 select-none shrink-0">
+        <div className="hidden md:flex items-center gap-2 pr-1 select-none shrink-0">
           <div
             aria-hidden="true"
             className="w-8 h-8 rounded-xl bg-gradient-to-br from-amber-400 to-amber-500 text-black font-black text-xs flex flex-col items-center justify-center shadow-sm leading-none"
@@ -116,51 +128,51 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
             <span className="text-[8px] uppercase tracking-tighter opacity-75">LỊCH</span>
             <span className="text-[13px] font-black tabular-nums">{todayDayNum}</span>
           </div>
-          <span className="hidden md:inline text-[15px] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-100">
+          <span className="hidden xl:inline text-[15px] font-extrabold tracking-tight text-neutral-900 dark:text-neutral-100">
             mOS Calendar
           </span>
         </div>
-
-        {/* Today + Prev / Next + Period Heading */}
-        <div className="flex items-center gap-1 sm:gap-1.5 ml-0.5 sm:ml-2 min-w-0">
-          <button
-            type="button"
-            onClick={onToday}
-            title="Chuyển về hôm nay (Phím T)"
-            className="h-8 px-2.5 sm:px-3.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-white/5 text-xs font-bold text-neutral-800 dark:text-neutral-100 hover:border-amber-500 hover:bg-amber-500/10 cursor-pointer shrink-0 transition-colors"
-          >
-            Hôm nay
-          </button>
-
-          <div className="flex items-center shrink-0">
-            <button
-              type="button"
-              aria-label="Khoảng trước"
-              title="Khoảng trước (Phím K)"
-              onClick={() => onStepDate(-1)}
-              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
-            >
-              <ChevronLeft size={17} />
-            </button>
-            <button
-              type="button"
-              aria-label="Khoảng sau"
-              title="Khoảng sau (Phím J)"
-              onClick={() => onStepDate(1)}
-              className="w-8 h-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
-            >
-              <ChevronRight size={17} />
-            </button>
-          </div>
-
-          <h1 className="m-0 text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-100 truncate tabular-nums">
-            {headerTitle}
-          </h1>
-        </div>
       </div>
 
-      {/* Right Cluster: Search + View Selector + Refresh + Theme + Notification Center */}
-      <div className="flex items-center gap-1.5 sm:gap-2 shrink-0">
+      {/* Today + Prev / Next + Period Heading */}
+      <div className="order-last md:order-none flex items-center gap-1 min-[360px]:gap-1.5 min-[360px]:px-2 pb-1 md:p-0 min-w-0 w-full md:w-auto md:flex-1">
+        <button
+          type="button"
+          onClick={onToday}
+          title="Chuyển về hôm nay (Phím T)"
+          className="h-11 md:h-8 px-2.5 sm:px-3.5 rounded-lg border border-neutral-300 dark:border-neutral-700 bg-white dark:bg-white/5 text-xs font-bold text-neutral-800 dark:text-neutral-100 hover:border-amber-500 hover:bg-amber-500/10 cursor-pointer shrink-0 transition-colors"
+        >
+          Hôm nay
+        </button>
+
+        <div className="flex items-center shrink-0">
+          <button
+            type="button"
+            aria-label="Khoảng trước"
+            title="Khoảng trước (Phím K)"
+            onClick={() => onStepDate(-1)}
+            className="size-11 md:size-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          >
+            <ChevronLeft size={17} />
+          </button>
+          <button
+            type="button"
+            aria-label="Khoảng sau"
+            title="Khoảng sau (Phím J)"
+            onClick={() => onStepDate(1)}
+            className="size-11 md:size-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          >
+            <ChevronRight size={17} />
+          </button>
+        </div>
+
+        <h1 className="m-0 text-xs min-[360px]:text-sm sm:text-base font-extrabold text-neutral-900 dark:text-neutral-100 md:truncate tabular-nums">
+          {headerTitle}
+        </h1>
+      </div>
+
+      {/* Right Cluster: Search + View Selector + Refresh + Theme + Chat + Notification Center */}
+      <div className="flex items-center gap-0 sm:gap-2 shrink-0 max-md:[&_.mos-header-action]:size-11!">
         {/* Desktop Inline Search */}
         <div className="hidden lg:flex items-center relative w-56 xl:w-64">
           <Search size={14} className="absolute left-3 text-neutral-400 pointer-events-none" />
@@ -190,7 +202,7 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
           type="button"
           aria-label="Mở tìm kiếm lịch hẹn"
           onClick={() => setMobileSearchOpen((v) => !v)}
-          className="lg:hidden w-8 h-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+          className="lg:hidden size-11 md:size-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
         >
           <Search size={16} />
         </button>
@@ -253,7 +265,7 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
           aria-label="Làm mới lịch hẹn"
           title="Làm mới dữ liệu"
           onClick={onRefresh}
-          className="w-8 h-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          className="size-11 md:size-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
         >
           <RefreshCw size={15} className={loading ? 'animate-spin text-amber-500' : ''} />
         </button>
@@ -263,10 +275,19 @@ export const CalendarTopBar: React.FC<CalendarTopBarProps> = ({
           aria-label={isDark ? 'Chuyển sang giao diện Sáng' : 'Chuyển sang giao diện Tối'}
           title={isDark ? 'Giao diện Sáng' : 'Giao diện Tối'}
           onClick={toggleTheme}
-          className="w-8 h-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
+          className="size-11 md:size-8 rounded-full inline-flex items-center justify-center text-neutral-600 dark:text-neutral-300 hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer transition-colors"
         >
           {isDark ? <Sun size={16} className="text-amber-400" /> : <Moon size={16} />}
         </button>
+
+        <HeaderIconButton
+          action="mos-chat"
+          label="Mở mOS Chat"
+          title="Mở mOS Chat"
+          icon={MessageSquare}
+          tone="accent"
+          onClick={() => onNavigateChat?.()}
+        />
 
         <HeaderNotificationCenter
           themeMode={themeMode}

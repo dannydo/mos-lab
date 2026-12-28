@@ -1,6 +1,7 @@
 'use client';
 
 import { Alert, Typography } from 'antd';
+import { MosAppLauncher } from '~/components/layout/MosAppLauncher';
 import { StatusTag } from '~/components/ui';
 
 const { Title, Paragraph } = Typography;
@@ -13,7 +14,10 @@ export function LabPageHeaderSection({ safeDevEnabled }: LabPageHeaderSectionPro
   return (
     <>
       <div>
-        <StatusTag status="processing" label="LOCAL-ONLY" />
+        <div className="flex items-center gap-2">
+          <MosAppLauncher currentApp="general" />
+          <StatusTag status="processing" label="LOCAL-ONLY" />
+        </div>
         <Title level={1} className="mb-2 mt-3!">
           Payroll Adjustment Lab
         </Title>

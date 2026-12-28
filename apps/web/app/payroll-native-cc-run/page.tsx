@@ -3,6 +3,7 @@
 import { Alert, Card, Divider, Segmented, Space, Statistic, Tag, Typography } from 'antd';
 import { isAdminOrSuperAdminRole, isCvRole, type NativeCcPayrollLocalRunResponse } from '@mos-lab/shared';
 import { useEffect, useState } from 'react';
+import { MosAppLauncher } from '../../components/layout/MosAppLauncher';
 import { apiClient } from '../../lib/api-client';
 
 const { Title, Paragraph, Text } = Typography;
@@ -130,7 +131,10 @@ export default function PayrollNativeCcRunPage() {
       <section className="mx-auto max-w-5xl">
         <Space direction="vertical" size={18} className="w-full">
           <div>
-            <Tag color="blue">LOCAL-ONLY</Tag>
+            <div className="flex items-center gap-2">
+              <MosAppLauncher currentApp="general" />
+              <Tag color="blue">LOCAL-ONLY</Tag>
+            </div>
             <Title level={1} className="mb-2 mt-3!">
               CC Native Payroll Run
             </Title>

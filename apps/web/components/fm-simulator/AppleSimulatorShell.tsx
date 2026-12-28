@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import Link from 'next/link';
 import { ArrowRightLeft, ExternalLink, Monitor, Moon, RotateCcw, Smartphone, Sun } from 'lucide-react';
+import { MosAppLauncher } from '../layout/MosAppLauncher';
 import { useTheme } from '../../context/ThemeContext';
 import '../../app/dashboard/career-path/career-theme.css';
 import './fm-simulator.css';
@@ -76,7 +77,8 @@ export function AppleSimulatorShell<T extends string>({
       <div className="career-theme-scope fm-apple-sim fm-mobile-scroll cp-shell min-h-dvh pb-28">
         <header className="cp-header sticky top-0 z-30 px-4 py-3">
           <div className="mx-auto flex max-w-[430px] items-center justify-between gap-2">
-            <div className="min-w-0">
+            <MosAppLauncher currentApp="general" />
+            <div className="min-w-0 flex-1">
               <h1 className="cp-text truncate text-base font-semibold tracking-tight">{title}</h1>
               <p className="cp-text-muted truncate text-[11px] font-normal">{subtitle}</p>
             </div>

@@ -6,13 +6,9 @@ import { ChevronDown, ChevronRight } from 'lucide-react';
 import { usePathname, useRouter, useSearchParams } from 'next/navigation';
 import { isCvRole, type SafeAny } from '@mos-lab/shared';
 import { buildEcosystemNavModel } from '../../config/ecosystem-nav';
-import { getSelectedMenuKey, getSidebarGroups } from '../../config/sidebar.config';
-import {
-  orderAndResolveDefaultCollapsedGroups,
-  shouldRenderFlatSidebar,
-} from '../../config/sidebar/sidebar-role-defaults';
+import { getSelectedMenuKey } from '../../config/sidebar.config';
+import { shouldRenderFlatSidebar } from '../../config/sidebar/sidebar-role-defaults';
 import { usePinnedLinks } from '../../hooks/usePinnedLinks';
-import { useResponsiveTier } from '../../hooks/useResponsiveTier';
 import { openBugReport } from '../../lib/bug-diagnostics';
 import { openMosBible } from '../../lib/mos-bible-launcher';
 import { AppIcon } from '../ui/AppIcon';
@@ -25,12 +21,7 @@ import type {
   SidebarMenuItemBuilderContext,
   SidebarNavProps,
 } from './sidebar-nav/sidebarNavTypes';
-import {
-  buildMenuItemLookup,
-  buildPinnedGroup,
-  filterMobileSidebarGroups,
-  findActiveGroupKey,
-} from './sidebar-nav/sidebarNavUtils';
+import { buildMenuItemLookup, buildPinnedGroup, findActiveGroupKey } from './sidebar-nav/sidebarNavUtils';
 import { resolvePinnedIconNode } from './sidebar-nav/SidebarPinnedIcon';
 import { SidebarQuickFilter, SidebarQuickFilterResults } from './sidebar-nav/SidebarQuickFilter';
 import {
@@ -39,7 +30,7 @@ import {
   type SearchableSidebarEntry,
 } from './sidebar-nav/sidebarSearchUtils';
 import { usePinnedDragAndDrop } from './sidebar-nav/usePinnedDragAndDrop';
-import { useSidebarData } from './sidebar-nav/useSidebarData';
+import { useSidebarMenu } from './sidebar-nav/useSidebarMenu';
 import { useSidebarMenuExpansion } from './sidebar-nav/useSidebarMenuExpansion';
 
 export type { SidebarNavProps };
@@ -78,16 +69,16 @@ function SidebarNavComponent({
 
   const { handleDragStart, handleDragOver, handleDrop } = usePinnedDragAndDrop(pinnedLinks, reorderLinks);
   const {
+    orderedGroups,
+    defaultCollapsedGroupKeys,
+    profileKey,
     activeCampaigns,
     academySidebarCampaigns,
-    academyAccess,
     menuVisibility,
-    categoryVisibility,
     bugInboxApprovalCount,
-    bkReviewActionCount,
     showCustomCampaigns,
     campaignVisibility,
-  } = useSidebarData({ userRole, userIdentity, isCvAccount });
+  } = useSidebarMenu({ userRole, teamCodes, userIdentity, isCvAccount, pathname });
 
   const [savedAdminRole, setSavedAdminRole] = useState<string | null>(null);
   useEffect(() => {
@@ -168,30 +159,6 @@ function SidebarNavComponent({
   );
 
   const selectedKey = getSelectedMenuKey(pathname, assignedStaffId, academySidebarCampaigns, searchParams.get('tab'));
-  const sidebarGroups = getSidebarGroups(
-    userRole,
-    activeCampaigns,
-    showCustomCampaigns,
-    campaignVisibility,
-    academySidebarCampaigns,
-    academyAccess,
-    menuVisibility,
-    categoryVisibility,
-    userIdentity,
-    bugInboxApprovalCount,
-    [],
-    bkReviewActionCount,
-    pathname
-  );
-
-  const tier = useResponsiveTier();
-  const responsiveGroups = tier === 'mobile' ? filterMobileSidebarGroups(sidebarGroups) : sidebarGroups;
-
-  const { orderedGroups, defaultCollapsedGroupKeys, profileKey } = useMemo(
-    () => orderAndResolveDefaultCollapsedGroups(responsiveGroups, { userRole, teamCodes }),
-    [responsiveGroups, teamCodes, userRole]
-  );
-
   const activeGroupKey = useMemo(() => findActiveGroupKey(orderedGroups, selectedKey), [orderedGroups, selectedKey]);
   const storageScopeKey = `${userIdentity?.username || 'anon'}:${profileKey}`;
 

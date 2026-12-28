@@ -1,8 +1,13 @@
 import React from 'react';
 import { describe, expect, it, vi } from 'vitest';
 import { fireEvent, render, screen } from '@testing-library/react';
-import { buildEcosystemNavModel } from '../../../config/ecosystem-nav';
-import { getSidebarGroups } from '../../../config/sidebar.config';
+import {
+  buildEcosystemNavModel,
+  getEcosystemApps,
+  resolveActiveService,
+  resolveGeneralLandingHref,
+} from '../../../config/ecosystem-nav';
+import { getSelectedMenuKey, getSidebarGroups } from '../../../config/sidebar.config';
 import {
   orderAndResolveDefaultCollapsedGroups,
   shouldRenderFlatSidebar,
@@ -54,6 +59,35 @@ describe('Sidebar Refactor UX: Quick Filter, Role Defaults, Pinned Cap, Flat Mod
     expect(filterSidebarEntries(entries, 'chat').some((e) => e.key === 'eco-chat')).toBe(true);
     expect(filterSidebarEntries(entries, 'kinh thanh').some((e) => e.key === 'eco-bible')).toBe(true);
     expect(filterSidebarEntries(entries, 'wings garden').some((e) => e.key === 'eco-wings-garden')).toBe(true);
+  });
+
+  it.each(['super_admin', 'admin', 'manager', 'cc', 'cv', 'cvl', 'cvll', 'booker'])(
+    'indexes each permitted service once for %s and keeps calendar aliases without a sidebar entry',
+    (userRole) => {
+      const ecosystemModel = buildEcosystemNavModel({ userRole });
+      const sidebarGroups = getSidebarGroups(userRole);
+      const entries = buildSearchableSidebarEntries({ sidebarGroups, ecosystemModel });
+      const destinations = entries.map((entry) => entry.href);
+      expect(new Set(destinations).size).toBe(destinations.length);
+      for (const app of getEcosystemApps(ecosystemModel)) expect(destinations).toContain(app.href);
+      const appsOnly = buildSearchableSidebarEntries({ sidebarGroups: [], ecosystemModel });
+      expect(filterSidebarEntries(appsOnly, 'lich hen noi bo').map((entry) => entry.href)).toEqual(['/calendar']);
+    }
+  );
+
+  it('keeps both service aliases and dashboard labels on the same destination', () => {
+    const entries = buildSearchableSidebarEntries({
+      sidebarGroups: getSidebarGroups('admin'),
+      ecosystemModel: buildEcosystemNavModel({ userRole: 'admin' }),
+    });
+    expect(filterSidebarEntries(entries, 'mos reports')).toContainEqual(expect.objectContaining({ key: 'kpi' }));
+    expect(entries.filter((item) => item.href === '/dashboard/kpi')).toHaveLength(1);
+    expect(resolveGeneralLandingHref('manager', { 'my-customers': true })).toBe(
+      '/dashboard/customers?assignedStaffId=me'
+    );
+    expect(resolveActiveService('ios', '/ios-app', '?role=INVENTORY')).toBe('inventory');
+    expect(getSelectedMenuKey('/calendar')).toBe('calendar');
+    expect(getSelectedMenuKey('/dashboard/cb')).toBe('cb');
   });
 
   it('orders groups by role and sets smart initial collapse defaults while flattening CV accounts <= 6 items', () => {

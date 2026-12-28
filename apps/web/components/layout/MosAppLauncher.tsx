@@ -4,7 +4,9 @@ import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom';
 import dynamic from 'next/dynamic';
 import { usePathname, useRouter } from 'next/navigation';
-import { LayoutGrid } from 'lucide-react';
+import { Grip } from 'lucide-react';
+import { AppIcon } from '../ui/AppIcon';
+import type { LauncherNavigate } from './MosAppGrid';
 import {
   isAdminOrSuperAdminRole,
   isCvRole,
@@ -28,19 +30,7 @@ import {
 import { openMosBible } from '../../lib/mos-bible-launcher';
 import { safeStorage } from '../../lib/safe-storage';
 import { useTheme } from '../../context/ThemeContext';
-import {
-  buildEcosystemNavModel,
-  EcosystemAppKey,
-  EcosystemSuiteItem,
-  EcosystemSuiteKey,
-  EcosystemTone,
-  isCalendarPathname,
-  isInventoryPathname,
-  isLabPathname,
-  isMissionPathname,
-  isReportPathname,
-  isWingsGardenPathname,
-} from '../../config/ecosystem-nav';
+import { buildEcosystemNavModel, type EcosystemAppKey, resolveActiveService } from '../../config/ecosystem-nav';
 import { MosAppLauncherPanel } from './MosAppLauncherPanel';
 
 const UnifiedProfileSheet = dynamic(() => import('../profile/UnifiedProfileSheet'), { ssr: false });
@@ -57,13 +47,13 @@ export interface MosAppLauncherProps {
   onOpenChat?: () => void;
   onAfterNavigate?: () => void;
   onOpenProfile?: () => void;
-  /** Compact circular style (used in /chat and /ios-app headers) vs dashboard header button */
-  shape?: 'circle' | 'rounded';
   className?: string;
 }
 
 function readStoredUserSnapshot(): {
   role?: string;
+  email?: string;
+  username?: string;
   teamCodes?: string[];
   isTrainingMentee?: boolean;
   displayName?: string;
@@ -93,7 +83,6 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   onOpenChat,
   onAfterNavigate,
   onOpenProfile,
-  shape = 'rounded',
   className = '',
 }) => {
   const [open, setOpen] = useState(false);
@@ -106,6 +95,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   const [targetsError, setTargetsError] = useState<string | null>(null);
   const [switchingTargetId, setSwitchingTargetId] = useState<number | null>(null);
   const [exitingImpersonation, setExitingImpersonation] = useState(false);
+  const panelId = React.useId();
   const rootRef = useRef<HTMLDivElement>(null);
   const buttonRef = useRef<HTMLButtonElement>(null);
   const panelRef = useRef<HTMLDivElement>(null);
@@ -168,18 +158,25 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     if (menuVisibilityProp || isAdminOrSuperAdminRole(effectiveRole) || typeof window === 'undefined') return;
     if (!safeStorage.getItem('mos_token')) return;
     if (typeof apiClient?.menuAccess?.getSidebarVisibility !== 'function') return;
-    let cancelled = false;
-    void Promise.resolve(apiClient.menuAccess.getSidebarVisibility())
-      .then((res) => {
-        if (!cancelled && res?.data?.visibility) {
-          setFetchedVisibility(res.data.visibility);
-        }
-      })
-      .catch(() => {});
-    return () => {
-      cancelled = true;
+    let version = 0;
+    const sync = (force = false) => {
+      const request = ++version;
+      void Promise.resolve(apiClient.menuAccess.getSidebarVisibility(force ? { force: true } : undefined))
+        .then((res) => {
+          if (request === version) setFetchedVisibility(res?.data?.visibility ?? null);
+        })
+        .catch(() => {
+          if (request === version) setFetchedVisibility(null);
+        });
     };
-  }, [menuVisibilityProp, effectiveRole]);
+    const refresh = () => sync(true);
+    sync();
+    window.addEventListener('menu-access-updated', refresh);
+    return () => {
+      version++;
+      window.removeEventListener('menu-access-updated', refresh);
+    };
+  }, [menuVisibilityProp, effectiveRole, open]);
 
   const effectiveMenuVisibility = menuVisibilityProp ?? fetchedVisibility;
   const savedAdminRole = typeof window !== 'undefined' ? safeStorage.getItem('mos_ios_selected_role') : null;
@@ -211,30 +208,23 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   useEffect(() => {
     if (!open) return;
     const updatePosition = () => {
-      if (typeof window === 'undefined') return;
       const rect = buttonRef.current?.getBoundingClientRect();
-      const top = rect && rect.bottom > 0 ? Math.round(rect.bottom + 8) : 56;
-      if (window.innerWidth < 768) {
-        setPanelPos({
-          position: 'fixed',
-          top,
-          left: 12,
-          right: 12,
-        });
-      } else {
-        const rawLeft = rect ? rect.left : 16;
-        const left = Math.max(12, Math.min(Math.round(rawLeft), window.innerWidth - 380));
-        setPanelPos({
-          position: 'fixed',
-          top,
-          left,
-          width: 368,
-        });
-      }
+      const viewport = window.visualViewport;
+      const width = Math.min(380, window.innerWidth - 24);
+      const left = Math.max(12, Math.min(Math.round(rect?.left ?? 12), window.innerWidth - width - 12));
+      const height = viewport?.height ?? window.innerHeight;
+      const offset = viewport?.offsetTop ?? 0;
+      const top = Math.max(offset + 8, Math.min(Math.round((rect?.bottom || 48) + 6), offset + height - 240));
+      setPanelPos({ position: 'fixed', top, left, width, maxHeight: offset + height - top - 12 });
     };
     updatePosition();
+    panelRef.current?.focus({ preventScroll: true });
     const handleKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setOpen(false);
+      if (e.key !== 'Escape') return;
+      e.preventDefault();
+      e.stopPropagation();
+      setOpen(false);
+      buttonRef.current?.focus({ preventScroll: true });
     };
     const handleOutside = (e: MouseEvent) => {
       const target = e.target as Node;
@@ -244,17 +234,29 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
       setOpen(false);
     };
     window.addEventListener('resize', updatePosition);
-    window.addEventListener('keydown', handleKey);
+    window.visualViewport?.addEventListener('resize', updatePosition);
+    window.visualViewport?.addEventListener('scroll', updatePosition);
+    window.addEventListener('keydown', handleKey, true);
     document.addEventListener('mousedown', handleOutside);
     return () => {
       window.removeEventListener('resize', updatePosition);
-      window.removeEventListener('keydown', handleKey);
+      window.visualViewport?.removeEventListener('resize', updatePosition);
+      window.visualViewport?.removeEventListener('scroll', updatePosition);
+      window.removeEventListener('keydown', handleKey, true);
       document.removeEventListener('mousedown', handleOutside);
     };
   }, [open]);
 
-  const navigateTo = (href: string, key?: string) => {
+  const navigateTo: LauncherNavigate = (href, key, action) => {
     setOpen(false);
+    if (action === 'open-bible') {
+      openMosBible();
+      return;
+    }
+    if (action === 'open-feedback') {
+      openBugReport(undefined, { preferHistoryIfPending: true });
+      return;
+    }
     if (key !== 'chat' && typeof window !== 'undefined') {
       try {
         window.localStorage.setItem('mos_chat_is_open_v1', 'false');
@@ -273,73 +275,8 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     }
   };
 
-  const handleSuiteClick = (suite: EcosystemSuiteItem) => {
-    if (suite.action === 'open-bible') {
-      setOpen(false);
-      openMosBible();
-      return;
-    }
-    if (suite.action === 'open-feedback') {
-      setOpen(false);
-      openBugReport(undefined, { preferHistoryIfPending: true });
-      return;
-    }
-    navigateTo(suite.href, suite.key);
-  };
-
   const featherTier = normalizeCvFeatherRole(String(effectiveRole || ''));
-
-  const isCoreAppActive = (key: EcosystemAppKey) => {
-    if (key === 'general') {
-      return (
-        currentApp === 'general' &&
-        !isCalendarPathname(pathname) &&
-        !isReportPathname(pathname) &&
-        !isMissionPathname(pathname) &&
-        !isLabPathname(pathname) &&
-        !isWingsGardenPathname(pathname) &&
-        !isInventoryPathname(pathname, currentSearch)
-      );
-    }
-    if (key === 'chat') return currentApp === 'chat' || pathname.startsWith('/chat');
-    return (
-      (currentApp === 'ios' ||
-        pathname.startsWith('/ios-app') ||
-        pathname.startsWith('/dashboard/lobby-consulting') ||
-        pathname.startsWith('/lobby-consulting')) &&
-      !isInventoryPathname(pathname, currentSearch)
-    );
-  };
-
-  const isSuiteActive = (key: EcosystemSuiteKey) => {
-    if (key === 'calendar') return isCalendarPathname(pathname);
-    if (key === 'reports') return isReportPathname(pathname);
-    if (key === 'mission') return isMissionPathname(pathname);
-    if (key === 'lab') return isLabPathname(pathname);
-    if (key === 'wings-garden') return isWingsGardenPathname(pathname);
-    if (key === 'inventory') return isInventoryPathname(pathname, currentSearch);
-    return false;
-  };
-
-  const toneClass = (tone: EcosystemTone) => {
-    if (tone === 'sky') {
-      return isDark ? 'bg-sky-500/15 text-sky-400' : 'bg-sky-50 text-sky-600';
-    }
-    if (tone === 'emerald') {
-      return isDark ? 'bg-emerald-500/15 text-emerald-400' : 'bg-emerald-50 text-emerald-600';
-    }
-    if (tone === 'violet') {
-      return isDark ? 'bg-violet-500/15 text-violet-400' : 'bg-violet-50 text-violet-600';
-    }
-    if (tone === 'rose') {
-      return isDark ? 'bg-rose-500/15 text-rose-400' : 'bg-rose-50 text-rose-600';
-    }
-    if (tone === 'cyan') {
-      return isDark ? 'bg-cyan-500/15 text-cyan-400' : 'bg-cyan-50 text-cyan-600';
-    }
-    return isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-50 text-amber-600';
-  };
-
+  const activeKey = resolveActiveService(currentApp, pathname, currentSearch);
   const canOpenImpersonatePicker = isAdminOrSuperAdminRole(effectiveRole) || impersonation.isImpersonating;
   const originalDisplayName =
     impersonation.originalUser?.displayName || impersonation.originalUser?.username || 'Admin';
@@ -398,11 +335,6 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
     }
   }, []);
 
-  const shapeClass = shape === 'circle' ? 'w-8 h-8 rounded-full' : 'w-8 h-8 rounded-xl';
-  const coreColsClass =
-    navModel.coreApps.length >= 3 ? 'grid-cols-3' : navModel.coreApps.length === 2 ? 'grid-cols-2' : 'grid-cols-1';
-  const suiteColsClass = navModel.suiteApps.length <= 1 ? 'grid-cols-1' : 'grid-cols-2';
-
   const overlayNode = open ? (
     <MosAppLauncherPanel
       panelRef={panelRef}
@@ -414,15 +346,16 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
       featherTier={featherTier}
       effectiveRole={effectiveRole}
       isCcTeamMember={navModel.isCcTeamMember}
-      coreApps={navModel.coreApps}
-      suiteApps={navModel.suiteApps}
-      footerActions={navModel.footerActions}
-      coreColsClass={coreColsClass}
-      suiteColsClass={suiteColsClass}
-      isCoreAppActive={isCoreAppActive}
-      isSuiteActive={isSuiteActive}
-      toneClass={toneClass}
-      onClose={() => setOpen(false)}
+      panelId={panelId}
+      model={navModel}
+      activeKey={activeKey}
+      pathname={pathname}
+      teamCodes={effectiveTeamCodes}
+      userIdentity={stored ?? undefined}
+      onClose={() => {
+        setOpen(false);
+        buttonRef.current?.focus({ preventScroll: true });
+      }}
       onOpenProfileClick={() => {
         setOpen(false);
         if (onOpenProfile) {
@@ -432,7 +365,6 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
         }
       }}
       onNavigate={navigateTo}
-      onSuiteClick={handleSuiteClick}
       isImpersonating={impersonation.isImpersonating}
       originalDisplayName={originalDisplayName}
       canOpenImpersonatePicker={canOpenImpersonatePicker}
@@ -457,6 +389,8 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
         type="button"
         data-testid="mos-app-launcher-btn"
         aria-label="Mở bộ chuyển nhanh Hệ sinh thái mOS"
+        aria-haspopup="dialog"
+        aria-controls={open ? panelId : undefined}
         aria-expanded={open}
         title={
           impersonation.isImpersonating
@@ -466,15 +400,13 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
               : 'Chuyển nhanh Hệ sinh thái mOS'
         }
         onClick={() => setOpen((prev) => !prev)}
-        className={`${shapeClass} relative border flex items-center justify-center transition-all active:scale-95 cursor-pointer ${
+        className={`relative inline-flex size-11 md:size-9 rounded-full items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mos-accent)] ${
           open
-            ? 'bg-amber-400 border-amber-400 text-black shadow-sm'
-            : isDark
-              ? 'bg-amber-500/12 border-amber-500/30 text-amber-400 hover:bg-amber-500/20'
-              : 'bg-amber-50 border-amber-200 text-amber-700 hover:bg-amber-100'
-        } ${impersonation.isImpersonating ? 'border-red-500 ring-1 ring-red-500/50' : ''}`}
+            ? 'bg-[var(--mos-accent-soft)] text-[var(--mos-accent)]'
+            : 'bg-[var(--mos-surface-muted)] text-[var(--mos-text)] hover:bg-[var(--mos-accent-soft)]'
+        } ${impersonation.isImpersonating ? 'ring-1 ring-red-500/50' : ''}`}
       >
-        <LayoutGrid className="w-4 h-4 stroke-[2.2]" />
+        <AppIcon icon={Grip} size="lg" strokeWidth={2.6} />
         {impersonation.isImpersonating && !open && totalOutsideBadgeCount === 0 && (
           <span
             data-testid="mos-launcher-impersonating-dot"

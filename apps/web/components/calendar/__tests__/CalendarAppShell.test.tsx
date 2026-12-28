@@ -361,6 +361,8 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
     expect(screen.getByTestId('mos-app-launcher-btn')).toBeDefined();
     expect(screen.getByText('mOS Calendar')).toBeDefined();
     expect(screen.getByText('Hôm nay')).toBeDefined();
+    fireEvent.click(screen.getByRole('button', { name: 'Mở mOS Chat' }));
+    expect(mockPush).toHaveBeenCalledWith('/chat');
     expect(screen.getByText('Lịch của tôi')).toBeDefined();
     expect(screen.getByTestId('calendar-create-btn')).toBeDefined();
     expect(screen.getByText('Nhiệm vụ mOS Mission')).toBeDefined();

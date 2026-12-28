@@ -266,9 +266,6 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
       }}
     >
       <div className="dashboard-header-left">
-        {isMobileTier && (
-          <HeaderIconButton action="navigation" label="Mở điều hướng" icon={Menu} onClick={onToggleSidebar} />
-        )}
         <MosAppLauncher
           className="dashboard-header-launcher"
           currentApp="general"
@@ -281,6 +278,9 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
           onOpenChat={() => onOpenChatWithMode()}
           onOpenProfile={() => onProfileSheetOpenChange(true)}
         />
+        {isMobileTier && (
+          <HeaderIconButton action="navigation" label="Mở điều hướng" icon={Menu} onClick={onToggleSidebar} />
+        )}
         {!isCvAccount && (
           <HeaderIconButton
             action="quick-search"
@@ -426,8 +426,8 @@ export const DashboardHeaderBar: React.FC<DashboardHeaderBarProps> = ({
                     action="mos-chat"
                     label={
                       mosChatUnreadCount > 0
-                        ? `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J) · ${mosChatUnreadCount} tin chưa đọc · ${mosChatTaskCount} nhắc hẹn`
-                        : `mOS Google Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J)`
+                        ? `mOS Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J) · ${mosChatUnreadCount} tin chưa đọc · ${mosChatTaskCount} nhắc hẹn`
+                        : `mOS Chat (${chatDisplayMode === 'embedded' ? 'Nhúng' : 'Tab'} · ⌘J)`
                     }
                     icon={MessageSquare}
                     tone={isMosChatOpen ? 'accent' : 'quiet'}
