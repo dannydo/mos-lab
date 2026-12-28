@@ -4,6 +4,7 @@ import { render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { getVietnamDateYmd } from '@mos-lab/shared';
 import { Screen14ThermalReceiptDone } from '../Screen14ThermalReceiptDone';
 import type { BookingItem } from '../../../state/mockData';
+import * as imageCompressor from '../../../utils/imageCompressor';
 
 const { mockListCheckoutEligibleStaff, mockExecuteBookingAction } = vi.hoisted(() => ({
   mockListCheckoutEligibleStaff: vi.fn(),
@@ -119,6 +120,77 @@ describe('Post-Checkout Combo Adjustment Flow & Receipt Reconciliation', () => {
       />
     );
     expect(screen.queryByTestId('open-post-checkout-combo-btn')).not.toBeInTheDocument();
+  });
+
+  it('keeps a custom tip and its QR across polling, then resets when the paid bill changes', async () => {
+    const receipt = (paidTip = 0) => {
+      const booking = makeDoneBooking();
+      const actor = { staffId: booking.assignedStaffId!, name: 'CV', tier: 'CVL' as const, badgeLabel: 'CVL' };
+      const grandTotal = 594000 + paidTip;
+      booking.billing = {
+        ...booking.billing!,
+        tipAmount: paidTip,
+        grandTotal,
+        paymentBreakdown: { cashAmount: grandTotal, posAmount: 0, vietqrAmount: 0 },
+      };
+      return <Screen14ThermalReceiptDone booking={booking} actor={actor} onFinishOrder={vi.fn()} />;
+    };
+    const { rerender } = render(receipt());
+    fireEvent.click(screen.getByTestId('open-post-checkout-tip-qr-btn'));
+    const input = await screen.findByTestId('post-checkout-tip-custom-input');
+    fireEvent.change(input, { target: { value: '50000' } });
+    expect(input).toHaveValue('50.000');
+    fireEvent.change(input, { target: { value: '50.0000' } });
+    rerender(receipt());
+    expect(screen.getByTestId('post-checkout-tip-custom-input')).toHaveValue('500.000');
+    fireEvent.click(screen.getByTestId('post-checkout-open-qr-btn'));
+    rerender(receipt());
+    expect(screen.getByText('♥ QR TIỀN TIP CHUYÊN VIÊN')).toBeInTheDocument();
+    expect(screen.getByText('500.000 VNĐ')).toBeInTheDocument();
+    expect(mockListCheckoutEligibleStaff).toHaveBeenCalledTimes(1);
+
+    rerender(receipt(20000));
+    expect(screen.queryByText('♥ QR TIỀN TIP CHUYÊN VIÊN')).not.toBeInTheDocument();
+    expect(screen.getByTestId('post-checkout-tip-custom-input')).toHaveValue('20.000');
+    expect(screen.queryByTestId('post-checkout-open-qr-btn')).not.toBeInTheDocument();
+    expect(mockExecuteBookingAction).not.toHaveBeenCalled();
+  });
+
+  it('waits for a persistent tip bill and only attaches it to the confirmed amount', async () => {
+    const actor = { staffId: 13783, name: 'CV', tier: 'CVL' as const, badgeLabel: 'CVL' };
+    const compressed = 'data:image/jpeg;base64,ZmFrZQ==';
+    const compressor = vi.spyOn(imageCompressor, 'compressLashImage').mockResolvedValue(compressed);
+    class PreviewURL extends URL {
+      static createObjectURL = () => 'blob:demo';
+      static revokeObjectURL = vi.fn();
+    }
+    vi.stubGlobal('URL', PreviewURL);
+    try {
+      const { rerender } = render(
+        <Screen14ThermalReceiptDone booking={makeDoneBooking()} actor={actor} onFinishOrder={vi.fn()} />
+      );
+      fireEvent.click(screen.getByTestId('open-post-checkout-tip-qr-btn'));
+      fireEvent.click(screen.getByTestId('post-checkout-tip-50000'));
+      const qr = screen.getByTestId('post-checkout-open-qr-btn');
+      fireEvent.click(qr);
+      const file = new File(['demo'], 'tip.jpg', { type: 'image/jpeg' });
+      const tipInput = screen.getByLabelText('Ảnh bill tip sau checkout');
+      fireEvent.change(tipInput, { target: { files: [file] } });
+      expect(screen.getByRole('button', { name: /BẮT BUỘC CHỤP ẢNH BILL/ })).toBeDisabled();
+      fireEvent.click(await screen.findByRole('button', { name: /ĐÃ NHẬN TIỀN THÀNH CÔNG/ }));
+      rerender(<Screen14ThermalReceiptDone booking={makeDoneBooking()} actor={actor} onFinishOrder={vi.fn()} />);
+      expect(qr).toHaveTextContent('Đã có bill QR (50.000đ)');
+      fireEvent.click(screen.getByTestId('post-checkout-tip-100000'));
+      expect(qr).toHaveTextContent('Mở Mã QR Tiền Tip (100.000đ)');
+      fireEvent.click(screen.getByTestId('post-checkout-submit-btn'));
+      await waitFor(() => expect(mockExecuteBookingAction).toHaveBeenCalledTimes(1));
+      const [payload] = mockExecuteBookingAction.mock.calls[0];
+      expect(payload.tipAmount).toBe(100000);
+      expect(payload.tipTransferProofPhoto).toBeUndefined();
+    } finally {
+      compressor.mockRestore();
+      vi.unstubAllGlobals();
+    }
   });
 
   it('selects a Combo package, transfers Checkout staff, calculates top-up delta, and submits SUBMIT_POST_CHECKOUT_ADJUSTMENT', async () => {

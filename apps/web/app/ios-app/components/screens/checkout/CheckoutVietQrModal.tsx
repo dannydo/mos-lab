@@ -181,9 +181,12 @@ export function CheckoutVietQrModal({
 
   const requiresTipProof = activeMode === 'SEPARATE' && canSplitTwoQr && Boolean(onTriggerTipFilePicker);
   const useTipOnlyProofUploader = isTipOnlyMode && Boolean(onTriggerTipFilePicker);
+  // Camera previews are local blob URLs until the image has been compressed.
+  const serviceProofReady = Boolean(transferProofPhoto && !transferProofPhoto.startsWith('blob:'));
+  const tipProofReady = Boolean(tipTransferProofPhoto && !tipTransferProofPhoto.startsWith('blob:'));
   const hasAllRequiredProofs = useTipOnlyProofUploader
-    ? Boolean(tipTransferProofPhoto)
-    : Boolean(transferProofPhoto) && (!requiresTipProof || Boolean(tipTransferProofPhoto));
+    ? tipProofReady
+    : serviceProofReady && (!requiresTipProof || tipProofReady);
 
   const headerTitle =
     modalTitle ||

@@ -44,7 +44,6 @@ import { resolveInitialSerumSelection } from '../upsell/upsellCheckoutHelpers';
 import { buildSeedStaffOptions, computePostCheckoutDraftAndTotals } from './postCheckoutWalletHelpers';
 
 export interface UsePostCheckoutComboSheetStateParams {
-  open: boolean;
   onClose: () => void;
   booking: BookingItem;
   actor?: ActiveActorProfile;
@@ -55,7 +54,6 @@ export interface UsePostCheckoutComboSheetStateParams {
 }
 
 export function usePostCheckoutComboSheetState({
-  open,
   onClose,
   booking,
   actor,
@@ -105,15 +103,19 @@ export function usePostCheckoutComboSheetState({
     return { categoryId: autoMatched.categoryId, volume: autoMatched.volume };
   }, [booking.selectedCombo, autoMatched]);
 
-  const seededStaff = useMemo(() => buildSeedStaffOptions(booking, actor), [booking, actor]);
+  const [seededStaff] = useState(() => buildSeedStaffOptions(booking, actor));
   const [staffOptions, setStaffOptions] = useState<IosCheckoutStaffOption[]>(seededStaff);
   const [selectedCheckOutStaffId, setSelectedCheckOutStaffId] = useState<number>(
     Number(booking.checkOutStaffId || actor?.staffId || booking.assignedStaffId || 0)
   );
   const [activeCategoryId, setActiveCategoryId] = useState<WingsComboCategoryId>(initialCategoryAndVolume.categoryId);
   const [activeVolume, setActiveVolume] = useState<number | 'under'>(initialCategoryAndVolume.volume);
-  const [upperComboCart, setUpperComboCart] = useState<ComboCartEntry[]>([]);
-  const [underComboCart, setUnderComboCart] = useState<ComboCartEntry[]>([]);
+  const [upperComboCart, setUpperComboCart] = useState<ComboCartEntry[]>(() =>
+    hydrateUpperComboCartFromBooking(booking, welcomeEligibility, initialCategoryAndVolume)
+  );
+  const [underComboCart, setUnderComboCart] = useState<ComboCartEntry[]>(() =>
+    hydrateUnderComboCartFromBooking(booking, welcomeEligibility)
+  );
   const [isComboCatalogModalOpen, setIsComboCatalogModalOpen] = useState<boolean>(false);
   const selectedUpperComboId = upperComboCart[0]?.pkg.id || '';
   const selectedUnderComboId = underComboCart[0]?.pkg.id || '';
@@ -131,10 +133,11 @@ export function usePostCheckoutComboSheetState({
       ? booking.selectedCombo.todaySingleServiceWaived !== false
       : !initialWallets.isRedeemingUpperToday
   );
-  const [yeppeumCount, setYeppeumCount] = useState<number>(0);
-  const [selectedSerumTierId, setSelectedSerumTierId] = useState<string>(SERUM_TIERS_CVL[0].id);
-  const [tipAmount, setTipAmount] = useState<number>(Number(booking.billing?.tipAmount || 0));
-  const [diamondUsed, setDiamondUsed] = useState<number>(Number(booking.billing?.diamondUsed || 0));
+  const [initialSerum] = useState(() => resolveInitialSerumSelection(booking.cartProducts));
+  const [yeppeumCount, setYeppeumCount] = useState<number>(initialSerum.count);
+  const [selectedSerumTierId, setSelectedSerumTierId] = useState<string>(initialSerum.tierId);
+  const [tipAmount, setTipAmount] = useState(Math.max(0, Number(booking.billing?.tipAmount || 0)));
+  const [diamondUsed, setDiamondUsed] = useState(Math.max(0, Number(booking.billing?.diamondUsed || 0)));
   const [paymentMode, setPaymentMode] = useState<IosPostCheckoutPaymentMode>('TOP_UP');
   const [deltaMethod, setDeltaMethod] = useState<IosPaymentMethod>('VIETQR');
   const [deltaSplit, setDeltaSplit] = useState<IosPaymentBreakdown>({ vietqrAmount: 0, posAmount: 0, cashAmount: 0 });
@@ -142,11 +145,12 @@ export function usePostCheckoutComboSheetState({
   const [rejectionReason, setRejectionReason] = useState<string>('');
   const [showStaffRewards, setShowStaffRewards] = useState<boolean>(false);
   const [isQrModalOpen, setIsQrModalOpen] = useState<boolean>(false);
-  const [qrProofs, setQrProofs] = useState<{
+  const [confirmedProofs, setConfirmedProofs] = useState<{
+    paymentKey: string;
     transferProofPhoto?: string;
     tipTransferProofPhoto?: string;
     qrSplitTipSeparate?: boolean;
-  }>({});
+  }>();
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
   const [errorMsg, setErrorMsg] = useState<string | null>(null);
 
@@ -157,40 +161,6 @@ export function usePostCheckoutComboSheetState({
   const maxDiamonds = Math.max(0, Number(booking.diamondBalance || 0) + Number(booking.billing?.diamondUsed || 0));
 
   useEffect(() => {
-    if (!open) return;
-    const nextUpperCart = hydrateUpperComboCartFromBooking(booking, welcomeEligibility, initialCategoryAndVolume);
-    const nextUnderCart = hydrateUnderComboCartFromBooking(booking, welcomeEligibility);
-    const serum = resolveInitialSerumSelection(booking.cartProducts);
-    const resetWallets = resolveActiveBookingComboWallets(booking);
-    setStaffOptions(seededStaff);
-    setSelectedCheckOutStaffId(Number(booking.checkOutStaffId || actor?.staffId || booking.assignedStaffId || 0));
-    setActiveCategoryId(initialCategoryAndVolume.categoryId);
-    setActiveVolume(initialCategoryAndVolume.volume);
-    setUpperComboCart(nextUpperCart);
-    setUnderComboCart(nextUnderCart);
-    setSelectedUpperComboBalanceId(resetWallets.selectedUpperComboBalanceId);
-    setSelectedUnderComboBalanceId(resetWallets.selectedUnderComboBalanceId);
-    setSkipUpperCombo(resetWallets.skipUpperCombo);
-    setSkipUnderCombo(resetWallets.skipUnderCombo);
-    setTodaySingleServiceWaived(
-      booking.selectedCombo
-        ? booking.selectedCombo.todaySingleServiceWaived !== false
-        : !resetWallets.isRedeemingUpperToday
-    );
-    setYeppeumCount(serum.count);
-    setSelectedSerumTierId(serum.tierId);
-    setTipAmount(Math.max(0, Number(booking.billing?.tipAmount || 0)));
-    setDiamondUsed(Math.max(0, Number(booking.billing?.diamondUsed || 0)));
-    setPaymentMode('TOP_UP');
-    setDeltaMethod('VIETQR');
-    setDeltaSplit({ vietqrAmount: 0, posAmount: 0, cashAmount: 0 });
-    setReason('');
-    setRejectionReason('');
-    setShowStaffRewards(false);
-    setIsQrModalOpen(false);
-    setQrProofs({});
-    setErrorMsg(null);
-
     let active = true;
     void apiClient.ios
       .listCheckoutEligibleStaff(booking.storeId)
@@ -209,7 +179,7 @@ export function usePostCheckoutComboSheetState({
     return () => {
       active = false;
     };
-  }, [open, booking, actor, seededStaff, welcomeEligibility, initialCategoryAndVolume]);
+  }, [booking.storeId, seededStaff]);
 
   const upperPackages = useMemo(
     () =>
@@ -432,6 +402,8 @@ export function usePostCheckoutComboSheetState({
     ]
   );
 
+  const paymentKey = `${delta.deltaPaymentBreakdown.vietqrAmount}:${tipAmount}`;
+  const qrProofs = confirmedProofs?.paymentKey === paymentKey ? confirmedProofs : undefined;
   const selectedStaff =
     staffOptions.find((s) => Number(s.staffId) === Number(selectedCheckOutStaffId)) || staffOptions[0];
   const tipBreakdown = useMemo(() => {
@@ -499,9 +471,9 @@ export function usePostCheckoutComboSheetState({
         paymentMode: delta.effectiveMode,
         deltaPaymentMethod: delta.deltaPaymentMethod,
         deltaPaymentBreakdown: delta.deltaPaymentBreakdown,
-        ...(qrProofs.transferProofPhoto ? { transferProofPhoto: qrProofs.transferProofPhoto } : {}),
-        ...(qrProofs.tipTransferProofPhoto ? { tipTransferProofPhoto: qrProofs.tipTransferProofPhoto } : {}),
-        ...(qrProofs.qrSplitTipSeparate !== undefined ? { qrSplitTipSeparate: qrProofs.qrSplitTipSeparate } : {}),
+        ...(qrProofs?.transferProofPhoto ? { transferProofPhoto: qrProofs.transferProofPhoto } : {}),
+        ...(qrProofs?.tipTransferProofPhoto ? { tipTransferProofPhoto: qrProofs.tipTransferProofPhoto } : {}),
+        ...(qrProofs?.qrSplitTipSeparate !== undefined ? { qrSplitTipSeparate: qrProofs.qrSplitTipSeparate } : {}),
         reason: reason.trim() || undefined,
         isTrainingCvlOrder: Boolean(booking.isTrainingCvlOrder),
       });
@@ -605,8 +577,9 @@ export function usePostCheckoutComboSheetState({
     setShowStaffRewards,
     isQrModalOpen,
     setIsQrModalOpen,
+    paymentKey,
     qrProofs,
-    setQrProofs,
+    setConfirmedProofs,
     isSubmitting,
     errorMsg,
     originalCheckOutStaffId,

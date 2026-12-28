@@ -24,8 +24,26 @@ export interface PostCheckoutComboSheetProps {
   onAdjusted?: () => Promise<unknown> | void;
 }
 
-export function PostCheckoutComboSheet({
-  open,
+export function PostCheckoutComboSheet(props: PostCheckoutComboSheetProps) {
+  if (!props.open) return null;
+
+  // Polling replaces the booking object. Reset the draft only when its owner or paid bill changes.
+  const { booking, actor } = props;
+  const draftKey = [
+    booking.id,
+    booking.storeId,
+    actor?.staffId,
+    booking.checkOutStaffId,
+    booking.billing?.grandTotal,
+    booking.billing?.tipAmount,
+    booking.billing?.settlementStatus,
+    booking.pendingPostCheckoutAdjustment?.draftId,
+    booking.postCheckoutAdjustments?.at(-1)?.adjustmentId,
+  ].join(':');
+  return <PostCheckoutDraft key={draftKey} {...props} />;
+}
+
+function PostCheckoutDraft({
   onClose,
   booking,
   actor,
@@ -90,8 +108,9 @@ export function PostCheckoutComboSheet({
     setShowStaffRewards,
     isQrModalOpen,
     setIsQrModalOpen,
+    paymentKey,
     qrProofs,
-    setQrProofs,
+    setConfirmedProofs,
     isSubmitting,
     errorMsg,
     originalCheckOutStaffId,
@@ -114,7 +133,6 @@ export function PostCheckoutComboSheet({
     handleSubmitAdjustment,
     handleResolvePending,
   } = usePostCheckoutComboSheetState({
-    open,
     onClose,
     booking,
     actor,
@@ -123,8 +141,6 @@ export function PostCheckoutComboSheet({
     cvPlusRules,
     onAdjusted,
   });
-
-  if (!open) return null;
 
   return (
     <div
@@ -282,7 +298,7 @@ export function PostCheckoutComboSheet({
                   delta.amountToCollectNow > 0 &&
                   delta.amountToCollectNow <= Math.max(0, tipAmount - Number(booking.billing?.tipAmount || 0))
                 }
-                hasQrProofAttached={Boolean(qrProofs.transferProofPhoto)}
+                hasQrProofAttached={Boolean(qrProofs?.transferProofPhoto || qrProofs?.tipTransferProofPhoto)}
                 onSubmit={() => void handleSubmitAdjustment()}
               />
             </>
@@ -291,13 +307,14 @@ export function PostCheckoutComboSheet({
       </div>
 
       <PostCheckoutQrModalCluster
+        key={paymentKey}
         open={isQrModalOpen}
         isDark={isDark}
         booking={booking}
         vietqrAmount={delta.deltaPaymentBreakdown.vietqrAmount}
         tipDeltaAmount={Math.max(0, tipAmount - Number(booking.billing?.tipAmount || 0))}
         onClose={() => setIsQrModalOpen(false)}
-        onConfirmProofs={(proofs) => setQrProofs(proofs)}
+        onConfirmProofs={(proofs) => setConfirmedProofs({ ...proofs, paymentKey })}
       />
 
       {isComboCatalogModalOpen && (

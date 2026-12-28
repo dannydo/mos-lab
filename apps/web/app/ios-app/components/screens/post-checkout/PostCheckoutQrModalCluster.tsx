@@ -102,6 +102,7 @@ export function PostCheckoutQrModalCluster({
       />
       <input
         ref={tipFileInputRef}
+        aria-label="Ảnh bill tip sau checkout"
         type="file"
         accept="image/*"
         capture="environment"

@@ -541,7 +541,7 @@ export function PostCheckoutComboFormSections({
               {tipAmount.toLocaleString('vi-VN')} đ
             </span>
           </div>
-          <div className="grid grid-cols-6 gap-1">
+          <div className="grid grid-cols-[repeat(5,minmax(0,1fr))_minmax(78px,1.5fr)] gap-1">
             {[0, 50000, 100000, 200000, 500000].map((amt) => (
               <button
                 key={amt}
@@ -565,7 +565,8 @@ export function PostCheckoutComboFormSections({
               aria-label="Nhập tiền tip tùy ý sau checkout"
               data-testid="post-checkout-tip-custom-input"
               placeholder="Khác"
-              value={![0, 50000, 100000, 200000, 500000].includes(tipAmount) ? tipAmount.toLocaleString('vi-VN') : ''}
+              value={tipAmount > 0 ? tipAmount.toLocaleString('vi-VN') : ''}
+              onFocus={(e) => e.currentTarget.select()}
               onChange={(e) => {
                 const digits = e.target.value.replace(/\D/g, '');
                 onSetTipAmount(digits ? Number(digits) : 0);
