@@ -110,7 +110,7 @@ export function ScreenSettingsRoleSwitch({
 
   const handleTestPrint = async () => {
     setIsPrinting(true);
-    setPrintStatus('Đang gửi lệnh in ESC/POS...');
+    setPrintStatus('Đang mở bản in...');
 
     thermalPrinterService.setPaperWidth(paperWidth);
     thermalPrinterService.setConnectionType(printerType, ipAddress);
@@ -318,7 +318,7 @@ export function ScreenSettingsRoleSwitch({
                 className="w-full py-2.5 rounded-xl bg-[#FFB400] text-black font-bold text-xs shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Printer className="w-4 h-4 stroke-[2]" />
-                {isPrinting ? 'Đang gửi lệnh in...' : 'In Thử Hóa Đơn Nhiệt ESC/POS Mẫu'}
+                {isPrinting ? 'Đang mở bản in...' : 'In thử hóa đơn mẫu'}
               </button>
               {printStatus && (
                 <div className="mt-2 text-center text-xs font-medium text-emerald-500 animate-fadeIn">

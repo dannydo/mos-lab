@@ -1,4 +1,5 @@
 import { apiClient } from '~/lib/api-client';
+import { printCustomerReceipt, type CustomerReceipt } from './customerReceipt';
 
 /**
  * Thermal Printer Service (ESC/POS Engine)
@@ -10,26 +11,11 @@ import { apiClient } from '~/lib/api-client';
  * 4. Fallback AirPrint / Native Dialog
  */
 
-export interface ReceiptData {
-  orderId: string | number;
+export interface ReceiptData extends CustomerReceipt {
   customerName: string;
   customerPhone?: string;
   staffName: string;
-  storeName: string;
-  storeAddress: string;
   storePhone: string;
-  dateStr: string;
-  services: Array<{
-    name: string;
-    price: number;
-    qty?: number;
-  }>;
-  subtotal: number;
-  discount: number;
-  promotionName?: string;
-  tipAmount: number;
-  total: number;
-  paymentMethod: string;
   vietQrUrl?: string;
 }
 
@@ -199,6 +185,12 @@ class ThermalPrinterService {
     this.activeDevice.status = 'PRINTING';
 
     try {
+      if (this.activeDevice.type === 'AIRPRINT') {
+        printCustomerReceipt(receipt, this.activeDevice.paperWidth);
+        this.activeDevice.status = 'CONNECTED';
+        return { success: true, message: 'Đã mở hộp thoại in AirPrint / PDF.' };
+      }
+
       // 1. Thử gửi lệnh qua LAN IP nếu máy in kết nối mạng Wi-Fi salon
       if (this.activeDevice.type === 'LAN_IP' && this.activeDevice.ipAddress) {
         const escPosBytes = this.generateEscPosCommands(receipt);
