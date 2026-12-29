@@ -118,7 +118,11 @@ def context(report, handoff=None):
     data = {k: report.get(k) for k in fields}
     comments = [str(c.get('body', '')) for c in report.get('comments', [])]
     data['comments'] = comments[-12:]
-    if handoff:
+    if handoff and handoff.get('missionContext'):
+        mission = handoff['missionContext']
+        data = dict(key=report['key'], missionContext=mission, planVersion=handoff['planVersion'],
+                    sourceVersion=handoff['sourceVersion'], recentComments=handoff.get('recentComments', []))
+    elif handoff:
         data['approvedPlan'] = [c for c in comments if handoff['planVersion'] in c]
         data['recentComments'] = handoff.get('recentComments', [])
         data['planVersion'] = handoff['planVersion']
@@ -315,6 +319,8 @@ def verify_turn(client, path, job, result):
         evidence = worker_tests(path, gates, lambda: handoff(job))
         if artifacts(path, job)['patchHash'] != diff['patchHash']:
             raise RuntimeError('Patch changed during verification')
+        if any(test['status'] == 'PASSED' and 'playwright-visual.mjs' in test['command'] for test in evidence):
+            diff['localReview'] = dict(screenshots=['output/qa-1280.png', 'output/qa-390.png'])
         result['tests'].extend(evidence)
         ok = all(test['status'] == 'PASSED' for test in evidence)
         if ok and any(t['status'] != 'PASSED' for t in job['agentGateAttempts']):
@@ -358,6 +364,16 @@ Nếu có thay đổi dang dở, kiểm tra và tiếp tục. Nếu thiếu thô
 {instructions}
 Không đưa bí mật hoặc dữ liệu cá nhân vào kết quả. Bridge tự xử lý biên nhận.
 Dữ liệu Mission:\n""" + context(report, data)
+    if data.get('missionContext'):
+        mission = data['missionContext']
+        if mission['nextAction'] != 'IMPLEMENT_AND_TEST' or not mission.get('approvedPlan'):
+            raise RuntimeError('Missing current approved plan')
+        lookup = REPO.resolve() / 'scripts/mission-sources.ts'
+        if lookup.is_file():
+            sources = subprocess.run(['node', '--import', 'tsx', str(lookup)], cwd=path,
+                                     input=json.dumps(mission['intent']), text=True, capture_output=True,
+                                     timeout=15, check=True)
+            prompt += '\nPhiên bản, tệp, hướng dẫn và kiểm thử theo tính năng:\n' + sources.stdout
     if (report.get('timeline') or {}).get('approvedAt'):
         note = STATE / (review_id(report) + '.json')
         if note.exists():
@@ -485,6 +501,9 @@ def approved_commit(job):
             return
         raise
     receipt = job['receipt']
+    review = (data.get('missionContext') or {}).get('review')
+    if review and (review['baseCommit'] != job['base'] or review['patchHash'] != receipt['patchHash']):
+        raise RuntimeError('Reviewed patch changed')
     if run(path, 'git', 'branch', '--show-current') != job['branchName']:
         raise RuntimeError('Wrong commit branch')
     if run(path, 'git', 'rev-parse', 'HEAD') == job['base']:

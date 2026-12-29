@@ -78,13 +78,31 @@ class MissionTests(unittest.TestCase):
                 resume_draft(job, root, root, root)
                 apply.assert_not_called()
 
-    def test_repair_bound_and_fresh_gates(self):
+    def load_worker(self):
         config = 'MOS_AG_PROVISIONER_REPOSITORY=.\nMOS_AG_PROVISIONER_API_URL=https://api.lab.masteros.app/api'
         with patch.dict(sys.modules, control=Mock(HOST='ZORIN')), \
                 patch.object(Path, 'stat', return_value=Mock(st_mode=0o600)), \
                 patch.object(Path, 'is_symlink', return_value=False), \
                 patch.object(Path, 'read_text', return_value=config):
-            worker = importlib.import_module('mission')
+            return importlib.import_module('mission')
+
+    def test_same_approved_context_with_or_without_ticket_access(self):
+        worker = self.load_worker()
+        report = dict(key='MOS-BUG-1', comments=[dict(body='old v1:approved')])
+        handoff = dict(missionContext=dict(approvedPlan='Current', nextAction='IMPLEMENT_AND_TEST'),
+                       sourceVersion='s', planVersion='v1:approved', receiptNonce='private')
+        mac = worker.context(dict(key=report['key']), handoff)
+        self.assertEqual(mac, worker.context(report, handoff))
+        self.assertNotIn('private', mac)
+        self.assertNotIn('old', mac)
+        self.assertEqual(json.loads(mac)['missionContext']['approvedPlan'], 'Current')
+        stale = dict(handoff, phase='IDE_HANDOFF_READY', jobId='new', reportId=1)
+        with patch.object(worker, 'api', return_value=stale):
+            with self.assertRaisesRegex(RuntimeError, 'Stale handoff'):
+                worker.handoff(dict(stale, thread='thread', jobId='old'))
+
+    def test_repair_bound_and_fresh_gates(self):
+        worker = self.load_worker()
         for causes, expected in [(['LINT_FAILED', None], True), (['INFRA_EPERM'], False),
                                  (['TEST_FAILED'] * 2, False), (['LINT_FAILED', 'TYPECHECK_FAILED', 'TEST_FAILED'], False)]:
             job = dict(jobId='123', ticketKey='MOS-BUG-1')

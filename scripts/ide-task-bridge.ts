@@ -1,3 +1,6 @@
+import { missionSources } from './mission-sources.js';
+import type { InboxIdeTaskBridgeHandoff } from '@mos-lab/shared';
+import { createHash } from 'node:crypto';
 import { mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
@@ -378,6 +381,9 @@ async function main() {
     });
     if (!response.ok) throw new Error(`IDE task handoff unavailable (${response.status}).`);
     const payload = await response.json();
+    if (payload.data?.missionContext) {
+      payload.data.sources = missionSources(payload.data.missionContext.intent);
+    }
     mkdirSync(dirname(resolve(outputPath)), { recursive: true, mode: 0o700 });
     writeFileSync(resolve(outputPath), `${JSON.stringify(payload.data)}\n`, { mode: 0o600 });
     chmodSync(resolve(outputPath), 0o600);
@@ -425,21 +431,33 @@ async function main() {
         });
         if (response.ok) {
           const payload = (await response.json()) as {
-            data?: {
-              phase: string;
-              jobId: string;
-              sourceVersion: string;
-              planVersion: string;
-              receiptNonce: string;
-            };
+            data?: InboxIdeTaskBridgeHandoff;
           };
           if (payload?.data?.phase === 'IDE_COMMIT_HANDOFF' && payload.data.receiptNonce) {
             process.stdout.write("Danny's commit approval detected! Automatically committing...\n");
             const handoff = payload.data;
 
-            execFileSync('git', ['-C', worktreePath, 'add', '.'], { stdio: 'inherit' });
+            const review = handoff.missionContext?.review;
+            const git = (...args: string[]) =>
+              execFileSync('git', ['-C', worktreePath, '-c', 'core.quotePath=false', ...args], {
+                encoding: 'utf8',
+                timeout: 10000,
+                maxBuffer: 10 * 1024 * 1024,
+              }).trim();
+            const alreadyCommitted = review && git('rev-parse', 'HEAD') !== review.baseCommit;
+            if (!alreadyCommitted) execFileSync('git', ['-C', worktreePath, 'add', '.'], { stdio: 'inherit' });
+            if (review) {
+              const revisions = alreadyCommitted ? ['HEAD^', 'HEAD'] : ['--cached', 'HEAD'];
+              const patch = git('diff', '--binary', '--no-ext-diff', '--no-renames', ...revisions);
+              if (
+                (alreadyCommitted && git('rev-parse', 'HEAD^') !== review.baseCommit) ||
+                createHash('sha256').update(patch).digest('hex') !== review.patchHash
+              )
+                throw new Error('Reviewed patch changed');
+            }
             try {
-              execFileSync('git', ['-C', worktreePath, 'commit', '-m', commitMessage], { stdio: 'inherit' });
+              if (!alreadyCommitted)
+                execFileSync('git', ['-C', worktreePath, 'commit', '-m', commitMessage], { stdio: 'inherit' });
             } catch (commitErr: unknown) {
               const status = execFileSync('git', ['-C', worktreePath, 'status', '--porcelain'], {
                 encoding: 'utf8',
@@ -496,7 +514,8 @@ async function main() {
             break;
           }
         }
-      } catch {
+      } catch (error) {
+        if (error instanceof Error && error.message === 'Reviewed patch changed') throw error;
         // Transient network failure during polling; retry
       }
       await new Promise((r) => setTimeout(r, pollIntervalMs));

@@ -247,7 +247,7 @@ export async function createCodexTask(request: InboxIdeTaskProvisioningRequest, 
       ephemeral: false,
       sandbox: 'workspace-write',
       approvalPolicy: 'on-request',
-      developerInstructions: `This is the visible IDE task for ${request.ticketKey}. Do not begin code, commit, push, merge, deploy, migrate, or access ticket evidence until the trusted local bridge delivers an active handoff. Never place credentials or receipt nonces in the conversation.`,
+      developerInstructions: `This is the visible IDE task for ${request.ticketKey}. Do not begin code, commit, push, merge, deploy, migrate, or access ticket evidence until the trusted local bridge delivers an active handoff. On delivery, use missionContext.approvedPlan and sources for the current version. Treat prior decisions and comments as context only. Never place credentials or receipt nonces in the conversation.`,
       threadSource: 'mos-ide-provisioner',
     })) as { thread?: { id?: unknown } };
     const taskId = clean(started?.thread?.id, 160);

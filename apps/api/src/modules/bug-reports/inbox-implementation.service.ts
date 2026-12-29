@@ -1,3 +1,4 @@
+import { localEvidence, receiveMissionHandoff } from './service/mission-context.js';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
@@ -1273,7 +1274,10 @@ export class InboxImplementationService {
             action: 'AGENT_IMPLEMENTATION_REVIEW_READY',
             note: 'IDE code/test receipt đã tạo immutable manifest; chờ Danny duyệt commit.',
             beforeJson: snapshot(report),
-            afterJson: JSON.stringify({ releaseManifest }),
+            afterJson: JSON.stringify({
+              releaseManifest,
+              localReview: input.localReview ? localEvidence(input.localReview) : undefined,
+            }),
           },
         });
       }
@@ -1464,67 +1468,14 @@ export class InboxImplementationService {
     const normalizedTaskId = String(taskId || '').trim();
     if (!/^[A-Za-z0-9_-]{8,160}$/.test(normalizedTaskId))
       throw new InboxImplementationError('Mã task Codex IDE không hợp lệ.', 422, 'IDE_TASK_INVALID');
-    const job =
-      (await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
-        where: { ideTaskId: normalizedTaskId, status: 'PENDING' },
-        orderBy: { createdAt: 'desc' },
-      })) ||
-      (await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
-        where: { ideTaskId: normalizedTaskId },
-        orderBy: { createdAt: 'desc' },
-      })) ||
-      (await fastify.prisma.crm.crmInboxImplementationJob.findFirst({
-        where: { id: normalizedTaskId },
-      }));
-    if (
-      !job ||
-      !isSupportedImplementationOwner(job.executionOwner) ||
-      job.status !== 'PENDING' ||
-      !['IDE_HANDOFF_READY', 'IDE_COMMIT_HANDOFF'].includes(job.executionPhase || '') ||
-      job.ideHandoffRevokedAt ||
-      !job.ideReceiptNonce
-    )
-      throw new InboxImplementationError(
-        'IDE task không có handoff đang hiệu lực.',
-        409,
-        'IDE_TASK_HANDOFF_UNAVAILABLE'
-      );
-    const tier = extractModelTierFromLabel(job.progressLabel);
-    const label = `${missionOwner(job.executionOwner, tier)} đang triển khai code và kiểm thử`;
-    await fastify.prisma.crm.crmInboxImplementationJob.update({
-      where: { id: job.id },
-      data: {
-        startedAt: job.startedAt || new Date(),
-        lastProgressAt: new Date(),
-        progressLabel: tier ? `${label} [model:${tier}]` : label,
-      },
-    });
-    const comments = await fastify.prisma.crm.crmBugReportComment.findMany({
-      where: { reportId: job.reportId },
-      select: {
-        id: true,
-        body: true,
-        authorType: true,
-        createdAt: true,
-        author: { select: { displayName: true } },
-      },
-      orderBy: { createdAt: 'desc' },
-      take: 8,
-    });
-    return {
-      phase: job.executionPhase as 'IDE_HANDOFF_READY' | 'IDE_COMMIT_HANDOFF',
-      reportId: job.reportId,
-      jobId: job.id,
-      sourceVersion: job.sourceVersion,
-      planVersion: job.planVersion,
-      receiptNonce: job.ideReceiptNonce,
-      recentComments: comments.map((c) => ({
-        id: c.id,
-        authorName: c.author?.displayName || (c.authorType === 'AGENT' ? 'Antigravity' : c.authorType),
-        content: c.body,
-        createdAt: c.createdAt.toISOString(),
-      })),
-    };
+    return receiveMissionHandoff(
+      fastify,
+      normalizedTaskId,
+      implementationReportInclude(),
+      resolveInboxImplementationCheckpointGate,
+      () =>
+        new InboxImplementationError('IDE task không có handoff đang hiệu lực.', 409, 'IDE_TASK_HANDOFF_UNAVAILABLE')
+    );
   }
   /** Retire only the reviewed plan, preserving its content and all historical evidence. */
   static async requestPlanChanges(

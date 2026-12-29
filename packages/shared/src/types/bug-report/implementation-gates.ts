@@ -129,7 +129,34 @@ export interface DeferInboxIdeTaskProvisioningRequest {
   failureCode: string;
 }
 
+/** Context for the current approval only. Historical decisions never authorize work. */
+export interface InboxMissionContext {
+  intent: {
+    title: string;
+    description: string;
+    sourcePath: string;
+    clarification: string | null;
+    businessContext: string | null;
+    triageNote: string | null;
+  };
+  approvedPlan: string | null;
+  requestedChanges: Array<{ stage: 'PLAN' | 'IMPLEMENTATION'; reason: string; createdAt: string }>;
+  nextAction: 'IMPLEMENT_AND_TEST' | 'COMMIT_REVIEWED_PATCH';
+  retrySequence: number;
+  previousFailure: string | null;
+  review: {
+    baseCommit: string;
+    patchHash: string;
+    changedFiles: string[];
+    tests: InboxImplementationTestResult[];
+    summary: string;
+    localUrl?: string;
+    screenshots?: string[];
+  } | null;
+}
+
 export interface InboxIdeTaskBridgeHandoff {
+  missionContext?: InboxMissionContext;
   /** Server-authoritative phase; the private nonce is valid only for this operation. */
   phase: 'IDE_HANDOFF_READY' | 'IDE_COMMIT_HANDOFF';
   reportId: number;
@@ -189,6 +216,7 @@ export interface InboxIdeHandoff {
 }
 
 export interface RecordInboxIdeImplementationReceiptRequest {
+  localReview?: { url?: string; screenshots?: string[] };
   handoff: InboxIdeHandoff;
   result: InboxImplementationWorkerResult;
   changedFiles: string[];

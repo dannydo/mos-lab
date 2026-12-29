@@ -1,3 +1,5 @@
+import { inboxImplementationSourceVersion } from './inbox-implementation-version.js';
+import { makeReleaseManifest } from './inbox-release-manifest.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { INBOX_IMPLEMENTATION_MODEL_TIERS } from '@mos-lab/shared';
@@ -139,25 +141,145 @@ test('retired model selections are rejected before recording a new approval', as
   );
 });
 
-test('repeated Zorin handoff polls preserve the Codex label and routing marker', async () => {
+test('Mac and Zorin receive the same active plan and only matching review evidence', async (t) => {
+  const intent = {
+    title: 'Thêm tip',
+    requestType: 'BUG',
+    description: 'Kiểm tra tip',
+    sourcePath: '/ios-app?token=private',
+    clarificationStatus: 'READY',
+    clarificationSummary: 'Thêm tip sau thanh toán',
+    businessContext: null,
+    triageNote: null,
+    comments: [],
+    priority: 'P1',
+  };
+  const sourceVersion = inboxImplementationSourceVersion(intent);
+  const plan = {
+    id: 'plan',
+    sourceVersion,
+    planVersion: 'v1:approved',
+    status: 'COMPLETED',
+    resultAction: 'POST_PLAN',
+    reviewCommentId: 42,
+  };
+  const report = {
+    ...intent,
+    id: 12,
+    status: 'APPROVED',
+    implementationActiveJobId: 'job-1234',
+    implementationApprovedAt: new Date(),
+    implementationApprovalSourceVersion: sourceVersion,
+    inboxPlanJobs: [plan],
+  };
+  const tests = [{ command: 'pnpm verify', status: 'PASSED' as const }];
+  const changedFiles = ['apps/web/example.ts'];
   const job = {
     id: 'job-1234',
+    reportId: report.id,
+    sourceVersion,
+    planVersion: plan.planVersion,
+    retrySequence: 0,
+    testsJson: JSON.stringify(tests),
+    changedFilesJson: JSON.stringify(changedFiles),
+    ideHandoffRevokedAt: null as Date | null,
     status: 'PENDING',
     executionOwner: 'AG_WIN',
     executionPhase: 'IDE_HANDOFF_READY',
     ideReceiptNonce: 'fixture',
     progressLabel: 'Zorin Codex đang tạo handoff cục bộ. [model:codex]',
   };
+  const releaseManifest = makeReleaseManifest({
+    reportId: report.id,
+    jobId: job.id,
+    sourceVersion,
+    planVersion: job.planVersion,
+    baseCommit: 'a'.repeat(40),
+    patchHash: 'b'.repeat(64),
+    tests,
+    changedFiles,
+  });
+  const localReview = {
+    url: 'http://localhost:4000/ios-app',
+    screenshots: ['output/qa-390.png', 'output/../private.png'],
+  };
   const crm = {
-    crmBugReportComment: { findMany: async () => [] },
+    $transaction: async (execute: (tx: unknown) => Promise<unknown>) => execute(crm),
+    $queryRaw: async () => [],
+    crmBugReport: { findUnique: async () => report },
+    crmBugReportAudit: {
+      findMany: async () => [{ action: 'DANNY_PLAN_CHANGES_REQUESTED', note: 'Tách QR', createdAt: new Date(0) }],
+      findFirst: async () => ({ afterJson: JSON.stringify({ releaseManifest, localReview }) }),
+    },
+    crmBugReportComment: {
+      findMany: async () => [{ id: 55, authorType: 'STAFF', body: 'v1:approved sai kế hoạch', createdAt: new Date(1) }],
+      findFirst: async ({ where }: { where: { id: number; authorType: string } }) => {
+        assert.equal(where.id, 42);
+        assert.equal(where.authorType, 'AGENT');
+        return { body: 'Kế hoạch gốc\n<!-- mos-inbox-plan source=' + sourceVersion + ' plan=v1:approved -->' };
+      },
+    },
     crmInboxImplementationJob: {
       findFirst: async () => job,
-      update: async ({ data }: { data: { progressLabel: string } }) => Object.assign(job, data),
+      updateMany: async ({ data }: { data: { progressLabel: string } }) => {
+        Object.assign(job, data);
+        return { count: 1 };
+      },
     },
   };
-  for (let i = 0; i < 2; i++) {
-    await InboxImplementationService.receiveIdeTaskHandoff({ prisma: { crm } } as never, 'thread-1234');
-    assert.equal(extractModelTierFromLabel(job.progressLabel), 'codex');
-    assert.equal(stripModelTierMarker(job.progressLabel), 'Zorin Codex đang triển khai code và kiểm thử');
-  }
+  const receive = () => InboxImplementationService.receiveIdeTaskHandoff({ prisma: { crm } } as never, 'thread-1234');
+  const app = Fastify();
+  const prior = process.env.MOS_IDE_TASK_BRIDGE_TOKEN;
+  const token = 'local-mission-handoff-fixture-12345678';
+  process.env.MOS_IDE_TASK_BRIDGE_TOKEN = token;
+  t.after(async () => {
+    await app.close();
+    if (prior === undefined) delete process.env.MOS_IDE_TASK_BRIDGE_TOKEN;
+    else process.env.MOS_IDE_TASK_BRIDGE_TOKEN = prior;
+  });
+  app.decorate('prisma', { crm } as unknown as typeof app.prisma);
+  await app.register(bugReportRoutes);
+  const url = '/ide-task-bridge/tasks/thread-1234/handoff';
+  const request = (machine: string) =>
+    app.inject({
+      method: 'GET',
+      url,
+      headers: {
+        authorization: 'Bearer ' + token,
+        'x-ide-provisioner-id': 'danny-' + machine + '-codex',
+      },
+    });
+  assert.equal((await app.inject({ method: 'GET', url })).statusCode, 401);
+  const responses = await Promise.all([request('mac'), request('zorin')]);
+  for (const response of responses) assert.equal(response.statusCode, 200);
+  const [first, second] = responses.map((response) => response.json().data);
+  assert.ok(first.missionContext);
+  assert.deepEqual(first.missionContext, second.missionContext);
+  assert.equal(first.missionContext?.intent.sourcePath, '/ios-app');
+  assert.equal(first.missionContext?.approvedPlan, 'Kế hoạch gốc');
+  assert.equal(first.missionContext?.requestedChanges[0]?.reason, 'Tách QR');
+  assert.equal(first.missionContext?.review, null);
+  assert.ok(!JSON.stringify(first.missionContext).includes(job.ideReceiptNonce));
+  assert.equal(extractModelTierFromLabel(job.progressLabel), 'codex');
+  assert.equal(stripModelTierMarker(job.progressLabel), 'Zorin Codex đang triển khai code và kiểm thử');
+  job.executionPhase = 'IDE_COMMIT_HANDOFF';
+  const commit = await receive();
+  assert.equal(commit.missionContext?.nextAction, 'COMMIT_REVIEWED_PATCH');
+  assert.deepEqual(commit.missionContext?.review?.tests, tests);
+  assert.equal(commit.missionContext?.review?.localUrl, localReview.url);
+  assert.deepEqual(commit.missionContext?.review?.screenshots, ['output/qa-390.png']);
+  job.changedFilesJson = '[]';
+  assert.equal((await request('mac')).statusCode, 409);
+  job.changedFilesJson = JSON.stringify(changedFiles);
+  job.testsJson = '[]';
+  await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
+  job.testsJson = JSON.stringify(tests);
+  plan.status = 'SUPERSEDED';
+  await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
+  plan.status = 'COMPLETED';
+  report.description = 'New scope';
+  await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
+  report.description = intent.description;
+  job.ideHandoffRevokedAt = new Date();
+  await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
 });

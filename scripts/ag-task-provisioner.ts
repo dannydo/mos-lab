@@ -400,11 +400,11 @@ ${commentsSection}
    \`cd ${worktreePath}\`
 2. **Tiếp nhận Handoff ngay khi bắt đầu (Gate 1 Handshake)**:
    \`npx tsx scripts/ide-task-bridge.ts receive --task-id ${request.jobId} --out /tmp/handoff-${request.reportId}.json\`
-3. **Đọc kỹ bình luận trong Subthread**: BẮT BUỘC đọc kỹ các bình luận và phản hồi mới nhất của anh Danny / người dùng trong subthread ở trên (và trong tệp handoff) để hiểu chính xác vấn đề trước khi code.
+3. Đọc missionContext và sources trong handoff. Dùng approvedPlan đúng phiên bản, xem requestedChanges như lịch sử, đối chiếu HEAD và hướng dẫn theo tính năng. Nếu thiếu kế hoạch, dừng và báo NOT_RUN. Chỉ thực hiện nextAction. Giữ receiptNonce trong file riêng. **Đọc kỹ bình luận trong Subthread**: BẮT BUỘC đọc kỹ các bình luận và phản hồi mới nhất của anh Danny / người dùng trong subthread ở trên (và trong tệp handoff) để hiểu chính xác vấn đề trước khi code.
 4. **Triển khai code và test**: Viết code và bổ sung các bài kiểm thử tương ứng theo đúng phương án đã duyệt và chỉ đạo thực tế.
 5. **Chạy kiểm chứng toàn diện**: Chạy \`pnpm verify:quick\`, \`pnpm check:ui-contract\` để đảm bảo không phát sinh regression.
 6. **Nộp Code/Test Receipt để kích hoạt Cổng 2 (Gate 2 Activation)**:
-   - Thu thập \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\` từ worktree.
+   - Thu thập \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\` từ worktree. Nếu đã kiểm tra giao diện, thêm localReview gồm url local đã mở và screenshots là đường dẫn ảnh PNG trong output/.
    - Chuẩn bị tệp biên nhận \`/tmp/receipt-${request.reportId}.json\` gồm \`handoff\` (lấy từ tệp handoff ở bước 2), \`result\` (summary, tests - lưu ý cần có test Playwright visual QA PASSED nếu sửa \`apps/web/\`, risksAndRollback), \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\`.
    - Nộp biên nhận: \`npx tsx scripts/ide-task-bridge.ts submit --task-id ${request.jobId} --receipt /tmp/receipt-${request.reportId}.json\`
    - Sau lệnh này, trạng thái ticket trên mOS Inbox tự động chuyển sang **\`AWAITING_DANNY_COMMIT_REVIEW\`** ("Chờ Danny duyệt commit") và hiển thị nút "Duyệt commit" trên web.
