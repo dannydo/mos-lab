@@ -5,6 +5,7 @@ import { join } from 'node:path';
 import test from 'node:test';
 import {
   buildAgentPrompt,
+  gatherTicketCodeAndMediaContext,
   buildAntigravityCascadeConfig,
   normalizeProvisionerModelTier,
   readManagedRuntimeConfig,
@@ -880,4 +881,26 @@ test('detectAntigravityLsEnv ignores unreachable ANTIGRAVITY_LS_ADDRESS env over
     server.close();
     await rm(daemonDir, { recursive: true, force: true });
   }
+});
+
+test('Inbox resolves nested screens, reporter actions and latest comments with the CLI registry', async () => {
+  const base = { repository: process.cwd(), apiUrl: 'http://localhost', ticketKey: 'LOCAL', bugAgentToken: '' };
+  const care = await gatherTicketCodeAndMediaContext({ ...base, sourcePath: '/dashboard/loca/ban-cham-soc?view=PLAN' });
+  assert.ok(care.codeFiles.some((file) => file.endsWith('/loca-care-report.service.ts')));
+  assert.ok(!care.codeFiles.some((file) => file.includes('/academy-social/') || file.includes('/allocation/')));
+  const calls = await gatherTicketCodeAndMediaContext({
+    ...base,
+    sourcePath: '/dashboard/bk',
+    description: 'BK bấm lưu cuộc gọi bị chậm',
+  });
+  assert.equal(calls.codeFiles.filter((file) => file.endsWith('/save-call.test.ts')).length, 2);
+  const cv = await gatherTicketCodeAndMediaContext({
+    ...base,
+    sourcePath: '/dashboard/cv',
+    bugAgentToken: 'test'.repeat(8),
+    fetcher: async () => jsonResponse({ report: { comments: [{ authorType: 'STAFF', body: 'xem phiếu lương' }] } }),
+  });
+  assert.match(cv.registryNotes?.join(' ') ?? '', /pnpm feature:test cv-paystub/);
+  assert.ok(cv.codeFiles.some((file) => file.endsWith('cv-paystub.calculator.test.ts')));
+  assert.equal(cv.extraComments.length, 1);
 });

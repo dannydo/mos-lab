@@ -1,3 +1,4 @@
+import { featureContext } from './feature-lookup.js';
 import { autoDeploy } from './workers/mission/auto-deploy.ts';
 export type { AutoDeployJob } from './workers/mission/auto-deploy.ts';
 import { randomUUID } from 'node:crypto';
@@ -22,7 +23,7 @@ import {
   writeFileSync,
 } from 'node:fs';
 import { homedir, tmpdir } from 'node:os';
-import { basename, dirname, relative, resolve } from 'node:path';
+import { basename, dirname, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import {
   isAllowedAgModelId,
@@ -1052,7 +1053,7 @@ export function readClarificationCodeExcerpts(
   if (!existsSync(repoRoot)) return [];
 
   const text = `${job.context.title || ''} ${job.context.description || ''} ${job.context.sourcePath || ''}`;
-  const candidateFiles: string[] = [];
+  const candidateFiles: string[] = discoveredFiles.slice(0, 4);
   for (const rule of CLARIFICATION_KEYWORD_FILES) {
     if (rule.pattern.test(text)) {
       for (const filePath of rule.files) {
@@ -1298,6 +1299,7 @@ export async function runClarificationWatcher(deps: ClarificationWatcherDeps): P
     bugAgentToken,
     ticketKey: job.ticketKey,
     sourcePath: job.context.sourcePath,
+    description: ticketSummary(job.context),
     repository: deps.repository,
     fetcher,
   });
@@ -1373,38 +1375,20 @@ type GeminiInlineImagePart = {
 
 export type TicketPlanCodeAndMediaContext = {
   codeFiles: string[];
+  registryNotes?: string[];
   mediaParts: GeminiInlineImagePart[];
   imageDescriptions: string[];
   extraComments: string[];
 };
 
-function collectFilesBounded(rootDir: string, repoRoot: string, maxFiles: number, out: string[] = []): string[] {
-  if (out.length >= maxFiles || !existsSync(rootDir)) return out;
-  try {
-    const entries = readdirSync(rootDir, { withFileTypes: true }).filter(
-      (entry) => !entry.name.startsWith('.') && entry.name !== 'node_modules'
-    );
-    for (const entry of entries) {
-      if (out.length >= maxFiles) break;
-      if (
-        !entry.isDirectory() &&
-        /\.(ts|tsx|css)$/.test(entry.name) &&
-        !entry.name.endsWith('.test.ts') &&
-        !entry.name.endsWith('.test.tsx')
-      ) {
-        out.push(relative(repoRoot, resolve(rootDir, entry.name)));
-      }
-    }
-    for (const entry of entries) {
-      if (out.length >= maxFiles) break;
-      if (entry.isDirectory()) {
-        collectFilesBounded(resolve(rootDir, entry.name), repoRoot, maxFiles, out);
-      }
-    }
-  } catch {
-    // Non-blocking
-  }
-  return out;
+function ticketSummary(context: InboxPlanWorkerJob['context'] | InboxFollowUpWorkerJob['context']) {
+  return [
+    context.title,
+    context.description,
+    context.clarificationSummary,
+    context.reopen?.reason,
+    ...(context.reporterMessages ?? []),
+  ].join(' ');
 }
 
 export async function gatherTicketCodeAndMediaContext(params: {
@@ -1412,49 +1396,16 @@ export async function gatherTicketCodeAndMediaContext(params: {
   bugAgentToken: string;
   ticketKey: string;
   sourcePath: string | null | undefined;
+  description?: string;
   repository: string;
   fetcher?: typeof fetch;
 }): Promise<TicketPlanCodeAndMediaContext> {
-  const codeFiles: string[] = [];
   const mediaParts: GeminiInlineImagePart[] = [];
   const imageDescriptions: string[] = [];
   const extraComments: string[] = [];
   const repoRoot = resolve(params.repository);
 
-  // 1. Discover real source files around sourcePath
-  if (existsSync(repoRoot)) {
-    const cleanRoute = String(params.sourcePath || '')
-      .split('?')[0]
-      .replace(/^\/+/, '');
-    const webAppRoot = resolve(repoRoot, 'apps/web/app');
-    const routeDir = cleanRoute ? resolve(webAppRoot, cleanRoute) : webAppRoot;
-    if (routeDir.startsWith(webAppRoot) && existsSync(routeDir)) {
-      collectFilesBounded(routeDir, repoRoot, 25, codeFiles);
-    }
-
-    const apiModulesRoot = resolve(repoRoot, 'apps/api/src/modules');
-    if (existsSync(apiModulesRoot)) {
-      const slugParts = cleanRoute
-        .replace(/^dashboard\/?/, '')
-        .split(/[-/]/)
-        .map((p) => p.toLowerCase())
-        .filter((p) => p.length >= 2);
-      try {
-        const modDirs = readdirSync(apiModulesRoot, { withFileTypes: true }).filter((d) => d.isDirectory());
-        for (const mod of modDirs) {
-          if (codeFiles.length >= 40) break;
-          const modName = mod.name.toLowerCase();
-          if (slugParts.some((part) => modName.includes(part) || part.includes(modName))) {
-            collectFilesBounded(resolve(apiModulesRoot, mod.name), repoRoot, 40, codeFiles);
-          }
-        }
-      } catch {
-        // Non-blocking
-      }
-    }
-  }
-
-  // 2. Fetch ticket attachments & comments using bug-agent endpoint when token is available
+  // Fetch ticket attachments & comments using bug-agent endpoint when token is available
   const fetcher = params.fetcher || fetch;
   if (params.bugAgentToken && params.bugAgentToken.length >= 32) {
     try {
@@ -1532,7 +1483,12 @@ export async function gatherTicketCodeAndMediaContext(params: {
     }
   }
 
-  return { codeFiles, mediaParts, imageDescriptions, extraComments };
+  const context = featureContext(
+    repoRoot,
+    params.sourcePath ?? '',
+    [params.description, ...extraComments].join(' ').trim()
+  );
+  return { codeFiles: context.files, registryNotes: context.notes, mediaParts, imageDescriptions, extraComments };
 }
 
 export function buildTicketPlanningPrompt(
@@ -1560,6 +1516,7 @@ Nhiệm vụ: Đọc kỹ tiêu đề, mô tả, chỉ đạo của Danny/nhân 
 - Tiêu đề: "${job.context.title}"
 - Mô tả: "${job.context.description}"
 - Màn hình thao tác: ${job.context.sourcePath || 'Chưa xác định'}${codeFilesSection}${imagesSection}
+${contextData?.registryNotes?.join('\n') ?? ''}
 ${job.context.clarificationSummary ? `- Tóm tắt làm rõ: "${job.context.clarificationSummary}"` : ''}
 ${job.context.businessContext ? `- Bối cảnh nghiệp vụ: "${job.context.businessContext}"` : ''}
 ${job.context.reopen ? `- Lý do reopen: "${job.context.reopen.reason}"` : ''}
@@ -1741,6 +1698,7 @@ export async function runPlanWatcher(deps: {
     bugAgentToken,
     ticketKey: job.ticketKey,
     sourcePath: job.context.sourcePath,
+    description: ticketSummary(job.context),
     repository: deps.repository,
     fetcher,
   });

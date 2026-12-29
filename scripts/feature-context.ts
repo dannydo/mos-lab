@@ -1,3 +1,4 @@
+import { featureContext } from './feature-lookup';
 import { existsSync, readFileSync } from 'node:fs';
 import { businessFeatures, features } from './feature-catalog';
 import { files, selectFeature } from './feature-selection';
@@ -86,8 +87,42 @@ function businessContext(feature: (typeof businessFeatures)[number], dirs: strin
   show('Implementation directories', dirs);
 }
 
-const selection = selectFeature('feature:context');
-if ('business' in selection) businessContext(selection.business, selection.dirs);
-else if (selection.feature) dashboard(selection.feature, selection.sources);
-else billing(selection.web, selection.api);
-show('Tests', selection.tests);
+const args = process.argv.slice(2);
+const compact = args.includes('--compact');
+const input = args.filter((arg) => arg !== '--compact');
+const selection = selectFeature('feature:context', input);
+if (selection.kind === 'platform') {
+  console.log('platform · pnpm feature:test platform');
+  show('Tests', selection.tests);
+} else if (selection.kind === 'billing') {
+  if (compact) {
+    console.log('ios-billing · pnpm feature:test ios-billing');
+    show('Entry points', [
+      selection.web + '/AGENTS.md',
+      selection.api + '/AGENTS.md',
+      selection.web + '/state/useIosBillingCheckout.ts',
+      selection.web + '/state/iosBillingMath.ts',
+      'apps/web/lib/api/ios.api.ts',
+      selection.api + '/routes.ts',
+      'packages/shared/src/types/ios-post-checkout.ts',
+    ]);
+  } else billing(selection.web, selection.api);
+} else {
+  const context = featureContext(process.cwd(), input[0]);
+  console.log(context.notes.join('\n'));
+  if (compact || selection.kind === 'workflow') {
+    const entries = context.files.filter((file) => !selection.tests.includes(file));
+    const focused = compact
+      ? entries.filter(
+          (file, index) =>
+            index < 6 ||
+            file.endsWith('.md') ||
+            (selection.kind === 'workflow' && selection.workflow.sources.includes(file))
+        )
+      : entries;
+    show('Entry points', focused);
+  } else if (selection.kind === 'business') businessContext(selection.business, selection.dirs);
+  else dashboard(selection.feature, selection.sources);
+}
+if (compact) console.log(selection.tests.length, 'test files');
+if (selection.kind !== 'platform' && (!compact || selection.kind === 'workflow')) show('Tests', selection.tests);

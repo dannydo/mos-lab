@@ -18,6 +18,7 @@
     "clean": "rm -rf dist",
     "dev": "tsc --watch",
     "lint": "eslint src/",
+    "test:run": "tsx --test $(find src -type f -name '*.test.ts' -print | sort)",
     "typecheck": "tsc --noEmit"
   },
   "devDependencies": {

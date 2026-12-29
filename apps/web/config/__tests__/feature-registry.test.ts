@@ -2,7 +2,12 @@ import { readFileSync, statSync } from 'node:fs';
 import { resolve } from 'node:path';
 import ts from 'typescript';
 import { expect, it } from 'vitest';
-import { MENU_ACCESS_DEFINITIONS, isNonAdminAllowedDashboardPath, resolveMenuKeysForApiPath } from '@mos-lab/shared';
+import {
+  DASHBOARD_FEATURES,
+  MENU_ACCESS_DEFINITIONS,
+  isNonAdminAllowedDashboardPath,
+  resolveMenuKeysForApiPath,
+} from '@mos-lab/shared';
 import { businessFeatures, features } from '../../../../scripts/feature-catalog';
 import { getSelectedMenuKey, getSidebarGroups } from '../sidebar.config';
 
@@ -205,5 +210,61 @@ for (const { id, menu, adminOnly, apiPrefix, slug, page, routes, sdk, dto } of f
     ).toBe(true);
     expect(usesPrefix(source(routes), prefix), routes).toBe(true);
     expect(usesPrefix(source(sdk), prefix), sdk).toBe(true);
+  });
+}
+
+// Compare the method and path without booting Fastify or executing SDK calls.
+// Parameter names can differ between templates and Fastify route declarations.
+function endpoints(file: ts.SourceFile, receiver: 'api' | 'fastify') {
+  const paths = new Set<string>();
+  const prefixes = new Map<string, string>();
+  function visit(node: ts.Node) {
+    if (ts.isVariableDeclaration(node) && node.initializer?.getText() === 'DASHBOARD_FEATURES.qaShop.apiPrefix') {
+      prefixes.set(node.name.getText(), DASHBOARD_FEATURES.qaShop.apiPrefix);
+    }
+    if (ts.isCallExpression(node)) {
+      const callee = node.expression.getText();
+      const method =
+        callee === 'swrApiGet' && receiver === 'api'
+          ? 'get'
+          : callee.startsWith(receiver + '.')
+            ? callee.slice(receiver.length + 1)
+            : '';
+      const arg = node.arguments[0];
+      if (arg && /^(get|post|put|patch|delete)$/.test(method)) {
+        let path = '';
+        if (ts.isStringLiteralLike(arg)) path = arg.text;
+        if (ts.isTemplateExpression(arg)) {
+          path = arg.head.text;
+          for (const span of arg.templateSpans)
+            path += (prefixes.get(span.expression.getText()) ?? ':param') + span.literal.text;
+        }
+        if (path.startsWith('/')) paths.add(method.toUpperCase() + ' ' + path.split('?')[0].replace(/:\w+/g, ':param'));
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  return paths;
+}
+
+it('reports only the known QA Shop SDK gaps and fails on new method/path mismatches', () => {
+  const sdk = endpoints(source('apps/web/lib/api/qa-shop.api.ts'), 'api');
+  const routes = endpoints(source('apps/api/src/modules/qa-shop/routes.ts'), 'fastify');
+  const missing = [...sdk].filter((path) => !routes.has(path));
+  const known = ['DELETE /qa-shop/audits/:param', 'POST /qa-shop/audits/:param/restore'];
+  // Remove the corresponding baseline entry when its route or SDK method is fixed.
+  expect(sdk.has('GET /qa-shop/audits/:param')).toBe(true);
+  expect(missing.sort()).toEqual(known);
+});
+
+for (const [contract, sdk, route] of [
+  ['GET /loca-care/customers/:param/report', 'customers.api', 'customers/routes/loca-care-report.routes'],
+  ['POST /calls', 'save-call', 'calls/routes'],
+  ['GET /kpi/cv-paystub', 'kpi.api', 'kpi/routes/cv-paystub-routes/cv-paystub-main.routes'],
+]) {
+  it('connects the SDK and Fastify for ' + contract, () => {
+    expect(endpoints(source('apps/web/lib/api/' + sdk + '.ts'), 'api')).toContain(contract);
+    expect(endpoints(source('apps/api/src/modules/' + route + '.ts'), 'fastify')).toContain(contract);
   });
 }

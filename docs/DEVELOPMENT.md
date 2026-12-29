@@ -11,7 +11,7 @@ This is the short, current entrypoint for working in `mos-lab`. Business invaria
 | `apps/web`        | Next.js 16 CRM and operational dashboards                       | `http://localhost:4000` |
 | `apps/ads-portal` | Next.js 16 ads/lead portal                                      | `http://localhost:8000` |
 
-Requirements: Node.js 20+, pnpm 9.15.2, and the environment files required by the package being run.
+Requirements: Node.js 20+, pnpm 9.15.2, Python 3 for Mission tests, and the environment files required by the package being run.
 
 ```bash
 pnpm install --frozen-lockfile
@@ -20,6 +20,20 @@ pnpm dev
 ```
 
 ## Feature Registry
+
+Inbox planning, clarification and the CLI use `scripts/feature-lookup.ts`. Start from the screen URL, a menu key or an action in Vietnamese. Query strings and fragments are ignored. The longest registered parent wins for nested screens. When several actions match, use the suggested keys to narrow the task.
+
+| User action       | Find sources and rules                                        | Run focused tests              |
+| ----------------- | ------------------------------------------------------------- | ------------------------------ |
+| Bàn chăm sóc LoCa | `pnpm feature:context /dashboard/loca/ban-cham-soc --compact` | `pnpm feature:test loca-care`  |
+| Lưu cuộc gọi      | `pnpm feature:context "lưu cuộc gọi" --compact`               | `pnpm feature:test save-call`  |
+| Phiếu lương CV    | `pnpm feature:context "phiếu lương CV" --compact`             | `pnpm feature:test cv-paystub` |
+
+Add an action with its sources and focused tests to `scripts/feature-workflows.ts`. Register additional test owners in `scripts/feature-test-groups.ts`. Use `pnpm feature:test platform` for cross-domain utilities. CI rejects unmapped core tests and checks the three SDK/HTTP pairs. The QA Shop check tracks the two existing audit delete and restore gaps. Remove each baseline entry when resolved.
+
+Use `pnpm feature:context cc --compact` for the main entry points, scoped guides and test count. Run `pnpm feature:affected` to preview the keys and tests for staged, unstaged and untracked changes. Run `pnpm feature:test --affected` to execute that plan. Both accept `--base origin/main` to include committed changes since the merge base. Fetch the desired base first. Use a dedicated worktree per task. The diff excludes nested Git worktrees registered in this repository.
+
+Selection follows static TypeScript imports and registry mappings. It includes changed tests directly, expands shared DTOs and SDK changes to their feature groups, and falls back to the registry checks and workspace tests, including Shared and workers, for deletions or unmapped source files. Markdown-only changes skip tests. Dynamic imports with computed paths and indirect service calls can require additional tests. Keep `pnpm verify` as the release gate.
 
 Run `pnpm feature:context --help` for feature groups and aliases. For example, `pnpm feature:context my-customers` lists both customer views and their shared modules. `pnpm feature:test inventory-orders` runs the inventory group. The aliases on each line use the same test scope. Some groups have only registry or sidebar coverage. Check the listed test files for domain coverage.
 
@@ -39,15 +53,15 @@ Run `pnpm --filter @mos-lab/shared build`, then `pnpm feature:test stock-insight
 
 ## Canonical commands
 
-| Intent                     | Command                               | Coverage                                                                     |
-| -------------------------- | ------------------------------------- | ---------------------------------------------------------------------------- |
-| Fast feedback              | `pnpm verify:quick`                   | Lint/UI contract, all-package typecheck, API + web tests                     |
-| Release confidence         | `pnpm verify`                         | Quick gate plus production builds for all four packages                      |
-| Build everything           | `pnpm build`                          | Turborepo build graph, including API and both Next.js apps                   |
-| Build only the CRM web app | `pnpm build:web`                      | Shared package then `apps/web`                                               |
-| Remove build artifacts     | `pnpm clean`                          | Package `dist`, `.next`, `out`, and Turbo cache; dependencies stay installed |
-| API tests only             | `pnpm --filter @mos-lab/api test`     | Source `*.test.ts` files only; never scans `dist` or scratch scripts         |
-| Web tests only             | `pnpm --filter @mos-lab/web test:run` | Vitest run mode                                                              |
+| Intent                     | Command                               | Coverage                                                                            |
+| -------------------------- | ------------------------------------- | ----------------------------------------------------------------------------------- |
+| Fast feedback              | `pnpm verify:quick`                   | Lint/UI contract, all-package typecheck, API, Web, Shared, crawler and worker tests |
+| Release confidence         | `pnpm verify`                         | Quick gate plus production builds across the workspace                              |
+| Build everything           | `pnpm build`                          | Turborepo build graph, including API and both Next.js apps                          |
+| Build only the CRM web app | `pnpm build:web`                      | Shared package then `apps/web`                                                      |
+| Remove build artifacts     | `pnpm clean`                          | Package `dist`, `.next`, `out`, and Turbo cache; dependencies stay installed        |
+| API tests only             | `pnpm --filter @mos-lab/api test`     | Source `*.test.ts` files only; never scans `dist` or scratch scripts                |
+| Web tests only             | `pnpm --filter @mos-lab/web test:run` | Vitest run mode                                                                     |
 
 `scripts/night-shift-runner.sh --quick` and CI delegate to these commands; do not create a second verification recipe.
 

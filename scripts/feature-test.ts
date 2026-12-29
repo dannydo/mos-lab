@@ -1,6 +1,7 @@
 import { spawnSync } from 'node:child_process';
 import { statSync } from 'node:fs';
 import { selectFeature } from './feature-selection';
+import { reportImpact } from './feature-impact';
 
 function run(pkg: string, ...args: string[]) {
   const filter = pkg === 'root' ? [] : ['--filter', '@mos-lab/' + pkg];
@@ -9,7 +10,19 @@ function run(pkg: string, ...args: string[]) {
   if (result.status !== 0) process.exit(result.status ?? 1);
 }
 
-const { tests } = selectFeature('feature:test');
+function testSelection() {
+  const args = process.argv.slice(2);
+  if (args[0] !== '--affected') return selectFeature('feature:test').tests;
+  const result = reportImpact(args.slice(1));
+  if (result.fallback.length) {
+    run('root', 'feature:check');
+    run('root', 'test:run');
+    process.exit(0);
+  }
+  if (!result.tests.length) process.exit(0);
+  return result.tests;
+}
+const tests = testSelection();
 if (!tests.length) throw new Error('Không tìm thấy test cho tính năng này.');
 for (const path of tests) {
   if (!statSync(path, { throwIfNoEntry: false })?.isFile()) throw new Error('Thiếu file test: ' + path);
