@@ -4,6 +4,7 @@ import type {
   implementationReportInclude,
   resolveInboxImplementationCheckpointGate,
 } from '../inbox-implementation.service.js';
+import { inboxImplementationPlanVersion } from '../inbox-implementation-version.js';
 import { missionOwner, extractModelTierFromLabel } from '../mission-model.js';
 import type { InboxMissionContext, RecordInboxIdeImplementationReceiptRequest } from '@mos-lab/shared';
 import {
@@ -84,6 +85,19 @@ async function reviewedPatch(tx: Prisma.TransactionClient, job: CrmInboxImplemen
   };
 }
 
+// Direct approvals from Chat and Telemetry have no plan comment.
+function directPlan(plan: CrmInboxPlanJob) {
+  if (plan.eventKind !== 'IMPLEMENTATION_APPROVAL' || !plan.sourceVersion || !plan.eventContextJson) return null;
+  const draft = parseReleaseEvidence(plan.eventContextJson).approvedPlan;
+  if (
+    !draft ||
+    typeof draft !== 'object' ||
+    inboxImplementationPlanVersion(plan.sourceVersion, draft) !== plan.planVersion
+  )
+    return null;
+  return safeText(JSON.stringify(draft), 12000);
+}
+
 async function missionHandoffContext(
   tx: Prisma.TransactionClient,
   job: CrmInboxImplementationJob,
@@ -136,7 +150,9 @@ async function missionHandoffContext(
       sourcePath: report.sourcePath.split(/[?#]/)[0],
       clarification: safeText(report.clarificationSummary, 1200) || null,
     },
-    approvedPlan: approved?.body.includes(marker) ? safeText(approved.body.replace(marker, ''), 12000).trim() : null,
+    approvedPlan: approved?.body.includes(marker)
+      ? safeText(approved.body.replace(marker, ''), 12000).trim()
+      : directPlan(plan),
     requestedChanges: revisions.map((row) => ({
       stage: row.action === 'DANNY_PLAN_CHANGES_REQUESTED' ? 'PLAN' : 'IMPLEMENTATION',
       reason: safeText(row.note),

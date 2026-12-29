@@ -240,6 +240,7 @@ export async function executeMissionActionFromChat(
           resultAction: 'POST_PLAN',
           sourceVersion,
           planVersion,
+          eventContextJson: JSON.stringify({ approvedPlan: planDraft }),
           expiresAt: new Date(now.getTime() + 24 * 3600 * 1000),
         },
         update: {
@@ -248,6 +249,7 @@ export async function executeMissionActionFromChat(
           resultAction: 'POST_PLAN',
           sourceVersion,
           planVersion,
+          eventContextJson: JSON.stringify({ approvedPlan: planDraft }),
           leaseToken: null,
           leasedBy: null,
           leaseExpiresAt: null,

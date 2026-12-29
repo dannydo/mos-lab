@@ -1,4 +1,4 @@
-import { inboxImplementationSourceVersion } from './inbox-implementation-version.js';
+import { inboxImplementationPlanVersion, inboxImplementationSourceVersion } from './inbox-implementation-version.js';
 import { makeReleaseManifest } from './inbox-release-manifest.js';
 import assert from 'node:assert/strict';
 import test from 'node:test';
@@ -274,6 +274,33 @@ test('Mac and Zorin receive the same active plan and only matching review eviden
   assert.ok(!JSON.stringify(first.missionContext).includes(job.ideReceiptNonce));
   assert.equal(extractModelTierFromLabel(job.progressLabel), 'codex');
   assert.equal(stripModelTierMarker(job.progressLabel), 'Zorin Codex đang triển khai code và kiểm thử');
+  const draft = { expectedOutcome: intent.title, steps: ['Kiểm tra lại phạm vi'] };
+  const direct = {
+    ...plan,
+    eventKind: 'IMPLEMENTATION_APPROVAL',
+    reviewCommentId: null,
+    eventContextJson: JSON.stringify({ approvedPlan: draft }),
+    planVersion: inboxImplementationPlanVersion(sourceVersion, draft),
+  };
+  const alternate = { ...report, inboxPlanJobs: [direct] };
+  const directCrm = {
+    ...crm,
+    crmBugReport: { findUnique: async () => alternate },
+    crmBugReportComment: { ...crm.crmBugReportComment, findFirst: async () => null },
+    crmInboxImplementationJob: {
+      ...crm.crmInboxImplementationJob,
+      findFirst: async () => ({ ...job, planVersion: direct.planVersion }),
+    },
+    $transaction: async (execute: (tx: unknown) => Promise<unknown>) => execute(directCrm),
+  };
+  const directHandoff = () =>
+    InboxImplementationService.receiveIdeTaskHandoff({ prisma: { crm: directCrm } } as never, 'thread-1234');
+  assert.equal((await directHandoff()).missionContext?.approvedPlan, JSON.stringify(draft));
+  direct.eventContextJson = JSON.stringify({ approvedPlan: { ...draft, steps: ['other'] } });
+  assert.equal((await directHandoff()).missionContext?.approvedPlan, null);
+  direct.eventContextJson = '{}';
+  assert.equal((await directHandoff()).missionContext?.approvedPlan, null);
+
   const reviews = '/ide-task-bridge/mission-reviews';
   const pending = (machine = 'mac') =>
     app.inject({

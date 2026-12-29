@@ -298,6 +298,7 @@ ${sampleIssues.map((s) => `- **Sự cố #${s.id}** (${s.occurrenceCount} lượ
         resultAction: 'POST_PLAN',
         sourceVersion,
         planVersion,
+        eventContextJson: JSON.stringify({ approvedPlan: planDraft }),
         expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
       },
     });

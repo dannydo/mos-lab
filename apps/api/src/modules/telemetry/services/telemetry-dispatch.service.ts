@@ -212,6 +212,7 @@ ${analysis.proposedFix.map((s, idx) => `${idx + 1}. ${s}`).join('\n')}
         resultAction: 'POST_PLAN',
         sourceVersion,
         planVersion,
+        eventContextJson: JSON.stringify({ approvedPlan: planDraft }),
         expiresAt: new Date(Date.now() + 24 * 3600 * 1000),
       },
     });

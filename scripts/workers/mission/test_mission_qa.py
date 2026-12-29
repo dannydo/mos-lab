@@ -132,6 +132,29 @@ class MissionTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Stale handoff'):
                 worker.handoff(dict(stale, thread='thread', jobId='old'))
 
+    def test_lookup_uses_the_ticket_checkout_before_resume_and_reuses_it_on_retry(self):
+        worker = self.load_worker()
+        job = dict(ticketKey='MOS-BUG-1', title='Ticket', reportId=1, jobId='id', base='abc')
+        mission = dict(approvedPlan='Test plan', nextAction='IMPLEMENT_AND_TEST', intent=dict(title='Title'))
+        data = dict(missionContext=mission, sourceVersion='s', planVersion='p')
+        with tempfile.TemporaryDirectory() as folder, patch.object(worker, 'NODE', 'MAC'), \
+                patch.object(worker, 'handoff', return_value=data), patch.object(worker, 'prepare'), \
+                patch.object(worker, 'save'), patch.object(worker, 'resume_draft', return_value=''), \
+                patch.object(worker, 'run', return_value=''), patch.object(worker, 'code_and_verify') as verify, \
+                patch.object(worker.subprocess, 'run', return_value=Mock(stdout='{"head":"abc","key":"ticket"}')) as lookup:
+            path = Path(folder)
+            source = path / 'scripts/mission-sources.ts'
+            source.parent.mkdir()
+            source.touch()
+            worker.implement(Mock(), path, job)
+            worker.implement(Mock(), path, job)
+            lookup.assert_called_once()
+            self.assertEqual(lookup.call_args.args[0][-1], str(source))
+            self.assertIn('"key":"ticket"', verify.call_args.args[-1])
+            mission['approvedPlan'] = None
+            with self.assertRaisesRegex(RuntimeError, 'Missing current approved plan'):
+                worker.implement(Mock(), path, job)
+
     def test_only_enabled_mac_schedules_one_review_transfer(self):
         worker = self.load_worker()
         pool = Mock()

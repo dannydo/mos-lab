@@ -340,8 +340,20 @@ def implement(client, path, job):
                                                   description=data.get('description', ''))
     if report['id'] != job['reportId']:
         raise RuntimeError('Wrong report')
+    mission = data.get('missionContext')
+    if mission and (mission['nextAction'] != 'IMPLEMENT_AND_TEST' or not mission.get('approvedPlan')):
+        raise RuntimeError('Missing current approved plan')
     if not job.get('prepared'):
         prepare(path)
+        # Resolve against this ticket's clean base before restoring edits. Reuse on retries.
+        lookup = path / 'scripts/mission-sources.ts'
+        if mission and lookup.is_file() and not run(path, 'git', 'status', '--porcelain'):
+            sources = subprocess.run(['node', '--import', 'tsx', str(lookup)], cwd=path,
+                                     input=json.dumps(mission['intent']), text=True, capture_output=True,
+                                     timeout=15, check=True)
+            if json.loads(sources.stdout)['head'] != job['base']:
+                raise RuntimeError('Worktree moved')
+            job['missionSources'] = sources.stdout
         job['previousFailure'] = resume_draft(job, path, STATE, TREES)
         job['prepared'] = True
         save(job_file(job), job)
@@ -367,16 +379,8 @@ Nếu có thay đổi dang dở, kiểm tra và tiếp tục. Nếu thiếu thô
 {instructions}
 Không đưa bí mật hoặc dữ liệu cá nhân vào kết quả. Bridge tự xử lý biên nhận.
 Dữ liệu Mission:\n""" + context(report, data)
-    if data.get('missionContext'):
-        mission = data['missionContext']
-        if mission['nextAction'] != 'IMPLEMENT_AND_TEST' or not mission.get('approvedPlan'):
-            raise RuntimeError('Missing current approved plan')
-        lookup = REPO.resolve() / 'scripts/mission-sources.ts'
-        if lookup.is_file():
-            sources = subprocess.run(['node', '--import', 'tsx', str(lookup)], cwd=path,
-                                     input=json.dumps(mission['intent']), text=True, capture_output=True,
-                                     timeout=15, check=True)
-            prompt += '\nPhiên bản, tệp, hướng dẫn và kiểm thử theo tính năng:\n' + sources.stdout
+    if mission and job.get('missionSources'):
+        prompt += '\nPhiên bản, tệp, hướng dẫn và kiểm thử theo tính năng:\n' + job['missionSources']
     if (report.get('timeline') or {}).get('approvedAt'):
         note = STATE / (review_id(report) + '.json')
         if note.exists():
