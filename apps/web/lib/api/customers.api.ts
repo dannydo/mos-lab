@@ -3,6 +3,7 @@ import type {
   ShampooSummary,
   ShampooSession,
   ShampooMetrics,
+  ShampooPilotRow,
   ShampooUpdate,
   AllocationAuditQueryParams,
   AllocationAuditStatsResponse,
@@ -68,6 +69,7 @@ import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiG
 
 export const customersApi = {
   customers: {
+    shampooSessions: async () => (await api.get<ShampooPilotRow[]>('/customers/dark-shampoo/sessions')).data,
     shampooHistory: async (id: number) => (await api.get<ShampooSummary[]>(`/customers/${id}/dark-shampoo`)).data,
     shampooSession: async (id: number, sessionId: number) =>
       (await api.get<ShampooSession>(`/customers/${id}/dark-shampoo/${sessionId}`)).data,

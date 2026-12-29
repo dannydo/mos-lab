@@ -129,6 +129,7 @@ export const BUSINESS_FEATURES: Record<string, BusinessFeature> = {
   diagrams: { modules: [] },
   'career-path': { modules: ['career'] },
   'pilot-dark-lashes': { modules: ['pilot'] },
+  'pilot-dark-shampoo': { modules: ['customers'], types: ['pilot/dark-shampoo'] },
   'payroll-pilot': { modules: ['payroll-ledger'] },
   'financial-goals': { modules: ['kpi'], sdk: ['financial-goals'], types: ['financial-goals'] },
   'telesale-competency': { modules: ['telesale-competency'] },

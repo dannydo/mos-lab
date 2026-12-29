@@ -21,10 +21,10 @@ export async function shampooFixture(role = 'admin') {
     async findUnique({ where }: { where: Partial<Row> }) {
       return rows.find((row) => matches(row, where)) ?? null;
     },
-    async findMany({ where }: { where: Partial<Row> }) {
+    async findMany({ where = {}, select }: { where?: Partial<Row>; select: Partial<Record<keyof Row, boolean>> }) {
       return rows
         .filter((row) => matches(row, where))
-        .map(({ id, minutes, scheduledAt, status }) => ({ id, minutes, scheduledAt, status }));
+        .map((row) => Object.fromEntries(Object.entries(row).filter(([key]) => select[key as keyof Row])));
     },
     async update({ where, data }: { where: Partial<Row>; data: Partial<Row> }) {
       const row = rows.find((item) => matches(item, where));
@@ -55,7 +55,11 @@ export async function shampooFixture(role = 'admin') {
   };
   app.decorate('prisma', {
     crm: { crmDarkShampooSession: sessions, crmMenuAccessAudit: { create: async () => ({}) } },
-    legacy: { user: { findUnique: async ({ where }: { where: { id: number } }) => (where.id === 501 ? where : null) } },
+    legacy: {
+      user: { findUnique: async ({ where }: { where: { id: number } }) => (where.id === 501 ? where : null) },
+      user_profile: { findMany: async () => [{ user_id: 501, full_name: 'Khách QA' }] },
+      user_contact: { groupBy: async () => [{ user_id: 501, _max: { phone_number: '0900000501' } }] },
+    },
   } as unknown as typeof app.prisma);
   await app.register(registerDarkShampooRoutes, { prefix: '/api' });
   return app;

@@ -16,6 +16,7 @@ import {
   CalendarClock,
   CheckCircle2,
   DollarSign,
+  Droplets,
   FlaskConical,
   Laptop,
   PhoneCall,
@@ -167,6 +168,12 @@ export function buildAdminAndReportSidebarGroups(params: {
         label: 'Pilot Uốn Mi Đề Thám',
         icon: <AppIcon icon={Sparkles} size="sm" />,
         path: '/dashboard/pilot-dark-lashes',
+      },
+      {
+        key: 'pilot-dark-shampoo',
+        label: 'Pilot Gội Đầu Bóng Tối',
+        icon: <AppIcon icon={Droplets} size="sm" />,
+        path: '/dashboard/pilot-dark-shampoo',
       },
       {
         key: 'cc-payroll-pilot',

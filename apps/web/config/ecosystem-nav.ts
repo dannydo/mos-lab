@@ -115,6 +115,7 @@ export function isLabPathname(pathname: string): boolean {
   return [
     '/dashboard/labs',
     '/dashboard/pilot-dark-lashes',
+    '/dashboard/pilot-dark-shampoo',
     '/dashboard/payroll-pilot',
     '/dashboard/fm-simulator',
     '/dashboard/pnl-simulator',

@@ -13,3 +13,15 @@ it('filters lab products and opens the matching pilot', () => {
   fireEvent.click(screen.getByText('Pilot Uốn Mi Đề Thám'));
   expect(push).toHaveBeenCalledWith('/dashboard/pilot-dark-lashes');
 });
+
+it('allows an admin to find the shampoo pilot without Vietnamese accents', () => {
+  localStorage.setItem('mos_user', JSON.stringify({ role: 'admin' }));
+  try {
+    render(<LabsHubPage />);
+    fireEvent.change(screen.getByPlaceholderText('Tìm kiếm sản phẩm R&D...'), { target: { value: 'goi dau' } });
+    fireEvent.click(screen.getByText('Pilot Gội Đầu Bóng Tối'));
+    expect(push).toHaveBeenCalledWith('/dashboard/pilot-dark-shampoo');
+  } finally {
+    localStorage.removeItem('mos_user');
+  }
+});

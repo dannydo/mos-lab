@@ -86,6 +86,10 @@ function shouldMountAvatarPrompt(
 
 export default function DashboardLayout({ children }: { children: React.ReactNode }) {
   const pathname = usePathname();
+  const isWarRoom =
+    pathname?.startsWith('/dashboard/telesale-target') ||
+    pathname?.startsWith('/dashboard/pilot-dark-lashes') ||
+    pathname?.startsWith('/dashboard/pilot-dark-shampoo');
   const { themeMode, toggleTheme, desktopDensity, setDesktopDensity } = useTheme();
   const { token } = theme.useToken();
   const responsiveTier = useResponsiveTier();
@@ -264,23 +268,14 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
 
             <Content
               className={`dashboard-content${
-                pathname === '/dashboard/bug-reports' ||
-                pathname?.startsWith('/dashboard/pilot-dark-lashes') ||
-                pathname?.startsWith('/dashboard/telesale-target')
+                pathname === '/dashboard/bug-reports' || isWarRoom
                   ? ' dashboard-content--full-width'
                   : ''
               }${
-                pathname?.startsWith('/dashboard/telesale-target') ||
-                pathname?.startsWith('/dashboard/pilot-dark-lashes')
-                  ? ' dashboard-content--war-room'
-                  : ''
+                isWarRoom ? ' dashboard-content--war-room' : ''
               }`}
               style={{
-                background:
-                  pathname?.startsWith('/dashboard/telesale-target') ||
-                  pathname?.startsWith('/dashboard/pilot-dark-lashes')
-                    ? 'transparent'
-                    : token.colorBgContainer,
+                background: isWarRoom ? 'transparent' : token.colorBgContainer,
                 color: token.colorText,
               }}
             >

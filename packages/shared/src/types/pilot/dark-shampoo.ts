@@ -1,6 +1,12 @@
 export const SHAMPOO_MINUTES = [30, 60, 90] as const;
 export type ShampooMinutes = (typeof SHAMPOO_MINUTES)[number];
 
+export const SHAMPOO_STEPS: Record<ShampooMinutes, readonly string[]> = {
+  30: ['Làm sạch da đầu', 'Gội và xả', 'Sấy tóc'],
+  60: ['Làm sạch da đầu', 'Massage da đầu', 'Gội và xả', 'Sấy tóc'],
+  90: ['Làm sạch da đầu', 'Massage da đầu', 'Gội và xả', 'Ủ dưỡng tóc', 'Sấy tóc'],
+};
+
 export const SHAMPOO_FILTERS = SHAMPOO_MINUTES.map((minutes) => ({
   key: 'dark-shampoo-' + minutes,
   label: 'Gội Đầu Bóng Tối · ' + minutes + ' phút',
@@ -50,6 +56,17 @@ export interface ShampooSummary {
   minutes: ShampooMinutes;
   scheduledAt: string;
   status: keyof typeof SHAMPOO_STATUS;
+}
+
+export interface ShampooPilotRow extends ShampooSummary {
+  customerId: number;
+  customerName: string;
+  customerPhone: string;
+  branch: string;
+  technician: string;
+  revenue: number;
+  rating: number | null;
+  hasFollowUp: boolean;
 }
 
 export interface ShampooSession extends ShampooSummary, ShampooBooking, ShampooCare {

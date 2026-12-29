@@ -372,7 +372,7 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
     id: 'CUSTOMER-005',
     book: 'CUSTOMER',
     title: 'Pilot Gội Đầu Bóng Tối',
-    summary: 'Quản trị viên theo dõi các gói 30, 60 và 90 phút từ hồ sơ khách hàng.',
+    summary: 'Quản trị viên theo dõi các gói 30, 60 và 90 phút tại mOS Lab và hồ sơ khách hàng.',
     commandments: [
       'Lọc theo lịch Pilot của các gói đã chọn, loại ca đã hủy.',
       'Ghi nhận tình trạng da đầu và tóc trước khi bắt đầu SOP. Hoàn thành các bước theo thứ tự.',
@@ -381,7 +381,7 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
     rationale: 'Đo hiệu quả từng gói bằng dữ liệu riêng của Pilot Gội Đầu.',
     examples: ['Ca đã đặt lịch xuất hiện trong bộ lọc và chỉ được tính doanh thu khi hoàn tất.'],
     tags: ['pilot', 'gội đầu'],
-    routeScopes: ['/dashboard/customers'],
+    routeScopes: ['/dashboard/customers', '/dashboard/pilot-dark-shampoo'],
     status: 'ACTIVE',
     version: '1.0.0',
     effectiveFrom: '2026-12-27',

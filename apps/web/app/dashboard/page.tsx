@@ -14,7 +14,7 @@ import {
   TeamOutlined,
   UsergroupAddOutlined,
 } from '@ant-design/icons';
-import { Sparkles, Target } from 'lucide-react';
+import { Droplets, Sparkles, Target } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import dayjs from 'dayjs';
 import {
@@ -90,7 +90,7 @@ function getQuickActions(role?: string): QuickAction[] {
     },
   ];
 
-  if (normalizedRole === 'admin' || normalizedRole === 'manager') {
+  if (isAdminOrSuperAdminRole(normalizedRole) || normalizedRole === 'manager') {
     return [
       ...operationalActions,
       {
@@ -121,6 +121,15 @@ function getQuickActions(role?: string): QuickAction[] {
         href: '/dashboard/pilot-dark-lashes',
         icon: <Sparkles className="w-4 h-4 text-emerald-500" />,
       },
+      ...(isAdminOrSuperAdminRole(normalizedRole)
+        ? [{
+            key: 'pilot-dark-shampoo',
+            title: 'Pilot Gội Đầu Bóng Tối',
+            description: 'Đặt lịch, theo dõi ca và so sánh hiệu quả từng gói.',
+            href: '/dashboard/pilot-dark-shampoo',
+            icon: <Droplets className="w-4 h-4 text-teal-500" />,
+          }]
+        : []),
     ];
   }
 

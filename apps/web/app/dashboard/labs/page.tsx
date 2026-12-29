@@ -3,6 +3,7 @@
 import React, { useState, useMemo } from 'react';
 import { Card, Button, Input, Typography, Row, Col } from 'antd';
 import {
+  Droplets,
   FlaskConical,
   Sparkles,
   ShieldCheck,
@@ -14,12 +15,14 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
+import { isAdminOrSuperAdminRole, removeVietnameseTones } from '@mos-lab/shared';
 import { PageHeader, StatCard, AppIcon, StatusTag, type StatusType } from '../../../components/ui';
 
 const { Title, Text, Paragraph } = Typography;
 
 interface LabProduct {
   id: string;
+  adminOnly?: boolean;
   name: string;
   category: 'service_pilot' | 'finance' | 'architecture';
   categoryLabel: string;
@@ -54,6 +57,24 @@ const LAB_PRODUCTS: LabProduct[] = [
     targetAudience: 'Kỹ thuật viên · Tư vấn Đề Thám · Quản lý shop',
     leadMaintainer: 'Operations & R&D',
     version: 'v1.1.0 Pilot',
+  },
+  {
+    id: 'pilot-dark-shampoo',
+    adminOnly: true,
+    name: 'Pilot Gội Đầu Bóng Tối',
+    category: 'service_pilot',
+    categoryLabel: '⚡ Pilot Dịch Vụ',
+    statusBadge: 'Pilot · Tất cả chi nhánh',
+    statusType: 'cyan',
+    icon: <AppIcon icon={Droplets} size="md" className="text-teal-500" />,
+    iconBgClass: 'bg-teal-500/10 text-teal-500',
+    path: '/dashboard/pilot-dark-shampoo',
+    headline: 'Quản lý ca gội đầu và so sánh hiệu quả từng gói',
+    description: 'Đặt lịch từ hồ sơ khách hàng, theo dõi từng bước chăm sóc và đối chiếu chi phí, lãi đóng góp, điểm hài lòng.',
+    highlights: ['30 phút', '60 phút', '90 phút', 'SOP', 'CSAT'],
+    targetAudience: 'Quản trị viên',
+    leadMaintainer: 'Operations & R&D',
+    version: 'Pilot',
   },
   {
     id: 'payroll-pilot',
@@ -95,23 +116,31 @@ const LAB_PRODUCTS: LabProduct[] = [
 
 export default function LabsHubPage() {
   const router = useRouter();
+  const [isAdmin, setIsAdmin] = useState(false);
+  React.useEffect(() => {
+    try {
+      setIsAdmin(isAdminOrSuperAdminRole(JSON.parse(localStorage.getItem('mos_user') || 'null')?.role));
+    } catch {
+      setIsAdmin(false);
+    }
+  }, []);
+  const products = useMemo(() => LAB_PRODUCTS.filter((product) => !product.adminOnly || isAdmin), [isAdmin]);
 
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState<string>('all');
 
   const filteredProducts = useMemo(() => {
-    return LAB_PRODUCTS.filter((product) => {
-      const matchesSearch =
-        product.name.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.headline.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.description.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        product.highlights.some((h) => h.toLowerCase().includes(searchQuery.toLowerCase()));
+    const query = removeVietnameseTones(searchQuery);
+    return products.filter((product) => {
+      const matchesSearch = [product.name, product.headline, product.description, ...product.highlights].some(
+        (field) => removeVietnameseTones(field).includes(query)
+      );
 
       const matchesCategory = selectedCategory === 'all' || product.category === selectedCategory;
 
       return matchesSearch && matchesCategory;
     });
-  }, [searchQuery, selectedCategory]);
+  }, [products, searchQuery, selectedCategory]);
 
   return (
     <div className="p-4 md:p-6 space-y-6 max-w-7xl mx-auto">
@@ -128,7 +157,7 @@ export default function LabsHubPage() {
         <Col xs={12} sm={6}>
           <StatCard
             title="Sản phẩm đang R&D"
-            value={String(LAB_PRODUCTS.length)}
+            value={String(products.length)}
             subValue="Đang phát triển"
             icon={<AppIcon icon={FlaskConical} size="sm" className="text-emerald-500" />}
             iconBgColor="rgba(16, 185, 129, 0.12)"
@@ -146,8 +175,8 @@ export default function LabsHubPage() {
         <Col xs={12} sm={6}>
           <StatCard
             title="Thử nghiệm Pilot"
-            value="1"
-            subValue="Chi nhánh Đề Thám"
+            value={String(products.filter((product) => product.category === 'service_pilot').length)}
+            subValue="Dịch vụ"
             icon={<AppIcon icon={Sparkles} size="sm" className="text-cyan-500" />}
             iconBgColor="rgba(6, 182, 212, 0.12)"
           />

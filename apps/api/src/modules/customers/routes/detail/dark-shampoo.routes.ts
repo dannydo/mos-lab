@@ -61,6 +61,47 @@ export async function registerDarkShampooRoutes(fastify: FastifyInstance) {
   const sessions = crm.crmDarkShampooSession;
   fastify.get('/customers/dark-shampoo/metrics', { preHandler }, async () => shampooMetrics(crm));
 
+  fastify.get('/customers/dark-shampoo/sessions', { preHandler }, async () => {
+    const rows = await sessions.findMany({
+      select: {
+        id: true,
+        customerId: true,
+        scheduledAt: true,
+        branch: true,
+        technician: true,
+        minutes: true,
+        status: true,
+        rating: true,
+        revenue: true,
+        followUp: true,
+      },
+      orderBy: [{ scheduledAt: 'desc' }, { id: 'desc' }],
+    });
+    if (!rows.length) return [];
+
+    const customerIds = [...new Set(rows.map((row) => row.customerId))];
+    const [profiles, contacts] = await Promise.all([
+      legacy.user_profile.findMany({
+        where: { user_id: { in: customerIds }, is_deleted: false },
+        select: { user_id: true, full_name: true },
+        orderBy: { id: 'asc' },
+      }),
+      legacy.user_contact.groupBy({
+        by: ['user_id'],
+        where: { user_id: { in: customerIds }, is_disabled: false },
+        _max: { phone_number: true },
+      }),
+    ]);
+    const names = new Map(profiles.map((profile) => [profile.user_id, profile.full_name]));
+    const phones = new Map(contacts.map((contact) => [contact.user_id, contact._max.phone_number]));
+    return rows.map(({ followUp, ...row }) => ({
+      ...row,
+      customerName: names.get(row.customerId)?.trim() || 'Khách #' + row.customerId,
+      customerPhone: phones.get(row.customerId) ?? '',
+      hasFollowUp: Boolean(followUp.trim()),
+    }));
+  });
+
   fastify.get<{ Params: CustomerParams }>(path, { preHandler, schema: { params } }, async (request) =>
     sessions.findMany({
       where: { customerId: request.params.customerId },

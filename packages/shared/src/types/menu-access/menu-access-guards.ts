@@ -110,6 +110,9 @@ export function isNonAdminAllowedDashboardPath(
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   if (findAdminDashboard(cleanPath)) return false;
+  if (cleanPath === '/dashboard/pilot-dark-shampoo' || cleanPath.startsWith('/dashboard/pilot-dark-shampoo/')) {
+    return false;
+  }
   if (cleanPath === '/dashboard/loca/ban-cham-soc' || cleanPath.startsWith('/dashboard/loca/ban-cham-soc/')) {
     return false;
   }

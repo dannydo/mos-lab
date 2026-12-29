@@ -1,6 +1,29 @@
 import { describe, expect, it } from 'vitest';
-import { canAccessFmSimulator, MENU_ACCESS_DEFINITIONS, resolveMenuKeysForApiPath } from '@mos-lab/shared';
+import {
+  canAccessFmSimulator,
+  isNonAdminAllowedDashboardPath,
+  MENU_ACCESS_DEFINITIONS,
+  resolveMenuKeysForApiPath,
+} from '@mos-lab/shared';
 import { getSidebarGroups, getSelectedMenuKey } from '../sidebar.config';
+
+it('keeps the shampoo pilot beside lashes for admins and rejects non-admin grants', () => {
+  const key = 'pilot-dark-shampoo';
+  const path = '/dashboard/' + key;
+  const visibility = { [key]: true, 'labs-hub': true };
+  for (const role of ['admin', 'super_admin', 'manager', 'cv']) {
+    const keys =
+      getSidebarGroups(role, [], true, {}, [], false, visibility)
+        .find((group) => group.groupKey === 'grp-labs')
+        ?.items.map((item) => item.key) ?? [];
+    const allowed = role === 'admin' || role === 'super_admin';
+    expect(keys.includes(key)).toBe(allowed);
+    if (allowed) expect(keys.indexOf(key)).toBe(keys.indexOf('pilot-dark-lashes') + 1);
+    expect(isNonAdminAllowedDashboardPath(path + '?tab=sop', visibility, role)).toBe(allowed);
+  }
+  expect(getSelectedMenuKey(path)).toBe(key);
+  expect(resolveMenuKeysForApiPath('/api/customers/dark-shampoo/sessions')).toEqual(['__ADMIN_ONLY_DEFAULT__']);
+});
 
 it.each([
   ['qa-shop', 'QA & QC Shop', 'qa-shop', 'templates'],

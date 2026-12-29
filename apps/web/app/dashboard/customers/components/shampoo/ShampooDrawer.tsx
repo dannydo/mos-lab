@@ -18,9 +18,10 @@ import {
 import { AdaptiveDrawer } from '~/components/ui/AdaptiveOverlay';
 import { CvDatePicker } from '~/components/booking/CvDatePicker';
 import { apiClient } from '~/lib/api-client';
+import { formatVND } from '~/lib/format-utils';
 import { ShampooCareForm } from './ShampooCare';
 
-const displayTime = new Intl.DateTimeFormat('vi-VN', {
+export const shampooTime = new Intl.DateTimeFormat('vi-VN', {
   dateStyle: 'short',
   timeStyle: 'short',
   timeZone: 'Asia/Ho_Chi_Minh',
@@ -111,22 +112,39 @@ function Report() {
   }, []);
   if (error) return <Alert type="error" message="Không tải được báo cáo." />;
   if (!rows) return <Skeleton active />;
+  return <ShampooReport rows={rows} />;
+}
+
+export function ShampooReport({ rows }: { rows: ShampooMetrics[] }) {
   return (
     <section>
-      <h3 className="mb-3 font-semibold">Ca đã hoàn tất · Tất cả chi nhánh</h3>
-      <div className="grid gap-3 sm:grid-cols-3">
+      <h3 className="mb-2 text-sm font-semibold">Ca đã hoàn tất · Tất cả chi nhánh</h3>
+      <div className="grid gap-2 sm:grid-cols-3">
         {rows.map((row) => (
           <article
-            className="grid gap-2 rounded-xl border border-slate-200 p-3 tabular-nums dark:border-slate-700"
+            className="grid min-w-0 gap-2 rounded-xl border border-slate-200 bg-white p-3 text-xs tabular-nums shadow-sm dark:border-slate-700 dark:bg-slate-900/60"
             key={row.minutes}
           >
-            <strong>
-              Gói {row.minutes} phút · {row.completed} ca
-            </strong>
-            <span>Doanh thu {row.revenue.toLocaleString('vi-VN')} đ</span>
-            <span>Chi phí {row.totalDirectCost.toLocaleString('vi-VN')} đ</span>
-            <span>Lãi đóng góp {row.contributionMargin.toLocaleString('vi-VN')} đ</span>
-            <span>CSAT {row.csat === null ? '—' : row.csat.toFixed(1) + '/5'}</span>
+            <div className="flex items-center justify-between gap-2">
+              <strong className="text-sm">
+                Gói {row.minutes} phút · {row.completed} ca
+              </strong>
+              <span>CSAT {row.csat === null ? '—' : row.csat.toFixed(1) + '/5'}</span>
+            </div>
+            <div className="flex flex-wrap items-baseline justify-between gap-1">
+              Lãi đóng góp
+              <strong
+                className={
+                  row.contributionMargin < 0 ? 'text-lg text-red-500' : 'text-lg text-teal-700 dark:text-teal-300'
+                }
+              >
+                {formatVND(row.contributionMargin)}
+              </strong>
+            </div>
+            <div className="flex flex-wrap justify-between gap-1 border-t border-slate-200 pt-2 dark:border-slate-700">
+              <span>Doanh thu {formatVND(row.revenue)}</span>
+              <span>Chi phí {formatVND(row.totalDirectCost)}</span>
+            </div>
           </article>
         ))}
       </div>
@@ -136,10 +154,14 @@ function Report() {
 
 export function ShampooDrawer({
   customer,
+  initialSessionId,
+  onSaved,
   onClose,
   onChange,
 }: {
   customer: Pick<Customer, 'id' | 'name'>;
+  initialSessionId?: number | 'new';
+  onSaved?: () => void;
   onClose: () => void;
   onChange?: () => void;
 }) {
@@ -147,6 +169,7 @@ export function ShampooDrawer({
   const [session, setSession] = useState<ShampooSession>();
   const [busy, setBusy] = useState(false);
   const [loading, setLoading] = useState(true);
+  const [loadFailed, setLoadFailed] = useState(false);
   const [error, setError] = useState('');
   const [notice, setNotice] = useState('');
   const [tab, setTab] = useState('care');
@@ -158,12 +181,13 @@ export function ShampooDrawer({
         const rows = await apiClient.customers.shampooHistory(customer.id);
         if (!active) return;
         setHistory(rows);
-        if (rows.length) {
-          const detail = await apiClient.customers.shampooSession(customer.id, rows[0].id);
+        const target = initialSessionId ?? rows[0]?.id;
+        if (target && target !== 'new') {
+          const detail = await apiClient.customers.shampooSession(customer.id, target);
           if (active) setSession(detail);
         }
       } catch {
-        if (active) setError('Không tải được lịch sử. Vui lòng mở lại.');
+        if (active) setLoadFailed(true);
       } finally {
         if (active) setLoading(false);
       }
@@ -172,7 +196,7 @@ export function ShampooDrawer({
     return () => {
       active = false;
     };
-  }, [customer.id]);
+  }, [customer.id, initialSessionId]);
 
   const run = async (operation: () => Promise<ShampooSession>, message = '') => {
     if (busy) return;
@@ -189,6 +213,7 @@ export function ShampooDrawer({
         )
       );
       setNotice(message);
+      if (message) onSaved?.();
       if (message && (status === 'BOOKED' || status === 'CANCELLED')) onChange?.();
     } catch (err) {
       const status = (err as { response?: { status: number } }).response?.status;
@@ -232,6 +257,8 @@ export function ShampooDrawer({
         <div className="grid grid-cols-1 gap-4">
           {loading ? (
             <Skeleton active />
+          ) : loadFailed ? (
+            <Alert type="error" message="Không tải được lịch sử. Vui lòng mở lại." />
           ) : (
             <>
               <Select
@@ -245,7 +272,7 @@ export function ShampooDrawer({
                   ...history.map((row) => ({
                     value: row.id,
                     label: [
-                      displayTime.format(new Date(row.scheduledAt)),
+                      shampooTime.format(new Date(row.scheduledAt)),
                       row.minutes + ' phút',
                       SHAMPOO_STATUS[row.status],
                     ].join(' · '),

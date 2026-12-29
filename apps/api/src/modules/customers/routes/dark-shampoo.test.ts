@@ -6,6 +6,7 @@ import { emptyCare } from '../services/dark-shampoo.service.js';
 
 const url = '/api/customers/501/dark-shampoo';
 const metrics = '/api/customers/dark-shampoo/metrics';
+const dashboard = '/api/customers/dark-shampoo/sessions';
 const booking = {
   branch: 'QA',
   technician: 'CV',
@@ -66,6 +67,22 @@ test('shampoo booking, ordered SOP, CRM history, isolation and completed metrics
     assert.equal((await app.inject(detail.replace('501', '502'))).statusCode, 404);
   }
   assert.equal((await app.inject(url)).json().length, 3);
+  const rows = (await app.inject(dashboard)).json();
+  assert.equal(rows.length, 3);
+  assert.deepEqual(rows.find((row: { minutes: number }) => row.minutes === 30), {
+    id: 1,
+    customerId: 501,
+    customerName: 'Khách QA',
+    customerPhone: '0900000501',
+    minutes: 30,
+    branch: 'QA',
+    technician: 'CV',
+    scheduledAt: '2027-06-10T02:00:00.000Z',
+    status: 'COMPLETED',
+    revenue: 200000,
+    rating: 5,
+    hasFollowUp: true,
+  });
   const cancelled = await app.inject({ url, method: 'POST', payload: booking });
   const cancelUrl = url + '/' + cancelled.json().id;
   const change = (version: number, action: string) =>
@@ -103,5 +120,6 @@ test('shampoo rejects invalid packages and inaccessible customers', async (t) =>
   );
   const denied = await shampooFixture('telesales');
   t.after(() => denied.close());
-  for (const path of [url, metrics, url + '/1']) assert.equal((await denied.inject(path)).statusCode, 403);
+  assert.deepEqual((await app.inject(dashboard)).json(), []);
+  for (const path of [url, metrics, dashboard, url + '/1']) assert.equal((await denied.inject(path)).statusCode, 403);
 });

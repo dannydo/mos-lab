@@ -1,5 +1,6 @@
 import {
   SHAMPOO_MINUTES,
+  SHAMPOO_STEPS,
   type ShampooCare,
   type ShampooMinutes,
   type ShampooStep,
@@ -8,14 +9,8 @@ import {
 import type { CrmDarkShampooSession, Prisma, PrismaClient } from '../../../generated/crm-client/index.js';
 import { calculatePilotFinancials } from '../../pilot/service/pilot-core.js';
 
-const templates: Record<ShampooMinutes, string[]> = {
-  30: ['Làm sạch da đầu', 'Gội và xả', 'Sấy tóc'],
-  60: ['Làm sạch da đầu', 'Massage da đầu', 'Gội và xả', 'Sấy tóc'],
-  90: ['Làm sạch da đầu', 'Massage da đầu', 'Gội và xả', 'Ủ dưỡng tóc', 'Sấy tóc'],
-};
-
 export function initialSteps(minutes: ShampooMinutes) {
-  return templates[minutes].map((name) => ({ name, startedAt: null, finishedAt: null }));
+  return SHAMPOO_STEPS[minutes].map((name) => ({ name, startedAt: null, finishedAt: null }));
 }
 
 export const emptyCare: ShampooCare = {

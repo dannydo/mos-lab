@@ -52,6 +52,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/labs')) return 'labs-hub';
   if (pathname.includes('/dashboard/career-path')) return 'career-path';
   if (pathname.includes('/dashboard/pilot-dark-lashes')) return 'pilot-dark-lashes';
+  if (pathname.includes('/dashboard/pilot-dark-shampoo')) return 'pilot-dark-shampoo';
   if (pathname.includes('/dashboard/payroll-pilot')) return 'cc-payroll-pilot';
   if (pathname.includes('/dashboard/fm-simulator')) return 'fm-simulator';
   if (pathname.includes('/dashboard/pnl-simulator')) return 'pnl-simulator';

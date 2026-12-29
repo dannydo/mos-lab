@@ -7,6 +7,7 @@ vi.mock('~/lib/api-client', () => ({
   apiClient: {
     customers: {
       shampooHistory: vi.fn(async () => []),
+      shampooSession: vi.fn(),
       getStaff: vi.fn(async () => []),
       bookShampoo: vi.fn(async (_id, booking) => ({ ...booking, id: 1, version: 1, status: 'BOOKED' })),
       updateShampoo: vi.fn(async () => ({
@@ -44,4 +45,15 @@ test('books the selected package and requires assessment before starting SOP', a
   fireEvent.change(screen.getByLabelText('Da đầu'), { target: { value: 'Khô' } });
   fireEvent.change(screen.getByLabelText('Tóc'), { target: { value: 'Mảnh' } });
   expect(start).toBeEnabled();
+});
+
+test('opens the selected pilot visit even when the customer has a newer booking', async () => {
+  const newer = { id: 2, scheduledAt: '2027-01-02T02:00:00Z', minutes: 90, status: 'BOOKED' } as const;
+  const selected = { ...newer, id: 1, scheduledAt: '2027-01-01T02:00:00Z' };
+  vi.mocked(apiClient.customers.shampooHistory).mockResolvedValueOnce([newer, selected]);
+  vi.mocked(apiClient.customers.shampooSession).mockRejectedValueOnce(new Error('offline'));
+  render(<ShampooDrawer customer={{ id: 501, name: 'QA' }} initialSessionId={1} onClose={vi.fn()} />);
+  expect(await screen.findByText(/Không tải được lịch sử/)).toBeInTheDocument();
+  expect(apiClient.customers.shampooSession).toHaveBeenCalledWith(501, 1);
+  expect(screen.queryByRole('button', { name: 'Đặt lịch' })).toBeNull();
 });
