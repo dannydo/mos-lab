@@ -17,6 +17,7 @@ import { MosChatAvatar } from '../MosChatAvatar';
 import { MosChatRichText } from '../MosChatRichText';
 import { MosChatCustomerCardAttachment } from '../components/MosChatCustomerCardAttachment';
 import { MosChatGoogleWorkspaceCardList } from '../components/MosChatGoogleWorkspaceCard';
+import { MosChatYouTubePreview } from '../components/MosChatYouTubePreview';
 import { MosChatForwardedHeader } from '../components/MosChatForwardedHeader';
 import { MosChatVideoPlayer } from '../components/MosChatVideoPlayer';
 import { getFileExtension, isImageAttachment, isUserMessageOwner } from '../utils/chat-helpers';
@@ -218,14 +219,16 @@ export const MosChatMobileThreadParentCard: React.FC<MosChatMobileThreadParentCa
         </div>
       ) : (
         <div className="text-sm text-[var(--mos-text)] select-text">
-          <MosChatRichText
-            content={activeThreadMsg.text}
-            isMe={
-              String(activeThreadMsg.senderId) === String(currentUser?.id) ||
-              String(activeThreadMsg.senderName) === String(currentUser?.fullName || currentUser?.name)
-            }
-            isDark={isDark}
-          />
+          <MosChatYouTubePreview message={activeThreadMsg}>
+            <MosChatRichText
+              content={activeThreadMsg.text}
+              isMe={
+                String(activeThreadMsg.senderId) === String(currentUser?.id) ||
+                String(activeThreadMsg.senderName) === String(currentUser?.fullName || currentUser?.name)
+              }
+              isDark={isDark}
+            />
+          </MosChatYouTubePreview>
           {activeThreadMsg.text && (
             <MosChatGoogleWorkspaceCardList
               text={activeThreadMsg.text}

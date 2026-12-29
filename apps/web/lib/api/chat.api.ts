@@ -86,9 +86,11 @@ import type {
   UploadMosChatVideoChunkResponse,
 } from '@mos-lab/shared';
 import { api, dedupeApiGet, invalidateApiGetCache, ApiRequestOptions } from './base';
+import { getYouTubeMetadata } from './youtube.api';
 
 export const chatApi = {
   chat: {
+    getYouTubeMetadata,
     bootstrap: async (
       params?: { sinceVersion?: number; messageLimit?: number },
       options?: ApiRequestOptions

@@ -8,6 +8,7 @@ import { parsePureStickerMessage } from '../mos-chat-stickers';
 import { buildMaiUrgentVoiceAnnouncement } from '../utils/chat-helpers';
 import { playNeuralSpeech } from '../../voice-assistant/speech-utils';
 import { MosChatForwardedHeader } from './MosChatForwardedHeader';
+import { MosChatYouTubePreview } from './MosChatYouTubePreview';
 
 export interface MosChatMessageBubbleProps {
   m: MosChatMessage;
@@ -237,7 +238,7 @@ export const MosChatMessageBubble: React.FC<MosChatMessageBubbleProps> = ({
             </div>
           )}
 
-          {renderRichTextMessage(m.text, isMine)}
+          <MosChatYouTubePreview message={m}>{renderRichTextMessage(m.text, isMine)}</MosChatYouTubePreview>
 
           {m.editHistory && m.editHistory.length > 0 && (
             <button

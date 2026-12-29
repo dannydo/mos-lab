@@ -15,6 +15,7 @@ import { MosChatAvatar } from '../MosChatAvatar';
 import { MosChatRichText } from '../MosChatRichText';
 import { MosChatCustomerCardAttachment } from '../components/MosChatCustomerCardAttachment';
 import { MosChatGoogleWorkspaceCardList } from '../components/MosChatGoogleWorkspaceCard';
+import { MosChatYouTubePreview } from '../components/MosChatYouTubePreview';
 import { MosChatVideoPlayer } from '../components/MosChatVideoPlayer';
 import { getFileExtension, isImageAttachment } from '../utils/chat-helpers';
 import { isVideoAttachment } from '../utils/chat-video';
@@ -293,7 +294,9 @@ export const MosChatMobileThreadReplyItem: React.FC<MosChatMobileThreadReplyItem
             )}
 
             <div className="select-text">
-              <MosChatRichText content={reply.text} isMe={isMe} isDark={isDark} />
+              <MosChatYouTubePreview message={reply}>
+                <MosChatRichText content={reply.text} isMe={isMe} isDark={isDark} />
+              </MosChatYouTubePreview>
               {reply.text && (
                 <MosChatGoogleWorkspaceCardList
                   text={reply.text}

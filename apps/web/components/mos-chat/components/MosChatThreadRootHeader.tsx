@@ -14,6 +14,7 @@ import type {
 import { MosChatThreadChecklist } from './MosChatThreadChecklist';
 import { MosChatCustomerCardAttachment } from './MosChatCustomerCardAttachment';
 import { MosChatGoogleWorkspaceCardList } from './MosChatGoogleWorkspaceCard';
+import { MosChatYouTubePreview } from './MosChatYouTubePreview';
 import { MosChatForwardedHeader } from './MosChatForwardedHeader';
 import { MosChatStickerVisual, parseStickerReactionKey } from '../mos-chat-stickers';
 import { copyMessageToClipboard, formatReactionUsersTooltip } from '../utils/chat-helpers';
@@ -348,7 +349,9 @@ export const MosChatThreadRootContent: React.FC<
         )}
         {activeThreadMessage.text && (
           <div className="text-[13px] leading-relaxed break-words">
-            {renderRichTextMessage(activeThreadMessage.text)}
+            <MosChatYouTubePreview message={activeThreadMessage}>
+              {renderRichTextMessage(activeThreadMessage.text)}
+            </MosChatYouTubePreview>
           </div>
         )}
         {Boolean(activeThreadMessage.isAiBot || activeThreadMessage.senderId === 'wings-ai-copilot') &&

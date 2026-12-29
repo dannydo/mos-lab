@@ -15,6 +15,7 @@ import type {
 } from '@mos-lab/shared';
 import { MosChatCustomerCardAttachment } from './MosChatCustomerCardAttachment';
 import { MosChatGoogleWorkspaceCardList } from './MosChatGoogleWorkspaceCard';
+import { MosChatYouTubePreview } from './MosChatYouTubePreview';
 import { MosChatStickerVisual, parseStickerReactionKey } from '../mos-chat-stickers';
 import { buildMaiUrgentVoiceAnnouncement, formatReactionUsersTooltip } from '../utils/chat-helpers';
 import { playNeuralSpeech } from '../../voice-assistant/speech-utils';
@@ -316,20 +317,22 @@ export const MosChatThreadReplyItem: React.FC<MosChatThreadReplyItemProps> = Rea
 
                 {r.text && (
                   <div className="leading-relaxed break-words text-left">
-                    {renderRichTextMessage(r.text, isReplyMine, {
-                      onQuoteClick: (senderName, quotedContent) => {
-                        const threadRepliesList = (activeThreadMessage?.thread ?? []) as Array<{
-                          id: string;
-                          senderName?: string;
-                          text?: string | null;
-                        }>;
-                        const foundId = findSourceMessage(threadRepliesList, {
-                          senderName,
-                          content: quotedContent,
-                        });
-                        if (foundId) scrollToMessageAndFlash(foundId, threadMessagesContainerRef.current);
-                      },
-                    })}
+                    <MosChatYouTubePreview message={r}>
+                      {renderRichTextMessage(r.text, isReplyMine, {
+                        onQuoteClick: (senderName, quotedContent) => {
+                          const threadRepliesList = (activeThreadMessage?.thread ?? []) as Array<{
+                            id: string;
+                            senderName?: string;
+                            text?: string | null;
+                          }>;
+                          const foundId = findSourceMessage(threadRepliesList, {
+                            senderName,
+                            content: quotedContent,
+                          });
+                          if (foundId) scrollToMessageAndFlash(foundId, threadMessagesContainerRef.current);
+                        },
+                      })}
+                    </MosChatYouTubePreview>
                   </div>
                 )}
 

@@ -6,6 +6,7 @@ import type { MosChatMessage, MosChatThreadReply, SafeAny } from '@mos-lab/share
 import { AI_COPILOT_CONV_ID } from '../../constants/chat-constants';
 import { copyMessageToClipboard } from '../../utils/chat-helpers';
 import { findSourceMessage } from '../../utils/quoteUtils';
+import { MosChatYouTubePreview } from '../MosChatYouTubePreview';
 
 interface DockedThreadViewProps {
   cid: string;
@@ -76,7 +77,7 @@ export const DockedThreadView: React.FC<DockedThreadViewProps> = ({
     <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-right-4 duration-200 relative">
       {/* Parent Message Card (Pinned Top) */}
       <div
-        className="p-3 border-b shrink-0 flex flex-col gap-1.5 text-[12px]"
+        className="p-3 border-b shrink-0 flex flex-col gap-1.5 text-[12px] max-h-[50%] overflow-y-auto"
         style={{
           background: surfaceRaised ? `${surfaceRaised}cc` : 'rgba(255,255,255,0.03)',
           borderColor: borderColor || 'rgba(255,255,255,0.08)',
@@ -104,7 +105,9 @@ export const DockedThreadView: React.FC<DockedThreadViewProps> = ({
             color: token.colorText,
           }}
         >
-          {renderRichTextMessage(activeThreadMsg.text, false)}
+          <MosChatYouTubePreview message={activeThreadMsg}>
+            {renderRichTextMessage(activeThreadMsg.text, false)}
+          </MosChatYouTubePreview>
           {renderMessageAttachments(activeThreadMsg.attachments, true)}
         </div>
       </div>
@@ -209,17 +212,19 @@ export const DockedThreadView: React.FC<DockedThreadViewProps> = ({
                   )}
                 </div>
                 <div className="break-words leading-relaxed" style={{ color: token.colorText }}>
-                  {renderRichTextMessage(reply.text, isMine, {
-                    onQuoteClick: (senderName, quotedContent) => {
-                      const threadMsgs = (activeThreadMsg?.thread ?? []) as Array<{
-                        id: string;
-                        senderName?: string;
-                        text?: string | null;
-                      }>;
-                      const foundId = findSourceMessage(threadMsgs, { senderName, content: quotedContent });
-                      if (foundId) onScrollToThreadMessage(cid, foundId);
-                    },
-                  })}
+                  <MosChatYouTubePreview message={reply}>
+                    {renderRichTextMessage(reply.text, isMine, {
+                      onQuoteClick: (senderName, quotedContent) => {
+                        const threadMsgs = (activeThreadMsg?.thread ?? []) as Array<{
+                          id: string;
+                          senderName?: string;
+                          text?: string | null;
+                        }>;
+                        const foundId = findSourceMessage(threadMsgs, { senderName, content: quotedContent });
+                        if (foundId) onScrollToThreadMessage(cid, foundId);
+                      },
+                    })}
+                  </MosChatYouTubePreview>
                 </div>
                 {renderMessageAttachments(reply.attachments, true)}
               </div>

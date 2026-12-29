@@ -19,6 +19,7 @@ import { MosChatCustomerCardAttachment } from '../../components/MosChatCustomerC
 import { MosChatForwardedHeader } from '../../components/MosChatForwardedHeader';
 import { MosChatGoogleDriveCard } from '../../components/MosChatGoogleDriveCard';
 import { MosChatGoogleWorkspaceCardList } from '../../components/MosChatGoogleWorkspaceCard';
+import { MosChatYouTubePreview } from '../../components/MosChatYouTubePreview';
 import { openGoogleWorkspaceReader } from '../../utils/google-workspace-bridge';
 import { CalendarEventCard } from '../../../calendar/CalendarEventCard';
 import { apiClient } from '../../../../lib/api-client';
@@ -207,7 +208,9 @@ export const MobileMessageBubble: React.FC<MobileMessageBubbleProps> = ({
         />
       ) : (
         <>
-          <MosChatRichText content={message.text} isMe={isMe} isDark={isDark} />
+          <MosChatYouTubePreview message={message}>
+            <MosChatRichText content={message.text} isMe={isMe} isDark={isDark} />
+          </MosChatYouTubePreview>
 
           {/* Google Sheets & Docs Mini Workspace Card */}
           {!message.isDeleted && message.text && (

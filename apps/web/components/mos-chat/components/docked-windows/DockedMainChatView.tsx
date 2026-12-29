@@ -19,6 +19,7 @@ import { copyMessageToClipboard } from '../../utils/chat-helpers';
 import { findSourceMessage } from '../../utils/quoteUtils';
 import { syncTextareaHeightSmart } from '../MosChatComposer';
 import { MosChatForwardedHeader } from '../MosChatForwardedHeader';
+import { MosChatYouTubePreview } from '../MosChatYouTubePreview';
 
 interface DockedMainChatViewProps {
   cid: string;
@@ -274,17 +275,19 @@ export const DockedMainChatView: React.FC<DockedMainChatViewProps> = ({
 
                 {m.text && (
                   <div className="break-words leading-relaxed text-[12.5px]" style={{ color: token.colorText }}>
-                    {renderRichTextMessage(m.text, isDockMine, {
-                      onQuoteClick: (senderName, quotedContent) => {
-                        const allMsgs = (conv?.messages ?? []) as Array<{
-                          id: string;
-                          senderName?: string;
-                          text?: string | null;
-                        }>;
-                        const foundId = findSourceMessage(allMsgs, { senderName, content: quotedContent });
-                        if (foundId) onScrollToDockMessage(cid, foundId);
-                      },
-                    })}
+                    <MosChatYouTubePreview message={m}>
+                      {renderRichTextMessage(m.text, isDockMine, {
+                        onQuoteClick: (senderName, quotedContent) => {
+                          const allMsgs = (conv?.messages ?? []) as Array<{
+                            id: string;
+                            senderName?: string;
+                            text?: string | null;
+                          }>;
+                          const foundId = findSourceMessage(allMsgs, { senderName, content: quotedContent });
+                          if (foundId) onScrollToDockMessage(cid, foundId);
+                        },
+                      })}
+                    </MosChatYouTubePreview>
                   </div>
                 )}
 
