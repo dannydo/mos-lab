@@ -23,11 +23,15 @@ pnpm dev
 
 Inbox planning, clarification and the CLI use `scripts/feature-lookup.ts`. Start from the screen URL, a menu key or an action in Vietnamese. Query strings and fragments are ignored. The longest registered parent wins for nested screens. When several actions match, use the suggested keys to narrow the task.
 
-| User action       | Find sources and rules                                        | Run focused tests              |
-| ----------------- | ------------------------------------------------------------- | ------------------------------ |
-| Bàn chăm sóc LoCa | `pnpm feature:context /dashboard/loca/ban-cham-soc --compact` | `pnpm feature:test loca-care`  |
-| Lưu cuộc gọi      | `pnpm feature:context "lưu cuộc gọi" --compact`               | `pnpm feature:test save-call`  |
-| Phiếu lương CV    | `pnpm feature:context "phiếu lương CV" --compact`             | `pnpm feature:test cv-paystub` |
+| User action           | Find sources and rules                                        | Run focused tests                     |
+| --------------------- | ------------------------------------------------------------- | ------------------------------------- |
+| Bàn chăm sóc LoCa     | `pnpm feature:context /dashboard/loca/ban-cham-soc --compact` | `pnpm feature:test loca-care`         |
+| Lưu cuộc gọi          | `pnpm feature:context "lưu cuộc gọi" --compact`               | `pnpm feature:test save-call`         |
+| Phiếu lương CV        | `pnpm feature:context "phiếu lương CV" --compact`             | `pnpm feature:test cv-paystub`        |
+| Thêm tip iOS          | `pnpm feature:context "thêm tip" --compact`                   | `pnpm feature:test ios-add-tip`       |
+| Tua CVL               | `pnpm feature:context "tua CVL" --compact`                    | `pnpm feature:test ios-cvl-queue`     |
+| Nội dung chuyển khoản | `pnpm feature:context "nội dung VietQR" --compact`            | `pnpm feature:test ios-transfer-memo` |
+| Đọc Google Workspace  | `pnpm feature:context chat-workspace --compact`               | `pnpm feature:test chat-workspace`    |
 
 Add an action with its sources and focused tests to `scripts/feature-workflows.ts`. Register additional test owners in `scripts/feature-test-groups.ts`. Use `pnpm feature:test platform` for cross-domain utilities. CI rejects unmapped core tests and checks the three SDK/HTTP pairs. The QA Shop check tracks the two existing audit delete and restore gaps. Remove each baseline entry when resolved.
 

@@ -6,7 +6,61 @@ const customers = 'apps/api/src/modules/customers';
 const cvIncome = 'apps/web/app/dashboard/cv/components/cv-thu-nhap-tab';
 const paystub = 'apps/api/src/modules/kpi/routes/cv-paystub-routes';
 
+const iosWeb = 'apps/web/app/ios-app';
+const iosScreens = iosWeb + '/components/screens';
+const iosApi = 'apps/api/src/modules/ios';
+const chat = 'apps/web/components/mos-chat';
+
 export const workflows = [
+  {
+    key: 'ios-add-tip',
+    features: ['ios-app'],
+    aliases: ['thêm tip', 'thêm tips', 'nhập tiền tip', 'add tip'],
+    route: '/ios-app',
+    action: 'Sau thanh toán → thêm tip · kiểm tra số tiền, QR và trạng thái khi mở lại.',
+    sources: [
+      iosScreens + '/post-checkout/PostCheckoutComboFormSections.tsx',
+      iosScreens + '/post-checkout/usePostCheckoutComboSheetState.ts',
+      iosScreens + '/post-checkout/PostCheckoutComboSheet.tsx',
+      iosScreens + '/post-checkout/PostCheckoutQrModalCluster.tsx',
+      iosScreens + '/checkout/CheckoutVietQrModal.tsx',
+    ],
+    tests: [iosScreens + '/__tests__/PostCheckoutComboFlow.test.tsx'],
+  },
+  {
+    key: 'ios-cvl-queue',
+    features: ['ios-app'],
+    aliases: ['tua CVL', 'vị trí tua của CVL', 'CVL out khách', 'CVL xuống cuối tua', 'CVL queue'],
+    route: '/ios-app',
+    action: 'CVL kết thúc lượt khách · đối chiếu thứ tự tua trước và sau khi đồng bộ trạng thái.',
+    sources: [
+      iosApi + '/services/ios-progress-sync.helper.ts',
+      iosApi + '/services/ios-legacy-step-sync.service.ts',
+      iosApi + '/services/ios-legacy-bridge.service.ts',
+    ],
+    tests: [iosApi + '/__tests__/ios-cvl-queue.test.ts'],
+  },
+  {
+    key: 'ios-transfer-memo',
+    features: ['ios-app'],
+    aliases: ['cú pháp chuyển khoản', 'nội dung chuyển khoản', 'nội dung VietQR', 'VietQR transfer memo'],
+    route: '/ios-app',
+    action: 'Thanh toán VietQR · đối chiếu nội dung chuyển khoản trong mã QR và lịch sử.',
+    sources: [iosWeb + '/state/iosBillingMath.ts', iosScreens + '/post-checkout/PostCheckoutHistorySection.tsx'],
+    tests: [
+      iosScreens + '/__tests__/SeparateTipQrAndPreCheckout.test.tsx',
+      iosWeb + '/state/__tests__/useIosBillingCheckout.test.ts',
+    ],
+  },
+  {
+    key: 'chat-workspace',
+    features: ['chat'],
+    aliases: ['Google Workspace reader', 'đọc Google Workspace', 'mở Google Workspace', 'Google Workspace trên mobile'],
+    route: '/dashboard/chat',
+    action: 'Chat → mở tài liệu Google Workspace · kiểm tra vùng đọc và tiêu đề trên mobile.',
+    sources: [chat + '/components/MosChatGoogleWorkspaceDrawer.tsx'],
+    tests: [chat + '/__tests__/MosChatGoogleWorkspace.test.tsx'],
+  },
   {
     key: 'loca-care',
     features: ['loca'],
@@ -70,7 +124,7 @@ export const workflows = [
   },
 ];
 
-function normalizeWords(value: string) {
+export function normalizeWords(value: string) {
   return removeVietnameseTones(value)
     .replace(/[^a-z0-9]+/g, ' ')
     .trim();
@@ -79,6 +133,15 @@ function normalizeWords(value: string) {
 export function matchWorkflows(text: string, feature?: string) {
   const words = ' ' + normalizeWords(text) + ' ';
   return workflows.filter((flow) => {
+    if (feature && !flow.features.includes(feature)) return false;
+    if (
+      feature === 'ios-app' &&
+      flow.key === 'ios-cvl-queue' &&
+      words.includes(' cvl ') &&
+      / (cuoi tua|tua cuoi|thu tu tua) /.test(words)
+    )
+      return true;
+    if (feature === 'chat' && flow.key === 'chat-workspace' && words.includes(' google workspace ')) return true;
     if (feature === 'cv' && flow.key === 'cv-paystub' && / (phieu luong|tinh luong|bang luong) /.test(words))
       return true;
     return [flow.key, ...flow.aliases].some((alias) => words.includes(' ' + normalizeWords(alias) + ' '));

@@ -39,6 +39,30 @@ test('unknown, ambiguous and nested screens do not silently take an unrelated sc
   assert.equal(lookupFeature('/dashboard/loca/ban-cham-soc?view=PLAN').flow?.key, 'loca-care');
 });
 
+test('screen hints narrow only unambiguous actions within the current domain', () => {
+  const ios = (text: string) => lookupFeature('/ios-app', text).flow?.key;
+  assert.equal(ios('Không thể THÊM TIPS sau khi trả tiền'), 'ios-add-tip');
+  assert.equal(ios('CVL bi nhay xuong tua cuoi'), 'ios-cvl-queue');
+  assert.equal(ios('Sai nội dung chuyển khoản!'), 'ios-transfer-memo');
+  assert.equal(ios('thêm tip và sửa nội dung chuyển khoản'), undefined);
+  assert.equal(ios('lỗi checkout'), undefined);
+  assert.equal(lookupFeature('/dashboard/chat', 'Google Workspace bị che').flow?.key, 'chat-workspace');
+  assert.equal(lookupFeature('/dashboard/chat', 'thêm tips').flow, undefined);
+  assert.equal(lookupFeature('/dashboard/cc', 'cú pháp chuyển khoản').flow, undefined);
+});
+
+test('Inbox distinguishes the reported action from the dashboard behind it', () => {
+  const context = featureContext(process.cwd(), '/dashboard/today', 'Tìm kiếm trong chat');
+  assert.equal(context.key, 'chat');
+  assert.ok(context.files.includes('apps/web/app/dashboard/today/page.tsx'));
+  assert.ok(context.files.some((file) => file.endsWith('/MosChatMobileSearchSheet.tsx')));
+  assert.equal(lookupFeature('/dashboard', 'Chat · trò chuyện · App không chụp hình được').screen?.key, 'ios-app');
+  assert.equal(lookupFeature('/dashboard/today', 'khách đầu tua').screen?.key, 'ios-app');
+  assert.equal(lookupFeature('/dashboard/today', 'tạo từ mOS Chat, xem doanh thu').screen?.key, 'today');
+  assert.equal(lookupFeature('/dashboard/today', 'tin nhắn về khách đầu tua').screen?.key, 'today');
+  assert.equal(lookupFeature('/ios-app', 'tin nhắn').screen?.key, 'ios-app');
+});
+
 test('Vietnamese CLI aliases, actions and affected source files select both sides of the operation', () => {
   for (const flow of workflows) {
     const context = featureContext(process.cwd(), flow.key);
