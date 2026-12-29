@@ -285,15 +285,14 @@ export async function registerCustomerNotesRoutes(fastify: FastifyInstance) {
     if (!(await ensureTelesalesCustomerAccess(request, reply, customerId))) return;
 
     try {
-      // Proactively self-heal any unhealed customer notes
-      await repairCustomerNotesIntegrity(fastify.prisma.legacy, customerId);
-
+      // Attribute repair changes neither note content nor the ordering fields read below.
       const [legacyItems, locaItems, campaignItems, callItems, bookingItems] = await Promise.all([
         excluded.has('user_note') ? Promise.resolve([]) : fetchLegacyUserNotes(fastify, customerId),
         excluded.has('loca_touchpoint') ? Promise.resolve([]) : fetchLocaTouchpointNotes(fastify, customerId),
         excluded.has('campaign_touchpoint') ? Promise.resolve([]) : fetchCampaignTouchpointNotes(fastify, customerId),
         excluded.has('call_log') ? Promise.resolve([]) : fetchCustomerCallNotes(fastify, customerId),
         excluded.has('booking_note') ? Promise.resolve([]) : fetchCustomerBookingNotes(fastify, customerId),
+        repairCustomerNotesIntegrity(fastify.prisma.legacy, customerId),
       ]);
 
       const allItems = [...legacyItems, ...locaItems, ...campaignItems, ...callItems, ...bookingItems].sort((a, b) => {

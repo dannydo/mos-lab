@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import { BookingReschedulePermissionService } from '../../services/booking-reschedule-permission.service.js';
+import { CustomerAccessService } from '../../services/customer-access.service.js';
 import { ComboRecognitionService } from '../../services/combo-recognition.service.js';
 import { LashSpecificationService } from '../../services/lash-specification.service.js';
 import { createRouteHelpers } from '../helpers.js';
@@ -24,19 +25,15 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
       return reply.status(400).send({ error: 'Bad Request', message: 'Invalid customer ID' });
     }
 
-    const canRescheduleAnyCustomer = await BookingReschedulePermissionService.hasGlobalRescheduleAccess(
-      fastify,
-      request.user
-    );
-    if (!canRescheduleAnyCustomer && !(await ensureTelesalesCustomerAccess(request, reply, customerId))) return;
+    // Check the common assigned/Shared Pool path before looking up Control membership.
+    if (
+      !(await CustomerAccessService.canAccessCustomer(fastify, request.user, customerId)) &&
+      !(await BookingReschedulePermissionService.hasGlobalRescheduleAccess(fastify, request.user)) &&
+      !(await ensureTelesalesCustomerAccess(request, reply, customerId))
+    )
+      return;
 
     try {
-      const countResult = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-        `SELECT COUNT(*) as cnt FROM \`order\` WHERE user_id = ?`,
-        customerId
-      );
-      const totalCount = Number(countResult[0]?.cnt || 0);
-
       const bookingsSql = `
         SELECT 
           o.id,
@@ -58,18 +55,15 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
         LIMIT ? OFFSET ?
       `;
 
-      const bookingsRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-        bookingsSql,
-        customerId,
-        limitNum,
-        offset
-      );
-
-      const bookingIds = bookingsRaw.map((b) => Number(b.id));
-      const [bookingComboLiveByOrderId, bookingLashSpecsByOrderId] = await Promise.all([
-        ComboRecognitionService.getBookingComboLiveStatesByOrderIds(fastify, bookingIds),
-        LashSpecificationService.getLashSpecsByOrderIds(fastify, bookingIds),
+      const [bookingsRaw, countResult] = await Promise.all([
+        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(bookingsSql, customerId, limitNum, offset),
+        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+          'SELECT COUNT(*) as cnt FROM `order` WHERE user_id = ?',
+          customerId
+        ),
       ]);
+      const totalCount = Number(countResult[0]?.cnt || 0);
+      const bookingIds = bookingsRaw.map((b) => Number(b.id));
       const servicesByOrderId = new Map<number, string[]>();
       const serviceStatusesByOrderId = new Map<
         number,
@@ -80,9 +74,13 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
       let auditLogCounts: SafeAny[] = [];
       const ccNoteByOrderId = new Map<number, { note: string; staffName: string | null; dateCreated: string | null }>();
 
-      if (bookingIds.length > 0) {
-        const [servicesRaw, osDetails, logsRes, orderNotesRaw] = await Promise.all([
-          fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+      const [bookingComboLiveByOrderId, bookingLashSpecsByOrderId, serviceData] = await Promise.all([
+        ComboRecognitionService.getBookingComboLiveStatesByOrderIds(fastify, bookingIds),
+        LashSpecificationService.getLashSpecsByOrderIds(fastify, bookingIds),
+        bookingIds.length === 0
+          ? null
+          : Promise.all([
+              fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
             SELECT
               os.order_id as orderId,
               COALESCE(sl.service_name, s.service_key) as serviceName,
@@ -93,21 +91,21 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
             LEFT JOIN service_language sl ON os.service_id = sl.service_id AND sl.language_id = 1
             WHERE os.order_id IN (${bookingIds.join(',')})
           `),
-          fastify.prisma.legacy.order_service.findMany({
-            where: { order_id: { in: bookingIds } },
-            select: {
-              order_id: true,
-              assigned_staff_id: true,
-              check_in_staff_id: true,
-              check_out_staff_id: true,
-            },
-          }),
-          fastify.prisma.crm.crmBookingLog.groupBy({
-            by: ['orderId'],
-            _count: { id: true },
-            where: { orderId: { in: bookingIds } },
-          }),
-          fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+              fastify.prisma.legacy.order_service.findMany({
+                where: { order_id: { in: bookingIds } },
+                select: {
+                  order_id: true,
+                  assigned_staff_id: true,
+                  check_in_staff_id: true,
+                  check_out_staff_id: true,
+                },
+              }),
+              fastify.prisma.crm.crmBookingLog.groupBy({
+                by: ['orderId'],
+                _count: { id: true },
+                where: { orderId: { in: bookingIds } },
+              }),
+              fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
             SELECT
               un.order_id as orderId,
               un.note,
@@ -119,8 +117,10 @@ export async function registerCustomerPaginatedRoutes(fastify: FastifyInstance) 
               AND un.note_field_key = 'order_note'
             ORDER BY un.date_created DESC, un.id DESC
           `),
-        ]);
-
+            ]),
+      ]);
+      if (serviceData) {
+        const [servicesRaw, osDetails, logsRes, orderNotesRaw] = serviceData;
         for (const n of orderNotesRaw) {
           const oid = Number(n.orderId || 0);
           const noteText = String(n.note || '').trim();

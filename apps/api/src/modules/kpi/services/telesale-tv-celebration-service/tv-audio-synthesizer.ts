@@ -77,7 +77,7 @@ export async function synthesizeCelebrationAudio(
     try {
       writeFileSync(tempTextFile, cleanText, 'utf8');
 
-      const pyScript = `import sys, asyncio, edge_tts
+      const pyScript = `import sys, asyncio, edge_tts, unicodedata
 
 text_file = sys.argv[1]
 with open(text_file, 'r', encoding='utf-8') as f:
@@ -88,23 +88,31 @@ rate = raw_rate if raw_rate not in ('', '+0%', 'None', None) else None
 out_path = sys.argv[4]
 
 async def synthesize():
-    last_err = None
+    spoken = text
     for attempt in range(2):
         try:
-            comm = edge_tts.Communicate(text, voice, rate=rate) if rate else edge_tts.Communicate(text, voice)
+            comm = edge_tts.Communicate(spoken, voice, rate=rate) if rate else edge_tts.Communicate(spoken, voice)
             await asyncio.wait_for(comm.save(out_path), timeout=10.0)
             return
-        except Exception as e:
-            last_err = e
+        except Exception as error:
+            if attempt:
+                raise
+            if type(error).__name__ == 'NoAudioReceived':
+                # Retry the spoken words without emoji, formatting marks and custom rate.
+                plain = ''.join(' ' if unicodedata.category(c) in ('So', 'Cf') or c == chr(0xfe0f) else c for c in text)
+                spoken = ' '.join(plain.split()) or text
+                comm = edge_tts.Communicate(spoken, voice)
+                await asyncio.wait_for(comm.save(out_path), timeout=5.0)
+                return
             await asyncio.sleep(0.25)
-    if last_err:
-        raise last_err
 
 asyncio.run(synthesize())`;
 
       try {
         await execFileAsync(pythonBin, ['-c', pyScript, tempTextFile, voice, rate, tempFile], { timeout: 14_000 });
-      } catch {
+      } catch (error) {
+        // Avoid a third identical request after the provider returned no audio twice.
+        if (error instanceof Error && error.message.includes('NoAudioReceived:')) throw error;
         const fallbackPy = `import sys, asyncio, edge_tts
 with open(sys.argv[1], 'r', encoding='utf-8') as f:
     text = f.read().strip()

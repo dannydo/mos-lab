@@ -6,8 +6,13 @@ module.exports = {
       name: 'mos-lab-api',
       script: './dist/server.js',
       cwd: path.join(__dirname, 'apps', 'api'),
-      exec_mode: 'fork',
+      // A single steady-state API keeps the in-process SSE brokers together.
+      // PM2 overlaps the old and new processes only during a graceful reload.
+      exec_mode: 'cluster',
       instances: 1,
+      wait_ready: true,
+      listen_timeout: 60000,
+      kill_timeout: 15000,
       max_memory_restart: '1200M',
       env: {
         NODE_ENV: 'production',

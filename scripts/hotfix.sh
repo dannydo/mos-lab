@@ -85,8 +85,8 @@ ssh -o StrictHostKeyChecking=no live-wings "
   pnpm --filter @mos-lab/shared build
   pnpm --filter @mos-lab/api build
 
-  echo '[VPS] Performing Zero-Downtime PM2 Reload...'
-  DEPLOYED_AT=\$(TZ=Asia/Ho_Chi_Minh date -Iseconds) pm2 reload mos-lab-api --update-env || DEPLOYED_AT=\$(TZ=Asia/Ho_Chi_Minh date -Iseconds) pm2 restart mos-lab-api --update-env
+  echo '[VPS] Reloading the API via PM2...'
+  DEPLOYED_AT=\$(TZ=Asia/Ho_Chi_Minh date -Iseconds) DEPLOY_COMMIT=\$(git rev-parse HEAD) bash scripts/reload-api.sh
 
   echo '[VPS] Hotfix VPS process reloaded successfully!'
 "

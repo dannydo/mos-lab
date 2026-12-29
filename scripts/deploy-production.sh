@@ -96,10 +96,12 @@ if [[ "${POST_HUB_HISTORY_IMPORT_REQUIRED:-false}" == 'true' || -n "${POST_HUB_H
     --apply
 fi
 
-echo '[VPS] Restarting Backend API & Worker via PM2...'
+echo '[VPS] Reloading API and restarting worker via PM2...'
 DEPLOYED_AT="$(TZ=Asia/Ho_Chi_Minh date -Iseconds)"
 DEPLOYED_AT="${DEPLOYED_AT}" DEPLOY_COMMIT="${DEPLOY_COMMIT}" \
-  pm2 startOrRestart ecosystem.config.cjs --only mos-lab-api,mos-lab-worker --update-env
+  bash scripts/reload-api.sh
+DEPLOYED_AT="${DEPLOYED_AT}" DEPLOY_COMMIT="${DEPLOY_COMMIT}" \
+  pm2 startOrRestart ecosystem.config.cjs --only mos-lab-worker --update-env
 echo "[VPS] Release marker updated: ${DEPLOYED_AT}"
 echo "${DEPLOY_COMMIT}" > /tmp/last-deployed-commit
 

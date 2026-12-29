@@ -1,6 +1,7 @@
 process.env.TZ = 'Asia/Ho_Chi_Minh';
 
 import Fastify from 'fastify';
+import cluster from 'node:cluster';
 import zlib from 'node:zlib';
 import cors from '@fastify/cors';
 import jwt from '@fastify/jwt';
@@ -102,6 +103,8 @@ const server = Fastify({
       },
     },
   },
+  // Complete requests already handed to this worker during PM2's listener swap.
+  return503OnClosing: false,
   disableRequestLogging: isProductionRuntime,
   bodyLimit: 64 * 1024 * 1024, // 64MB payload limit matching Nginx client_max_body_size
 });
@@ -454,6 +457,28 @@ const start = async () => {
 
     const port = Number(process.env.PORT) || 3001;
     await server.listen({ port, host: runtimeListenHost() });
+
+    if (process.send) {
+      const drain = async () => {
+        try {
+          await server.close();
+          process.exit(0);
+        } catch (err) {
+          server.log.error(err, 'Failed to drain API requests');
+          process.exit(1);
+        }
+      };
+      const stop = () => {
+        // Stop accepting new sockets before releasing resources used by in-flight writes.
+        const worker = cluster.worker;
+        if (!worker) return void drain();
+        worker.once('disconnect', drain);
+        worker.disconnect();
+      };
+      process.once('SIGINT', stop);
+      process.once('SIGTERM', stop);
+      process.send('ready');
+    }
 
     server.log.info(`Server is running at http://localhost:${port}`);
   } catch (err) {

@@ -29,6 +29,7 @@ export interface CallLog {
 }
 
 export interface CreateCallRequest {
+  requestId?: string;
   planId?: number;
   legacyUserId: number;
   callType: CallType;

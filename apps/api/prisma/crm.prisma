@@ -235,6 +235,17 @@ model CrmCallLog {
   @@map("crm_call_logs")
 }
 
+// Retry receipts are independent of pre-existing call logs.
+model CrmCallSaveReceipt {
+  staffId     Int    @map("staff_id")
+  requestId   String @map("request_id") @db.VarChar(36)
+  payloadHash String @map("payload_hash") @db.Char(64)
+  callLogId   Int    @map("call_log_id")
+
+  @@id([staffId, requestId])
+  @@map("crm_call_save_receipts")
+}
+
 model CrmStaffKpi {
   id            Int      @id @default(autoincrement())
   staffId       Int      @map("staff_id")

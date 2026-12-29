@@ -33,7 +33,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
       const [assigned, ownership] = await Promise.all([
         fastify.prisma.crm.crmCustomerAssignment.findFirst({
           where: { legacyUserId: customerId },
-          include: { staff: true },
+          select: { staffId: true, staff: { select: { displayName: true } } },
         }),
         CustomerOwnershipService.resolveSingleOwnership(fastify, customerId),
       ]);
@@ -42,38 +42,26 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
       // Super Admin inherits the complete Admin customer-detail scope. Keep
       // the assignment boundary only for roles that are not administrators.
       // FM and CHO retain read access to customer profile summaries (MOS-FEAT-267).
-      const canRescheduleAnyCustomer = await BookingReschedulePermissionService.hasGlobalRescheduleAccess(
-        fastify,
-        user
-      );
       const isManagementViewer = ['fm', 'cho'].includes(
         String(user.role || '')
           .trim()
           .toLowerCase()
       );
-      if (!canRescheduleAnyCustomer && !isManagementViewer) {
+      if (
+        assigned?.staffId !== user.id &&
+        !isManagementViewer &&
+        !(await BookingReschedulePermissionService.hasGlobalRescheduleAccess(fastify, user))
+      ) {
         if (CustomerAccessService.isTelesales(user)) {
-          if (!(await ensureTelesalesCustomerAccess(request, reply, customerId))) {
-            return;
-          }
-        } else {
-          const isAssignedConsultant = assigned?.staffId === user.id;
-          if (!isAssignedConsultant) {
-            const isBkCsMember = await TeamService.isActiveCrmStaffMember(
-              fastify,
-              'BK_CS',
-              user.id,
-              'ACTIVE_BK_CS_STAFF_CONFIG'
-            );
-
-            if (!isBkCsMember) {
-              return reply.status(403).send({
-                error: 'Forbidden',
-                message: CustomerOwnershipService.formatOwnershipForbiddenMessage(ownership),
-                ownership,
-              });
-            }
-          }
+          if (!(await ensureTelesalesCustomerAccess(request, reply, customerId))) return;
+        } else if (
+          !(await TeamService.isActiveCrmStaffMember(fastify, 'BK_CS', user.id, 'ACTIVE_BK_CS_STAFF_CONFIG'))
+        ) {
+          return reply.status(403).send({
+            error: 'Forbidden',
+            message: CustomerOwnershipService.formatOwnershipForbiddenMessage(ownership),
+            ownership,
+          });
         }
       }
 
@@ -109,11 +97,9 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
         customerResult,
         userContacts,
         completedOrders,
-        completedServiceOrders,
         gemBalanceRow,
         bookingCountResult,
         noteCountResult,
-        bookingNoteCountResult,
         locaNoteCount,
         campaignNoteCount,
         callNoteCount,
@@ -128,23 +114,15 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(customerSql, customerId, customerId),
         fastify.prisma.legacy.user_contact.findMany({ where: { user_id: customerId } }),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-          `SELECT o.id, COALESCE(ro.actual_booking_date_start, o.booking_date_start) as bookingDate, o.total_price as totalPrice
-           FROM \`order\` o
-           LEFT JOIN report_order ro ON o.id = ro.order_id
-           WHERE o.user_id = ? AND o.order_state = 'Completed'
-           ORDER BY COALESCE(ro.actual_booking_date_start, o.booking_date_start) DESC`,
-          customerId
-        ),
-        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-          `SELECT o.id, COALESCE(ro.actual_booking_date_start, o.booking_date_start) as bookingDate, o.total_price as totalPrice
-           FROM \`order\` o
-           LEFT JOIN report_order ro ON o.id = ro.order_id
-           WHERE o.user_id = ? AND o.order_state = 'Completed'
-             AND NOT EXISTS (
+          `SELECT o.id, COALESCE(ro.actual_booking_date_start, o.booking_date_start) as bookingDate, o.total_price as totalPrice,
+             NOT EXISTS (
                SELECT 1 FROM order_service os_w
                WHERE os_w.order_id = o.id
                  AND os_w.service_type IN ('Fix', 'Adjust', 'Log')
-             )
+             ) AS isServiceVisit
+           FROM \`order\` o
+           LEFT JOIN report_order ro ON o.id = ro.order_id
+           WHERE o.user_id = ? AND o.order_state = 'Completed'
            ORDER BY COALESCE(ro.actual_booking_date_start, o.booking_date_start) DESC`,
           customerId
         ),
@@ -153,15 +131,11 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
           customerId
         ),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-          `SELECT COUNT(*) as cnt FROM \`order\` WHERE user_id = ?`,
+          `SELECT COUNT(*) as cnt, COUNT(CASE WHEN TRIM(booking_note) != '' THEN 1 END) as noteCount FROM \`order\` WHERE user_id = ?`,
           customerId
         ),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
           `SELECT COUNT(*) as cnt FROM user_note WHERE user_id = ? AND (is_disabled = 0 OR note_field_key = 'order_note')`,
-          customerId
-        ),
-        fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
-          `SELECT COUNT(*) as cnt FROM \`order\` WHERE user_id = ? AND booking_note IS NOT NULL AND TRIM(booking_note) != ''`,
           customerId
         ),
         fastify.prisma.crm?.crmLocaTouchpoint?.count
@@ -251,6 +225,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
       const totalVisits = completedOrders.length;
 
       let avgFrequency = 0;
+      const completedServiceOrders = completedOrders.filter((order) => Number(order.isServiceVisit) === 1);
       const frequencyOrders = completedServiceOrders.length > 1 ? completedServiceOrders : completedOrders;
       if (frequencyOrders.length > 1) {
         const sortedBookingDates = [...frequencyOrders]
@@ -291,7 +266,7 @@ export async function registerCustomerSummaryRoute(fastify: FastifyInstance) {
       const bookingCount = Number(bookingCountResult[0]?.cnt || 0);
       const noteCount =
         Number(noteCountResult[0]?.cnt || 0) +
-        Number(bookingNoteCountResult[0]?.cnt || 0) +
+        Number(bookingCountResult[0]?.noteCount || 0) +
         Number(locaNoteCount || 0) +
         Number(campaignNoteCount || 0) +
         Number(callNoteCount || 0);

@@ -1,3 +1,5 @@
+import type { Prisma } from '../../generated/crm-client/index.js';
+import { saveCallOnce } from './save-call.js';
 import { FastifyInstance } from 'fastify';
 import { requireAuth } from '../../middlewares/auth.js';
 import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
@@ -8,16 +10,15 @@ import { CampaignService } from '../campaigns/campaign.service.js';
 /** Links a saved CRM call log to a matching OmiCall CDR log and backfills duration/customer ID. */
 async function linkCallLogToOmicall(
   fastify: FastifyInstance,
+  tx: Prisma.TransactionClient,
   where: { id: number } | { callUuid: string },
   callLog: { id: number; durationSec: number | null },
   legacyUserId: number
 ): Promise<void> {
-  const existingOmicall = await fastify.prisma.crm.crmOmicallLog
-    .findUnique({
-      where,
-      select: { id: true, legacyUserId: true, duration: true },
-    })
-    .catch(() => null);
+  const existingOmicall = await tx.crmOmicallLog.findUnique({
+    where,
+    select: { id: true, legacyUserId: true, duration: true },
+  });
   if (!existingOmicall) {
     if ('callUuid' in where) {
       fastify.log.warn(`OmiCall log not yet found for UUID ${where.callUuid}. It will be linked when webhook arrives.`);
@@ -25,26 +26,19 @@ async function linkCallLogToOmicall(
     return;
   }
 
-  const omicallLog = await fastify.prisma.crm.crmOmicallLog
-    .update({
-      where: { id: existingOmicall.id },
-      data: {
-        callLogId: callLog.id,
-        ...(legacyUserId > 0 && !existingOmicall.legacyUserId ? { legacyUserId } : {}),
-      },
-    })
-    .catch((err) => {
-      fastify.log.error(err, `Failed to link CrmOmicallLog ${existingOmicall.id} with CallLog ${callLog.id}`);
-      return null;
-    });
+  const omicallLog = await tx.crmOmicallLog.update({
+    where: { id: existingOmicall.id },
+    data: {
+      callLogId: callLog.id,
+      ...(legacyUserId > 0 && !existingOmicall.legacyUserId ? { legacyUserId } : {}),
+    },
+  });
 
   if (omicallLog && omicallLog.duration && !callLog.durationSec) {
-    await fastify.prisma.crm.crmCallLog
-      .update({
-        where: { id: callLog.id },
-        data: { durationSec: omicallLog.duration },
-      })
-      .catch(() => {});
+    await tx.crmCallLog.update({
+      where: { id: callLog.id },
+      data: { durationSec: omicallLog.duration },
+    });
   }
 }
 
@@ -63,6 +57,7 @@ export async function callRoutes(fastify: FastifyInstance) {
           type: 'object',
           required: ['legacyUserId'],
           properties: {
+            requestId: { type: 'string', format: 'uuid' },
             planId: { type: 'integer' },
             legacyUserId: { type: 'integer' },
             callType: { type: 'string' },
@@ -79,6 +74,7 @@ export async function callRoutes(fastify: FastifyInstance) {
     },
     async (request, reply) => {
       const {
+        requestId,
         planId,
         legacyUserId,
         callType = 'PHONE',
@@ -90,6 +86,7 @@ export async function callRoutes(fastify: FastifyInstance) {
         omicallLogId,
         callUuid,
       } = request.body as {
+        requestId?: string;
         planId?: number;
         legacyUserId: number;
         callType?: string;
@@ -144,80 +141,91 @@ export async function callRoutes(fastify: FastifyInstance) {
           }
         }
 
-        const callLog = await fastify.prisma.crm.crmCallLog.create({
-          data: {
-            planId,
-            legacyUserId,
-            staffId: user.id,
-            callType,
-            callResult,
-            note,
-            outcome,
-            callbackDate: parsedCallbackDate,
-            callUuid,
-            durationSec: finalDurationSec,
-          },
-        });
-
-        // 2. Update the daily plan status if planId is provided
-        if (planId) {
-          let newStatus = 'CALLED';
-          if (outcome === 'BOOKED' || outcome === 'RENEWED') {
-            newStatus = 'CONFIRM'; // Mark as confirmed/booked
-          }
-
-          await fastify.prisma.crm.crmDailyPlan.update({
-            where: { id: planId },
-            data: { status: newStatus },
-          });
-        }
-
-        // 3. Link with CrmOmicallLog if omicallLogId or callUuid is provided
-        if (omicallLogId) {
-          await linkCallLogToOmicall(fastify, { id: omicallLogId }, callLog, legacyUserId);
-        } else if (callUuid) {
-          await linkCallLogToOmicall(fastify, { callUuid }, callLog, legacyUserId);
-        } else {
-          // Booker gọi điện và lưu log không kèm callUuid / omicallLogId
-          // Thực hiện so khớp ngược (Reverse Smart Link):
-          // Tìm cuộc gọi OmiCall thô gần nhất (trong vòng +/- 10 phút)
-          // của khách hàng này và booker này mà chưa liên kết với CallLog nào (callLogId = null)
-          const callTime = new Date();
-          const tenMinutesAgo = new Date(callTime.getTime() - 10 * 60 * 1000);
-          const tenMinutesAfter = new Date(callTime.getTime() + 10 * 60 * 1000);
-
-          const matchedOmicallLog = await fastify.prisma.crm.crmOmicallLog.findFirst({
-            where: {
-              legacyUserId,
-              staffId: user.id,
-              callLogId: null,
-              createdAt: {
-                gte: tenMinutesAgo,
-                lte: tenMinutesAfter,
+        const { callLog, replay } = await saveCallOnce(
+          fastify.prisma.crm,
+          user.id,
+          requestId,
+          request.body as object,
+          async (tx) => {
+            const callLog = await tx.crmCallLog.create({
+              data: {
+                planId,
+                legacyUserId,
+                staffId: user.id,
+                callType,
+                callResult,
+                note,
+                outcome,
+                callbackDate: parsedCallbackDate,
+                callUuid,
+                durationSec: finalDurationSec,
               },
-            },
-            orderBy: { createdAt: 'desc' },
-          });
+            });
 
-          if (matchedOmicallLog) {
-            await fastify.prisma.crm.crmOmicallLog
-              .update({
-                where: { id: matchedOmicallLog.id },
-                data: { callLogId: callLog.id },
-              })
-              .catch(() => {});
+            // 2. Update the daily plan status if planId is provided
+            if (planId) {
+              let newStatus = 'CALLED';
+              if (outcome === 'BOOKED' || outcome === 'RENEWED') {
+                newStatus = 'CONFIRM'; // Mark as confirmed/booked
+              }
 
-            await fastify.prisma.crm.crmCallLog
-              .update({
-                where: { id: callLog.id },
-                data: {
-                  durationSec: matchedOmicallLog.duration,
-                  callUuid: matchedOmicallLog.callUuid,
+              await tx.crmDailyPlan.update({
+                where: { id: planId },
+                data: { status: newStatus },
+              });
+            }
+
+            // 3. Link with CrmOmicallLog if omicallLogId or callUuid is provided
+            if (omicallLogId) {
+              await linkCallLogToOmicall(fastify, tx, { id: omicallLogId }, callLog, legacyUserId);
+            } else if (callUuid) {
+              await linkCallLogToOmicall(fastify, tx, { callUuid }, callLog, legacyUserId);
+            } else {
+              // Booker gọi điện và lưu log không kèm callUuid / omicallLogId
+              // Thực hiện so khớp ngược (Reverse Smart Link):
+              // Tìm cuộc gọi OmiCall thô gần nhất (trong vòng +/- 10 phút)
+              // của khách hàng này và booker này mà chưa liên kết với CallLog nào (callLogId = null)
+              const callTime = new Date();
+              const tenMinutesAgo = new Date(callTime.getTime() - 10 * 60 * 1000);
+              const tenMinutesAfter = new Date(callTime.getTime() + 10 * 60 * 1000);
+
+              const matchedOmicallLog = await tx.crmOmicallLog.findFirst({
+                where: {
+                  legacyUserId,
+                  staffId: user.id,
+                  callLogId: null,
+                  createdAt: {
+                    gte: tenMinutesAgo,
+                    lte: tenMinutesAfter,
+                  },
                 },
-              })
-              .catch(() => {});
+                orderBy: { createdAt: 'desc' },
+                select: { id: true, duration: true, callUuid: true },
+              });
+
+              if (matchedOmicallLog) {
+                const link = await tx.crmOmicallLog.updateMany({
+                  where: { id: matchedOmicallLog.id, callLogId: null },
+                  data: { callLogId: callLog.id },
+                });
+
+                if (link.count)
+                  await tx.crmCallLog.update({
+                    where: { id: callLog.id },
+                    data: {
+                      durationSec: matchedOmicallLog.duration,
+                      callUuid: matchedOmicallLog.callUuid,
+                    },
+                  });
+              }
+            }
+            return callLog;
           }
+        );
+        if (!callLog) {
+          return reply.status(409).send({ error: 'Conflict', message: 'Mã lưu đã được dùng cho nội dung khác.' });
         }
+        if (replay) return callLog;
 
         // 4. Auto-sync Shared Pool if customer was claimed by this staff in an active Shared Pool campaign (MOS-BUG-99)
         try {
