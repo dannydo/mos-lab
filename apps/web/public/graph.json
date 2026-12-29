@@ -50976,6 +50976,18 @@
       }
     },
     {
+      "id": "uicomp:MosChatYouTubePreview.test",
+      "type": "UIComponent",
+      "label": "<MosChatYouTubePreview.test />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/__tests__/MosChatYouTubePreview.test.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatYouTubePreview.test",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MosGoogleChatPortal.test",
       "type": "UIComponent",
       "label": "<MosGoogleChatPortal.test />",
@@ -51944,6 +51956,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "MosChatVoiceCallWidget",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:MosChatYouTubePreview",
+      "type": "UIComponent",
+      "label": "<MosChatYouTubePreview />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/components/MosChatYouTubePreview.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MosChatYouTubePreview",
         "isPrimitive": false
       }
     },
@@ -54680,6 +54704,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "useMosChatWebPush",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:youtubeLinks",
+      "type": "UIComponent",
+      "label": "<youtubeLinks />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/utils/youtubeLinks.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "youtubeLinks",
         "isPrimitive": false
       }
     },
@@ -63391,8 +63427,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9187,
-        "lineCount": 282,
+        "sizeBytes": 9191,
+        "lineCount": 281,
         "ext": ".ts"
       }
     },
@@ -84360,8 +84396,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareWorkspace.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12574,
-        "lineCount": 303,
+        "sizeBytes": 12665,
+        "lineCount": 305,
         "ext": ".tsx"
       }
     },
@@ -84399,8 +84435,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/use-loca-care-queue.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5439,
-        "lineCount": 168,
+        "sizeBytes": 6130,
+        "lineCount": 182,
         "ext": ".ts"
       }
     },
@@ -95176,8 +95212,8 @@
       "filePath": "apps/web/lib/api/chat.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23901,
-        "lineCount": 589,
+        "sizeBytes": 23977,
+        "lineCount": 591,
         "ext": ".ts"
       }
     },
@@ -95241,8 +95277,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26324,
-        "lineCount": 637,
+        "sizeBytes": 26328,
+        "lineCount": 640,
         "ext": ".ts"
       }
     },
@@ -95568,6 +95604,19 @@
       "metadata": {
         "sizeBytes": 1676,
         "lineCount": 55,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/youtube.api.ts",
+      "type": "File",
+      "label": "youtube.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/youtube.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1322,
+        "lineCount": 35,
         "ext": ".ts"
       }
     },
@@ -97347,8 +97396,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13380,
-        "lineCount": 500,
+        "sizeBytes": 13362,
+        "lineCount": 492,
         "ext": ".ts"
       }
     },
@@ -129505,6 +129554,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MosChatYouTubePreview.test:ws:apps/web",
+      "source": "uicomp:MosChatYouTubePreview.test",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatYouTubePreview.test:token:color:primary",
+      "source": "uicomp:MosChatYouTubePreview.test",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MosGoogleChatPortal.test:ws:apps/web",
       "source": "uicomp:MosGoogleChatPortal.test",
       "target": "ws:apps/web",
@@ -130634,6 +130697,20 @@
     {
       "id": "edge:uicomp:MosChatVoiceCallWidget:token:color:primary",
       "source": "uicomp:MosChatVoiceCallWidget",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:MosChatYouTubePreview:ws:apps/web",
+      "source": "uicomp:MosChatYouTubePreview",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MosChatYouTubePreview:token:color:primary",
+      "source": "uicomp:MosChatYouTubePreview",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -133826,6 +133903,20 @@
     {
       "id": "edge:uicomp:useMosChatWebPush:token:color:primary",
       "source": "uicomp:useMosChatWebPush",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:youtubeLinks:ws:apps/web",
+      "source": "uicomp:youtubeLinks",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:youtubeLinks:token:color:primary",
+      "source": "uicomp:youtubeLinks",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -172528,8 +172619,8 @@
     }
   ],
   "stats": {
-    "totalNodes": 7675,
-    "totalEdges": 10529,
+    "totalNodes": 7679,
+    "totalEdges": 10535,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 236,
@@ -172537,14 +172628,14 @@
       "Component": 100,
       "SharedType": 2165,
       "DesignToken": 12,
-      "UIComponent": 931,
-      "File": 3218
+      "UIComponent": 934,
+      "File": 3219
     },
     "edgeTypeCounts": {
       "EXPORTS": 2413,
       "HANDLES_ROUTE": 1010,
-      "RENDERS": 1031,
-      "USES_TOKEN": 933,
+      "RENDERS": 1034,
+      "USES_TOKEN": 936,
       "IMPORTS": 2060,
       "QUERIES_MODEL": 774,
       "API_CALL": 2308

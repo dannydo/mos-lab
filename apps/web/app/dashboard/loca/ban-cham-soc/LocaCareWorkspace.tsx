@@ -9,7 +9,7 @@ import { apiClient } from '~/lib/api-client';
 import { LocaCareTouchpointAction } from './LocaCareTouchpointAction';
 import { LocaCareReportView } from './LocaCareReportView';
 import { countsText, dateText } from './report-format';
-import { queueViews, useLocaCareQueue } from './use-loca-care-queue';
+import { queuePageSizeOptions, queueViews, useLocaCareQueue } from './use-loca-care-queue';
 
 function initialCustomerId(): number | null {
   if (typeof window === 'undefined') return null;
@@ -215,17 +215,19 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
                       </li>
                     ))}
                   </ul>
-                  {queue.queue.total > queue.pageSize && (
-                    <Pagination
-                      size="small"
-                      simple
-                      current={queue.page}
-                      pageSize={queue.pageSize}
-                      total={queue.queue.total}
-                      onChange={queue.setPage}
-                    />
-                  )}
                 </>
+              )}
+              {queue.queue.total > queuePageSizeOptions[0] && (
+                <Pagination
+                  size="small"
+                  simple
+                  showSizeChanger
+                  current={queue.page}
+                  pageSize={queue.pageSize}
+                  pageSizeOptions={queuePageSizeOptions}
+                  total={queue.queue.total}
+                  onChange={queue.changePagination}
+                />
               )}
             </div>
           </SectionCard>

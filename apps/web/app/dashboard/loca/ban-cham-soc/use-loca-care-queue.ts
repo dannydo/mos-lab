@@ -15,7 +15,8 @@ export const queueViews: { value: LocaCareQueueView; label: string }[] = [
   { value: 'DIRECTORY', label: 'Tra cứu LoCa' },
 ];
 
-const pageSize = 12;
+export const queuePageSizeOptions = [10, 12, 20, 50, 100];
+const defaultPageSize = 12;
 
 interface QueueResult {
   customers: Customer[];
@@ -45,6 +46,7 @@ export function useLocaCareQueue() {
   const [workScope, setWorkScope] = useState<'me' | 'ALL'>('me');
   const [search, setSearch] = useState('');
   const [page, setPage] = useState(1);
+  const [pageSize, setPageSize] = useState(defaultPageSize);
   const [activePoint, setActivePoint] = useState<string>();
   const [touchpoints, setTouchpoints] = useState<Touchpoint[]>([]);
   const [configError, setConfigError] = useState(false);
@@ -97,7 +99,8 @@ export function useLocaCareQueue() {
           includePotentialBasketTags: false,
           search: search.trim() || undefined,
           assignedStaffId: view === 'PLAN' || scope === 'me' ? 'me' : undefined,
-          page,
+          // The customer API returns the full filtered set for explicit IDs.
+          page: view === 'PLAN' ? 1 : page,
           limit: pageSize,
         };
         if (view === 'PLAN') params.ids = Array.from(new Set(plans.map((plan) => plan.legacyUserId))).join(',');
@@ -109,7 +112,15 @@ export function useLocaCareQueue() {
         }
 
         const result = await apiClient.customers.list(params, { signal: abort.signal });
-        if (!abort.signal.aborted) setQueue({ customers: result.data, total: result.pagination.total, plans });
+        if (abort.signal.aborted) return;
+        const total = result.pagination.total;
+        const lastPage = Math.max(1, Math.ceil(total / pageSize));
+        if (page > lastPage) {
+          setPage(lastPage);
+          return;
+        }
+        const customers = view === 'PLAN' ? result.data.slice((page - 1) * pageSize, page * pageSize) : result.data;
+        setQueue({ customers, total, plans });
       } catch {
         if (!abort.signal.aborted) {
           setQueue(emptyQueue);
@@ -123,7 +134,7 @@ export function useLocaCareQueue() {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [view, scope, search, page, point, revision]);
+  }, [view, scope, search, page, pageSize, point, revision]);
 
   return {
     view,
@@ -161,7 +172,10 @@ export function useLocaCareQueue() {
       setActivePoint(value);
       setPage(1);
     },
-    setPage,
+    changePagination: (nextPage: number, nextPageSize: number) => {
+      setPageSize(nextPageSize);
+      setPage(nextPageSize === pageSize ? nextPage : 1);
+    },
     reload: () => setRevision((value) => value + 1),
   };
 }
