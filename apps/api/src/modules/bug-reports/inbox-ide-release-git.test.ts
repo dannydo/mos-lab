@@ -3,10 +3,11 @@ import test from 'node:test';
 import { createHash } from 'node:crypto';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
+import { mkdir, mkdtemp, writeFile, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { verifyIdeProductionRelease } from './inbox-ide-release.service.js';
+import { patchDigest, reviewDiff } from './inbox-review-patch.js';
 import { makeReleaseManifest } from './inbox-release-manifest.js';
 
 test('real Git content/parent/ancestry and fixed web marker are required, not a caller release claim', async (t) => {
@@ -25,7 +26,13 @@ test('real Git content/parent/ancestry and fixed web marker are required, not a 
     await git('commit', '-m', 'base');
     const baseCommit = await git('rev-parse', 'HEAD');
     await writeFile(join(directory, 'sample.txt'), 'after\n');
-    const patch = await git('diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD');
+    await git('config', 'core.abbrev', '8');
+    const legacy = await git('diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD');
+    const patch = await git(...reviewDiff, 'HEAD');
+    assert.match(patch, /^index [a-f0-9]{40}\.\.[a-f0-9]{40}/m);
+    await git('config', 'core.abbrev', '9');
+    assert.notEqual(await git('diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD'), legacy);
+    assert.equal(await git(...reviewDiff, 'HEAD'), patch);
     const manifest = makeReleaseManifest({
       reportId: 29,
       jobId: 'test-job',
@@ -33,7 +40,7 @@ test('real Git content/parent/ancestry and fixed web marker are required, not a 
       planVersion: 'v1:p',
       baseCommit,
       patchHash: createHash('sha256').update(patch).digest('hex'),
-      changedFiles: ['apps/api/src/example.ts'],
+      changedFiles: ['sample.txt'],
       tests: [{ command: 'test', status: 'PASSED' }],
     })!;
     await git('add', 'sample.txt');
@@ -42,7 +49,9 @@ test('real Git content/parent/ancestry and fixed web marker are required, not a 
     process.chdir(directory);
     process.env.DEPLOY_COMMIT = commit;
     assert.deepEqual(await verifyIdeProductionRelease(manifest, commit), { apiRelease: commit, webRelease: null });
-    await assert.rejects(verifyIdeProductionRelease({ ...manifest, patchHash: '0'.repeat(64) }, commit), {
+    await verifyIdeProductionRelease({ ...manifest, patchHash: patchDigest(legacy) }, commit);
+    const otherContent = patchDigest(patch.replace('+after', '+changed'));
+    await assert.rejects(verifyIdeProductionRelease({ ...manifest, patchHash: otherContent }, commit), {
       code: 'IDE_PATCH_MISMATCH',
     });
     await assert.rejects(verifyIdeProductionRelease({ ...manifest, baseCommit: commit }, commit), {
@@ -64,6 +73,16 @@ test('real Git content/parent/ancestry and fixed web marker are required, not a 
     fetch.mock.mockImplementation(async () => ({ ok: true, json: async () => ({ commitSha: baseCommit }) }) as never);
     await assert.rejects(verifyIdeProductionRelease({ ...manifest, changedFiles: ['apps/web/app/page.tsx'] }, commit), {
       code: 'IDE_RELEASE_UNVERIFIED',
+    });
+    await mkdir(join(directory, 'scripts'));
+    await writeFile(join(directory, 'scripts/playwright-check.js'), '/* generated */\n');
+    await git('add', 'scripts/playwright-check.js');
+    await git('commit', '--amend', '--no-edit');
+    const withArtifact = await git('rev-parse', 'HEAD');
+    process.env.DEPLOY_COMMIT = withArtifact;
+    await verifyIdeProductionRelease(manifest, withArtifact);
+    await assert.rejects(verifyIdeProductionRelease({ ...manifest, patchHash: otherContent }, withArtifact), {
+      code: 'IDE_PATCH_MISMATCH',
     });
   } finally {
     process.chdir(cwd);

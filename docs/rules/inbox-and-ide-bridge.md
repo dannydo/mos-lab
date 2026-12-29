@@ -17,7 +17,7 @@ When executing any ticket from mOS Inbox inside an assigned worktree (`ag-*` or 
    - Run `pnpm verify:quick` (and `pnpm check:ui-contract` + Playwright visual QA when modifying `apps/web/`).
 3. **Gate 2 Activation (Submit Code/Test Receipt)**:
    - Never stop in chat without submitting the receipt (otherwise mOS Inbox stays stuck on _"Đang chờ Antigravity nhận handoff"_).
-   - Stage untracked new files via `git add -N .` before computing `changedFiles` (`git diff --name-only HEAD`), `diffStat` (`git diff --stat HEAD`), `baseCommit` (`git rev-parse HEAD`), `patchHash` (SHA-256 of trimmed patch), and `result: { summary, tests, risksAndRollback }`.
+   - Stage untracked new files via `git add -N .` before computing `changedFiles` (`git diff --name-only HEAD`), `diffStat` (`git diff --stat HEAD`), `baseCommit` (`git rev-parse HEAD`), `patchHash` (SHA-256 of trimmed output from `git -c core.quotePath=false diff --binary --no-ext-diff --no-renames --full-index HEAD`), and `result: { summary, tests, risksAndRollback }`.
    - Submit `/tmp/receipt-<reportId>.json`:
      ```bash
      npx tsx scripts/ide-task-bridge.ts submit --receipt /tmp/receipt-<reportId>.json

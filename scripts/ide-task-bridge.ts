@@ -1,6 +1,6 @@
 import { missionSources } from './mission-sources.js';
 import type { InboxIdeTaskBridgeHandoff } from '@mos-lab/shared';
-import { createHash } from 'node:crypto';
+import { matchesReviewedPatch } from '../apps/api/src/modules/bug-reports/inbox-review-patch.js';
 import { mkdirSync, readFileSync, writeFileSync, chmodSync, existsSync } from 'node:fs';
 import { execFileSync, spawn } from 'node:child_process';
 import { dirname, resolve } from 'node:path';
@@ -448,10 +448,9 @@ async function main() {
             if (!alreadyCommitted) execFileSync('git', ['-C', worktreePath, 'add', '.'], { stdio: 'inherit' });
             if (review) {
               const revisions = alreadyCommitted ? ['HEAD^', 'HEAD'] : ['--cached', 'HEAD'];
-              const patch = git('diff', '--binary', '--no-ext-diff', '--no-renames', ...revisions);
               if (
                 (alreadyCommitted && git('rev-parse', 'HEAD^') !== review.baseCommit) ||
-                createHash('sha256').update(patch).digest('hex') !== review.patchHash
+                !(await matchesReviewedPatch(review.patchHash, (args) => git(...args, ...revisions)))
               )
                 throw new Error('Reviewed patch changed');
             }

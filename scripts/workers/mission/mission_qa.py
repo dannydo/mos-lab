@@ -170,6 +170,23 @@ def previous_diagnostic(receipt, old):
     return repair_reason(tests) or ''
 
 
+def review_patch(path, expected=None, *, staged=False):
+    """Use full object IDs for new receipts. Only replay old Git formats for a recorded digest."""
+    args = ['git', '-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames']
+    if staged:
+        args.append('--cached')
+    formats = [['--full-index']]
+    if expected is not None:
+        if not isinstance(expected, str) or not re.fullmatch(r'[0-9a-f]{64}', expected):
+            return None
+        formats.extend([[], ['--abbrev=8'], ['--abbrev=9'], ['--abbrev=7']])
+    for options in formats:
+        patch = subprocess.check_output([*args, *options, 'HEAD'], cwd=path, timeout=50)
+        if expected is None or hashlib.sha256(patch.strip()).hexdigest() == expected:
+            return patch
+    return None
+
+
 def restore_reviewed_patch(job, path, previous_files):
     """Only the exact draft digest bound to this recovery by the bridge is eligible."""
     digest = job['recoveryPatchHash']
@@ -185,10 +202,8 @@ def restore_reviewed_patch(job, path, previous_files):
         ['git', '-c', 'core.quotePath=false', 'diff', '--name-only', '-z', 'HEAD'], cwd=draft, timeout=30)
     if not names or not set(names.decode().rstrip('\0').split('\0')).issubset(previous_files):
         return False
-    patch = subprocess.check_output(
-        ['git', '-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD'],
-        cwd=draft, timeout=50)
-    if hashlib.sha256(patch.strip()).hexdigest() != digest:
+    patch = review_patch(draft, digest)
+    if not patch:
         return False
     return subprocess.run(['git', 'apply', '--whitespace=nowarn', '-'], input=patch, cwd=path,
                           timeout=50, stderr=subprocess.DEVNULL).returncode == 0
@@ -231,10 +246,8 @@ def resume_draft(job, path, state, trees):
     reason = previous_diagnostic(receipt, old)
     if subprocess.check_output(['git', 'status', '--porcelain'], cwd=path, timeout=50):
         return reason
-    patch = subprocess.check_output(
-        ['git', '-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD'],
-        cwd=old, timeout=50)
-    if hashlib.sha256(patch.strip()).hexdigest() == receipt['patchHash'] and patch:
+    patch = review_patch(old, receipt['patchHash'])
+    if patch:
         applied = subprocess.run(['git', 'apply', '--whitespace=nowarn', '-'], input=patch, cwd=path,
                                  timeout=50, stderr=subprocess.DEVNULL)
         if applied.returncode == 0:

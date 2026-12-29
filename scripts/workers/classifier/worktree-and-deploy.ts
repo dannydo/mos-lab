@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { patchDigest, reviewDiff } from '../../../apps/api/src/modules/bug-reports/inbox-review-patch.js';
 import { existsSync } from 'node:fs';
 import { chmod, lstat, mkdir, realpath, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
@@ -163,11 +163,11 @@ export async function implementationDiffArtifacts(
   const diffStat = (await runTrustedGit(['diff', '--stat', 'HEAD'], worktreePath)).slice(0, 4_000);
   const baseCommit = (await runTrustedGit(['rev-parse', 'HEAD'], worktreePath)).trim();
   const patch = await runTrustedGit(
-    ['-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD'],
+    ['-c', 'core.quotePath=false', ...reviewDiff, 'HEAD'],
     worktreePath,
     10 * 1024 * 1024
   );
-  return { changedFiles, diffStat, baseCommit, patchHash: createHash('sha256').update(patch.trim()).digest('hex') };
+  return { changedFiles, diffStat, baseCommit, patchHash: patchDigest(patch) };
 }
 
 export function sameReviewedFiles(actual: string[], reviewed: string[]): boolean {

@@ -1,4 +1,4 @@
-import { createHash } from 'node:crypto';
+import { matchesReviewedPatch } from './inbox-review-patch.js';
 import { execFile } from 'node:child_process';
 import { promisify } from 'node:util';
 import type { FastifyInstance } from 'fastify';
@@ -54,7 +54,7 @@ async function git(args: string[]) {
     timeout: 5_000,
     maxBuffer: 10 * 1024 * 1024,
   });
-  return result.stdout.trim();
+  return args.includes('-z') ? result.stdout : result.stdout.trim();
 }
 
 /** Read-only trust boundary: deployed process marker, local Git objects, fixed production web endpoint. */
@@ -80,21 +80,21 @@ export async function verifyIdeProductionRelease(manifest: InboxReleaseManifest,
         fail('IDE_PATCH_MISMATCH', 'Commit không tiếp nối base đã được review.');
       }
     }
-    const patch = await git(['diff', '--binary', '--no-ext-diff', '--no-renames', parent, commitSha]);
-    if (createHash('sha256').update(patch).digest('hex') !== manifest.patchHash) {
-      const candidateFiles = (await git(['diff', '--name-only', parent, commitSha]))
-        .split('\n')
-        .map((f) => f.trim())
-        .filter(Boolean);
-      const manifestFileSet = new Set([
-        ...manifest.changedFiles,
-        'apps/web/public/graph.html',
-        'apps/web/public/graph.json',
-      ]);
-      const unexpectedFiles = candidateFiles.filter(
-        (f) => !manifestFileSet.has(f) && !/^scripts\/playwright-.*\.m?js$/.test(f)
-      );
-      if (unexpectedFiles.length > 0) {
+    const verify = (paths: string[] = []) =>
+      matchesReviewedPatch(manifest.patchHash, (args) => git([...args, parent, commitSha, '--', ...paths]));
+    if (!(await verify())) {
+      // Generated review artifacts can accompany a commit. Exclude only extra artifacts
+      // and still require the entire remaining patch to match the recorded receipt.
+      const files = (await git(['diff', '--no-renames', '--name-only', '-z', parent, commitSha])).split('\0');
+      const extra = files.filter((file) => file && !manifest.changedFiles.includes(file));
+      const generated = (file: string) =>
+        ['apps/web/public/graph.html', 'apps/web/public/graph.json'].includes(file) ||
+        /^scripts\/playwright-[^/]*\.m?js$/.test(file);
+      if (
+        !extra.length ||
+        !extra.every(generated) ||
+        !(await verify(extra.map((file) => ':(top,exclude,literal)' + file)))
+      ) {
         fail('IDE_PATCH_MISMATCH', 'Nội dung commit khác manifest đã được duyệt.');
       }
     }

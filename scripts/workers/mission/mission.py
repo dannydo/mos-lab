@@ -13,7 +13,7 @@ from urllib.error import HTTPError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import control
-from mission_qa import Diagnostic, MAX_REPAIRS, repair_prompt, repair_reason, run_checked, verified_tests, resume_draft
+from mission_qa import Diagnostic, MAX_REPAIRS, repair_prompt, repair_reason, run_checked, verified_tests, resume_draft, review_patch
 from codex_runner import CODEX, Codex
 NODE = control.HOST
 WORKER = 'danny-' + NODE.lower() + '-codex'
@@ -186,7 +186,7 @@ def identity(data):
     return {k: data[k] for k in ('jobId', 'sourceVersion', 'planVersion', 'receiptNonce')}
 
 
-def artifacts(path, job):
+def artifacts(path, job, expected=None):
     if (run(path, 'git', 'rev-parse', 'HEAD') != job['base']
             or run(path, 'git', 'branch', '--show-current') != job['branchName']):
         raise RuntimeError('Worktree moved')
@@ -195,8 +195,10 @@ def artifacts(path, job):
     if len(files) > 100 or any(re.search(r'(^|/)\.env|token|password|secret|api[_-]?key|\.\.', f, re.I)
                                or len(f) > 300 for f in files):
         raise RuntimeError('Patch needs manual review')
-    patch = run(path, 'git', '-c', 'core.quotePath=false', 'diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD')
-    return dict(changedFiles=files, baseCommit=job['base'], patchHash=hashlib.sha256(patch.encode()).hexdigest(),
+    patch = review_patch(path, expected)
+    if patch is None:
+        raise RuntimeError('Reviewed patch changed')
+    return dict(changedFiles=files, baseCommit=job['base'], patchHash=hashlib.sha256(patch.strip()).hexdigest(),
                 diffStat=run(path, 'git', 'diff', '--stat', 'HEAD')[:4000])
 
 
@@ -502,17 +504,16 @@ def approved_commit(job):
         raise
     receipt = job['receipt']
     review = (data.get('missionContext') or {}).get('review')
+    if not receipt.get('patchHash'):
+        raise RuntimeError('Missing reviewed patch')
     if review and (review['baseCommit'] != job['base'] or review['patchHash'] != receipt['patchHash']):
         raise RuntimeError('Reviewed patch changed')
     if run(path, 'git', 'branch', '--show-current') != job['branchName']:
         raise RuntimeError('Wrong commit branch')
     if run(path, 'git', 'rev-parse', 'HEAD') == job['base']:
-        if artifacts(path, job)['patchHash'] != receipt['patchHash']:
-            raise RuntimeError('Reviewed patch changed')
+        artifacts(path, job, receipt['patchHash'])
         run(path, 'git', 'add', '-A', '--', '.')
-        staged = run(path, 'git', '-c', 'core.quotePath=false', 'diff', '--cached', '--binary',
-                     '--no-ext-diff', '--no-renames', 'HEAD')
-        if hashlib.sha256(staged.encode()).hexdigest() != receipt['patchHash']:
+        if not review_patch(path, receipt['patchHash'], staged=True):
             raise RuntimeError('Staged patch changed')
         job['tree'] = run(path, 'git', 'write-tree')
         save(job_file(job), job)

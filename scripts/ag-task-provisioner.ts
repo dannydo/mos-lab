@@ -404,7 +404,7 @@ ${commentsSection}
 4. **Triển khai code và test**: Viết code và bổ sung các bài kiểm thử tương ứng theo đúng phương án đã duyệt và chỉ đạo thực tế.
 5. **Chạy kiểm chứng toàn diện**: Chạy \`pnpm verify:quick\`, \`pnpm check:ui-contract\` để đảm bảo không phát sinh regression.
 6. **Nộp Code/Test Receipt để kích hoạt Cổng 2 (Gate 2 Activation)**:
-   - Thu thập \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\` từ worktree. Nếu đã kiểm tra giao diện, thêm localReview gồm url local đã mở và screenshots là đường dẫn ảnh PNG trong output/.
+   - Thu thập \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\` từ worktree. Tính patchHash bằng SHA-256 của kết quả đã trim từ \`git -c core.quotePath=false diff --binary --no-ext-diff --no-renames --full-index HEAD\`. Nếu đã kiểm tra giao diện, thêm localReview gồm url local đã mở và screenshots là đường dẫn ảnh PNG trong output/.
    - Chuẩn bị tệp biên nhận \`/tmp/receipt-${request.reportId}.json\` gồm \`handoff\` (lấy từ tệp handoff ở bước 2), \`result\` (summary, tests - lưu ý cần có test Playwright visual QA PASSED nếu sửa \`apps/web/\`, risksAndRollback), \`changedFiles\`, \`diffStat\`, \`baseCommit\`, \`patchHash\`.
    - Nộp biên nhận: \`npx tsx scripts/ide-task-bridge.ts submit --task-id ${request.jobId} --receipt /tmp/receipt-${request.reportId}.json\`
    - Sau lệnh này, trạng thái ticket trên mOS Inbox tự động chuyển sang **\`AWAITING_DANNY_COMMIT_REVIEW\`** ("Chờ Danny duyệt commit") và hiển thị nút "Duyệt commit" trên web.

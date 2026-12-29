@@ -1,9 +1,11 @@
 """Offline regression tests. No bridge, credentials, or running worker required."""
 from copy import deepcopy
+import hashlib
 import importlib
 import json
 from pathlib import Path
 import shlex
+import subprocess
 import sys
 import tempfile
 import time
@@ -11,7 +13,7 @@ import unittest
 from unittest.mock import Mock, patch
 
 from codex_runner import Codex
-from mission_qa import Diagnostic, resume_draft, run_checked, verified_tests
+from mission_qa import Diagnostic, resume_draft, review_patch, run_checked, verified_tests
 
 
 def result(command):
@@ -24,6 +26,35 @@ def event(command, code=0):
 
 
 class MissionTests(unittest.TestCase):
+    def test_review_patch_across_git_abbreviations(self):
+        with tempfile.TemporaryDirectory() as path:
+            def git(*args):
+                return subprocess.check_output(['git', '-c', 'user.name=Test', '-c',
+                                                'user.email=test@example.invalid', *args], cwd=path, timeout=10)
+
+            git('init', '-q')
+            sample = Path(path) / 'sample.txt'
+            sample.write_text('before\n')
+            git('add', 'sample.txt')
+            git('commit', '-qm', 'base')
+            sample.write_text('after\n')
+            git('config', 'core.abbrev', '8')
+            legacy = git('diff', '--binary', '--no-ext-diff', '--no-renames', 'HEAD')
+            original = review_patch(path)
+            self.assertIn(b'index ' + git('rev-parse', 'HEAD:sample.txt').strip() + b'..', original)
+            digest = hashlib.sha256(original.strip()).hexdigest()
+            old_digest = hashlib.sha256(legacy.strip()).hexdigest()
+            git('config', 'core.abbrev', '9')
+            self.assertEqual(review_patch(path), original)
+            self.assertEqual(review_patch(path, old_digest), legacy)
+            git('add', 'sample.txt')
+            self.assertEqual(review_patch(path, digest, staged=True), original)
+            sample.write_text('other\n')
+            self.assertIsNone(review_patch(path, digest))
+            self.assertIsNone(review_patch(path, old_digest))
+            git('add', 'sample.txt')
+            self.assertIsNone(review_patch(path, digest, staged=True))
+
     def test_quoted_script_and_failed_replay(self):
         script = """node -e "console.log('abc')" """
         argv = ['/bin/bash', '-lc', script]
