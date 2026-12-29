@@ -1,16 +1,31 @@
 import type { FastifyInstance } from 'fastify';
-import { getVietnamDateYmd, type LocaCareBooking, type LocaCarePurchase, type LocaCareReport } from '@mos-lab/shared';
+import {
+  getVietnamDateYmd,
+  type LocaCareDecision,
+  type LocaCareBooking,
+  type LocaCarePurchase,
+  type LocaCareReport,
+} from '@mos-lab/shared';
+import { lashGroup } from './loca-care-rules.js';
+import { reconcileLocaCare } from './loca-care-audit.js';
 import { fetchLegacyUserNotes } from '../routes/customer-notes.helper.js';
-import { buildRealUsbRowCondition } from './customer-bucket-sql.helper.js';
+import { LOCA_PHONE_SQL, buildRealUsbRowCondition } from './customer-bucket-sql.helper.js';
 import { buildLocaCareWalletReports, type LocaCareLedgerUnit, type LocaCareWalletSource } from './loca-care-ledger.js';
 
 const LEDGER_LIMIT = 3000;
 const PURCHASE_LIMIT = 200;
-const NOTE_LIMIT = 100;
-const BOOKING_LIMIT = 200;
+const NOTE_LIMIT = 600;
+const BOOKING_LIMIT = 400;
 
 type BookingRow = Omit<LocaCareBooking, 'services'> & {
-  serviceId: number | null;
+  rowId: number | null;
+  serviceId: number;
+  serviceGroup: string | null;
+  paid: number;
+  balancePaid: number;
+  promo: string | null;
+  walletId: number | null;
+  creditedOn: string | null;
   name: string | null;
   serviceType: string | null;
   usageType: string | null;
@@ -21,35 +36,49 @@ async function fetchBookingSource(fastify: FastifyInstance, customerId: number) 
   const rows = await fastify.prisma.legacy.$queryRawUnsafe<BookingRow[]>(
     `SELECT b.id, DATE_FORMAT(b.booking_date_start, '%Y-%m-%dT%H:%i:%s') AS at,
             b.order_state AS state, b.booking_note AS note,
-            os.id AS serviceId, COALESCE(sl.service_name, CONCAT('#', os.service_id)) AS name,
+            staff.full_name AS staff, os.id AS rowId, os.service_id AS serviceId, os.service_group AS serviceGroup,
+            os.total_price AS paid, os.balance_price AS balancePaid,
+            COALESCE(pl.promotion_name, CONCAT('Promo #', NULLIF(os.promotion_id,0))) AS promo,
+            tx.user_service_balance_id AS walletId, DATE_FORMAT(tx.date_created, '%Y-%m-%d') AS creditedOn, COALESCE(sl.service_name, CONCAT('#', os.service_id)) AS name,
             os.service_type AS serviceType, os.user_service_type AS usageType,
             os.user_service_balance_transaction_id AS transactionId
      FROM (
-       SELECT id, booking_date_start, order_state, booking_note FROM \`order\`
-       WHERE user_id = ? ORDER BY id DESC LIMIT ?
+       SELECT id, user_id, assigned_staff_id, booking_date_start, order_state, booking_note FROM \`order\`
+       WHERE user_id = ? ORDER BY booking_date_start DESC, id DESC LIMIT ?
      ) b
      LEFT JOIN order_service os ON os.order_id = b.id
+     LEFT JOIN user_profile staff ON staff.user_id = b.assigned_staff_id
+     LEFT JOIN promotion_language pl ON pl.promotion_id = os.promotion_id AND pl.language_id = 1
+     LEFT JOIN user_service_balance_transaction tx ON tx.id = os.user_service_balance_transaction_id AND tx.user_id = b.user_id
      LEFT JOIN service_language sl ON sl.service_id = os.service_id AND sl.language_id = 1
-     ORDER BY b.id DESC, os.id`,
+     ORDER BY b.booking_date_start DESC, b.id DESC, os.id`,
     customerId,
     BOOKING_LIMIT + 1
   );
   const bookings = new Map<number, LocaCareBooking>();
   for (const row of rows) {
     const booking: LocaCareBooking = bookings.get(row.id) ?? {
-      id: row.id,
+      id: Number(row.id),
       at: row.at,
       state: row.state,
       note: row.note,
+      staff: row.staff,
       services: [],
     };
-    if (row.serviceId != null) {
+    if (row.rowId != null) {
       booking.services.push({
-        id: row.serviceId,
+        id: Number(row.rowId),
+        serviceId: Number(row.serviceId),
+        group: row.serviceGroup,
+        paid: Number(row.paid || 0),
+        balancePaid: Number(row.balancePaid || 0),
+        promo: row.promo,
+        walletId: row.walletId == null ? null : Number(row.walletId),
+        creditedOn: row.creditedOn,
         name: row.name || 'Dịch vụ chưa định danh',
         serviceType: row.serviceType,
         usageType: row.usageType,
-        transactionId: row.transactionId,
+        transactionId: row.transactionId == null ? null : Number(row.transactionId),
       });
     }
     bookings.set(row.id, booking);
@@ -61,13 +90,16 @@ type WalletRow = Omit<LocaCareWalletSource, 'recorded'> & LocaCareWalletSource['
 
 export async function fetchLocaCareReport(
   fastify: FastifyInstance,
-  customerId: number
+  customerId: number,
+  decisions: LocaCareDecision[] = []
 ): Promise<LocaCareReport | null> {
   const db = fastify.prisma.legacy;
 
   const [customer] = await db.$queryRawUnsafe<LocaCareReport['customer'][]>(
-    `SELECT user_id AS id, COALESCE(NULLIF(full_name, ''), CONCAT('#', user_id)) AS name
-     FROM user_profile
+    `SELECT user_id AS id, COALESCE(NULLIF(full_name, ''), CONCAT('#', user_id)) AS name,
+            (SELECT ${LOCA_PHONE_SQL} FROM user_contact uc
+             WHERE uc.user_id = up.user_id AND uc.is_disabled = 0) AS phone
+     FROM user_profile up
      WHERE user_id = ? AND COALESCE(is_deleted, 0) = 0
      LIMIT 1`,
     customerId
@@ -76,7 +108,7 @@ export async function fetchLocaCareReport(
 
   const [walletRows, ledgerRows, purchaseRows, rawNotes, bookingSource] = await Promise.all([
     db.$queryRawUnsafe<WalletRow[]>(
-      `SELECT usb.id, COALESCE(sl.service_name, s.service_key, CONCAT('#', usb.service_id)) AS serviceName,
+      `SELECT usb.id, usb.service_id AS serviceId, COALESCE(sl.service_name, s.service_key, CONCAT('#', usb.service_id)) AS serviceName,
               usb.service_group AS serviceGroup, sp.service_price_package_key AS packageKey,
               DATE_FORMAT(usb.date_created, '%Y-%m-%d') AS createdOn,
               usb.normal_count AS normal, usb.retain_count AS refill,
@@ -112,7 +144,8 @@ export async function fetchLocaCareReport(
       `SELECT purchased.id, o.id AS bookingId,
               DATE_FORMAT(o.booking_date_start, '%Y-%m-%d') AS purchasedOn,
               COALESCE(sl.service_name, s.service_key, CONCAT('#', purchased.serviceId)) AS serviceName,
-              sp.service_price_package_key AS packageKey, purchased.quantity,
+              sp.service_price_package_key AS packageKey, purchased.quantity, purchased.serviceId,
+              s.service_group AS serviceGroup, sp.normal_count AS normal, sp.retain_count AS refill,
               NULLIF(ROUND(sp.expiry_after_day), 0) AS catalogValidityDays
        FROM (
          SELECT osc.id, osc.order_id AS orderId, osc.service_id AS serviceId, osc.service_price_id AS priceId, osc.quantity
@@ -162,28 +195,39 @@ export async function fetchLocaCareReport(
   }));
   const wallets = walletRows.map(({ normal, refill, expiresOn, ...wallet }) => ({
     ...wallet,
+    id: Number(wallet.id),
+    serviceId: Number(wallet.serviceId),
+    serviceGroup: lashGroup(wallet.serviceName, wallet.serviceGroup),
     recorded: { normal, refill, expiresOn },
   }));
   const ledger = ledgerRows.slice(0, LEDGER_LIMIT).map(({ bookingId, bookingState, ...row }) => ({
     ...row,
+    id: Number(row.id),
+    walletId: Number(row.walletId),
     used: Boolean(row.used),
     changed: Boolean(row.changed),
     cancelled: Boolean(row.cancelled),
-    bookingId: bookingState ? bookingId : null,
+    bookingId: bookingState && bookingId ? Number(bookingId) : null,
     bookingState,
   }));
 
-  return {
-    customer,
+  const report: LocaCareReport = {
+    customer: { ...customer, id: Number(customer.id), phone: customer.phone || undefined },
     reportDate: getVietnamDateYmd(),
     wallets: buildLocaCareWalletReports(wallets, ledger, sourceNotes, limits.ledger),
     purchases: purchaseRows.slice(0, PURCHASE_LIMIT).map((purchase) => ({
       ...purchase,
+      serviceId: Number(purchase.serviceId),
+      bookingId: Number(purchase.bookingId),
       id: Number(purchase.id),
+      quantity: Number(purchase.quantity ?? 1),
+      normal: purchase.normal == null ? null : Number(purchase.normal),
+      refill: purchase.refill == null ? null : Number(purchase.refill),
       catalogValidityDays: purchase.catalogValidityDays == null ? null : Number(purchase.catalogValidityDays),
     })),
     sourceNotes,
     bookings: bookingSource.bookings,
     limits,
   };
+  return reconcileLocaCare(report, decisions);
 }

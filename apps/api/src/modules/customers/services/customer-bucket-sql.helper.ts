@@ -10,6 +10,10 @@ export function assertSafeSqlExpr(expr: string): string {
   return expr;
 }
 
+// A short legacy contact suffix can sort after the customer's full phone number.
+export const LOCA_PHONE_SQL =
+  "COALESCE(MAX(CASE WHEN TRIM(uc.phone_number) REGEXP '^[+]?[0-9]{7,15}$' THEN TRIM(uc.phone_number) END), MAX(uc.phone_number), '')";
+
 /** Excludes LashesUnder (mi dưới) balances/combos per COMBO-001. */
 export function buildNonLashesUnderSql(alias: string): string {
   const safeAlias = assertSafeSqlExpr(alias);

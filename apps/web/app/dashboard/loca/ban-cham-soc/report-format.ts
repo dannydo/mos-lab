@@ -29,18 +29,49 @@ export const issueLabels = {
 } as const;
 
 export function buildCareDraft(report: LocaCareReport): string {
-  const wallets = report.wallets.filter(
-    (wallet) => wallet.recorded.normal + wallet.recorded.refill > 0 || wallet.issues.length > 0
-  );
-  if (!wallets.length) return '';
+  const lines: string[] = [];
+  const benefits: string[] = [];
+  let pending = false;
+  for (const wallet of report.wallets) {
+    const audit = wallet.audit;
+    const result = audit?.result;
+    if (
+      !wallet.recorded.normal &&
+      !wallet.recorded.refill &&
+      !result?.normal &&
+      !result?.refill &&
+      !audit?.benefits.length &&
+      !wallet.issues.length
+    )
+      continue;
+    const label = wallet.serviceGroup === 'LashesUnder' ? 'MD' : 'CB';
+    pending ||= !result || Boolean(audit?.needsReview);
+    lines.push(
+      label +
+        ' ' +
+        wallet.serviceName +
+        ': ' +
+        (result
+          ? countsText(result) + ' · ' + (result.expiresOn ? dateText(result.expiresOn) : 'Kiểm tra HSD')
+          : 'Thiếu mốc đầu kỳ, kiểm tra Wings')
+    );
+    for (const item of audit?.benefits ?? []) {
+      if (item.expiresOn && item.expiresOn < report.reportDate) continue;
+      benefits.push(
+        item.count + ' ' + item.kind + ' · ' + (item.expiresOn ? dateText(item.expiresOn) : 'Kiểm tra HSD')
+      );
+    }
+  }
+  if (!lines.length) return '';
+  const reference = report.sourceNotes.find((note) => /^(?:cb|md|mđ)\b/im.test(note.text));
+  const context =
+    reference?.text
+      .split(/\r?\n/)
+      .filter((line) => /^(?:cv|dm)(?:\s+|:)\s*\S+/i.test(line) && !/^(?:cv|dm)\s*:?\s*$/i.test(line)) ?? [];
   return [
-    'BẢN NHÁP · CẦN XÁC MINH HSD',
-    ...wallets.map((wallet) => {
-      const key = wallet.serviceGroup === 'LashesUnder' ? 'MD' : 'CB';
-      const display = wallet.ledgerRemaining
-        ? countsText(wallet.ledgerRemaining)
-        : `${countsText(wallet.recorded)} trên hệ thống · Chưa đối soát đủ giao dịch`;
-      return `${key} ${wallet.serviceName}: ${display} · HSD hệ thống ${dateText(wallet.recorded.expiresOn)}`;
-    }),
+    ...(pending ? ['BẢN NHÁP · CẦN XÁC MINH'] : []),
+    ...lines,
+    ...context,
+    ...benefits.map((item) => 'KH: ' + item + ' · Kiểm tra sử dụng'),
   ].join('\n');
 }

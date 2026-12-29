@@ -45,6 +45,18 @@ test('LoCa workbench and report stay admin-only even when the regular LoCa menu 
     assert.equal(response.headers['cache-control'], 'private, no-store');
     assert.equal(response.json().customer.name, 'Khách kiểm thử');
     assert.equal(profileRead, 1);
+    const preview = { method: 'POST' as const, url, payload: [{ walletId: 1, bookingId: 2, use: 'PROMO' }] };
+    assert.equal((await app.inject({ ...preview, headers: { 'x-test-role': 'manager' } })).statusCode, 403);
+    const invalid = await app.inject({
+      ...preview,
+      headers: { 'x-test-role': 'admin' },
+      payload: [{ walletId: 1, bookingId: 2, closing: { normal: 3, refill: 0, expiresOn: '2026-02-31' } }],
+    });
+    assert.equal(invalid.statusCode, 400);
+    assert.equal(profileRead, 1);
+    const previewResponse = await app.inject({ ...preview, headers: { 'x-test-role': 'admin' } });
+    assert.equal(previewResponse.statusCode, 200);
+    assert.equal(previewResponse.headers['cache-control'], 'private, no-store');
   } finally {
     await app.close();
   }

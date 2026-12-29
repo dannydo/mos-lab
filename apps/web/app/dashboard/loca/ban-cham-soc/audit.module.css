@@ -1,0 +1,61 @@
+.visit {
+  display: grid;
+  grid-template-columns: 86px minmax(0, 1fr) auto;
+  align-items: start;
+  gap: 6px 12px;
+  border-top: 1px solid var(--line);
+  border-left: 3px solid var(--ok);
+  padding: 12px;
+  font-size: 13px;
+  line-height: 1.55;
+  scroll-margin-top: 16px;
+}
+.visit[data-state='difference'] {
+  border-left-color: var(--error);
+}
+.visit[data-state='pending'] {
+  border-left-color: var(--warn);
+}
+.visit[data-sale='true'] {
+  margin-top: 12px;
+  background: color-mix(in srgb, var(--normal) 6%, transparent);
+}
+.when,
+.remaining {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 4px;
+}
+.remaining {
+  align-items: flex-end;
+  max-width: 130px;
+  text-align: right;
+}
+.remaining small,
+.formula {
+  color: var(--sub);
+  font-size: 12px;
+}
+.issues {
+  grid-column: 2/-1;
+}
+@container report (max-width:540px) {
+  .visit {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 8px;
+    padding: 10px 6px;
+  }
+  .when {
+    grid-column: 1/-1;
+    flex-direction: row;
+    gap: 10px;
+    align-items: center;
+  }
+  .issues {
+    grid-column: 1/-1;
+  }
+  .remaining {
+    max-width: 96px;
+  }
+}

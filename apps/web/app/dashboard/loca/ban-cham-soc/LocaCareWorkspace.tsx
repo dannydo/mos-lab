@@ -3,11 +3,12 @@
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, message, Skeleton } from 'antd';
 import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, ListFilter, Plus, UserRound } from 'lucide-react';
-import { getVietnamDateYmd, type LocaCareReport, type TouchpointStatus } from '@mos-lab/shared';
+import { getVietnamDateYmd, type LocaCareDecision, type LocaCareReport, type TouchpointStatus } from '@mos-lab/shared';
 import { AppIcon, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
 import { LocaCareTouchpointAction } from './LocaCareTouchpointAction';
 import { LocaCareReportView } from './LocaCareReportView';
+import { LocaCustomerPhone } from './LocaCustomerPhone';
 import { LocaCareQueue } from './LocaCareQueue';
 import styles from './care.module.css';
 import { dateText } from './report-format';
@@ -29,6 +30,10 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
   const index = customers.findIndex((customer) => customer.id === selectedId);
   const position = (queue.page - 1) * queue.pageSize + index + 1;
   const [report, setReport] = useState<LocaCareReport | null>(null);
+  const edits = useRef(new Map<number, LocaCareDecision[]>());
+
+  const [activeDecisions, setActiveDecisions] = useState<LocaCareDecision[]>([]);
+  const preview = useRef<AbortController | null>(null);
   const [reportError, setReportError] = useState<number | null>(null);
   const [reportRevision, setReportRevision] = useState(0);
   const [savingPlan, setSavingPlan] = useState(false);
@@ -57,15 +62,23 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
     setReport(null);
     if (selectedId == null) return;
     const abort = new AbortController();
-    apiClient.customers
-      .getLocaCareReport(selectedId, { signal: abort.signal })
+    const decisions = edits.current.get(selectedId);
+    setActiveDecisions(decisions ?? []);
+    const options = { signal: abort.signal };
+    const request = decisions?.length
+      ? apiClient.customers.previewLocaCareReport(selectedId, decisions, options)
+      : apiClient.customers.getLocaCareReport(selectedId, options);
+    request
       .then((result) => {
         if (!abort.signal.aborted) setReport(result);
       })
       .catch(() => {
         if (!abort.signal.aborted) setReportError(selectedId);
       });
-    return () => abort.abort();
+    return () => {
+      abort.abort();
+      preview.current?.abort();
+    };
   }, [selectedId, reportRevision]);
 
   function selectCustomer(customerId: number) {
@@ -160,6 +173,9 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
                   {name || (selectedId || queue.loading ? 'Đang tải…' : 'Đối soát combo')}
                 </h2>
                 <div className={styles.meta}>
+                  {selectedId && (selectedCustomer || selectedReport) && (
+                    <LocaCustomerPhone phone={selectedReport?.customer.phone || selectedCustomer?.phone} />
+                  )}
                   {selectedId && <span>#{selectedId}</span>}
                   {selectedReport && <span>Đối soát {dateText(selectedReport.reportDate)}</span>}
                   {selectedCustomer && !ownsSelectedCustomer && (
@@ -235,7 +251,22 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
                 }
               />
             ) : selectedReport ? (
-              <LocaCareReportView key={selectedReport.customer.id} report={selectedReport} />
+              <LocaCareReportView
+                key={selectedReport.customer.id}
+                report={selectedReport}
+                decisions={activeDecisions}
+                onPreview={async (next) => {
+                  const id = selectedReport.customer.id;
+                  preview.current?.abort();
+                  const abort = new AbortController();
+                  preview.current = abort;
+                  const result = await apiClient.customers.previewLocaCareReport(id, next, { signal: abort.signal });
+                  if (abort.signal.aborted) return;
+                  edits.current.set(id, next);
+                  setActiveDecisions(next);
+                  setReport(result);
+                }}
+              />
             ) : (
               <Skeleton active paragraph={{ rows: 8 }} />
             )}

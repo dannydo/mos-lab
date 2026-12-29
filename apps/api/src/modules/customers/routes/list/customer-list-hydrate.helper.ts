@@ -5,6 +5,7 @@ import { CustomerOwnershipService } from '../../services/customer-ownership.serv
 import { CustomerPotentialBasketService } from '../../services/customer-potential-basket.service.js';
 import { resolveIsForeign } from '../../services/foreign-customer.service.js';
 import {
+  LOCA_PHONE_SQL,
   buildNonLashesUnderSql,
   buildRealBucketUsbRowCondition,
   resolveCustomerBucket,
@@ -49,7 +50,7 @@ export async function hydrateCustomerListRows({
             up.is_foreign as isForeign,
             up.is_foreign_overridden as isForeignOverridden,
             (
-              SELECT COALESCE(MAX(uc.phone_number), '')
+              SELECT ${bucket === 'COMBO_LIVE' ? LOCA_PHONE_SQL : "COALESCE(MAX(uc.phone_number), '')"}
               FROM user_contact uc
               WHERE uc.user_id = u.id AND uc.is_disabled = 0
             ) as phone,

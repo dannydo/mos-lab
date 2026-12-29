@@ -65,6 +65,7 @@ import type {
   UpdatePotentialBasketInput,
 } from '@mos-lab/shared';
 
+import { previewLocaCareReport } from './loca-care-preview';
 import { saveCall } from './save-call';
 import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiGet, ApiRequestOptions } from './base';
 
@@ -179,6 +180,7 @@ export const customersApi = {
       invalidateApiGetCache(['/customers/loca-stats', '/customers/nyc-stats', '/customers/stats']);
       return response.data;
     },
+    previewLocaCareReport,
     getLocaCareReport: async (id: number, options?: ApiRequestOptions): Promise<LocaCareReport> => {
       const response = await api.get<LocaCareReport>(`/loca-care/customers/${id}/report`, { signal: options?.signal });
       return response.data;

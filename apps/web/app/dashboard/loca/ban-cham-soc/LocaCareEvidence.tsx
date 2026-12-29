@@ -40,12 +40,17 @@ export function LocaCareEvidence({ report }: { report: LocaCareReport }) {
                 {booking?.at ? ` · ${dateText(booking.at)}` : ''}
                 {booking?.state ? ` · ${booking.state}` : ''}
               </summary>
+              {booking?.staff && <p>Phụ trách · {booking.staff}</p>}
               {booking?.services.length ? (
                 <ul className="list-disc space-y-1 ps-4 text-sm">
                   {booking.services.map((service) => (
                     <li key={service.id}>
                       {service.name} · {service.serviceType || 'Chưa rõ loại dịch vụ'}
                       {service.usageType ? ` · ${service.usageType}` : ''}
+                      {service.promo && ' · ' + service.promo}
+                      {service.paid ? ' · Thanh toán ' + service.paid.toLocaleString('vi-VN') + ' đ' : ''}
+                      {service.balancePaid ? ' · Trừ ví ' + service.balancePaid.toLocaleString('vi-VN') + ' đ' : ''}
+                      {service.walletId ? ' · Ví #' + service.walletId : ''}
                       {service.transactionId != null ? ` · Giao dịch #${service.transactionId}` : ''}
                     </li>
                   ))}

@@ -31,12 +31,13 @@ export interface LocaCareWalletSource {
   serviceName: string;
   packageKey: string | null;
   serviceGroup: string;
-  createdOn: string | null;
+  createdOn?: string | null;
+  serviceId?: number;
   recorded: LocaCareWalletSnapshot;
 }
 
 const balanceLine =
-  /^(CB|MD)(?:\s+([^:]+))?\s*:\s*(?:(\d+)\s*N\s*)?(?:(\d+)\s*R\s*)?(?:(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4}))?\s*$/iu;
+  /^(CB|MD|MĐ)(?:\s+([^:\n]+?)\s*:|\s*:|\s+)\s*(?:(\d+)\s*N\s*)?(?:(\d+)\s*R\s*)?(?:[-–· ]*(?:HSD\s*)?(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4}))?\s*$/iu;
 
 function normalizeLabel(value: string): string {
   return value
@@ -48,7 +49,7 @@ function normalizeLabel(value: string): string {
 }
 
 /** A structured note is evidence for exactly one wallet; free-form notes remain visible as source text. */
-function findNoteBalance(
+export function findNoteBalance(
   wallet: LocaCareWalletSource,
   wallets: LocaCareWalletSource[],
   notes: LocaCareSourceNote[]
@@ -58,7 +59,7 @@ function findNoteBalance(
     for (const line of note.text.split(/\r?\n/)) {
       const match = line.trim().match(balanceLine);
       if (!match || (match[3] == null && match[4] == null)) continue;
-      const under = match[1].toUpperCase() === 'MD';
+      const under = match[1].toUpperCase() !== 'CB';
       const descriptor = normalizeLabel(match[2] || '');
       const matching = wallets.filter((candidate) => {
         if (candidate.serviceGroup !== (under ? 'LashesUnder' : 'LashesTop')) return false;
@@ -176,7 +177,7 @@ export function buildLocaCareWalletReports(
     unitsByWallet.set(unit.walletId, entries);
   }
   return wallets.map((source) => {
-    const { createdOn: _createdOn, ...wallet } = source;
+    const wallet = source;
     const { recorded } = wallet;
     const noteBalance = findNoteBalance(source, wallets, notes);
     const { phases, ledgerRemaining } = replayLedger(unitsByWallet.get(wallet.id) || [], truncated, recorded);

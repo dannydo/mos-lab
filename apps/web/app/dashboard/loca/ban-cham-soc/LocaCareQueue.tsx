@@ -4,6 +4,7 @@ import { useEffect, useRef } from 'react';
 import { Alert, Button, Input, Pagination, Select, Skeleton } from 'antd';
 import { CheckCheck, PhoneCall, RefreshCw, Search } from 'lucide-react';
 import { AppIcon, StatePanel } from '~/components/ui';
+import { LocaCustomerPhone } from './LocaCustomerPhone';
 import { dateText } from './report-format';
 import { queuePageSizeOptions, queueViews, type useLocaCareQueue } from './use-loca-care-queue';
 import styles from './care.module.css';
@@ -18,7 +19,7 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
     const row = container?.querySelector<HTMLButtonElement>('[aria-current="true"]');
     if (!container || !row) return;
     const bounds = container.getBoundingClientRect();
-    const item = row.getBoundingClientRect();
+    const item = (row.parentElement ?? row).getBoundingClientRect();
     if (item.top < bounds.top) container.scrollTop += item.top - bounds.top;
     if (item.bottom > bounds.bottom) container.scrollTop += item.bottom - bounds.bottom;
   }, [queue.selectedId, customers]);
@@ -101,10 +102,9 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
             const checked =
               queue.view === 'TOUCHPOINT' && queue.point && customer.touchpoints?.[queue.point.key]?.isChecked;
             return (
-              <li key={customer.id}>
+              <li key={customer.id} className={styles.person}>
                 <button
                   type="button"
-                  className={styles.person}
                   onClick={() => onSelect(customer.id)}
                   aria-current={queue.selectedId === customer.id}
                 >
@@ -136,6 +136,7 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
                     </span>
                   )}
                 </button>
+                <LocaCustomerPhone phone={customer.phone} />
               </li>
             );
           })}
