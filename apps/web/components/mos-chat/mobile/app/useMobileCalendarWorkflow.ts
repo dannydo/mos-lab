@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { message as antdMessage } from 'antd';
 import {
+  CALENDAR_CREATE_DENIED_MESSAGE,
   canCreateCalendarEvents,
   isAdminOrSuperAdminRole,
   type MosCalendarDelegationDto,
@@ -48,7 +49,12 @@ export function useMobileCalendarWorkflow({
     if (Number.isFinite(directId) && directId > 0) return directId;
     const uname = typeof currentUser?.username === 'string' ? currentUser.username.trim().toLowerCase() : '';
     if (!uname) return null;
-    const matched = staffDirectory.find((s) => String(s.username || '').trim().toLowerCase() === uname);
+    const matched = staffDirectory.find(
+      (s) =>
+        String(s.username || '')
+          .trim()
+          .toLowerCase() === uname
+    );
     return matched && Number.isFinite(Number(matched.id)) && Number(matched.id) > 0 ? Number(matched.id) : null;
   }, [currentUser, staffDirectory]);
 
@@ -122,7 +128,7 @@ export function useMobileCalendarWorkflow({
   const openCreateForConversation = useCallback(
     (conv?: MosChatConversation | null) => {
       if (!canCreateCalendar) {
-        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
+        antdMessage.warning(CALENDAR_CREATE_DENIED_MESSAGE);
         return;
       }
       const targetConv = conv ?? activeConversation ?? null;
@@ -153,7 +159,7 @@ export function useMobileCalendarWorkflow({
   const openCreateFromMessage = useCallback(
     async (msg: MosChatMessage, conv?: MosChatConversation | null) => {
       if (!canCreateCalendar) {
-        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
+        antdMessage.warning(CALENDAR_CREATE_DENIED_MESSAGE);
         return;
       }
       const targetConv = conv ?? activeConversation ?? null;
@@ -194,7 +200,9 @@ export function useMobileCalendarWorkflow({
             locationLabel: targetConv?.name || null,
             onBehalfOfStaffId: defaultBehalf,
             hostStaffIds: defaultBehalf ? [defaultBehalf] : currentStaffId ? [currentStaffId] : [],
-            attendeeStaffIds: Array.from(new Set([...(parsed.suggestedAttendeeStaffIds || []), ...fallbackAttendeeIds])),
+            attendeeStaffIds: Array.from(
+              new Set([...(parsed.suggestedAttendeeStaffIds || []), ...fallbackAttendeeIds])
+            ),
             parsedConfidence: parsed.confidence,
             matchedLabels: parsed.matchedLabels,
           });

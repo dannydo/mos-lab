@@ -545,8 +545,16 @@ describe('CalendarAppShell (Google Calendar UX & Interactive Tasks)', () => {
     });
   });
 
-  it('hides create button and mOS Mission toggle while enforcing staff privacy notice for CVL', async () => {
+  it('lets CVL open quick create while keeping mOS Mission hidden', async () => {
     renderShell({ id: 22, role: 'cv_plus', displayName: 'Thảo Ly' });
+    await screen.findByText('Họp CV Lông định kỳ');
+    expect(screen.queryByText('Nhiệm vụ mOS Mission')).toBeNull();
+    fireEvent.click(screen.getByTestId('calendar-create-btn'));
+    expect(await screen.findByTestId('calendar-quick-create-popover')).toBeDefined();
+  });
+
+  it('hides create button and mOS Mission toggle while enforcing staff privacy notice for CV', async () => {
+    renderShell({ id: 22, role: 'cv', displayName: 'Thảo Ly' });
 
     expect(screen.queryByTestId('calendar-create-btn')).toBeNull();
     expect(screen.queryByText('Nhiệm vụ mOS Mission')).toBeNull();

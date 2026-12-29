@@ -68,12 +68,26 @@ function createMockEventRow(overrides: Partial<SafeAny> = {}): SafeAny {
   };
 }
 
-describe('Calendar RBAC (Teachers & Managers) + Executive Secretary Workflow', () => {
-  it('allows teacher, ht, manager, fm, cho, boss, admin, super_admin to create events while blocking cv/cc/telesales', () => {
-    for (const allowed of ['teacher', 'ht', 'manager', 'fm', 'cho', 'boss', 'admin', 'super_admin']) {
+describe('Calendar RBAC + Executive Secretary Workflow', () => {
+  it('allows CVL aliases, teachers, managers and admins to create events by role', () => {
+    const creators = [
+      'cvl',
+      ' CVL ',
+      'cv_plus',
+      'CV 1L',
+      'teacher',
+      'ht',
+      'manager',
+      'fm',
+      'cho',
+      'boss',
+      'admin',
+      'super_admin',
+    ];
+    for (const allowed of creators) {
       assert.equal(canCreateCalendarEvents(allowed), true, `Expected ${allowed} to be allowed`);
     }
-    for (const denied of ['cv', 'cvl', 'cvll', 'lt', 'cc', 'telesales', 'booker', 'cs']) {
+    for (const denied of ['cv', 'cvll', 'cv_plus_plus', 'lt', 'technician', 'cc', 'telesales', 'booker', 'cs']) {
       assert.equal(canCreateCalendarEvents(denied), false, `Expected ${denied} to be denied`);
     }
   });

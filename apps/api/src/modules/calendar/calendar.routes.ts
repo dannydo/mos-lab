@@ -1,6 +1,7 @@
 import type { FastifyInstance, FastifyReply } from 'fastify';
 import {
   buildCalendarIcsContent,
+  CALENDAR_CREATE_DENIED_MESSAGE,
   type ApproveMosCalendarEventRequest,
   type CancelMosCalendarEventRequest,
   type CheckMosCalendarConflictsRequest,
@@ -58,7 +59,7 @@ async function assertCanCreateCalendar(
   if (!allowed) {
     reply.status(403).send({
       error: 'Forbidden',
-      message: 'Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn.',
+      message: CALENDAR_CREATE_DENIED_MESSAGE,
     });
     return false;
   }
@@ -131,7 +132,7 @@ export async function calendarRoutes(fastify: FastifyInstance) {
     }
   });
 
-  // POST /api/calendar/events (Admin, Teacher, Manager, or active Secretary)
+  // POST /api/calendar/events
   fastify.post('/calendar/events', { preHandler: [requireAuth] }, async (request, reply) => {
     const user = request.user as JwtUserPayload;
     const body = (request.body || {}) as CreateMosCalendarEventRequest;

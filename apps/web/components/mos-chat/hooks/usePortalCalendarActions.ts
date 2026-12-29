@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { MessageInstance } from 'antd/es/message/interface';
 import {
+  CALENDAR_CREATE_DENIED_MESSAGE,
   canCreateCalendarEvents,
   isAdminOrSuperAdminRole,
   type MosCalendarDelegationDto,
@@ -165,7 +166,7 @@ export function usePortalCalendarActions({
   const openCalendarModalFromMessage = useCallback(
     async (msg: MosChatMessage, conv?: MosChatConversation | null) => {
       if (!canCreateCalendar) {
-        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
+        antdMessage.warning(CALENDAR_CREATE_DENIED_MESSAGE);
         return;
       }
 
@@ -241,7 +242,7 @@ export function usePortalCalendarActions({
   const openNewCalendarEventForConversation = useCallback(
     (conv?: MosChatConversation | null) => {
       if (!canCreateCalendar) {
-        antdMessage.warning('Chỉ Admin, Giáo viên, Quản lý hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn mới.');
+        antdMessage.warning(CALENDAR_CREATE_DENIED_MESSAGE);
         return;
       }
       const defaultBehalf = resolveDefaultBehalfForConv(conv);

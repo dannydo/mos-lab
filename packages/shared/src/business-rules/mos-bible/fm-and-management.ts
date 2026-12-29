@@ -158,24 +158,28 @@ export const MOS_BIBLE_FM_AND_MANAGEMENT_COMMANDMENTS: readonly MosBibleCommandm
   {
     id: 'CAL-001',
     book: 'GOVERNANCE',
-    status: 'ACTIVE',
-    version: '1.0.0',
-    effectiveFrom: '2026-12-10',
-    title: 'Phân Quyền mOS Calendar Cho Giáo Viên & Quản Lý · Quy Trình Thư Ký Giám Đốc',
+    status: 'REVISED',
+    version: '1.1.0',
+    effectiveFrom: '2026-12-29',
+    title: 'Phân quyền mOS Calendar cho CVL, Giáo viên và Quản lý · Quy trình Thư ký Giám đốc',
     summary:
-      'Mở quyền truy cập và tự tạo lịch hẹn trên mOS Calendar cho Giáo viên (teacher, ht) và nhóm Quản lý (manager, fm, cho, boss) với cơ chế bảo mật lịch chéo (Free/Busy ẩn tiêu đề), đồng thời vận hành quy trình Thư ký điều phối lịch hẹn (Đào Trần Vũ Vy quản lý lịch Danny Do) theo 2 chế độ Đặt chốt ngay / Đề xuất chờ duyệt đồng bộ 2 chiều qua DM mOS Chat.',
+      'Từ phiên bản 1.1.0, CVL được tự tạo lịch cá nhân và mời người khác tham dự như Giáo viên và Quản lý. Thư ký có thể đặt lịch hoặc gửi đề xuất chờ duyệt theo ủy quyền qua mOS Chat.',
     rationale:
-      'Giúp giảng viên Academy và cấp quản lý chủ động điều phối lịch họp/đào tạo mà không làm lộ chi tiết lịch nội bộ giữa các bộ phận, đồng thời hỗ trợ CEO/Giám đốc ủy quyền thư ký sắp lịch nhanh, minh bạch và giữ tuyệt đối riêng tư cho các lịch cá nhân.',
+      'Giúp CVL, giảng viên và quản lý chủ động sắp xếp lịch cá nhân, họp và đào tạo. Khi kiểm tra giờ trống của đồng nghiệp, hệ thống bảo vệ nội dung lịch riêng tư.',
     routeScopes: ['/calendar', '/dashboard/calendar', '/chat'],
     commandments: [
-      '1. Quyền Tạo & Xem Lịch Của Giáo Viên & Quản Lý: Các vai trò teacher, ht, manager, fm, cho, boss (cùng admin, super_admin và nhân sự đang giữ ủy quyền thư ký hiệu lực) được mở menu Lịch hẹn nội bộ và tạo sự kiện mới. Giáo viên và Quản lý thường chỉ xem được lịch do mình tạo, lịch có tên tham dự, hoặc lịch công khai gắn nhóm mOS Chat mình thuộc về; chỉ sửa/dời/hủy lịch do mình tạo hoặc làm Host.',
+      '1. CVL, Giáo viên (teacher, ht), Quản lý (manager, fm, cho, boss) và Admin (admin, super_admin) được tạo lịch cá nhân và mời người khác. CVL, Giáo viên và Quản lý có thể xem lịch mình tạo, lịch được mời và lịch công khai trong nhóm Chat mình tham gia. Họ chỉ sửa, dời hoặc hủy lịch do mình tạo hoặc làm chủ trì. Đặt lịch thay người khác cần ủy quyền riêng.',
       '2. Bảo Mật Check Trùng Lịch Chéo (Free/Busy Privacy): Khi kiểm tra trùng lịch của đồng nghiệp, hệ thống trả về khung giờ bận và gợi ý giờ trống chính xác nhưng ẩn tiêu đề và ID sự kiện người xem không có quyền xem ("Bận (lịch riêng tư)" hoặc "Bận (đã có lịch khác)").',
       '3. Ủy Quyền Thư Ký Điều Hành (crm_calendar_delegations): Admin/Super Admin cấu hình cặp Sếp ↔ Thư ký ngay trên Calendar (mặc định gắn sẵn Đào Trần Vũ Vy quản lý lịch Danny Do). Khi bật chế độ quản lý lịch Sếp, Thư ký thấy lịch công việc, nhận thông báo khi có người mời Sếp, được phản hồi RSVP thay mặt hoặc chỉnh sửa lịch công việc.',
       '4. Bảo Mật Tuyệt Đối Lịch Riêng Tư Của Sếp: Mọi lịch đánh dấu Riêng tư (isPrivate = true) của Sếp nếu không bật quyền canViewPrivateDetails sẽ bị che hoàn toàn nội dung phía server thành "🔒 Bận (Lịch riêng tư)" và chặn 403 mọi thao tác xem chi tiết/sửa/hủy/RSVP từ Thư ký.',
       '5. Hai Chế Độ Lên Lịch & Đồng Bộ DM Duyệt 1 Chạm: Thư ký có thể Đặt chốt ngay (CONFIRMED, Sếp là Host mặc định đã ACCEPTED) hoặc Đề xuất chờ duyệt (PROPOSED / PENDING — chưa gửi lời mời ra ngoài, hiển thị thẻ nét đứt và gửi thẻ tương tác vào DM 1-1 Sếp ↔ Thư ký). Khi Sếp bấm Duyệt chốt, hệ thống chuyển CONFIRMED và phát lời mời/email .ics (kể cả Khách mời bên ngoài) ngay lập tức.',
     ],
-    tags: ['calendar', 'rbac', 'teacher', 'manager', 'secretary', 'delegation', 'approval', 'free-busy'],
+    tags: ['calendar', 'rbac', 'cvl', 'teacher', 'manager', 'secretary', 'delegation', 'approval', 'free-busy'],
     sources: [
+      {
+        label: 'Quyền tạo lịch theo vai trò',
+        reference: 'packages/shared/src/types/auth.ts',
+      },
       {
         label: 'Calendar Auth & Delegation Types',
         reference: 'packages/shared/src/types/mos-calendar.ts',

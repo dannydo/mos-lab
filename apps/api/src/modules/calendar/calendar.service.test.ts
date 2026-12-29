@@ -90,13 +90,17 @@ describe('calendar.service & routes security/scheduling invariants', () => {
     );
   });
 
-  it('blocks non-admin POST /api/calendar/events with 403 while allowing invited RSVP', async () => {
+  it('lets CVL create personal events, invite staff and RSVP while enforcing role and delegation limits', async (t) => {
     const app = Fastify();
+    t.after(() => app.close());
     const mockRow = createMockEventRow();
+    const creator = { id: 3, displayName: 'Ngọc Hân', username: 'han', role: 'cvl' };
+    const guest = { id: 4, displayName: 'Lan', username: 'lan', role: 'cv' };
 
     app.decorate('prisma', {
       crm: {
         crmCalendarEvent: {
+          create: async ({ data }: SafeAny) => createMockEventRow({ ...data, attendees: data.attendees.create }),
           findMany: async () => [mockRow],
           findUnique: async () => mockRow,
         },
@@ -104,7 +108,8 @@ describe('calendar.service & routes security/scheduling invariants', () => {
           update: async () => ({ ...mockRow.attendees[1], rsvpStatus: 'ACCEPTED' }),
         },
         crmStaff: {
-          findUnique: async () => ({ id: 3, displayName: 'Ngọc Hân', username: 'han', role: 'cvl' }),
+          findUnique: async () => creator,
+          findMany: async () => [creator, guest],
         },
       },
     } as SafeAny);
@@ -120,18 +125,37 @@ describe('calendar.service & routes security/scheduling invariants', () => {
 
     await app.register(calendarRoutes, { prefix: '/api' });
 
-    const createRes = await app.inject({
-      method: 'POST',
-      url: '/api/calendar/events',
-      headers: { 'x-test-role': 'cvl', 'x-test-id': '3' },
-      payload: {
-        title: 'Unauthorized',
-        startAt: '2026-12-08T01:00:00.000Z',
-        endAt: '2026-12-08T02:00:00.000Z',
-        attendeeStaffIds: [3],
-      },
-    });
-    assert.equal(createRes.statusCode, 403);
+    const createEvent = (role: string, payload: Record<string, unknown>) =>
+      app.inject({
+        method: 'POST',
+        url: '/api/calendar/events',
+        headers: { 'x-test-role': role, 'x-test-id': String(creator.id) },
+        payload: {
+          title: 'Lịch của Hân',
+          startAt: '2026-12-08T01:00:00.000Z',
+          endAt: '2026-12-08T02:00:00.000Z',
+          ...payload,
+        },
+      });
+
+    const personal = await createEvent('cvl', { category: 'PERSONAL', isPrivate: true });
+    assert.equal(personal.statusCode, 201);
+    const own = personal.json().event;
+    assert.equal(own.creatorStaffId, creator.id);
+    assert.equal(own.isPrivate, true);
+    assert.equal(own.attendees.length, 1);
+    assert.equal(own.attendees[0].staffId, creator.id);
+    assert.equal(own.attendees[0].attendeeRole, 'HOST');
+
+    const meeting = await createEvent('cv_plus', { attendeeStaffIds: [guest.id] });
+    assert.equal(meeting.statusCode, 201);
+    const invitee = meeting.json().event.attendees.find((a: { staffId: number }) => a.staffId === guest.id);
+    assert.equal(invitee.attendeeRole, 'INVITED');
+    assert.equal(invitee.rsvpStatus, 'PENDING');
+
+    assert.equal((await createEvent('cvl', { onBehalfOfStaffId: guest.id })).statusCode, 403);
+    assert.equal((await createEvent('cv', {})).statusCode, 403);
+    assert.equal((await createEvent('cvll', {})).statusCode, 403);
 
     const rsvpRes = await app.inject({
       method: 'POST',
@@ -140,7 +164,6 @@ describe('calendar.service & routes security/scheduling invariants', () => {
       payload: { rsvpStatus: 'ACCEPTED' },
     });
     assert.equal(rsvpRes.statusCode, 200);
-    await app.close();
   });
 
   it('detects overlapping calendar conflicts for shared attendees', async () => {

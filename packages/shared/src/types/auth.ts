@@ -91,8 +91,16 @@ export function isManagerGroupRole(role?: string | null): boolean {
 
 /** Roles allowed to create and manage their own/hosted mOS Calendar events by role default. */
 export function canCreateCalendarEvents(role?: string | null): boolean {
-  return isAdminOrSuperAdminRole(role) || isTeacherRole(role) || isManagerGroupRole(role);
+  return (
+    isAdminOrSuperAdminRole(role) ||
+    isTeacherRole(role) ||
+    isManagerGroupRole(role) ||
+    normalizeCvFeatherRole(role) === 'CVL'
+  );
 }
+
+export const CALENDAR_CREATE_DENIED_MESSAGE =
+  'Chỉ CVL, Giáo viên, Quản lý, Admin hoặc Thư ký được ủy quyền mới có quyền tạo lịch hẹn.';
 
 /** Roles allowed to allocate, recall, and audit Booker customer assignments. */
 export function canManageCustomerAllocation(role?: string | null): boolean {
