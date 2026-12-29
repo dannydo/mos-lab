@@ -2,6 +2,7 @@ import { FastifyInstance } from 'fastify';
 import { registerDashboardRoutes } from './routes/dashboard.routes.js';
 import { bookingAuditRoutes } from './routes/booking-audit.routes.js';
 import { registerLocaTouchpointRoutes } from './routes/loca-touchpoint.routes.js';
+import { registerLocaCareReportRoutes } from './routes/loca-care-report.routes.js';
 import { registerLocaStaffActivityRoutes } from './routes/loca-staff-activity.routes.js';
 import { registerCustomerListRoutes } from './routes/customer-list.routes.js';
 import { registerCustomerStatsRoutes } from './routes/customer-stats.routes.js';
@@ -22,6 +23,7 @@ export async function customerRoutes(fastify: FastifyInstance) {
   await registerDashboardRoutes(fastify);
   await bookingAuditRoutes(fastify);
   await registerLocaTouchpointRoutes(fastify);
+  registerLocaCareReportRoutes(fastify);
   await registerLocaStaffActivityRoutes(fastify);
 
   // Modular domain sub-routes

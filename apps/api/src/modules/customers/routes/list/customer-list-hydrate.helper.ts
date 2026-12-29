@@ -23,6 +23,7 @@ interface HydrateCustomerListRowsParams {
   dateTo?: string;
   userRole?: string;
   staffId?: number;
+  includePotentialBasketTags: boolean;
 }
 
 export async function hydrateCustomerListRows({
@@ -36,6 +37,7 @@ export async function hydrateCustomerListRows({
   dateTo,
   userRole,
   staffId,
+  includePotentialBasketTags,
 }: HydrateCustomerListRowsParams) {
   const dataResult =
     pageIds.length > 0
@@ -256,7 +258,7 @@ export async function hydrateCustomerListRows({
         })
       : Promise.resolve([]),
     CustomerOwnershipService.resolveOwnershipMap(fastify, customerIds),
-    staffId && customerIds.length > 0
+    includePotentialBasketTags && staffId && customerIds.length > 0
       ? CustomerPotentialBasketService.getCustomerTagsMap(fastify, staffId, customerIds)
       : Promise.resolve(new Map()),
   ]);
@@ -506,7 +508,7 @@ export async function hydrateCustomerListRows({
       lastCall: lastCallVal,
       touchpoints: userTouchpoints,
       newComboDetails,
-      potentialBaskets: potentialBasketTagsMap.get(Number(row.id)) || [],
+      potentialBaskets: includePotentialBasketTags ? (potentialBasketTagsMap.get(Number(row.id)) ?? []) : undefined,
     };
   });
 

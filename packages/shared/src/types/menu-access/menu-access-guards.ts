@@ -110,6 +110,9 @@ export function isNonAdminAllowedDashboardPath(
 
   const cleanPath = pathname.split('?')[0].replace(/\/+$/, '') || '/';
   if (findAdminDashboard(cleanPath)) return false;
+  if (cleanPath === '/dashboard/loca/ban-cham-soc' || cleanPath.startsWith('/dashboard/loca/ban-cham-soc/')) {
+    return false;
+  }
   // Zero-Trust UI-010: Academy Social Radar is strictly Admin-only by default
   // (plus explicitly whitelisted Academy managers) and must intercept BEFORE
   // the broader `/dashboard/academy-leads` prefix match.

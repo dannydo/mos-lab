@@ -1,12 +1,7 @@
 import { FastifyInstance } from 'fastify';
 import { SafeAny } from '@mos-lab/shared';
 
-export type CustomerNoteSource =
-  | 'user_note'
-  | 'loca_touchpoint'
-  | 'campaign_touchpoint'
-  | 'call_log'
-  | 'booking_note';
+export type CustomerNoteSource = 'user_note' | 'loca_touchpoint' | 'campaign_touchpoint' | 'call_log' | 'booking_note';
 
 export interface CustomerNoteItem {
   id: number;
@@ -57,7 +52,11 @@ export function toSafeNoteIsoDate(value: unknown, treatAsVnLocal = false): strin
   return treatAsVnLocal ? iso.replace('Z', '+07:00') : iso;
 }
 
-export async function fetchLegacyUserNotes(fastify: FastifyInstance, customerId: number): Promise<CustomerNoteItem[]> {
+export async function fetchLegacyUserNotes(
+  fastify: FastifyInstance,
+  customerId: number,
+  limit?: number
+): Promise<CustomerNoteItem[]> {
   const notesSql = `
     SELECT 
       un.id,
@@ -72,10 +71,15 @@ export async function fetchLegacyUserNotes(fastify: FastifyInstance, customerId:
     FROM user_note un
     LEFT JOIN user_profile up ON un.created_staff_id = up.user_id
     WHERE un.user_id = ? AND (un.is_disabled = 0 OR un.note_field_key = 'order_note')
-    ORDER BY un.date_created DESC
+    ORDER BY un.date_created DESC, un.id DESC
+    ${limit == null ? '' : 'LIMIT ?'}
   `;
 
-  const notesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(notesSql, customerId);
+  const notesRaw = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
+    notesSql,
+    customerId,
+    ...(limit == null ? [] : [limit])
+  );
   return notesRaw.map((n) => ({
     id: Number(n.id),
     orderId: n.orderId ? Number(n.orderId) : null,

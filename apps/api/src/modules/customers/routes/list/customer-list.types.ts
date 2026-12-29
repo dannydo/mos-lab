@@ -45,6 +45,7 @@ export interface CustomerListQuery {
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string;
+  includePotentialBasketTags?: string;
   potentialOnly?: string;
   potentialBasketId?: string;
   allocationBatchId?: string;

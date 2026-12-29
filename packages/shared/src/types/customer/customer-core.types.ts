@@ -115,15 +115,7 @@ export interface Customer {
   potentialBaskets?: CustomerPotentialBasketTag[];
 }
 
-export type PotentialBasketColor =
-  | 'amber'
-  | 'emerald'
-  | 'sky'
-  | 'rose'
-  | 'purple'
-  | 'cyan'
-  | 'orange'
-  | 'indigo';
+export type PotentialBasketColor = 'amber' | 'emerald' | 'sky' | 'rose' | 'purple' | 'cyan' | 'orange' | 'indigo';
 
 export interface CustomerPotentialBasketTag {
   basketId: number;
@@ -335,6 +327,8 @@ export interface ListCustomersParams {
   dateFrom?: string;
   dateTo?: string;
   retainedOnly?: string | boolean;
+  /** Set to false when a customer list does not display potential basket tags. */
+  includePotentialBasketTags?: boolean;
   potentialOnly?: string | boolean;
   potentialBasketId?: number | string;
   allocationBatchId?: string;

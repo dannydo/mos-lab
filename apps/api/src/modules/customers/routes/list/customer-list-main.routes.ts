@@ -177,6 +177,7 @@ export async function registerCustomerListMainRoutes(fastify: FastifyInstance) {
         dateTo,
         userRole: request.user?.role,
         staffId: adminUser?.id,
+        includePotentialBasketTags: query.includePotentialBasketTags !== 'false',
       });
     } catch (error: SafeAny) {
       fastify.log.error(error as Error, 'Get customers list error:');

@@ -1,9 +1,9 @@
 'use client';
 
 import React, { useMemo } from 'react';
-import { Select, Space, Typography } from 'antd';
-import { CalendarPlus, Heart } from 'lucide-react';
-import { vietnameseSearchFilter, type Staff } from '@mos-lab/shared';
+import { Button, Select, Space, Typography } from 'antd';
+import { CalendarPlus, ClipboardList, Heart } from 'lucide-react';
+import { isAdminOrSuperAdminRole, vietnameseSearchFilter, type Staff } from '@mos-lab/shared';
 import { AppIcon, IconButton } from '~/components/ui';
 import { buildBookerSelectOptions } from './locaPageUtils';
 
@@ -49,6 +49,11 @@ export function LocaHeaderSection({
 
       <div className="flex flex-wrap items-center gap-3">
         <Space wrap>
+          {isAdminOrSuperAdminRole(currentUser?.role) && (
+            <Button href="/dashboard/loca/ban-cham-soc" icon={<AppIcon icon={ClipboardList} size={16} />}>
+              Bàn chăm sóc
+            </Button>
+          )}
           {canFilterStaff && (
             <Select
               showSearch

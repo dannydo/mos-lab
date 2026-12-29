@@ -1,5 +1,9 @@
 import type {
-  ShampooBooking, ShampooSummary, ShampooSession, ShampooMetrics, ShampooUpdate,
+  ShampooBooking,
+  ShampooSummary,
+  ShampooSession,
+  ShampooMetrics,
+  ShampooUpdate,
   AllocationAuditQueryParams,
   AllocationAuditStatsResponse,
   AllocationHistoryQueryParams,
@@ -38,6 +42,7 @@ import type {
   ListAppointmentsResponse,
   ListCustomersParams,
   ListCustomersResponse,
+  LocaCareReport,
   LocaStaffActivityResponse,
   MissedLog,
   MissedSummaryStats,
@@ -63,12 +68,10 @@ import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiG
 
 export const customersApi = {
   customers: {
-    shampooHistory: async (id: number) =>
-      (await api.get<ShampooSummary[]>(`/customers/${id}/dark-shampoo`)).data,
+    shampooHistory: async (id: number) => (await api.get<ShampooSummary[]>(`/customers/${id}/dark-shampoo`)).data,
     shampooSession: async (id: number, sessionId: number) =>
       (await api.get<ShampooSession>(`/customers/${id}/dark-shampoo/${sessionId}`)).data,
-    shampooMetrics: async () =>
-      (await api.get<ShampooMetrics[]>('/customers/dark-shampoo/metrics')).data,
+    shampooMetrics: async () => (await api.get<ShampooMetrics[]>('/customers/dark-shampoo/metrics')).data,
     bookShampoo: async (id: number, data: ShampooBooking) =>
       (await api.post<ShampooSession>(`/customers/${id}/dark-shampoo`, data)).data,
     updateShampoo: async (id: number, sessionId: number, data: ShampooUpdate) =>
@@ -80,7 +83,8 @@ export const customersApi = {
       return dedupeInFlightApiGet<CustomerOwnershipLookupResponse>('/customers/ownership-lookup', { phone }, options);
     },
     getStats: async (params: ListCustomersParams, options?: ApiRequestOptions): Promise<CustomerStatsResponse> => {
-      if (params.shampooMinutes) return dedupeInFlightApiGet<CustomerStatsResponse>('/customers/stats', params, options);
+      if (params.shampooMinutes)
+        return dedupeInFlightApiGet<CustomerStatsResponse>('/customers/stats', params, options);
       return swrApiGet<CustomerStatsResponse>('/customers/stats', params as Record<string, unknown>, {
         ...options,
         ttlMs: 20_000,
@@ -170,6 +174,10 @@ export const customersApi = {
     }): Promise<{ success: boolean; touchpoint: SafeAny }> => {
       const response = await api.post('/customers/loca-touchpoint', data);
       invalidateApiGetCache(['/customers/loca-stats', '/customers/nyc-stats', '/customers/stats']);
+      return response.data;
+    },
+    getLocaCareReport: async (id: number, options?: ApiRequestOptions): Promise<LocaCareReport> => {
+      const response = await api.get<LocaCareReport>(`/loca-care/customers/${id}/report`, { signal: options?.signal });
       return response.data;
     },
     getHistory: async (id: number): Promise<CustomerHistoryEntry[]> => {

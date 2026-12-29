@@ -1,0 +1,167 @@
+'use client';
+
+import { useEffect, useState } from 'react';
+import type { Customer, DailyPlan, ListCustomersParams } from '@mos-lab/shared';
+import { apiClient } from '~/lib/api-client';
+import type { Touchpoint } from '../hooks/use-loca-data/types';
+
+export type LocaCareQueueView = 'PLAN' | 'TOUCHPOINT' | 'CALLBACK' | 'EXPIRING' | 'DIRECTORY';
+
+export const queueViews: { value: LocaCareQueueView; label: string }[] = [
+  { value: 'PLAN', label: 'Kế hoạch hôm nay' },
+  { value: 'TOUCHPOINT', label: 'Theo mốc LoCa' },
+  { value: 'CALLBACK', label: 'Lịch gọi lại' },
+  { value: 'EXPIRING', label: 'Gói cận hạn' },
+  { value: 'DIRECTORY', label: 'Tra cứu LoCa' },
+];
+
+const pageSize = 12;
+
+interface QueueResult {
+  customers: Customer[];
+  total: number;
+  plans: DailyPlan[];
+}
+const emptyQueue: QueueResult = { customers: [], total: 0, plans: [] };
+
+function parseConfig(raw: unknown): Touchpoint[] {
+  if (!raw || typeof raw !== 'object' || !('LOCA_ALL' in raw) || !Array.isArray(raw.LOCA_ALL)) return [];
+  return raw.LOCA_ALL.filter((point): point is Touchpoint =>
+    Boolean(
+      point &&
+      typeof point.key === 'string' &&
+      point.key &&
+      typeof point.label === 'string' &&
+      Number.isInteger(point.daysMin) &&
+      Number.isInteger(point.daysMax) &&
+      point.daysMin <= point.daysMax
+    )
+  );
+}
+
+export function useLocaCareQueue() {
+  const [view, setView] = useState<LocaCareQueueView>('DIRECTORY');
+  const [directoryScope, setDirectoryScope] = useState<'me' | 'ALL'>('ALL');
+  const [workScope, setWorkScope] = useState<'me' | 'ALL'>('me');
+  const [search, setSearch] = useState('');
+  const [page, setPage] = useState(1);
+  const [activePoint, setActivePoint] = useState<string>();
+  const [touchpoints, setTouchpoints] = useState<Touchpoint[]>([]);
+  const [configError, setConfigError] = useState(false);
+  const [configLoading, setConfigLoading] = useState(true);
+  const [queue, setQueue] = useState<QueueResult>(emptyQueue);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState(false);
+  const [revision, setRevision] = useState(0);
+  const point = touchpoints.find((entry) => entry.key === activePoint);
+  const scope = view === 'DIRECTORY' ? directoryScope : workScope;
+
+  useEffect(() => {
+    let cancelled = false;
+    apiClient.loca
+      .getConfig()
+      .then((raw) => {
+        if (cancelled) return;
+        const points = parseConfig(raw);
+        setTouchpoints(points);
+        setActivePoint(points[0]?.key);
+      })
+      .catch(() => {
+        if (!cancelled) setConfigError(true);
+      })
+      .finally(() => {
+        if (!cancelled) setConfigLoading(false);
+      });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  useEffect(() => {
+    const abort = new AbortController();
+    setLoading(true);
+    setError(false);
+    const timer = setTimeout(async () => {
+      try {
+        // A calendar plan can contain non-LoCa customers. Listing rechecks the current
+        // assignment and Combo Live scope before a record is shown here.
+        const plans = view === 'PLAN' ? await apiClient.plans.listToday() : [];
+        if (abort.signal.aborted) return;
+        if ((view === 'PLAN' && plans.length === 0) || (view === 'TOUCHPOINT' && !point)) {
+          setQueue(emptyQueue);
+          return;
+        }
+
+        const params: ListCustomersParams = {
+          bucket: 'COMBO_LIVE',
+          includePotentialBasketTags: false,
+          search: search.trim() || undefined,
+          assignedStaffId: view === 'PLAN' || scope === 'me' ? 'me' : undefined,
+          page,
+          limit: pageSize,
+        };
+        if (view === 'PLAN') params.ids = Array.from(new Set(plans.map((plan) => plan.legacyUserId))).join(',');
+        if (view === 'CALLBACK') params.hasCallback = true;
+        if (view === 'EXPIRING') params.hsd30 = true;
+        if (view === 'TOUCHPOINT' && point) {
+          params.daysSinceLastVisitMin = point.key === 'now' ? 1 : point.daysMin;
+          params.daysSinceLastVisitMax = point.key === 'now' ? 1 : point.daysMax;
+        }
+
+        const result = await apiClient.customers.list(params, { signal: abort.signal });
+        if (!abort.signal.aborted) setQueue({ customers: result.data, total: result.pagination.total, plans });
+      } catch {
+        if (!abort.signal.aborted) {
+          setQueue(emptyQueue);
+          setError(true);
+        }
+      } finally {
+        if (!abort.signal.aborted) setLoading(false);
+      }
+    }, 200);
+    return () => {
+      clearTimeout(timer);
+      abort.abort();
+    };
+  }, [view, scope, search, page, point, revision]);
+
+  return {
+    view,
+    scope,
+    search,
+    page,
+    pageSize,
+    touchpoints,
+    activePoint,
+    point,
+    queue,
+    loading,
+    error,
+    configError,
+    configLoading,
+    setView: (value: LocaCareQueueView) => {
+      setView(value);
+      setPage(1);
+    },
+    setScope: (value: 'me' | 'ALL') => {
+      if (view === 'DIRECTORY') setDirectoryScope(value);
+      else setWorkScope(value);
+      setPage(1);
+    },
+    openDirectory: () => {
+      setView('DIRECTORY');
+      setDirectoryScope('ALL');
+      setPage(1);
+    },
+    setSearch: (value: string) => {
+      setSearch(value);
+      setPage(1);
+    },
+    setActivePoint: (value: string) => {
+      setActivePoint(value);
+      setPage(1);
+    },
+    setPage,
+    reload: () => setRevision((value) => value + 1),
+  };
+}
