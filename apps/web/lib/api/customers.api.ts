@@ -65,6 +65,7 @@ import type {
   UpdatePotentialBasketInput,
 } from '@mos-lab/shared';
 
+import { saveCall } from './save-call';
 import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiGet, ApiRequestOptions } from './base';
 
 export const customersApi = {
@@ -388,29 +389,32 @@ export const customersApi = {
       const response = await api.get(`/customers/${id}/detailed`);
       return response.data;
     },
-    getSummary: async (id: number): Promise<SafeAny> => {
-      const response = await api.get(`/customers/${id}/summary`);
+    getSummary: async (id: number, options?: ApiRequestOptions): Promise<SafeAny> => {
+      const response = await api.get(`/customers/${id}/summary`, { signal: options?.signal });
       return response.data;
     },
     getBookings: async (
       id: number,
-      params?: { page?: number; limit?: number }
+      params?: { page?: number; limit?: number },
+      options?: ApiRequestOptions
     ): Promise<{ items: SafeAny[]; totalCount: number; hasMore: boolean }> => {
-      const response = await api.get(`/customers/${id}/bookings`, { params });
+      const response = await api.get(`/customers/${id}/bookings`, { params, signal: options?.signal });
       return response.data;
     },
     getNotes: async (
       id: number,
-      params?: { page?: number; limit?: number; excludeSources?: string }
+      params?: { page?: number; limit?: number; excludeSources?: string },
+      options?: ApiRequestOptions
     ): Promise<{ items: SafeAny[]; totalCount: number; hasMore: boolean }> => {
-      const response = await api.get(`/customers/${id}/notes`, { params });
+      const response = await api.get(`/customers/${id}/notes`, { params, signal: options?.signal });
       return response.data;
     },
     getCalls: async (
       id: number,
-      params?: { page?: number; limit?: number }
+      params?: { page?: number; limit?: number },
+      options?: ApiRequestOptions
     ): Promise<{ items: SafeAny[]; totalCount: number; hasMore: boolean }> => {
-      const response = await api.get(`/customers/${id}/calls`, { params });
+      const response = await api.get(`/customers/${id}/calls`, { params, signal: options?.signal });
       return response.data;
     },
     delete: async (id: number): Promise<{ success: boolean; message: string }> => {
@@ -524,9 +528,9 @@ export const customersApi = {
   },
   calls: {
     create: async (data: CreateCallRequest): Promise<CallLog> => {
-      const response = await api.post('/calls', data);
+      const saved = await saveCall(data);
       invalidateApiGetCache(['/calls/daily', '/customers']);
-      return response.data;
+      return saved;
     },
     listByCustomer: async (customerId: number): Promise<CallLog[]> => {
       const response = await api.get(`/calls/${customerId}`);

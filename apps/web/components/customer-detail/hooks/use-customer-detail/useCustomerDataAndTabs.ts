@@ -1,7 +1,7 @@
 'use client';
 
 import type { RefObject } from 'react';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState } from 'react';
 import type { CustomerOwnershipInfo } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
 import type { CustomerCounts, CustomerTabDataMap, UseCustomerDetailProps } from './types';
@@ -34,15 +34,25 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
   const tabDataMapRef = useRef(tabDataMap);
   tabDataMapRef.current = tabDataMap;
 
+  const requests = useRef(new Map<string, AbortController>());
+  const beginRequest = useCallback((key: string) => {
+    requests.current.get(key)?.abort();
+    const controller = new AbortController();
+    requests.current.set(key, controller);
+    return controller.signal;
+  }, []);
+
   const fetchDetails = useCallback(async () => {
     if (!customerId) return;
+    const signal = beginRequest('summary');
     setLoading(true);
     setForbiddenError(null);
     setForbiddenOwnership(null);
     try {
-      const summaryData = await apiClient.customers.getSummary(customerId);
-      setData(summaryData);
+      const summaryData = await apiClient.customers.getSummary(customerId, { signal });
+      if (!signal.aborted) setData(summaryData);
     } catch (err) {
+      if (signal.aborted) return;
       console.error('Failed to fetch detailed customer:', err);
       if ((err as SafeAny).response?.status === 403) {
         setForbiddenError(
@@ -55,9 +65,9 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
         );
       }
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  }, [customerId, optionsRef]);
+  }, [beginRequest, customerId, optionsRef]);
 
   const loadDetailedData = useCallback(async () => {
     if (!customerId) return null;
@@ -75,12 +85,13 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     request = apiClient.customers
       .getDetailed(customerId)
       .then((nextDetailData) => {
-        if (activeCustomerIdRef.current === requestedCustomerId) {
+        if (activeCustomerIdRef.current === requestedCustomerId && detailRequestRef.current?.promise === request) {
           setDetailData(nextDetailData);
         }
         return nextDetailData;
       })
       .catch((err) => {
+        if (detailRequestRef.current?.promise !== request) return null;
         console.error('Failed to fetch customer report details:', err);
         optionsRef.current?.onError?.(
           (err as SafeAny).response?.data?.message || 'Không thể tải lịch sử giao dịch khách hàng.'
@@ -107,6 +118,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
         return;
       }
 
+      const signal = beginRequest(tabKey);
       setTabDataMap((prev) => ({
         ...prev,
         [tabKey]: {
@@ -121,21 +133,26 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
       try {
         let res: { items: SafeAny[]; totalCount: number; hasMore: boolean };
         if (tabKey === 'bookings') {
-          res = await apiClient.customers.getBookings(customerId, { page: pageNum, limit: 15 });
+          res = await apiClient.customers.getBookings(customerId, { page: pageNum, limit: 15 }, { signal });
         } else if (tabKey === 'notes') {
-          res = await apiClient.customers.getNotes(customerId, { page: pageNum, limit: 15 });
+          res = await apiClient.customers.getNotes(customerId, { page: pageNum, limit: 15 }, { signal });
         } else if (tabKey === 'timelineNotes') {
-          res = await apiClient.customers.getNotes(customerId, {
-            page: pageNum,
-            limit: 50,
-            excludeSources: 'call_log,booking_note',
-          });
+          res = await apiClient.customers.getNotes(
+            customerId,
+            {
+              page: pageNum,
+              limit: 50,
+              excludeSources: 'call_log,booking_note',
+            },
+            { signal }
+          );
         } else if (tabKey === 'calls') {
-          res = await apiClient.customers.getCalls(customerId, { page: pageNum, limit: 15 });
+          res = await apiClient.customers.getCalls(customerId, { page: pageNum, limit: 15 }, { signal });
         } else {
           res = { items: [], totalCount: 0, hasMore: false };
         }
 
+        if (signal.aborted) return;
         setTabDataMap((prev) => {
           const currentItems = append ? prev[tabKey]?.items || [] : [];
           return {
@@ -150,6 +167,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
           };
         });
       } catch (err) {
+        if (signal.aborted) return;
         console.error(`Failed to fetch tab ${tabKey}:`, err);
         setTabDataMap((prev) => ({
           ...prev,
@@ -160,7 +178,7 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
         }));
       }
     },
-    [customerId]
+    [beginRequest, customerId]
   );
 
   const refetchTabData = useCallback(
@@ -180,22 +198,33 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     const loadedTabs = Object.keys(tabDataMapRef.current).filter((key) =>
       ['bookings', 'notes', 'calls', 'timelineNotes'].includes(key)
     );
-    await Promise.all([fetchDetails(), ...loadedTabs.map((key) => fetchTabData(key, 1, false, true))]);
-    optionsRef.current?.onUpdate?.();
+    const refresh = Promise.all([fetchDetails(), ...loadedTabs.map((key) => fetchTabData(key, 1, false, true))]);
+    const summary = requests.current.get('summary');
+    await refresh;
+    if (!summary?.signal.aborted) optionsRef.current?.onUpdate?.();
   }, [fetchDetails, fetchTabData, optionsRef]);
 
   // Instantly refresh customer detail drawer when calls/bookings/customer data are updated
   useEffect(() => {
-    const handleDataChanged = () => {
-      if (open && customerId) {
-        refreshAllDetails();
-      }
+    if (!open || !customerId) return;
+    // One save emits several synchronous events for different dashboard consumers.
+    let pending = false;
+    const handleDataChanged = (event: Event) => {
+      const changedId = Number((event as CustomEvent).detail?.customerId);
+      if (pending || (changedId > 0 && changedId !== customerId)) return;
+      pending = true;
+      queueMicrotask(() => {
+        if (!pending) return;
+        pending = false;
+        void refreshAllDetails();
+      });
     };
     window.addEventListener('mos-data-updated', handleDataChanged);
     window.addEventListener('mos-call-log-saved', handleDataChanged);
     window.addEventListener('mos-customer-updated', handleDataChanged);
     window.addEventListener('mos-booking-updated', handleDataChanged);
     return () => {
+      pending = false;
       window.removeEventListener('mos-data-updated', handleDataChanged);
       window.removeEventListener('mos-call-log-saved', handleDataChanged);
       window.removeEventListener('mos-customer-updated', handleDataChanged);
@@ -219,36 +248,30 @@ export function useCustomerDataAndTabs({ open, customerId, optionsRef }: UseCust
     [fetchTabData]
   );
 
-  const prevOpenRef = useRef<boolean>(false);
-  const prevCustomerIdRef = useRef<number | null>(null);
-
-  useEffect(() => {
-    const isJustOpened = open && !prevOpenRef.current;
-    const isCustomerChanged = open && customerId !== prevCustomerIdRef.current;
-    const isJustClosed = !open && prevOpenRef.current;
-
-    if (open && customerId && (isJustOpened || isCustomerChanged)) {
-      setTabDataMap({});
+  useLayoutEffect(() => {
+    const controllers = requests.current;
+    tabDataMapRef.current = {};
+    setTabDataMap({});
+    setData(null);
+    setDetailData(null);
+    setForbiddenError(null);
+    setForbiddenOwnership(null);
+    if (open && customerId) {
       setActiveTab('bookings');
-      setDetailData(null);
-      detailRequestRef.current = null;
       void fetchDetails();
       void fetchTabData('bookings', 1, false);
       // Booking cards render their attached CC/CS notes immediately, so warm
       // only this first note page instead of the entire customer dossier.
       void fetchTabData('notes', 1, false);
-    } else if (isJustClosed) {
-      setData(null);
-      setDetailData(null);
-      detailRequestRef.current = null;
-      setForbiddenError(null);
-      setForbiddenOwnership(null);
-      setTabDataMap({});
+    } else {
+      setLoading(false);
     }
-
-    prevOpenRef.current = open;
-    prevCustomerIdRef.current = customerId;
-  }, [open, customerId]);
+    return () => {
+      for (const controller of controllers.values()) controller.abort();
+      controllers.clear();
+      detailRequestRef.current = null;
+    };
+  }, [open, customerId, fetchDetails, fetchTabData]);
 
   return {
     activeTab,

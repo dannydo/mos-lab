@@ -252,8 +252,15 @@ export function playCelebrationVoice(params: {
     let objectUrl: string | null = null;
     let fallbackTimeout: NodeJS.Timeout | null = null;
     let hasEnded = false;
+    const controller = new AbortController();
+    let audio: HTMLAudioElement | undefined;
+    const startupTimeout = setTimeout(() => controller.abort(), 3000);
 
     const cleanup = () => {
+      hasEnded = true;
+      clearTimeout(startupTimeout);
+      controller.abort();
+      audio?.pause();
       if (fallbackTimeout) {
         clearTimeout(fallbackTimeout);
         fallbackTimeout = null;
@@ -293,7 +300,7 @@ export function playCelebrationVoice(params: {
         // Fetch via CORS to completely prevent Chrome ORB (Opaque Response Blocking)
         const response = await fetch(audioUrl, {
           mode: 'cors',
-          signal: AbortSignal.timeout(25000),
+          signal: controller.signal,
         });
 
         if (!response.ok) {
@@ -301,17 +308,18 @@ export function playCelebrationVoice(params: {
         }
 
         const audioBlob = await response.blob();
+        clearTimeout(startupTimeout);
+        if (hasEnded) return;
         objectUrl = URL.createObjectURL(audioBlob);
 
-        const audio = new Audio(objectUrl);
+        audio = new Audio(objectUrl);
         audio.volume = settings.volume;
 
         audio.onended = handleSuccessFinish;
         audio.onerror = handleFailureFallback;
 
         fallbackTimeout = setTimeout(() => {
-          audio.pause();
-          handleSuccessFinish();
+          handleFailureFallback();
         }, 30000);
 
         await audio.play();

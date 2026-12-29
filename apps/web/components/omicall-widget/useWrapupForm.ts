@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { Form, message } from 'antd';
 import { apiClient } from '../../lib/api-client';
 import { notifyCallLogSaved } from '../../lib/call-events';
@@ -12,6 +12,8 @@ export const useWrapupForm = (
   setCurrentCall: (call: SafeAny) => void,
   setWidgetMinimized: (min: boolean) => void
 ) => {
+  const saving = useRef(false);
+  const saveId = useRef<string | undefined>(undefined);
   const [noteForm] = Form.useForm();
   const [selectedTags, setSelectedTags] = useState<string[]>([]);
   const [submittingWrapup, setSubmittingWrapup] = useState(false);
@@ -33,6 +35,7 @@ export const useWrapupForm = (
 
   useEffect(() => {
     if (callState !== 'wrapup' || !hasCurrentCall) {
+      saveId.current = undefined;
       setResolvedLog(null);
       return;
     }
@@ -125,13 +128,16 @@ export const useWrapupForm = (
   ]);
 
   const handleSaveWrapup = useCallback(async () => {
-    if (!currentCall) return;
+    if (!currentCall || saving.current) return;
+    saving.current = true;
+    saveId.current ??= globalThis.crypto?.randomUUID?.();
 
     try {
       const values = await noteForm.validateFields();
       setSubmittingWrapup(true);
 
       const payload = {
+        requestId: saveId.current,
         legacyUserId: currentCall.legacyUserId || 0,
         callType: currentCall.direction === 'outbound' ? ('OUTBOUND' as const) : ('INBOUND' as const),
         callResult: callDuration > 0 ? ('ANSWERED' as const) : ('NO_ANSWER' as const),
@@ -167,6 +173,7 @@ export const useWrapupForm = (
       console.error('[OmiCallWidget] Failed to save call log:', err);
       message.error((err as SafeAny).response?.data?.message || 'Không thể lưu ghi chú cuộc gọi');
     } finally {
+      saving.current = false;
       setSubmittingWrapup(false);
     }
   }, [

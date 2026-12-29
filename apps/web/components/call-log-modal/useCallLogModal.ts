@@ -43,6 +43,7 @@ export function useCallLogModal({
   const [canReviewQa, setCanReviewQa] = useState(false);
   const audioRef = useRef<HTMLAudioElement | null>(null);
   const isSubmittingRef = useRef(false);
+  const saveId = useRef<string | undefined>(undefined);
   const noteInputRef = useRef<TextAreaRef | null>(null);
 
   const {
@@ -114,6 +115,7 @@ export function useCallLogModal({
       return;
     }
     if (!justOpened) return;
+    saveId.current = globalThis.crypto?.randomUUID?.();
     setUnlockedLogOverride(null);
     try {
       const stored = localStorage.getItem('mos_user');
@@ -246,7 +248,7 @@ export function useCallLogModal({
       }
 
       const data = buildPayload(targetUserId);
-      const savedLog = await apiClient.calls.create(data as CreateCallRequest);
+      const savedLog = await apiClient.calls.create({ ...data, requestId: saveId.current } as CreateCallRequest);
       clearSessionDraft(noteDraftKey);
       message.success(successMessage);
       notifyCallLogSaved({
@@ -259,7 +261,7 @@ export function useCallLogModal({
           note: data.note,
         },
       });
-      window.dispatchEvent(new CustomEvent('mos-booking-updated'));
+      window.dispatchEvent(new CustomEvent('mos-booking-updated', { detail: { customerId: targetUserId } }));
       onSuccess();
       onCancel();
     } catch (error) {
