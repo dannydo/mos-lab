@@ -1,15 +1,17 @@
 'use client';
 
 import { useEffect, useRef, useState } from 'react';
-import { Alert, Button, message, Input, Pagination, Select, Skeleton } from 'antd';
-import { ClipboardList, Plus, RefreshCw } from 'lucide-react';
+import { Alert, Button, message, Skeleton } from 'antd';
+import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, ListFilter, Plus, UserRound } from 'lucide-react';
 import { getVietnamDateYmd, type LocaCareReport, type TouchpointStatus } from '@mos-lab/shared';
-import { AppIcon, PageHeader, SectionCard, StatePanel, StatusTag } from '~/components/ui';
+import { AppIcon, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
 import { LocaCareTouchpointAction } from './LocaCareTouchpointAction';
 import { LocaCareReportView } from './LocaCareReportView';
-import { countsText, dateText } from './report-format';
-import { queuePageSizeOptions, queueViews, useLocaCareQueue } from './use-loca-care-queue';
+import { LocaCareQueue } from './LocaCareQueue';
+import styles from './care.module.css';
+import { dateText } from './report-format';
+import { useLocaCareQueue } from './use-loca-care-queue';
 
 function initialCustomerId(): number | null {
   if (typeof window === 'undefined') return null;
@@ -20,16 +22,25 @@ function initialCustomerId(): number | null {
 }
 
 export function LocaCareWorkspace({ staffId }: { staffId: number }) {
-  const queue = useLocaCareQueue();
-  const [selectedId, setSelectedId] = useState(initialCustomerId);
+  const queue = useLocaCareQueue(initialCustomerId);
+  const { selectedId, setSelectedId } = queue;
+  const [showList, setShowList] = useState(() => selectedId == null);
+  const { customers, total } = queue.queue;
+  const index = customers.findIndex((customer) => customer.id === selectedId);
+  const position = (queue.page - 1) * queue.pageSize + index + 1;
   const [report, setReport] = useState<LocaCareReport | null>(null);
   const [reportError, setReportError] = useState<number | null>(null);
   const [reportRevision, setReportRevision] = useState(0);
   const [savingPlan, setSavingPlan] = useState(false);
   const [plannedIds, setPlannedIds] = useState<number[]>([]);
   const reportRegion = useRef<HTMLDivElement>(null);
-  const selectedCustomer = queue.queue.customers.find((customer) => customer.id === selectedId);
-  const actionPoint = queue.view === 'TOUCHPOINT' ? queue.point : undefined;
+  const selectedCustomer = customers[index];
+  const days = selectedCustomer?.daysSinceLastVisit;
+  const matchingPoints = queue.touchpoints.filter((point) =>
+    point.key === 'now' ? days === 1 : days != null && days >= point.daysMin && days <= point.daysMax
+  );
+  const actionPoint =
+    queue.view === 'TOUCHPOINT' ? queue.point : matchingPoints.length === 1 ? matchingPoints[0] : undefined;
   const ownsSelectedCustomer = selectedCustomer?.assignedStaff?.id === staffId;
   const hasPlan =
     selectedId != null &&
@@ -37,6 +48,13 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
   const selectedReport = report && report.customer.id === selectedId ? report : null;
 
   useEffect(() => {
+    const url = new URL(window.location.href);
+    if (selectedId == null) url.searchParams.delete('customerId');
+    else url.searchParams.set('customerId', String(selectedId));
+    window.history.replaceState(window.history.state, '', url);
+    reportRegion.current?.scrollTo(0, 0);
+    setReportError(null);
+    setReport(null);
     if (selectedId == null) return;
     const abort = new AbortController();
     apiClient.customers
@@ -52,12 +70,17 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
 
   function selectCustomer(customerId: number) {
     setSelectedId(customerId);
-    setReportError(null);
-    const url = new URL(window.location.href);
-    url.searchParams.set('customerId', String(customerId));
-    window.history.replaceState(window.history.state, '', url);
-    if (window.matchMedia('(max-width:1023px)').matches) {
-      reportRegion.current?.scrollIntoView({ block: 'start' });
+    setShowList(false);
+    reportRegion.current?.scrollTo(0, 0);
+  }
+
+  function move(direction: -1 | 1) {
+    const neighbor = customers[index + direction];
+    if (neighbor) {
+      selectCustomer(neighbor.id);
+    } else {
+      setShowList(false);
+      queue.changePagination(queue.page + direction, queue.pageSize, direction === 1 ? 'first' : 'last');
     }
   }
 
@@ -73,6 +96,7 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
     } catch (error) {
       const status = (error as { response?: { status?: number } }).response?.status;
       if (status === 409) {
+        setPlannedIds((ids) => [...ids, customerId]);
         message.warning('Khách đã có trong kế hoạch gọi hôm nay.');
         queue.reload();
       } else {
@@ -107,197 +131,116 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
     }
   }
 
+  const name = selectedReport?.customer.name ?? selectedCustomer?.name;
   return (
-    <div className="responsive-page responsive-workspace flex flex-col gap-4">
-      <PageHeader
-        title="Bàn chăm sóc LoCa"
-        icon={<AppIcon icon={ClipboardList} size={22} />}
-        subtitle="Chọn một khách để xem báo cáo đối soát và ghi kết quả chăm."
-        extra={<Button href="/dashboard/loca">Về Chiến dịch LoCa</Button>}
-      />
+    <div className={`responsive-page responsive-workspace ${styles.workspace}`}>
+      <div className={styles.title}>
+        <h1>
+          <AppIcon icon={ClipboardList} size={21} /> Bàn chăm sóc LoCa
+        </h1>
+        <Button type="text" size="small" href="/dashboard/loca" icon={<AppIcon icon={ArrowLeft} size={14} />}>
+          Chiến dịch LoCa
+        </Button>
+      </div>
 
-      <div className="grid min-w-0 items-start gap-4 lg:grid-cols-[minmax(230px,300px)_minmax(0,1fr)]">
-        <aside className="min-w-0 lg:sticky lg:top-4">
-          <SectionCard
-            title="Hàng chờ"
-            extra={
+      <div className={styles.desk} data-list={showList || (selectedId == null && !queue.loading)}>
+        <LocaCareQueue queue={queue} onSelect={selectCustomer} />
+        <section className={styles.detail} aria-label="Hồ sơ chăm sóc">
+          <header className={styles.toolbar}>
+            <div className={styles.identity}>
               <Button
-                aria-label="Làm mới hàng chờ"
-                size="small"
-                icon={<AppIcon icon={RefreshCw} size={15} />}
-                onClick={queue.reload}
+                aria-label="Mở hàng chờ"
+                aria-controls="loca-care-queue"
+                className={styles.openList}
+                icon={<AppIcon icon={ListFilter} size={17} />}
+                onClick={() => setShowList(true)}
               />
-            }
-          >
-            <div className="flex flex-col gap-2">
-              <Select aria-label="Nguồn khách LoCa" value={queue.view} onChange={queue.setView} options={queueViews} />
-              {queue.view !== 'PLAN' && (
-                <Select
-                  aria-label="Phạm vi khách"
-                  value={queue.scope}
-                  onChange={queue.setScope}
-                  options={[
-                    { value: 'me', label: 'Khách tôi phụ trách' },
-                    { value: 'ALL', label: 'Tất cả khách LoCa' },
-                  ]}
-                />
-              )}
-              {queue.view === 'TOUCHPOINT' && (
-                <Select
-                  aria-label="Mốc chăm LoCa"
-                  value={queue.activePoint}
-                  onChange={queue.setActivePoint}
-                  loading={queue.configLoading}
-                  placeholder="Chọn mốc chăm"
-                  options={queue.touchpoints.map((item) => ({ value: item.key, label: item.label }))}
-                />
-              )}
-              <Input
-                allowClear
-                aria-label="Tìm khách LoCa"
-                placeholder="Tên hoặc số điện thoại"
-                value={queue.search}
-                onChange={(event) => queue.setSearch(event.target.value)}
-              />
-              {queue.view === 'TOUCHPOINT' && queue.configError && (
-                <Alert type="error" message="Không tải được cấu hình mốc LoCa." />
-              )}
-              {queue.error && <Alert type="error" message="Không tải được hàng chờ." />}
-              {queue.loading ? (
-                <Skeleton active paragraph={{ rows: 4 }} />
-              ) : (
-                <>
-                  {!queue.error && (
-                    <p className="text-xs tabular-nums text-[var(--mos-text-secondary)]">
-                      {queue.queue.total} khách trong danh sách
-                    </p>
+              <div className="min-w-0">
+                <h2 className="truncate" title={name}>
+                  {name || (selectedId || queue.loading ? 'Đang tải…' : 'Đối soát combo')}
+                </h2>
+                <div className={styles.meta}>
+                  {selectedId && <span>#{selectedId}</span>}
+                  {selectedReport && <span>Đối soát {dateText(selectedReport.reportDate)}</span>}
+                  {selectedCustomer && !ownsSelectedCustomer && (
+                    <span>
+                      <AppIcon icon={UserRound} size={13} />{' '}
+                      {selectedCustomer.assignedStaff?.displayName || 'Chưa phân bổ'}
+                    </span>
                   )}
-                  {queue.queue.customers.length === 0 && !queue.error && (
-                    <StatePanel
-                      kind="empty"
-                      surface={false}
-                      minHeight={140}
-                      description={
-                        queue.view === 'PLAN'
-                          ? 'Chưa có khách LoCa trong kế hoạch hôm nay.'
-                          : 'Không tìm thấy khách phù hợp.'
-                      }
-                      extra={
-                        queue.view === 'PLAN' && (
-                          <Button size="small" onClick={queue.openDirectory}>
-                            Tra cứu khách LoCa
-                          </Button>
-                        )
-                      }
-                    />
+                  {selectedCustomer?.callbackDate && (
+                    <span className={styles.warn}>Hẹn gọi {dateText(selectedCustomer.callbackDate)}</span>
                   )}
-                  <ul className="m-0 flex max-h-[calc(100dvh-245px)] min-h-0 list-none flex-col gap-1 overflow-y-auto p-0">
-                    {queue.queue.customers.map((customer) => (
-                      <li key={customer.id}>
-                        <button
-                          type="button"
-                          onClick={() => selectCustomer(customer.id)}
-                          aria-current={selectedId === customer.id}
-                          className={`flex min-h-11 w-full flex-col justify-center gap-0.5 rounded-md border px-2.5 py-2 text-left ${selectedId === customer.id ? 'border-[var(--mos-accent)]' : 'border-[var(--mos-border-secondary)]'}`}
-                        >
-                          <span className="font-semibold">{customer.name}</span>
-                          <span className="text-xs tabular-nums text-[var(--mos-text-secondary)]">
-                            {queue.view === 'CALLBACK' && customer.callbackDate
-                              ? `Hẹn ${dateText(customer.callbackDate)}`
-                              : customer.comboBalance
-                                ? countsText({
-                                    normal: customer.comboBalance.normalCount,
-                                    refill: customer.comboBalance.retainCount,
-                                  })
-                                : `#${customer.id}`}
-                          </span>
-                        </button>
-                      </li>
-                    ))}
-                  </ul>
-                </>
-              )}
-              {queue.queue.total > queuePageSizeOptions[0] && (
-                <Pagination
-                  size="small"
-                  simple
-                  showSizeChanger
-                  current={queue.page}
-                  pageSize={queue.pageSize}
-                  pageSizeOptions={queuePageSizeOptions}
-                  total={queue.queue.total}
-                  onChange={queue.changePagination}
-                />
-              )}
-            </div>
-          </SectionCard>
-        </aside>
-
-        <div ref={reportRegion} className="flex min-w-0 scroll-mt-4 flex-col gap-3">
-          {selectedCustomer && (
-            <SectionCard bodyPadding={12}>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-sm font-semibold">Chăm sóc</span>
-                  {ownsSelectedCustomer && actionPoint && (
-                    <LocaCareTouchpointAction
-                      key={`${selectedCustomer.id}-${actionPoint.key}`}
-                      customer={selectedCustomer}
-                      point={actionPoint}
-                      onSave={(status, note, callbackDate) =>
-                        updateTouchpoint(selectedCustomer.id, actionPoint.key, status, note, callbackDate)
-                      }
-                    />
-                  )}
-                  {hasPlan && <StatusTag status="success" label="Có trong kế hoạch hôm nay" />}
                 </div>
-                {ownsSelectedCustomer && (
-                  <Button
-                    icon={<AppIcon icon={Plus} size={15} />}
-                    disabled={hasPlan}
-                    loading={savingPlan}
-                    onClick={addToPlan}
-                  >
+              </div>
+            </div>
+            {index >= 0 && (
+              <div className={styles.steps}>
+                <Button
+                  aria-label="Khách trước"
+                  icon={<AppIcon icon={ChevronLeft} size={16} />}
+                  onClick={() => move(-1)}
+                  disabled={queue.loading || position <= 1}
+                />
+                <span>
+                  {position} / {total.toLocaleString('vi-VN')}
+                </span>
+                <Button
+                  aria-label="Khách tiếp theo"
+                  icon={<AppIcon icon={ChevronRight} size={16} />}
+                  onClick={() => move(1)}
+                  disabled={queue.loading || position >= total}
+                />
+              </div>
+            )}
+            {ownsSelectedCustomer && (
+              <div className={styles.actions}>
+                {actionPoint && (
+                  <LocaCareTouchpointAction
+                    key={`${selectedCustomer.id}-${actionPoint.key}`}
+                    customer={selectedCustomer}
+                    point={actionPoint}
+                    onSave={(status, note, callbackDate) =>
+                      updateTouchpoint(selectedCustomer.id, actionPoint.key, status, note, callbackDate)
+                    }
+                  />
+                )}
+                {hasPlan ? (
+                  <StatusTag status="success" label="Có trong kế hoạch hôm nay" />
+                ) : (
+                  <Button icon={<AppIcon icon={Plus} size={15} />} loading={savingPlan} onClick={addToPlan}>
                     Thêm vào hôm nay
                   </Button>
                 )}
               </div>
-            </SectionCard>
-          )}
-          {selectedId == null ? (
-            <SectionCard>
+            )}
+          </header>
+          <div className={styles.scroll} ref={reportRegion}>
+            {selectedId == null && !queue.loading ? (
               <StatePanel
                 kind="empty"
                 surface={false}
-                minHeight={140}
+                minHeight={200}
                 description="Chọn khách từ hàng chờ để đọc báo cáo."
               />
-            </SectionCard>
-          ) : reportError === selectedId ? (
-            <Alert
-              type="error"
-              showIcon
-              message="Không tải được báo cáo đối soát."
-              action={
-                <Button
-                  size="small"
-                  onClick={() => {
-                    setReportError(null);
-                    setReportRevision((value) => value + 1);
-                  }}
-                >
-                  Thử lại
-                </Button>
-              }
-            />
-          ) : selectedReport ? (
-            <LocaCareReportView key={selectedReport.customer.id} report={selectedReport} />
-          ) : (
-            <SectionCard>
+            ) : selectedId != null && reportError === selectedId ? (
+              <Alert
+                type="error"
+                showIcon
+                message="Không tải được báo cáo đối soát."
+                action={
+                  <Button size="small" onClick={() => setReportRevision((value) => value + 1)}>
+                    Thử lại
+                  </Button>
+                }
+              />
+            ) : selectedReport ? (
+              <LocaCareReportView key={selectedReport.customer.id} report={selectedReport} />
+            ) : (
               <Skeleton active paragraph={{ rows: 8 }} />
-            </SectionCard>
-          )}
-        </div>
+            )}
+          </div>
+        </section>
       </div>
     </div>
   );

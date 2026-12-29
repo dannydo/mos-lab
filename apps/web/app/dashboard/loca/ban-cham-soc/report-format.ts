@@ -29,16 +29,18 @@ export const issueLabels = {
 } as const;
 
 export function buildCareDraft(report: LocaCareReport): string {
+  const wallets = report.wallets.filter(
+    (wallet) => wallet.recorded.normal + wallet.recorded.refill > 0 || wallet.issues.length > 0
+  );
+  if (!wallets.length) return '';
   return [
     'BẢN NHÁP · CẦN XÁC MINH HSD',
-    ...report.wallets
-      .filter((wallet) => wallet.recorded.normal + wallet.recorded.refill > 0 || wallet.issues.length > 0)
-      .map((wallet) => {
-        const key = wallet.serviceGroup === 'LashesUnder' ? 'MD' : 'CB';
-        const display = wallet.ledgerRemaining
-          ? countsText(wallet.ledgerRemaining)
-          : `${countsText(wallet.recorded)} trên hệ thống · Chưa đối soát đủ giao dịch`;
-        return `${key} ${wallet.serviceName}: ${display} · HSD hệ thống ${dateText(wallet.recorded.expiresOn)}`;
-      }),
+    ...wallets.map((wallet) => {
+      const key = wallet.serviceGroup === 'LashesUnder' ? 'MD' : 'CB';
+      const display = wallet.ledgerRemaining
+        ? countsText(wallet.ledgerRemaining)
+        : `${countsText(wallet.recorded)} trên hệ thống · Chưa đối soát đủ giao dịch`;
+      return `${key} ${wallet.serviceName}: ${display} · HSD hệ thống ${dateText(wallet.recorded.expiresOn)}`;
+    }),
   ].join('\n');
 }

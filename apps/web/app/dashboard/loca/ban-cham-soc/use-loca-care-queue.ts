@@ -40,7 +40,9 @@ function parseConfig(raw: unknown): Touchpoint[] {
   );
 }
 
-export function useLocaCareQueue() {
+export function useLocaCareQueue(initialCustomerId: () => number | null) {
+  const [selectedId, setSelectedId] = useState(initialCustomerId);
+  const [edge, setEdge] = useState<'first' | 'last'>('first');
   const [view, setView] = useState<LocaCareQueueView>('DIRECTORY');
   const [directoryScope, setDirectoryScope] = useState<'me' | 'ALL'>('ALL');
   const [workScope, setWorkScope] = useState<'me' | 'ALL'>('me');
@@ -121,6 +123,12 @@ export function useLocaCareQueue() {
         }
         const customers = view === 'PLAN' ? result.data.slice((page - 1) * pageSize, page * pageSize) : result.data;
         setQueue({ customers, total, plans });
+        const target = edge === 'last' ? customers.at(-1) : customers[0];
+        setSelectedId((current) => {
+          // Keep a direct link even if that customer is outside the initial page.
+          if (current != null && (!revision || customers.some((customer) => customer.id === current))) return current;
+          return target?.id ?? null;
+        });
       } catch {
         if (!abort.signal.aborted) {
           setQueue(emptyQueue);
@@ -134,9 +142,17 @@ export function useLocaCareQueue() {
       clearTimeout(timer);
       abort.abort();
     };
-  }, [view, scope, search, page, pageSize, point, revision]);
+  }, [view, scope, search, page, pageSize, point, revision, edge]);
+
+  function resetSelection(target: 'first' | 'last' = 'first') {
+    setLoading(true);
+    setSelectedId(null);
+    setEdge(target);
+  }
 
   return {
+    selectedId,
+    setSelectedId,
     view,
     scope,
     search,
@@ -151,28 +167,39 @@ export function useLocaCareQueue() {
     configError,
     configLoading,
     setView: (value: LocaCareQueueView) => {
+      if (value === view) return;
+      resetSelection();
       setView(value);
       setPage(1);
     },
     setScope: (value: 'me' | 'ALL') => {
+      if (value === scope) return;
+      resetSelection();
       if (view === 'DIRECTORY') setDirectoryScope(value);
       else setWorkScope(value);
       setPage(1);
     },
     openDirectory: () => {
+      resetSelection();
       setView('DIRECTORY');
       setDirectoryScope('ALL');
       setPage(1);
     },
     setSearch: (value: string) => {
+      if (value === search) return;
+      resetSelection();
       setSearch(value);
       setPage(1);
     },
     setActivePoint: (value: string) => {
+      if (value === activePoint) return;
+      resetSelection();
       setActivePoint(value);
       setPage(1);
     },
-    changePagination: (nextPage: number, nextPageSize: number) => {
+    changePagination: (nextPage: number, nextPageSize: number, target: 'first' | 'last' = 'first') => {
+      if (nextPage === page && nextPageSize === pageSize) return;
+      resetSelection(target);
       setPageSize(nextPageSize);
       setPage(nextPageSize === pageSize ? nextPage : 1);
     },

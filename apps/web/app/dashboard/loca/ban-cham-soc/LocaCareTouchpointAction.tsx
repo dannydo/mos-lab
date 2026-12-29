@@ -53,8 +53,8 @@ export function LocaCareTouchpointAction({
 
   return (
     <>
-      <Button onClick={show} icon={<AppIcon icon={ClipboardCheck} size={16} />}>
-        Ghi kết quả chăm
+      <Button type="primary" onClick={show} icon={<AppIcon icon={ClipboardCheck} size={16} />}>
+        {customer.touchpoints?.[point.key]?.isChecked ? 'Sửa kết quả' : 'Ghi kết quả'} · {point.label}
       </Button>
       <AdaptiveModal
         title="Ghi kết quả chăm"
