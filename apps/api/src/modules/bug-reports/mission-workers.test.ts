@@ -221,6 +221,18 @@ test('Mac and Zorin receive the same active plan and only matching review eviden
     },
     crmInboxImplementationJob: {
       findFirst: async () => job,
+      findMany: async ({ where }: { where: Record<string, unknown> }) => {
+        assert.deepEqual(where, {
+          status: 'AWAITING_COMMIT_REVIEW',
+          executionPhase: 'AWAITING_COMMIT_REVIEW',
+          executionOwner: 'AG_WIN',
+          progressLabel: { contains: '[model:codex]' },
+          ideHandoffRevokedAt: null,
+          ideTaskId: { not: null },
+          ideReceiptNonce: null,
+        });
+        return [{ ...job, report }];
+      },
       updateMany: async ({ data }: { data: { progressLabel: string } }) => {
         Object.assign(job, data);
         return { count: 1 };
@@ -262,6 +274,31 @@ test('Mac and Zorin receive the same active plan and only matching review eviden
   assert.ok(!JSON.stringify(first.missionContext).includes(job.ideReceiptNonce));
   assert.equal(extractModelTierFromLabel(job.progressLabel), 'codex');
   assert.equal(stripModelTierMarker(job.progressLabel), 'Zorin Codex đang triển khai code và kiểm thử');
+  const reviews = '/ide-task-bridge/mission-reviews';
+  const pending = (machine = 'mac') =>
+    app.inject({
+      url: reviews,
+      headers: { authorization: 'Bearer ' + token, 'x-ide-provisioner-id': 'danny-' + machine + '-codex' },
+    });
+  assert.equal((await app.inject({ url: reviews })).statusCode, 401);
+  assert.equal((await pending('zorin')).statusCode, 403);
+  const response = await pending();
+  assert.equal(response.statusCode, 200);
+  assert.equal(response.headers['cache-control'], 'no-store');
+  assert.deepEqual(response.json().data, [
+    {
+      reportId: report.id,
+      jobId: job.id,
+      sourceVersion,
+      planVersion: job.planVersion,
+      baseCommit: releaseManifest?.baseCommit,
+      patchHash: releaseManifest?.patchHash,
+      changedFiles,
+    },
+  ]);
+  report.implementationActiveJobId = 'newer-job';
+  assert.deepEqual((await pending()).json().data, []);
+  report.implementationActiveJobId = job.id;
   job.executionPhase = 'IDE_COMMIT_HANDOFF';
   const commit = await receive();
   assert.equal(commit.missionContext?.nextAction, 'COMMIT_REVIEWED_PATCH');
@@ -269,12 +306,14 @@ test('Mac and Zorin receive the same active plan and only matching review eviden
   assert.equal(commit.missionContext?.review?.localUrl, localReview.url);
   assert.deepEqual(commit.missionContext?.review?.screenshots, ['output/qa-390.png']);
   job.changedFilesJson = '[]';
+  assert.deepEqual((await pending()).json().data, []);
   assert.equal((await request('mac')).statusCode, 409);
   job.changedFilesJson = JSON.stringify(changedFiles);
   job.testsJson = '[]';
   await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
   job.testsJson = JSON.stringify(tests);
   plan.status = 'SUPERSEDED';
+  assert.deepEqual((await pending()).json().data, []);
   await assert.rejects(receive, { code: 'IDE_TASK_HANDOFF_UNAVAILABLE' });
   plan.status = 'COMPLETED';
   report.description = 'New scope';

@@ -1,11 +1,17 @@
 import {
   classifyAgNodeFromProvisionerId,
   MISSION_WORKER_IDS,
+  type MissionReviewTransfer,
   type MissionWorkerId,
   type MissionWorkerState,
 } from '@mos-lab/shared';
 import type { FastifyInstance } from 'fastify';
-import { InboxImplementationService } from '../inbox-implementation.service.js';
+import { missionReviewEvidence } from '../service/mission-context.js';
+import {
+  InboxImplementationService,
+  implementationReportInclude,
+  resolveInboxImplementationCheckpointGate,
+} from '../inbox-implementation.service.js';
 import { InboxWorkerStatusService } from '../inbox-worker-status.service.js';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { requireBugInboxRead, requireDanny, requireIdeTaskBridge } from './bug-report-route-guards.js';
@@ -43,7 +49,40 @@ export async function claimMission(app: FastifyInstance, provisioner: string) {
   return InboxImplementationService.claimAgTaskProvisioning(app, provisioner, zorinAvailable);
 }
 
+// Only the manifest travels over the bridge. Source files stay on the worker machines.
+async function pendingReviews(app: FastifyInstance): Promise<MissionReviewTransfer[]> {
+  const jobs = await app.prisma.crm.crmInboxImplementationJob.findMany({
+    where: {
+      status: 'AWAITING_COMMIT_REVIEW',
+      executionPhase: 'AWAITING_COMMIT_REVIEW',
+      executionOwner: 'AG_WIN',
+      progressLabel: { contains: '[model:codex]' },
+      ideHandoffRevokedAt: null,
+      ideTaskId: { not: null },
+      ideReceiptNonce: null,
+    },
+    include: { report: { include: implementationReportInclude() } },
+    orderBy: { createdAt: 'asc' },
+  });
+  const reviews: MissionReviewTransfer[] = [];
+  for (const job of jobs) {
+    if (job.report.implementationActiveJobId !== job.id) continue;
+    const gate = resolveInboxImplementationCheckpointGate(job.report);
+    if (!gate.eligible || gate.sourceVersion !== job.sourceVersion || gate.plan?.planVersion !== job.planVersion)
+      continue;
+    const manifest = (await missionReviewEvidence(app.prisma.crm, job))?.manifest;
+    if (!manifest) continue;
+    const { reportId, jobId, sourceVersion, planVersion, baseCommit, patchHash, changedFiles } = manifest;
+    reviews.push({ reportId, jobId, sourceVersion, planVersion, baseCommit, patchHash, changedFiles });
+  }
+  return reviews;
+}
+
 export function registerMissionWorkers(app: FastifyInstance) {
+  app.get('/ide-task-bridge/mission-reviews', { preHandler: [requireIdeTaskBridge] }, async (request, reply) => {
+    if (request.headers['x-ide-provisioner-id'] !== 'danny-mac-codex') return reply.code(403).send();
+    return reply.header('Cache-Control', 'no-store').send({ data: await pendingReviews(app) });
+  });
   app.get(
     '/bug-reports/mission-workers',
     { preHandler: [requireAuth, requireBugInboxRead] },

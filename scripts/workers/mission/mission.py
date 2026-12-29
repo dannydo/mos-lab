@@ -15,6 +15,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import control
 from mission_qa import Diagnostic, MAX_REPAIRS, repair_prompt, repair_reason, run_checked, verified_tests, resume_draft, review_patch
 from codex_runner import CODEX, Codex
+from mission_transfer import sync_reviews
 NODE = control.HOST
 WORKER = 'danny-' + NODE.lower() + '-codex'
 
@@ -556,6 +557,8 @@ def schedule(pool, active, rows, can_take):
                 active['commit-'+job['jobId']] = pool.submit(approved_commit, job)
     if not can_take or not control.enabled('CODEX'):
         return
+    if NODE == 'MAC' and 'review-transfer' not in active:
+        active['review-transfer'] = pool.submit(sync_reviews, REPO, api, log_failure)
     if sum(1 for k in active if k.startswith('MOS-')) < 2:
         request = api('/ag-task-bridge/provisioning/next')
         if request:

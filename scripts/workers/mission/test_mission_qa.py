@@ -132,6 +132,22 @@ class MissionTests(unittest.TestCase):
             with self.assertRaisesRegex(RuntimeError, 'Stale handoff'):
                 worker.handoff(dict(stale, thread='thread', jobId='old'))
 
+    def test_only_enabled_mac_schedules_one_review_transfer(self):
+        worker = self.load_worker()
+        pool = Mock()
+        pool.submit.return_value.done.return_value = False
+        active = {}
+        with tempfile.TemporaryDirectory() as folder, patch.object(worker, 'STATE', Path(folder)), \
+                patch.object(worker, 'api', return_value=None), patch.object(worker.control, 'enabled', return_value=True):
+            worker.schedule(pool, active, [], True)
+            pool.submit.assert_not_called()
+            with patch.object(worker, 'NODE', 'MAC'):
+                worker.schedule(pool, active, [], False)
+                pool.submit.assert_not_called()
+                worker.schedule(pool, active, [], True)
+                worker.schedule(pool, active, [], True)
+                pool.submit.assert_called_once_with(worker.sync_reviews, worker.REPO, worker.api, worker.log_failure)
+
     def test_repair_bound_and_fresh_gates(self):
         worker = self.load_worker()
         for causes, expected in [(['LINT_FAILED', None], True), (['INFRA_EPERM'], False),

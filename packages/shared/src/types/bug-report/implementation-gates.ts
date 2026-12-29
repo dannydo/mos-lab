@@ -448,6 +448,12 @@ export interface InboxReleaseManifest {
   digest: string;
 }
 
+/** Read-only Mac review copy. The originating worker still owns the commit. */
+export type MissionReviewTransfer = Pick<
+  InboxReleaseManifest,
+  'reportId' | 'jobId' | 'sourceVersion' | 'planVersion' | 'baseCommit' | 'patchHash' | 'changedFiles'
+>;
+
 export interface InboxIdeReleaseToken {
   jobId: string;
   manifestDigest: string;

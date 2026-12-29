@@ -46,8 +46,7 @@ export function localEvidence(input: LocalReview) {
   return { url: localUrl, screenshots };
 }
 
-async function reviewedPatch(tx: Prisma.TransactionClient, job: CrmInboxImplementationJob, unavailable: () => Error) {
-  if (job.executionPhase !== 'IDE_COMMIT_HANDOFF') return null;
+export async function missionReviewEvidence(tx: Prisma.TransactionClient, job: CrmInboxImplementationJob) {
   const audit = await tx.crmBugReportAudit.findFirst({
     where: { reportId: job.reportId, action: 'AGENT_IMPLEMENTATION_REVIEW_READY', afterJson: { contains: job.id } },
     orderBy: { id: 'desc' },
@@ -61,8 +60,17 @@ async function reviewedPatch(tx: Prisma.TransactionClient, job: CrmInboxImplemen
     JSON.stringify(manifest.tests) !== job.testsJson ||
     !matchesReleaseManifest(manifest, job, manifest.tests)
   )
-    throw unavailable();
-  const extra = parseReleaseEvidence(audit?.afterJson ?? null);
+    return { manifest: null };
+  return { manifest, afterJson: audit.afterJson };
+}
+
+async function reviewedPatch(tx: Prisma.TransactionClient, job: CrmInboxImplementationJob, unavailable: () => Error) {
+  if (job.executionPhase !== 'IDE_COMMIT_HANDOFF') return null;
+  const evidence = await missionReviewEvidence(tx, job);
+  if (!evidence) return null;
+  const { manifest, afterJson } = evidence;
+  if (!manifest) throw unavailable();
+  const extra = parseReleaseEvidence(afterJson);
   const local = localEvidence(extra.localReview as LocalReview);
   const { baseCommit, patchHash, changedFiles, tests } = manifest;
   return {

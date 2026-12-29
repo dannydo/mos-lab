@@ -23,6 +23,7 @@ When executing any ticket from mOS Inbox inside an assigned worktree (`ag-*` or 
      npx tsx scripts/ide-task-bridge.ts submit --receipt /tmp/receipt-<reportId>.json
      ```
    - Status transitions to `AWAITING_DANNY_COMMIT_REVIEW` and shows **"Duyệt commit"** on the web.
+   - With both Mission Codex workers enabled, Mac polls `/ide-task-bridge/mission-reviews` for active Zorin Codex reviews. The Mac service account needs noninteractive SSH via `zorin` and local access to the base commit or `origin/main`. It verifies the patch, paths and current review before publishing a detached copy in `output/mission-review-<reportId>-<jobId>`. Inspect it with `git diff --cached`. The original Zorin worker owns the commit. Polling retries failed transfers and preserves existing local edits.
 4. **Gate 2 Listener (Single-Approval Web Workflow)**:
    - Danny approves strictly in one place (on the web). Never ask Danny to approve again in chat.
    - Immediately start the background listener:
