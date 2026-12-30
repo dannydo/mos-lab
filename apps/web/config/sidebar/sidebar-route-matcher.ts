@@ -88,6 +88,7 @@ export function getSelectedMenuKey(
   if (pathname.includes('/dashboard/finance/daily-reconciliation')) return 'finance-daily-reconciliation';
   if (pathname.includes('/dashboard/finance/cash-float')) return 'finance-cash-float';
   if (pathname.includes('/dashboard/bug-reports')) return 'bug-reports';
+  if (pathname.includes('/dashboard/cskh-report')) return 'cskh-report';
   if (pathname.includes('/dashboard/cskh-24h')) return 'cskh-24h';
   if (pathname.includes('/dashboard/customer-care-24h')) return 'customer-care-24h';
   if (pathname.includes('/dashboard/cskh')) return 'cs-hub';

@@ -5,6 +5,7 @@ import {
   removeVietnameseTones,
   shouldMaskCustomerPhone,
   type BkBookingRecord,
+  type BookerReport,
   type ReportComparisonMode,
 } from '@mos-lab/shared';
 
@@ -14,6 +15,7 @@ export interface BkBookingTabProps {
   dateRange: [SafeAny, SafeAny];
   selectedStore: string;
   selectedBooker: string;
+  report?: BookerReport;
   comparisonMode: ReportComparisonMode;
 }
 

@@ -1,8 +1,9 @@
 import { FastifyInstance } from 'fastify';
-import { BkDoneRecord, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
-import { requireAuth } from '../../../../middlewares/auth.js';
+import { BkDoneRecord, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone, type BookerReport } from '@mos-lab/shared';
+import { bookerReportScope } from './booker-report-scope.js';
 import {
   getActiveBkTelesalesIds,
+  resolveStaffScope,
   computeBkOrderCheckins,
   getCustomerTipAmountByOrderIds,
 } from '../../services/bk-salary.service.js';
@@ -71,12 +72,20 @@ async function fetchNewCustomerOrderSet(fastify: FastifyInstance, orderIds: numb
   return new Set<number>(newCustRows.map((r) => Number(r.orderId)));
 }
 
-export function registerBkDoneRoutes(fastify: FastifyInstance) {
+export function registerBkDoneRoutes(fastify: FastifyInstance, report: BookerReport = 'bk') {
+  const { prefix, options, staffIds } = bookerReportScope(report);
   // 2. Done Leaderboard
-  fastify.get('/kpi/bk/done/leaderboard', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/done/leaderboard`, options, async (request, reply) => {
     try {
-      const payload = await BkLeaderboardService.getDoneLeaderboard(fastify, request.query as SafeAny);
-      return payload;
+      const { dateFrom, dateTo, storeId, skipCache } = request.query as SafeAny;
+      return await BkLeaderboardService.getDoneLeaderboard(fastify, {
+        dateFrom,
+        dateTo,
+        storeId,
+        skipCache,
+        targetStaffIds: staffIds,
+        includeZeroActivity: report === 'cskhReport',
+      });
     } catch (err: SafeAny) {
       fastify.log.error(err as SafeAny, 'Error fetching BK done leaderboard');
       return reply.status(500).send({ error: 'Internal Server Error', message: 'Lỗi tải Leaderboard Done.' });
@@ -84,7 +93,7 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
   });
 
   // 2.2 Done Details
-  fastify.get('/kpi/bk/done/details', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/done/details`, options, async (request, reply) => {
     const { bookerId, dateFrom, dateTo, storeId, status } = request.query as {
       bookerId?: string;
       dateFrom?: string;
@@ -99,7 +108,7 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
     const statusParam = ALLOWED_DONE_STATUSES.includes(requestedStatus) ? requestedStatus : 'ALL';
 
     const canViewPhone = !shouldMaskCustomerPhone(request.user?.role);
-    const cacheKey = `bk:done:details:${startPart}:${endPart}:${todayIct}:${bookerId || 'ALL'}:${storeId || 'ALL'}:${statusParam}:${canViewPhone ? 'full' : 'masked'}`;
+    const cacheKey = `${report}:done:details:${startPart}:${endPart}:${todayIct}:${bookerId || 'ALL'}:${storeId || 'ALL'}:${statusParam}:${canViewPhone ? 'full' : 'masked'}`;
 
     try {
       return await resolveWithBkSwrCache({
@@ -111,26 +120,14 @@ export function registerBkDoneRoutes(fastify: FastifyInstance) {
         cacheTtlMs: 900_000,
         logTag: '[BkDoneDetails]',
         compute: async ({ skipCache }) => {
-          const activeTelesalesIds = await getActiveBkTelesalesIds(fastify);
-          if (activeTelesalesIds.length === 0) {
+          const activeStaffIds = staffIds ?? (await getActiveBkTelesalesIds(fastify));
+          const targetBkIds = resolveStaffScope(activeStaffIds, bookerId);
+          if (targetBkIds.length === 0) {
             skipCache();
             return createEmptyDoneDetailsPayload();
           }
 
-          let targetBkIds = activeTelesalesIds;
-          const isSpecificBooker = Boolean(bookerId && bookerId !== 'ALL');
-          if (isSpecificBooker) {
-            const requestedBookerId = Number(bookerId);
-            if (!activeTelesalesIds.includes(requestedBookerId)) {
-              skipCache();
-              return createEmptyDoneDetailsPayload();
-            }
-            targetBkIds = [requestedBookerId];
-          }
-
-          const bookerFilter = isSpecificBooker
-            ? `AND o.created_staff_id = ${Number(bookerId)}`
-            : `AND o.created_staff_id IN (${targetBkIds.join(',')})`;
+          const bookerFilter = `AND o.created_staff_id IN (${targetBkIds.join(',')})`;
           const storeFilter = buildBkStoreFilter(storeId);
 
           let stateCondition = '';

@@ -77,13 +77,12 @@ export async function getBookingLeaderboard(
     }
   }
 
-  const activeTelesalesIds = await getActiveBkTelesalesIds(fastify);
   const targetStaffIds =
     options.targetStaffIds && options.targetStaffIds.length > 0
       ? options.targetStaffIds
       : gameParticipantIds && gameParticipantIds.length > 0
         ? gameParticipantIds
-        : activeTelesalesIds;
+        : await getActiveBkTelesalesIds(fastify);
   if (targetStaffIds.length === 0) {
     return {
       leaderboard: [],
@@ -100,7 +99,7 @@ export async function getBookingLeaderboard(
 
   const bkIdsStr = targetStaffIds.join(',');
   const normalizedStoreId = String(storeId || 'ALL').toUpperCase();
-  const cacheKey = `kpi:bk:leaderboard:${startDateTimeStr}:${endDateTimeStr}:${normalizedStoreId}:${gameId || 'NONE'}`;
+  const cacheKey = `kpi:bk:leaderboard:${startDateTimeStr}:${endDateTimeStr}:${normalizedStoreId}:${gameId || 'NONE'}:${bkIdsStr}`;
   const shouldSkipCache = skipCache === true || (skipCache as unknown) === 'true';
 
   if (!shouldSkipCache) {

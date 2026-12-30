@@ -145,7 +145,10 @@ export function useDashboardAuthAndGuard(pathname: string) {
   // Zero-Trust Admin-Only Default Route Guard (Layer 2)
   useEffect(() => {
     if (!user) return;
-    if (!isAdminOrSuperAdminRole(user.role) && pathname.startsWith('/dashboard/pnl-simulator')) {
+    if (
+      !isAdminOrSuperAdminRole(user.role) &&
+      (pathname.startsWith('/dashboard/pnl-simulator') || pathname.startsWith('/dashboard/cskh-report'))
+    ) {
       const target = getDefaultRouteForRole(user.role);
       if (target && target !== pathname) {
         notifyImpersonationRedirect(user.displayName);

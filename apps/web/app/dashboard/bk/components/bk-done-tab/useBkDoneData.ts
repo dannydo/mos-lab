@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { BkDoneDetailsFilter, BkDoneLeaderboardEntry, ReportComparisonMode } from '@mos-lab/shared';
+import type { BkDoneDetailsFilter, BkDoneLeaderboardEntry, BookerReport, ReportComparisonMode } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { usePreviousReportPeriod } from '~/hooks/usePreviousReportPeriod';
 import {
@@ -17,10 +17,11 @@ interface UseBkDoneDataParams {
   dateRange: [SafeAny, SafeAny];
   selectedStore: string;
   comparisonMode: ReportComparisonMode;
+  report?: BookerReport;
 }
 
 /** Coordinates BK Done leaderboard, summary, period comparison, detail records, and filter/pagination state. */
-export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseBkDoneDataParams) {
+export function useBkDoneData({ dateRange, selectedStore, comparisonMode, report = 'bk' }: UseBkDoneDataParams) {
   const previousPeriod = usePreviousReportPeriod(dateRange, comparisonMode);
 
   const [loading, setLoading] = useState(false);
@@ -53,13 +54,13 @@ export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseB
     setLoading(true);
     try {
       const [res, previousRes] = await Promise.all([
-        apiClient.bk.getDoneLeaderboard({
+        apiClient[report].getDoneLeaderboard({
           dateFrom: dateRange[0].format('YYYY-MM-DD'),
           dateTo: dateRange[1].format('YYYY-MM-DD'),
           storeId: selectedStore,
         }),
         previousPeriod
-          ? apiClient.bk.getDoneLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
+          ? apiClient[report].getDoneLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
           : Promise.resolve(null),
       ]);
       setLeaderboard(res.leaderboard || []);
@@ -70,13 +71,13 @@ export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseB
     } finally {
       setLoading(false);
     }
-  }, [dateRange, previousPeriod, selectedStore]);
+  }, [dateRange, previousPeriod, selectedStore, report]);
 
   const fetchDetails = useCallback(async () => {
     if (!dateRange?.[0] || !dateRange?.[1]) return;
     setDetailsLoading(true);
     try {
-      const res = await apiClient.bk.getDoneDetails({
+      const res = await apiClient[report].getDoneDetails({
         bookerId: selectedBookerId || 'ALL',
         dateFrom: dateRange[0].format('YYYY-MM-DD'),
         dateTo: dateRange[1].format('YYYY-MM-DD'),
@@ -93,7 +94,7 @@ export function useBkDoneData({ dateRange, selectedStore, comparisonMode }: UseB
     } finally {
       setDetailsLoading(false);
     }
-  }, [dateRange, selectedStore, selectedBookerId, filterStatus]);
+  }, [dateRange, selectedStore, report, selectedBookerId, filterStatus]);
 
   useEffect(() => {
     fetchLeaderboard();

@@ -1,18 +1,9 @@
 import type {
-  BkBookingDetailsParams,
-  BkBookingLeaderboardParams,
-  BkBookingLeaderboardResponse,
-  BkBookingResponse,
   BkConfigResponse,
-  BkDoneDetailsParams,
-  BkDoneLeaderboardResponse,
-  BkDoneResponse,
   BkPaystubResponse,
   BkRevenueLeaderboardResponse,
   BkRevenueResponse,
   BkSalaryConfig,
-  BkTipLeaderboardResponse,
-  BkTipResponse,
   BkWorkLogResponse,
   TelesalesAttendanceExceptionType,
   TelesalesAttendanceExceptionItem,
@@ -96,8 +87,10 @@ import type {
 import { getCurrentVietnamMonth } from '@mos-lab/shared';
 
 import { api, invalidateApiGetCache, swrApiGet } from './base';
+import { createBookerReportApi } from './booker-report.api';
 
 export const kpiApi = {
+  cskhReport: createBookerReportApi('cskhReport'),
   kpi: {
     getSummary: async (params: {
       startDate: string;
@@ -402,39 +395,7 @@ export const kpiApi = {
       const response = await api.post('/customers/booking', data);
       return response.data;
     },
-    getBookingLeaderboard: async (params?: BkBookingLeaderboardParams): Promise<BkBookingLeaderboardResponse> => {
-      return swrApiGet<BkBookingLeaderboardResponse>('/kpi/bk/booking/leaderboard', params as Record<string, unknown>, {
-        ttlMs: 25_000,
-        swrMs: 60_000,
-      });
-    },
-    getBookingDetails: async (params?: BkBookingDetailsParams): Promise<BkBookingResponse> => {
-      return swrApiGet<BkBookingResponse>('/kpi/bk/booking/details', params as Record<string, unknown>, {
-        ttlMs: 20_000,
-        swrMs: 45_000,
-      });
-    },
-    getDoneLeaderboard: async (params?: Record<string, unknown>): Promise<BkDoneLeaderboardResponse> => {
-      return swrApiGet<BkDoneLeaderboardResponse>('/kpi/bk/done/leaderboard', params, {
-        ttlMs: 25_000,
-        swrMs: 60_000,
-      });
-    },
-    getDoneDetails: async (params?: BkDoneDetailsParams): Promise<BkDoneResponse> => {
-      return swrApiGet<BkDoneResponse>('/kpi/bk/done/details', params as Record<string, unknown>, {
-        ttlMs: 20_000,
-        swrMs: 45_000,
-      });
-    },
-    getTipLeaderboard: async (params?: Record<string, unknown>): Promise<BkTipLeaderboardResponse> => {
-      return swrApiGet<BkTipLeaderboardResponse>('/kpi/bk/tip/leaderboard', params, {
-        ttlMs: 25_000,
-        swrMs: 60_000,
-      });
-    },
-    getTipDetails: async (params?: Record<string, unknown>): Promise<BkTipResponse> => {
-      return swrApiGet<BkTipResponse>('/kpi/bk/tip/details', params, { ttlMs: 20_000, swrMs: 45_000 });
-    },
+    ...createBookerReportApi('bk'),
     getRevenueLeaderboard: async (params?: Record<string, unknown>): Promise<BkRevenueLeaderboardResponse> => {
       return swrApiGet<BkRevenueLeaderboardResponse>('/kpi/bk/revenue/leaderboard', params, {
         ttlMs: 25_000,

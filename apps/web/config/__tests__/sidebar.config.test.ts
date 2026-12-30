@@ -7,6 +7,24 @@ import {
 } from '@mos-lab/shared';
 import { getSidebarGroups, getSelectedMenuKey } from '../sidebar.config';
 
+it('restricts the CSKH report menu, deep links and all three metrics to admins', () => {
+  const key = 'cskh-report';
+  const path = '/dashboard/cskh-report';
+  const visibility = { [key]: true, bk: true, cs: true, 'cs-hub': true };
+  for (const role of ['admin', 'super_admin', 'manager', 'cs', 'telesales']) {
+    const allowed = role === 'admin' || role === 'super_admin';
+    const items = getSidebarGroups(role, [], true, {}, [], false, visibility).flatMap((group) => group.items);
+    expect(items.some((item) => item.key === key && item.path === path)).toBe(allowed);
+    expect(isNonAdminAllowedDashboardPath(path + '?tab=done', visibility, role)).toBe(allowed);
+  }
+  expect(getSelectedMenuKey(path)).toBe(key);
+  for (const tab of ['booking', 'done', 'tip']) {
+    for (const action of ['leaderboard', 'details']) {
+      expect(resolveMenuKeysForApiPath(`/api/kpi/cskh-report/${tab}/${action}`)).toEqual(['__ADMIN_ONLY_DEFAULT__']);
+    }
+  }
+});
+
 it('keeps the shampoo pilot beside lashes for admins and rejects non-admin grants', () => {
   const key = 'pilot-dark-shampoo';
   const path = '/dashboard/' + key;

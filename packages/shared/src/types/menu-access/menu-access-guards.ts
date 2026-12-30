@@ -129,6 +129,9 @@ export function isNonAdminAllowedDashboardPath(
       email: actorIdentity?.email,
     });
   }
+  if (cleanPath === '/dashboard/cskh-report' || cleanPath.startsWith('/dashboard/cskh-report/')) {
+    return false;
+  }
   if (cleanPath === '/dashboard/cskh-24h' || cleanPath.startsWith('/dashboard/cskh-24h/')) {
     return false;
   }
@@ -351,6 +354,8 @@ export function resolveMenuKeysForApiPath(apiPath: string): string[] {
     clean.startsWith('/kpi/cc-campaigns') ||
     clean.startsWith('/marketing-hub') ||
     clean.startsWith('/academy-social') ||
+    clean === '/kpi/cskh-report' ||
+    clean.startsWith('/kpi/cskh-report/') ||
     clean === '/cskh-24h' ||
     clean.startsWith('/cskh-24h/') ||
     clean === '/customer-care-24h' ||

@@ -24,7 +24,7 @@ const { Text } = Typography;
 export { BK_DONE_LEADERBOARD_LABELS, formatStoreCode };
 export type { BkDoneTabProps };
 
-export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: BkDoneTabProps) {
+export default function BkDoneTab({ dateRange, selectedStore, comparisonMode, report = 'bk' }: BkDoneTabProps) {
   const { setMaiActiveContext } = useMaiAgentActions();
   const {
     loading,
@@ -59,6 +59,7 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
     dateRange,
     selectedStore,
     comparisonMode,
+    report,
   });
 
   const columns = useMemo(
@@ -106,8 +107,8 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
   );
 
   useEffect(() => {
-    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
-  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
+    if (report === 'bk') setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [report, setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">
@@ -119,8 +120,12 @@ export default function BkDoneTab({ dateRange, selectedStore, comparisonMode }: 
       />
 
       <BkLeaderboardCard
-        title="BK Leaderboard - Done"
-        description="Xếp hạng thành tích Telesales theo Khách Lẻ Done (Điều răn BK-005) trong khoảng thời gian lọc"
+        title={report === 'bk' ? 'BK Leaderboard - Done' : 'CSKH · Done'}
+        description={
+          report === 'bk'
+            ? 'Xếp hạng thành tích Telesales theo Khách Lẻ Done (Điều răn BK-005) trong khoảng thời gian lọc'
+            : 'Xếp hạng theo tổng lượt Done lẻ và Combo trong kỳ'
+        }
         leaderboard={leaderboard}
         loading={loading}
         columns={columns}

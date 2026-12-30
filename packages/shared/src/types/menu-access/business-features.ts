@@ -141,6 +141,7 @@ export const BUSINESS_FEATURES: Record<string, BusinessFeature> = {
   'cash-flow': { pages: ['dashboard/finance/cash-flow'], modules: ['cash-flow'] },
   'daily-reconciliation': { pages: ['dashboard/finance/daily-reconciliation'], modules: ['daily-reconciliation'] },
   chat: { modules: ['chat'], pages: ['dashboard/chat', 'chat'], components: ['mos-chat'] },
+  'cskh-report': { modules: ['kpi'], types: ['bk'] },
   'cskh-24h': { modules: ['cskh-24h'] },
   'customer-care-24h': { modules: ['customer-care-24h'] },
   'fm-simulator': {

@@ -8,9 +8,11 @@ import { registerBkConfigRoutes } from './bk-routes/bk-config.routes.js';
 import { registerBkGameRoutes } from './bk-routes/bk-games.routes.js';
 
 export async function registerBkRoutes(fastify: FastifyInstance) {
-  registerBkBookingRoutes(fastify);
-  registerBkDoneRoutes(fastify);
-  registerBkTipRoutes(fastify);
+  for (const report of ['bk', 'cskhReport'] as const) {
+    registerBkBookingRoutes(fastify, report);
+    registerBkDoneRoutes(fastify, report);
+    registerBkTipRoutes(fastify, report);
+  }
   registerBkRevenueRoutes(fastify);
   registerBkPaystubRoutes(fastify);
   registerBkConfigRoutes(fastify);

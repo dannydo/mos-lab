@@ -76,7 +76,7 @@ export function BkBookingDetailsCard({
           <Text type="secondary" className="text-xs">
             {selectedBookerName
               ? `Hiển thị ${selectedDetailStatus === 'MISSED' ? 'booking Missed / đã hủy của' : 'danh sách booking được tạo bởi'} Booker ${selectedBookerName}`
-              : 'Hiển thị tất cả danh sách booking của nhóm Telesales'}
+              : 'Tất cả lịch nhóm đã tạo trong kỳ'}
           </Text>
         </div>
 

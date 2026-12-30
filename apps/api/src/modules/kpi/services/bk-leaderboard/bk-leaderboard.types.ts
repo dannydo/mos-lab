@@ -22,6 +22,7 @@ export interface BkBookingLeaderboardResult {
 }
 
 export interface BkDoneLeaderboardParams {
+  includeZeroActivity?: boolean;
   dateFrom?: string;
   dateTo?: string;
   storeId?: string;

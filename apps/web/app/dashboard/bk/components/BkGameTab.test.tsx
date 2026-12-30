@@ -255,7 +255,7 @@ describe('BkGameTab', () => {
 
     render(<BkGameTab dateRange={[dayjs('2026-09-05'), dayjs('2026-09-05')]} comparisonMode="day" />);
 
-    expect(await screen.findByText('Chiến Dịch Săn Booking 30 Đơn/Ngày')).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Chiến Dịch Săn Booking 30 Đơn/Ngày' })).toBeInTheDocument();
     expect(screen.getByText('Team KPI – Thử Thách Tập Thể')).toBeInTheDocument();
     expect(screen.getByText('Tiến Độ KPI Theo Ngày')).toBeInTheDocument();
     expect(screen.getByText('Đóng Góp Thành Viên')).toBeInTheDocument();

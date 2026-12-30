@@ -76,6 +76,7 @@ export const MOS_BIBLE_GOVERNANCE_AND_BOOKING_COMMANDMENTS: readonly MosBibleCom
       'Đếm Booked bằng order.date_created nằm trong kỳ đang lọc.',
       'Không OR date_created với booking_date_start; ngày khách hẹn đến không thay đổi ngày ghi nhận năng suất tạo lịch.',
       'Mọi leaderboard, widget, modal và export của Booker phải dùng cùng định nghĩa.',
+      'Báo cáo CSKH dùng cùng nhóm ba nhân viên tạo lịch cho Booking, Done và Tip, kể cả khi xem kỳ trước hoặc lọc chi tiết.',
     ],
     rationale: 'Chỉ số này đo công việc Booker tạo ra trong ca/ngày, không đo ngày khách thực tế đến salon.',
     examples: [
@@ -83,9 +84,9 @@ export const MOS_BIBLE_GOVERNANCE_AND_BOOKING_COMMANDMENTS: readonly MosBibleCom
       'Nếu khách đến ngày 05/09, Done/doanh thu có thể thuộc ngày 05/09; hai cohort không bắt buộc bằng nhau.',
     ],
     tags: ['Booker', 'Booked', 'date_created', 'năng suất'],
-    routeScopes: ['/dashboard/bk', '/dashboard/kpi'],
+    routeScopes: ['/dashboard/bk', '/dashboard/kpi', '/dashboard/cskh-report'],
     status: 'ACTIVE',
-    version: '1.0.0',
+    version: '1.1.0',
     effectiveFrom: '2026-09-02',
     sources: [
       { label: 'Định nghĩa Booker productivity', reference: 'AGENTS.md · Rule #10' },

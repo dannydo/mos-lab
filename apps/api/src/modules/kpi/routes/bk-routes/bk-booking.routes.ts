@@ -1,6 +1,6 @@
 import { FastifyInstance } from 'fastify';
-import { BkBookingRecord, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone } from '@mos-lab/shared';
-import { requireAuth } from '../../../../middlewares/auth.js';
+import { BkBookingRecord, SafeAny, maskPhoneNumber, shouldMaskCustomerPhone, type BookerReport } from '@mos-lab/shared';
+import { bookerReportScope } from './booker-report-scope.js';
 import {
   formatIctDateTime,
   formatIctDate,
@@ -10,7 +10,7 @@ import {
 import {
   getActiveBkTelesalesIds,
   getBkCallMetricsByLegacyStaffIds,
-  resolveBkTelesalesStaffScope,
+  resolveStaffScope,
 } from '../../services/bk-salary.service.js';
 import {
   bookingDetailsStatusCondition,
@@ -35,9 +35,10 @@ function createEmptyBookingDetailsResponse() {
   };
 }
 
-export function registerBkBookingRoutes(fastify: FastifyInstance) {
+export function registerBkBookingRoutes(fastify: FastifyInstance, report: BookerReport = 'bk') {
+  const { prefix, options, staffIds } = bookerReportScope(report);
   // 1. Booking Leaderboard
-  fastify.get('/kpi/bk/booking/leaderboard', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/booking/leaderboard`, options, async (request, reply) => {
     try {
       const query = (request.query || {}) as SafeAny;
       const shouldSkipCache = query.skipCache === true || query.skipCache === 'true';
@@ -45,7 +46,11 @@ export function registerBkBookingRoutes(fastify: FastifyInstance) {
         reply.header('Cache-Control', 'no-store, no-cache, must-revalidate, max-age=0');
       }
       const payload = await BkLeaderboardService.getBookingLeaderboard(fastify, {
-        ...query,
+        dateFrom: query.dateFrom,
+        dateTo: query.dateTo,
+        storeId: query.storeId,
+        gameId: report === 'bk' ? query.gameId : undefined,
+        targetStaffIds: staffIds,
         skipCache: shouldSkipCache,
       });
       return payload;
@@ -56,7 +61,7 @@ export function registerBkBookingRoutes(fastify: FastifyInstance) {
   });
 
   // 1.2 Booking Details
-  fastify.get('/kpi/bk/booking/details', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/booking/details`, options, async (request, reply) => {
     const { bookerId, dateFrom, dateTo, storeId, status, gameId } = request.query as {
       bookerId?: string;
       dateFrom?: string;
@@ -78,7 +83,7 @@ export function registerBkBookingRoutes(fastify: FastifyInstance) {
     let gameChannelFilter = '';
 
     try {
-      if (gameId) {
+      if (report === 'bk' && gameId) {
         const parsedGameId = Number(gameId);
         if (!isNaN(parsedGameId) && parsedGameId > 0) {
           const game = await fastify.prisma.crm.crmBkGame.findUnique({
@@ -110,12 +115,8 @@ export function registerBkBookingRoutes(fastify: FastifyInstance) {
         }
       }
 
-      const activeTelesalesIds = await getActiveBkTelesalesIds(fastify);
-      if (activeTelesalesIds.length === 0) {
-        return reply.send(createEmptyBookingDetailsResponse());
-      }
-
-      const scopedBookerIds = resolveBkTelesalesStaffScope(activeTelesalesIds, bookerId);
+      const activeStaffIds = staffIds ?? (await getActiveBkTelesalesIds(fastify));
+      const scopedBookerIds = resolveStaffScope(activeStaffIds, bookerId);
       if (scopedBookerIds.length === 0) {
         return reply.send(createEmptyBookingDetailsResponse());
       }

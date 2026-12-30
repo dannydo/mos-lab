@@ -80,6 +80,12 @@ export function buildAdminAndReportSidebarGroups(params: {
     ...(isAdmin
       ? [
           {
+            key: 'cskh-report',
+            label: 'Báo Cáo CSKH',
+            icon: <AppIcon icon={BarChart3} size="sm" />,
+            path: '/dashboard/cskh-report',
+          },
+          {
             key: 'cskh-24h',
             label: 'Báo Cáo CSKH 24h',
             icon: <AppIcon icon={PhoneCall} size="sm" className="text-sky-500" />,

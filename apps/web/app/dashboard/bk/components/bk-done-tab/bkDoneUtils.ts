@@ -6,6 +6,7 @@ import {
   shouldMaskCustomerPhone,
   type BkDoneDetailsFilter,
   type BkDoneRecord,
+  type BookerReport,
   type ReportComparisonMode,
 } from '@mos-lab/shared';
 
@@ -29,6 +30,7 @@ export interface BkDoneTabProps {
   dateRange: [SafeAny, SafeAny];
   selectedStore: string;
   selectedBooker: string;
+  report?: BookerReport;
   comparisonMode: ReportComparisonMode;
 }
 

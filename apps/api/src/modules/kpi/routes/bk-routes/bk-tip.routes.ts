@@ -1,11 +1,7 @@
 import { FastifyInstance } from 'fastify';
-import { BkTipLeaderboardEntry, BkTipRecord, SafeAny } from '@mos-lab/shared';
-import { requireAuth } from '../../../../middlewares/auth.js';
-import {
-  getActiveBkTelesalesIds,
-  getBkSalaryConfig,
-  resolveBkTelesalesStaffScope,
-} from '../../services/bk-salary.service.js';
+import { BkTipLeaderboardEntry, BkTipRecord, SafeAny, type BookerReport } from '@mos-lab/shared';
+import { bookerReportScope } from './booker-report-scope.js';
+import { getActiveBkTelesalesIds, getBkSalaryConfig, resolveStaffScope } from '../../services/bk-salary.service.js';
 import {
   computeCreatedStaffTipDetails,
   computeCreatedStaffTipLeaderboard,
@@ -28,9 +24,10 @@ function mapBkTipSummary(summary: StaffTipSummaryData) {
   };
 }
 
-export function registerBkTipRoutes(fastify: FastifyInstance) {
+export function registerBkTipRoutes(fastify: FastifyInstance, report: BookerReport = 'bk') {
+  const { prefix, options, staffIds } = bookerReportScope(report);
   // 3. BK Tip Leaderboard
-  fastify.get('/kpi/bk/tip/leaderboard', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/tip/leaderboard`, options, async (request, reply) => {
     const { dateFrom, dateTo, storeId } = request.query as {
       dateFrom?: string;
       dateTo?: string;
@@ -38,11 +35,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
     };
 
     try {
-      const [config, activeTelesalesIds] = await Promise.all([
+      const [config, activeStaffIds] = await Promise.all([
         getBkSalaryConfig(fastify),
-        getActiveBkTelesalesIds(fastify),
+        staffIds ?? getActiveBkTelesalesIds(fastify),
       ]);
-      if (activeTelesalesIds.length === 0) {
+      if (activeStaffIds.length === 0) {
         return reply.send({
           leaderboard: [],
           summary: mapBkTipSummary(createEmptyStaffTipSummary()),
@@ -51,15 +48,15 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
 
       const result = await computeCreatedStaffTipLeaderboard({
         fastify,
-        activeStaffIds: activeTelesalesIds,
+        activeStaffIds,
         tipsPercent: config.tipsPercent || 7,
         dateFrom,
         dateTo,
         storeId,
-        cacheKeyPrefix: 'bk:tip',
+        cacheKeyPrefix: `${report}:tip`,
         swrState: tipLeaderboardSwrState,
         logTag: '[BkTipLeaderboard]',
-        defaultDisplayPrefix: 'BK',
+        defaultDisplayPrefix: report === 'bk' ? 'BK' : 'CSKH',
       });
 
       const leaderboard: BkTipLeaderboardEntry[] = result.leaderboard.map((entry) => ({
@@ -87,7 +84,7 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
   });
 
   // 3.2 BK Tip Details
-  fastify.get('/kpi/bk/tip/details', { preHandler: [requireAuth] }, async (request, reply) => {
+  fastify.get(`${prefix}/tip/details`, options, async (request, reply) => {
     const { bookerId, dateFrom, dateTo, storeId } = request.query as {
       bookerId?: string;
       dateFrom?: string;
@@ -96,11 +93,11 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
     };
 
     try {
-      const [config, activeTelesalesIds] = await Promise.all([
+      const [config, activeStaffIds] = await Promise.all([
         getBkSalaryConfig(fastify),
-        getActiveBkTelesalesIds(fastify),
+        staffIds ?? getActiveBkTelesalesIds(fastify),
       ]);
-      const targetBkIds = resolveBkTelesalesStaffScope(activeTelesalesIds, bookerId);
+      const targetBkIds = resolveStaffScope(activeStaffIds, bookerId);
       if (targetBkIds.length === 0) {
         return reply.send({
           data: [],
@@ -111,13 +108,13 @@ export function registerBkTipRoutes(fastify: FastifyInstance) {
 
       const result = await computeCreatedStaffTipDetails({
         fastify,
-        activeStaffIds: activeTelesalesIds,
+        activeStaffIds,
         requestedStaffId: bookerId,
         tipsPercent: config.tipsPercent || 7,
         dateFrom,
         dateTo,
         storeId,
-        cacheKeyPrefix: 'bk:tip',
+        cacheKeyPrefix: `${report}:tip`,
         swrState: tipDetailsSwrState,
         logTag: '[BkTipDetails]',
         defaultStaffLabel: 'Booker',

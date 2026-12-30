@@ -1,5 +1,12 @@
 import type { HolidayPayBreakdown } from './holiday-work.js';
 
+export const BOOKER_REPORT_PATHS = {
+  bk: '/kpi/bk',
+  cskhReport: '/kpi/cskh-report',
+} as const;
+
+export type BookerReport = keyof typeof BOOKER_REPORT_PATHS;
+
 export interface BkBookingRecord {
   orderId: number;
   orderKey: string;

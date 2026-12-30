@@ -1,7 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import type { BkBookingDetailsFilter, BkBookingLeaderboardEntry, ReportComparisonMode } from '@mos-lab/shared';
+import type { BkBookingDetailsFilter, BkBookingLeaderboardEntry, BookerReport, ReportComparisonMode } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import { usePreviousReportPeriod } from '~/hooks/usePreviousReportPeriod';
 import {
@@ -17,9 +17,10 @@ interface UseBkBookingDataParams {
   dateRange: [SafeAny, SafeAny];
   selectedStore: string;
   comparisonMode: ReportComparisonMode;
+  report?: BookerReport;
 }
 
-export function useBkBookingData({ dateRange, selectedStore, comparisonMode }: UseBkBookingDataParams) {
+export function useBkBookingData({ dateRange, selectedStore, comparisonMode, report = 'bk' }: UseBkBookingDataParams) {
   const previousPeriod = usePreviousReportPeriod(dateRange, comparisonMode);
 
   const [loading, setLoading] = useState(false);
@@ -50,13 +51,13 @@ export function useBkBookingData({ dateRange, selectedStore, comparisonMode }: U
     setLoading(true);
     try {
       const [res, previousRes] = await Promise.all([
-        apiClient.bk.getBookingLeaderboard({
+        apiClient[report].getBookingLeaderboard({
           dateFrom: dateRange[0].format('YYYY-MM-DD'),
           dateTo: dateRange[1].format('YYYY-MM-DD'),
           storeId: selectedStore,
         }),
         previousPeriod
-          ? apiClient.bk.getBookingLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
+          ? apiClient[report].getBookingLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
           : Promise.resolve(null),
       ]);
       setLeaderboard(res.leaderboard || []);
@@ -67,13 +68,13 @@ export function useBkBookingData({ dateRange, selectedStore, comparisonMode }: U
     } finally {
       setLoading(false);
     }
-  }, [dateRange, previousPeriod, selectedStore]);
+  }, [dateRange, previousPeriod, selectedStore, report]);
 
   const fetchDetails = useCallback(async () => {
     if (!dateRange?.[0] || !dateRange?.[1]) return;
     setDetailsLoading(true);
     try {
-      const res = await apiClient.bk.getBookingDetails({
+      const res = await apiClient[report].getBookingDetails({
         bookerId: selectedBookerId || 'ALL',
         dateFrom: dateRange[0].format('YYYY-MM-DD'),
         dateTo: dateRange[1].format('YYYY-MM-DD'),
@@ -90,7 +91,7 @@ export function useBkBookingData({ dateRange, selectedStore, comparisonMode }: U
     } finally {
       setDetailsLoading(false);
     }
-  }, [dateRange, selectedStore, selectedBookerId, selectedDetailStatus]);
+  }, [dateRange, selectedStore, report, selectedBookerId, selectedDetailStatus]);
 
   useEffect(() => {
     fetchLeaderboard();

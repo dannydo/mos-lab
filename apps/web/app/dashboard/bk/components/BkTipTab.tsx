@@ -2,7 +2,7 @@
 
 import { TableIndexHeader } from '~/components/ui';
 
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { Card, Table, Tag, Typography, Row, Col, Statistic, theme, Space, Button, Input, Tooltip } from 'antd';
 import {
   GiftOutlined,
@@ -21,36 +21,32 @@ import {
   BkTipLeaderboardEntry,
   BkTipRecord,
   removeVietnameseTones,
+  type BookerReport,
   type ReportComparisonMode,
   calculateFractionToday,
 } from '@mos-lab/shared';
 import { apiClient } from '../../../../lib/api-client';
 import { useTheme } from '../../../../context/ThemeContext';
 import BkAvatar from './BkAvatar';
+import { formatStoreCode } from './bk-booking-tab/bkBookingUtils';
 import BkLeaderboardCard from './BkLeaderboardCard';
 import { usePreviousReportPeriod } from '../../../../hooks/usePreviousReportPeriod';
 import PeriodComparison from '../../../../components/ui/PeriodComparison';
 
 const { Text } = Typography;
 
-export const formatStoreCode = (store?: string | null): string => {
-  if (!store) return 'HQ';
-  const s = String(store).toUpperCase().trim();
-  if (s.includes('ESTELLA') || s.includes('EP')) return 'EP';
-  if (s.includes('THAM') || s.includes('DE') || s.includes('DT')) return 'DT';
-  if (s.includes('HQ') || s.includes('HEAD')) return 'HQ';
-  if (s.includes('PXL') || s.includes('PHAN')) return 'PXL';
-  return s;
-};
+export { formatStoreCode };
 
 interface BkTipTabProps {
   dateRange: [any, any];
   selectedStore: string;
   selectedBooker: string;
+  report?: BookerReport;
   comparisonMode: ReportComparisonMode;
 }
 
-export default function BkTipTab({ dateRange, selectedStore, selectedBooker, comparisonMode }: BkTipTabProps) {
+export default function BkTipTab({ dateRange, selectedStore, report = 'bk', comparisonMode }: BkTipTabProps) {
+  const team = report === 'bk' ? 'BK' : 'CSKH';
   const { token } = theme.useToken();
   const { themeMode } = useTheme();
   const previousPeriod = usePreviousReportPeriod(dateRange, comparisonMode);
@@ -144,17 +140,17 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
     );
   };
 
-  const fetchLeaderboard = async () => {
+  const fetchLeaderboard = useCallback(async () => {
     setLoading(true);
     try {
       const [res, previousRes] = await Promise.all([
-        apiClient.bk.getTipLeaderboard({
+        apiClient[report].getTipLeaderboard({
           dateFrom: dateRange[0].format('YYYY-MM-DD'),
           dateTo: dateRange[1].format('YYYY-MM-DD'),
           storeId: selectedStore,
         }),
         previousPeriod
-          ? apiClient.bk.getTipLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
+          ? apiClient[report].getTipLeaderboard({ ...previousPeriod.params, storeId: selectedStore })
           : Promise.resolve(null),
       ]);
       setLeaderboard(res.leaderboard || []);
@@ -167,12 +163,12 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
     } finally {
       setLoading(false);
     }
-  };
+  }, [report, dateRange, previousPeriod, selectedStore]);
 
-  const fetchDetails = async () => {
+  const fetchDetails = useCallback(async () => {
     setDetailsLoading(true);
     try {
-      const res = await apiClient.bk.getTipDetails({
+      const res = await apiClient[report].getTipDetails({
         bookerId: selectedBookerId || 'ALL',
         dateFrom: dateRange[0].format('YYYY-MM-DD'),
         dateTo: dateRange[1].format('YYYY-MM-DD'),
@@ -188,17 +184,16 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
     } finally {
       setDetailsLoading(false);
     }
-  };
+  }, [report, dateRange, selectedStore, selectedBookerId]);
 
   useEffect(() => {
     fetchLeaderboard();
-  }, [dateRange, previousPeriod, selectedStore]);
+  }, [fetchLeaderboard]);
 
   useEffect(() => {
     fetchDetails();
-  }, [dateRange, selectedStore, selectedBookerId]);
+  }, [fetchDetails]);
 
-  // Instantly refresh BK Tip Leaderboard & Details when calls/bookings are saved
   useEffect(() => {
     const handleDataChanged = () => {
       fetchLeaderboard();
@@ -214,7 +209,7 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
       window.removeEventListener('mos-customer-updated', handleDataChanged);
       window.removeEventListener('mos-booking-updated', handleDataChanged);
     };
-  }, [dateRange, selectedStore, selectedBookerId]);
+  }, [fetchLeaderboard, fetchDetails]);
 
   const handleSelectBooker = (bookerId: string, bookerName?: string) => {
     if (selectedBookerId === bookerId) {
@@ -223,7 +218,7 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
     } else {
       setSelectedBookerId(bookerId);
       const found = leaderboard.find((item) => String(item.bookerId) === bookerId);
-      setSelectedBookerName(bookerName || found?.displayName || `BK #${bookerId}`);
+      setSelectedBookerName(bookerName || found?.displayName || `${team} #${bookerId}`);
     }
   };
 
@@ -346,7 +341,7 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
       ),
     },
     {
-      title: 'BK Tip Bonus (% Share)',
+      title: `${team} Tip Bonus (% Share)`,
       dataIndex: 'totalBkTipBonus',
       key: 'totalBkTipBonus',
       align: 'right' as const,
@@ -522,7 +517,9 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
             style={{ background: token.colorBgContainer }}
           >
             <Statistic
-              title={<span className="text-xs font-semibold text-slate-500 uppercase">∑ Thưởng BK Tip (% Share)</span>}
+              title={
+                <span className="text-xs font-semibold text-slate-500 uppercase">∑ Thưởng {team} Tip (% Share)</span>
+              }
               value={summary.totalBkTipBonus}
               formatter={(val) => formatCurrency(Number(val))}
               valueStyle={{ color: '#db2777', fontWeight: 700, fontVariantNumeric: 'tabular-nums' }}
@@ -541,7 +538,7 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
 
       {/* Tip Leaderboard */}
       <BkLeaderboardCard
-        title="BK Leaderboard - Tip"
+        title={report === 'bk' ? 'BK Leaderboard - Tip' : 'CSKH · Tip'}
         leaderboard={leaderboard}
         loading={loading}
         columns={columns}
@@ -559,7 +556,7 @@ export default function BkTipTab({ dateRange, selectedStore, selectedBooker, com
         extraSummary={
           <Text type="secondary" className="text-xs flex items-center gap-1">
             <InfoCircleOutlined className="text-amber-500" />
-            <span>Click vào dòng BK để lọc danh sách chi tiết bên dưới</span>
+            <span>Chọn một nhân viên để xem chi tiết</span>
           </Text>
         }
       />

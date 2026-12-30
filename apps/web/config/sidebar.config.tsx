@@ -28,6 +28,7 @@ const ZERO_TRUST_EXPLICIT_GRANT_KEYS = new Set([
 // Strictly Admin-Only keys: NEVER unlockable for non-admins via menuVisibility overrides
 const STRICT_ADMIN_ONLY_KEYS = new Set([
   'pilot-dark-shampoo',
+  'cskh-report',
   'cskh-24h',
   'customer-care-24h',
   'pnl-simulator',

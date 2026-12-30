@@ -47,7 +47,7 @@ export async function getDoneLeaderboard(
       ? [...options.targetStaffIds].sort((a, b) => a - b).join(',')
       : 'ALL';
   const normalizedStoreId = String(storeId || 'ALL').toUpperCase();
-  const cacheKey = `kpi:bk:done-leaderboard:${startPart}:${endPart}:${todayIct}:${normalizedStoreId}:${staffKey}`;
+  const cacheKey = `kpi:bk:done-leaderboard:${startPart}:${endPart}:${todayIct}:${normalizedStoreId}:${staffKey}:${options.includeZeroActivity ? 'all' : 'active'}`;
   const now = Date.now();
 
   if (!skipCache) {
@@ -225,6 +225,22 @@ export async function getDoneLeaderboard(
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(comboSoldSql),
       fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(newCustomerSql),
     ]);
+
+    // The date predicate removes creators whose orders are all outside the selected period.
+    if (options.includeZeroActivity) {
+      const present = new Set(rows.map((row) => Number(row.bookerId)));
+      const missing = activeTelesalesIds.filter((id) => !present.has(id));
+      if (missing.length) {
+        const profiles = await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
+          SELECT up.user_id as bookerId, up.full_name as displayName, up.avatar as avatar,
+                 UPPER(COALESCE(cs.client_store_key, 'PXL')) as store
+          FROM user_profile up
+          LEFT JOIN client_store cs ON cs.id = up.client_store_id
+          WHERE up.user_id IN (${missing.join(',')})
+        `);
+        rows.push(...profiles);
+      }
+    }
 
     const comboSoldMap = new Map<number, { qty: number; revenue: number }>();
     comboSoldRows.forEach((r) => {

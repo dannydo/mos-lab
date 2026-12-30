@@ -19,7 +19,7 @@ const { Text } = Typography;
 export { formatStoreCode };
 export type { BkBookingTabProps };
 
-export default function BkBookingTab({ dateRange, selectedStore, comparisonMode }: BkBookingTabProps) {
+export default function BkBookingTab({ dateRange, selectedStore, comparisonMode, report = 'bk' }: BkBookingTabProps) {
   const { setMaiActiveContext } = useMaiAgentActions();
   const {
     loading,
@@ -50,6 +50,7 @@ export default function BkBookingTab({ dateRange, selectedStore, comparisonMode 
     dateRange,
     selectedStore,
     comparisonMode,
+    report,
   });
 
   const columns = useMemo(
@@ -92,8 +93,8 @@ export default function BkBookingTab({ dateRange, selectedStore, comparisonMode 
   );
 
   useEffect(() => {
-    setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
-  }, [setMaiActiveContext, maiWorkspaceSnapshot]);
+    if (report === 'bk') setMaiActiveContext({ workspaceSnapshot: maiWorkspaceSnapshot });
+  }, [report, setMaiActiveContext, maiWorkspaceSnapshot]);
 
   return (
     <div className="space-y-6">
@@ -105,8 +106,12 @@ export default function BkBookingTab({ dateRange, selectedStore, comparisonMode 
       />
 
       <BkLeaderboardCard
-        title="BK Leaderboard - Booking"
-        description="Xếp hạng hiệu suất của nhân viên thuộc nhóm Telesales trong khoảng thời gian lọc"
+        title={report === 'bk' ? 'BK Leaderboard - Booking' : 'CSKH · Booking'}
+        description={
+          report === 'bk'
+            ? 'Xếp hạng hiệu suất của nhân viên thuộc nhóm Telesales trong khoảng thời gian lọc'
+            : 'Xếp hạng theo số lịch tạo trong kỳ'
+        }
         leaderboard={leaderboard}
         loading={loading}
         columns={columns}
@@ -123,7 +128,7 @@ export default function BkBookingTab({ dateRange, selectedStore, comparisonMode 
         extraSummary={
           <Text type="secondary" className="text-xs flex items-center gap-1">
             <Info className="w-3.5 h-3.5 text-amber-500 shrink-0" />
-            <span>Click vào dòng BK để lọc danh sách chi tiết bên dưới</span>
+            <span>Chọn một nhân viên để xem chi tiết</span>
           </Text>
         }
       />
