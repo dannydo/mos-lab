@@ -142,6 +142,24 @@
       }
     },
     {
+      "id": "prisma:crm:CrmCallSaveReceipt",
+      "type": "PrismaModel",
+      "label": "crm.CrmCallSaveReceipt",
+      "category": "Prisma CRM Model",
+      "filePath": "apps/api/prisma/crm.prisma",
+      "metadata": {
+        "dbSource": "crm",
+        "modelName": "CrmCallSaveReceipt",
+        "tableName": "crm_call_save_receipts",
+        "fieldCount": 4,
+        "readOnly": false,
+        "isCatalogException": false,
+        "relations": [],
+        "dbName": "mos_lab",
+        "accessMode": "Read-Write (CRM)"
+      }
+    },
+    {
       "id": "prisma:crm:CrmStaffKpi",
       "type": "PrismaModel",
       "label": "crm.CrmStaffKpi",
@@ -7862,7 +7880,7 @@
         "path": "/api/bug-reports",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 76
+        "line": 79
       }
     },
     {
@@ -7876,7 +7894,7 @@
         "path": "/api/bug-reports/worker-health",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 84
+        "line": 87
       }
     },
     {
@@ -7890,7 +7908,21 @@
         "path": "/api/bug-reports/timing/dashboard",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 107
+        "line": 110
+      }
+    },
+    {
+      "id": "route:GET:/api/bug-reports/:id/mission-review",
+      "type": "FastifyRoute",
+      "label": "GET /api/bug-reports/:id/mission-review",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/bug-reports/:id/mission-review",
+        "module": "bug-reports",
+        "handler": "inlineHandler",
+        "line": 124
       }
     },
     {
@@ -7904,7 +7936,7 @@
         "path": "/api/bug-reports/:id/timing",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 121
+        "line": 162
       }
     },
     {
@@ -7918,7 +7950,7 @@
         "path": "/api/bug-reports/:id",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 135
+        "line": 176
       }
     },
     {
@@ -7932,7 +7964,7 @@
         "path": "/api/bug-reports/:id/triage",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 144
+        "line": 185
       }
     },
     {
@@ -7946,7 +7978,7 @@
         "path": "/api/bug-reports/:id/implementation-approval",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 154
+        "line": 195
       }
     },
     {
@@ -7960,7 +7992,7 @@
         "path": "/api/bug-reports/:id/implementation-retry",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 199
+        "line": 240
       }
     },
     {
@@ -7974,7 +8006,7 @@
         "path": "/api/bug-reports/:id/ide-implementation-receipt",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 244
+        "line": 285
       }
     },
     {
@@ -7988,7 +8020,7 @@
         "path": "/api/bug-reports/:id/ide-handoff-cancel",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 270
+        "line": 311
       }
     },
     {
@@ -8002,7 +8034,7 @@
         "path": "/api/bug-reports/:id/ide-commit-receipt",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 284
+        "line": 325
       }
     },
     {
@@ -8016,7 +8048,7 @@
         "path": "/api/bug-reports/:id/implementation-commit-approval",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 310
+        "line": 351
       }
     },
     {
@@ -8030,7 +8062,7 @@
         "path": "/api/bug-reports/:id/implementation-deploy-approval",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 335
+        "line": 376
       }
     },
     {
@@ -8044,7 +8076,7 @@
         "path": "/api/bug-reports/:id/implementation-request-changes",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 360
+        "line": 401
       }
     },
     {
@@ -8058,7 +8090,7 @@
         "path": "/api/bug-reports/:id/plan-request-changes",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 384
+        "line": 425
       }
     },
     {
@@ -8072,7 +8104,7 @@
         "path": "/api/bug-reports/:id/confirm-close",
         "module": "bug-reports",
         "handler": "inlineHandler",
-        "line": 408
+        "line": 449
       }
     },
     {
@@ -8786,7 +8818,7 @@
         "path": "/api/calendar/events",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 70
+        "line": 71
       }
     },
     {
@@ -8800,7 +8832,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 101
+        "line": 102
       }
     },
     {
@@ -8814,7 +8846,7 @@
         "path": "/api/calendar/events/:id/ics",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 116
+        "line": 117
       }
     },
     {
@@ -8828,7 +8860,7 @@
         "path": "/api/calendar/events",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 135
+        "line": 136
       }
     },
     {
@@ -8842,7 +8874,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 156
+        "line": 157
       }
     },
     {
@@ -8856,7 +8888,7 @@
         "path": "/api/calendar/events/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 175
+        "line": 176
       }
     },
     {
@@ -8870,7 +8902,7 @@
         "path": "/api/calendar/events/:id/approval",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 194
+        "line": 195
       }
     },
     {
@@ -8884,7 +8916,7 @@
         "path": "/api/calendar/events/:id/rsvp",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 217
+        "line": 218
       }
     },
     {
@@ -8898,7 +8930,7 @@
         "path": "/api/calendar/parse-message",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 246
+        "line": 247
       }
     },
     {
@@ -8912,7 +8944,7 @@
         "path": "/api/calendar/conflicts",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 275
+        "line": 276
       }
     },
     {
@@ -8926,7 +8958,7 @@
         "path": "/api/calendar/locations",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 289
+        "line": 290
       }
     },
     {
@@ -8940,7 +8972,7 @@
         "path": "/api/calendar/locations",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 302
       }
     },
     {
@@ -8954,7 +8986,7 @@
         "path": "/api/calendar/locations/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 314
+        "line": 315
       }
     },
     {
@@ -8968,7 +9000,7 @@
         "path": "/api/calendar/delegations",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 327
+        "line": 328
       }
     },
     {
@@ -8982,7 +9014,7 @@
         "path": "/api/calendar/delegations",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 338
+        "line": 339
       }
     },
     {
@@ -8996,7 +9028,7 @@
         "path": "/api/calendar/delegations/:id",
         "module": "calendar",
         "handler": "inlineHandler",
-        "line": 350
+        "line": 351
       }
     },
     {
@@ -9010,7 +9042,7 @@
         "path": "/api/calls",
         "module": "calls",
         "handler": "preHandler",
-        "line": 54
+        "line": 48
       }
     },
     {
@@ -9024,7 +9056,7 @@
         "path": "/api/calls/daily",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 242
+        "line": 250
       }
     },
     {
@@ -9038,7 +9070,7 @@
         "path": "/api/calls/:customerId",
         "module": "calls",
         "handler": "inlineHandler",
-        "line": 442
+        "line": 450
       }
     },
     {
@@ -11604,6 +11636,20 @@
       }
     },
     {
+      "id": "route:POST:/api/chat/missions/analyze",
+      "type": "FastifyRoute",
+      "label": "POST /api/chat/missions/analyze",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/chat/routes/missions.routes.ts",
+      "metadata": {
+        "method": "POST",
+        "path": "/api/chat/missions/analyze",
+        "module": "chat",
+        "handler": "inlineHandler",
+        "line": 25
+      }
+    },
+    {
       "id": "route:POST:/api/chat/missions",
       "type": "FastifyRoute",
       "label": "POST /api/chat/missions",
@@ -11614,7 +11660,7 @@
         "path": "/api/chat/missions",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 23
+        "line": 55
       }
     },
     {
@@ -11628,7 +11674,7 @@
         "path": "/api/chat/missions/:reportId/action",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 123
+        "line": 158
       }
     },
     {
@@ -11642,7 +11688,7 @@
         "path": "/api/chat/missions/share",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 210
+        "line": 245
       }
     },
     {
@@ -11656,7 +11702,7 @@
         "path": "/api/chat/missions/:reportId/preview",
         "module": "chat",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 336
       }
     },
     {
@@ -13742,7 +13788,7 @@
         "path": "/api/customers/:id/bookings",
         "module": "customers",
         "handler": "inlineHandler",
-        "line": 14
+        "line": 15
       }
     },
     {
@@ -13785,6 +13831,20 @@
         "module": "customers",
         "handler": "inlineHandler",
         "line": 62
+      }
+    },
+    {
+      "id": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "FastifyRoute",
+      "label": "GET /api/customers/dark-shampoo/sessions",
+      "category": "Fastify REST Route",
+      "filePath": "apps/api/src/modules/customers/routes/detail/dark-shampoo.routes.ts",
+      "metadata": {
+        "method": "GET",
+        "path": "/api/customers/dark-shampoo/sessions",
+        "module": "customers",
+        "handler": "inlineHandler",
+        "line": 64
       }
     },
     {
@@ -14936,34 +14996,6 @@
       }
     },
     {
-      "id": "route:GET:/api/kpi/bk/booking/leaderboard",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/booking/leaderboard",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/booking/leaderboard",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 40
-      }
-    },
-    {
-      "id": "route:GET:/api/kpi/bk/booking/details",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/booking/details",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/booking/details",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 59
-      }
-    },
-    {
       "id": "route:GET:/api/kpi/bk/config",
       "type": "FastifyRoute",
       "label": "GET /api/kpi/bk/config",
@@ -14989,34 +15021,6 @@
         "module": "kpi",
         "handler": "inlineHandler",
         "line": 54
-      }
-    },
-    {
-      "id": "route:GET:/api/kpi/bk/done/leaderboard",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/done/leaderboard",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/done/leaderboard",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 76
-      }
-    },
-    {
-      "id": "route:GET:/api/kpi/bk/done/details",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/done/details",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/done/details",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 87
       }
     },
     {
@@ -15286,34 +15290,6 @@
       }
     },
     {
-      "id": "route:GET:/api/kpi/bk/tip/leaderboard",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/tip/leaderboard",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/tip/leaderboard",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 33
-      }
-    },
-    {
-      "id": "route:GET:/api/kpi/bk/tip/details",
-      "type": "FastifyRoute",
-      "label": "GET /api/kpi/bk/tip/details",
-      "category": "Fastify REST Route",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
-      "metadata": {
-        "method": "GET",
-        "path": "/api/kpi/bk/tip/details",
-        "module": "kpi",
-        "handler": "inlineHandler",
-        "line": 90
-      }
-    },
-    {
       "id": "route:POST:/api/kpi/cc-payroll-allowance",
       "type": "FastifyRoute",
       "label": "POST /api/kpi/cc-payroll-allowance",
@@ -15548,7 +15524,7 @@
         "path": "/api/kpi/cv-discipline",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 31
+        "line": 32
       }
     },
     {
@@ -15674,7 +15650,7 @@
         "path": "/api/kpi/cv-tip/leaderboard",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 20
+        "line": 21
       }
     },
     {
@@ -15688,7 +15664,7 @@
         "path": "/api/kpi/cv-tip/records",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 31
+        "line": 32
       }
     },
     {
@@ -15702,7 +15678,7 @@
         "path": "/api/kpi/cv-xoay",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 15
+        "line": 16
       }
     },
     {
@@ -15716,7 +15692,7 @@
         "path": "/api/kpi/cv-config",
         "module": "kpi",
         "handler": "inlineHandler",
-        "line": 270
+        "line": 277
       }
     },
     {
@@ -15730,7 +15706,7 @@
         "path": "/api/kpi/cv-config",
         "module": "kpi",
         "handler": "preHandler",
-        "line": 364
+        "line": 371
       }
     },
     {
@@ -18869,6 +18845,18 @@
       }
     },
     {
+      "id": "page:/dashboard/cskh-report",
+      "type": "Component",
+      "label": "App Page: /dashboard/cskh-report",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/cskh-report/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/cskh-report",
+        "apiCallsCount": 0,
+        "apiCalls": []
+      }
+    },
+    {
       "id": "page:/dashboard/customer-care-24h",
       "type": "Component",
       "label": "App Page: /dashboard/customer-care-24h",
@@ -19432,6 +19420,18 @@
           "pilot.createSession",
           "pilot.deleteSession"
         ]
+      }
+    },
+    {
+      "id": "page:/dashboard/pilot-dark-shampoo",
+      "type": "Component",
+      "label": "App Page: /dashboard/pilot-dark-shampoo",
+      "category": "Next.js 16 Page",
+      "filePath": "apps/web/app/dashboard/pilot-dark-shampoo/page.tsx",
+      "metadata": {
+        "routePath": "/dashboard/pilot-dark-shampoo",
+        "apiCallsCount": 2,
+        "apiCalls": ["customers.shampooSessions", "customers.shampooMetrics"]
       }
     },
     {
@@ -25392,6 +25392,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:BookerReport",
+      "type": "SharedType",
+      "label": "BookerReport",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bk.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "BookerReport",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:BkBookingRecord",
       "type": "SharedType",
       "label": "BkBookingRecord",
@@ -26016,6 +26028,18 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:InboxMissionContext",
+      "type": "SharedType",
+      "label": "InboxMissionContext",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/implementation-gates.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "InboxMissionContext",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:InboxIdeTaskBridgeHandoff",
       "type": "SharedType",
       "label": "InboxIdeTaskBridgeHandoff",
@@ -26384,6 +26408,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "InboxReleaseManifest",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionReviewTransfer",
+      "type": "SharedType",
+      "label": "MissionReviewTransfer",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/implementation-gates.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionReviewTransfer",
         "package": "@mos-lab/shared"
       }
     },
@@ -26840,6 +26876,78 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "BugReportListResponse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionBrief",
+      "type": "SharedType",
+      "label": "MissionBrief",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionBrief",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionProbe",
+      "type": "SharedType",
+      "label": "MissionProbe",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionProbe",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionAssessment",
+      "type": "SharedType",
+      "label": "MissionAssessment",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionAssessment",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionAcceptance",
+      "type": "SharedType",
+      "label": "MissionAcceptance",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionAcceptance",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionReview",
+      "type": "SharedType",
+      "label": "MissionReview",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionReview",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:MissionLiveResult",
+      "type": "SharedType",
+      "label": "MissionLiveResult",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "MissionLiveResult",
         "package": "@mos-lab/shared"
       }
     },
@@ -38568,6 +38676,66 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:LocaCareUse",
+      "type": "SharedType",
+      "label": "LocaCareUse",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareUse",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LocaCardKind",
+      "type": "SharedType",
+      "label": "LocaCardKind",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCardKind",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LocaCareDecision",
+      "type": "SharedType",
+      "label": "LocaCareDecision",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareDecision",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LocaCareAuditLine",
+      "type": "SharedType",
+      "label": "LocaCareAuditLine",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareAuditLine",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LocaCareAudit",
+      "type": "SharedType",
+      "label": "LocaCareAudit",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareAudit",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:MarketingCampaignLifecycleStage",
       "type": "SharedType",
       "label": "MarketingCampaignLifecycleStage",
@@ -42464,6 +42632,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "ShampooSummary",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ShampooPilotRow",
+      "type": "SharedType",
+      "label": "ShampooPilotRow",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/pilot/dark-shampoo.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ShampooPilotRow",
         "package": "@mos-lab/shared"
       }
     },
@@ -54204,6 +54384,18 @@
       }
     },
     {
+      "id": "uicomp:MissionBriefEditor",
+      "type": "UIComponent",
+      "label": "<MissionBriefEditor />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/shared/missions/MissionBriefEditor.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MissionBriefEditor",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:MissionGateCard",
       "type": "UIComponent",
       "label": "<MissionGateCard />",
@@ -54228,6 +54420,18 @@
       }
     },
     {
+      "id": "uicomp:MissionReviewEvidence",
+      "type": "UIComponent",
+      "label": "<MissionReviewEvidence />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/shared/missions/MissionReviewEvidence.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "MissionReviewEvidence",
+        "isPrimitive": false
+      }
+    },
+    {
       "id": "uicomp:mission-action-flags",
       "type": "UIComponent",
       "label": "<mission-action-flags />",
@@ -54236,6 +54440,18 @@
       "packageName": "@mos-lab/web",
       "metadata": {
         "componentName": "mission-action-flags",
+        "isPrimitive": false
+      }
+    },
+    {
+      "id": "uicomp:useMissionDispatch",
+      "type": "UIComponent",
+      "label": "<useMissionDispatch />",
+      "category": "UI Feature Component",
+      "filePath": "apps/web/components/mos-chat/shared/missions/useMissionDispatch.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "componentName": "useMissionDispatch",
         "isPrimitive": false
       }
     },
@@ -57050,6 +57266,188 @@
       }
     },
     {
+      "id": "file:apps/api/src/generated/crm-client/client.d.ts",
+      "type": "File",
+      "label": "client.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/client.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 23,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/default.d.ts",
+      "type": "File",
+      "label": "default.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/default.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 23,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/edge.d.ts",
+      "type": "File",
+      "label": "edge.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/edge.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 25,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/index.d.ts",
+      "type": "File",
+      "label": "index.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/index.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 20273152,
+        "lineCount": 443617,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/runtime/index-browser.d.ts",
+      "type": "File",
+      "label": "index-browser.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/runtime/index-browser.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11915,
+        "lineCount": 371,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/runtime/library.d.ts",
+      "type": "File",
+      "label": "library.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/runtime/library.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 129753,
+        "lineCount": 3983,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/crm-client/wasm.d.ts",
+      "type": "File",
+      "label": "wasm.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/crm-client/wasm.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 25,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/client.d.ts",
+      "type": "File",
+      "label": "client.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/client.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 23,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/default.d.ts",
+      "type": "File",
+      "label": "default.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/default.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 23,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/edge.d.ts",
+      "type": "File",
+      "label": "edge.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/edge.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 25,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/index.d.ts",
+      "type": "File",
+      "label": "index.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/index.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 983545,
+        "lineCount": 25990,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/runtime/index-browser.d.ts",
+      "type": "File",
+      "label": "index-browser.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/runtime/index-browser.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 11915,
+        "lineCount": 371,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/runtime/library.d.ts",
+      "type": "File",
+      "label": "library.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/runtime/library.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 129753,
+        "lineCount": 3983,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/generated/legacy-client/wasm.d.ts",
+      "type": "File",
+      "label": "wasm.d.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/generated/legacy-client/wasm.d.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 25,
+        "lineCount": 1,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/middlewares/auth.test.ts",
       "type": "File",
       "label": "auth.test.ts",
@@ -59267,8 +59665,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-ide-release-git.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6111,
-        "lineCount": 133,
+        "sizeBytes": 7263,
+        "lineCount": 152,
         "ext": ".ts"
       }
     },
@@ -59280,8 +59678,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-ide-release.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 23657,
-        "lineCount": 527,
+        "sizeBytes": 25365,
+        "lineCount": 563,
         "ext": ".ts"
       }
     },
@@ -59293,8 +59691,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-ide-release.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19195,
-        "lineCount": 535,
+        "sizeBytes": 21751,
+        "lineCount": 598,
         "ext": ".ts"
       }
     },
@@ -59306,8 +59704,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-implementation-version.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2071,
-        "lineCount": 55,
+        "sizeBytes": 2307,
+        "lineCount": 59,
         "ext": ".ts"
       }
     },
@@ -59332,8 +59730,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-implementation.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 165054,
-        "lineCount": 4142,
+        "sizeBytes": 165758,
+        "lineCount": 4144,
         "ext": ".ts"
       }
     },
@@ -59403,6 +59801,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/bug-reports/inbox-review-patch.ts",
+      "type": "File",
+      "label": "inbox-review-patch.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/inbox-review-patch.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1048,
+        "lineCount": 25,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/bug-reports/inbox-worker-status.service.test.ts",
       "type": "File",
       "label": "inbox-worker-status.service.test.ts",
@@ -59429,6 +59840,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/bug-reports/mission-acceptance.test.ts",
+      "type": "File",
+      "label": "mission-acceptance.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/mission-acceptance.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3805,
+        "lineCount": 74,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/bug-reports/mission-model.ts",
       "type": "File",
       "label": "mission-model.ts",
@@ -59449,8 +59873,8 @@
       "filePath": "apps/api/src/modules/bug-reports/mission-recovery.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4762,
-        "lineCount": 116,
+        "sizeBytes": 5878,
+        "lineCount": 141,
         "ext": ".ts"
       }
     },
@@ -59462,8 +59886,8 @@
       "filePath": "apps/api/src/modules/bug-reports/mission-workers.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7004,
-        "lineCount": 164,
+        "sizeBytes": 15018,
+        "lineCount": 352,
         "ext": ".ts"
       }
     },
@@ -59566,7 +59990,7 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-ide-bridge.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9626,
+        "sizeBytes": 9701,
         "lineCount": 250,
         "ext": ".ts"
       }
@@ -59579,8 +60003,8 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18444,
-        "lineCount": 427,
+        "sizeBytes": 20271,
+        "lineCount": 468,
         "ext": ".ts"
       }
     },
@@ -59644,8 +60068,8 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/mission-deploy.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5171,
-        "lineCount": 123,
+        "sizeBytes": 6343,
+        "lineCount": 146,
         "ext": ".ts"
       }
     },
@@ -59657,8 +60081,8 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/mission-workers.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4788,
-        "lineCount": 100,
+        "sizeBytes": 6621,
+        "lineCount": 139,
         "ext": ".ts"
       }
     },
@@ -59761,8 +60185,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-next-action.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21918,
-        "lineCount": 523,
+        "sizeBytes": 22243,
+        "lineCount": 532,
         "ext": ".ts"
       }
     },
@@ -59774,7 +60198,7 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-progress.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21355,
+        "sizeBytes": 21410,
         "lineCount": 498,
         "ext": ".ts"
       }
@@ -59815,6 +60239,32 @@
       "metadata": {
         "sizeBytes": 4737,
         "lineCount": 155,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/bug-reports/service/mission-acceptance.ts",
+      "type": "File",
+      "label": "mission-acceptance.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/service/mission-acceptance.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3660,
+        "lineCount": 119,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/bug-reports/service/mission-context.ts",
+      "type": "File",
+      "label": "mission-context.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/service/mission-context.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 9922,
+        "lineCount": 257,
         "ext": ".ts"
       }
     },
@@ -60008,8 +60458,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar-secretary-and-rbac.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15453,
-        "lineCount": 415,
+        "sizeBytes": 15564,
+        "lineCount": 429,
         "ext": ".ts"
       }
     },
@@ -60021,8 +60471,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14758,
-        "lineCount": 361,
+        "sizeBytes": 14661,
+        "lineCount": 362,
         "ext": ".ts"
       }
     },
@@ -60034,8 +60484,8 @@
       "filePath": "apps/api/src/modules/calendar/calendar.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11283,
-        "lineCount": 349,
+        "sizeBytes": 12601,
+        "lineCount": 372,
         "ext": ".ts"
       }
     },
@@ -60060,8 +60510,34 @@
       "filePath": "apps/api/src/modules/calls/routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17313,
-        "lineCount": 492,
+        "sizeBytes": 17929,
+        "lineCount": 500,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calls/save-call.test.ts",
+      "type": "File",
+      "label": "save-call.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calls/save-call.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1829,
+        "lineCount": 41,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/calls/save-call.ts",
+      "type": "File",
+      "label": "save-call.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/calls/save-call.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1590,
+        "lineCount": 39,
         "ext": ".ts"
       }
     },
@@ -61464,8 +61940,8 @@
       "filePath": "apps/api/src/modules/chat/chat-mission-bridge.service.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 40650,
-        "lineCount": 1141,
+        "sizeBytes": 41866,
+        "lineCount": 1183,
         "ext": ".ts"
       }
     },
@@ -62029,6 +62505,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/chat/mission-bridge/mission-analysis.ts",
+      "type": "File",
+      "label": "mission-analysis.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/mission-bridge/mission-analysis.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5245,
+        "lineCount": 108,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/chat/mission-bridge/mission-bridge-actions.ts",
       "type": "File",
       "label": "mission-bridge-actions.ts",
@@ -62036,8 +62525,8 @@
       "filePath": "apps/api/src/modules/chat/mission-bridge/mission-bridge-actions.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19624,
-        "lineCount": 519,
+        "sizeBytes": 18834,
+        "lineCount": 505,
         "ext": ".ts"
       }
     },
@@ -62049,8 +62538,8 @@
       "filePath": "apps/api/src/modules/chat/mission-bridge/mission-bridge-create.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 17947,
-        "lineCount": 499,
+        "sizeBytes": 18577,
+        "lineCount": 545,
         "ext": ".ts"
       }
     },
@@ -62088,8 +62577,8 @@
       "filePath": "apps/api/src/modules/chat/mission-bridge/mission-bridge-summary.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15239,
-        "lineCount": 394,
+        "sizeBytes": 15942,
+        "lineCount": 405,
         "ext": ".ts"
       }
     },
@@ -62101,8 +62590,21 @@
       "filePath": "apps/api/src/modules/chat/mission-bridge/mission-bridge-sync.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9772,
-        "lineCount": 256,
+        "sizeBytes": 9881,
+        "lineCount": 257,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/chat/mission-bridge/mission-revision.ts",
+      "type": "File",
+      "label": "mission-revision.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/chat/mission-bridge/mission-revision.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 2093,
+        "lineCount": 45,
         "ext": ".ts"
       }
     },
@@ -62283,8 +62785,8 @@
       "filePath": "apps/api/src/modules/chat/routes/missions.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12631,
-        "lineCount": 341,
+        "sizeBytes": 14626,
+        "lineCount": 376,
         "ext": ".ts"
       }
     },
@@ -62946,8 +63448,8 @@
       "filePath": "apps/api/src/modules/customers/routes/__tests__/shampoo-fixture.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2812,
-        "lineCount": 63,
+        "sizeBytes": 3087,
+        "lineCount": 67,
         "ext": ".ts"
       }
     },
@@ -63440,8 +63942,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-notes.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13731,
-        "lineCount": 322,
+        "sizeBytes": 13758,
+        "lineCount": 321,
         "ext": ".ts"
       }
     },
@@ -63674,8 +64176,8 @@
       "filePath": "apps/api/src/modules/customers/routes/dark-shampoo.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4625,
-        "lineCount": 108,
+        "sizeBytes": 5211,
+        "lineCount": 126,
         "ext": ".ts"
       }
     },
@@ -63856,7 +64358,7 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-paginated.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 14681,
+        "sizeBytes": 15013,
         "lineCount": 350,
         "ext": ".ts"
       }
@@ -63869,8 +64371,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/customer-summary.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20021,
-        "lineCount": 450,
+        "sizeBytes": 19205,
+        "lineCount": 425,
         "ext": ".ts"
       }
     },
@@ -63895,8 +64397,8 @@
       "filePath": "apps/api/src/modules/customers/routes/detail/dark-shampoo.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5654,
-        "lineCount": 147,
+        "sizeBytes": 7104,
+        "lineCount": 188,
         "ext": ".ts"
       }
     },
@@ -63934,8 +64436,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19867,
-        "lineCount": 525,
+        "sizeBytes": 19933,
+        "lineCount": 526,
         "ext": ".ts"
       }
     },
@@ -64038,8 +64540,8 @@
       "filePath": "apps/api/src/modules/customers/routes/loca-care-report.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2139,
-        "lineCount": 52,
+        "sizeBytes": 2882,
+        "lineCount": 64,
         "ext": ".ts"
       }
     },
@@ -64051,8 +64553,8 @@
       "filePath": "apps/api/src/modules/customers/routes/loca-care-report.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1239,
-        "lineCount": 28,
+        "sizeBytes": 2681,
+        "lineCount": 67,
         "ext": ".ts"
       }
     },
@@ -64298,8 +64800,8 @@
       "filePath": "apps/api/src/modules/customers/services/customer-bucket-sql.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7177,
-        "lineCount": 165,
+        "sizeBytes": 7426,
+        "lineCount": 169,
         "ext": ".ts"
       }
     },
@@ -64454,8 +64956,8 @@
       "filePath": "apps/api/src/modules/customers/services/dark-shampoo.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4317,
-        "lineCount": 116,
+        "sizeBytes": 4022,
+        "lineCount": 111,
         "ext": ".ts"
       }
     },
@@ -64499,6 +65001,32 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/customers/services/loca-care-audit.test.ts",
+      "type": "File",
+      "label": "loca-care-audit.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/loca-care-audit.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7522,
+        "lineCount": 171,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/loca-care-audit.ts",
+      "type": "File",
+      "label": "loca-care-audit.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/loca-care-audit.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 15691,
+        "lineCount": 359,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/customers/services/loca-care-ledger.test.ts",
       "type": "File",
       "label": "loca-care-ledger.test.ts",
@@ -64519,8 +65047,8 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-ledger.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7550,
-        "lineCount": 195,
+        "sizeBytes": 7586,
+        "lineCount": 196,
         "ext": ".ts"
       }
     },
@@ -64532,8 +65060,21 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-report.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8692,
-        "lineCount": 190,
+        "sizeBytes": 11100,
+        "lineCount": 234,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/loca-care-rules.ts",
+      "type": "File",
+      "label": "loca-care-rules.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/loca-care-rules.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 5047,
+        "lineCount": 123,
         "ext": ".ts"
       }
     },
@@ -66911,8 +67452,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9756,
-        "lineCount": 246,
+        "sizeBytes": 9887,
+        "lineCount": 247,
         "ext": ".ts"
       }
     },
@@ -66937,8 +67478,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13757,
-        "lineCount": 336,
+        "sizeBytes": 13602,
+        "lineCount": 333,
         "ext": ".ts"
       }
     },
@@ -67028,8 +67569,34 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5094,
-        "lineCount": 153,
+        "sizeBytes": 5148,
+        "lineCount": 150,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/bk-routes/booker-report-scope.ts",
+      "type": "File",
+      "label": "booker-report-scope.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/booker-report-scope.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1090,
+        "lineCount": 35,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/kpi/routes/bk-routes/cskh-report.routes.test.ts",
+      "type": "File",
+      "label": "cskh-report.routes.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/cskh-report.routes.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3379,
+        "lineCount": 95,
         "ext": ".ts"
       }
     },
@@ -67041,8 +67608,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/bk.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 865,
-        "lineCount": 19,
+        "sizeBytes": 955,
+        "lineCount": 21,
         "ext": ".ts"
       }
     },
@@ -67275,8 +67842,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-discipline.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 24507,
-        "lineCount": 547,
+        "sizeBytes": 24159,
+        "lineCount": 539,
         "ext": ".ts"
       }
     },
@@ -67353,8 +67920,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-paystub.indexer.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12992,
-        "lineCount": 330,
+        "sizeBytes": 11525,
+        "lineCount": 309,
         "ext": ".ts"
       }
     },
@@ -67496,8 +68063,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-leaderboard.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6713,
-        "lineCount": 164,
+        "sizeBytes": 6958,
+        "lineCount": 167,
         "ext": ".ts"
       }
     },
@@ -67509,8 +68076,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv-tip-routes/cv-tip-records.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 12839,
-        "lineCount": 329,
+        "sizeBytes": 13224,
+        "lineCount": 338,
         "ext": ".ts"
       }
     },
@@ -67574,8 +68141,8 @@
       "filePath": "apps/api/src/modules/kpi/routes/cv.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18620,
-        "lineCount": 393,
+        "sizeBytes": 18955,
+        "lineCount": 400,
         "ext": ".ts"
       }
     },
@@ -67912,8 +68479,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/bk-leaderboard.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 1761,
-        "lineCount": 75,
+        "sizeBytes": 1794,
+        "lineCount": 76,
         "ext": ".ts"
       }
     },
@@ -67925,8 +68492,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/booking-leaderboard.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 9150,
-        "lineCount": 248,
+        "sizeBytes": 9113,
+        "lineCount": 247,
         "ext": ".ts"
       }
     },
@@ -67938,8 +68505,8 @@
       "filePath": "apps/api/src/modules/kpi/services/bk-leaderboard/done-leaderboard.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15826,
-        "lineCount": 388,
+        "sizeBytes": 16635,
+        "lineCount": 404,
         "ext": ".ts"
       }
     },
@@ -68477,6 +69044,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/kpi/services/cv-report-role.service.ts",
+      "type": "File",
+      "label": "cv-report-role.service.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/kpi/services/cv-report-role.service.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 4179,
+        "lineCount": 125,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/kpi/services/cv-speed-model.service.ts",
       "type": "File",
       "label": "cv-speed-model.service.ts",
@@ -68835,8 +69415,8 @@
       "filePath": "apps/api/src/modules/kpi/services/telesale-tv-celebration-service/tv-audio-synthesizer.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4871,
-        "lineCount": 156,
+        "sizeBytes": 5542,
+        "lineCount": 164,
         "ext": ".ts"
       }
     },
@@ -70941,8 +71521,8 @@
       "filePath": "apps/api/src/modules/telemetry/services/telemetry-cluster-dispatch.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11789,
-        "lineCount": 349,
+        "sizeBytes": 11860,
+        "lineCount": 350,
         "ext": ".ts"
       }
     },
@@ -70967,8 +71547,8 @@
       "filePath": "apps/api/src/modules/telemetry/services/telemetry-dispatch.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8489,
-        "lineCount": 252,
+        "sizeBytes": 8560,
+        "lineCount": 253,
         "ext": ".ts"
       }
     },
@@ -72839,8 +73419,8 @@
       "filePath": "apps/api/src/server.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18987,
-        "lineCount": 466,
+        "sizeBytes": 19787,
+        "lineCount": 491,
         "ext": ".ts"
       }
     },
@@ -76323,8 +76903,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkBookingTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5041,
-        "lineCount": 150,
+        "sizeBytes": 5231,
+        "lineCount": 155,
         "ext": ".tsx"
       }
     },
@@ -76375,8 +76955,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkDoneTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5738,
-        "lineCount": 178,
+        "sizeBytes": 5963,
+        "lineCount": 183,
         "ext": ".tsx"
       }
     },
@@ -76453,7 +77033,7 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkGameTab.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15425,
+        "sizeBytes": 15446,
         "lineCount": 470,
         "ext": ".tsx"
       }
@@ -76557,8 +77137,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkTipTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25001,
-        "lineCount": 649,
+        "sizeBytes": 24843,
+        "lineCount": 646,
         "ext": ".tsx"
       }
     },
@@ -76596,7 +77176,7 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-booking-tab/BkBookingDetailsCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5423,
+        "sizeBytes": 5404,
         "lineCount": 133,
         "ext": ".tsx"
       }
@@ -76635,8 +77215,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-booking-tab/bkBookingUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4287,
-        "lineCount": 134,
+        "sizeBytes": 4333,
+        "lineCount": 136,
         "ext": ".ts"
       }
     },
@@ -76648,8 +77228,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-booking-tab/useBkBookingData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6653,
-        "lineCount": 192,
+        "sizeBytes": 6738,
+        "lineCount": 193,
         "ext": ".ts"
       }
     },
@@ -76713,8 +77293,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/bkDoneUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9305,
-        "lineCount": 256,
+        "sizeBytes": 9351,
+        "lineCount": 258,
         "ext": ".ts"
       }
     },
@@ -76726,8 +77306,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/bk-done-tab/useBkDoneData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7584,
-        "lineCount": 222,
+        "sizeBytes": 7669,
+        "lineCount": 223,
         "ext": ".ts"
       }
     },
@@ -77441,8 +78021,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11970,
-        "lineCount": 325,
+        "sizeBytes": 12265,
+        "lineCount": 331,
         "ext": ".ts"
       }
     },
@@ -77454,8 +78034,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16796,
-        "lineCount": 482,
+        "sizeBytes": 17038,
+        "lineCount": 490,
         "ext": ".tsx"
       }
     },
@@ -77506,8 +78086,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20982,
-        "lineCount": 467,
+        "sizeBytes": 21202,
+        "lineCount": 469,
         "ext": ".tsx"
       }
     },
@@ -80684,6 +81264,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/cskh-report/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/cskh-report/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 3576,
+        "lineCount": 103,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/customer-care-24h/components/CareHistoryTab.tsx",
       "type": "File",
       "label": "CareHistoryTab.tsx",
@@ -81029,8 +81622,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/__tests__/ShampooDrawer.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2003,
-        "lineCount": 48,
+        "sizeBytes": 2847,
+        "lineCount": 60,
         "ext": ".tsx"
       }
     },
@@ -81484,8 +82077,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/shampoo/ShampooDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10148,
-        "lineCount": 307,
+        "sizeBytes": 11267,
+        "lineCount": 334,
         "ext": ".tsx"
       }
     },
@@ -81796,7 +82389,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/CvXoayTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5662,
+        "sizeBytes": 5617,
         "lineCount": 175,
         "ext": ".tsx"
       }
@@ -81809,8 +82402,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/__tests__/CvMobileTabsApple.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12936,
-        "lineCount": 407,
+        "sizeBytes": 13229,
+        "lineCount": 414,
         "ext": ".tsx"
       }
     },
@@ -82173,7 +82766,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipLeaderboardCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10574,
+        "sizeBytes": 10552,
         "lineCount": 235,
         "ext": ".tsx"
       }
@@ -82186,7 +82779,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/CvTipMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10394,
+        "sizeBytes": 10372,
         "lineCount": 237,
         "ext": ".tsx"
       }
@@ -82212,7 +82805,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/cvTipColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15919,
+        "sizeBytes": 15915,
         "lineCount": 433,
         "ext": ".tsx"
       }
@@ -82225,8 +82818,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-tip-tab/cvTipUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6034,
-        "lineCount": 172,
+        "sizeBytes": 5697,
+        "lineCount": 158,
         "ext": ".ts"
       }
     },
@@ -82277,7 +82870,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-xoay-tab/CvXoayLeaderboardCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11203,
+        "sizeBytes": 11138,
         "lineCount": 252,
         "ext": ".tsx"
       }
@@ -82290,8 +82883,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-xoay-tab/CvXoayMobileDetailSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6914,
-        "lineCount": 161,
+        "sizeBytes": 6884,
+        "lineCount": 155,
         "ext": ".tsx"
       }
     },
@@ -82316,8 +82909,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-xoay-tab/cvXoayColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10898,
-        "lineCount": 306,
+        "sizeBytes": 10883,
+        "lineCount": 300,
         "ext": ".tsx"
       }
     },
@@ -82329,8 +82922,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-xoay-tab/cvXoayUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7171,
-        "lineCount": 235,
+        "sizeBytes": 7177,
+        "lineCount": 231,
         "ext": ".ts"
       }
     },
@@ -82342,8 +82935,8 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-xoay-tab/useCvXoayData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4218,
-        "lineCount": 135,
+        "sizeBytes": 4195,
+        "lineCount": 134,
         "ext": ".ts"
       }
     },
@@ -84292,8 +84885,8 @@
       "filePath": "apps/web/app/dashboard/labs/page.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 743,
-        "lineCount": 16,
+        "sizeBytes": 1263,
+        "lineCount": 28,
         "ext": ".tsx"
       }
     },
@@ -84305,8 +84898,8 @@
       "filePath": "apps/web/app/dashboard/labs/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18695,
-        "lineCount": 408,
+        "sizeBytes": 19963,
+        "lineCount": 437,
         "ext": ".tsx"
       }
     },
@@ -84318,8 +84911,8 @@
       "filePath": "apps/web/app/dashboard/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15266,
-        "lineCount": 377,
+        "sizeBytes": 15012,
+        "lineCount": 372,
         "ext": ".tsx"
       }
     },
@@ -84350,6 +84943,32 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareAuditView.tsx",
+      "type": "File",
+      "label": "LocaCareAuditView.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareAuditView.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4846,
+        "lineCount": 125,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareDecisionForm.tsx",
+      "type": "File",
+      "label": "LocaCareDecisionForm.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareDecisionForm.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 8070,
+        "lineCount": 234,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareEvidence.tsx",
       "type": "File",
       "label": "LocaCareEvidence.tsx",
@@ -84357,8 +84976,21 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareEvidence.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4445,
-        "lineCount": 92,
+        "sizeBytes": 4893,
+        "lineCount": 97,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareQueue.tsx",
+      "type": "File",
+      "label": "LocaCareQueue.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareQueue.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6946,
+        "lineCount": 172,
         "ext": ".tsx"
       }
     },
@@ -84370,8 +85002,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareReportView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12062,
-        "lineCount": 265,
+        "sizeBytes": 17924,
+        "lineCount": 425,
         "ext": ".tsx"
       }
     },
@@ -84383,7 +85015,7 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareTouchpointAction.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3132,
+        "sizeBytes": 3231,
         "lineCount": 93,
         "ext": ".tsx"
       }
@@ -84396,8 +85028,21 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareWorkspace.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12665,
-        "lineCount": 305,
+        "sizeBytes": 11524,
+        "lineCount": 279,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCustomerPhone.tsx",
+      "type": "File",
+      "label": "LocaCustomerPhone.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCustomerPhone.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 715,
+        "lineCount": 20,
         "ext": ".tsx"
       }
     },
@@ -84422,8 +85067,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/report-format.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1889,
-        "lineCount": 45,
+        "sizeBytes": 2835,
+        "lineCount": 78,
         "ext": ".ts"
       }
     },
@@ -84435,8 +85080,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/use-loca-care-queue.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6130,
-        "lineCount": 182,
+        "sizeBytes": 7236,
+        "lineCount": 209,
         "ext": ".ts"
       }
     },
@@ -85670,8 +86315,8 @@
       "filePath": "apps/web/app/dashboard/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23053,
-        "lineCount": 591,
+        "sizeBytes": 23471,
+        "lineCount": 600,
         "ext": ".tsx"
       }
     },
@@ -87232,6 +87877,45 @@
       "metadata": {
         "sizeBytes": 25208,
         "lineCount": 608,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/pilot-dark-shampoo/CustomerPicker.tsx",
+      "type": "File",
+      "label": "CustomerPicker.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/pilot-dark-shampoo/CustomerPicker.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2588,
+        "lineCount": 74,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/pilot-dark-shampoo/SessionList.tsx",
+      "type": "File",
+      "label": "SessionList.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/pilot-dark-shampoo/SessionList.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 6419,
+        "lineCount": 183,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/pilot-dark-shampoo/page.tsx",
+      "type": "File",
+      "label": "page.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/pilot-dark-shampoo/page.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 7850,
+        "lineCount": 226,
         "ext": ".tsx"
       }
     },
@@ -89843,8 +90527,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/hooks/tv-celebration/tvCelebrationAudio.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10976,
-        "lineCount": 329,
+        "sizeBytes": 11275,
+        "lineCount": 337,
         "ext": ".ts"
       }
     },
@@ -95101,6 +95785,19 @@
       }
     },
     {
+      "id": "file:apps/web/lib/api/booker-report.api.ts",
+      "type": "File",
+      "label": "booker-report.api.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/booker-report.api.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2085,
+        "lineCount": 58,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/web/lib/api/bug-reports.api.ts",
       "type": "File",
       "label": "bug-reports.api.ts",
@@ -95212,8 +95909,8 @@
       "filePath": "apps/web/lib/api/chat.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23977,
-        "lineCount": 591,
+        "sizeBytes": 24483,
+        "lineCount": 601,
         "ext": ".ts"
       }
     },
@@ -95277,8 +95974,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26328,
-        "lineCount": 640,
+        "sizeBytes": 26802,
+        "lineCount": 648,
         "ext": ".ts"
       }
     },
@@ -95433,8 +96130,21 @@
       "filePath": "apps/web/lib/api/kpi.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25887,
-        "lineCount": 648,
+        "sizeBytes": 24287,
+        "lineCount": 609,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/loca-care-preview.ts",
+      "type": "File",
+      "label": "loca-care-preview.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/loca-care-preview.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 440,
+        "lineCount": 14,
         "ext": ".ts"
       }
     },
@@ -95513,6 +96223,32 @@
       "metadata": {
         "sizeBytes": 3388,
         "lineCount": 90,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/save-call.test.ts",
+      "type": "File",
+      "label": "save-call.test.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/save-call.test.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1126,
+        "lineCount": 31,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/web/lib/api/save-call.ts",
+      "type": "File",
+      "label": "save-call.ts",
+      "category": "Source File",
+      "filePath": "apps/web/lib/api/save-call.ts",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1169,
+        "lineCount": 26,
         "ext": ".ts"
       }
     },
@@ -96031,8 +96767,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 39506,
-        "lineCount": 464,
+        "sizeBytes": 41413,
+        "lineCount": 489,
         "ext": ".ts"
       }
     },
@@ -96044,8 +96780,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/fm-and-management.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 18813,
-        "lineCount": 194,
+        "sizeBytes": 18558,
+        "lineCount": 198,
         "ext": ".ts"
       }
     },
@@ -96057,8 +96793,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/governance-and-booking.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 41922,
-        "lineCount": 553,
+        "sizeBytes": 42102,
+        "lineCount": 554,
         "ext": ".ts"
       }
     },
@@ -96122,8 +96858,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/system-and-career.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 55108,
-        "lineCount": 570,
+        "sizeBytes": 55457,
+        "lineCount": 572,
         "ext": ".ts"
       }
     },
@@ -96941,8 +97677,8 @@
       "filePath": "packages/shared/src/types/auth.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 20093,
-        "lineCount": 585,
+        "sizeBytes": 20327,
+        "lineCount": 593,
         "ext": ".ts"
       }
     },
@@ -96993,8 +97729,8 @@
       "filePath": "packages/shared/src/types/bk.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14101,
-        "lineCount": 507,
+        "sizeBytes": 14264,
+        "lineCount": 514,
         "ext": ".ts"
       }
     },
@@ -97019,8 +97755,21 @@
       "filePath": "packages/shared/src/types/bug-report/implementation-gates.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 19731,
-        "lineCount": 564,
+        "sizeBytes": 21257,
+        "lineCount": 604,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "type": "File",
+      "label": "mission-acceptance.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/types/bug-report/mission-acceptance.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 2033,
+        "lineCount": 72,
         "ext": ".ts"
       }
     },
@@ -97045,8 +97794,8 @@
       "filePath": "packages/shared/src/types/bug-report/worker-jobs.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13196,
-        "lineCount": 408,
+        "sizeBytes": 13259,
+        "lineCount": 409,
         "ext": ".ts"
       }
     },
@@ -97071,8 +97820,8 @@
       "filePath": "packages/shared/src/types/bug-report.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 194,
-        "lineCount": 5,
+        "sizeBytes": 246,
+        "lineCount": 6,
         "ext": ".ts"
       }
     },
@@ -97084,8 +97833,8 @@
       "filePath": "packages/shared/src/types/call.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1768,
-        "lineCount": 72,
+        "sizeBytes": 1790,
+        "lineCount": 73,
         "ext": ".ts"
       }
     },
@@ -97513,8 +98262,8 @@
       "filePath": "packages/shared/src/types/cv.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11106,
-        "lineCount": 442,
+        "sizeBytes": 11212,
+        "lineCount": 446,
         "ext": ".ts"
       }
     },
@@ -97968,8 +98717,8 @@
       "filePath": "packages/shared/src/types/loca-care-report.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 2048,
-        "lineCount": 86,
+        "sizeBytes": 4180,
+        "lineCount": 160,
         "ext": ".ts"
       }
     },
@@ -97994,8 +98743,8 @@
       "filePath": "packages/shared/src/types/menu-access/business-features.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 9114,
-        "lineCount": 183,
+        "sizeBytes": 9251,
+        "lineCount": 185,
         "ext": ".ts"
       }
     },
@@ -98033,8 +98782,8 @@
       "filePath": "packages/shared/src/types/menu-access/menu-access-guards.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 20174,
-        "lineCount": 549,
+        "sizeBytes": 20511,
+        "lineCount": 557,
         "ext": ".ts"
       }
     },
@@ -98098,8 +98847,8 @@
       "filePath": "packages/shared/src/types/mos-chat/actions-and-sync.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11494,
-        "lineCount": 443,
+        "sizeBytes": 11634,
+        "lineCount": 445,
         "ext": ".ts"
       }
     },
@@ -98254,8 +99003,8 @@
       "filePath": "packages/shared/src/types/pilot/dark-shampoo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1760,
-        "lineCount": 77,
+        "sizeBytes": 2336,
+        "lineCount": 94,
         "ext": ".ts"
       }
     },
@@ -98910,6 +99659,13 @@
     {
       "id": "edge:prisma:crm:CrmCallLog:ws:apps/api",
       "source": "prisma:crm:CrmCallLog",
+      "target": "ws:apps/api",
+      "type": "EXPORTS",
+      "label": "DEFINED_IN"
+    },
+    {
+      "id": "edge:prisma:crm:CrmCallSaveReceipt:ws:apps/api",
+      "source": "prisma:crm:CrmCallSaveReceipt",
       "target": "ws:apps/api",
       "type": "EXPORTS",
       "label": "DEFINED_IN"
@@ -102331,6 +103087,13 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/bug-reports/:id/mission-review:ws:apps/api",
+      "source": "route:GET:/api/bug-reports/:id/mission-review",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/bug-reports/:id/timing:ws:apps/api",
       "source": "route:GET:/api/bug-reports/:id/timing",
       "target": "ws:apps/api",
@@ -104186,6 +104949,13 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:POST:/api/chat/missions/analyze:ws:apps/api",
+      "source": "route:POST:/api/chat/missions/analyze",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:POST:/api/chat/missions:ws:apps/api",
       "source": "route:POST:/api/chat/missions",
       "target": "ws:apps/api",
@@ -105278,6 +106048,13 @@
       "label": "REGISTERED_IN"
     },
     {
+      "id": "edge:route:GET:/api/customers/dark-shampoo/sessions:ws:apps/api",
+      "source": "route:GET:/api/customers/dark-shampoo/sessions",
+      "target": "ws:apps/api",
+      "type": "HANDLES_ROUTE",
+      "label": "REGISTERED_IN"
+    },
+    {
       "id": "edge:route:GET:/api/customers:ws:apps/api",
       "source": "route:GET:/api/customers",
       "target": "ws:apps/api",
@@ -105852,20 +106629,6 @@
       "label": "REGISTERED_IN"
     },
     {
-      "id": "edge:route:GET:/api/kpi/bk/booking/leaderboard:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/booking/leaderboard",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/kpi/bk/booking/details:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/booking/details",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
       "id": "edge:route:GET:/api/kpi/bk/config:ws:apps/api",
       "source": "route:GET:/api/kpi/bk/config",
       "target": "ws:apps/api",
@@ -105875,20 +106638,6 @@
     {
       "id": "edge:route:POST:/api/kpi/bk/config:ws:apps/api",
       "source": "route:POST:/api/kpi/bk/config",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/kpi/bk/done/leaderboard:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/done/leaderboard",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/kpi/bk/done/details:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/done/details",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -106022,20 +106771,6 @@
     {
       "id": "edge:route:GET:/api/kpi/bk/revenue/details:ws:apps/api",
       "source": "route:GET:/api/kpi/bk/revenue/details",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/kpi/bk/tip/leaderboard:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/tip/leaderboard",
-      "target": "ws:apps/api",
-      "type": "HANDLES_ROUTE",
-      "label": "REGISTERED_IN"
-    },
-    {
-      "id": "edge:route:GET:/api/kpi/bk/tip/details:ws:apps/api",
-      "source": "route:GET:/api/kpi/bk/tip/details",
       "target": "ws:apps/api",
       "type": "HANDLES_ROUTE",
       "label": "REGISTERED_IN"
@@ -107840,6 +108575,13 @@
       "label": "PAGE_OF"
     },
     {
+      "id": "edge:page:/dashboard/cskh-report:ws:apps/web",
+      "source": "page:/dashboard/cskh-report",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
       "id": "edge:page:/dashboard/customer-care-24h:ws:apps/web",
       "source": "page:/dashboard/customer-care-24h",
       "target": "ws:apps/web",
@@ -108136,6 +108878,13 @@
     {
       "id": "edge:page:/dashboard/pilot-dark-lashes:ws:apps/web",
       "source": "page:/dashboard/pilot-dark-lashes",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "PAGE_OF"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:ws:apps/web",
+      "source": "page:/dashboard/pilot-dark-shampoo",
       "target": "ws:apps/web",
       "type": "RENDERS",
       "label": "PAGE_OF"
@@ -111613,6 +112362,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:BookerReport:ws:packages/shared",
+      "source": "type:@mos-lab/shared:BookerReport",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:BkBookingRecord:ws:packages/shared",
       "source": "type:@mos-lab/shared:BkBookingRecord",
       "target": "ws:packages/shared",
@@ -111977,6 +112733,13 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:InboxMissionContext:ws:packages/shared",
+      "source": "type:@mos-lab/shared:InboxMissionContext",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:InboxIdeTaskBridgeHandoff:ws:packages/shared",
       "source": "type:@mos-lab/shared:InboxIdeTaskBridgeHandoff",
       "target": "ws:packages/shared",
@@ -112189,6 +112952,13 @@
     {
       "id": "edge:type:@mos-lab/shared:InboxReleaseManifest:ws:packages/shared",
       "source": "type:@mos-lab/shared:InboxReleaseManifest",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionReviewTransfer:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionReviewTransfer",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -112455,6 +113225,48 @@
     {
       "id": "edge:type:@mos-lab/shared:BugReportListResponse:ws:packages/shared",
       "source": "type:@mos-lab/shared:BugReportListResponse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionBrief:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionBrief",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionProbe:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionProbe",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionAssessment:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionAssessment",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionAcceptance:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionAcceptance",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionReview:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionReview",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:MissionLiveResult:ws:packages/shared",
+      "source": "type:@mos-lab/shared:MissionLiveResult",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -119299,6 +120111,41 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:LocaCareUse:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareUse",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LocaCardKind:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCardKind",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LocaCareDecision:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareDecision",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LocaCareAuditLine:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareAuditLine",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LocaCareAudit:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareAudit",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:MarketingCampaignLifecycleStage:ws:packages/shared",
       "source": "type:@mos-lab/shared:MarketingCampaignLifecycleStage",
       "target": "ws:packages/shared",
@@ -121569,6 +122416,13 @@
     {
       "id": "edge:type:@mos-lab/shared:ShampooSummary:ws:packages/shared",
       "source": "type:@mos-lab/shared:ShampooSummary",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ShampooPilotRow:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ShampooPilotRow",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -133320,6 +134174,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MissionBriefEditor:ws:apps/web",
+      "source": "uicomp:MissionBriefEditor",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MissionBriefEditor:token:color:primary",
+      "source": "uicomp:MissionBriefEditor",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:MissionGateCard:ws:apps/web",
       "source": "uicomp:MissionGateCard",
       "target": "ws:apps/web",
@@ -133348,6 +134216,20 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
+      "id": "edge:uicomp:MissionReviewEvidence:ws:apps/web",
+      "source": "uicomp:MissionReviewEvidence",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:MissionReviewEvidence:token:color:primary",
+      "source": "uicomp:MissionReviewEvidence",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
       "id": "edge:uicomp:mission-action-flags:ws:apps/web",
       "source": "uicomp:mission-action-flags",
       "target": "ws:apps/web",
@@ -133357,6 +134239,20 @@
     {
       "id": "edge:uicomp:mission-action-flags:token:color:primary",
       "source": "uicomp:mission-action-flags",
+      "target": "token:color:primary",
+      "type": "USES_TOKEN",
+      "label": "USES_DESIGN_TOKEN"
+    },
+    {
+      "id": "edge:uicomp:useMissionDispatch:ws:apps/web",
+      "source": "uicomp:useMissionDispatch",
+      "target": "ws:apps/web",
+      "type": "RENDERS",
+      "label": "DECLARED_IN_WEB"
+    },
+    {
+      "id": "edge:uicomp:useMissionDispatch:token:color:primary",
+      "source": "uicomp:useMissionDispatch",
       "target": "token:color:primary",
       "type": "USES_TOKEN",
       "label": "USES_DESIGN_TOKEN"
@@ -137730,6 +138626,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/bug-reports/service/mission-acceptance.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/bug-reports/service/mission-acceptance.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/bug-reports/service/mission-context.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/bug-reports/service/mission-context.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/bug-reports/service/quality-gate-recovery.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/bug-reports/service/quality-gate-recovery.ts",
       "target": "ws:packages/shared",
@@ -138738,6 +139648,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-analysis.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/mission-bridge/mission-analysis.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-bridge-actions.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/chat/mission-bridge/mission-bridge-actions.ts",
       "target": "ws:packages/shared",
@@ -138775,6 +139692,13 @@
     {
       "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-bridge-sync.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/chat/mission-bridge/mission-bridge-sync.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-revision.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/chat/mission-bridge/mission-revision.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -139788,6 +140712,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/customers/services/loca-care-audit.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/loca-care-audit.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/loca-care-audit.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/loca-care-audit.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/customers/services/loca-care-ledger.test.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/loca-care-ledger.test.ts",
       "target": "ws:packages/shared",
@@ -139804,6 +140742,13 @@
     {
       "id": "edge:file:apps/api/src/modules/customers/services/loca-care-report.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/customers/services/loca-care-report.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/customers/services/loca-care-rules.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/customers/services/loca-care-rules.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -140936,6 +141881,20 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/booker-report-scope.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-routes/booker-report-scope.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/routes/bk-routes/cskh-report.routes.test.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/routes/bk-routes/cskh-report.routes.test.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cb-telemetry.routes.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/routes/cb-telemetry.routes.ts",
       "target": "ws:packages/shared",
@@ -141547,6 +142506,13 @@
     {
       "id": "edge:file:apps/api/src/modules/kpi/services/cc-mentor-payout.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/kpi/services/cc-mentor-payout.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/cv-report-role.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/kpi/services/cv-report-role.service.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -147278,6 +148244,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/labs/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/labs/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/layout.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/layout.tsx",
       "target": "ws:packages/shared",
@@ -147287,6 +148260,20 @@
     {
       "id": "edge:file:apps/web/app/dashboard/lobby-consulting/page.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/lobby-consulting/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareAuditView.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareAuditView.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareDecisionForm.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/loca/ban-cham-soc/LocaCareDecisionForm.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -148218,6 +149205,27 @@
     {
       "id": "edge:file:apps/web/app/dashboard/pilot-dark-lashes/page.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/pilot-dark-lashes/page.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/pilot-dark-shampoo/CustomerPicker.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/pilot-dark-shampoo/CustomerPicker.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/pilot-dark-shampoo/SessionList.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/pilot-dark-shampoo/SessionList.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/pilot-dark-shampoo/page.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/pilot-dark-shampoo/page.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -150743,6 +151751,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/booker-report.api.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/booker-report.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/bug-reports.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/bug-reports.api.ts",
       "target": "ws:packages/shared",
@@ -150918,6 +151933,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/lib/api/loca-care-preview.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/loca-care-preview.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/lib/api/marketing-hub.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/marketing-hub.api.ts",
       "target": "ws:packages/shared",
@@ -150948,6 +151970,13 @@
     {
       "id": "edge:file:apps/web/lib/api/qa-shop.api.ts:ws:packages/shared",
       "source": "file:apps/web/lib/api/qa-shop.api.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/lib/api/save-call.ts:ws:packages/shared",
+      "source": "file:apps/web/lib/api/save-call.ts",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -152157,6 +153186,13 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
+      "id": "edge:file:apps/api/src/modules/bug-reports/routes/mission-workers.routes.ts:prisma:crm:CrmInboxImplementationJob",
+      "source": "file:apps/api/src/modules/bug-reports/routes/mission-workers.routes.ts",
+      "target": "prisma:crm:CrmInboxImplementationJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/bug-reports/service/bug-report-agent.ts:prisma:crm:CrmBugReport",
       "source": "file:apps/api/src/modules/bug-reports/service/bug-report-agent.ts",
       "target": "prisma:crm:CrmBugReport",
@@ -152243,6 +153279,13 @@
     {
       "id": "edge:file:apps/api/src/modules/bug-reports/service/bug-report-lifecycle.ts:prisma:crm:CrmInboxImplementationJob",
       "source": "file:apps/api/src/modules/bug-reports/service/bug-report-lifecycle.ts",
+      "target": "prisma:crm:CrmInboxImplementationJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/bug-reports/service/mission-context.ts:prisma:crm:CrmInboxImplementationJob",
+      "source": "file:apps/api/src/modules/bug-reports/service/mission-context.ts",
       "target": "prisma:crm:CrmInboxImplementationJob",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
@@ -152349,13 +153392,6 @@
       "id": "edge:file:apps/api/src/modules/calls/routes.ts:prisma:crm:CrmStaff",
       "source": "file:apps/api/src/modules/calls/routes.ts",
       "target": "prisma:crm:CrmStaff",
-      "type": "QUERIES_MODEL",
-      "label": "MUTATES_CRM_MODEL"
-    },
-    {
-      "id": "edge:file:apps/api/src/modules/calls/routes.ts:prisma:crm:CrmDailyPlan",
-      "source": "file:apps/api/src/modules/calls/routes.ts",
-      "target": "prisma:crm:CrmDailyPlan",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -153224,6 +154260,13 @@
       "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-bridge-sync.ts:prisma:crm:CrmInboxImplementationJob",
       "source": "file:apps/api/src/modules/chat/mission-bridge/mission-bridge-sync.ts",
       "target": "prisma:crm:CrmInboxImplementationJob",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/chat/mission-bridge/mission-revision.ts:prisma:crm:CrmBugReport",
+      "source": "file:apps/api/src/modules/chat/mission-bridge/mission-revision.ts",
+      "target": "prisma:crm:CrmBugReport",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -154943,13 +155986,6 @@
       "label": "MUTATES_CRM_MODEL"
     },
     {
-      "id": "edge:file:apps/api/src/modules/kpi/routes/cv-discipline.routes.ts:prisma:crm:CrmStaff",
-      "source": "file:apps/api/src/modules/kpi/routes/cv-discipline.routes.ts",
-      "target": "prisma:crm:CrmStaff",
-      "type": "QUERIES_MODEL",
-      "label": "MUTATES_CRM_MODEL"
-    },
-    {
       "id": "edge:file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-allowances.routes.ts:prisma:crm:CrmCvPayrollAllowance",
       "source": "file:apps/api/src/modules/kpi/routes/cv-paystub-routes/cv-allowances.routes.ts",
       "target": "prisma:crm:CrmCvPayrollAllowance",
@@ -155296,6 +156332,13 @@
       "id": "edge:file:apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-xoay.service.ts:prisma:crm:CrmLashTypeBenchmark",
       "source": "file:apps/api/src/modules/kpi/services/cc-kpi/cc-kpi-xoay.service.ts",
       "target": "prisma:crm:CrmLashTypeBenchmark",
+      "type": "QUERIES_MODEL",
+      "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/kpi/services/cv-report-role.service.ts:prisma:crm:CrmStaff",
+      "source": "file:apps/api/src/modules/kpi/services/cv-report-role.service.ts",
+      "target": "prisma:crm:CrmStaff",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
     },
@@ -157757,6 +158800,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/calendar:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/calendar",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/calendar:route:GET:/api/customers",
       "source": "page:/calendar",
       "target": "route:GET:/api/customers",
@@ -159479,6 +160529,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/chat:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/chat",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/chat:route:GET:/api/customers",
       "source": "page:/chat",
       "target": "route:GET:/api/customers",
@@ -160662,30 +161719,9 @@
       "label": "CALLS academySales.updateLead"
     },
     {
-      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/bk/booking/leaderboard",
-      "source": "page:/dashboard/academy-leads/lead-manager",
-      "target": "route:GET:/api/kpi/bk/booking/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS academySales.updateLead"
-    },
-    {
-      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/bk/done/leaderboard",
-      "source": "page:/dashboard/academy-leads/lead-manager",
-      "target": "route:GET:/api/kpi/bk/done/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS academySales.updateLead"
-    },
-    {
       "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/bk/revenue/leaderboard",
       "source": "page:/dashboard/academy-leads/lead-manager",
       "target": "route:GET:/api/kpi/bk/revenue/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS academySales.updateLead"
-    },
-    {
-      "id": "edge:page:/dashboard/academy-leads/lead-manager:route:GET:/api/kpi/bk/tip/leaderboard",
-      "source": "page:/dashboard/academy-leads/lead-manager",
-      "target": "route:GET:/api/kpi/bk/tip/leaderboard",
       "type": "API_CALL",
       "label": "CALLS academySales.updateLead"
     },
@@ -163371,6 +164407,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/dashboard/architecture:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/architecture",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/dashboard/architecture:route:GET:/api/customers",
       "source": "page:/dashboard/architecture",
       "target": "route:GET:/api/customers",
@@ -164043,20 +165086,6 @@
       "label": "CALLS kpi.getCcXoayReport"
     },
     {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/booking/leaderboard",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/booking/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/booking/details",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/booking/details",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/config",
       "source": "page:/dashboard/cc",
       "target": "route:GET:/api/kpi/bk/config",
@@ -164067,20 +165096,6 @@
       "id": "edge:page:/dashboard/cc:route:POST:/api/kpi/bk/config",
       "source": "page:/dashboard/cc",
       "target": "route:POST:/api/kpi/bk/config",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/done/leaderboard",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/done/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/done/details",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/done/details",
       "type": "API_CALL",
       "label": "CALLS kpi.getCcXoayReport"
     },
@@ -164214,20 +165229,6 @@
       "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/revenue/details",
       "source": "page:/dashboard/cc",
       "target": "route:GET:/api/kpi/bk/revenue/details",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/tip/leaderboard",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/tip/leaderboard",
-      "type": "API_CALL",
-      "label": "CALLS kpi.getCcXoayReport"
-    },
-    {
-      "id": "edge:page:/dashboard/cc:route:GET:/api/kpi/bk/tip/details",
-      "source": "page:/dashboard/cc",
-      "target": "route:GET:/api/kpi/bk/tip/details",
       "type": "API_CALL",
       "label": "CALLS kpi.getCcXoayReport"
     },
@@ -165565,6 +166566,13 @@
       "id": "edge:page:/dashboard/customers:route:GET:/api/customers/dark-shampoo/metrics",
       "source": "page:/dashboard/customers",
       "target": "route:GET:/api/customers/dark-shampoo/metrics",
+      "type": "API_CALL",
+      "label": "CALLS customers.unpinFromPotentialBaskets"
+    },
+    {
+      "id": "edge:page:/dashboard/customers:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/customers",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
       "type": "API_CALL",
       "label": "CALLS customers.unpinFromPotentialBaskets"
     },
@@ -167459,6 +168467,13 @@
       "label": "CALLS ccCampaigns.getReport"
     },
     {
+      "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/:id/mission-review",
+      "source": "page:/dashboard/marketing-hub",
+      "target": "route:GET:/api/bug-reports/:id/mission-review",
+      "type": "API_CALL",
+      "label": "CALLS ccCampaigns.getReport"
+    },
+    {
       "id": "edge:page:/dashboard/marketing-hub:route:GET:/api/bug-reports/:id/timing",
       "source": "page:/dashboard/marketing-hub",
       "target": "route:GET:/api/bug-reports/:id/timing",
@@ -168250,6 +169265,13 @@
       "label": "CALLS dashboard.getToday"
     },
     {
+      "id": "edge:page:/dashboard/pilot-dark-lashes:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/pilot-dark-lashes",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS pilot.updateSession"
+    },
+    {
       "id": "edge:page:/dashboard/pilot-dark-lashes:route:POST:/api/payroll-ledger/cc-pilot-periods/open-current-month",
       "source": "page:/dashboard/pilot-dark-lashes",
       "target": "route:POST:/api/payroll-ledger/cc-pilot-periods/open-current-month",
@@ -168591,6 +169613,538 @@
       "target": "route:DELETE:/api/pilot/sessions/:id",
       "type": "API_CALL",
       "label": "CALLS pilot.listSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/campaigns/:id/customers",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/campaigns/:id/customers",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/campaigns/:id/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/campaigns/:id/transfer-customers",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/campaigns/:id/transfer-customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:DELETE:/api/campaigns/:id/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/campaigns/:id/customers/batch-remove",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/campaigns/:id/customers/batch-remove",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/campaigns/:id/shared-pool/customers/:customerId/logs",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/assign",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/assign",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/revoke/preview",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/revoke/preview",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/revoke",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/revoke",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/unassign",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/unassign",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/assignment-history",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/assignment-history",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/assignment-history/:batchId/details",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/assignment-history/:batchId/details",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/assignment-history/undo",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/assignment-history/undo",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/assignment-timeline",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/assignment-timeline",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/retain",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/retain",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/booker-retain-quota",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/booker-retain-quota",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/appointments",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/appointments",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/missed/log",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/missed/log",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/missed/summary",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/missed/summary",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/booking/:id/logs",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/booking/:id/logs",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/booking",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/booking",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/booking/:id/promotions",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/booking/:id/promotions",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/booking/:id/reschedule-eligibility",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:DELETE:/api/customers/booking/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:DELETE:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/booking-slots",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/booking-slots",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:PUT:/api/customers/booking/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:PUT:/api/customers/booking/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:PUT:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:PUT:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/elsa-reservation/release",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/elsa-reservation/release",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/elsa-reservation",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/elsa-reservation",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/elsa/reminders",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/elsa/reminders",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/services",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/services",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/service-filter-options",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/service-filter-options",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/staff",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/staff",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/promotions",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/promotions",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/referrals",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/referrals",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/create-options",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/create-options",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/create",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/create",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/notes",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/unpin",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/notes/:noteId/pin",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/notes/:noteId/pin",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/notes",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/potential-baskets",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/potential-baskets",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/potential-baskets",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:PATCH:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:PATCH:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:DELETE:/api/customers/potential-baskets/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:DELETE:/api/customers/potential-baskets/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/potential-baskets/items",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/potential-baskets/items",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:PUT:/api/customers/potential-baskets/customers/:customerId",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/potential-baskets/items/remove",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/potential-baskets/items/remove",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/loca-stats",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/loca-stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/nyc-stats",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/nyc-stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/stats",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/stats",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/cv-schedule-roster",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/cv-schedule-roster",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/cv-realtime-status",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/cv-realtime-status",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:DELETE:/api/customers/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:DELETE:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/bulk-delete",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/bulk-delete",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/:id/restore",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/:id/restore",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/history",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/history",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:PUT:/api/customers/:id",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:PUT:/api/customers/:id",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/detailed",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/detailed",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/bookings",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/bookings",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/calls",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/calls",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/:id/summary",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/:id/summary",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/dark-shampoo/metrics",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/dark-shampoo/metrics",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/ownership-lookup",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/ownership-lookup",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/random-ids",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/random-ids",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/loca-staff-activity",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/loca-staff-activity",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/customers/loca-touchpoint",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/customers/loca-touchpoint",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/customers/loca-touchpoints",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/customers/loca-touchpoints",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/ios/customers/lookup",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/ios/customers/lookup",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:GET:/api/ios/customers/:customerId/history",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:GET:/api/ios/customers/:customerId/history",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
+    },
+    {
+      "id": "edge:page:/dashboard/pilot-dark-shampoo:route:POST:/api/ios/customers/:customerId/notes",
+      "source": "page:/dashboard/pilot-dark-shampoo",
+      "target": "route:POST:/api/ios/customers/:customerId/notes",
+      "type": "API_CALL",
+      "label": "CALLS customers.shampooSessions"
     },
     {
       "id": "edge:page:/dashboard/referrals:route:GET:/api/campaigns/:id/customers",
@@ -169051,6 +170605,13 @@
       "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/dark-shampoo/metrics",
       "source": "page:/dashboard/referrals",
       "target": "route:GET:/api/customers/dark-shampoo/metrics",
+      "type": "API_CALL",
+      "label": "CALLS customers.getReferrals"
+    },
+    {
+      "id": "edge:page:/dashboard/referrals:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/referrals",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
       "type": "API_CALL",
       "label": "CALLS customers.getReferrals"
     },
@@ -170388,6 +171949,13 @@
       "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers/dark-shampoo/metrics",
       "source": "page:/dashboard/staff/menu-access",
       "target": "route:GET:/api/customers/dark-shampoo/metrics",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
+      "id": "edge:page:/dashboard/staff/menu-access:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/dashboard/staff/menu-access",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
       "type": "API_CALL",
       "label": "CALLS auth.me"
     },
@@ -172163,6 +173731,13 @@
       "label": "CALLS auth.me"
     },
     {
+      "id": "edge:page:/wings-garden:route:GET:/api/customers/dark-shampoo/sessions",
+      "source": "page:/wings-garden",
+      "target": "route:GET:/api/customers/dark-shampoo/sessions",
+      "type": "API_CALL",
+      "label": "CALLS auth.me"
+    },
+    {
       "id": "edge:page:/wings-garden:route:GET:/api/customers",
       "source": "page:/wings-garden",
       "target": "route:GET:/api/customers",
@@ -172619,31 +174194,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7679,
-    "totalEdges": 10535,
+    "totalNodes": 7738,
+    "totalEdges": 10653,
     "nodeTypeCounts": {
       "Workspace": 3,
-      "PrismaModel": 236,
-      "FastifyRoute": 1010,
-      "Component": 100,
-      "SharedType": 2165,
+      "PrismaModel": 237,
+      "FastifyRoute": 1007,
+      "Component": 102,
+      "SharedType": 2180,
       "DesignToken": 12,
-      "UIComponent": 934,
-      "File": 3219
+      "UIComponent": 937,
+      "File": 3260
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2413,
-      "HANDLES_ROUTE": 1010,
-      "RENDERS": 1034,
-      "USES_TOKEN": 936,
-      "IMPORTS": 2060,
-      "QUERIES_MODEL": 774,
-      "API_CALL": 2308
+      "EXPORTS": 2429,
+      "HANDLES_ROUTE": 1007,
+      "RENDERS": 1039,
+      "USES_TOKEN": 939,
+      "IMPORTS": 2079,
+      "QUERIES_MODEL": 776,
+      "API_CALL": 2384
     },
-    "fastifyRouteCount": 1010,
-    "prismaModelCount": 236,
-    "nextPageCount": 100,
-    "sharedTypeCount": 2165
+    "fastifyRouteCount": 1007,
+    "prismaModelCount": 237,
+    "nextPageCount": 102,
+    "sharedTypeCount": 2180
   },
   "routes": [
     {
@@ -174448,6 +176023,13 @@
     {
       "method": "GET",
       "path": "/api/bug-reports/timing/dashboard",
+      "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "bug-reports"
+    },
+    {
+      "method": "GET",
+      "path": "/api/bug-reports/:id/mission-review",
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "bug-reports"
@@ -176309,6 +177891,13 @@
     },
     {
       "method": "POST",
+      "path": "/api/chat/missions/analyze",
+      "filePath": "apps/api/src/modules/chat/routes/missions.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "chat"
+    },
+    {
+      "method": "POST",
       "path": "/api/chat/missions",
       "filePath": "apps/api/src/modules/chat/routes/missions.routes.ts",
       "handler": "inlineHandler",
@@ -177401,6 +178990,13 @@
     },
     {
       "method": "GET",
+      "path": "/api/customers/dark-shampoo/sessions",
+      "filePath": "apps/api/src/modules/customers/routes/detail/dark-shampoo.routes.ts",
+      "handler": "inlineHandler",
+      "moduleName": "customers"
+    },
+    {
+      "method": "GET",
       "path": "/api/customers",
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-main.routes.ts",
       "handler": "inlineHandler",
@@ -177975,20 +179571,6 @@
     },
     {
       "method": "GET",
-      "path": "/api/kpi/bk/booking/leaderboard",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
-      "path": "/api/kpi/bk/booking/details",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-booking.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
       "path": "/api/kpi/bk/config",
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-config.routes.ts",
       "handler": "inlineHandler",
@@ -177998,20 +179580,6 @@
       "method": "POST",
       "path": "/api/kpi/bk/config",
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-config.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
-      "path": "/api/kpi/bk/done/leaderboard",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
-      "path": "/api/kpi/bk/done/details",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-done.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "kpi"
     },
@@ -178145,20 +179713,6 @@
       "method": "GET",
       "path": "/api/kpi/bk/revenue/details",
       "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-revenue.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
-      "path": "/api/kpi/bk/tip/leaderboard",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
-      "handler": "inlineHandler",
-      "moduleName": "kpi"
-    },
-    {
-      "method": "GET",
-      "path": "/api/kpi/bk/tip/details",
-      "filePath": "apps/api/src/modules/kpi/routes/bk-routes/bk-tip.routes.ts",
       "handler": "inlineHandler",
       "moduleName": "kpi"
     },
@@ -179768,6 +181322,15 @@
       "modelName": "CrmCallLog",
       "tableName": "crm_call_logs",
       "fieldCount": 12,
+      "readOnly": false,
+      "isCatalogException": false,
+      "relations": []
+    },
+    {
+      "dbSource": "crm",
+      "modelName": "CrmCallSaveReceipt",
+      "tableName": "crm_call_save_receipts",
+      "fieldCount": 4,
       "readOnly": false,
       "isCatalogException": false,
       "relations": []

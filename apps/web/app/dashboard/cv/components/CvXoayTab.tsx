@@ -10,7 +10,7 @@ import { CvXoayLeaderboardCard } from './cv-xoay-tab/CvXoayLeaderboardCard';
 import { CvXoayMobileDetailSheet } from './cv-xoay-tab/CvXoayMobileDetailSheet';
 import { CvXoaySummaryCards } from './cv-xoay-tab/CvXoaySummaryCards';
 import { buildCvXoayDetailColumns } from './cv-xoay-tab/cvXoayColumns';
-import { formatStoreCode, type CvLeaderboardRow, type CvXoayTabProps } from './cv-xoay-tab/cvXoayUtils';
+import { cvXoayKey, formatStoreCode, type CvLeaderboardRow, type CvXoayTabProps } from './cv-xoay-tab/cvXoayUtils';
 import { useCvXoayData } from './cv-xoay-tab/useCvXoayData';
 
 export { formatStoreCode };
@@ -39,9 +39,9 @@ export default function CvXoayTab({
     toggleCompact,
     pageSize,
     handlePageSizeChange,
-    selectedCvName,
-    toggleSelectedCvName,
-    clearSelectedCvName,
+    selectedCv,
+    toggleSelectedCv,
+    clearSelectedCv,
     fetchData,
   } = useCvXoayData({
     dateRange,
@@ -53,8 +53,8 @@ export default function CvXoayTab({
   const [inspectedCv, setInspectedCv] = useState<CvLeaderboardRow | null>(null);
   const inspectedRecords = useMemo(() => {
     if (!inspectedCv) return [];
-    const targetName = inspectedCv.techName.toLowerCase();
-    return allRecords.filter((item) => item.techName.toLowerCase() === targetName);
+    const targetKey = cvXoayKey(inspectedCv);
+    return allRecords.filter((item) => cvXoayKey(item) === targetKey);
   }, [allRecords, inspectedCv]);
 
   const staticColumns = useMemo(() => buildCvXoayDetailColumns(), []);
@@ -109,11 +109,11 @@ export default function CvXoayTab({
           leaderboard={leaderboard}
           loading={Boolean(loading || parentLoading)}
           isMobile
-          selectedCvName={selectedCvName}
+          selectedCv={selectedCv}
           searchText={searchText}
           forecast={forecast}
-          onToggleSelectedCv={toggleSelectedCvName}
-          onClearSelectedCv={clearSelectedCvName}
+          onToggleSelectedCv={toggleSelectedCv}
+          onClearSelectedCv={clearSelectedCv}
           onInspectCvMobile={setInspectedCv}
           onSearchTextChange={setSearchText}
         />
@@ -142,11 +142,11 @@ export default function CvXoayTab({
         leaderboard={leaderboard}
         loading={Boolean(loading || parentLoading)}
         isMobile={false}
-        selectedCvName={selectedCvName}
+        selectedCv={selectedCv}
         searchText={searchText}
         forecast={forecast}
-        onToggleSelectedCv={toggleSelectedCvName}
-        onClearSelectedCv={clearSelectedCvName}
+        onToggleSelectedCv={toggleSelectedCv}
+        onClearSelectedCv={clearSelectedCv}
       />
 
       <CvXoayDetailTableCard
@@ -154,7 +154,7 @@ export default function CvXoayTab({
         columns={configuredColumns}
         loading={Boolean(loading || parentLoading || configLoading)}
         refreshLoading={loading}
-        selectedCvName={selectedCvName}
+        selectedCvName={selectedCv?.techName ?? null}
         searchText={searchText}
         isCompact={isCompact}
         pageSize={pageSize}

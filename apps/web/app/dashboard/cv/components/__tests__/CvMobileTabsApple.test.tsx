@@ -134,6 +134,8 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
           serviceName: 'Classic 120 sợi',
           serviceType: 'Normal',
           techName: 'Ngọc Anh',
+          technicianId: 11,
+          isCvlInPeriod: true,
           techLevel: 3,
           techBonus: 25_000,
           pointsAccu: 145,
@@ -161,7 +163,9 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
 
     expect(screen.queryByText('Bảng Báo Cáo Chi Tiết Ca Làm Chuyên Viên (CV Xoay)')).toBeNull();
 
-    fireEvent.click(screen.getByText('Ngọc Anh').closest('button')!);
+    const xoayCard = screen.getByText('Ngọc Anh').closest('button')!;
+    expect(xoayCard.querySelector('.ant-tag svg')).toBeInTheDocument();
+    fireEvent.click(xoayCard);
     await waitFor(() => {
       expect(screen.getByTestId('cv-xoay-mobile-detail-sheet')).toBeInTheDocument();
     });
@@ -175,6 +179,7 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
           rank: 1,
           technicianId: 12,
           displayName: 'Bảo Trân',
+          isCvlInPeriod: true,
           store: 'EP',
           totalVisits: 40,
           tippedVisits: 12,
@@ -229,7 +234,9 @@ describe('CV Report Apple iOS Portrait Mobile Tabs', () => {
 
     expect(screen.queryByText('Chi Tiết Ca Làm Nhận Tip CV')).toBeNull();
 
-    fireEvent.click(screen.getByText('Bảo Trân').closest('button')!);
+    const tipCard = screen.getByText('Bảo Trân').closest('button')!;
+    expect(tipCard.querySelector('.ant-tag svg')).toBeInTheDocument();
+    fireEvent.click(tipCard);
     await waitFor(() => {
       expect(screen.getByTestId('cv-tip-mobile-detail-sheet').textContent).toContain('Chị Thảo');
     });

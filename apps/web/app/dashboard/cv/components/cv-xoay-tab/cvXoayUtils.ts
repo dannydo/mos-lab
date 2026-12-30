@@ -19,6 +19,8 @@ export interface CvXoayTabProps {
 
 export interface CvLeaderboardRow {
   rank: number;
+  technicianId?: number;
+  isCvlInPeriod?: boolean;
   techName: string;
   avatar?: string | null;
   store: string;
@@ -65,20 +67,6 @@ export const formatStoreCode = (store?: string | null): string => {
   return s;
 };
 
-export const isCvLStaff = (nameOrId?: string | number | null): boolean => {
-  if (!nameOrId) return false;
-  const s = String(nameOrId).toLowerCase();
-  return (
-    s.includes('khanh cao') ||
-    s.includes('thảo ly') ||
-    s.includes('thao ly') ||
-    s === '13783' ||
-    s === '46272' ||
-    s === '37' ||
-    s === '55'
-  );
-};
-
 export function calculateProjectedCvXoay(serviceCount: number, currentBonus: number, ratio: number): number {
   if (ratio <= 0) return currentBonus;
   const safeRatio = Math.max(0.001, Math.min(1.0, ratio));
@@ -121,12 +109,19 @@ export function computeElapsedRatioPercent(
   return Math.round(r * 1000) / 10;
 }
 
+export function cvXoayKey(row: Pick<CvXoayRecord, 'technicianId' | 'techName'>) {
+  return row.technicianId || (row.techName || 'Chưa phân công').toLowerCase();
+}
+
 export function buildCvXoayLeaderboard(data: CvXoayRecord[]): CvLeaderboardRow[] {
-  const map = new Map<string, Omit<CvLeaderboardRow, 'rank'>>();
+  const map = new Map<string | number, Omit<CvLeaderboardRow, 'rank'>>();
 
   data.forEach((item) => {
     const name = item.techName || 'Chưa phân công';
-    const existing = map.get(name) || {
+    const key = cvXoayKey(item);
+    const existing = map.get(key) || {
+      technicianId: item.technicianId,
+      isCvlInPeriod: item.isCvlInPeriod,
       techName: name,
       avatar: item.avatar,
       store: item.store || 'DT',
@@ -149,7 +144,7 @@ export function buildCvXoayLeaderboard(data: CvXoayRecord[]): CvLeaderboardRow[]
     if (item.techLevel > existing.techLevel) {
       existing.techLevel = item.techLevel;
     }
-    map.set(name, existing);
+    map.set(key, existing);
   });
 
   const list = Array.from(map.values());
@@ -200,12 +195,13 @@ export function computeCvXoayForecast(
 
 export function filterCvXoayRecords(
   data: CvXoayRecord[],
-  selectedCvName: string | null,
+  selectedCv: CvLeaderboardRow | null,
   searchText: string
 ): CvXoayRecord[] {
   let result = data;
-  if (selectedCvName) {
-    result = result.filter((item) => item.techName.toLowerCase() === selectedCvName.toLowerCase());
+  if (selectedCv) {
+    const key = cvXoayKey(selectedCv);
+    result = result.filter((item) => cvXoayKey(item) === key);
   }
   if (searchText) {
     const query = removeVietnameseTones(searchText);

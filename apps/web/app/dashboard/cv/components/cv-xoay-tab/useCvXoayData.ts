@@ -8,6 +8,8 @@ import { usePreviousReportPeriod } from '~/hooks/usePreviousReportPeriod';
 import { useCcMobilePortrait } from '~/app/dashboard/cc/components/useCcMobilePortrait';
 import {
   buildCvXoayLeaderboard,
+  cvXoayKey,
+  type CvLeaderboardRow,
   computeCvXoayForecast,
   DEFAULT_CV_XOAY_PAGE_SIZE,
   EMPTY_CV_XOAY_SUMMARY,
@@ -36,14 +38,14 @@ export function useCvXoayData({ dateRange, selectedStore, selectedConsultant, co
   const [summary, setSummary] = useState<CvXoaySummary>(EMPTY_CV_XOAY_SUMMARY);
   const [previousSummary, setPreviousSummary] = useState<CvXoaySummary | null>(null);
   const [pageSize, setPageSize] = useState<number>(DEFAULT_CV_XOAY_PAGE_SIZE);
-  const [selectedCvName, setSelectedCvName] = useState<string | null>(null);
+  const [selectedCv, setSelectedCv] = useState<CvLeaderboardRow | null>(null);
 
   useEffect(() => {
     setPageSize(readSavedCvXoayPageSize());
   }, []);
 
   useEffect(() => {
-    setSelectedCvName(null);
+    setSelectedCv(null);
   }, [selectedConsultant]);
 
   const fetchData = useCallback(async () => {
@@ -87,21 +89,18 @@ export function useCvXoayData({ dateRange, selectedStore, selectedConsultant, co
     [dateRange, comparisonMode, summary, leaderboard]
   );
 
-  const filteredData = useMemo(
-    () => filterCvXoayRecords(data, selectedCvName, searchText),
-    [data, selectedCvName, searchText]
-  );
+  const filteredData = useMemo(() => filterCvXoayRecords(data, selectedCv, searchText), [data, selectedCv, searchText]);
 
   const toggleCompact = useCallback(() => {
     setIsCompact((prev) => !prev);
   }, []);
 
-  const toggleSelectedCvName = useCallback((techName: string) => {
-    setSelectedCvName((prev) => (prev && prev.toLowerCase() === techName.toLowerCase() ? null : techName));
+  const toggleSelectedCv = useCallback((row: CvLeaderboardRow) => {
+    setSelectedCv((prev) => (prev && cvXoayKey(prev) === cvXoayKey(row) ? null : row));
   }, []);
 
-  const clearSelectedCvName = useCallback(() => {
-    setSelectedCvName(null);
+  const clearSelectedCv = useCallback(() => {
+    setSelectedCv(null);
   }, []);
 
   const handlePageSizeChange = useCallback((size: number) => {
@@ -126,9 +125,9 @@ export function useCvXoayData({ dateRange, selectedStore, selectedConsultant, co
     toggleCompact,
     pageSize,
     handlePageSizeChange,
-    selectedCvName,
-    toggleSelectedCvName,
-    clearSelectedCvName,
+    selectedCv,
+    toggleSelectedCv,
+    clearSelectedCv,
     fetchData,
   };
 }

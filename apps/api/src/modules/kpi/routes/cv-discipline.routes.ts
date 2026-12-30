@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { loadCvReportStaff } from '../services/cv-report-role.service.js';
 import { requireAuth } from '../../../middlewares/auth.js';
 import { TeamService } from '../../teams/team.service.js';
 import { cachedOrCompute } from '../../../plugins/cache.js';
@@ -133,11 +134,8 @@ export async function registerCvDisciplineRoutes(fastify: FastifyInstance): Prom
           const validStaffListStr = validStaffIds.join(',');
 
           // 3. Parallel queries for CRM staff metadata, real staff_activity penalties, and banana penalty/refund ledger transactions
-          const [crmStaffs, activityRows, penaltyTransactions, refundTransactions] = await Promise.all([
-            fastify.prisma.crm.crmStaff.findMany({
-              where: { legacyStaffId: { in: validStaffIds } },
-              select: { id: true, legacyStaffId: true, role: true, avatarUrl: true, displayName: true },
-            }),
+          const [crmStaffMap, activityRows, penaltyTransactions, refundTransactions] = await Promise.all([
+            loadCvReportStaff(fastify, validStaffIds, startPart, endPart),
             // Real disciplinary penalties logged in staff_activity joined with rules, shifts, attendance, and stores
             fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(`
           SELECT 
@@ -214,12 +212,6 @@ export async function registerCvDisciplineRoutes(fastify: FastifyInstance): Prom
           ORDER BY ubt.date_created ASC
         `),
           ]);
-
-          // Maps for fast lookups
-          const crmStaffMap = new Map<number, SafeAny>();
-          crmStaffs.forEach((cs) => {
-            if (cs.legacyStaffId) crmStaffMap.set(Number(cs.legacyStaffId), cs);
-          });
 
           // Map fine transaction IDs to their refunds (parent_id or tracking_key)
           const refundByFineIdMap = new Map<string, { amount: number; date: string }>();
@@ -441,9 +433,9 @@ export async function registerCvDisciplineRoutes(fastify: FastifyInstance): Prom
           const staffRecords: CvDisciplineStaffRecord[] = filteredStaffProfiles.map((p) => {
             const uId = Number(p.userId);
             const crmStaff = crmStaffMap.get(uId);
-            const staffId = crmStaff ? Number(crmStaff.id) : uId;
+            const staffId = crmStaff?.id ?? uId;
             const avatar = crmStaff?.avatarUrl || p.avatar || null;
-            const isCvPlus = crmStaff?.role === 'CVL' || crmStaff?.role === 'CVLL';
+            const isCvPlus = crmStaff?.isCvlInPeriod ?? false;
 
             const violations = (staffIncidentMap.get(uId) || []).sort((a, b) => b.date.localeCompare(a.date));
 

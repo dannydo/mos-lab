@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { loadCvReportStaff } from '../../services/cv-report-role.service.js';
 import { CvTipLeaderboardEntry, CvTipLeaderboardResponse, SafeAny, TIP_SYSTEM_CONFIG } from '@mos-lab/shared';
 import { requireAuth } from '../../../../middlewares/auth.js';
 import {
@@ -104,7 +105,8 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
         ORDER BY totalCvTipBonus DESC
       `;
 
-      const [summaryRows, dbRows] = await Promise.all([
+      const [reportStaff, summaryRows, dbRows] = await Promise.all([
+        loadCvReportStaff(fastify, activeCvIds, startPart, endPart),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(summarySql, ...dateQueryParams, ...storeQueryParams),
         fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(rawSql, ...dateQueryParams, ...storeQueryParams),
       ]);
@@ -128,6 +130,7 @@ export function registerCvTipLeaderboardRoutes(fastify: FastifyInstance) {
         return {
           rank: index + 1,
           technicianId: Number(r.staffId),
+          isCvlInPeriod: reportStaff.get(Number(r.staffId))?.isCvlInPeriod ?? false,
           displayName: String(r.displayName || ''),
           avatar: String(r.avatar || '') || null,
           store: String(r.store || 'PXL'),

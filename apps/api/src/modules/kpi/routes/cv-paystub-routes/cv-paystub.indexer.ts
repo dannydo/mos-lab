@@ -6,8 +6,8 @@ import {
   ResolveCvlStatusForPeriodResult,
   SafeAny,
   getVietnamDateYmd,
-  resolveCvlStatusForPeriod,
 } from '@mos-lab/shared';
+import { resolveCvReportRole } from '../../services/cv-report-role.service.js';
 import { CareerProgressionService } from '../../../career/career.service.js';
 import {
   CvPaystubIndexedData,
@@ -68,38 +68,17 @@ export async function indexPaystubSources(
   const officialCvlRoleMap = new Map<number, string>();
   const cvlPeriodStatusMap = new Map<number, ResolveCvlStatusForPeriodResult>();
   const returnedToCv = new Set<number>();
-  const month = endPart.slice(0, 7);
-  const singleMonth = startPart.startsWith(month);
-  // A return to CV applies from the first day of the payroll month, even for a partial report.
-  function appliesToReport(date: Date, role: string | null) {
-    const day = getVietnamDateYmd(date);
-    return day <= endPart || (singleMonth && role?.toUpperCase() === 'CV' && day.startsWith(month));
-  }
 
   for (const legacyStaffId of validStaffIds) {
     const progression = progressionByLegacyId.get(legacyStaffId);
     const staff = staffById.get(legacyStaffId);
-    const audits = staff?.staffAuditsReceived ?? [];
-    const audit = audits.find((entry) => appliesToReport(entry.createdAt, entry.newValue));
-    const lastChange = progression?.promotedAt;
-    const hasProgression = lastChange && appliesToReport(lastChange, progression.currentRole);
-    // Staff edits and career actions can both change a role. Use the last effective decision.
-    const useAudit = audit && (!hasProgression || audit.createdAt >= lastChange);
-    const effectiveAt = useAudit ? audit.createdAt : hasProgression ? lastChange : null;
-    const role = useAudit ? audit.newValue : hasProgression ? progression.currentRole : null;
-    const fallback = audits.at(-1)?.oldValue ?? (!lastChange ? (progression?.currentRole ?? staff?.role) : null);
-    const officialRole = String(role ?? fallback ?? '').toUpperCase();
-    const decisionDay = effectiveAt ? getVietnamDateYmd(effectiveAt) : null;
-    const isReturnMonth = singleMonth && officialRole === 'CV' && decisionDay?.startsWith(month);
-    const promotedAtYmd = isReturnMonth && decisionDay && decisionDay > endPart ? endPart : decisionDay;
-
-    const periodStatus = resolveCvlStatusForPeriod({
+    const { periodStatus, isReturnMonth, officialRole } = resolveCvReportRole({
       legacyStaffId,
-      officialRole,
-      promotedAtYmd,
+      progression,
+      staff,
       pairs: sources.allTrainingPairs || [],
-      periodStartYmd: startPart,
-      periodEndYmd: endPart,
+      startPart,
+      endPart,
       todayYmd,
     });
     cvlPeriodStatusMap.set(legacyStaffId, periodStatus);

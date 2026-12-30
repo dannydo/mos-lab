@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { loadCvReportStaff } from '../services/cv-report-role.service.js';
 import { requireAuth, requireRole } from '../../../middlewares/auth.js';
 import { CvConfigResponse, CvStaffOption, CvXoayRecord, CvXoayReportResponse, SafeAny } from '@mos-lab/shared';
 import { TeamService } from '../../teams/team.service.js';
@@ -193,7 +194,11 @@ export async function registerCvRoutes(fastify: FastifyInstance) {
               })
           : Promise.resolve<SafeAny[]>([]);
 
-      const [falMap, priorRows] = await Promise.all([falMapPromise, priorPromise]);
+      const [falMap, priorRows, reportStaff] = await Promise.all([
+        falMapPromise,
+        priorPromise,
+        loadCvReportStaff(fastify, summaryOnly ? [] : dbRows.map((row) => Number(row.techId)), startPart, endPart),
+      ]);
       for (const pr of priorRows) {
         const techId = Number(pr.techId || 0);
         const priorPts = Math.round(Number(pr.priorPts || 0));
@@ -221,6 +226,8 @@ export async function registerCvRoutes(fastify: FastifyInstance) {
           store: String(r.store || 'PXL'),
           serviceName: String(r.serviceName || ''),
           serviceType: String(r.serviceType || 'Normal'),
+          technicianId: techId,
+          isCvlInPeriod: reportStaff.get(techId)?.isCvlInPeriod ?? false,
           techName: String(r.techName || ''),
           avatar: String(r.avatar || '') || null,
           techLevel,

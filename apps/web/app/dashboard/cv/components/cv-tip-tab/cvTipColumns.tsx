@@ -9,7 +9,7 @@ import { StatusTag } from '~/components/ui';
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
 import { CvFeather1Badge } from '~/app/ios-app/components/ui-kit/CvFeatherLabels';
-import { formatStoreCode, isCvLStaff, type CvTipForecast } from './cvTipUtils';
+import { formatStoreCode, type CvTipForecast } from './cvTipUtils';
 
 export function CvlRoleBadge() {
   return (
@@ -71,7 +71,7 @@ export function buildCvTipLeaderboardColumns({
                 <span className="text-[11px] text-slate-500 dark:text-slate-400 font-medium whitespace-nowrap">
                   · {formatStoreCode(record.store)}
                 </span>
-                {isCvLStaff(name) && <CvlRoleBadge />}
+                {record.isCvlInPeriod && <CvlRoleBadge />}
                 {isSelected && (
                   <StatusTag
                     status="gold"
@@ -226,7 +226,7 @@ export function buildCvTipRecordColumns({
         <div className="flex items-center gap-2 whitespace-nowrap">
           <CcAvatar name={text} src={record.avatar} size={24} />
           <span className="font-semibold text-xs text-amber-600 dark:text-amber-400 whitespace-nowrap">{text}</span>
-          {isCvLStaff(text) && <CvlRoleBadge />}
+          {record.isCvlInPeriod && <CvlRoleBadge />}
         </div>
       ),
     },

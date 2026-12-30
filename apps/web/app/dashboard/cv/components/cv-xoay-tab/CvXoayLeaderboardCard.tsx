@@ -11,7 +11,7 @@ import { buildCvXoayLeaderboardColumns, CvlRoleBadge } from './cvXoayColumns';
 import {
   calculateProjectedCvXoay,
   formatStoreCode,
-  isCvLStaff,
+  cvXoayKey,
   type CvLeaderboardRow,
   type CvXoayForecast,
 } from './cvXoayUtils';
@@ -20,10 +20,10 @@ export interface CvXoayLeaderboardCardProps {
   leaderboard: CvLeaderboardRow[];
   loading: boolean;
   isMobile: boolean;
-  selectedCvName: string | null;
+  selectedCv: CvLeaderboardRow | null;
   searchText: string;
   forecast: CvXoayForecast;
-  onToggleSelectedCv: (techName: string) => void;
+  onToggleSelectedCv: (row: CvLeaderboardRow) => void;
   onClearSelectedCv: () => void;
   onInspectCvMobile?: (row: CvLeaderboardRow) => void;
   onSearchTextChange?: (value: string) => void;
@@ -33,7 +33,7 @@ export function CvXoayLeaderboardCard({
   leaderboard,
   loading,
   isMobile,
-  selectedCvName,
+  selectedCv,
   searchText,
   forecast,
   onToggleSelectedCv,
@@ -41,6 +41,8 @@ export function CvXoayLeaderboardCard({
   onInspectCvMobile,
   onSearchTextChange,
 }: CvXoayLeaderboardCardProps) {
+  const selectedCvName = selectedCv?.techName;
+  const selectedKey = selectedCv && cvXoayKey(selectedCv);
   const [searchOpen, setSearchOpen] = useState(false);
   const columns = useMemo(() => buildCvXoayLeaderboardColumns({ searchText, forecast }), [searchText, forecast]);
 
@@ -110,17 +112,15 @@ export function CvXoayLeaderboardCard({
         <MobileRecordList
           records={filteredLeaderboard}
           loading={loading}
-          getKey={(record) => record.techName}
+          getKey={cvXoayKey}
           className="cv-xoay-mobile-record-list space-y-2"
           recordClassName="!rounded-2xl !px-3.5 !py-3 !bg-white/95 dark:!bg-white/[0.045] !border !border-slate-200/80 dark:!border-white/[0.08] !shadow-xs"
           getRecordClassName={(record) =>
-            selectedCvName?.toLowerCase() === record.techName.toLowerCase()
-              ? '!ring-1 !ring-amber-400/70 !bg-amber-500/10'
-              : ''
+            selectedKey === cvXoayKey(record) ? '!ring-1 !ring-amber-400/70 !bg-amber-500/10' : ''
           }
           emptyDescription="Chưa có dữ liệu xếp hạng Chuyên viên"
           renderRecord={(record) => {
-            const isSelected = selectedCvName?.toLowerCase() === record.techName.toLowerCase();
+            const isSelected = selectedKey === cvXoayKey(record);
             const projectedBonus = showMonthlyProjection
               ? calculateProjectedCvXoay(record.totalServices || 0, record.totalBonus || 0, forecast.ratio || 1)
               : 0;
@@ -130,7 +130,7 @@ export function CvXoayLeaderboardCard({
                 type="button"
                 className="w-full min-w-0 text-left cursor-pointer active:scale-[0.99] transition-transform"
                 aria-pressed={isSelected}
-                onClick={() => (onInspectCvMobile ? onInspectCvMobile(record) : onToggleSelectedCv(record.techName))}
+                onClick={() => (onInspectCvMobile ? onInspectCvMobile(record) : onToggleSelectedCv(record))}
               >
                 {/* Top Row: Medal + Avatar + Name/Store/Level on Left | Hero Bonus + Forecast + Chevron on Right */}
                 <div className="flex items-center justify-between gap-2.5 min-w-0">
@@ -150,7 +150,7 @@ export function CvXoayLeaderboardCard({
                         <span className="truncate text-[15px] font-semibold tracking-tight text-slate-900 dark:text-slate-50">
                           {record.techName}
                         </span>
-                        {isCvLStaff(record.techName) && <CvlRoleBadge />}
+                        {record.isCvlInPeriod && <CvlRoleBadge />}
                       </div>
                       <div className="text-[11.5px] font-medium text-slate-500 dark:text-slate-400 tabular-nums">
                         {formatStoreCode(record.store)} · L{record.techLevel}
@@ -231,17 +231,17 @@ export function CvXoayLeaderboardCard({
       <DataTable<CvLeaderboardRow>
         dataSource={leaderboard}
         columns={columns}
-        rowKey="techName"
+        rowKey={cvXoayKey}
         size="small"
         pagination={false}
         loading={loading}
         scroll={{ x: 'max-content' }}
         locale={{ emptyText: 'Chưa có dữ liệu xếp hạng Chuyên viên' }}
         onRow={(record) => ({
-          onClick: () => onToggleSelectedCv(record.techName),
+          onClick: () => onToggleSelectedCv(record),
         })}
         rowClassName={(record) =>
-          selectedCvName && selectedCvName.toLowerCase() === record.techName.toLowerCase()
+          selectedKey === cvXoayKey(record)
             ? 'bg-amber-500/10 dark:bg-amber-500/20 border-l-4 border-amber-500 font-bold cursor-pointer'
             : 'cursor-pointer hover:bg-slate-100 dark:hover:bg-slate-800/60'
         }

@@ -8,13 +8,7 @@ import { StatusTag, type StatusType } from '~/components/ui';
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
 import { CvFeather1Badge } from '~/app/ios-app/components/ui-kit/CvFeatherLabels';
-import {
-  calculateProjectedCvXoay,
-  formatStoreCode,
-  isCvLStaff,
-  type CvLeaderboardRow,
-  type CvXoayForecast,
-} from './cvXoayUtils';
+import { calculateProjectedCvXoay, formatStoreCode, type CvLeaderboardRow, type CvXoayForecast } from './cvXoayUtils';
 
 export function CvlRoleBadge() {
   return (
@@ -75,7 +69,7 @@ export function buildCvXoayLeaderboardColumns({
                   · {formatStoreCode(record.store)}
                 </span>
                 <span className="text-[10px] text-slate-500 font-medium whitespace-nowrap">L{record.techLevel}</span>
-                {isCvLStaff(name) && <CvlRoleBadge />}
+                {record.isCvlInPeriod && <CvlRoleBadge />}
               </div>
             </div>
           </Space>
@@ -166,7 +160,7 @@ export function buildCvXoayDetailColumns(): TableColumnType<CvXoayRecord>[] {
               {text || 'N/A'}
             </span>
             <span className="text-[11px] text-slate-500 font-medium whitespace-nowrap">· L{record.techLevel}</span>
-            {isCvLStaff(text) && <CvlRoleBadge />}
+            {record.isCvlInPeriod && <CvlRoleBadge />}
           </div>
         </Space>
       ),

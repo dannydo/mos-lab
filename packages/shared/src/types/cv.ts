@@ -4,6 +4,8 @@ import type { FalReadModel } from './fal.js';
 import type { HolidayPayBreakdown } from './holiday-work.js';
 
 export interface CvXoayRecord {
+  technicianId?: number;
+  isCvlInPeriod?: boolean;
   orderServiceId: number;
   checkin: string; // YYYY-MM-DD HH:mm:ss
   checkinTime: string; // HH:mm:ss
@@ -40,6 +42,7 @@ export interface CvXoayReportResponse {
 }
 
 export interface CvTipLeaderboardEntry {
+  isCvlInPeriod?: boolean;
   rank: number;
   technicianId: number;
   displayName: string;
@@ -67,6 +70,7 @@ export interface CvTipLeaderboardResponse {
 export type TipFilterType = 'ALL' | 'TIPPED' | 'SMALL_CHANGE' | 'NO_TIP';
 
 export interface CvTipRecord {
+  isCvlInPeriod?: boolean;
   orderId: number;
   serviceId: number;
   checkinTime: string;

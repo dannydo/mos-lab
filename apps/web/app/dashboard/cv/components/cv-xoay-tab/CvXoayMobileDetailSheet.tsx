@@ -7,13 +7,7 @@ import { AdaptiveDrawer, StatusTag } from '~/components/ui';
 import { formatCompactVND } from '~/lib/format-utils';
 import CcAvatar from '~/app/dashboard/cc/components/CcAvatar';
 import { CvlRoleBadge } from './cvXoayColumns';
-import {
-  calculateProjectedCvXoay,
-  formatStoreCode,
-  isCvLStaff,
-  type CvLeaderboardRow,
-  type CvXoayForecast,
-} from './cvXoayUtils';
+import { calculateProjectedCvXoay, formatStoreCode, type CvLeaderboardRow, type CvXoayForecast } from './cvXoayUtils';
 
 interface CvXoayMobileDetailSheetProps {
   open: boolean;
@@ -58,7 +52,7 @@ export const CvXoayMobileDetailSheet: React.FC<CvXoayMobileDetailSheetProps> = (
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 text-[15px] font-bold tracking-tight text-slate-900 dark:text-slate-50 truncate">
                 <span className="truncate">{row.techName}</span>
-                {isCvLStaff(row.techName) && <CvlRoleBadge />}
+                {row.isCvlInPeriod && <CvlRoleBadge />}
               </div>
               <div className="text-[11px] font-medium text-slate-500 dark:text-slate-400 truncate tabular-nums">
                 {formatStoreCode(row.store)} · L{row.techLevel} · {(row.maxPointsAccu || 0).toLocaleString('vi-VN')} pts

@@ -1,4 +1,5 @@
 import { FastifyInstance } from 'fastify';
+import { loadCvReportStaff } from '../../services/cv-report-role.service.js';
 import {
   canViewCustomerTipHistory,
   CvTipRecord,
@@ -152,6 +153,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
             GROUP_CONCAT(DISTINCT COALESCE(sl.service_name, s.service_key) ORDER BY os.id ASC SEPARATOR ' + '),
             ''
           ) as serviceName,
+          os.assigned_staff_id as technicianId,
           COALESCE(MAX(tech_p.full_name), '') as techName,
           COALESCE(MAX(tech_p.avatar), '') as avatar,
           COALESCE(MAX(st.customer_tip_100), 0) as totalCustomerTip,
@@ -224,6 +226,12 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           : Promise.resolve<SafeAny[]>([]),
       ]);
 
+      const reportStaff = await loadCvReportStaff(
+        fastify,
+        dbRows.map((row) => Number(row.technicianId)),
+        startPart,
+        endPart
+      );
       const allowCustomerTipHistory = canViewCustomerTipHistory(request.user?.role);
 
       const clientIds = allowCustomerTipHistory
@@ -282,6 +290,7 @@ export function registerCvTipRecordsRoutes(fastify: FastifyInstance) {
           store: String(row.store || 'PXL'),
           serviceName: String(row.serviceName || ''),
           techName: String(row.techName || ''),
+          isCvlInPeriod: reportStaff.get(Number(row.technicianId))?.isCvlInPeriod ?? false,
           avatar: String(row.avatar || '') || null,
           totalCustomerTip,
           cvTipAmount,
