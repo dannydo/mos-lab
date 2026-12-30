@@ -50,5 +50,9 @@ export function inboxImplementationSourceVersion(source: ImplementationSource): 
 }
 
 export function inboxImplementationPlanVersion(sourceVersion: string, plan: unknown): string {
-  return digest({ sourceVersion, plan });
+  // Preserve the evidence requirement even when a stored brief is missing or unreadable.
+  const version = digest({ sourceVersion, plan });
+  return plan && typeof plan === 'object' && 'acceptance' in plan && plan.acceptance
+    ? version.replace(/^v1:/, 'v2:')
+    : version;
 }

@@ -58,10 +58,7 @@ export const MosChatMissionDispatchModal: React.FC<MosChatMissionDispatchModalPr
             <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-500/15 text-amber-400 shrink-0 text-[10px]">
               ⚡
             </span>
-            <span className="truncate">
-              Tự động duyệt <strong className="text-slate-200 font-semibold">Cổng 1</strong> & đồng bộ 2 chiều ngay
-              trong luồng Chat
-            </span>
+            <span className="truncate">Xem và chỉnh tiêu chí trước khi giao</span>
           </div>
           <div className="flex items-center justify-end gap-2 shrink-0">
             <button
@@ -89,7 +86,7 @@ export const MosChatMissionDispatchModal: React.FC<MosChatMissionDispatchModalPr
               ) : (
                 <Rocket size={15} className="shrink-0" />
               )}
-              <span>{isDispatchingMission ? 'Đang chuyển sang mOS Mission...' : 'Chuyển vào mOS Mission'}</span>
+              <span>{isDispatchingMission ? 'Đang phân tích…' : 'Phân tích yêu cầu'}</span>
             </button>
           </div>
         </div>
@@ -124,36 +121,6 @@ export const MosChatMissionDispatchModal: React.FC<MosChatMissionDispatchModalPr
       width={isMobile ? 'calc(100vw - 24px)' : 560}
     >
       <div className="space-y-3.5 py-1.5">
-        {/* Next Destination Flow Banner */}
-        <div
-          className="px-3 py-2 rounded-xl flex items-center justify-between gap-2 text-[11px]"
-          style={{
-            background: isDark ? 'rgba(15, 23, 42, 0.65)' : 'rgba(248, 250, 252, 0.95)',
-            border: `1px solid ${borderColor}`,
-          }}
-        >
-          <div className="flex items-center gap-1.5 font-semibold text-slate-400 min-w-0">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-purple-500/20 text-purple-300 text-[10px] font-bold shrink-0">
-              1
-            </span>
-            <span className="truncate">Luồng mOS Chat</span>
-          </div>
-          <span className="text-slate-500 shrink-0">→</span>
-          <div className="flex items-center gap-1.5 font-extrabold text-emerald-400 min-w-0">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-300 text-[10px] font-bold shrink-0">
-              2
-            </span>
-            <span className="truncate">mOS Mission (Cổng 1)</span>
-          </div>
-          <span className="text-slate-500 shrink-0">→</span>
-          <div className="flex items-center gap-1.5 font-semibold text-slate-400 min-w-0">
-            <span className="inline-flex items-center justify-center w-4 h-4 rounded-full bg-amber-500/20 text-amber-300 text-[10px] font-bold shrink-0">
-              3
-            </span>
-            <span className="truncate">Xử lý & Nghiệm thu</span>
-          </div>
-        </div>
-
         {missionSourceMsg && (
           <div
             className="p-3 rounded-xl text-[12px] space-y-1.5"

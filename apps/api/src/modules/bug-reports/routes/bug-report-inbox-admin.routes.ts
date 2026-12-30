@@ -1,3 +1,6 @@
+import { missionReviewEvidence } from '../service/mission-context.js';
+import { parseReleaseEvidence } from '../inbox-release-manifest.js';
+import { isMissionPath } from '@mos-lab/shared';
 import type { FastifyInstance } from 'fastify';
 import {
   type ApproveBugReportImplementationCommitRequest,
@@ -114,6 +117,44 @@ export function registerBugReportInboxAdminRoutes(fastify: FastifyInstance) {
         return reply.send({ data });
       } catch (error) {
         return sendError(fastify, reply, error, 'Get bug report timing dashboard failed');
+      }
+    }
+  );
+
+  fastify.get(
+    '/bug-reports/:id/mission-review',
+    { preHandler: [requireAuth, requireDanny] },
+    async (request, reply) => {
+      try {
+        const reportId = numericParam((request.params as { id: string }).id, 'Ticket ID');
+        const crm = fastify.prisma.crm;
+        reply.header('Cache-Control', 'private, no-store');
+        const report = await crm.crmBugReport.findUnique({
+          where: { id: reportId },
+          select: { implementationActiveJobId: true, implementationApprovalSourceVersion: true },
+        });
+        if (!report?.implementationActiveJobId) return { data: null };
+        const job = await crm.crmInboxImplementationJob.findFirst({
+          where: {
+            id: report.implementationActiveJobId,
+            reportId,
+            status: { in: ['AWAITING_COMMIT_REVIEW', 'AWAITING_DEPLOY_REVIEW'] },
+          },
+        });
+        if (!job || job.sourceVersion !== report.implementationApprovalSourceVersion) return { data: null };
+        const evidence = await missionReviewEvidence(crm, job);
+        const acceptance = evidence?.manifest?.acceptance;
+        if (!acceptance || !isMissionPath(acceptance.path)) return { data: null };
+        const { screenshots } = parseReleaseEvidence(evidence?.afterJson ?? null);
+        return {
+          data: {
+            url: 'http://localhost:4000' + acceptance.path,
+            checks: acceptance.checks.map(({ criterion, observed }) => ({ criterion, observed })),
+            screenshots,
+          },
+        };
+      } catch (error) {
+        return sendError(fastify, reply, error, 'Mission review failed');
       }
     }
   );

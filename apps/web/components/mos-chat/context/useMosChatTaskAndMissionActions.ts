@@ -1,4 +1,5 @@
 'use client';
+import { useMissionDispatch } from '../shared/missions/useMissionDispatch';
 
 import { useCallback } from 'react';
 import type {
@@ -251,6 +252,7 @@ export function useMosChatTaskAndMissionActions({
     [setTasks]
   );
 
+  const { dispatchMission, confirmBrief } = useMissionDispatch();
   const dispatchMissionFromTask = useCallback(
     async (
       task: MosChatTaskItem,
@@ -264,7 +266,7 @@ export function useMosChatTaskAndMissionActions({
             ? aiMessages.find((m) => m.id === msgId)
             : allMessagesByConv[convId]?.find((m) => m.id === msgId);
 
-        const res = await apiClient.chat.createMission({
+        const res = await dispatchMission({
           conversationId: convId,
           messageId: msgId,
           taskId: task.id,
@@ -305,13 +307,25 @@ export function useMosChatTaskAndMissionActions({
         throw err;
       }
     },
-    [activeConvId, aiMessages, allMessagesByConv, setAiMessages, setTasks]
+    [activeConvId, aiMessages, allMessagesByConv, setAiMessages, setTasks, dispatchMission]
   );
 
   const executeMissionAction = useCallback(
     async (mission: MosChatMissionSummary, action: MosChatMissionActionType, feedback?: string): Promise<SafeAny> => {
       try {
+        const brief =
+          action === 'APPROVE_IMPLEMENTATION'
+            ? await confirmBrief({
+                revisionId: mission.reportId,
+                conversationId: mission.conversationId || activeConvId || '',
+                messageId: mission.messageId,
+                taskId: mission.taskId,
+                note: feedback,
+              })
+            : undefined;
+        if (brief === null) return null;
         const res = await apiClient.chat.missionAction(mission.reportId, {
+          ...(brief ? { brief } : {}),
           conversationId: mission.conversationId || activeConvId,
           messageId: mission.messageId || null,
           taskId: mission.taskId || null,
@@ -402,7 +416,7 @@ export function useMosChatTaskAndMissionActions({
         throw err;
       }
     },
-    [activeConvId, setActiveThreadMsg, setAiMessages, setAllMessagesByConv, setConversations, setTasks]
+    [confirmBrief, activeConvId, setActiveThreadMsg, setAiMessages, setAllMessagesByConv, setConversations, setTasks]
   );
 
   const triggerWorkflow = useCallback(

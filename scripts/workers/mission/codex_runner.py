@@ -122,12 +122,12 @@ class Codex:
             self.rpc('thread/name/set', dict(threadId=self.thread, name=name))
         return self.thread
 
-    def run(self, prompt, structured=False, check=None):
+    def run(self, prompt, structured=False, check=None, schema=None):
         self.answer = ''
         self.commands.clear()
         params = dict(threadId=self.thread, input=[dict(type='text', text=prompt)])
         if structured:
-            params['outputSchema'] = RESULT_SCHEMA
+            params['outputSchema'] = schema or RESULT_SCHEMA
         turn = self.rpc('turn/start', params)['turn']['id']
         self.turn_id = turn
         timeout = 600 if self.readonly else (10800 if structured else 45)

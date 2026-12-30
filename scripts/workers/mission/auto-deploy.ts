@@ -1,3 +1,5 @@
+import type { MissionAcceptance } from '@mos-lab/shared';
+import { liveChecks } from './mission-probes.js';
 import { execFile as execFileCallback } from 'node:child_process';
 import { mkdir, mkdtemp, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
@@ -27,6 +29,7 @@ type Dependencies = {
 };
 
 type Preview = {
+  acceptance?: MissionAcceptance;
   eligible: boolean;
   code: string | null;
   token: null | {
@@ -175,6 +178,8 @@ export async function autoDeploy(deps: Dependencies): Promise<'IDLE' | 'DEPLOYED
       if (!release.eligible || release.token?.jobId !== jobId || release.token.commitSha !== commitSha) {
         throw new Error('Unverified release');
       }
+      stage = 'LIVE_QA';
+      const live = release.acceptance ? await liveChecks(release.acceptance, release.token.manifestDigest) : undefined;
       stage = 'CHECKPOINT';
       await checkLease();
       const { manifestDigest, apiRelease, webRelease } = release.token;
@@ -182,7 +187,8 @@ export async function autoDeploy(deps: Dependencies): Promise<'IDLE' | 'DEPLOYED
         method: 'POST',
         headers: { Authorization: 'Bearer ' + deps.checkpointToken(), 'Content-Type': 'application/json' },
         signal: AbortSignal.timeout(10_000),
-        body: JSON.stringify({ jobId, commitSha, manifestDigest, apiRelease, webRelease }),
+        // Older APIs compare the serialized receipt in this exact key order.
+        body: JSON.stringify({ jobId, manifestDigest, commitSha, apiRelease, webRelease, live }),
       });
       if (!response.ok) throw new Error('Checkpoint HTTP ' + response.status);
     } catch (error) {

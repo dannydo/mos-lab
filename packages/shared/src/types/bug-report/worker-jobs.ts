@@ -369,6 +369,7 @@ export const INBOX_PLAN_ACTIONS = ['POST_PLAN', 'NO_OP', 'INSUFFICIENT_INFORMATI
 export type InboxPlanAction = (typeof INBOX_PLAN_ACTIONS)[number];
 
 export interface InboxPlanDraft {
+  acceptance?: import('./mission-acceptance.js').MissionBrief;
   evidence: string;
   expectedOutcome: string;
   scope: string;

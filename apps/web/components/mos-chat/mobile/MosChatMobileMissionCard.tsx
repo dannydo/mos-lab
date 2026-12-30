@@ -1,5 +1,6 @@
 'use client';
 
+import { MissionReviewEvidence } from '../shared/missions/MissionReviewEvidence';
 import React, { useMemo, useState } from 'react';
 import { Check, CheckCircle2, ExternalLink, Loader2, Rocket, RotateCcw } from 'lucide-react';
 import { isAdminOrSuperAdminRole, type MosChatMissionActionType, type MosChatMissionSummary } from '@mos-lab/shared';
@@ -146,6 +147,15 @@ export const MosChatMobileMissionCard: React.FC<MosChatMobileMissionCardProps> =
           mission.humanSummary ||
           'Nhiệm vụ đang được triển khai trên hệ thống mOS Mission.'}
       </div>
+
+      {isStrictDannySuperAdmin && (mission.canSuperAdminApproveCommit || mission.canSuperAdminApproveDeploy) && (
+        <MissionReviewEvidence key={mission.reportId} reportId={mission.reportId} />
+      )}
+      {mission.stage === 'READY_FOR_REVIEW' && mission.releaseUrl?.startsWith('https://lab.masteros.app/') && (
+        <a href={mission.releaseUrl} className="text-xs font-semibold underline" target="_blank" rel="noreferrer">
+          Mở tính năng để nghiệm thu
+        </a>
+      )}
 
       {/* Super Admin Inline Gate Controls (Cổng 1, Cổng 2, Cổng 3) */}
       {isStrictDannySuperAdmin && (

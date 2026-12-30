@@ -1,3 +1,4 @@
+import { approvedCriteria } from './mission-acceptance.js';
 import { isSupportedImplementationOwner, type InboxIdeTaskBridgeHandoff } from '@mos-lab/shared';
 import type { FastifyInstance } from 'fastify';
 import type {
@@ -142,9 +143,10 @@ async function missionHandoffContext(
       })
     : null;
   const missionContext: InboxMissionContext = {
+    acceptance: approvedCriteria(plan),
     intent: {
       title: safeText(report.title, 180),
-      description: safeText(report.description),
+      description: safeText(report.description, 8000),
       businessContext: safeText(report.businessContext, 4000) || null,
       triageNote: safeText(report.triageNote) || null,
       sourcePath: report.sourcePath.split(/[?#]/)[0],

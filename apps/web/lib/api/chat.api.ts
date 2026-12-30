@@ -406,6 +406,16 @@ export const chatApi = {
       invalidateApiGetCache(['/chat/bootstrap']);
       return res.data;
     },
+    getMissionReview: async (reportId: number): Promise<import('@mos-lab/shared').MissionReview | null> => {
+      const res = await api.get('/bug-reports/' + reportId + '/mission-review');
+      return res.data.data;
+    },
+    analyzeMission: async (
+      payload: CreateMosChatMissionRequest & { revisionId?: number }
+    ): Promise<import('@mos-lab/shared').MissionBrief> => {
+      const res = await api.post('/chat/missions/analyze', payload, { timeout: 25000 });
+      return res.data.data;
+    },
     createMission: async (payload: CreateMosChatMissionRequest): Promise<CreateMosChatMissionResponse> => {
       const res = await api.post('/chat/missions', payload);
       invalidateApiGetCache(['/chat/bootstrap', '/bug-reports/inbox']);

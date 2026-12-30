@@ -358,8 +358,10 @@ export function useMobileTaskWorkflow({
       if (mission) {
         antdMessage.success(`🚀 Đã chuyển vào mOS Mission #${mission.missionKey} thành công!`);
       }
+      return Boolean(mission);
     } catch (err: SafeAny) {
       antdMessage.error(err?.response?.data?.message || err?.message || 'Không thể chuyển vào mOS Mission');
+      return false;
     }
   };
 

@@ -131,6 +131,7 @@ export interface DeferInboxIdeTaskProvisioningRequest {
 
 /** Context for the current approval only. Historical decisions never authorize work. */
 export interface InboxMissionContext {
+  acceptance?: import('./mission-acceptance.js').MissionBrief;
   intent: {
     title: string;
     description: string;
@@ -216,6 +217,7 @@ export interface InboxIdeHandoff {
 }
 
 export interface RecordInboxIdeImplementationReceiptRequest {
+  assessment?: import('./mission-acceptance.js').MissionAssessment;
   localReview?: { url?: string; screenshots?: string[] };
   handoff: InboxIdeHandoff;
   result: InboxImplementationWorkerResult;
@@ -436,6 +438,7 @@ export interface ReleaseBugReportImplementationRequest {
 
 /** Trusted worker-captured content, subsequently bound by native approval audits. */
 export interface InboxReleaseManifest {
+  acceptance?: import('./mission-acceptance.js').MissionAcceptance;
   version: 1;
   reportId: number;
   jobId: string;
@@ -455,6 +458,7 @@ export type MissionReviewTransfer = Pick<
 >;
 
 export interface InboxIdeReleaseToken {
+  live?: import('./mission-acceptance.js').MissionLiveResult;
   jobId: string;
   manifestDigest: string;
   commitSha: string;
@@ -470,6 +474,7 @@ export interface InboxIdeReleaseToken {
  * ticket; this is not a deploy or acceptance command.
  */
 export interface InboxIdeReleaseCheckpointMetadata {
+  live?: import('./mission-acceptance.js').MissionLiveResult;
   jobId: string;
   manifestDigest: string;
   commitSha: string;
@@ -479,6 +484,7 @@ export interface InboxIdeReleaseCheckpointMetadata {
 }
 
 export interface InboxIdeReleasePreview {
+  acceptance?: import('./mission-acceptance.js').MissionAcceptance;
   eligible: boolean;
   code: string | null;
   reason: string;

@@ -194,6 +194,7 @@ export async function syncLinkedMissionsIntoChatState(
           const replyText =
             `🎉 **Đã cập nhật lên hệ thống chính thức (#${summary.missionCode})!**\n` +
             `${summary.humanSummary}\n` +
+            (summary.releaseUrl?.startsWith('https://lab.masteros.app/') ? summary.releaseUrl + '\n' : '') +
             `👉 Mời ${targetReviewer} kiểm tra thử kết quả rồi bấm **[✅ Đã đúng ý]** hoặc **[🔄 Cần chỉnh thêm]** ngay trên thẻ nhiệm vụ đầu luồng chat nhé!`;
           msg.thread.push(createMilestoneThreadReply(mId, 'READY_FOR_REVIEW', replyText, now));
           conv.updatedAt = now.toISOString();

@@ -6,10 +6,14 @@ import {
   isAiCopilotConversationId,
 } from '@mos-lab/shared';
 import { requireAuth, type JwtUserPayload } from '../../../middlewares/auth.js';
+import { revisionSource } from '../mission-bridge/mission-revision.js';
+import { isDannyUser } from '../mission-bridge/mission-bridge-summary.js';
+import { prepareChatMission } from '../mission-bridge/mission-bridge-create.js';
+import { analyzeMission } from '../mission-bridge/mission-analysis.js';
 import { ChatMissionBridgeService } from '../chat-mission-bridge.service.js';
 import { chatRealtimeHub } from '../chat-realtime.hub.js';
 import { mosChatMediaRoot } from '../chat-file.service.js';
-import { canUserAccessConversation } from '../chat-access.service.js';
+import { evaluateCanUserAccessMosChat, canUserAccessConversation } from '../chat-access.service.js';
 import { formatConversationForUser } from '../chat-format.service.js';
 import { withChatMutationLock } from '../chat-repository.service.js';
 import { loadStaffDirectoryCached } from '../chat-staff-directory.service.js';
@@ -18,7 +22,35 @@ import { advanceSenderReadPrefsForTargets } from '../chat-target-resolver.js';
 import { dispatchChatMessageWebPush } from '../chat-web-push.service.js';
 
 export async function registerChatMissionRoutes(fastify: FastifyInstance) {
-  // POST /api/chat/missions (1-Click Dispatch from mOS Chat Message/Thread/Task to mOS Mission for AG)
+  fastify.post('/chat/missions/analyze', { preHandler: [requireAuth] }, async (request, reply) => {
+    const user = request.user as JwtUserPayload;
+    const body = (request.body || {}) as CreateMosChatMissionRequest & { revisionId?: number };
+    if (!isDannyUser(user)) return reply.code(403).send();
+    const [{ conversations, tasks, accessConfig }, staffDirectory] = await Promise.all([
+      loadChatState(fastify),
+      loadStaffDirectoryCached(fastify),
+    ]);
+    if (!evaluateCanUserAccessMosChat(user, staffDirectory, accessConfig)) return reply.code(403).send();
+    const conv = conversations.find((c) => c.id === body.conversationId);
+    if (
+      !isAiCopilotConversationId(body.conversationId) &&
+      (!conv || !canUserAccessConversation(conv, user, staffDirectory))
+    )
+      return reply.code(403).send();
+    if (body.revisionId)
+      return { data: await analyzeMission(await revisionSource(fastify, user, body.revisionId, body, conversations)) };
+    const prepared = await prepareChatMission(
+      fastify,
+      user,
+      body,
+      conv ? [{ ...conv, messages: [...conv.messages] }] : [],
+      tasks.filter((t) => t.conversationId === body.conversationId).map((t) => ({ ...t })),
+      staffDirectory,
+      mosChatMediaRoot()
+    );
+    if (!prepared.source) return reply.code(409).send({ message: 'Tin nhắn đã có Mission.' });
+    return { data: await analyzeMission(prepared.source) };
+  });
   // Exclusively restricted to Super Admin Danny
   fastify.post(
     '/chat/missions',
@@ -36,78 +68,81 @@ export async function registerChatMissionRoutes(fastify: FastifyInstance) {
           });
         }
 
-        const [{ conversations, tasks }, staffDirectory] = await Promise.all([
-          loadChatState(fastify),
-          loadStaffDirectoryCached(fastify),
-        ]);
-        const isAiConv = isAiCopilotConversationId(body.conversationId);
-        let conv = conversations.find((c) => c.id === body.conversationId);
-        if (!conv && isAiConv) {
-          conv = {
-            id: body.conversationId,
-            name: '🤖 MAI',
-            type: 'dm',
-            roleTag: 'mOS AI',
-            color: '#8b5cf6',
-            unreadCount: 0,
-            messages: body.sourceMessage ? [body.sourceMessage] : [],
-            updatedAt: new Date().toISOString(),
-          };
-        }
-        if (!conv) {
-          return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy cuộc hội thoại' });
-        }
-        if (!isAiConv && !canUserAccessConversation(conv, user, staffDirectory)) {
-          return reply.status(403).send({
-            error: 'Forbidden',
-            message: 'Bạn không có quyền truy cập cuộc hội thoại này.',
-          });
-        }
-
-        const result = await ChatMissionBridgeService.createMissionFromChat(
-          fastify,
-          user,
-          body,
-          conversations,
-          tasks,
-          staffDirectory,
-          mosChatMediaRoot()
-        );
-
-        if (!isAiConv) {
-          await Promise.all([
-            saveConversations(fastify, conversations, {
-              touchedConversation: conv,
-              touchedMessage: result.message,
-            }),
-            result.task ? saveTasks(fastify, tasks, { touchedTask: result.task }) : Promise.resolve(),
+        return await withChatMutationLock(async () => {
+          const [{ conversations, tasks, accessConfig }, staffDirectory] = await Promise.all([
+            loadChatState(fastify),
+            loadStaffDirectoryCached(fastify),
           ]);
-        } else {
-          if (result.task) {
-            await saveTasks(fastify, tasks, {
-              touchedTask: result.task,
+          if (!evaluateCanUserAccessMosChat(user, staffDirectory, accessConfig)) return reply.code(403).send();
+          const isAiConv = isAiCopilotConversationId(body.conversationId);
+          let conv = conversations.find((c) => c.id === body.conversationId);
+          if (!conv && isAiConv) {
+            conv = {
+              id: body.conversationId,
+              name: '🤖 MAI',
+              type: 'dm',
+              roleTag: 'mOS AI',
+              color: '#8b5cf6',
+              unreadCount: 0,
+              messages: body.sourceMessage ? [body.sourceMessage] : [],
+              updatedAt: new Date().toISOString(),
+            };
+          }
+          if (!conv) {
+            return reply.status(404).send({ error: 'Not Found', message: 'Không tìm thấy cuộc hội thoại' });
+          }
+          if (!isAiConv && !canUserAccessConversation(conv, user, staffDirectory)) {
+            return reply.status(403).send({
+              error: 'Forbidden',
+              message: 'Bạn không có quyền truy cập cuộc hội thoại này.',
             });
           }
-        }
 
-        chatRealtimeHub.publish({
-          type: 'MISSION_UPDATED',
-          conversationId: conv.id,
-          actorStaffId: user.id,
-          payload: {
+          const result = await ChatMissionBridgeService.createMissionFromChat(
+            fastify,
+            user,
+            body,
+            conversations,
+            tasks,
+            staffDirectory,
+            mosChatMediaRoot()
+          );
+
+          if (!isAiConv) {
+            await Promise.all([
+              saveConversations(fastify, conversations, {
+                touchedConversation: conv,
+                touchedMessage: result.message,
+              }),
+              result.task ? saveTasks(fastify, tasks, { touchedTask: result.task }) : Promise.resolve(),
+            ]);
+          } else {
+            if (result.task) {
+              await saveTasks(fastify, tasks, {
+                touchedTask: result.task,
+              });
+            }
+          }
+
+          chatRealtimeHub.publish({
+            type: 'MISSION_UPDATED',
             conversationId: conv.id,
-            mission: result.mission,
-            message: result.message || null,
-            task: result.task || null,
-          },
-        });
+            actorStaffId: user.id,
+            payload: {
+              conversationId: conv.id,
+              mission: result.mission,
+              message: result.message || null,
+              task: result.task || null,
+            },
+          });
 
-        return {
-          success: true,
-          mission: result.mission,
-          message: result.message,
-          task: result.task,
-        };
+          return {
+            success: true,
+            mission: result.mission,
+            message: result.message,
+            task: result.task,
+          };
+        });
       } catch (err: SafeAny) {
         fastify.log.error('Create mOS Mission from chat error:', err);
         const statusCode = Number(err?.statusCode) || 400;

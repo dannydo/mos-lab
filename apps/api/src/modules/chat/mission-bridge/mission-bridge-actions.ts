@@ -1,10 +1,11 @@
+import { revisionSource } from './mission-revision.js';
+import { approveBrief } from './mission-analysis.js';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import {
   formatBugReportKey,
   type ActionMosChatMissionRequest,
   type BugPriority,
-  type InboxPlanDraft,
   type MosChatConversation,
   type MosChatMessage,
   type MosChatMissionSummary,
@@ -129,6 +130,7 @@ export async function executeMissionActionFromChat(
     if (!isSuperAdmin) {
       throw new BugReportError('Chỉ Super Admin Danny mới có quyền duyệt triển khai.', 403);
     }
+    const planDraft = approveBrief(await revisionSource(fastify, user, reportId, body, conversations), body.brief);
     const expectedPlan = await fastify.prisma.crm.$transaction(async (tx) => {
       if (noteTextInput) {
         await tx.crmBugReportComment.create({
@@ -146,6 +148,8 @@ export async function executeMissionActionFromChat(
       const updated = await tx.crmBugReport.update({
         where: { id: reportId },
         data: {
+          title: planDraft.expectedOutcome,
+          sourcePath: planDraft.acceptance!.path,
           status: 'APPROVED',
           statusSort: 0,
           priority: effectivePriority,
@@ -187,26 +191,6 @@ export async function executeMissionActionFromChat(
       const eventKind = 'IMPLEMENTATION_APPROVAL';
       const eventVersion = inboxPlanEventVersion(updated, eventKind);
       const sourceVersion = inboxImplementationSourceVersion(updated);
-      const latestCommentText =
-        updated.comments
-          .slice(0, 3)
-          .reverse()
-          .map((c) => c.body)
-          .join('\n')
-          .slice(0, 800) || updated.title;
-      const planDraft: InboxPlanDraft = {
-        evidence: `Yêu cầu nâng cấp / điều chỉnh bổ sung trong luồng mOS Chat (#MSN-${reportId}): ${latestCommentText}`,
-        expectedOutcome: updated.title,
-        scope: 'apps/web, apps/api, packages/shared',
-        steps: [
-          'Đọc toàn bộ lịch sử thảo luận và yêu cầu nâng cấp mới nhất trong subthread mOS Chat.',
-          'Kế thừa mã nguồn đã triển khai của nhiệm vụ này (1 ticket = 1 session) để nâng cấp / điều chỉnh.',
-          'Chạy kiểm thử tự động (pnpm verify:quick, pnpm check:ui-contract) và xác minh giao diện.',
-        ],
-        verification: 'pnpm verify:quick && pnpm check:ui-contract',
-        risksAndRollback: 'Thay đổi cô lập trong worktree riêng; có thể rollback commit an toàn nếu cần.',
-        approvalRequest: `Super Admin Danny đã duyệt Cổng 1 trực tiếp từ subthread mOS Chat để mOS Mission nâng cấp tiếp (${now.toISOString()}).`,
-      };
       const planVersion = inboxImplementationPlanVersion(sourceVersion, planDraft);
 
       await tx.crmInboxPlanJob.updateMany({
@@ -261,7 +245,7 @@ export async function executeMissionActionFromChat(
       return { planJobId: savedPlanJob.id, sourceVersion, planVersion };
     });
 
-    await InboxImplementationService.approve(fastify, reportId, actorStaffId, expectedPlan, 'AUTO');
+    await InboxImplementationService.approve(fastify, reportId, actorStaffId, expectedPlan, 'AUTO', 'codex');
     RequestClassifierWorkerHub.notify('inbox_implementation_available');
 
     const conv = conversations.find((c) => c.id === body.conversationId);

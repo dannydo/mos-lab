@@ -200,7 +200,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
 
   fastify.post(
     '/ide-task-bridge/tasks/:taskId/receipt',
-    { preHandler: [requireIdeTaskBridge] },
+    { bodyLimit: 4 * 1024 * 1024, preHandler: [requireIdeTaskBridge] },
     async (request, reply) => {
       try {
         const outcome = await InboxImplementationService.recordIdeTaskReceipt(

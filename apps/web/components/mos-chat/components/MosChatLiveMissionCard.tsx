@@ -1,5 +1,6 @@
 'use client';
 
+import { MissionReviewEvidence } from '../shared/missions/MissionReviewEvidence';
 import React, { useMemo, useState } from 'react';
 import { Tooltip, type GlobalToken } from 'antd';
 import { Check, CheckCircle2, ExternalLink, Loader2, MessageSquareReply, RefreshCw, Rocket } from 'lucide-react';
@@ -259,6 +260,15 @@ export const MosChatLiveMissionCard: React.FC<MosChatLiveMissionCardProps> = ({
       >
         {mission.humanStatusSummary}
       </div>
+
+      {isStrictDannySuperAdmin && (mission.canSuperAdminApproveCommit || mission.canSuperAdminApproveDeploy) && (
+        <MissionReviewEvidence key={mission.reportId} reportId={mission.reportId} />
+      )}
+      {mission.stage === 'READY_FOR_REVIEW' && mission.releaseUrl?.startsWith('https://lab.masteros.app/') && (
+        <a href={mission.releaseUrl} className="text-xs font-semibold underline" target="_blank" rel="noreferrer">
+          Mở tính năng để nghiệm thu
+        </a>
+      )}
 
       {/* Super Admin Inline Gate Controls (Gate 1 Implementation, Gate 2 Commit & Gate 3 Deploy) */}
       {isStrictDannySuperAdmin &&

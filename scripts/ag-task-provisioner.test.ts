@@ -3,6 +3,7 @@ import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
+import { autoDeploy } from './workers/mission/auto-deploy.js';
 import {
   buildAgentPrompt,
   gatherTicketCodeAndMediaContext,
@@ -37,6 +38,39 @@ const mockRequest = {
 function jsonResponse(data: unknown, status = 200) {
   return new Response(JSON.stringify({ data }), { status, headers: { 'Content-Type': 'application/json' } });
 }
+
+test('AutoDeploy submits verified metadata in the order required by older Mission APIs', async (t) => {
+  const commitSha = 'a'.repeat(40);
+  const metadata = {
+    jobId: mockRequest.jobId,
+    manifestDigest: 'b'.repeat(64),
+    commitSha,
+    apiRelease: commitSha,
+    webRelease: commitSha,
+  };
+  const apiUrl = 'https://mission.invalid/api';
+  let checkpoint: unknown;
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    switch (url.slice(apiUrl.length)) {
+      case '/ag-task-bridge/deploy/next':
+        return jsonResponse({ ...mockRequest, commitSha, revision: 1 });
+      case '/ag-task-bridge/deploy/claim':
+        return jsonResponse({ token: 'lease' });
+      case '/ag-task-bridge/reports/23/release-preview':
+        return jsonResponse({ eligible: true, token: { ...metadata, approvalAuditIds: [1, 2, 3] } });
+      case '/ag-task-bridge/deploy/current':
+        return jsonResponse(true);
+      case '/ide-release-checkpoints/23':
+        checkpoint = init.body;
+        return jsonResponse({ recorded: true });
+      default:
+        throw new Error('Unexpected request: ' + url);
+    }
+  });
+  const result = await autoDeploy({ apiUrl, repository: '.', headers: {}, checkpointToken: () => 'publisher' });
+  assert.equal(result, 'DEPLOYED');
+  assert.equal(checkpoint, JSON.stringify(metadata));
+});
 
 test('buildAgentPrompt formats clear instructions with worktree and UI-007 invariants', () => {
   const prompt = buildAgentPrompt(mockRequest, '/tmp/worktree/ag-job-1');

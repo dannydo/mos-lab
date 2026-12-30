@@ -154,7 +154,7 @@ interface MobileAppModalsAndSheetsProps {
     handleSubmitMission: (
       task: MosChatTaskItem,
       missionData: { title: string; type: 'BUG' | 'FEATURE'; note: string }
-    ) => Promise<void>;
+    ) => Promise<boolean>;
     handleGoToSourceMessage: (task: MosChatTaskItem) => void;
   };
 }

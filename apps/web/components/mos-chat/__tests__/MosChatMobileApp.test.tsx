@@ -1,3 +1,4 @@
+import { App } from 'antd';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor, within } from '@testing-library/react';
@@ -97,6 +98,15 @@ vi.mock('../../../lib/api-client', () => ({
       })),
       updateTask: vi.fn().mockResolvedValue({ success: true }),
       deleteTask: vi.fn().mockResolvedValue({ success: true }),
+      analyzeMission: vi.fn().mockResolvedValue({
+        outcome: 'Kiểm kê vật tư',
+        audience: 'Quản trị',
+        path: '/dashboard/inventory',
+        criteria: ['Đếm đúng số lượng'],
+        questions: ['Ai xác nhận?'],
+        answers: [''],
+        sourceStamp: 'test',
+      }),
       createMission: vi.fn().mockResolvedValue({
         success: true,
         mission: {
@@ -1124,17 +1134,19 @@ describe('MosChatMobileApp iPhone 12 Experience', () => {
 
   it('allows Super Admin Danny to dispatch task to mOS Mission via detail sheet (MOS-FEAT-150)', async () => {
     render(
-      <MosChatProvider
-        currentUser={{
-          id: 1,
-          name: 'Danny Do',
-          role: 'super_admin',
-          username: 'admin',
-          email: 'danny.do@wingslashes.com',
-        }}
-      >
-        <MosChatMobileApp standalone={true} />
-      </MosChatProvider>
+      <App>
+        <MosChatProvider
+          currentUser={{
+            id: 1,
+            name: 'Danny Do',
+            role: 'super_admin',
+            username: 'admin',
+            email: 'danny.do@wingslashes.com',
+          }}
+        >
+          <MosChatMobileApp standalone={true} />
+        </MosChatProvider>
+      </App>
     );
 
     openInboxMenuTasks();
@@ -1163,8 +1175,13 @@ describe('MosChatMobileApp iPhone 12 Experience', () => {
     });
 
     // Confirm dispatch
-    const confirmBtn = screen.getByRole('button', { name: 'Chuyển Mission' });
+    const confirmBtn = screen.getByRole('button', { name: 'Phân tích yêu cầu' });
     fireEvent.click(confirmBtn);
+    const approve = await screen.findByRole('button', { name: 'Duyệt và giao triển khai' });
+    expect((approve as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText('Cần xác nhận trước khi giao'), { target: { value: 'Danny' } });
+    await waitFor(() => expect((approve as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(approve);
 
     await waitFor(() => {
       expect(apiClient.chat.createMission).toHaveBeenCalled();

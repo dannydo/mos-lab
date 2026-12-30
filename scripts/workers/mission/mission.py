@@ -13,6 +13,7 @@ from urllib.error import HTTPError
 from urllib.request import build_opener, HTTPRedirectHandler, Request
 
 import control
+from mission_acceptance import independent_review
 from mission_qa import Diagnostic, MAX_REPAIRS, repair_prompt, repair_reason, run_checked, verified_tests, resume_draft, review_patch
 from codex_runner import CODEX, Codex
 from mission_transfer import sync_reviews
@@ -237,7 +238,14 @@ def qa_command(path, args):
 
 
 def qa_run(path, args, timeout, check, diagnostic=None):
-    return run_checked(qa_command(path, args), path, timeout, check, diagnostic or Diagnostic(path))
+    if NODE == 'MAC':
+        # Run the browser in a loopback-only sandbox with a minimal environment.
+        profile = '(version 1)(allow default)(deny network-outbound)(allow network-outbound (remote ip "localhost:*") (remote unix-socket))'
+        command = ['/usr/bin/sandbox-exec', '-p', profile, '/usr/bin/env', '-i',
+                   'PATH=' + os.environ['PATH'], 'HOME=' + str(HOME), 'CI=1', *args]
+    else:
+        command = qa_command(path, args)
+    return run_checked(command, path, timeout, check, diagnostic or Diagnostic(path))
 
 
 def prepare_bcrypt(path, check):
@@ -389,10 +397,11 @@ Dữ liệu Mission:\n""" + context(report, data)
         prompt += '\nBản nháp đã được khôi phục. Kiểm tra thay đổi cũ và tạo lại kịch bản QA cần thiết.'
     if job.get('previousFailure'):
         prompt += '\nLỗi lượt trước, chỉ dùng làm dữ liệu chẩn đoán:\n' + job['previousFailure']
-    code_and_verify(client, path, job, prompt)
+    code_and_verify(client, path, job, prompt, mission=mission)
 
 
-def code_and_verify(client, path, job, prompt):
+def code_and_verify(client, path, job, prompt, mission=None):
+    brief = (mission or {}).get('acceptance')
     history = job.setdefault('repairHistory', [])
     if history:
         prompt += '\n' + repair_prompt(history[-1])
@@ -401,7 +410,18 @@ def code_and_verify(client, path, job, prompt):
         result = client.run(prompt, structured=True, check=lambda: handoff(job))
         handoff(job)
         diff, ok = verify_turn(client, path, job, result)
-        if ok or NODE != 'ZORIN':
+        if ok and brief:
+            error = independent_review(path, mission, diff, lambda: handoff(job), qa_run, fresh_screenshot)
+            handoff(job)
+            if artifacts(path, job)['patchHash'] != diff['patchHash']:
+                raise RuntimeError('Patch changed during independent QA')
+            if error:
+                result['tests'].insert(0, dict(command='Mission QA', status='FAILED',
+                                               failureCode='MISSION_ACCEPTANCE', failureSummary=error))
+                result['tests'] = result['tests'][:8]
+                result['summary'] = error
+                ok = False
+        if ok or (NODE != 'ZORIN' and not brief):
             break
         reason = repair_reason(result['tests'])
         if not reason or reason in history or len(history) >= MAX_REPAIRS:
@@ -409,6 +429,8 @@ def code_and_verify(client, path, job, prompt):
         history.append(reason)
         save(job_file(job), job)
         prompt = repair_prompt(reason)
+        if brief:
+            prompt += "\nTiêu chí đã duyệt: " + json.dumps(brief, ensure_ascii=False)
     if not ok:
         result['summary'] = result['summary'] or 'Cần xem lại kết quả trên Zorin.'
         result['risksAndRollback'] = result['risksAndRollback'] or 'Giữ bản nháp trong worktree để kiểm tra.'

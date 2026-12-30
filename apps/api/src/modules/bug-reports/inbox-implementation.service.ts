@@ -1,3 +1,4 @@
+import { reviewCriteria, approvedCriteria } from './service/mission-acceptance.js';
 import { localEvidence, receiveMissionHandoff } from './service/mission-context.js';
 import { randomUUID } from 'node:crypto';
 import { execFile } from 'node:child_process';
@@ -412,6 +413,12 @@ async function releaseApprovalSnapshot(
   });
   const manifest = readReleaseManifest(audit?.afterJson || null);
   const tests = qualityTestsForCheckpointApproval(job.testsJson, job.failureCode);
+  const brief = approvedCriteria(
+    report.inboxPlanJobs.find((p) => p.planVersion === job.planVersion),
+    job.planVersion
+  );
+  if (brief && (!manifest?.acceptance || !matchesReleaseManifest(manifest, job, tests)))
+    throw new InboxImplementationError('Thiếu bằng chứng QA của bản duyệt.', 409, 'MISSION_ACCEPTANCE');
   return JSON.stringify({
     ...JSON.parse(snapshot(report)),
     ...(manifest && matchesReleaseManifest(manifest, job, tests)
@@ -1197,7 +1204,6 @@ export class InboxImplementationService {
   ) {
     const result = normalizeInboxImplementationResult(input?.result);
     const files = safeFileList(input?.changedFiles);
-    const gateResult = evaluateInboxImplementationQualityGate({ changedFiles: files, tests: result.tests });
     return fastify.prisma.crm.$transaction(async (tx) => {
       await tx.$queryRaw(Prisma.sql`SELECT id FROM crm_bug_reports WHERE id = ${reportId} FOR UPDATE`);
       const report = await tx.crmBugReport.findUnique({
@@ -1225,6 +1231,31 @@ export class InboxImplementationService {
         job.ideReceiptNonce !== input?.handoff?.receiptNonce
       )
         throw new InboxImplementationError('IDE receipt stale hoặc đã dùng.', 409, 'IDE_RECEIPT_REJECTED');
+      const acceptance = reviewCriteria(report, job, input);
+      if (acceptance === null) {
+        const failed = result.tests.find((test) => test.status === 'FAILED');
+        result.summary = 'QA chưa đạt · ' + (failed?.failureSummary || 'Thiếu bằng chứng nghiệm thu độc lập.');
+        if (!failed)
+          result.tests = [
+            {
+              command: 'Mission QA',
+              status: 'FAILED',
+              failureCode: 'MISSION_ACCEPTANCE',
+              failureSummary: 'Thiếu bằng chứng nghiệm thu độc lập.',
+            },
+            ...result.tests.slice(0, 7),
+          ];
+      }
+      const gateResult = evaluateInboxImplementationQualityGate({ changedFiles: files, tests: result.tests });
+      if (acceptance && gateResult.eligible)
+        result.summary =
+          report.title +
+          ' · ' +
+          acceptance.checks.length +
+          '/' +
+          acceptance.checks.length +
+          ' tiêu chí đã đạt.\n' +
+          acceptance.checks.map((c) => '✓ ' + c.criterion).join('\n');
       const updated = await tx.crmInboxImplementationJob.updateMany({
         where: { id: job.id, ideReceiptNonce: input.handoff.receiptNonce, status: 'PENDING' },
         data: {
@@ -1247,6 +1278,7 @@ export class InboxImplementationService {
             sourceVersion: job.sourceVersion,
             planVersion: job.planVersion,
             baseCommit: String(input?.baseCommit || ''),
+            ...(acceptance ? { acceptance } : {}),
             patchHash: String(input?.patchHash || ''),
             changedFiles: files,
             tests: result.tests,
@@ -1276,6 +1308,9 @@ export class InboxImplementationService {
             beforeJson: snapshot(report),
             afterJson: JSON.stringify({
               releaseManifest,
+              ...(acceptance
+                ? { screenshots: input.assessment?.screenshots, reviewer: input.assessment?.reviewer }
+                : {}),
               localReview: input.localReview ? localEvidence(input.localReview) : undefined,
             }),
           },
@@ -3766,14 +3801,22 @@ export class InboxImplementationService {
     const now = new Date();
     const key = formatBugReportKey(reportId, report.requestType === 'FEATURE' ? 'FEATURE' : 'BUG');
     const problemSummary = 'Bản sửa đã được phát hành và đang chờ người báo nghiệm thu.';
-    const verificationSummary = tests.length
-      ? tests.map((test) => `${test.status}: ${test.command}`).join('\n')
-      : 'Đã đối chiếu release marker production; không có lệnh kiểm thử được worker ghi nhận.';
+    const criteria = approvedCriteria(
+      report.inboxPlanJobs?.find((plan) => plan.planVersion === job.planVersion),
+      job.planVersion
+    );
+    if (criteria && (!ide?.evidence.live || ide.source !== 'IDE_RELEASE_CHECKPOINT'))
+      throw new InboxImplementationError('Thiếu kiểm tra bản phát hành.', 409, 'MISSION_LIVE_QA_REQUIRED');
+    const verificationSummary = criteria
+      ? criteria.criteria.map((item) => '✓ ' + item).join('\n')
+      : tests.length
+        ? tests.map((test) => `${test.status}: ${test.command}`).join('\n')
+        : 'Đã đối chiếu release marker production; không có lệnh kiểm thử được worker ghi nhận.';
     const resolutionSearch = removeVietnameseTones(
       `${report.title} ${report.sourcePath} ${problemSummary} ${changedFiles.join(' ')}`
     );
     const releaseUrl = resolveInboxReleaseUrl({
-      explicitUrl: input.releaseUrl || (ide?.evidence as { releaseUrl?: string | null })?.releaseUrl,
+      explicitUrl: ide?.evidence.releaseUrl || input.releaseUrl,
       report,
       job,
       changedFiles,
@@ -3815,7 +3858,9 @@ export class InboxImplementationService {
           reportId,
           problemSummary,
           rootCause: 'Bản vá đã hoàn tất checkpoint review, commit đã được Danny ghi nhận và khớp release production.',
-          solutionSummary: 'Đã deploy bản thay đổi đã duyệt; mOS chờ người báo nghiệm thu.',
+          solutionSummary: ide?.evidence.releaseUrl
+            ? report.title + ' · Đã kiểm tra trên bản phát hành.'
+            : 'Đã deploy bản thay đổi đã duyệt; mOS chờ người báo nghiệm thu.',
           verificationSummary,
           changedFilesJson: JSON.stringify(changedFiles),
           commitSha: reviewedCommitSha,
@@ -3825,7 +3870,9 @@ export class InboxImplementationService {
         update: {
           problemSummary,
           rootCause: 'Bản vá đã hoàn tất checkpoint review, commit đã được Danny ghi nhận và khớp release production.',
-          solutionSummary: 'Đã deploy bản thay đổi đã duyệt; mOS chờ người báo nghiệm thu.',
+          solutionSummary: ide?.evidence.releaseUrl
+            ? report.title + ' · Đã kiểm tra trên bản phát hành.'
+            : 'Đã deploy bản thay đổi đã duyệt; mOS chờ người báo nghiệm thu.',
           verificationSummary,
           changedFilesJson: JSON.stringify(changedFiles),
           commitSha: reviewedCommitSha,
@@ -3878,13 +3925,17 @@ export class InboxImplementationService {
           authorType: 'AGENT',
           kind: 'COMMENT',
           body: [
-            '## Đã phát hành — chờ người báo nghiệm thu',
-            '',
-            `- Commit đã duyệt: ${reviewedCommitSha}`,
-            `- Release đang chạy: ${deployedCommitSha}`,
-            ...(ide ? ['- Nguồn ghi nhận: IDE; không giả worker completion hoặc nghiệm thu của người báo.'] : []),
-            `- Ticket: ${key}`,
-            '- Bản sửa đã được deploy. Người báo nghiệm thu đạt hoặc yêu cầu chỉnh lại.',
+            ...(criteria
+              ? ['## ' + report.title, verificationSummary, releaseUrl || '']
+              : [
+                  '## Đã phát hành — chờ người báo nghiệm thu',
+                  '',
+                  `- Commit đã duyệt: ${reviewedCommitSha}`,
+                  `- Release đang chạy: ${deployedCommitSha}`,
+                  ...(ide ? ['- Nguồn ghi nhận: IDE; không giả worker completion hoặc nghiệm thu của người báo.'] : []),
+                  `- Ticket: ${key}`,
+                  '- Bản sửa đã được deploy. Người báo nghiệm thu đạt hoặc yêu cầu chỉnh lại.',
+                ]),
           ].join('\n'),
         },
       });
@@ -3895,7 +3946,7 @@ export class InboxImplementationService {
           type: report.requestType === 'FEATURE' ? 'FEATURE_IMPLEMENTED_REVIEW' : 'BUG_FIXED_REVIEW',
           title: `${key} đã deploy — mời bạn nghiệm thu`,
           message: 'Bản thay đổi đã lên production. Hãy xác nhận đạt hoặc mô tả điểm cần sửa thêm.',
-          actionUrl: `/dashboard?bugReview=${encodeURIComponent(key)}`,
+          actionUrl: criteria ? criteria.path : `/dashboard?bugReview=${encodeURIComponent(key)}`,
         },
       });
     };

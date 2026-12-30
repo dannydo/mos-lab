@@ -93,8 +93,10 @@ export function inboxVisualQaSyntheticStorage(role: InboxVisualQaRole): Record<s
   };
 }
 
-function syntheticVisualQaApiResponse(pathname: string, role: InboxVisualQaRole): unknown {
+export function syntheticVisualQaApiResponse(pathname: string, role: InboxVisualQaRole): unknown {
   const user = JSON.parse(inboxVisualQaSyntheticStorage(role).mos_user);
+  if (pathname.endsWith('/notifications')) return { items: [], unreadCount: 0 };
+  if (pathname.match(/\/kpi\/cskh-report\/(booking|done|tip)\/leaderboard$/)) return { leaderboard: [] };
   if (pathname.endsWith('/auth/me')) return user;
   if (pathname.endsWith('/menu-access/sidebar-visibility')) {
     return { data: { visibility: {}, categoryVisibility: {} } };
@@ -103,6 +105,9 @@ function syntheticVisualQaApiResponse(pathname: string, role: InboxVisualQaRole)
   if (pathname.endsWith('/academy-sales/campaigns/sidebar')) return [];
   if (pathname.endsWith('/campaigns')) return { items: [] };
   if (pathname.endsWith('/kpi/bk/booking/leaderboard')) return { leaderboard: [] };
+  if (pathname.endsWith('/bug-reports/badge-summary')) {
+    return { unreadNotifications: [], unreadCount: 0, actionRequiredCount: 0 };
+  }
   if (pathname.endsWith('/bug-reports/mine')) {
     return { data: [], notifications: [], unreadCount: 0, actionRequiredCount: 0 };
   }
@@ -150,7 +155,7 @@ async function assertPrivateVisualQaSurface(
   if ((await inboxNavigation.count()) !== 0) throw new Error('PRIVATE_QA_PARTICIPANT_ASSERTION_FAILED');
 }
 
-async function reservePrivateLoopbackPort(): Promise<number> {
+export async function reservePrivateLoopbackPort(): Promise<number> {
   return new Promise((resolvePort, reject) => {
     const reservation = createServer();
     reservation.once('error', reject);
@@ -166,7 +171,7 @@ async function reservePrivateLoopbackPort(): Promise<number> {
   });
 }
 
-async function waitForPrivateVisualQaServer(url: string, child: ChildProcess): Promise<void> {
+export async function waitForPrivateVisualQaServer(url: string, child: ChildProcess): Promise<void> {
   const deadline = Date.now() + PRIVATE_VISUAL_QA_SERVER_TIMEOUT_MS;
   let exited = false;
   child.once('exit', () => {

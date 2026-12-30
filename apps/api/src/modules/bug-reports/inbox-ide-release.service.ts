@@ -1,6 +1,7 @@
+import { approvedCriteria } from './service/mission-acceptance.js';
 import { matchesReviewedPatch } from './inbox-review-patch.js';
 import { execFile } from 'node:child_process';
-import { promisify } from 'node:util';
+import { isDeepStrictEqual, promisify } from 'node:util';
 import type { FastifyInstance } from 'fastify';
 import type {
   InboxIdeReleasePreview,
@@ -45,7 +46,14 @@ function checkpointMetadata(value: unknown): InboxIdeReleaseCheckpointMetadata |
     (webRelease !== null && typeof webRelease !== 'string')
   )
     return null;
-  return { jobId, manifestDigest, commitSha, apiRelease, webRelease };
+  return {
+    jobId,
+    manifestDigest,
+    commitSha,
+    apiRelease,
+    webRelease,
+    ...(raw.live ? { live: raw.live as InboxIdeReleaseCheckpointMetadata['live'] } : {}),
+  };
 }
 
 async function git(args: string[]) {
@@ -221,22 +229,35 @@ async function resolveEvidence(db: Prisma.TransactionClient, reportId: number, v
   ) {
     fail('IDE_APPROVER_UNAUTHORIZED', 'Không xác minh được danh tính người phê duyệt theo policy Danny hiện hành.');
   }
+  const brief = approvedCriteria(report!.inboxPlanJobs.find((p) => p.planVersion === job!.planVersion));
+  const acceptance = manifest!.acceptance;
+  if (
+    brief &&
+    (!acceptance ||
+      acceptance.path !== brief.path ||
+      !isDeepStrictEqual(
+        acceptance.checks.map((c) => c.criterion),
+        brief.criteria
+      ))
+  )
+    fail('MISSION_ACCEPTANCE', 'Thiếu tiêu chí được duyệt.');
   const release = await verify(manifest!, job!.commitSha!);
   const token: InboxIdeReleaseToken = {
     jobId: job!.id,
     manifestDigest: manifest!.digest,
     commitSha: job!.commitSha!,
     ...release,
+    ...(acceptance ? { releaseUrl: 'https://lab.masteros.app' + acceptance.path } : {}),
     approvalAuditIds: [codeApproval!.id, commitApproval!.id, deployApproval!.id],
   };
-  return { token, approvalActors };
+  return { token, approvalActors, acceptance };
 }
 
 export class InboxIdeReleaseService {
   /**
    * Machine-to-machine checkpoint intake. The publisher has no authority to
-   * deploy, approve, or close: a byte-for-byte receipt must match the current
-   * server-derived evidence inside the same locked transaction.
+   * deploy, approve, or close. Require the exact server-derived fields and
+   * values inside the locked transaction, independent of JSON key order.
    */
   static async recordOfficialCheckpoint(
     fastify: FastifyInstance,
@@ -258,7 +279,7 @@ export class InboxIdeReleaseService {
         const receiptMetadata = receipts[0]
           ? checkpointMetadata(parseReleaseEvidence(receipts[0].afterJson).evidence)
           : null;
-        if (receiptMetadata && releaseDigest(receiptMetadata) === releaseDigest(metadata)) {
+        if (receiptMetadata && isDeepStrictEqual(receiptMetadata, metadata)) {
           const current = await tx.crmBugReport.findUnique({ where: { id: reportId } });
           if (current?.status === 'FIXED' && !current.implementationActiveJobId && current.resolvedAt) return null;
           fail('IDE_RELEASE_RECEIPT_STALE', 'Receipt release cũ không thể áp lại sau khi ticket đã thay đổi.');
@@ -271,14 +292,27 @@ export class InboxIdeReleaseService {
           apiRelease: evidence.token.apiRelease,
           webRelease: evidence.token.webRelease,
         };
-        if (releaseDigest(metadata) !== releaseDigest(expected))
+        if (evidence.acceptance) {
+          expected.live = {
+            manifestDigest: expected.manifestDigest,
+            checks: evidence.acceptance.checks.map((c) => ({ criterion: c.criterion, observed: c.probe.visible })),
+          };
+          if (!isDeepStrictEqual(expected.live, metadata?.live))
+            fail('MISSION_LIVE_QA_REQUIRED', 'Thiếu kết quả kiểm tra từng tiêu chí trên bản phát hành.');
+        }
+        if (!isDeepStrictEqual(metadata, expected))
           fail('IDE_RELEASE_METADATA_MISMATCH', 'Metadata IDE không khớp release và evidence hiện hành trên server.');
         await InboxImplementationService.recordReleasedForReporterAcceptance(
           fastify,
           reportId,
           null,
           { acknowledged: true, commitSha: expected.commitSha },
-          { tx, evidence: evidence.token, approvalActors: evidence.approvalActors, source: 'IDE_RELEASE_CHECKPOINT' }
+          {
+            tx,
+            evidence: { ...evidence.token, ...(expected.live ? { live: expected.live } : {}) },
+            approvalActors: evidence.approvalActors,
+            source: 'IDE_RELEASE_CHECKPOINT',
+          }
         );
         return null;
       },
@@ -419,9 +453,10 @@ export class InboxIdeReleaseService {
     verify: Verifier = verifyIdeProductionRelease
   ): Promise<InboxIdeReleasePreview> {
     try {
-      const { token } = await resolveEvidence(fastify.prisma.crm, reportId, verify);
+      const { token, acceptance } = await resolveEvidence(fastify.prisma.crm, reportId, verify);
       return {
         eligible: true,
+        ...(acceptance ? { acceptance } : {}),
         code: null,
         reason: 'Server đã đối chiếu manifest, ba approval và release Production. Chỉ bàn giao người báo nghiệm thu.',
         token,
@@ -475,6 +510,7 @@ export class InboxIdeReleaseService {
         let evidence: Awaited<ReturnType<typeof resolveEvidence>>;
         try {
           evidence = await resolveEvidence(tx, reportId, verify);
+          if (evidence.acceptance) fail('MISSION_LIVE_QA_REQUIRED', 'Chờ kiểm tra tự động trên bản phát hành.');
           if (!input.token || releaseDigest(input.token) !== releaseDigest(evidence.token))
             fail(
               'IDE_PREVIEW_CHANGED',

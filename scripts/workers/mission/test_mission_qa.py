@@ -171,6 +171,23 @@ class MissionTests(unittest.TestCase):
                 worker.schedule(pool, active, [], True)
                 pool.submit.assert_called_once_with(worker.sync_reviews, worker.REPO, worker.api, worker.log_failure)
 
+    def test_independent_recheck_is_bounded_and_keeps_approved_criteria(self):
+        worker = self.load_worker()
+        mission = dict(acceptance=dict(criteria=['Booking', 'Done', 'Tip']))
+        for failures, expected in [(['Tip', None], True), (['Booking', 'Tip', 'Done'], False)]:
+            job = dict(jobId='305', ticketKey='MOS-FEAT-305')
+            client = Mock(commands=[event('pnpm test')])
+            client.run.side_effect = [deepcopy(result('pnpm test')) for _ in failures]
+            with patch.object(worker, 'handoff'), patch.object(worker, 'save'), \
+                    patch.object(worker, 'artifacts', return_value=dict(changedFiles=['file.ts'], patchHash='abc')), \
+                    patch.object(worker, 'worker_tests', return_value=[]), \
+                    patch.object(worker, 'independent_review', side_effect=failures) as review:
+                worker.code_and_verify(client, Path('.'), job, 'start', mission=mission)
+                self.assertEqual(review.call_count, len(failures))
+                self.assertEqual(job['ok'], expected)
+                self.assertIn('Booking', client.run.call_args.args[0])
+                self.assertLessEqual(len(job['repairHistory']), 2)
+
     def test_repair_bound_and_fresh_gates(self):
         worker = self.load_worker()
         for causes, expected in [(['LINT_FAILED', None], True), (['INFRA_EPERM'], False),

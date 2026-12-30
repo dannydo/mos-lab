@@ -9,6 +9,7 @@ const errors = {
   CONFLICT: 'Git gặp xung đột khi gộp commit',
   VPS: 'Triển khai API trên VPS thất bại',
   VERIFY: 'Chưa xác minh được phiên bản hoặc bằng chứng phát hành',
+  LIVE_QA: 'Kiểm tra chức năng trên bản phát hành chưa đạt',
   CHECKPOINT: 'Chưa ghi được xác nhận phát hành',
 };
 type Identity = { jobId: string; commitSha: string; token: string };

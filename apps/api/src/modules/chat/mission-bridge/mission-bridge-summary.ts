@@ -242,7 +242,10 @@ export function buildMissionSummaryFromReport(
   ) {
     stage = 'AWAITING_RELEASE';
     stepIndex = 2;
-    if (activeJob.executionPhase === 'DEPLOY_APPROVED' || activeJob.executionPhase === 'DEPLOYING') {
+    if (activeJob.executionPhase === 'DEPLOY_BLOCKED') {
+      humanBadge = 'Tạm dừng phát hành';
+      humanSummary = 'Chưa xác minh được bản phát hành. Danny cần kiểm tra lại trước khi gửi nghiệm thu.';
+    } else if (activeJob.executionPhase === 'DEPLOY_APPROVED' || activeJob.executionPhase === 'DEPLOYING') {
       humanBadge = '🚀 Đang đưa lên web chính thức';
       humanSummary =
         'Anh Danny đã duyệt xuất bản! Hệ thống đang cập nhật tính năng lên máy chủ chính thức (khoảng 1–2 phút)...';
@@ -257,6 +260,11 @@ export function buildMissionSummaryFromReport(
         ? `Đã xây dựng xong bản thử nghiệm: ${activeJob.summary} — Chờ anh Danny kiểm tra và duyệt.`
         : 'Đã xây dựng và kiểm thử xong trên bản thử nghiệm! Đang chờ anh Danny duyệt.';
     }
+  } else if (activeJob?.status === 'FAILED' && activeJob.summary?.startsWith('QA chưa đạt')) {
+    stage = 'NEEDS_INFO';
+    stepIndex = 2;
+    humanBadge = 'Cần kiểm tra lại';
+    humanSummary = activeJob.summary;
   } else if (report.status === 'IN_PROGRESS' || (report.status === 'APPROVED' && isJobActivelyRunning)) {
     stage = 'BUILDING';
     stepIndex = 2;

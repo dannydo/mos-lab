@@ -1,3 +1,4 @@
+import { approveBrief } from './mission-analysis.js';
 import { randomUUID } from 'node:crypto';
 import type { FastifyInstance } from 'fastify';
 import {
@@ -7,7 +8,6 @@ import {
   removeVietnameseTones,
   type BugPriority,
   type CreateMosChatMissionRequest,
-  type InboxPlanDraft,
   type MosChatConversation,
   type MosChatImageAttachment,
   type MosChatMessage,
@@ -37,13 +37,7 @@ import {
 } from './mission-bridge-summary.js';
 import { syncLinkedMissionsIntoChatState } from './mission-bridge-sync.js';
 
-/**
- * 1-Click Dispatch from mOS Chat Message / Thread / Task to mOS Mission.
- * Exclusively restricted to Super Admin Danny.
- * Bundles root message + all thread replies + all images, sets stakeholder reporter,
- * and automatically approves Gate 1 so AG can start immediately.
- */
-export async function createMissionFromChat(
+export async function prepareChatMission(
   fastify: FastifyInstance,
   user: JwtUserPayload,
   body: CreateMosChatMissionRequest,
@@ -51,11 +45,7 @@ export async function createMissionFromChat(
   tasks: MosChatTaskItem[],
   staffDirectory: MosChatStaffMember[],
   mosChatMediaRootPath: string
-): Promise<{
-  mission: MosChatMissionSummary;
-  message: MosChatMessage;
-  task: MosChatTaskItem | null;
-}> {
+) {
   if (!isDannyUser(user)) {
     throw new BugReportError('Chỉ Super Admin Danny mới có quyền gửi công việc vào mOS Mission.', 403);
   }
@@ -78,7 +68,9 @@ export async function createMissionFromChat(
     throw new BugReportError('Không tìm thấy cuộc trò chuyện trong mOS Chat.', 404);
   }
 
-  let linkedTask: MosChatTaskItem | null = body.taskId ? tasks.find((t) => t.id === body.taskId) || null : null;
+  let linkedTask: MosChatTaskItem | null = body.taskId
+    ? tasks.find((t) => t.id === body.taskId && t.conversationId === conv.id) || null
+    : null;
 
   let targetMsg: MosChatMessage | undefined = body.messageId
     ? conv.messages.find((m) => m.id === body.messageId)
@@ -86,7 +78,7 @@ export async function createMissionFromChat(
       ? conv.messages.find((m) => m.id === linkedTask?.sourceMessageId)
       : undefined;
 
-  if (!targetMsg && body.sourceMessage) {
+  if (!targetMsg && isAiConv && body.sourceMessage) {
     targetMsg = body.sourceMessage;
     if (!conv.messages.some((m) => m.id === targetMsg!.id)) {
       conv.messages.push(targetMsg);
@@ -117,9 +109,9 @@ export async function createMissionFromChat(
   }
 
   if (!targetMsg && linkedTask) {
-    const now = new Date();
+    const now = new Date(linkedTask.createdAt);
     targetMsg = {
-      id: linkedTask.sourceMessageId || `msg-task-${randomUUID().slice(0, 8)}`,
+      id: linkedTask.sourceMessageId || `msg-task-${linkedTask.id}`,
       conversationId: conv.id,
       senderId: user.id,
       senderName: linkedTask.sourceAuthorName || linkedTask.creatorName || 'Danny Do',
@@ -136,15 +128,16 @@ export async function createMissionFromChat(
   }
 
   if (!targetMsg && isAiConv) {
+    if (!body.messageId) throw new BugReportError('Thiếu tin nhắn gốc của MAI.', 422);
     const now = new Date();
     targetMsg = {
-      id: body.messageId || `msg-ai-${randomUUID().slice(0, 8)}`,
+      id: body.messageId,
       conversationId: conv.id,
       senderId: 'wings-ai-copilot',
       senderName: '🤖 MAI',
       senderRole: 'mOS AI',
       text: (body.title || body.note || 'Nhiệm vụ từ 🤖 MAI').trim(),
-      timeLabel: formatTimeLabel(now),
+      timeLabel: 'MAI',
       createdAt: now.toISOString(),
       reactions: {},
       thread: [],
@@ -157,7 +150,7 @@ export async function createMissionFromChat(
   }
 
   if (!linkedTask && targetMsg.taskId) {
-    linkedTask = tasks.find((t) => t.id === targetMsg!.taskId) || null;
+    linkedTask = tasks.find((t) => t.id === targetMsg!.taskId && t.conversationId === conv.id) || null;
   }
 
   const existingMissionId = targetMsg.missionId || linkedTask?.missionId;
@@ -202,12 +195,12 @@ export async function createMissionFromChat(
   }
 
   const threadReplies = (targetMsg.thread || []).filter(
-    (th) => !th.isDeleted && !th.isMissionMilestone && th.text?.trim()
+    (th) => !th.isDeleted && !th.isMissionMilestone && (th.text?.trim() || th.attachments?.length)
   );
 
   const rawRootText = (targetMsg.text || linkedTask?.title || '').trim();
   const threadTranscriptLines = threadReplies.map(
-    (th) => `- **[${th.timeLabel}] ${th.senderName}:** ${th.text.trim()}`
+    (th) => `- **[${th.timeLabel}] ${th.senderName}:** ${th.text?.trim() || ''}`
   );
 
   const requestedTitle = (body.titleOverride || body.title || '').trim();
@@ -225,7 +218,7 @@ export async function createMissionFromChat(
   const rawTitleSource = (requestedTitle || linkedTask?.title || rawRootText || 'Nhiệm vụ từ mOS Chat')
     .split('\n')[0]
     .trim();
-  const title = rawTitleSource.slice(0, 180);
+  const proposedTitle = rawTitleSource.slice(0, 180);
 
   let aiSessionId: string | undefined;
   if (isAiConv) {
@@ -284,7 +277,6 @@ export async function createMissionFromChat(
   }
 
   const description = descriptionSections.join('\n\n---\n\n').slice(0, 8000);
-  const searchNormalized = removeVietnameseTones(`${title} ${description} /dashboard/chat`);
 
   const chatAttachments: MosChatImageAttachment[] = [
     ...(targetMsg.attachments || []),
@@ -292,8 +284,74 @@ export async function createMissionFromChat(
   ];
   const bugAttachments = await convertChatAttachmentsToBugAttachments(chatAttachments, mosChatMediaRootPath);
 
+  const source = {
+    identity: [String(actorStaffId), conv.id, targetMsg.id, linkedTask?.id || '', requestType, aiSessionId || ''],
+    text: proposedTitle + '\n' + descriptionSections.join('\n'),
+    images: bugAttachments,
+    missing: chatAttachments.length - bugAttachments.length,
+  };
+  return {
+    source,
+    conv,
+    linkedTask,
+    targetMsg,
+    reporterStaffId,
+    requestType,
+    priority,
+    actorStaffId,
+    requestedNote,
+    description,
+    aiSessionId,
+    bugAttachments,
+    threadReplies,
+    verifiedReporter,
+  };
+}
+
+export async function createMissionFromChat(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  body: CreateMosChatMissionRequest,
+  conversations: MosChatConversation[],
+  tasks: MosChatTaskItem[],
+  staffDirectory: MosChatStaffMember[],
+  mosChatMediaRootPath: string
+): Promise<{
+  mission: MosChatMissionSummary;
+  message: MosChatMessage;
+  task: MosChatTaskItem | null;
+}> {
+  const prepared = await prepareChatMission(
+    fastify,
+    user,
+    body,
+    conversations,
+    tasks,
+    staffDirectory,
+    mosChatMediaRootPath
+  );
+  if ('mission' in prepared && prepared.mission) return prepared;
+  const {
+    source,
+    conv,
+    linkedTask,
+    targetMsg,
+    reporterStaffId,
+    requestType,
+    priority,
+    actorStaffId,
+    requestedNote,
+    description,
+    aiSessionId,
+    bugAttachments,
+    threadReplies,
+    verifiedReporter,
+  } = prepared;
+  const planDraft = approveBrief(source, body.brief);
+  const title = planDraft.expectedOutcome;
+  const searchNormalized = removeVietnameseTones(title + ' ' + description + ' ' + planDraft.scope);
   const now = new Date();
-  const createdReport = await fastify.prisma.crm.$transaction(async (tx) => {
+  const { createdReport, expectedPlan } = await fastify.prisma.crm.$transaction(async (tx) => {
     const report = await tx.crmBugReport.create({
       data: {
         reporterStaffId,
@@ -315,7 +373,7 @@ export async function createMissionFromChat(
         businessContext: requestedNote || `Giao trực tiếp từ mOS Chat (${conv.name}).`,
         approvedByStaffId: actorStaffId,
         approvedAt: now,
-        sourcePath: '/dashboard',
+        sourcePath: planDraft.acceptance!.path,
         contextJson: JSON.stringify({
           capturedAt: now.toISOString(),
           path: '/dashboard',
@@ -345,7 +403,7 @@ export async function createMissionFromChat(
         reportId: report.id,
         actorStaffId,
         action: 'CREATED',
-        note: `Tạo nhiệm vụ mOS Mission trực tiếp từ mOS Chat (${conv.name}) và tự động duyệt Cổng 1.`,
+        note: `Tạo nhiệm vụ mOS Mission trực tiếp từ mOS Chat (${conv.name}) và duyệt tiêu chí Cổng 1.`,
         afterJson: JSON.stringify({
           status: report.status,
           priority: report.priority,
@@ -361,23 +419,9 @@ export async function createMissionFromChat(
     const eventKind = 'IMPLEMENTATION_APPROVAL';
     const eventVersion = inboxPlanEventVersion({ ...report, comments: [] }, eventKind);
     const sourceVersion = inboxImplementationSourceVersion({ ...report, comments: [] });
-    const planDraft: InboxPlanDraft = {
-      evidence: `Yêu cầu từ cuộc trò chuyện mOS Chat (${conv.name}) do ${verifiedReporter?.displayName || targetMsg.senderName} đề xuất và anh Danny chốt.`,
-      expectedOutcome: title,
-      scope: 'apps/web, apps/api, packages/shared',
-      steps: [
-        'Phân tích chi tiết yêu cầu và các ví dụ/hình ảnh đính kèm trong luồng mOS Chat.',
-        'Triển khai logic backend/frontend và đồng bộ types trong @mos-lab/shared.',
-        'Chạy kiểm thử tự động (pnpm verify:quick, pnpm check:ui-contract) và kiểm tra giao diện.',
-      ],
-      verification: 'pnpm verify:quick && pnpm check:ui-contract',
-      risksAndRollback: 'Thay đổi cô lập trong worktree riêng; có thể rollback commit an toàn nếu cần.',
-      approvalRequest:
-        'Super Admin Danny đã duyệt Cổng 1 trực tiếp từ mOS Chat để chuyển vào hàng đợi thực thi của mOS Mission.',
-    };
     const planVersion = inboxImplementationPlanVersion(sourceVersion, planDraft);
 
-    await tx.crmInboxPlanJob.upsert({
+    const savedPlan = await tx.crmInboxPlanJob.upsert({
       where: {
         reportId_eventVersion: {
           reportId: report.id,
@@ -411,7 +455,7 @@ export async function createMissionFromChat(
       },
     });
 
-    return report;
+    return { createdReport: report, expectedPlan: { planJobId: savedPlan.id, sourceVersion, planVersion } };
   });
 
   if (aiSessionId && fastify?.prisma?.crm?.crmAiChatSession) {
@@ -449,7 +493,7 @@ export async function createMissionFromChat(
     }
   }
 
-  await InboxImplementationService.approve(fastify, createdReport.id, actorStaffId, undefined, 'AUTO');
+  await InboxImplementationService.approve(fastify, createdReport.id, actorStaffId, expectedPlan, 'AUTO', 'codex');
   RequestClassifierWorkerHub.notify('inbox_implementation_available');
 
   const key = formatBugReportKey(createdReport.id, requestType);
@@ -463,7 +507,7 @@ export async function createMissionFromChat(
     `🚀 **Đã chuyển vào mOS Mission #MSN-${createdReport.id} (${key})**\n` +
     `Anh Danny đã chuyển yêu cầu này sang **mOS Mission** (đã gom trọn ${threadReplies.length} phản hồi trong luồng` +
     `${bugAttachments.length > 0 ? ` và ${bugAttachments.length} ảnh chụp màn hình` : ''}).\n` +
-    `⚡ Đã duyệt Cổng 1 — Nhiệm vụ đang được xử lý tự động trên mOS Mission!`;
+    `**${title}**\n${planDraft.steps.map((step) => '• ' + step).join('\n')}\nĐã duyệt Cổng 1.`;
 
   targetMsg.thread.push(createMilestoneThreadReply(createdReport.id, 'BUILDING', milestone1Text, now));
   conv.updatedAt = now.toISOString();

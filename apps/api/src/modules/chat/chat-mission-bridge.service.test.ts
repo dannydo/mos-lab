@@ -1,3 +1,5 @@
+import { prepareChatMission } from './mission-bridge/mission-bridge-create.js';
+import { analyzeMission } from './mission-bridge/mission-analysis.js';
 import assert from 'node:assert/strict';
 import { describe, it } from 'node:test';
 import type { FastifyInstance } from 'fastify';
@@ -7,6 +9,39 @@ import { InboxImplementationService } from '../bug-reports/inbox-implementation.
 import { buildMissionSummaryFromReport, ChatMissionBridgeService } from './chat-mission-bridge.service.js';
 import { deduplicateMovedMessagesInConversation } from './chat-repository.service.js';
 import { deduplicateTasks, moveChatThreadItemInMemory } from './routes.js';
+
+async function approveTestMessage(
+  fastify: FastifyInstance,
+  user: JwtUserPayload,
+  sourceMessage: MosChatMessage,
+  title?: string
+) {
+  const prepared = await prepareChatMission(
+    fastify,
+    user,
+    {
+      conversationId: sourceMessage.conversationId,
+      messageId: sourceMessage.id,
+      sourceMessage,
+      type: 'FEATURE',
+      title,
+    },
+    [],
+    [],
+    [{ id: 1, displayName: 'Danny Do', role: 'super_admin' } as SafeAny],
+    '/tmp'
+  );
+  assert.ok(prepared.source);
+  const draft = await analyzeMission(prepared.source, '');
+  return {
+    ...draft,
+    outcome: 'Kiểm tra phiên MAI',
+    audience: 'Danny',
+    path: '/chat',
+    criteria: ['Mở đúng phiên đã chọn'],
+    answers: draft.questions.map(() => 'Đã xác nhận'),
+  };
+}
 
 describe('ChatMissionBridgeService.buildMissionSummaryFromReport', () => {
   const baseReport = {
@@ -1003,6 +1038,12 @@ describe('ChatMissionBridgeService.buildMissionSummaryFromReport', () => {
         {
           conversationId: 'dm-wings-ai-copilot',
           messageId: 'msg-ai-12345',
+          brief: await approveTestMessage(
+            fastify,
+            user,
+            sourceMessage,
+            'Khi MAI được mở mắt để đọc trực tiếp dữ liệu live'
+          ),
           title: 'Khi MAI được mở mắt để đọc trực tiếp dữ liệu live',
           type: 'FEATURE',
           sourceMessage,
@@ -1113,6 +1154,7 @@ describe('ChatMissionBridgeService.buildMissionSummaryFromReport', () => {
         {
           conversationId: 'dm-wings-ai-copilot',
           messageId: 'ai-msg-1',
+          brief: await approveTestMessage(fastify, user, sourceMessage),
           type: 'FEATURE',
           sourceMessage,
           // A stale/forged client hint must lose against the session stored with the message.

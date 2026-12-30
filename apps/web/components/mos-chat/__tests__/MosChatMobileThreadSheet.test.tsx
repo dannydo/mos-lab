@@ -1,3 +1,4 @@
+import { App } from 'antd';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { render, screen, fireEvent, waitFor } from '@testing-library/react';
@@ -11,6 +12,15 @@ vi.mock('../../../lib/api-client', () => ({
   apiClient: {
     chat: {
       bootstrap: vi.fn(),
+      analyzeMission: vi.fn().mockResolvedValue({
+        outcome: 'Kiểm kê vật tư',
+        audience: 'Quản trị',
+        path: '/dashboard/inventory',
+        criteria: ['Đếm đúng số lượng'],
+        questions: ['Ai xác nhận?'],
+        answers: [''],
+        sourceStamp: 'test',
+      }),
       missionAction: vi.fn().mockResolvedValue({ success: true }),
       sendThreadReply: vi.fn().mockResolvedValue({ success: true }),
       sendMessage: vi.fn().mockResolvedValue({ success: true }),
@@ -130,7 +140,7 @@ describe('MosChatMobileThreadSheet - Subthread Gate Approval on iPhone', () => {
     expect(screen.getByText('Chưa chọn luồng thảo luận nào')).toBeTruthy();
   });
 
-  it('handles Gate 1 (APPROVE_IMPLEMENTATION) single-tap click and invokes apiClient.chat.missionAction', async () => {
+  it('handles Gate 1 (APPROVE_IMPLEMENTATION) after confirming the brief and invokes apiClient.chat.missionAction', async () => {
     (apiClient.chat.missionAction as any).mockResolvedValue({
       success: true,
       mission: { ...mockMissionGate1, stage: 'BUILDING' },
@@ -149,13 +159,20 @@ describe('MosChatMobileThreadSheet - Subthread Gate Approval on iPhone', () => {
     };
 
     render(
-      <MosChatProvider currentUser={mockCurrentUser} initialConvId="dm-pair-1-6">
-        <TestComponent />
-      </MosChatProvider>
+      <App>
+        <MosChatProvider currentUser={mockCurrentUser} initialConvId="dm-pair-1-6">
+          <TestComponent />
+        </MosChatProvider>
+      </App>
     );
 
     const btn = screen.getByTestId('test-approve-gate1');
     fireEvent.click(btn);
+    const approve = await screen.findByRole('button', { name: 'Duyệt và giao triển khai' });
+    expect((approve as HTMLButtonElement).disabled).toBe(true);
+    fireEvent.change(screen.getByPlaceholderText('Cần xác nhận trước khi giao'), { target: { value: 'Danny' } });
+    await waitFor(() => expect((approve as HTMLButtonElement).disabled).toBe(false));
+    fireEvent.click(approve);
 
     await waitFor(() => {
       expect(apiClient.chat.missionAction).toHaveBeenCalledWith(

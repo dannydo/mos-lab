@@ -3,7 +3,7 @@ import test from 'node:test';
 import type { InboxIdeReleaseCheckpointMetadata, InboxIdeReleaseToken } from '@mos-lab/shared';
 import { InboxIdeReleaseService } from './inbox-ide-release.service.js';
 import { makeReleaseManifest, readReleaseManifest } from './inbox-release-manifest.js';
-import { inboxImplementationSourceVersion } from './inbox-implementation-version.js';
+import { inboxImplementationPlanVersion, inboxImplementationSourceVersion } from './inbox-implementation-version.js';
 import { bugReportAgentProgress, bugReportWorkflowProjection } from './bug-report.service.js';
 import { InboxImplementationError, InboxImplementationService } from './inbox-implementation.service.js';
 
@@ -19,7 +19,29 @@ type Audit = {
 };
 type Query = { where: { action?: string; afterJson?: { contains: string } } };
 
-function fixture() {
+function fixture(withCriteria = false) {
+  const path = '/dashboard/cskh-report';
+  const criteria = ['Booking', 'Done', 'Tip'];
+  const approvedPlan = {
+    acceptance: {
+      outcome: 'Báo Cáo CSKH',
+      path,
+      audience: 'Quản trị',
+      questions: [],
+      answers: [],
+      criteria,
+      sourceStamp: 'signed',
+    },
+  };
+  const acceptance = {
+    path,
+    checks: criteria.map((criterion) => ({
+      criterion,
+      passed: true,
+      observed: 'Đã xem ' + criterion,
+      probe: { steps: [criterion], visible: ['CSKH · ' + criterion] },
+    })),
+  };
   const report = {
     id: 29,
     requestType: 'FEATURE',
@@ -50,7 +72,10 @@ function fixture() {
     status: 'COMPLETED',
     resultAction: 'POST_PLAN',
     sourceVersion: report.implementationApprovalSourceVersion,
-    planVersion: 'v1:p',
+    eventContextJson: withCriteria ? JSON.stringify({ approvedPlan }) : null,
+    planVersion: withCriteria
+      ? inboxImplementationPlanVersion(report.implementationApprovalSourceVersion, approvedPlan)
+      : 'v1:p',
   };
   const tests = [{ command: 'pnpm verify', status: 'PASSED' as const }];
   const job = {
@@ -72,6 +97,7 @@ function fixture() {
     jobId: job.id,
     sourceVersion: job.sourceVersion,
     planVersion: job.planVersion,
+    ...(withCriteria ? { acceptance } : {}),
     baseCommit: 'b'.repeat(40),
     patchHash: 'c'.repeat(64),
     changedFiles: JSON.parse(job.changedFilesJson),
@@ -268,7 +294,10 @@ test('official IDE release metadata checkpoints once and rejects stale or forged
     webRelease: null,
   };
   try {
-    await Promise.all([f.recordOfficial(metadata), f.recordOfficial(metadata), f.recordOfficial(metadata)]);
+    const { jobId, commitSha, manifestDigest, apiRelease, webRelease } = metadata;
+    const legacyWorker = { jobId, commitSha, manifestDigest, apiRelease, webRelease };
+    await f.recordOfficial(legacyWorker);
+    await Promise.all([f.recordOfficial(metadata), f.recordOfficial(legacyWorker), f.recordOfficial(metadata)]);
     assert.equal(f.state.report.status, 'FIXED');
     assert.equal(f.state.job.status, 'RELEASED');
     assert.equal(f.state.comments.length, 1);
@@ -290,6 +319,8 @@ test('official IDE release metadata checkpoints once and rejects stale or forged
     await assert.rejects(invalid.recordOfficial({ ...metadata, manifestDigest: '0'.repeat(64) }), {
       code: 'IDE_RELEASE_METADATA_MISMATCH',
     });
+    const extra = { ...legacyWorker, approvalAuditIds: [] };
+    await assert.rejects(invalid.recordOfficial(extra), { code: 'IDE_RELEASE_METADATA_MISMATCH' });
     assert.deepEqual(invalid.state, before);
   } finally {
     if (marker === undefined) delete process.env.DEPLOY_COMMIT;
@@ -505,6 +536,38 @@ test('service authorization, explicit confirmation and exact preview token canno
   await assert.rejects(f.record(p.token), { statusCode: 403 });
   assert.equal(f.state.notifications.length, 0);
   await assert.rejects(InboxIdeReleaseService.record(f.fastify, 29, 1, {} as never), { statusCode: 422 });
+});
+
+test('305 requires exact live observations before notifying the reporter and replays once', async (t) => {
+  const previous = process.env.DEPLOY_COMMIT;
+  process.env.DEPLOY_COMMIT = COMMIT;
+  t.after(() => {
+    if (previous === undefined) delete process.env.DEPLOY_COMMIT;
+    else process.env.DEPLOY_COMMIT = previous;
+  });
+  const f = fixture(true);
+  const preview = await f.preview();
+  assert.equal(preview.token?.releaseUrl, 'https://lab.masteros.app/dashboard/cskh-report');
+  const metadata = {
+    jobId: f.state.job.id,
+    manifestDigest: f.manifest.digest,
+    commitSha: COMMIT,
+    apiRelease: COMMIT,
+    webRelease: null,
+  };
+  const live = {
+    manifestDigest: f.manifest.digest,
+    checks: f.manifest.acceptance!.checks.map((c) => ({ criterion: c.criterion, observed: c.probe.visible })),
+  };
+  await assert.rejects(f.recordOfficial(metadata), { code: 'MISSION_LIVE_QA_REQUIRED' });
+  await assert.rejects(f.recordOfficial({ ...metadata, live: { ...live, checks: live.checks.slice(1) } }), {
+    code: 'MISSION_LIVE_QA_REQUIRED',
+  });
+  assert.equal(f.state.notifications.length, 0);
+  await f.recordOfficial({ ...metadata, live });
+  await f.recordOfficial({ ...metadata, live });
+  assert.equal(f.state.notifications.length, 1);
+  assert.match(JSON.stringify(f.state.resolutions), /dashboard\/cskh-report/);
 });
 
 test('manifest is immutable and rejects missing content proof', () => {

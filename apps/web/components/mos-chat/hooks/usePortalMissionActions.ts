@@ -1,4 +1,5 @@
 'use client';
+import { useMissionDispatch } from '../shared/missions/useMissionDispatch';
 
 import React, { useState } from 'react';
 import type { MessageInstance } from 'antd/es/message/interface';
@@ -43,6 +44,7 @@ export function usePortalMissionActions({
   notifyLivePeers,
   antdMessage,
 }: UsePortalMissionActionsParams) {
+  const { dispatchMission, confirmBrief } = useMissionDispatch();
   const [missionModalOpen, setMissionModalOpen] = useState(false);
   const [missionSourceMsg, setMissionSourceMsg] = useState<MosChatMessage | null>(null);
   const [missionSourceTask, setMissionSourceTask] = useState<MosChatTaskItem | null>(null);
@@ -109,7 +111,7 @@ export function usePortalMissionActions({
 
     setIsDispatchingMission(true);
     try {
-      const res = await apiClient.chat.createMission({
+      const res = await dispatchMission({
         conversationId: convId,
         messageId: msgId,
         taskId: missionSourceTask?.id || missionSourceMsg?.taskId || null,
@@ -164,7 +166,19 @@ export function usePortalMissionActions({
     const loadingKey = `${mission.reportId}:${action}`;
     setMissionActionLoadingKey(loadingKey);
     try {
+      const brief =
+        action === 'APPROVE_IMPLEMENTATION'
+          ? await confirmBrief({
+              revisionId: mission.reportId,
+              conversationId: mission.conversationId || '',
+              messageId: mission.messageId,
+              taskId: mission.taskId,
+              note: feedback,
+            })
+          : undefined;
+      if (brief === null) return;
       const res = await apiClient.chat.missionAction(mission.reportId, {
+        ...(brief ? { brief } : {}),
         conversationId: mission.conversationId,
         messageId: mission.messageId,
         taskId: mission.taskId || null,

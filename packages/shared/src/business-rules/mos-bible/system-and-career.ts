@@ -8,6 +8,7 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     summary:
       'Code, test, commit và deploy chỉ diễn ra trong Antigravity IDE (Zorin AG mặc định 2 slot, Mac AG phụ 2 slot hoặc Auto-overflow) và Codex IDE hiển thị. Zorin AG là Primary cho AutoClarify, AutoPlan và MAI Chat Bridge (tự failover sang Mac AG nếu Zorin AG offline > 45 giây). Inbox giữ cổng duyệt, handoff và receipt đã kiểm chứng; commit và deploy vẫn là hai quyết định Danny tách biệt.',
     commandments: [
+      'Mission từ Chat cần Danny duyệt mục tiêu, người dùng, đường dẫn, câu trả lời và từng tiêu chí trước khi giao Codex. QA độc lập đối chiếu từng mục với bản sửa. Thiếu bằng chứng thì dừng trước duyệt commit. Chỉ gửi nghiệm thu sau khi kiểm tra lại các tiêu chí trên bản phát hành.',
       'APPROVED triage không tự là quyền chạy code: Danny phải thực hiện hành động Duyệt code/test riêng, ticket phải READY, có priority và có native plan khớp source version.',
       'Mặc định định tuyến implementation sang Zorin AG (AG_WIN, tối đa 2 slot song song), hỗ trợ chọn AUTO (tràn sang Mac AG khi Zorin AG đủ 2/2 slot hoặc offline > 45 giây) hoặc chỉ định trực tiếp Mac AG (AG_MAC, tối đa 2 slot song song). Zorin AG đảm nhận Primary cho AutoClarify, AutoPlan và AgChatBridge (MAI), tự failover sang Mac AG nếu Zorin AG offline > 45 giây.',
       'Inbox tạo một implementation job có owner xác định, source/plan-version-bound cùng một provisioning request ID. Local companion (systemd trên Zorin AG / launchd trên Mac AG, config 0600 riêng bearer) tự poll, lease request rồi tạo đúng một task/worktree hiển thị; request ID và ledger 0600 khiến restart/reconnect hoàn tất task cũ thay vì tạo task thứ hai.',
@@ -39,9 +40,9 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
       'commit review',
     ],
     routeScopes: ['/dashboard/bug-reports'],
-    status: 'ACTIVE',
-    version: '1.37.0',
-    effectiveFrom: '2026-12-28',
+    status: 'REVISED',
+    version: '1.38.0',
+    effectiveFrom: '2026-12-30',
     sources: [
       { label: 'Codex Zorin · kiểm thử và tự sửa trong handoff', reference: 'scripts/workers/mission/mission.py' },
       {
@@ -390,10 +391,11 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     book: 'SYSTEM',
     title: 'Kết nối 2 chiều khép kín giữa mOS Chat và mOS Mission (Giao việc AG & Báo tiến độ ngôn ngữ con người)',
     summary:
-      'Super Admin chọn lọc tin nhắn, luồng thảo luận (Thread) hoặc Task từ mOS Chat để đẩy 1 chạm sang mOS Mission cho AG lập trình; tiến độ được dịch sang ngôn ngữ đời thường ngay trong Thread mOS Chat kèm điều khiển duyệt nhanh và nghiệm thu tại chỗ.',
+      'Danny duyệt yêu cầu và tiêu chí từ tin nhắn, luồng thảo luận hoặc công việc trong mOS Chat. Người gửi xem kết quả và nghiệm thu tại luồng gốc.',
     commandments: [
       'Đổi tên hiển thị mOS Inbox thành mOS Mission để phân biệt rõ ràng: mOS Chat là kênh giao tiếp hàng ngày, còn mOS Mission là trung tâm nhiệm vụ kỹ thuật nơi AG thực thi code, kiểm thử và triển khai.',
-      'Chỉ duy nhất Super Admin Danny mới thấy và sử dụng được nút [Giao mOS Mission] trên Tin nhắn, Thread và Thẻ Task trong mOS Chat (backend khóa chặt quyền Super Admin Danny). Khi anh Danny bấm giao từ Chat, hệ thống tự động gom trọn Tin nhắn gốc + toàn bộ phản hồi trong Thread + tất cả hình ảnh đính kèm và tự động duyệt Cổng 1 (APPROVED) để AG bắt đầu làm ngay.',
+      'Chỉ Danny được giao Mission. Khi tạo mới và khi chỉnh thêm, phân tích tin gốc, phản hồi, ảnh và tài liệu có thể đọc. Danny xác nhận mục tiêu, người dùng, phạm vi dữ liệu, đường dẫn, câu trả lời và tiêu chí tại Cổng 1 trước khi chạy Codex.',
+      'Danny xem kết quả QA độc lập theo tiêu chí, ảnh và liên kết local trước khi duyệt commit. Sau khi Danny duyệt deploy, kiểm tra lại bản đang chạy trước khi mời người gửi nghiệm thu.',
       'Tiến độ trong Thread mOS Chat hiển thị qua Thẻ Tiến Độ Sống (Live Mission Card) ghim đầu Thread và chỉ bắn tin nhắn tự động ở 4 cột mốc chính (Đã nhận việc -> Cần hỏi thêm / Đã làm xong bản thử nghiệm -> Đã lên web mời kiểm tra -> Hoàn tất) bằng ngôn ngữ con người dễ hiểu, tuyệt đối không lộ thuật ngữ kỹ thuật khô khan cho nhân sự.',
       'Đồng bộ 2 chiều khép kín: Nhân sự nhắn thêm chữ hoặc ảnh vào Thread mOS Chat sẽ tự động đồng bộ sang bình luận của mOS Mission để AG đọc; khi tính năng đã lên web, nhân sự bấm [Đã đúng ý] ngay trong Thread sẽ tự động hoàn tất Mission và đánh dấu Done luôn cho Task trong mOS Chat.',
       'Riêng tài khoản Super Admin Danny nhìn thấy nút [Duyệt Commit] và [Duyệt Deploy] trực tiếp trên Thẻ Mission ngay trong Thread mOS Chat để phê duyệt tức thì mà không phải chuyển tab qua lại.',
@@ -405,9 +407,9 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     ],
     tags: ['mOS Mission', 'mOS Chat', 'mOS Inbox', 'thread', 'task', 'AG', 'ngôn ngữ con người', 'Combo Elsa'],
     routeScopes: ['/dashboard', '/dashboard/bug-reports'],
-    status: 'ACTIVE',
-    version: '1.0.0',
-    effectiveFrom: '2026-10-17',
+    status: 'REVISED',
+    version: '1.1.0',
+    effectiveFrom: '2026-12-30',
     sources: [
       { label: 'mOS Chat Portal', reference: 'apps/web/components/mos-chat/MosGoogleChatPortal.tsx' },
       { label: 'mOS Chat & Mission Bridge Routes', reference: 'apps/api/src/modules/chat/routes.ts' },

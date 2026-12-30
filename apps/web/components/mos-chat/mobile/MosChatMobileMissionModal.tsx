@@ -13,7 +13,7 @@ export interface MosChatMobileMissionModalProps {
   onSubmit: (
     task: MosChatTaskItem,
     missionData: { title: string; type: 'BUG' | 'FEATURE'; note: string }
-  ) => Promise<void>;
+  ) => Promise<boolean>;
 }
 
 export const MosChatMobileMissionModal: React.FC<MosChatMobileMissionModalProps> = ({
@@ -46,12 +46,12 @@ export const MosChatMobileMissionModal: React.FC<MosChatMobileMissionModalProps>
 
     setDispatching(true);
     try {
-      await onSubmit(task, {
+      const submitted = await onSubmit(task, {
         title: cleanTitle,
         type,
         note: note.trim(),
       });
-      onClose();
+      if (submitted) onClose();
     } finally {
       setDispatching(false);
     }
@@ -72,13 +72,15 @@ export const MosChatMobileMissionModal: React.FC<MosChatMobileMissionModalProps>
           <span>Chuyển vào mOS Mission (Gate 1)</span>
         </div>
       }
-      okText="Chuyển Mission"
+      okText="Phân tích yêu cầu"
       cancelText="Hủy"
       centered
     >
       <div className="space-y-3.5 py-2">
         <div>
-          <label className="text-xs font-semibold text-[var(--mos-text)] block mb-1">Tiêu đề nhiệm vụ mOS Mission *</label>
+          <label className="text-xs font-semibold text-[var(--mos-text)] block mb-1">
+            Tiêu đề nhiệm vụ mOS Mission *
+          </label>
           <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Nhập tiêu đề nhiệm vụ..." />
         </div>
 
@@ -114,10 +116,7 @@ export const MosChatMobileMissionModal: React.FC<MosChatMobileMissionModalProps>
           }`}
         >
           <AlertCircle className={`w-4 h-4 shrink-0 mt-0.5 ${isDark ? 'text-purple-400' : 'text-purple-600'}`} />
-          <span>
-            Nhiệm vụ sẽ được tạo trực tiếp trên mOS Mission với quyền Super Admin Danny, sẵn sàng cho luồng Cổng 1
-            (Handshake IDE).
-          </span>
+          <span>Kiểm tra mục tiêu và từng tiêu chí trước khi duyệt triển khai.</span>
         </div>
       </div>
     </Modal>

@@ -1,5 +1,6 @@
 'use client';
 
+import { MissionReviewEvidence } from '~/components/mos-chat/shared/missions/MissionReviewEvidence';
 import { Button, Dropdown, Popconfirm, Radio, Typography } from 'antd';
 import { isMissionAgModel, needsCleanWorktree } from '@mos-lab/shared';
 import type {
@@ -359,6 +360,7 @@ export function BugReportDetailHeaderActions({
                   : 'Chạy tiếp code/test'}
               </Button>
             ))}
+          {(showCommitReview || showDeployApproval) && <MissionReviewEvidence key={detail.id} reportId={detail.id} />}
           {showQueuedCommit && (
             <Button disabled type="dashed" icon={<AppIcon icon={RefreshCw} size="sm" className="animate-spin" />}>
               Đã duyệt commit · Chờ worker...

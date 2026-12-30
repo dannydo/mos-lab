@@ -81,6 +81,7 @@ export type MosChatMissionActionType =
   | 'REPORTER_REOPEN';
 
 export interface CreateMosChatMissionRequest {
+  brief?: import('../bug-report/mission-acceptance.js').MissionBrief;
   conversationId: string;
   messageId?: string | null;
   taskId?: string | null;
@@ -106,6 +107,7 @@ export interface CreateMosChatMissionResponse {
 }
 
 export interface ActionMosChatMissionRequest {
+  brief?: import('../bug-report/mission-acceptance.js').MissionBrief;
   conversationId?: string;
   messageId?: string | null;
   taskId?: string | null;
