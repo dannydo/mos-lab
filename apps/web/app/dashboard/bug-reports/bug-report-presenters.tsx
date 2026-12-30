@@ -223,6 +223,14 @@ export function bugReportWorkerActivity(
     return { headline: 'Code/test xong · chờ duyệt commit', elapsed, evidence, active: false };
   }
   if (implementation.status === 'AWAITING_DEPLOY_REVIEW') {
+    if (implementation.phase === 'WAITING_LIVE_QA') {
+      return {
+        headline: 'Đã triển khai · Chờ phiên QA',
+        elapsed,
+        evidence: implementation.progressLabel || evidence,
+        active: false,
+      };
+    }
     if (implementation.phase === 'DEPLOY_BLOCKED') {
       return {
         headline: 'AutoDeploy đã dừng',

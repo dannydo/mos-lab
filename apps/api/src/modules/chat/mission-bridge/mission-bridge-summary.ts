@@ -245,6 +245,9 @@ export function buildMissionSummaryFromReport(
     if (activeJob.executionPhase === 'DEPLOY_BLOCKED') {
       humanBadge = 'Tạm dừng phát hành';
       humanSummary = 'Chưa xác minh được bản phát hành. Danny cần kiểm tra lại trước khi gửi nghiệm thu.';
+    } else if (activeJob.executionPhase === 'WAITING_LIVE_QA') {
+      humanBadge = 'Chờ phiên QA';
+      humanSummary = 'Đã triển khai. Hệ thống đang chờ phiên QA để kiểm tra trước khi gửi bạn nghiệm thu.';
     } else if (activeJob.executionPhase === 'DEPLOY_APPROVED' || activeJob.executionPhase === 'DEPLOYING') {
       humanBadge = '🚀 Đang đưa lên web chính thức';
       humanSummary =

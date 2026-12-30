@@ -1,7 +1,7 @@
 import type { MissionAcceptance } from '@mos-lab/shared';
 import { liveChecks } from './mission-probes.js';
 import { execFile as execFileCallback } from 'node:child_process';
-import { mkdir, mkdtemp, rmdir, stat } from 'node:fs/promises';
+import { access, constants, mkdir, mkdtemp, rmdir, stat } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -118,10 +118,18 @@ async function legacyClaim(deps: Dependencies, job: AutoDeployJob) {
 
 let running = false;
 
-export async function autoDeploy(deps: Dependencies): Promise<'IDLE' | 'DEPLOYED'> {
+export async function autoDeploy(config: Dependencies): Promise<'IDLE' | 'DEPLOYED'> {
   if (running) return 'IDLE';
   running = true;
   try {
+    const state = process.env.MOS_MISSION_QA_STORAGE_STATE;
+    const qaReady =
+      state &&
+      (await access(state, constants.R_OK).then(
+        () => true,
+        () => false
+      ));
+    const deps = qaReady ? { ...config, headers: { ...config.headers, 'X-Mission-QA-Ready': '1' } } : config;
     const job = await request<AutoDeployJob | null>(deps, 'deploy/next');
     if (!job || !sha.test(job.commitSha)) return 'IDLE';
     // The bridge owns leases and retry limits across hosts and service restarts.
@@ -179,6 +187,10 @@ export async function autoDeploy(deps: Dependencies): Promise<'IDLE' | 'DEPLOYED
         throw new Error('Unverified release');
       }
       stage = 'LIVE_QA';
+      if (release.acceptance && !qaReady) {
+        if (lease) await request(deps, 'deploy/wait-qa', identity);
+        return 'IDLE';
+      }
       const live = release.acceptance ? await liveChecks(release.acceptance, release.token.manifestDigest) : undefined;
       stage = 'CHECKPOINT';
       await checkLease();

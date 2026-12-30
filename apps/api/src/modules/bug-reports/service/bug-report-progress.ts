@@ -338,7 +338,7 @@ function implementationStage(source: AgentProgressSource, fallbackAt: Date | nul
         updatedAt: implementation.updatedAt.toISOString(),
       };
     }
-    if (implementation.executionPhase === 'DEPLOY_APPROVED') {
+    if (implementation.executionPhase === 'DEPLOY_APPROVED' || implementation.executionPhase === 'WAITING_LIVE_QA') {
       return {
         stage: 'QUEUED_FOR_DEPLOY',
         note: implementation.progressLabel || 'Danny đã duyệt deploy, đang triển khai production.',

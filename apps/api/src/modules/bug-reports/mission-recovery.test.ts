@@ -66,15 +66,26 @@ test('deploy attempts require the current lease and stop after a conflict or thr
       where,
       data,
     }: {
-      where: { executionPhase: string; status: string; commitSha: string; leasedBy?: string };
-      data: { executionPhase?: string; leasedBy: string | null };
+      where: { executionPhase: string | { in: string[] }; status: string; commitSha: string; leasedBy?: string };
+      data: {
+        executionPhase?: string;
+        leasedBy: string | null;
+        attemptCount?: { decrement?: number };
+        leaseExpiresAt?: Date | null;
+      };
     }) => {
       assert.equal(where.status, 'AWAITING_DEPLOY_REVIEW');
-      assert.equal(where.executionPhase, 'DEPLOY_APPROVED');
+      const phases = typeof where.executionPhase === 'string' ? [where.executionPhase] : where.executionPhase.in;
+      if (!phases.includes(phase)) return { count: 0 };
       assert.equal(where.commitSha, 'a'.repeat(40));
       if (where.leasedBy && where.leasedBy !== holder) return { count: 0 };
       holder = data.leasedBy;
       phase = data.executionPhase ?? phase;
+      if (phase === 'WAITING_LIVE_QA') {
+        assert.equal(data.leaseExpiresAt, null);
+        assert.equal(holder, null);
+        assert.deepEqual(data.attemptCount, { decrement: 1 });
+      }
       return { count: 1 };
     },
   };
@@ -93,6 +104,20 @@ test('deploy attempts require the current lease and stop after a conflict or thr
   try {
     const job = { jobId: 'b'.repeat(36), commitSha: 'a'.repeat(40), revision: 0 };
     assert.equal((await post('claim', job, 'wrong')).statusCode, 401);
+    const reservation = await post('claim', job);
+    const identity = { ...job, token: reservation.json().data.token };
+    assert.equal((await post('wait-qa', identity)).statusCode, 200);
+    assert.equal(phase, 'WAITING_LIVE_QA');
+    assert.equal((await post('wait-qa', identity)).statusCode, 409);
+    assert.equal((await post('claim', job)).json().data, null);
+    const resume = await app.inject({
+      method: 'POST',
+      url: '/ag-task-bridge/deploy/claim',
+      headers: { authorization: 'Bearer ' + token, 'x-mission-qa-ready': '1' },
+      payload: { ...job, revision: 1 },
+    });
+    assert.ok(resume.json().data.token);
+    assert.equal(phase, 'DEPLOY_APPROVED');
     for (const [attempt, stage, expected] of [
       [1, 'GIT', 'DEPLOY_APPROVED'],
       [3, 'VERIFY', 'DEPLOY_BLOCKED'],

@@ -34,7 +34,11 @@ function current(body: Identity) {
   };
 }
 
-export async function availableDeployments(app: FastifyInstance) {
+function deployQueue(qaReady: boolean) {
+  return qaReady ? { ...approved, executionPhase: { in: ['DEPLOY_APPROVED', 'WAITING_LIVE_QA'] } } : approved;
+}
+
+export async function availableDeployments(app: FastifyInstance, qaReady = false) {
   const jobs = app.prisma.crm.crmInboxImplementationJob;
   const now = new Date();
   const expired = { ...approved, leaseExpiresAt: { lte: now }, attemptCount: { gte: maxAttempts } };
@@ -53,7 +57,7 @@ export async function availableDeployments(app: FastifyInstance) {
   }
   return jobs.findMany({
     where: {
-      ...approved,
+      ...deployQueue(qaReady),
       commitSha: { not: null },
       attemptCount: { lt: maxAttempts },
       OR: [{ leaseExpiresAt: null }, { leaseExpiresAt: { lte: now } }],
@@ -73,7 +77,7 @@ export function registerMissionDeployRoutes(app: FastifyInstance) {
     const now = new Date();
     const result = await app.prisma.crm.crmInboxImplementationJob.updateMany({
       where: {
-        ...approved,
+        ...deployQueue(request.headers['x-mission-qa-ready'] === '1'),
         id: body.jobId,
         commitSha: body.commitSha,
         progressCount: body.revision,
@@ -82,6 +86,7 @@ export function registerMissionDeployRoutes(app: FastifyInstance) {
       },
       // Keep the implementation lease empty for the independent release verifier.
       data: {
+        executionPhase: 'DEPLOY_APPROVED',
         leasedBy: 'deploy:' + token,
         leaseExpiresAt: new Date(now.getTime() + 20 * 60_000),
         attemptCount: { increment: 1 },
@@ -97,6 +102,23 @@ export function registerMissionDeployRoutes(app: FastifyInstance) {
     if (!where) return reply.code(400).send();
     const job = await app.prisma.crm.crmInboxImplementationJob.findFirst({ where, select: { id: true } });
     return reply.send({ data: Boolean(job) });
+  });
+  app.post('/ag-task-bridge/deploy/wait-qa', guard, async (request, reply) => {
+    const where = current(request.body as Identity);
+    if (!where) return reply.code(400).send();
+    // Return only the current reservation. A waiting job has no expiring lease.
+    const result = await app.prisma.crm.crmInboxImplementationJob.updateMany({
+      where: { ...where, attemptCount: { gt: 0 } },
+      data: {
+        executionPhase: 'WAITING_LIVE_QA',
+        leasedBy: null,
+        leaseExpiresAt: null,
+        attemptCount: { decrement: 1 },
+        progressLabel: 'Đã triển khai. Chờ phiên QA để kiểm tra trên production trước khi gửi nghiệm thu.',
+        lastProgressAt: new Date(),
+      },
+    });
+    return reply.code(result.count === 1 ? 200 : 409).send({ data: result.count === 1 });
   });
   app.post('/ag-task-bridge/deploy/failure', guard, async (request, reply) => {
     const body = request.body as Identity & { stage: keyof typeof errors };

@@ -62,7 +62,7 @@ export function registerBugReportIdeBridgeRoutes(fastify: FastifyInstance) {
       );
       InboxWorkerStatusService.recordHeartbeat('AG', provisionerId, fastify);
       const callerNode = classifyAgNodeFromProvisionerId(provisionerId);
-      const jobs = await availableDeployments(fastify);
+      const jobs = await availableDeployments(fastify, request.headers['x-mission-qa-ready'] === '1');
       let job: (typeof jobs)[number] | null = null;
       for (const candidate of jobs) {
         const ownerNode: 'AG_WIN' | 'AG_MAC' = candidate.executionOwner === 'AG_WIN' ? 'AG_WIN' : 'AG_MAC';

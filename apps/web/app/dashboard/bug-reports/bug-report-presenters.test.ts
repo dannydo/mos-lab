@@ -107,6 +107,12 @@ describe('bugReportWorkerActivity', () => {
     });
     expect(deployApproved).toMatchObject({ headline: 'Đã duyệt deploy · Đang triển khai', active: true });
 
+    const pendingQa = bugReportWorkerActivity({
+      ...baseReport,
+      implementation: { ...reviewImplementation, status: 'AWAITING_DEPLOY_REVIEW', phase: 'WAITING_LIVE_QA' },
+    });
+    expect(pendingQa).toMatchObject({ headline: 'Đã triển khai · Chờ phiên QA', active: false });
+
     const blocked = bugReportWorkerActivity({
       ...baseReport,
       implementation: {

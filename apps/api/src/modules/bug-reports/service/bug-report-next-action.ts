@@ -233,6 +233,15 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
         implementation.updatedAt
       );
     }
+    if (implementation.executionPhase === 'WAITING_LIVE_QA') {
+      return nextAction(
+        'AGENT',
+        'CONTINUE_IMPLEMENTATION',
+        'Chờ phiên QA',
+        implementation.progressLabel || 'Chờ kiểm tra trên production trước khi gửi nghiệm thu.',
+        implementation.updatedAt
+      );
+    }
     if (implementation.executionPhase === 'DEPLOY_APPROVED') {
       const engineLabel =
         implementation.executionOwner === 'IDE'

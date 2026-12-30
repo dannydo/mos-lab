@@ -72,6 +72,39 @@ test('AutoDeploy submits verified metadata in the order required by older Missio
   assert.equal(checkpoint, JSON.stringify(metadata));
 });
 
+test('AutoDeploy parks a verified Mission without a QA session before checkpoint or notification', async (t) => {
+  const commitSha = 'a'.repeat(40);
+  const apiUrl = 'https://mission.invalid/api/ag-task-bridge/';
+  const calls: string[] = [];
+  const previous = process.env.MOS_MISSION_QA_STORAGE_STATE;
+  delete process.env.MOS_MISSION_QA_STORAGE_STATE;
+  t.after(() => {
+    if (previous !== undefined) process.env.MOS_MISSION_QA_STORAGE_STATE = previous;
+  });
+  t.mock.method(globalThis, 'fetch', async (url: string, init: RequestInit) => {
+    const path = url.slice(apiUrl.length);
+    calls.push(path);
+    assert.equal(new Headers(init.headers).has('X-Mission-QA-Ready'), false);
+    if (path === 'deploy/next') return jsonResponse({ ...mockRequest, commitSha, revision: 1 });
+    if (path === 'deploy/claim') return jsonResponse({ token: 'lease' });
+    if (path === 'reports/23/release-preview') {
+      return jsonResponse({ eligible: true, acceptance: {}, token: { jobId: mockRequest.jobId, commitSha } });
+    }
+    assert.equal(path, 'deploy/wait-qa');
+    assert.deepEqual(JSON.parse(String(init.body)), { jobId: mockRequest.jobId, commitSha, token: 'lease' });
+    return jsonResponse(true);
+  });
+  const result = await autoDeploy({
+    apiUrl: 'https://mission.invalid/api',
+    repository: '.',
+    headers: {},
+    checkpointToken: () => assert.fail('unexpected checkpoint'),
+    notifyVoice: async () => assert.fail('unexpected notification'),
+  });
+  assert.equal(result, 'IDLE');
+  assert.deepEqual(calls, ['deploy/next', 'deploy/claim', 'reports/23/release-preview', 'deploy/wait-qa']);
+});
+
 test('buildAgentPrompt formats clear instructions with worktree and UI-007 invariants', () => {
   const prompt = buildAgentPrompt(mockRequest, '/tmp/worktree/ag-job-1');
   assert.match(prompt, /MOS-FEAT-23/);
