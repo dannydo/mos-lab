@@ -117,9 +117,7 @@ export function ConsultationHeaderAndTabs({
     <>
       {/* 1. Customer & Consultation Header Card */}
       <div
-        className={`rounded-2xl p-3 shadow-xs border flex items-center gap-3 transition-colors ${
-          isDark ? 'bg-[#1C1C1E] border-neutral-800 text-white' : 'bg-white border-neutral-100 text-neutral-900'
-        }`}
+        className={`rounded-2xl p-3 shadow-xs border flex items-center gap-3 transition-colors bg-[var(--mos-surface)] border-[var(--mos-surface-border)] text-[var(--mos-text)]`}
       >
         <CustomerAvatarPicker
           avatarUrl={booking?.customerAvatar}
@@ -224,7 +222,7 @@ export function ConsultationHeaderAndTabs({
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`w-6 h-6 rounded-full flex items-center justify-center shrink-0 ${
-                showMandatoryLashCheckAlert ? 'bg-rose-500 text-white' : 'bg-[#FFB400] text-black'
+                showMandatoryLashCheckAlert ? 'bg-rose-500 text-white' : 'bg-mos-accent text-mos-on-accent'
               }`}
             >
               {showMandatoryLashCheckAlert ? (
@@ -319,9 +317,7 @@ export function ConsultationHeaderAndTabs({
         </div>
       ) : (
         <div
-          className={`rounded-2xl px-3 py-1.5 shadow-xs border flex items-center justify-between text-[11px] transition-colors ${
-            isDark ? 'bg-[#1C1C1E] border-neutral-800 text-neutral-300' : 'bg-white border-neutral-100 text-neutral-700'
-          }`}
+          className={`rounded-2xl px-3 py-1.5 shadow-xs border flex items-center justify-between text-[11px] transition-colors bg-[var(--mos-surface)] border-[var(--mos-surface-border)] text-[var(--mos-text-muted)]`}
         >
           <div className="flex items-center gap-1.5 min-w-0">
             <Eye className="w-3.5 h-3.5 text-blue-500 shrink-0" />
@@ -358,9 +354,7 @@ export function ConsultationHeaderAndTabs({
       <div
         role="tablist"
         aria-label="Các bước tư vấn dáng mi"
-        className={`p-1 rounded-xl shadow-xs border grid grid-cols-2 gap-1.5 transition-colors ${
-          isDark ? 'bg-[#1C1C1E] border-neutral-800' : 'bg-white/80 backdrop-blur-xs border-gray-200/80'
-        }`}
+        className={`p-1 rounded-xl shadow-xs border grid grid-cols-2 gap-1.5 transition-colors bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)]`}
       >
         <button
           type="button"
@@ -369,9 +363,7 @@ export function ConsultationHeaderAndTabs({
           onClick={() => setActiveSubTab('PROFILE')}
           className={`py-2 px-2 rounded-lg text-[11px] font-extrabold transition-all text-center flex items-center justify-center gap-1.5 leading-none relative cursor-pointer ${
             activeSubTab === 'PROFILE'
-              ? isDark
-                ? 'bg-[#2C2C2E] text-[#FFB400] shadow-xs'
-                : 'bg-black text-[#FFB400] shadow-sm'
+              ? 'bg-[var(--mos-surface-raised)] text-mos-accent-text shadow-xs'
               : isDark
                 ? 'text-neutral-400 hover:text-white'
                 : 'text-gray-600 hover:text-black'
@@ -405,9 +397,7 @@ export function ConsultationHeaderAndTabs({
           }}
           className={`py-2 px-2 rounded-lg text-[11px] font-extrabold transition-all text-center flex items-center justify-center gap-1.5 leading-none cursor-pointer ${
             activeSubTab === 'SPECS'
-              ? isDark
-                ? 'bg-[#2C2C2E] text-[#FFB400] shadow-xs'
-                : 'bg-black text-[#FFB400] shadow-sm'
+              ? 'bg-[var(--mos-surface-raised)] text-mos-accent-text shadow-xs'
               : mustCompleteNaturalLashBeforeProceeding
                 ? isDark
                   ? 'text-neutral-500 opacity-75'

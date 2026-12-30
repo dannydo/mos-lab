@@ -591,7 +591,7 @@ export function Screen07bLashProgressCleaned({
                     ? isDark
                       ? 'bg-neutral-800 text-neutral-500 border border-neutral-700/60 cursor-not-allowed opacity-60'
                       : 'bg-neutral-200 text-neutral-400 border border-neutral-300 cursor-not-allowed opacity-60'
-                    : 'bg-[#FFB400] text-black hover:bg-[#E5A200] active:scale-98 shadow-md cursor-pointer'
+                    : 'bg-mos-accent text-mos-on-accent hover:brightness-105 active:scale-98 shadow-md cursor-pointer'
                 } font-black text-[15px] transition-all text-center uppercase tracking-tight flex items-center justify-center gap-2`}
               >
                 {isBlocked && <span>🔒</span>}

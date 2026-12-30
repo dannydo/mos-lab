@@ -179,12 +179,7 @@ export default function SalaryConfigDrawer({ open, onClose, onSaveSuccess }: Sal
       extra={
         <Space>
           <Button onClick={onClose}>Hủy</Button>
-          <Button
-            type="primary"
-            onClick={() => form.submit()}
-            loading={saving}
-            style={{ background: '#D4A84B', borderColor: '#D4A84B', color: 'black' }}
-          >
+          <Button type="primary" onClick={() => form.submit()} loading={saving}>
             Lưu thay đổi
           </Button>
         </Space>

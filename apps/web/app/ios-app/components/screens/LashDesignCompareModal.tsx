@@ -40,7 +40,9 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
         {/* Top Header */}
         <div className="px-4 py-3 bg-[var(--mos-surface-raised)] border-b border-[var(--mos-surface-border)] flex items-center justify-between shrink-0">
           <div className="min-w-0 pr-2">
-            <div className={`text-[10px] font-extrabold uppercase tracking-widest flex items-center gap-1.5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
+            <div
+              className={`text-[10px] font-extrabold uppercase tracking-widest flex items-center gap-1.5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}
+            >
               <Sparkles className="w-3.5 h-3.5" />
               SO SÁNH 4 DÁNG MI TRÊN CÙNG 1 KHUÔN MẮT
             </div>
@@ -63,7 +65,9 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
         <div className="flex-1 overflow-y-auto p-3.5 space-y-3">
           {/* Active Zoom High-Res Preview if clicked */}
           {activeZoomStyle && (
-            <div className={`bg-[var(--mos-surface-raised)] rounded-2xl p-2.5 border shadow-lg space-y-2 animate-in zoom-in-95 duration-150 ${isDark ? 'border-[#FFB400]/40' : 'border-amber-400'}`}>
+            <div
+              className={`bg-[var(--mos-surface-raised)] rounded-2xl p-2.5 border shadow-lg space-y-2 animate-in zoom-in-95 duration-150 ${isDark ? 'border-[#FFB400]/40' : 'border-amber-400'}`}
+            >
               <div className="flex items-center justify-between">
                 <span className={`text-[11px] font-black uppercase ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
                   Phóng to: {activeZoomStyle.name}
@@ -80,7 +84,8 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
                 <img src={activeZoomStyle.image} alt={activeZoomStyle.name} className="w-full h-full object-cover" />
               </div>
               <div className="text-[11.5px] text-[var(--mos-text)] font-medium">
-                {activeZoomStyle.desc} · <strong className={isDark ? 'text-amber-400' : 'text-amber-700'}>{activeZoomStyle.eyeEffect}</strong>
+                {activeZoomStyle.desc} ·{' '}
+                <strong className={isDark ? 'text-amber-400' : 'text-amber-700'}>{activeZoomStyle.eyeEffect}</strong>
               </div>
             </div>
           )}
@@ -101,7 +106,9 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
                   }}
                   className={`rounded-2xl border p-2 flex flex-col justify-between transition-all select-none cursor-pointer relative overflow-hidden ${
                     isSelected
-                      ? (isDark ? 'bg-amber-500/15 border-[#FFB400] ring-2 ring-[#FFB400]/50 shadow-md' : 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40 shadow-md')
+                      ? isDark
+                        ? 'bg-amber-500/15 border-[#FFB400] ring-2 ring-[#FFB400]/50 shadow-md'
+                        : 'bg-amber-50 border-amber-500 ring-2 ring-amber-400/40 shadow-md'
                       : isAllowed
                         ? 'bg-[var(--mos-surface-raised)] border-[var(--mos-surface-border)] hover:border-[var(--mos-surface-border-strong)]'
                         : 'bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] opacity-55 cursor-not-allowed'
@@ -131,7 +138,7 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
                       </button>
 
                       {isSelected && (
-                        <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#FFB400] text-black flex items-center justify-center shadow-xs">
+                        <div className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-mos-accent text-mos-on-accent flex items-center justify-center shadow-xs">
                           <Check className="w-3.5 h-3.5 stroke-[3]" />
                         </div>
                       )}
@@ -140,16 +147,24 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
                     <div className="text-[12px] font-black text-[var(--mos-text)] flex items-center justify-between">
                       <span>{d.shortName}</span>
                       {!isAllowed && (
-                        <span className={`text-[9px] font-extrabold px-1 rounded ${isDark ? 'text-rose-400 bg-rose-950/60' : 'text-rose-700 bg-rose-100'}`}>
+                        <span
+                          className={`text-[9px] font-extrabold px-1 rounded ${isDark ? 'text-rose-400 bg-rose-950/60' : 'text-rose-700 bg-rose-100'}`}
+                        >
                           Khóa
                         </span>
                       )}
                     </div>
-                    <div className="text-[10px] text-[var(--mos-text-muted)] mt-0.5 line-clamp-2 leading-snug">{d.desc}</div>
+                    <div className="text-[10px] text-[var(--mos-text-muted)] mt-0.5 line-clamp-2 leading-snug">
+                      {d.desc}
+                    </div>
                   </div>
 
                   <div className="mt-2 pt-1.5 border-t border-[var(--mos-surface-border)] flex items-center justify-between">
-                    <span className={`text-[9.5px] font-bold truncate pr-1 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>{d.eyeEffect}</span>
+                    <span
+                      className={`text-[9.5px] font-bold truncate pr-1 ${isDark ? 'text-amber-400' : 'text-amber-700'}`}
+                    >
+                      {d.eyeEffect}
+                    </span>
                     {isAllowed && (
                       <button
                         type="button"
@@ -160,7 +175,7 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
                         }}
                         className={`px-2 py-0.5 rounded-md text-[9px] font-black uppercase shrink-0 transition-colors cursor-pointer ${
                           isSelected
-                            ? 'bg-[#FFB400] text-black'
+                            ? 'bg-mos-accent text-mos-on-accent'
                             : 'bg-[var(--mos-surface-muted)] hover:opacity-80 text-[var(--mos-text)] border border-[var(--mos-surface-border)]'
                         }`}
                       >
@@ -174,9 +189,11 @@ export const LashDesignCompareModal: React.FC<LashDesignCompareModalProps> = ({
           </div>
 
           <div className="bg-[var(--mos-surface-muted)] rounded-xl p-2.5 border border-[var(--mos-surface-border)] text-[10.5px] text-[var(--mos-text-muted)]">
-            <span className={`font-black uppercase ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>Mẹo tư vấn khách hàng:</span> Cho khách xem 4 tấm ảnh
-            cận cảnh trên cùng 1 mắt mẫu để khách dễ dàng hình dung mắt mình khi lên form Natural, Doll, Wing hay Sole
-            Katun Kim-K.
+            <span className={`font-black uppercase ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
+              Mẹo tư vấn khách hàng:
+            </span>{' '}
+            Cho khách xem 4 tấm ảnh cận cảnh trên cùng 1 mắt mẫu để khách dễ dàng hình dung mắt mình khi lên form
+            Natural, Doll, Wing hay Sole Katun Kim-K.
           </div>
         </div>
 

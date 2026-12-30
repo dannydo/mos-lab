@@ -307,7 +307,7 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
           className={itemCls}
         >
           <span className="inline-flex items-center gap-2">
-            <Pin size={13} style={{ color: m.pinned ? '#d4a84b' : token.colorTextSecondary }} />
+            <Pin size={13} style={{ color: m.pinned ? 'var(--mos-accent-text)' : token.colorTextSecondary }} />
             <span>{m.pinned ? 'Bỏ ghim tin nhắn' : 'Ghim tin nhắn'}</span>
           </span>
         </button>
@@ -440,7 +440,7 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
       } group-hover:opacity-100 group-hover:pointer-events-auto focus-within:opacity-100 focus-within:pointer-events-auto transition-all inline-flex items-center gap-0.5 px-1 py-0.5 rounded-full shadow-sm`}
       style={{
         background: surfaceRaised,
-        border: `1px solid ${isHighlightedBar ? 'rgba(212, 168, 75, 0.6)' : borderStrong}`,
+        border: `1px solid ${isHighlightedBar ? 'var(--mos-accent-border)' : borderStrong}`,
       }}
     >
       {(quickReactionEmojis && quickReactionEmojis.length > 0 ? quickReactionEmojis : GOOGLE_CHAT_QUICK_EMOJIS)
@@ -455,8 +455,8 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
                 onClick={() => handleToggleReaction(m.id, emoji)}
                 className="w-6 h-6 rounded-full inline-flex items-center justify-center text-[13px] hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-transform hover:scale-110"
                 style={{
-                  background: reactedByMe ? 'rgba(212, 168, 75, 0.22)' : 'transparent',
-                  boxShadow: reactedByMe ? 'inset 0 0 0 1px rgba(212, 168, 75, 0.55)' : 'none',
+                  background: reactedByMe ? 'var(--mos-accent-soft)' : 'transparent',
+                  boxShadow: reactedByMe ? 'inset 0 0 0 1px var(--mos-accent-border)' : 'none',
                 }}
               >
                 {emoji}
@@ -556,8 +556,8 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
           onClick={() => openTaskModalFromMessage(m)}
           className="w-6 h-6 rounded-full inline-flex items-center justify-center cursor-pointer"
           style={{
-            background: 'rgba(212, 168, 75, 0.16)',
-            color: '#d4a84b',
+            background: 'var(--mos-accent-soft)',
+            color: 'var(--mos-accent-text)',
           }}
         >
           <AlarmClockPlus size={13} />
@@ -603,8 +603,8 @@ export const MosChatMessageActionBar: React.FC<MosChatMessageActionBarProps> = (
             }}
             className="w-6 h-6 rounded-full inline-flex items-center justify-center hover:bg-black/5 dark:hover:bg-white/10 cursor-pointer transition-colors"
             style={{
-              background: openMoreMenuMsgId === m.id ? 'rgba(212, 168, 75, 0.16)' : 'transparent',
-              color: openMoreMenuMsgId === m.id ? '#d4a84b' : token.colorTextSecondary,
+              background: openMoreMenuMsgId === m.id ? 'var(--mos-accent-soft)' : 'transparent',
+              color: openMoreMenuMsgId === m.id ? 'var(--mos-accent-text)' : token.colorTextSecondary,
             }}
           >
             <MoreHorizontal size={13} />

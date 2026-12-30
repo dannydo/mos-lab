@@ -51,7 +51,7 @@ export function IosBranchSelectorSheet({
                 style={{
                   backgroundColor: 'var(--mos-focus-ring)',
                   borderColor: 'var(--mos-accent)',
-                  color: 'var(--mos-accent)',
+                  color: 'var(--mos-accent-text)',
                 }}
               >
                 <Building2 className="w-4 h-4" />
@@ -118,7 +118,7 @@ export function IosBranchSelectorSheet({
                       <div className="flex items-center gap-2">
                         <span
                           className="font-black text-[14px] truncate"
-                          style={{ color: isSelected ? 'var(--mos-accent)' : 'var(--mos-text)' }}
+                          style={{ color: isSelected ? 'var(--mos-accent-text)' : 'var(--mos-text)' }}
                         >
                           {branch.name}
                         </span>
@@ -128,7 +128,10 @@ export function IosBranchSelectorSheet({
                           </span>
                         )}
                       </div>
-                      <div className="flex items-center gap-1.5 mt-1 text-[11px] truncate" style={{ color: 'var(--mos-text-muted)' }}>
+                      <div
+                        className="flex items-center gap-1.5 mt-1 text-[11px] truncate"
+                        style={{ color: 'var(--mos-text-muted)' }}
+                      >
                         <MapPin className="w-3 h-3 shrink-0" style={{ color: 'var(--mos-text-muted)' }} />
                         <span className="truncate">{branch.address}</span>
                       </div>
@@ -175,7 +178,7 @@ export function IosBranchSelectorSheet({
           <button
             onClick={onClose}
             className="w-full py-3.5 text-center text-[15px] font-bold active:opacity-75 transition-opacity cursor-pointer"
-            style={{ color: 'var(--mos-accent)' }}
+            style={{ color: 'var(--mos-accent-text)' }}
           >
             Đóng
           </button>

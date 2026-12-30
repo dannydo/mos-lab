@@ -180,8 +180,8 @@ const TodayBookingsTable = React.memo(function TodayBookingsTable({
             src={record.avatar || undefined}
             alt=""
             style={{
-              backgroundColor: record.avatarColor || '#D4A84B',
-              color: getContrastingTextColor(record.avatarColor || '#D4A84B'),
+              backgroundColor: record.avatarColor || token.colorPrimary,
+              color: getContrastingTextColor(record.avatarColor || token.colorPrimary),
               fontSize: '11px',
               fontWeight: 'bold',
             }}

@@ -191,7 +191,7 @@ export function UpsellModals({
             <button
               type="button"
               onClick={onCloseLockedWelcomeModal}
-              className="w-full py-3 rounded-2xl bg-[#FFB400] text-black text-[13.5px] font-extrabold active:scale-98 transition-transform cursor-pointer shadow-md"
+              className="w-full py-3 rounded-2xl bg-mos-accent text-mos-on-accent text-[13.5px] font-extrabold active:scale-98 transition-transform cursor-pointer shadow-md"
             >
               Đã hiểu
             </button>

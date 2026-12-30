@@ -28,7 +28,7 @@ const TodayStaffAttendance = React.memo(
   function TodayStaffAttendance({ themeMode = 'light', token, ccList, cvList }: TodayStaffAttendanceProps) {
     const sandbox = useTodaySandbox();
     const tableRegionRef = React.useRef<HTMLDivElement>(null);
-    const goldText = token?.colorPrimary || (themeMode === 'dark' ? '#D4A84B' : '#855b0e');
+    const goldText = 'var(--mos-accent-text)';
     const infoText = themeMode === 'dark' ? '#60a5fa' : '#1d4ed8';
     const mutedText = themeMode === 'dark' ? '#cbd5e1' : '#475569';
 
@@ -489,7 +489,7 @@ const TodayStaffAttendance = React.memo(
             <SectionCard
               title={
                 <Space>
-                  <UserOutlined style={{ color: '#D4A84B' }} />
+                  <UserOutlined style={{ color: 'var(--mos-accent-text)' }} />
                   <span className="text-sm font-bold">CV đang làm gì?</span>
                 </Space>
               }
@@ -515,7 +515,7 @@ const TodayStaffAttendance = React.memo(
             <SectionCard
               title={
                 <Space>
-                  <TeamOutlined style={{ color: '#D4A84B' }} />
+                  <TeamOutlined style={{ color: 'var(--mos-accent-text)' }} />
                   <span className="text-sm font-bold">CC đang làm gì?</span>
                 </Space>
               }

@@ -645,11 +645,7 @@ export default function CRMPage() {
                   onChange={(e) => setNewFollowUpText(e.target.value)}
                   onPressEnter={handleAddFollowUp}
                 />
-                <Button
-                  type="primary"
-                  onClick={handleAddFollowUp}
-                  style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}
-                >
+                <Button type="primary" onClick={handleAddFollowUp}>
                   Lưu
                 </Button>
               </div>

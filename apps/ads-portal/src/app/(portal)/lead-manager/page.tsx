@@ -790,7 +790,7 @@ export default function LeadManagerPage() {
             {renderLeadAvatar(record)}
             <div className="flex items-center gap-1.5 min-w-0">
               <span
-                className="td-student-name cursor-pointer truncate hover:text-[#b8941f]"
+                className="td-student-name cursor-pointer truncate hover:text-[var(--mos-accent-text)]"
                 onClick={() => setDetailLead(record)}
               >
                 {displayName}
@@ -831,7 +831,7 @@ export default function LeadManagerPage() {
             </span>
           </Tooltip>
         ) : (
-          <span className="text-[#a0a0ad] font-mono">—</span>
+          <span className="text-secondary font-mono">—</span>
         );
       },
     },
@@ -845,7 +845,7 @@ export default function LeadManagerPage() {
           defaultValue={c || ''}
           size="small"
           bordered={false}
-          className="text-xs font-semibold text-[#b8941f]"
+          className="text-xs font-semibold text-[var(--mos-accent-text)]"
           onChange={(val) => handleInlineUpdate(record.id, 'course', val)}
         >
           <Select.Option value="">— Chưa chọn —</Select.Option>
@@ -888,17 +888,17 @@ export default function LeadManagerPage() {
               type="date"
               value={record.schedule || ''}
               onChange={(e) => handleInlineUpdate(record.id, 'schedule', e.target.value)}
-              className="border border-gray-200 dark:border-gray-700 rounded px-1.5 py-0.5 text-xs font-mono bg-gray-50 dark:bg-gray-800 text-purple-600 font-semibold cursor-pointer outline-none"
+              className="border border-default rounded px-1.5 py-0.5 text-xs font-mono bg-layout text-purple-600 font-semibold cursor-pointer outline-none"
             />
             <input
               type="time"
               value={record.scheduleTime || ''}
               onChange={(e) => handleInlineUpdate(record.id, 'scheduleTime', e.target.value)}
-              className="border border-gray-200 dark:border-gray-700 rounded px-1.5 py-0.5 text-xs font-mono bg-gray-50 dark:bg-gray-800 text-purple-600 font-semibold cursor-pointer outline-none w-20"
+              className="border border-default rounded px-1.5 py-0.5 text-xs font-mono bg-layout text-purple-600 font-semibold cursor-pointer outline-none w-20"
             />
             <span
               className={`text-[11px] font-bold ${
-                dLeft === 0 ? 'text-[#b8941f]' : dLeft && dLeft < 0 ? 'text-red-500' : 'text-gray-400'
+                dLeft === 0 ? 'text-[var(--mos-accent-text)]' : dLeft && dLeft < 0 ? 'text-red-500' : 'text-gray-400'
               }`}
             >
               {dateHint}
@@ -939,7 +939,7 @@ export default function LeadManagerPage() {
               checked={isChecked}
               aria-label={`Trạng thái ${st.label} - ${record.name}`}
               onChange={(e) => handleStatusChange(record.id, st.key, e.target.checked)}
-              className="w-4 h-4 cursor-pointer accent-[#b8941f]"
+              className="w-4 h-4 cursor-pointer accent-primary"
             />
           );
         },
@@ -1008,7 +1008,7 @@ export default function LeadManagerPage() {
               <Button
                 size="small"
                 onClick={() => copyNoShowScript(record)}
-                className="text-[11px] font-semibold text-[#b8941f] border-[#b8941f]/30 bg-[#b8941f]/10"
+                className="text-[11px] font-semibold text-[var(--mos-accent-text)] border-primary/30 bg-primary/10"
               >
                 📎 Copy tin hẹn
               </Button>
@@ -1160,7 +1160,7 @@ export default function LeadManagerPage() {
       cells.push(
         <div
           key={`prev-${i}`}
-          className="min-h-[90px] p-1.5 border-b border-r border-gray-100 dark:border-gray-800 bg-gray-50/50 dark:bg-gray-900/30 opacity-40"
+          className="min-h-[90px] p-1.5 border-b border-r border-default bg-gray-50/50 dark:bg-gray-900/30 opacity-40"
         >
           <span className="text-xs text-gray-400 font-medium">{prevDate.date()}</span>
         </div>
@@ -1176,14 +1176,14 @@ export default function LeadManagerPage() {
       cells.push(
         <div
           key={`day-${d}`}
-          className={`min-h-[95px] p-1.5 border-b border-r border-gray-100 dark:border-gray-800 flex flex-col gap-1 transition-colors hover:bg-gray-50/70 dark:hover:bg-gray-800/40 ${
-            isToday ? 'bg-[#b8941f]/5 dark:bg-[#b8941f]/10' : ''
+          className={`min-h-[95px] p-1.5 border-b border-r border-default flex flex-col gap-1 transition-colors hover:bg-gray-50/70 dark:hover:bg-gray-800/40 ${
+            isToday ? 'bg-primary/5 dark:bg-primary/10' : ''
           }`}
         >
           <div className="flex items-center justify-between">
             <span
               className={`text-xs font-bold w-6 h-6 flex items-center justify-center rounded-full ${
-                isToday ? 'bg-[#b8941f] text-white shadow-xs' : 'text-gray-700 dark:text-gray-300'
+                isToday ? 'bg-primary text-on-primary shadow-xs' : 'text-heading'
               }`}
             >
               {d}
@@ -1222,14 +1222,14 @@ export default function LeadManagerPage() {
           <Button
             size="small"
             onClick={handleCalToday}
-            className="font-bold text-xs text-[#b8941f] border-[#b8941f]/40"
+            className="font-bold text-xs text-[var(--mos-accent-text)] border-primary/40"
           >
             Hôm nay
           </Button>
         </div>
 
         {/* Weekday Titles */}
-        <div className="grid grid-cols-7 border-b border-gray-200 dark:border-gray-800 bg-gray-50 dark:bg-gray-800/50 rounded-t-lg">
+        <div className="grid grid-cols-7 border-b border-gray-200 dark:border-gray-800 bg-layout/50 rounded-t-lg">
           {weekdays.map((w, i) => (
             <div key={i} className="py-2 text-center text-xs font-bold text-gray-500 uppercase tracking-wider">
               {w}
@@ -1238,9 +1238,7 @@ export default function LeadManagerPage() {
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 border-l border-t border-gray-100 dark:border-gray-800 rounded-b-lg overflow-hidden">
-          {cells}
-        </div>
+        <div className="grid grid-cols-7 border-l border-t border-default rounded-b-lg overflow-hidden">{cells}</div>
 
         {/* Legend */}
         <div className="flex items-center gap-4 text-xs font-medium text-gray-500 pt-2 flex-wrap">
@@ -1281,11 +1279,11 @@ export default function LeadManagerPage() {
         {/* Title & Revenue Progress Center */}
         <div className="flex items-center gap-4 flex-1 min-w-[280px]">
           <span className="font-extrabold text-sm text-heading whitespace-nowrap font-mono tabular-nums">
-            {fmtMoney(totalRevenue)} <span className="text-[#a0a0ad] font-normal">/ 100M</span>
+            {fmtMoney(totalRevenue)} <span className="text-secondary font-normal">/ 100M</span>
           </span>
           <div className="progress-track-bg flex-1 max-w-md h-2.5 rounded-full overflow-hidden">
             <div
-              className="h-full bg-gradient-to-r from-[#b8941f] to-[#d4af37] transition-all duration-500 rounded-full"
+              className="h-full bg-gradient-to-r from-primary to-primary-hover transition-all duration-500 rounded-full"
               style={{ width: `${revenuePct}%` }}
             />
           </div>
@@ -1312,7 +1310,7 @@ export default function LeadManagerPage() {
               form.resetFields();
               setAddModalVisible(true);
             }}
-            className="font-bold text-xs bg-[#b8941f] border-[#b8941f] text-white hover:bg-[#a3821a] rounded-lg shadow-xs"
+            className="font-bold text-xs bg-primary border-primary text-on-primary hover:bg-primary-hover rounded-lg shadow-xs"
           >
             + Thêm Lead
           </Button>
@@ -1464,12 +1462,12 @@ export default function LeadManagerPage() {
             )}
 
             {/* Quick Profile Header */}
-            <div className="flex items-center justify-between p-3.5 bg-gray-50 dark:bg-gray-800/60 rounded-xl border border-gray-200 dark:border-gray-800">
+            <div className="flex items-center justify-between p-3.5 bg-layout/60 rounded-xl border border-gray-200 dark:border-gray-800">
               <div className="flex items-center gap-3">
                 {renderLeadAvatar(detailLead)}
                 <div className="flex flex-col">
                   <span className="font-extrabold text-base text-heading">{detailLead.name}</span>
-                  <span className="text-xs font-mono font-bold text-[#b8941f] tabular-nums">
+                  <span className="text-xs font-mono font-bold text-[var(--mos-accent-text)] tabular-nums">
                     {detailLead.phone || 'Chưa có SĐT'}
                   </span>
                 </div>
@@ -1488,7 +1486,7 @@ export default function LeadManagerPage() {
             <div className="grid grid-cols-2 gap-3 text-xs">
               <div className="p-3 border border-gray-200 dark:border-gray-800 rounded-xl">
                 <span className="text-gray-400 block text-[10px] uppercase font-bold">Trạng thái</span>
-                <span className="font-bold text-[#b8941f]">
+                <span className="font-bold text-[var(--mos-accent-text)]">
                   {STATUS_META[detailLead.status]?.label || detailLead.status}
                 </span>
               </div>
@@ -1499,7 +1497,7 @@ export default function LeadManagerPage() {
                   value={detailLead.course || ''}
                   size="small"
                   bordered={false}
-                  className="font-bold text-[#b8941f] p-0"
+                  className="font-bold text-[var(--mos-accent-text)] p-0"
                   onChange={(val) => {
                     handleInlineUpdate(detailLead.id, 'course', val);
                     setDetailLead((prev) => (prev ? { ...prev, course: val } : null));
@@ -1540,7 +1538,7 @@ export default function LeadManagerPage() {
                     handleReschedule(detailLead.id, e.target.value);
                     setDetailLead((prev) => (prev ? { ...prev, schedule: e.target.value, status: 'scheduled' } : null));
                   }}
-                  className="flex-1 p-1.5 border border-purple-300 dark:border-purple-700 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-white dark:bg-gray-800 outline-none cursor-pointer"
+                  className="flex-1 p-1.5 border border-purple-300 dark:border-purple-700 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-container outline-none cursor-pointer"
                 />
                 <input
                   type="time"
@@ -1549,7 +1547,7 @@ export default function LeadManagerPage() {
                     handleInlineUpdate(detailLead.id, 'scheduleTime', e.target.value);
                     setDetailLead((prev) => (prev ? { ...prev, scheduleTime: e.target.value } : null));
                   }}
-                  className="w-28 p-1.5 border border-purple-300 dark:border-purple-700 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-white dark:bg-gray-800 outline-none cursor-pointer"
+                  className="w-28 p-1.5 border border-purple-300 dark:border-purple-700 rounded-lg text-xs font-mono font-bold text-purple-700 dark:text-purple-300 bg-container outline-none cursor-pointer"
                 />
               </div>
               {detailLead.schedule ? (
@@ -1578,8 +1576,8 @@ export default function LeadManagerPage() {
                       }}
                       className={`px-2.5 py-1 rounded-md text-xs font-bold transition-all cursor-pointer border ${
                         isCurrent
-                          ? 'bg-[#b8941f] text-white border-[#b8941f] shadow-xs'
-                          : 'bg-gray-100 dark:bg-gray-800 text-gray-600 dark:text-gray-300 border-gray-200 dark:border-gray-700 hover:border-[#b8941f]'
+                          ? 'bg-primary text-on-primary border-primary shadow-xs'
+                          : 'bg-layout text-gray-600 dark:text-gray-300 border-default hover:border-primary'
                       }`}
                     >
                       {sm.label}
@@ -1600,16 +1598,18 @@ export default function LeadManagerPage() {
                   <div key={idx} className="flex flex-col gap-1">
                     <button
                       onClick={() => setExpandedScriptIdx(isOpen ? null : idx)}
-                      className="w-full text-left p-2.5 bg-[#b8941f]/10 border border-[#b8941f]/20 rounded-lg text-xs font-semibold text-gray-800 dark:text-gray-200 flex items-center justify-between hover:bg-[#b8941f]/20 transition-all cursor-pointer"
+                      className="w-full text-left p-2.5 bg-primary/10 border border-primary/20 rounded-lg text-xs font-semibold text-heading flex items-center justify-between hover:bg-primary/20 transition-all cursor-pointer"
                     >
                       <span>
                         {script.icon} {script.title}
                       </span>
-                      <span className="text-[10px] text-[#b8941f]">{isOpen ? '▲ Thu gọn' : '▼ Xem kịch bản'}</span>
+                      <span className="text-[10px] text-[var(--mos-accent-text)]">
+                        {isOpen ? '▲ Thu gọn' : '▼ Xem kịch bản'}
+                      </span>
                     </button>
 
                     {isOpen && (
-                      <div className="p-3 bg-gray-50 dark:bg-gray-800 rounded-lg border border-gray-200 dark:border-gray-700 text-xs text-gray-700 dark:text-gray-300 whitespace-pre-wrap relative">
+                      <div className="p-3 bg-layout rounded-lg border border-default text-xs text-heading whitespace-pre-wrap relative">
                         <Button
                           size="small"
                           icon={<CopyOutlined />}
@@ -1617,7 +1617,7 @@ export default function LeadManagerPage() {
                             navigator.clipboard.writeText(script.text);
                             message.success('Đã copy kịch bản!');
                           }}
-                          className="absolute right-2 top-2 text-[10px] font-bold text-[#b8941f] border-[#b8941f]/30"
+                          className="absolute right-2 top-2 text-[10px] font-bold text-[var(--mos-accent-text)] border-primary/30"
                         >
                           Copy
                         </Button>
@@ -1639,10 +1639,10 @@ export default function LeadManagerPage() {
                   .map((fu, i) => (
                     <div
                       key={i}
-                      className="p-2 bg-gray-50 dark:bg-gray-800/60 rounded-lg border border-gray-100 dark:border-gray-800 flex items-start gap-2 text-xs"
+                      className="p-2 bg-layout/60 rounded-lg border border-default flex items-start gap-2 text-xs"
                     >
                       <span className="text-gray-400 font-mono text-[10px] shrink-0">{fmtDate(fu.date)}</span>
-                      <span className="text-gray-700 dark:text-gray-300 font-medium">{fu.text}</span>
+                      <span className="text-heading font-medium">{fu.text}</span>
                     </div>
                   ))}
               </div>
@@ -1661,7 +1661,7 @@ export default function LeadManagerPage() {
                   size="small"
                   type="primary"
                   onClick={() => handleAddFollowUp(detailLead.id)}
-                  className="bg-[#b8941f] border-[#b8941f] text-white font-bold text-xs rounded-lg"
+                  className="bg-primary border-primary text-on-primary font-bold text-xs rounded-lg"
                 >
                   + Ghi
                 </Button>

@@ -500,7 +500,7 @@ export function PostCheckoutComboFormSections({
             <button
               type="button"
               onClick={() => onSetYeppeumCount(yeppeumCount + 1)}
-              className="w-7 h-7 rounded-full bg-[#FFB400] text-black flex items-center justify-center cursor-pointer"
+              className="w-7 h-7 rounded-full bg-mos-accent text-mos-on-accent flex items-center justify-center cursor-pointer"
             >
               <Plus className="w-3.5 h-3.5" />
             </button>

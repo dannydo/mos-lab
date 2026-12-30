@@ -23,13 +23,13 @@ export default function LoginPage() {
   enableMockOnSwitchRef.current = () => devDirectory.setShowMockOptions(true);
 
   return (
-    <div className="flex items-center justify-center min-h-screen p-5 bg-gradient-to-br from-slate-50 to-slate-200 dark:from-slate-950 dark:to-slate-900">
-      <Card className="w-[450px] max-w-full rounded-xl shadow-[0_8px_30px_rgba(0,0,0,0.08)] dark:shadow-[0_8px_30px_rgba(0,0,0,0.5)] bg-[var(--mos-bg-container)] border border-[var(--mos-border-secondary)] box-border overflow-hidden">
+    <div className="flex items-center justify-center min-h-screen p-5 bg-gradient-to-br from-[var(--background)] to-[var(--mos-surface-muted)]">
+      <Card className="w-[450px] max-w-full rounded-xl shadow-[var(--mos-shadow)] bg-[var(--mos-bg-container)] border border-[var(--mos-border-secondary)] box-border overflow-hidden">
         <div className="text-center mb-8">
-          <div className="mx-auto mb-4 flex items-center justify-center w-[70px] h-[70px] rounded-full bg-[var(--mos-accent)] text-[28px] text-[var(--mos-accent-contrast)] font-bold shadow-[0_0_15px_rgba(212,168,75,0.4)]">
+          <div className="mx-auto mb-4 flex items-center justify-center w-[70px] h-[70px] rounded-full bg-[var(--mos-accent)] text-[28px] text-[var(--mos-accent-contrast)] font-bold shadow-[0_0_15px_var(--mos-accent-border)]">
             W
           </div>
-          <h3 className="m-0 text-2xl font-semibold text-[var(--mos-accent)] leading-snug">WINGS LASHES</h3>
+          <h3 className="m-0 text-2xl font-semibold text-mos-accent-text leading-snug">WINGS LASHES</h3>
           <Text className="text-[var(--mos-text-muted)]">Living Lab CRM — Telesales Portal</Text>
         </div>
 

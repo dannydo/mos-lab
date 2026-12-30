@@ -189,7 +189,7 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
         title={
           <div className="flex items-center justify-between pr-6">
             <div className="flex items-center gap-2">
-              <FolderKanban size={17} style={{ color: '#d4a84b' }} />
+              <FolderKanban size={17} style={{ color: 'var(--mos-accent-text)' }} />
               <span className="font-extrabold text-[14.5px]">Tuỳ chỉnh Danh sách Cá nhân (Google Chat Workspace)</span>
             </div>
             <span className="inline-flex items-center justify-center leading-none py-1 px-2.5 rounded-full text-[10.5px] font-bold bg-amber-500/15 text-amber-400">
@@ -210,7 +210,7 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
                 className="px-3 py-1.5 rounded-lg text-[12px] font-bold cursor-pointer transition-colors inline-flex items-center gap-1.5"
                 style={{
                   background: sidebarCustomizeTab === 'sections' ? surfaceBg : 'transparent',
-                  color: sidebarCustomizeTab === 'sections' ? '#d4a84b' : token.colorTextSecondary,
+                  color: sidebarCustomizeTab === 'sections' ? 'var(--mos-accent-text)' : token.colorTextSecondary,
                 }}
               >
                 <FolderKanban size={14} />
@@ -223,7 +223,7 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
                 className="px-3 py-1.5 rounded-lg text-[12px] font-bold cursor-pointer transition-colors inline-flex items-center gap-1.5"
                 style={{
                   background: sidebarCustomizeTab === 'conversations' ? surfaceBg : 'transparent',
-                  color: sidebarCustomizeTab === 'conversations' ? '#d4a84b' : token.colorTextSecondary,
+                  color: sidebarCustomizeTab === 'conversations' ? 'var(--mos-accent-text)' : token.colorTextSecondary,
                 }}
               >
                 <Sliders size={14} />
@@ -349,8 +349,8 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
                               <span
                                 className="text-[10px] font-bold px-1.5 py-0.5 rounded leading-none shrink-0"
                                 style={{
-                                  background: sec.isSystem ? 'rgba(59, 130, 246, 0.15)' : 'rgba(212, 168, 75, 0.15)',
-                                  color: sec.isSystem ? '#60a5fa' : '#d4a84b',
+                                  background: sec.isSystem ? 'rgba(59, 130, 246, 0.15)' : 'var(--mos-accent-soft)',
+                                  color: sec.isSystem ? '#60a5fa' : 'var(--mos-accent-text)',
                                 }}
                               >
                                 {sec.isSystem ? 'Hệ thống' : 'Tuỳ chỉnh cá nhân'}
@@ -471,9 +471,9 @@ export const MosChatSidebarCustomizationModals: React.FC<MosChatSidebarCustomiza
                           onClick={() => togglePinConversation(conv.id)}
                           className="w-7 h-7 rounded-md inline-flex items-center justify-center cursor-pointer"
                           style={{
-                            background: isPinned ? 'rgba(212, 168, 75, 0.2)' : surfaceBg,
-                            border: `1px solid ${isPinned ? '#d4a84b' : borderColor}`,
-                            color: isPinned ? '#d4a84b' : token.colorTextSecondary,
+                            background: isPinned ? 'var(--mos-accent-soft)' : surfaceBg,
+                            border: `1px solid ${isPinned ? 'var(--mos-accent)' : borderColor}`,
+                            color: isPinned ? 'var(--mos-accent-text)' : token.colorTextSecondary,
                           }}
                         >
                           <Pin size={13} />

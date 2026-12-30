@@ -249,13 +249,13 @@ export function LashMaterialAndDesignSteps({
                     />
                     <span
                       className={`absolute top-1.5 left-1.5 px-2 py-0.5 rounded-md text-[9.5px] font-black uppercase tracking-wider backdrop-blur-md shadow-xs ${
-                        active ? 'bg-[#FFB400] text-black' : 'bg-black/75 text-white'
+                        active ? 'bg-mos-accent text-mos-on-accent' : 'bg-black/75 text-white'
                       }`}
                     >
                       {style.shortName}
                     </span>
                     {active && (
-                      <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-[#FFB400] text-black flex items-center justify-center shadow-xs">
+                      <span className="absolute top-1.5 right-1.5 w-5 h-5 rounded-full bg-mos-accent text-mos-on-accent flex items-center justify-center shadow-xs">
                         <CheckCircle2 className="w-3.5 h-3.5 text-black" />
                       </span>
                     )}

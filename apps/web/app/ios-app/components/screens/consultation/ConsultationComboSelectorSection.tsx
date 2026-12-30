@@ -289,7 +289,7 @@ export function ConsultationComboSelectorSection({
                               onClick={() => setUpperTodayUsageMode(opt.mode)}
                               className={`py-1.5 px-1.5 rounded-lg text-[10px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
                                 active
-                                  ? 'bg-[#FFB400] text-black shadow-2xs'
+                                  ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
                                   : isDark
                                     ? 'text-neutral-400 hover:text-neutral-200'
                                     : 'text-neutral-600 hover:text-neutral-900'
@@ -316,7 +316,7 @@ export function ConsultationComboSelectorSection({
                               onClick={() => setUpperTodayUsageMode(opt.mode)}
                               className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
                                 active
-                                  ? 'bg-[#FFB400] text-black shadow-2xs'
+                                  ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
                                   : isDark
                                     ? 'text-neutral-400 hover:text-neutral-200'
                                     : 'text-neutral-600 hover:text-neutral-900'

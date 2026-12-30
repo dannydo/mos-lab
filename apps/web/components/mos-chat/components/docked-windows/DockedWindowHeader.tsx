@@ -150,8 +150,8 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
                 <div
                   className="w-6 h-6 rounded-lg flex items-center justify-center shrink-0 shadow-sm overflow-hidden"
                   style={{
-                    background: conv.color ? `${conv.color}25` : 'rgba(212, 168, 75, 0.2)',
-                    color: conv.color || '#d4a84b',
+                    background: conv.color ? `${conv.color}25` : 'var(--mos-accent-soft)',
+                    color: conv.color || 'var(--mos-accent-text)',
                   }}
                 >
                   {conv.avatar && isSpaceEmoji(conv.avatar) ? (
@@ -163,7 +163,7 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
                       conv.avatar.startsWith('data:')) ? (
                     <img src={conv.avatar} alt={conv.name} className="w-full h-full object-cover rounded-lg" />
                   ) : (
-                    <Hash size={13} style={{ color: conv.color || '#d4a84b' }} />
+                    <Hash size={13} style={{ color: conv.color || 'var(--mos-accent-text)' }} />
                   )}
                 </div>
               )}
@@ -223,7 +223,7 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
               type="button"
               onClick={() => onTogglePin(cid)}
               className="w-6 h-6 rounded-md inline-flex items-center justify-center cursor-pointer transition-colors hover:bg-white/10"
-              style={{ color: isDockPinned ? '#d4a84b' : token.colorTextSecondary }}
+              style={{ color: isDockPinned ? 'var(--mos-accent-text)' : token.colorTextSecondary }}
             >
               <Pin size={12} className={isDockPinned ? 'fill-amber-400 text-amber-400' : ''} />
             </button>
@@ -289,11 +289,11 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
               onClick={() => onSelectTab(cid, 'chat')}
               className="py-1 rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
               style={{
-                background: currentTab === 'chat' ? accentSoftBg || 'rgba(212, 168, 75, 0.16)' : 'transparent',
-                color: currentTab === 'chat' ? accentColor || '#d4a84b' : token.colorTextSecondary,
+                background: currentTab === 'chat' ? accentSoftBg || 'var(--mos-accent-soft)' : 'transparent',
+                color: currentTab === 'chat' ? accentColor || 'var(--mos-accent-text)' : token.colorTextSecondary,
                 border:
                   currentTab === 'chat'
-                    ? `1px solid ${accentBorder || 'rgba(212, 168, 75, 0.4)'}`
+                    ? `1px solid ${accentBorder || 'var(--mos-accent-border)'}`
                     : '1px solid transparent',
                 fontWeight: currentTab === 'chat' ? 700 : 500,
               }}
@@ -305,11 +305,11 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
               onClick={() => onSelectTab(cid, 'tasks')}
               className="py-1 rounded-lg transition-all duration-200 flex items-center justify-center gap-1.5 cursor-pointer"
               style={{
-                background: currentTab === 'tasks' ? accentSoftBg || 'rgba(212, 168, 75, 0.16)' : 'transparent',
-                color: currentTab === 'tasks' ? accentColor || '#d4a84b' : token.colorTextSecondary,
+                background: currentTab === 'tasks' ? accentSoftBg || 'var(--mos-accent-soft)' : 'transparent',
+                color: currentTab === 'tasks' ? accentColor || 'var(--mos-accent-text)' : token.colorTextSecondary,
                 border:
                   currentTab === 'tasks'
-                    ? `1px solid ${accentBorder || 'rgba(212, 168, 75, 0.4)'}`
+                    ? `1px solid ${accentBorder || 'var(--mos-accent-border)'}`
                     : '1px solid transparent',
                 fontWeight: currentTab === 'tasks' ? 700 : 500,
               }}
@@ -320,8 +320,8 @@ export const DockedWindowHeader: React.FC<DockedWindowHeaderProps> = ({
                   className="px-1.5 py-0.2 rounded-full text-[10px] tabular-nums font-extrabold"
                   style={{
                     background:
-                      currentTab === 'tasks' ? accentBorder || 'rgba(212, 168, 75, 0.35)' : 'rgba(212, 168, 75, 0.15)',
-                    color: accentColor || '#d4a84b',
+                      currentTab === 'tasks' ? accentBorder || 'var(--mos-accent-border)' : 'var(--mos-accent-soft)',
+                    color: accentColor || 'var(--mos-accent-text)',
                   }}
                 >
                   {pendingTasksCount}

@@ -62,7 +62,7 @@ function TodayDashboardContent() {
           justifyContent: 'center',
           alignItems: 'center',
           minHeight: '100vh',
-          background: themeMode === 'dark' ? '#0b0f19' : '#ffffff',
+          background: token.colorBgLayout,
         }}
       >
         <Spin size="large" />
@@ -247,38 +247,6 @@ function TodayDashboardContent() {
       )}
 
       <style jsx global>{`
-        /* Custom styles for Ant Design Table under Dark & Light Mode */
-        .dark-theme .antd-custom-table .ant-table {
-          background: #111827 !important;
-          color: #cbd5e1 !important;
-        }
-        .light-theme .antd-custom-table .ant-table {
-          background: #ffffff !important;
-          color: #0f172a !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-thead > tr > th {
-          background: #1e293b !important;
-          color: #d4a84b !important;
-          border-bottom: 1px solid #334155 !important;
-        }
-        .light-theme .antd-custom-table .ant-table-thead > tr > th {
-          background: #f8fafc !important;
-          color: #855b0e !important;
-          border-bottom: 1px solid #e2e8f0 !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-tbody > tr > td {
-          border-bottom: 1px solid #1f2937 !important;
-        }
-        .light-theme .antd-custom-table .ant-table-tbody > tr > td {
-          border-bottom: 1px solid #e2e8f0 !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-row:hover > td {
-          background: #1e293b !important;
-        }
-        .light-theme .antd-custom-table .ant-table-row:hover > td {
-          background: #f1f5f9 !important;
-        }
-
         /* Compact line height & padding */
         .antd-custom-table .ant-table-tbody > tr > td {
           padding: 6px 8px !important;

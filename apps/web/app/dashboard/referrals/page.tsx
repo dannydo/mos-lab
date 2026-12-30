@@ -287,11 +287,11 @@ export default function ReferralsPage() {
                 width: '40px',
                 height: '40px',
                 borderRadius: '8px',
-                background: 'rgba(212, 168, 75, 0.1)',
+                background: 'var(--mos-accent-soft)',
                 display: 'flex',
                 alignItems: 'center',
                 justifyContent: 'center',
-                color: '#D4A84B',
+                color: 'var(--mos-accent-text)',
                 fontSize: '20px',
               }}
             >

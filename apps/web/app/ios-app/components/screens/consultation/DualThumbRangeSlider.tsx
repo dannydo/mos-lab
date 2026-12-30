@@ -190,7 +190,7 @@ export function DualThumbRangeSlider({
                 aria-label={`Chọn khoảng ${labelName} ${preset.label}${unitSuffix ? ` ${unitSuffix}` : ''}`}
                 className={`h-6 px-2 rounded-md text-[10px] font-black tabular-nums transition-all cursor-pointer inline-flex items-center justify-center gap-1 select-none active:scale-95 leading-none ${
                   isMatch
-                    ? 'bg-[#FFB400] text-black shadow-xs ring-1 ring-amber-400 border border-amber-400'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs ring-1 ring-mos-accent border border-mos-accent'
                     : isDark
                       ? 'bg-neutral-800 hover:bg-neutral-700 text-neutral-300 border border-neutral-700/60'
                       : 'bg-gray-100 hover:bg-gray-200 text-gray-700 border border-gray-200'

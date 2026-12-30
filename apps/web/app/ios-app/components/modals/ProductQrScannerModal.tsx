@@ -387,9 +387,7 @@ export function ProductQrScannerModal({
               type="submit"
               data-testid="qr-manual-submit-btn"
               disabled={submitting || !manualCode.trim()}
-              className={`min-h-[44px] px-4 rounded-xl font-black text-[13px] shrink-0 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed ${
-                isDark ? 'bg-[#FFB400] text-black hover:bg-[#ffc233]' : 'bg-[#FF9500] text-white hover:bg-[#e88700]'
-              }`}
+              className={`min-h-[44px] px-4 rounded-xl font-black text-[13px] shrink-0 transition-all cursor-pointer disabled:opacity-45 disabled:cursor-not-allowed bg-mos-accent text-mos-on-accent hover:brightness-105`}
             >
               {submitting ? 'Đang kiểm...' : 'Thêm'}
             </button>

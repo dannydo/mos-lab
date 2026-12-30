@@ -111,7 +111,7 @@ export function Screen14ThermalReceiptDone({
   const checkOutStaff = booking?.checkOutStaffName || assignedStaff;
   const isLogSale = isPackageSaleOnlyBooking(booking);
   const serviceName = resolveDisplayServiceName(booking);
-  const servicePrice = isLogSale ? 0 : booking?.servicePrice ?? 0;
+  const servicePrice = isLogSale ? 0 : (booking?.servicePrice ?? 0);
   const selectedCombos = normalizeSelectedUpperCombos(booking);
   const selectedUnderCombos = normalizeSelectedUnderCombos(booking);
   const selectedCombo = selectedCombos[0] ?? booking?.selectedCombo ?? null;
@@ -293,7 +293,8 @@ export function Screen14ThermalReceiptDone({
           <div className="flex items-center justify-between">
             <span>Khách hàng:</span>
             <strong className={`font-bold text-[var(--mos-text)]`}>
-              {customerName}{customerPhone && ` (${customerPhone})`}
+              {customerName}
+              {customerPhone && ` (${customerPhone})`}
             </strong>
           </div>
           {showStaffRewards && (
@@ -619,7 +620,7 @@ export function Screen14ThermalReceiptDone({
 
         <button
           onClick={booking?.status === 'DONE' ? onBack || onFinishOrder : onFinishOrder}
-          className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-extrabold text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
+          className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-extrabold text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
         >
           {booking?.status === 'DONE' ? 'QUAY VỀ DANH SÁCH LỊCH HẸN' : 'ĐÓNG & QUAY VỀ DANH SÁCH KHÁCH HÀNG'}
         </button>

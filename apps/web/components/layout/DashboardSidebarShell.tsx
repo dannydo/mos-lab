@@ -53,9 +53,9 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
         className="relative flex items-center justify-center transition-all duration-200"
         style={{
           height: navCollapsed ? '44px' : '52px',
-          background: themeMode === 'dark' ? '#000000' : token.colorBgContainer,
+          background: token.colorBgContainer,
           borderBottom: `1px solid ${token.colorBorderSecondary}`,
-          color: token.colorPrimary,
+          color: 'var(--mos-accent-text)',
           fontSize: navCollapsed ? '13px' : '17px',
           fontWeight: 'bold',
           letterSpacing: '1px',
@@ -100,7 +100,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
             flexShrink: 0,
             padding: navCollapsed ? '10px 0' : '10px 12px',
             textAlign: navCollapsed ? 'center' : 'left',
-            color: themeMode === 'dark' ? 'rgba(255, 255, 255, 0.45)' : 'rgba(0, 0, 0, 0.45)',
+            color: token.colorTextSecondary,
             borderTop: `1px solid ${token.colorBorderSecondary}`,
             fontSize: '11px',
             fontVariantNumeric: 'tabular-nums',
@@ -126,7 +126,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
           width="min(86vw, 344px)"
           styles={{
             body: {
-              backgroundColor: themeMode === 'dark' ? '#000000' : token.colorBgContainer,
+              backgroundColor: token.colorBgContainer,
               backgroundImage: 'var(--mos-seasonal-sidebar-gradient, none)',
             },
           }}
@@ -176,10 +176,10 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
             alignItems: 'center',
             justifyContent: 'center',
             padding: 0,
-            background: 'var(--mos-surface-raised, ' + (themeMode === 'dark' ? '#141414' : '#ffffff') + ')',
-            border: '1px solid var(--mos-surface-border, ' + (themeMode === 'dark' ? '#303030' : '#d9d9d9') + ')',
-            color: 'var(--mos-accent, ' + (themeMode === 'dark' ? '#D4A84B' : '#855b0e') + ')',
-            boxShadow: '0 2px 8px rgba(0, 0, 0, 0.15)',
+            background: token.colorBgElevated,
+            border: `1px solid ${token.colorBorder}`,
+            color: 'var(--mos-accent-text)',
+            boxShadow: 'var(--mos-shadow)',
             cursor: 'pointer',
             transition: 'left 0.2s ease, opacity 0.2s ease, background 0.2s, transform 0.2s ease',
             zIndex: 1010,

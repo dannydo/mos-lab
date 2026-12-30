@@ -77,7 +77,6 @@ export default function BookerTeamConfigModal({
   onClose,
   teamConfig,
   onSave,
-  themeMode,
   token,
 }: BookerTeamConfigModalProps) {
   const [localConfig, setLocalConfig] = useState<BookerTeamConfig>(DEFAULT_BOOKER_TEAMS);
@@ -215,8 +214,8 @@ export default function BookerTeamConfigModal({
     message.success('Đã lưu cấu hình phân đội nhóm thành công!');
   };
 
-  const cardBg = themeMode === 'dark' ? '#141a29' : '#ffffff';
-  const borderCol = themeMode === 'dark' ? '#26334d' : '#e2e8f0';
+  const cardBg = token.colorBgContainer;
+  const borderCol = token.colorBorder;
 
   return (
     <AdaptiveModal
@@ -228,7 +227,7 @@ export default function BookerTeamConfigModal({
       closable
       title={
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <TeamOutlined style={{ color: '#D4A84B', fontSize: '18px' }} />
+          <TeamOutlined style={{ color: 'var(--mos-accent-text)', fontSize: '18px' }} />
           <span>Cấu Hình Phân Đội Nhóm Booker & Telesales</span>
         </div>
       }
@@ -239,11 +238,7 @@ export default function BookerTeamConfigModal({
           </Button>
           <Space>
             <Button onClick={onClose}>Hủy</Button>
-            <Button
-              type="primary"
-              onClick={handleSave}
-              style={{ background: '#D4A84B', borderColor: '#D4A84B', color: '#000', fontWeight: 'bold' }}
-            >
+            <Button type="primary" onClick={handleSave} style={{ fontWeight: 'bold' }}>
               Lưu cấu hình
             </Button>
           </Space>
@@ -252,7 +247,7 @@ export default function BookerTeamConfigModal({
     >
       <div style={{ display: 'flex', flexDirection: 'column', gap: '16px', paddingTop: '8px' }}>
         {/* ADD MEMBER SELECT BAR */}
-        <Card size="small" style={{ background: themeMode === 'dark' ? '#0f172a' : '#f8fafc', borderColor: borderCol }}>
+        <Card size="small" style={{ background: 'var(--mos-surface-muted)', borderColor: borderCol }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', flexWrap: 'wrap' }}>
             <span style={{ fontWeight: 'bold', fontSize: '13px' }}>Thêm nhân sự thật từ HR:</span>
             <Select
@@ -314,7 +309,7 @@ export default function BookerTeamConfigModal({
                         alignItems: 'center',
                         padding: '6px 10px',
                         borderRadius: '6px',
-                        background: themeMode === 'dark' ? '#1e293b' : '#f1f5f9',
+                        background: 'var(--mos-surface-muted)',
                         border: `1px solid ${borderCol}`,
                         fontSize: '12px',
                       }}
@@ -359,7 +354,7 @@ export default function BookerTeamConfigModal({
               size="small"
               title={
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: 'bold', color: '#D4A84B' }}>🎧 Control / CS</span>
+                  <span style={{ fontWeight: 'bold', color: 'var(--mos-accent-text)' }}>🎧 Control / CS</span>
                   <Tag color="warning">{localConfig.control_cs.length} người</Tag>
                 </div>
               }
@@ -383,13 +378,13 @@ export default function BookerTeamConfigModal({
                         alignItems: 'center',
                         padding: '6px 10px',
                         borderRadius: '6px',
-                        background: themeMode === 'dark' ? '#1e293b' : '#f1f5f9',
+                        background: 'var(--mos-surface-muted)',
                         border: `1px solid ${borderCol}`,
                         fontSize: '12px',
                       }}
                     >
                       <Space size="small">
-                        <UserOutlined style={{ color: '#D4A84B' }} />
+                        <UserOutlined style={{ color: 'var(--mos-accent-text)' }} />
                         <span style={{ fontWeight: '600' }}>{name}</span>
                       </Space>
 
@@ -428,7 +423,7 @@ export default function BookerTeamConfigModal({
               size="small"
               title={
                 <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
-                  <span style={{ fontWeight: 'bold', color: '#8c8c8c' }}>🌐 Khác (Web/Direct)</span>
+                  <span style={{ fontWeight: 'bold', color: token.colorTextSecondary }}>🌐 Khác (Web/Direct)</span>
                   <Tag>{localConfig.other.length} nguồn</Tag>
                 </div>
               }
@@ -452,13 +447,13 @@ export default function BookerTeamConfigModal({
                         alignItems: 'center',
                         padding: '6px 10px',
                         borderRadius: '6px',
-                        background: themeMode === 'dark' ? '#1e293b' : '#f1f5f9',
+                        background: 'var(--mos-surface-muted)',
                         border: `1px solid ${borderCol}`,
                         fontSize: '12px',
                       }}
                     >
                       <Space size="small">
-                        <UserOutlined style={{ color: '#8c8c8c' }} />
+                        <UserOutlined style={{ color: token.colorTextSecondary }} />
                         <span style={{ fontWeight: '600' }}>{name}</span>
                       </Space>
 

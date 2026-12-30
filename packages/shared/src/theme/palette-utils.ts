@@ -33,7 +33,7 @@ export interface AutoMappedPalette {
  */
 export function normalizeHex(hex: string): string | null {
   const cleaned = hex.replace(/^#/, '').trim();
-  if (cleaned.length === 3) {
+  if (/^[0-9a-fA-F]{3}$/.test(cleaned)) {
     return `#${cleaned[0]}${cleaned[0]}${cleaned[1]}${cleaned[1]}${cleaned[2]}${cleaned[2]}`.toLowerCase();
   }
   if (cleaned.length === 6 && /^[0-9a-fA-F]{6}$/.test(cleaned)) {
@@ -85,6 +85,23 @@ export function getLuminance(hex: string): number {
   });
 
   return 0.2126 * rs + 0.7152 * gs + 0.0722 * bs;
+}
+
+export function contrastRatio(first: string, second: string): number {
+  const a = getLuminance(first);
+  const b = getLuminance(second);
+  return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05);
+}
+
+/** Preserve the requested hue when possible, including on custom accent fills. */
+export function readableForeground(background: string, preferred: string): string {
+  if (contrastRatio(background, preferred) >= 4.5) return preferred;
+  const target = getLuminance(background) > 0.179 ? '#000000' : '#ffffff';
+  for (let step = 1; step < 20; step++) {
+    const candidate = blendColors(preferred, target, step / 20);
+    if (contrastRatio(background, candidate) >= 4.5) return candidate;
+  }
+  return target;
 }
 
 /**

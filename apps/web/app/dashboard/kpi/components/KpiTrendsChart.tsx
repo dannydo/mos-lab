@@ -81,7 +81,7 @@ export default function KpiTrendsChart({ trends }: KpiTrendsChartProps) {
                         style={{
                           width: `${barWidth}px`,
                           height: `${plannedHeight}%`,
-                          background: 'linear-gradient(to top, #D4A84B, #FFEC3D)',
+                          background: 'linear-gradient(to top, var(--mos-accent), var(--mos-accent-hover))',
                         }}
                       />
                     </TooltipTitle>
@@ -118,7 +118,7 @@ export default function KpiTrendsChart({ trends }: KpiTrendsChartProps) {
           {/* Legend */}
           <div className="flex justify-center gap-6 mt-4">
             <Space>
-              <div style={{ width: '12px', height: '12px', background: '#D4A84B', borderRadius: '2px' }} />
+              <div style={{ width: '12px', height: '12px', background: 'var(--mos-accent)', borderRadius: '2px' }} />
               <span style={{ fontSize: '12px', color: token.colorText }}>Số cuộc kế hoạch</span>
             </Space>
             <Space>

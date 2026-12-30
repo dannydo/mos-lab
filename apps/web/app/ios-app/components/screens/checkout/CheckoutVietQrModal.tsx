@@ -241,7 +241,7 @@ export function CheckoutVietQrModal({
                 onClick={() => handleSetMode('COMBINED')}
                 className={`py-1.5 px-2 rounded-xl text-[11px] font-extrabold transition-all cursor-pointer ${
                   activeMode === 'COMBINED'
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : isDark
                       ? 'text-neutral-400 hover:text-neutral-200'
                       : 'text-gray-600 hover:text-gray-900'
@@ -511,7 +511,9 @@ export function CheckoutVietQrModal({
 
               <BillProofUploaderBox
                 isDark={isDark}
-                label={useTipOnlyProofUploader ? 'Ảnh bill Tiền Tip (Bắt buộc)' : 'Ảnh bill chuyển khoản đối soát (Bắt buộc)'}
+                label={
+                  useTipOnlyProofUploader ? 'Ảnh bill Tiền Tip (Bắt buộc)' : 'Ảnh bill chuyển khoản đối soát (Bắt buộc)'
+                }
                 emptyButtonText={
                   useTipOnlyProofUploader
                     ? 'Chụp ảnh bill chuyển khoản Tip'
@@ -520,7 +522,9 @@ export function CheckoutVietQrModal({
                 savedText={useTipOnlyProofUploader ? '✓ Đã lưu ảnh bill Tiền Tip' : '✓ Đã lưu ảnh bill chuyển khoản'}
                 photo={useTipOnlyProofUploader ? (tipTransferProofPhoto ?? null) : transferProofPhoto}
                 syncStatus={useTipOnlyProofUploader ? tipProofCloudSyncStatus : proofCloudSyncStatus}
-                onTrigger={useTipOnlyProofUploader && onTriggerTipFilePicker ? onTriggerTipFilePicker : onTriggerFilePicker}
+                onTrigger={
+                  useTipOnlyProofUploader && onTriggerTipFilePicker ? onTriggerTipFilePicker : onTriggerFilePicker
+                }
                 testId={useTipOnlyProofUploader ? 'vietqr-tip-proof-btn' : undefined}
               />
             </>

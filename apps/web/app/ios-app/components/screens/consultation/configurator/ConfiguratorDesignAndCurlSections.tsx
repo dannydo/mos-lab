@@ -81,7 +81,9 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                 onClick={() => handleToggleDesign(d.id)}
                 className={`p-2.5 rounded-xl border cursor-pointer transition-all flex items-start justify-between gap-1.5 ${
                   isAllowed
-                    ? (isDark ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)] shadow-2xs' : 'bg-emerald-50/70 border-emerald-500 text-gray-900 shadow-2xs')
+                    ? isDark
+                      ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)] shadow-2xs'
+                      : 'bg-emerald-50/70 border-emerald-500 text-gray-900 shadow-2xs'
                     : 'bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] text-[var(--mos-text-muted)] opacity-75'
                 }`}
               >
@@ -89,7 +91,9 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                   <div className="flex items-center gap-1.5">
                     <span
                       className={`w-4 h-4 rounded-md flex items-center justify-center text-[10px] font-black ${
-                        isAllowed ? 'bg-emerald-600 text-white' : 'bg-[var(--mos-surface-raised)] text-[var(--mos-text-muted)] border border-[var(--mos-surface-border)]'
+                        isAllowed
+                          ? 'bg-emerald-600 text-white'
+                          : 'bg-[var(--mos-surface-raised)] text-[var(--mos-text-muted)] border border-[var(--mos-surface-border)]'
                       }`}
                     >
                       {isAllowed ? '✓' : '✕'}
@@ -114,7 +118,7 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                     title="Đặt làm thiết kế mặc định"
                     className={`p-1 rounded-lg border shrink-0 cursor-pointer ${
                       isDefault
-                        ? 'bg-[#FFB400] text-black border-amber-500'
+                        ? 'bg-mos-accent text-mos-on-accent border-mos-accent'
                         : 'bg-[var(--mos-surface)] text-[var(--mos-text-muted)] border-[var(--mos-surface-border)] hover:text-[var(--mos-text)]'
                     }`}
                   >
@@ -179,12 +183,16 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                 onClick={() => handleToggleCurl(curlItem.id)}
                 className={`p-1.5 rounded-xl border cursor-pointer transition-all flex flex-col items-center relative ${
                   isAllowed
-                    ? (isDark ? 'bg-emerald-500/15 border-emerald-500/60 shadow-2xs' : 'bg-emerald-50/60 border-emerald-500 shadow-2xs')
+                    ? isDark
+                      ? 'bg-emerald-500/15 border-emerald-500/60 shadow-2xs'
+                      : 'bg-emerald-50/60 border-emerald-500 shadow-2xs'
                     : 'bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] opacity-50 grayscale'
                 }`}
               >
                 <div className="w-full flex items-center justify-between px-0.5 mb-0.5">
-                  <span className={`text-[11px] font-black ${isAllowed ? (isDark ? 'text-emerald-300' : 'text-emerald-900') : 'text-[var(--mos-text-muted)]'}`}>
+                  <span
+                    className={`text-[11px] font-black ${isAllowed ? (isDark ? 'text-emerald-300' : 'text-emerald-900') : 'text-[var(--mos-text-muted)]'}`}
+                  >
                     {curlItem.code}
                   </span>
                   {isAllowed ? (
@@ -198,7 +206,9 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                         );
                       }}
                       className={`p-0.5 rounded cursor-pointer ${
-                        isDefault ? 'bg-[#FFB400] text-black' : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
+                        isDefault
+                          ? 'bg-mos-accent text-mos-on-accent'
+                          : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
                       }`}
                       title="Đặt làm độ cong mặc định"
                     >
@@ -210,7 +220,13 @@ export const ConfiguratorDesignAndCurlSections: React.FC<ConfiguratorDesignAndCu
                 </div>
 
                 <div className="w-full">
-                  <LashCurlIllustration curl={curlItem} variant="card" isActive={isAllowed} isDark={isDark} showLabels={false} />
+                  <LashCurlIllustration
+                    curl={curlItem}
+                    variant="card"
+                    isActive={isAllowed}
+                    isDark={isDark}
+                    showLabels={false}
+                  />
                 </div>
 
                 <div className="text-[8.5px] font-bold text-[var(--mos-text-muted)] mt-0.5 truncate w-full text-center">

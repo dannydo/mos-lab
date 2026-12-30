@@ -29,6 +29,7 @@ export type {
 } from './tokens/types.js';
 
 export { DEFAULT_CORE_THEME_ID, themeTokens } from './tokens/design-tokens.js';
+export { getAntThemeColors, getThemeCssVariables } from './tokens/theme-colors.js';
 export { defineTheme } from './tokens/define-theme.js';
 export { builtInThemes, coreThemeRegistry, getCoreThemeDefinition } from './tokens/theme-registry.js';
 export {

@@ -219,7 +219,6 @@ export default function StaffPage() {
           </Button>
           <Button
             type="primary"
-            style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}
             icon={<PlusOutlined />}
             onClick={() => {
               setEditingUser(null);

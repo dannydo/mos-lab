@@ -131,9 +131,9 @@ export const MosChatMessageReactionsRow: React.FC<MosChatMessageReactionsRowProp
                   }}
                   className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[11.5px] font-bold cursor-pointer tabular-nums transition-all hover:scale-105"
                   style={{
-                    background: reactedByMe ? 'rgba(212, 168, 75, 0.16)' : surfaceRaised,
-                    border: `1px solid ${reactedByMe ? 'rgba(212, 168, 75, 0.55)' : borderColor}`,
-                    color: reactedByMe ? '#d4a84b' : colorText,
+                    background: reactedByMe ? 'var(--mos-accent-soft)' : surfaceRaised,
+                    border: `1px solid ${reactedByMe ? 'var(--mos-accent-border)' : borderColor}`,
+                    color: reactedByMe ? 'var(--mos-accent-text)' : colorText,
                   }}
                 >
                   {stickerReaction ? (

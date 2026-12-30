@@ -224,7 +224,7 @@ export function ScreenSettingsRoleSwitch({
                     <div
                       className={`w-9 h-9 rounded-lg flex items-center justify-center shrink-0 ${
                         isSelected
-                          ? 'bg-[#FFB400] text-black'
+                          ? 'bg-mos-accent text-mos-on-accent'
                           : isDark
                             ? 'bg-neutral-800 text-neutral-400'
                             : 'bg-[#F2F2F7] text-[#8E8E93]'
@@ -272,7 +272,7 @@ export function ScreenSettingsRoleSwitch({
                     onClick={() => setPrinterType(m.id as PrinterConnectionType)}
                     className={`py-2 px-1 rounded-lg text-xs font-semibold border transition-all cursor-pointer ${
                       printerType === m.id
-                        ? 'bg-[#FFB400] text-black border-[#FFB400] shadow-xs'
+                        ? 'bg-mos-accent text-mos-on-accent border-mos-accent shadow-xs'
                         : isDark
                           ? 'bg-neutral-800 text-neutral-400 border-neutral-700 hover:text-white'
                           : 'bg-[#F2F2F7] text-[#8E8E93] border-transparent hover:text-black'
@@ -315,7 +315,7 @@ export function ScreenSettingsRoleSwitch({
               <button
                 onClick={handleTestPrint}
                 disabled={isPrinting}
-                className="w-full py-2.5 rounded-xl bg-[#FFB400] text-black font-bold text-xs shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-mos-accent text-mos-on-accent font-bold text-xs shadow-sm active:scale-98 transition-all flex items-center justify-center gap-2 cursor-pointer"
               >
                 <Printer className="w-4 h-4 stroke-[2]" />
                 {isPrinting ? 'Đang mở bản in...' : 'In thử hóa đơn mẫu'}

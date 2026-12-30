@@ -53,7 +53,9 @@ export function Screen05ServicingTransfer({
             <Calendar className={`w-5 h-5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`} />
           )}
         </div>
-        <div className={`font-bold text-[17px] tracking-tight ${isDark ? 'text-[#FFB400]' : 'text-[var(--mos-text)]'}`}>{branchHeader}</div>
+        <div className={`font-bold text-[17px] tracking-tight ${isDark ? 'text-[#FFB400]' : 'text-[var(--mos-text)]'}`}>
+          {branchHeader}
+        </div>
         <div className="flex items-center gap-3.5">
           <Phone className={`w-5 h-5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`} />
           <ShoppingCart className={`w-5 h-5 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`} />
@@ -73,11 +75,15 @@ export function Screen05ServicingTransfer({
 
       {/* Segmented Control */}
       <div className="bg-[var(--mos-surface)] px-3 py-2 flex items-center gap-1 shrink-0 border-b border-[var(--mos-surface-border)]">
-        <div className="flex-1 py-1.5 text-center text-[12px] font-medium text-[var(--mos-text-muted)] rounded-md">INCOMING</div>
-        <div className="flex-[1.4] py-1.5 text-center text-[12px] font-extrabold bg-[#FFB400] text-black rounded-md shadow-xs">
+        <div className="flex-1 py-1.5 text-center text-[12px] font-medium text-[var(--mos-text-muted)] rounded-md">
+          INCOMING
+        </div>
+        <div className="flex-[1.4] py-1.5 text-center text-[12px] font-extrabold bg-mos-accent text-mos-on-accent rounded-md shadow-xs">
           SERVICING (ĐANG LÀM)
         </div>
-        <div className="flex-1 py-1.5 text-center text-[12px] font-medium text-[var(--mos-text-muted)] rounded-md">DONE</div>
+        <div className="flex-1 py-1.5 text-center text-[12px] font-medium text-[var(--mos-text-muted)] rounded-md">
+          DONE
+        </div>
       </div>
 
       {/* Content */}
@@ -112,7 +118,7 @@ export function Screen05ServicingTransfer({
                 <div
                   className={`w-12 h-12 rounded-full border-2 border-[#34C759] p-0.5 flex items-center justify-center font-extrabold text-base shrink-0 shadow-xs ${
                     isPrimary
-                      ? 'bg-[#FFB400] text-black'
+                      ? 'bg-mos-accent text-mos-on-accent'
                       : isDark
                         ? 'bg-emerald-950 text-emerald-300'
                         : 'bg-emerald-100 text-emerald-800'
@@ -162,7 +168,7 @@ export function Screen05ServicingTransfer({
 
           <button
             onClick={onTransferToCv}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-bold text-[14px] flex items-center justify-center gap-2 shadow-md active:scale-98 transition-transform cursor-pointer uppercase"
+            className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-bold text-[14px] flex items-center justify-center gap-2 shadow-md active:scale-98 transition-transform cursor-pointer uppercase"
           >
             <span>CHUYỂN SANG MÀN HÌNH CHUYÊN VIÊN (CV {assignedStaff})</span>
             <ArrowRight className="w-4 h-4 stroke-[2.5]" />

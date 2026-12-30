@@ -44,7 +44,7 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
             onClick={() => setFilter('BOOKING')}
             className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
               filter === 'BOOKING'
-                ? 'bg-[#FFB400] text-black font-bold'
+                ? 'bg-mos-accent text-mos-on-accent font-bold'
                 : isDark
                   ? 'text-slate-400 hover:text-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
@@ -57,7 +57,7 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
             onClick={() => setFilter('ALL')}
             className={`px-2.5 py-1 rounded-lg cursor-pointer transition-colors ${
               filter === 'ALL'
-                ? 'bg-[#FFB400] text-black font-bold'
+                ? 'bg-mos-accent text-mos-on-accent font-bold'
                 : isDark
                   ? 'text-slate-400 hover:text-slate-200'
                   : 'text-slate-600 hover:text-slate-900'
@@ -72,7 +72,7 @@ export function CustomerNotesTab({ notes, isDark, canAddNote, onOpenAddModal }: 
             type="button"
             data-testid="history-add-cvl-note-btn"
             onClick={onOpenAddModal}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFB400] text-black text-[11px] font-bold shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mos-accent text-mos-on-accent text-[11px] font-bold shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
           >
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span>Thêm</span>

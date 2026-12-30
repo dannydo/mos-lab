@@ -219,7 +219,7 @@ export function AddUnderMinkSheet({
                 onClick={() => setMode('CREATE_NEW_BOOKING')}
                 className={`py-2 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   mode === 'CREATE_NEW_BOOKING'
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : isDark
                       ? 'text-neutral-400 hover:text-white'
                       : 'text-neutral-600 hover:text-black'

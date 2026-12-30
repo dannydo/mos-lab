@@ -112,7 +112,10 @@ export const getLeaderboardColumns = ({
           align: 'right',
           sorter: (a: LeaderboardEntry, b: LeaderboardEntry) => a.totalEarnings - b.totalEarnings,
           render: (record: LeaderboardEntry) => (
-            <span className="tabular-nums" style={{ fontWeight: 'bold', color: '#D4A84B', fontSize: '15px' }}>
+            <span
+              className="tabular-nums"
+              style={{ fontWeight: 'bold', color: 'var(--mos-accent-text)', fontSize: '15px' }}
+            >
               {(record.totalEarnings || 0).toLocaleString('vi-VN')} đ
             </span>
           ),
@@ -262,7 +265,10 @@ export const getLeaderboardColumns = ({
           align: 'right',
           sorter: (a: LeaderboardEntry, b: LeaderboardEntry) => a.totalEarnings - b.totalEarnings,
           render: (record: LeaderboardEntry) => (
-            <span className="tabular-nums" style={{ fontWeight: 'bold', color: '#D4A84B', fontSize: '15px' }}>
+            <span
+              className="tabular-nums"
+              style={{ fontWeight: 'bold', color: 'var(--mos-accent-text)', fontSize: '15px' }}
+            >
               {(record.totalEarnings || 0).toLocaleString('vi-VN')} đ
             </span>
           ),

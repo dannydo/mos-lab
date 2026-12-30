@@ -1,29 +1,37 @@
-import type { ThemeConfig } from 'antd';
+import { theme as antdTheme, type ThemeConfig } from 'antd';
+import { getAntThemeColors, getCoreThemeDefinition, type CoreThemeMode } from '@mos-lab/shared';
 
-const theme: ThemeConfig = {
-  token: {
-    fontFamily: 'var(--font-sans, "Outfit", -apple-system, BlinkMacSystemFont, sans-serif)',
-    colorPrimary: '#3b82f6', // Blue primary
-    colorSuccess: '#10b981', // Green
-    colorWarning: '#f59e0b', // Warning amber
-    colorError: '#ef4444', // Red
-    borderRadius: 8,
-  },
-  components: {
-    Button: {
-      fontWeight: 600,
-      borderRadius: 6,
-    },
-    Table: {
-      headerBg: '#f8fafc', // Light slate
-      headerColor: '#475569',
-      rowHoverBg: '#f1f5f9',
-    },
-    Modal: {
-      headerBg: '#ffffff',
-      titleColor: '#0f172a',
-    },
-  },
-};
+export const portalTheme = getCoreThemeDefinition();
+export const portalModeKey = 'wings_ads_theme';
 
-export default theme;
+export function getPortalTheme(mode: CoreThemeMode): ThemeConfig {
+  const active = portalTheme.modes[mode];
+  const { components, semantic } = active;
+  const colors = getAntThemeColors(active);
+  const algorithm = mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
+  return {
+    // Ant derives darker seed colors in dark mode. Keep the palette's exact brand and status colors.
+    algorithm: (seed) => ({ ...algorithm(seed), ...colors }),
+    token: {
+      ...colors,
+      controlOutline: components.controlOutline,
+      fontFamily: portalTheme.typography.fontFamily,
+      borderRadius: portalTheme.radii.md,
+    },
+    components: {
+      Button: { primaryColor: semantic.accentContrast, fontWeight: 600, borderRadius: portalTheme.radii.sm },
+      Table: {
+        headerBg: components.tableHeaderBg,
+        headerColor: components.tableHeaderColor,
+        headerSplitColor: components.tableHeaderSplit,
+        rowHoverBg: components.tableRowHover,
+        borderColor: semantic.border,
+      },
+      Modal: { headerBg: semantic.surface, contentBg: semantic.surface },
+      Drawer: { colorBgElevated: semantic.surface },
+      Checkbox: { colorWhite: semantic.accentContrast },
+      Input: { colorBgContainer: components.inputBg },
+      Select: { colorBgContainer: components.inputBg },
+    },
+  };
+}

@@ -2,7 +2,7 @@
 
 import { Button, Input, Radio, Space } from 'antd';
 import { Check, Copy, Eye } from 'lucide-react';
-import type { CoreThemeMode } from '@mos-lab/shared';
+import { readableForeground, type CoreThemeMode } from '@mos-lab/shared';
 
 interface ThemeStudioLiveBoardTabProps {
   customLabel: string;
@@ -89,7 +89,7 @@ export function ThemeStudioLiveBoardTab({
       </div>
 
       {/* Visual Color Pickers */}
-      <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
+      <div className="p-4 rounded-xl border border-[var(--mos-surface-border)] bg-slate-50/50 dark:bg-slate-900/40 space-y-4">
         <div className="text-xs font-semibold uppercase tracking-wider text-slate-400">
           6 Mã Màu Cốt Lõi (Sửa trực tiếp bên dưới)
         </div>
@@ -132,8 +132,11 @@ export function ThemeStudioLiveBoardTab({
           <div className="flex gap-2">
             <button
               type="button"
-              className="px-3 py-1.5 rounded text-xs font-medium text-white shadow-sm"
-              style={{ backgroundColor: primary }}
+              className="px-3 py-1.5 rounded text-xs font-medium shadow-sm"
+              style={{
+                backgroundColor: primary,
+                color: readableForeground(primary, baseMode === 'light' ? '#ffffff' : '#111827'),
+              }}
             >
               Nút Chính
             </button>
@@ -153,7 +156,7 @@ export function ThemeStudioLiveBoardTab({
       </div>
 
       {/* Action Buttons */}
-      <div className="flex items-center justify-between pt-2 border-t border-slate-200 dark:border-slate-800">
+      <div className="flex items-center justify-between pt-2 border-t border-[var(--mos-surface-border)]">
         <Button icon={<Copy className="w-4 h-4" />} onClick={onCopyCode}>
           Sao chép mã TypeScript
         </Button>
@@ -172,7 +175,7 @@ export function ThemeStudioLiveBoardTab({
 
 export function ColorSlot({ label, value, onChange }: { label: string; value: string; onChange: (v: string) => void }) {
   return (
-    <div className="p-2.5 rounded-lg border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-800 flex items-center justify-between gap-2 shadow-xs">
+    <div className="p-2.5 rounded-lg border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] flex items-center justify-between gap-2 shadow-xs">
       <div className="min-w-0 flex-1">
         <div className="text-xs font-medium text-slate-500 dark:text-slate-400 truncate">{label}</div>
         <div className="text-xs font-mono font-semibold">{value}</div>

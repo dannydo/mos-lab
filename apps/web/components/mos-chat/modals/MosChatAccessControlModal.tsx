@@ -183,8 +183,8 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
             onClick={() => setAccessConfigTab('chat')}
             className="h-9 rounded-lg px-2 flex items-center justify-center gap-1.5 text-[11.5px] font-extrabold cursor-pointer transition-all"
             style={{
-              background: isChatTab ? 'linear-gradient(135deg, #d4a84b, #b8860b)' : 'transparent',
-              color: isChatTab ? '#090d16' : token.colorTextSecondary,
+              background: isChatTab ? 'var(--mos-accent)' : 'transparent',
+              color: isChatTab ? 'var(--mos-accent-contrast)' : token.colorTextSecondary,
             }}
           >
             <MessageSquare size={14} />
@@ -228,12 +228,12 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
           className="p-2.5 rounded-xl flex flex-wrap items-center justify-between gap-2"
           style={{
             background: isChatTab
-              ? 'rgba(212, 168, 75, 0.08)'
+              ? 'var(--mos-table-row-hover)'
               : isDriveTab
                 ? 'rgba(16, 185, 129, 0.08)'
                 : 'rgba(139, 92, 246, 0.08)',
             border: isChatTab
-              ? '1px solid rgba(212, 168, 75, 0.28)'
+              ? '1px solid var(--mos-accent-border)'
               : isDriveTab
                 ? '1px solid rgba(16, 185, 129, 0.28)'
                 : '1px solid rgba(139, 92, 246, 0.28)',
@@ -275,13 +275,13 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
                       !accessConfig.allowAllStaff &&
                       accessConfig.allowedGroupKeys.length === 0 &&
                       accessConfig.allowedStaffIds.length === 0
-                        ? '#d4a84b'
+                        ? 'var(--mos-accent)'
                         : surfaceBg,
                     color:
                       !accessConfig.allowAllStaff &&
                       accessConfig.allowedGroupKeys.length === 0 &&
                       accessConfig.allowedStaffIds.length === 0
-                        ? '#090d16'
+                        ? 'var(--mos-accent-contrast)'
                         : token.colorTextSecondary,
                     border: `1px solid ${borderStrong}`,
                   }}
@@ -528,7 +528,7 @@ export const MosChatAccessControlModal: React.FC<MosChatAccessControlModalProps>
             type="button"
             onClick={() => setAccessConfigModalOpen(false)}
             className="h-8 px-4 rounded-lg text-[12px] font-extrabold cursor-pointer"
-            style={{ background: 'linear-gradient(135deg, #d4a84b, #b8860b)', color: '#090d16' }}
+            style={{ background: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
           >
             Hoàn tất
           </button>

@@ -182,7 +182,6 @@ export default function PlaybookPage() {
         <Button
           type="primary"
           icon={<PlusOutlined />}
-          style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}
           onClick={() => {
             setEditingPlaybook(null);
             form.resetFields();

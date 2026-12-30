@@ -238,7 +238,7 @@ export function UpsellMainComboSelector({
             <button
               type="button"
               onClick={onOpenConsultModal}
-              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-[#FFB400] text-black text-[11px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 cursor-pointer"
+              className="shrink-0 px-2.5 py-1.5 rounded-xl bg-mos-accent text-mos-on-accent text-[11px] font-extrabold flex items-center gap-1 shadow-xs active:scale-95 cursor-pointer"
             >
               <BookOpen className="w-3.5 h-3.5" />
               <span>❖ Menu</span>
@@ -283,7 +283,7 @@ export function UpsellMainComboSelector({
                         <span
                           className={`text-[8px] font-black px-1 rounded-sm mt-0.5 ${
                             active
-                              ? 'bg-[#FFB400] text-black'
+                              ? 'bg-mos-accent text-mos-on-accent'
                               : isDark
                                 ? 'bg-neutral-700 text-neutral-300'
                                 : 'bg-neutral-300 text-neutral-800'
@@ -311,7 +311,7 @@ export function UpsellMainComboSelector({
               className={`rounded-xl px-2.5 py-2 ${isDark ? 'bg-amber-950/40 border border-amber-500/40' : 'bg-amber-50/90 border border-amber-300'} flex items-center justify-between gap-2 shadow-xs`}
             >
               <div className="flex items-center gap-2 min-w-0">
-                <div className="w-7 h-7 rounded-lg bg-[#FFB400] text-black flex items-center justify-center shrink-0 shadow-xs">
+                <div className="w-7 h-7 rounded-lg bg-mos-accent text-mos-on-accent flex items-center justify-center shrink-0 shadow-xs">
                   <Sparkles className="w-4 h-4 text-black" />
                 </div>
                 <div className="min-w-0">

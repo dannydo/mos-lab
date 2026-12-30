@@ -182,12 +182,12 @@ export const MosChatThreadComposer: React.FC<MosChatThreadComposerProps> = (prop
     >
       {renderStagedAttachmentsStrip(threadAttachments, 'thread')}
       <div
-        className={`relative rounded-2xl px-3 pt-2 pb-1.5 flex flex-col transition-all shadow-sm focus-within:shadow-md focus-within:border-[#d4a84b]/60 ${
-          isDraggingOverThread ? 'ring-2 ring-amber-500/70 border-[#d4a84b]' : ''
+        className={`relative rounded-2xl px-3 pt-2 pb-1.5 flex flex-col transition-all shadow-sm focus-within:shadow-md focus-within:border-[var(--mos-accent)] ${
+          isDraggingOverThread ? 'ring-2 ring-[var(--mos-accent-border)] border-[var(--mos-accent)]' : ''
         }`}
         style={{
           background: surfaceRaised,
-          border: `1px solid ${isDraggingOverThread ? '#d4a84b' : borderStrong}`,
+          border: `1px solid ${isDraggingOverThread ? 'var(--mos-accent)' : borderStrong}`,
         }}
         onDragOver={handleDragOverFiles}
         onDrop={handleDropFiles}
@@ -198,14 +198,14 @@ export const MosChatThreadComposer: React.FC<MosChatThreadComposerProps> = (prop
           <div
             className="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs animate-in fade-in slide-in-from-bottom-1 duration-150 mb-1.5"
             style={{
-              background: isDark ? 'rgba(212, 168, 75, 0.12)' : 'rgba(212, 168, 75, 0.08)',
+              background: 'var(--mos-accent-soft)',
               border: `1px solid ${accentBorder}`,
             }}
           >
             <Avatar
               size={20}
               className="shrink-0 font-bold text-[10px]"
-              style={{ backgroundColor: '#d4a84b', color: '#000' }}
+              style={{ backgroundColor: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
             >
               {(stagedCustomerCard.name || 'KH')
                 .trim()
@@ -242,7 +242,7 @@ export const MosChatThreadComposer: React.FC<MosChatThreadComposerProps> = (prop
           <div
             className="flex items-center justify-between px-3 py-1.5 rounded-xl text-xs animate-in fade-in slide-in-from-bottom-1 duration-150 mb-1.5"
             style={{
-              background: isDark ? 'rgba(212, 168, 75, 0.12)' : 'rgba(212, 168, 75, 0.08)',
+              background: 'var(--mos-accent-soft)',
               border: `1px solid ${accentBorder}`,
             }}
           >

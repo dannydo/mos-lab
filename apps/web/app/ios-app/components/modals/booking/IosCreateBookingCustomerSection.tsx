@@ -190,7 +190,7 @@ export function IosCreateBookingCustomerSection({
           onClick={() => onChangeCustomerMode('EXISTING')}
           className={`py-2 px-3 rounded-xl text-[12px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             customerMode === 'EXISTING'
-              ? 'bg-[#FFB400] text-black shadow-xs'
+              ? 'bg-mos-accent text-mos-on-accent shadow-xs'
               : isDark
                 ? 'text-neutral-400 hover:text-white'
                 : 'text-neutral-600 hover:text-black'
@@ -204,7 +204,7 @@ export function IosCreateBookingCustomerSection({
           onClick={onSwitchToNewFromSearch}
           className={`py-2 px-3 rounded-xl text-[12px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
             customerMode === 'NEW'
-              ? 'bg-[#FFB400] text-black shadow-xs'
+              ? 'bg-mos-accent text-mos-on-accent shadow-xs'
               : isDark
                 ? 'text-neutral-400 hover:text-white'
                 : 'text-neutral-600 hover:text-black'
@@ -377,7 +377,7 @@ export function IosCreateBookingCustomerSection({
                   onSelectCandidate(duplicateMatch);
                   onChangeCustomerMode('EXISTING');
                 }}
-                className="px-2.5 py-1.5 rounded-lg bg-[#FFB400] text-black text-[11px] font-black shrink-0 cursor-pointer"
+                className="px-2.5 py-1.5 rounded-lg bg-mos-accent text-mos-on-accent text-[11px] font-black shrink-0 cursor-pointer"
               >
                 Chọn khách quen này
               </button>

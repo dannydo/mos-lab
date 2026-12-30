@@ -425,7 +425,7 @@ export function QuickCheckInComboCard({
                 onClick={() => setQuickUnderServiceType('Normal')}
                 className={`px-1.5 py-0.5 rounded-md font-bold cursor-pointer transition-all ${
                   quickUnderServiceType === 'Normal'
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
                 }`}
               >
@@ -508,7 +508,7 @@ export function QuickCheckInComboCard({
           onClick={() => onRequestServiceTypeChange('Normal')}
           className={`py-1.5 px-2 rounded-lg font-bold text-[11.5px] flex items-center justify-center gap-1.5 transition-all cursor-pointer tabular-nums ${
             quickServiceType === 'Normal'
-              ? 'bg-[#FFB400] text-black shadow-xs'
+              ? 'bg-mos-accent text-mos-on-accent shadow-xs'
               : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
           }`}
         >

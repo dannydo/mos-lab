@@ -515,7 +515,7 @@ export function UpsellUnderComboAndSummary({
         ) : (
           <button
             onClick={onConfirmCheckout}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-black text-[15px] shadow-md active:scale-98 transition-transform text-center tracking-wide cursor-pointer"
+            className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-black text-[15px] shadow-md active:scale-98 transition-transform text-center tracking-wide cursor-pointer"
           >
             CHỐT ĐƠN & THANH TOÁN
           </button>

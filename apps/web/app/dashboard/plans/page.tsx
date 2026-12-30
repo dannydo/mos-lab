@@ -89,45 +89,9 @@ export default function PlansPage() {
       <style jsx global>{`
         /* Highlight today's column */
         .weekly-grid-table .bg-today-column {
-          background: rgba(212, 168, 75, 0.04) !important;
-          border-left: 1px dashed rgba(212, 168, 75, 0.2) !important;
-          border-right: 1px dashed rgba(212, 168, 75, 0.2) !important;
-        }
-
-        /* Gold checkbox styling */
-        .custom-gold-checkbox .ant-checkbox-checked .ant-checkbox-inner {
-          background-color: #d4a84b !important;
-          border-color: #d4a84b !important;
-        }
-        .custom-gold-checkbox .ant-checkbox-checked::after {
-          border-color: #d4a84b !important;
-        }
-        .dark-theme .custom-gold-checkbox .ant-checkbox-inner {
-          background-color: #1f1f1f;
-          border-color: #444;
-        }
-        .light-theme .custom-gold-checkbox .ant-checkbox-inner {
-          background-color: #ffffff;
-          border-color: #d9d9d9;
-        }
-        .custom-gold-checkbox .ant-checkbox-wrapper:hover .ant-checkbox-inner {
-          border-color: #d4a84b !important;
-        }
-
-        /* Custom tabs inside drawer */
-        .dark-theme .ant-drawer .ant-tabs-card .ant-tabs-tab {
-          background: #1c1c1c !important;
-          border-color: #2c2c2c !important;
-          color: #888 !important;
-        }
-        .light-theme .ant-drawer .ant-tabs-card .ant-tabs-tab {
-          background: #f5f5f5 !important;
-          border-color: #e8e8e8 !important;
-          color: #555 !important;
-        }
-        .ant-drawer .ant-tabs-card .ant-tabs-tab-active {
-          background: #d4a84b !important;
-          color: #000 !important;
+          background: var(--mos-table-row-hover) !important;
+          border-left: 1px dashed var(--mos-accent-border) !important;
+          border-right: 1px dashed var(--mos-accent-border) !important;
         }
 
         /* Row highlighting - Light Theme */

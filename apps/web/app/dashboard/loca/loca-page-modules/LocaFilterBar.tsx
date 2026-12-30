@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Button, ConfigProvider, DatePicker, Input, Segmented, Tooltip, Typography } from 'antd';
+import { Button, DatePicker, Input, Segmented, Tooltip, Typography } from 'antd';
 import type dayjs from 'dayjs';
 import {
   Calendar,
@@ -78,29 +78,16 @@ export function LocaFilterBar({
       {/* MINIMALIST FILTER BAR (SINGLE ROW - RIGHT ALIGNED) */}
       <div className="flex w-full flex-wrap items-center justify-end gap-2.5 border-b border-slate-100 py-2 dark:border-slate-800/60">
         {activeTab === 'NEW_LOCA' && (
-          <ConfigProvider
-            theme={{
-              components: {
-                Segmented: {
-                  itemSelectedBg: 'rgb(212, 168, 75)',
-                  itemSelectedColor: 'rgb(0, 0, 0)',
-                  trackBg: isDark ? 'rgb(20, 20, 20)' : 'rgb(245, 245, 245)',
-                  itemColor: isDark ? 'rgb(170, 170, 170)' : 'rgb(85, 85, 85)',
-                },
-              },
-            }}
-          >
-            <Segmented
-              value={datePreset}
-              onChange={(val) => onDatePresetChange(val as LocaDatePreset)}
-              options={[
-                { value: 'month', label: 'Tháng' },
-                { value: 'week', label: 'Tuần' },
-                { value: 'today', label: 'Ngày' },
-              ]}
-              className="flex h-8 items-center font-semibold"
-            />
-          </ConfigProvider>
+          <Segmented
+            value={datePreset}
+            onChange={(val) => onDatePresetChange(val as LocaDatePreset)}
+            options={[
+              { value: 'month', label: 'Tháng' },
+              { value: 'week', label: 'Tuần' },
+              { value: 'today', label: 'Ngày' },
+            ]}
+            className="flex h-8 items-center font-semibold"
+          />
         )}
 
         {activeTab === 'NEW_LOCA' && (

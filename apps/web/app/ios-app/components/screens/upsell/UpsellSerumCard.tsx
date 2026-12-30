@@ -174,9 +174,7 @@ export function UpsellSerumCard({
                 type="button"
                 data-testid="upsell-serum-scan-qr-btn"
                 onClick={onOpenQrScanner}
-                className={`w-full min-h-[44px] rounded-xl px-3.5 py-2 flex items-center justify-center gap-2 font-black text-[13px] touch-manipulation cursor-pointer active:scale-[0.98] transition-all shadow-2xs ${
-                  isDark ? 'bg-[#FFB400] text-black hover:bg-[#ffc233]' : 'bg-[#FF9500] text-white hover:bg-[#f08c00]'
-                }`}
+                className={`w-full min-h-[44px] rounded-xl px-3.5 py-2 flex items-center justify-center gap-2 font-black text-[13px] touch-manipulation cursor-pointer active:scale-[0.98] transition-all shadow-2xs bg-mos-accent text-mos-on-accent hover:brightness-105`}
               >
                 <QrCode className="w-4 h-4 stroke-[2.5]" aria-hidden="true" />
                 <span>Quét QR thêm cây</span>

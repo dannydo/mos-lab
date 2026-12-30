@@ -27,14 +27,16 @@ export function ThemeStudioPresetsTab({
             onClick={() => onSelectTheme(themeItem.id, themeItem.label)}
             className={`p-3.5 rounded-xl border cursor-pointer transition-all duration-150 flex items-center justify-between ${
               isActive
-                ? 'border-amber-500 ring-2 ring-amber-500/20 bg-amber-50/10'
-                : 'border-slate-200 dark:border-slate-800 hover:border-slate-300'
+                ? 'border-mos-accent ring-2 ring-mos-accent-border bg-mos-accent-soft'
+                : 'border-[var(--mos-surface-border)] hover:border-mos-accent'
             }`}
           >
             <div className="space-y-1">
               <div className="flex items-center gap-2">
                 <span className="font-semibold text-sm">{themeItem.label}</span>
-                {isActive && <Tag color="gold">Đang dùng</Tag>}
+                {isActive && (
+                  <span className="rounded bg-mos-accent text-mos-on-accent px-2 py-1 text-xs">Đang dùng</span>
+                )}
                 {themeItem.isCustom && <Tag color="blue">Tùy chỉnh</Tag>}
               </div>
               <div className="text-xs text-slate-400">
@@ -75,7 +77,7 @@ export function ThemeStudioPresetsTab({
                   />
                 </Tooltip>
               )}
-              {isActive && <Check className="w-5 h-5 text-amber-500" />}
+              {isActive && <Check className="w-5 h-5 text-mos-accent-text" />}
             </div>
           </div>
         );

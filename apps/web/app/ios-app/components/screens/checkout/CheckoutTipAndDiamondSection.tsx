@@ -114,7 +114,7 @@ export function CheckoutTipAndDiamondSection({
                             ? 'bg-neutral-800/40 text-neutral-600 cursor-not-allowed'
                             : 'bg-gray-100 text-gray-400 cursor-not-allowed'
                         : isSelected
-                          ? 'bg-[#FFB400] text-black shadow-xs font-black cursor-pointer'
+                          ? 'bg-mos-accent text-mos-on-accent shadow-xs font-black cursor-pointer'
                           : isDark
                             ? 'bg-neutral-800 hover:bg-neutral-700 text-neutral-300 cursor-pointer'
                             : 'bg-[#F2F2F7] hover:bg-gray-200 text-gray-700 cursor-pointer'
@@ -618,7 +618,8 @@ export function CheckoutTipAndDiamondSection({
                 >
                   <Lock className="w-3.5 h-3.5 text-amber-500 shrink-0" />
                   <span>
-                    Đơn hàng đã được chốt thanh toán. Số Kim Cương sử dụng ({effectiveDiamondUsed} 💎) đã được khóa sổ và không thể chỉnh sửa.
+                    Đơn hàng đã được chốt thanh toán. Số Kim Cương sử dụng ({effectiveDiamondUsed} 💎) đã được khóa sổ
+                    và không thể chỉnh sửa.
                   </span>
                 </div>
               )}

@@ -305,7 +305,7 @@ export function IosCashFloatSheet({
                   type="button"
                   disabled={submitting}
                   onClick={handleCreateSweep}
-                  className="w-full py-2.5 rounded-2xl bg-[#FFB400] text-black font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+                  className="w-full py-2.5 rounded-2xl bg-mos-accent text-mos-on-accent font-bold text-xs flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
                 >
                   <QrCode className="w-4 h-4" />
                   <span>Tạo mã VietQR nộp phần dư ({excessAmount.toLocaleString('vi-VN')}đ)</span>

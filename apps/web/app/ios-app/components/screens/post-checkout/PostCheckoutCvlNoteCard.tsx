@@ -97,7 +97,7 @@ export function PostCheckoutCvlNoteCard({
             type="button"
             data-testid="open-post-checkout-note-btn"
             onClick={() => setIsModalOpen(true)}
-            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-[#FFB400] text-black text-[11.5px] font-bold shrink-0 shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
+            className="inline-flex items-center gap-1 px-3 py-1.5 rounded-full bg-mos-accent text-mos-on-accent text-[11.5px] font-bold shrink-0 shadow-2xs active:scale-95 transition-transform cursor-pointer leading-none"
           >
             <Plus className="w-3.5 h-3.5" strokeWidth={2.2} />
             <span>Thêm</span>

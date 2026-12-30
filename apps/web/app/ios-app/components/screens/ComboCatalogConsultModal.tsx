@@ -296,7 +296,7 @@ export function ComboCatalogConsultModal({
               onClick={() => setIncludeVat((v) => !v)}
               className={`text-[10px] font-black px-2 py-1 rounded-full border transition-all cursor-pointer active:scale-95 flex items-center gap-1 ${
                 includeVat
-                  ? 'bg-[#FFB400] text-black border-[#FFB400] shadow-xs'
+                  ? 'bg-mos-accent text-mos-on-accent border-mos-accent shadow-xs'
                   : 'bg-[var(--mos-surface-muted)] text-[var(--mos-text-muted)] border-[var(--mos-surface-border)] hover:opacity-80'
               }`}
               title="Bật/tắt hiển thị giá đã bao gồm 8% thuế VAT"
@@ -427,7 +427,7 @@ export function ComboCatalogConsultModal({
                         onClick={() => handleSelectSibling(sib.categoryId as WingsComboCategoryId)}
                         className={`flex-1 min-w-[70px] py-1 px-2 rounded-lg text-center text-[11px] font-black transition-all cursor-pointer ${
                           active
-                            ? 'bg-[#FFB400] text-black shadow-2xs'
+                            ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
                             : isDark
                               ? 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
                               : 'bg-[#F2F2F7] text-neutral-600 hover:bg-neutral-200'
@@ -476,7 +476,7 @@ export function ComboCatalogConsultModal({
                           onClick={() => setActiveVolume(volKey)}
                           className={`px-3 py-1.5 rounded-xl text-[11px] font-black shrink-0 transition-all cursor-pointer flex items-center gap-1.5 ${
                             active
-                              ? 'bg-[#FFB400] text-black shadow-xs'
+                              ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                               : isDark
                                 ? 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
                                 : 'bg-[#F2F2F7] text-neutral-700 hover:bg-neutral-200'
@@ -586,7 +586,7 @@ export function ComboCatalogConsultModal({
             <button
               type="button"
               onClick={() => setLockedModalOpen(false)}
-              className="w-full py-2.5 rounded-xl bg-[#FFB400] text-black font-extrabold text-[12px] active:scale-98 transition-transform cursor-pointer"
+              className="w-full py-2.5 rounded-xl bg-mos-accent text-mos-on-accent font-extrabold text-[12px] active:scale-98 transition-transform cursor-pointer"
             >
               Đã hiểu
             </button>

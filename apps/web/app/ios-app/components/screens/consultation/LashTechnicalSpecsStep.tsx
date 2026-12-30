@@ -214,7 +214,7 @@ export function LashTechnicalSpecsStep({
                         <span
                           className={`text-[9.5px] font-bold px-1 rounded ${
                             active
-                              ? 'bg-[#FFB400] text-black'
+                              ? 'bg-mos-accent text-mos-on-accent'
                               : isDark
                                 ? 'bg-neutral-800 text-neutral-300'
                                 : 'bg-gray-200 text-gray-700'

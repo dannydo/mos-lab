@@ -209,7 +209,7 @@ export function CvSpeedRankingSection({
       title={
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span style={{ color: token.colorText }} className="flex items-center gap-2 font-bold">
-            <TrophyOutlined style={{ color: '#D4A84B' }} /> Bảng Xếp Hạng Tốc Độ CV
+            <TrophyOutlined style={{ color: 'var(--mos-accent-text)' }} /> Bảng Xếp Hạng Tốc Độ CV
           </span>
           <Space wrap size={6}>
             <Select

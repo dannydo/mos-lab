@@ -286,7 +286,7 @@ export function Screen08LashProgressTimer({
               onClick={() => setTimerMode('COUNTDOWN')}
               className={`flex items-center gap-1 px-3 py-1.5 rounded-xl text-xs font-bold transition-all cursor-pointer ${
                 timerMode === 'COUNTDOWN'
-                  ? 'bg-[#FFB400] text-black shadow-xs'
+                  ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                   : isDark
                     ? 'text-neutral-400 hover:text-white'
                     : 'text-neutral-500 hover:text-black'
@@ -538,7 +538,7 @@ export function Screen08LashProgressTimer({
           )}
           <button
             onClick={onFinishTimer}
-            className="flex-1 w-full py-4 px-4 rounded-2xl bg-[#FFB400] text-black font-black text-[14.5px] shadow-md active:scale-98 transition-transform text-center flex items-center justify-center gap-2 cursor-pointer uppercase tracking-tight"
+            className="flex-1 w-full py-4 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-black text-[14.5px] shadow-md active:scale-98 transition-transform text-center flex items-center justify-center gap-2 cursor-pointer uppercase tracking-tight"
           >
             <CheckCircle2 className="w-4 h-4 stroke-[2.5]" />
             <span>HOÀN TẤT NỐI MI & CHỤP AFTER</span>

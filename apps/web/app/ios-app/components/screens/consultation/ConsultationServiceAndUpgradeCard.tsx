@@ -397,7 +397,7 @@ export function ConsultationServiceAndUpgradeCard({
           onClick={() => handleRequestServiceTypeChange('Normal')}
           className={`py-1.5 px-1.5 rounded-lg font-bold text-[11px] flex items-center justify-center gap-1 transition-all cursor-pointer tabular-nums ${
             serviceType === 'Normal'
-              ? 'bg-[#FFB400] text-black shadow-xs'
+              ? 'bg-mos-accent text-mos-on-accent shadow-xs'
               : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
           }`}
         >

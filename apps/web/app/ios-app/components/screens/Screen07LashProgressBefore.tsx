@@ -566,7 +566,7 @@ export function Screen07LashProgressBefore({
                 ? isDark
                   ? 'bg-neutral-800 text-neutral-500 border border-neutral-700/60 cursor-not-allowed opacity-60'
                   : 'bg-neutral-200 text-neutral-400 border border-neutral-300 cursor-not-allowed opacity-60'
-                : 'bg-[#FFB400] text-black shadow-md active:scale-98 cursor-pointer'
+                : 'bg-mos-accent text-mos-on-accent shadow-md active:scale-98 cursor-pointer'
             } font-black text-[15px] transition-all text-center uppercase tracking-tight flex items-center justify-center gap-2`}
           >
             {!photoPreview && !isPhotoDeclined ? (

@@ -1,10 +1,10 @@
 'use client';
 
 import '../app/suppress-warnings';
-import React, { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useLayoutEffect, useMemo, useState } from 'react';
 import { ConfigProvider } from 'antd';
 import viVN from 'antd/locale/vi_VN';
-import { buildAntdThemeConfig } from './buildAntdThemeConfig';
+import { applyAntCssVariables, buildAntdThemeConfig } from './buildAntdThemeConfig';
 import dayjs from 'dayjs';
 import utc from 'dayjs/plugin/utc';
 import timezone from 'dayjs/plugin/timezone';
@@ -17,11 +17,10 @@ import {
   DEFAULT_CORE_THEME_ID,
   defineTheme,
   getDensityMeasurements,
-  getCoreThemeDefinition,
+  getThemeCssVariables,
   isDesktopDensity,
   resolveDensityProfile,
   isAdminOrSuperAdminRole,
-  hexToRgba,
   type CoreThemeDefinition,
   type CoreThemeMode,
   type DensityProfile,
@@ -53,6 +52,11 @@ export const CORE_THEME_STORAGE_KEY = 'mos_core_theme';
 export const CUSTOM_THEMES_STORAGE_KEY = 'mos_custom_themes';
 export const THEME_MODE_STORAGE_KEY = 'mos_theme';
 export const THEME_PREFERENCE_STORAGE_KEY = 'mos_theme_preference';
+
+function parseCustomThemes(raw: string | null): Record<string, ThemePresetInput> {
+  const parsed = raw && JSON.parse(raw);
+  return parsed && typeof parsed === 'object' && !Array.isArray(parsed) ? parsed : {};
+}
 
 function readSystemThemeMode(): ThemeMode {
   if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
@@ -124,6 +128,10 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children, defaultIsAdmin }: { children: React.ReactNode; defaultIsAdmin?: boolean }) {
+  // Hydrate the same Ant class names the server rendered, then apply browser preferences before paint.
+  const [mounted, setMounted] = useState(false);
+  useLayoutEffect(() => setMounted(true), []);
+
   const [isAdmin, setIsAdmin] = useState<boolean>(() => {
     if (typeof defaultIsAdmin === 'boolean') {
       return defaultIsAdmin;
@@ -160,7 +168,7 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
   const [customThemes, setCustomThemes] = useState<Record<string, ThemePresetInput>>(() => {
     try {
       const saved = safeStorage.getItem(CUSTOM_THEMES_STORAGE_KEY);
-      return saved ? JSON.parse(saved) : {};
+      return parseCustomThemes(saved);
     } catch {
       return {};
     }
@@ -170,7 +178,7 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
     const registry: Record<string, CoreThemeDefinition> = { ...coreThemeRegistry };
     for (const [id, input] of Object.entries(customThemes)) {
       try {
-        registry[id] = defineTheme(input);
+        if (input.id === id && id) registry[id] = defineTheme(input);
       } catch (e) {
         console.error('Invalid custom theme', id, e);
       }
@@ -180,14 +188,17 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
 
   const [coreThemeId, setCoreThemeIdState] = useState(() => {
     const saved = safeStorage.getItem(CORE_THEME_STORAGE_KEY);
-    return saved && (coreThemeRegistry[saved] || saved in customThemes) ? saved : DEFAULT_CORE_THEME_ID;
+    return saved && Object.hasOwn(mergedThemeRegistry, saved) ? saved : DEFAULT_CORE_THEME_ID;
   });
 
-  const coreTheme = mergedThemeRegistry[coreThemeId] ?? coreThemeRegistry[DEFAULT_CORE_THEME_ID];
+  const storedTheme = Object.hasOwn(mergedThemeRegistry, coreThemeId)
+    ? mergedThemeRegistry[coreThemeId]
+    : coreThemeRegistry[DEFAULT_CORE_THEME_ID];
 
-  const [systemThemeMode, setSystemThemeMode] = useState<ThemeMode>(() => readSystemThemeMode());
+  const coreTheme = mounted ? storedTheme : coreThemeRegistry[DEFAULT_CORE_THEME_ID];
+  const [systemThemeMode, setSystemThemeMode] = useState<ThemeMode>('dark');
 
-  const [themePreference, setThemePreferenceState] = useState<ThemePreference>(() => {
+  const [storedPreference, setThemePreferenceState] = useState<ThemePreference>(() => {
     const savedPref = safeStorage.getItem(THEME_PREFERENCE_STORAGE_KEY);
     if (isThemePreference(savedPref)) {
       return savedPref;
@@ -196,12 +207,13 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
     if (savedMode === 'light' || savedMode === 'dark') {
       return savedMode;
     }
-    return coreTheme.defaultMode;
+    return storedTheme.defaultMode;
   });
 
+  const themePreference = mounted ? storedPreference : coreTheme.defaultMode;
   const themeMode: ThemeMode = themePreference === 'auto' ? systemThemeMode : themePreference;
 
-  useEffect(() => {
+  useLayoutEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return;
     const mediaQuery = window.matchMedia('(prefers-color-scheme: dark)');
     const syncSystemMode = (matches: boolean) => {
@@ -220,7 +232,11 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
   useEffect(() => {
     if (typeof window === 'undefined') return;
     const handleStorageSync = (event: StorageEvent) => {
-      if (event.key === THEME_PREFERENCE_STORAGE_KEY) {
+      if (event.key === null) {
+        setCoreThemeIdState(DEFAULT_CORE_THEME_ID);
+        setThemePreferenceState(coreThemeRegistry[DEFAULT_CORE_THEME_ID].defaultMode);
+        setCustomThemes({});
+      } else if (event.key === THEME_PREFERENCE_STORAGE_KEY) {
         if (isThemePreference(event.newValue)) {
           setThemePreferenceState(event.newValue);
         } else if (event.newValue === null) {
@@ -234,13 +250,12 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
         if (pref !== 'auto' && (event.newValue === 'light' || event.newValue === 'dark')) {
           setThemePreferenceState(event.newValue);
         }
-      } else if (event.key === CORE_THEME_STORAGE_KEY && event.newValue) {
-        if (coreThemeRegistry[event.newValue] || event.newValue in customThemes) {
-          setCoreThemeIdState(event.newValue);
-        }
+      } else if (event.key === CORE_THEME_STORAGE_KEY) {
+        // The custom registry's storage event may arrive in the same render batch.
+        setCoreThemeIdState(event.newValue || DEFAULT_CORE_THEME_ID);
       } else if (event.key === CUSTOM_THEMES_STORAGE_KEY) {
         try {
-          setCustomThemes(event.newValue ? JSON.parse(event.newValue) : {});
+          setCustomThemes(parseCustomThemes(event.newValue));
         } catch {
           // ignore malformed custom theme JSON from another tab
         }
@@ -248,7 +263,7 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
     };
     window.addEventListener('storage', handleStorageSync);
     return () => window.removeEventListener('storage', handleStorageSync);
-  }, [coreTheme.defaultMode, customThemes]);
+  }, [coreTheme.defaultMode]);
 
   const availableCoreThemes = React.useMemo<AvailableThemeItem[]>(() => {
     return Object.values(mergedThemeRegistry).map((def) => {
@@ -263,127 +278,61 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
       };
     });
   }, [mergedThemeRegistry, customThemes, themeMode]);
-  const [mounted, setMounted] = useState(false);
-  const [desktopDensity, setDesktopDensityState] = useState<DesktopDensity>(() => {
+  const [storedDensity, setDesktopDensityState] = useState<DesktopDensity>(() => {
     const saved = safeStorage.getItem(DESKTOP_DENSITY_STORAGE_KEY);
     return isDesktopDensity(saved) ? saved : 'standard';
   });
+  const desktopDensity = mounted ? storedDensity : 'standard';
   const responsiveTier = useResponsiveTier();
   const effectiveDensity = resolveDensityProfile(desktopDensity, responsiveTier);
 
-  useEffect(() => {
-    setMounted(true);
-  }, []);
+  const antdThemeConfig = useMemo(
+    () => buildAntdThemeConfig({ mode: themeMode, coreTheme, density: getDensityMeasurements(effectiveDensity) }),
+    [coreTheme, effectiveDensity, themeMode]
+  );
 
-  useEffect(() => {
-    if (typeof window === 'undefined') return;
-    try {
-      const root = document.documentElement;
-      if (themeMode === 'light') {
-        root.classList.remove('dark-theme', 'dark');
-        root.classList.add('light-theme');
-      } else {
-        root.classList.remove('light-theme');
-        root.classList.add('dark-theme', 'dark');
-      }
+  useLayoutEffect(() => {
+    if (!mounted) return;
+    const root = document.documentElement;
+    root.classList.toggle('dark', themeMode === 'dark');
+    root.classList.toggle('dark-theme', themeMode === 'dark');
+    root.classList.toggle('light-theme', themeMode === 'light');
+    for (const cls of Array.from(root.classList)) {
+      if (cls.startsWith('theme-')) root.classList.remove(cls);
+    }
+    root.classList.add(`theme-${coreTheme.id.replace(/\s+/g, '-')}`);
 
-      // Sync theme class
-      Array.from(root.classList).forEach((cls) => {
-        if (cls.startsWith('theme-')) root.classList.remove(cls);
-      });
-      root.classList.add(`theme-${coreTheme.id}`);
+    const { colors, semantic } = coreTheme.modes[themeMode];
+    const variables = getThemeCssVariables(coreTheme, themeMode);
+    for (const [name, value] of Object.entries(variables)) {
+      root.style.setProperty(name, value);
+    }
+    applyAntCssVariables(root.style, antdThemeConfig);
+    root.style.setProperty('--mos-motion-fast', `${coreTheme.motion.fast}ms`);
+    root.style.setProperty('--mos-motion-standard', `${coreTheme.motion.standard}ms`);
+    root.style.setProperty('--mos-motion-slow', `${coreTheme.motion.slow}ms`);
+    root.style.setProperty('--mos-motion-easing', coreTheme.motion.easing);
+    root.style.setProperty('--mos-sidebar-active-bg', semantic.accent);
+    root.style.setProperty('--mos-sidebar-active-text', semantic.accentContrast);
+    root.style.setProperty('--mos-sidebar-hover-bg', variables['--mos-accent-soft']);
+    root.style.setProperty('--mos-sidebar-hover-text', semantic.text);
+    root.style.setProperty('--mos-sidebar-submenu-open-bg', variables['--mos-accent-soft']);
+    root.style.setProperty('--mos-sidebar-submenu-open-text', variables['--mos-accent-text']);
 
-      const activeMode = coreTheme.modes[themeMode] ?? coreTheme.modes[coreTheme.defaultMode];
-      const semantic = activeMode.semantic;
-      const colors = activeMode.colors;
-
-      // Base HTML & Tailwind custom properties
-      root.style.setProperty('--background', colors.bgLayout);
-      root.style.setProperty('--foreground', colors.textPrimary);
-      root.style.setProperty('--avatar-bg', colors.bgElevated);
-      root.style.setProperty('--avatar-border', colors.borderColor);
-      root.style.setProperty('--client-name-color', colors.textPrimary);
-      root.style.setProperty('--client-phone-color', colors.textSecondary);
-      root.style.setProperty('--client-desc-color', colors.textSecondary);
-      root.style.setProperty('--color-gold', colors.primary);
-      root.style.setProperty('--color-primary', colors.primary);
-      root.style.setProperty('--mos-bg-layout', colors.bgLayout);
-      root.style.setProperty('--mos-bg-container', colors.bgContainer);
-      root.style.setProperty('--mos-bg-elevated', colors.bgElevated);
-      root.style.setProperty('--mos-text-secondary', colors.textSecondary);
-      root.style.setProperty('--mos-border-color', colors.borderColor);
-      root.style.setProperty('--mos-border-secondary', colors.borderSecondary);
-
-      // Semantic tokens
-      root.style.setProperty('--mos-surface', semantic.surface);
-      root.style.setProperty('--mos-surface-raised', semantic.surfaceRaised);
-      root.style.setProperty('--mos-surface-muted', semantic.surfaceMuted);
-      root.style.setProperty('--mos-surface-border', semantic.border);
-      root.style.setProperty('--mos-surface-border-strong', semantic.borderStrong);
-      root.style.setProperty('--mos-text', semantic.text);
-      root.style.setProperty('--mos-text-muted', semantic.textMuted);
-      root.style.setProperty('--mos-accent', semantic.accent);
-      root.style.setProperty('--mos-accent-contrast', semantic.accentContrast);
-      root.style.setProperty(
-        '--mos-accent-soft',
-        semantic.accentSoft || hexToRgba(semantic.accent, themeMode === 'dark' ? 0.16 : 0.12)
-      );
-      root.style.setProperty(
-        '--mos-accent-border',
-        semantic.accentBorder || hexToRgba(semantic.accent, themeMode === 'dark' ? 0.38 : 0.34)
-      );
-      root.style.setProperty('--mos-focus-ring', semantic.focusRing);
-      root.style.setProperty('--mos-shadow', semantic.shadow);
-      root.style.setProperty('--mos-success', colors.success);
-      root.style.setProperty('--mos-motion-fast', `${coreTheme.motion.fast}ms`);
-      root.style.setProperty('--mos-motion-standard', `${coreTheme.motion.standard}ms`);
-      root.style.setProperty('--mos-motion-slow', `${coreTheme.motion.slow}ms`);
-      root.style.setProperty('--mos-motion-easing', coreTheme.motion.easing);
-
-      // Sidebar navigation tokens
-      root.style.setProperty('--mos-sidebar-active-bg', semantic.accent);
-      root.style.setProperty('--mos-sidebar-active-text', semantic.accentContrast);
-      root.style.setProperty('--mos-sidebar-hover-bg', semantic.focusRing);
-      root.style.setProperty('--mos-sidebar-hover-text', semantic.accent);
-      root.style.setProperty('--mos-sidebar-submenu-open-bg', semantic.focusRing);
-      root.style.setProperty(
-        '--mos-sidebar-submenu-open-text',
-        themeMode === 'dark' ? colors.primaryHover || semantic.accent : semantic.accent
-      );
-
-      root.dataset.uiDensity = effectiveDensity;
-      root.dataset.desktopDensity = desktopDensity;
-      root.dataset.theme = coreTheme.id;
-      root.dataset.themeBase = themeMode;
-      root.dataset.themePreference = themePreference;
-
-      // Sync iOS Safari / PWA status bar & overscroll chrome
-      root.style.backgroundColor = colors.bgLayout;
-      if (document.body) {
-        document.body.style.backgroundColor = colors.bgLayout;
-        document.body.style.color = colors.textPrimary;
-      }
-      syncHeadThemeMetaTags(colors.bgLayout, themePreference === 'auto' ? 'light dark' : themeMode);
-    } catch (_) {}
-  }, [coreTheme, desktopDensity, effectiveDensity, mounted, themeMode, themePreference]);
+    root.dataset.uiDensity = effectiveDensity;
+    root.dataset.desktopDensity = desktopDensity;
+    root.dataset.theme = coreTheme.id;
+    root.dataset.themeBase = themeMode;
+    root.dataset.themePreference = themePreference;
+    root.style.backgroundColor = colors.bgLayout;
+    syncHeadThemeMetaTags(colors.bgLayout, themePreference === 'auto' ? 'light dark' : themeMode);
+  }, [antdThemeConfig, coreTheme, desktopDensity, effectiveDensity, mounted, themeMode, themePreference]);
 
   const setThemePreference = useCallback((preference: ThemePreference) => {
     setThemePreferenceState(preference);
     safeStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, preference);
     const resolved: ThemeMode = preference === 'auto' ? readSystemThemeMode() : preference;
     safeStorage.setItem(THEME_MODE_STORAGE_KEY, resolved);
-    if (typeof document !== 'undefined') {
-      const root = document.documentElement;
-      if (resolved === 'light') {
-        root.classList.remove('dark-theme', 'dark');
-        root.classList.add('light-theme');
-      } else {
-        root.classList.remove('light-theme');
-        root.classList.add('dark-theme', 'dark');
-      }
-      root.dataset.themeBase = resolved;
-      root.dataset.themePreference = preference;
-    }
   }, []);
 
   const setThemeMode = useCallback(
@@ -406,29 +355,14 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
   const setCoreThemeId = useCallback(
     (themeId: string) => {
       const target = mergedThemeRegistry[themeId];
-      if (!target) return;
+      if (!target || !Object.hasOwn(mergedThemeRegistry, themeId)) return;
       setCoreThemeIdState(themeId);
       safeStorage.setItem(CORE_THEME_STORAGE_KEY, themeId);
 
-      // Unified Mode Rule: Always preserve the current screen's themeMode (dark stays dark, light stays light)
-      if (typeof document !== 'undefined') {
-        const root = document.documentElement;
-        if (themeMode === 'light') {
-          root.classList.remove('dark-theme', 'dark');
-          root.classList.add('light-theme');
-        } else {
-          root.classList.remove('light-theme');
-          root.classList.add('dark-theme', 'dark');
-        }
-        Array.from(root.classList).forEach((cls) => {
-          if (cls.startsWith('theme-')) root.classList.remove(cls);
-        });
-        root.classList.add(`theme-${target.id}`);
-        root.dataset.theme = target.id;
-        root.dataset.themeBase = themeMode;
-      }
+      // Preserve the current mode on reload, including the default before a user's first toggle.
+      safeStorage.setItem(THEME_PREFERENCE_STORAGE_KEY, themePreference);
     },
-    [mergedThemeRegistry, themeMode]
+    [mergedThemeRegistry, themePreference]
   );
 
   const saveCustomTheme = useCallback(
@@ -470,13 +404,6 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
     [coreThemeId, customThemes, isAdmin, setCoreThemeId]
   );
 
-  const isDark = themeMode === 'dark';
-  const activeMode = coreTheme.modes[themeMode] ?? coreTheme.modes[coreTheme.defaultMode];
-  const currentTokens = activeMode.colors;
-  const semanticTokens = activeMode.semantic;
-  const componentTokens = activeMode.components;
-  const density = getDensityMeasurements(effectiveDensity);
-
   const themeContextValue = useMemo<ThemeContextType>(
     () => ({
       coreThemeId: coreTheme.id,
@@ -496,15 +423,17 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
       saveCustomTheme,
       deleteCustomTheme,
       activeThemeDefinition: coreTheme,
-      canManageThemes: isAdmin,
+      canManageThemes: mounted ? isAdmin : Boolean(defaultIsAdmin),
     }),
     [
       availableCoreThemes,
       coreTheme,
+      defaultIsAdmin,
       deleteCustomTheme,
       desktopDensity,
       effectiveDensity,
       isAdmin,
+      mounted,
       saveCustomTheme,
       setCoreThemeId,
       setDesktopDensity,
@@ -515,19 +444,6 @@ export function ThemeProvider({ children, defaultIsAdmin }: { children: React.Re
       themePreference,
       toggleTheme,
     ]
-  );
-
-  const antdThemeConfig = useMemo(
-    () =>
-      buildAntdThemeConfig({
-        isDark,
-        coreTheme,
-        currentTokens,
-        semanticTokens,
-        componentTokens,
-        density,
-      }),
-    [componentTokens, coreTheme, currentTokens, density, isDark, semanticTokens]
   );
 
   return (

@@ -314,12 +314,7 @@ Phê duyệt đề xuất:
         </div>
 
         <div>
-          <Button
-            type="primary"
-            style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}
-            icon={<AuditOutlined />}
-            onClick={handleOpenMemo}
-          >
+          <Button type="primary" icon={<AuditOutlined />} onClick={handleOpenMemo}>
             Lập Tờ trình Thanh toán
           </Button>
         </div>

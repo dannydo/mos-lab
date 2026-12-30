@@ -113,7 +113,7 @@ export function InventoryMobileShell({
                   type="button"
                   onClick={() => setPreviewRole(key)}
                   className={`px-2 py-0.5 rounded text-[11px] font-semibold whitespace-nowrap cursor-pointer ${
-                    active ? 'bg-[#FFB400] text-black' : 'bg-neutral-800 text-neutral-300 hover:text-white'
+                    active ? 'bg-mos-accent text-mos-on-accent' : 'bg-neutral-800 text-neutral-300 hover:text-white'
                   }`}
                 >
                   {INVENTORY_ROLE_PREVIEW_PRESETS[key].shortLabel}

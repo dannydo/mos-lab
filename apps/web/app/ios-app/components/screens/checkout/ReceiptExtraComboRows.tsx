@@ -72,7 +72,7 @@ export function ReceiptExtraComboRows({
                       type="button"
                       onClick={() => comboSelection.handleChangeComboQuantity(item.id, extraQty + 1, isUnder)}
                       className={`inline-flex items-center justify-center w-5 h-5 rounded-md cursor-pointer ${
-                        isUnder ? 'bg-purple-500 text-white' : 'bg-[#FFB400] text-black'
+                        isUnder ? 'bg-purple-500 text-white' : 'bg-mos-accent text-mos-on-accent'
                       }`}
                     >
                       <Plus className="w-2.5 h-2.5" />

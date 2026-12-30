@@ -98,7 +98,7 @@ export const RetainDataButton: React.FC<RetainDataButtonProps> = ({
             cursor: 'pointer',
             transition: 'all 0.2s',
             border: retainedOnly ? '1px solid #d4b106' : undefined,
-            boxShadow: retainedOnly ? '0 0 8px rgba(212, 168, 75, 0.4)' : undefined,
+            boxShadow: retainedOnly ? '0 0 8px var(--mos-accent-border)' : undefined,
           }}
           onClick={onToggleRetainedFilter}
         >

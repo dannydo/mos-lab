@@ -572,7 +572,7 @@ export function CheckoutPaymentMethodSection({
                   ? 'bg-gradient-to-r from-emerald-500 to-teal-500 text-white active:scale-98 cursor-pointer'
                   : hasVietqr
                     ? 'bg-gradient-to-r from-[#FF9500] to-[#FFB400] text-black active:scale-98 cursor-pointer'
-                    : 'bg-[#FFB400] text-black active:scale-98 cursor-pointer'
+                    : 'bg-mos-accent text-mos-on-accent active:scale-98 cursor-pointer'
             }`}
           >
             {!isDebtValid

@@ -157,7 +157,7 @@ export function CustomerAvatarPicker({
             type="button"
             onClick={() => setIsSheetOpen(true)}
             aria-label="Thay đổi ảnh đại diện"
-            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-[#FFB400] text-black shadow-md border-2 ${
+            className={`absolute -bottom-1 -right-1 w-5 h-5 rounded-full bg-mos-accent text-mos-on-accent shadow-md border-2 ${
               isDark ? 'border-[#1C1C1E]' : 'border-white'
             } flex items-center justify-center cursor-pointer active:scale-90 transition-transform`}
           >

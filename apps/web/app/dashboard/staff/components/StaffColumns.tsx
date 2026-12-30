@@ -351,7 +351,7 @@ export const getStaffColumns = ({
             <Tooltip title="Xem thông tin chi tiết">
               <Button
                 type="text"
-                icon={<EyeOutlined style={{ color: '#D4A84B' }} />}
+                icon={<EyeOutlined style={{ color: 'var(--mos-accent-text)' }} />}
                 onClick={() => openStaffDetails(record)}
               />
             </Tooltip>

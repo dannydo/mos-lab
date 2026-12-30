@@ -192,7 +192,7 @@ export const MosChatComposerMobile: React.FC<MosChatComposerMobileProps> = ({
             }}
             className="flex flex-col items-center gap-1.5 p-2 rounded-xl hover:bg-white/5 active:scale-95 transition-transform"
           >
-            <div className="w-9 h-9 rounded-full flex items-center justify-center bg-amber-400/15 text-[#d4a84b] border border-[#d4a84b]/30 overflow-hidden shrink-0">
+            <div className="w-9 h-9 rounded-full flex items-center justify-center bg-[var(--mos-accent-soft)] text-[var(--mos-accent-text)] border border-[var(--mos-accent-border)] overflow-hidden shrink-0">
               <AlarmClockPlus size={16} />
             </div>
             <span className="text-[10.5px] font-medium text-center leading-tight" style={{ color: token.colorText }}>
@@ -294,9 +294,9 @@ export const MosChatComposerMobile: React.FC<MosChatComposerMobileProps> = ({
           onClick={() => setMobileActionOpen((prev) => !prev)}
           className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all shadow-sm overflow-hidden"
           style={{
-            background: mobileActionOpen ? '#d4a84b' : surfaceRaised,
-            border: `1px solid ${mobileActionOpen ? '#d4a84b' : borderStrong}`,
-            color: mobileActionOpen ? '#000' : token.colorTextSecondary,
+            background: mobileActionOpen ? 'var(--mos-accent)' : surfaceRaised,
+            border: `1px solid ${mobileActionOpen ? 'var(--mos-accent)' : borderStrong}`,
+            color: mobileActionOpen ? 'var(--mos-accent-contrast)' : token.colorTextSecondary,
           }}
         >
           {mobileActionOpen ? <X size={15} /> : <Plus size={15} />}
@@ -309,9 +309,9 @@ export const MosChatComposerMobile: React.FC<MosChatComposerMobileProps> = ({
           onClick={() => setFormatBarOpenMain((prev) => !prev)}
           className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all shadow-sm overflow-hidden"
           style={{
-            background: formatBarOpenMain ? '#d4a84b' : surfaceRaised,
-            border: `1px solid ${formatBarOpenMain ? '#d4a84b' : borderStrong}`,
-            color: formatBarOpenMain ? '#000' : token.colorTextSecondary,
+            background: formatBarOpenMain ? 'var(--mos-accent)' : surfaceRaised,
+            border: `1px solid ${formatBarOpenMain ? 'var(--mos-accent)' : borderStrong}`,
+            color: formatBarOpenMain ? 'var(--mos-accent-contrast)' : token.colorTextSecondary,
           }}
         >
           <span className="font-serif font-bold text-[13px] tracking-tight">Aa</span>
@@ -504,11 +504,13 @@ export const MosChatComposerMobile: React.FC<MosChatComposerMobileProps> = ({
           className="w-[34px] h-[34px] rounded-full flex items-center justify-center shrink-0 cursor-pointer active:scale-95 transition-all shadow-sm overflow-hidden"
           style={{
             background:
-              effectiveHasText || stagedAttachments.length > 0 || stagedCustomerCard ? '#d4a84b' : surfaceRaised,
-            border: `1px solid ${effectiveHasText || stagedAttachments.length > 0 || stagedCustomerCard ? '#d4a84b' : borderStrong}`,
+              effectiveHasText || stagedAttachments.length > 0 || stagedCustomerCard
+                ? 'var(--mos-accent)'
+                : surfaceRaised,
+            border: `1px solid ${effectiveHasText || stagedAttachments.length > 0 || stagedCustomerCard ? 'var(--mos-accent)' : borderStrong}`,
             color:
               effectiveHasText || stagedAttachments.length > 0 || stagedCustomerCard
-                ? '#000'
+                ? 'var(--mos-accent-contrast)'
                 : token.colorTextSecondary,
           }}
         >

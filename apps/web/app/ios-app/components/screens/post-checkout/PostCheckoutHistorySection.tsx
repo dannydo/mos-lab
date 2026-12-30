@@ -120,7 +120,7 @@ export function PostCheckoutAuditTimeline({
               <button
                 type="button"
                 onClick={onOpenSheet}
-                className="px-2.5 py-1 rounded-lg bg-[#FFB400] text-black text-[10.5px] font-black cursor-pointer shrink-0"
+                className="px-2.5 py-1 rounded-lg bg-mos-accent text-mos-on-accent text-[10.5px] font-black cursor-pointer shrink-0"
               >
                 Mở duyệt / Xem chi tiết
               </button>

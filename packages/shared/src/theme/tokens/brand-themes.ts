@@ -2,6 +2,7 @@
  * Brand & Signature Core Theme Presets (mOS Obsidian Gold, mOS Modern Slate, Wings Golden Amber)
  */
 
+import { readableForeground } from '../palette-utils.js';
 import { DEFAULT_CORE_THEME_ID, themeTokens } from './design-tokens.js';
 import type { CoreThemeDefinition } from './types.js';
 
@@ -43,6 +44,9 @@ export const mosCoreTheme: CoreThemeDefinition = {
       semantic: {
         ...themeTokens.semantic.light,
         accent: '#92630a',
+        accentSoft: 'rgba(146, 99, 10, 0.12)',
+        accentBorder: 'rgba(146, 99, 10, 0.34)',
+        focusRing: 'rgba(146, 99, 10, 0.20)',
         text: '#0f172a',
         textMuted: '#475569',
       },
@@ -98,7 +102,7 @@ export const mosLightTheme: CoreThemeDefinition = {
         border: '#e2e8f0',
         borderStrong: '#cbd5e1',
         accent: '#2563eb',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#2563eb', '#ffffff'),
         focusRing: 'rgba(37, 99, 235, 0.20)',
         shadow: '0 8px 24px -4px rgba(15, 23, 42, 0.06), 0 1px 2px rgba(15, 23, 42, 0.04)',
       },
@@ -230,7 +234,7 @@ export const wingsTheme: CoreThemeDefinition = {
         border: '#ebdcc9',
         borderStrong: '#ded2bf',
         accent: '#b87400',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#b87400', '#ffffff'),
         focusRing: 'rgba(184, 116, 0, 0.22)',
         shadow: '0 8px 24px -4px rgba(180, 120, 20, 0.06), 0 1px 3px rgba(0, 0, 0, 0.03)',
       },

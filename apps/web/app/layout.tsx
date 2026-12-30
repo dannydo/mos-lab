@@ -2,7 +2,10 @@ import './suppress-warnings';
 import '@ant-design/v5-patch-for-react-19';
 import type { Metadata, Viewport } from 'next';
 import { AntdRegistry } from '@ant-design/nextjs-registry';
+import { coreThemeRegistry, DEFAULT_CORE_THEME_ID } from '@mos-lab/shared';
 import './globals.css';
+
+const defaultTheme = coreThemeRegistry[DEFAULT_CORE_THEME_ID];
 
 export const viewport: Viewport = {
   width: 'device-width',
@@ -10,7 +13,7 @@ export const viewport: Viewport = {
   maximumScale: 1,
   userScalable: false,
   viewportFit: 'cover',
-  themeColor: '#090d16',
+  themeColor: defaultTheme.modes[defaultTheme.defaultMode].colors.bgLayout,
 };
 
 export const metadata: Metadata = {
@@ -27,7 +30,53 @@ export const metadata: Metadata = {
   },
 };
 
-const PRE_HYDRATION_THEME_SCRIPT = `(function(){try{var r=document.documentElement;var pref=localStorage.getItem("mos_theme_preference");var mode=localStorage.getItem("mos_theme");var tid=localStorage.getItem("mos_core_theme")||"mos";var sysDark=window.matchMedia&&window.matchMedia("(prefers-color-scheme: dark)").matches;var resolved=pref==="auto"?(sysDark?"dark":"light"):(pref==="light"||pref==="dark"?pref:(mode==="light"||mode==="dark"?mode:"dark"));var schemeContent=pref==="auto"?"light dark":resolved;var sm=document.querySelector('meta[name="color-scheme"]');if(sm){sm.setAttribute("content",schemeContent);}if(resolved==="light"){r.classList.remove("dark-theme","dark");r.classList.add("light-theme");}else{r.classList.remove("light-theme");r.classList.add("dark-theme","dark");}r.classList.add("theme-"+tid);r.dataset.theme=tid;r.dataset.themeBase=resolved;r.dataset.themePreference=pref||resolved;var bgMap={mos:{light:"#f5f7fa",dark:"#090d16"},"mos-light":{light:"#f8fafc",dark:"#0b0f19"},ivory:{light:"#f6f3ee",dark:"#141210"},midnight:{light:"#f0f6ff",dark:"#070a13"},emerald:{light:"#f0fbf5",dark:"#041410"},blush:{light:"#fdf4f6",dark:"#181116"},wings:{light:"#faf7f2",dark:"#0d0c0a"}};var bg=(bgMap[tid]&&bgMap[tid][resolved])||(resolved==="light"?"#f5f7fa":"#090d16");try{var rawCustom=localStorage.getItem("mos_custom_themes");if(rawCustom){var parsed=JSON.parse(rawCustom);if(parsed&&parsed[tid]&&parsed[tid].colors&&parsed[tid].base===resolved&&parsed[tid].colors.bgLayout){bg=parsed[tid].colors.bgLayout;}}}catch(_){}r.style.setProperty("--background",bg);r.style.backgroundColor=bg;var metas=document.querySelectorAll('meta[name="theme-color"]');for(var i=0;i<metas.length;i++){metas[i].removeAttribute("media");metas[i].setAttribute("content",bg);}}catch(_){}})();`;
+// Only serialize first-paint colors. ThemeProvider supplies the full palette on mount.
+const initialThemes = Object.values(coreThemeRegistry).map(({ id, defaultMode, modes }) => {
+  const preview = ({ bgLayout, textPrimary, primary }: typeof modes.light.colors) => ({
+    bgLayout,
+    textPrimary,
+    primary,
+  });
+  return [id, { defaultMode, light: preview(modes.light.colors), dark: preview(modes.dark.colors) }];
+});
+
+const PRE_HYDRATION_THEME_SCRIPT = `(function () {
+  var themes = new Map(${JSON.stringify(initialThemes)});
+  var fallback = ${JSON.stringify(DEFAULT_CORE_THEME_ID)};
+  var id, preference, savedMode, custom;
+  try {
+    id = localStorage.getItem('mos_core_theme');
+    preference = localStorage.getItem('mos_theme_preference');
+    savedMode = localStorage.getItem('mos_theme');
+    custom = JSON.parse(localStorage.getItem('mos_custom_themes') || '{}')?.[id];
+  } catch (_) {}
+  if (!custom || custom.id !== id || !custom.colors || !['light','dark'].includes(custom.base)) custom = null;
+  if (!id || (!custom && !themes.has(id))) id = fallback;
+  var preset = themes.get(id) || themes.get(fallback);
+  if (!['light','dark','auto'].includes(preference)) {
+    preference = ['light','dark'].includes(savedMode) ? savedMode : (custom ? custom.base : preset.defaultMode);
+  }
+  var mode = preference === 'auto'
+    ? (window.matchMedia && !window.matchMedia('(prefers-color-scheme: dark)').matches ? 'light' : 'dark')
+    : preference;
+  var colors = custom && custom.base === mode ? custom.colors : preset[mode];
+  var root = document.documentElement;
+  root.classList.add(mode + '-theme', 'theme-' + id.replace(/\\s+/g, '-'));
+  root.classList.toggle('dark', mode === 'dark');
+  root.dataset.theme = id;
+  root.dataset.themeBase = mode;
+  root.dataset.themePreference = preference;
+  root.style.setProperty('--background', colors.bgLayout);
+  root.style.setProperty('--foreground', colors.textPrimary);
+  root.style.setProperty('--mos-accent', custom ? custom.colors.primary : colors.primary);
+  root.style.backgroundColor = colors.bgLayout;
+  var scheme = document.querySelector('meta[name="color-scheme"]');
+  if (scheme) scheme.content = preference === 'auto' ? 'light dark' : mode;
+  document.querySelectorAll('meta[name="theme-color"]').forEach(function (meta) {
+    meta.removeAttribute('media');
+    meta.content = colors.bgLayout;
+  });
+})();`;
 
 import { Suspense } from 'react';
 import { ThemeProvider } from '../context/ThemeContext';

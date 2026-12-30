@@ -99,7 +99,7 @@ export function LashVolumeColorAndUnderMinkSection({
                   onClick={() => setSelectedVolume(vol)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold shrink-0 transition-all cursor-pointer ${
                     selectedVolume === vol
-                      ? 'bg-[#FFB400] text-black shadow-xs font-black'
+                      ? 'bg-mos-accent text-mos-on-accent shadow-xs font-black'
                       : isDark
                         ? 'bg-[#141416] text-neutral-400 hover:text-white border border-neutral-800'
                         : 'bg-[#F2F2F7] text-gray-700'
@@ -477,7 +477,7 @@ export function LashVolumeColorAndUnderMinkSection({
                   onClick={() => setUnderMinkServiceType('Normal')}
                   className={`px-1.5 py-0.5 rounded-md font-bold cursor-pointer transition-all whitespace-nowrap ${
                     underMinkServiceType === 'Normal'
-                      ? 'bg-[#FFB400] text-black shadow-2xs'
+                      ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
                       : isDark
                         ? 'text-neutral-400 hover:text-white'
                         : 'text-neutral-500 hover:text-black'

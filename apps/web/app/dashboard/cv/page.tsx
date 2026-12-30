@@ -277,7 +277,7 @@ export default function CvReportPage() {
                 <TableSettingsTrigger
                   title="Cấu hình CV"
                   onClick={() => router.push('/dashboard/staff/teams?selected=CV')}
-                  className="!border-[#D4A84B] !text-[#D4A84B] hover:!border-[#e7bd61] hover:!text-[#e7bd61]"
+                  className="!border-[var(--mos-accent)] !text-[var(--mos-accent-text)] hover:!bg-[var(--mos-accent-soft)]"
                 />
               )}
             </Space>

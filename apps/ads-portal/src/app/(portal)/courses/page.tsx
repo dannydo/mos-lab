@@ -341,7 +341,7 @@ export default function CoursesPage() {
                   </div>
                   <div className="text-heading font-semibold mt-0.5">
                     Ưu đãi hôm nay:{' '}
-                    <span className="text-[#b8941f] font-bold">
+                    <span className="text-[var(--mos-accent-text)] font-bold">
                       {new Intl.NumberFormat('vi-VN').format(promoPrice)} ₫
                     </span>
                   </div>
@@ -595,7 +595,7 @@ export default function CoursesPage() {
             </div>
 
             <Form.Item className="m-0 text-right">
-              <Button type="primary" htmlType="submit" style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}>
+              <Button type="primary" htmlType="submit">
                 Lưu toàn bộ Cấu hình
               </Button>
             </Form.Item>

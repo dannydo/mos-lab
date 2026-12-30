@@ -422,7 +422,7 @@ export function Screen10CustomerSurvey({
                     onClick={() => togglePoint(point)}
                     className={`w-full py-2.5 px-3.5 rounded-xl font-bold text-[13px] flex items-center justify-between transition-all cursor-pointer text-left ${
                       isSelected
-                        ? 'bg-[#FFB400] text-black shadow-xs'
+                        ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                         : isDark
                           ? 'bg-neutral-800 text-neutral-300 hover:bg-neutral-700'
                           : 'bg-neutral-100 text-gray-600 hover:bg-neutral-200'
@@ -441,7 +441,7 @@ export function Screen10CustomerSurvey({
         <div className="pt-5 pb-2 space-y-2">
           <button
             onClick={handleSubmit}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-black text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer uppercase tracking-tight flex items-center justify-center gap-2"
+            className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-black text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer uppercase tracking-tight flex items-center justify-center gap-2"
           >
             <span>GỬI ĐÁNH GIÁ & HOÀN TẤT</span>
           </button>

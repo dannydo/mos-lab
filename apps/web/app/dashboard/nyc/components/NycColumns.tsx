@@ -92,7 +92,7 @@ export const getNycColumns = ({
             icon={<UserOutlined />}
             style={{
               backgroundColor: 'var(--avatar-bg)',
-              color: '#D4A84B',
+              color: 'var(--mos-accent-text)',
               border: '1px solid var(--avatar-border)',
               flexShrink: 0,
             }}
@@ -107,7 +107,7 @@ export const getNycColumns = ({
             {record.phone && (
               <div className="flex items-center gap-1 mt-0.5">
                 <div
-                  style={{ fontSize: '12px', color: '#D4A84B', fontWeight: '500' }}
+                  style={{ fontSize: '12px', color: 'var(--mos-accent-text)', fontWeight: '500' }}
                   className="hover:underline cursor-pointer flex items-center gap-1 tabular-nums"
                   onClick={(e) => {
                     e.stopPropagation();
@@ -149,7 +149,9 @@ export const getNycColumns = ({
           return (
             <div className="flex flex-col">
               {daysDisplay}
-              <span style={{ color: themeMode === 'dark' ? '#ffd666' : '#855b00', fontWeight: 'bold', fontSize: '11px' }}>
+              <span
+                style={{ color: themeMode === 'dark' ? '#ffd666' : '#855b00', fontWeight: 'bold', fontSize: '11px' }}
+              >
                 🕒 Hẹn gọi lại: {callbackFormatted}
               </span>
             </div>
@@ -165,7 +167,9 @@ export const getNycColumns = ({
             return (
               <div className="flex flex-col">
                 {daysDisplay}
-                <span style={{ color: themeMode === 'dark' ? '#95de64' : '#237804', fontWeight: 'bold', fontSize: '11px' }}>
+                <span
+                  style={{ color: themeMode === 'dark' ? '#95de64' : '#237804', fontWeight: 'bold', fontSize: '11px' }}
+                >
                   📅 Booked: {bookingFormatted}
                 </span>
               </div>
@@ -195,7 +199,9 @@ export const getNycColumns = ({
             return (
               <div className="flex flex-col">
                 {daysDisplay}
-                <span style={{ color: themeMode === 'dark' ? '#ff7875' : '#cf1322', fontWeight: 'bold', fontSize: '11px' }}>
+                <span
+                  style={{ color: themeMode === 'dark' ? '#ff7875' : '#cf1322', fontWeight: 'bold', fontSize: '11px' }}
+                >
                   ⚠️ Missed: {missedDays} ngày
                 </span>
               </div>

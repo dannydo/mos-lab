@@ -36,7 +36,7 @@ export function IosNavigationBar({
         <button
           onClick={action.onClick}
           className="text-[15px] font-medium active:opacity-60 transition-opacity py-1 px-1"
-          style={{ color: 'var(--mos-accent)' }}
+          style={{ color: 'var(--mos-accent-text)' }}
         >
           {action.label}
         </button>
@@ -62,7 +62,7 @@ export function IosNavigationBar({
           <button
             onClick={onBack}
             className="flex items-center active:opacity-60 transition-opacity text-[15px] font-medium -ml-1 py-1"
-            style={{ color: 'var(--mos-accent)' }}
+            style={{ color: 'var(--mos-accent-text)' }}
           >
             <ChevronLeft className="w-4 h-4 -mr-0.5 shrink-0" />
             <span className="truncate max-w-[110px]">{backTitle || 'Back'}</span>

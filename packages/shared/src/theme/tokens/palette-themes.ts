@@ -2,6 +2,7 @@
  * Curated Palette Theme Presets (Warm Ivory, Midnight Royal, Emerald Velvet, Blush Blossom)
  */
 
+import { readableForeground } from '../palette-utils.js';
 import { themeTokens } from './design-tokens.js';
 import type { CoreThemeDefinition } from './types.js';
 
@@ -45,7 +46,7 @@ export const ivoryTheme: CoreThemeDefinition = {
         border: '#e6dfd5',
         borderStrong: '#d8cebe',
         accent: '#9e6e24',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#9e6e24', '#ffffff'),
         focusRing: 'rgba(158, 110, 36, 0.2)',
         shadow: '0 12px 28px rgba(35, 31, 27, 0.08)',
       },
@@ -177,7 +178,7 @@ export const midnightTheme: CoreThemeDefinition = {
         border: '#cfe2f7',
         borderStrong: '#b6d4f3',
         accent: '#0284c7',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#0284c7', '#ffffff'),
         focusRing: 'rgba(2, 132, 199, 0.22)',
         shadow: '0 8px 24px -4px rgba(2, 132, 199, 0.07), 0 1px 2px rgba(0, 0, 0, 0.03)',
       },
@@ -271,7 +272,7 @@ export const emeraldTheme: CoreThemeDefinition = {
         border: '#cceedd',
         borderStrong: '#b2e3cb',
         accent: '#059669',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#059669', '#ffffff'),
         focusRing: 'rgba(5, 150, 105, 0.22)',
         shadow: '0 8px 24px -4px rgba(5, 150, 105, 0.07), 0 1px 2px rgba(0, 0, 0, 0.03)',
       },
@@ -327,7 +328,7 @@ export const blushTheme: CoreThemeDefinition = {
         border: '#f2dce3',
         borderStrong: '#e8cad5',
         accent: '#d85a85',
-        accentContrast: '#ffffff',
+        accentContrast: readableForeground('#d85a85', '#ffffff'),
         focusRing: 'rgba(216, 90, 133, 0.22)',
         shadow: '0 12px 28px rgba(120, 45, 75, 0.06)',
       },

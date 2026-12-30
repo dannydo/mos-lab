@@ -88,7 +88,7 @@ export function ComboModalMultiCartBar({
               <button
                 type="button"
                 onClick={() => onChangeQty(focusedInCart.pkg.id, focusedInCart.quantity + 1, focusedInCart.isUnder)}
-                className="w-6 h-6 rounded-lg bg-[#FFB400] text-black flex items-center justify-center cursor-pointer active:scale-90"
+                className="w-6 h-6 rounded-lg bg-mos-accent text-mos-on-accent flex items-center justify-center cursor-pointer active:scale-90"
                 aria-label="Tăng số lượng gói"
               >
                 <Plus className="w-3 h-3" />
@@ -98,7 +98,7 @@ export function ComboModalMultiCartBar({
             <button
               type="button"
               onClick={onAddFocusedPackage}
-              className="px-2.5 py-1 rounded-lg bg-[#FFB400] text-black text-[10.5px] font-black flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
+              className="px-2.5 py-1 rounded-lg bg-mos-accent text-mos-on-accent text-[10.5px] font-black flex items-center gap-1 shrink-0 cursor-pointer active:scale-95"
             >
               <Plus className="w-3 h-3" />
               <span>Thêm vào giỏ</span>

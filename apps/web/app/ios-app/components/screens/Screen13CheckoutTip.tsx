@@ -83,13 +83,13 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
   const serumBonus = isCheckoutStaffCc ? 0 : previewBonuses.serumBonus;
 
   return (
-    <div className="flex-1 flex flex-col justify-end bg-black/85 select-none overflow-y-auto">
+    <div className="flex-1 flex flex-col justify-end bg-[var(--background)] select-none overflow-y-auto">
       {/* Top Navbar Header */}
       <div className="pt-[calc(env(safe-area-inset-top,0px)+8px)] pb-2 px-4 flex items-center justify-between">
-        <button onClick={onBack} className="text-[#FFB400] text-sm font-semibold cursor-pointer">
+        <button onClick={onBack} className="text-mos-accent-text text-sm font-semibold cursor-pointer">
           &lt; Quay lại
         </button>
-        <h1 className="text-[#FFB400] font-bold text-[16px] tracking-tight inline-flex items-center gap-1">
+        <h1 className="text-mos-accent-text font-bold text-[16px] tracking-tight inline-flex items-center gap-1">
           <span>Chia Tip & Thưởng</span>
           <CvFeather1Badge />
         </h1>
@@ -98,9 +98,7 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
 
       {/* iOS Bottom Sheet Card */}
       <div
-        className={`${
-          isDark ? 'bg-[#1C1C1E] text-white border-t border-neutral-800' : 'bg-white text-black'
-        } rounded-t-3xl px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] shadow-2xl space-y-3`}
+        className={`bg-[var(--mos-surface)] text-[var(--mos-text)] border-t border-[var(--mos-surface-border)] rounded-t-3xl px-4 pt-3 pb-[calc(env(safe-area-inset-bottom,0px)+14px)] shadow-2xl space-y-3`}
       >
         <div className={`w-12 h-1 ${isDark ? 'bg-neutral-700' : 'bg-gray-300'} rounded-full mx-auto`} />
 
@@ -126,7 +124,7 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
                 onClick={() => setTip(p.value)}
                 className={`py-2.5 rounded-2xl text-[12px] font-bold text-center transition-all tabular-nums cursor-pointer ${
                   isSelected
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : isDark
                       ? 'bg-neutral-800 text-neutral-200 hover:bg-neutral-700'
                       : 'bg-[#F2F2F7] text-gray-800'
@@ -140,33 +138,25 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
 
         {/* Tip Amount Highlight Box */}
         <div
-          className={`${
-            isDark ? 'bg-amber-950/30 border-amber-700/60' : 'bg-amber-50/70 border-amber-300'
-          } border rounded-2xl p-2.5 text-center shadow-xs flex items-center justify-between px-4`}
+          className={`bg-mos-accent-soft border-mos-accent-border border rounded-2xl p-2.5 text-center shadow-xs flex items-center justify-between px-4`}
         >
           <div className="text-left">
-            <div
-              className={`text-[10px] font-bold ${isDark ? 'text-amber-300' : 'text-amber-900'} uppercase tracking-wider`}
-            >
+            <div className={`text-[10px] font-bold text-[var(--mos-text)] uppercase tracking-wider`}>
               TIỀN TIP KHÁCH CHO
             </div>
             <div className={`text-[11px] ${isDark ? 'text-emerald-400' : 'text-emerald-700'} font-semibold mt-0.5`}>
               {tip >= 20000 ? '✓ Tip ≥ 20K (+1 lượt Tip Rate)' : 'Ghi nhận tiền tip thực tế'}
             </div>
           </div>
-          <div className="text-[24px] font-black text-[#FF9500] tabular-nums">{tip.toLocaleString('vi-VN')} đ</div>
+          <div className="text-[24px] font-black text-[var(--mos-text)] tabular-nums">
+            {tip.toLocaleString('vi-VN')} đ
+          </div>
         </div>
 
         {/* TIP-001 & CV-002 50/50 Check-in & Check-out Breakdown Box */}
-        <div
-          className={`${
-            isDark ? 'bg-neutral-900 border-[#FFB400]/80' : 'bg-white border-[#FFB400]'
-          } border-2 rounded-2xl p-3.5 space-y-2 shadow-xs`}
-        >
+        <div className={`bg-[var(--mos-surface)] border-mos-accent border-2 rounded-2xl p-3.5 space-y-2 shadow-xs`}>
           <div className="flex items-center justify-between">
-            <span
-              className={`text-[11px] font-extrabold ${isDark ? 'text-amber-300' : 'text-amber-900'} uppercase tracking-wide`}
-            >
+            <span className={`text-[11px] font-extrabold text-[var(--mos-text)] uppercase tracking-wide`}>
               PHÂN BỔ TIỀN TIP THEO QUY ĐỊNH
             </span>
             <span className="bg-emerald-600 text-white text-[10px] font-black px-2 py-0.5 rounded-full">
@@ -227,7 +217,7 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
               </span>
             </div>
             {(comboBonus > 0 || serumBonus > 0) && (
-              <div className="flex justify-between items-center text-[#FFB400] font-extrabold">
+              <div className="flex justify-between items-center text-mos-accent-text font-extrabold">
                 <span>Thưởng Combo + Dưỡng mi ({checkOutStaffName} Checkout):</span>
                 <span className="tabular-nums inline-flex items-center">
                   +{Math.round((comboBonus + serumBonus) / 1000)}
@@ -263,7 +253,7 @@ export function Screen13CheckoutTip({ booking, actor, cvPlusRules, onBack, onRec
         <div>
           <button
             onClick={() => onRecordTip(tip)}
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-extrabold text-[14px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
+            className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-extrabold text-[14px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
           >
             XÁC NHẬN HOÀN TẤT & XUẤT HÓA ĐƠN NHIỆT
           </button>

@@ -475,7 +475,7 @@ export function IosCreateBookingSheet({
                 onClick={() => setBookingKind('LASH_SERVICE')}
                 className={`py-2 px-1.5 rounded-xl text-[11px] font-black flex items-center justify-center gap-1 transition-all cursor-pointer ${
                   bookingKind === 'LASH_SERVICE'
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : isDark
                       ? 'text-neutral-400 hover:text-white'
                       : 'text-neutral-600 hover:text-black'

@@ -52,7 +52,7 @@ export const LeaderboardSummary: React.FC<LeaderboardSummaryProps> = ({ pageData
     <Table.Summary fixed="bottom">
       <Table.Summary.Row
         style={{
-          background: selectedRole === 'oc' ? 'rgba(114, 46, 209, 0.05)' : 'rgba(212, 168, 75, 0.05)',
+          background: selectedRole === 'oc' ? 'rgba(114, 46, 209, 0.05)' : 'var(--mos-table-row-hover)',
         }}
       >
         <Table.Summary.Cell index={0} colSpan={1}>
@@ -119,7 +119,12 @@ export const LeaderboardSummary: React.FC<LeaderboardSummaryProps> = ({ pageData
             <Table.Summary.Cell index={8}>
               <span
                 className="tabular-nums"
-                style={{ fontWeight: 'bold', color: '#D4A84B', fontSize: '15px', fontVariantNumeric: 'tabular-nums' }}
+                style={{
+                  fontWeight: 'bold',
+                  color: 'var(--mos-accent-text)',
+                  fontSize: '15px',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
               >
                 {totalEarnings.toLocaleString('vi-VN')} đ
               </span>
@@ -215,7 +220,12 @@ export const LeaderboardSummary: React.FC<LeaderboardSummaryProps> = ({ pageData
             <Table.Summary.Cell index={11}>
               <span
                 className="tabular-nums"
-                style={{ fontWeight: 'bold', color: '#D4A84B', fontSize: '15px', fontVariantNumeric: 'tabular-nums' }}
+                style={{
+                  fontWeight: 'bold',
+                  color: 'var(--mos-accent-text)',
+                  fontSize: '15px',
+                  fontVariantNumeric: 'tabular-nums',
+                }}
               >
                 {totalEarnings.toLocaleString('vi-VN')} đ
               </span>

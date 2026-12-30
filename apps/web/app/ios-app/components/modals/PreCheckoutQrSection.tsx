@@ -150,7 +150,7 @@ export function PreCheckoutQrSection({
             data-testid="precheckout-qr-combined-btn"
             onClick={() => onChangeQrSplitMode('COMBINED')}
             className={`py-1.5 rounded-lg text-[10.5px] font-extrabold cursor-pointer ${
-              effectiveQrMode === 'COMBINED' ? 'bg-[#FFB400] text-black' : 'text-[var(--mos-text-muted)]'
+              effectiveQrMode === 'COMBINED' ? 'bg-mos-accent text-mos-on-accent' : 'text-[var(--mos-text-muted)]'
             }`}
           >
             1 QR Gộp (DV + Tip)

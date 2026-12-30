@@ -2,7 +2,7 @@ import React from 'react';
 import { theme } from 'antd';
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import type { ResponsiveTier } from '@mos-lab/shared';
+import { coreThemeRegistry, contrastRatio, type ResponsiveTier } from '@mos-lab/shared';
 
 let responsiveTier: ResponsiveTier = 'desktop';
 
@@ -198,6 +198,42 @@ describe('ThemeProvider multi-theme engine', () => {
 
   afterEach(() => {
     vi.clearAllMocks();
+  });
+
+  it('keeps Ant colors, CSS and the selected palette aligned in both modes', () => {
+    for (const preset of Object.values(coreThemeRegistry)) {
+      for (const mode of ['light', 'dark'] as const) {
+        localStorage.setItem(CORE_THEME_STORAGE_KEY, preset.id);
+        localStorage.setItem(THEME_MODE_STORAGE_KEY, mode);
+        const { unmount } = renderDensityProvider();
+        const { colors, components, semantic } = preset.modes[mode];
+        const root = document.documentElement.style;
+        expect(root.getPropertyValue('--ant-color-primary')).toBe(colors.primary);
+        expect(root.getPropertyValue('--mos-accent')).toBe(colors.primary);
+        expect(root.getPropertyValue('--mos-surface-card')).toBe(colors.bgContainer);
+        expect(root.getPropertyValue('--mos-text-primary')).toBe(colors.textPrimary);
+        expect(root.getPropertyValue('--mos-table-header-bg')).toBe(components.tableHeaderBg);
+        expect(contrastRatio(semantic.accent, semantic.accentContrast)).toBeGreaterThanOrEqual(4.5);
+        unmount();
+      }
+    }
+  });
+
+  it('keeps the initial mode on reload after choosing a light-default preset', () => {
+    const view = render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    fireEvent.click(screen.getByRole('button', { name: 'Set Ivory' }));
+    view.unmount();
+    render(
+      <ThemeProvider>
+        <ThemeProbe />
+      </ThemeProvider>
+    );
+    expect(screen.getByTestId('theme-id')).toHaveTextContent('ivory');
+    expect(screen.getByTestId('theme-mode')).toHaveTextContent('dark');
   });
 
   it('provides built-in themes including Warm Ivory and Midnight', () => {

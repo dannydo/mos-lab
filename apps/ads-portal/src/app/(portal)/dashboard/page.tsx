@@ -262,7 +262,7 @@ export default function DashboardPage() {
           <div className="glass-card rounded-xl border border-default shadow-sm overflow-hidden flex flex-col">
             <div className="p-4 border-b border-default flex items-center justify-between">
               <span className="flex items-center gap-2 text-sm font-bold text-heading">
-                <LineChartOutlined className="text-[#b8941f]" /> Hiệu suất Chiến dịch Quảng cáo
+                <LineChartOutlined className="text-[var(--mos-accent-text)]" /> Hiệu suất Chiến dịch Quảng cáo
               </span>
             </div>
             <Table
@@ -279,7 +279,7 @@ export default function DashboardPage() {
         <Col xs={24} lg={8}>
           <div className="glass-card rounded-xl border border-default shadow-sm p-4 h-full flex flex-col gap-4">
             <span className="flex items-center gap-2 text-sm font-bold text-heading border-b border-default pb-3">
-              <NotificationOutlined className="text-[#b8941f]" /> Khuyến nghị & Báo động
+              <NotificationOutlined className="text-[var(--mos-accent-text)]" /> Khuyến nghị & Báo động
             </span>
             <div className="flex flex-col gap-3">
               {isAccountDisabled && (

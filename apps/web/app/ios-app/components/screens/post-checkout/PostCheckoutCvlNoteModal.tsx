@@ -208,7 +208,7 @@ export function PostCheckoutCvlNoteModal({
                   onClick={() => handleToggleChip(chip)}
                   className={`px-2.5 py-1 rounded-full border text-[11.5px] font-semibold cursor-pointer transition-colors ${
                     active
-                      ? 'bg-[#FFB400] text-black border-amber-400 font-bold'
+                      ? 'bg-mos-accent text-mos-on-accent border-mos-accent font-bold'
                       : isDark
                         ? 'bg-[#2C2C2E] text-neutral-300 border-white/10 hover:border-amber-500/40'
                         : 'bg-[#F2F2F7] text-neutral-700 border-black/8 hover:border-amber-500/40'
@@ -266,7 +266,7 @@ export function PostCheckoutCvlNoteModal({
             <button
               type="submit"
               disabled={isSubmitting || !noteText.trim()}
-              className="flex-1 py-2.5 rounded-xl bg-[#FFB400] text-black text-[12.5px] font-bold shadow-xs active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
+              className="flex-1 py-2.5 rounded-xl bg-mos-accent text-mos-on-accent text-[12.5px] font-bold shadow-xs active:scale-[0.98] transition-transform cursor-pointer disabled:opacity-50"
             >
               {isSubmitting ? 'Đang lưu...' : hasExistingOrderNote ? 'Nối vào ghi chú' : 'Lưu'}
             </button>

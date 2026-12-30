@@ -100,9 +100,7 @@ export function ReceiptQuickScanProductRow({ isDark, onOpenScanner }: ReceiptQui
       >
         <span className="inline-flex items-center gap-2 text-[12.5px] font-extrabold min-w-0 truncate">
           <span
-            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 ${
-              isDark ? 'bg-[#FFB400] text-black' : 'bg-[#FF9500] text-white'
-            }`}
+            className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 bg-mos-accent text-mos-on-accent`}
           >
             <QrCode className="w-3.5 h-3.5 stroke-[2.5]" aria-hidden="true" />
           </span>

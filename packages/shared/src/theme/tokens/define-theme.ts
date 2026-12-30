@@ -2,7 +2,7 @@
  * Theme Preset Factory for Building CoreThemeDefinition Registry Entries
  */
 
-import { adjustBrightness, hexToRgba } from '../palette-utils.js';
+import { adjustBrightness, hexToRgba, readableForeground } from '../palette-utils.js';
 import { themeTokens } from './design-tokens.js';
 import type {
   CoreThemeComponentTokens,
@@ -20,6 +20,8 @@ export function defineTheme(input: ThemePresetInput): CoreThemeDefinition {
   const bgElevated = c.bgElevated ?? (isLight ? '#ffffff' : adjustBrightness(c.bgContainer, 15));
   const borderSecondary =
     c.borderSecondary ?? (isLight ? adjustBrightness(c.borderColor, 5) : adjustBrightness(c.borderColor, -5));
+
+  const accentContrast = readableForeground(c.primary, isLight ? '#ffffff' : '#111827');
 
   const primaryModeColors: ThemeColors = {
     primary: c.primary,
@@ -46,7 +48,7 @@ export function defineTheme(input: ThemePresetInput): CoreThemeDefinition {
     border: c.borderColor,
     borderStrong: borderSecondary,
     accent: c.primary,
-    accentContrast: isLight ? '#ffffff' : '#111827',
+    accentContrast,
     accentSoft: hexToRgba(c.primary, isLight ? 0.12 : 0.16),
     accentBorder: hexToRgba(c.primary, isLight ? 0.34 : 0.38),
     focusRing: hexToRgba(c.primary, isLight ? 0.2 : 0.25),
@@ -84,12 +86,16 @@ export function defineTheme(input: ThemePresetInput): CoreThemeDefinition {
     ? {
         ...themeTokens.semantic.dark,
         accent: c.primary,
+        accentContrast,
+        focusRing: hexToRgba(c.primary, 0.25),
         accentSoft: hexToRgba(c.primary, 0.16),
         accentBorder: hexToRgba(c.primary, 0.38),
       }
     : {
         ...themeTokens.semantic.light,
         accent: c.primary,
+        accentContrast,
+        focusRing: hexToRgba(c.primary, 0.2),
         accentSoft: hexToRgba(c.primary, 0.12),
         accentBorder: hexToRgba(c.primary, 0.34),
       };
@@ -104,7 +110,7 @@ export function defineTheme(input: ThemePresetInput): CoreThemeDefinition {
         inputBg: '#1a2234',
       }
     : {
-        controlOutline: hexToRgba(c.primary, 0.25),
+        controlOutline: companionSemantic.focusRing,
         tableHeaderBg: '#f1f5f9',
         tableHeaderColor: '#0f172a',
         tableHeaderSplit: '#cbd5e1',

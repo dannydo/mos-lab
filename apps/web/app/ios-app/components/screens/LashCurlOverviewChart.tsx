@@ -127,7 +127,7 @@ export const LashCurlOverviewChart: React.FC<LashCurlOverviewChartProps> = ({ se
                     <span className="text-xs font-black text-black">{c.code} Curl</span>
                     <span
                       className={`text-[9.5px] font-black px-1.5 py-0.2 rounded ${
-                        active ? 'bg-[#FFB400] text-black' : 'bg-gray-200 text-gray-800'
+                        active ? 'bg-mos-accent text-mos-on-accent' : 'bg-gray-200 text-gray-800'
                       }`}
                     >
                       {c.angleLabel}

@@ -121,7 +121,7 @@ export function NaturalLashMeasurementsCard({
               </button>
             </div>
             {naturalLengthLabel ? (
-              <span className="px-2 py-0.5 rounded-full bg-[#FFB400] text-black font-black text-[11.5px] tabular-nums shadow-xs">
+              <span className="px-2 py-0.5 rounded-full bg-mos-accent text-mos-on-accent font-black text-[11.5px] tabular-nums shadow-xs">
                 {naturalLengthLabel}
               </span>
             ) : (
@@ -191,7 +191,7 @@ export function NaturalLashMeasurementsCard({
               </button>
             </div>
             {naturalThicknessLabel ? (
-              <span className="px-2 py-0.5 rounded-full bg-[#FFB400] text-black font-black text-[11px] tabular-nums shadow-xs">
+              <span className="px-2 py-0.5 rounded-full bg-mos-accent text-mos-on-accent font-black text-[11px] tabular-nums shadow-xs">
                 {naturalThicknessLabel}
               </span>
             ) : (
@@ -255,7 +255,7 @@ export function NaturalLashMeasurementsCard({
               </button>
             </div>
             {naturalCountLabel ? (
-              <span className="px-2 py-0.5 rounded-full bg-[#FFB400] text-black font-black text-[11px] tabular-nums shadow-xs">
+              <span className="px-2 py-0.5 rounded-full bg-mos-accent text-mos-on-accent font-black text-[11px] tabular-nums shadow-xs">
                 {naturalCountLabel}
               </span>
             ) : (
@@ -350,7 +350,7 @@ export function NaturalLashMeasurementsCard({
                   onClick={() => setSelectedLashTrail(dir.id)}
                   className={`w-9 h-8 rounded-lg text-center transition-all cursor-pointer text-[16px] font-black flex items-center justify-center focus-visible:outline-2 focus-visible:outline-[#FFB400] ${
                     active
-                      ? 'bg-[#FFB400] text-black shadow-xs ring-1 ring-amber-400'
+                      ? 'bg-mos-accent text-mos-on-accent shadow-xs ring-1 ring-amber-400'
                       : showMandatoryLashCheckAlert && !selectedLashTrail
                         ? isDark
                           ? 'bg-rose-950/30 border border-dashed border-rose-500/80 text-rose-200 hover:bg-rose-900/40'

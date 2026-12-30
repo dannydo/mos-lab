@@ -1,37 +1,32 @@
 import { theme as antdTheme, type ThemeConfig } from 'antd';
-import type { CoreThemeDefinition, getDensityMeasurements } from '@mos-lab/shared';
+import {
+  getAntThemeColors,
+  type CoreThemeDefinition,
+  type CoreThemeMode,
+  type getDensityMeasurements,
+} from '@mos-lab/shared';
 
-type ThemeModeSpec = CoreThemeDefinition['modes']['light'];
 type DensityMeasurements = ReturnType<typeof getDensityMeasurements>;
 
 export interface BuildAntdThemeConfigParams {
-  isDark: boolean;
+  mode: CoreThemeMode;
   coreTheme: CoreThemeDefinition;
-  currentTokens: ThemeModeSpec['colors'];
-  semanticTokens: ThemeModeSpec['semantic'];
-  componentTokens: ThemeModeSpec['components'];
   density: DensityMeasurements;
 }
 
 /**
  * Builds the memoized Ant Design theme configuration from resolved MOS CoreTheme tokens and density measurements.
  */
-export function buildAntdThemeConfig({
-  isDark,
-  coreTheme,
-  currentTokens,
-  semanticTokens,
-  componentTokens,
-  density,
-}: BuildAntdThemeConfigParams): ThemeConfig {
+export function buildAntdThemeConfig({ mode, coreTheme, density }: BuildAntdThemeConfigParams): ThemeConfig {
+  const active = coreTheme.modes[mode];
+  const { colors: currentTokens, semantic: semanticTokens, components: componentTokens } = active;
+  const colors = getAntThemeColors(active);
+  const algorithm = mode === 'dark' ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm;
   return {
-    algorithm: isDark ? antdTheme.darkAlgorithm : antdTheme.defaultAlgorithm,
+    // Ant derives darker seed colors in dark mode. Keep the palette's exact brand and status colors.
+    algorithm: (seed) => ({ ...algorithm(seed), ...colors }),
     token: {
-      colorPrimary: currentTokens.primary,
-      colorInfo: currentTokens.info,
-      colorSuccess: currentTokens.success,
-      colorWarning: currentTokens.warning,
-      colorError: currentTokens.error,
+      ...colors,
       controlOutline: componentTokens.controlOutline,
       controlOutlineWidth: 2,
       controlHeight: density.controlHeight,
@@ -41,16 +36,15 @@ export function buildAntdThemeConfig({
       borderRadiusSM: coreTheme.radii.sm,
       borderRadiusXS: coreTheme.radii.xs,
       fontFamily: coreTheme.typography.fontFamily,
-      colorBgContainer: currentTokens.bgContainer,
-      colorBgElevated: currentTokens.bgElevated,
-      colorBgLayout: currentTokens.bgLayout,
-      colorBorder: currentTokens.borderColor,
-      colorBorderSecondary: currentTokens.borderSecondary,
-      colorText: currentTokens.textPrimary,
-      colorTextSecondary: currentTokens.textSecondary,
-      colorTextDescription: currentTokens.textSecondary,
     },
     components: {
+      Segmented: {
+        itemSelectedBg: semanticTokens.accent,
+        itemSelectedColor: semanticTokens.accentContrast,
+        trackBg: semanticTokens.surfaceMuted,
+        itemColor: semanticTokens.textMuted,
+      },
+      Checkbox: { colorWhite: semanticTokens.accentContrast },
       DatePicker: {
         colorBorder: currentTokens.borderColor,
       },
@@ -71,6 +65,7 @@ export function buildAntdThemeConfig({
         borderColor: currentTokens.borderColor,
       },
       Button: {
+        primaryColor: semanticTokens.accentContrast,
         borderRadius: 6,
         fontWeight: 500,
         paddingInline: density.paddingInline,
@@ -85,7 +80,7 @@ export function buildAntdThemeConfig({
         headerBg: currentTokens.bgContainer,
       },
       Drawer: {
-        colorBgContainer: currentTokens.bgContainer,
+        colorBgElevated: currentTokens.bgContainer,
       },
       Notification: {
         colorBgElevated: semanticTokens.surfaceRaised,
@@ -134,6 +129,13 @@ export function buildAntdThemeConfig({
         itemInputBg: semanticTokens.surfaceRaised,
       },
       Menu: {
+        darkItemBg: semanticTokens.surface,
+        darkSubMenuItemBg: 'transparent',
+        darkItemColor: semanticTokens.text,
+        darkItemSelectedBg: semanticTokens.accent,
+        darkItemSelectedColor: semanticTokens.accentContrast,
+        darkItemHoverBg: semanticTokens.accentSoft ?? semanticTokens.focusRing,
+        darkItemHoverColor: semanticTokens.text,
         itemSelectedBg: semanticTokens.accent,
         itemSelectedColor: semanticTokens.accentContrast,
         itemHoverBg: semanticTokens.focusRing,
@@ -142,4 +144,16 @@ export function buildAntdThemeConfig({
       },
     },
   };
+}
+
+/** Publish aliases used by plain HTML and portal content outside Ant's component wrappers. */
+export function applyAntCssVariables(style: CSSStyleDeclaration, config: ThemeConfig) {
+  const tokens = antdTheme.getDesignToken(config);
+  for (const [name, value] of Object.entries(tokens)) {
+    if (name.startsWith('color') && typeof value === 'string') {
+      style.setProperty('--ant-' + name.replace(/[A-Z]/g, '-$&').toLowerCase(), value);
+    }
+  }
+  style.setProperty('--ant-border-radius-lg', tokens.borderRadiusLG + 'px');
+  style.setProperty('--ant-box-shadow-tertiary', tokens.boxShadowTertiary);
 }

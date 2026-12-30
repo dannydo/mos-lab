@@ -324,16 +324,16 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
         } transition-all hover:bg-black/[0.03] dark:hover:bg-white/[0.03] ${isBeingDragged ? 'opacity-45 scale-[0.99]' : ''}`}
         style={{
           background: isDropTarget
-            ? 'rgba(212, 168, 75, 0.14)'
+            ? 'var(--mos-focus-ring)'
             : isHighlighted
-              ? 'rgba(212, 168, 75, 0.18)'
+              ? 'var(--mos-accent-soft)'
               : linkedTask
-                ? 'rgba(212, 168, 75, 0.06)'
+                ? 'var(--mos-table-row-hover)'
                 : undefined,
           boxShadow: isDropTarget
-            ? 'inset 0 0 0 1.5px #d4a84b'
+            ? 'inset 0 0 0 1.5px var(--mos-accent)'
             : isHighlighted
-              ? '0 0 0 2px #d4a84b, inset 0 0 14px rgba(212, 168, 75, 0.28)'
+              ? '0 0 0 2px var(--mos-accent), inset 0 0 14px var(--mos-accent-border)'
               : undefined,
           borderRadius: isDropTarget || isHighlighted ? 10 : undefined,
         }}
@@ -341,7 +341,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
         {isDropTarget && (
           <div
             className="absolute -top-2.5 left-4 z-20 px-2 py-0.5 rounded-full text-[10.5px] font-extrabold inline-flex items-center gap-1 shadow-md pointer-events-none"
-            style={{ background: '#d4a84b', color: '#000' }}
+            style={{ background: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
           >
             <CornerDownRight size={11} />
             <span>Thả để gộp vào luồng trả lời của {senderNick || m.senderName}</span>
@@ -368,7 +368,7 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
               staffId: isMine ? currentUser?.id || m.senderId : m.senderId,
               name: m.senderName,
               rawAvatar: m.senderAvatar,
-              bgColor: m.roleColor || (isMine ? '#d4a84b' : '#3b82f6'),
+              bgColor: m.roleColor || (isMine ? token.colorPrimary : '#3b82f6'),
               sizeClass: 'w-8 h-8',
               roundedClass: 'rounded-full',
               isAiBot: isAiMessage,
@@ -388,16 +388,16 @@ export const MosChatMessageItem: React.FC<MosChatMessageItemProps> = React.memo(
                 <span className="text-[12.5px] font-bold">{m.senderName}</span>
               )}
               {isMine && (
-                <span
-                  className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full text-[9px] font-extrabold"
-                  style={{ background: 'rgba(212, 168, 75, 0.2)', color: '#d4a84b' }}
-                >
+                <span className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded-full text-[9px] font-extrabold bg-[var(--mos-accent-soft)] text-[color:var(--mos-accent-text)]">
                   Bạn
                 </span>
               )}
               <span
                 className="inline-flex items-center justify-center leading-none px-1.5 py-0.5 rounded text-[9.5px] font-bold"
-                style={{ background: `${m.roleColor || '#d4a84b'}22`, color: m.roleColor || '#d4a84b' }}
+                style={{
+                  background: m.roleColor ? `${m.roleColor}22` : 'var(--mos-accent-soft)',
+                  color: m.roleColor || 'var(--mos-accent-text)',
+                }}
               >
                 {m.senderRole}
               </span>

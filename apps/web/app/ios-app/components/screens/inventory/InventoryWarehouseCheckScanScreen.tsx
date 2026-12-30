@@ -381,7 +381,7 @@ export function InventoryWarehouseCheckScanScreen({
             <button
               type="button"
               onClick={() => setAlertModal(null)}
-              className="mt-4 w-full py-2 rounded bg-[#FFB400] text-black font-bold text-xs cursor-pointer"
+              className="mt-4 w-full py-2 rounded bg-mos-accent text-mos-on-accent font-bold text-xs cursor-pointer"
             >
               OK
             </button>

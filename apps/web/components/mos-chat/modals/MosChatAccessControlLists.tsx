@@ -244,9 +244,9 @@ export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps>
                   onClick={() => setAccessGroupFilter(pill.key)}
                   className="h-6 px-2 rounded-full text-[10px] font-extrabold whitespace-nowrap cursor-pointer shrink-0 transition-all"
                   style={{
-                    background: active ? '#d4a84b' : surfaceBg,
-                    color: active ? '#090d16' : token.colorTextSecondary,
-                    border: `1px solid ${active ? '#d4a84b' : borderStrong}`,
+                    background: active ? 'var(--mos-accent)' : surfaceBg,
+                    color: active ? 'var(--mos-accent-contrast)' : token.colorTextSecondary,
+                    border: `1px solid ${active ? 'var(--mos-accent)' : borderStrong}`,
                   }}
                 >
                   {pill.label}
@@ -320,9 +320,9 @@ export const MosChatAccessControlLists: React.FC<MosChatAccessControlListsProps>
                       <span
                         className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1 text-[10.5px] font-extrabold"
                         style={{
-                          background: 'rgba(212, 168, 75, 0.16)',
-                          color: '#d4a84b',
-                          border: '1px solid rgba(212, 168, 75, 0.35)',
+                          background: 'var(--mos-accent-soft)',
+                          color: 'var(--mos-accent-text)',
+                          border: '1px solid var(--mos-accent-border)',
                         }}
                       >
                         <Check size={12} /> Mặc định

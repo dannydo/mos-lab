@@ -74,8 +74,8 @@ export default function StaffTabsContent({
             padding: '10px 16px',
             border: 'none',
             background: 'none',
-            borderBottom: activeTab === 'account' ? '2px solid #D4A84B' : 'none',
-            color: activeTab === 'account' ? '#D4A84B' : token.colorTextDescription,
+            borderBottom: activeTab === 'account' ? '2px solid var(--mos-accent)' : 'none',
+            color: activeTab === 'account' ? 'var(--mos-accent-text)' : token.colorTextDescription,
             fontWeight: activeTab === 'account' ? 'bold' : 'normal',
             cursor: 'pointer',
           }}
@@ -89,8 +89,8 @@ export default function StaffTabsContent({
             padding: '10px 16px',
             border: 'none',
             background: 'none',
-            borderBottom: activeTab === 'profile' ? '2px solid #D4A84B' : 'none',
-            color: activeTab === 'profile' ? '#D4A84B' : token.colorTextDescription,
+            borderBottom: activeTab === 'profile' ? '2px solid var(--mos-accent)' : 'none',
+            color: activeTab === 'profile' ? 'var(--mos-accent-text)' : token.colorTextDescription,
             fontWeight: activeTab === 'profile' ? 'bold' : 'normal',
             cursor: 'pointer',
           }}
@@ -248,8 +248,8 @@ export default function StaffTabsContent({
           htmlType="submit"
           loading={submitting}
           style={{
-            background: '#D4A84B',
-            borderColor: '#D4A84B',
+            background: 'var(--mos-accent)',
+            borderColor: 'var(--mos-accent)',
             color: '#000',
             fontWeight: '600',
           }}

@@ -285,7 +285,7 @@ export function InventoryScannerScreen({
             <button
               type="button"
               onClick={() => setIsManualOpen(true)}
-              className="mt-3 px-4 py-1.5 rounded-lg bg-[#FFB400] text-black text-xs font-bold cursor-pointer"
+              className="mt-3 px-4 py-1.5 rounded-lg bg-mos-accent text-mos-on-accent text-xs font-bold cursor-pointer"
             >
               Nhập mã thủ công
             </button>
@@ -343,7 +343,7 @@ export function InventoryScannerScreen({
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-1.5 rounded bg-[#FFB400] text-black text-xs font-bold cursor-pointer"
+                  className="px-4 py-1.5 rounded bg-mos-accent text-mos-on-accent text-xs font-bold cursor-pointer"
                 >
                   Quét
                 </button>
@@ -378,7 +378,7 @@ export function InventoryScannerScreen({
             <button
               type="button"
               onClick={() => setAlertModal(null)}
-              className="mt-4 w-full py-2 rounded bg-[#FFB400] text-black font-bold text-xs cursor-pointer"
+              className="mt-4 w-full py-2 rounded bg-mos-accent text-mos-on-accent font-bold text-xs cursor-pointer"
             >
               OK
             </button>

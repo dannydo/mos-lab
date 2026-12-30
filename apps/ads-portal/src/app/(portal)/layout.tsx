@@ -63,21 +63,17 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         className={`fixed top-0 left-0 h-screen z-40 flex flex-col border-r transition-all duration-300 glass-card ${
           collapsed ? 'w-[70px]' : 'w-[260px]'
         }`}
-        style={{
-          backgroundColor: mounted && themeMode === 'dark' ? '#0d1222' : '#ffffff',
-          borderColor: mounted && themeMode === 'dark' ? 'rgba(255,255,255,0.08)' : '#e2e8f0',
-        }}
       >
         {/* Brand logo header */}
         <div className="flex items-center justify-between p-4 h-[64px] border-b border-default relative">
           <div className="flex items-center gap-3 overflow-hidden">
-            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-[#b8941f] to-[#d4af37] flex items-center justify-center text-white font-bold shrink-0 shadow-xs">
+            <div className="w-8 h-8 rounded-lg bg-gradient-to-tr from-primary to-primary-hover flex items-center justify-center text-on-primary font-bold shrink-0 shadow-xs">
               W
             </div>
             {!collapsed && (
               <div className="flex flex-col">
                 <span className="font-extrabold text-base tracking-wider text-heading leading-none">WINGS</span>
-                <span className="text-[9px] uppercase font-bold text-[#b8941f] tracking-widest mt-0.5">
+                <span className="text-[9px] uppercase font-bold text-[var(--mos-accent-text)] tracking-widest mt-0.5">
                   Ad Portal Pro
                 </span>
               </div>
@@ -88,11 +84,7 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
             <Button
               type="text"
               onClick={() => setCollapsed(!collapsed)}
-              className="absolute -right-3 top-4 z-50 w-6 h-6 rounded-full border border-default bg-container flex items-center justify-center p-0 text-secondary hover:text-primary shadow-xs"
-              style={{
-                backgroundColor: mounted && themeMode === 'dark' ? '#0d1222' : '#ffffff',
-                borderColor: mounted && themeMode === 'dark' ? 'rgba(255,255,255,0.12)' : '#cbd5e1',
-              }}
+              className="absolute -right-3 top-4 z-50 w-6 h-6 rounded-full border border-default bg-container flex items-center justify-center p-0 text-secondary hover:text-[var(--mos-accent-text)] shadow-xs"
             >
               {collapsed ? <ChevronRight size={12} /> : <ChevronLeft size={12} />}
             </Button>
@@ -111,17 +103,14 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
                   href={item.path}
                   className={`flex items-center gap-3 px-3 py-2.5 rounded-lg text-xs font-semibold transition-all group ${
                     isActive
-                      ? 'bg-[#b8941f]/15 text-[#b8941f] border border-[#b8941f]/30 font-bold shadow-xs'
+                      ? 'bg-primary/15 text-[var(--mos-accent-text)] border border-primary/30 font-bold shadow-xs'
                       : 'text-secondary hover:bg-hover hover:text-heading'
                   }`}
-                  style={{
-                    color: isActive ? '#b8941f' : undefined,
-                  }}
                 >
                   <Icon
                     size={17}
                     className={`shrink-0 transition-transform group-hover:scale-110 ${
-                      isActive ? 'text-[#b8941f]' : 'text-secondary'
+                      isActive ? 'text-[var(--mos-accent-text)]' : 'text-secondary'
                     }`}
                   />
                   {!collapsed && <span className="truncate">{item.label}</span>}
@@ -163,16 +152,10 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
         }}
       >
         {/* Top Global Floating Header */}
-        <header
-          className="sticky top-0 z-30 h-[64px] border-b flex items-center justify-between px-6 glass-card backdrop-blur-md transition-colors"
-          style={{
-            backgroundColor: mounted && themeMode === 'dark' ? 'rgba(13, 18, 34, 0.95)' : 'rgba(255, 255, 255, 0.95)',
-            borderColor: mounted && themeMode === 'dark' ? 'rgba(255,255,255,0.08)' : '#e2e8f0',
-          }}
-        >
+        <header className="sticky top-0 z-30 h-[64px] border-b flex items-center justify-between px-6 glass-card backdrop-blur-md transition-colors">
           {/* Breadcrumb & Active Title */}
           <div className="flex items-center gap-2.5">
-            <activeItem.icon size={18} className="text-[#b8941f]" />
+            <activeItem.icon size={18} className="text-[var(--mos-accent-text)]" />
             <h1 className="font-extrabold text-sm tracking-tight text-heading uppercase">{activeItem.label}</h1>
           </div>
 
@@ -180,14 +163,14 @@ export default function PortalLayout({ children }: { children: React.ReactNode }
           <div className="flex items-center gap-3">
             <Tooltip title="Thông báo hệ thống">
               <div className="p-2 rounded-lg hover:bg-gray-100 dark:hover:bg-gray-800 cursor-pointer text-secondary transition-colors relative">
-                <Badge dot color="#b8941f">
+                <Badge dot color="var(--mos-accent)">
                   <Bell size={16} />
                 </Badge>
               </div>
             </Tooltip>
 
             <Tooltip title="Trạng thái AI">
-              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#b8941f]/10 border border-[#b8941f]/30 text-[#b8941f] text-xs font-bold">
+              <div className="flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-primary/10 border border-primary/30 text-[var(--mos-accent-text)] text-xs font-bold">
                 <Sparkles size={13} />
                 <span>AI Active</span>
               </div>

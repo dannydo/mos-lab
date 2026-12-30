@@ -291,7 +291,7 @@ export function ConsultationNotesAndFooterPanel({
                   onClick={() => setCvllAssignmentMode('SELF_SERVICE')}
                   className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                     cvllAssignmentMode === 'SELF_SERVICE'
-                      ? 'bg-[#FFB400] text-black border-amber-500 font-black shadow-xs'
+                      ? 'bg-mos-accent text-mos-on-accent border-mos-accent font-black shadow-xs'
                       : isDark
                         ? 'bg-neutral-900 text-neutral-300 border-neutral-800 hover:border-neutral-700 font-bold'
                         : 'bg-white text-neutral-700 border-neutral-200 hover:border-neutral-300 font-bold'
@@ -371,7 +371,7 @@ export function ConsultationNotesAndFooterPanel({
               <button
                 type="button"
                 onClick={handleSubmit}
-                className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-extrabold text-[14px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
+                className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-extrabold text-[14px] shadow-md active:scale-98 transition-transform text-center cursor-pointer"
               >
                 {comboPurchaseTotal > 0
                   ? `LƯU TƯ VẤN & MUA COMBO (+${comboPurchaseTotal.toLocaleString('vi-VN')} Đ)`

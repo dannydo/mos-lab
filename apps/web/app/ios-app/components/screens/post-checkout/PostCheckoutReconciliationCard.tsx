@@ -421,7 +421,7 @@ export function PostCheckoutReconciliationCard({
         data-testid="post-checkout-submit-btn"
         disabled={isSubmitting}
         onClick={onSubmit}
-        className="w-full py-3 rounded-2xl bg-[#FFB400] text-black font-black text-[13.5px] shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
+        className="w-full py-3 rounded-2xl bg-mos-accent text-mos-on-accent font-black text-[13.5px] shadow-md flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
       >
         {isSubmitting ? <RefreshCw className="w-4 h-4 animate-spin" /> : <CheckCircle2 className="w-4 h-4" />}
         <span>{delta.requiresCounterApproval ? 'GỬI QUẦY DUYỆT ĐIỀU CHỈNH' : 'XÁC NHẬN CẬP NHẬT & KẾT CHUYỂN'}</span>

@@ -147,7 +147,7 @@ export function ConsultationUnderMinkStrip({
           onClick={() => setUnderMinkServiceType('Normal')}
           className={`px-1.5 py-0.5 rounded-md font-bold cursor-pointer transition-all whitespace-nowrap ${
             underMinkServiceType === 'Normal'
-              ? 'bg-[#FFB400] text-black shadow-2xs'
+              ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
               : isDark
                 ? 'text-neutral-400 hover:text-white'
                 : 'text-neutral-500 hover:text-black'

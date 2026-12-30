@@ -137,7 +137,7 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
         {taskModalSourceMsg && (
           <div
             className="p-2 rounded-lg text-[11.5px]"
-            style={{ background: surfaceRaised, borderLeft: '3px solid #d4a84b' }}
+            style={{ background: surfaceRaised, borderLeft: '3px solid var(--mos-accent)' }}
           >
             <strong>{taskModalSourceMsg.senderName}:</strong> &ldquo;{taskModalSourceMsg.text}&rdquo;
           </div>
@@ -264,7 +264,7 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
           className="p-2.5 rounded-lg space-y-2 text-left"
           style={{
             background: surfaceRaised,
-            border: `1px solid ${taskDeadline ? 'rgba(212, 168, 75, 0.4)' : borderColor}`,
+            border: `1px solid ${taskDeadline ? 'var(--mos-accent-border)' : borderColor}`,
           }}
         >
           <div className="flex items-center justify-between text-[11px] font-bold text-slate-400">
@@ -293,9 +293,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
                   }}
                   className="h-8 rounded-lg text-[11px] font-semibold cursor-pointer transition-colors"
                   style={{
-                    background: isSelected ? 'rgba(212, 168, 75, 0.18)' : surfaceRaised,
-                    border: `1px solid ${isSelected ? '#d4a84b' : borderColor}`,
-                    color: isSelected ? '#d4a84b' : token.colorText,
+                    background: isSelected ? 'var(--mos-accent-soft)' : surfaceRaised,
+                    border: `1px solid ${isSelected ? 'var(--mos-accent)' : borderColor}`,
+                    color: isSelected ? 'var(--mos-accent-text)' : token.colorText,
                   }}
                 >
                   {preset.label}
@@ -314,9 +314,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
               }}
               className="h-8 rounded-lg text-[11px] font-bold cursor-pointer transition-colors col-span-3 flex items-center justify-center gap-1.5"
               style={{
-                background: taskDeadlineMode === 'custom' ? 'rgba(212, 168, 75, 0.18)' : surfaceRaised,
-                border: `1px solid ${taskDeadlineMode === 'custom' ? '#d4a84b' : borderColor}`,
-                color: taskDeadlineMode === 'custom' ? '#d4a84b' : token.colorText,
+                background: taskDeadlineMode === 'custom' ? 'var(--mos-accent-soft)' : surfaceRaised,
+                border: `1px solid ${taskDeadlineMode === 'custom' ? 'var(--mos-accent)' : borderColor}`,
+                color: taskDeadlineMode === 'custom' ? 'var(--mos-accent-text)' : token.colorText,
               }}
             >
               <Calendar size={13} />
@@ -369,9 +369,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
                     onClick={() => setTaskDeadline(chip.get())}
                     className="px-2 py-0.5 rounded text-[10px] cursor-pointer hover:opacity-80 transition-opacity tabular-nums"
                     style={{
-                      background: 'rgba(212, 168, 75, 0.12)',
-                      color: '#d4a84b',
-                      border: '1px solid rgba(212, 168, 75, 0.25)',
+                      background: 'var(--mos-accent-soft)',
+                      color: 'var(--mos-accent-text)',
+                      border: '1px solid var(--mos-accent-border)',
                     }}
                   >
                     {chip.label}
@@ -463,9 +463,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
                   }}
                   className="h-8 rounded-lg text-[11.5px] font-semibold cursor-pointer transition-colors"
                   style={{
-                    background: isSelected ? 'rgba(212, 168, 75, 0.18)' : surfaceRaised,
-                    border: `1px solid ${isSelected ? '#d4a84b' : borderColor}`,
-                    color: isSelected ? '#d4a84b' : token.colorText,
+                    background: isSelected ? 'var(--mos-accent-soft)' : surfaceRaised,
+                    border: `1px solid ${isSelected ? 'var(--mos-accent)' : borderColor}`,
+                    color: isSelected ? 'var(--mos-accent-text)' : token.colorText,
                   }}
                 >
                   {preset.label}
@@ -483,9 +483,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
               }}
               className="h-8 rounded-lg text-[11.5px] font-bold cursor-pointer transition-colors col-span-3 flex items-center justify-center gap-1.5"
               style={{
-                background: taskRemindMode === 'custom' ? 'rgba(212, 168, 75, 0.18)' : surfaceRaised,
-                border: `1px solid ${taskRemindMode === 'custom' ? '#d4a84b' : borderColor}`,
-                color: taskRemindMode === 'custom' ? '#d4a84b' : token.colorText,
+                background: taskRemindMode === 'custom' ? 'var(--mos-accent-soft)' : surfaceRaised,
+                border: `1px solid ${taskRemindMode === 'custom' ? 'var(--mos-accent)' : borderColor}`,
+                color: taskRemindMode === 'custom' ? 'var(--mos-accent-text)' : token.colorText,
               }}
             >
               <Calendar size={13} />
@@ -539,9 +539,9 @@ export const MosChatTaskModal: React.FC<MosChatTaskModalProps> = ({
                     onClick={() => setCustomRemindDate(chip.get())}
                     className="px-2 py-0.5 rounded text-[10.5px] cursor-pointer hover:opacity-80 transition-opacity tabular-nums"
                     style={{
-                      background: 'rgba(212, 168, 75, 0.12)',
-                      color: '#d4a84b',
-                      border: '1px solid rgba(212, 168, 75, 0.25)',
+                      background: 'var(--mos-accent-soft)',
+                      color: 'var(--mos-accent-text)',
+                      border: '1px solid var(--mos-accent-border)',
                     }}
                   >
                     {chip.label}

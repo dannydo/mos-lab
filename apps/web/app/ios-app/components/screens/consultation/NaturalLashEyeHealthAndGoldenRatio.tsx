@@ -208,7 +208,7 @@ export function NaturalLashEyeHealthAndGoldenRatio({
                     onClick={() => setSelectedLashHealth(h.id)}
                     className={`py-1.5 px-1 rounded-lg text-center transition-all cursor-pointer font-bold text-[10px] leading-tight focus-visible:outline-2 focus-visible:outline-[#FFB400] ${
                       active
-                        ? 'bg-[#FFB400] text-black shadow-xs font-black'
+                        ? 'bg-mos-accent text-mos-on-accent shadow-xs font-black'
                         : showMandatoryLashCheckAlert && !selectedLashHealth
                           ? isDark
                             ? 'bg-rose-950/30 border border-dashed border-rose-500/70 text-rose-200 hover:bg-rose-900/40'
@@ -286,7 +286,7 @@ export function NaturalLashEyeHealthAndGoldenRatio({
                     onClick={() => setSelectedMedicalProblem(m.id)}
                     className={`py-1.5 px-1 rounded-lg text-center transition-all cursor-pointer font-bold text-[10px] leading-tight focus-visible:outline-2 focus-visible:outline-[#FFB400] ${
                       active
-                        ? 'bg-[#FFB400] text-black shadow-xs font-black'
+                        ? 'bg-mos-accent text-mos-on-accent shadow-xs font-black'
                         : showMandatoryLashCheckAlert && !selectedMedicalProblem
                           ? isDark
                             ? 'bg-rose-950/30 border border-dashed border-rose-500/70 text-rose-200 hover:bg-rose-900/40'
@@ -306,11 +306,15 @@ export function NaturalLashEyeHealthAndGoldenRatio({
       </div>
 
       {/* CARD 3: KHUYẾN NGHỊ KHOA HỌC WINGS (CHỈ TÍNH TOÁN SAU KHI ĐO ĐỦ 7/7 THÔNG SỐ) */}
-      <div className={`rounded-2xl p-3 shadow-sm border space-y-2.5 ${isDark ? 'bg-[#1C1C1E] text-white border-amber-500/30' : 'bg-[var(--mos-surface)] text-[var(--mos-text)] border-amber-300'}`}>
+      <div
+        className={`rounded-2xl p-3 shadow-sm border space-y-2.5 ${isDark ? 'bg-[#1C1C1E] text-white border-amber-500/30' : 'bg-[var(--mos-surface)] text-[var(--mos-text)] border-amber-300'}`}
+      >
         <div className="flex items-center justify-between">
           <div className="flex items-center gap-1.5">
             <Sparkles className="w-4 h-4 text-[#FFB400]" />
-            <span className={`text-[11.5px] font-black uppercase tracking-wide ${isDark ? 'text-amber-400' : 'text-amber-700'}`}>
+            <span
+              className={`text-[11.5px] font-black uppercase tracking-wide ${isDark ? 'text-amber-400' : 'text-amber-700'}`}
+            >
               Gợi ý tỷ lệ vàng Wings
             </span>
           </div>
@@ -341,7 +345,9 @@ export function NaturalLashEyeHealthAndGoldenRatio({
           <div className="grid grid-cols-4 gap-1 text-center">
             <div className="bg-[var(--mos-surface-raised)] border border-[var(--mos-surface-border)] rounded-lg py-1 px-1 min-w-0">
               <span className="text-[8px] font-bold text-[var(--mos-text-muted)] uppercase block">Dòng mi</span>
-              <span className={`text-[10px] font-black block truncate mt-0.5 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>
+              <span
+                className={`text-[10px] font-black block truncate mt-0.5 ${isDark ? 'text-amber-300' : 'text-amber-700'}`}
+              >
                 {recommendation.recommendedMaterial.replace(/New\s*/i, '').replace(/\s*\(.*\)/, '')}
               </span>
             </div>
@@ -353,13 +359,17 @@ export function NaturalLashEyeHealthAndGoldenRatio({
             </div>
             <div className="bg-[var(--mos-surface-raised)] border border-[var(--mos-surface-border)] rounded-lg py-1 px-1 min-w-0">
               <span className="text-[8px] font-bold text-[var(--mos-text-muted)] uppercase block">Dày</span>
-              <span className={`text-[10px] font-black block truncate mt-0.5 tabular-nums ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}>
+              <span
+                className={`text-[10px] font-black block truncate mt-0.5 tabular-nums ${isDark ? 'text-emerald-300' : 'text-emerald-700'}`}
+              >
                 {recommendation.recommendedThickness.replace(/\s*mm/gi, '')}
               </span>
             </div>
             <div className="bg-[var(--mos-surface-raised)] border border-[var(--mos-surface-border)] rounded-lg py-1 px-1 min-w-0">
               <span className="text-[8px] font-bold text-[var(--mos-text-muted)] uppercase block">Dài tối đa</span>
-              <span className={`text-[10px] font-black block truncate mt-0.5 tabular-nums ${isDark ? 'text-blue-300' : 'text-blue-700'}`}>
+              <span
+                className={`text-[10px] font-black block truncate mt-0.5 tabular-nums ${isDark ? 'text-blue-300' : 'text-blue-700'}`}
+              >
                 ≤ {recommendation.maxSafeMm}
               </span>
             </div>
@@ -367,8 +377,8 @@ export function NaturalLashEyeHealthAndGoldenRatio({
         ) : (
           <div className="bg-[var(--mos-surface-muted)] border border-dashed border-[var(--mos-surface-border-strong)] rounded-xl px-3 py-2 text-[11px] text-[var(--mos-text-muted)] leading-relaxed">
             Không có thông số mặc định cho khách hàng. Vui lòng đo & chọn đủ{' '}
-            <strong className={`tabular-nums ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>7/7</strong> thông số mi thật ở trên để hệ thống tính Tỷ Lệ
-            Vàng an toàn.
+            <strong className={`tabular-nums ${isDark ? 'text-amber-300' : 'text-amber-700'}`}>7/7</strong> thông số mi
+            thật ở trên để hệ thống tính Tỷ Lệ Vàng an toàn.
           </div>
         )}
       </div>

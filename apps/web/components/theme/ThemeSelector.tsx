@@ -56,7 +56,7 @@ export function ThemeSelector({ isAdmin }: { isAdmin?: boolean } = {}) {
                   )}
                 </div>
               </div>
-              {isActive && <Check className="w-3.5 h-3.5 text-amber-500 flex-shrink-0" />}
+              {isActive && <Check className="w-3.5 h-3.5 text-[var(--mos-accent-text)] flex-shrink-0" />}
             </div>
           ),
           onClick: () => {
@@ -76,7 +76,7 @@ export function ThemeSelector({ isAdmin }: { isAdmin?: boolean } = {}) {
       label: (
         <div className="flex items-center gap-2 text-xs py-0.5">
           {themeMode === 'dark' ? (
-            <Sun className="w-3.5 h-3.5 text-amber-500" />
+            <Sun className="w-3.5 h-3.5 text-[var(--mos-accent-text)]" />
           ) : (
             <Moon className="w-3.5 h-3.5 text-indigo-500" />
           )}
@@ -90,7 +90,7 @@ export function ThemeSelector({ isAdmin }: { isAdmin?: boolean } = {}) {
           {
             key: 'open-studio',
             label: (
-              <div className="flex items-center gap-2 text-xs font-semibold text-amber-600 dark:text-amber-400 py-0.5">
+              <div className="flex items-center gap-2 text-xs font-semibold text-[var(--mos-accent-text)] py-0.5">
                 <Sparkles className="w-3.5 h-3.5" />
                 <span>Theme Studio (Tự sửa / Dán màu)</span>
               </div>
@@ -106,15 +106,15 @@ export function ThemeSelector({ isAdmin }: { isAdmin?: boolean } = {}) {
       <Dropdown menu={{ items: menuItems }} placement="bottomRight" arrow trigger={['click']}>
         <button
           type="button"
-          className="mos-header-icon-action flex items-center justify-center relative group p-2 rounded-lg hover:bg-slate-100 dark:hover:bg-slate-800 transition-colors"
+          className="mos-header-icon-action flex items-center justify-center relative group p-2 rounded-lg hover:bg-[var(--mos-accent-soft)] transition-colors"
           title={`Giao diện hiện tại: ${currentThemeItem?.label || 'mOS Theme'}`}
           aria-label="Chọn Theme Giao Diện"
         >
-          <Palette className="w-4 h-4 text-slate-600 dark:text-slate-300 group-hover:text-amber-500 transition-colors" />
+          <Palette className="w-4 h-4 text-[var(--mos-text-muted)] group-hover:text-[var(--mos-accent-text)] transition-colors" />
           {/* Swatch indicator dot */}
           <span
             className="absolute bottom-1.5 right-1.5 w-2 h-2 rounded-full border border-white dark:border-slate-900 shadow-xs"
-            style={{ backgroundColor: currentThemeItem?.colors.primary || '#d4a84b' }}
+            style={{ backgroundColor: currentThemeItem?.colors.primary || 'var(--mos-accent)' }}
           />
         </button>
       </Dropdown>

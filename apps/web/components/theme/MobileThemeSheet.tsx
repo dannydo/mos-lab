@@ -60,10 +60,10 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
       {/* Header: Icon & Active Indicator */}
       <div className="flex items-center justify-between text-[11px] font-bold uppercase tracking-wider px-0.5">
         <span className="flex items-center gap-1.5" style={{ color: 'var(--mos-text-muted)' }}>
-          <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mos-accent)' }} />
+          <Palette className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mos-accent-text)' }} />
           <span>Giao diện & Tông màu</span>
         </span>
-        <span className="text-[10.5px] font-black truncate max-w-[165px]" style={{ color: 'var(--mos-accent)' }}>
+        <span className="text-[10.5px] font-black truncate max-w-[165px]" style={{ color: 'var(--mos-accent-text)' }}>
           {activeModeBadge}
         </span>
       </div>
@@ -106,7 +106,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
             resolvedPreference === 'dark'
               ? {
                   backgroundColor: 'var(--mos-surface)',
-                  color: 'var(--mos-accent)',
+                  color: 'var(--mos-accent-text)',
                   boxShadow: 'var(--mos-shadow)',
                 }
               : {
@@ -132,7 +132,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
             resolvedPreference === 'auto'
               ? {
                   backgroundColor: 'var(--mos-surface)',
-                  color: 'var(--mos-accent)',
+                  color: 'var(--mos-accent-text)',
                   boxShadow: 'var(--mos-shadow)',
                 }
               : {
@@ -140,7 +140,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
                 }
           }
         >
-          <Smartphone className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mos-accent)' }} />
+          <Smartphone className="w-3.5 h-3.5 shrink-0" style={{ color: 'var(--mos-accent-text)' }} />
           <span>Tự động</span>
         </button>
       </div>
@@ -153,7 +153,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
           <span className="font-medium" style={{ color: 'var(--mos-text-muted)' }}>
             Chủ đề màu ({availableCoreThemes.length} phong cách):
           </span>
-          <span className="font-extrabold truncate max-w-[170px]" style={{ color: 'var(--mos-accent)' }}>
+          <span className="font-extrabold truncate max-w-[170px]" style={{ color: 'var(--mos-accent-text)' }}>
             {currentThemeItem?.label || 'mOS Obsidian Gold'}
           </span>
         </div>
@@ -183,7 +183,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
                     <span
                       className="w-3.5 h-3.5 rounded-full shadow-xs shrink-0 border"
                       style={{
-                        backgroundColor: t.colors?.primary || '#d4a84b',
+                        backgroundColor: t.colors?.primary || 'var(--mos-accent)',
                         borderColor: 'var(--mos-surface-border-strong)',
                       }}
                     />
@@ -197,7 +197,7 @@ export const MobileThemeSelectorBlock: React.FC<MobileThemeSelectorBlockProps> =
                       />
                     )}
                   </div>
-                  {active && <Check className="w-3 h-3 stroke-[3]" style={{ color: 'var(--mos-accent)' }} />}
+                  {active && <Check className="w-3 h-3 stroke-[3]" style={{ color: 'var(--mos-accent-text)' }} />}
                 </div>
                 <div className="text-[11px] font-extrabold truncate leading-tight">{t.label}</div>
               </button>

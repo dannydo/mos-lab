@@ -179,12 +179,12 @@ const MosChatDesktopPortalShell: React.FC<MosChatDesktopPortalShellProps> = ({
     if (standalone) {
       const isCv = isCvRole(currentUser?.role);
       return (
-        <div className="w-full h-screen bg-[#090d16] flex flex-col items-center justify-center p-6 text-center text-slate-300">
-          <div className="w-16 h-16 rounded-2xl bg-amber-500/10 text-amber-400 flex items-center justify-center mb-4 border border-amber-500/20 shadow-md">
+        <div className="w-full h-screen bg-[var(--background)] flex flex-col items-center justify-center p-6 text-center text-[var(--mos-text)]">
+          <div className="w-16 h-16 rounded-2xl bg-[var(--mos-accent-soft)] text-[var(--mos-accent-text)] flex items-center justify-center mb-4 border border-[var(--mos-accent-border)] shadow-md">
             <Lock className="w-8 h-8" />
           </div>
-          <h2 className="text-xl font-bold text-white mb-2">Chưa được cấp quyền truy cập mOS Chat</h2>
-          <p className="text-sm text-slate-400 max-w-md mb-6 leading-relaxed">
+          <h2 className="text-xl font-bold mb-2">Chưa được cấp quyền truy cập mOS Chat</h2>
+          <p className="text-sm text-[var(--mos-text-muted)] max-w-md mb-6 leading-relaxed">
             Tài khoản của bạn ({currentUser?.displayName || currentUser?.username || 'nhân sự'}) hiện chưa được quản trị
             viên mở quyền tham gia mOS Chat nội bộ. Vui lòng liên hệ Admin để được cấp quyền.
           </p>
@@ -196,7 +196,7 @@ const MosChatDesktopPortalShell: React.FC<MosChatDesktopPortalShellProps> = ({
                 window.location.href = isCv ? '/dashboard/cv' : '/dashboard';
               }
             }}
-            className="px-5 py-2.5 rounded-xl bg-amber-400 text-black font-bold text-sm hover:bg-amber-300 active:scale-95 transition-all cursor-pointer shadow-lg"
+            className="px-5 py-2.5 rounded-xl bg-[var(--mos-accent)] text-[var(--mos-accent-contrast)] font-bold text-sm hover:brightness-105 active:scale-95 transition-all cursor-pointer shadow-lg"
           >
             Quay lại mOS Dashboard
           </button>

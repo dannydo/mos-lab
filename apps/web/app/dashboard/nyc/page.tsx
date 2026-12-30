@@ -190,38 +190,6 @@ export default function NycCampaignPage() {
       />
 
       <style jsx global>{`
-        /* Custom styles for Ant Design Table under Dark & Light Mode */
-        .dark-theme .antd-custom-table .ant-table {
-          background: #111827 !important;
-          color: #cbd5e1 !important;
-        }
-        .light-theme .antd-custom-table .ant-table {
-          background: #ffffff !important;
-          color: #0f172a !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-thead > tr > th {
-          background: #1e293b !important;
-          color: #d4a84b !important;
-          border-bottom: 1px solid #334155 !important;
-        }
-        .light-theme .antd-custom-table .ant-table-thead > tr > th {
-          background: #f8fafc !important;
-          color: #9e7118 !important;
-          border-bottom: 1px solid #e2e8f0 !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-tbody > tr > td {
-          border-bottom: 1px solid #1f2937 !important;
-        }
-        .light-theme .antd-custom-table .ant-table-tbody > tr > td {
-          border-bottom: 1px solid #e2e8f0 !important;
-        }
-        .dark-theme .antd-custom-table .ant-table-row:hover > td {
-          background: #1e293b !important;
-        }
-        .light-theme .antd-custom-table .ant-table-row:hover > td {
-          background: #f1f5f9 !important;
-        }
-
         /* Row highlighting - Light Theme */
         .light-theme .row-missed-light > td {
           background-color: #fff1f0 !important;
@@ -260,14 +228,6 @@ export default function NycCampaignPage() {
         }
         .dark-theme .row-hope-dark:hover > td {
           background-color: #382c16 !important;
-        }
-
-        /* Gold highlights for both light/dark */
-        .antd-custom-table .ant-pagination-item-active {
-          border-color: #d4a84b !important;
-        }
-        .antd-custom-table .ant-pagination-item-active a {
-          color: #d4a84b !important;
         }
 
         /* Compact line height & padding */

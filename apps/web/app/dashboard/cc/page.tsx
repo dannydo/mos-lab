@@ -146,7 +146,10 @@ export default function CcDashboardPage() {
       const tabParam = urlParams.get('tab');
       const savedTab = localStorage.getItem('cc_active_tab');
       const initialTab = tabParam || savedTab;
-      if (initialTab && ['xoay', 'thuong', 'game', 'tip', 'diamond', 'thunhap', 'cb', 'campaign'].includes(initialTab)) {
+      if (
+        initialTab &&
+        ['xoay', 'thuong', 'game', 'tip', 'diamond', 'thunhap', 'cb', 'campaign'].includes(initialTab)
+      ) {
         return initialTab;
       }
     }
@@ -614,7 +617,7 @@ export default function CcDashboardPage() {
                 <TableSettingsTrigger
                   title="Cấu hình CC"
                   data-ui="cc-settings-trigger"
-                  className="!border-[#D4A84B] !text-[#D4A84B] hover:!border-[#e7bd61] hover:!text-[#e7bd61]"
+                  className="!border-[var(--mos-accent)] !text-[var(--mos-accent-text)] hover:!bg-[var(--mos-accent-soft)]"
                 />
               </span>
             </Dropdown>

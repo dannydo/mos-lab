@@ -241,14 +241,20 @@ export const LashMaterialConfiguratorModal: React.FC<LashMaterialConfiguratorMod
         {/* Top Header — Title left, Close [✕] right */}
         <div className="px-4 py-3 bg-[var(--mos-surface)] text-[var(--mos-text)] border-b border-[var(--mos-surface-border)] flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2 min-w-0">
-            <span className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 ${isDark ? 'bg-[#FFB400]/20 border-[#FFB400]/50 text-[#FFB400]' : 'bg-amber-100 border-amber-300 text-amber-700'}`}>
+            <span
+              className={`w-7 h-7 rounded-xl border flex items-center justify-center shrink-0 ${isDark ? 'bg-[#FFB400]/20 border-[#FFB400]/50 text-[#FFB400]' : 'bg-amber-100 border-amber-300 text-amber-700'}`}
+            >
               <Sliders className="w-3.5 h-3.5" />
             </span>
             <div className="min-w-0">
-              <div className={`text-[10px] font-extrabold uppercase tracking-widest ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
+              <div
+                className={`text-[10px] font-extrabold uppercase tracking-widest ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}
+              >
                 TRÌNH CẤU HÌNH RÀNG BUỘC KỸ THUẬT MI
               </div>
-              <div className="text-[14px] font-black text-[var(--mos-text)] truncate">Chất Liệu → Thiết Kế → Dày · Dài · Cong</div>
+              <div className="text-[14px] font-black text-[var(--mos-text)] truncate">
+                Chất Liệu → Thiết Kế → Dày · Dài · Cong
+              </div>
             </div>
           </div>
 
@@ -301,7 +307,9 @@ export const LashMaterialConfiguratorModal: React.FC<LashMaterialConfiguratorMod
           </div>
 
           {isAddingMaterial && (
-            <div className={`flex items-center gap-1.5 p-2 rounded-xl border ${isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50/80 border-amber-200'}`}>
+            <div
+              className={`flex items-center gap-1.5 p-2 rounded-xl border ${isDark ? 'bg-amber-500/10 border-amber-500/30' : 'bg-amber-50/80 border-amber-200'}`}
+            >
               <input
                 type="text"
                 value={newMaterialName}
@@ -352,7 +360,9 @@ export const LashMaterialConfiguratorModal: React.FC<LashMaterialConfiguratorMod
           {/* Live Pipeline Preview Banner */}
           <div className="bg-[var(--mos-surface)] text-[var(--mos-text)] rounded-2xl p-3 shadow-sm border border-[var(--mos-surface-border)]">
             <div className="flex items-center justify-between mb-1.5">
-              <span className={`text-[9px] font-extrabold uppercase tracking-wider flex items-center gap-1 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}>
+              <span
+                className={`text-[9px] font-extrabold uppercase tracking-wider flex items-center gap-1 ${isDark ? 'text-[#FFB400]' : 'text-amber-700'}`}
+              >
                 <Sparkles className="w-3 h-3" />
                 LUỒNG ÁP DỤNG TỨC THÌ CỦA {activeMaterial.shortLabel.toUpperCase()}
               </span>
@@ -369,19 +379,25 @@ export const LashMaterialConfiguratorModal: React.FC<LashMaterialConfiguratorMod
             </div>
 
             <div className="flex flex-wrap items-center gap-1 text-[10px] font-bold">
-              <span className="px-2 py-0.5 rounded-md bg-[#FFB400] text-black font-black">
+              <span className="px-2 py-0.5 rounded-md bg-mos-accent text-mos-on-accent font-black">
                 1. {activeMaterial.shortLabel}
               </span>
               <ArrowRight className="w-3 h-3 text-[var(--mos-text-muted)] shrink-0" />
-              <span className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-emerald-300 border-white/15' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}>
+              <span
+                className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-emerald-300 border-white/15' : 'bg-emerald-50 text-emerald-700 border-emerald-200'}`}
+              >
                 2. Thiết kế: {activeMaterial.allowedDesigns.join(', ')}
               </span>
               <ArrowRight className="w-3 h-3 text-[var(--mos-text-muted)] shrink-0" />
-              <span className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-amber-300 border-white/15' : 'bg-amber-50 text-amber-700 border-amber-200'}`}>
+              <span
+                className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-amber-300 border-white/15' : 'bg-amber-50 text-amber-700 border-amber-200'}`}
+              >
                 3. Cong: {activeMaterial.allowedCurls.join(', ')}
               </span>
               <ArrowRight className="w-3 h-3 text-[var(--mos-text-muted)] shrink-0" />
-              <span className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-sky-300 border-white/15' : 'bg-sky-50 text-sky-700 border-sky-200'}`}>
+              <span
+                className={`px-2 py-0.5 rounded-md border ${isDark ? 'bg-white/10 text-sky-300 border-white/15' : 'bg-sky-50 text-sky-700 border-sky-200'}`}
+              >
                 Dày: {activeMaterial.allowedThicknesses.map((t) => t.replace(' mm', '')).join(', ')}mm
               </span>
             </div>

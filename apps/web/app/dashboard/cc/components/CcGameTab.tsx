@@ -143,7 +143,7 @@ export default function CcGameTab() {
       {/* WHEEL BONUS CAP 1.5X VISUALIZATION CARD */}
       <Card
         variant="outlined"
-        style={{ background: token.colorBgContainer, borderColor: '#d4a84b' }}
+        style={{ background: token.colorBgContainer, borderColor: 'var(--mos-accent)' }}
         className="mb-6 shadow-sm rounded-xl border-l-4 border-l-amber-500"
       >
         <div className="flex flex-wrap justify-between items-center gap-4">

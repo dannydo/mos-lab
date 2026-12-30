@@ -180,11 +180,11 @@ export const MosChatThreadReplyItem: React.FC<MosChatThreadReplyItemProps> = Rea
             sizeClass: 'w-6 h-6 mt-0.5',
             textClass: 'text-[9.5px]',
             bgStyle: isReplyMine
-              ? 'linear-gradient(135deg, #d4a84b 0%, #b45309 100%)'
+              ? 'var(--mos-accent)'
               : isAiReply
-                ? 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 55%, #d4a84b 100%)'
+                ? 'linear-gradient(135deg, #8b5cf6 0%, #6366f1 55%, var(--mos-accent) 100%)'
                 : '#2563eb',
-            textColor: isReplyMine ? '#000' : '#fff',
+            textColor: isReplyMine ? 'var(--mos-accent-contrast)' : '#fff',
             isAiBot: isAiReply,
           })}
           <div
@@ -228,11 +228,15 @@ export const MosChatThreadReplyItem: React.FC<MosChatThreadReplyItemProps> = Rea
             >
               {nick && nick !== r.senderName ? (
                 <span className="inline-flex items-center gap-1">
-                  <span style={{ color: isReplyMine ? '#d4a84b' : isAiReply ? '#a855f7' : '#10b981' }}>{nick}</span>
+                  <span style={{ color: isReplyMine ? 'var(--mos-accent-text)' : isAiReply ? '#a855f7' : '#10b981' }}>
+                    {nick}
+                  </span>
                   <span className="text-slate-400 font-normal">({r.senderName})</span>
                 </span>
               ) : (
-                <span style={{ color: isReplyMine ? '#d4a84b' : isAiReply ? '#a855f7' : token.colorText }}>
+                <span
+                  style={{ color: isReplyMine ? 'var(--mos-accent-text)' : isAiReply ? '#a855f7' : token.colorText }}
+                >
                   {r.senderName}
                 </span>
               )}
@@ -443,9 +447,9 @@ export const MosChatThreadReplyItem: React.FC<MosChatThreadReplyItemProps> = Rea
                           }}
                           className="inline-flex items-center gap-1 px-1.5 py-0.5 rounded-full text-[10.5px] font-bold cursor-pointer tabular-nums transition-all hover:scale-105"
                           style={{
-                            background: reactedByMe ? 'rgba(212, 168, 75, 0.16)' : surfaceRaised,
-                            border: `1px solid ${reactedByMe ? 'rgba(212, 168, 75, 0.55)' : borderColor}`,
-                            color: reactedByMe ? '#d4a84b' : token.colorText,
+                            background: reactedByMe ? 'var(--mos-accent-soft)' : surfaceRaised,
+                            border: `1px solid ${reactedByMe ? 'var(--mos-accent-border)' : borderColor}`,
+                            color: reactedByMe ? 'var(--mos-accent-text)' : token.colorText,
                           }}
                         >
                           {stickerReaction ? (

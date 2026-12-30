@@ -129,7 +129,11 @@ export function Screen04StaffQueueAssign({ booking, currentBranch, onBack, onAss
       <div className="bg-[var(--mos-surface)] px-3 pt-1 pb-2 flex items-center justify-between border-b border-[var(--mos-surface-border)] shrink-0 text-[12px]">
         {(['LASHES', 'LASH_LIFT', 'NAILS', 'ALL'] as const).map((tab) => (
           <button key={tab} onClick={() => setActiveTab(tab)} className="pb-1 relative font-bold cursor-pointer">
-            <span className={activeTab === tab ? (isDark ? 'text-[#FFB400]' : 'text-amber-700') : 'text-[var(--mos-text-muted)]'}>
+            <span
+              className={
+                activeTab === tab ? (isDark ? 'text-[#FFB400]' : 'text-amber-700') : 'text-[var(--mos-text-muted)]'
+              }
+            >
               {tab === 'LASH_LIFT' ? 'LASH LIFT' : tab}
             </span>
             {activeTab === tab && <div className="absolute bottom-0 left-0 right-0 h-[2px] bg-[#FFB400]" />}
@@ -262,7 +266,7 @@ export function Screen04StaffQueueAssign({ booking, currentBranch, onBack, onAss
           <button
             onClick={handleConfirm}
             data-testid="confirm-assign-specialist"
-            className="w-full py-3.5 px-4 rounded-2xl bg-[#FFB400] text-black font-bold text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer uppercase"
+            className="w-full py-3.5 px-4 rounded-2xl bg-mos-accent text-mos-on-accent font-bold text-[15px] shadow-md active:scale-98 transition-transform text-center cursor-pointer uppercase"
           >
             XÁC NHẬN GÁN CV {selectedOption?.name || 'THẢO LY'} ({selectedOption?.bed || 'GIƯỜNG 03'})
           </button>

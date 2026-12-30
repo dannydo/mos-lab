@@ -119,9 +119,9 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
               <span
                 className="px-2 py-0.5 rounded-full text-[10.5px] font-bold flex items-center gap-1"
                 style={{
-                  background: isDark ? 'rgba(212, 168, 75, 0.15)' : '#fef3c7',
-                  color: isDark ? '#fbbf24' : '#b45309',
-                  border: '1px solid rgba(212, 168, 75, 0.3)',
+                  background: 'var(--mos-accent-soft)',
+                  color: 'var(--mos-accent-text)',
+                  border: '1px solid var(--mos-accent-border)',
                 }}
               >
                 {activeConversation.type === 'space' ? <Hash size={11} /> : <MessageSquare size={11} />}
@@ -151,7 +151,7 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                 aria-label="Tạo Task mới"
                 onClick={() => openTaskModalFromMessage(null)}
                 className="h-7 px-2.5 rounded-lg inline-flex items-center gap-1 text-[11.5px] font-extrabold cursor-pointer"
-                style={{ background: '#d4a84b', color: '#000' }}
+                style={{ background: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
               >
                 <Plus size={15} />
                 <span className="hidden sm:inline">Tạo Task</span>
@@ -173,7 +173,7 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
               className="w-full h-8 pl-8 pr-7 rounded-lg text-[12px] transition-all outline-none"
               style={{
                 background: surfaceBg,
-                border: `1px solid ${taskSearchQuery ? '#d4a84b' : borderColor}`,
+                border: `1px solid ${taskSearchQuery ? 'var(--mos-accent)' : borderColor}`,
                 color: token.colorText,
               }}
             />
@@ -214,9 +214,9 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                   onClick={() => setTaskScopeFilter(s.key as any)}
                   className="px-2.5 py-1 rounded-lg font-bold cursor-pointer transition-all whitespace-nowrap text-[11px] flex items-center gap-1"
                   style={{
-                    background: isSel ? 'rgba(212, 168, 75, 0.2)' : surfaceRaised,
-                    color: isSel ? '#fbbf24' : token.colorTextSecondary,
-                    border: `1px solid ${isSel ? '#d4a84b' : borderColor}`,
+                    background: isSel ? 'var(--mos-accent-soft)' : surfaceRaised,
+                    color: isSel ? 'var(--mos-accent-text)' : token.colorTextSecondary,
+                    border: `1px solid ${isSel ? 'var(--mos-accent)' : borderColor}`,
                   }}
                 >
                   {s.key === 'MINE' && <Users size={11} />}
@@ -252,9 +252,9 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                   onClick={() => setTaskFilter(f.key as any)}
                   className="px-2.5 py-0.5 rounded-full font-bold cursor-pointer transition-all whitespace-nowrap text-[11px]"
                   style={{
-                    background: isSel ? '#d4a84b' : surfaceRaised,
-                    color: isSel ? '#000' : token.colorTextSecondary,
-                    border: `1px solid ${isSel ? '#d4a84b' : borderColor}`,
+                    background: isSel ? 'var(--mos-accent)' : surfaceRaised,
+                    color: isSel ? 'var(--mos-accent-contrast)' : token.colorTextSecondary,
+                    border: `1px solid ${isSel ? 'var(--mos-accent)' : borderColor}`,
                   }}
                 >
                   {f.label}
@@ -282,8 +282,8 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                   <span
                     className="px-2 py-0.2 rounded-full text-[10px] font-bold tabular-nums"
                     style={{
-                      background: isDark ? 'rgba(212, 168, 75, 0.2)' : '#fef3c7',
-                      color: isDark ? '#fbbf24' : '#b45309',
+                      background: 'var(--mos-accent-soft)',
+                      color: 'var(--mos-accent-text)',
                     }}
                   >
                     {currentSpaceTasks.length} việc
@@ -313,7 +313,7 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                     type="button"
                     onClick={() => openTaskModalFromMessage(null)}
                     className="px-2.5 py-1 rounded-lg text-[11px] font-bold inline-flex items-center gap-1 cursor-pointer"
-                    style={{ background: '#d4a84b', color: '#000' }}
+                    style={{ background: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
                   >
                     <Plus size={12} />
                     <span>Tạo việc trong không gian này</span>
@@ -417,7 +417,7 @@ export const MosChatTasksPane: React.FC<MosChatTasksPaneProps> = React.memo(
                 type="button"
                 onClick={() => openTaskModalFromMessage(null)}
                 className="px-3 py-1.5 rounded-lg text-[12px] font-bold inline-flex items-center gap-1.5 cursor-pointer shadow-sm"
-                style={{ background: '#d4a84b', color: '#000' }}
+                style={{ background: 'var(--mos-accent)', color: 'var(--mos-accent-contrast)' }}
               >
                 <Plus size={14} />
                 <span>Tạo đầu việc mới</span>

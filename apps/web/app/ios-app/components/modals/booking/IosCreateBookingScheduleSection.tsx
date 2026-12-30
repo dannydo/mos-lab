@@ -106,7 +106,7 @@ export function IosCreateBookingScheduleSection({
                 onClick={() => onChangeTimingMode('SCHEDULED')}
                 className={`py-1.5 px-2.5 rounded-xl text-[11.5px] font-black flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
                   timingMode === 'SCHEDULED'
-                    ? 'bg-[#FFB400] text-black shadow-xs'
+                    ? 'bg-mos-accent text-mos-on-accent shadow-xs'
                     : isDark
                       ? 'text-neutral-400 hover:text-white'
                       : 'text-neutral-600 hover:text-black'
@@ -132,7 +132,7 @@ export function IosCreateBookingScheduleSection({
                       onClick={() => onChangeDateStr(targetYmd)}
                       className={`py-1.5 px-2 rounded-xl border text-[11px] font-black tabular-nums cursor-pointer transition-all ${
                         active
-                          ? 'bg-[#FFB400] text-black border-amber-500 shadow-xs'
+                          ? 'bg-mos-accent text-mos-on-accent border-mos-accent shadow-xs'
                           : isDark
                             ? 'bg-neutral-900 border-neutral-800 text-neutral-300'
                             : 'bg-neutral-50 border-neutral-200 text-neutral-700'
@@ -191,7 +191,7 @@ export function IosCreateBookingScheduleSection({
                   onClick={() => onChangeTimeSlot(slot)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-bold tabular-nums border cursor-pointer transition-all ${
                     timeSlot === slot
-                      ? 'bg-[#FFB400] text-black border-amber-500'
+                      ? 'bg-mos-accent text-mos-on-accent border-mos-accent'
                       : isDark
                         ? 'bg-neutral-900 border-neutral-800 text-neutral-300'
                         : 'bg-neutral-50 border-neutral-200 text-neutral-700'
@@ -331,7 +331,7 @@ export function IosCreateBookingScheduleSection({
                   onClick={() => onChangeBookingChannel(ch.value)}
                   className={`px-2.5 py-1 rounded-lg text-[11px] font-black border cursor-pointer transition-all ${
                     bookingChannel === ch.value
-                      ? 'bg-[#FFB400] text-black border-amber-500'
+                      ? 'bg-mos-accent text-mos-on-accent border-mos-accent'
                       : isDark
                         ? 'bg-neutral-900 border-neutral-800 text-neutral-300'
                         : 'bg-white border-neutral-200 text-neutral-700'

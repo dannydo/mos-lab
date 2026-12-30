@@ -178,7 +178,7 @@ export function ReceiptComboItemsSection({
                           false
                         )
                       }
-                      className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-[#FFB400] text-black cursor-pointer active:scale-95"
+                      className="inline-flex items-center justify-center w-5 h-5 rounded-md bg-mos-accent text-mos-on-accent cursor-pointer active:scale-95"
                     >
                       <Plus className="w-2.5 h-2.5" />
                     </button>
@@ -261,7 +261,7 @@ export function ReceiptComboItemsSection({
                       onClick={() => comboSelection.handleChangeUpperUsageMode('USE_OLD_COMBO')}
                       className={`py-1.5 px-2 rounded-lg text-[10.5px] font-extrabold leading-tight text-center transition-all cursor-pointer tabular-nums ${
                         currentUpperMode === 'USE_OLD_COMBO'
-                          ? 'bg-[#FFB400] text-black shadow-2xs'
+                          ? 'bg-mos-accent text-mos-on-accent shadow-2xs'
                           : isDark
                             ? 'text-neutral-400 hover:text-neutral-200'
                             : 'text-neutral-600 hover:text-neutral-900'

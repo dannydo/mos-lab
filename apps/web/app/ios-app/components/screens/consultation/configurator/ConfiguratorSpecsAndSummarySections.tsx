@@ -86,7 +86,9 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
                 onClick={() => handleToggleThickness(t.id)}
                 className={`p-2 rounded-xl border cursor-pointer transition-all flex flex-col justify-between ${
                   isAllowed
-                    ? (isDark ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)]' : 'bg-emerald-50/70 border-emerald-500 text-gray-900')
+                    ? isDark
+                      ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)]'
+                      : 'bg-emerald-50/70 border-emerald-500 text-gray-900'
                     : 'bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] text-[var(--mos-text-muted)] opacity-65'
                 }`}
               >
@@ -103,7 +105,9 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
                         );
                       }}
                       className={`p-0.5 rounded cursor-pointer ${
-                        isDefault ? 'bg-[#FFB400] text-black' : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
+                        isDefault
+                          ? 'bg-mos-accent text-mos-on-accent'
+                          : 'text-[var(--mos-text-muted)] hover:text-[var(--mos-text)]'
                       }`}
                     >
                       <Star className="w-3 h-3 fill-current" />
@@ -112,7 +116,9 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
                     <span className="text-[8px] font-bold">Khóa</span>
                   )}
                 </div>
-                <div className="text-[9px] text-[var(--mos-text-muted)] mt-0.5 leading-tight line-clamp-1">{t.note}</div>
+                <div className="text-[9px] text-[var(--mos-text-muted)] mt-0.5 leading-tight line-clamp-1">
+                  {t.note}
+                </div>
               </div>
             );
           })}
@@ -192,7 +198,9 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
 
         {/* Single mm chips */}
         <div>
-          <div className="text-[10px] font-extrabold text-[var(--mos-text-muted)] uppercase mb-1">Cỡ mm đơn lẻ cho phép:</div>
+          <div className="text-[10px] font-extrabold text-[var(--mos-text-muted)] uppercase mb-1">
+            Cỡ mm đơn lẻ cho phép:
+          </div>
           <div className="grid grid-cols-5 gap-1.5">
             {ALL_SINGLE_LENGTHS.map((mm) => {
               const isAllowed = activeMaterial.allowedSingleLengths.includes(mm);
@@ -229,7 +237,9 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
                   onClick={() => handleToggleLengthMapping(mapping.id)}
                   className={`p-2 rounded-xl text-left border transition-all cursor-pointer ${
                     isAllowed
-                      ? (isDark ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)]' : 'bg-emerald-50/70 border-emerald-500 text-gray-900')
+                      ? isDark
+                        ? 'bg-emerald-500/15 border-emerald-500/60 text-[var(--mos-text)]'
+                        : 'bg-emerald-50/70 border-emerald-500 text-gray-900'
                       : 'bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] text-[var(--mos-text-muted)] opacity-65'
                   }`}
                 >
@@ -285,13 +295,17 @@ export const ConfiguratorSpecsAndSummarySections: React.FC<ConfiguratorSpecsAndS
               onClick={() => setActiveId(m.id)}
               className={`py-2 px-2 rounded-lg cursor-pointer transition-colors ${
                 m.id === activeMaterial.id
-                  ? (isDark ? 'bg-amber-500/15' : 'bg-amber-50/70')
+                  ? isDark
+                    ? 'bg-amber-500/15'
+                    : 'bg-amber-50/70'
                   : 'hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               <div className="flex items-center justify-between font-black text-[var(--mos-text)]">
                 <span>{m.shortLabel}</span>
-                <span className={`text-[9.5px] font-extrabold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>Cong: {m.allowedCurls.join(', ')}</span>
+                <span className={`text-[9.5px] font-extrabold ${isDark ? 'text-emerald-400' : 'text-emerald-700'}`}>
+                  Cong: {m.allowedCurls.join(', ')}
+                </span>
               </div>
               <div className="text-[10px] text-[var(--mos-text-muted)] mt-0.5 flex flex-wrap gap-x-2">
                 <span>

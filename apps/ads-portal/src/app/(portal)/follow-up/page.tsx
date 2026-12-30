@@ -266,7 +266,6 @@ export default function FollowUpPage() {
           <Button
             type="primary"
             icon={<PlusOutlined />}
-            style={{ backgroundColor: '#b8941f', borderColor: '#b8941f' }}
             onClick={() => {
               setEditingAction(null);
               form.resetFields();

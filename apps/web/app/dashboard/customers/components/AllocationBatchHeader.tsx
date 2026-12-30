@@ -58,7 +58,7 @@ export const AllocationBatchHeader: React.FC<AllocationBatchHeaderProps> = ({
         }}
       >
         <div className="flex items-center gap-2.5">
-          <ThunderboltOutlined style={{ fontSize: '16px', color: isDark ? '#D4A84B' : '#d97706' }} />
+          <ThunderboltOutlined style={{ fontSize: '16px', color: 'var(--mos-accent-text)' }} />
           <Text style={{ fontSize: '13px', color: isDark ? '#94a3b8' : '#64748b' }}>
             Chưa có đợt phân bổ data nào được bàn giao cho bạn.
           </Text>
@@ -97,7 +97,7 @@ export const AllocationBatchHeader: React.FC<AllocationBatchHeaderProps> = ({
         {/* LEFT SECTION: ICON, BATCH SELECTOR & SUBTLE METADATA */}
         <div className="flex items-center gap-3 flex-wrap flex-1 min-w-[260px]">
           <div className="flex items-center gap-1.5 shrink-0">
-            <ThunderboltOutlined style={{ fontSize: '15px', color: isDark ? '#D4A84B' : '#d97706' }} />
+            <ThunderboltOutlined style={{ fontSize: '15px', color: 'var(--mos-accent-text)' }} />
             <span
               className="text-xs font-medium tracking-wide uppercase"
               style={{ color: isDark ? '#94a3b8' : '#64748b' }}
@@ -172,8 +172,11 @@ export const AllocationBatchHeader: React.FC<AllocationBatchHeaderProps> = ({
                 className="h-full transition-all duration-500 ease-out rounded-full"
                 style={{
                   width: `${percent}%`,
-                  background: percent === 100 ? '#10B981' : 'linear-gradient(90deg, #D4A84B 0%, #F59E0B 100%)',
-                  boxShadow: percent > 0 ? '0 0 8px rgba(212, 168, 75, 0.4)' : 'none',
+                  background:
+                    percent === 100
+                      ? '#10B981'
+                      : 'linear-gradient(90deg, var(--mos-accent) 0%, var(--mos-accent-hover) 100%)',
+                  boxShadow: percent > 0 ? '0 0 8px var(--mos-accent-border)' : 'none',
                 }}
               />
             </div>
