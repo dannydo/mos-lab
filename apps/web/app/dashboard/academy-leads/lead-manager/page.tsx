@@ -333,6 +333,21 @@ export default function AcademyLeadManagerPage() {
           </Space>
         ),
         filterTitle: 'Bộ lọc Lead Manager',
+        onClearFilters: () => {
+          setQuickFilter('ALL');
+          if (workspace.activeTab !== 'CALENDAR') {
+            workspace.setSearch('');
+            workspace.setStatus('ALL');
+          }
+          workspace.setOwnerStaffId('ALL');
+          workspace.setSourceId('ALL');
+          workspace.setCategoryId('ALL');
+          workspace.setHandoverState('ALL');
+          workspace.setScheduledToday(false);
+          workspace.setHotView('PRIORITY');
+          workspace.setFollowUpBucket('ALL');
+          workspace.setPage(1);
+        },
         activeFilterCount: workspace.activeFilterCount + (quickFilter !== 'ALL' ? 1 : 0),
       }}
     >

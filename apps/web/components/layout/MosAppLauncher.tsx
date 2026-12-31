@@ -47,6 +47,8 @@ export interface MosAppLauncherProps {
   onOpenChat?: () => void;
   onAfterNavigate?: () => void;
   onOpenProfile?: () => void;
+  /** Compact circular style for mobile and compact headers. */
+  shape?: 'circle' | 'rounded';
   className?: string;
 }
 
@@ -83,6 +85,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
   onOpenChat,
   onAfterNavigate,
   onOpenProfile,
+  shape = 'rounded',
   className = '',
 }) => {
   const [open, setOpen] = useState(false);
@@ -400,7 +403,7 @@ export const MosAppLauncher: React.FC<MosAppLauncherProps> = ({
               : 'Chuyển nhanh Hệ sinh thái mOS'
         }
         onClick={() => setOpen((prev) => !prev)}
-        className={`relative inline-flex size-11 md:size-9 rounded-full items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mos-accent)] ${
+        className={`${shape === 'circle' ? 'size-8 rounded-full' : 'size-11 md:size-9 rounded-full'} relative inline-flex items-center justify-center cursor-pointer transition-colors focus-visible:outline-2 focus-visible:outline-[var(--mos-accent)] ${
           open
             ? 'bg-[var(--mos-accent-soft)] text-[var(--mos-accent)]'
             : 'bg-[var(--mos-surface-muted)] text-[var(--mos-text)] hover:bg-[var(--mos-accent-soft)]'

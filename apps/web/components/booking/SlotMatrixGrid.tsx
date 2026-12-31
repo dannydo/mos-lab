@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Row, Col, Spin, theme, Popover, Avatar } from 'antd';
+import { Spin, theme, Popover, Avatar } from 'antd';
 import { SlotMatrixMap, SlotBookingInfo, SafeAny } from '@mos-lab/shared';
 import { LashDetailModal } from './LashDetailModal';
 import { SlotBookingTooltipContent } from './SlotBookingTooltipContent';
@@ -49,11 +49,11 @@ export const SlotMatrixGrid: React.FC<SlotMatrixGridProps> = ({
       <Spin spinning={loadingSlots}>
         <div
           style={{
-            background: themeMode === 'dark' ? '#1e293b' : '#ffffff',
-            border: `1px solid ${themeMode === 'dark' ? '#334155' : '#e5e7eb'}`,
-            borderRadius: '8px',
-            padding: '20px',
-            maxHeight: 'calc(100vh - 420px)',
+            background: token.colorBgContainer,
+            border: '1px solid var(--mos-surface-border)',
+            borderRadius: token.borderRadiusLG,
+            padding: 'clamp(8px, 2vw, 20px)',
+            maxHeight: 'clamp(16rem, 58dvh, 44rem)',
             overflowY: 'auto',
           }}
         >
@@ -64,31 +64,38 @@ export const SlotMatrixGrid: React.FC<SlotMatrixGridProps> = ({
               justifyContent: 'flex-end',
               gap: '12px',
               fontSize: '11px',
-              color: '#888',
+              color: token.colorTextSecondary,
               marginBottom: '16px',
               flexWrap: 'wrap',
             }}
           >
             {cvDisplayName && (
               <span style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                <Avatar size={16} style={{ backgroundColor: '#d4a84b', fontSize: '9px' }}>
+                <Avatar
+                  size={16}
+                  style={{
+                    backgroundColor: 'var(--mos-accent)',
+                    color: 'var(--mos-accent-contrast)',
+                    fontSize: '11px',
+                  }}
+                >
                   K
                 </Avatar>{' '}
                 Avatar khách đã đặt slot
               </span>
             )}
             <span>
-              <span style={{ color: '#d4a84b' }}>🟡</span> 1-2 chỗ trống
+              <span style={{ color: 'var(--mos-warning-text)' }}>1–2 chỗ trống</span>
             </span>
             <span>
-              <span style={{ color: '#ef4444' }}>🔴</span> 0 chỗ trống (Hết)
+              <span style={{ color: 'var(--mos-error-text)' }}>Hết chỗ</span>
             </span>
             <span>
               <span
                 style={{
                   padding: '2px 4px',
-                  background: '#ef4444',
-                  color: '#fff',
+                  background: 'var(--color-error)',
+                  color: 'var(--mos-on-error)',
                   borderRadius: '3px',
                   fontSize: '9px',
                   fontWeight: 'bold',
@@ -110,7 +117,7 @@ export const SlotMatrixGrid: React.FC<SlotMatrixGridProps> = ({
               <div
                 style={{
                   fontWeight: 'bold',
-                  color: '#888',
+                  color: token.colorTextSecondary,
                   fontSize: '12px',
                   marginBottom: '10px',
                   textTransform: 'uppercase',
@@ -118,7 +125,13 @@ export const SlotMatrixGrid: React.FC<SlotMatrixGridProps> = ({
               >
                 {cat.title}
               </div>
-              <Row gutter={[12, 12]}>
+              <div
+                style={{
+                  display: 'grid',
+                  gridTemplateColumns: 'repeat(auto-fit, minmax(min(100%, 140px), 1fr))',
+                  gap: 8,
+                }}
+              >
                 {cat.list.map((time) => {
                   const slotInfo = (slotMatrix as SafeAny)[time] || { available: 0, roster: 0 };
                   const availableVal = slotInfo.available;
@@ -126,205 +139,130 @@ export const SlotMatrixGrid: React.FC<SlotMatrixGridProps> = ({
                   const bookings: SlotBookingInfo[] = slotInfo.bookings || [];
                   const hasBookings = bookings.length > 0;
 
-                  // Available Badge Styles based on rules
-                  let badgeStyle: React.CSSProperties = {
-                    display: 'inline-flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    minWidth: '22px',
-                    height: '22px',
-                    fontSize: '11px',
-                    fontWeight: 'bold',
-                    borderRadius: '50%',
-                    padding: '0 4px',
-                    transition: 'all 0.2s',
-                    flexShrink: 0,
-                  };
-
-                  if (availableVal > 2) {
-                    badgeStyle = {
-                      ...badgeStyle,
-                      background: themeMode === 'dark' ? '#0f172a' : '#f3f4f6',
-                      color: themeMode === 'dark' ? '#94a3b8' : '#6b7280',
-                      border: `1px solid ${themeMode === 'dark' ? '#334155' : '#d9d9d9'}`,
-                    };
-                  } else if (availableVal === 1 || availableVal === 2) {
-                    badgeStyle = {
-                      ...badgeStyle,
-                      background: themeMode === 'dark' ? 'rgba(212, 168, 75, 0.15)' : '#fffbe6',
-                      color: themeMode === 'dark' ? '#d4a84b' : '#d46b08',
-                      border: `1px solid ${themeMode === 'dark' ? '#d4a84b' : '#ffe58f'}`,
-                      borderRadius: '11px',
-                      minWidth: '26px',
-                    };
-                  } else if (availableVal === 0) {
-                    badgeStyle = {
-                      ...badgeStyle,
-                      background: themeMode === 'dark' ? 'rgba(239, 68, 68, 0.15)' : '#fff1f0',
-                      color: '#ef4444',
-                      border: `1px solid ${themeMode === 'dark' ? 'rgba(239, 68, 68, 0.3)' : '#ffccc7'}`,
-                      borderRadius: '11px',
-                      minWidth: '26px',
-                    };
-                  } else {
-                    badgeStyle = {
-                      ...badgeStyle,
-                      background: '#ef4444',
-                      color: '#ffffff',
-                      border: '1px solid #ef4444',
-                      borderRadius: '11px',
-                      minWidth: '26px',
-                    };
-                  }
-
-                  // Determine slot frame styles matching the badge colors
-                  let frameStyle: React.CSSProperties = {
-                    flex: 1,
-                    textAlign: 'center',
-                    borderRadius: '4px',
-                    cursor: 'pointer',
-                    fontWeight: '600',
-                    fontSize: '12px',
-                    padding: '5px 8px',
-                    transition: 'all 0.2s',
-                  };
-
-                  if (isActive) {
-                    frameStyle = {
-                      ...frameStyle,
-                      background: '#D4A84B',
-                      border: '1px solid #D4A84B',
-                      color: '#fff',
-                    };
-                  } else {
-                    if (availableVal > 2) {
-                      frameStyle = {
-                        ...frameStyle,
-                        background: themeMode === 'dark' ? '#1e293b' : '#ffffff',
-                        border: `1px solid ${themeMode === 'dark' ? '#334155' : '#d9d9d9'}`,
-                        color: themeMode === 'dark' ? '#cbd5e1' : '#1f2937',
-                      };
-                    } else if (availableVal === 1 || availableVal === 2) {
-                      frameStyle = {
-                        ...frameStyle,
-                        background: themeMode === 'dark' ? 'rgba(212, 168, 75, 0.08)' : '#fffbe6',
-                        border: `1px solid ${themeMode === 'dark' ? '#d4a84b' : '#ffe58f'}`,
-                        color: themeMode === 'dark' ? '#d4a84b' : '#d46b08',
-                      };
-                    } else if (availableVal === 0) {
-                      frameStyle = {
-                        ...frameStyle,
-                        background: themeMode === 'dark' ? 'rgba(239, 68, 68, 0.05)' : '#fff1f0',
-                        border: `1px solid ${themeMode === 'dark' ? 'rgba(239, 68, 68, 0.3)' : '#ffccc7'}`,
-                        color: '#ef4444',
-                      };
-                    } else {
-                      frameStyle = {
-                        ...frameStyle,
-                        background: themeMode === 'dark' ? 'rgba(239, 68, 68, 0.1)' : '#fff1f0',
-                        border: '1px solid #ef4444',
-                        color: '#ef4444',
-                      };
-                    }
-                  }
-
+                  const availableColor =
+                    availableVal <= 0
+                      ? 'var(--mos-error-text)'
+                      : availableVal <= 2
+                        ? 'var(--mos-warning-text)'
+                        : token.colorText;
+                  const availability = availableVal < 0 ? `Vượt ${-availableVal} chỗ` : `Còn ${availableVal} chỗ`;
                   return (
-                    <Col span={6} key={time}>
-                      <div style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-                        <div style={frameStyle} onClick={() => setSelectedSlot(time)}>
-                          {time}
-                        </div>
+                    <div key={time} style={{ display: 'flex', alignItems: 'center', gap: 4 }}>
+                      <button
+                        type="button"
+                        aria-pressed={isActive}
+                        aria-label={`${time}, ${availability}`}
+                        onClick={() => setSelectedSlot(time)}
+                        className="flex-1 cursor-pointer rounded-lg text-sm font-semibold tabular-nums focus-visible:outline-2 focus-visible:outline-offset-2"
+                        style={{
+                          minHeight: 44,
+                          background: isActive ? 'var(--mos-accent)' : token.colorBgContainer,
+                          color: isActive ? 'var(--mos-accent-contrast)' : availableColor,
+                          border: isActive
+                            ? '2px solid var(--mos-accent-text)'
+                            : '1px solid var(--mos-surface-border-strong)',
+                        }}
+                      >
+                        {time}
+                      </button>
 
-                        {/* Customer Avatar when booked for this CV */}
-                        {hasBookings && (
-                          <Popover
-                            content={
-                              <SlotBookingTooltipContent
-                                booking={bookings[0]}
-                                onOpenDetail={(b) => setSelectedBookingForDetail(b)}
-                                themeMode={themeMode}
-                              />
-                            }
-                            trigger="hover"
-                            placement="top"
-                            mouseEnterDelay={0.15}
-                            styles={{
-                              body: {
-                                padding: 0,
-                                borderRadius: 12,
-                                overflow: 'hidden',
-                                background: themeMode === 'dark' ? '#0f172a' : '#ffffff',
-                                border: `1px solid ${themeMode === 'dark' ? '#334155' : '#e2e8f0'}`,
-                                boxShadow:
-                                  themeMode === 'dark'
-                                    ? '0 10px 25px -5px rgba(0, 0, 0, 0.5)'
-                                    : '0 10px 25px -5px rgba(0, 0, 0, 0.15)',
-                              },
+                      {/* Customer Avatar when booked for this CV */}
+                      {hasBookings && (
+                        <Popover
+                          content={
+                            <SlotBookingTooltipContent
+                              booking={bookings[0]}
+                              onOpenDetail={(b) => setSelectedBookingForDetail(b)}
+                              themeMode={themeMode}
+                            />
+                          }
+                          trigger="hover"
+                          placement="top"
+                          mouseEnterDelay={0.15}
+                          styles={{
+                            body: {
+                              padding: 0,
+                              borderRadius: 12,
+                              overflow: 'hidden',
+                              background: token.colorBgElevated,
+                              border: '1px solid var(--mos-surface-border)',
+                              boxShadow: 'var(--mos-shadow)',
+                            },
+                          }}
+                        >
+                          <button
+                            type="button"
+                            aria-label={`Chi tiết lịch ${time} của ${bookings[0].customerName}`}
+                            className="min-h-11 min-w-11 justify-center rounded-full focus-visible:outline-2"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              setSelectedBookingForDetail(bookings[0]);
                             }}
+                            style={{
+                              display: 'inline-flex',
+                              alignItems: 'center',
+                              cursor: 'pointer',
+                              position: 'relative',
+                              flexShrink: 0,
+                              transition: 'transform 0.15s ease',
+                            }}
+                            title={`${bookings[0].customerName} (${bookings[0].serviceName || 'Đã đặt'})`}
                           >
-                            <div
-                              onClick={(e) => {
-                                e.stopPropagation();
-                                setSelectedBookingForDetail(bookings[0]);
-                              }}
+                            <Avatar
+                              size={26}
+                              src={bookings[0].customerAvatar || undefined}
                               style={{
-                                display: 'inline-flex',
-                                alignItems: 'center',
-                                cursor: 'pointer',
-                                position: 'relative',
-                                flexShrink: 0,
-                                transition: 'transform 0.15s ease',
+                                border: '2px solid var(--mos-accent)',
+                                boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
+                                backgroundColor: 'var(--mos-accent)',
+                                color: 'var(--mos-accent-contrast)',
+                                fontWeight: 'bold',
+                                fontSize: '11px',
                               }}
-                              title={`${bookings[0].customerName} (${bookings[0].serviceName || 'Đã đặt'})`}
                             >
-                              <Avatar
-                                size={26}
-                                src={bookings[0].customerAvatar || undefined}
+                              {bookings[0].customerName ? bookings[0].customerName.trim().charAt(0).toUpperCase() : 'K'}
+                            </Avatar>
+                            {bookings.length > 1 && (
+                              <span
                                 style={{
-                                  border: '2px solid #d4a84b',
-                                  boxShadow: '0 1px 3px rgba(0,0,0,0.15)',
-                                  backgroundColor: '#d4a84b',
-                                  color: '#ffffff',
+                                  position: 'absolute',
+                                  top: -4,
+                                  right: -4,
+                                  background: 'var(--color-error)',
+                                  color: 'var(--mos-on-error)',
+                                  fontSize: '9px',
                                   fontWeight: 'bold',
-                                  fontSize: '11px',
+                                  borderRadius: '50%',
+                                  width: '14px',
+                                  height: '14px',
+                                  display: 'flex',
+                                  alignItems: 'center',
+                                  justifyContent: 'center',
+                                  border: '1px solid #fff',
                                 }}
                               >
-                                {bookings[0].customerName
-                                  ? bookings[0].customerName.trim().charAt(0).toUpperCase()
-                                  : 'K'}
-                              </Avatar>
-                              {bookings.length > 1 && (
-                                <span
-                                  style={{
-                                    position: 'absolute',
-                                    top: -4,
-                                    right: -4,
-                                    background: '#ef4444',
-                                    color: '#fff',
-                                    fontSize: '9px',
-                                    fontWeight: 'bold',
-                                    borderRadius: '50%',
-                                    width: '14px',
-                                    height: '14px',
-                                    display: 'flex',
-                                    alignItems: 'center',
-                                    justifyContent: 'center',
-                                    border: '1px solid #fff',
-                                  }}
-                                >
-                                  +{bookings.length - 1}
-                                </span>
-                              )}
-                            </div>
-                          </Popover>
-                        )}
+                                +{bookings.length - 1}
+                              </span>
+                            )}
+                          </button>
+                        </Popover>
+                      )}
 
-                        <div style={badgeStyle}>{availableVal}</div>
-                      </div>
-                    </Col>
+                      <span
+                        aria-hidden="true"
+                        className="min-w-6 text-center text-xs font-bold tabular-nums rounded-full"
+                        style={{
+                          color: availableVal < 0 ? 'var(--mos-on-error)' : availableColor,
+                          background: availableVal < 0 ? 'var(--color-error)' : token.colorBgContainer,
+                          border: '1px solid currentColor',
+                        }}
+                      >
+                        {availableVal}
+                      </span>
+                    </div>
                   );
                 })}
-              </Row>
+              </div>
             </div>
           ))}
         </div>

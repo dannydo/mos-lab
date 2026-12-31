@@ -19,12 +19,12 @@ import {
 } from '../../../../lib/academy-workshop-live';
 
 const OPTION_STYLES = [
-  'bg-rose-500 hover:bg-rose-600',
-  'bg-blue-500 hover:bg-blue-600',
-  'bg-amber-500 hover:bg-amber-600',
-  'bg-emerald-500 hover:bg-emerald-600',
-  'bg-violet-500 hover:bg-violet-600',
-  'bg-cyan-500 hover:bg-cyan-600',
+  'bg-rose-700 hover:bg-rose-800',
+  'bg-blue-700 hover:bg-blue-800',
+  'bg-amber-800 hover:bg-amber-900',
+  'bg-emerald-700 hover:bg-emerald-800',
+  'bg-violet-700 hover:bg-violet-800',
+  'bg-cyan-700 hover:bg-cyan-800',
 ];
 
 export interface AcademyWorkshopPlayerProps {
@@ -147,11 +147,11 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
       <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-xl flex-col">
         <header className="rounded-3xl border border-white/10 bg-white/10 p-3 shadow-[0_18px_50px_rgba(0,0,0,0.18)] backdrop-blur-xl sm:p-4">
           <div className="flex items-center justify-between gap-3">
-            <div className="text-[11px] font-bold uppercase tracking-[0.24em] text-cyan-300">Wings Academy</div>
+            <div className="text-xs font-bold uppercase tracking-[0.24em] text-cyan-300">Wings Academy</div>
             <span
               role="status"
               aria-label={connected ? 'Đang kết nối trực tiếp' : 'Đang kết nối lại'}
-              className={`inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2.5 text-[11px] font-bold leading-none ${
+              className={`inline-flex h-7 shrink-0 items-center justify-center gap-1.5 rounded-full border px-2.5 text-xs font-bold leading-none ${
                 connected
                   ? 'border-emerald-300/25 bg-emerald-400/15 text-emerald-200'
                   : 'border-amber-300/25 bg-amber-400/15 text-amber-100'
@@ -164,7 +164,7 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
 
           <div className="mt-3 flex items-center justify-between gap-3 border-t border-white/10 pt-3">
             <div className="min-w-0">
-              <div className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white/45">Workshop</div>
+              <div className="text-xs font-semibold uppercase tracking-[0.18em] text-white/75">Workshop</div>
               <div className="mt-0.5 truncate text-lg font-extrabold leading-tight">{state.workshop.name}</div>
             </div>
             {onExit ? (
@@ -173,7 +173,7 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
                 aria-label="Thoát và chọn học viên khác"
                 icon={<LogOut size={15} />}
                 onClick={onExit}
-                className="!flex !h-10 shrink-0 !items-center !rounded-xl !border-white/15 !bg-white/5 !px-3 !font-semibold !text-white"
+                className="!flex !h-11 shrink-0 !items-center !rounded-xl !border-white/15 !bg-white/5 !px-3 !font-semibold !text-white"
               >
                 Đổi học viên
               </Button>
@@ -255,7 +255,7 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
                     ) : receipt ? (
                       <XCircle size={52} className="mx-auto text-rose-300" />
                     ) : (
-                      <Clock3 size={52} className="mx-auto text-white/50" />
+                      <Clock3 size={52} className="mx-auto text-white/75" />
                     )}
                     <div className="mt-3 text-2xl font-black">
                       {receipt?.isCorrect && !receipt.timedOut
@@ -315,7 +315,7 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
                         type="button"
                         disabled={submitting || answered}
                         onClick={() => void answer(option.id)}
-                        className={`min-h-24 touch-manipulation rounded-2xl p-4 text-left text-lg font-extrabold shadow-lg transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${OPTION_STYLES[index % OPTION_STYLES.length]}`}
+                        className={`min-h-24 [overflow-wrap:anywhere] touch-manipulation rounded-2xl p-4 text-left text-lg font-extrabold shadow-lg transition active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-50 ${OPTION_STYLES[index % OPTION_STYLES.length]}`}
                       >
                         <span className="mr-2 opacity-70">{String.fromCharCode(65 + index)}.</span>
                         {option.label}
@@ -334,7 +334,7 @@ export default function AcademyWorkshopPlayer({ session, onExit }: AcademyWorksh
           )}
         </section>
 
-        <footer className="py-4 text-center text-xs text-white/35">
+        <footer className="py-4 text-center text-xs text-white/75">
           Academy Workshop OS · Câu trả lời được ACK đúng một lần
         </footer>
       </div>

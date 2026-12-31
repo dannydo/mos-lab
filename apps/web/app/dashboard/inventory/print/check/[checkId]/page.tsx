@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button, Switch } from 'antd';
@@ -26,27 +26,36 @@ export default function InventoryCheckPrintPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadCheckPrint = useCallback(async () => {
-    if (!checkId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiClient.inventory.getCheckPrintData(checkId, {
-        isLost: isLostOnly,
-        previewRole: ctx.previewRole,
-        previewStoreId: ctx.previewStoreId,
-      });
-      setData(res);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Không tải được biên bản kiểm kê');
-    } finally {
-      setLoading(false);
-    }
-  }, [checkId, isLostOnly, ctx.previewRole, ctx.previewStoreId]);
-
   useEffect(() => {
+    let active = true;
+    async function loadCheckPrint() {
+      if (!Number.isSafeInteger(checkId) || checkId <= 0) {
+        setLoading(false);
+        setError('Mã phiếu không hợp lệ');
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiClient.inventory.getCheckPrintData(checkId, {
+          isLost: isLostOnly,
+          previewRole: ctx.previewRole,
+          previewStoreId: ctx.previewStoreId,
+        });
+        if (!active) return;
+        setData(res);
+      } catch (err: unknown) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Không tải được biên bản kiểm kê');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
     void loadCheckPrint();
-  }, [loadCheckPrint]);
+    return () => {
+      active = false;
+    };
+  }, [checkId, isLostOnly, ctx.previewRole, ctx.previewStoreId]);
 
   const check = data?.check;
   const company = data?.company;
@@ -65,22 +74,27 @@ export default function InventoryCheckPrintPage() {
   );
 
   return (
-    <div className="p-4">
+    <div className={printStyles.preview} data-paper="document">
       <div
-        className={`${printStyles.noPrint} mb-4 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900`}
+        className={`${printStyles.noPrint} mb-4 flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-3`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/dashboard/inventory/items">
             <Button icon={<AppIcon icon={ArrowLeft} size={14} />}>Quay lại</Button>
           </Link>
-          <span className="font-semibold text-slate-900 dark:text-slate-100">Biên Bản Kiểm Kê · Phiếu #{checkId}</span>
+          <span className="font-semibold text-[var(--mos-text)]">Biên Bản Kiểm Kê · Phiếu #{checkId}</span>
         </div>
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2 text-sm">
-            <Switch checked={isLostOnly} onChange={setIsLostOnly} />
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="flex flex-wrap items-center gap-2 text-sm">
+            <Switch aria-label="Chỉ in mục thiếu" checked={isLostOnly} onChange={setIsLostOnly} />
             <span>Chỉ in mục thiếu (Lost)</span>
           </div>
-          <Button type="primary" icon={<AppIcon icon={Printer} size={14} />} onClick={() => window.print()}>
+          <Button
+            type="primary"
+            icon={<AppIcon icon={Printer} size={14} />}
+            disabled={loading || Boolean(error) || !check}
+            onClick={() => window.print()}
+          >
             In Biên Bản
           </Button>
         </div>

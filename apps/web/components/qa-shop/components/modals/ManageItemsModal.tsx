@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveModal, DataTable } from '~/components/ui';
 import React from 'react';
-import { Modal, Table, Button, Input, Space, Tooltip, Popconfirm } from 'antd';
+import { Button, Input, Space, Tooltip, Popconfirm } from 'antd';
 import { SettingOutlined, PlusOutlined, FilterOutlined, EditOutlined, DeleteOutlined } from '@ant-design/icons';
 import { SafeAny } from '@mos-lab/shared';
 import { renderSeverityDot } from '../../types/qa-shop.types';
@@ -50,7 +51,8 @@ export const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
     }) || []) as SafeAny[];
 
   return (
-    <Modal
+    <AdaptiveModal
+      intent="data"
       title={
         <div className="flex items-center justify-between pr-6">
           <span className="flex items-center gap-2 text-base font-bold text-slate-800 dark:text-slate-200">
@@ -70,7 +72,7 @@ export const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
       open={open}
       onCancel={onClose}
       footer={null}
-      width={900}
+
       destroyOnHidden
       getContainer={() => document.body}
     >
@@ -92,7 +94,7 @@ export const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
           </span>
         </div>
 
-        <Table
+        <DataTable
           dataSource={dataSource}
           columns={[
             {
@@ -199,6 +201,6 @@ export const ManageItemsModal: React.FC<ManageItemsModalProps> = ({
           className="border border-slate-200 dark:border-slate-800 rounded-lg overflow-hidden"
         />
       </div>
-    </Modal>
+    </AdaptiveModal>
   );
 };

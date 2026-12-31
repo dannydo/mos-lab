@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useRef, useState, useEffect, useCallback } from 'react';
 import { message } from 'antd';
 import dayjs from 'dayjs';
 import type { SafeAny } from '@mos-lab/shared';
@@ -10,6 +10,8 @@ import { deduplicateQaStaffMembers } from './qaShopChecklistHelpers';
 
 /** Manage QA Shop remote datasets, filter state, and auditor / evaluated staff lookups. */
 export function useQaShopData() {
+  const requestId = useRef(0);
+  const [auditLoadFailed, setAuditLoadFailed] = useState(false);
   const [loading, setLoading] = useState(true);
   const [audits, setAudits] = useState<SafeAny[]>([]);
   const [tickets, setTickets] = useState<SafeAny[]>([]);
@@ -79,6 +81,7 @@ export function useQaShopData() {
 
   // Fetch QA Shop Data
   const fetchData = useCallback(async () => {
+    const request = ++requestId.current;
     setLoading(true);
     try {
       const [auditsRes, ticketsRes, templatesRes, analyticsRes] = await Promise.allSettled([
@@ -95,16 +98,21 @@ export function useQaShopData() {
         apiClient.qaShop.getAnalytics(),
       ]);
 
-      if (auditsRes.status === 'fulfilled') setAudits(Array.isArray(auditsRes.value) ? auditsRes.value : []);
+      if (request !== requestId.current) return;
+      const records = auditsRes.status === 'fulfilled' ? auditsRes.value : null;
+      setAuditLoadFailed(!Array.isArray(records));
+      setAudits(Array.isArray(records) ? records : []);
       if (ticketsRes.status === 'fulfilled') setTickets(Array.isArray(ticketsRes.value) ? ticketsRes.value : []);
       if (templatesRes.status === 'fulfilled')
         setTemplates(Array.isArray(templatesRes.value) ? templatesRes.value : []);
-      if (analyticsRes.status === 'fulfilled') setAnalytics(analyticsRes.value);
+      setAnalytics(analyticsRes.status === 'fulfilled' ? analyticsRes.value : null);
     } catch (err) {
+      if (request !== requestId.current) return;
+      setAuditLoadFailed(true);
       console.error('Fetch QA Shop data error:', err);
       message.error('Không thể tải dữ liệu QA Shop Inspection');
     } finally {
-      setLoading(false);
+      if (request === requestId.current) setLoading(false);
     }
   }, [branchFilter, ticketStatusFilter, dateRange]);
 
@@ -114,6 +122,7 @@ export function useQaShopData() {
 
   return {
     loading,
+    auditLoadFailed,
     audits,
     tickets,
     templates,

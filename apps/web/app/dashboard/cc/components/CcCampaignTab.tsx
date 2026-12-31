@@ -217,7 +217,7 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
   return (
     <div className="flex flex-col gap-4">
       {/* Top KPI Summary Strip */}
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[var(--mos-density-gap)]">
         <StatCard
           title="Chiến dịch đang quản lý"
           value={`${overview?.activeCampaigns ?? 0} / ${overview?.totalCampaigns ?? 0}`}
@@ -268,7 +268,7 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                   onChange={setTypeFilter}
                   className="w-48"
                   options={[
-                    {value: 'ALL', label: 'Tất cả dạng campaign'},
+                    { value: 'ALL', label: 'Tất cả dạng campaign' },
                     ...Object.entries(CC_CAMPAIGN_TYPE_LABELS).map(([k, v]) => ({ value: k, label: v })),
                   ]}
                 />
@@ -296,9 +296,7 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
 
           <Space wrap>
             <Link href="/dashboard/marketing-hub">
-              <Button icon={<AppIcon icon={ExternalLink} size="disclosure" />}>
-                Marketing & Sales Hub
-              </Button>
+              <Button icon={<AppIcon icon={ExternalLink} size="disclosure" />}>Marketing & Sales Hub</Button>
             </Link>
             <Button
               icon={<AppIcon icon={RefreshCw} size="disclosure" />}
@@ -336,7 +334,10 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
           description="Nhấn “Tạo Plan Quà tại quầy” (VD: Wings Christmas) hoặc “Tạo Plan Đối tác” (VD: IKONIC 40%) để bắt đầu."
           extra={
             <Space wrap>
-              <Button icon={<AppIcon icon={Plus} size="disclosure" />} onClick={() => handleOpenCreate('PARTNER_OUTREACH')}>
+              <Button
+                icon={<AppIcon icon={Plus} size="disclosure" />}
+                onClick={() => handleOpenCreate('PARTNER_OUTREACH')}
+              >
                 Tạo Plan Đối tác
               </Button>
               <Button
@@ -377,7 +378,10 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                 }
                 extra={
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <StatusTag status={isCounter ? 'gold' : 'processing'} label={CC_CAMPAIGN_TYPE_LABELS[campaign.campaignType]} />
+                    <StatusTag
+                      status={isCounter ? 'gold' : 'processing'}
+                      label={CC_CAMPAIGN_TYPE_LABELS[campaign.campaignType]}
+                    />
                     <StatusTag
                       status={campaign.lifecycleStage === 'LIVE' ? 'success' : 'default'}
                       label={MARKETING_LIFECYCLE_LABELS[campaign.lifecycleStage || 'PLANNING']}
@@ -453,7 +457,9 @@ export default function CcCampaignTab({ dateRange }: CcCampaignTabProps) {
                       <div className="flex flex-col gap-2">
                         <div>
                           <span className="text-slate-500 dark:text-slate-400">Đối tác: </span>
-                          <strong className="text-slate-900 dark:text-slate-100">{campaign.partnerConfig.partnerName}</strong>
+                          <strong className="text-slate-900 dark:text-slate-100">
+                            {campaign.partnerConfig.partnerName}
+                          </strong>
                           {campaign.partnerConfig.promoCode ? (
                             <StatusTag status="cyan" label={campaign.partnerConfig.promoCode} className="ml-2" />
                           ) : null}

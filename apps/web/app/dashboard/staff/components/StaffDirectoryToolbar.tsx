@@ -24,7 +24,7 @@ export function StaffDirectoryToolbar({
   onFilterRoleChange,
   onClear,
 }: StaffDirectoryToolbarProps) {
-  const hasActiveFilters = Boolean(searchQuery.trim()) || filterRole !== 'all';
+  const activeFilterCount = Number(Boolean(searchQuery.trim())) + Number(filterRole !== 'all');
 
   return (
     <FeatureToolbar
@@ -56,10 +56,10 @@ export function StaffDirectoryToolbar({
           style={{ width: 240 }}
         />
       }
-      actions={<IconButton label="Xóa bộ lọc nhân sự" icon={X} disabled={!hasActiveFilters} onClick={onClear} />}
+      actions={<IconButton label="Xóa bộ lọc nhân sự" icon={X} disabled={!activeFilterCount} onClick={onClear} />}
       filterTitle="Lọc danh sách nhân sự"
       filterTriggerLabel="Lọc nhân sự"
-      activeFilterCount={hasActiveFilters ? 1 : 0}
+      activeFilterCount={activeFilterCount}
     />
   );
 }

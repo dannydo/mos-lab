@@ -509,14 +509,14 @@ export default function CommissionPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header */}
-      <div className="flex justify-between items-center border-b border-default pb-3">
+      <div className="flex flex-wrap gap-3 justify-between items-center border-b border-default pb-3">
         <div>
           <h1 className="text-xl font-bold text-heading">Hybrid Commission Tracker</h1>
           <p className="text-xs text-secondary">
             Đối soát và quản lý hoa hồng tuyển sinh học viên, chi trả thưởng đối tác affiliate
           </p>
         </div>
-        <Space>
+        <Space wrap>
           <Checkbox
             checked={enableSafetyCap}
             onChange={(e) => {

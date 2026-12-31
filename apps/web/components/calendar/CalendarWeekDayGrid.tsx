@@ -339,10 +339,10 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f17] overflow-hidden">
+    <div className="flex-1 flex flex-col min-h-0 bg-[var(--mos-bg-layout)] overflow-hidden">
       {/* Sticky Day Header + All-Day Strip */}
-      <div className="flex shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0e131f] z-20">
-        <div className="w-14 sm:w-16 shrink-0 py-2.5 text-center text-[10px] font-bold text-neutral-400 border-r border-neutral-200 dark:border-neutral-800 flex flex-col justify-end">
+      <div className="flex shrink-0 border-b border-[var(--mos-surface-border)] bg-[var(--mos-surface)] z-20">
+        <div className="w-14 sm:w-16 shrink-0 py-2.5 text-center text-[10px] font-bold text-[var(--mos-text-muted)] border-r border-[var(--mos-surface-border)] flex flex-col justify-end">
           <span>GMT+7</span>
         </div>
         <div className="flex-1 grid" style={{ gridTemplateColumns: `repeat(${days.length}, minmax(0, 1fr))` }}>
@@ -355,19 +355,19 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
             return (
               <div
                 key={ymd}
-                className="px-1.5 sm:px-2 py-2 border-r last:border-r-0 border-neutral-200 dark:border-neutral-800 min-w-0"
+                className="px-1.5 sm:px-2 py-2 border-r last:border-r-0 border-[var(--mos-surface-border)] min-w-0"
               >
                 <div className="flex flex-col items-center">
                   <span
                     className={`text-[10.5px] font-bold uppercase ${
-                      isToday ? 'text-amber-500' : 'text-neutral-500 dark:text-neutral-400'
+                      isToday ? 'text-mos-accent-text' : 'text-[var(--mos-text-muted)]'
                     }`}
                   >
                     {VN_WEEKDAY_SHORT[d.day()]}
                   </span>
                   <span
                     className={`mt-0.5 w-8 h-8 rounded-full inline-flex items-center justify-center text-sm font-extrabold tabular-nums ${
-                      isToday ? 'bg-amber-500 text-black shadow-sm' : 'text-neutral-900 dark:text-neutral-100'
+                      isToday ? 'bg-mos-accent text-mos-on-accent shadow-sm' : 'text-[var(--mos-text)]'
                     }`}
                   >
                     {d.date()}
@@ -388,7 +388,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                           }}
                           className={`w-full text-left px-1.5 py-0.5 rounded text-[10.5px] font-semibold truncate border ${
                             occ.isPrivateMaskedForDelegate
-                              ? 'cursor-not-allowed bg-neutral-200/80 dark:bg-neutral-800/80 border-neutral-300 dark:border-neutral-700 text-neutral-500'
+                              ? 'cursor-not-allowed bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] text-neutral-500'
                               : `cursor-pointer ${cs.chipClass} ${occ.status === 'PROPOSED' ? 'border-dashed' : ''}`
                           }`}
                         >
@@ -442,12 +442,12 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
       {/* Scrollable 24-Hour Body */}
       <div ref={scrollContainerRef} className="flex-1 flex overflow-y-auto relative min-h-0">
         {/* Time Gutter */}
-        <div className="w-14 sm:w-16 shrink-0 border-r border-neutral-200 dark:border-neutral-800 bg-neutral-50/40 dark:bg-[#0e131f]/60 select-none">
+        <div className="w-14 sm:w-16 shrink-0 border-r border-[var(--mos-surface-border)] bg-[var(--mos-surface-muted)] select-none">
           {HOURS.map((h) => (
             <div
               key={h}
               style={{ height: `${HOUR_HEIGHT_PX}px` }}
-              className="relative pr-2 text-right text-[10.5px] font-medium text-neutral-400 tabular-nums"
+              className="relative pr-2 text-right text-[10.5px] font-medium text-[var(--mos-text-muted)] tabular-nums"
             >
               {h > 0 && <span className="-top-2 relative">{String(h).padStart(2, '0')}:00</span>}
             </div>
@@ -493,7 +493,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   const startMin = Math.floor(relY / QUARTER_HEIGHT_PX) * 15;
                   setSlotSelect({ dayIndex: dayIdx, anchorMin: startMin, currentMin: startMin });
                 }}
-                className={`relative border-r last:border-r-0 border-neutral-200 dark:border-neutral-800/80 min-w-0 select-none ${
+                className={`relative border-r last:border-r-0 border-[var(--mos-surface-border)] min-w-0 select-none ${
                   allowCreate ? 'cursor-crosshair' : ''
                 }`}
               >
@@ -501,7 +501,7 @@ export const CalendarWeekDayGrid: React.FC<CalendarWeekDayGridProps> = ({
                   <div
                     key={h}
                     style={{ height: `${HOUR_HEIGHT_PX}px` }}
-                    className="border-b border-neutral-100 dark:border-neutral-800/60 pointer-events-none"
+                    className="border-b border-[var(--mos-surface-border)] pointer-events-none"
                   />
                 ))}
 

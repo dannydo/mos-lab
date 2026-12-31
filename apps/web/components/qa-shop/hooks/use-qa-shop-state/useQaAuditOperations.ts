@@ -46,7 +46,6 @@ export function useQaAuditOperations({
 }: UseQaAuditOperationsParams) {
   const [ticketForm] = Form.useForm();
   const [selectedAudit, setSelectedAudit] = useState<SafeAny | null>(null);
-  const [isDrawerOpen, setIsDrawerOpen] = useState(false);
   const [selectedTicket, setSelectedTicket] = useState<SafeAny | null>(null);
   const [isTicketModalOpen, setIsTicketModalOpen] = useState(false);
   const [auditReviewModalOpen, setAuditReviewModalOpen] = useState(false);
@@ -140,8 +139,6 @@ export function useQaAuditOperations({
   return {
     selectedAudit,
     setSelectedAudit,
-    isDrawerOpen,
-    setIsDrawerOpen,
     selectedTicket,
     setSelectedTicket,
     isTicketModalOpen,

@@ -12,6 +12,7 @@ export interface ToolbarFilterDisclosureProps {
   triggerLabel?: string;
   /** Number of non-default filters currently applied while the controls are hidden on mobile. */
   activeCount?: number;
+  onClearFilters?: () => void;
 }
 
 /**
@@ -24,18 +25,34 @@ export function ToolbarFilterDisclosure({
   title = 'Bộ lọc báo cáo',
   triggerLabel = 'Mở bộ lọc',
   activeCount = 0,
+  onClearFilters,
 }: ToolbarFilterDisclosureProps) {
   const tier = useResponsiveTier();
   const [open, setOpen] = useState(false);
   const hasActiveFilters = activeCount > 0;
 
-  if (tier !== 'mobile') return <>{children}</>;
+  const clearButton =
+    hasActiveFilters && onClearFilters ? (
+      <Button onClick={onClearFilters} className="tabular-nums">
+        Xóa bộ lọc ({activeCount})
+      </Button>
+    ) : null;
+
+  if (tier !== 'mobile')
+    return (
+      <>
+        {children}
+        {clearButton}
+      </>
+    );
 
   return (
     <>
       <Tooltip title={hasActiveFilters ? `${activeCount} bộ lọc đang áp dụng` : 'Bộ lọc'}>
         <Badge count={activeCount} size="small" offset={[-2, 4]} showZero={false}>
           <Button
+            aria-expanded={open}
+            aria-haspopup="dialog"
             data-ui="toolbar-filter-disclosure-trigger"
             aria-label={hasActiveFilters ? `${triggerLabel}, ${activeCount} bộ lọc đang áp dụng` : triggerLabel}
             icon={
@@ -54,6 +71,14 @@ export function ToolbarFilterDisclosure({
         title={title}
         open={open}
         onClose={() => setOpen(false)}
+        footer={
+          <div className="flex flex-wrap justify-end gap-2">
+            {clearButton}
+            <Button type="primary" onClick={() => setOpen(false)}>
+              Xong
+            </Button>
+          </div>
+        }
         destroyOnHidden
         className="toolbar-filter-disclosure-drawer"
       >

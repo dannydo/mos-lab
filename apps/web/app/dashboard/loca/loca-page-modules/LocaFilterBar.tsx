@@ -20,7 +20,6 @@ import type { LocaBookingStatusFilter, LocaContactSubTab, LocaDatePreset } from 
 const { Text } = Typography;
 
 export interface LocaFilterBarProps {
-  themeMode: 'light' | 'dark';
   activeTab: string;
   contactSubTab: LocaContactSubTab;
   datePreset: LocaDatePreset;
@@ -38,7 +37,6 @@ export interface LocaFilterBarProps {
 }
 
 export function LocaFilterBar({
-  themeMode,
   activeTab,
   contactSubTab,
   datePreset,
@@ -54,13 +52,11 @@ export function LocaFilterBar({
   onSearchChange,
   onOpenTableConfig,
 }: LocaFilterBarProps) {
-  const isDark = themeMode === 'dark';
-
   return (
     <>
       {/* CONTACTED SUB-TAB SELECTOR */}
       {activeTab === 'CONTACTED' && (
-        <div className="flex items-center gap-3 py-1">
+        <div className="flex flex-wrap items-center gap-3 py-1">
           <Text className="text-[13px] font-semibold">Hình thức liên hệ:</Text>
           <Segmented
             value={contactSubTab}
@@ -133,7 +129,7 @@ export function LocaFilterBar({
               aria-label="Tất cả khách hàng (Cả đã book và chưa book)"
               aria-pressed={bookingStatusFilter === 'ALL'}
               onClick={() => onBookingStatusFilterChange('ALL')}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
+              className={`flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
                 bookingStatusFilter === 'ALL'
                   ? 'border-blue-300 bg-blue-50 text-blue-600 shadow-xs dark:border-blue-500/40 dark:bg-blue-500/20 dark:text-blue-400'
                   : 'border-slate-200/60 bg-slate-100/60 text-slate-400 hover:bg-slate-200/60 dark:border-slate-800/60 dark:bg-slate-800/40 dark:text-slate-500 dark:hover:bg-slate-800/80'
@@ -153,7 +149,7 @@ export function LocaFilterBar({
               aria-label="Đã book (Có lịch hẹn tương lai)"
               aria-pressed={bookingStatusFilter === 'BOOKED'}
               onClick={() => onBookingStatusFilterChange('BOOKED')}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
+              className={`flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
                 bookingStatusFilter === 'BOOKED'
                   ? 'border-emerald-300 bg-emerald-50 text-emerald-600 shadow-xs dark:border-emerald-500/40 dark:bg-emerald-500/20 dark:text-emerald-400'
                   : 'border-slate-200/60 bg-slate-100/60 text-slate-400 hover:bg-slate-200/60 dark:border-slate-800/60 dark:bg-slate-800/40 dark:text-slate-500 dark:hover:bg-slate-800/80'
@@ -173,7 +169,7 @@ export function LocaFilterBar({
               aria-label="Chưa book (Chưa có lịch hẹn tương lai)"
               aria-pressed={bookingStatusFilter === 'NOT_BOOKED'}
               onClick={() => onBookingStatusFilterChange('NOT_BOOKED')}
-              className={`flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
+              className={`flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 cursor-pointer items-center justify-center rounded-lg border transition-all ${
                 bookingStatusFilter === 'NOT_BOOKED'
                   ? 'border-rose-300 bg-rose-50 text-rose-600 shadow-xs dark:border-rose-500/40 dark:bg-rose-500/20 dark:text-rose-400'
                   : 'border-slate-200/60 bg-slate-100/60 text-slate-400 hover:bg-slate-200/60 dark:border-slate-800/60 dark:bg-slate-800/40 dark:text-slate-500 dark:hover:bg-slate-800/80'
@@ -192,6 +188,7 @@ export function LocaFilterBar({
         <div className="flex h-8 max-w-[280px] items-center rounded-lg border border-slate-200 bg-slate-500/5 px-2.5 transition-colors focus-within:border-slate-300 dark:border-slate-800/60 dark:focus-within:border-slate-700">
           <AppIcon icon={Search} size={14} className="mr-1.5 text-neutral-400" />
           <Input
+            aria-label="Tìm khách hàng"
             placeholder="Tìm khách hàng..."
             value={searchQuery}
             onChange={(e) => onSearchChange(e.target.value)}
@@ -206,13 +203,9 @@ export function LocaFilterBar({
           <Button
             type="primary"
             aria-label="Cấu hình cột bảng"
-            icon={<AppIcon icon={Settings} size={14} className="text-white" />}
+            icon={<AppIcon icon={Settings} size={14} className="text-mos-on-accent" />}
             onClick={onOpenTableConfig}
-            className={`flex h-8 w-8 items-center justify-center rounded-lg p-0 ${
-              isDark
-                ? 'border-amber-500 bg-amber-500 hover:border-amber-400 hover:bg-amber-400'
-                : 'border-blue-600 bg-blue-600 hover:border-blue-500 hover:bg-blue-500'
-            }`}
+            className="flex min-h-11 min-w-11 sm:min-h-8 sm:min-w-8 items-center justify-center rounded-lg p-0"
           />
         </Tooltip>
       </div>

@@ -223,7 +223,7 @@
 .selectionSummaryEyebrow,
 .menuSelectionLabel {
   color: var(--workshop-text-muted);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 700;
   letter-spacing: 0.1em;
   text-transform: uppercase;
@@ -245,7 +245,7 @@
   background: var(--workshop-success);
   color: #ffffff;
   padding: 0.25rem 0.5rem;
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-weight: 700;
 }
 
@@ -317,9 +317,9 @@
 
 .selectionChangeCountdown {
   color: var(--workshop-text-muted);
-  font-size: 0.625rem;
+  font-size: 0.75rem;
   font-variant-numeric: tabular-nums;
-  white-space: nowrap;
+  overflow-wrap: anywhere;
 }
 
 .asideCard {

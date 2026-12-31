@@ -60,6 +60,11 @@ export const NodeCommentsModal: React.FC<NodeCommentsModalProps> = ({
         </div>
       }
       open={open}
+      getContainer={
+        typeof document !== 'undefined' && document.fullscreenElement instanceof HTMLElement
+          ? document.fullscreenElement
+          : undefined
+      }
       onCancel={onClose}
       footer={null}
       width={560}

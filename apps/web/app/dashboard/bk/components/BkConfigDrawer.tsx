@@ -1,8 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React, { useState, useEffect } from 'react';
 import {
-  Drawer,
   Form,
   InputNumber,
   Button,
@@ -545,15 +545,14 @@ export default function BkConfigDrawer({ open, onClose, onSuccess }: BkConfigDra
   ];
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="form"
       title={
         <div className="flex items-center gap-2">
           <SettingOutlined className="text-amber-500 text-lg" />
           <span>Cấu Hình Công Thức Lương & Thưởng Telesales</span>
         </div>
       }
-      placement="right"
-      width={740}
       onClose={onClose}
       open={open}
       extra={
@@ -574,6 +573,6 @@ export default function BkConfigDrawer({ open, onClose, onSuccess }: BkConfigDra
       <Spin spinning={loading}>
         <Tabs defaultActiveKey="formula" items={tabItems} type="line" />
       </Spin>
-    </Drawer>
+    </AdaptiveDrawer>
   );
 }

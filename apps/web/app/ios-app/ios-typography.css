@@ -243,3 +243,51 @@
   font-size: 18px !important;
   line-height: 1 !important;
 }
+
+.ios-app-font-scope .checkout-amounts {
+  overflow-wrap: anywhere;
+  font-variant-numeric: tabular-nums;
+}
+
+.ios-app-font-scope .checkout-caption {
+  font-size: max(12px, calc(14px * var(--ios-font-scale)));
+  line-height: 1.4;
+}
+
+.ios-app-font-scope .checkout-amounts button {
+  min-height: 44px;
+  min-width: 44px;
+  font-size: max(14px, calc(16px * var(--ios-font-scale)));
+  line-height: 1.35;
+}
+
+.ios-app-font-scope .checkout-amounts input {
+  min-height: 44px;
+  font-size: max(16px, calc(16px * var(--ios-font-scale)));
+}
+
+.checkout-choice {
+  padding: 6px 4px;
+  border-radius: 12px;
+  font-weight: 700;
+  border: 1px solid var(--mos-surface-border-strong);
+  background: var(--mos-bg-container);
+  color: var(--mos-text);
+  cursor: pointer;
+}
+
+.checkout-choice[aria-pressed='true'] {
+  background: var(--mos-accent);
+  color: var(--mos-accent-contrast);
+  border-color: var(--mos-accent-text);
+}
+
+.checkout-choice:disabled {
+  cursor: not-allowed;
+  border-style: dashed;
+}
+
+.checkout-choice:disabled[aria-pressed='false'] {
+  background: var(--mos-surface-muted);
+  color: var(--mos-text-muted);
+}

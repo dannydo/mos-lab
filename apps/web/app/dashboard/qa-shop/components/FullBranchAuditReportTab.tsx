@@ -1,23 +1,8 @@
 'use client';
 
+import { AdaptiveModal, DataTable } from '~/components/ui';
 import React, { useState, useEffect } from 'react';
-import {
-  Card,
-  Row,
-  Col,
-  Select,
-  Button,
-  Tag,
-  Table,
-  Tabs,
-  Typography,
-  Space,
-  Progress,
-  Tooltip,
-  Modal,
-  Badge,
-  Empty,
-} from 'antd';
+import { Card, Row, Col, Select, Button, Tag, Tabs, Typography, Space, Progress, Tooltip, Badge, Empty } from 'antd';
 import {
   CheckCircleOutlined,
   CloseCircleOutlined,
@@ -444,7 +429,7 @@ export const FullBranchAuditReportTab: React.FC<FullBranchAuditReportTabProps> =
           />
         </div>
 
-        <Table
+        <DataTable
           dataSource={displayedItems}
           columns={columns}
           rowKey="id"
@@ -471,7 +456,8 @@ export const FullBranchAuditReportTab: React.FC<FullBranchAuditReportTabProps> =
       </Card>
 
       {/* Preview Proof Image Modal */}
-      <Modal
+      <AdaptiveModal
+        intent="detail"
         open={!!previewImage}
         onCancel={() => setPreviewImage(null)}
         footer={null}
@@ -487,7 +473,7 @@ export const FullBranchAuditReportTab: React.FC<FullBranchAuditReportTabProps> =
             />
           </div>
         )}
-      </Modal>
+      </AdaptiveModal>
     </div>
   );
 };

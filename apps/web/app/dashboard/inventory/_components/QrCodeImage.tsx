@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useEffect, useState } from 'react';
+import React, { useMemo } from 'react';
 import QRCode from 'qrcode';
 
 export interface QrCodeImageProps {
@@ -10,26 +10,38 @@ export interface QrCodeImageProps {
 }
 
 export function QrCodeImage({ text, size, className = '' }: QrCodeImageProps) {
-  const [dataUrl, setDataUrl] = useState<string>('');
+  // A synchronous matrix stays sharp on thermal printers and is ready on the first print.
+  const matrix = useMemo(() => {
+    if (!text?.trim()) return null;
+    try {
+      return QRCode.create(text).modules;
+    } catch {
+      return null;
+    }
+  }, [text]);
 
-  useEffect(() => {
-    let cancelled = false;
-    if (!text) return;
-    void QRCode.toDataURL(text, { width: size, margin: 1 })
-      .then((url) => {
-        if (!cancelled) setDataUrl(url);
-      })
-      .catch(() => {
-        if (!cancelled) setDataUrl('');
-      });
-    return () => {
-      cancelled = true;
-    };
-  }, [text, size]);
+  if (!matrix) return <span role="alert">Lỗi QR</span>;
 
-  if (!dataUrl) {
-    return <span className={`inline-block border border-slate-300 bg-white ${className}`} aria-label={text} />;
+  const extent = matrix.size + 8;
+  let path = '';
+  for (let row = 0; row < matrix.size; row++) {
+    for (let col = 0; col < matrix.size; col++) {
+      if (matrix.get(row, col)) path += `M${col + 4} ${row + 4}h1v1h-1z`;
+    }
   }
 
-  return <img src={dataUrl} alt={text} width={size} height={size} className={className} />;
+  return (
+    <svg
+      role="img"
+      aria-label={text}
+      width={size}
+      height={size}
+      className={className}
+      viewBox={`0 0 ${extent} ${extent}`}
+      shapeRendering="crispEdges"
+    >
+      <rect width={extent} height={extent} fill="white" />
+      <path d={path} fill="black" />
+    </svg>
+  );
 }

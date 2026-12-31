@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React, { useCallback, useEffect, useMemo, useRef, useState } from 'react';
-import { Drawer, Spin, theme, message, Row, Col } from 'antd';
+import { Spin, theme, message, Row, Col } from 'antd';
 import { isAdminOrSuperAdminRole, isOmicallQaReviewerRole, type UserRole } from '@mos-lab/shared';
 import { Lock } from 'lucide-react';
 import { AppIcon, StatusTag } from '~/components/ui';
@@ -263,9 +264,10 @@ export const QAPlayerDrawer: React.FC<QAPlayerDrawerProps> = ({ open, omicallLog
   };
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="data"
       title={null} // custom header design inside the drawer content
-      width={drawerWidth}
+      width={`min(100vw, ${drawerWidth}px)`}
       onClose={onClose}
       open={open}
       destroyOnHidden
@@ -465,7 +467,7 @@ export const QAPlayerDrawer: React.FC<QAPlayerDrawerProps> = ({ open, omicallLog
           <span className="text-slate-400">Không thể tải thông tin chi tiết cuộc gọi.</span>
         </div>
       )}
-    </Drawer>
+    </AdaptiveDrawer>
   );
 };
 

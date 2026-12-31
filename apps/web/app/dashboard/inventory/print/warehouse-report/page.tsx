@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useSearchParams } from 'next/navigation';
 import dayjs, { type Dayjs } from 'dayjs';
@@ -52,29 +52,34 @@ export default function InventoryWarehouseReportPrintPage() {
   const dateFrom = dateRange[0].format('YYYY-MM-DD');
   const dateTo = dateRange[1].format('YYYY-MM-DD');
 
-  const loadReport = useCallback(async () => {
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiClient.inventory.getWarehouseReportPrint({
-        warehouseId,
-        inventoryItemType: itemType === 'ALL' ? undefined : itemType,
-        dateFrom,
-        dateTo,
-        previewRole: ctx.previewRole,
-        previewStoreId: ctx.previewStoreId,
-      });
-      setReport(res);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Không tải được báo cáo xuất nhập tồn');
-    } finally {
-      setLoading(false);
-    }
-  }, [warehouseId, itemType, dateFrom, dateTo, ctx.previewRole, ctx.previewStoreId]);
-
   useEffect(() => {
+    let active = true;
+    async function loadReport() {
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiClient.inventory.getWarehouseReportPrint({
+          warehouseId,
+          inventoryItemType: itemType === 'ALL' ? undefined : itemType,
+          dateFrom,
+          dateTo,
+          previewRole: ctx.previewRole,
+          previewStoreId: ctx.previewStoreId,
+        });
+        if (!active) return;
+        setReport(res);
+      } catch (err: unknown) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Không tải được báo cáo xuất nhập tồn');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
     void loadReport();
-  }, [loadReport]);
+    return () => {
+      active = false;
+    };
+  }, [warehouseId, itemType, dateFrom, dateTo, ctx.previewRole, ctx.previewStoreId]);
 
   const renderQtyAndPriceCols = (c: InventoryLifecycleCounters, isMainTable: boolean, isSummary = false) => {
     const Cell = isSummary ? 'th' : 'td';
@@ -139,18 +144,23 @@ export default function InventoryWarehouseReportPrintPage() {
   const colCount = showPrice ? (selectedWh ? 18 : 17) : selectedWh ? 11 : 10;
 
   return (
-    <div className="p-4">
+    <div className={printStyles.preview} data-paper="report">
       <div
-        className={`${printStyles.noPrint} mb-4 space-y-3 rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900`}
+        className={`${printStyles.noPrint} mb-4 space-y-3 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-3`}
       >
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Link href="/dashboard/inventory/items">
               <Button icon={<AppIcon icon={ArrowLeft} size={14} />}>Quay lại</Button>
             </Link>
-            <span className="font-semibold text-slate-900 dark:text-slate-100">In Bảng Tổng Hợp Xuất Nhập Tồn Kho</span>
+            <span className="font-semibold text-[var(--mos-text)]">In Bảng Tổng Hợp Xuất Nhập Tồn Kho</span>
           </div>
-          <Button type="primary" icon={<AppIcon icon={Printer} size={14} />} onClick={() => window.print()}>
+          <Button
+            type="primary"
+            icon={<AppIcon icon={Printer} size={14} />}
+            disabled={loading || Boolean(error) || !report}
+            onClick={() => window.print()}
+          >
             In Báo Cáo
           </Button>
         </div>
@@ -164,6 +174,7 @@ export default function InventoryWarehouseReportPrintPage() {
 
         <div className="flex flex-wrap items-center gap-2">
           <DatePicker.RangePicker
+            className="max-w-full"
             value={dateRange}
             allowClear={false}
             format="DD/MM/YYYY"
@@ -174,7 +185,8 @@ export default function InventoryWarehouseReportPrintPage() {
           <Select
             allowClear
             placeholder="Tất cả kho (Bảng tổng hợp toàn hệ thống)"
-            className="w-72"
+            className="w-72 max-w-full"
+            aria-label="Kho"
             value={warehouseId}
             options={ctx.warehouses.map((w) => ({
               value: w.inventory_warehouse_id,

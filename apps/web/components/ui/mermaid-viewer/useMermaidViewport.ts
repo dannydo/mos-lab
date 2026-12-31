@@ -19,10 +19,10 @@ export interface UseMermaidViewportResult {
   handleZoomOut: () => void;
   handleResetZoom: () => void;
   handleFitToScreen: () => void;
-  handleMouseDown: (e: React.MouseEvent) => void;
-  handleMouseMove: (e: React.MouseEvent) => void;
-  handleMouseUp: () => void;
-  handleWheel: (e: React.WheelEvent) => void;
+  handlePointerDown: (e: React.PointerEvent) => void;
+  handlePointerMove: (e: React.PointerEvent) => void;
+  handlePointerUp: () => void;
+  handlePanKey: (e: React.KeyboardEvent) => void;
   toggleFullscreen: () => void;
   openIn4KWindow: () => void;
 }
@@ -39,14 +39,14 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
 
   useEffect(() => {
     const handleFullscreenChange = () => {
-      setIsFullscreen(Boolean(document.fullscreenElement));
+      setIsFullscreen(document.fullscreenElement === containerRef.current && !!containerRef.current);
     };
     document.addEventListener('fullscreenchange', handleFullscreenChange);
     return () => document.removeEventListener('fullscreenchange', handleFullscreenChange);
   }, []);
 
   const handleZoomIn = useCallback(() => setZoom((prev) => Math.min(prev + 0.2, 3)), []);
-  const handleZoomOut = useCallback(() => setZoom((prev) => Math.max(prev - 0.2, 0.2)), []);
+  const handleZoomOut = useCallback(() => setZoom((prev) => Math.max(prev - 0.2, 0.02)), []);
   const handleResetZoom = useCallback(() => {
     setZoom(1);
     setPan({ x: 0, y: 0 });
@@ -57,8 +57,10 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
     const svgEl = svgWrapperRef.current.querySelector('svg');
     if (!svgEl) return;
 
-    const containerWidth = containerRef.current.clientWidth - 48;
-    const containerHeight = containerRef.current.clientHeight - 80;
+    const canvas = svgWrapperRef.current.parentElement;
+    if (!canvas) return;
+    const containerWidth = canvas.clientWidth - 32;
+    const containerHeight = canvas.clientHeight - 40;
 
     let svgWidth = 1000;
     let svgHeight = 1200;
@@ -76,26 +78,27 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
     const scaleY = containerHeight / svgHeight;
     const fitScale = Math.min(scaleX, scaleY);
 
-    setZoom(Math.max(fitScale, 0.15));
+    setZoom(Math.min(3, Math.max(fitScale, 0.02)));
     setPan({ x: 0, y: 0 });
   }, []);
 
-  const handleMouseDown = useCallback(
-    (e: React.MouseEvent) => {
-      if (e.button !== 0) return;
+  const handlePointerDown = useCallback(
+    (e: React.PointerEvent) => {
+      if (!e.isPrimary || e.button !== 0) return;
       const target = e.target as HTMLElement;
       if (target.closest && target.closest('.node')) {
         return;
       }
+      e.currentTarget.setPointerCapture(e.pointerId);
       setIsDragging(true);
       setDragStart({ x: e.clientX - pan.x, y: e.clientY - pan.y });
     },
     [pan.x, pan.y]
   );
 
-  const handleMouseMove = useCallback(
-    (e: React.MouseEvent) => {
-      if (!isDragging) return;
+  const handlePointerMove = useCallback(
+    (e: React.PointerEvent) => {
+      if (!isDragging || !e.isPrimary) return;
       setPan({
         x: e.clientX - dragStart.x,
         y: e.clientY - dragStart.y,
@@ -104,19 +107,36 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
     [dragStart.x, dragStart.y, isDragging]
   );
 
-  const handleMouseUp = useCallback(() => setIsDragging(false), []);
+  const handlePointerUp = useCallback(() => setIsDragging(false), []);
 
-  const handleWheel = useCallback((e: React.WheelEvent) => {
-    e.preventDefault();
-    if (e.deltaY < 0) {
-      setZoom((prev) => Math.min(prev + 0.1, 3));
-    } else {
-      setZoom((prev) => Math.max(prev - 0.1, 0.15));
-    }
+  const handlePanKey = useCallback((event: React.KeyboardEvent) => {
+    if (event.target !== event.currentTarget) return;
+    const x = event.key === 'ArrowLeft' ? 48 : event.key === 'ArrowRight' ? -48 : 0;
+    const y = event.key === 'ArrowUp' ? 48 : event.key === 'ArrowDown' ? -48 : 0;
+    if (!x && !y) return;
+    event.preventDefault();
+    setPan((previous) => ({ x: previous.x + x, y: previous.y + y }));
+  }, []);
+
+  useEffect(() => {
+    const container = containerRef.current;
+    if (!container) return;
+    const zoomWithWheel = (event: WheelEvent) => {
+      if (!(event.target instanceof Element) || !event.target.closest('[data-diagram-canvas]')) return;
+      if (event.ctrlKey || event.metaKey || !event.deltaY) return;
+      event.preventDefault();
+      setZoom((previous) => Math.max(0.02, Math.min(3, previous - Math.sign(event.deltaY) * 0.1)));
+    };
+    container.addEventListener('wheel', zoomWithWheel, { passive: false });
+    return () => container.removeEventListener('wheel', zoomWithWheel);
   }, []);
 
   const toggleFullscreen = useCallback(() => {
     if (!containerRef.current) return;
+    if (!containerRef.current.requestFullscreen || !document.fullscreenEnabled) {
+      window.open(`/dashboard/diagrams?standalone=true&id=${encodeURIComponent(diagramId)}`, '_blank', 'noopener');
+      return;
+    }
     if (!document.fullscreenElement) {
       containerRef.current
         .requestFullscreen()
@@ -134,7 +154,7 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
         })
         .catch(console.error);
     }
-  }, [handleFitToScreen]);
+  }, [diagramId, handleFitToScreen]);
 
   const openIn4KWindow = useCallback(() => {
     const standaloneUrl = `/dashboard/diagrams?standalone=true&id=${encodeURIComponent(diagramId)}`;
@@ -152,10 +172,10 @@ export function useMermaidViewport({ diagramId }: UseMermaidViewportOptions): Us
     handleZoomOut,
     handleResetZoom,
     handleFitToScreen,
-    handleMouseDown,
-    handleMouseMove,
-    handleMouseUp,
-    handleWheel,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    handlePanKey,
     toggleFullscreen,
     openIn4KWindow,
   };

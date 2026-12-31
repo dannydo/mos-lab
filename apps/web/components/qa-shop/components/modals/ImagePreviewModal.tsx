@@ -13,6 +13,7 @@ export const ImagePreviewModal: React.FC<ImagePreviewModalProps> = ({ previewIma
     <Modal
       open={!!previewImageUrl}
       onCancel={onClose}
+      zIndex={1051}
       footer={null}
       width="calc(100vw - 32px)"
       centered

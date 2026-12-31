@@ -3,6 +3,13 @@
 import React from 'react';
 import { Card, theme } from 'antd';
 
+const toneColors = {
+  neutral: 'var(--mos-text-muted)',
+  success: 'var(--mos-success-text)',
+  warning: 'var(--mos-warning-text)',
+  error: 'var(--mos-error-text)',
+};
+
 export interface StatCardProps {
   title: React.ReactNode;
   value: React.ReactNode;
@@ -11,6 +18,7 @@ export interface StatCardProps {
   subValue?: React.ReactNode;
   trend?: 'up' | 'down' | 'neutral';
   trendText?: string;
+  trendTone?: keyof typeof toneColors;
   loading?: boolean;
   className?: string;
   style?: React.CSSProperties;
@@ -23,6 +31,7 @@ export function StatCard({
   iconBgColor,
   subValue,
   trendText,
+  trendTone = 'neutral',
   loading = false,
   className = '',
   style,
@@ -43,7 +52,7 @@ export function StatCard({
     >
       <div className="flex justify-between items-start gap-3">
         <div className="flex-1 min-w-0">
-          <div className="mb-1 truncate text-xs font-medium" style={{ color: token.colorTextSecondary }}>
+          <div className="mb-1 wrap-anywhere text-xs font-medium" style={{ color: 'var(--mos-text-muted)' }}>
             {title}
           </div>
           <div
@@ -52,13 +61,17 @@ export function StatCard({
           >
             {value}
           </div>
-          {(subValue || trendText) && (
+          {(subValue != null || trendText) && (
             <div
-              className="mt-1 flex items-center gap-1.5 truncate text-xs"
-              style={{ color: token.colorTextSecondary }}
+              className="mt-1 flex flex-wrap items-center gap-1.5 text-xs"
+              style={{ color: 'var(--mos-text-muted)' }}
             >
-              {subValue && <span>{subValue}</span>}
-              {trendText && <span className="font-medium text-emerald-400">{trendText}</span>}
+              {subValue != null && <span className="tabular-nums">{subValue}</span>}
+              {trendText && (
+                <span className="font-medium tabular-nums" style={{ color: toneColors[trendTone] }}>
+                  {trendText}
+                </span>
+              )}
             </div>
           )}
         </div>
@@ -67,8 +80,8 @@ export function StatCard({
           <div
             className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0 text-lg shadow-inner"
             style={{
-              background: iconBgColor || (token.colorPrimary ? `${token.colorPrimary}15` : 'rgba(212, 168, 75, 0.1)'),
-              color: token.colorPrimary,
+              background: iconBgColor || 'var(--mos-accent-soft)',
+              color: 'var(--mos-accent-text)',
             }}
           >
             {icon}

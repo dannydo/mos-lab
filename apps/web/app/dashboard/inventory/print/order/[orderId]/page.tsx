@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useCallback, useEffect, useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { Button } from 'antd';
@@ -26,46 +26,58 @@ export default function InventoryOrderPrintPage() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 
-  const loadData = useCallback(async () => {
-    if (!orderId) return;
-    setLoading(true);
-    setError(null);
-    try {
-      const res = await apiClient.inventory.getOrderDetail(orderId, {
-        mode: 'print-invoice',
-        previewRole: ctx.previewRole,
-        previewStoreId: ctx.previewStoreId,
-      });
-      setOrder(res.order);
-      setCompany(res.company || null);
-    } catch (err: unknown) {
-      setError(err instanceof Error ? err.message : 'Không tải được phiếu in');
-    } finally {
-      setLoading(false);
-    }
-  }, [orderId, ctx.previewRole, ctx.previewStoreId]);
-
   useEffect(() => {
+    let active = true;
+    async function loadData() {
+      if (!Number.isSafeInteger(orderId) || orderId <= 0) {
+        setLoading(false);
+        setError('Mã phiếu không hợp lệ');
+        return;
+      }
+      setLoading(true);
+      setError(null);
+      try {
+        const res = await apiClient.inventory.getOrderDetail(orderId, {
+          mode: 'print-invoice',
+          previewRole: ctx.previewRole,
+          previewStoreId: ctx.previewStoreId,
+        });
+        if (!active) return;
+        setOrder(res.order);
+        setCompany(res.company || null);
+      } catch (err: unknown) {
+        if (!active) return;
+        setError(err instanceof Error ? err.message : 'Không tải được phiếu in');
+      } finally {
+        if (active) setLoading(false);
+      }
+    }
     void loadData();
-  }, [loadData]);
+    return () => {
+      active = false;
+    };
+  }, [orderId, ctx.previewRole, ctx.previewStoreId]);
 
   const dateObj = order?.date_created ? new Date(order.date_created.replace(' ', 'T')) : new Date();
   const items = order?.inventory_item || [];
 
   return (
-    <div className="p-4">
+    <div className={printStyles.preview} data-paper="document">
       <div
-        className={`${printStyles.noPrint} mb-4 flex items-center justify-between rounded-xl border border-slate-200 bg-white p-3 dark:border-slate-800 dark:bg-slate-900`}
+        className={`${printStyles.noPrint} mb-4 flex-wrap items-center justify-between gap-3 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-3`}
       >
-        <div className="flex items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
           <Link href="/dashboard/inventory/orders">
             <Button icon={<AppIcon icon={ArrowLeft} size={14} />}>Quay lại</Button>
           </Link>
-          <span className="font-semibold text-slate-900 dark:text-slate-100">
-            In Giấy Đề Nghị Cung Ứng · Phiếu #{orderId}
-          </span>
+          <span className="font-semibold text-[var(--mos-text)]">In Giấy Đề Nghị Cung Ứng · Phiếu #{orderId}</span>
         </div>
-        <Button type="primary" icon={<AppIcon icon={Printer} size={14} />} onClick={() => window.print()}>
+        <Button
+          type="primary"
+          icon={<AppIcon icon={Printer} size={14} />}
+          disabled={loading || Boolean(error) || !order}
+          onClick={() => window.print()}
+        >
           In Phiếu (Print)
         </Button>
       </div>

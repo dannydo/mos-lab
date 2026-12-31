@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React, { useState, useEffect } from 'react';
-import { Drawer, Checkbox, Input, Button, Typography, Spin, message, theme, Badge } from 'antd';
+import { Checkbox, Input, Button, Typography, Spin, message, theme, Badge } from 'antd';
 import { SearchOutlined, SaveOutlined, SettingOutlined } from '@ant-design/icons';
 import { apiClient } from '../../../../lib/api-client';
 import { CvStaffOption, removeVietnameseTones } from '@mos-lab/shared';
@@ -90,7 +91,8 @@ export default function CvConfigDrawer({ open, onClose, onSaveSuccess }: CvConfi
   };
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="form"
       title={
         <div className="flex items-center gap-2">
           <SettingOutlined className="text-blue-500" />
@@ -99,8 +101,6 @@ export default function CvConfigDrawer({ open, onClose, onSaveSuccess }: CvConfi
           </span>
         </div>
       }
-      placement="right"
-      width={480}
       onClose={onClose}
       open={open}
       footer={
@@ -199,6 +199,6 @@ export default function CvConfigDrawer({ open, onClose, onSaveSuccess }: CvConfi
           })}
         </div>
       )}
-    </Drawer>
+    </AdaptiveDrawer>
   );
 }

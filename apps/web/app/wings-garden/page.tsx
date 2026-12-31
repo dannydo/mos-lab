@@ -225,7 +225,7 @@ export default function WingsGardenPage() {
           <div className="rounded-2xl bg-white/92 text-slate-900 border border-amber-200 shadow-sm px-3 py-2.5 space-y-2">
             <div className="flex items-center justify-between gap-2">
               <div className="flex items-center gap-2 min-w-0">
-                <MosAppLauncher currentApp="general" />
+                <MosAppLauncher currentApp="general" shape="circle" />
                 <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-amber-300 to-amber-500 text-slate-950 font-black flex items-center justify-center text-xs shrink-0">
                   {previewRole === 'CVL' ? (
                     <CvFeather1Badge textClass="text-slate-950 text-xs" featherClass="w-3 h-3 text-amber-900" />
@@ -256,6 +256,7 @@ export default function WingsGardenPage() {
                 </button>
                 <button
                   type="button"
+                  aria-expanded={showAdminDeck}
                   onClick={() => setShowAdminDeck((v) => !v)}
                   aria-label="Mở bảng điều khiển test Admin"
                   className="px-2 py-1.5 rounded-xl border border-amber-300 bg-amber-50 text-amber-900 text-xs font-bold cursor-pointer"
@@ -508,13 +509,14 @@ export default function WingsGardenPage() {
         {/* Bottom Sticky Game Navigation Bar */}
         <nav
           aria-label="Điều hướng Thiên Đường Nối Lông"
-          className="sticky bottom-0 z-20 bg-white/95 text-slate-800 border-t border-amber-200 px-2 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end shadow-lg"
+          className="sticky bottom-0 z-20 bg-[var(--mos-surface)] text-[var(--mos-text)] border-t border-[var(--mos-surface-border)] px-2 pt-1.5 pb-[max(0.75rem,env(safe-area-inset-bottom))] grid grid-cols-5 items-end shadow-lg"
         >
           <button
             type="button"
+            aria-pressed={activeTab === 'garden'}
             onClick={() => setActiveTab('garden')}
             className={`flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs font-semibold cursor-pointer ${
-              activeTab === 'garden' ? 'text-amber-600 bg-amber-100/80' : 'text-slate-600'
+              activeTab === 'garden' ? 'text-mos-accent-text bg-mos-accent-soft' : 'text-[var(--mos-text-muted)]'
             }`}
           >
             <Sparkles className="w-4 h-4" aria-hidden="true" />
@@ -522,9 +524,10 @@ export default function WingsGardenPage() {
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'shop'}
             onClick={() => setActiveTab('shop')}
             className={`flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs font-semibold cursor-pointer ${
-              activeTab === 'shop' ? 'text-amber-600 bg-amber-100/80' : 'text-slate-600'
+              activeTab === 'shop' ? 'text-mos-accent-text bg-mos-accent-soft' : 'text-[var(--mos-text-muted)]'
             }`}
           >
             <ShoppingBag className="w-4 h-4" aria-hidden="true" />
@@ -544,14 +547,15 @@ export default function WingsGardenPage() {
             >
               <QrCode className="w-6 h-6" aria-hidden="true" />
             </button>
-            <span className="text-xs font-bold text-amber-800 mt-0.5">Quét QR</span>
+            <span className="text-xs font-bold text-mos-accent-text mt-0.5">Quét QR</span>
           </div>
 
           <button
             type="button"
+            aria-pressed={activeTab === 'island'}
             onClick={() => setActiveTab('island')}
             className={`flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs font-semibold cursor-pointer ${
-              activeTab === 'island' ? 'text-amber-600 bg-amber-100/80' : 'text-slate-600'
+              activeTab === 'island' ? 'text-mos-accent-text bg-mos-accent-soft' : 'text-[var(--mos-text-muted)]'
             }`}
           >
             <TreeDeciduous className="w-4 h-4" aria-hidden="true" />
@@ -559,9 +563,10 @@ export default function WingsGardenPage() {
           </button>
           <button
             type="button"
+            aria-pressed={activeTab === 'reports'}
             onClick={() => setActiveTab('reports')}
             className={`flex flex-col items-center gap-0.5 py-1 rounded-xl text-xs font-semibold cursor-pointer ${
-              activeTab === 'reports' ? 'text-amber-600 bg-amber-100/80' : 'text-slate-600'
+              activeTab === 'reports' ? 'text-mos-accent-text bg-mos-accent-soft' : 'text-[var(--mos-text-muted)]'
             }`}
           >
             <BarChart3 className="w-4 h-4" aria-hidden="true" />

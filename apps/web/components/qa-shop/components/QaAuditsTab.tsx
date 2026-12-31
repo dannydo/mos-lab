@@ -1,49 +1,71 @@
 'use client';
 
 import React from 'react';
-import { Table, Button, Typography } from 'antd';
+import { Button } from 'antd';
+import type { ColumnsType } from 'antd/es/table';
+import { StatePanel } from '../../ui/StatePanel';
+import { DataTable } from '../../ui/DataTable';
 import { EyeOutlined, UserOutlined } from '@ant-design/icons';
 import dayjs from 'dayjs';
-import { SafeAny } from '@mos-lab/shared';
-import { getAuditComplianceRate, renderAuditStatusTag } from '../types/qa-shop.types';
-
-const { Text } = Typography;
+import type { QaDailyAudit } from '@mos-lab/shared';
+import { AuditRate, renderAuditStatusTag } from '../types/qa-shop.types';
 
 interface QaAuditsTabProps {
-  audits: SafeAny[];
+  audits: QaDailyAudit[];
   loading: boolean;
+  loadFailed: boolean;
+  onRetry: () => void;
   page: number;
   pageSize: number;
   onPageChange: (page: number, pageSize?: number) => void;
-  onSelectAudit: (audit: SafeAny) => void;
+  onSelectAudit: (audit: QaDailyAudit) => void;
   onOpenReviewModal: () => void;
 }
 
 export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
   audits,
   loading,
+  loadFailed,
+  onRetry,
   page,
   pageSize,
   onPageChange,
   onSelectAudit,
   onOpenReviewModal,
 }) => {
-  const columns = [
+  if (loadFailed) {
+    return (
+      <StatePanel
+        kind="error"
+        title="Không thể tải biên bản"
+        extra={
+          <Button loading={loading} onClick={onRetry}>
+            Thử lại
+          </Button>
+        }
+      />
+    );
+  }
+  const review = (record: QaDailyAudit) => {
+    onSelectAudit(record);
+    onOpenReviewModal();
+  };
+  const auditLabel = (record: QaDailyAudit) => record.id || `AUD-${record.auditDate}`;
+  const columns: ColumnsType<QaDailyAudit> = [
     {
       title: 'Mã Biên Bản',
       dataIndex: 'id',
       key: 'id',
-      render: (id: string, record: SafeAny) => (
+      width: 180,
+      render: (_: string, record: QaDailyAudit) => (
         <div>
-          <Text
-            className="font-medium text-slate-800 dark:text-slate-200 hover:text-purple-600 dark:hover:text-purple-400 cursor-pointer"
-            onClick={() => {
-              onSelectAudit(record);
-              onOpenReviewModal();
-            }}
+          <button
+            type="button"
+            className="font-medium text-mos-accent-text hover:underline"
+            onClick={() => review(record)}
           >
-            {id || `AUD-${record.auditDate}`}
-          </Text>
+            {auditLabel(record)}
+          </button>
           <div className="text-xs text-slate-600 dark:text-slate-400 tabular-nums">
             {dayjs(record.auditDate).format('DD/MM/YYYY')}
           </div>
@@ -54,7 +76,8 @@ export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
       title: 'Chi Nhánh',
       dataIndex: 'branchName',
       key: 'branchName',
-      render: (text: string, record: SafeAny) => (
+      width: 160,
+      render: (text: string, record: QaDailyAudit) => (
         <span className="text-xs font-medium text-slate-600 dark:text-slate-300">{text || record.branchCode}</span>
       ),
     },
@@ -62,10 +85,11 @@ export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
       title: 'Nhân Sự QA/QC',
       dataIndex: 'auditorName',
       key: 'auditorName',
+      width: 160,
       render: (text: string) => (
         <span className="text-xs text-slate-600 dark:text-slate-400 flex items-center gap-1">
           <UserOutlined className="text-purple-400" />
-          {text || 'Nguyễn Thị Minh QA'}
+          {text || '—'}
         </span>
       ),
     },
@@ -73,34 +97,26 @@ export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
       title: 'Điểm Đánh Giá',
       dataIndex: 'complianceRate',
       key: 'complianceRate',
-      render: (_: any, record: SafeAny) => {
-        const val = getAuditComplianceRate(record);
-        const color = val >= 90 ? '#10b981' : val >= 80 ? '#f59e0b' : '#ef4444';
-        return (
-          <span className="text-base font-bold tabular-nums" style={{ color }}>
-            {val.toFixed(1)} <span className="text-xs font-normal text-slate-500">/ 100</span>
-          </span>
-        );
-      },
+      width: 138,
+      render: (_, record) => <AuditRate record={record} />,
     },
     {
       title: 'Kết Luận QA',
       dataIndex: 'status',
       key: 'status',
-      render: (status: string, record: SafeAny) => renderAuditStatusTag(status, record),
+      width: 168,
+      render: (status: string, record: QaDailyAudit) => renderAuditStatusTag(status, record),
     },
     {
       title: 'Thao Tác',
       key: 'actions',
-      render: (_: SafeAny, record: SafeAny) => (
+      width: 95,
+      render: (_: unknown, record: QaDailyAudit) => (
         <Button
           type="text"
           icon={<EyeOutlined className="text-slate-400 hover:text-purple-500" />}
           size="small"
-          onClick={() => {
-            onSelectAudit(record);
-            onOpenReviewModal();
-          }}
+          onClick={() => review(record)}
           aria-label="Xem chi tiết biên bản"
           className="focus-visible:ring-2 focus-visible:ring-purple-500 focus-visible:outline-none"
         />
@@ -109,12 +125,31 @@ export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
   ];
 
   return (
-    <Table
+    <DataTable<QaDailyAudit>
       dataSource={audits}
       columns={columns}
       rowKey="id"
       loading={loading}
-      scroll={{ x: 720 }}
+      scroll={{ x: 901 }}
+      mobileEmptyDescription="Chưa có biên bản"
+      mobileRenderer={(record) => (
+        <button
+          type="button"
+          className="grid w-full gap-2 text-left text-sm wrap-anywhere"
+          onClick={() => review(record)}
+        >
+          <span className="font-semibold text-mos-accent-text">
+            {auditLabel(record)} · {record.branchName || record.branchCode}
+          </span>
+          <span className="tabular-nums text-[var(--mos-text-muted)]">
+            {dayjs(record.auditDate).format('DD/MM/YYYY')} · {record.auditorName || '—'}
+          </span>
+          <span className="flex flex-wrap items-center justify-between gap-2">
+            <AuditRate record={record} />
+            {renderAuditStatusTag(record.status, record)}
+          </span>
+        </button>
+      )}
       pagination={{
         current: page,
         pageSize: pageSize,
@@ -129,7 +164,6 @@ export const QaAuditsTab: React.FC<QaAuditsTabProps> = ({
           onPageChange(p, s);
         },
       }}
-      className="antd-custom-table"
     />
   );
 };

@@ -8,6 +8,8 @@ dialog.wg-dialog:modal {
   background: transparent;
   width: min(410px, calc(100vw - 20px));
   max-width: 100%;
+  max-height: calc(100dvh - 20px);
+  overflow-y: auto;
 }
 
 dialog.wg-dialog::backdrop {
@@ -19,6 +21,21 @@ dialog.wg-dialog::backdrop {
 
 dialog.wg-dialog:not([open]) {
   display: none;
+}
+
+@media (max-width: 767px), (pointer: coarse) {
+  .wg-root header button,
+  .wg-root nav button,
+  dialog.wg-dialog button {
+    min-height: 44px;
+    min-width: 44px;
+  }
+}
+
+@media (max-height: 540px) {
+  .wg-root > div > header {
+    position: static;
+  }
 }
 
 @keyframes wgCloudDrift {

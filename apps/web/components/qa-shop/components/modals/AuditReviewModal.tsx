@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer, AdaptiveModal } from '~/components/ui';
 import React from 'react';
-import { Modal, Drawer, Button, Tag, Space, Divider } from 'antd';
+import { Button, Tag, Space, Divider } from 'antd';
 import {
   SafetyCertificateOutlined,
   CloseOutlined,
@@ -12,7 +13,7 @@ import {
   PictureOutlined,
 } from '@ant-design/icons';
 import { SafeAny } from '@mos-lab/shared';
-import { renderSeverityDot, renderAuditStatusTag } from '../../types/qa-shop.types';
+import { AuditRate, renderSeverityDot, renderAuditStatusTag } from '../../types/qa-shop.types';
 
 interface AuditReviewModalProps {
   open: boolean;
@@ -52,100 +53,108 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
 
   if (isMobileScreen) {
     return (
-      <Drawer
-        title={null}
+      <AdaptiveDrawer
+        intent="detail"
+        aria-label="Chi tiết biên bản kiểm tra"
         placement="bottom"
-        height="100%"
+        height="100dvh"
         open={open}
         onClose={onClose}
         closable={false}
-        zIndex={10050}
-        styles={{ body: { padding: 0, backgroundColor: '#020617', color: '#f8fafc' } }}
+        zIndex={1050}
+        styles={{
+          body: { padding: 0, paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' },
+        }}
         destroyOnHidden
         getContainer={() => document.body}
       >
-        <div className="flex flex-col h-full bg-slate-950 text-slate-100 font-sans">
+        <div className="flex flex-col h-full bg-[var(--mos-surface-muted)] text-[var(--mos-text)] font-sans">
           {/* 1. Mobile Sticky Top Header */}
-          <div className="p-3 bg-slate-900 border-b border-slate-800 flex items-center justify-between gap-2 shrink-0 shadow-md">
+          <div className="p-3 bg-[var(--mos-surface)] border-b border-[var(--mos-surface-border)] flex items-center justify-between gap-2 shrink-0 shadow-md">
             <div className="flex-1 min-w-0">
-              <div className="flex items-center gap-1.5 text-xs text-purple-400 font-bold">
+              <div className="flex items-center gap-1.5 text-xs text-mos-accent-text font-bold">
                 <SafetyCertificateOutlined />
                 <span className="truncate">{selectedAudit.branchName}</span>
               </div>
-              <div className="text-[11px] text-slate-400 truncate pt-0.5">
+              <div className="text-[11px] text-[var(--mos-text-muted)] truncate pt-0.5">
                 {selectedAudit.auditDate} · Ca {selectedAudit.shift || 'Sáng'} · {selectedAudit.auditorName}
               </div>
             </div>
             <div className="flex items-center gap-2 shrink-0">
               <div className="text-right">
-                <div className="text-[10px] text-slate-400 uppercase font-semibold">Điểm</div>
-                <div className="text-lg font-extrabold tabular-nums text-emerald-400 leading-none">
-                  {(selectedAudit.overallScore || 90).toFixed(1)}
+                <div className="text-[10px] text-[var(--mos-text-muted)] uppercase font-semibold">Điểm</div>
+                <div className="text-lg font-extrabold tabular-nums leading-none">
+                  <AuditRate record={selectedAudit} />
                 </div>
               </div>
               <Button
-                size="small"
+                aria-label="Đóng biên bản"
                 type="text"
-                icon={<CloseOutlined className="text-slate-400 text-base" />}
+                icon={<CloseOutlined className="text-[var(--mos-text-muted)] text-base" />}
                 onClick={onClose}
-                className="w-8 h-8 flex items-center justify-center p-0 text-slate-300 hover:text-white"
+                className="min-w-11 min-h-11 flex items-center justify-center p-0 text-[var(--mos-text)] hover:text-mos-accent-text"
               />
             </div>
           </div>
 
           {/* 2. Mobile Filter Pills */}
-          <div className="px-3 py-2 bg-slate-900/60 border-b border-slate-800/80 flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
+          <div className="px-3 py-2 bg-[var(--mos-surface)] border-b border-[var(--mos-surface-border)] flex items-center gap-1.5 overflow-x-auto no-scrollbar shrink-0">
             <button
               type="button"
+              aria-pressed={reviewFilterTab === 'ALL'}
               onClick={() => setReviewFilterTab('ALL')}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
+              className={`min-h-10 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
                 reviewFilterTab === 'ALL'
-                  ? 'bg-purple-600 text-white shadow-xs'
-                  : 'bg-slate-800 text-slate-300 hover:bg-slate-700'
+                  ? 'bg-mos-accent text-mos-on-accent shadow-xs'
+                  : 'bg-[var(--mos-surface-muted)] text-[var(--mos-text)] hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               Tất cả ({allAuditItems.length})
             </button>
             <button
               type="button"
+              aria-pressed={reviewFilterTab === 'FAIL'}
               onClick={() => setReviewFilterTab('FAIL')}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
+              className={`min-h-10 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
                 reviewFilterTab === 'FAIL'
-                  ? 'bg-rose-600 text-white shadow-xs'
-                  : 'bg-slate-800 text-rose-400 hover:bg-slate-700'
+                  ? 'bg-mos-accent text-mos-on-accent shadow-xs'
+                  : 'bg-[var(--mos-surface-muted)] text-[var(--mos-error-text)] hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               Không đạt ({failedCount})
             </button>
             <button
               type="button"
+              aria-pressed={reviewFilterTab === 'PASS'}
               onClick={() => setReviewFilterTab('PASS')}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
+              className={`min-h-10 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
                 reviewFilterTab === 'PASS'
-                  ? 'bg-emerald-600 text-white shadow-xs'
-                  : 'bg-slate-800 text-emerald-400 hover:bg-slate-700'
+                  ? 'bg-mos-accent text-mos-on-accent shadow-xs'
+                  : 'bg-[var(--mos-surface-muted)] text-[var(--mos-success-text)] hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               Đạt ({passedCount})
             </button>
             <button
               type="button"
+              aria-pressed={reviewFilterTab === 'NA'}
               onClick={() => setReviewFilterTab('NA')}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
+              className={`min-h-10 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
                 reviewFilterTab === 'NA'
-                  ? 'bg-slate-600 text-white shadow-xs'
-                  : 'bg-slate-800 text-slate-400 hover:bg-slate-700'
+                  ? 'bg-[var(--mos-surface-muted)] text-white shadow-xs'
+                  : 'bg-[var(--mos-surface-muted)] text-[var(--mos-text-muted)] hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               N/A ({naCount})
             </button>
             <button
               type="button"
+              aria-pressed={reviewFilterTab === 'PHOTO'}
               onClick={() => setReviewFilterTab('PHOTO')}
-              className={`px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
+              className={`min-h-10 px-2.5 py-1 rounded-full text-xs font-semibold shrink-0 transition-all ${
                 reviewFilterTab === 'PHOTO'
-                  ? 'bg-blue-600 text-white shadow-xs'
-                  : 'bg-slate-800 text-blue-400 hover:bg-slate-700'
+                  ? 'bg-mos-accent text-mos-on-accent shadow-xs'
+                  : 'bg-[var(--mos-surface-muted)] text-mos-accent-text hover:bg-[var(--mos-surface-muted)]'
               }`}
             >
               Có ảnh ({photoCount})
@@ -155,7 +164,9 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
           {/* 3. Mobile Items List */}
           <div className="flex-1 overflow-y-auto p-3 space-y-2.5">
             {filteredItems.length === 0 ? (
-              <div className="py-12 text-center text-xs text-slate-500">Không có tiêu chí nào phù hợp với bộ lọc.</div>
+              <div className="py-12 text-center text-xs text-[var(--mos-text-muted)]">
+                Không có tiêu chí nào phù hợp với bộ lọc.
+              </div>
             ) : (
               filteredItems.map((itm: SafeAny, idx: number) => {
                 const isFail = itm.result === 'FAIL';
@@ -167,10 +178,10 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
                     key={idx}
                     className={`p-3 rounded-xl border transition-all ${
                       isFail
-                        ? 'bg-rose-950/40 border-rose-900/80 text-rose-100'
+                        ? 'bg-[var(--mos-surface-muted)] border-[var(--mos-error-text)] text-[var(--mos-text)]'
                         : isPass
-                          ? 'bg-slate-900/70 border-slate-800/80 text-slate-200'
-                          : 'bg-slate-900/40 border-slate-800/50 text-slate-400'
+                          ? 'bg-[var(--mos-surface)] border-[var(--mos-surface-border)] text-[var(--mos-text)]'
+                          : 'bg-[var(--mos-surface)] border-[var(--mos-surface-border)] text-[var(--mos-text-muted)]'
                     }`}
                   >
                     <div className="flex items-start justify-between gap-2 mb-1.5">
@@ -179,22 +190,24 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
                           {itm.itemTitle || itm.title || itm.itemId}
                         </div>
                         {itm.secTitle && (
-                          <div className="text-[10px] text-slate-400 truncate mt-0.5">[{itm.secTitle}]</div>
+                          <div className="text-[10px] text-[var(--mos-text-muted)] truncate mt-0.5">
+                            [{itm.secTitle}]
+                          </div>
                         )}
                       </div>
                       <div className="shrink-0 flex items-center gap-1.5">
                         {isFail && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-rose-400 border border-rose-500/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-rose-500/20 text-[var(--mos-error-text)] border border-rose-500/40">
                             KHÔNG ĐẠT
                           </span>
                         )}
                         {isPass && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-emerald-400 border border-emerald-500/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-emerald-500/20 text-[var(--mos-success-text)] border border-emerald-500/40">
                             ĐẠT
                           </span>
                         )}
                         {isNa && (
-                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-slate-500/20 text-slate-400 border border-slate-500/40">
+                          <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-[var(--mos-surface-muted)] text-[var(--mos-text-muted)] border border-[var(--mos-surface-border)]">
                             N/A
                           </span>
                         )}
@@ -202,8 +215,8 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
                     </div>
 
                     {itm.note && (
-                      <div className="mt-2 p-2 rounded bg-slate-950/60 border border-slate-800 text-[11px] text-slate-300">
-                        <span className="font-semibold text-rose-400">Ghi chú: </span>
+                      <div className="mt-2 p-2 rounded bg-[var(--mos-surface-muted)] border border-[var(--mos-surface-border)] text-[11px] text-[var(--mos-text)]">
+                        <span className="font-semibold text-[var(--mos-error-text)]">Ghi chú: </span>
                         {itm.note}
                       </div>
                     )}
@@ -215,7 +228,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
                             key={pIdx}
                             type="button"
                             onClick={() => onPreviewPhoto(url)}
-                            className="relative w-14 h-14 rounded-lg overflow-hidden border border-slate-700 shrink-0 focus:outline-none focus:ring-2 focus:ring-purple-500"
+                            className="relative w-14 h-14 rounded-lg overflow-hidden border border-[var(--mos-surface-border)] shrink-0 focus:outline-none focus:ring-2 focus:ring-purple-500"
                           >
                             <img src={url} alt="Bằng chứng" className="w-full h-full object-cover" />
                           </button>
@@ -229,10 +242,10 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
           </div>
 
           {/* 4. Mobile Bottom Action Bar */}
-          <div className="p-3 bg-slate-900 border-t border-slate-800 flex items-center gap-2 shrink-0">
+          <div className="p-3 bg-[var(--mos-surface)] border-t border-[var(--mos-surface-border)] flex items-center gap-2 shrink-0">
             <Button
               onClick={onClose}
-              className="flex-1 bg-slate-800 text-slate-200 border-slate-700 font-semibold text-xs h-11 rounded-xl"
+              className="flex-1 bg-[var(--mos-surface-muted)] text-[var(--mos-text)] border-[var(--mos-surface-border)] font-semibold text-xs h-11 rounded-xl"
             >
               Đóng
             </Button>
@@ -241,33 +254,33 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
               size="large"
               icon={<PrinterOutlined />}
               onClick={() => window.print()}
-              className="flex-1 bg-amber-600 hover:bg-amber-500 font-bold text-xs h-11 rounded-xl border-none"
+              className="flex-1 font-bold text-xs h-11 rounded-xl border-none"
             >
               In / Xuất PDF
             </Button>
           </div>
         </div>
-      </Drawer>
+      </AdaptiveDrawer>
     );
   }
 
   // Desktop Modal view
   return (
-    <Modal
+    <AdaptiveModal
+      intent="detail"
       title={
         <div className="flex flex-wrap items-center justify-between gap-2 pr-6">
-          <span className="flex items-center gap-2 text-base font-bold text-slate-800 dark:text-slate-100">
-            <SafetyCertificateOutlined className="text-purple-600 dark:text-purple-400" />
+          <span className="flex items-center gap-2 text-base font-bold text-[var(--mos-text)]">
+            <SafetyCertificateOutlined className="text-purple-600 dark:text-mos-accent-text" />
             Chi Tiết Biên Bản Kiểm Tra {selectedAudit?.id || ''}
           </span>
-          <span className="text-xs px-2.5 py-1 rounded-full bg-slate-100 dark:bg-slate-800 text-slate-600 dark:text-slate-300 font-medium">
+          <span className="text-xs px-2.5 py-1 rounded-full bg-[var(--mos-surface-muted)] text-[var(--mos-text-muted)] font-medium">
             {selectedAudit.branchName} · Ngày {selectedAudit.auditDate} · Ca {selectedAudit.shift || 'Sáng'}
           </span>
         </div>
       }
       open={open}
       onCancel={onClose}
-      width={980}
       footer={[
         <Button key="close" onClick={onClose}>
           Đóng
@@ -277,41 +290,41 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
         </Button>,
       ]}
       destroyOnHidden
-      zIndex={10050}
+      zIndex={1050}
       getContainer={() => document.body}
     >
       <div className="space-y-4 py-2">
         {/* Summary Top Banner */}
-        <div className="p-4 rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/80 dark:bg-slate-900/80 flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface-muted)] flex flex-wrap items-center justify-between gap-4">
           <div className="space-y-1">
-            <div className="text-sm font-bold text-slate-800 dark:text-slate-200">{selectedAudit.branchName}</div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
-              Người kiểm tra:{' '}
-              <span className="font-semibold text-slate-700 dark:text-slate-300">{selectedAudit.auditorName}</span>
+            <div className="text-sm font-bold text-[var(--mos-text)]">{selectedAudit.branchName}</div>
+            <div className="text-xs text-[var(--mos-text-muted)]">
+              Người kiểm tra: <span className="font-semibold text-[var(--mos-text)]">{selectedAudit.auditorName}</span>
             </div>
-            <div className="text-xs text-slate-500 dark:text-slate-400">
+            <div className="text-xs text-[var(--mos-text-muted)]">
               Thời gian: {selectedAudit.auditDate} (Ca {selectedAudit.shift || 'Sáng'})
             </div>
           </div>
           <div className="flex items-center gap-6">
             <div className="text-center">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Trạng thái</div>
+              <div className="text-xs text-[var(--mos-text-muted)]">Trạng thái</div>
               <div className="mt-1">{renderAuditStatusTag(selectedAudit.status, selectedAudit)}</div>
             </div>
             <div className="text-right">
-              <div className="text-xs text-slate-500 dark:text-slate-400">Điểm đánh giá</div>
-              <div className="text-2xl font-extrabold text-emerald-500 tabular-nums">
-                {(selectedAudit.overallScore || 90).toFixed(1)}%
+              <div className="text-xs text-[var(--mos-text-muted)]">Điểm đánh giá</div>
+              <div className="text-2xl font-extrabold tabular-nums">
+                <AuditRate record={selectedAudit} />
               </div>
             </div>
           </div>
         </div>
 
         {/* Filter Tabs */}
-        <div className="flex items-center gap-2 border-b border-slate-200 dark:border-slate-800 pb-2">
+        <div className="flex items-center gap-2 overflow-x-auto border-b border-[var(--mos-surface-border)] pb-2">
           <Button
             size="small"
             type={reviewFilterTab === 'ALL' ? 'primary' : 'default'}
+            aria-pressed={reviewFilterTab === 'ALL'}
             onClick={() => setReviewFilterTab('ALL')}
           >
             Tất cả ({allAuditItems.length})
@@ -320,6 +333,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
             size="small"
             danger={reviewFilterTab === 'FAIL'}
             type={reviewFilterTab === 'FAIL' ? 'primary' : 'default'}
+            aria-pressed={reviewFilterTab === 'FAIL'}
             onClick={() => setReviewFilterTab('FAIL')}
           >
             Không đạt ({failedCount})
@@ -327,6 +341,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
           <Button
             size="small"
             type={reviewFilterTab === 'PASS' ? 'primary' : 'default'}
+            aria-pressed={reviewFilterTab === 'PASS'}
             onClick={() => setReviewFilterTab('PASS')}
           >
             Đạt ({passedCount})
@@ -334,6 +349,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
           <Button
             size="small"
             type={reviewFilterTab === 'NA' ? 'primary' : 'default'}
+            aria-pressed={reviewFilterTab === 'NA'}
             onClick={() => setReviewFilterTab('NA')}
           >
             N/A ({naCount})
@@ -342,6 +358,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
             size="small"
             type={reviewFilterTab === 'PHOTO' ? 'primary' : 'default'}
             icon={<PictureOutlined />}
+            aria-pressed={reviewFilterTab === 'PHOTO'}
             onClick={() => setReviewFilterTab('PHOTO')}
           >
             Có ảnh ({photoCount})
@@ -356,15 +373,19 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
               className={`p-3 rounded-lg border flex items-start justify-between gap-3 ${
                 itm.result === 'FAIL'
                   ? 'bg-rose-50/60 dark:bg-rose-950/20 border-rose-200 dark:border-rose-900/60'
-                  : 'bg-white dark:bg-slate-900 border-slate-200 dark:border-slate-800'
+                  : 'bg-white dark:bg-[var(--mos-surface)] border-[var(--mos-surface-border)]'
               }`}
             >
               <div className="space-y-1 flex-1">
-                <div className="text-xs font-bold text-slate-800 dark:text-slate-200">
+                <div className="text-xs font-bold text-[var(--mos-text)]">
                   {itm.itemTitle || itm.title || itm.itemId}
                 </div>
-                {itm.secTitle && <div className="text-[11px] text-slate-500">[{itm.secTitle}]</div>}
-                {itm.note && <div className="text-xs text-rose-600 dark:text-rose-400 mt-1">Ghi chú: {itm.note}</div>}
+                {itm.secTitle && <div className="text-[11px] text-[var(--mos-text-muted)]">[{itm.secTitle}]</div>}
+                {itm.note && (
+                  <div className="text-xs text-rose-600 dark:text-[var(--mos-error-text)] mt-1">
+                    Ghi chú: {itm.note}
+                  </div>
+                )}
               </div>
               <div className="shrink-0 flex flex-col items-end gap-1.5">
                 {itm.result === 'FAIL' && <Tag color="error">KHÔNG ĐẠT</Tag>}
@@ -377,7 +398,7 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
                         key={pIdx}
                         type="button"
                         onClick={() => onPreviewPhoto(url)}
-                        className="w-10 h-10 rounded border border-slate-200 overflow-hidden hover:opacity-80"
+                        className="w-10 h-10 rounded border border-[var(--mos-surface-border)] overflow-hidden hover:opacity-80"
                       >
                         <img src={url} alt="Bằng chứng" className="w-full h-full object-cover" />
                       </button>
@@ -389,6 +410,6 @@ export const AuditReviewModal: React.FC<AuditReviewModalProps> = ({
           ))}
         </div>
       </div>
-    </Modal>
+    </AdaptiveModal>
   );
 };

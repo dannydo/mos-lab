@@ -50,6 +50,7 @@ export function DataTable<RecordType extends object>({
   const { token } = theme.useToken();
   const tier = useResponsiveTier();
   const isPhone = tier === 'mobile';
+  const showCards = isPhone && Boolean(mobileRenderer);
   const tableRegionRef = useRef<HTMLDivElement>(null);
   const [hasHorizontalOverflow, setHasHorizontalOverflow] = useState(false);
 
@@ -95,8 +96,8 @@ export function DataTable<RecordType extends object>({
   const standardPagination = useMemo(() => normalizeStandardPagination(tablePagination), [tablePagination]);
   const mobilePagination = standardPagination || null;
   const mobilePageSize = Math.max(1, Number(mobilePagination?.pageSize) || 10);
-  const mobileCurrent = Math.max(1, Number(mobilePagination?.current) || 1);
-  const mobileTotal = Number(mobilePagination?.total) || records.length;
+  const mobileTotal = mobilePagination?.total ?? records.length;
+  const mobileCurrent = Math.max(1, Math.min(mobilePagination?.current ?? 1, Math.ceil(mobileTotal / mobilePageSize)));
   const hasClientSideMobilePagination =
     Boolean(mobilePagination) && records.length > mobilePageSize && records.length === mobileTotal;
   const mobileRecords = hasClientSideMobilePagination
@@ -114,7 +115,7 @@ export function DataTable<RecordType extends object>({
 
   useEffect(() => {
     const region = tableRegionRef.current;
-    if (!region) return undefined;
+    if (showCards || !region) return undefined;
 
     // Ant Design uses an aria-hidden measurement row to calculate column widths.
     // It can clone interactive controls into that row, which leaves a tabbable
@@ -132,13 +133,9 @@ export function DataTable<RecordType extends object>({
       setHasHorizontalOverflow(nextHasOverflow);
       region.toggleAttribute('data-horizontal-overflow', nextHasOverflow);
       if (nextHasOverflow) {
-        region.setAttribute('tabindex', '0');
-        region.setAttribute('aria-label', 'Bảng dữ liệu có thể cuộn ngang bằng phím mũi tên trái hoặc phải');
         scrollSurface?.setAttribute('tabindex', '0');
         scrollSurface?.setAttribute('aria-label', 'Bảng dữ liệu có thể cuộn ngang');
       } else {
-        region.removeAttribute('tabindex');
-        region.removeAttribute('aria-label');
         scrollSurface?.removeAttribute('tabindex');
         scrollSurface?.removeAttribute('aria-label');
       }
@@ -147,6 +144,7 @@ export function DataTable<RecordType extends object>({
     const handleKeyboardScroll = (event: KeyboardEvent) => {
       if (event.key !== 'ArrowLeft' && event.key !== 'ArrowRight') return;
       const scrollSurface = region.querySelector<HTMLElement>('.ant-table-content, .ant-table-body');
+      if (event.defaultPrevented || event.target !== scrollSurface) return;
       if (!scrollSurface || scrollSurface.scrollWidth <= scrollSurface.clientWidth + 1) return;
       event.preventDefault();
       scrollSurface.scrollBy({ left: event.key === 'ArrowRight' ? 160 : -160, behavior: 'smooth' });
@@ -167,33 +165,39 @@ export function DataTable<RecordType extends object>({
       resizeObserver?.disconnect();
       region.removeEventListener('keydown', handleKeyboardScroll);
     };
-  }, []);
+  }, [showCards]);
 
-  if (isPhone && mobileRenderer) {
+  if (showCards && mobileRenderer) {
     return (
       <div data-ui="data-table" className={`responsive-data-region ${className}`} style={style}>
         <MobileRecordList
           records={mobileRecords}
           getKey={resolveMobileKey}
           renderRecord={mobileRenderer}
-          loading={Boolean(loading)}
-          emptyDescription={mobileEmptyDescription}
+          loading={typeof loading === 'object' && loading !== null ? loading.spinning !== false : Boolean(loading)}
+          emptyDescription={
+            mobileEmptyDescription ??
+            (typeof props.locale?.emptyText === 'function' ? props.locale.emptyText() : props.locale?.emptyText)
+          }
         />
-        {mobilePagination && mobileTotal > mobilePageSize && (
-          <div className="responsive-mobile-pagination">
-            <StandardPagination
-              current={mobileCurrent}
-              pageSize={mobilePageSize}
-              total={mobileTotal}
-              showSizeChanger={mobilePagination.showSizeChanger}
-              pageSizeOptions={mobilePagination.pageSizeOptions}
-              showTotal={mobilePagination.showTotal}
-              onChange={mobilePagination.onChange}
-              onShowSizeChange={mobilePagination.onShowSizeChange}
-              responsive
-            />
-          </div>
-        )}
+        {mobilePagination &&
+          (mobileTotal > mobilePageSize ||
+            (!mobilePagination.hideOnSinglePage && mobilePagination.showSizeChanger && mobileTotal > 0)) && (
+            <div className="responsive-mobile-pagination">
+              <StandardPagination
+                disabled={mobilePagination.disabled}
+                current={mobileCurrent}
+                pageSize={mobilePageSize}
+                total={mobileTotal}
+                showSizeChanger={mobilePagination.showSizeChanger}
+                pageSizeOptions={mobilePagination.pageSizeOptions}
+                showTotal={mobilePagination.showTotal}
+                onChange={mobilePagination.onChange}
+                onShowSizeChange={mobilePagination.onShowSizeChange}
+                responsive
+              />
+            </div>
+          )}
       </div>
     );
   }
@@ -211,7 +215,7 @@ export function DataTable<RecordType extends object>({
         dataSource={dataSource}
         loading={loading}
         rowKey={rowKey}
-        scroll={scroll ?? (tier === 'mobile' || tier === 'tablet' ? { x: 'max-content' } : undefined)}
+        scroll={isPhone || tier === 'tablet' ? { x: 'max-content', ...scroll } : scroll}
         className={`antd-custom-table ${className}`}
         style={{
           background: token.colorBgContainer,

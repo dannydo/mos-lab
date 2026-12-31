@@ -25,7 +25,7 @@ export function LiveControlHeaderActions({
   const router = useRouter();
 
   return (
-    <div className="flex flex-wrap items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2 max-md:[&_button]:min-h-11">
       <Button onClick={() => router.push(`/dashboard/academy-leads/workshops/${detail.slug}`)}>
         <IconText icon={<AppIcon icon={ArrowLeft} />}>Workspace</IconText>
       </Button>
@@ -35,6 +35,7 @@ export function LiveControlHeaderActions({
       <AcademyWorkshopSharedQrButton workshopName={detail.name} joinUrl={detail.sharedJoinUrl} label="QR học viên" />
       <Button
         type={showJoinQrOnDisplay ? 'primary' : 'default'}
+        aria-pressed={showJoinQrOnDisplay}
         loading={busy}
         onClick={() => void onToggleLeaderboardQr()}
       >

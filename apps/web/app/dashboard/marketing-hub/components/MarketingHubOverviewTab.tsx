@@ -2,16 +2,7 @@
 
 import React, { useEffect } from 'react';
 import { Button, Progress } from 'antd';
-import {
-  AlertTriangle,
-  CheckCircle2,
-  Crown,
-  FolderKanban,
-  Handshake,
-  ListTodo,
-  Target,
-  Wallet,
-} from 'lucide-react';
+import { AlertTriangle, CheckCircle2, Crown, FolderKanban, Handshake, ListTodo, Target, Wallet } from 'lucide-react';
 import {
   MARKETING_HEALTH_LABELS,
   MARKETING_LIFECYCLE_LABELS,
@@ -97,9 +88,9 @@ export function MarketingHubOverviewTab({
         </div>
       </SectionCard>
 
-      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3">
+      <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[var(--mos-density-gap)]">
         <StatCard
-          title="Tổng Chiến dịch / Live"
+          title="Chiến dịch đang chạy / Tổng số"
           value={`${overview.liveCampaigns} / ${overview.totalCampaigns}`}
           subValue={`AT RISK: ${overview.byHealth.AT_RISK} · BLOCKED: ${overview.byHealth.BLOCKED}`}
           icon={<AppIcon icon={Target} size="md" />}
@@ -108,7 +99,12 @@ export function MarketingHubOverviewTab({
           title="Doanh thu Thực đạt / Target"
           value={formatCompactVND(overview.totalActualRevenue)}
           subValue={`Target: ${formatCompactVND(overview.totalTargetRevenue)}`}
-          trendText={`${revPct}%`}
+          trendText={overview.totalTargetRevenue > 0 ? `${revPct}%` : undefined}
+          trendTone={
+            overview.totalTargetRevenue > 0 && overview.totalActualRevenue >= overview.totalTargetRevenue
+              ? 'success'
+              : 'neutral'
+          }
           icon={<AppIcon icon={FolderKanban} size="md" />}
         />
         <StatCard
@@ -150,7 +146,10 @@ export function MarketingHubOverviewTab({
           title="Sức khỏe & Cột mốc sắp tới (Milestones)"
           extra={
             <div className="flex flex-wrap gap-1.5">
-              <StatusTag status="success" label={`${MARKETING_HEALTH_LABELS.ON_TRACK}: ${overview.byHealth.ON_TRACK}`} />
+              <StatusTag
+                status="success"
+                label={`${MARKETING_HEALTH_LABELS.ON_TRACK}: ${overview.byHealth.ON_TRACK}`}
+              />
               <StatusTag status="warning" label={`${MARKETING_HEALTH_LABELS.AT_RISK}: ${overview.byHealth.AT_RISK}`} />
               <StatusTag status="error" label={`${MARKETING_HEALTH_LABELS.BLOCKED}: ${overview.byHealth.BLOCKED}`} />
             </div>

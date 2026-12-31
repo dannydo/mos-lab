@@ -398,7 +398,7 @@ export default function CRMPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* CRM Sub-tabs */}
-      <div className="flex items-center justify-between border-b border-default pb-2">
+      <div className="flex flex-wrap items-center gap-2 justify-between border-b border-default pb-2">
         <Tabs
           activeKey={subtab}
           onChange={(val) => setSubtab(val as any)}
@@ -571,8 +571,7 @@ export default function CRMPage() {
       {/* Detailed Lead Drawer */}
       <Drawer
         title={detailLead ? `Hồ sơ CRM: ${detailLead.name}` : ''}
-        placement="right"
-        width={500}
+        placement="right" closable={{ placement: 'end' }} width="min(100vw, 500px)"
         onClose={() => setDetailLead(null)}
         open={!!detailLead}
       >
@@ -588,7 +587,7 @@ export default function CRMPage() {
             </div>
 
             <Card size="small" title="Thông tin liên hệ" className="border-default">
-              <div className="grid grid-cols-2 gap-3 text-sm">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
                 <div>
                   <span className="text-secondary text-xs block">Họ và tên</span>
                   <span className="font-semibold text-heading">{detailLead.name}</span>
@@ -645,7 +644,10 @@ export default function CRMPage() {
                   onChange={(e) => setNewFollowUpText(e.target.value)}
                   onPressEnter={handleAddFollowUp}
                 />
-                <Button type="primary" onClick={handleAddFollowUp}>
+                <Button
+                  type="primary"
+                  onClick={handleAddFollowUp}
+                >
                   Lưu
                 </Button>
               </div>
