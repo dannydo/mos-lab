@@ -193,7 +193,7 @@ export default function LabsHubPage() {
       </Row>
 
       {/* Filter and Search Bar */}
-      <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-4 shadow-xs">
+      <div className="rounded-xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-4 shadow-xs">
         <div className="flex flex-col md:flex-row gap-4 justify-between items-start md:items-center">
           {/* Category Tabs */}
           <div className="flex flex-wrap gap-2">
@@ -206,11 +206,12 @@ export default function LabsHubPage() {
               <button
                 key={cat.key}
                 type="button"
+                aria-pressed={selectedCategory === cat.key}
                 onClick={() => setSelectedCategory(cat.key)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
+                className={`min-h-11 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                   selectedCategory === cat.key
-                    ? 'bg-emerald-500 text-white shadow-xs'
-                    : 'bg-slate-100 hover:bg-slate-200 text-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-300'
+                    ? 'bg-mos-accent-soft text-mos-accent-text ring-1 ring-current'
+                    : 'hover:bg-mos-accent-soft text-[var(--mos-text-muted)]'
                 }`}
               >
                 {cat.label}
@@ -221,6 +222,7 @@ export default function LabsHubPage() {
           {/* Search Box */}
           <div className="w-full md:w-72">
             <Input
+              aria-label="Tìm kiếm sản phẩm"
               prefix={<Search className="w-4 h-4 text-slate-400" />}
               placeholder="Tìm kiếm sản phẩm R&D..."
               value={searchQuery}
@@ -238,11 +240,11 @@ export default function LabsHubPage() {
           <div
             key={product.id}
             onClick={() => router.push(product.path)}
-            className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between group cursor-pointer"
+            className="rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-4 sm:p-6 shadow-xs transition-all duration-300 hover:shadow-lg hover:-translate-y-1 flex flex-col justify-between group cursor-pointer"
           >
             <div className="space-y-4">
               {/* Header: Icon, Tags, Version */}
-              <div className="flex items-start justify-between gap-3">
+              <div className="flex flex-wrap items-start justify-between gap-3">
                 <div className="flex items-center gap-3">
                   <div
                     className={`w-12 h-12 rounded-xl flex items-center justify-center shrink-0 shadow-xs ${product.iconBgClass}`}
@@ -251,11 +253,11 @@ export default function LabsHubPage() {
                   </div>
                   <div>
                     <StatusTag status={product.statusType} label={product.statusBadge} />
-                    <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-mono">{product.version}</div>
+                    <div className="text-xs text-[var(--mos-text-muted)] mt-1 font-mono">{product.version}</div>
                   </div>
                 </div>
 
-                <span className="text-[11px] font-medium text-slate-500 dark:text-slate-400 bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
+                <span className="text-[11px] font-medium text-[var(--mos-text-muted)] bg-slate-100 dark:bg-slate-800 px-2 py-0.5 rounded-md">
                   {product.categoryLabel}
                 </span>
               </div>
@@ -264,15 +266,15 @@ export default function LabsHubPage() {
               <div>
                 <Title
                   level={4}
-                  className="!m-0 !mb-1 text-slate-900 dark:text-slate-100 group-hover:text-emerald-500 transition-colors"
+                  className="!m-0 !mb-1 text-[var(--mos-text)] group-hover:text-emerald-500 transition-colors"
                 >
                   {product.name}
                 </Title>
-                <Text className="text-xs font-medium block text-slate-500 dark:text-slate-400">{product.headline}</Text>
+                <Text className="text-xs font-medium block text-[var(--mos-text-muted)]">{product.headline}</Text>
               </div>
 
               {/* Description */}
-              <Paragraph className="text-xs leading-relaxed text-slate-600 dark:text-slate-400 !m-0 line-clamp-3">
+              <Paragraph className="text-xs leading-relaxed text-[var(--mos-text-muted)] !m-0 line-clamp-3">
                 {product.description}
               </Paragraph>
 
@@ -290,9 +292,9 @@ export default function LabsHubPage() {
             </div>
 
             {/* Footer with Audience and CTA button */}
-            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex items-center justify-between">
-              <div className="text-[11px] text-slate-400 dark:text-slate-500">
-                <span className="font-semibold text-slate-600 dark:text-slate-400">Đối tượng: </span>
+            <div className="pt-5 mt-4 border-t border-slate-100 dark:border-slate-800/80 flex flex-wrap items-center justify-between gap-2">
+              <div className="text-[11px] text-[var(--mos-text-muted)]">
+                <span className="font-semibold text-[var(--mos-text-muted)]">Đối tượng: </span>
                 {product.targetAudience}
               </div>
 
@@ -317,20 +319,20 @@ export default function LabsHubPage() {
               </div>
               <div>
                 <StatusTag status="success" label="Quy trình R&D" />
-                <div className="text-xs text-slate-400 dark:text-slate-500 mt-1 font-mono">Framework mở rộng</div>
+                <div className="text-xs text-[var(--mos-text-muted)] mt-1 font-mono">Framework mở rộng</div>
               </div>
             </div>
 
             <div>
-              <Title level={4} className="!m-0 !mb-1 text-slate-900 dark:text-slate-100">
+              <Title level={4} className="!m-0 !mb-1 text-[var(--mos-text)]">
                 + Ươm Mầm Sản Phẩm Mới
               </Title>
-              <Text className="text-xs font-medium block text-slate-500 dark:text-slate-400">
+              <Text className="text-xs font-medium block text-[var(--mos-text-muted)]">
                 Cách thêm sản phẩm mới vào vườn ươm MOS Labs
               </Text>
             </div>
 
-            <div className="space-y-2 text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+            <div className="space-y-2 text-xs text-[var(--mos-text-muted)] leading-relaxed">
               <div className="flex items-start gap-2">
                 <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0 mt-0.5" />
                 <span>
@@ -376,11 +378,11 @@ export default function LabsHubPage() {
       </div>
 
       {/* Incubator Philosophy / Playbook */}
-      <div className="rounded-2xl border border-slate-200 dark:border-slate-800 bg-white dark:bg-slate-900 p-6 shadow-xs">
+      <div className="rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-6 shadow-xs">
         <div className="space-y-4">
           <div className="flex items-center gap-2">
             <Lightbulb className="w-5 h-5 text-amber-500" />
-            <Title level={4} className="!m-0 text-slate-900 dark:text-slate-100">
+            <Title level={4} className="!m-0 text-[var(--mos-text)]">
               Quy Chuẩn Ươm Mầm Sản Phẩm (MOS Labs Lifecycle)
             </Title>
           </div>
@@ -395,7 +397,7 @@ export default function LabsHubPage() {
                   Concept &amp; Prototype
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--mos-text-muted)] leading-relaxed">
                 Mô phỏng trải nghiệm người dùng, kiểm thử sliders, âm thanh và giao diện thử nghiệm độc lập trong MOS
                 Labs mà không làm ảnh hưởng đến dữ liệu sản xuất.
               </p>
@@ -408,7 +410,7 @@ export default function LabsHubPage() {
                 </span>
                 <span className="font-semibold text-sm text-slate-800 dark:text-slate-200">Live Pilot Thực Địa</span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--mos-text-muted)] leading-relaxed">
                 Triển khai có kiểm soát trên 1 chi nhánh (như Đề Thám) hoặc một nhóm nhỏ nhân sự được ủy quyền để đo
                 lường công suất và phản hồi thực tế.
               </p>
@@ -423,7 +425,7 @@ export default function LabsHubPage() {
                   Tốt Nghiệp &amp; Rollout
                 </span>
               </div>
-              <p className="text-xs text-slate-500 dark:text-slate-400 leading-relaxed">
+              <p className="text-xs text-[var(--mos-text-muted)] leading-relaxed">
                 Khi đạt đầy đủ tiêu chí vận hành ổn định và được Danny duyệt, sản phẩm sẽ tốt nghiệp Labs và được chuyển
                 thành phân hệ vận hành chính thức trong menu hệ thống.
               </p>

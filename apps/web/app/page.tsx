@@ -7,12 +7,13 @@ import { resolveRoleLandingRoute } from '../lib/resolve-landing-route';
 
 export default function HomePage() {
   const router = useRouter();
-  const [targetRoute, setTargetRoute] = useState('/dashboard');
+  const [targetRoute, setTargetRoute] = useState<string | null>(null);
 
   useEffect(() => {
     const token = localStorage.getItem('mos_token');
     const user = localStorage.getItem('mos_user');
     if (!token || !user) {
+      setTargetRoute('/login');
       router.replace('/login');
       return;
     }
@@ -34,13 +35,20 @@ export default function HomePage() {
   }, [router]);
 
   return (
-    <main className="flex min-h-screen items-center justify-center p-6">
+    <main className="flex min-h-screen items-center justify-center bg-[var(--mos-surface)] p-6 text-[var(--mos-text)]">
       <section className="max-w-md text-center">
         <h1 className="m-0 text-2xl font-bold">Wings Lashes CRM</h1>
-        <p className="mb-5 mt-2 opacity-70">Đang chuyển hướng...</p>
-        <Link href={targetRoute} className="font-semibold underline underline-offset-4">
-          Mở CRM
-        </Link>
+        <p role="status" className="mb-5 mt-2 text-[var(--mos-text-muted)]">
+          Đang chuyển hướng...
+        </p>
+        {targetRoute && (
+          <Link
+            href={targetRoute}
+            className="inline-flex min-h-11 items-center font-semibold underline underline-offset-4"
+          >
+            Mở CRM
+          </Link>
+        )}
       </section>
     </main>
   );

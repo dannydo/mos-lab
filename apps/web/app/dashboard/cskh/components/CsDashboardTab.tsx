@@ -279,6 +279,7 @@ export default function CsDashboardTab({ dateFrom, dateTo }: CsDashboardTabProps
               value={stats.tickets.open}
               icon={<ExclamationCircleOutlined />}
               iconBgColor="rgba(245, 34, 45, 0.1)"
+              trendTone="error"
               trendText={stats.tickets.slaBreached > 0 ? `Trễ SLA: ${stats.tickets.slaBreached}` : undefined}
             />
           </Col>

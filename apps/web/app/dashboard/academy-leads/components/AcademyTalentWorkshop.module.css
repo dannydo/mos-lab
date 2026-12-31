@@ -884,7 +884,7 @@
   box-shadow: 0 4px 12px color-mix(in srgb, #000 22%, transparent);
   color: var(--academy-talent-muted);
   display: flex;
-  font-size: 8px;
+  font-size: 12px;
   gap: 3px;
   left: 50%;
   line-height: 1.08;
@@ -908,7 +908,7 @@
 }
 
 .milestoneTitle {
-  font-size: clamp(7px, 0.58vw, 8px);
+  font-size: 12px;
   font-weight: 800;
   letter-spacing: 0.025em;
   line-height: 1.12;
@@ -919,7 +919,7 @@
 
 .milestoneInfo small {
   display: block;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 700;
   margin-top: 1px;
   white-space: nowrap;
@@ -1831,7 +1831,7 @@
 
 .summitRewardBubble small {
   color: #9baac0;
-  font-size: 8px;
+  font-size: 12px;
   font-weight: 900;
   letter-spacing: 0.08em;
   line-height: 1;
@@ -1888,7 +1888,7 @@
 }
 .summitStop[data-ladder-tier='thienBam'] .summitRewardBubble small,
 .summitStop[data-ladder-tier='thienThan'] .summitRewardBubble small {
-  font-size: 9px;
+  font-size: 12px;
 }
 .summitStop[data-ladder-tier='thienBam'] .summitRewardBubble strong {
   color: #f1b7ff;
@@ -5832,12 +5832,12 @@
     grid-template-columns: 1fr;
   }
   .milestoneInfo {
-    font-size: 9px;
+    font-size: 12px;
     max-width: 94px;
     width: 94px;
   }
   .milestoneInfo small {
-    font-size: 9px;
+    font-size: 12px;
   }
   .errorSummary {
     margin-bottom: 14px;
@@ -5957,7 +5957,9 @@
     font-size: 7px;
   }
   .summitLadder {
-    height: 242px;
+    height: auto;
+    padding-top: 82px;
+    padding-bottom: 58px;
     margin: 0;
   }
   .summitScene {
@@ -5966,7 +5968,7 @@
   }
   .summitStops {
     bottom: 0;
-    height: 242px;
+    height: 100%;
   }
   .summitStop {
     --academy-ladder-stem: 19px !important;
@@ -5997,9 +5999,8 @@
     gap: 5px 6px;
     grid-template-columns: repeat(2, minmax(0, 1fr));
     left: 0;
-    position: absolute;
+    position: relative;
     right: 0;
-    top: 82px;
   }
   .summitMobileLegend > :is(span, button) {
     align-items: center;
@@ -6016,6 +6017,7 @@
     text-align: left;
   }
   .summitMobileLegend > button {
+    min-height: 44px;
     cursor: pointer;
   }
   .summitMobileLegend > button:focus-visible {
@@ -6028,10 +6030,9 @@
     font-size: 11px;
   }
   .summitMobileLegend small {
-    font-size: 8px;
-    overflow: hidden;
-    text-overflow: ellipsis;
-    white-space: nowrap;
+    font-size: 12px;
+    overflow-wrap: anywhere;
+    line-height: 1.25;
   }
   .milestoneTrack {
     height: 116px;
@@ -6096,7 +6097,7 @@
     font-size: 12px;
   }
   .milestoneLegend small {
-    font-size: 10px;
+    font-size: 12px;
     line-height: 1.25;
     overflow: hidden;
     text-overflow: ellipsis;

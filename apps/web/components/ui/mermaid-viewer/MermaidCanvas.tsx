@@ -15,10 +15,10 @@ export interface MermaidCanvasProps {
   zoom: number;
   pan: PanPosition;
   isDragging: boolean;
-  onMouseDown: (e: React.MouseEvent) => void;
-  onMouseMove: (e: React.MouseEvent) => void;
-  onMouseUp: () => void;
-  onWheel: (e: React.WheelEvent) => void;
+  onPointerDown: (e: React.PointerEvent) => void;
+  onPointerMove: (e: React.PointerEvent) => void;
+  onPointerUp: () => void;
+  onPanKey: (e: React.KeyboardEvent) => void;
 }
 
 export const MermaidCanvas: React.FC<MermaidCanvasProps> = ({
@@ -29,10 +29,10 @@ export const MermaidCanvas: React.FC<MermaidCanvasProps> = ({
   zoom,
   pan,
   isDragging,
-  onMouseDown,
-  onMouseMove,
-  onMouseUp,
-  onWheel,
+  onPointerDown,
+  onPointerMove,
+  onPointerUp,
+  onPanKey,
 }) => {
   useLayoutEffect(() => {
     const el = svgWrapperRef.current;
@@ -43,14 +43,19 @@ export const MermaidCanvas: React.FC<MermaidCanvasProps> = ({
 
   return (
     <div
-      className={`flex-1 overflow-hidden relative select-none flex items-start justify-center pt-6 p-4 ${
+      data-diagram-canvas=""
+      role="region"
+      tabIndex={0}
+      aria-label="Sơ đồ quy trình. Dùng phím mũi tên để di chuyển."
+      className={`min-h-0 touch-pinch-zoom flex-1 overflow-hidden relative select-none flex items-start justify-center pt-6 p-4 ${
         isDragging ? 'cursor-grabbing' : 'cursor-grab'
       }`}
-      onMouseDown={onMouseDown}
-      onMouseMove={onMouseMove}
-      onMouseUp={onMouseUp}
-      onMouseLeave={onMouseUp}
-      onWheel={onWheel}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onLostPointerCapture={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onKeyDown={onPanKey}
     >
       {loading && (
         <div className="flex flex-col items-center justify-center gap-3 my-auto">
@@ -70,7 +75,7 @@ export const MermaidCanvas: React.FC<MermaidCanvasProps> = ({
       {!loading && !error && (
         <div
           ref={svgWrapperRef}
-          className="transition-transform duration-75 ease-out flex justify-center [&_svg]:max-w-none"
+          className="transition-transform duration-75 ease-out flex shrink-0 justify-center [&_svg]:max-w-none"
           dangerouslySetInnerHTML={{ __html: svgContent }}
         />
       )}

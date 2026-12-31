@@ -61,6 +61,7 @@ export function AppointmentsToolbar({
         <div className="flex items-center gap-3 flex-wrap">
           {isAdmin && (
             <Select
+              aria-label="Lọc theo Booker"
               showSearch
               filterOption={vietnameseSearchFilter}
               value={selectedStaffId}
@@ -104,7 +105,7 @@ export function AppointmentsToolbar({
               <div className="relative inline-block">
                 <Button
                   onClick={() => onPickerOpenChange(true)}
-                  className="font-semibold min-w-[210px] text-center inline-flex items-center justify-center gap-2 text-slate-900 dark:text-slate-100 tabular-nums"
+                  className="appointment-period font-semibold min-w-[210px] text-center inline-flex items-center justify-center gap-2 text-[color:var(--mos-text)] tabular-nums"
                 >
                   <span>{periodLabel}</span>
                   <AppIcon icon={Calendar} size="action" className="text-[var(--ant-color-primary)]" />

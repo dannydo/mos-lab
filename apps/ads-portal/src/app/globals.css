@@ -178,3 +178,40 @@ body {
   color: var(--mos-accent-contrast);
   font-weight: 800;
 }
+
+/* Keep wide reports scrollable inside the table. */
+#main-content
+  :where(.ant-tabs, .ant-card, .ant-table-wrapper, .ant-spin-nested-loading, .ant-spin-container, .ant-tabs-tabpane) {
+  min-width: 0;
+  max-width: 100%;
+}
+
+#main-content .ant-table-container {
+  max-width: 100%;
+  overflow-x: auto;
+}
+
+#main-content .ant-pagination {
+  flex-wrap: wrap;
+  row-gap: 8px;
+}
+
+@media (max-width: 767px) {
+  #main-content .ant-card-head {
+    padding-inline: 12px;
+  }
+
+  #main-content .ant-card-head-wrapper {
+    flex-wrap: wrap;
+    gap: 8px;
+    padding-block: 8px;
+  }
+
+  #main-content .ant-card-head-title {
+    white-space: normal;
+  }
+
+  #main-content .ant-card-body {
+    padding: 12px;
+  }
+}

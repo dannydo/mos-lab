@@ -9,7 +9,6 @@ export * from './components/QaMobileFocusOverlay';
 export * from './components/QaSoftAlertStrip';
 export * from './components/ItemNoteInput';
 export * from './components/modals/ActionTicketModal';
-export * from './components/modals/AuditDetailDrawer';
 export * from './components/modals/AuditReviewModal';
 export * from './components/modals/CameraCaptureModal';
 export * from './components/modals/EditItemModal';

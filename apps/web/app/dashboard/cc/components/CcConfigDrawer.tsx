@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React, { useState, useEffect } from 'react';
-import { Drawer, Checkbox, Input, Button, Space, Typography, Spin, message, theme, Badge } from 'antd';
+import { Checkbox, Input, Button, Space, Typography, Spin, message, theme, Badge } from 'antd';
 import { SearchOutlined, SaveOutlined, UserOutlined, SettingOutlined } from '@ant-design/icons';
 import { apiClient } from '../../../../lib/api-client';
 import { CcStaffOption, removeVietnameseTones } from '@mos-lab/shared';
@@ -86,7 +87,8 @@ export default function CcConfigDrawer({ open, onClose, onSaveSuccess }: CcConfi
   };
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="form"
       title={
         <div className="flex items-center gap-2">
           <SettingOutlined className="text-amber-500" />
@@ -95,8 +97,6 @@ export default function CcConfigDrawer({ open, onClose, onSaveSuccess }: CcConfi
           </span>
         </div>
       }
-      placement="right"
-      width={480}
       onClose={onClose}
       open={open}
       footer={
@@ -189,6 +189,6 @@ export default function CcConfigDrawer({ open, onClose, onSaveSuccess }: CcConfi
           })}
         </div>
       )}
-    </Drawer>
+    </AdaptiveDrawer>
   );
 }

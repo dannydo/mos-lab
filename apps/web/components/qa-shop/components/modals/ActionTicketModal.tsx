@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveModal } from '~/components/ui';
 import React from 'react';
-import { Modal, Form, Select, Input, FormInstance } from 'antd';
+import { Form, Select, Input, FormInstance } from 'antd';
 
 interface ActionTicketModalProps {
   open: boolean;
@@ -12,7 +13,8 @@ interface ActionTicketModalProps {
 
 export const ActionTicketModal: React.FC<ActionTicketModalProps> = ({ open, form, onCancel, onOk }) => {
   return (
-    <Modal
+    <AdaptiveModal
+      intent="form"
       title="Cập Nhật Tiến Độ Khắc Phục Lỗi Vi Phạm"
       open={open}
       onCancel={onCancel}
@@ -37,6 +39,6 @@ export const ActionTicketModal: React.FC<ActionTicketModalProps> = ({ open, form
           <Input.TextArea rows={3} placeholder="Nhập ghi chú chi tiết biện pháp đã khắc phục..." />
         </Form.Item>
       </Form>
-    </Modal>
+    </AdaptiveModal>
   );
 };

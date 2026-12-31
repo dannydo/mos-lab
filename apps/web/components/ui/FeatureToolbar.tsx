@@ -15,6 +15,7 @@ export interface FeatureToolbarProps {
   filterTitle?: string;
   filterTriggerLabel?: string;
   activeFilterCount?: number;
+  onClearFilters?: () => void;
   className?: string;
 }
 
@@ -31,6 +32,7 @@ export function FeatureToolbar({
   filterTitle,
   filterTriggerLabel,
   activeFilterCount = 0,
+  onClearFilters,
   className,
 }: FeatureToolbarProps) {
   const composedActions =
@@ -41,6 +43,7 @@ export function FeatureToolbar({
             title={filterTitle}
             triggerLabel={filterTriggerLabel}
             activeCount={activeFilterCount}
+            onClearFilters={onClearFilters}
           >
             {filters}
           </ToolbarFilterDisclosure>

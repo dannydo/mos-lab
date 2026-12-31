@@ -234,6 +234,7 @@ function CustomerCare24hContent() {
             }}
           />
         ),
+        onClearFilters: () => setStoreId('ALL'),
         activeFilterCount: storeId !== 'ALL' ? 1 : 0,
         filters: (
           <Select<number | 'ALL'>

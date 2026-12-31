@@ -37,13 +37,13 @@ export const MermaidToolbar: React.FC<MermaidToolbarProps> = ({
   onDownloadSvg,
 }) => {
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 p-3 border-b border-slate-200 dark:border-slate-800 bg-white/50 dark:bg-slate-900/50 backdrop-blur z-20 shrink-0">
-      <div className="flex items-center gap-2">
-        <Text className="font-extrabold text-sm text-slate-800 dark:text-slate-100">📊 {title}</Text>
+    <div className="flex flex-wrap items-center justify-between gap-2 max-h-[50dvh] overflow-y-auto p-2 sm:p-3 border-b border-[var(--mos-surface-border)] bg-[var(--mos-surface)] z-20 shrink-0 [&_button]:min-h-11">
+      <div className="flex min-w-0 flex-wrap items-center gap-2">
+        <Text className="font-extrabold text-sm text-[var(--mos-text)] [overflow-wrap:anywhere]">📊 {title}</Text>
         <StatusTag
           status="cyan"
           bordered={false}
-          className="font-semibold text-[11px]"
+          className="font-semibold text-xs"
           label={<span className="tabular-nums">{Math.round(zoom * 100)}%</span>}
         />
         <Button
@@ -51,22 +51,22 @@ export const MermaidToolbar: React.FC<MermaidToolbarProps> = ({
           type="primary"
           icon={<MessageSquare size={13} />}
           onClick={onOpenComments}
-          className="bg-purple-600 hover:bg-purple-700 border-none font-medium text-xs inline-flex items-center"
+          className="font-medium text-xs inline-flex items-center"
         >
-          💬 Quản Lý Ghi Chú Node (<span className="tabular-nums">{totalCommentsCount}</span>)
+          Ghi chú (<span className="tabular-nums">{totalCommentsCount}</span>)
         </Button>
       </div>
 
-      <Space size="small" className="flex-wrap mermaid-viewer-toolbar-actions">
+      <Space wrap size="small" className="min-w-0 mermaid-viewer-toolbar-actions">
         <Tooltip title="Fit to Screen (Tự động co vừa 100% màn 4K)">
           <Button
             size="small"
             type="primary"
             icon={<Minimize2 size={13} />}
             onClick={onFitToScreen}
-            className="bg-emerald-600 hover:bg-emerald-700 border-none font-medium text-xs inline-flex items-center"
+            className="font-medium text-xs inline-flex items-center"
           >
-            📐 Fit to Screen
+            Vừa khung
           </Button>
         </Tooltip>
 
@@ -87,7 +87,7 @@ export const MermaidToolbar: React.FC<MermaidToolbarProps> = ({
           </Button>
         </Tooltip>
 
-        <div className="h-4 w-px bg-slate-300 dark:bg-slate-700 mx-1" />
+        <div className="h-4 w-px bg-[var(--mos-surface-border)] mx-1" />
 
         <Tooltip title="Mở Cửa Sổ Độc Lập Kéo Sang Màn 4K Thứ 2">
           <Button
@@ -95,9 +95,9 @@ export const MermaidToolbar: React.FC<MermaidToolbarProps> = ({
             type="primary"
             icon={<Monitor size={13} />}
             onClick={onOpen4KWindow}
-            className="bg-indigo-600 hover:bg-indigo-700 border-none font-medium text-xs inline-flex items-center"
+            className="font-medium text-xs inline-flex items-center"
           >
-            🖥️ Mở Cửa Sổ Riêng 4K
+            Cửa sổ riêng
           </Button>
         </Tooltip>
 

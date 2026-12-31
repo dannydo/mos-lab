@@ -54,6 +54,19 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
 }) => {
   const [isMinimized, setIsMinimized] = useState(false);
 
+  const sizeButton = React.useRef<HTMLButtonElement>(null);
+  const restoreFocus = React.useRef(false);
+  const changeSize = () => {
+    restoreFocus.current = true;
+    setIsMinimized((value) => !value);
+  };
+  React.useEffect(() => {
+    if (restoreFocus.current) {
+      sizeButton.current?.focus({ preventScroll: true });
+      restoreFocus.current = false;
+    }
+  }, [isMinimized]);
+
   if (!incomingCall && !currentCall) {
     return null;
   }
@@ -63,32 +76,31 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
       {/* 1. INCOMING CALL BANNER / MODAL */}
       {incomingCall && !currentCall && (
         <div
+          role="region"
+          aria-label="Cuộc gọi đến"
+          aria-live="polite"
           data-testid="mos-chat-incoming-call-banner"
           style={{
             position: 'fixed',
-            top: 20,
-            right: 20,
+            top: 'max(16px, env(safe-area-inset-top))',
+            right: 16,
             zIndex: 2200,
             width: 340,
             maxWidth: 'calc(100vw - 32px)',
+            maxHeight: 'calc(100dvh - 48px)',
+            overflowY: 'auto',
             borderRadius: 18,
             padding: '16px 18px',
-            background: isDark
-              ? 'linear-gradient(145deg, rgba(17, 24, 39, 0.97), rgba(15, 23, 42, 0.97))'
-              : 'linear-gradient(145deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98))',
-            border: `1.5px solid ${isDark ? 'rgba(16, 185, 129, 0.45)' : 'rgba(16, 185, 129, 0.35)'}`,
-            boxShadow: isDark
-              ? '0 20px 45px rgba(0, 0, 0, 0.65), 0 0 24px rgba(16, 185, 129, 0.2)'
-              : '0 16px 38px rgba(15, 23, 42, 0.16), 0 0 20px rgba(16, 185, 129, 0.15)',
-            backdropFilter: 'blur(16px)',
+            background: 'var(--mos-bg-container)',
+            border: '1px solid var(--mos-surface-border-strong)',
+            boxShadow: 'var(--mos-shadow)',
           }}
         >
           <div className="flex items-center justify-between mb-3">
             <span
               className="inline-flex items-center justify-center leading-none py-1 px-2.5 rounded-full text-[11px] font-semibold gap-1.5"
               style={{
-                background: isDark ? 'rgba(16, 185, 129, 0.18)' : 'rgba(16, 185, 129, 0.12)',
-                color: isDark ? '#34d399' : '#059669',
+                color: 'var(--mos-success-text)',
               }}
             >
               <PhoneIncoming size={12} className="animate-bounce" />
@@ -111,27 +123,27 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
             </div>
 
             <div className="flex-1 min-w-0">
-              <div className="font-bold text-[15px] truncate" style={{ color: isDark ? '#f8fafc' : '#0f172a' }}>
+              <div className="font-bold text-[15px] truncate" style={{ color: 'var(--mos-text)' }}>
                 {incomingCall.initiatorName}
               </div>
-              <div className="text-xs truncate mt-0.5" style={{ color: isDark ? '#94a3b8' : '#64748b' }}>
+              <div className="text-xs truncate mt-0.5" style={{ color: 'var(--mos-text-muted)' }}>
                 {incomingCall.initiatorRole ? `${incomingCall.initiatorRole} · ` : ''}
                 {incomingCall.conversationName}
               </div>
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5 mt-4">
+          <div className="flex flex-wrap items-center gap-2.5 mt-4">
             <button
               type="button"
               data-testid="mos-chat-decline-call-btn"
               onClick={() => onDeclineIncoming(incomingCall.callId)}
               disabled={isConnecting}
-              className="flex-1 inline-flex items-center justify-center leading-none gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+              className="min-h-11 flex-1 inline-flex items-center justify-center leading-tight disabled:cursor-wait gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all cursor-pointer"
               style={{
-                background: isDark ? 'rgba(244, 63, 94, 0.16)' : '#ffe4e6',
-                color: isDark ? '#fb7185' : '#e11d48',
-                border: `1px solid ${isDark ? 'rgba(244, 63, 94, 0.35)' : '#fecdd3'}`,
+                background: 'var(--mos-bg-container)',
+                color: 'var(--mos-error-text)',
+                border: '1px solid currentColor',
               }}
             >
               <PhoneOff size={15} />
@@ -143,12 +155,11 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
               data-testid="mos-chat-accept-call-btn"
               onClick={() => onAcceptIncoming(incomingCall.callId)}
               disabled={isConnecting}
-              className="flex-1 inline-flex items-center justify-center leading-none gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all cursor-pointer"
+              className="min-h-11 flex-1 inline-flex items-center justify-center leading-tight disabled:cursor-wait gap-1.5 py-2.5 px-3 rounded-xl font-semibold text-xs transition-all cursor-pointer"
               style={{
-                background: 'linear-gradient(135deg, #10b981, #059669)',
-                color: '#ffffff',
+                background: 'var(--color-success)',
+                color: 'var(--mos-on-success)',
                 border: 'none',
-                boxShadow: '0 6px 16px rgba(16, 185, 129, 0.35)',
               }}
             >
               <Phone size={15} />
@@ -164,27 +175,18 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
           data-testid="mos-chat-active-call-overlay"
           style={{
             position: 'fixed',
-            bottom: 24,
-            right: 24,
+            bottom: 'max(16px, env(safe-area-inset-bottom))',
+            right: 16,
             zIndex: 2150,
-            width: isMinimized ? 256 : 328,
+            width: 328,
             maxWidth: 'calc(100vw - 32px)',
+            maxHeight: 'calc(100dvh - 48px)',
+            overflowY: 'auto',
             borderRadius: isMinimized ? 999 : 20,
             padding: isMinimized ? '10px 16px' : '16px 18px',
-            background: isDark
-              ? 'linear-gradient(160deg, rgba(15, 23, 42, 0.97), rgba(17, 24, 39, 0.98))'
-              : 'linear-gradient(160deg, rgba(255, 255, 255, 0.98), rgba(248, 250, 252, 0.98))',
-            border: `1.5px solid ${
-              currentCall.status === 'ACTIVE'
-                ? isDark
-                  ? 'rgba(16, 185, 129, 0.45)'
-                  : 'rgba(16, 185, 129, 0.35)'
-                : isDark
-                  ? 'rgba(245, 158, 11, 0.45)'
-                  : 'rgba(245, 158, 11, 0.35)'
-            }`,
-            boxShadow: isDark ? '0 22px 48px rgba(0, 0, 0, 0.65)' : '0 16px 40px rgba(15, 23, 42, 0.16)',
-            backdropFilter: 'blur(16px)',
+            background: 'var(--mos-bg-container)',
+            border: '1px solid var(--mos-surface-border-strong)',
+            boxShadow: 'var(--mos-shadow)',
             transition: 'all 0.22s ease',
           }}
         >
@@ -198,13 +200,13 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                     background: currentCall.status === 'ACTIVE' ? '#10b981' : '#f59e0b',
                   }}
                 />
-                <span className="text-xs font-semibold truncate" style={{ color: isDark ? '#f8fafc' : '#0f172a' }}>
+                <span className="text-xs font-semibold truncate" style={{ color: 'var(--mos-text)' }}>
                   {currentCall.conversationName}
                 </span>
                 <span
-                  className="text-xs font-mono font-semibold tabular-nums"
+                  className="shrink-0 text-xs font-mono font-semibold tabular-nums"
                   style={{
-                    color: currentCall.status === 'ACTIVE' ? '#10b981' : '#f59e0b',
+                    color: currentCall.status === 'ACTIVE' ? 'var(--mos-success-text)' : 'var(--mos-warning-text)',
                     fontVariantNumeric: 'tabular-nums',
                   }}
                 >
@@ -215,8 +217,9 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
               <div className="flex items-center gap-1 flex-shrink-0">
                 <button
                   type="button"
+                  aria-label={isMuted ? 'Bật micro' : 'Tắt micro'}
                   onClick={onToggleMute}
-                  className="p-1.5 rounded-full cursor-pointer"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full cursor-pointer"
                   style={{
                     background: isMuted
                       ? 'rgba(245, 158, 11, 0.2)'
@@ -231,11 +234,12 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                 </button>
                 <button
                   type="button"
+                  aria-label="Kết thúc cuộc gọi"
                   onClick={onEndCall}
-                  className="p-1.5 rounded-full cursor-pointer"
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full cursor-pointer"
                   style={{
-                    background: '#f43f5e',
-                    color: '#ffffff',
+                    background: 'var(--color-error)',
+                    color: 'var(--mos-on-error)',
                     border: 'none',
                   }}
                 >
@@ -243,11 +247,13 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => setIsMinimized(false)}
-                  className="p-1.5 rounded-full cursor-pointer"
+                  ref={sizeButton}
+                  aria-label="Mở rộng cuộc gọi"
+                  onClick={changeSize}
+                  className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-full cursor-pointer"
                   style={{
                     background: 'transparent',
-                    color: isDark ? '#94a3b8' : '#64748b',
+                    color: 'var(--mos-text-muted)',
                     border: 'none',
                   }}
                 >
@@ -269,14 +275,7 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                   <span
                     className="text-xs font-semibold"
                     style={{
-                      color:
-                        currentCall.status === 'ACTIVE'
-                          ? isDark
-                            ? '#34d399'
-                            : '#059669'
-                          : isDark
-                            ? '#fbbf24'
-                            : '#d97706',
+                      color: currentCall.status === 'ACTIVE' ? 'var(--mos-success-text)' : 'var(--mos-warning-text)',
                     }}
                   >
                     {currentCall.status === 'ACTIVE' ? 'Đang đàm thoại (Opus HD)' : 'Đang đổ chuông...'}
@@ -298,11 +297,13 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                   <Tooltip title="Thu gọn cửa sổ gọi">
                     <button
                       type="button"
-                      onClick={() => setIsMinimized(true)}
-                      className="p-1 rounded-md cursor-pointer"
+                      ref={sizeButton}
+                      aria-label="Thu gọn cuộc gọi"
+                      onClick={changeSize}
+                      className="min-w-11 min-h-11 inline-flex items-center justify-center rounded-md cursor-pointer"
                       style={{
                         background: 'transparent',
-                        color: isDark ? '#94a3b8' : '#64748b',
+                        color: 'var(--mos-text-muted)',
                         border: 'none',
                       }}
                     >
@@ -313,7 +314,7 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
               </div>
 
               {/* Conversation Title */}
-              <div className="text-[13px] font-bold truncate mb-3" style={{ color: isDark ? '#f8fafc' : '#0f172a' }}>
+              <div className="text-[13px] font-bold truncate mb-3" style={{ color: 'var(--mos-text)' }}>
                 {currentCall.conversationName}
               </div>
 
@@ -354,7 +355,7 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                         {p.role && (
                           <div
                             className="text-[10px] truncate max-w-[110px]"
-                            style={{ color: isDark ? '#94a3b8' : '#64748b' }}
+                            style={{ color: 'var(--mos-text-muted)' }}
                           >
                             {p.role}
                           </div>
@@ -388,8 +389,9 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                   <button
                     type="button"
                     data-testid="mos-chat-toggle-mute-btn"
+                    aria-label={isMuted ? 'Bật micro' : 'Tắt micro'}
                     onClick={onToggleMute}
-                    className="p-3 rounded-full transition-all cursor-pointer"
+                    className="min-w-11 min-h-11 p-3 rounded-full transition-all cursor-pointer"
                     style={{
                       background: isMuted
                         ? isDark
@@ -412,8 +414,9 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                   <button
                     type="button"
                     data-testid="mos-chat-toggle-speaker-btn"
+                    aria-label={isSpeakerMuted ? 'Bật loa' : 'Tắt loa'}
                     onClick={onToggleSpeakerMute}
-                    className="p-3 rounded-full transition-all cursor-pointer"
+                    className="min-w-11 min-h-11 p-3 rounded-full transition-all cursor-pointer"
                     style={{
                       background: isSpeakerMuted
                         ? isDark
@@ -436,11 +439,12 @@ export const MosChatVoiceCallWidget: React.FC<MosChatVoiceCallWidgetProps> = ({
                   <button
                     type="button"
                     data-testid="mos-chat-end-call-btn"
+                    aria-label="Kết thúc cuộc gọi"
                     onClick={onEndCall}
                     className="p-3.5 rounded-full transition-all cursor-pointer"
                     style={{
-                      background: 'linear-gradient(135deg, #f43f5e, #e11d48)',
-                      color: '#ffffff',
+                      background: 'var(--color-error)',
+                      color: 'var(--mos-on-error)',
                       border: 'none',
                       boxShadow: '0 6px 18px rgba(244, 63, 94, 0.4)',
                     }}
@@ -508,10 +512,10 @@ export const MosChatActiveCallRoomBanner: React.FC<MosChatActiveCallRoomBannerPr
         <button
           type="button"
           onClick={() => onJoinCall(call.conversationId)}
-          className="inline-flex items-center justify-center leading-none py-1.5 px-3 rounded-lg font-semibold text-xs gap-1.5 cursor-pointer flex-shrink-0"
+          className="min-h-11 inline-flex items-center justify-center leading-none py-1.5 px-3 rounded-lg font-semibold text-xs gap-1.5 cursor-pointer flex-shrink-0"
           style={{
-            background: '#10b981',
-            color: '#ffffff',
+            background: 'var(--color-success)',
+            color: 'var(--mos-on-success)',
             border: 'none',
           }}
         >

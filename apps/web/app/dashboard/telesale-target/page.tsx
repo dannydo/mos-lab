@@ -251,12 +251,11 @@ function TelesaleTargetContent() {
   if (loading && !overview) {
     return (
       <div
-        className={`min-h-screen flex flex-col items-center justify-center ${
-          isDark ? 'bg-zinc-950 text-amber-400' : 'bg-slate-50 text-amber-600'
-        }`}
+        className="min-h-screen flex flex-col items-center justify-center bg-[var(--mos-bg-layout)] text-mos-accent-text"
+        role="status"
       >
-        <Loader2 className={`w-10 h-10 animate-spin ${isDark ? 'text-amber-400' : 'text-amber-500'}`} />
-        <p className={`mt-4 font-mono text-sm tracking-wider ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
+        <Loader2 className="w-10 h-10 animate-spin" />
+        <p className="mt-4 font-mono text-sm tracking-wider text-[var(--mos-text-muted)] tabular-nums">
           Đang khởi tạo War Room Telesales Tháng {selectedMonth.split('-')[1]}/{selectedMonth.split('-')[0]}...
         </p>
       </div>
@@ -267,9 +266,7 @@ function TelesaleTargetContent() {
 
   return (
     <div
-      className={`min-h-screen xl:h-screen xl:max-h-[1080px] xl:overflow-hidden ${
-        isDark ? 'bg-zinc-950 text-zinc-100' : 'bg-slate-50 text-slate-800'
-      } ${isFullscreen ? 'p-2 sm:p-3' : 'p-2.5 sm:p-3'} w-full flex flex-col justify-between space-y-2 antialiased`}
+      className={`min-h-screen xl:h-screen xl:max-h-[1080px] xl:overflow-hidden bg-[var(--mos-bg-layout)] text-[var(--mos-text)] tabular-nums ${isFullscreen ? 'p-2 sm:p-3' : 'p-2.5 sm:p-3'} w-full flex flex-col justify-between space-y-2 antialiased`}
     >
       {/* 1. COMPACT TOP HEADER BAR */}
       <TelesaleTargetHeader

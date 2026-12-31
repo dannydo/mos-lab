@@ -1,9 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer, DataTable } from '~/components/ui';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Drawer,
-  Table,
   Tag,
   Button,
   Input,
@@ -427,7 +426,8 @@ export const SharedPoolExcludedDrawer: React.FC<SharedPoolExcludedDrawerProps> =
   ];
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="data"
       title={
         <div className="flex items-center justify-between gap-3 pr-4 flex-wrap">
           <div className="flex items-center gap-2.5">
@@ -456,7 +456,7 @@ export const SharedPoolExcludedDrawer: React.FC<SharedPoolExcludedDrawerProps> =
         </div>
       }
       placement="right"
-      width={1000}
+
       open={open}
       onClose={onClose}
       destroyOnClose
@@ -480,8 +480,8 @@ export const SharedPoolExcludedDrawer: React.FC<SharedPoolExcludedDrawerProps> =
                 Claim và <strong>không tự động tái sinh (Recycle)</strong>.
               </div>
               <div>
-                • <strong>Khôi phục về Pool</strong>: Đưa khách trở lại trạng thái SẴN SÀNG (AVAILABLE) để nhân viên nhận
-                xử lý lại.
+                • <strong>Khôi phục về Pool</strong>: Đưa khách trở lại trạng thái SẴN SÀNG (AVAILABLE) để nhân viên
+                nhận xử lý lại.
               </div>
               <div>
                 • <strong>Xóa khỏi Campaign</strong>: Chỉ xóa khỏi Campaign hiện tại, <em>hoàn toàn không xóa</em> hồ sơ
@@ -577,7 +577,7 @@ export const SharedPoolExcludedDrawer: React.FC<SharedPoolExcludedDrawerProps> =
         </div>
 
         {/* Data Table */}
-        <Table
+        <DataTable
           size="small"
           rowKey={(r) => r.id || r.legacyUserId}
           columns={columns}
@@ -608,6 +608,6 @@ export const SharedPoolExcludedDrawer: React.FC<SharedPoolExcludedDrawerProps> =
           scroll={{ x: 920 }}
         />
       </div>
-    </Drawer>
+    </AdaptiveDrawer>
   );
 };

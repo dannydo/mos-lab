@@ -114,6 +114,7 @@ export function useQaShopState() {
   return {
     // Data states
     loading: data.loading,
+    auditLoadFailed: data.auditLoadFailed,
     audits: data.audits,
     tickets: data.tickets,
     templates: data.templates,
@@ -180,8 +181,6 @@ export function useQaShopState() {
     // Modals
     selectedAudit: auditOps.selectedAudit,
     setSelectedAudit: auditOps.setSelectedAudit,
-    isDrawerOpen: auditOps.isDrawerOpen,
-    setIsDrawerOpen: auditOps.setIsDrawerOpen,
     selectedTicket: auditOps.selectedTicket,
     setSelectedTicket: auditOps.setSelectedTicket,
     isTicketModalOpen: auditOps.isTicketModalOpen,

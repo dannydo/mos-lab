@@ -202,8 +202,8 @@ export default function AcademyWorkshopSharedLobbyPage() {
                     {workshopInitials(participant.name)}
                   </Avatar>
                   <span className="min-w-0 flex-1">
-                    <strong className="block truncate text-base">{participant.name}</strong>
-                    <span className="mt-1 flex items-center gap-1 text-xs text-white/50">
+                    <strong className="block [overflow-wrap:anywhere] text-base">{participant.name}</strong>
+                    <span className="mt-1 flex items-center gap-1 text-xs text-white/75">
                       {participant.requiresPhone ? (
                         <>
                           <ShieldCheck size={13} /> Xác minh SĐT
@@ -219,18 +219,18 @@ export default function AcademyWorkshopSharedLobbyPage() {
             </div>
           ) : (
             <div className="mt-4 rounded-2xl bg-white/5 py-6 sm:mt-6 sm:py-8">
-              <Empty description={<span className="text-white/55">Không tìm thấy học viên phù hợp</span>} />
+              <Empty description={<span className="text-white/75">Không tìm thấy học viên phù hợp</span>} />
             </div>
           )}
 
-          <div className="my-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white/35 sm:my-6 sm:text-xs sm:tracking-[0.16em]">
+          <div className="my-4 flex items-center gap-3 text-[11px] font-bold uppercase tracking-[0.12em] text-white/75 sm:my-6 sm:text-xs sm:tracking-[0.16em]">
             <span className="h-px flex-1 bg-white/10" />
             Chưa có tên trong danh sách?
             <span className="h-px flex-1 bg-white/10" />
           </div>
           <div className="rounded-2xl border border-cyan-300/20 bg-cyan-300/[0.07] p-3 text-center sm:p-5">
             <div className="text-sm font-bold sm:text-base">Dùng Gmail để vào</div>
-            <p className="mx-auto mt-1 text-xs leading-5 text-white/55 sm:text-sm">
+            <p className="mx-auto mt-1 text-xs leading-5 text-white/75 sm:text-sm">
               Dùng Gmail để tạo hồ sơ và vào workshop.
             </p>
             <div className="mx-auto mt-3 w-full max-w-[320px]">
@@ -241,7 +241,7 @@ export default function AcademyWorkshopSharedLobbyPage() {
           </div>
         </section>
 
-        <footer className="py-5 text-center text-xs text-white/35">
+        <footer className="py-5 text-center text-xs text-white/75">
           Academy Workshop OS · Xác minh danh tính và tự check-in
         </footer>
       </div>

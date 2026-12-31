@@ -10,8 +10,6 @@ const defaultTheme = coreThemeRegistry[DEFAULT_CORE_THEME_ID];
 export const viewport: Viewport = {
   width: 'device-width',
   initialScale: 1,
-  maximumScale: 1,
-  userScalable: false,
   viewportFit: 'cover',
   themeColor: defaultTheme.modes[defaultTheme.defaultMode].colors.bgLayout,
 };
@@ -32,11 +30,7 @@ export const metadata: Metadata = {
 
 // Only serialize first-paint colors. ThemeProvider supplies the full palette on mount.
 const initialThemes = Object.values(coreThemeRegistry).map(({ id, defaultMode, modes }) => {
-  const preview = ({ bgLayout, textPrimary, primary }: typeof modes.light.colors) => ({
-    bgLayout,
-    textPrimary,
-    primary,
-  });
+  const preview = ({ bgLayout, textPrimary, primary }: typeof modes.light.colors) => ({ bgLayout, textPrimary, primary });
   return [id, { defaultMode, light: preview(modes.light.colors), dark: preview(modes.dark.colors) }];
 });
 

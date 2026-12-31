@@ -160,6 +160,11 @@ export default function Cskh24hReportPage() {
             )}
           </div>
         ),
+        onClearFilters: () => {
+          setStoreId('ALL');
+          setServiceType('ALL');
+          setTeamGroup('ALL');
+        },
         activeFilterCount,
         filters: (
           <div className="flex flex-wrap items-center gap-2">

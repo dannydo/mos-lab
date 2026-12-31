@@ -1,7 +1,7 @@
 'use client';
 
 import React from 'react';
-import { Row, Col, Button, Select, Radio, Tooltip, Typography, Progress } from 'antd';
+import { Button, Select, Radio, Tooltip, Typography, Progress } from 'antd';
 import {
   SafetyCertificateOutlined,
   SaveOutlined,
@@ -13,7 +13,8 @@ import {
   SettingOutlined,
   PlusOutlined,
 } from '@ant-design/icons';
-import { ToolbarToggle } from '../../ui';
+import type { QaComplianceStats } from '@mos-lab/shared';
+import { StatCard, ToolbarToggle } from '../../ui';
 import { STORE_BRANCHES, InspectionStats, QaStaffMember } from '../types/qa-shop.types';
 import { QaSoftAlertStrip } from './QaSoftAlertStrip';
 import styles from '../qa-shop.module.css';
@@ -21,10 +22,7 @@ import styles from '../qa-shop.module.css';
 const { Title, Text, Paragraph } = Typography;
 
 interface QaHeaderMetricsProps {
-  isDark: boolean;
-  analytics: SafeAny;
-  auditsCount: number;
-  openTicketsCount: number;
+  analytics: QaComplianceStats | null;
   isSavingAudit: boolean;
   onSaveAudit: () => void;
   onRefresh: () => void;
@@ -59,10 +57,7 @@ interface QaHeaderMetricsProps {
 }
 
 export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
-  isDark,
   analytics,
-  auditsCount,
-  openTicketsCount,
   isSavingAudit,
   onSaveAudit,
   onRefresh,
@@ -100,10 +95,6 @@ export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
       {/* Minimalist Top Navigation Header */}
       <div
         className={`${styles.pageHeader} rounded-xl p-4 sm:p-5 border transition-all duration-300 flex flex-col md:flex-row items-start md:items-center justify-between gap-4`}
-        style={{
-          background: isDark ? '#141414' : '#ffffff',
-          borderColor: isDark ? '#262626' : '#e2e8f0',
-        }}
       >
         <div className={`${styles.headerContent} space-y-0.5`}>
           <div className="flex items-center gap-2">
@@ -122,13 +113,6 @@ export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
           <Button
             type="primary"
             icon={<SaveOutlined />}
-            style={{
-              background: '#10b981',
-              borderColor: 'transparent',
-              borderRadius: '8px',
-              color: '#052e16',
-              fontWeight: 500,
-            }}
             className="focus-visible:ring-2 focus-visible:ring-emerald-500 focus-visible:ring-offset-1 focus-visible:outline-none"
             onClick={onSaveAudit}
             loading={isSavingAudit}
@@ -148,98 +132,29 @@ export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
       </div>
 
       {/* Flat Minimal Stat Cards */}
-      <Row gutter={[12, 12]} className={styles.statsGrid}>
-        <Col xs={24} sm={12} lg={6}>
-          <div
-            className={`${styles.statCard} p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-700 shadow-none`}
-            style={{ background: isDark ? '#141414' : '#ffffff' }}
-          >
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                  Điểm QA Trung Bình
-                </span>
-                <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-0.5 tabular-nums tracking-tight">
-                  {analytics?.averageScore ? analytics.averageScore.toFixed(1) : '94.2'}{' '}
-                  <span className="text-xs font-normal text-slate-500">/100</span>
-                </div>
-              </div>
-              <div className="w-9 h-9 rounded-xl bg-emerald-50 dark:bg-emerald-950/50 text-emerald-600 dark:text-emerald-400 border border-emerald-200/50 dark:border-emerald-800/50 flex items-center justify-center shrink-0">
-                <TrophyOutlined className="text-emerald-600 dark:text-emerald-400 text-base" />
-              </div>
-            </div>
-          </div>
-        </Col>
-
-        <Col xs={24} sm={12} lg={6}>
-          <div
-            className={`${styles.statCard} p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-700 shadow-none`}
-            style={{ background: isDark ? '#141414' : '#ffffff' }}
-          >
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                  Biên Bản Đã Kiểm Tra
-                </span>
-                <div className="text-2xl font-bold text-blue-600 dark:text-blue-400 mt-0.5 tabular-nums tracking-tight">
-                  {auditsCount || 28} <span className="text-xs font-normal text-slate-500">đợt</span>
-                </div>
-              </div>
-              <div className="w-9 h-9 rounded-xl bg-blue-50 dark:bg-blue-950/50 text-blue-600 dark:text-blue-400 border border-blue-200/50 dark:border-blue-800/50 flex items-center justify-center shrink-0">
-                <FileTextOutlined className="text-blue-600 dark:text-blue-400 text-base" />
-              </div>
-            </div>
-          </div>
-        </Col>
-
-        <Col xs={24} sm={12} lg={6}>
-          <div
-            className={`${styles.statCard} p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-700 shadow-none`}
-            style={{ background: isDark ? '#141414' : '#ffffff' }}
-          >
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                  Tỷ Lệ Đạt Tuân Thủ
-                </span>
-                <div className="text-2xl font-bold text-purple-600 dark:text-purple-400 mt-0.5 tabular-nums tracking-tight">
-                  {analytics?.complianceRate ? `${analytics.complianceRate}%` : '96.4%'}
-                </div>
-              </div>
-              <div className="w-9 h-9 rounded-xl bg-purple-50 dark:bg-purple-950/50 text-purple-600 dark:text-purple-400 border border-purple-200/50 dark:border-purple-800/50 flex items-center justify-center shrink-0">
-                <SafetyCertificateOutlined className="text-purple-600 dark:text-purple-400 text-base" />
-              </div>
-            </div>
-          </div>
-        </Col>
-
-        <Col xs={24} sm={12} lg={6}>
-          <div
-            className={`${styles.statCard} p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200 hover:border-slate-300 dark:hover:border-slate-700 shadow-none`}
-            style={{ background: isDark ? '#141414' : '#ffffff' }}
-          >
-            <div className="flex items-center justify-between">
-              <div className="space-y-1">
-                <span className="text-[11px] font-semibold text-slate-600 dark:text-slate-400 uppercase tracking-wider block">
-                  Lỗi Vi Phạm Cần Xử Lý
-                </span>
-                <div className="text-2xl font-bold text-rose-600 dark:text-rose-400 mt-0.5 tabular-nums tracking-tight">
-                  {openTicketsCount || 3} <span className="text-xs font-normal text-slate-500">lỗi</span>
-                </div>
-              </div>
-              <div className="w-9 h-9 rounded-xl bg-rose-50 dark:bg-rose-950/50 text-rose-600 dark:text-rose-400 border border-rose-200/50 dark:border-rose-800/50 flex items-center justify-center shrink-0">
-                <AlertOutlined className="text-rose-600 dark:text-rose-400 text-base" />
-              </div>
-            </div>
-          </div>
-        </Col>
-      </Row>
+      <div
+        className={`${styles.statsGrid} grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-[var(--mos-density-gap)]`}
+      >
+        <StatCard
+          title="Tuân thủ trung bình"
+          icon={<TrophyOutlined />}
+          value={
+            analytics?.totalAudits && Number.isFinite(analytics.averageComplianceRate)
+              ? `${analytics.averageComplianceRate.toFixed(1)}%`
+              : '—'
+          }
+        />
+        <StatCard title="Biên bản" icon={<FileTextOutlined />} value={analytics?.totalAudits ?? '—'} />
+        <StatCard
+          title="Lỗi đã xử lý"
+          icon={<SafetyCertificateOutlined />}
+          value={analytics?.resolvedTicketsCount ?? '—'}
+        />
+        <StatCard title="Lỗi đang mở" icon={<AlertOutlined />} value={analytics?.openTicketsCount ?? '—'} />
+      </div>
 
       {/* Interactive Inspection Control & Live Score Bar */}
-      <div
-        className={`${styles.controlsPanel} p-3 sm:p-4 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200`}
-        style={{ background: isDark ? '#141414' : '#ffffff' }}
-      >
+      <div className={`${styles.controlsPanel} p-3 sm:p-4 rounded-xl border transition-all duration-200`}>
         <div className="space-y-3">
           <div className={styles.controlsLayout}>
             <div className={styles.primaryControls}>
@@ -421,14 +336,12 @@ export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
                   className={hasRecordedInspectionResult ? 'text-xl font-bold tabular-nums' : styles.pendingScoreValue}
                   style={{
                     color: !hasRecordedInspectionResult
-                      ? isDark
-                        ? '#94a3b8'
-                        : '#64748b'
+                      ? 'var(--mos-text-muted)'
                       : inspectionStats.passRate >= 90
-                        ? '#10b981'
+                        ? 'var(--mos-success-text)'
                         : inspectionStats.passRate >= 80
-                          ? '#f59e0b'
-                          : '#ef4444',
+                          ? 'var(--mos-warning-text)'
+                          : 'var(--mos-error-text)',
                   }}
                 >
                   {inspectionProgressLabel}
@@ -489,7 +402,11 @@ export const QaHeaderMetrics: React.FC<QaHeaderMetricsProps> = ({
             <Progress
               percent={inspectionStats.passRate}
               strokeColor={
-                inspectionStats.passRate >= 90 ? '#10b981' : inspectionStats.passRate >= 80 ? '#f59e0b' : '#ef4444'
+                inspectionStats.passRate >= 90
+                  ? 'var(--mos-success-text)'
+                  : inspectionStats.passRate >= 80
+                    ? 'var(--mos-warning-text)'
+                    : 'var(--mos-error-text)'
               }
               size="small"
               showInfo={false}

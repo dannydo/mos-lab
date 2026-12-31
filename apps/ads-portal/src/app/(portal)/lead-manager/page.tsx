@@ -1238,7 +1238,9 @@ export default function LeadManagerPage() {
         </div>
 
         {/* Days Grid */}
-        <div className="grid grid-cols-7 border-l border-t border-default rounded-b-lg overflow-hidden">{cells}</div>
+        <div className="grid grid-cols-7 border-l border-t border-default rounded-b-lg overflow-hidden">
+          {cells}
+        </div>
 
         {/* Legend */}
         <div className="flex items-center gap-4 text-xs font-medium text-gray-500 pt-2 flex-wrap">
@@ -1277,7 +1279,7 @@ export default function LeadManagerPage() {
       {/* Target Revenue Progress Bar & Action Controls */}
       <div className="flex flex-wrap items-center justify-between gap-4 glass-card rounded-xl p-4 border border-gray-200 dark:border-gray-800 shadow-xs w-full">
         {/* Title & Revenue Progress Center */}
-        <div className="flex items-center gap-4 flex-1 min-w-[280px]">
+        <div className="flex items-center gap-4 flex-1 basis-64 min-w-0 flex-wrap">
           <span className="font-extrabold text-sm text-heading whitespace-nowrap font-mono tabular-nums">
             {fmtMoney(totalRevenue)} <span className="text-secondary font-normal">/ 100M</span>
           </span>
@@ -1291,7 +1293,7 @@ export default function LeadManagerPage() {
         </div>
 
         {/* Action Buttons Right */}
-        <div className="flex items-center gap-2.5">
+        <div className="flex flex-wrap items-center gap-2.5 max-w-full">
           <Input
             prefix={<SearchOutlined className="text-gray-400 text-xs" />}
             placeholder="Tìm tên, SĐT, ghi chú..."
@@ -1444,8 +1446,7 @@ export default function LeadManagerPage() {
       {/* Drawer: Detailed Lead View & Follow-up Scripts */}
       <Drawer
         title={detailLead ? `Hồ Sơ Học Viên: ${detailLead.name}` : ''}
-        placement="right"
-        width={540}
+        placement="right" closable={{ placement: 'end' }} width="min(100vw, 540px)"
         onClose={() => setDetailLead(null)}
         open={!!detailLead}
       >
@@ -1483,7 +1484,7 @@ export default function LeadManagerPage() {
             </div>
 
             {/* Info Grid */}
-            <div className="grid grid-cols-2 gap-3 text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
               <div className="p-3 border border-gray-200 dark:border-gray-800 rounded-xl">
                 <span className="text-gray-400 block text-[10px] uppercase font-bold">Trạng thái</span>
                 <span className="font-bold text-[var(--mos-accent-text)]">
@@ -1603,9 +1604,7 @@ export default function LeadManagerPage() {
                       <span>
                         {script.icon} {script.title}
                       </span>
-                      <span className="text-[10px] text-[var(--mos-accent-text)]">
-                        {isOpen ? '▲ Thu gọn' : '▼ Xem kịch bản'}
-                      </span>
+                      <span className="text-[10px] text-[var(--mos-accent-text)]">{isOpen ? '▲ Thu gọn' : '▼ Xem kịch bản'}</span>
                     </button>
 
                     {isOpen && (

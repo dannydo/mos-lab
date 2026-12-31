@@ -12,7 +12,10 @@ import {
   ResponsiveFormGrid,
   SectionCard,
   StatusTag,
+  StatePanel,
+  StatCard,
 } from '~/components/ui';
+import { useTheme } from '~/context/ThemeContext';
 import type { ResponsiveDemoRecord } from './designSystemPageTypes';
 import { VIEWPORT_QA_PRESETS, responsiveDemoColumns, responsiveDemoRecords } from './designSystemPageUtils';
 
@@ -29,6 +32,8 @@ export function DesignSystemResponsiveTab({
   onOpenAdaptiveModal,
   onOpenAdaptiveDrawer,
 }: DesignSystemResponsiveTabProps) {
+  const { themeMode, themeId, availableCoreThemes } = useTheme();
+  const selected = availableCoreThemes.find((item) => item.id === themeId);
   return (
     <div className="responsive-page space-y-6 pt-2">
       <SectionCard
@@ -70,6 +75,27 @@ export function DesignSystemResponsiveTab({
           }
           secondary={<Text type="secondary">Phone stack action, desktop giữ thao tác cạnh search.</Text>}
         />
+      </SectionCard>
+
+      <SectionCard title="Trạng thái hiển thị">
+        <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
+          <StatCard title="Ticket mở" value={4} trendTone="error" trendText="Trễ SLA: 1" />
+          <StatePanel kind="loading" title="Đang tải lịch hẹn…" minHeight={130} />
+          <StatePanel kind="empty" title="Chưa có lịch hẹn" minHeight={130} />
+          <StatePanel kind="error" title="Không thể tải lịch hẹn" minHeight={130} />
+          <StatePanel kind="error" title="Chưa có quyền xem lịch hẹn" minHeight={130} />
+          <ContentSurface>
+            <Text strong>
+              {selected?.label ?? themeId} · {themeMode === 'dark' ? 'Tối' : 'Sáng'}
+            </Text>
+            <p className="mt-2 text-[color:var(--mos-text-muted)]">
+              {selected?.isCustom ? 'Bảng màu tùy chỉnh' : 'Bảng màu có sẵn'}
+            </p>
+            <Button className="mt-3" type="primary" onClick={onOpenAdaptiveDrawer}>
+              Xem chi tiết
+            </Button>
+          </ContentSurface>
+        </div>
       </SectionCard>
 
       <SectionCard title="Adaptive data view">

@@ -208,12 +208,12 @@ export default function StaffPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header */}
-      <div className="flex justify-between items-center border-b border-default pb-3">
+      <div className="flex flex-wrap gap-3 justify-between items-center border-b border-default pb-3">
         <div>
           <h1 className="text-xl font-bold text-heading">Team & Roster Management</h1>
           <p className="text-xs text-secondary">Quản lý tài khoản được cấp quyền truy cập cổng Wings Ads Portal</p>
         </div>
-        <Space>
+        <Space wrap>
           <Button icon={<SyncOutlined spin={loading} />} onClick={loadStaffList}>
             Làm mới
           </Button>

@@ -213,7 +213,6 @@ export default function LocaCampaignPage() {
             )}
 
             <LocaFilterBar
-              themeMode={themeMode}
               activeTab={activeTab}
               contactSubTab={contactSubTab}
               datePreset={datePreset}

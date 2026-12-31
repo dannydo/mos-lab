@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveModal } from '~/components/ui';
 import React from 'react';
-import { Modal, Form, Input, InputNumber, Select, Row, Col, Switch, FormInstance } from 'antd';
+import { Form, Input, InputNumber, Select, Row, Col, Switch, FormInstance } from 'antd';
 import { EditOutlined, PlusOutlined } from '@ant-design/icons';
 import { SafeAny } from '@mos-lab/shared';
 
@@ -23,7 +24,8 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
   onOk,
 }) => {
   return (
-    <Modal
+    <AdaptiveModal
+      intent="form"
       title={
         <span className="flex items-center gap-2 text-base font-bold text-slate-800 dark:text-slate-200">
           {editingItem ? <EditOutlined className="text-blue-500" /> : <PlusOutlined className="text-emerald-500" />}
@@ -116,6 +118,6 @@ export const EditItemModal: React.FC<EditItemModalProps> = ({
           </div>
         </Form.Item>
       </Form>
-    </Modal>
+    </AdaptiveModal>
   );
 };

@@ -13,7 +13,6 @@ import {
   DeploymentUnitOutlined,
 } from '@ant-design/icons';
 import { PageHeader } from '../../../components/ui';
-import { useTheme } from '../../../context/ThemeContext';
 
 const MermaidViewer = dynamic(() => import('../../../components/ui/MermaidViewer').then((m) => m.MermaidViewer), {
   ssr: false,
@@ -115,19 +114,20 @@ flowchart TD
 ];
 
 function DiagramHubContent() {
-  const { themeMode } = useTheme();
   const searchParams = useSearchParams();
 
   const isStandalone = searchParams.get('standalone') === 'true';
   const paramId = searchParams.get('id');
 
-  const [selectedDiagramId, setSelectedDiagramId] = useState<string>(() => paramId || 'cs-warranty');
+  const [selectedDiagramId, setSelectedDiagramId] = useState<string>(
+    () => DIAGRAMS_LIBRARY.find((diagram) => diagram.id === paramId)?.id ?? DIAGRAMS_LIBRARY[0].id
+  );
 
   const selectedDiagram = DIAGRAMS_LIBRARY.find((d) => d.id === selectedDiagramId) || DIAGRAMS_LIBRARY[0];
 
   if (isStandalone) {
     return (
-      <div className="fixed inset-0 w-full h-full bg-slate-900 text-white p-0 flex flex-col overflow-hidden z-50">
+      <div className="fixed inset-0 w-full h-full bg-[var(--mos-surface)] text-[var(--mos-text)] p-0 flex flex-col overflow-hidden z-50">
         <MermaidViewer
           chart={selectedDiagram.chart}
           title={selectedDiagram.title}
@@ -146,13 +146,14 @@ function DiagramHubContent() {
       />
 
       {/* Control Selector Bar */}
-      <Card variant="outlined" className="shadow-xs rounded-xl border border-slate-200 dark:border-slate-800">
+      <Card variant="outlined" className="shadow-xs rounded-xl border border-[var(--mos-surface-border)]">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex min-w-0 flex-1 flex-wrap items-center gap-3">
             <DeploymentUnitOutlined className="text-xl text-sky-500" />
             <span className="font-semibold text-sm">Chọn Sơ Đồ Quy Trình:</span>
             <Select
               className="diagram-selector"
+              aria-label="Chọn sơ đồ quy trình"
               style={{ width: 'min(100%, 380px)' }}
               value={selectedDiagramId}
               onChange={setSelectedDiagramId}
@@ -163,7 +164,7 @@ function DiagramHubContent() {
             />
           </div>
 
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Tag color="purple" className="font-semibold">
               {selectedDiagram.category}
             </Tag>
@@ -173,7 +174,7 @@ function DiagramHubContent() {
           </div>
         </div>
 
-        <div className="mt-3 text-xs text-slate-500 dark:text-slate-400">📌 {selectedDiagram.description}</div>
+        <div className="mt-3 text-xs text-[var(--mos-text-muted)]">📌 {selectedDiagram.description}</div>
       </Card>
 
       {/* Main 4K Mermaid Viewer Canvas */}

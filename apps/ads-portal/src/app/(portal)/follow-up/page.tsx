@@ -254,12 +254,12 @@ export default function FollowUpPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header and sync button */}
-      <div className="flex justify-between items-center border-b border-default pb-3">
+      <div className="flex flex-wrap gap-3 justify-between items-center border-b border-default pb-3">
         <div>
           <h1 className="text-xl font-bold text-heading">Follow-up Action Queue</h1>
           <p className="text-xs text-secondary">Quản lý và thực hiện các đầu việc nhắc hẹn, liên hệ lại học viên</p>
         </div>
-        <Space>
+        <Space wrap>
           <Button icon={<SyncOutlined spin={loading} />} onClick={loadFollowupData}>
             Làm mới
           </Button>

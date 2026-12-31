@@ -127,38 +127,51 @@ export const renderSeverityDot = (severity?: string) => {
   );
 };
 
-export const getAuditComplianceRate = (record: SafeAny): number => {
-  if (!record) return 100.0;
-  if (record.complianceRate !== undefined && record.complianceRate !== null) {
-    return Math.min(100, Math.max(0, Number(record.complianceRate)));
+function auditNumber(value: unknown): number | null {
+  if (typeof value !== 'number' && (typeof value !== 'string' || !value.trim())) return null;
+  const number = Number(value);
+  return Number.isFinite(number) && number >= 0 ? number : null;
+}
+
+export function getAuditComplianceRate(record: SafeAny): number | null {
+  const rate = auditNumber(record?.complianceRate);
+  if (rate !== null && rate <= 100) return rate;
+
+  // overallScore is a weighted point total. Older records may only have item counts.
+  const points = auditNumber(record?.overallScore);
+  const max = auditNumber(record?.maxScore);
+  if (points !== null && max && points <= max) return Math.round((points / max) * 1000) / 10;
+  if (points === 0 && max === null) return 0;
+  const passed = auditNumber(record?.passedCount);
+  const failed = auditNumber(record?.failedCount);
+  if (passed !== null && failed !== null && passed + failed > 0) {
+    return Math.round((passed / (passed + failed)) * 1000) / 10;
   }
-  if (record.maxScore && record.maxScore > 0) {
-    return Math.min(
-      100,
-      Math.max(0, Math.round((Number(record.overallScore || 0) / Number(record.maxScore)) * 1000) / 10)
-    );
-  }
-  if (record.overallScore !== undefined && Number(record.overallScore) <= 100) {
-    return Math.min(100, Math.max(0, Number(record.overallScore)));
-  }
-  const passed = Number(record.passedCount || 0);
-  const failed = Number(record.failedCount || 0);
-  if (passed + failed > 0) {
-    return Math.min(100, Math.max(0, Math.round((passed / (passed + failed)) * 1000) / 10));
-  }
-  return 100.0;
-};
+  return null;
+}
+
+export function AuditRate({ record }: { record: SafeAny }) {
+  const rate = getAuditComplianceRate(record);
+  return <span className="tabular-nums">{rate === null ? '—' : `${rate.toFixed(1)}%`}</span>;
+}
 
 export const renderAuditStatusTag = (status: string, record: SafeAny) => {
-  const rate = typeof record === 'number' ? (record <= 100 ? record : 98) : getAuditComplianceRate(record);
-  if (status === 'PASSED' || rate >= 90) {
+  const result = record?.auditEvaluationResult ?? status;
+  const rate = getAuditComplianceRate(record);
+  const hasResult = ['PASSED', 'FAILED', 'REMEDIATION_PENDING', 'NEEDS_REMEDIATION'].includes(result);
+  if (!hasResult && (rate === null || status === 'DRAFT')) return '—';
+  if (result === 'PASSED' || (!hasResult && rate !== null && rate >= 90)) {
     return (
       <Tag color="success" className="rounded-full border-0 font-medium" icon={<CheckCircleOutlined />}>
         ĐẠT CHUẨN
       </Tag>
     );
   }
-  if (status === 'NEEDS_REMEDIATION' || rate >= 70) {
+  if (
+    result === 'REMEDIATION_PENDING' ||
+    result === 'NEEDS_REMEDIATION' ||
+    (!hasResult && rate !== null && rate >= 70)
+  ) {
     return (
       <Tag color="warning" className="rounded-full border-0 font-medium" icon={<ExclamationCircleOutlined />}>
         CẦN KHẮC PHỤC

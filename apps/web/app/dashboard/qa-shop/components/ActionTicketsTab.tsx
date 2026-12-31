@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveModal, DataTable } from '~/components/ui';
 import React, { useState, useEffect, useCallback } from 'react';
-import { Table, Card, Tag, Button, Select, Modal, Form, Input, Image, Space, message, Alert, Divider } from 'antd';
+import { Card, Tag, Button, Select, Form, Input, Image, Space, message, Alert, Divider } from 'antd';
 import {
   WarningOutlined,
   CheckCircleOutlined,
@@ -291,7 +292,7 @@ export const ActionTicketsTab: React.FC<ActionTicketsTabProps> = ({ themeMode })
         }`}
         bodyStyle={{ padding: 0 }}
       >
-        <Table
+        <DataTable
           dataSource={tickets}
           columns={columns}
           rowKey="id"
@@ -319,7 +320,8 @@ export const ActionTicketsTab: React.FC<ActionTicketsTabProps> = ({ themeMode })
       </Card>
 
       {/* RESOLVE / UPDATE TICKET MODAL */}
-      <Modal
+      <AdaptiveModal
+        intent="form"
         title={
           <div className="flex items-center gap-2">
             <SafetyCertificateOutlined className="text-emerald-500" />
@@ -387,7 +389,7 @@ export const ActionTicketsTab: React.FC<ActionTicketsTabProps> = ({ themeMode })
             </div>
           </Form>
         )}
-      </Modal>
+      </AdaptiveModal>
     </div>
   );
 };

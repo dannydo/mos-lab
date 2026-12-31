@@ -107,11 +107,11 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
       {grouped.map((group) => (
         <div
           key={group.ymd}
-          className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-neutral-950 p-4"
+          className="rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-4"
         >
-          <div className="flex items-center gap-2 pb-2.5 mb-3 border-b border-neutral-100 dark:border-neutral-800">
-            <CalendarIcon size={15} className="text-amber-500" />
-            <h3 className="m-0 text-sm font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">
+          <div className="flex items-center gap-2 pb-2.5 mb-3 border-b border-[var(--mos-surface-border)]">
+            <CalendarIcon size={15} className="text-mos-accent-text" />
+            <h3 className="m-0 text-sm font-extrabold text-[var(--mos-text)] tabular-nums">
               {formatVnEventDateHeading(group.sampleIso)}
             </h3>
             <StatusTag status="default" label={`${group.events.length} lịch`} />
@@ -144,15 +144,14 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
 
           {group.tasks.length > 0 && (
             <div
-              className={`${group.events.length > 0 ? 'mt-3 pt-2.5 border-t border-dashed border-neutral-200 dark:border-neutral-800' : ''} flex flex-wrap gap-2`}
+              className={`${group.events.length > 0 ? 'mt-3 pt-2.5 border-t border-dashed border-[var(--mos-surface-border)]' : ''} flex flex-wrap gap-2`}
             >
               {group.tasks.map((t) => {
                 const isMission = t.source === 'MOS_MISSION';
                 return (
                   <div
                     key={t.id}
-                    onClick={(e) => onSelectTask?.(t, e.currentTarget.getBoundingClientRect())}
-                    className={`inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border cursor-pointer transition-colors ${
+                    className={`inline-flex max-w-full items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs border cursor-pointer transition-colors ${
                       isMission
                         ? 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300 hover:bg-rose-500/20'
                         : 'border-dashed border-emerald-500/40 bg-emerald-500/10 text-emerald-700 dark:text-emerald-300 hover:bg-emerald-500/20'
@@ -173,8 +172,14 @@ export const CalendarAgendaView: React.FC<CalendarAgendaViewProps> = ({
                         {t.done ? <CheckCircle2 size={13} /> : <Circle size={13} />}
                       </button>
                     )}
-                    <span className="font-semibold">{t.title}</span>
-                    <span className="opacity-75">· #{t.conversationName}</span>
+                    <button
+                      type="button"
+                      className="min-w-0 wrap-anywhere text-left min-h-9"
+                      onClick={(e) => onSelectTask?.(t, e.currentTarget.getBoundingClientRect())}
+                    >
+                      <span className="font-semibold">{t.title}</span>
+                      <span className="opacity-75">· #{t.conversationName}</span>
+                    </button>
                     {onJumpToTask && (
                       <button
                         type="button"

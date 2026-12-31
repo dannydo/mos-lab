@@ -232,6 +232,7 @@ export function CatalogProductsTabPane({
         }
         filterTitle="Lọc sản phẩm"
         filterTriggerLabel="Mở bộ lọc sản phẩm"
+        onClearFilters={() => onShowDisabledChange(false)}
         activeFilterCount={showDisabled ? 1 : 0}
       />
 

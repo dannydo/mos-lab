@@ -47,36 +47,30 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
   onEdit,
 }) => {
   return (
-    <div
-      className={`p-3 rounded-2xl mb-3 flex flex-wrap items-center justify-between gap-3 border shadow-sm transition-all ${
-        themeMode === 'dark'
-          ? 'bg-gradient-to-r from-[#141a29]/90 via-[#111827]/95 to-[#192238]/90 border-amber-500/20 shadow-lg shadow-black/40'
-          : 'bg-gradient-to-r from-white via-amber-50/30 to-slate-50 border-amber-200/60'
-      }`}
-    >
+    <div className="p-3 rounded-2xl mb-3 flex flex-wrap items-center justify-between gap-3 border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] shadow-sm [overflow-wrap:anywhere]">
       {/* Left: Navigation & Campaign Title & Status */}
-      <div className="flex items-center gap-2.5 flex-wrap">
+      <div className="flex min-w-0 items-center gap-2.5 flex-wrap">
         <Button
           type="text"
           size="small"
           icon={<ArrowLeftOutlined />}
           onClick={onBack}
-          className="text-xs font-medium opacity-80 hover:opacity-100"
+          className="min-h-11 text-xs font-medium"
         >
           Danh sách
         </Button>
         <Title level={4} style={{ margin: 0, fontWeight: '800', fontSize: '18px' }}>
           {campaign.name}
         </Title>
-        <Tag color="gold" className="font-mono text-[11px] m-0">
+        <Tag color="gold" className="font-mono text-xs m-0 max-w-full whitespace-normal">
           slug: {campaign.slug}
         </Tag>
         {campaign.status === 'ACTIVE' ? (
-          <Tag color="success" className="font-bold m-0 text-[11px]">
+          <Tag color="success" className="font-bold m-0 text-xs">
             HOẠT ĐỘNG
           </Tag>
         ) : (
-          <Tag color="default" className="m-0 text-[11px]">
+          <Tag color="default" className="m-0 text-xs">
             {campaign.status}
           </Tag>
         )}
@@ -93,9 +87,9 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
                 : 'bg-slate-100 border-slate-200 text-slate-700'
             }`}
           >
-            <UserOutlined className="text-slate-400" />
+            <UserOutlined className="text-[var(--mos-text-muted)]" />
             <span className="tabular-nums">{stats?.totalCustomers ?? customersCount}</span>
-            <span className="text-[10px] text-slate-400 font-normal">KH</span>
+            <span className="text-xs text-[var(--mos-text-muted)] font-normal">KH</span>
           </div>
         </Tooltip>
 
@@ -124,7 +118,7 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
           >
             <FieldTimeOutlined className="text-purple-400" />
             <span className="tabular-nums">{stats?.totalTouchpointLogs ?? 0}</span>
-            <span className="text-[10px] text-slate-400 font-normal">lượt</span>
+            <span className="text-xs text-[var(--mos-text-muted)] font-normal">lượt</span>
           </div>
         </Tooltip>
 
@@ -158,11 +152,11 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
       </div>
 
       {/* Right: Date Range, Promotions & Edit Button */}
-      <div className="flex items-center gap-2.5 text-xs flex-wrap">
+      <div className="flex min-w-0 items-center gap-2.5 text-xs flex-wrap">
         <Tooltip
           title={`Thời gian: ${campaign.startDate ? dayjs(campaign.startDate).format('DD/MM/YYYY') : 'Tùy chỉnh'} - ${campaign.endDate ? dayjs(campaign.endDate).format('DD/MM/YYYY') : 'Không giới hạn'}`}
         >
-          <span className="tabular-nums text-slate-400 flex items-center gap-1 text-xs">
+          <span className="tabular-nums text-[var(--mos-text-muted)] flex items-center gap-1 text-xs">
             <CalendarOutlined className="text-amber-500" />
             <span>
               {campaign.startDate ? dayjs(campaign.startDate).format('DD/MM') : ''}-
@@ -180,10 +174,14 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
               )
               .join(', ')}
           >
-            <div className="flex items-center gap-1">
+            <div className="flex min-w-0 flex-wrap items-center gap-1">
               <GiftOutlined className="text-purple-400" />
               {promotions.map((p) => (
-                <Tag key={p.id} color="purple" className="m-0 text-[10px] font-medium">
+                <Tag
+                  key={p.id}
+                  color="purple"
+                  className="m-0 max-w-full whitespace-normal text-xs font-medium tabular-nums"
+                >
                   {p.name} (
                   {p.type === 'PERCENT_DISCOUNT'
                     ? `${p.value}%`
@@ -203,10 +201,8 @@ export const CampaignKpiHeaderBar: React.FC<CampaignKpiHeaderBarProps> = ({
               type="primary"
               size="small"
               icon={<EditOutlined />}
-              style={{
-                backgroundColor: themeMode === 'dark' ? '#D4A84B' : '#a07818',
-                borderColor: themeMode === 'dark' ? '#D4A84B' : '#a07818',
-              }}
+              aria-label="Chỉnh sửa chiến dịch"
+              className="min-h-11 min-w-11"
               onClick={onEdit}
             />
           </Tooltip>

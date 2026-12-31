@@ -63,20 +63,20 @@ export const CalendarYearGrid: React.FC<CalendarYearGridProps> = ({
   );
 
   return (
-    <div className="flex-1 overflow-y-auto bg-white dark:bg-[#0b0f17] p-4 sm:p-6">
+    <div className="flex-1 overflow-y-auto bg-[var(--mos-bg-layout)] p-4 sm:p-6">
       <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-5 max-w-7xl mx-auto">
         {months.map(({ monthIndex, days }) => (
           <div
             key={monthIndex}
-            className="rounded-2xl border border-neutral-200 dark:border-neutral-800 bg-white dark:bg-[#0e131f] p-3.5"
+            className="rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] p-3.5"
           >
-            <div className="text-xs font-extrabold text-neutral-900 dark:text-neutral-100 mb-2 pl-1 tabular-nums">
+            <div className="text-xs font-extrabold text-[var(--mos-text)] mb-2 pl-1 tabular-nums">
               Tháng {monthIndex + 1}
             </div>
 
             <div className="grid grid-cols-7 gap-y-0.5 text-center">
               {MINI_WEEKDAYS.map((w) => (
-                <div key={w} className="text-[10px] font-bold text-neutral-400 py-0.5">
+                <div key={w} className="text-[10px] font-bold text-[var(--mos-text-muted)] py-0.5">
                   {w}
                 </div>
               ))}
@@ -101,14 +101,14 @@ export const CalendarYearGrid: React.FC<CalendarYearGridProps> = ({
                     }}
                     className={`w-7 h-7 mx-auto rounded-full text-[11px] font-semibold tabular-nums inline-flex flex-col items-center justify-center relative cursor-pointer transition-colors ${
                       !inMonth
-                        ? 'text-neutral-400 opacity-30'
+                        ? 'text-[var(--mos-text-muted)] opacity-30'
                         : isToday
-                          ? 'bg-amber-500 text-black font-extrabold'
+                          ? 'bg-mos-accent text-mos-on-accent font-extrabold'
                           : hasEvents
                             ? 'bg-amber-500/15 text-amber-700 dark:text-amber-300 font-bold hover:bg-amber-500/25'
                             : hasOnlyTasks
                               ? 'bg-emerald-500/15 text-emerald-700 dark:text-emerald-300 font-bold hover:bg-emerald-500/25'
-                              : 'text-neutral-800 dark:text-neutral-200 hover:bg-neutral-100 dark:hover:bg-white/10'
+                              : 'text-[var(--mos-text)] hover:bg-mos-accent-soft'
                     }`}
                   >
                     <span>{d.date()}</span>
@@ -136,10 +136,10 @@ export const CalendarYearGrid: React.FC<CalendarYearGridProps> = ({
             role="dialog"
             aria-label="Lịch hẹn & công việc trong ngày"
             onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl p-4 space-y-3"
+            className="w-full max-w-sm rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] shadow-2xl p-4 space-y-3"
           >
-            <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
-              <div className="text-sm font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">
+            <div className="flex items-center justify-between border-b border-[var(--mos-surface-border)] pb-2">
+              <div className="text-sm font-extrabold text-[var(--mos-text)] tabular-nums">
                 Ngày {selectedDayPopup.day.format('DD/MM/YYYY')}
               </div>
               <div className="flex items-center gap-1.5">
@@ -149,7 +149,7 @@ export const CalendarYearGrid: React.FC<CalendarYearGridProps> = ({
                     onSelectDay(selectedDayPopup.day);
                     setSelectedDayPopup(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-mos-accent-soft text-mos-accent-text text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
                 >
                   Xem ngày này
                 </button>
@@ -157,7 +157,7 @@ export const CalendarYearGrid: React.FC<CalendarYearGridProps> = ({
                   type="button"
                   aria-label="Đóng"
                   onClick={() => setSelectedDayPopup(null)}
-                  className="w-7 h-7 rounded-full inline-flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
+                  className="w-7 h-7 rounded-full inline-flex items-center justify-center hover:bg-mos-accent-soft cursor-pointer"
                 >
                   <X size={15} />
                 </button>

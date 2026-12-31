@@ -322,7 +322,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
   );
 
   return (
-    <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-white dark:bg-[#0b0f17] text-neutral-900 dark:text-neutral-100">
+    <div className="h-[100dvh] w-full flex flex-col overflow-hidden bg-[var(--mos-bg-layout)] text-[var(--mos-text)]">
       <CalendarTopBar
         currentUser={currentUser}
         viewMode={viewMode}
@@ -363,16 +363,17 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
       />
 
       {/* Mobile Compact View Switcher Strip */}
-      <div className="md:hidden shrink-0 px-3 py-1.5 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0e131f] flex items-center gap-1 overflow-x-auto">
+      <div className="md:hidden shrink-0 px-3 py-1.5 border-b border-[var(--mos-surface-border)] bg-[var(--mos-surface-muted)] flex items-center gap-1 overflow-x-auto">
         {MOBILE_VIEW_OPTIONS.map((opt) => (
           <button
             key={opt.id}
             type="button"
+            aria-pressed={viewMode === opt.id}
             onClick={() => setViewMode(opt.id)}
-            className={`px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
+            className={`min-h-11 px-3 py-1 rounded-full text-xs font-bold whitespace-nowrap cursor-pointer transition-colors ${
               viewMode === opt.id
-                ? 'bg-amber-500 text-black'
-                : 'text-neutral-600 dark:text-neutral-300 bg-white dark:bg-white/5 border border-neutral-200 dark:border-neutral-700'
+                ? 'bg-mos-accent text-mos-on-accent'
+                : 'text-[var(--mos-text-muted)] bg-[var(--mos-surface)] border border-[var(--mos-surface-border)]'
             }`}
           >
             {opt.label}
@@ -475,7 +476,7 @@ export const CalendarAppShell: React.FC<CalendarAppShellProps> = ({ currentUser 
           type="button"
           aria-label="Tạo lịch hẹn mới"
           onClick={() => handleOpenQuickCreate()}
-          className="md:hidden fixed right-4 bottom-5 z-30 w-13 h-13 rounded-2xl bg-amber-500 hover:bg-amber-400 text-black shadow-xl flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
+          className="md:hidden fixed right-4 bottom-5 z-30 w-13 h-13 rounded-2xl bg-mos-accent text-mos-on-accent shadow-xl flex items-center justify-center cursor-pointer active:scale-95 transition-transform"
         >
           <Plus size={24} strokeWidth={2.6} />
         </button>

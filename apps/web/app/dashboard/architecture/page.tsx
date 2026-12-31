@@ -111,7 +111,7 @@ export default function ArchitecturePage() {
       {/* Header */}
       <PageHeader
         title={
-          <Space align="center" size="middle">
+          <Space wrap align="center" size="middle">
             <ClusterOutlined className="text-xl text-blue-500" />
             <span>Sơ Đồ Kiến Trúc Knowledge Graph (Graphify)</span>
             <Tag color="blue" icon={<SafetyCertificateOutlined />}>
@@ -121,7 +121,7 @@ export default function ArchitecturePage() {
         }
         subtitle="Trực quan hóa đồ thị liên kết giữa API Fastify, Schema Prisma CSDL, React Components & Shared DTOs"
         extra={
-          <Space>
+          <Space wrap>
             <Button icon={<BgColorsOutlined />} onClick={() => router.push('/dashboard/design-system')}>
               Xem Design System
             </Button>
@@ -144,8 +144,8 @@ export default function ArchitecturePage() {
         variant="borderless"
         className="shadow-md rounded-xl overflow-hidden [&>.ant-card-body]:!p-0"
         style={{
-          background: themeMode === 'dark' ? '#141414' : '#ffffff',
-          border: `1px solid ${themeMode === 'dark' ? '#303030' : '#f0f0f0'}`,
+          background: 'var(--mos-surface)',
+          border: '1px solid var(--mos-surface-border)',
         }}
       >
         {isGraphLoaded ? (
@@ -171,7 +171,7 @@ export default function ArchitecturePage() {
             <Title level={4} className="!mb-2">
               Sơ Đồ Kiến Trúc Tương Tác (Knowledge Graph)
             </Title>
-            <Paragraph className="max-w-lg text-sm text-slate-600 dark:text-slate-400 mb-6">
+            <Paragraph className="max-w-lg text-sm text-[var(--mos-text-muted)] mb-6">
               Đồ thị tương tác toàn hệ thống (~3.7 MB) được tải theo yêu cầu để giữ tốc độ chuyển trang tức thì và tránh
               tiêu tốn bộ nhớ khi bạn chỉ kiểm tra nhanh.
             </Paragraph>

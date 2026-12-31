@@ -201,6 +201,16 @@ export default function AcademyStudentsPage() {
           </Space>
         ),
         filterTitle: 'Bộ lọc Học viên',
+        onClearFilters: () => {
+          workspace.setSearch('');
+          workspace.setStatus('ALL');
+          workspace.setInstructorId('ALL');
+          workspace.setCourseId('ALL');
+          workspace.setCategoryId('ALL');
+          workspace.setTuitionStatus('ALL');
+          workspace.setMineOnly(false);
+          workspace.setPage(1);
+        },
         activeFilterCount: workspace.activeFilterCount,
       }}
     >

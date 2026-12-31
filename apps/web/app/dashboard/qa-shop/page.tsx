@@ -13,7 +13,6 @@ import {
   QaTicketsTab,
   QaAnalyticsTab,
   QaMobileFocusOverlay,
-  AuditDetailDrawer,
   ActionTicketModal,
   AuditReviewModal,
   ManageItemsModal,
@@ -32,14 +31,10 @@ export default function QaShopPage() {
   return (
     <div
       className={`responsive-page responsive-workspace qa-shop-page ${styles.qaPage} p-3 sm:p-6 space-y-3 sm:space-y-5`}
-      style={{ background: isDark ? '#0a0a0a' : '#f8fafc', minHeight: '100vh' }}
     >
       {/* Top Header & Metric Counters Bar */}
       <QaHeaderMetrics
-        isDark={isDark}
         analytics={state.analytics}
-        auditsCount={state.audits.length}
-        openTicketsCount={state.tickets.filter((t) => t.status !== 'VERIFIED').length}
         isSavingAudit={state.isSavingAudit}
         onSaveAudit={state.handleSaveChecklistAudit}
         onRefresh={state.fetchData}
@@ -74,10 +69,7 @@ export default function QaShopPage() {
       />
 
       {/* Main Tabs Container */}
-      <div
-        className={`${styles.tabsShell} p-3 sm:p-5 rounded-xl border border-slate-200/80 dark:border-slate-800/80 transition-all duration-200`}
-        style={{ background: isDark ? '#141414' : '#ffffff' }}
-      >
+      <div className={`${styles.tabsShell} p-3 sm:p-5 rounded-xl border transition-all duration-200`}>
         <Tabs
           activeKey={state.activeTab}
           onChange={state.setActiveTab}
@@ -128,6 +120,8 @@ export default function QaShopPage() {
               children: (
                 <QaAuditsTab
                   audits={state.audits}
+                  loadFailed={state.auditLoadFailed}
+                  onRetry={state.fetchData}
                   loading={state.loading}
                   page={state.auditTabNextPage}
                   pageSize={state.auditTabNextSize}
@@ -215,15 +209,6 @@ export default function QaShopPage() {
         />
       </div>
 
-      {/* Drawer: Audit Detail */}
-      {state.isDrawerOpen && (
-        <AuditDetailDrawer
-          open={state.isDrawerOpen}
-          onClose={() => state.setIsDrawerOpen(false)}
-          selectedAudit={state.selectedAudit}
-        />
-      )}
-
       {/* Modal: Update Ticket (kept mounted to preserve AntD ticketForm instance binding) */}
       <ActionTicketModal
         open={state.isTicketModalOpen}
@@ -233,17 +218,15 @@ export default function QaShopPage() {
       />
 
       {/* Dedicated Audit Review Modal / Mobile Drawer */}
-      {state.auditReviewModalOpen && (
-        <AuditReviewModal
-          open={state.auditReviewModalOpen}
-          selectedAudit={state.selectedAudit}
-          isMobileScreen={state.isMobileScreen}
-          reviewFilterTab={state.reviewFilterTab}
-          setReviewFilterTab={state.setReviewFilterTab}
-          onPreviewPhoto={(url) => state.setPreviewImageUrl(url)}
-          onClose={() => state.setAuditReviewModalOpen(false)}
-        />
-      )}
+      <AuditReviewModal
+        open={state.auditReviewModalOpen}
+        selectedAudit={state.selectedAudit}
+        isMobileScreen={state.isMobileScreen}
+        reviewFilterTab={state.reviewFilterTab}
+        setReviewFilterTab={state.setReviewFilterTab}
+        onPreviewPhoto={(url) => state.setPreviewImageUrl(url)}
+        onClose={() => state.setAuditReviewModalOpen(false)}
+      />
 
       {/* Modal: Manage Checklist Items Table */}
       {state.isManageModalOpen && (

@@ -375,6 +375,7 @@ export default function CatalogComboLiveTab() {
         }
         filterTitle="Lọc Combo Live"
         filterTriggerLabel="Mở bộ lọc Combo Live"
+        onClearFilters={() => handleExpiringSoonChange(false)}
         activeFilterCount={expiringSoon ? 1 : 0}
       />
 

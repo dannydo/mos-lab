@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React, { useState, useEffect } from 'react';
-import { Drawer, Form, InputNumber, Row, Col, Space, Button, Typography, Divider, message, theme } from 'antd';
+import { Form, InputNumber, Row, Col, Space, Button, Typography, Divider, message, theme } from 'antd';
 import { apiClient } from '../../../../lib/api-client';
 
 const { Title } = Typography;
@@ -170,10 +171,9 @@ export default function SalaryConfigDrawer({ open, onClose, onSaveSuccess }: Sal
   };
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="form"
       title={<strong>Cấu Hình Công Thức Lương & Thưởng Telesales</strong>}
-      placement="right"
-      width={600}
       onClose={onClose}
       open={open}
       extra={
@@ -480,6 +480,6 @@ export default function SalaryConfigDrawer({ open, onClose, onSaveSuccess }: Sal
           </Col>
         </Row>
       </Form>
-    </Drawer>
+    </AdaptiveDrawer>
   );
 }

@@ -19,6 +19,7 @@ export interface ReportPageProps extends Omit<FeaturePageProps, 'children' | 'to
   filterTitle?: string;
   filterTriggerLabel?: string;
   activeFilterCount?: number;
+  onClearFilters?: () => void;
   metrics?: MetricGridProps;
   children: React.ReactNode;
 }
@@ -37,6 +38,7 @@ export function ReportPage({
   filterTitle,
   filterTriggerLabel,
   activeFilterCount,
+  onClearFilters,
   metrics,
   children,
   ...pageProps
@@ -53,6 +55,7 @@ export function ReportPage({
         filterTitle,
         filterTriggerLabel,
         activeFilterCount,
+        onClearFilters,
       }}
     >
       {metrics && <MetricGrid {...metrics} />}

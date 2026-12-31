@@ -1,14 +1,15 @@
 'use client';
 
+import { AdaptiveDrawer, DataTable } from '~/components/ui';
+import type { ColumnsType } from 'antd/es/table';
+import { AuditRate, getAuditComplianceRate } from '~/components/qa-shop/types/qa-shop.types';
 import React, { useState, useEffect, useCallback } from 'react';
 import {
-  Table,
   Card,
   Tag,
   Button,
   Select,
   DatePicker,
-  Drawer,
   Space,
   Badge,
   Image,
@@ -39,7 +40,7 @@ interface HistoryLogsTabProps {
   onRefresh?: () => void;
 }
 
-export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRefresh }) => {
+export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ onRefresh }) => {
   const [audits, setAudits] = useState<QaDailyAudit[]>([]);
   const [loading, setLoading] = useState(false);
 
@@ -126,7 +127,7 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
     setDetailDrawerOpen(true);
   };
 
-  const columns = [
+  const columns: ColumnsType<QaDailyAudit> = [
     {
       title: 'Mã Audit / Ngày',
       dataIndex: 'auditCode',
@@ -182,29 +183,8 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
       title: 'Tỷ Lệ Tuân Thủ',
       dataIndex: 'complianceRate',
       key: 'complianceRate',
-      sorter: (a: QaDailyAudit, b: QaDailyAudit) => a.complianceRate - b.complianceRate,
-      render: (rate: number, record: QaDailyAudit) => {
-        let val = rate;
-        if (val === undefined || val === null || val > 100) {
-          if (record.maxScore && record.maxScore > 0) {
-            val = Math.round((record.overallScore / record.maxScore) * 1000) / 10;
-          } else {
-            val = Math.min(100, Math.max(0, record.complianceRate || 95.0));
-          }
-        }
-        val = Math.min(100, Math.max(0, val));
-        const color = val >= 95 ? 'emerald' : val >= 85 ? 'blue' : 'rose';
-        return (
-          <div className="flex items-center gap-2">
-            <span className={`tabular-nums font-black text-sm text-${color}-600 dark:text-${color}-400`}>
-              {val.toFixed(1)}%
-            </span>
-            <Tag color={val >= 95 ? 'success' : val >= 85 ? 'processing' : 'error'} className="text-[10px]">
-              {val >= 95 ? 'Xuất Sắc' : val >= 85 ? 'Đạt' : 'Cần Sửa'}
-            </Tag>
-          </div>
-        );
-      },
+      sorter: (a, b) => (getAuditComplianceRate(a) ?? -1) - (getAuditComplianceRate(b) ?? -1),
+      render: (_, record) => <AuditRate record={record} />,
     },
     {
       title: 'Trạng Thái',
@@ -261,12 +241,7 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
   return (
     <div className="space-y-4">
       {/* FILTER BAR */}
-      <Card
-        className={`shadow-sm border ${
-          themeMode === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-        }`}
-        bodyStyle={{ padding: '12px 16px' }}
-      >
+      <Card className="shadow-sm border" bodyStyle={{ padding: '12px 16px' }}>
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-3">
             <div className="flex items-center gap-2">
@@ -327,13 +302,8 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
       </Card>
 
       {/* TABLE DATA */}
-      <Card
-        className={`shadow-sm border ${
-          themeMode === 'dark' ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
-        }`}
-        bodyStyle={{ padding: 0 }}
-      >
-        <Table
+      <Card className="shadow-sm border" bodyStyle={{ padding: 0 }}>
+        <DataTable
           dataSource={audits}
           columns={columns}
           rowKey="id"
@@ -351,12 +321,13 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
               </span>
             ),
           }}
-          className="antd-custom-table"
+          scroll={{ x: 'max-content' }}
         />
       </Card>
 
       {/* AUDIT DETAIL DRAWER */}
-      <Drawer
+      <AdaptiveDrawer
+        intent="detail"
         title={
           <div className="flex items-center gap-2">
             <FileTextOutlined className="text-blue-500" />
@@ -367,15 +338,6 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
         open={detailDrawerOpen}
         onClose={() => setDetailDrawerOpen(false)}
         getContainer={() => document.body}
-        styles={{
-          header: {
-            background: themeMode === 'dark' ? '#141414' : '#ffffff',
-            borderBottom: `1px solid ${themeMode === 'dark' ? '#262626' : '#f0f0f0'}`,
-          },
-          body: {
-            background: themeMode === 'dark' ? '#0a0a0a' : '#fafafa',
-          },
-        }}
       >
         {selectedAudit && (
           <div className="space-y-6">
@@ -388,8 +350,8 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
                 </div>
                 <div className="text-right">
                   <div className="text-xs text-slate-400">Tỷ lệ tuân thủ</div>
-                  <div className="tabular-nums text-2xl font-black text-emerald-600 dark:text-emerald-400">
-                    {selectedAudit.complianceRate}%
+                  <div className="tabular-nums text-2xl font-black">
+                    <AuditRate record={selectedAudit} />
                   </div>
                 </div>
               </div>
@@ -489,7 +451,7 @@ export const HistoryLogsTab: React.FC<HistoryLogsTabProps> = ({ themeMode, onRef
             </div>
           </div>
         )}
-      </Drawer>
+      </AdaptiveDrawer>
     </div>
   );
 };

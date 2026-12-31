@@ -1,6 +1,7 @@
 import { execFileSync } from 'node:child_process';
 import { existsSync, readdirSync, readFileSync } from 'node:fs';
 import { dirname, join, relative } from 'node:path';
+import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import { UI_CATALOG_ITEMS } from '../apps/web/components/design-system/catalog.manifest.ts';
 import { LEGACY_UI_EXCEPTIONS } from './ui-legacy-exceptions.ts';
@@ -71,8 +72,61 @@ function getRawUiImportCounts(source: string) {
   };
 }
 
+// Use the compiler already installed by the web package to inspect JSX attributes,
+// including multiline callbacks containing nested expressions.
+const ts = createRequire(join(webRoot, 'package.json'))(
+  'typescript'
+) as typeof import('../apps/web/node_modules/typescript');
+
+function countMouseOnlyControls(source: string) {
+  if (!source.includes('onClick')) return 0;
+  const tree = ts.createSourceFile('ui.tsx', source, ts.ScriptTarget.Latest, false, ts.ScriptKind.TSX);
+  let count = 0;
+  function visit(node: import('../apps/web/node_modules/typescript').Node) {
+    if (ts.isJsxOpeningElement(node) || ts.isJsxSelfClosingElement(node)) {
+      const tag = node.tagName.getText(tree);
+      const props = new Set(
+        node.attributes.properties.filter(ts.isJsxAttribute).map((attr) => attr.name.getText(tree))
+      );
+      if (
+        /^(div|span|li|section|article|a|img)$/.test(tag) &&
+        props.has('onClick') &&
+        !props.has('href') &&
+        !(props.has('tabIndex') && (props.has('onKeyDown') || props.has('onKeyUp')))
+      )
+        count++;
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(tree);
+  return count;
+}
+
+const declaredTokens = new Set<string>();
+const themeRoot = join(workspaceRoot, 'packages/shared/src/theme');
+for (const file of [...styleFiles, ...sourceFiles, ...walk(themeRoot).filter((f) => f.endsWith('.ts'))]) {
+  const source = readFileSync(file, 'utf8');
+  for (const match of source.matchAll(/(--mos-[\w-]+)['"]?\s*:|setProperty\(\s*['"](--mos-[\w-]+)['"]/g)) {
+    declaredTokens.add(match[1] ?? match[2]);
+  }
+}
+
+function missingTokens(source: string) {
+  return new Set(
+    [...source.matchAll(/var\(\s*(--mos-[\w-]+)\s*\)/g)]
+      .map((match) => match[1])
+      .filter((name) => !declaredTokens.has(name))
+  );
+}
+
 function getCoreDriftCounts(source: string) {
   return {
+    rgbColors: source.match(/\brgba?\(\s*[\d.]/gi)?.length ?? 0,
+    tailwindColors:
+      source.match(
+        /\b(?:bg|text|border|ring|fill|stroke|from|via|to)-(?:black|white|(?:slate|gray|zinc|neutral|stone|red|orange|amber|yellow|lime|green|emerald|teal|cyan|sky|blue|indigo|violet|purple|fuchsia|pink|rose)-\d{2,3})\b/g
+      )?.length ?? 0,
+    mouseOnlyControls: countMouseOnlyControls(source),
     literalColors: source.match(/#[0-9a-f]{3,8}\b/gi)?.length ?? 0,
     importantRules: source.match(/!important\b/g)?.length ?? 0,
     inlineStyles: source.match(/\bstyle\s*=\s*\{\{/g)?.length ?? 0,
@@ -102,7 +156,10 @@ function getBaselineRef(): string | null {
 
 function getChangedWebFiles(baseRef: string): Set<string> {
   try {
-    const changedOutput = execFileSync('git', ['diff', '--name-only', '--diff-filter=AM', baseRef, '--', 'apps/web'], {
+    // A checkout behind the target branch also differs on upstream-only files.
+    // Limit the ratchet to paths touched on this branch or in the working tree.
+    const fork = execFileSync('git', ['merge-base', baseRef, 'HEAD'], { cwd: workspaceRoot, encoding: 'utf8' }).trim();
+    const changedOutput = execFileSync('git', ['diff', '--name-only', '--diff-filter=AM', fork, '--', 'apps/web'], {
       cwd: workspaceRoot,
       encoding: 'utf8',
     });
@@ -117,6 +174,7 @@ function getChangedWebFiles(baseRef: string): Set<string> {
         .map((file) => relative(webRoot, join(workspaceRoot, file)))
     );
   } catch {
+    violations.push(`Cannot determine UI changes against ${baseRef}. Fetch the branch history and retry.`);
     return new Set();
   }
 }
@@ -179,27 +237,48 @@ for (const file of sourceFiles) {
       violations.push(`${displayPath}: ${lines} lines exceeds the ${maxPageLines}-line page limit.`);
     }
   }
+}
 
+for (const file of [...sourceFiles, ...styleFiles]) {
+  const displayPath = relative(webRoot, file);
   const isProductSource =
-    displayPath.startsWith('app/dashboard/') &&
+    /^(app\/(dashboard|calendar|ios-app|chat|login)\/|components\/|app\/globals\.css$)/.test(displayPath) &&
     !displayPath.startsWith('app/dashboard/design-system/') &&
-    !displayPath.includes('/__tests__/');
+    !displayPath.startsWith('components/design-system/') &&
+    !displayPath.includes('/__tests__/') &&
+    !/\.(test|spec)\.tsx?$/.test(displayPath);
   if (!isProductSource || !baselineRef || !changedWebFiles.has(displayPath)) continue;
 
-  const previous = getRawUiImportCounts(getSourceAtRef(baselineRef, displayPath));
+  const source = readFileSync(file, 'utf8');
+  const original = getSourceAtRef(baselineRef, displayPath);
+  if (original === source) continue;
+  const previous = getRawUiImportCounts(original);
   const current = getRawUiImportCounts(source);
-  const previousDrift = getCoreDriftCounts(getSourceAtRef(baselineRef, displayPath));
+  const previousDrift = getCoreDriftCounts(original);
   const currentDrift = getCoreDriftCounts(source);
+  const previousMissing = missingTokens(original);
+  for (const token of missingTokens(source)) {
+    if (!previousMissing.has(token)) violations.push(`${displayPath}: undefined theme token ${token}.`);
+  }
+  for (const key of ['rgbColors', 'tailwindColors', 'mouseOnlyControls'] as const) {
+    if (currentDrift[key] > previousDrift[key]) {
+      violations.push(`${displayPath}: ${key} increased (${previousDrift[key]} → ${currentDrift[key]}).`);
+    }
+  }
   const exception = legacyExceptions.get(displayPath);
   const increasedAntdImports = current.antdImports.filter(
     (name) => !previous.antdImports.includes(name) && !exception?.allowedAntdImports?.includes(name)
   );
-  if (increasedAntdImports.length > 0) {
+  if (increasedAntdImports.length > 0 && !displayPath.startsWith('components/ui/')) {
     violations.push(
       `${displayPath}: adds raw Ant Design UI imports (${increasedAntdImports.join(', ')}). Use an Assembly Kit primitive or migrate an existing exception instead.`
     );
   }
-  if (current.antIconImports > previous.antIconImports && !exception?.allowAntIcons) {
+  if (
+    displayPath.startsWith('app/dashboard/') &&
+    current.antIconImports > previous.antIconImports &&
+    !exception?.allowAntIcons
+  ) {
     violations.push(
       `${displayPath}: adds a direct @ant-design/icons import. Use AppIcon with a Lucide symbol instead.`
     );
@@ -214,7 +293,7 @@ for (const file of sourceFiles) {
       `${displayPath}: adds !important rules (${previousDrift.importantRules} → ${currentDrift.importantRules}). Fix ownership or specificity at the shared layer.`
     );
   }
-  if (currentDrift.inlineStyles > previousDrift.inlineStyles) {
+  if (displayPath.startsWith('app/dashboard/') && currentDrift.inlineStyles > previousDrift.inlineStyles) {
     violations.push(
       `${displayPath}: adds inline style objects (${previousDrift.inlineStyles} → ${currentDrift.inlineStyles}). Prefer semantic tokens, primitives, or scoped classes.`
     );

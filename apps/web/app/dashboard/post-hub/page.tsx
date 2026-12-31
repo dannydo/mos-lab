@@ -106,6 +106,7 @@ function PostHubPageContent() {
         ),
         filterTitle: 'Kỳ báo cáo và trạng thái',
         filterTriggerLabel: 'Lọc',
+        onClearFilters: () => dataState.setStatusFilter('ALL'),
         activeFilterCount: dataState.statusFilter === 'ALL' ? 0 : 1,
       }}
     >

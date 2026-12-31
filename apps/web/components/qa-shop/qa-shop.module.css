@@ -1,4 +1,13 @@
+.pageHeader,
+.tabsShell,
+.controlsPanel {
+  background: var(--mos-surface-card);
+  border-color: var(--mos-surface-border);
+}
+
 .qaPage {
+  background: var(--mos-bg-layout);
+  min-height: 100dvh;
   width: 100%;
   min-width: 0;
   overflow-x: clip;

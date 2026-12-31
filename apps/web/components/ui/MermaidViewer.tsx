@@ -45,10 +45,10 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({
     handleZoomOut,
     handleResetZoom,
     handleFitToScreen,
-    handleMouseDown,
-    handleMouseMove,
-    handleMouseUp,
-    handleWheel,
+    handlePointerDown,
+    handlePointerMove,
+    handlePointerUp,
+    handlePanKey,
     toggleFullscreen,
     openIn4KWindow,
   } = useMermaidViewport({ diagramId });
@@ -82,7 +82,7 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({
   useLayoutEffect(() => {
     const el = containerRef.current;
     if (!el) return;
-    el.style.height = isFullscreen ? '100vh' : typeof height === 'number' ? `${height}px` : height;
+    el.style.height = isFullscreen ? '100dvh' : typeof height === 'number' ? `${height}px` : height;
   }, [containerRef, height, isFullscreen]);
 
   const handleDownloadSvg = useCallback(() => {
@@ -92,9 +92,7 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({
   return (
     <div
       ref={containerRef}
-      className={`h-[600px] rounded-2xl border transition-all relative overflow-hidden flex flex-col ${
-        isFullscreen ? 'fixed inset-0 z-50 p-6 bg-slate-900 text-white' : ''
-      } ${isDark ? 'bg-slate-900/90 border-slate-800' : 'bg-slate-50 border-slate-200'}`}
+      className="h-[600px] rounded-2xl border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] text-[var(--mos-text)] relative overflow-hidden flex flex-col"
     >
       {showToolbar && (
         <MermaidToolbar
@@ -121,10 +119,10 @@ export const MermaidViewer: React.FC<MermaidViewerProps> = ({
         zoom={zoom}
         pan={pan}
         isDragging={isDragging}
-        onMouseDown={handleMouseDown}
-        onMouseMove={handleMouseMove}
-        onMouseUp={handleMouseUp}
-        onWheel={handleWheel}
+        onPointerDown={handlePointerDown}
+        onPointerMove={handlePointerMove}
+        onPointerUp={handlePointerUp}
+        onPanKey={handlePanKey}
       />
 
       <NodeCommentsModal

@@ -67,13 +67,7 @@ export function TelesaleTargetHeader({
   const [yearStr, monthNumStr] = selectedMonth.split('-');
 
   return (
-    <header
-      className={`relative overflow-hidden rounded-2xl px-3.5 py-1.5 backdrop-blur-xl shrink-0 transition-all ${
-        isDark
-          ? 'bg-gradient-to-r from-amber-950/40 via-zinc-900 to-amber-950/30 border border-amber-500/40 shadow-xl'
-          : 'bg-white/95 border border-slate-200/90 shadow-sm'
-      }`}
-    >
+    <header className="relative rounded-2xl px-3.5 py-1.5 shrink-0 transition-all border bg-[var(--mos-surface)] border-[var(--mos-surface-border)] shadow-sm">
       <div className="relative z-10 flex flex-wrap items-center justify-between gap-2">
         {/* Brand & Titles */}
         <div className="flex items-center gap-3">
@@ -118,19 +112,13 @@ export function TelesaleTargetHeader({
           </div>
 
           {/* Month Navigator Group */}
-          <div
-            className={`inline-flex items-center gap-0.5 rounded-xl p-0.5 shadow-inner border ${
-              isDark ? 'bg-black/60 border-amber-500/40' : 'bg-slate-100 border-slate-200'
-            }`}
-          >
+          <div className="inline-flex items-center gap-0.5 rounded-xl p-0.5 border bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)]">
             <Button
               type="text"
               size="small"
               icon={<ChevronLeft className={`w-3.5 h-3.5 ${isDark ? 'text-amber-400' : 'text-slate-600'}`} />}
               onClick={onPrevMonth}
-              className={`!rounded-lg !h-6 !w-6 !p-0 flex items-center justify-center ${
-                isDark ? '!text-amber-400 hover:!bg-amber-500/20' : '!text-slate-600 hover:!bg-slate-200'
-              }`}
+              className="rounded-lg min-h-10 min-w-10 flex items-center justify-center"
               title="Tháng trước"
             />
 
@@ -141,7 +129,7 @@ export function TelesaleTargetHeader({
                   label: (
                     <span
                       className={`font-mono text-xs flex items-center justify-between gap-4 ${
-                        m === selectedMonth ? 'font-bold text-amber-500' : ''
+                        m === selectedMonth ? 'font-bold text-mos-accent-text' : ''
                       }`}
                     >
                       <span>
@@ -166,11 +154,7 @@ export function TelesaleTargetHeader({
             >
               <button
                 type="button"
-                className={`px-2 py-0.5 rounded-lg border text-xs font-bold font-mono flex items-center gap-1 transition-all cursor-pointer ${
-                  isDark
-                    ? 'bg-gradient-to-r from-amber-500/20 to-amber-700/20 hover:from-amber-500/30 hover:to-amber-700/30 text-amber-300 border-amber-500/30'
-                    : 'bg-white hover:bg-slate-50 text-slate-800 border-slate-200 shadow-2xs'
-                }`}
+                className="min-h-10 px-2 rounded-lg border border-[var(--mos-surface-border)] bg-[var(--mos-surface)] text-mos-accent-text text-xs font-bold tabular-nums flex items-center gap-1"
               >
                 <Calendar className={`w-3 h-3 ${isDark ? 'text-amber-400' : 'text-amber-600'}`} />
                 <span>
@@ -185,9 +169,7 @@ export function TelesaleTargetHeader({
               size="small"
               icon={<ChevronRight className={`w-3.5 h-3.5 ${isDark ? 'text-amber-400' : 'text-slate-600'}`} />}
               onClick={onNextMonth}
-              className={`!rounded-lg !h-6 !w-6 !p-0 flex items-center justify-center ${
-                isDark ? '!text-amber-400 hover:!bg-amber-500/20' : '!text-slate-600 hover:!bg-slate-200'
-              }`}
+              className="rounded-lg min-h-10 min-w-10 flex items-center justify-center"
               title="Tháng sau"
             />
           </div>
@@ -209,7 +191,7 @@ export function TelesaleTargetHeader({
         </div>
 
         {/* Action Toolbar */}
-        <div className="flex items-center gap-1.5 shrink-0">
+        <div className="flex flex-wrap items-center gap-1.5">
           {/* 1. Quay về BK */}
           {canViewBk && (
             <Tooltip title="Quay về trang Quản lý BK">

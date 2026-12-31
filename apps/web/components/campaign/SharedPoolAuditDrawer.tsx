@@ -1,7 +1,8 @@
 'use client';
 
+import { AdaptiveDrawer } from '~/components/ui';
 import React from 'react';
-import { Drawer, Timeline, Tag, Typography, Spin, Empty, Button } from 'antd';
+import { Timeline, Tag, Typography, Spin, Empty, Button } from 'antd';
 import {
   HistoryOutlined,
   UserOutlined,
@@ -97,7 +98,8 @@ export const SharedPoolAuditDrawer: React.FC<SharedPoolAuditDrawerProps> = ({
   };
 
   return (
-    <Drawer
+    <AdaptiveDrawer
+      intent="detail"
       title={
         <div className="flex items-center justify-between w-full pr-4">
           <div className="flex items-center gap-2">
@@ -138,7 +140,8 @@ export const SharedPoolAuditDrawer: React.FC<SharedPoolAuditDrawerProps> = ({
       </div>
 
       <div className="mb-3 text-xs text-gray-400 italic">
-        * Tất cả hành động nhận khách, trả khách, cuộc gọi và đặt lịch đều được hệ thống ghi nhận bất biến theo thời gian thực để đảm bảo minh bạch quyền lợi cho từng telesales.
+        * Tất cả hành động nhận khách, trả khách, cuộc gọi và đặt lịch đều được hệ thống ghi nhận bất biến theo thời
+        gian thực để đảm bảo minh bạch quyền lợi cho từng telesales.
       </div>
 
       {loading ? (
@@ -184,6 +187,6 @@ export const SharedPoolAuditDrawer: React.FC<SharedPoolAuditDrawerProps> = ({
           }))}
         />
       )}
-    </Drawer>
+    </AdaptiveDrawer>
   );
 };

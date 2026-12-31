@@ -1,8 +1,9 @@
 'use client';
 
+import { AdaptiveModal } from '../ui/AdaptiveOverlay';
 import React, { useMemo, useState } from 'react';
 import type { Dayjs } from 'dayjs';
-import { CheckCircle2, Circle, Repeat, Rocket, X } from 'lucide-react';
+import { CheckCircle2, Circle, Repeat, Rocket } from 'lucide-react';
 import {
   fromVnDateParts,
   toVnDateParts,
@@ -126,10 +127,6 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
         draggable={!isMission}
         onDragStart={() => setDraggingTask(t)}
         onDragEnd={() => setDraggingTask(null)}
-        onClick={(e) => {
-          e.stopPropagation();
-          onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
-        }}
         className={`w-full text-left px-1.5 py-0.5 rounded-md border text-[10.5px] font-semibold truncate flex items-center gap-1 cursor-pointer ${
           isMission
             ? 'border-rose-500/35 bg-rose-500/10 text-rose-700 dark:text-rose-300'
@@ -151,18 +148,28 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
             {t.done ? <CheckCircle2 size={10} /> : <Circle size={10} />}
           </button>
         )}
-        <span className="truncate">{t.title}</span>
+        <button
+          type="button"
+          className="truncate text-left flex-1"
+          onClick={(e) => {
+            e.stopPropagation();
+            if (!compact) setOverflowDay(null);
+            onSelectTask?.(t, e.currentTarget.getBoundingClientRect());
+          }}
+        >
+          {t.title}
+        </button>
       </div>
     );
   };
 
   return (
-    <div className="flex-1 flex flex-col min-h-0 bg-white dark:bg-[#0b0f17] overflow-hidden relative">
-      <div className="grid grid-cols-7 shrink-0 border-b border-neutral-200 dark:border-neutral-800 bg-neutral-50 dark:bg-[#0e131f]">
+    <div className="flex-1 flex flex-col min-h-0 bg-[var(--mos-bg-layout)] overflow-hidden relative">
+      <div className="grid grid-cols-7 shrink-0 border-b border-[var(--mos-surface-border)] bg-[var(--mos-surface-muted)]">
         {HEADERS.map((h) => (
           <div
             key={h}
-            className="py-2 text-center text-[11px] font-bold uppercase tracking-wide text-neutral-500 dark:text-neutral-400 border-r last:border-r-0 border-neutral-200 dark:border-neutral-800"
+            className="py-2 text-center text-[11px] font-bold uppercase tracking-wide text-[var(--mos-text-muted)] border-r last:border-r-0 border-[var(--mos-surface-border)]"
           >
             {h}
           </div>
@@ -200,8 +207,8 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                   setOverflowDay({ day, ymd });
                 }
               }}
-              className={`min-h-[84px] p-1 sm:p-1.5 border-r border-b border-neutral-200/80 dark:border-neutral-800/80 flex flex-col overflow-hidden transition-colors ${
-                isCurrentMonth ? '' : 'bg-neutral-50/70 dark:bg-white/[0.02] opacity-55'
+              className={`min-h-[84px] p-1 sm:p-1.5 border-r border-b border-[var(--mos-surface-border)] flex flex-col overflow-hidden transition-colors ${
+                isCurrentMonth ? '' : 'bg-[var(--mos-surface-muted)] opacity-55'
               } ${allowCreate ? 'hover:bg-amber-500/5 cursor-pointer' : ''}`}
             >
               <div className="flex items-center justify-between mb-1 shrink-0">
@@ -211,11 +218,13 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     e.stopPropagation();
                     onSelectDay(day);
                   }}
+                  aria-current={isToday ? 'date' : undefined}
+                  aria-label={`Xem chi tiết ngày ${day.format('DD/MM/YYYY')}`}
                   title={`Xem chi tiết ngày ${day.format('DD/MM/YYYY')}`}
                   className={`w-6 h-6 rounded-full text-[11px] font-bold inline-flex items-center justify-center tabular-nums cursor-pointer ${
                     isToday
-                      ? 'bg-amber-500 text-black font-extrabold'
-                      : 'text-neutral-700 dark:text-neutral-300 hover:bg-neutral-200/70 dark:hover:bg-white/10'
+                      ? 'bg-mos-accent text-mos-on-accent font-extrabold'
+                      : 'text-[var(--mos-text)] hover:bg-mos-accent-soft'
                   }`}
                 >
                   {day.date()}
@@ -252,7 +261,7 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                       }}
                       className={`w-full text-left px-1.5 py-0.5 rounded border text-[10.5px] font-semibold truncate flex items-center gap-1 ${
                         occ.isPrivateMaskedForDelegate
-                          ? 'cursor-not-allowed bg-neutral-200/80 dark:bg-neutral-800/80 border-neutral-300 dark:border-neutral-700 text-neutral-500'
+                          ? 'cursor-not-allowed bg-[var(--mos-surface-muted)] border-[var(--mos-surface-border)] text-neutral-500'
                           : `cursor-pointer ${cs.chipClass} ${occ.status === 'PROPOSED' ? 'border-dashed' : ''}`
                       }`}
                     >
@@ -283,24 +292,23 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
         })}
       </div>
 
-      {/* In-place Day Overflow Popover */}
-      {overflowDay && (
-        <div
-          className="fixed inset-0 z-40 bg-black/30 flex items-center justify-center p-4"
-          onClick={() => setOverflowDay(null)}
-        >
-          <div
-            role="dialog"
-            aria-label="Danh sách lịch & công việc trong ngày"
-            onClick={(e) => e.stopPropagation()}
-            className="w-full max-w-sm rounded-2xl border border-neutral-200 dark:border-neutral-700 bg-white dark:bg-[#131926] shadow-2xl p-4 space-y-3"
-          >
-            <div className="flex items-center justify-between border-b border-neutral-100 dark:border-neutral-800 pb-2">
+      <AdaptiveModal
+        intent="detail"
+        open={Boolean(overflowDay)}
+        onCancel={() => setOverflowDay(null)}
+        title="Danh sách lịch và công việc"
+        footer={null}
+        width={450}
+        destroyOnHidden
+      >
+        {overflowDay && (
+          <div className="space-y-3">
+            <div className="flex items-center justify-between border-b border-[var(--mos-surface-border)] pb-2">
               <div>
-                <div className="text-[11px] font-bold uppercase text-neutral-400">
+                <div className="text-[11px] font-bold uppercase text-[var(--mos-text-muted)]">
                   {VN_WEEKDAY_FULL[overflowDay.day.day()]}
                 </div>
-                <div className="text-lg font-extrabold text-neutral-900 dark:text-neutral-100 tabular-nums">
+                <div className="text-lg font-extrabold text-[var(--mos-text)] tabular-nums">
                   {overflowDay.day.format('DD/MM/YYYY')}
                 </div>
               </div>
@@ -311,17 +319,9 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
                     onSelectDay(overflowDay.day);
                     setOverflowDay(null);
                   }}
-                  className="px-2.5 py-1 rounded-lg bg-amber-500/15 text-amber-600 dark:text-amber-300 text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
+                  className="px-2.5 py-1 rounded-lg bg-mos-accent-soft text-mos-accent-text text-xs font-bold hover:bg-amber-500/25 cursor-pointer"
                 >
                   Xem ngày
-                </button>
-                <button
-                  type="button"
-                  aria-label="Đóng"
-                  onClick={() => setOverflowDay(null)}
-                  className="w-7 h-7 rounded-full inline-flex items-center justify-center hover:bg-neutral-100 dark:hover:bg-white/10 cursor-pointer"
-                >
-                  <X size={15} />
                 </button>
               </div>
             </div>
@@ -352,8 +352,8 @@ export const CalendarMonthGrid: React.FC<CalendarMonthGridProps> = ({
               {(tasksByYmd.get(overflowDay.ymd) || []).map((t) => renderTaskChip(t, false))}
             </div>
           </div>
-        </div>
-      )}
+        )}
+      </AdaptiveModal>
     </div>
   );
 };

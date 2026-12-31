@@ -394,14 +394,14 @@ export default function CoursesPage() {
   return (
     <div className="flex flex-col gap-6 w-full">
       {/* Header and Sync */}
-      <div className="flex justify-between items-center border-b border-default pb-3">
+      <div className="flex flex-wrap gap-3 justify-between items-center border-b border-default pb-3">
         <div>
           <h1 className="text-xl font-bold text-heading">Wings Academy Syllabus</h1>
           <p className="text-xs text-secondary">
             Giáo trình đào tạo nối mi và thiết lập cấu hình giá học phí / cốp đồ nghề
           </p>
         </div>
-        <div className="flex gap-1 bg-hover p-1 rounded-lg border border-default">
+        <div className="flex flex-wrap gap-1 bg-hover p-1 rounded-lg border border-default">
           <Button
             size="small"
             type={currentTab === 'syllabus' ? 'primary' : 'text'}
