@@ -43,6 +43,7 @@ import type {
   ListAppointmentsResponse,
   ListCustomersParams,
   ListCustomersResponse,
+  LocaCareReport,
   LocaStaffActivityResponse,
   MissedLog,
   MissedSummaryStats,
@@ -64,7 +65,7 @@ import type {
   UpdatePotentialBasketInput,
 } from '@mos-lab/shared';
 
-import { getLocaCareReport, getLocaCareStatuses, previewLocaCareReport } from './loca-care-preview';
+import { getLocaCareStatuses, previewLocaCareReport } from './loca-care-preview';
 import { saveCall } from './save-call';
 import { api, dedupeApiGet, dedupeInFlightApiGet, invalidateApiGetCache, swrApiGet, ApiRequestOptions } from './base';
 
@@ -181,7 +182,10 @@ export const customersApi = {
     },
     previewLocaCareReport,
     getLocaCareStatuses,
-    getLocaCareReport,
+    getLocaCareReport: async (id: number, options?: ApiRequestOptions): Promise<LocaCareReport> => {
+      const response = await api.get<LocaCareReport>(`/loca-care/customers/${id}/report`, { signal: options?.signal });
+      return response.data;
+    },
     getHistory: async (id: number): Promise<CustomerHistoryEntry[]> => {
       const response = await api.get(`/customers/${id}/history`);
       return response.data;

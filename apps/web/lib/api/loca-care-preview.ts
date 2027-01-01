@@ -6,11 +6,6 @@ export async function getLocaCareStatuses(ids: number[], options?: ApiRequestOpt
   return response.data;
 }
 
-export async function getLocaCareReport(id: number, options?: ApiRequestOptions): Promise<LocaCareReport> {
-  const response = await api.get<LocaCareReport>(`/loca-care/customers/${id}/report`, { signal: options?.signal });
-  return response.data;
-}
-
 export async function previewLocaCareReport(
   id: number,
   decisions: LocaCareDecision[],
