@@ -1,3 +1,5 @@
+import { readFileSync } from 'node:fs';
+import { resolve } from 'node:path';
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
 import { fireEvent, render, screen, within } from '@testing-library/react';
@@ -79,8 +81,8 @@ describe('DashboardLayoutShell extracted components', () => {
     expect(onToggleSidebar).toHaveBeenCalledTimes(1);
   });
 
-  it('enforces CV role privacy in DashboardHeaderBar while showing admin controls', () => {
-    const baseProps = {
+  function headerProps() {
+    return {
       themeMode: 'light' as const,
       onToggleTheme: vi.fn(),
       desktopDensity: 'standard' as const,
@@ -121,7 +123,25 @@ describe('DashboardLayoutShell extracted components', () => {
       onSetChatDisplayMode: vi.fn(),
       onToggleEmbeddedChat: vi.fn(),
     };
+  }
 
+  it('keeps the work, online and account controls in single centered rows', () => {
+    const css = readFileSync(resolve(__dirname, '../dashboard-antd-overrides.css'), 'utf8');
+    const { container } = render(
+      <>
+        <style>{css}</style>
+        <DashboardHeaderBar {...headerProps()} user={{ id: 1, role: 'admin' }} isCvAccount={false} />
+      </>
+    );
+
+    for (const group of ['work', 'online', 'account']) {
+      const row = container.querySelector(`.dashboard-header-${group}`);
+      expect(row, group).toHaveStyle({ display: 'flex', alignItems: 'center', flexWrap: 'nowrap' });
+    }
+  });
+
+  it('enforces CV role privacy in DashboardHeaderBar while showing admin controls', () => {
+    const baseProps = headerProps();
     const { rerender } = render(
       <DashboardHeaderBar {...baseProps} user={{ id: 1, role: 'admin', displayName: 'Danny' }} isCvAccount={false} />
     );
