@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from 'react';
 import { Alert, Button, message, Skeleton } from 'antd';
-import { ArrowLeft, ChevronLeft, ChevronRight, ClipboardList, ListFilter, Plus, UserRound } from 'lucide-react';
+import { ArrowLeft, Check, ChevronLeft, ChevronRight, ClipboardList, ListFilter, Plus, UserRound } from 'lucide-react';
 import { getVietnamDateYmd, type LocaCareDecision, type LocaCareReport, type TouchpointStatus } from '@mos-lab/shared';
 import { AppIcon, StatePanel, StatusTag } from '~/components/ui';
 import { apiClient } from '~/lib/api-client';
@@ -23,8 +23,8 @@ function initialCustomerId(): number | null {
 }
 
 export function LocaCareWorkspace({ staffId }: { staffId: number }) {
-  const queue = useLocaCareQueue(initialCustomerId);
-  const { selectedId, setSelectedId } = queue;
+  const queue = useLocaCareQueue(initialCustomerId, staffId);
+  const { selectedId, setSelectedId, setFresh, revision } = queue;
   const [showList, setShowList] = useState(() => selectedId == null);
   const { customers, total } = queue.queue;
   const index = customers.findIndex((customer) => customer.id === selectedId);
@@ -70,7 +70,10 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
       : apiClient.customers.getLocaCareReport(selectedId, options);
     request
       .then((result) => {
-        if (!abort.signal.aborted) setReport(result);
+        if (!abort.signal.aborted) {
+          setReport(result);
+          if (!decisions?.length) setFresh(result.status);
+        }
       })
       .catch(() => {
         if (!abort.signal.aborted) setReportError(selectedId);
@@ -79,7 +82,7 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
       abort.abort();
       preview.current?.abort();
     };
-  }, [selectedId, reportRevision]);
+  }, [selectedId, reportRevision, revision, setFresh]);
 
   function selectCustomer(customerId: number) {
     setSelectedId(customerId);
@@ -144,6 +147,8 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
     }
   }
 
+  const status = selectedId != null ? (queue.statuses.get(selectedId) ?? selectedReport?.status) : undefined;
+  const done = status && queue.processed[status.customerId] === status.revision;
   const name = selectedReport?.customer.name ?? selectedCustomer?.name;
   return (
     <div className={`responsive-page responsive-workspace ${styles.workspace}`}>
@@ -156,6 +161,22 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
         </Button>
       </div>
 
+      {queue.lastDone && queue.hideDone && (
+        <div className={styles.undo} role="status">
+          Đã ẩn khách #{queue.lastDone.customerId}
+          <Button
+            type="link"
+            size="small"
+            onClick={() => {
+              if (queue.lastDone) queue.markProcessed(queue.lastDone, false);
+              setShowList(false);
+            }}
+          >
+            Hoàn tác
+          </Button>
+        </div>
+      )}
+      {queue.storageError && <Alert type="warning" message="Trình duyệt chỉ lưu trạng thái trong phiên này." />}
       <div className={styles.desk} data-list={showList || (selectedId == null && !queue.loading)}>
         <LocaCareQueue queue={queue} onSelect={selectCustomer} />
         <section className={styles.detail} aria-label="Hồ sơ chăm sóc">
@@ -190,6 +211,16 @@ export function LocaCareWorkspace({ staffId }: { staffId: number }) {
                 </div>
               </div>
             </div>
+            {status && selectedReport && (
+              <Button
+                size="small"
+                icon={<AppIcon icon={Check} size={15} />}
+                aria-pressed={!!done}
+                onClick={() => queue.markProcessed(status, !done)}
+              >
+                {done ? 'Đã xử lý · Hoàn tác' : 'Đánh dấu đã xử lý'}
+              </Button>
+            )}
             {index >= 0 && (
               <div className={styles.steps}>
                 <Button

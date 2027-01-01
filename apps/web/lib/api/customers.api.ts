@@ -44,6 +44,7 @@ import type {
   ListCustomersParams,
   ListCustomersResponse,
   LocaCareReport,
+  LocaCareStatus,
   LocaStaffActivityResponse,
   MissedLog,
   MissedSummaryStats,
@@ -181,6 +182,10 @@ export const customersApi = {
       return response.data;
     },
     previewLocaCareReport,
+    getLocaCareStatuses: async (ids: number[], options?: ApiRequestOptions): Promise<LocaCareStatus[]> => {
+      const response = await api.post<LocaCareStatus[]>('/loca-care/statuses', ids, { signal: options?.signal });
+      return response.data;
+    },
     getLocaCareReport: async (id: number, options?: ApiRequestOptions): Promise<LocaCareReport> => {
       const response = await api.get<LocaCareReport>(`/loca-care/customers/${id}/report`, { signal: options?.signal });
       return response.data;

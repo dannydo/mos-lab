@@ -9,7 +9,15 @@ import { BookingSource, LocaCareAuditView } from './LocaCareAuditView';
 import type { ReviewProps } from './LocaCareDecisionForm';
 import { LocaCareEvidence } from './LocaCareEvidence';
 import styles from './care.module.css';
-import { buildCareDraft, dateText, issueLabels, ledgerLabels, serviceGroupName } from './report-format';
+import {
+  buildCareDraft,
+  dateText,
+  expiryDifference,
+  countsText,
+  issueLabels,
+  ledgerLabels,
+  serviceGroupName,
+} from './report-format';
 
 function ReportTable({ title, headers, children }: { title: string; headers: string[]; children: ReactNode }) {
   return (
@@ -51,7 +59,11 @@ function WalletSummary({ wallet, today }: { wallet: LocaCareWalletReport; today:
   const balance = audit?.result ?? recorded;
   const expired = balance.expiresOn && balance.expiresOn < today;
   const pending = !audit || audit.needsReview;
-  const mismatch = Boolean(audit?.differences.length) || issues.some((issue) => issue !== 'INCOMPLETE_LEDGER');
+  const mismatch =
+    Boolean(audit?.differences.length || audit?.lines.some((line) => line.differences.length)) ||
+    issues.some((issue) => issue !== 'INCOMPLETE_LEDGER');
+  const drift = expiryDifference(wallet);
+  const buddy = audit?.benefits.find((item) => item.kind === 'Buddy Ticket');
   const first = audit?.lines.find((line) => line.differences.length);
   const pendingLine = audit?.lines.find((line) => line.problems.length);
   const firstPurchase = audit?.lines.find((line) => line.purchase);
@@ -62,7 +74,8 @@ function WalletSummary({ wallet, today }: { wallet: LocaCareWalletReport; today:
         <h3>
           <ComboIcon /> {wallet.serviceName}{' '}
           <small>
-            {serviceGroupName(wallet.serviceGroup)} · Ví #{wallet.id}
+            {wallet.packageKey?.match(/^\d+\s*\+\s*\d+/)?.[0]} · {serviceGroupName(wallet.serviceGroup)} · Ví #
+            {wallet.id}
           </small>
         </h3>
         <button
@@ -71,7 +84,7 @@ function WalletSummary({ wallet, today }: { wallet: LocaCareWalletReport; today:
           onClick={() => scrollToSection('loca-compare-' + wallet.id)}
         >
           <AppIcon icon={mismatch || pending ? TriangleAlert : CheckCircle2} size={15} />
-          {mismatch ? 'Có sai lệch' : pending ? 'Cần xác minh' : 'Khớp hệ thống'}
+          {drift?.text ?? (mismatch ? 'Có sai lệch' : pending ? 'Cần xác minh' : 'Khớp hệ thống')}
         </button>
       </div>
       <div className={styles.metrics}>
@@ -83,27 +96,61 @@ function WalletSummary({ wallet, today }: { wallet: LocaCareWalletReport; today:
           <span>Dặm mi</span>
           <strong>{balance.refill}R</strong>
         </div>
-        <div>
-          <span>{audit?.result ? (pending ? 'Tạm tính' : 'Theo booking') : 'Theo hệ thống'}</span>
-          <strong>{balance.normal + balance.refill} lượt</strong>
-        </div>
         <div className={expired ? styles.error : pending ? styles.warn : styles.ok}>
-          <span>{audit?.result ? (pending ? 'HSD tạm tính' : 'HSD tính lại') : 'HSD hệ thống'}</span>
+          <span>{audit?.result ? (pending ? 'HSD tạm tính' : 'HSD combo đúng') : 'HSD hệ thống'}</span>
           <strong>{dateText(balance.expiresOn)}</strong>
           {expired && <b>Đã hết hạn</b>}
         </div>
-      </div>
-      <div className={styles.meta}>
-        {firstPurchase && (
-          <span>
-            {firstPurchase.mode === 'Mua gói' ? 'Ngày mua' : 'Renew đầu thấy được'} {dateText(firstPurchase.day)}
-          </span>
+        {buddy ? (
+          <div className={styles.warn}>
+            <span>Còn {buddy.count} Buddy Ticket</span>
+            <strong>HSD {dateText(buddy.expiresOn)}</strong>
+          </div>
+        ) : (
+          <div>
+            <span>{audit?.result ? (pending ? 'Tạm tính' : 'Theo booking') : 'Theo hệ thống'}</span>
+            <strong>{balance.normal + balance.refill} lượt</strong>
+          </div>
         )}
-        {latestPurchase && latestPurchase !== firstPurchase && (
-          <span>Renew gần nhất {dateText(latestPurchase.day)}</span>
-        )}
-        {audit?.lines.length ? <span>Tính đến booking {dateText(audit.lines.at(-1)?.day)}</span> : null}
       </div>
+      {!buddy && (
+        <div className={styles.meta}>
+          {firstPurchase && (
+            <span>
+              {firstPurchase.mode === 'Mua gói' ? 'Ngày mua' : 'Renew đầu thấy được'} {dateText(firstPurchase.day)}
+            </span>
+          )}
+          {latestPurchase && latestPurchase !== firstPurchase && (
+            <span>Renew gần nhất {dateText(latestPurchase.day)}</span>
+          )}
+          {audit?.lines.length ? <span>Tính đến booking {dateText(audit.lines.at(-1)?.day)}</span> : null}
+        </div>
+      )}
+      {audit?.lines.map(
+        (line) =>
+          line.buddy && (
+            <div key={line.bookingId} className={styles.gift}>
+              <b>Quà tặng ngày {dateText(line.day)}</b> · Tặng {line.buddy.issued} Buddy Ticket.
+              {line.buddy.usedByOther > 0 && (
+                <>
+                  {' '}
+                  {line.buddy.mother ? 'Mẹ khách' : 'Người đi cùng'} dùng {line.buddy.usedByOther} vé
+                  {line.buddy.mother ? ' ngay ngày mua' : ''}.
+                  {line.use === 'NEW' && (
+                    <p>Khách dùng 1N trong gói. Người đi cùng dùng vé riêng nên combo không cộng 21 ngày.</p>
+                  )}
+                </>
+              )}
+            </div>
+          )
+      )}
+      {drift && (
+        <div className={styles.conclusion}>
+          {drift.author && <span>{drift.author} tính đúng số lần và HSD. </span>}
+          <b className={styles.error}>Wings đang {drift.text.toLowerCase().replace('hsd', 'HSD')} combo</b> (
+          {dateText(recorded.expiresOn)} thay vì {dateText(balance.expiresOn)}).
+        </div>
+      )}
       {pending && pendingLine ? (
         <button
           className={'text-left underline ' + styles.warn}
@@ -132,17 +179,19 @@ function WalletSummary({ wallet, today }: { wallet: LocaCareWalletReport; today:
           Lệch lần đầu · {dateText(first.day)} · {first.differences[0]}
         </button>
       )}
-      {audit?.benefits.map((item, index) => (
-        <div key={item.kind + item.issuedOn + index} className={styles.meta}>
-          <strong>
-            {item.count} {item.kind}
-          </strong>{' '}
-          · Tặng {dateText(item.issuedOn)} · HSD {dateText(item.expiresOn)}
-          <span className={styles.warn}>
-            {item.expiresOn && item.expiresOn < today ? 'Đã quá hạn' : 'Kiểm tra sử dụng'}
-          </span>
-        </div>
-      ))}
+      {audit?.benefits
+        .filter((item) => item !== buddy)
+        .map((item, index) => (
+          <div key={item.kind + item.issuedOn + index} className={styles.meta}>
+            <strong>
+              {item.count} {item.kind}
+            </strong>{' '}
+            · Tặng {dateText(item.issuedOn)} · HSD {dateText(item.expiresOn)}
+            <span className={styles.warn}>
+              {item.expiresOn && item.expiresOn < today ? 'Đã quá hạn' : 'Kiểm tra sử dụng'}
+            </span>
+          </div>
+        ))}
     </section>
   );
 }
@@ -151,11 +200,12 @@ function Comparison({ wallet }: { wallet: LocaCareWalletReport }) {
   const { recorded, audit, noteBalance } = wallet;
   const computed = audit?.result ?? null;
   const source = noteBalance?.source;
-  const rows = [
-    { label: 'Hệ thống', value: recorded, date: recorded.expiresOn },
-    { label: 'Note CSKH', value: noteBalance, date: noteBalance?.expiresOn ?? null },
-    { label: audit?.needsReview ? 'Tạm tính' : 'Tính lại', value: computed, date: computed?.expiresOn ?? null },
-  ];
+  const buddyLines = audit?.lines.filter((line) => line.buddy) ?? [];
+  const buddyBalance =
+    audit?.benefits.filter((item) => item.kind === 'Buddy Ticket').reduce((sum, item) => sum + item.count, 0) ?? 0;
+  const author = source?.author.replace(/\s+CC$/i, '');
+  const firstBuddy = buddyLines[0]?.buddy;
+  const wingBalance = buddyLines.reduce((sum, line) => sum + (line.buddy?.remaining ?? 0), 0);
   return (
     <section className="flex min-w-0 flex-col gap-2" id={`loca-compare-${wallet.id}`}>
       <div className="flex flex-wrap items-center justify-between gap-x-2">
@@ -166,28 +216,47 @@ function Comparison({ wallet }: { wallet: LocaCareWalletReport }) {
           Xem giao dịch
         </Button>
       </div>
-      <ReportTable title={`Đối chiếu ví ${wallet.id}`} headers={['Nguồn', 'N', 'R', 'Tổng', 'HSD']}>
-        {rows.map(({ label, value, date }) => (
-          <tr key={label}>
-            <th scope="row">{label}</th>
-            {value ? (
-              <>
-                <td className={value.normal !== recorded.normal ? styles.different : styles.normal}>{value.normal}</td>
-                <td className={value.refill !== recorded.refill ? styles.different : styles.refill}>{value.refill}</td>
-                <td
-                  className={value.normal + value.refill !== recorded.normal + recorded.refill ? styles.different : ''}
-                >
-                  {value.normal + value.refill}
-                </td>
-                <td className={date && date !== recorded.expiresOn ? styles.different : ''}>{dateText(date)}</td>
-              </>
-            ) : (
-              <td className={styles.muted} colSpan={4}>
-                Chưa đủ căn cứ
-              </td>
-            )}
+      <ReportTable
+        title={`Đối chiếu ví ${wallet.id}`}
+        headers={[
+          'Nội dung',
+          'Hệ thống Wings',
+          author ? 'Note ' + author : 'Note CSKH',
+          audit?.needsReview ? 'Tạm tính' : 'Kết quả đúng',
+        ]}
+      >
+        <tr>
+          <th scope="row">Số lần còn</th>
+          <td
+            className={
+              computed && (computed.normal !== recorded.normal || computed.refill !== recorded.refill)
+                ? styles.different
+                : ''
+            }
+          >
+            {countsText(recorded)}
+          </td>
+          <td>{countsText(noteBalance)}</td>
+          <td className={audit?.needsReview ? styles.warn : styles.ok}>{countsText(computed)}</td>
+        </tr>
+        <tr>
+          <th scope="row">HSD combo</th>
+          <td className={computed?.expiresOn && computed.expiresOn !== recorded.expiresOn ? styles.different : ''}>
+            {dateText(recorded.expiresOn)}
+          </td>
+          <td>{dateText(noteBalance?.expiresOn)}</td>
+          <td className={audit?.needsReview ? styles.warn : styles.ok}>{dateText(computed?.expiresOn)}</td>
+        </tr>
+        {firstBuddy && (
+          <tr>
+            <th scope="row">Buddy Ticket</th>
+            <td>{buddyLines.every((line) => line.buddy?.verified) ? wingBalance + ' vé' : 'Cần xác minh'}</td>
+            <td>
+              {firstBuddy.mother ? 'Tặng ' + firstBuddy.issued + ', mẹ dùng ' + firstBuddy.usedByOther : 'Xem note gốc'}
+            </td>
+            <td className={audit?.needsReview ? styles.warn : styles.ok}>{buddyBalance} vé</td>
           </tr>
-        ))}
+        )}
       </ReportTable>
       {audit?.differences.map((d) => (
         <div className={styles.error} key={d}>
@@ -250,7 +319,7 @@ export function LocaCareReportView({ report, ...review }: { report: LocaCareRepo
         <section className={styles.note}>
           <div className={styles.walletTitle}>
             <h3>
-              <AppIcon icon={FileText} size={17} /> Note đề xuất
+              <AppIcon icon={FileText} size={17} /> Note chuẩn đề xuất
             </h3>
             <Button size="small" icon={<AppIcon icon={ClipboardCopy} size={15} />} onClick={copyNote}>
               Sao chép note
@@ -418,6 +487,26 @@ export function LocaCareReportView({ report, ...review }: { report: LocaCareRepo
         )}
       </details>
 
+      {Boolean(report.buddyTickets?.length) && (
+        <section className={styles.part}>
+          <h3>Giao dịch Buddy Ticket</h3>
+          {report.buddyTickets?.map((ticket) => (
+            <div key={ticket.id}>
+              Vé #{ticket.id} · Đơn tặng <BookingSource id={ticket.bookingId} /> ·{' '}
+              {ticket.state === 'used'
+                ? 'Đã dùng ' +
+                  dateText(ticket.usedOn) +
+                  (ticket.targetBookingId ? ' · Booking #' + ticket.targetBookingId : '')
+                : ticket.state === 'ready' && ticket.expiresOn && ticket.expiresOn >= report.reportDate
+                  ? 'Còn hiệu lực'
+                  : ticket.state === 'expired' || (ticket.expiresOn && ticket.expiresOn < report.reportDate)
+                    ? 'Hết hạn'
+                    : 'Cần xác minh'}{' '}
+              · HSD {dateText(ticket.expiresOn)}
+            </div>
+          ))}
+        </section>
+      )}
       <LocaCareEvidence report={report} />
     </article>
   );

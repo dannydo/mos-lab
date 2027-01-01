@@ -2,6 +2,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import type { LocaCareBooking, LocaCarePurchase, LocaCareReport, LocaCareDecision } from '@mos-lab/shared';
 import { reconcileLocaCare } from './loca-care-audit.js';
+import { findNoteBalance } from './loca-care-ledger.js';
 import { packageMonths } from './loca-care-rules.js';
 
 function fixture(start: string) {
@@ -167,4 +168,87 @@ test('uses package quantities as sold, leaves unknown terms open and avoids spre
   assert.equal(report.unresolved?.length, 1);
   assert.equal(report.wallets[1].audit?.result, null);
   assert.equal(audit([{ walletId: 8, bookingId: 1, months: 6 }]).result?.expiresOn, '2026-09-01');
+});
+
+test('separate Buddy redemption preserves the owner debit and the five-month term', () => {
+  const { report, book, sell, audit } = fixture('2026-12-29');
+  report.reportDate = '2027-01-01';
+  const booking = book(
+    '2026-12-29',
+    'Normal',
+    'cb 5N 29.05.2027\nVc 2 buddy Ticket\nkh tặng 2 buddy nay mẹ chị dùng 1',
+    { walletId: 8 }
+  );
+  sell(booking, '4+2-flawless-mink-880', 6);
+  const wallet = report.wallets[0];
+  wallet.recorded = { normal: 5, refill: 0, expiresOn: '2027-05-31' };
+  wallet.noteBalance = findNoteBalance(wallet, report.wallets, report.sourceNotes);
+  assert.equal(wallet.noteBalance?.expiresOn, '2027-05-29');
+  report.buddyTickets = [
+    {
+      id: 11,
+      bookingId: booking.id,
+      state: 'ready',
+      expiresOn: '2027-06-29',
+      usedOn: null,
+      targetBookingId: null,
+      usedByOther: false,
+    },
+    {
+      id: 12,
+      bookingId: booking.id,
+      state: 'used',
+      expiresOn: '2027-06-29',
+      usedOn: '2026-12-29',
+      targetBookingId: 6,
+      usedByOther: true,
+    },
+  ];
+  const result = audit();
+  assert.equal(result.needsReview, false);
+  assert.equal(result.lines[0].use, 'NEW');
+  assert.equal(result.lines[0].buddy?.mother, true);
+  assert.deepEqual(result.result, { normal: 5, refill: 0, expiresOn: '2027-05-29' });
+  assert.deepEqual(result.benefits, [
+    { kind: 'Buddy Ticket', count: 1, issuedOn: '2026-12-29', expiresOn: '2027-06-29' },
+  ]);
+  assert.equal(report.status?.matched, false);
+  const previous = report.status?.revision;
+  wallet.recorded.expiresOn = '2027-05-29';
+  audit();
+  assert.ok(report.status?.matched);
+  assert.notEqual(previous, report.status?.revision);
+  report.buddyTickets[1].usedByOther = false;
+  assert.equal(audit().needsReview, true);
+  assert.equal(report.status?.matched, false);
+});
+
+test('the care draft only receives ready, unexpired Buddy Tickets', () => {
+  const { report, book, sell, audit } = fixture('2026-12-29');
+  const booking = book('2026-12-29');
+  sell(booking, '4+2-flawless-mink-880', 6);
+  report.buddyTickets = [
+    {
+      id: 21,
+      bookingId: booking.id,
+      state: 'ready',
+      expiresOn: '2027-06-29',
+      usedOn: null,
+      targetBookingId: null,
+      usedByOther: false,
+    },
+  ];
+  report.reportDate = '2027-06-29';
+  assert.equal(audit().benefits[0].count, 1);
+  const previous = report.status?.revision;
+  report.reportDate = '2027-06-30';
+  const expired = audit();
+  assert.equal(expired.benefits.length, 0);
+  assert.equal(expired.lines[0].buddy?.remaining, 0);
+  assert.notEqual(report.status?.revision, previous);
+  report.reportDate = '2027-01-01';
+  Object.assign(report.buddyTickets[0], { state: 'used', usedOn: '2026-12-30', targetBookingId: 2 });
+  const used = audit();
+  assert.equal(used.benefits.length, 0);
+  assert.equal(used.needsReview, true);
 });

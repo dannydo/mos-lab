@@ -40,6 +40,13 @@ test('LoCa workbench and report stay admin-only even when the regular LoCa menu 
       400
     );
     assert.equal(profileRead, 0);
+    const batch = { method: 'POST' as const, url: '/loca-care/statuses', payload: [11] };
+    assert.equal((await app.inject({ ...batch, headers: { 'x-test-role': 'manager' } })).statusCode, 403);
+    assert.equal(
+      (await app.inject({ ...batch, payload: [11, 11], headers: { 'x-test-role': 'admin' } })).statusCode,
+      400
+    );
+    assert.equal(profileRead, 0);
     const response = await app.inject({ url, headers: { 'x-test-role': 'admin' } });
     assert.equal(response.statusCode, 200);
     assert.equal(response.headers['cache-control'], 'private, no-store');
@@ -56,6 +63,10 @@ test('LoCa workbench and report stay admin-only even when the regular LoCa menu 
     assert.equal(profileRead, 1);
     const previewResponse = await app.inject({ ...preview, headers: { 'x-test-role': 'admin' } });
     assert.equal(previewResponse.statusCode, 200);
+    const statuses = await app.inject({ ...batch, headers: { 'x-test-role': 'admin' } });
+    assert.equal(statuses.statusCode, 200);
+    assert.deepEqual(statuses.json(), [response.json().status]);
+    assert.equal(statuses.json()[0].matched, false);
     assert.equal(previewResponse.headers['cache-control'], 'private, no-store');
   } finally {
     await app.close();

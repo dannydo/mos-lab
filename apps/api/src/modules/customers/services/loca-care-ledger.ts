@@ -37,7 +37,7 @@ export interface LocaCareWalletSource {
 }
 
 const balanceLine =
-  /^(CB|MD|MĐ)(?:\s+([^:\n]+?)\s*:|\s*:|\s+)\s*(?:(\d+)\s*N\s*)?(?:(\d+)\s*R\s*)?(?:[-–· ]*(?:HSD\s*)?(\d{1,2})\/(\d{1,2})\/(\d{2}|\d{4}))?\s*$/iu;
+  /^(CB|MD|MĐ)(?:\s+([^:\n]+?)\s*:|\s*:|\s+)\s*(?:(\d+)\s*N\s*)?(?:(\d+)\s*R\s*)?(?:[-–· ]*(?:HSD\s*)?(\d{1,2})[./](\d{1,2})[./](\d{2}|\d{4}))?\s*$/iu;
 
 function normalizeLabel(value: string): string {
   return value

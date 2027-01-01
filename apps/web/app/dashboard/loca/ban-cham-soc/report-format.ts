@@ -28,10 +28,29 @@ export const issueLabels = {
   HSD_NOTE_MISMATCH: 'Hạn dùng trên note CSKH khác hạn đang ghi trên ví.',
 } as const;
 
+export function expiryDifference(wallet: LocaCareReport['wallets'][number]) {
+  const result = wallet.audit?.result;
+  if (!result?.expiresOn || !wallet.recorded.expiresOn || wallet.audit?.needsReview) return null;
+  const days = (Date.parse(wallet.recorded.expiresOn) - Date.parse(result.expiresOn)) / 86400000;
+  if (!days || !Number.isInteger(days)) return null;
+  const note = wallet.noteBalance;
+  const author =
+    note?.expiresOn === result.expiresOn && note.normal === result.normal && note.refill === result.refill
+      ? note.source.author.replace(/\s+CC$/i, '')
+      : null;
+  return { author, text: (days > 0 ? 'Dư ' : 'Thiếu ') + Math.abs(days) + ' ngày HSD' };
+}
+
+function shortDate(value: string) {
+  return dateText(value).replace(/\/\d{2}(\d{2})$/, '/$1');
+}
+
 export function buildCareDraft(report: LocaCareReport): string {
-  const lines: string[] = [];
+  const upper: string[] = [];
+  const lower: string[] = [];
   const benefits: string[] = [];
-  let pending = false;
+  const comments: string[] = [];
+  let pending = Boolean(report.unresolved?.length) || Object.values(report.limits).some(Boolean);
   for (const wallet of report.wallets) {
     const audit = wallet.audit;
     const result = audit?.result;
@@ -44,34 +63,47 @@ export function buildCareDraft(report: LocaCareReport): string {
       !wallet.issues.length
     )
       continue;
-    const label = wallet.serviceGroup === 'LashesUnder' ? 'MD' : 'CB';
+    const under = wallet.serviceGroup === 'LashesUnder';
+    const label = under ? 'MD' : 'CB';
+    const multiple = report.wallets.filter((w) => w.serviceGroup === wallet.serviceGroup).length > 1;
+    const prefix = label + (multiple ? ' ' + wallet.serviceName + ':' : '');
     pending ||= !result || Boolean(audit?.needsReview);
-    lines.push(
-      label +
-        ' ' +
-        wallet.serviceName +
-        ': ' +
-        (result
-          ? countsText(result) + ' · ' + (result.expiresOn ? dateText(result.expiresOn) : 'Kiểm tra HSD')
-          : 'Thiếu mốc đầu kỳ, kiểm tra Wings')
-    );
+    const counts = result
+      ? [result.normal ? result.normal + 'N' : '', result.refill ? result.refill + 'R' : '']
+          .filter(Boolean)
+          .join(' ') || '0N 0R'
+      : '';
+    const balance = result
+      ? counts + ' ' + (result.expiresOn ? shortDate(result.expiresOn) : 'Kiểm tra HSD')
+      : 'Thiếu mốc đầu kỳ, kiểm tra Wings';
+    (under ? lower : upper).push(prefix + ' ' + balance);
     for (const item of audit?.benefits ?? []) {
       if (item.expiresOn && item.expiresOn < report.reportDate) continue;
       benefits.push(
-        item.count + ' ' + item.kind + ' · ' + (item.expiresOn ? dateText(item.expiresOn) : 'Kiểm tra HSD')
+        'VC ' + item.count + ' ' + item.kind + ' ' + (item.expiresOn ? shortDate(item.expiresOn) : 'Kiểm tra HSD')
       );
     }
+    for (const line of audit?.lines ?? []) {
+      if (line.buddy?.mother && line.buddy.verified)
+        comments.push(
+          'KH Mẹ chị đã sử dụng ' + line.buddy.usedByOther + ' Buddy Ticket ngày ' + shortDate(line.day) + '.'
+        );
+    }
   }
-  if (!lines.length) return '';
+  if (!upper.length && !lower.length) return '';
   const reference = report.sourceNotes.find((note) => /^(?:cb|md|mđ)\b/im.test(note.text));
-  const context =
-    reference?.text
-      .split(/\r?\n/)
-      .filter((line) => /^(?:cv|dm)(?:\s+|:)\s*\S+/i.test(line) && !/^(?:cv|dm)\s*:?\s*$/i.test(line)) ?? [];
+  const context = reference?.text.split(/\r?\n/).map((line) => line.trim()) ?? [];
+  function field(key: string) {
+    const entries = context.filter((line) => new RegExp('^' + key + '(?:\\s+|:)\\s*\\S+', 'i').test(line));
+    return entries.length ? entries : [key];
+  }
   return [
     ...(pending ? ['BẢN NHÁP · CẦN XÁC MINH'] : []),
-    ...lines,
-    ...context,
-    ...benefits.map((item) => 'KH: ' + item + ' · Kiểm tra sử dụng'),
+    ...(upper.length ? upper : ['CB']),
+    ...(lower.length ? lower : ['MD']),
+    ...(benefits.length ? benefits : ['VC']),
+    ...field('DM'),
+    ...field('CV'),
+    ...comments,
   ].join('\n');
 }

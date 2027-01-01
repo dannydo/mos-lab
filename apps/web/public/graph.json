@@ -38664,6 +38664,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:LocaCareStatus",
+      "type": "SharedType",
+      "label": "LocaCareStatus",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareStatus",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:LocaCareTicket",
+      "type": "SharedType",
+      "label": "LocaCareTicket",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/loca-care-report.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "LocaCareTicket",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:LocaCareReport",
       "type": "SharedType",
       "label": "LocaCareReport",
@@ -55752,18 +55776,6 @@
       }
     },
     {
-      "id": "uicomp:AuditDetailDrawer",
-      "type": "UIComponent",
-      "label": "<AuditDetailDrawer />",
-      "category": "UI Feature Component",
-      "filePath": "apps/web/components/qa-shop/components/modals/AuditDetailDrawer.tsx",
-      "packageName": "@mos-lab/web",
-      "metadata": {
-        "componentName": "AuditDetailDrawer",
-        "isPrimitive": false
-      }
-    },
-    {
       "id": "uicomp:AuditReviewModal",
       "type": "UIComponent",
       "label": "<AuditReviewModal />",
@@ -64540,8 +64552,8 @@
       "filePath": "apps/api/src/modules/customers/routes/loca-care-report.routes.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2882,
-        "lineCount": 64,
+        "sizeBytes": 3507,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -64553,8 +64565,8 @@
       "filePath": "apps/api/src/modules/customers/routes/loca-care-report.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2681,
-        "lineCount": 67,
+        "sizeBytes": 3408,
+        "lineCount": 89,
         "ext": ".ts"
       }
     },
@@ -65008,8 +65020,8 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-audit.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7522,
-        "lineCount": 171,
+        "sizeBytes": 10424,
+        "lineCount": 255,
         "ext": ".ts"
       }
     },
@@ -65021,8 +65033,8 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-audit.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 15691,
-        "lineCount": 359,
+        "sizeBytes": 20942,
+        "lineCount": 479,
         "ext": ".ts"
       }
     },
@@ -65047,7 +65059,7 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-ledger.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7586,
+        "sizeBytes": 7590,
         "lineCount": 196,
         "ext": ".ts"
       }
@@ -65060,8 +65072,8 @@
       "filePath": "apps/api/src/modules/customers/services/loca-care-report.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 11100,
-        "lineCount": 234,
+        "sizeBytes": 14962,
+        "lineCount": 311,
         "ext": ".ts"
       }
     },
@@ -73575,7 +73587,7 @@
       "filePath": "apps/web/app/academy/workshops/components/AcademyWorkshopPlayer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15722,
+        "sizeBytes": 15735,
         "lineCount": 344,
         "ext": ".tsx"
       }
@@ -73627,8 +73639,8 @@
       "filePath": "apps/web/app/academy/workshops/display/[code]/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21992,
-        "lineCount": 413,
+        "sizeBytes": 23313,
+        "lineCount": 426,
         "ext": ".tsx"
       }
     },
@@ -73653,7 +73665,7 @@
       "filePath": "apps/web/app/academy/workshops/lobby/[code]/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12320,
+        "sizeBytes": 12336,
         "lineCount": 296,
         "ext": ".tsx"
       }
@@ -73939,8 +73951,8 @@
       "filePath": "apps/web/app/branches/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 131,
-        "lineCount": 6,
+        "sizeBytes": 333,
+        "lineCount": 12,
         "ext": ".tsx"
       }
     },
@@ -75902,8 +75914,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/lead-manager/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21875,
-        "lineCount": 582,
+        "sizeBytes": 22431,
+        "lineCount": 597,
         "ext": ".tsx"
       }
     },
@@ -75941,8 +75953,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13707,
-        "lineCount": 370,
+        "sizeBytes": 14066,
+        "lineCount": 380,
         "ext": ".tsx"
       }
     },
@@ -76474,8 +76486,8 @@
       "filePath": "apps/web/app/dashboard/academy-leads/workshops/[slug]/live/live-page-modules/LiveControlHeaderActions.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2230,
-        "lineCount": 60,
+        "sizeBytes": 2300,
+        "lineCount": 61,
         "ext": ".tsx"
       }
     },
@@ -76643,8 +76655,8 @@
       "filePath": "apps/web/app/dashboard/appointments/appointments-page-modules/AppointmentsToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5226,
-        "lineCount": 150,
+        "sizeBytes": 5284,
+        "lineCount": 151,
         "ext": ".tsx"
       }
     },
@@ -76864,7 +76876,7 @@
       "filePath": "apps/web/app/dashboard/architecture/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6800,
+        "sizeBytes": 6758,
         "lineCount": 192,
         "ext": ".tsx"
       }
@@ -76916,8 +76928,8 @@
       "filePath": "apps/web/app/dashboard/bk/components/BkConfigDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23471,
-        "lineCount": 580,
+        "sizeBytes": 23505,
+        "lineCount": 579,
         "ext": ".tsx"
       }
     },
@@ -79230,8 +79242,8 @@
       "filePath": "apps/web/app/dashboard/catalog/components/CatalogComboLiveTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13966,
-        "lineCount": 426,
+        "sizeBytes": 14029,
+        "lineCount": 427,
         "ext": ".tsx"
       }
     },
@@ -79295,8 +79307,8 @@
       "filePath": "apps/web/app/dashboard/catalog/components/CatalogManagementTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8095,
-        "lineCount": 256,
+        "sizeBytes": 8154,
+        "lineCount": 257,
         "ext": ".tsx"
       }
     },
@@ -79750,8 +79762,8 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcCampaignTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23570,
-        "lineCount": 568,
+        "sizeBytes": 23745,
+        "lineCount": 574,
         "ext": ".tsx"
       }
     },
@@ -79763,7 +79775,7 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcConfigDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6588,
+        "sizeBytes": 6624,
         "lineCount": 195,
         "ext": ".tsx"
       }
@@ -79815,7 +79827,7 @@
       "filePath": "apps/web/app/dashboard/cc/components/CcGameTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10555,
+        "sizeBytes": 10565,
         "lineCount": 242,
         "ext": ".tsx"
       }
@@ -80673,8 +80685,8 @@
       "filePath": "apps/web/app/dashboard/cc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25438,
-        "lineCount": 647,
+        "sizeBytes": 25476,
+        "lineCount": 650,
         "ext": ".tsx"
       }
     },
@@ -80933,8 +80945,8 @@
       "filePath": "apps/web/app/dashboard/cskh/components/CsDashboardTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14043,
-        "lineCount": 389,
+        "sizeBytes": 14075,
+        "lineCount": 390,
         "ext": ".tsx"
       }
     },
@@ -81258,8 +81270,8 @@
       "filePath": "apps/web/app/dashboard/cskh-24h/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10410,
-        "lineCount": 271,
+        "sizeBytes": 10546,
+        "lineCount": 276,
         "ext": ".tsx"
       }
     },
@@ -81401,8 +81413,8 @@
       "filePath": "apps/web/app/dashboard/customer-care-24h/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8620,
-        "lineCount": 263,
+        "sizeBytes": 8669,
+        "lineCount": 264,
         "ext": ".tsx"
       }
     },
@@ -81427,8 +81439,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/AllocationBatchHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7986,
-        "lineCount": 213,
+        "sizeBytes": 8065,
+        "lineCount": 216,
         "ext": ".tsx"
       }
     },
@@ -81518,7 +81530,7 @@
       "filePath": "apps/web/app/dashboard/customers/components/RetainDataButton.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5277,
+        "sizeBytes": 5278,
         "lineCount": 169,
         "ext": ".tsx"
       }
@@ -82038,8 +82050,8 @@
       "filePath": "apps/web/app/dashboard/customers/components/filters/SaveFilterModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1380,
-        "lineCount": 47,
+        "sizeBytes": 1312,
+        "lineCount": 46,
         "ext": ".tsx"
       }
     },
@@ -82311,7 +82323,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/CvConfigDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6877,
+        "sizeBytes": 6913,
         "lineCount": 205,
         "ext": ".tsx"
       }
@@ -82467,7 +82479,7 @@
       "filePath": "apps/web/app/dashboard/cv/components/cv-speed/CvSpeedRankingSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15020,
+        "sizeBytes": 15035,
         "lineCount": 401,
         "ext": ".tsx"
       }
@@ -82948,7 +82960,7 @@
       "filePath": "apps/web/app/dashboard/cv/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13654,
+        "sizeBytes": 13668,
         "lineCount": 379,
         "ext": ".tsx"
       }
@@ -83026,8 +83038,8 @@
       "filePath": "apps/web/app/dashboard/design-system/design-system-page-modules/DesignSystemResponsiveTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4601,
-        "lineCount": 128,
+        "sizeBytes": 5943,
+        "lineCount": 154,
         "ext": ".tsx"
       }
     },
@@ -83117,8 +83129,8 @@
       "filePath": "apps/web/app/dashboard/diagrams/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9641,
-        "lineCount": 203,
+        "sizeBytes": 9697,
+        "lineCount": 204,
         "ext": ".tsx"
       }
     },
@@ -84248,8 +84260,8 @@
       "filePath": "apps/web/app/dashboard/inventory/_components/QrCodeImage.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 899,
-        "lineCount": 36,
+        "sizeBytes": 1141,
+        "lineCount": 48,
         "ext": ".tsx"
       }
     },
@@ -84443,8 +84455,21 @@
       "filePath": "apps/web/app/dashboard/inventory/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 135,
-        "lineCount": 6,
+        "sizeBytes": 337,
+        "lineCount": 12,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/inventory/print/InventoryLabelSheets.tsx",
+      "type": "File",
+      "label": "InventoryLabelSheets.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/inventory/print/InventoryLabelSheets.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 1732,
+        "lineCount": 47,
         "ext": ".tsx"
       }
     },
@@ -84456,8 +84481,8 @@
       "filePath": "apps/web/app/dashboard/inventory/print/check/[checkId]/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8345,
-        "lineCount": 199,
+        "sizeBytes": 8791,
+        "lineCount": 213,
         "ext": ".tsx"
       }
     },
@@ -84469,8 +84494,8 @@
       "filePath": "apps/web/app/dashboard/inventory/print/items-labels/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6873,
-        "lineCount": 164,
+        "sizeBytes": 4659,
+        "lineCount": 124,
         "ext": ".tsx"
       }
     },
@@ -84482,8 +84507,8 @@
       "filePath": "apps/web/app/dashboard/inventory/print/order/[orderId]/labels/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6659,
-        "lineCount": 155,
+        "sizeBytes": 4436,
+        "lineCount": 116,
         "ext": ".tsx"
       }
     },
@@ -84495,8 +84520,8 @@
       "filePath": "apps/web/app/dashboard/inventory/print/order/[orderId]/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9824,
-        "lineCount": 230,
+        "sizeBytes": 10204,
+        "lineCount": 242,
         "ext": ".tsx"
       }
     },
@@ -84508,8 +84533,8 @@
       "filePath": "apps/web/app/dashboard/inventory/print/warehouse-report/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12867,
-        "lineCount": 298,
+        "sizeBytes": 13210,
+        "lineCount": 310,
         "ext": ".tsx"
       }
     },
@@ -84560,8 +84585,8 @@
       "filePath": "apps/web/app/dashboard/kpi/components/KpiColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10505,
-        "lineCount": 272,
+        "sizeBytes": 10617,
+        "lineCount": 278,
         "ext": ".tsx"
       }
     },
@@ -84573,7 +84598,7 @@
       "filePath": "apps/web/app/dashboard/kpi/components/KpiTrendsChart.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5468,
+        "sizeBytes": 5504,
         "lineCount": 134,
         "ext": ".tsx"
       }
@@ -84586,8 +84611,8 @@
       "filePath": "apps/web/app/dashboard/kpi/components/LeaderboardSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8659,
-        "lineCount": 229,
+        "sizeBytes": 8869,
+        "lineCount": 239,
         "ext": ".tsx"
       }
     },
@@ -84612,8 +84637,8 @@
       "filePath": "apps/web/app/dashboard/kpi/components/SalaryConfigDrawer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19358,
-        "lineCount": 491,
+        "sizeBytes": 19261,
+        "lineCount": 486,
         "ext": ".tsx"
       }
     },
@@ -84742,7 +84767,7 @@
       "filePath": "apps/web/app/dashboard/kpi/components/cv-speed/CvSpeedRankingSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8946,
+        "sizeBytes": 8961,
         "lineCount": 268,
         "ext": ".tsx"
       }
@@ -84898,8 +84923,8 @@
       "filePath": "apps/web/app/dashboard/labs/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19963,
-        "lineCount": 437,
+        "sizeBytes": 19957,
+        "lineCount": 439,
         "ext": ".tsx"
       }
     },
@@ -84989,8 +85014,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareQueue.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6946,
-        "lineCount": 172,
+        "sizeBytes": 8124,
+        "lineCount": 196,
         "ext": ".tsx"
       }
     },
@@ -85002,8 +85027,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareReportView.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17924,
-        "lineCount": 425,
+        "sizeBytes": 21428,
+        "lineCount": 514,
         "ext": ".tsx"
       }
     },
@@ -85028,8 +85053,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCareWorkspace.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11524,
-        "lineCount": 279,
+        "sizeBytes": 12829,
+        "lineCount": 310,
         "ext": ".tsx"
       }
     },
@@ -85041,8 +85066,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/LocaCustomerPhone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 715,
-        "lineCount": 20,
+        "sizeBytes": 1426,
+        "lineCount": 42,
         "ext": ".tsx"
       }
     },
@@ -85067,8 +85092,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/report-format.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2835,
-        "lineCount": 78,
+        "sizeBytes": 4564,
+        "lineCount": 110,
         "ext": ".ts"
       }
     },
@@ -85080,8 +85105,8 @@
       "filePath": "apps/web/app/dashboard/loca/ban-cham-soc/use-loca-care-queue.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7236,
-        "lineCount": 209,
+        "sizeBytes": 11515,
+        "lineCount": 331,
         "ext": ".ts"
       }
     },
@@ -85470,8 +85495,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/LocaFilterBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9807,
-        "lineCount": 235,
+        "sizeBytes": 9195,
+        "lineCount": 215,
         "ext": ".tsx"
       }
     },
@@ -85574,8 +85599,8 @@
       "filePath": "apps/web/app/dashboard/loca/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10430,
-        "lineCount": 312,
+        "sizeBytes": 10394,
+        "lineCount": 311,
         "ext": ".tsx"
       }
     },
@@ -85652,8 +85677,8 @@
       "filePath": "apps/web/app/dashboard/marketing-hub/components/MarketingHubOverviewTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7881,
-        "lineCount": 196,
+        "sizeBytes": 8199,
+        "lineCount": 195,
         "ext": ".tsx"
       }
     },
@@ -86016,8 +86041,8 @@
       "filePath": "apps/web/app/dashboard/nyc/components/NycColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12554,
-        "lineCount": 358,
+        "sizeBytes": 12685,
+        "lineCount": 364,
         "ext": ".tsx"
       }
     },
@@ -86133,8 +86158,8 @@
       "filePath": "apps/web/app/dashboard/nyc/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9224,
-        "lineCount": 286,
+        "sizeBytes": 7668,
+        "lineCount": 246,
         "ext": ".tsx"
       }
     },
@@ -87927,8 +87952,8 @@
       "filePath": "apps/web/app/dashboard/plans/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5739,
-        "lineCount": 176,
+        "sizeBytes": 4423,
+        "lineCount": 140,
         "ext": ".tsx"
       }
     },
@@ -88109,8 +88134,8 @@
       "filePath": "apps/web/app/dashboard/post-hub/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9821,
-        "lineCount": 263,
+        "sizeBytes": 9885,
+        "lineCount": 264,
         "ext": ".tsx"
       }
     },
@@ -88200,8 +88225,8 @@
       "filePath": "apps/web/app/dashboard/qa-shop/components/ActionTicketsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13448,
-        "lineCount": 394,
+        "sizeBytes": 13536,
+        "lineCount": 396,
         "ext": ".tsx"
       }
     },
@@ -88239,8 +88264,8 @@
       "filePath": "apps/web/app/dashboard/qa-shop/components/FullBranchAuditReportTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18304,
-        "lineCount": 494,
+        "sizeBytes": 18363,
+        "lineCount": 480,
         "ext": ".tsx"
       }
     },
@@ -88252,8 +88277,8 @@
       "filePath": "apps/web/app/dashboard/qa-shop/components/HistoryLogsTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18310,
-        "lineCount": 496,
+        "sizeBytes": 17007,
+        "lineCount": 458,
         "ext": ".tsx"
       }
     },
@@ -88395,8 +88420,8 @@
       "filePath": "apps/web/app/dashboard/qa-shop/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12582,
-        "lineCount": 316,
+        "sizeBytes": 11984,
+        "lineCount": 299,
         "ext": ".tsx"
       }
     },
@@ -88408,7 +88433,7 @@
       "filePath": "apps/web/app/dashboard/referrals/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12974,
+        "sizeBytes": 12988,
         "lineCount": 395,
         "ext": ".tsx"
       }
@@ -88824,7 +88849,7 @@
       "filePath": "apps/web/app/dashboard/staff/components/StaffColumns.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18488,
+        "sizeBytes": 18503,
         "lineCount": 539,
         "ext": ".tsx"
       }
@@ -88837,7 +88862,7 @@
       "filePath": "apps/web/app/dashboard/staff/components/StaffDirectoryToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2122,
+        "sizeBytes": 2132,
         "lineCount": 68,
         "ext": ".tsx"
       }
@@ -88850,7 +88875,7 @@
       "filePath": "apps/web/app/dashboard/staff/components/StaffTabsContent.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9344,
+        "sizeBytes": 9414,
         "lineCount": 263,
         "ext": ".tsx"
       }
@@ -89812,8 +89837,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/components/TelesaleTargetHeader.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17521,
-        "lineCount": 403,
+        "sizeBytes": 16780,
+        "lineCount": 385,
         "ext": ".tsx"
       }
     },
@@ -90605,8 +90630,8 @@
       "filePath": "apps/web/app/dashboard/telesale-target/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16986,
-        "lineCount": 431,
+        "sizeBytes": 16879,
+        "lineCount": 428,
         "ext": ".tsx"
       }
     },
@@ -90722,8 +90747,8 @@
       "filePath": "apps/web/app/dashboard/today/components/BookerTeamConfigModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18906,
-        "lineCount": 498,
+        "sizeBytes": 18730,
+        "lineCount": 493,
         "ext": ".tsx"
       }
     },
@@ -90813,7 +90838,7 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayBookingsTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18147,
+        "sizeBytes": 18165,
         "lineCount": 530,
         "ext": ".tsx"
       }
@@ -90839,7 +90864,7 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayComingTable.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16577,
+        "sizeBytes": 16595,
         "lineCount": 498,
         "ext": ".tsx"
       }
@@ -90878,7 +90903,7 @@
       "filePath": "apps/web/app/dashboard/today/components/TodayStaffAttendance.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19398,
+        "sizeBytes": 19383,
         "lineCount": 552,
         "ext": ".tsx"
       }
@@ -91320,8 +91345,8 @@
       "filePath": "apps/web/app/dashboard/today/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12156,
-        "lineCount": 323,
+        "sizeBytes": 10843,
+        "lineCount": 291,
         "ext": ".tsx"
       }
     },
@@ -91437,7 +91462,7 @@
       "filePath": "apps/web/app/ios-app/components/cash-float/IosCashFloatSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 21616,
+        "sizeBytes": 21625,
         "lineCount": 494,
         "ext": ".tsx"
       }
@@ -91476,7 +91501,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/PreCheckoutQrSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8560,
+        "sizeBytes": 8569,
         "lineCount": 254,
         "ext": ".tsx"
       }
@@ -91489,8 +91514,8 @@
       "filePath": "apps/web/app/ios-app/components/modals/ProductQrScannerModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 20075,
-        "lineCount": 479,
+        "sizeBytes": 19993,
+        "lineCount": 477,
         "ext": ".tsx"
       }
     },
@@ -91515,7 +91540,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/AddUnderMinkSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18678,
+        "sizeBytes": 18687,
         "lineCount": 414,
         "ext": ".tsx"
       }
@@ -91528,7 +91553,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingCustomerSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19599,
+        "sizeBytes": 19626,
         "lineCount": 453,
         "ext": ".tsx"
       }
@@ -91541,7 +91566,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingScheduleSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14637,
+        "sizeBytes": 14676,
         "lineCount": 350,
         "ext": ".tsx"
       }
@@ -91567,7 +91592,7 @@
       "filePath": "apps/web/app/ios-app/components/modals/booking/IosCreateBookingSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23450,
+        "sizeBytes": 23459,
         "lineCount": 623,
         "ext": ".tsx"
       }
@@ -91606,7 +91631,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/ComboCatalogConsultModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26020,
+        "sizeBytes": 26057,
         "lineCount": 599,
         "ext": ".tsx"
       }
@@ -91671,7 +91696,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/LashCurlOverviewChart.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6311,
+        "sizeBytes": 6320,
         "lineCount": 155,
         "ext": ".tsx"
       }
@@ -91697,8 +91722,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/LashDesignCompareModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10033,
-        "lineCount": 201,
+        "sizeBytes": 10387,
+        "lineCount": 218,
         "ext": ".tsx"
       }
     },
@@ -91723,8 +91748,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/LashMaterialConfiguratorModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 19589,
-        "lineCount": 424,
+        "sizeBytes": 19839,
+        "lineCount": 440,
         "ext": ".tsx"
       }
     },
@@ -91814,8 +91839,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen04StaffQueueAssign.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11255,
-        "lineCount": 274,
+        "sizeBytes": 11323,
+        "lineCount": 278,
         "ext": ".tsx"
       }
     },
@@ -91827,8 +91852,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen05ServicingTransfer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 8492,
-        "lineCount": 175,
+        "sizeBytes": 8579,
+        "lineCount": 181,
         "ext": ".tsx"
       }
     },
@@ -91853,7 +91878,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen07LashProgressBefore.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26184,
+        "sizeBytes": 26193,
         "lineCount": 586,
         "ext": ".tsx"
       }
@@ -91866,7 +91891,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen07bLashProgressCleaned.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28026,
+        "sizeBytes": 28037,
         "lineCount": 613,
         "ext": ".tsx"
       }
@@ -91879,7 +91904,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen08LashProgressTimer.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 23998,
+        "sizeBytes": 24016,
         "lineCount": 551,
         "ext": ".tsx"
       }
@@ -91892,7 +91917,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen09LashProgressAfter.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24324,
+        "sizeBytes": 24333,
         "lineCount": 548,
         "ext": ".tsx"
       }
@@ -91905,7 +91930,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen10CustomerSurvey.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22316,
+        "sizeBytes": 22334,
         "lineCount": 477,
         "ext": ".tsx"
       }
@@ -91944,8 +91969,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen13CheckoutTip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13028,
-        "lineCount": 275,
+        "sizeBytes": 12838,
+        "lineCount": 265,
         "ext": ".tsx"
       }
     },
@@ -91957,8 +91982,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/Screen14ThermalReceiptDone.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 28503,
-        "lineCount": 643,
+        "sizeBytes": 28529,
+        "lineCount": 644,
         "ext": ".tsx"
       }
     },
@@ -92009,7 +92034,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/ScreenSettingsRoleSwitch.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15590,
+        "sizeBytes": 15618,
         "lineCount": 384,
         "ext": ".tsx"
       }
@@ -92438,7 +92463,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkin/QuickCheckInComboCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24270,
+        "sizeBytes": 24288,
         "lineCount": 535,
         "ext": ".tsx"
       }
@@ -92529,7 +92554,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutPaymentMethodSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27268,
+        "sizeBytes": 27277,
         "lineCount": 605,
         "ext": ".tsx"
       }
@@ -92581,8 +92606,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutTipAndDiamondSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 31505,
-        "lineCount": 642,
+        "sizeBytes": 28281,
+        "lineCount": 595,
         "ext": ".tsx"
       }
     },
@@ -92594,8 +92619,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/CheckoutVietQrModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26174,
-        "lineCount": 571,
+        "sizeBytes": 26255,
+        "lineCount": 575,
         "ext": ".tsx"
       }
     },
@@ -92646,7 +92671,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptComboItemsSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27526,
+        "sizeBytes": 27544,
         "lineCount": 567,
         "ext": ".tsx"
       }
@@ -92659,7 +92684,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptExtraComboRows.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4847,
+        "sizeBytes": 4856,
         "lineCount": 117,
         "ext": ".tsx"
       }
@@ -92685,8 +92710,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/checkout/ReceiptQuickSerumControls.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4683,
-        "lineCount": 116,
+        "sizeBytes": 4622,
+        "lineCount": 114,
         "ext": ".tsx"
       }
     },
@@ -92789,7 +92814,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/combo-modal/ComboModalMultiCartBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9301,
+        "sizeBytes": 9319,
         "lineCount": 213,
         "ext": ".tsx"
       }
@@ -92802,7 +92827,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationComboSelectorSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22059,
+        "sizeBytes": 22077,
         "lineCount": 477,
         "ext": ".tsx"
       }
@@ -92828,8 +92853,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationHeaderAndTabs.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17999,
-        "lineCount": 431,
+        "sizeBytes": 17753,
+        "lineCount": 421,
         "ext": ".tsx"
       }
     },
@@ -92854,7 +92879,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationNotesAndFooterPanel.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22422,
+        "sizeBytes": 22441,
         "lineCount": 484,
         "ext": ".tsx"
       }
@@ -92867,7 +92892,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationServiceAndUpgradeCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 22778,
+        "sizeBytes": 22787,
         "lineCount": 557,
         "ext": ".tsx"
       }
@@ -92893,7 +92918,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/ConsultationUnderMinkStrip.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6840,
+        "sizeBytes": 6849,
         "lineCount": 175,
         "ext": ".tsx"
       }
@@ -92906,7 +92931,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/DualThumbRangeSlider.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15101,
+        "sizeBytes": 15112,
         "lineCount": 367,
         "ext": ".tsx"
       }
@@ -92919,7 +92944,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/LashMaterialAndDesignSteps.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12412,
+        "sizeBytes": 12430,
         "lineCount": 272,
         "ext": ".tsx"
       }
@@ -92932,7 +92957,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/LashTechnicalSpecsStep.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 16787,
+        "sizeBytes": 16796,
         "lineCount": 389,
         "ext": ".tsx"
       }
@@ -92945,7 +92970,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/LashVolumeColorAndUnderMinkSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 25128,
+        "sizeBytes": 25146,
         "lineCount": 532,
         "ext": ".tsx"
       }
@@ -92958,8 +92983,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/NaturalLashEyeHealthAndGoldenRatio.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18929,
-        "lineCount": 378,
+        "sizeBytes": 19082,
+        "lineCount": 388,
         "ext": ".tsx"
       }
     },
@@ -92971,7 +92996,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/NaturalLashMeasurementsCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17120,
+        "sizeBytes": 17156,
         "lineCount": 373,
         "ext": ".tsx"
       }
@@ -93010,8 +93035,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/configurator/ConfiguratorDesignAndCurlSections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10424,
-        "lineCount": 227,
+        "sizeBytes": 10788,
+        "lineCount": 243,
         "ext": ".tsx"
       }
     },
@@ -93023,8 +93048,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/consultation/configurator/ConfiguratorSpecsAndSummarySections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14540,
-        "lineCount": 316,
+        "sizeBytes": 14823,
+        "lineCount": 330,
         "ext": ".tsx"
       }
     },
@@ -93361,7 +93386,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/inventory/InventoryMobileShell.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10131,
+        "sizeBytes": 10140,
         "lineCount": 258,
         "ext": ".tsx"
       }
@@ -93374,7 +93399,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/inventory/InventoryScannerScreen.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 14928,
+        "sizeBytes": 14955,
         "lineCount": 391,
         "ext": ".tsx"
       }
@@ -93400,7 +93425,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/inventory/InventoryWarehouseCheckScanScreen.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15847,
+        "sizeBytes": 15856,
         "lineCount": 394,
         "ext": ".tsx"
       }
@@ -93413,7 +93438,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/inventory/InventoryWarehouseItemHistoryScreen.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 11143,
+        "sizeBytes": 11152,
         "lineCount": 267,
         "ext": ".tsx"
       }
@@ -93452,7 +93477,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutComboFormSections.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26402,
+        "sizeBytes": 26411,
         "lineCount": 605,
         "ext": ".tsx"
       }
@@ -93478,7 +93503,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6422,
+        "sizeBytes": 6431,
         "lineCount": 166,
         "ext": ".tsx"
       }
@@ -93491,7 +93516,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutCvlNoteModal.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10720,
+        "sizeBytes": 10739,
         "lineCount": 279,
         "ext": ".tsx"
       }
@@ -93504,7 +93529,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutHistorySection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13928,
+        "sizeBytes": 13937,
         "lineCount": 342,
         "ext": ".tsx"
       }
@@ -93530,7 +93555,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/post-checkout/PostCheckoutReconciliationCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17355,
+        "sizeBytes": 17364,
         "lineCount": 432,
         "ext": ".tsx"
       }
@@ -93686,7 +93711,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellComboWalletAccountingCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26342,
+        "sizeBytes": 26351,
         "lineCount": 491,
         "ext": ".tsx"
       }
@@ -93712,7 +93737,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellMainComboSelector.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24034,
+        "sizeBytes": 24061,
         "lineCount": 496,
         "ext": ".tsx"
       }
@@ -93725,7 +93750,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellModals.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10270,
+        "sizeBytes": 10279,
         "lineCount": 204,
         "ext": ".tsx"
       }
@@ -93751,8 +93776,8 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellSerumCard.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 15258,
-        "lineCount": 322,
+        "sizeBytes": 15172,
+        "lineCount": 320,
         "ext": ".tsx"
       }
     },
@@ -93764,7 +93789,7 @@
       "filePath": "apps/web/app/ios-app/components/screens/upsell/UpsellUnderComboAndSummary.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 24266,
+        "sizeBytes": 24275,
         "lineCount": 527,
         "ext": ".tsx"
       }
@@ -93985,7 +94010,7 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/CustomerAvatarPicker.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9740,
+        "sizeBytes": 9749,
         "lineCount": 259,
         "ext": ".tsx"
       }
@@ -94063,8 +94088,8 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/IosBranchSelectorSheet.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7427,
-        "lineCount": 187,
+        "sizeBytes": 7513,
+        "lineCount": 190,
         "ext": ".tsx"
       }
     },
@@ -94141,7 +94166,7 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/IosNavigationBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2903,
+        "sizeBytes": 2913,
         "lineCount": 96,
         "ext": ".tsx"
       }
@@ -94440,7 +94465,7 @@
       "filePath": "apps/web/app/ios-app/components/ui-kit/customer-history/CustomerNotesTab.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5617,
+        "sizeBytes": 5644,
         "lineCount": 138,
         "ext": ".tsx"
       }
@@ -95012,8 +95037,8 @@
       "filePath": "apps/web/app/layout.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5173,
-        "lineCount": 72,
+        "sizeBytes": 5894,
+        "lineCount": 115,
         "ext": ".tsx"
       }
     },
@@ -95064,8 +95089,8 @@
       "filePath": "apps/web/app/login/login-page-modules/PasswordLoginSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2765,
-        "lineCount": 79,
+        "sizeBytes": 3544,
+        "lineCount": 102,
         "ext": ".tsx"
       }
     },
@@ -95129,7 +95154,7 @@
       "filePath": "apps/web/app/login/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4068,
+        "sizeBytes": 4007,
         "lineCount": 84,
         "ext": ".tsx"
       }
@@ -95155,8 +95180,8 @@
       "filePath": "apps/web/app/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 1415,
-        "lineCount": 48,
+        "sizeBytes": 1665,
+        "lineCount": 56,
         "ext": ".tsx"
       }
     },
@@ -95454,8 +95479,8 @@
       "filePath": "apps/web/app/wings-garden/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27029,
-        "lineCount": 625,
+        "sizeBytes": 27427,
+        "lineCount": 630,
         "ext": ".tsx"
       }
     },
@@ -95974,8 +95999,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 26802,
-        "lineCount": 648,
+        "sizeBytes": 27077,
+        "lineCount": 653,
         "ext": ".ts"
       }
     },
@@ -96767,8 +96792,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 41413,
-        "lineCount": 489,
+        "sizeBytes": 41891,
+        "lineCount": 491,
         "ext": ".ts"
       }
     },
@@ -97300,8 +97325,8 @@
       "filePath": "packages/shared/src/theme/palette-utils.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 8058,
-        "lineCount": 269,
+        "sizeBytes": 8784,
+        "lineCount": 286,
         "ext": ".ts"
       }
     },
@@ -97313,8 +97338,8 @@
       "filePath": "packages/shared/src/theme/tokens/brand-themes.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 7360,
-        "lineCount": 248,
+        "sizeBytes": 7622,
+        "lineCount": 252,
         "ext": ".ts"
       }
     },
@@ -97326,8 +97351,8 @@
       "filePath": "packages/shared/src/theme/tokens/define-theme.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4503,
-        "lineCount": 140,
+        "sizeBytes": 4722,
+        "lineCount": 146,
         "ext": ".ts"
       }
     },
@@ -97352,8 +97377,8 @@
       "filePath": "packages/shared/src/theme/tokens/palette-themes.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 11270,
-        "lineCount": 383,
+        "sizeBytes": 11452,
+        "lineCount": 384,
         "ext": ".ts"
       }
     },
@@ -97367,6 +97392,19 @@
       "metadata": {
         "sizeBytes": 2858,
         "lineCount": 80,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/theme/tokens/theme-colors.ts",
+      "type": "File",
+      "label": "theme-colors.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/theme/tokens/theme-colors.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 3457,
+        "lineCount": 75,
         "ext": ".ts"
       }
     },
@@ -97404,8 +97442,8 @@
       "filePath": "packages/shared/src/theme/tokens.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 1060,
-        "lineCount": 41,
+        "sizeBytes": 1144,
+        "lineCount": 42,
         "ext": ".ts"
       }
     },
@@ -98717,8 +98755,8 @@
       "filePath": "packages/shared/src/types/loca-care-report.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4180,
-        "lineCount": 160,
+        "sizeBytes": 4700,
+        "lineCount": 186,
         "ext": ".ts"
       }
     },
@@ -120104,6 +120142,20 @@
       "label": "EXPORTED_BY"
     },
     {
+      "id": "edge:type:@mos-lab/shared:LocaCareStatus:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareStatus",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:LocaCareTicket:ws:packages/shared",
+      "source": "type:@mos-lab/shared:LocaCareTicket",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
       "id": "edge:type:@mos-lab/shared:LocaCareReport:ws:packages/shared",
       "source": "type:@mos-lab/shared:LocaCareReport",
       "target": "ws:packages/shared",
@@ -135770,20 +135822,6 @@
       "label": "USES_DESIGN_TOKEN"
     },
     {
-      "id": "edge:uicomp:AuditDetailDrawer:ws:apps/web",
-      "source": "uicomp:AuditDetailDrawer",
-      "target": "ws:apps/web",
-      "type": "RENDERS",
-      "label": "DECLARED_IN_WEB"
-    },
-    {
-      "id": "edge:uicomp:AuditDetailDrawer:token:color:primary",
-      "source": "uicomp:AuditDetailDrawer",
-      "target": "token:color:primary",
-      "type": "USES_TOKEN",
-      "label": "USES_DESIGN_TOKEN"
-    },
-    {
       "id": "edge:uicomp:AuditReviewModal:ws:apps/web",
       "source": "uicomp:AuditReviewModal",
       "target": "ws:apps/web",
@@ -148069,6 +148107,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/inventory/print/InventoryLabelSheets.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/inventory/print/InventoryLabelSheets.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/inventory/print/check/[checkId]/page.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/inventory/print/check/[checkId]/page.tsx",
       "target": "ws:packages/shared",
@@ -151515,6 +151560,13 @@
     {
       "id": "edge:file:apps/web/app/ios-app/state/useIosSimulationMode.ts:ws:packages/shared",
       "source": "file:apps/web/app/ios-app/state/useIosSimulationMode.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/layout.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/layout.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -174194,31 +174246,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7738,
-    "totalEdges": 10653,
+    "totalNodes": 7741,
+    "totalEdges": 10655,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 237,
       "FastifyRoute": 1007,
       "Component": 102,
-      "SharedType": 2180,
+      "SharedType": 2182,
       "DesignToken": 12,
-      "UIComponent": 937,
-      "File": 3260
+      "UIComponent": 936,
+      "File": 3262
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2429,
+      "EXPORTS": 2431,
       "HANDLES_ROUTE": 1007,
-      "RENDERS": 1039,
-      "USES_TOKEN": 939,
-      "IMPORTS": 2079,
+      "RENDERS": 1038,
+      "USES_TOKEN": 938,
+      "IMPORTS": 2081,
       "QUERIES_MODEL": 776,
       "API_CALL": 2384
     },
     "fastifyRouteCount": 1007,
     "prismaModelCount": 237,
     "nextPageCount": 102,
-    "sharedTypeCount": 2180
+    "sharedTypeCount": 2182
   },
   "routes": [
     {

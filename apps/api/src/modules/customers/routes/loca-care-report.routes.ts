@@ -1,7 +1,7 @@
 import type { FastifyInstance, FastifyReply, FastifyRequest } from 'fastify';
 import { isAdminOrSuperAdminRole, locaCardKinds, locaCareUses, type LocaCareDecision } from '@mos-lab/shared';
 import { requireAuth } from '../../../middlewares/auth.js';
-import { fetchLocaCareReport } from '../services/loca-care-report.service.js';
+import { fetchLocaCareReport, fetchLocaCareReports } from '../services/loca-care-report.service.js';
 
 const count = { type: 'integer', minimum: 0, maximum: 999 };
 const decisionsSchema = {
@@ -39,6 +39,28 @@ const decisionsSchema = {
 type ReportRequest = { Params: { customerId: string }; Body: LocaCareDecision[] };
 
 export function registerLocaCareReportRoutes(fastify: FastifyInstance): void {
+  fastify.post<{ Body: number[] }>(
+    '/loca-care/statuses',
+    {
+      preHandler: [requireAuth],
+      schema: {
+        body: {
+          type: 'array',
+          minItems: 1,
+          maxItems: 32,
+          uniqueItems: true,
+          items: { type: 'integer', minimum: 1, maximum: 4294967295 },
+        },
+      },
+    },
+    async (request, reply) => {
+      if (!isAdminOrSuperAdminRole(request.user?.role))
+        return reply.code(403).send({ message: 'Chỉ dành cho quản trị viên.' });
+      const reports = await fetchLocaCareReports(fastify, request.body);
+      return reply.header('Cache-Control', 'private, no-store').send(reports.map((report) => report.status));
+    }
+  );
+
   async function sendReport(request: FastifyRequest<ReportRequest>, reply: FastifyReply) {
     const actor = request.user as { role?: string };
     if (!isAdminOrSuperAdminRole(actor.role)) {

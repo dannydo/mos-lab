@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useRef } from 'react';
-import { Alert, Button, Input, Pagination, Select, Skeleton } from 'antd';
+import { Alert, Button, Checkbox, Input, Pagination, Select, Skeleton } from 'antd';
 import { CheckCheck, PhoneCall, RefreshCw, Search } from 'lucide-react';
 import { AppIcon, StatePanel } from '~/components/ui';
 import { LocaCustomerPhone } from './LocaCustomerPhone';
@@ -58,6 +58,24 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
           ]}
         />
       )}
+      <Select
+        aria-label="Trạng thái đối soát"
+        value={queue.match}
+        onChange={queue.setMatch}
+        options={[
+          { value: 'all', label: 'Tất cả trạng thái' },
+          { value: 'unmatched', label: 'Chưa khớp hệ thống' },
+          { value: 'matched', label: 'Đã khớp hệ thống' },
+        ]}
+      />
+      <Checkbox checked={queue.hideDone} onChange={(event) => queue.setHideDone(event.target.checked)}>
+        Ẩn khách đã xử lý
+      </Checkbox>
+      {queue.scanning && (
+        <small className={styles.muted} role="status">
+          Đang đối soát {queue.scanned} / {queue.sourceTotal || '…'}
+        </small>
+      )}
       {queue.view === 'TOUCHPOINT' && (
         <Select
           aria-label="Mốc chăm LoCa"
@@ -77,7 +95,7 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
         <b className={styles.normal}>N · Nối mới</b>
         <b className={styles.refill}>R · Dặm mi</b>
       </div>
-      {queue.loading && queue.selectedId == null ? (
+      {(queue.loading || (queue.scanning && !customers.length)) && queue.selectedId == null ? (
         <Skeleton active paragraph={{ rows: 4 }} />
       ) : !customers.length && !queue.error ? (
         <StatePanel
@@ -99,6 +117,8 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
         <ul className={styles.list} ref={list} aria-busy={queue.loading}>
           {customers.map((customer) => {
             const balance = customer.comboBalance;
+            const status = queue.statuses.get(customer.id);
+            const done = status && queue.processed[customer.id] === status.revision;
             const checked =
               queue.view === 'TOUCHPOINT' && queue.point && customer.touchpoints?.[queue.point.key]?.isChecked;
             return (
@@ -114,6 +134,10 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
                     </strong>
                     <span className={styles.meta}>
                       #{customer.id}
+                      <span className={status?.matched ? styles.ok : styles.warn}>
+                        {status?.matched ? 'Đã khớp' : 'Chưa khớp'}
+                      </span>
+                      {done && <span className={styles.ok}>Đã xử lý</span>}
                       {checked && (
                         <span className={styles.ok}>
                           <AppIcon icon={CheckCheck} size={14} /> Đã ghi
@@ -136,7 +160,7 @@ export function LocaCareQueue({ queue, onSelect }: { queue: Queue; onSelect: (id
                     </span>
                   )}
                 </button>
-                <LocaCustomerPhone phone={customer.phone} />
+                <LocaCustomerPhone compact phone={customer.phone} />
               </li>
             );
           })}

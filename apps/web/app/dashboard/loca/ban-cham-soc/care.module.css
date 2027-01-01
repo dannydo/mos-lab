@@ -112,7 +112,20 @@
   padding: 0 4px;
   scrollbar-width: thin;
 }
-.wingsPhone {
+.undo {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 6px 16px;
+  background: var(--tint);
+  color: var(--ok);
+}
+.copyPhone {
+  cursor: pointer;
+  border: 0;
+  background: transparent;
+  padding: 3px 0;
+  flex-wrap: wrap;
   display: inline-flex;
   align-items: center;
   gap: 4px;
@@ -128,7 +141,7 @@
   border: 1px solid transparent;
   border-radius: 8px;
 }
-.person > button {
+.person > button:not(.copyPhone) {
   display: flex;
   width: 100%;
   align-items: center;
@@ -278,6 +291,21 @@
   font-weight: 500;
   font-size: 13px;
 }
+.gift,
+.conclusion {
+  font-size: 13px;
+  line-height: 1.55;
+}
+.gift p {
+  color: var(--sub);
+  margin: 3px 0 0;
+}
+.conclusion {
+  padding: 10px 12px;
+  border-radius: 9px;
+  background: color-mix(in srgb, var(--error) 8%, transparent);
+}
+.metrics > .ok,
 .metrics > .normal,
 .metrics > .refill,
 .metrics > .warn,
@@ -438,7 +466,8 @@
     font-size: 12px;
   }
   .identity {
-    min-width: 120px;
+    min-width: 0;
+    flex-basis: 100%;
   }
   .queue {
     padding: 8px 12px;

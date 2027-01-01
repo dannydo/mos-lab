@@ -1,3 +1,4 @@
+import { createHash } from 'node:crypto';
 import {
   addMonthsAndDaysYmd,
   formatExpiryDateDdMmYyyy as dateText,
@@ -10,11 +11,20 @@ import {
   type LocaCareBooking,
   type LocaCarePurchase,
   type LocaCareReport,
+  type LocaCareTicket,
   type LocaCareWalletReport,
   type LocaCareWalletSnapshot,
 } from '@mos-lab/shared';
 import { findNoteBalance } from './loca-care-ledger.js';
-import { detectUse, isDebit, lashGroup, packageMonths, readBenefits, type VisitService } from './loca-care-rules.js';
+import {
+  detectUse,
+  isDebit,
+  lashGroup,
+  packageMonths,
+  plain,
+  readBenefits,
+  type VisitService,
+} from './loca-care-rules.js';
 
 interface Visit {
   booking: LocaCareBooking;
@@ -23,6 +33,7 @@ interface Visit {
   services: VisitService[];
   problems: string[];
   text: string;
+  tickets: LocaCareTicket[];
   note: LocaCareAuditLine['note'];
 }
 
@@ -57,6 +68,7 @@ function collectVisits(report: LocaCareReport) {
         sales: [],
         services: [],
         problems: [],
+        tickets: [],
         text: sources.map((n) => n.text).join('\n'),
         note: findNoteBalance(wallet, report.wallets, sources),
       };
@@ -108,6 +120,12 @@ function collectVisits(report: LocaCareReport) {
       if (!service.walletId && service.serviceId !== wallet.serviceId)
         row.problems.push('Khác mã dịch vụ, tạm ghép theo nhóm mi. Xác nhận đổi dịch vụ.');
     }
+    const tickets = report.buddyTickets?.filter((t) => t.bookingId === booking.id) ?? [];
+    if (tickets.length) {
+      const candidates = [...current.values()].filter((row) => row.sales.length);
+      if (candidates.length === 1) candidates[0].tickets = tickets;
+      else unresolved.push({ bookingId: booking.id, reason: 'Cần xác định ví được tặng Buddy Ticket.' });
+    }
     if (current.size > 1) {
       for (const row of current.values()) {
         // Never issue a single benefit against both wallets.
@@ -148,8 +166,47 @@ function compare(actual: LocaCareWalletSnapshot | null, expected: LocaCareWallet
   return messages;
 }
 
+function isAvailable(ticket: LocaCareTicket, reportDate: string) {
+  return ticket.state === 'ready' && !!ticket.expiresOn && ticket.expiresOn >= reportDate;
+}
+
+function buddySummary(row: Visit, problems: string[], reportDate: string): LocaCareAuditLine['buddy'] {
+  const { tickets, day } = row;
+  if (!row.sales.length) return;
+  const text = plain(row.text);
+  const gifted = text.match(/\btang\s+(\d+)\s*buddy\b/);
+  const motherUsed = text.match(/\bme\s+(?:chi|c)\s+(?:da\s+)?(?:su dung|dung|sd|xai)\s+(\d+)\b/);
+  if (!tickets.length && !(gifted && motherUsed)) return;
+  const issued = tickets.length || Number(gifted?.[1]);
+  const others = tickets.filter((t) => t.state === 'used' && t.usedByOther);
+  const usedByOther = tickets.length ? others.length : Number(motherUsed?.[1]);
+  const mother =
+    !!motherUsed &&
+    Number(motherUsed[1]) === usedByOther &&
+    others.every((t) => t.usedOn === day) &&
+    !/\b(?:khong|chua|du kien)\b.*\bdung\b/.test(text);
+  const active = tickets.filter((t) => isAvailable(t, reportDate));
+  const remaining = tickets.length ? active.length : Math.max(0, issued - usedByOther);
+  const expiresOn = tickets.length ? (active[0]?.expiresOn ?? tickets[0].expiresOn) : addMonthsAndDaysYmd(day, 6, 0);
+  if (
+    !tickets.length ||
+    (gifted && Number(gifted[1]) !== issued) ||
+    (motherUsed && !mother) ||
+    tickets.some((t) => t.state === 'ready' && !t.expiresOn) ||
+    active.some((t) => t.expiresOn !== expiresOn) ||
+    tickets.some((t) => !['ready', 'used', 'expired'].includes(t.state)) ||
+    tickets.some((t) => t.state === 'used' && !t.targetBookingId)
+  ) {
+    problems.push('Kiểm tra số vé Buddy Ticket, hạn vé và người sử dụng trên Wings.');
+  }
+  return { issued, usedByOther, mother, remaining, expiresOn, verified: tickets.length > 0 };
+}
+
 function updateBenefits(benefits: LocaCareAudit['benefits'], line: LocaCareAuditLine) {
-  if (line.issued && line.card) {
+  if (line.buddy && line.card === 'Buddy Ticket') {
+    const { issued, usedByOther, expiresOn } = line.buddy;
+    benefits.push({ kind: 'Buddy Ticket', count: Math.max(0, issued - usedByOther), issuedOn: line.day, expiresOn });
+  } else if (line.issued && line.card) {
     benefits.push({
       kind: line.card,
       count: line.issued,
@@ -169,12 +226,21 @@ function replayVisit(
   previous: LocaCareWalletSnapshot | null,
   initial: boolean,
   prior: LocaCareAuditLine[],
+  reportDate: string,
   decision?: LocaCareDecision
 ): LocaCareAuditLine {
   const { day, sales, services, note, booking } = row;
   const sale = sales[0];
   const benefits = readBenefits(row.text);
   const problems = decision?.use ? [] : [...row.problems];
+  const buddy = buddySummary(row, problems, reportDate);
+  if (buddy) {
+    if (benefits.card && benefits.card !== 'Buddy Ticket') problems.push('Kiểm tra các loại quà cùng ngày.');
+    benefits.card = 'Buddy Ticket';
+    benefits.issued = buddy.issued;
+    if (buddy.usedByOther && services.some((service) => service.transactionId || service.balancePaid))
+      benefits.redeemed = false;
+  }
   // A later care note often repeats the gift from the renewal. Require new evidence.
   if (
     !sale &&
@@ -299,8 +365,38 @@ function replayVisit(
     note,
     problems: decision?.closing ? [] : problems,
     differences,
+    buddy: decision?.issued != null || (decision?.card && decision.card !== 'Buddy Ticket') ? undefined : buddy,
     confirmed: Boolean(decision),
   };
+}
+
+// Keep a replay discrepancy visible while limiting the care draft to redeemable tickets.
+function reconcileBuddyTickets(audit: LocaCareAudit, report: LocaCareReport) {
+  const lines = audit.lines.filter((line) => line.buddy?.verified);
+  if (!lines.length) return;
+  const issuedDays = new Set(lines.map((line) => line.day));
+  let replayed = 0;
+  audit.benefits = audit.benefits.filter((item) => {
+    if (item.kind !== 'Buddy Ticket' || !issuedDays.has(item.issuedOn)) return true;
+    replayed += item.count;
+    return false;
+  });
+  let available = 0;
+  for (const line of lines) {
+    const groups = new Map<string, number>();
+    for (const ticket of report.buddyTickets ?? []) {
+      if (ticket.bookingId !== line.bookingId || !ticket.expiresOn || !isAvailable(ticket, report.reportDate)) continue;
+      groups.set(ticket.expiresOn, (groups.get(ticket.expiresOn) ?? 0) + 1);
+      available++;
+    }
+    for (const [expiresOn, count] of groups) {
+      audit.benefits.push({ kind: 'Buddy Ticket', count, issuedOn: line.day, expiresOn });
+    }
+  }
+  if (replayed !== available) {
+    audit.needsReview = true;
+    lines[0].problems.push('Số Buddy Ticket tính lại khác số vé khả dụng trên Wings.');
+  }
 }
 
 export function reconcileLocaCare(report: LocaCareReport, decisions: LocaCareDecision[] = []) {
@@ -321,7 +417,7 @@ export function reconcileLocaCare(report: LocaCareReport, decisions: LocaCareDec
     for (const [index, row] of rows.entries()) {
       const decision = decisions.find((d) => d.walletId === wallet.id && d.bookingId === row.booking.id);
       const initial = index === 0 && (!wallet.createdOn || wallet.createdOn >= row.day);
-      const line = replayVisit(row, audit.result, initial, audit.lines, decision);
+      const line = replayVisit(row, audit.result, initial, audit.lines, report.reportDate, decision);
       const charged = charges.get(row.booking.id);
       const expectedNormal = Number(line.use === 'NEW');
       const expectedRefill = line.use === 'TWO_REFILLS' ? 2 : Number(line.use === 'REFILL');
@@ -345,7 +441,8 @@ export function reconcileLocaCare(report: LocaCareReport, decisions: LocaCareDec
       audit.lines.push(line);
       audit.result = line.after;
     }
-    audit.benefits = audit.benefits.filter((b) => b.count > 0);
+    audit.benefits = audit.benefits.filter((b) => b.count > 0 && (!b.expiresOn || b.expiresOn >= report.reportDate));
+    reconcileBuddyTickets(audit, report);
     audit.needsReview ||=
       !audit.result?.expiresOn || Boolean(report.unresolved?.length) || Object.values(report.limits).some(Boolean);
     audit.differences = [
@@ -354,5 +451,28 @@ export function reconcileLocaCare(report: LocaCareReport, decisions: LocaCareDec
     ];
     wallet.audit = audit;
   }
+  const matched =
+    report.wallets.length > 0 &&
+    report.wallets.every(
+      (wallet) =>
+        wallet.audit?.result &&
+        !wallet.audit.needsReview &&
+        !wallet.issues.length &&
+        !wallet.audit.differences.length &&
+        wallet.audit.lines.every((line) => !line.differences.length)
+    );
+  const revision = createHash('sha256')
+    .update(
+      JSON.stringify([
+        report.wallets.map((w) => [w.id, w.recorded, w.issues, w.phases]),
+        report.purchases,
+        report.sourceNotes,
+        report.bookings,
+        report.buddyTickets,
+        report.buddyTickets?.filter((t) => isAvailable(t, report.reportDate)).map((t) => t.id),
+      ])
+    )
+    .digest('hex');
+  report.status = { customerId: report.customer.id, matched, revision };
   return report;
 }

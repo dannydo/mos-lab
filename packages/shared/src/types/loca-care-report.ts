@@ -89,7 +89,25 @@ export interface LocaCareBooking {
   }[];
 }
 
+export interface LocaCareStatus {
+  customerId: number;
+  matched: boolean;
+  revision: string;
+}
+
+export interface LocaCareTicket {
+  id: number;
+  bookingId: number;
+  state: string;
+  expiresOn: string | null;
+  usedOn: string | null;
+  targetBookingId: number | null;
+  usedByOther: boolean;
+}
+
 export interface LocaCareReport {
+  status?: LocaCareStatus;
+  buddyTickets?: LocaCareTicket[];
   customer: { id: number; name: string; phone?: string };
   unresolved?: { bookingId: number; reason: string }[];
   reportDate: string;
@@ -149,6 +167,14 @@ export interface LocaCareAuditLine {
   problems: string[];
   differences: string[];
   confirmed: boolean;
+  buddy?: {
+    issued: number;
+    usedByOther: number;
+    mother: boolean;
+    remaining: number;
+    expiresOn: string | null;
+    verified: boolean;
+  };
 }
 export interface LocaCareAudit {
   lines: LocaCareAuditLine[];
