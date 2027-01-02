@@ -24,6 +24,7 @@ import {
   bugReportNextActorWhere,
   clipped,
   listReportInclude,
+  missionJobSelect,
   mineReportInclude,
   normalizeBugReportExpertDetails,
   normalizeFeatureRequestContext,
@@ -287,8 +288,18 @@ export async function listBugReports(
   };
 }
 
-export async function getBugReportDetail(fastify: FastifyInstance, id: number): Promise<BugReportDetail> {
-  const row = await fastify.prisma.crm.crmBugReport.findUnique({ where: { id }, include: reportInclude });
+export async function getBugReportDetail(
+  fastify: FastifyInstance,
+  id: number,
+  includeDiagnostics = false
+): Promise<BugReportDetail> {
+  const include = includeDiagnostics
+    ? {
+        ...reportInclude,
+        inboxImplementationJobs: { ...reportInclude.inboxImplementationJobs, select: missionJobSelect },
+      }
+    : reportInclude;
+  const row = await fastify.prisma.crm.crmBugReport.findUnique({ where: { id }, include });
   if (!row) throw new BugReportError('Không tìm thấy ticket.', 404, 'BUG_NOT_FOUND');
   return detailDto(row);
 }

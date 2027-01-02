@@ -176,7 +176,7 @@ export function registerBugReportInboxAdminRoutes(fastify: FastifyInstance) {
   fastify.get('/bug-reports/:id', { preHandler: [requireAuth, requireBugInboxRead] }, async (request, reply) => {
     try {
       const id = numericParam((request.params as { id: string }).id, 'Ticket ID');
-      return reply.send({ data: await BugReportService.detail(fastify, id) });
+      return reply.send({ data: await BugReportService.detail(fastify, id, true) });
     } catch (error) {
       return sendError(fastify, reply, error, 'Get bug report failed');
     }

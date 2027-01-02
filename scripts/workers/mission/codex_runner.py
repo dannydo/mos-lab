@@ -33,6 +33,18 @@ RESULT_SCHEMA = {
 }
 
 
+class SandboxMismatch(RuntimeError):
+    """The app-server could not enforce the requested session policy."""
+
+
+def provisioning_failure(error):
+    if isinstance(error, SandboxMismatch):
+        return 'CODEX_SANDBOX_MISMATCH'
+    if isinstance(error, (TimeoutError, subprocess.TimeoutExpired)):
+        return 'CODEX_START_TIMEOUT'
+    return 'CODEX_APP_SERVER_UNAVAILABLE'
+
+
 class Codex:
     def __init__(self, cwd, readonly=False):
         self.cwd = Path(cwd)
@@ -105,6 +117,7 @@ class Codex:
         self.rpc('initialize', dict(clientInfo=dict(name='mos_mission', version='1.0.0'), capabilities={}))
         self.send(dict(method='initialized', params={}))
         params = dict(cwd=str(self.cwd), sandbox='read-only' if self.readonly else 'workspace-write',
+                      config={'sandbox_workspace_write': {'network_access': False}},
                       approvalPolicy='never', developerInstructions=INSTRUCTIONS)
         if existing:
             info = self.rpc('thread/resume', dict(**params, threadId=existing))
@@ -114,7 +127,7 @@ class Codex:
         if (policy['type'] != ('readOnly' if self.readonly else 'workspaceWrite')
                 or policy.get('networkAccess') or policy.get('writableRoots')
                 or info['approvalPolicy'] != 'never' or Path(info['cwd']) != self.cwd):
-            raise RuntimeError('Unexpected Codex sandbox')
+            raise SandboxMismatch('Unexpected Codex sandbox')
         self.thread = info['thread']['id']
         if existing and existing != self.thread:
             raise RuntimeError('Thread changed')

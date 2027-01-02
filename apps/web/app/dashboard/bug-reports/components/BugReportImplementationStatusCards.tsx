@@ -52,6 +52,7 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
   const ownerDisplayName =
     owner === 'AG_WIN' ? 'Zorin' : owner === 'AG_MAC' ? 'Mac' : getExecutionOwnerDisplayName(owner);
   const agOwned = isAgExecutionOwner(owner);
+  const issue = implementation.ideHandoff?.provisioningIssue;
 
   return (
     <>
@@ -66,20 +67,22 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
           }
         >
           <Alert
-            type="info"
+            type={issue ? 'warning' : 'info'}
             showIcon
             message={
-              implementation.ideHandoff.taskId
-                ? `${agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker'} đang thực thi code & kiểm thử`
-                : implementation.ideHandoff.phase === 'IDE_PROVISIONING_PENDING'
-                  ? owner === 'AUTO'
-                    ? 'Đang chờ Zorin (hoặc tràn sang Mac) nhận task'
-                    : `Chờ ${agOwned ? ownerDisplayName : 'Codex IDE'} tạo task`
-                  : implementation.ideHandoff.phase === 'IDE_PROVISIONING_LEASED'
-                    ? `${agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker'} đang tạo task`
-                    : `Đang chờ ${
-                        agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker (Zorin/Mac)'
-                      } nhận handoff`
+              issue
+                ? 'Lỗi khởi tạo Codex'
+                : implementation.ideHandoff.taskId
+                  ? `${agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker'} đang thực thi code & kiểm thử`
+                  : implementation.ideHandoff.phase === 'IDE_PROVISIONING_PENDING'
+                    ? owner === 'AUTO'
+                      ? 'Đang chờ Zorin (hoặc tràn sang Mac) nhận task'
+                      : `Chờ ${agOwned ? ownerDisplayName : 'Codex IDE'} tạo task`
+                    : implementation.ideHandoff.phase === 'IDE_PROVISIONING_LEASED'
+                      ? `${agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker'} đang tạo task`
+                      : `Đang chờ ${
+                          agOwned ? ownerDisplayName : owner === 'IDE' ? 'Codex IDE' : 'Worker (Zorin/Mac)'
+                        } nhận handoff`
             }
             description={
               <div className="space-y-1">
@@ -101,16 +104,17 @@ export function BugReportImplementationStatusCards({ implementation }: BugReport
                     <Text code>{implementation.ideHandoff.taskId}</Text>
                   </div>
                 ) : null}
-                <Text type="secondary">
-                  {implementation.ideHandoff.phase === 'IDE_PROVISIONING_PENDING'
-                    ? 'Companion cục bộ đã opt-in sẽ tạo task/worktree. Chưa cấp nonce hay quyền code/test.'
-                    : implementation.ideHandoff.phase === 'IDE_PROVISIONING_LEASED'
-                      ? 'Companion cục bộ đang tạo task/worktree với request ID bền vững. Mất kết nối sẽ retry cùng request, không tạo task thứ hai.'
-                      : implementation.ideHandoff.phase === 'IDE_COMMIT_HANDOFF'
-                        ? 'Chỉ ghi đúng một commit từ candidate Danny đã duyệt. Không cấp lease, push, merge, deploy hoặc migration.'
-                        : implementation.ideHandoff.taskId
-                          ? 'Agent đang trực tiếp thực thi code & kiểm thử trong worktree riêng.'
-                          : 'Chỉ code/test theo scope đã duyệt. Không cấp lease thực thi, commit, push, merge, deploy hoặc migration.'}
+                <Text type={issue ? undefined : 'secondary'}>
+                  {issue ??
+                    (implementation.ideHandoff.phase === 'IDE_PROVISIONING_PENDING'
+                      ? 'Companion cục bộ đã opt-in sẽ tạo task/worktree. Chưa cấp nonce hay quyền code/test.'
+                      : implementation.ideHandoff.phase === 'IDE_PROVISIONING_LEASED'
+                        ? 'Companion cục bộ đang tạo task/worktree với request ID bền vững. Mất kết nối sẽ retry cùng request, không tạo task thứ hai.'
+                        : implementation.ideHandoff.phase === 'IDE_COMMIT_HANDOFF'
+                          ? 'Chỉ ghi đúng một commit từ candidate Danny đã duyệt. Không cấp lease, push, merge, deploy hoặc migration.'
+                          : implementation.ideHandoff.taskId
+                            ? 'Agent đang trực tiếp thực thi code & kiểm thử trong worktree riêng.'
+                            : 'Chỉ code/test theo scope đã duyệt. Không cấp lease thực thi, commit, push, merge, deploy hoặc migration.')}
                 </Text>
               </div>
             }

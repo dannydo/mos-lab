@@ -240,6 +240,24 @@ describe('BugReportDetailDrawer behavior', () => {
     expect(screen.queryByText(/receiptNonce/i)).not.toBeInTheDocument();
   });
 
+  it('shows a startup failure and automatic retry in the handoff card', async () => {
+    const phase = 'IDE_PROVISIONING_PENDING';
+    const provisioningIssue = 'Mac · lần 3. Quá thời gian khởi tạo Codex. Tự thử lại, ưu tiên Zorin.';
+    const detail = makeDetail({
+      status: 'APPROVED',
+      implementation: makeImplementation({
+        status: 'PENDING',
+        executionOwner: 'AUTO',
+        phase,
+        ideHandoff: { reference: 'job-31', phase, taskId: null, provisioningIssue },
+      }),
+    });
+    render(<BugReportDetailDrawer {...propsFor(detail)} />);
+    expect(await screen.findByText('Lỗi khởi tạo Codex')).toBeVisible();
+    expect(screen.getByText(provisioningIssue)).toBeVisible();
+    expect(screen.queryByText(/Đang chờ Zorin/)).not.toBeInTheDocument();
+  });
+
   it('keeps code approval hidden while the revised native plan is still being prepared', async () => {
     const detail = makeDetail({
       status: 'APPROVED',

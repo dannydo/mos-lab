@@ -8,6 +8,7 @@ import {
   needsReporterAttention,
 } from './bug-report-presenters';
 import { resolveFeatureUrl } from '../../../components/bug-reports/MyBugReportsPanel';
+import { makeImplementation } from './__tests__/detail-fixtures';
 
 const baseReport = {
   status: 'IN_PROGRESS',
@@ -38,6 +39,27 @@ describe('needsReporterAttention', () => {
 });
 
 describe('bugReportWorkerActivity', () => {
+  it('shows the server-confirmed IDE activity while the bridge awaits a receipt', () => {
+    const note = 'Mac Codex đang triển khai code và kiểm thử';
+    const report = {
+      ...baseReport,
+      status: 'APPROVED' as const,
+      agentProgress: { ...baseReport.agentProgress, note },
+      implementation: makeImplementation({
+        status: 'PENDING',
+        phase: 'IDE_HANDOFF_READY',
+        completedAt: null,
+        failureCode: null,
+      }),
+    };
+    expect(getBugReportWorkflowStage(report).label).toBe('Đang xử lý');
+    expect(bugReportWorkerActivity(report)).toMatchObject({
+      headline: note,
+      elapsed: expect.stringMatching(/^Đã chạy /),
+      active: true,
+    });
+  });
+
   it('shows durable worker phase, elapsed time, and latest evidence without inventing progress percent', () => {
     const running = bugReportWorkerActivity({
       ...baseReport,

@@ -25,6 +25,7 @@ import {
   stripModelTierMarker,
 } from '../inbox-implementation.service.js';
 import { clipped, safeJsonParse, type ReportWithRelations } from './bug-report-filters.js';
+import { provisioningIssue } from '../mission-provisioning.js';
 
 export function reporterDto(value: { id: number; displayName: string; role: string; avatarUrl: string | null }) {
   return { id: value.id, displayName: value.displayName, role: value.role, avatarUrl: value.avatarUrl };
@@ -89,6 +90,9 @@ export type ImplementationProgressSnapshot = {
   executionOwner?: string;
   ideTaskId?: string | null;
   ideTaskBoundAt?: Date | null;
+  ideHandoffRevokedAt?: Date | null;
+  ideProvisioningFailureCode?: string | null;
+  ideProvisioningAttemptCount?: number;
   retrySequence?: number;
   executionPhase: string;
   progressLabel: string | null;
@@ -200,6 +204,7 @@ export function implementationStateDto(
 ): BugReportImplementationState | null {
   if (!value) return null;
   const status = value.status as BugReportImplementationState['status'];
+  const issue = provisioningIssue(value);
   let modelTier = extractModelTierFromLabel(value.progressLabel);
   if (!modelTier) {
     const approvalAudit = [...audits].reverse().find((audit) => audit.action === 'IMPLEMENTATION_APPROVED');
@@ -222,10 +227,11 @@ export function implementationStateDto(
             reference: value.id,
             phase: value.executionPhase === 'QUEUED' ? 'IDE_HANDOFF_READY' : clipped(value.executionPhase, 32),
             taskId: clipped(value.ideTaskId, 160) || null,
+            ...(issue ? { provisioningIssue: issue } : {}),
           }
         : null,
     phase: clipped(value.executionPhase, 32) || 'QUEUED',
-    progressLabel: stripModelTierMarker(clipped(value.progressLabel, 160)),
+    progressLabel: issue ?? stripModelTierMarker(clipped(value.progressLabel, 160)),
     lastProgressAt: value.lastProgressAt?.toISOString() ?? null,
     progressCount: value.progressCount,
     checkpointCount: value.checkpointCount,
@@ -311,6 +317,26 @@ export function implementationProgressNote(value: ImplementationProgressSnapshot
     : label;
 }
 
+// The IDE bridge keeps PENDING until receipt. Its first accepted handoff records startedAt.
+export function activeIdeHandoff(source: AgentProgressSource) {
+  const job = source.implementation;
+  if (
+    !job?.id ||
+    job.id !== source.implementationActiveJobId ||
+    job.status !== 'PENDING' ||
+    job.executionPhase !== 'IDE_HANDOFF_READY' ||
+    !job.ideTaskId ||
+    job.ideHandoffRevokedAt ||
+    !job.startedAt
+  )
+    return null;
+  return {
+    startedAt: job.startedAt,
+    updatedAt: job.lastProgressAt ?? job.startedAt,
+    note: stripModelTierMarker(job.progressLabel) ?? 'Đang thực hiện thay đổi và kiểm thử.',
+  };
+}
+
 function implementationStage(source: AgentProgressSource, fallbackAt: Date | null): BugReportAgentProgress | null {
   const implementation = source.implementation;
   if (!implementation || implementation.status === 'CHANGES_REQUESTED') return null;
@@ -352,6 +378,10 @@ function implementationStage(source: AgentProgressSource, fallbackAt: Date | nul
     };
   }
   if (implementation.status === 'PENDING' || implementation.status === 'LEASED') {
+    const active = activeIdeHandoff(source);
+    if (active) return { stage: 'IMPLEMENTING', note: active.note, updatedAt: active.updatedAt.toISOString() };
+    const issue = provisioningIssue(implementation);
+    if (issue) return { stage: 'QUEUED_FOR_FIX', note: issue, updatedAt: implementation.updatedAt.toISOString() };
     const agOwned = isAgExecutionOwner(implementation.executionOwner);
     const ideOwned = implementation.executionOwner === 'IDE';
     const autoOwned = implementation.executionOwner === 'AUTO';

@@ -59597,7 +59597,7 @@
       "filePath": "apps/api/src/modules/bug-reports/bug-report.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 7788,
+        "sizeBytes": 7836,
         "lineCount": 251,
         "ext": ".ts"
       }
@@ -59766,8 +59766,8 @@
       "filePath": "apps/api/src/modules/bug-reports/inbox-implementation.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 165758,
-        "lineCount": 4144,
+        "sizeBytes": 164522,
+        "lineCount": 4117,
         "ext": ".ts"
       }
     },
@@ -59898,6 +59898,32 @@
       "metadata": {
         "sizeBytes": 3182,
         "lineCount": 79,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/bug-reports/mission-provisioning.test.ts",
+      "type": "File",
+      "label": "mission-provisioning.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/mission-provisioning.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 7459,
+        "lineCount": 190,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/bug-reports/mission-provisioning.ts",
+      "type": "File",
+      "label": "mission-provisioning.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/bug-reports/mission-provisioning.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3855,
+        "lineCount": 92,
         "ext": ".ts"
       }
     },
@@ -60039,7 +60065,7 @@
       "filePath": "apps/api/src/modules/bug-reports/routes/bug-report-inbox-admin.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 20271,
+        "sizeBytes": 20277,
         "lineCount": 468,
         "ext": ".ts"
       }
@@ -60156,8 +60182,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-agent.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18722,
-        "lineCount": 511,
+        "sizeBytes": 18818,
+        "lineCount": 514,
         "ext": ".ts"
       }
     },
@@ -60169,8 +60195,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-crud.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22306,
-        "lineCount": 551,
+        "sizeBytes": 22552,
+        "lineCount": 562,
         "ext": ".ts"
       }
     },
@@ -60195,8 +60221,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-filters.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 16476,
-        "lineCount": 447,
+        "sizeBytes": 16648,
+        "lineCount": 454,
         "ext": ".ts"
       }
     },
@@ -60221,8 +60247,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-next-action.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 22243,
-        "lineCount": 532,
+        "sizeBytes": 22662,
+        "lineCount": 538,
         "ext": ".ts"
       }
     },
@@ -60234,8 +60260,8 @@
       "filePath": "apps/api/src/modules/bug-reports/service/bug-report-progress.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 21410,
-        "lineCount": 498,
+        "sizeBytes": 22683,
+        "lineCount": 528,
         "ext": ".ts"
       }
     },
@@ -63926,8 +63952,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list-not-combo-live.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 10326,
-        "lineCount": 248,
+        "sizeBytes": 10338,
+        "lineCount": 251,
         "ext": ".ts"
       }
     },
@@ -78070,8 +78096,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.test.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12265,
-        "lineCount": 331,
+        "sizeBytes": 13054,
+        "lineCount": 353,
         "ext": ".ts"
       }
     },
@@ -78083,8 +78109,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/bug-report-presenters.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 17038,
-        "lineCount": 490,
+        "sizeBytes": 17504,
+        "lineCount": 500,
         "ext": ".tsx"
       }
     },
@@ -78109,8 +78135,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportDetailDrawer.test.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 29117,
-        "lineCount": 638,
+        "sizeBytes": 29935,
+        "lineCount": 656,
         "ext": ".tsx"
       }
     },
@@ -78213,8 +78239,8 @@
       "filePath": "apps/web/app/dashboard/bug-reports/components/BugReportImplementationStatusCards.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 7558,
-        "lineCount": 179,
+        "sizeBytes": 7800,
+        "lineCount": 183,
         "ext": ".tsx"
       }
     },
@@ -85636,8 +85662,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10225,
-        "lineCount": 374,
+        "sizeBytes": 10262,
+        "lineCount": 383,
         "ext": ".ts"
       }
     },
@@ -96933,8 +96959,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/system-and-career.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 55457,
-        "lineCount": 572,
+        "sizeBytes": 55986,
+        "lineCount": 574,
         "ext": ".ts"
       }
     },
@@ -97843,8 +97869,8 @@
       "filePath": "packages/shared/src/types/bug-report/implementation-gates.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 21257,
-        "lineCount": 604,
+        "sizeBytes": 21287,
+        "lineCount": 605,
         "ext": ".ts"
       }
     },
@@ -174331,7 +174357,7 @@
     }
   ],
   "stats": {
-    "totalNodes": 7745,
+    "totalNodes": 7747,
     "totalEdges": 10660,
     "nodeTypeCounts": {
       "Workspace": 3,
@@ -174341,7 +174367,7 @@
       "SharedType": 2184,
       "DesignToken": 12,
       "UIComponent": 936,
-      "File": 3264
+      "File": 3266
     },
     "edgeTypeCounts": {
       "EXPORTS": 2433,

@@ -18,7 +18,9 @@ import {
   canRetryInboxImplementation,
 } from '../inbox-implementation.service.js';
 import { AGENT_READABLE_STATUSES, BugReportError } from './bug-report-filters.js';
+import { provisioningIssue } from '../mission-provisioning.js';
 import {
+  activeIdeHandoff,
   bugReportAgentProgress,
   canRecoverGate,
   implementationFailureDto,
@@ -264,6 +266,10 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
     );
   }
   if (implementation && ['PENDING', 'LEASED', 'RUNNING'].includes(implementation.status)) {
+    const active = activeIdeHandoff(source);
+    if (active) return nextAction('AGENT', 'CONTINUE_IMPLEMENTATION', 'Đang xử lý', active.note, active.startedAt);
+    const issue = provisioningIssue(implementation);
+    if (issue) return nextAction('AGENT', 'IMPLEMENT', 'Lỗi khởi tạo Codex', issue, implementation.updatedAt);
     const ideOwned = isSupportedImplementationOwner(implementation.executionOwner);
     const engineLabel =
       implementation.executionOwner === 'IDE'

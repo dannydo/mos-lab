@@ -93,6 +93,7 @@ const implementationJobSummarySelect = {
   executionOwner: true,
   ideTaskId: true,
   ideTaskBoundAt: true,
+  ideHandoffRevokedAt: true,
   executionPhase: true,
   sourceVersion: true,
   planVersion: true,
@@ -111,6 +112,12 @@ const implementationJobSummarySelect = {
   createdAt: true,
   leaseExpiresAt: true,
   leaseHeartbeatAt: true,
+} as const;
+
+export const missionJobSelect = {
+  ...implementationJobSummarySelect,
+  ideProvisioningFailureCode: true,
+  ideProvisioningAttemptCount: true,
 } as const;
 
 export const reportInclude = {
@@ -200,7 +207,7 @@ export const listReportInclude = {
   inboxImplementationJobs: {
     orderBy: { createdAt: 'desc' as const },
     take: 1,
-    select: implementationJobSummarySelect,
+    select: missionJobSelect,
   },
 } satisfies Prisma.CrmBugReportInclude;
 

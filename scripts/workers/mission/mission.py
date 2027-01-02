@@ -15,7 +15,7 @@ from urllib.request import build_opener, HTTPRedirectHandler, Request
 import control
 from mission_acceptance import independent_review
 from mission_qa import Diagnostic, MAX_REPAIRS, repair_prompt, repair_reason, run_checked, verified_tests, resume_draft, review_patch
-from codex_runner import CODEX, Codex
+from codex_runner import CODEX, Codex, provisioning_failure
 from mission_transfer import sync_reviews
 NODE = control.HOST
 WORKER = 'danny-' + NODE.lower() + '-codex'
@@ -477,7 +477,9 @@ def execute(job):
     provision = '/ide-task-bridge/provisioning/' + job['jobId']
     try:
         if job['stage'] == 'claim':
+            failure_code = 'CODEX_WORKTREE_FAILED'
             job['base'] = checkout(path, job['branchName'])
+            failure_code = None
         if job['stage'] in ('claim', 'binding', 'running'):
             with Codex(path) as client:
                 key = job['ticketKey']
@@ -502,7 +504,8 @@ def execute(job):
     except Exception as err:
         log_failure(job['ticketKey'] + ' ' + job['stage'], err)
         if job['stage'] == 'claim':
-            api(provision + '/defer', dict(requestId=job['requestId'], failureCode='CODEX_APP_SERVER_UNAVAILABLE'))
+            api(provision + '/defer', dict(requestId=job['requestId'],
+                                           failureCode=failure_code or provisioning_failure(err)))
             return
         if isinstance(err, HTTPError) and err.code == 409:
             job['stage'] = 'inactive'

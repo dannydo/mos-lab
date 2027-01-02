@@ -8,6 +8,7 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     summary:
       'Code, test, commit và deploy chỉ diễn ra trong Antigravity IDE (Zorin AG mặc định 2 slot, Mac AG phụ 2 slot hoặc Auto-overflow) và Codex IDE hiển thị. Zorin AG là Primary cho AutoClarify, AutoPlan và MAI Chat Bridge (tự failover sang Mac AG nếu Zorin AG offline > 45 giây). Inbox giữ cổng duyệt, handoff và receipt đã kiểm chứng; commit và deploy vẫn là hai quyết định Danny tách biệt.',
     commandments: [
+      'Mỗi phiên Codex Mission chạy trong thư mục đã giao với quyền mạng tắt. Nếu Mac gặp lỗi khởi tạo từ lần thử thứ ba trước khi gắn task, Mission đối chiếu phiên bản yêu cầu và phê duyệt Codex AUTO, cấp mã yêu cầu mới cho cùng job và ưu tiên lại Zorin. Màn hình quản trị hiển thị nguyên nhân và số lần thử.',
       'Mission từ Chat cần Danny duyệt mục tiêu, người dùng, đường dẫn, câu trả lời và từng tiêu chí trước khi giao Codex. QA độc lập đối chiếu từng mục với bản sửa. Thiếu bằng chứng thì dừng trước duyệt commit. Chỉ gửi nghiệm thu sau khi kiểm tra lại các tiêu chí trên bản phát hành.',
       'APPROVED triage không tự là quyền chạy code: Danny phải thực hiện hành động Duyệt code/test riêng, ticket phải READY, có priority và có native plan khớp source version.',
       'Mặc định định tuyến implementation sang Zorin AG (AG_WIN, tối đa 2 slot song song), hỗ trợ chọn AUTO (tràn sang Mac AG khi Zorin AG đủ 2/2 slot hoặc offline > 45 giây) hoặc chỉ định trực tiếp Mac AG (AG_MAC, tối đa 2 slot song song). Zorin AG đảm nhận Primary cho AutoClarify, AutoPlan và AgChatBridge (MAI), tự failover sang Mac AG nếu Zorin AG offline > 45 giây.',
@@ -41,9 +42,10 @@ export const MOS_BIBLE_SYSTEM_AND_CAREER_COMMANDMENTS: readonly MosBibleCommandm
     ],
     routeScopes: ['/dashboard/bug-reports'],
     status: 'REVISED',
-    version: '1.38.0',
-    effectiveFrom: '2026-12-30',
+    version: '1.39.0',
+    effectiveFrom: '2027-01-02',
     sources: [
+      { label: 'Khôi phục khởi tạo Codex AUTO', reference: 'apps/api/src/modules/bug-reports/mission-provisioning.ts' },
       { label: 'Codex Zorin · kiểm thử và tự sửa trong handoff', reference: 'scripts/workers/mission/mission.py' },
       {
         label: 'IDE release evidence and atomic checkpoint',

@@ -28,6 +28,7 @@ import {
   removeVietnameseTones,
 } from '@mos-lab/shared';
 import { inboxImplementationSourceVersion } from './inbox-implementation-version.js';
+import { deferProvisioning } from './mission-provisioning.js';
 import {
   extractModelTierFromLabel,
   missionFilter,
@@ -1076,35 +1077,7 @@ export class InboxImplementationService {
       throw new InboxImplementationError('Yêu cầu provisioning IDE không hợp lệ.', 422, 'IDE_PROVISIONING_INVALID');
     if (!/^[A-Z0-9_]{3,100}$/.test(normalizedFailureCode))
       throw new InboxImplementationError('Mã lỗi provisioning IDE không hợp lệ.', 422, 'IDE_PROVISIONING_INVALID');
-    const existingJob = await fastify.prisma.crm.crmInboxImplementationJob.findUnique?.({
-      where: { id: normalizedJobId },
-      select: { ideProvisioningAttemptCount: true, executionOwner: true, progressLabel: true },
-    });
-    const attemptCount = Math.max(1, Number(existingJob?.ideProvisioningAttemptCount || 1));
-    const backoffMs = Math.min(300_000, 60_000 * 2 ** (attemptCount - 1));
-    const retryAfter = new Date(Date.now() + backoffMs);
-    const modelTier = extractModelTierFromLabel(existingJob?.progressLabel);
-    const ownerLabel = existingJob?.executionOwner ? missionOwner(existingJob.executionOwner, modelTier) : 'Codex IDE';
-    const progressLabel = modelTier
-      ? `Chờ ${ownerLabel} tạo handoff cục bộ. [model:${modelTier}]`
-      : `Chờ ${ownerLabel} tạo handoff cục bộ.`;
-    const deferred = await fastify.prisma.crm.crmInboxImplementationJob.updateMany({
-      where: {
-        id: normalizedJobId,
-        ideProvisioningRequestId: normalizedRequestId,
-        ideProvisioningState: 'LEASED',
-        ideTaskId: null,
-        ideHandoffRevokedAt: null,
-      },
-      data: {
-        ideProvisioningState: 'PENDING',
-        ideProvisioningLeaseToken: null,
-        ideProvisioningLeaseExpiresAt: retryAfter,
-        ideProvisioningFailureCode: normalizedFailureCode,
-        executionPhase: 'IDE_PROVISIONING_PENDING',
-        progressLabel,
-      },
-    });
+    const deferred = await deferProvisioning(fastify, normalizedJobId, normalizedRequestId, normalizedFailureCode);
     if (!deferred.count)
       throw new InboxImplementationError(
         'Provisioning IDE đã stale hoặc bị thu hồi.',

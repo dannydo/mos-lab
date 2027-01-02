@@ -90,6 +90,7 @@ export interface BugReportIdeHandoffState {
   reference: string;
   phase: string;
   taskId: string | null;
+  provisioningIssue?: string;
 }
 
 export interface BindInboxIdeTaskRequest {

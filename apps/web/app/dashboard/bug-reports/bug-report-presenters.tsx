@@ -201,6 +201,14 @@ export function bugReportWorkerActivity(
     : null;
   const evidence = implementation.lastProgressAt ? formatProgressUpdated(implementation.lastProgressAt) : null;
 
+  if (implementation.status === 'PENDING' && report.agentProgress.stage === 'IMPLEMENTING') {
+    return {
+      headline: report.agentProgress.note || 'Đang xử lý',
+      elapsed: elapsed ? `Đã chạy ${elapsed}` : 'Đang bắt đầu',
+      evidence,
+      active: true,
+    };
+  }
   if (implementation.status === 'RUNNING') {
     const headline =
       implementation.phase === 'COMMITTING'
@@ -211,6 +219,8 @@ export function bugReportWorkerActivity(
     return { headline, elapsed: elapsed ? `Đã chạy ${elapsed}` : 'Đang bắt đầu', evidence, active: true };
   }
   if (implementation.status === 'PENDING' || implementation.status === 'LEASED') {
+    const issue = implementation.ideHandoff?.provisioningIssue;
+    if (issue) return { headline: 'Lỗi khởi tạo Codex', elapsed: null, evidence: issue, active: false };
     const headline =
       implementation.phase === 'COMMIT_APPROVED'
         ? 'Chờ Worker Mac tạo commit'

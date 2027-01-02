@@ -104,8 +104,8 @@ export class BugReportService {
     return listBugReports(fastify, query);
   }
 
-  static detail(fastify: FastifyInstance, id: number): Promise<BugReportDetail> {
-    return getBugReportDetail(fastify, id);
+  static detail(fastify: FastifyInstance, id: number, includeDiagnostics = false): Promise<BugReportDetail> {
+    return getBugReportDetail(fastify, id, includeDiagnostics);
   }
 
   static mine(fastify: FastifyInstance, reporterStaffId: number): Promise<MyBugReportsResponse> {
