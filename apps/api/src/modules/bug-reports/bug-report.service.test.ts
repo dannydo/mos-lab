@@ -312,6 +312,15 @@ test('agent queue projects the latest durable implementation job for terminal an
     completedAt: updatedAt,
     updatedAt,
   });
+  const acceptance = {
+    ...terminal.inboxImplementationJobs[0],
+    sourceVersion: 'v1:source',
+    planVersion: 'v1:plan',
+    testsJson: JSON.stringify([
+      { command: 'Mission QA', status: 'FAILED', failureCode: 'MISSION_ACCEPTANCE' },
+      { command: 'pnpm verify:quick', status: 'PASSED' },
+    ]),
+  };
   const review = report(14, {
     id: 'review-ready',
     status: 'AWAITING_COMMIT_REVIEW',
@@ -330,7 +339,18 @@ test('agent queue projects the latest durable implementation job for terminal an
     updatedAt,
   });
   const fastify = {
-    prisma: { crm: { crmBugReport: { findMany: async () => [terminal, review] } } },
+    prisma: {
+      crm: {
+        crmBugReport: {
+          findMany: async () => [
+            terminal,
+            review,
+            report(15, acceptance),
+            report(16, { ...acceptance, retrySequence: 3 }),
+          ],
+        },
+      },
+    },
   };
 
   const queue = await BugReportService.agentQueue(fastify as never);
@@ -340,6 +360,9 @@ test('agent queue projects the latest durable implementation job for terminal an
   assert.notEqual(queue[0]?.nextAction.label, 'Quyết định retry');
   assert.equal(queue[1]?.agentProgress.stage, 'AWAITING_DANNY_COMMIT_REVIEW');
   assert.equal(queue[1]?.nextAction.type, 'REVIEW_COMMIT');
+  assert.equal(queue[2]?.nextAction.actor, 'DANNY');
+  assert.equal(queue[2]?.nextAction.type, 'RETRY_IMPLEMENTATION');
+  assert.equal(queue[3]?.nextAction.type, 'REWORK');
 });
 
 test('projects a plain-language reporter view without exposing operating gates', () => {

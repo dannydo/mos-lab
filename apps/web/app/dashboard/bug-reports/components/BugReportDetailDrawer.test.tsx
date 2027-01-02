@@ -452,6 +452,29 @@ describe('BugReportDetailDrawer behavior', () => {
     ['canRetryImplementation', 'retryImplementation', 'Chạy tiếp code/test'],
   ] as const;
 
+  it.each([true, false])('keeps rework available after QA failure with retry=%s', async (canRetryImplementation) => {
+    const props = propsFor(
+      makeDetail({
+        status: 'APPROVED',
+        agentProgress: { stage: 'IMPLEMENTATION_FAILED', note: null, updatedAt: capturedAt },
+        implementation: makeImplementation({
+          retrySequence: canRetryImplementation ? 2 : 3,
+          canRetryImplementation,
+          reviewCandidate: { jobId: 'failed', sourceVersion: 'v1:source', planVersion: 'v1:plan' },
+        }),
+      })
+    );
+    render(<BugReportDetailDrawer {...props} />);
+    const revise = await screen.findByRole('button', { name: 'Yêu cầu sửa lại' });
+    expect(Boolean(screen.queryByRole('button', { name: 'Chạy tiếp code/test' }))).toBe(canRetryImplementation);
+    expect(screen.queryByRole('button', { name: 'Duyệt commit' })).not.toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'Duyệt deploy' })).not.toBeInTheDocument();
+    fireEvent.click(revise);
+    expect(await screen.findByLabelText('Lý do yêu cầu sửa lại')).toBeInTheDocument();
+    expect(props.requestImplementationChanges).not.toHaveBeenCalled();
+    expect(props.retryImplementation).not.toHaveBeenCalled();
+  });
+
   it.each(recoveryCases)(
     'preserves server recovery precedence for %s and requires confirmation',
     async (flag, action, label) => {

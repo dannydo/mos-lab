@@ -103,11 +103,13 @@ export function BugReportDetailHeaderActions({
     detail.clarification.status === 'READY';
   const showQueuedCodeExecution = canTriage && approvalReceived;
   const showPlanRevision = canTriage && Boolean(detail.planReview) && !approvalReceived;
-  const showRecoveryActions =
+  const failedImplementation =
     canTriage &&
     detail.agentProgress.stage === 'IMPLEMENTATION_FAILED' &&
     Boolean(detail.priority) &&
-    detail.clarification.status === 'READY' &&
+    detail.clarification.status === 'READY';
+  const showRecoveryActions =
+    failedImplementation &&
     Boolean(
       detail.implementation?.canAuthorizeBuildLockRecoveryRetry ||
       detail.implementation?.canAuthorizeQualityGateRecoveryRetry ||
@@ -118,6 +120,7 @@ export function BugReportDetailHeaderActions({
   const showQueuedCommit = canTriage && (detail.agentProgress.stage === 'QUEUED_FOR_COMMIT' || commitApprovalReceived);
   const showCommitReview =
     canTriage && detail.agentProgress.stage === 'AWAITING_DANNY_COMMIT_REVIEW' && !commitApprovalReceived;
+  const showRequestChanges = (failedImplementation || showCommitReview) && detail.implementation?.reviewCandidate;
   const showQueuedDeploy = canTriage && (detail.agentProgress.stage === 'QUEUED_FOR_DEPLOY' || deployApprovalReceived);
   const showDeployApproval =
     canTriage && detail.agentProgress.stage === 'AWAITING_DANNY_DEPLOY_APPROVAL' && !deployApprovalReceived;
@@ -129,6 +132,7 @@ export function BugReportDetailHeaderActions({
     showQueuedCodeExecution ||
     showPlanRevision ||
     showRecoveryActions ||
+    showRequestChanges ||
     showQueuedCommit ||
     showCommitReview ||
     showQueuedDeploy ||
@@ -386,16 +390,16 @@ export function BugReportDetailHeaderActions({
                   Duyệt commit
                 </Button>
               </Popconfirm>
-              {detail.implementation?.reviewCandidate && (
-                <Button
-                  disabled={saving || commitApprovalReceived}
-                  icon={<AppIcon icon={RefreshCw} size="sm" />}
-                  onClick={onOpenChangesModal}
-                >
-                  Yêu cầu sửa lại
-                </Button>
-              )}
             </>
+          )}
+          {showRequestChanges && (
+            <Button
+              disabled={saving || commitApprovalReceived}
+              icon={<AppIcon icon={RefreshCw} size="sm" />}
+              onClick={onOpenChangesModal}
+            >
+              Yêu cầu sửa lại
+            </Button>
           )}
           {showQueuedDeploy && (
             <Button

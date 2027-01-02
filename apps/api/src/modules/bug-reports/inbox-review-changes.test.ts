@@ -81,7 +81,7 @@ function fixture() {
         crmInboxImplementationJob: {
           findUnique: async () => structuredClone(state.job),
           updateMany: async ({ where, data }: { where: { status: string }; data: MutableRow }) => {
-            assert.equal(where.status, 'AWAITING_COMMIT_REVIEW');
+            assert.equal(where.status, state.job.status);
             if (lostCas || state.job.status !== where.status) return { count: 0 };
             Object.assign(state.job, data);
             return { count: 1 };
@@ -127,6 +127,26 @@ function fixture() {
     },
   };
 }
+
+test('returning an exhausted QA job keeps its evidence and queues one replan with fresh approval', async () => {
+  const f = fixture();
+  const testsJson = JSON.stringify([{ command: 'Mission QA', status: 'FAILED', failureCode: 'MISSION_ACCEPTANCE' }]);
+  Object.assign(f.state.job, {
+    status: 'FAILED',
+    executionPhase: 'FAILED',
+    retrySequence: 3,
+    failureCode: 'QUALITY_GATE_FAILED',
+    testsJson,
+  });
+  await InboxImplementationService.requestChanges(f.fastify, 29, 1, input);
+  await InboxImplementationService.requestChanges(f.fastify, 29, 1, input);
+  assert.equal(f.state.job.status, 'CHANGES_REQUESTED');
+  assert.equal(f.state.job.testsJson, testsJson);
+  assert.equal(f.state.report.implementationActiveJobId, null);
+  assert.equal(f.state.report.implementationApprovedAt, null);
+  assert.equal(f.state.followUps.length, 1);
+  assert.equal(f.state.audits.length, 1);
+});
 
 test('request changes preserves candidate/history, revokes execution, and atomically emits only native planning', async () => {
   const f = fixture();

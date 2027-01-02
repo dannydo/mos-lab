@@ -50,6 +50,8 @@ import {
   CHECKOUT_DRAFT_JOB,
   checkedDraftHash,
   validatedDraft,
+  canReturnFailedAttempt,
+  canRetryInboxImplementation,
   canAuthorizeQualityGateRecoveryRetry,
   recoveryCandidate,
   type QualityGateRecoveryRootCause,
@@ -81,9 +83,7 @@ function resolveRetryExecutionOwner(owner?: string | null): InboxImplementationE
   return 'AG_WIN';
 }
 
-export function canRetryInboxImplementation(source: { status: string; retrySequence: number }): boolean {
-  return source.status === 'FAILED' && source.retrySequence < MAX_DANNY_RETRY_SEQUENCE;
-}
+export { canRetryInboxImplementation };
 
 const IMPLEMENTATION_PROGRESS_LABELS = {
   CODEX_STARTED: 'Codex đang phân tích và triển khai trong worktree riêng.',
@@ -1655,23 +1655,19 @@ export class InboxImplementationService {
       if (
         !['IN_PROGRESS', 'APPROVED'].includes(report.status) ||
         report.implementationActiveJobId !== job.id ||
-        job.status !== 'AWAITING_COMMIT_REVIEW' ||
-        job.executionPhase !== 'AWAITING_COMMIT_REVIEW' ||
+        (!canReturnFailedAttempt(job) &&
+          (job.status !== 'AWAITING_COMMIT_REVIEW' || job.executionPhase !== 'AWAITING_COMMIT_REVIEW')) ||
         job.commitSha
       ) {
-        throw new InboxImplementationError(
-          'Chỉ candidate đang chờ duyệt commit mới được trả sửa.',
-          409,
-          'REVIEW_NOT_OPEN'
-        );
+        throw new InboxImplementationError('Lượt hiện tại chưa thể trả sửa.', 409, 'REVIEW_NOT_OPEN');
       }
       const now = new Date();
       const changed = await tx.crmInboxImplementationJob.updateMany({
         where: {
           id: job.id,
           reportId,
-          status: 'AWAITING_COMMIT_REVIEW',
-          executionPhase: 'AWAITING_COMMIT_REVIEW',
+          status: job.status,
+          executionPhase: job.executionPhase,
           updatedAt: job.updatedAt,
         },
         data: { status: 'CHANGES_REQUESTED', executionPhase: 'CHANGES_REQUESTED' },
@@ -1954,7 +1950,7 @@ export class InboxImplementationService {
         'RETRY_NOT_ALLOWED'
       );
     }
-    if (failed.retrySequence >= MAX_DANNY_RETRY_SEQUENCE) {
+    if (!canRetryInboxImplementation(failed)) {
       throw new InboxImplementationError(
         'Ticket đã dùng hết hai retry có xác nhận riêng; cần rà soát scope hoặc worktree trước khi tạo authorization mới.',
         409,

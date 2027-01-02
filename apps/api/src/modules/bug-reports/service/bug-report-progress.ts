@@ -26,6 +26,7 @@ import {
 } from '../inbox-implementation.service.js';
 import { clipped, safeJsonParse, type ReportWithRelations } from './bug-report-filters.js';
 import { provisioningIssue } from '../mission-provisioning.js';
+import { canReturnFailedAttempt } from './quality-gate-recovery.js';
 
 export function reporterDto(value: { id: number; displayName: string; role: string; avatarUrl: string | null }) {
   return { id: value.id, displayName: value.displayName, role: value.role, avatarUrl: value.avatarUrl };
@@ -218,7 +219,10 @@ export function implementationStateDto(
       : undefined,
     ...(modelTier ? { modelTier } : {}),
     reviewCandidate:
-      status === 'AWAITING_COMMIT_REVIEW' && value.id && value.sourceVersion && value.planVersion
+      (status === 'AWAITING_COMMIT_REVIEW' || canReturnFailedAttempt(value)) &&
+      value.id &&
+      value.sourceVersion &&
+      value.planVersion
         ? { jobId: value.id, sourceVersion: value.sourceVersion, planVersion: value.planVersion }
         : null,
     ideHandoff:
@@ -238,10 +242,7 @@ export function implementationStateDto(
     failureCode: clipped(value.failureCode, 100) || null,
     deploymentLane: implementationDeploymentLane(value),
     retrySequence: value.retrySequence ?? 0,
-    canRetryImplementation: canRetryInboxImplementation({
-      status: value.status,
-      retrySequence: value.retrySequence ?? 0,
-    }),
+    canRetryImplementation: canRetryInboxImplementation(value),
     canAuthorizeWorkerRecoveryRetry: canAuthorizeWorkerRecoveryRetry({
       ...value,
       retrySequence: value.retrySequence ?? -1,

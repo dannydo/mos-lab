@@ -568,6 +568,27 @@ test('Danny retry creates a bounded linked chain and leaves terminal evidence un
   assert.equal(terminal.status, 'FAILED');
   assert.equal(report.status, 'APPROVED');
   assert.equal(auditAction, 'AGENT_IMPLEMENTATION_RETRY_QUEUED');
+  const tests = [
+    { command: 'Mission QA', status: 'FAILED', failureCode: 'MISSION_ACCEPTANCE' },
+    { command: 'pnpm verify:quick', status: 'PASSED' },
+  ];
+  Object.assign(terminal, {
+    id: report.implementationActiveJobId,
+    status: 'FAILED',
+    executionPhase: 'FAILED',
+    retrySequence: 2,
+    failureCode: 'QUALITY_GATE_FAILED',
+    testsJson: JSON.stringify([...tests, { command: 'lint', status: 'FAILED' }]),
+  });
+  const retry = () => InboxImplementationService.retryFailed(fastify as never, 16, 1);
+  await assert.rejects(retry(), { code: 'RETRY_LIMIT_REACHED' });
+  Object.assign(terminal, { testsJson: JSON.stringify(tests) });
+  assert.equal(await retry(), true);
+  assert.equal(createdRows[1]?.retryOfJobId, terminal.id);
+  assert.equal(createdRows[1]?.retrySequence, 3);
+  Object.assign(terminal, { id: report.implementationActiveJobId, retrySequence: 3 });
+  await assert.rejects(retry(), { code: 'RETRY_LIMIT_REACHED' });
+  assert.equal(createdRows.length, 2);
 });
 
 test('Danny may authorize exactly one recovery retry for a known Worker failure after the normal cap', async () => {

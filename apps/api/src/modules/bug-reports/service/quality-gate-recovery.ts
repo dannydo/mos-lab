@@ -1,6 +1,49 @@
 import type { InboxImplementationTestResult, VerifiedDraftCheck } from '@mos-lab/shared';
 
 export const MAX_DANNY_RETRY_SEQUENCE = 2;
+
+type FailedAttempt = {
+  status: string;
+  retrySequence?: number;
+  executionPhase?: string;
+  failureCode?: string | null;
+  testsJson?: string | null;
+  commitSha?: string | null;
+};
+
+export function canReturnFailedAttempt(job: FailedAttempt): boolean {
+  return (
+    job.status === 'FAILED' &&
+    job.executionPhase === 'FAILED' &&
+    !job.commitSha &&
+    job.failureCode === 'QUALITY_GATE_FAILED' &&
+    (job.retrySequence ?? 0) >= MAX_DANNY_RETRY_SEQUENCE
+  );
+}
+
+// Only an isolated acceptance failure earns one additional Danny-confirmed run.
+// The new run must pass the same technical and independent QA checks.
+export function canRetryInboxImplementation(job: FailedAttempt): boolean {
+  if (job.status !== 'FAILED') return false;
+  const sequence = job.retrySequence ?? 0;
+  if (sequence < MAX_DANNY_RETRY_SEQUENCE) return true;
+  if (sequence !== MAX_DANNY_RETRY_SEQUENCE || !canReturnFailedAttempt(job)) return false;
+  try {
+    const tests: InboxImplementationTestResult[] = JSON.parse(job.testsJson || '[]');
+    if (!Array.isArray(tests)) return false;
+    const blockers = tests.filter((test) => test?.status !== 'PASSED');
+    return (
+      blockers.length === 1 &&
+      blockers[0]?.command === 'Mission QA' &&
+      blockers[0].status === 'FAILED' &&
+      blockers[0].failureCode === 'MISSION_ACCEPTANCE' &&
+      tests.some((test) => test.command === 'pnpm verify:quick' && test.status === 'PASSED')
+    );
+  } catch {
+    return false;
+  }
+}
+
 export const CODEX_VISUAL_RETRY_SEQUENCE = 3;
 export const LEGACY_GAME_BK_PRIVATE_QA_RETRY_SEQUENCE = 4;
 // Legacy checkout recovery was approved only for the last failed attempt of MOS-FEAT-300.

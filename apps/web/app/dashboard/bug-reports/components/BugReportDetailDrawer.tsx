@@ -249,14 +249,16 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
           }}
         />
         <BugReportReasonModal
-          title="Yêu cầu sửa lại trước commit"
+          title={
+            detail?.implementation?.status === 'FAILED' ? 'Yêu cầu lập lại phương án' : 'Yêu cầu sửa lại trước commit'
+          }
           open={changesOpen}
           onCancel={() => setChangesOpen(false)}
           okText="Gửi yêu cầu sửa lại"
           confirmLoading={saving}
           reason={changesReason}
           onReasonChange={setChangesReason}
-          description="Candidate và bằng chứng cũ được giữ nguyên. Agent lập plan mới; chỉ chạy code/test sau một phê duyệt mới của Danny. Không commit hoặc đóng ticket."
+          description="Mission giữ bản nháp và kết quả kiểm thử cũ. Agent sẽ lập phương án mới và chờ Danny duyệt trước khi chạy code/test."
           ariaLabel="Lý do yêu cầu sửa lại"
           placeholder="Nêu phần chưa đạt và kết quả cần bổ sung (ít nhất 10 ký tự)."
           onConfirm={async () => {
@@ -506,8 +508,11 @@ export function BugReportDetailDrawer({ onClose, canTriage, comment, ...actions 
         ]}
       >
         <p>
-          Lượt này dùng một lần chạy trong hạn mức. Codex trên Zorin sẽ khôi phục bản nháp nếu còn đủ dữ liệu và khớp
-          với kết quả trước. Nếu cần, worker sẽ tạo lại từ đầu. Commit và deploy cần duyệt riêng.
+          {detail?.implementation?.status === 'FAILED' && detail.implementation.reviewCandidate
+            ? 'Đây là lượt bổ sung cuối để sửa lỗi QA. Nếu vẫn chưa đạt, hãy chọn “Yêu cầu sửa lại”.'
+            : 'Lượt này dùng một lần chạy trong hạn mức.'}{' '}
+          Codex trên Zorin sẽ khôi phục bản nháp nếu còn đủ dữ liệu và khớp với kết quả trước. Nếu cần, worker sẽ tạo
+          lại từ đầu. Commit và deploy cần duyệt riêng.
         </p>
       </AdaptiveModal>
       {shareOpen && detail && (

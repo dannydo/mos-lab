@@ -19,6 +19,7 @@ import {
 } from '../inbox-implementation.service.js';
 import { AGENT_READABLE_STATUSES, BugReportError } from './bug-report-filters.js';
 import { provisioningIssue } from '../mission-provisioning.js';
+import { canReturnFailedAttempt } from './quality-gate-recovery.js';
 import {
   activeIdeHandoff,
   bugReportAgentProgress,
@@ -125,7 +126,8 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
     const retrySequence = implementation.retrySequence ?? 0;
     const failure = implementationFailureDto(implementation);
     const category = failure?.category;
-    if (!canRetryInboxImplementation({ status: implementation.status, retrySequence })) {
+    const canRetry = canRetryInboxImplementation(implementation);
+    if (!canRetry) {
       const canRecoverWorker = canAuthorizeWorkerRecoveryRetry({
         status: implementation.status,
         retrySequence,
@@ -173,6 +175,20 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
           implementation.updatedAt
         );
       }
+      if (
+        canReturnFailedAttempt(implementation) &&
+        implementation.id &&
+        implementation.sourceVersion &&
+        implementation.planVersion
+      ) {
+        return nextAction(
+          'DANNY',
+          'REWORK',
+          'Yêu cầu sửa lại',
+          implementationFailureNote(implementation),
+          implementation.updatedAt
+        );
+      }
       return nextAction(
         'SYSTEM',
         'NONE',
@@ -188,15 +204,17 @@ export function bugReportNextAction(source: AgentProgressSource): BugReportNextA
     return nextAction(
       'DANNY',
       'RETRY_IMPLEMENTATION',
-      needsCleanWorktree(implementation.failureCode)
-        ? 'Tạo lại worktree'
-        : category === 'CODE'
-          ? 'Rà soát lỗi code/test'
-          : category === 'EVIDENCE'
-            ? 'Kiểm tra bằng chứng'
-            : category === 'INFRASTRUCTURE'
-              ? 'Kiểm tra môi trường'
-              : 'Rà soát lượt chạy',
+      canReturnFailedAttempt(implementation)
+        ? 'Chạy tiếp code/test hoặc yêu cầu sửa lại'
+        : needsCleanWorktree(implementation.failureCode)
+          ? 'Tạo lại worktree'
+          : category === 'CODE'
+            ? 'Rà soát lỗi code/test'
+            : category === 'EVIDENCE'
+              ? 'Kiểm tra bằng chứng'
+              : category === 'INFRASTRUCTURE'
+                ? 'Kiểm tra môi trường'
+                : 'Rà soát lượt chạy',
       implementationFailureNote(implementation),
       implementation.status === 'RUNNING'
         ? (implementation.lastProgressAt ?? implementation.updatedAt)
