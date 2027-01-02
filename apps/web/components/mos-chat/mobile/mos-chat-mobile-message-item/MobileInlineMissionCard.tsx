@@ -1,6 +1,7 @@
 'use client';
 
 import React, { useMemo, useState } from 'react';
+import { message as antdMessage } from 'antd';
 import {
   isCanonicalSuperAdminIdentity,
   isSuperAdminRole,
@@ -56,6 +57,8 @@ export const MobileInlineMissionCard: React.FC<MobileInlineMissionCardProps> = (
         setIsReopenOpen(false);
         setReopenFeedback('');
       }
+    } catch (error) {
+      antdMessage.error(error instanceof Error ? error.message : 'Không thể thực hiện thao tác Mission.');
     } finally {
       setActionLoading(null);
     }

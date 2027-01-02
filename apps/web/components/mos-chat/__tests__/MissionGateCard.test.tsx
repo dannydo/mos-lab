@@ -48,6 +48,45 @@ describe('Universal 3-Gate MissionGateCard & Enterprise Realtime Sync', () => {
     },
   };
 
+  it('binds retry confirmation to the failed attempt and hides it from other users', () => {
+    const onExecuteAction = vi.fn();
+    const card = (job: string, isSuperAdmin = true) => (
+      <MissionGateCard
+        isDark={false}
+        isSuperAdmin={isSuperAdmin}
+        onExecuteAction={onExecuteAction}
+        mission={{
+          ...baseMission,
+          status: 'APPROVED',
+          stage: 'NEEDS_INFO',
+          superAdminActions: {
+            ...baseMission.superAdminActions!,
+            canApproveImplementation: false,
+            executionPhase: 'FAILED',
+            activeJobId: job,
+            canRetryImplementation: true,
+          },
+        }}
+      />
+    );
+    const { rerender } = render(card('first', false));
+    expect(screen.queryByText('Chạy tiếp code/test')).toBeNull();
+    rerender(card('first'));
+    fireEvent.click(screen.getByText('Chạy tiếp code/test'));
+    expect(onExecuteAction).not.toHaveBeenCalled();
+    rerender(card('second'));
+    expect(screen.queryByText('Duyệt chạy')).toBeNull();
+    fireEvent.click(screen.getByText('Chạy tiếp code/test'));
+    fireEvent.click(screen.getByText('Để sau'));
+    expect(onExecuteAction).not.toHaveBeenCalled();
+    fireEvent.click(screen.getByText('Chạy tiếp code/test'));
+    fireEvent.click(screen.getByText('Duyệt chạy'));
+    expect(onExecuteAction).toHaveBeenCalledExactlyOnceWith(
+      expect.objectContaining({ reportId: 301 }),
+      'RETRY_IMPLEMENTATION'
+    );
+  });
+
   it('renders PROCESS_CANON track badge, process preview, and triggers Gate 1 action for Super Admin', () => {
     const onExecuteAction = vi.fn();
     render(

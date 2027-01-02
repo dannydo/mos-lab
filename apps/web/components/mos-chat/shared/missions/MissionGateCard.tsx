@@ -3,6 +3,7 @@
 import React, { useState } from 'react';
 import type { MosChatMissionActionType, MosChatMissionSummary } from '@mos-lab/shared';
 import { MissionArtifactPreview } from './MissionArtifactPreview';
+import { MissionRetry } from './MissionRetry';
 
 export interface MissionGateCardProps {
   mission: MosChatMissionSummary;
@@ -191,6 +192,13 @@ export const MissionGateCard: React.FC<MissionGateCardProps> = ({
       {/* Action Buttons: Super Admin 3 Gates + Reporter Acceptance / Reopen */}
       {onExecuteAction && (
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: 6, alignItems: 'center' }}>
+          {isSuperAdmin && (
+            <MissionRetry
+              mission={mission}
+              busy={Boolean(loadingActionKey)}
+              onRetry={() => void onExecuteAction(mission, 'RETRY_IMPLEMENTATION')}
+            />
+          )}
           {canApproveGate1 && (
             <button
               type="button"

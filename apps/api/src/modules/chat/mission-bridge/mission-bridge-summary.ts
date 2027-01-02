@@ -16,6 +16,10 @@ import {
   type MosChatThreadReply,
 } from '@mos-lab/shared';
 import type { JwtUserPayload } from '../../../middlewares/auth.js';
+import {
+  canRetryInboxImplementation,
+  canRetryReviewedFailure,
+} from '../../bug-reports/service/quality-gate-recovery.js';
 
 export function formatTimeLabel(date: Date = new Date()): string {
   return new Intl.DateTimeFormat('vi-VN', {
@@ -160,6 +164,9 @@ export function buildMissionSummaryFromReport(
   activeJob?: {
     id: string;
     status: string;
+    retrySequence?: number;
+    failureCode?: string | null;
+    testsJson?: string | null;
     executionPhase: string | null;
     commitSha: string | null;
     changedFilesJson: string | null;
@@ -263,11 +270,13 @@ export function buildMissionSummaryFromReport(
         ? `Đã xây dựng xong bản thử nghiệm: ${activeJob.summary} — Chờ anh Danny kiểm tra và duyệt.`
         : 'Đã xây dựng và kiểm thử xong trên bản thử nghiệm! Đang chờ anh Danny duyệt.';
     }
-  } else if (activeJob?.status === 'FAILED' && activeJob.summary?.startsWith('QA chưa đạt')) {
+  } else if (activeJob?.status === 'FAILED') {
     stage = 'NEEDS_INFO';
     stepIndex = 2;
-    humanBadge = 'Cần kiểm tra lại';
-    humanSummary = activeJob.summary;
+    humanBadge = 'Kiểm thử chưa đạt';
+    humanSummary = activeJob.summary?.startsWith('QA chưa đạt')
+      ? activeJob.summary
+      : 'Lượt chạy đã dừng. Danny có thể xem lỗi và chọn cách xử lý.';
   } else if (report.status === 'IN_PROGRESS' || (report.status === 'APPROVED' && isJobActivelyRunning)) {
     stage = 'BUILDING';
     stepIndex = 2;
@@ -277,7 +286,19 @@ export function buildMissionSummaryFromReport(
   }
 
   const changedFiles = parseSafeStringList(activeJob?.changedFilesJson);
-  const canApproveImplementation = report.status === 'NEW' || (report.status === 'APPROVED' && !isJobActivelyRunning);
+  const canRetryImplementation = Boolean(
+    activeJob &&
+    activeJob.id === report.implementationActiveJobId &&
+    ['APPROVED', 'IN_PROGRESS'].includes(report.status) &&
+    report.clarificationStatus === 'READY' &&
+    activeJob.status === 'FAILED' &&
+    !activeJob.commitSha &&
+    activeJob.retrySequence !== undefined &&
+    (canRetryInboxImplementation(activeJob) || canRetryReviewedFailure(activeJob))
+  );
+  const canApproveImplementation =
+    report.status === 'NEW' ||
+    (report.status === 'APPROVED' && !isJobActivelyRunning && activeJob?.status !== 'FAILED');
   const canApproveCommit = Boolean(
     activeJob &&
     activeJob.status === 'AWAITING_COMMIT_REVIEW' &&
@@ -333,6 +354,7 @@ export function buildMissionSummaryFromReport(
     canReporterAccept: report.status === 'FIXED',
     superAdminActions: {
       canApproveImplementation,
+      canRetryImplementation,
       canApproveCommit,
       canApproveDeploy,
       canConfirmClose,

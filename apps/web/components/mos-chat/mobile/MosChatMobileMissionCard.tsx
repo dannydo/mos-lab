@@ -1,6 +1,7 @@
 'use client';
 
 import { MissionReviewEvidence } from '../shared/missions/MissionReviewEvidence';
+import { MissionRetry } from '../shared/missions/MissionRetry';
 import React, { useMemo, useState } from 'react';
 import { Check, CheckCircle2, ExternalLink, Loader2, Rocket, RotateCcw } from 'lucide-react';
 import { isAdminOrSuperAdminRole, type MosChatMissionActionType, type MosChatMissionSummary } from '@mos-lab/shared';
@@ -148,6 +149,13 @@ export const MosChatMobileMissionCard: React.FC<MosChatMobileMissionCardProps> =
           'Nhiệm vụ đang được triển khai trên hệ thống mOS Mission.'}
       </div>
 
+      {isStrictDannySuperAdmin && (
+        <MissionRetry
+          mission={mission}
+          busy={Boolean(actionLoading)}
+          onRetry={() => void handleExecuteMissionAction('RETRY_IMPLEMENTATION')}
+        />
+      )}
       {isStrictDannySuperAdmin && (mission.canSuperAdminApproveCommit || mission.canSuperAdminApproveDeploy) && (
         <MissionReviewEvidence key={mission.reportId} reportId={mission.reportId} />
       )}

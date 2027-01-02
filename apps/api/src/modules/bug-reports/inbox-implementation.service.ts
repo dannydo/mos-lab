@@ -51,6 +51,7 @@ import {
   checkedDraftHash,
   validatedDraft,
   canReturnFailedAttempt,
+  canRetryReviewedFailure,
   canRetryInboxImplementation,
   canAuthorizeQualityGateRecoveryRetry,
   recoveryCandidate,
@@ -1921,7 +1922,12 @@ export class InboxImplementationService {
   }
 
   /** Danny approves one linked job. The terminal receipt stays immutable. */
-  static async retryFailed(fastify: FastifyInstance, reportId: number, actorStaffId: number): Promise<boolean> {
+  static async retryFailed(
+    fastify: FastifyInstance,
+    reportId: number,
+    actorStaffId: number,
+    failedJobId?: string
+  ): Promise<boolean> {
     const report = await fastify.prisma.crm.crmBugReport.findUnique({
       where: { id: reportId },
       include: implementationReportInclude(),
@@ -1940,6 +1946,7 @@ export class InboxImplementationService {
     });
     if (
       !failed ||
+      (failedJobId !== undefined && failedJobId !== failed.id) ||
       failed.status !== 'FAILED' ||
       failed.sourceVersion !== gate.sourceVersion ||
       failed.planVersion !== gate.plan.planVersion
@@ -1950,9 +1957,9 @@ export class InboxImplementationService {
         'RETRY_NOT_ALLOWED'
       );
     }
-    if (!canRetryInboxImplementation(failed)) {
+    if (!canRetryInboxImplementation(failed) && !(failedJobId === failed.id && canRetryReviewedFailure(failed))) {
       throw new InboxImplementationError(
-        'Ticket đã dùng hết hai retry có xác nhận riêng; cần rà soát scope hoặc worktree trước khi tạo authorization mới.',
+        'Cần mở lại đúng lượt kiểm thử thất bại để xác nhận chạy tiếp.',
         409,
         'RETRY_LIMIT_REACHED'
       );
@@ -1964,7 +1971,21 @@ export class InboxImplementationService {
     const retryOwner = resolveRetryExecutionOwner(failed.executionOwner);
     const progressLabel = await retryMissionLabel(fastify, reportId, retryOwner, failed.progressLabel);
     const now = new Date();
-    const queued = await fastify.prisma.crm.$transaction(async (tx) => {
+    return fastify.prisma.crm.$transaction(async (tx) => {
+      // Claim the exact failed attempt before allocating its unique successor.
+      const attached = await tx.crmBugReport.updateMany({
+        where: { id: reportId, implementationActiveJobId: failed.id, updatedAt: report.updatedAt },
+        data: {
+          status: 'APPROVED',
+          statusSort: 0,
+          startedAt: null,
+          resolvedAt: null,
+          closedAt: null,
+          implementationActiveJobId: id,
+          updatedAt: now,
+        },
+      });
+      if (!attached.count) return false;
       await tx.crmInboxImplementationJob.create({
         data: {
           id,
@@ -1981,25 +2002,6 @@ export class InboxImplementationService {
           expiresAt: new Date(now.getTime() + JOB_TTL_MS),
         },
       });
-      const attached = await tx.crmBugReport.updateMany({
-        where: { id: reportId, implementationActiveJobId: failed.id },
-        data: {
-          status: 'APPROVED',
-          statusSort: 0,
-          startedAt: null,
-          resolvedAt: null,
-          closedAt: null,
-          implementationActiveJobId: id,
-          updatedAt: now,
-        },
-      });
-      if (!attached.count) {
-        await tx.crmInboxImplementationJob.update({
-          where: { id },
-          data: { status: 'STALE', failureCode: 'ACTIVE_JOB_RACE', executionPhase: 'STALE' },
-        });
-        return false;
-      }
       await tx.crmBugReportAudit.create({
         data: {
           reportId,
@@ -2018,7 +2020,6 @@ export class InboxImplementationService {
       });
       return true;
     });
-    return queued;
   }
 
   /**

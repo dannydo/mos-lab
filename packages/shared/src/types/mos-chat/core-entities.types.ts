@@ -132,6 +132,7 @@ export interface MosChatMissionSummary {
   canReporterAccept?: boolean;
   superAdminActions?: {
     canApproveImplementation: boolean;
+    canRetryImplementation?: boolean;
     canApproveCommit: boolean;
     canApproveDeploy: boolean;
     canConfirmClose: boolean;

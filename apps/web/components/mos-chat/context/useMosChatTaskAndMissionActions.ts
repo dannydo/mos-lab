@@ -326,6 +326,14 @@ export function useMosChatTaskAndMissionActions({
         if (brief === null) return null;
         const res = await apiClient.chat.missionAction(mission.reportId, {
           ...(brief ? { brief } : {}),
+          ...(action === 'RETRY_IMPLEMENTATION'
+            ? {
+                retry: {
+                  acknowledged: true as const,
+                  failedJobId: mission.superAdminActions?.activeJobId ?? undefined,
+                },
+              }
+            : {}),
           conversationId: mission.conversationId || activeConvId,
           messageId: mission.messageId || null,
           taskId: mission.taskId || null,

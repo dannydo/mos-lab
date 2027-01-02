@@ -73,6 +73,7 @@ export interface DeleteMosChatTaskResponse {
 
 export type MosChatMissionActionType =
   | 'APPROVE_IMPLEMENTATION'
+  | 'RETRY_IMPLEMENTATION'
   | 'APPROVE_COMMIT'
   | 'APPROVE_DEPLOY'
   | 'ACCEPT_RESULT'
@@ -107,6 +108,7 @@ export interface CreateMosChatMissionResponse {
 }
 
 export interface ActionMosChatMissionRequest {
+  retry?: import('../bug-report/implementation-gates.js').RetryBugReportImplementationRequest;
   brief?: import('../bug-report/mission-acceptance.js').MissionBrief;
   conversationId?: string;
   messageId?: string | null;

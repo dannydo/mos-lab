@@ -5,7 +5,7 @@ export const MAX_DANNY_RETRY_SEQUENCE = 2;
 type FailedAttempt = {
   status: string;
   retrySequence?: number;
-  executionPhase?: string;
+  executionPhase?: string | null;
   failureCode?: string | null;
   testsJson?: string | null;
   commitSha?: string | null;
@@ -21,7 +21,33 @@ export function canReturnFailedAttempt(job: FailedAttempt): boolean {
   );
 }
 
-// Only an isolated acceptance failure earns one additional Danny-confirmed run.
+// Extra runs require explicit confirmation bound to the failed job.
+// Keep infrastructure and missing evidence on their diagnostic recovery paths.
+export function canRetryReviewedFailure(job: FailedAttempt): boolean {
+  if (!canReturnFailedAttempt(job)) return false;
+  try {
+    const tests: InboxImplementationTestResult[] = JSON.parse(job.testsJson || '[]');
+    if (!Array.isArray(tests)) return false;
+    const blockers = tests.filter((test) => test?.status !== 'PASSED');
+    return (
+      blockers.length > 0 &&
+      blockers.every(
+        (test) =>
+          test?.status === 'FAILED' &&
+          Boolean(test.command) &&
+          (test.failureCode === 'MISSION_ACCEPTANCE'
+            ? test.command === 'Mission QA'
+            : /^(VERIFY_QUICK|LINT|TYPECHECK|FOCUSED_TEST|TEST|TEST_ASSERTION|UI_CONTRACT|PLAYWRIGHT_VISUAL)_FAILED$/.test(
+                test.failureCode ?? ''
+              ))
+      )
+    );
+  } catch {
+    return false;
+  }
+}
+
+// Legacy Inbox clients have one extra run for isolated acceptance failures.
 // The new run must pass the same technical and independent QA checks.
 export function canRetryInboxImplementation(job: FailedAttempt): boolean {
   if (job.status !== 'FAILED') return false;

@@ -4,6 +4,7 @@ import React from 'react';
 import { Check, CheckCircle2, ExternalLink, Loader2, Rocket, RotateCcw } from 'lucide-react';
 import type { MosChatMissionActionType, MosChatMissionSummary } from '@mos-lab/shared';
 import { MISSION_PROGRESS_STEPS } from './taskDetailHelpers';
+import { MissionRetry } from '../../shared/missions/MissionRetry';
 import type { MissionActionHandler, TaskMissionPermissions } from './taskDetailTypes';
 
 interface TaskDetailMissionSectionProps {
@@ -132,6 +133,11 @@ export const TaskDetailMissionSection: React.FC<TaskDetailMissionSectionProps> =
       {/* Super Admin Inline Gate Controls (Cổng 1, Cổng 2, Cổng 3) */}
       {isStrictDannySuperAdmin && (
         <div className="space-y-2 pt-1">
+          <MissionRetry
+            mission={mission}
+            busy={Boolean(actionLoading)}
+            onRetry={() => void onExecuteMissionAction('RETRY_IMPLEMENTATION')}
+          />
           {/* Gate 1: Approve Implementation */}
           {canApproveImplementation && (
             <button

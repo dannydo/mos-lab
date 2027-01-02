@@ -174,7 +174,23 @@ export async function registerChatMissionRoutes(fastify: FastifyInstance) {
           return reply.status(400).send({ error: 'Bad Request', message: 'Thiếu hành động thực thi mOS Mission.' });
         }
 
-        const { conversations, tasks } = await loadChatState(fastify);
+        const { conversations, tasks, accessConfig } = await loadChatState(fastify);
+        if (body.action === 'RETRY_IMPLEMENTATION') {
+          const directory = await loadStaffDirectoryCached(fastify);
+          const conv = conversations.find((item) => item.id === body.conversationId);
+          if (
+            !evaluateCanUserAccessMosChat(user, directory, accessConfig) ||
+            !conv ||
+            !canUserAccessConversation(conv, user, directory)
+          )
+            return reply.code(403).send();
+          const linked =
+            conv.messages.some((m) => m.missionId === reportId && (!body.messageId || m.id === body.messageId)) ||
+            tasks.some(
+              (task) => task.id === body.taskId && task.conversationId === conv.id && task.missionId === reportId
+            );
+          if (!linked) return reply.code(409).send({ message: 'Hãy mở lại thẻ Mission trong cuộc trò chuyện.' });
+        }
         const result = await ChatMissionBridgeService.executeMissionActionFromChat(
           fastify,
           user,

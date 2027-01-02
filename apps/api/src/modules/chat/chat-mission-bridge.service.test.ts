@@ -60,6 +60,66 @@ describe('ChatMissionBridgeService.buildMissionSummaryFromReport', () => {
     updatedAt: new Date('2026-10-17T10:05:00Z'),
   };
 
+  it('rejects an unauthorized, unconfirmed or stale retry before enqueuing', async () => {
+    const fastify = { prisma: { crm: { crmBugReport: { findUnique: async () => baseReport } } } };
+    const user: JwtUserPayload = { id: 1, username: 'admin', role: 'super_admin', displayName: 'Danny Do' };
+    const retry = (actor: JwtUserPayload, failedJobId?: string) =>
+      ChatMissionBridgeService.executeMissionActionFromChat(
+        fastify as never,
+        actor,
+        baseReport.id,
+        { action: 'RETRY_IMPLEMENTATION', retry: failedJobId ? { acknowledged: true, failedJobId } : undefined },
+        [],
+        []
+      );
+    await assert.rejects(retry({ ...user, username: 'other' }, 'old'), { statusCode: 403 });
+    await assert.rejects(retry(user), { statusCode: 422 });
+    await assert.rejects(retry(user, 'old'), { statusCode: 409 });
+  });
+
+  it('offers the correct action after repeated QA or combined technical failures', () => {
+    for (const [retrySequence, failures] of [
+      [3, ['MISSION_ACCEPTANCE']],
+      [2, ['UI_CONTRACT_FAILED', 'VERIFY_QUICK_FAILED']],
+      [7, ['FOCUSED_TEST_FAILED']],
+    ] as const) {
+      const job = {
+        id: baseReport.implementationActiveJobId,
+        status: 'FAILED',
+        executionPhase: 'FAILED',
+        commitSha: null,
+        retrySequence,
+        failureCode: 'QUALITY_GATE_FAILED',
+        testsJson: JSON.stringify(
+          failures.map((failureCode) => ({
+            command: failureCode === 'MISSION_ACCEPTANCE' ? 'Mission QA' : 'pnpm verify:quick',
+            status: 'FAILED',
+            failureCode,
+          }))
+        ),
+        changedFilesJson: null,
+        diffStat: null,
+        summary: null,
+        progressLabel: null,
+        updatedAt: new Date(),
+      };
+      const summary = buildMissionSummaryFromReport(baseReport, job);
+      assert.equal(summary.superAdminActions?.canRetryImplementation, true);
+      assert.equal(summary.superAdminActions?.canApproveImplementation, false);
+      assert.equal(summary.canSuperAdminApproveCommit, false);
+      assert.equal(summary.canSuperAdminApproveDeploy, false);
+      assert.equal(
+        buildMissionSummaryFromReport(baseReport, { ...job, id: 'old' }).superAdminActions?.canRetryImplementation,
+        false
+      );
+      assert.equal(
+        buildMissionSummaryFromReport(baseReport, { ...job, testsJson: '[]' }).superAdminActions
+          ?.canRetryImplementation,
+        false
+      );
+    }
+  });
+
   it('maps APPROVED report with active job to BUILDING stage in plain human language', () => {
     const summary = buildMissionSummaryFromReport(baseReport, {
       id: 'job-elsa-1',

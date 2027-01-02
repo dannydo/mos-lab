@@ -1,6 +1,7 @@
 'use client';
 
 import { MissionReviewEvidence } from '../shared/missions/MissionReviewEvidence';
+import { MissionRetry } from '../shared/missions/MissionRetry';
 import React, { useMemo, useState } from 'react';
 import { Tooltip, type GlobalToken } from 'antd';
 import { Check, CheckCircle2, ExternalLink, Loader2, MessageSquareReply, RefreshCw, Rocket } from 'lucide-react';
@@ -261,6 +262,13 @@ export const MosChatLiveMissionCard: React.FC<MosChatLiveMissionCardProps> = ({
         {mission.humanStatusSummary}
       </div>
 
+      {isStrictDannySuperAdmin && (
+        <MissionRetry
+          mission={mission}
+          busy={Boolean(missionActionLoadingKey)}
+          onRetry={() => void handleMissionInlineAction(mission, 'RETRY_IMPLEMENTATION')}
+        />
+      )}
       {isStrictDannySuperAdmin && (mission.canSuperAdminApproveCommit || mission.canSuperAdminApproveDeploy) && (
         <MissionReviewEvidence key={mission.reportId} reportId={mission.reportId} />
       )}

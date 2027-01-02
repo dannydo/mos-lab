@@ -179,6 +179,9 @@ export function usePortalMissionActions({
       if (brief === null) return;
       const res = await apiClient.chat.missionAction(mission.reportId, {
         ...(brief ? { brief } : {}),
+        ...(action === 'RETRY_IMPLEMENTATION'
+          ? { retry: { acknowledged: true as const, failedJobId: mission.superAdminActions?.activeJobId ?? undefined } }
+          : {}),
         conversationId: mission.conversationId,
         messageId: mission.messageId,
         taskId: mission.taskId || null,
@@ -214,7 +217,9 @@ export function usePortalMissionActions({
         setMissionReopenFeedbackByReportId((prev) => ({ ...prev, [mission.reportId]: '' }));
         notifyLivePeers();
 
-        if (action === 'APPROVE_IMPLEMENTATION') {
+        if (action === 'RETRY_IMPLEMENTATION') {
+          antdMessage.success(res.statusMessage || 'Đã xếp hàng một lượt code/test.');
+        } else if (action === 'APPROVE_IMPLEMENTATION') {
           antdMessage.success(
             `🚀 Đã duyệt Cổng 1 & chuyển #${mission.missionKey} vào hàng đợi thực thi của mOS Mission!`
           );

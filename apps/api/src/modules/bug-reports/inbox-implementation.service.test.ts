@@ -589,6 +589,12 @@ test('Danny retry creates a bounded linked chain and leaves terminal evidence un
   Object.assign(terminal, { id: report.implementationActiveJobId, retrySequence: 3 });
   await assert.rejects(retry(), { code: 'RETRY_LIMIT_REACHED' });
   assert.equal(createdRows.length, 2);
+  const retryReviewed = (jobId: string) => InboxImplementationService.retryFailed(fastify as never, 16, 1, jobId);
+  await assert.rejects(retryReviewed('outdated'), { code: 'RETRY_NOT_ALLOWED' });
+  assert.equal(await retryReviewed(terminal.id), true);
+  assert.equal(createdRows[2]?.retryOfJobId, terminal.id);
+  assert.equal(createdRows[2]?.retrySequence, 4);
+  assert.equal(createdRows[2]?.executionPhase, 'IDE_PROVISIONING_PENDING');
 });
 
 test('Danny may authorize exactly one recovery retry for a known Worker failure after the normal cap', async () => {

@@ -105,6 +105,9 @@ export async function syncLinkedMissionsIntoChatState(
           id: true,
           status: true,
           executionPhase: true,
+          failureCode: true,
+          retrySequence: true,
+          testsJson: true,
           commitSha: true,
           changedFilesJson: true,
           diffStat: true,
@@ -142,6 +145,9 @@ export async function syncLinkedMissionsIntoChatState(
 
       const prevUpdatedAt = msg.mission?.updatedAt;
       const prevStage = msg.mission?.stage;
+      const retryChanged =
+        Boolean(msg.mission?.superAdminActions?.canRetryImplementation) !==
+        Boolean(summary.superAdminActions?.canRetryImplementation);
       msg.mission = {
         ...summary,
         conversationId: conv.id,
@@ -150,7 +156,7 @@ export async function syncLinkedMissionsIntoChatState(
       };
       msg.missionKey = summary.key;
 
-      if (prevUpdatedAt !== summary.updatedAt || prevStage !== summary.stage) {
+      if (retryChanged || prevUpdatedAt !== summary.updatedAt || prevStage !== summary.stage) {
         stateMutated = true;
       }
 
@@ -236,7 +242,12 @@ export async function syncLinkedMissionsIntoChatState(
     if (!mId) continue;
     const summary = summaryByReportId.get(mId);
     if (!summary) continue;
-    if (task.mission?.updatedAt !== summary.updatedAt || task.mission?.stage !== summary.stage) {
+    if (
+      task.mission?.updatedAt !== summary.updatedAt ||
+      task.mission?.stage !== summary.stage ||
+      Boolean(task.mission?.superAdminActions?.canRetryImplementation) !==
+        Boolean(summary.superAdminActions?.canRetryImplementation)
+    ) {
       stateMutated = true;
     }
     task.mission = {

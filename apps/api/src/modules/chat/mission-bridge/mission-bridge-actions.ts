@@ -16,6 +16,7 @@ import type { JwtUserPayload } from '../../../middlewares/auth.js';
 import { BugReportError, BugReportService, serialize, stateSnapshot } from '../../bug-reports/bug-report.service.js';
 import { InboxFollowUpService } from '../../bug-reports/inbox-follow-up.service.js';
 import { InboxImplementationService } from '../../bug-reports/inbox-implementation.service.js';
+import { canManageBugInbox } from '../../bug-reports/routes/bug-report-route-guards.js';
 import {
   inboxImplementationPlanVersion,
   inboxImplementationSourceVersion,
@@ -126,7 +127,21 @@ export async function executeMissionActionFromChat(
   let systemReply: MosChatThreadReply | null = null;
   const now = new Date();
 
-  if (action === 'APPROVE_IMPLEMENTATION') {
+  if (action === 'RETRY_IMPLEMENTATION') {
+    if (!canManageBugInbox(user)) throw new BugReportError('Chỉ Danny được duyệt chạy tiếp.', 403);
+    if (body.retry?.acknowledged !== true || !body.retry.failedJobId)
+      throw new BugReportError('Cần xác nhận đúng lượt kiểm thử.', 422);
+    if (body.retry.failedJobId !== report.implementationActiveJobId)
+      throw new BugReportError('Lượt chạy đã thay đổi. Hãy mở lại thẻ Mission.', 409);
+    const queued = await InboxImplementationService.retryFailed(
+      fastify,
+      reportId,
+      actorStaffId,
+      body.retry.failedJobId
+    );
+    if (!queued) throw new BugReportError('Lượt chạy đã thay đổi. Hãy mở lại thẻ Mission.', 409);
+    responseMessage = 'Đã xếp hàng một lượt code/test.';
+  } else if (action === 'APPROVE_IMPLEMENTATION') {
     if (!isSuperAdmin) {
       throw new BugReportError('Chỉ Super Admin Danny mới có quyền duyệt triển khai.', 403);
     }
@@ -454,6 +469,9 @@ export async function executeMissionActionFromChat(
             id: true,
             status: true,
             executionPhase: true,
+            failureCode: true,
+            retrySequence: true,
+            testsJson: true,
             commitSha: true,
             changedFilesJson: true,
             diffStat: true,
@@ -465,8 +483,11 @@ export async function executeMissionActionFromChat(
       : null;
 
   let matchedMessage: MosChatMessage | null = null;
+  const isRetry = action === 'RETRY_IMPLEMENTATION';
   for (const conv of conversations) {
+    if (isRetry && conv.id !== body.conversationId) continue;
     for (const msg of conv.messages || []) {
+      if (isRetry && (msg.missionId !== reportId || (body.messageId && msg.id !== body.messageId))) continue;
       if ((body.messageId && msg.id === body.messageId) || msg.missionId === reportId) {
         matchedMessage = msg;
         break;
@@ -475,7 +496,12 @@ export async function executeMissionActionFromChat(
     if (matchedMessage) break;
   }
 
-  const matchedTask = tasks.find((t) => (body.taskId && t.id === body.taskId) || t.missionId === reportId) || null;
+  const matchedTask =
+    tasks.find((t) =>
+      isRetry
+        ? t.conversationId === body.conversationId && t.missionId === reportId && t.id === body.taskId
+        : (body.taskId && t.id === body.taskId) || t.missionId === reportId
+    ) || null;
 
   const contextInfo = {
     conversationId: body.conversationId || matchedMessage?.conversationId || matchedTask?.conversationId,
