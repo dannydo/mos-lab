@@ -2,7 +2,7 @@
 
 import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import dayjs from 'dayjs';
-import { Customer, isTelesalesRole, Staff, LASH_TOUCHUP_SYSTEM_CONFIG } from '@mos-lab/shared';
+import { type ComboExitFilter, Customer, isTelesalesRole, Staff, LASH_TOUCHUP_SYSTEM_CONFIG } from '@mos-lab/shared';
 import {
   computeLocaDateRange,
   readInitialActiveTab,
@@ -66,7 +66,8 @@ export function useLocaData(options?: UseLocaDataOptions) {
   const [currentUser] = useState<Staff | null>(readStoredCurrentUser);
 
   // Main UI States
-  const [activeTab, setActiveTab] = useState<string>(readInitialActiveTab);
+  const [activeTab, setActiveTab] = useState(() => readInitialActiveTab(currentUser?.role));
+  const [comboExit, setComboExit] = useState<ComboExitFilter>('ALL');
   const [contactSubTab, setContactSubTab] = useState<LocaContactSubTab>('ALL');
 
   // Date Navigation States for New LoCa
@@ -75,7 +76,10 @@ export function useLocaData(options?: UseLocaDataOptions) {
 
   // Search and Filter States
   const [searchQuery, setSearchQuery] = useState('');
-  const [sortField, setSortField] = useState('daysSinceLastVisit');
+  const [regularSort, setRegularSort] = useState('daysSinceLastVisit');
+  const [exitSort, setExitSort] = useState('comboExitAt_desc');
+  const sortField = activeTab === 'COMBO_EXIT' ? exitSort : regularSort;
+  const setSortField = activeTab === 'COMBO_EXIT' ? setExitSort : setRegularSort;
   const [assignedStaffId, setAssignedStaffId] = useState<string | number>('ALL');
   const [bookingStatusFilter, setBookingStatusFilterState] = useState<LocaBookingStatusFilter>('ALL');
 
@@ -122,6 +126,7 @@ export function useLocaData(options?: UseLocaDataOptions) {
   const customersAndStats = useLocaCustomersAndStats({
     currentUser,
     activeTab,
+    comboExit,
     activeTouchpointKey: touchpointConfig.activeTouchpointKey,
     contactSubTab,
     searchQuery,
@@ -170,6 +175,8 @@ export function useLocaData(options?: UseLocaDataOptions) {
     // states
     currentUser,
     activeTab,
+    comboExit,
+    setComboExit,
     activeTouchpointKey: touchpointConfig.activeTouchpointKey,
     contactSubTab,
     searchQuery,

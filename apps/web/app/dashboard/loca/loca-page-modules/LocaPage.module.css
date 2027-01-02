@@ -9,6 +9,10 @@
   margin-inline-end: 8px;
 }
 
+.locaPage :global(.loca-customer-table .responsive-data-scroll-hint) {
+  top: -24px;
+}
+
 .touchpointChip {
   background-color: var(--tp-bg, rgb(239 246 255));
   border-color: var(--tp-border, rgb(191 219 254));

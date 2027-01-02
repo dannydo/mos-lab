@@ -2,6 +2,9 @@ import type { CustomerOwnershipInfo } from './customer-ownership.types.js';
 
 export type BucketType = 'COMBO_LIVE' | 'COMBO_DEAD' | 'SINGLE' | 'COMBO_ELSA';
 
+export type ComboExitReason = 'EXPIRED' | 'EXHAUSTED';
+export type ComboExitFilter = 'ALL' | ComboExitReason;
+
 export type CustomerBookingStatusFilter = 'ALL' | 'BOOKED' | 'NO_BOOKING' | 'MISSED';
 
 /** Status assigned by WingsLashes at the time a service was booked. */
@@ -57,6 +60,8 @@ export interface Customer {
   totalSpent: number;
   totalVisits: number;
   bucket: BucketType;
+  comboExitAt?: string;
+  comboExitReason?: ComboExitReason;
   totalPromotionsUsed?: number;
   totalReferrals?: number;
   avatar?: string | null;
@@ -269,6 +274,7 @@ export type CustomerComboFilterStatus = 'ALL_OWNED' | 'LIVE' | 'EXPIRED' | 'NOT_
 
 export interface ListCustomersParams {
   bucket?: BucketType | 'ALL' | 'NOT_COMBO_LIVE' | 'NEW_LOCA';
+  comboExit?: ComboExitFilter;
   search?: string;
   page?: number | string;
   limit?: number | string;

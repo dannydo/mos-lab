@@ -1,7 +1,15 @@
-import { BucketType, SafeAny } from '@mos-lab/shared';
+import { BucketType, ComboExitFilter, ComboExitReason, SafeAny } from '@mos-lab/shared';
+
+export interface CustomerPageRow {
+  id: number | bigint;
+  comboExitAt?: string;
+  comboExitReason?: ComboExitReason;
+  total?: number | bigint;
+}
 
 export interface CustomerListQuery {
   bucket?: BucketType | 'ALL' | 'NOT_COMBO_LIVE' | 'NEW_LOCA';
+  comboExit?: ComboExitFilter;
   search?: string;
   page?: string;
   limit?: string;

@@ -12,10 +12,11 @@ import {
 } from '../../services/customer-bucket-sql.helper.js';
 import { daysSinceVisit } from '../../../projections/customer-visit-projection.service.js';
 import { fetchNewLocaComboMap } from './customer-list-new-loca.helper.js';
+import type { CustomerPageRow } from './customer-list.types.js';
 
 interface HydrateCustomerListRowsParams {
   fastify: FastifyInstance;
-  pageIds: number[];
+  pageRows: CustomerPageRow[];
   total: number;
   pageNum: number;
   limitNum: number;
@@ -29,7 +30,7 @@ interface HydrateCustomerListRowsParams {
 
 export async function hydrateCustomerListRows({
   fastify,
-  pageIds,
+  pageRows,
   total,
   pageNum,
   limitNum,
@@ -40,6 +41,8 @@ export async function hydrateCustomerListRows({
   staffId,
   includePotentialBasketTags,
 }: HydrateCustomerListRowsParams) {
+  const pageIds = pageRows.map((row) => Number(row.id));
+  const exits = new Map(pageRows.filter((row) => row.comboExitAt).map((row) => [Number(row.id), row]));
   const dataResult =
     pageIds.length > 0
       ? await fastify.prisma.legacy.$queryRawUnsafe<SafeAny[]>(
@@ -50,7 +53,7 @@ export async function hydrateCustomerListRows({
             up.is_foreign as isForeign,
             up.is_foreign_overridden as isForeignOverridden,
             (
-              SELECT ${bucket === 'COMBO_LIVE' ? LOCA_PHONE_SQL : "COALESCE(MAX(uc.phone_number), '')"}
+              SELECT ${bucket === 'COMBO_LIVE' || exits.size ? LOCA_PHONE_SQL : "COALESCE(MAX(uc.phone_number), '')"}
               FROM user_contact uc
               WHERE uc.user_id = u.id AND uc.is_disabled = 0
             ) as phone,
@@ -468,8 +471,11 @@ export async function hydrateCustomerListRows({
         ? { ...resolvedOwnership, assignedAt: assigned.assignedAt }
         : resolvedOwnership;
 
+    const exit = exits.get(Number(row.id));
     return {
       id: Number(row.id),
+      comboExitAt: exit?.comboExitAt,
+      comboExitReason: exit?.comboExitReason,
       name: row.name,
       phone: shouldMaskCustomerPhone(userRole) ? maskPhoneNumber(row.phone) : row.phone,
       email: row.email,

@@ -12,6 +12,7 @@ const { Title, Text } = Typography;
 export interface LocaHeaderSectionProps {
   themeMode: 'light' | 'dark';
   currentUser: Staff | null;
+  isComboExit: boolean;
   assignedStaffId: string | number;
   staffList: Staff[];
   onAssignedStaffChange: (value: string | number) => void;
@@ -21,6 +22,7 @@ export interface LocaHeaderSectionProps {
 export function LocaHeaderSection({
   themeMode,
   currentUser,
+  isComboExit,
   assignedStaffId,
   staffList,
   onAssignedStaffChange,
@@ -43,7 +45,9 @@ export function LocaHeaderSection({
           <span>Chiến Dịch LoCa</span>
         </Title>
         <Text className="mt-1 block text-sm text-[var(--mos-text-secondary)]">
-          Hệ thống chăm sóc đặc biệt dành cho khách hàng Combo Live (còn hạn, còn lần sử dụng).
+          {isComboExit
+            ? 'Khách đã hết hạn hoặc dùng hết lượt và chưa mua thêm combo.'
+            : 'Hệ thống chăm sóc đặc biệt dành cho khách hàng Combo Live (còn hạn, còn lần sử dụng).'}
         </Text>
       </div>
 

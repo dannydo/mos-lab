@@ -2,7 +2,7 @@
 
 import { useState, useCallback, useEffect, useRef, type Dispatch, type RefObject, type SetStateAction } from 'react';
 import dayjs from 'dayjs';
-import type { Customer, Staff } from '@mos-lab/shared';
+import type { ComboExitFilter, Customer, ListCustomersParams, Staff } from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import type {
   CustomTouchpoint,
@@ -16,6 +16,7 @@ import type {
 export interface UseLocaCustomersAndStatsParams {
   currentUser: Staff | null;
   activeTab: string;
+  comboExit: ComboExitFilter;
   activeTouchpointKey: string;
   contactSubTab: LocaContactSubTab;
   searchQuery: string;
@@ -36,6 +37,7 @@ export interface UseLocaCustomersAndStatsParams {
 export function useLocaCustomersAndStats({
   currentUser,
   activeTab,
+  comboExit,
   activeTouchpointKey,
   contactSubTab,
   searchQuery,
@@ -211,29 +213,29 @@ export function useLocaCustomersAndStats({
           : undefined;
       const resolvedRange = matchedTp ?? matchedCustomTp;
 
-      const daysFrom = resolvedRange ? resolvedRange.daysMin : undefined;
-      const daysTo = resolvedRange ? resolvedRange.daysMax : undefined;
-
-      const params: SafeAny = {
-        bucket: activeTab === 'NEW_LOCA' ? 'NEW_LOCA' : 'COMBO_LIVE',
-        daysSinceLastVisitMin:
-          activeTab === 'NEW_LOCA' ? undefined : daysFrom !== undefined ? daysFrom.toString() : undefined,
-        daysSinceLastVisitMax:
-          activeTab === 'NEW_LOCA' ? undefined : daysTo !== undefined ? daysTo.toString() : undefined,
+      const sort = activeTab === 'NEW_LOCA' && sortField === 'daysSinceLastVisit' ? 'purchaseDate_desc' : sortField;
+      const params: ListCustomersParams = {
         search: searchQuery || undefined,
-        sort:
-          activeTab === 'NEW_LOCA' && sortField === 'daysSinceLastVisit' ? 'purchaseDate_desc' : sortField || undefined,
-        sortField:
-          activeTab === 'NEW_LOCA' && sortField === 'daysSinceLastVisit' ? 'purchaseDate_desc' : sortField || undefined,
+        sort,
+        sortField: sort,
         page: currentPage,
         limit: pageSize,
-        assignedStaffId:
-          assignedStaffId === 'ALL' ? undefined : assignedStaffId === 'me' ? currentUser?.id : assignedStaffId,
       };
+      if (assignedStaffId !== 'ALL') {
+        params.assignedStaffId = assignedStaffId === 'me' ? currentUser?.id.toString() : String(assignedStaffId);
+      }
 
-      if (activeTab === 'NEW_LOCA') {
+      if (activeTab === 'COMBO_EXIT') {
+        params.bucket = 'COMBO_DEAD';
+        params.comboExit = comboExit;
+      } else if (activeTab === 'NEW_LOCA') {
+        params.bucket = 'NEW_LOCA';
         params.dateFrom = dateRange.dateFrom;
         params.dateTo = dateRange.dateTo;
+      } else {
+        params.bucket = 'COMBO_LIVE';
+        params.daysSinceLastVisitMin = resolvedRange?.daysMin?.toString();
+        params.daysSinceLastVisitMax = resolvedRange?.daysMax?.toString();
       }
 
       if (activeTab === 'HSD_30') params.hsd30 = 'true';
@@ -269,6 +271,7 @@ export function useLocaCustomersAndStats({
     currentPage,
     pageSize,
     activeTab,
+    comboExit,
     activeTouchpointKey,
     contactSubTab,
     searchQuery,
@@ -286,15 +289,23 @@ export function useLocaCustomersAndStats({
     if (!isInitializedRef.current) return;
     if (Object.keys(configs).length === 0) return;
     if (customerDebounceRef.current) clearTimeout(customerDebounceRef.current);
+    setLoading(true);
     const delay = isInitialCustomerFetchRef.current ? 0 : 300;
     isInitialCustomerFetchRef.current = false;
     customerDebounceRef.current = setTimeout(() => {
       fetchCustomerList();
     }, delay);
     return () => {
+      lastRequestIdRef.current++;
       if (customerDebounceRef.current) clearTimeout(customerDebounceRef.current);
     };
   }, [configs, currentPage, pageSize, activeTab, activeTouchpointKey, assignedStaffId, fetchCustomerList]);
+
+  // Clear the previous cohort when switching tabs or changing the reason.
+  useEffect(() => {
+    setCustomers([]);
+    setTotal(0);
+  }, [activeTab, comboExit]);
 
   useEffect(() => {
     let debounceTimer: ReturnType<typeof setTimeout> | null = null;

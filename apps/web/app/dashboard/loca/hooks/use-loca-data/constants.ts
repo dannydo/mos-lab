@@ -1,3 +1,4 @@
+import { isAdminOrSuperAdminRole } from '@mos-lab/shared';
 import type { CustomTouchpoint, Touchpoint } from './types';
 
 export interface LocaTabMeta {
@@ -15,6 +16,7 @@ export const DEFAULT_CUSTOM_TOUCHPOINTS: CustomTouchpoint[] = [
 export const TAB_KEYS: LocaTabMeta[] = [
   { id: 'NEW_LOCA', name: 'New LoCa', description: 'Khách hàng vừa mua Combo mới' },
   { id: 'LOCA_ALL', name: 'LoCa (Tất cả)', description: 'Tất cả khách hàng Combo Live' },
+  { id: 'COMBO_EXIT', name: 'Vừa rời Combo Live', description: 'Khách hết lượt hoặc hết hạn sử dụng combo' },
   { id: 'CONTACTED', name: 'Contacted', description: 'Khách hàng đã liên hệ' },
   { id: 'CALLBACK', name: 'Callback', description: 'Khách hàng hẹn gọi lại' },
   { id: 'BOOKED', name: 'Booked', description: 'Khách hàng đã book lịch' },
@@ -27,6 +29,10 @@ export const TAB_KEYS: LocaTabMeta[] = [
     description: 'Chi tiết công việc & hiệu suất hoạt động từng ngày/tuần/tháng',
   },
 ];
+
+export function visibleLocaTabs(role?: string) {
+  return TAB_KEYS.filter((tab) => tab.id !== 'COMBO_EXIT' || isAdminOrSuperAdminRole(role));
+}
 
 export const DEFAULT_RESET_TOUCHPOINTS: Touchpoint[] = [
   { key: 'now', label: 'Chạm 24h', daysMin: 1, daysMax: 1, color: 'blue' },

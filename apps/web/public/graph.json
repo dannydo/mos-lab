@@ -32028,6 +32028,30 @@
       }
     },
     {
+      "id": "type:@mos-lab/shared:ComboExitReason",
+      "type": "SharedType",
+      "label": "ComboExitReason",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ComboExitReason",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:ComboExitFilter",
+      "type": "SharedType",
+      "label": "ComboExitFilter",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "ComboExitFilter",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
       "id": "type:@mos-lab/shared:CustomerBookingStatusFilter",
       "type": "SharedType",
       "label": "CustomerBookingStatusFilter",
@@ -63902,8 +63926,8 @@
       "filePath": "apps/api/src/modules/customers/routes/customer-list-not-combo-live.test.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 8068,
-        "lineCount": 201,
+        "sizeBytes": 10326,
+        "lineCount": 248,
         "ext": ".ts"
       }
     },
@@ -64448,8 +64472,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-hydrate.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 19933,
-        "lineCount": 526,
+        "sizeBytes": 20312,
+        "lineCount": 532,
         "ext": ".ts"
       }
     },
@@ -64461,8 +64485,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-main.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 6855,
-        "lineCount": 191,
+        "sizeBytes": 7598,
+        "lineCount": 201,
         "ext": ".ts"
       }
     },
@@ -64500,8 +64524,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list-query.helper.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18374,
-        "lineCount": 480,
+        "sizeBytes": 19292,
+        "lineCount": 497,
         "ext": ".ts"
       }
     },
@@ -64513,8 +64537,8 @@
       "filePath": "apps/api/src/modules/customers/routes/list/customer-list.types.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 2157,
-        "lineCount": 85,
+        "sizeBytes": 2371,
+        "lineCount": 93,
         "ext": ".ts"
       }
     },
@@ -64723,6 +64747,19 @@
       "metadata": {
         "sizeBytes": 5605,
         "lineCount": 144,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:apps/api/src/modules/customers/services/combo-exit-sql.ts",
+      "type": "File",
+      "label": "combo-exit-sql.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/customers/services/combo-exit-sql.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 1871,
+        "lineCount": 34,
         "ext": ".ts"
       }
     },
@@ -85163,6 +85200,19 @@
       }
     },
     {
+      "id": "file:apps/web/app/dashboard/loca/components/loca-columns/comboExitColumns.tsx",
+      "type": "File",
+      "label": "comboExitColumns.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/loca/components/loca-columns/comboExitColumns.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 2689,
+        "lineCount": 90,
+        "ext": ".tsx"
+      }
+    },
+    {
       "id": "file:apps/web/app/dashboard/loca/components/loca-columns/locaAllColumns.tsx",
       "type": "File",
       "label": "locaAllColumns.tsx",
@@ -85378,8 +85428,8 @@
       "filePath": "apps/web/app/dashboard/loca/hooks/use-loca-data/constants.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2359,
-        "lineCount": 46,
+        "sizeBytes": 2693,
+        "lineCount": 52,
         "ext": ".ts"
       }
     },
@@ -85391,7 +85441,7 @@
       "filePath": "apps/web/app/dashboard/loca/hooks/use-loca-data/locaStorageHelpers.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 5624,
+        "sizeBytes": 5657,
         "lineCount": 156,
         "ext": ".ts"
       }
@@ -85430,8 +85480,8 @@
       "filePath": "apps/web/app/dashboard/loca/hooks/use-loca-data/useLocaCustomersAndStats.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 12853,
-        "lineCount": 361,
+        "sizeBytes": 12960,
+        "lineCount": 372,
         "ext": ".ts"
       }
     },
@@ -85469,8 +85519,8 @@
       "filePath": "apps/web/app/dashboard/loca/hooks/useLocaData.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10311,
-        "lineCount": 255,
+        "sizeBytes": 10691,
+        "lineCount": 262,
         "ext": ".ts"
       }
     },
@@ -85495,8 +85545,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/LocaFilterBar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9195,
-        "lineCount": 215,
+        "sizeBytes": 9848,
+        "lineCount": 233,
         "ext": ".tsx"
       }
     },
@@ -85508,8 +85558,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/LocaHeaderSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 2599,
-        "lineCount": 74,
+        "sizeBytes": 2762,
+        "lineCount": 78,
         "ext": ".tsx"
       }
     },
@@ -85573,8 +85623,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/locaPageUtils.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 3185,
-        "lineCount": 105,
+        "sizeBytes": 3242,
+        "lineCount": 106,
         "ext": ".ts"
       }
     },
@@ -85586,8 +85636,8 @@
       "filePath": "apps/web/app/dashboard/loca/loca-page-modules/useLocaPageController.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9900,
-        "lineCount": 375,
+        "sizeBytes": 10225,
+        "lineCount": 374,
         "ext": ".ts"
       }
     },
@@ -85599,8 +85649,8 @@
       "filePath": "apps/web/app/dashboard/loca/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 10394,
-        "lineCount": 311,
+        "sizeBytes": 10668,
+        "lineCount": 318,
         "ext": ".tsx"
       }
     },
@@ -95999,8 +96049,8 @@
       "filePath": "apps/web/lib/api/customers.api.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 27077,
-        "lineCount": 653,
+        "sizeBytes": 26848,
+        "lineCount": 649,
         "ext": ".ts"
       }
     },
@@ -96168,8 +96218,8 @@
       "filePath": "apps/web/lib/api/loca-care-preview.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 440,
-        "lineCount": 14,
+        "sizeBytes": 708,
+        "lineCount": 19,
         "ext": ".ts"
       }
     },
@@ -96792,8 +96842,8 @@
       "filePath": "packages/shared/src/business-rules/mos-bible/customer-and-combo.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 41891,
-        "lineCount": 491,
+        "sizeBytes": 42481,
+        "lineCount": 493,
         "ext": ".ts"
       }
     },
@@ -98183,8 +98233,8 @@
       "filePath": "packages/shared/src/types/customer/customer-core.types.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 13362,
-        "lineCount": 492,
+        "sizeBytes": 13565,
+        "lineCount": 498,
         "ext": ".ts"
       }
     },
@@ -116266,6 +116316,20 @@
     {
       "id": "edge:type:@mos-lab/shared:BucketType:ws:packages/shared",
       "source": "type:@mos-lab/shared:BucketType",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ComboExitReason:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ComboExitReason",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:ComboExitFilter:ws:packages/shared",
+      "source": "type:@mos-lab/shared:ComboExitFilter",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -148387,6 +148451,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/loca/components/loca-columns/comboExitColumns.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/loca/components/loca-columns/comboExitColumns.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/loca/components/loca-columns/locaAllColumns.tsx:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/loca/components/loca-columns/locaAllColumns.tsx",
       "target": "ws:packages/shared",
@@ -148485,6 +148556,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/loca/hooks/use-loca-data/constants.ts:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/loca/hooks/use-loca-data/constants.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/loca/hooks/use-loca-data/locaStorageHelpers.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/loca/hooks/use-loca-data/locaStorageHelpers.ts",
       "target": "ws:packages/shared",
@@ -148515,6 +148593,13 @@
     {
       "id": "edge:file:apps/web/app/dashboard/loca/hooks/useLocaData.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/loca/hooks/useLocaData.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
+      "id": "edge:file:apps/web/app/dashboard/loca/loca-page-modules/LocaFilterBar.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/loca/loca-page-modules/LocaFilterBar.tsx",
       "target": "ws:packages/shared",
       "type": "IMPORTS",
       "label": "IMPORTS_PACKAGE"
@@ -174246,31 +174331,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7741,
-    "totalEdges": 10655,
+    "totalNodes": 7745,
+    "totalEdges": 10660,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 237,
       "FastifyRoute": 1007,
       "Component": 102,
-      "SharedType": 2182,
+      "SharedType": 2184,
       "DesignToken": 12,
       "UIComponent": 936,
-      "File": 3262
+      "File": 3264
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2431,
+      "EXPORTS": 2433,
       "HANDLES_ROUTE": 1007,
       "RENDERS": 1038,
       "USES_TOKEN": 938,
-      "IMPORTS": 2081,
+      "IMPORTS": 2084,
       "QUERIES_MODEL": 776,
       "API_CALL": 2384
     },
     "fastifyRouteCount": 1007,
     "prismaModelCount": 237,
     "nextPageCount": 102,
-    "sharedTypeCount": 2182
+    "sharedTypeCount": 2184
   },
   "routes": [
     {

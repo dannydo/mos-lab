@@ -8,6 +8,7 @@ import { useTheme } from '~/context/ThemeContext';
 import { useTableConfig } from '~/hooks/useTableConfig';
 import { formatDuration, formatVND } from '~/lib/format-utils';
 import { getLocaColumns, getNewLocaColumns } from '../components/LocaColumns';
+import { comboExitMobileRenderer, getComboExitColumns } from '../components/loca-columns/comboExitColumns';
 import { useLocaData } from '../hooks/useLocaData';
 import { LOCA_CANONICAL_COLUMN_TITLES, LOCA_STORAGE_KEYS } from './locaPageTypes';
 import { resolveLocaTableSortField } from './locaPageUtils';
@@ -27,6 +28,8 @@ export function useLocaPageController() {
   const {
     currentUser,
     activeTab,
+    comboExit,
+    setComboExit,
     activeTouchpointKey,
     contactSubTab,
     searchQuery,
@@ -193,16 +196,26 @@ export function useLocaPageController() {
 
   useEffect(() => {
     setCurrentPage(1);
-  }, [activeTab, activeTouchpointKey, contactSubTab, searchQuery, sortField, assignedStaffId, setCurrentPage]);
+  }, [
+    activeTab,
+    activeTouchpointKey,
+    contactSubTab,
+    comboExit,
+    searchQuery,
+    sortField,
+    assignedStaffId,
+    setCurrentPage,
+  ]);
 
+  const isComboExit = activeTab === 'COMBO_EXIT';
   const handleTableChange = useCallback(
     (_pagination: SafeAny, _filters: SafeAny, tableSorter: SafeAny) => {
-      const nextSortField = resolveLocaTableSortField(tableSorter);
+      const nextSortField = resolveLocaTableSortField(tableSorter, isComboExit ? 'comboExitAt_desc' : undefined);
       if (nextSortField) {
         setSortField(nextSortField);
       }
     },
-    [setSortField]
+    [setSortField, isComboExit]
   );
 
   const handlePaginationChange = useCallback(
@@ -227,40 +240,28 @@ export function useLocaPageController() {
     [activityPageSize, setActivityPage, setActivityPageSize]
   );
 
-  const columns = getLocaColumns({
+  const columnOptions = {
     themeMode,
-    token,
     handleOpenDetailModal,
-    formatVND,
-    formatDuration,
     dailyPlanList,
     handleAddToPlan,
     makeCall,
     handleOpenSmsModal,
+    addingIds,
+    token,
+    formatVND,
+    formatDuration,
+    sortField,
+    currentPage,
+    pageSize,
+  };
+  const columns = getLocaColumns({
+    ...columnOptions,
     handleOpenBookingWizard: handleOpenBookingForCustomer,
     handleToggleTouchpoint,
     touchpointConfigs: configs['LOCA_ALL'],
-    addingIds,
-    sortField,
-    currentPage,
-    pageSize,
   });
-
-  const newLocaColumns = getNewLocaColumns({
-    themeMode,
-    token,
-    handleOpenDetailModal,
-    formatVND,
-    formatDuration,
-    dailyPlanList,
-    handleAddToPlan,
-    makeCall,
-    handleOpenSmsModal,
-    addingIds,
-    sortField,
-    currentPage,
-    pageSize,
-  });
+  const newLocaColumns = getNewLocaColumns(columnOptions);
 
   const {
     columns: locaConfigColumns,
@@ -270,7 +271,11 @@ export function useLocaPageController() {
     closeConfig: closeLocaConfig,
     saveConfig: saveLocaConfig,
     resetConfig: resetLocaConfig,
-  } = useTableConfig('loca_campaign_table', columns, { canonicalTitles: LOCA_CANONICAL_COLUMN_TITLES });
+  } = useTableConfig(
+    isComboExit ? 'loca_combo_exit_table' : 'loca_campaign_table',
+    isComboExit ? getComboExitColumns(columns, sortField) : columns,
+    { canonicalTitles: LOCA_CANONICAL_COLUMN_TITLES }
+  );
 
   useEffect(() => {
     closeLocaConfigRef.current = closeLocaConfig;
@@ -291,6 +296,8 @@ export function useLocaPageController() {
     currentUser,
     isLocaAllowed,
     activeTab,
+    comboExit,
+    setComboExit,
     activeTouchpointKey,
     contactSubTab,
     searchQuery,
@@ -329,6 +336,7 @@ export function useLocaPageController() {
     resetConfirmOpen,
     resettingConfig,
     newLocaColumns,
+    mobileRenderer: isComboExit ? comboExitMobileRenderer(columnOptions) : undefined,
     locaConfigColumns,
     locaRawConfig,
     locaConfigVisible,

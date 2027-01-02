@@ -1,6 +1,6 @@
 import type dayjs from 'dayjs';
 import type { Customer, Staff } from '@mos-lab/shared';
-import { DEFAULT_CUSTOM_TOUCHPOINTS, TAB_KEYS } from './constants';
+import { DEFAULT_CUSTOM_TOUCHPOINTS, visibleLocaTabs } from './constants';
 import type { CustomTouchpoint, LocaDatePreset } from './types';
 
 export function readStoredCurrentUser(): Staff | null {
@@ -15,12 +15,12 @@ export function readStoredCurrentUser(): Staff | null {
   }
 }
 
-export function readInitialActiveTab(): string {
+export function readInitialActiveTab(role?: string): string {
   if (typeof window === 'undefined') return 'LOCA_ALL';
   const urlParams = new URLSearchParams(window.location.search);
   const urlTab = urlParams.get('tab') || urlParams.get('activeTab');
   const savedTab = urlTab || localStorage.getItem('mos_loca_activeTab');
-  if (savedTab && TAB_KEYS.some((t) => t.id === savedTab)) {
+  if (savedTab && visibleLocaTabs(role).some((t) => t.id === savedTab)) {
     return savedTab;
   }
   return 'LOCA_ALL';

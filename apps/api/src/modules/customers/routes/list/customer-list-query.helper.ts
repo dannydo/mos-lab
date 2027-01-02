@@ -1,6 +1,7 @@
 import { addShampooFilter } from '../dark-shampoo-filter.js';
 import { SafeAny } from '@mos-lab/shared';
 import { getForeignSqlFilter } from '../../services/foreign-customer.service.js';
+import { buildComboExitJoin } from '../../services/combo-exit-sql.js';
 import { buildHasRealComboHistorySql, buildNoRealComboHistorySql } from '../../services/customer-bucket-sql.helper.js';
 import {
   ACTIVE_ELSA_NOT_EXISTS_SQL,
@@ -264,6 +265,15 @@ export async function buildCustomerListSql({
       if (needServiceBalance) {
         innerWhereClauses.push('usb_agg.live_count > 0', ACTIVE_ELSA_NOT_EXISTS_SQL);
       }
+    } else if (bStr === 'COMBO_DEAD' && query.comboExit) {
+      const exitJoin = buildComboExitJoin(allowedUserIds);
+      innerJoins += exitJoin;
+      countJoins += exitJoin;
+      innerWhereClauses.push(ACTIVE_ELSA_NOT_EXISTS_SQL);
+      if (query.comboExit !== 'ALL') {
+        innerWhereClauses.push('combo_exit.reason = ?');
+        innerParams.push(query.comboExit);
+      }
     } else if (bStr === 'COMBO_DEAD') {
       innerWhereClauses.push(
         buildHasRealComboHistorySql('u.id'),
@@ -411,7 +421,10 @@ export async function buildCustomerListSql({
   const innerWhereString = innerWhereClauses.length > 0 ? `WHERE ${innerWhereClauses.join(' AND ')}` : '';
 
   let innerOrderBy = 'ORDER BY u.id DESC';
-  if (sortParam === 'assignedAt_desc') {
+  if (query.comboExit && (sortParam === 'comboExitAt_desc' || sortParam === 'comboExitAt_asc')) {
+    const direction = sortParam === 'comboExitAt_asc' ? 'ASC' : 'DESC';
+    innerOrderBy = `ORDER BY combo_exit.exit_at ${direction}, u.id DESC`;
+  } else if (sortParam === 'assignedAt_desc') {
     innerOrderBy = 'ORDER BY assignment_sort.assigned_at DESC, u.id DESC';
   } else if (sortParam === 'assignedAt_asc') {
     innerOrderBy = 'ORDER BY assignment_sort.assigned_at ASC, u.id ASC';
@@ -450,8 +463,12 @@ export async function buildCustomerListSql({
     innerOrderBy = 'ORDER BY up.full_name DESC';
   }
 
+  const exitFields = query.comboExit
+    ? `, DATE_FORMAT(combo_exit.exit_at, '%Y-%m-%dT%H:%i:%s') AS comboExitAt,
+          combo_exit.reason AS comboExitReason, COUNT(*) OVER () AS total`
+    : '';
   const innerQuerySql = `
-        SELECT u.id
+        SELECT u.id${exitFields}
         FROM user u
         ${innerJoins}
         ${innerWhereString}

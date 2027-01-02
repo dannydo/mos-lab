@@ -3,6 +3,7 @@
 import React from 'react';
 import { Button, DatePicker, Input, Segmented, Tooltip, Typography } from 'antd';
 import type dayjs from 'dayjs';
+import type { ComboExitFilter } from '@mos-lab/shared';
 import {
   Calendar,
   ChevronLeft,
@@ -21,6 +22,8 @@ const { Text } = Typography;
 
 export interface LocaFilterBarProps {
   activeTab: string;
+  comboExit: ComboExitFilter;
+  onComboExitChange: (value: ComboExitFilter) => void;
   contactSubTab: LocaContactSubTab;
   datePreset: LocaDatePreset;
   selectedDate: dayjs.Dayjs;
@@ -38,6 +41,8 @@ export interface LocaFilterBarProps {
 
 export function LocaFilterBar({
   activeTab,
+  comboExit,
+  onComboExitChange,
   contactSubTab,
   datePreset,
   selectedDate,
@@ -73,6 +78,19 @@ export function LocaFilterBar({
 
       {/* MINIMALIST FILTER BAR (SINGLE ROW - RIGHT ALIGNED) */}
       <div className="flex w-full flex-wrap items-center justify-end gap-2.5 border-b border-slate-100 py-2 dark:border-slate-800/60">
+        {activeTab === 'COMBO_EXIT' && (
+          <Segmented<ComboExitFilter>
+            aria-label="Lý do rời Combo Live"
+            className="mr-auto font-medium"
+            value={comboExit}
+            onChange={onComboExitChange}
+            options={[
+              { value: 'ALL', label: 'Tất cả' },
+              { value: 'EXHAUSTED', label: 'Hết lượt' },
+              { value: 'EXPIRED', label: 'Hết hạn' },
+            ]}
+          />
+        )}
         {activeTab === 'NEW_LOCA' && (
           <Segmented
             value={datePreset}

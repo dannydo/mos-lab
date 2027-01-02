@@ -11,6 +11,7 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
       'Đơn bán Combo chuẩn phải Completed, có chi tiết Combo hợp lệ và cập nhật user_service_balance.',
       'Loại trừ package key chứa single, refill hoặc balance khỏi nhận diện Combo bán mới.',
       'Combo Live định nghĩa chuẩn xác: Vào thời điểm đặt lịch (order.date_created), khách hàng vẫn còn số dư combo (user_service_balance đã tồn tại trước đó), còn số lần sử dụng (normal_count + retain_count > 0) và còn hạn sử dụng (date_expired >= ngày đặt lịch hoặc không thời hạn).',
+      'LoCa · Vừa rời Combo Live chỉ tính khách đã hết mọi gói hợp lệ và ngoài diện bảo lưu Elsa. Mỗi khách xuất hiện một lần theo mốc kết thúc mới nhất của các ví, bỏ qua mi dưới. Ví còn lượt lấy thời điểm hết hạn. Ví dùng hết lấy thời điểm trừ lượt cuối có xác nhận số dư về 0. Khi khách mua thêm và có gói còn hiệu lực, khách trở lại Combo Live.',
       'Khách hàng combo không dùng gói vẫn là khách combo: Việc khách làm dịch vụ ngoài gói hoặc trả tiền mặt không biến khách đó thành khách lẻ; trạng thái combo gắn liền với tài khoản khách hàng tại thời điểm đặt lịch.',
       'Khách lẻ định nghĩa chuẩn xác: Là khách hàng hoàn toàn không có gói combo nào đang active tại thời điểm đặt lịch.',
       'Đối với KPI Telesale/Booking: Đơn hoàn tất (Completed) của khách Combo Live được tracking tiến độ riêng (Combo: +X Done); chỉ đơn của khách lẻ (Not Combo Live) mới tính vào chỉ tiêu KPI Done chính thức (450 Done).',
@@ -27,11 +28,12 @@ export const MOS_BIBLE_CUSTOMER_AND_COMBO_COMMANDMENTS: readonly MosBibleCommand
       '/dashboard/bk',
       '/dashboard/telesale-target',
     ],
-    status: 'ACTIVE',
-    version: '1.2.0',
-    effectiveFrom: '2026-10-06',
+    status: 'REVISED',
+    version: '1.3.0',
+    effectiveFrom: '2027-01-02',
     sources: [
       { label: 'Nhận diện Combo tập trung', reference: 'AGENTS.md · Rule #21' },
+      { label: 'Thời điểm rời Combo Live', reference: 'apps/api/src/modules/customers/services/combo-exit-sql.ts' },
       {
         label: 'Service chuẩn',
         reference: 'apps/api/src/modules/customers/services/combo-recognition.service.ts',

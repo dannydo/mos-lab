@@ -17,6 +17,7 @@ const NAMED_RGB_MAP: Record<string, readonly [number, number, number]> = {
 };
 
 const LOCA_SORTABLE_FIELDS: Record<string, string> = {
+  comboExitAt: 'comboExitAt',
   daysSinceLastVisit: 'daysSinceLastVisit',
   totalSpent: 'totalSpent',
   name: 'name',
@@ -78,12 +79,12 @@ export function getTouchpointPalette(colorStr: string | undefined, themeMode: st
   };
 }
 
-export function resolveLocaTableSortField(tableSorter: SafeAny): string | null {
+export function resolveLocaTableSortField(tableSorter: SafeAny, defaultSort = 'daysSinceLastVisit_asc'): string | null {
   const sorter = Array.isArray(tableSorter) ? tableSorter[0] : tableSorter;
   if (!sorter?.field) return null;
 
   if (!sorter.order) {
-    return 'daysSinceLastVisit_asc';
+    return defaultSort;
   }
 
   const sortableField = LOCA_SORTABLE_FIELDS[String(sorter.field)];

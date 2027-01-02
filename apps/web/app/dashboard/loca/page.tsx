@@ -6,7 +6,7 @@ import dynamic from 'next/dynamic';
 import { Space, Tabs } from 'antd';
 import { ResizableHeaderCell } from '../../../components/ResizableHeaderCell';
 import { DataTable } from '../../../components/ui';
-import { TAB_KEYS } from './hooks/useLocaData';
+import { visibleLocaTabs } from './hooks/use-loca-data/constants';
 import { LocaAccessDeniedCard } from './loca-page-modules/LocaAccessDeniedCard';
 import { LocaFilterBar } from './loca-page-modules/LocaFilterBar';
 import { LocaHeaderSection } from './loca-page-modules/LocaHeaderSection';
@@ -38,6 +38,8 @@ export default function LocaCampaignPage() {
     currentUser,
     isLocaAllowed,
     activeTab,
+    comboExit,
+    setComboExit,
     activeTouchpointKey,
     contactSubTab,
     searchQuery,
@@ -76,6 +78,7 @@ export default function LocaCampaignPage() {
     resetConfirmOpen,
     resettingConfig,
     newLocaColumns,
+    mobileRenderer,
     locaConfigColumns,
     locaRawConfig,
     locaConfigVisible,
@@ -130,6 +133,7 @@ export default function LocaCampaignPage() {
       <LocaHeaderSection
         themeMode={themeMode}
         currentUser={currentUser}
+        isComboExit={activeTab === 'COMBO_EXIT'}
         assignedStaffId={assignedStaffId}
         staffList={staffList}
         onAssignedStaffChange={setAssignedStaffId}
@@ -144,7 +148,7 @@ export default function LocaCampaignPage() {
         type="card"
         destroyOnHidden
         className="mb-4"
-        items={TAB_KEYS.map((tab) => {
+        items={visibleLocaTabs(currentUser?.role).map((tab) => {
           const tabCount = tabCounts[tab.id] || 0;
           const isActive = activeTab === tab.id;
           return {
@@ -214,6 +218,8 @@ export default function LocaCampaignPage() {
 
             <LocaFilterBar
               activeTab={activeTab}
+              comboExit={comboExit}
+              onComboExitChange={setComboExit}
               contactSubTab={contactSubTab}
               datePreset={datePreset}
               selectedDate={selectedDate}
@@ -234,6 +240,7 @@ export default function LocaCampaignPage() {
             size="small"
             columns={activeTab === 'NEW_LOCA' ? newLocaColumns : locaConfigColumns}
             dataSource={customers}
+            mobileRenderer={mobileRenderer}
             rowKey="id"
             loading={loading}
             className="antd-custom-table loca-customer-table"
