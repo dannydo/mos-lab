@@ -1,9 +1,9 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- campaign payloads and legacy query rows have runtime-defined shapes. */
-import type { CampaignBookingStatusFilter, CampaignPoolStatus } from '@mos-lab/shared';
+import type { CampaignBookingStatusFilter, CampaignPoolStatus, CampaignVisitQuery } from '@mos-lab/shared';
 import type { Prisma } from '../../../../generated/crm-client/index.js';
 import { AllocationLedgerService } from '../../../allocation/allocation-ledger.service.js';
 
-export interface CampaignCustomerQueryParams {
+export interface CampaignCustomerQueryParams extends CampaignVisitQuery {
   bookerId?: number;
   assignedStaffId?: number;
   currentStaffId?: number;

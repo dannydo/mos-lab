@@ -16,7 +16,20 @@ export function registerCampaignCustomersAndPromotionsRoutes(fastify: FastifyIns
   // 8. Get Campaign Customers
   fastify.get(
     '/campaigns/:id/customers',
-    { preHandler: [requireAuth] },
+    {
+      preHandler: [requireAuth],
+      schema: {
+        querystring: {
+          type: 'object',
+          properties: {
+            daysSinceLastVisitMin: { type: 'integer', minimum: 0 },
+            daysSinceLastVisitMax: { type: 'integer', minimum: 0 },
+            neverVisited: { type: 'boolean' },
+            daysSinceLastVisitOrder: { type: 'string', enum: ['asc', 'desc'] },
+          },
+        },
+      },
+    },
     async (request: FastifyRequest, reply: FastifyReply) => {
       try {
         const params = request.params as { id: string };
@@ -25,6 +38,9 @@ export function registerCampaignCustomersAndPromotionsRoutes(fastify: FastifyIns
           return reply.status(400).send({ error: 'Bad Request', message: 'ID chiến dịch không hợp lệ' });
         }
         const query = request.query as any;
+        if (query.daysSinceLastVisitMin > query.daysSinceLastVisitMax) {
+          return reply.status(400).send({ error: 'Bad Request', message: 'Khoảng ngày chưa tới tiệm không hợp lệ' });
+        }
         const user = request.user;
         const isTelesales = CustomerAccessService.isTelesales(user);
         const rawBooker = isTelesales ? undefined : query.bookerId || query.assignedStaffId;
@@ -55,6 +71,10 @@ export function registerCampaignCustomersAndPromotionsRoutes(fastify: FastifyIns
           search: query.search,
           touchpointKey: query.touchpointKey,
           bookingStatus,
+          daysSinceLastVisitMin: query.daysSinceLastVisitMin,
+          daysSinceLastVisitMax: query.daysSinceLastVisitMax,
+          neverVisited: query.neverVisited,
+          daysSinceLastVisitOrder: query.daysSinceLastVisitOrder,
           batchNumber: !isNaN(batchNumber as any) ? batchNumber : undefined,
           poolStatus: query.poolStatus || undefined,
           page: query.page ? parseInt(query.page, 10) : 1,

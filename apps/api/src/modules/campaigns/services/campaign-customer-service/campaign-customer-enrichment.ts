@@ -42,11 +42,40 @@ export interface CampaignCustomerFilterOptions {
   bookingStatus: CampaignBookingStatusFilter;
 }
 
+export async function loadCampaignVisits(fastify: FastifyInstance, legacyUserIds: number[]) {
+  const rows =
+    process.env.CUSTOMER_VISIT_PROJECTION_READ_ENABLED === 'true'
+      ? await CustomerVisitProjectionService.readForCustomers(fastify, legacyUserIds)
+      : await CustomerVisitProjectionService.readCanonicalForCustomers(fastify, legacyUserIds);
+  return new Map(
+    rows.map((row) => [
+      row.legacyUserId,
+      { lastVisitDate: row.lastVisitAt, daysSinceLastVisit: row.daysSinceLastVisit },
+    ])
+  );
+}
+
+export function resolveCampaignVisit(
+  visit: { lastVisitDate: string | null; daysSinceLastVisit: number | null } | undefined,
+  lastOrderBooking: Date | null | undefined,
+  now: Date
+) {
+  if (visit?.daysSinceLastVisit == null && lastOrderBooking) {
+    const date = new Date(lastOrderBooking);
+    return {
+      daysSinceLastVisit: Math.max(0, Math.floor((now.getTime() - date.getTime()) / 86_400_000)),
+      lastVisitDate: date.toISOString(),
+    };
+  }
+  return visit ?? { daysSinceLastVisit: null, lastVisitDate: null };
+}
+
 export async function loadCampaignCustomerEnrichmentData(
   fastify: FastifyInstance,
   campaign: { startDate: Date | null; createdAt: Date; endDate: Date | null },
   legacyUserIds: number[],
-  bookingStatus: CampaignBookingStatusFilter
+  bookingStatus: CampaignBookingStatusFilter,
+  visits?: CampaignCustomerEnrichmentData['lastVisitMap']
 ): Promise<CampaignCustomerEnrichmentData> {
   const idListStr = legacyUserIds.join(',');
 
@@ -81,7 +110,7 @@ export async function loadCampaignCustomerEnrichmentData(
     pendingBatchItems,
     callLogs,
     orderStatsRows,
-    lastVisitRows,
+    lastVisitMap,
     latestBookingRows,
     campaignDoneRows,
   ] = await Promise.all([
@@ -132,9 +161,7 @@ export async function loadCampaignCustomerEnrichmentData(
       WHERE user_id IN (${idListStr}) AND order_state = 'Completed'
       GROUP BY user_id
     `),
-    process.env.CUSTOMER_VISIT_PROJECTION_READ_ENABLED === 'true'
-      ? CustomerVisitProjectionService.readForCustomers(fastify, legacyUserIds)
-      : CustomerVisitProjectionService.readCanonicalForCustomers(fastify, legacyUserIds),
+    visits ?? loadCampaignVisits(fastify, legacyUserIds),
     fastify.prisma.legacy.$queryRawUnsafe<any[]>(`
       SELECT 
         o.user_id as userId,
@@ -157,15 +184,6 @@ export async function loadCampaignCustomerEnrichmentData(
   const pendingBatchMap = new Map(pendingBatchItems.map((item) => [item.customerId, item]));
 
   const orderStatsMap = new Map(orderStatsRows.map((r) => [Number(r.userId), Math.round(Number(r.totalSpent || 0))]));
-  const lastVisitMap = new Map(
-    lastVisitRows.map((r) => [
-      r.legacyUserId,
-      {
-        lastVisitDate: r.lastVisitAt,
-        daysSinceLastVisit: r.daysSinceLastVisit,
-      },
-    ])
-  );
   const latestBookingMap = new Map(
     latestBookingRows.map((r) => [
       Number(r.userId),
@@ -219,14 +237,11 @@ export function enrichCampaignCustomerItem(cc: any, context: CampaignCustomerEnr
   const visitData = enrichment.lastVisitMap.get(cc.legacyUserId);
   const bookingData = enrichment.latestBookingMap.get(cc.legacyUserId);
 
-  let daysSinceLastVisit = visitData?.daysSinceLastVisit ?? null;
-  let lastVisit = visitData?.lastVisitDate ?? null;
-  if (daysSinceLastVisit === null && prof?.last_order_booking) {
-    const lastB = new Date(prof.last_order_booking);
-    const diffMs = now.getTime() - lastB.getTime();
-    daysSinceLastVisit = Math.max(0, Math.floor(diffMs / (1000 * 60 * 60 * 24)));
-    lastVisit = lastB.toISOString();
-  }
+  const { daysSinceLastVisit, lastVisitDate: lastVisit } = resolveCampaignVisit(
+    visitData,
+    prof?.last_order_booking,
+    now
+  );
 
   const callbackDate = (lastCall as any)?.callbackDate ? new Date((lastCall as any).callbackDate).toISOString() : null;
 

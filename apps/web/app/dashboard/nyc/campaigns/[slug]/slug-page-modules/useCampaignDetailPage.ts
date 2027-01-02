@@ -1,11 +1,13 @@
 'use client';
 
 import type React from 'react';
-import { useCallback, useDeferredValue, useEffect, useMemo, useRef, useState } from 'react';
+import { useCallback, useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react';
 import { message, theme } from 'antd';
 import {
   type Campaign,
   type CampaignBookingStatusFilter,
+  type CampaignVisitQuery,
+  applyCampaignVisitQuery,
   type CampaignPromotion,
   type CampaignStatsResponse,
   type CampaignTouchpoint,
@@ -59,6 +61,8 @@ export function useCampaignDetailPage(slug: string) {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [selectedBookerId, setSelectedBookerId] = useState<string>('ALL');
   const [bookingStatusFilter, setBookingStatusFilter] = useState<CampaignBookingStatusFilter>('ALL');
+  const [visitQuery, setVisitQuery] = useState<CampaignVisitQuery>({});
+  const customerRequest = useRef(0);
   const [selectedRowKeys, setSelectedRowKeys] = useState<React.Key[]>([]);
   const [selectedCustomersByKey, setSelectedCustomersByKey] = useState<Map<React.Key, any>>(() => new Map());
 
@@ -186,9 +190,11 @@ export function useCampaignDetailPage(slug: string) {
     async (isBackground = false) => {
       const campId = campaign?.id;
       if (!campId) return;
+      const requestId = ++customerRequest.current;
       if (!isBackground) setCustomersLoading(true);
       try {
         const params: any = {
+          ...visitQuery,
           page: currentPage,
           pageSize,
         };
@@ -210,14 +216,16 @@ export function useCampaignDetailPage(slug: string) {
           }
         }
         const res: any = await apiClient.campaigns.getCustomers(campId, params);
+        if (customerRequest.current !== requestId) return;
         const list = Array.isArray(res) ? res : res?.items || res?.data || [];
         setCustomers(list);
         setCustomersTotal(Array.isArray(res) ? list.length : Number(res?.total ?? list.length));
       } catch (err) {
+        if (customerRequest.current !== requestId) return;
         console.error('Fetch campaign customers error:', err);
         message.error('Không thể tải danh sách khách hàng');
       } finally {
-        if (!isBackground) setCustomersLoading(false);
+        if (customerRequest.current === requestId) setCustomersLoading(false);
       }
     },
     [
@@ -229,6 +237,7 @@ export function useCampaignDetailPage(slug: string) {
       selectedBatch,
       selectedBookerId,
       selectedPoolStatus,
+      visitQuery,
     ]
   );
 
@@ -261,6 +270,7 @@ export function useCampaignDetailPage(slug: string) {
     selectedTouchpointKey,
     searchQuery,
     bookingStatusFilter,
+    visitQuery,
     selectedRowKeys,
     setSelectedRowKeys,
     setSelectedCustomersByKey,
@@ -288,6 +298,7 @@ export function useCampaignDetailPage(slug: string) {
           const promises: Promise<any>[] = [
             apiClient.campaigns.getStats(campRes.id),
             apiClient.campaigns.getCustomers(campRes.id, {
+              ...visitQuery,
               page: currentPage,
               pageSize,
               ...(deferredSearchQuery.trim() ? { search: deferredSearchQuery.trim() } : {}),
@@ -374,24 +385,26 @@ export function useCampaignDetailPage(slug: string) {
     };
   }, [campaign?.id, campaign?.operationMode, fetchCampaignCustomers, fetchSharedPoolOverview]);
 
-  useEffect(() => {
-    if (!isInitializedRef.current) return;
-    if ((callState === 'idle' || callState === 'wrapup') && campaign?.id) {
-      const timer = setTimeout(() => {
-        void fetchCampaignCustomers();
-        if (campaign.operationMode === 'SHARED_POOL') {
-          void fetchSharedPoolOverview(undefined, true);
-        }
-        apiClient.campaigns.getStats(campaign.id).then(setStats).catch(console.error);
-      }, 500);
-      return () => clearTimeout(timer);
+  const refreshAfterCall = useEffectEvent(() => {
+    if (!campaign?.id) return;
+    void fetchCampaignCustomers();
+    if (campaign.operationMode === 'SHARED_POOL') {
+      void fetchSharedPoolOverview(undefined, true);
     }
-  }, [callState, campaign?.id, campaign?.operationMode, fetchCampaignCustomers, fetchSharedPoolOverview]);
+    apiClient.campaigns.getStats(campaign.id).then(setStats).catch(console.error);
+  });
+
+  useEffect(() => {
+    if (!isInitializedRef.current || (callState !== 'idle' && callState !== 'wrapup')) return;
+    const timer = setTimeout(() => refreshAfterCall(), 500);
+    return () => clearTimeout(timer);
+  }, [callState]);
 
   const { showSelectedOnly } = customerActions;
   const tableCustomers = useMemo(
-    () => (showSelectedOnly ? Array.from(selectedCustomersByKey.values()) : customers),
-    [customers, selectedCustomersByKey, showSelectedOnly]
+    () =>
+      showSelectedOnly ? applyCampaignVisitQuery(Array.from(selectedCustomersByKey.values()), visitQuery) : customers,
+    [customers, selectedCustomersByKey, showSelectedOnly, visitQuery]
   );
 
   const bookerStaffList = useMemo(
@@ -489,6 +502,11 @@ export function useCampaignDetailPage(slug: string) {
     setSelectedBookerId,
     bookingStatusFilter,
     setBookingStatusFilter,
+    visitQuery,
+    handleVisitQueryChange: (query: CampaignVisitQuery) => {
+      setVisitQuery(query);
+      handlePageChange(1);
+    },
     selectedRowKeys,
     selectedCustomersByKey,
     currentPage,

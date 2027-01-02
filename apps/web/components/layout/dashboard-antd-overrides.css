@@ -3801,10 +3801,20 @@
     min-height: var(--mos-control-height);
   }
 
-  /* Campaign customer filters stay one row on phones. */
+  /* Let campaign filters wrap when the active range needs more space. */
   .nyc-campaign-customer-toolbar {
-    flex-wrap: nowrap !important;
+    flex-wrap: wrap;
     min-width: 0;
+  }
+
+  .nyc-campaign-customer-toolbar .campaign-booking-status-filter {
+    max-width: 100%;
+    overflow-x: auto;
+  }
+
+  .nyc-campaign-customer-toolbar .campaign-booking-status-filter > button {
+    flex-shrink: 0;
+    padding-inline: clamp(4px, 2vw, 10px);
   }
 
   .nyc-campaign-customer-toolbar .campaign-customer-search {
@@ -3813,8 +3823,8 @@
   }
 
   .nyc-campaign-customer-toolbar .campaign-customer-booker-filter {
-    flex: 1 1 0;
-    min-width: 0;
+    flex: 1 1 8rem;
+    min-width: 8rem;
     width: auto !important;
   }
 

@@ -9083,7 +9083,7 @@
         "method": "GET",
         "path": "/api/campaigns/:id/customers",
         "module": "campaigns",
-        "handler": "inlineHandler",
+        "handler": "preHandler",
         "line": 17
       }
     },
@@ -9098,7 +9098,7 @@
         "path": "/api/campaigns/:id/customers",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 72
+        "line": 92
       }
     },
     {
@@ -9112,7 +9112,7 @@
         "path": "/api/campaigns/:id/transfer-customers",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 94
+        "line": 114
       }
     },
     {
@@ -9126,7 +9126,7 @@
         "path": "/api/campaigns/:id/customers/:customerId",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 122
+        "line": 142
       }
     },
     {
@@ -9140,7 +9140,7 @@
         "path": "/api/campaigns/:id/customers/batch-remove",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 151
+        "line": 171
       }
     },
     {
@@ -9154,7 +9154,7 @@
         "path": "/api/campaigns/:id/customers/:customerId/touchpoints/:touchpointId",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 179
+        "line": 199
       }
     },
     {
@@ -9168,7 +9168,7 @@
         "path": "/api/campaigns/:id/promotions",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 212
+        "line": 232
       }
     },
     {
@@ -9182,7 +9182,7 @@
         "path": "/api/campaigns/:id/promotions",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 232
+        "line": 252
       }
     },
     {
@@ -9196,7 +9196,7 @@
         "path": "/api/campaigns/:id/promotions/:promotionId",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 253
+        "line": 273
       }
     },
     {
@@ -9210,7 +9210,7 @@
         "path": "/api/campaigns/:id/stats",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 274
+        "line": 294
       }
     },
     {
@@ -9224,7 +9224,7 @@
         "path": "/api/campaigns/customer/:customerId/active-promotions",
         "module": "campaigns",
         "handler": "inlineHandler",
-        "line": 301
+        "line": 321
       }
     },
     {
@@ -28328,6 +28328,18 @@
       "packageName": "@mos-lab/shared",
       "metadata": {
         "typeName": "CampaignBookingStatusFilter",
+        "package": "@mos-lab/shared"
+      }
+    },
+    {
+      "id": "type:@mos-lab/shared:CampaignVisitQuery",
+      "type": "SharedType",
+      "label": "CampaignVisitQuery",
+      "category": "Shared DTO / Contract",
+      "filePath": "packages/shared/src/types/campaign.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "typeName": "CampaignVisitQuery",
         "package": "@mos-lab/shared"
       }
     },
@@ -60715,8 +60727,8 @@
       "filePath": "apps/api/src/modules/campaigns/routes/campaign-customers-promotions.routes.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 13444,
-        "lineCount": 327,
+        "sizeBytes": 14288,
+        "lineCount": 347,
         "ext": ".ts"
       }
     },
@@ -60767,8 +60779,8 @@
       "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-enrichment.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 18405,
-        "lineCount": 457,
+        "sizeBytes": 18867,
+        "lineCount": 472,
         "ext": ".ts"
       }
     },
@@ -60780,7 +60792,7 @@
       "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-helpers.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 4006,
+        "sizeBytes": 4053,
         "lineCount": 133,
         "ext": ".ts"
       }
@@ -60799,6 +60811,19 @@
       }
     },
     {
+      "id": "file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.test.ts",
+      "type": "File",
+      "label": "campaign-customer-query.service.test.ts",
+      "category": "Source File",
+      "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.test.ts",
+      "packageName": "@mos-lab/api",
+      "metadata": {
+        "sizeBytes": 3941,
+        "lineCount": 115,
+        "ext": ".ts"
+      }
+    },
+    {
       "id": "file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts",
       "type": "File",
       "label": "campaign-customer-query.service.ts",
@@ -60806,8 +60831,8 @@
       "filePath": "apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts",
       "packageName": "@mos-lab/api",
       "metadata": {
-        "sizeBytes": 5609,
-        "lineCount": 169,
+        "sizeBytes": 7339,
+        "lineCount": 218,
         "ext": ".ts"
       }
     },
@@ -85818,8 +85843,8 @@
       "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/page.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 9864,
-        "lineCount": 218,
+        "sizeBytes": 10162,
+        "lineCount": 224,
         "ext": ".tsx"
       }
     },
@@ -85831,8 +85856,8 @@
       "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignCustomerTableSection.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 4421,
-        "lineCount": 129,
+        "sizeBytes": 5000,
+        "lineCount": 140,
         "ext": ".tsx"
       }
     },
@@ -85844,8 +85869,8 @@
       "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignCustomerToolbar.tsx",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 6428,
-        "lineCount": 171,
+        "sizeBytes": 6715,
+        "lineCount": 178,
         "ext": ".tsx"
       }
     },
@@ -85872,6 +85897,19 @@
       "metadata": {
         "sizeBytes": 1657,
         "lineCount": 42,
+        "ext": ".tsx"
+      }
+    },
+    {
+      "id": "file:apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignVisitFilter.tsx",
+      "type": "File",
+      "label": "CampaignVisitFilter.tsx",
+      "category": "Source File",
+      "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignVisitFilter.tsx",
+      "packageName": "@mos-lab/web",
+      "metadata": {
+        "sizeBytes": 4461,
+        "lineCount": 123,
         "ext": ".tsx"
       }
     },
@@ -85922,8 +85960,8 @@
       "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/useCampaignCustomerActions.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 13099,
-        "lineCount": 350,
+        "sizeBytes": 13217,
+        "lineCount": 360,
         "ext": ".ts"
       }
     },
@@ -85935,8 +85973,8 @@
       "filePath": "apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/useCampaignDetailPage.ts",
       "packageName": "@mos-lab/web",
       "metadata": {
-        "sizeBytes": 18546,
-        "lineCount": 531,
+        "sizeBytes": 19153,
+        "lineCount": 549,
         "ext": ".ts"
       }
     },
@@ -97388,8 +97426,8 @@
       "filePath": "packages/shared/src/index.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 4839,
-        "lineCount": 128,
+        "sizeBytes": 4883,
+        "lineCount": 129,
         "ext": ".ts"
       }
     },
@@ -97960,8 +97998,8 @@
       "filePath": "packages/shared/src/types/campaign.ts",
       "packageName": "@mos-lab/shared",
       "metadata": {
-        "sizeBytes": 14221,
-        "lineCount": 552,
+        "sizeBytes": 14427,
+        "lineCount": 559,
         "ext": ".ts"
       }
     },
@@ -99483,6 +99521,19 @@
       "metadata": {
         "sizeBytes": 15895,
         "lineCount": 467,
+        "ext": ".ts"
+      }
+    },
+    {
+      "id": "file:packages/shared/src/utils/campaign-visits.ts",
+      "type": "File",
+      "label": "campaign-visits.ts",
+      "category": "Source File",
+      "filePath": "packages/shared/src/utils/campaign-visits.ts",
+      "packageName": "@mos-lab/shared",
+      "metadata": {
+        "sizeBytes": 1081,
+        "lineCount": 32,
         "ext": ".ts"
       }
     },
@@ -114186,6 +114237,13 @@
     {
       "id": "edge:type:@mos-lab/shared:CampaignBookingStatusFilter:ws:packages/shared",
       "source": "type:@mos-lab/shared:CampaignBookingStatusFilter",
+      "target": "ws:packages/shared",
+      "type": "EXPORTS",
+      "label": "EXPORTED_BY"
+    },
+    {
+      "id": "edge:type:@mos-lab/shared:CampaignVisitQuery:ws:packages/shared",
+      "source": "type:@mos-lab/shared:CampaignVisitQuery",
       "target": "ws:packages/shared",
       "type": "EXPORTS",
       "label": "EXPORTED_BY"
@@ -138978,6 +139036,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts:ws:packages/shared",
+      "source": "file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-touchpoint.service.ts:ws:packages/shared",
       "source": "file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-touchpoint.service.ts",
       "target": "ws:packages/shared",
@@ -148750,6 +148815,13 @@
       "label": "IMPORTS_PACKAGE"
     },
     {
+      "id": "edge:file:apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignVisitFilter.tsx:ws:packages/shared",
+      "source": "file:apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/CampaignVisitFilter.tsx",
+      "target": "ws:packages/shared",
+      "type": "IMPORTS",
+      "label": "IMPORTS_PACKAGE"
+    },
+    {
       "id": "edge:file:apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/campaignDetailTypes.ts:ws:packages/shared",
       "source": "file:apps/web/app/dashboard/nyc/campaigns/[slug]/slug-page-modules/campaignDetailTypes.ts",
       "target": "ws:packages/shared",
@@ -153704,6 +153776,13 @@
       "target": "prisma:crm:CrmCampaignCustomer",
       "type": "QUERIES_MODEL",
       "label": "MUTATES_CRM_MODEL"
+    },
+    {
+      "id": "edge:file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts:prisma:legacy:user_profile",
+      "source": "file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-query.service.ts",
+      "target": "prisma:legacy:user_profile",
+      "type": "QUERIES_MODEL",
+      "label": "READS_LEGACY_MODEL"
     },
     {
       "id": "edge:file:apps/api/src/modules/campaigns/services/campaign-customer-service/campaign-customer-touchpoint.service.ts:prisma:crm:CrmDailyPlan",
@@ -174357,31 +174436,31 @@
     }
   ],
   "stats": {
-    "totalNodes": 7747,
-    "totalEdges": 10660,
+    "totalNodes": 7751,
+    "totalEdges": 10664,
     "nodeTypeCounts": {
       "Workspace": 3,
       "PrismaModel": 237,
       "FastifyRoute": 1007,
       "Component": 102,
-      "SharedType": 2184,
+      "SharedType": 2185,
       "DesignToken": 12,
       "UIComponent": 936,
-      "File": 3266
+      "File": 3269
     },
     "edgeTypeCounts": {
-      "EXPORTS": 2433,
+      "EXPORTS": 2434,
       "HANDLES_ROUTE": 1007,
       "RENDERS": 1038,
       "USES_TOKEN": 938,
-      "IMPORTS": 2084,
-      "QUERIES_MODEL": 776,
+      "IMPORTS": 2086,
+      "QUERIES_MODEL": 777,
       "API_CALL": 2384
     },
     "fastifyRouteCount": 1007,
     "prismaModelCount": 237,
     "nextPageCount": 102,
-    "sharedTypeCount": 2184
+    "sharedTypeCount": 2185
   },
   "routes": [
     {
@@ -176775,7 +176854,7 @@
       "method": "GET",
       "path": "/api/campaigns/:id/customers",
       "filePath": "apps/api/src/modules/campaigns/routes/campaign-customers-promotions.routes.ts",
-      "handler": "inlineHandler",
+      "handler": "preHandler",
       "moduleName": "campaigns"
     },
     {

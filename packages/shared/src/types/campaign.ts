@@ -251,7 +251,14 @@ export interface CampaignCustomer {
  */
 export type CampaignBookingStatusFilter = 'ALL' | 'BOOKED' | 'DONE' | 'MISSED';
 
-export interface CampaignCustomersQueryParams {
+export interface CampaignVisitQuery {
+  daysSinceLastVisitMin?: number;
+  daysSinceLastVisitMax?: number;
+  neverVisited?: boolean;
+  daysSinceLastVisitOrder?: 'asc' | 'desc';
+}
+
+export interface CampaignCustomersQueryParams extends CampaignVisitQuery {
   page?: number;
   pageSize?: number;
   assignedStaffId?: string | number;

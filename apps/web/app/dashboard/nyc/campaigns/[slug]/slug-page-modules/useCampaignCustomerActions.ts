@@ -3,7 +3,13 @@
 import type React from 'react';
 import { useCallback, useState } from 'react';
 import { message } from 'antd';
-import type { Campaign, CampaignBookingStatusFilter, CampaignStatsResponse, TouchpointStatus } from '@mos-lab/shared';
+import type {
+  Campaign,
+  CampaignBookingStatusFilter,
+  CampaignStatsResponse,
+  CampaignVisitQuery,
+  TouchpointStatus,
+} from '@mos-lab/shared';
 import { apiClient } from '~/lib/api-client';
 import type { CampaignDetailUser, CampaignRemovalConfirmState } from './campaignDetailTypes';
 import { filterRandomSelectionCandidates, getCampaignCustomerKey, pickRandomCandidates } from './campaignDetailUtils';
@@ -15,6 +21,7 @@ export interface UseCampaignCustomerActionsParams {
   selectedTouchpointKey: string;
   searchQuery: string;
   bookingStatusFilter: CampaignBookingStatusFilter;
+  visitQuery: CampaignVisitQuery;
   selectedRowKeys: React.Key[];
   setSelectedRowKeys: React.Dispatch<React.SetStateAction<React.Key[]>>;
   setSelectedCustomersByKey: React.Dispatch<React.SetStateAction<Map<React.Key, any>>>;
@@ -31,6 +38,7 @@ export function useCampaignCustomerActions({
   selectedTouchpointKey,
   searchQuery,
   bookingStatusFilter,
+  visitQuery,
   selectedRowKeys,
   setSelectedRowKeys,
   setSelectedCustomersByKey,
@@ -210,6 +218,7 @@ export function useCampaignCustomerActions({
 
     try {
       const poolRes: any = await apiClient.campaigns.getCustomers(campId, {
+        ...visitQuery,
         page: 1,
         pageSize: 1000,
         ...(selectedBookerId !== 'ALL' ? { assignedStaffId: selectedBookerId } : {}),
@@ -248,6 +257,7 @@ export function useCampaignCustomerActions({
     }
   }, [
     bookingStatusFilter,
+    visitQuery,
     campaign?.id,
     excludeAssigned,
     excludeFutureBooking,

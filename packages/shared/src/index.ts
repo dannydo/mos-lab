@@ -57,6 +57,7 @@ export * from './utils/date.js';
 export * from './types/allocation.js';
 export * from './types/api.js';
 export * from './types/campaign.js';
+export * from './utils/campaign-visits.js';
 export * from './theme/tokens.js';
 export * from './theme/palette-utils.js';
 export * from './utils/wheel-cap.js';

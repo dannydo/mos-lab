@@ -1,5 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any -- campaign payloads and legacy query rows have runtime-defined shapes. */
 import type { FastifyInstance } from 'fastify';
+import { applyCampaignVisitQuery } from '@mos-lab/shared';
 import { CampaignSharedPoolService } from '../campaign-shared-pool.service.js';
 import {
   type CampaignCustomerPageResult,
@@ -10,6 +11,8 @@ import {
   enrichCampaignCustomerItem,
   filterEnrichedCampaignCustomers,
   loadCampaignCustomerEnrichmentData,
+  loadCampaignVisits,
+  resolveCampaignVisit,
 } from './campaign-customer-enrichment.js';
 
 /**
@@ -101,6 +104,51 @@ export async function getCampaignCustomers(
     touchpointKey?.trim() ||
     bookingStatus !== 'ALL'
   );
+  const hasVisitQuery =
+    params.daysSinceLastVisitMin !== undefined ||
+    params.daysSinceLastVisitMax !== undefined ||
+    params.neverVisited ||
+    params.daysSinceLastVisitOrder;
+  const now = new Date();
+  const orderBy = [{ addedAt: 'desc' as const }, { id: 'desc' as const }];
+  let visitTotal: number | undefined;
+  let visits: Awaited<ReturnType<typeof loadCampaignVisits>> | undefined;
+
+  // With only visit criteria, rank lightweight rows first. Fetch calls, contacts,
+  // touchpoints and spending for just the requested page.
+  if (hasVisitQuery && !hasPostEnrichmentFilters) {
+    const candidates = await fastify.prisma.crm.crmCampaignCustomer.findMany({
+      where,
+      orderBy,
+      select: { id: true, legacyUserId: true },
+    });
+    const ids = normalizeUniquePositiveIds(candidates.map((row) => row.legacyUserId));
+    const visitMap = await loadCampaignVisits(fastify, ids);
+    const missing = ids.filter((id) => visitMap.get(id)?.daysSinceLastVisit == null);
+    if (missing.length) {
+      const profiles = await fastify.prisma.legacy.user_profile.findMany({
+        where: { user_id: { in: missing } },
+        select: { user_id: true, last_order_booking: true },
+      });
+      for (const profile of profiles) {
+        visitMap.set(
+          profile.user_id,
+          resolveCampaignVisit(visitMap.get(profile.user_id), profile.last_order_booking, now)
+        );
+      }
+    }
+    const ranked = applyCampaignVisitQuery(
+      candidates.map(({ id, legacyUserId }) => ({
+        id,
+        daysSinceLastVisit: visitMap.get(legacyUserId)?.daysSinceLastVisit,
+      })),
+      params
+    );
+    visitTotal = ranked.length;
+    visits = visitMap;
+    where.id = { in: ranked.slice(skip, skip + limitNum).map((row) => row.id) };
+  }
+
   const customerQuery = {
     where,
     include: {
@@ -108,30 +156,30 @@ export async function getCampaignCustomers(
         include: { touchpoint: true as const },
       },
     },
-    orderBy: { addedAt: 'desc' as const },
+    orderBy,
   };
-  const campaignCustomersPromise = hasPostEnrichmentFilters
-    ? fastify.prisma.crm.crmCampaignCustomer.findMany(customerQuery)
-    : fastify.prisma.crm.crmCampaignCustomer.findMany({ ...customerQuery, skip, take: limitNum });
-  const totalPromise: Promise<number | undefined> = hasPostEnrichmentFilters
-    ? Promise.resolve(undefined)
-    : fastify.prisma.crm.crmCampaignCustomer.count({ where });
-  const [campaignCustomers, unfilteredTotal] = await Promise.all([campaignCustomersPromise, totalPromise]);
+  const pageInDatabase = !hasPostEnrichmentFilters && !visits;
+  const [campaignCustomers, pageTotal] = await Promise.all([
+    fastify.prisma.crm.crmCampaignCustomer.findMany({
+      ...customerQuery,
+      ...(pageInDatabase ? { skip, take: limitNum } : {}),
+    }),
+    pageInDatabase ? fastify.prisma.crm.crmCampaignCustomer.count({ where }) : visitTotal,
+  ]);
 
   if (campaignCustomers.length === 0) {
-    const total = unfilteredTotal ?? 0;
+    const total = pageTotal ?? 0;
     return { items: [], total, page: pageNum, pageSize: limitNum, pages: Math.ceil(total / limitNum) || 0 };
   }
 
   const legacyUserIds = normalizeUniquePositiveIds(campaignCustomers.map((cc) => cc.legacyUserId));
 
   if (legacyUserIds.length === 0) {
-    const total = unfilteredTotal ?? 0;
+    const total = pageTotal ?? 0;
     return { items: [], total, page: pageNum, pageSize: limitNum, pages: Math.ceil(total / limitNum) || 0 };
   }
 
-  const enrichment = await loadCampaignCustomerEnrichmentData(fastify, campaign, legacyUserIds, bookingStatus);
-  const now = new Date();
+  const enrichment = await loadCampaignCustomerEnrichmentData(fastify, campaign, legacyUserIds, bookingStatus, visits);
 
   const enrichedItems = campaignCustomers.map((cc) =>
     enrichCampaignCustomerItem(cc, {
@@ -143,7 +191,7 @@ export async function getCampaignCustomers(
     })
   );
 
-  const enriched = await filterEnrichedCampaignCustomers(fastify, enrichedItems, {
+  const filtered = await filterEnrichedCampaignCustomers(fastify, enrichedItems, {
     campaign,
     campaignDoneUserIds: enrichment.campaignDoneUserIds,
     now,
@@ -155,7 +203,8 @@ export async function getCampaignCustomers(
     bookingStatus,
   });
 
-  const total = unfilteredTotal ?? enriched.length;
+  const enriched = applyCampaignVisitQuery(filtered, params);
+  const total = pageTotal ?? enriched.length;
   const paginated = hasPostEnrichmentFilters ? enriched.slice(skip, skip + limitNum) : enriched;
 
   return {

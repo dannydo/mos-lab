@@ -26,6 +26,7 @@ import { CampaignClaimCountdown } from '~/components/campaign/CampaignClaimCount
 import { formatDuration, formatVND } from '~/lib/format-utils';
 
 export interface UseCampaignCustomerColumnsOptions {
+  visitOrder?: 'asc' | 'desc';
   currentPage: number;
   pageSize: number;
   themeMode: 'light' | 'dark';
@@ -160,7 +161,10 @@ export function useCampaignCustomerColumns(options: UseCampaignCustomerColumnsOp
       title: 'Chưa tới tiệm (Ngày)',
       dataIndex: 'daysSinceLastVisit',
       key: 'daysSinceLastVisit',
-      width: 130,
+      width: 166,
+      sorter: true,
+      sortDirections: ['descend', 'ascend'],
+      sortOrder: options.visitOrder === 'desc' ? 'descend' : options.visitOrder === 'asc' ? 'ascend' : null,
       render: (_: any, record: any) => {
         const days = record.daysSinceLastVisit;
         const daysDisplay =

@@ -24,6 +24,7 @@ export interface CampaignCustomerTableSectionProps {
   pageSize: number;
   total: number;
   onPageChange: (page: number, pageSize?: number) => void;
+  onVisitOrderChange: (order: 'asc' | 'desc' | undefined) => void;
   themeMode: 'light' | 'dark';
   onOpenCustomerDetail: (record: any) => void;
   onMakeCall: (phone: string) => void;
@@ -41,6 +42,7 @@ export function CampaignCustomerTableSection({
   pageSize,
   total,
   onPageChange,
+  onVisitOrderChange,
   themeMode,
   onOpenCustomerDetail,
   onMakeCall,
@@ -60,6 +62,10 @@ export function CampaignCustomerTableSection({
           : undefined
       }
       columns={columns}
+      onChange={(_pagination, _filters, sorter, extra) => {
+        if (extra.action !== 'sort' || Array.isArray(sorter)) return;
+        onVisitOrderChange(sorter.order === 'descend' ? 'desc' : sorter.order === 'ascend' ? 'asc' : undefined);
+      }}
       dataSource={tableCustomers}
       rowKey={(record) => getCampaignCustomerKey(record)}
       loading={loading}
@@ -105,6 +111,11 @@ export function CampaignCustomerTableSection({
                 </span>
               )}
               <StatusTag status="cyan" label={bookerName} />
+              <span className="tabular-nums">
+                {record.daysSinceLastVisit == null
+                  ? 'Chưa tới tiệm'
+                  : `Chưa tới tiệm: ${record.daysSinceLastVisit} ngày`}
+              </span>
               {callResultLabel && <StatusTag status="default" label={callResultLabel} />}
             </div>
             <div className="flex flex-wrap gap-2">

@@ -21,6 +21,7 @@ export default function CampaignDetailPage() {
   const detail = useCampaignDetailPage(slug);
 
   const columns = useCampaignCustomerColumns({
+    visitOrder: detail.visitQuery.daysSinceLastVisitOrder,
     currentPage: detail.currentPage,
     pageSize: detail.pageSize,
     themeMode: detail.themeMode,
@@ -97,6 +98,8 @@ export default function CampaignDetailPage() {
       )}
 
       <CampaignCustomerToolbar
+        visitQuery={detail.visitQuery}
+        onVisitQueryChange={detail.handleVisitQueryChange}
         bookingStatusFilter={detail.bookingStatusFilter}
         onBookingStatusFilterChange={detail.setBookingStatusFilter}
         searchQuery={detail.searchQuery}
@@ -125,7 +128,10 @@ export default function CampaignDetailPage() {
         loading={detail.customersLoading}
         currentPage={detail.currentPage}
         pageSize={detail.pageSize}
-        total={detail.showSelectedOnly ? detail.selectedCustomersByKey.size : detail.customersTotal}
+        total={detail.showSelectedOnly ? detail.tableCustomers.length : detail.customersTotal}
+        onVisitOrderChange={(order) =>
+          detail.handleVisitQueryChange({ ...detail.visitQuery, daysSinceLastVisitOrder: order })
+        }
         onPageChange={detail.handlePageChange}
         themeMode={detail.themeMode}
         onOpenCustomerDetail={detail.handleOpenCustomerDetailDrawer}

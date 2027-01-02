@@ -3,7 +3,8 @@
 import React from 'react';
 import { Button, Select, Tooltip } from 'antd';
 import { AlertTriangle, Calendar, CheckCircle2, Crosshair, Filter, Trash2, Users } from 'lucide-react';
-import type { CampaignBookingStatusFilter, Staff } from '@mos-lab/shared';
+import type { CampaignBookingStatusFilter, CampaignVisitQuery, Staff } from '@mos-lab/shared';
+import { CampaignVisitFilter } from './CampaignVisitFilter';
 import { CollapsibleSearchField } from '~/components/ui';
 import type { BookingStatusIconKey } from './campaignDetailTypes';
 import { CAMPAIGN_BOOKING_STATUS_OPTIONS } from './campaignDetailUtils';
@@ -24,6 +25,8 @@ function renderBookingStatusIcon(iconKey: BookingStatusIconKey): React.ReactNode
 }
 
 export interface CampaignCustomerToolbarProps {
+  visitQuery: CampaignVisitQuery;
+  onVisitQueryChange: (query: CampaignVisitQuery) => void;
   bookingStatusFilter: CampaignBookingStatusFilter;
   onBookingStatusFilterChange: (value: CampaignBookingStatusFilter) => void;
   searchQuery: string;
@@ -41,6 +44,8 @@ export interface CampaignCustomerToolbarProps {
 }
 
 export function CampaignCustomerToolbar({
+  visitQuery,
+  onVisitQueryChange,
   bookingStatusFilter,
   onBookingStatusFilterChange,
   searchQuery,
@@ -58,7 +63,7 @@ export function CampaignCustomerToolbar({
 }: CampaignCustomerToolbarProps) {
   return (
     <div className="mb-4 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition-all duration-300 dark:border-white/10 dark:bg-slate-900">
-      <div className="nyc-campaign-customer-toolbar flex items-center gap-2 sm:flex-nowrap">
+      <div className="nyc-campaign-customer-toolbar flex flex-wrap items-center gap-2">
         <div
           className="campaign-booking-status-filter flex items-center rounded-lg border border-slate-200 bg-slate-100 p-0.5 text-xs dark:border-slate-700 dark:bg-slate-800/80"
           aria-label="Lọc trạng thái lịch hẹn"
@@ -80,6 +85,8 @@ export function CampaignCustomerToolbar({
             </button>
           ))}
         </div>
+
+        <CampaignVisitFilter value={visitQuery} onChange={onVisitQueryChange} />
 
         <CollapsibleSearchField
           behavior="filter"
