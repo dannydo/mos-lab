@@ -1,19 +1,9 @@
 'use client';
 
-import React, { useState, useEffect, useCallback, Suspense } from 'react';
+import React, { useState, useEffect, useCallback, useRef, Suspense } from 'react';
 import { useRouter, useSearchParams } from 'next/navigation';
-import { Button, message, Tooltip, Dropdown } from 'antd';
-import {
-  Target,
-  RotateCw,
-  Settings,
-  ChevronLeft,
-  ChevronRight,
-  Calendar,
-  Sparkles,
-  TrendingUp,
-  Loader2,
-} from 'lucide-react';
+import { Button, Tooltip, Dropdown } from 'antd';
+import { RotateCw, Settings, ChevronLeft, ChevronRight, Calendar, Loader2 } from 'lucide-react';
 import dayjs from 'dayjs';
 import { FinancialGoalsOverview } from '@mos-lab/shared';
 import { apiClient } from '../../../lib/api-client';
@@ -36,9 +26,9 @@ function FinancialGoalsContent() {
 
   const [selectedMonth, setSelectedMonth] = useState<string>(urlMonth);
   const [availableMonths, setAvailableMonths] = useState<string[]>(['2026-11', '2026-10']);
-  const [loading, setLoading] = useState<boolean>(true);
+  const latestRequest = useRef(0);
   const [refreshing, setRefreshing] = useState<boolean>(false);
-  const [overview, setOverview] = useState<FinancialGoalsOverview | null>(null);
+  const [report, setReport] = useState<FinancialGoalsOverview | null>(null);
   const [error, setError] = useState<string | null>(null);
   const [configModalOpen, setConfigModalOpen] = useState<boolean>(false);
 
@@ -56,12 +46,14 @@ function FinancialGoalsContent() {
     return true;
   });
 
-  // Sync with URL query parameter
+  const overview = report?.month === selectedMonth && report.includeVat === includeVat ? report : null;
+
+  // Only sync on URL changes so a pending navigation cannot undo a month selection.
   useEffect(() => {
-    if (urlMonth && urlMonth !== selectedMonth && /^\d{4}-\d{2}$/.test(urlMonth)) {
+    if (/^\d{4}-\d{2}$/.test(urlMonth)) {
       setSelectedMonth(urlMonth);
     }
-  }, [urlMonth, selectedMonth]);
+  }, [urlMonth]);
 
   // Load configured months list
   const loadAvailableMonths = useCallback(async () => {
@@ -81,26 +73,39 @@ function FinancialGoalsContent() {
 
   // Fetch overview data for month and VAT state
   const fetchOverview = useCallback(
-    async (monthToFetch = selectedMonth, isSilent = false, vatToFetch = includeVat) => {
+    async (isSilent = false) => {
+      const requestId = ++latestRequest.current;
+      setError(null);
       if (!isSilent) setRefreshing(true);
       try {
-        const data = await apiClient.financialGoals.getOverview(monthToFetch, vatToFetch);
-        setOverview(data);
-        setError(null);
+        const data = await apiClient.financialGoals.getOverview(selectedMonth, includeVat);
+        if (requestId !== latestRequest.current) return;
+        if (data.month !== selectedMonth || (data.includeVat !== undefined && data.includeVat !== includeVat)) {
+          throw new Error('Dữ liệu trả về chưa khớp với tháng hoặc chế độ VAT đã chọn.');
+        }
+        setReport({ ...data, includeVat });
       } catch (err: unknown) {
-        const msg = err instanceof Error ? err.message : 'Lỗi khi tải dữ liệu mục tiêu tài chính';
-        setError(msg);
+        if (requestId !== latestRequest.current) return;
+        setReport(null);
+        const message = err instanceof Error ? err.message : '';
+        setError(
+          message === 'Network Error'
+            ? 'Không tải được doanh thu. Vui lòng kiểm tra kết nối và thử lại.'
+            : message || 'Lỗi khi tải dữ liệu mục tiêu tài chính'
+        );
       } finally {
-        setLoading(false);
-        setRefreshing(false);
+        if (requestId === latestRequest.current) setRefreshing(false);
       }
     },
     [selectedMonth, includeVat]
   );
 
   useEffect(() => {
-    fetchOverview(selectedMonth, false, includeVat);
-  }, [selectedMonth, includeVat, fetchOverview]);
+    fetchOverview();
+    return () => {
+      latestRequest.current++;
+    };
+  }, [fetchOverview]);
 
   // VAT toggle handler
   const handleToggleVat = (checked: boolean) => {
@@ -191,6 +196,7 @@ function FinancialGoalsContent() {
               <Button
                 type="text"
                 size="small"
+                aria-label="Tháng trước"
                 icon={<ChevronLeft className="w-4 h-4" />}
                 onClick={handlePrevMonth}
                 className="hover:text-amber-500"
@@ -215,6 +221,7 @@ function FinancialGoalsContent() {
               <Button
                 type="text"
                 size="small"
+                aria-label="Tháng tiếp theo"
                 icon={<ChevronRight className="w-4 h-4" />}
                 onClick={handleNextMonth}
                 className="hover:text-amber-500"
@@ -258,7 +265,7 @@ function FinancialGoalsContent() {
           <Tooltip title="Làm mới số liệu thực tế">
             <Button
               icon={<RotateCw className={`w-4 h-4 ${refreshing ? 'animate-spin text-amber-500' : ''}`} />}
-              onClick={() => fetchOverview(selectedMonth, false, includeVat)}
+              onClick={() => fetchOverview()}
               loading={refreshing}
             >
               Làm mới
@@ -269,6 +276,7 @@ function FinancialGoalsContent() {
           <Button
             type="primary"
             icon={<Settings className="w-4 h-4" />}
+            disabled={!overview}
             onClick={() => setConfigModalOpen(true)}
             className="bg-amber-600 hover:bg-amber-500"
           >
@@ -280,8 +288,8 @@ function FinancialGoalsContent() {
       {/* =========================================================================
           CONTENT BODY
          ========================================================================= */}
-      {loading && !overview ? (
-        <div className="py-20 flex flex-col items-center justify-center space-y-3">
+      {!error && !overview ? (
+        <div role="status" className="py-20 flex flex-col items-center justify-center space-y-3">
           <Loader2 className="w-8 h-8 animate-spin text-amber-500" />
           <span className={`text-sm font-mono ${isDark ? 'text-zinc-400' : 'text-slate-500'}`}>
             Đang tải dữ liệu mục tiêu tài chính...
@@ -293,8 +301,8 @@ function FinancialGoalsContent() {
             isDark ? 'bg-rose-950/20 border-rose-900 text-rose-300' : 'bg-rose-50 border-rose-200 text-rose-700'
           }`}
         >
-          <p className="font-semibold">{error}</p>
-          <Button type="primary" danger onClick={() => fetchOverview(selectedMonth)}>
+          <p role="alert" className="font-semibold">{error}</p>
+          <Button type="primary" danger onClick={() => fetchOverview()}>
             Thử lại
           </Button>
         </div>
@@ -324,7 +332,7 @@ function FinancialGoalsContent() {
         open={configModalOpen}
         onClose={() => setConfigModalOpen(false)}
         overview={overview}
-        onSuccess={() => fetchOverview(selectedMonth, true)}
+        onSuccess={() => fetchOverview(true)}
       />
     </div>
   );

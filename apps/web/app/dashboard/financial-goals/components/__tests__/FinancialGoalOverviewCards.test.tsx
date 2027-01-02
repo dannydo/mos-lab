@@ -90,6 +90,8 @@ describe('FinancialGoalOverviewCards', () => {
     render(<FinancialGoalOverviewCards overview={mockOverview} />);
 
     expect(screen.getByText(/Tổng Doanh Thu Tháng 11\/2026/i)).toBeDefined();
+    expect(screen.getByText('Doanh thu từ đầu tháng gồm Combo, khách lẻ và sản phẩm.')).toBeDefined();
+    expect(screen.getByText('Lũy kế').parentElement?.textContent).toContain('450.000.000đ');
     expect(screen.getByText('450.000.000đ')).toBeDefined();
     expect(screen.getByText(/\/ 850.000.000đ/i)).toBeDefined();
     expect(screen.getAllByText('52.9%').length).toBeGreaterThan(0);

@@ -161,16 +161,16 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
         <div className="relative z-10">
           {/* Header Row */}
           <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
-            <div className="flex items-center gap-2.5">
+            <div className="flex min-w-0 items-start gap-2.5">
               <div
-                className={`w-10 h-10 rounded-2xl flex items-center justify-center ${
+                className={`w-10 h-10 shrink-0 rounded-2xl flex items-center justify-center ${
                   isDark ? 'bg-amber-500/20 text-amber-400' : 'bg-amber-100 text-amber-700'
                 }`}
               >
                 <Trophy className="w-5 h-5" />
               </div>
               <div>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-x-2 gap-y-1">
                   <span
                     className={`text-xs uppercase font-mono font-bold tracking-wider ${
                       isDark ? 'text-amber-400' : 'text-amber-800'
@@ -193,12 +193,15 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
                   </span>
                 </div>
                 <h2
-                  className={`text-xl md:text-2xl font-black tracking-tight ${
+                  className={`text-xl md:text-2xl font-black tracking-tight tabular-nums ${
                     isDark ? 'text-white' : 'text-slate-900'
                   }`}
                 >
                   Tổng Doanh Thu Tháng {monthNumStr}/{yearStr}
                 </h2>
+                <p className="mt-1 text-sm text-[color:var(--mos-text-secondary)]">
+                  Doanh thu từ đầu tháng gồm Combo, khách lẻ và sản phẩm.
+                </p>
               </div>
             </div>
 
@@ -209,7 +212,8 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-center">
             {/* Left Column: Big Actual vs Target Numbers */}
             <div className="lg:col-span-5 space-y-2">
-              <div className="flex items-baseline gap-3">
+              <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
+                <span className="text-sm font-semibold text-[color:var(--mos-text-secondary)]">Lũy kế</span>
                 <span
                   className={`text-3xl md:text-4xl lg:text-5xl font-black tabular-nums tracking-tight ${
                     isDark
@@ -224,7 +228,7 @@ export const FinancialGoalOverviewCards: React.FC<FinancialGoalOverviewCardsProp
                   {formatCurrency(kpiMain.actual)}
                 </span>
                 <span
-                  className={`text-xs md:text-sm font-mono font-semibold ${
+                  className={`whitespace-nowrap text-xs md:text-sm font-mono font-semibold tabular-nums ${
                     isDark ? 'text-zinc-500' : 'text-slate-400'
                   }`}
                 >

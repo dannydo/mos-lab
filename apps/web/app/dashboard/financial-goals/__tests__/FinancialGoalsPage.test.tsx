@@ -1,6 +1,6 @@
 import React from 'react';
 import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { render, screen, fireEvent, waitFor } from '@testing-library/react';
+import { act, render, screen, fireEvent, waitFor } from '@testing-library/react';
 import { ConfigProvider } from 'antd';
 import FinancialGoalsPage from '../page';
 import { apiClient } from '../../../../lib/api-client';
@@ -131,7 +131,7 @@ describe('FinancialGoalsPage', () => {
     expect(screen.getByText('Bật')).toBeDefined();
 
     // Check gross actuals
-    expect(screen.getByText('149.119.720đ')).toBeDefined();
+    expect(await screen.findByText('149.119.720đ')).toBeDefined();
     expect(screen.getAllByText('Đã gồm 8% VAT').length).toBeGreaterThanOrEqual(1);
   });
 
@@ -145,10 +145,14 @@ describe('FinancialGoalsPage', () => {
       },
     };
 
+    let resolveVat!: (data: FinancialGoalsOverview) => void;
+    const pendingVat = new Promise<FinancialGoalsOverview>((resolve) => {
+      resolveVat = resolve;
+    });
     const getOverviewSpy = vi
       .spyOn(apiClient.financialGoals, 'getOverview')
       .mockResolvedValueOnce(mockOverview)
-      .mockResolvedValueOnce(mockOverviewWithoutVat);
+      .mockReturnValueOnce(pendingVat);
 
     render(<FinancialGoalsPage />);
 
@@ -167,6 +171,55 @@ describe('FinancialGoalsPage', () => {
       expect(localStorage.getItem('financial_goals_include_vat')).toBe('false');
       expect(mockReplace).toHaveBeenCalledWith(expect.stringContaining('vat=false'));
     });
+    expect(screen.queryByText('149.119.720đ')).toBeNull();
+    expect(screen.getByRole('status').textContent).toContain('Đang tải');
+    resolveVat(mockOverviewWithoutVat);
+    expect(await screen.findByText('138.073.815đ')).toBeDefined();
+  });
+
+  it('keeps the latest month when a previous request completes late', async () => {
+    let resolveNovember!: (data: FinancialGoalsOverview) => void;
+    const november = new Promise<FinancialGoalsOverview>((resolve) => {
+      resolveNovember = resolve;
+    });
+    vi.mocked(apiClient.financialGoals.getOverview)
+      .mockReturnValueOnce(november)
+      .mockResolvedValueOnce({
+        ...mockOverview,
+        month: '2026-12',
+        kpiMain: { ...mockOverview.kpiMain, actual: 659_483_126 },
+        kpiSub: {
+          combo: { ...mockOverview.kpiSub.combo, actual: 461_863_150 },
+          retail: { ...mockOverview.kpiSub.retail, actual: 191_508_863 },
+          product: { ...mockOverview.kpiSub.product, actual: 6_111_113 },
+        },
+      });
+
+    render(<FinancialGoalsPage />);
+    fireEvent.click(screen.getByRole('button', { name: 'Tháng tiếp theo' }));
+    await screen.findByText('659.483.126đ');
+    await act(async () => resolveNovember(mockOverview));
+    expect(screen.getByText('Tổng Doanh Thu Tháng 12/2026')).toBeDefined();
+    for (const amount of ['659.483.126đ', '461.863.150đ', '191.508.863đ', '6.111.113đ']) {
+      expect(screen.getByText(amount)).toBeDefined();
+    }
+    expect(screen.queryByText('149.119.720đ')).toBeNull();
+  });
+
+  it('hides the previous month on network failure and retries the selected month', async () => {
+    vi.mocked(apiClient.financialGoals.getOverview)
+      .mockResolvedValueOnce(mockOverview)
+      .mockRejectedValueOnce(new Error('Network Error'))
+      .mockResolvedValueOnce({ ...mockOverview, month: '2026-10' });
+
+    render(<FinancialGoalsPage />);
+    await screen.findByText('149.119.720đ');
+    fireEvent.click(screen.getByRole('button', { name: 'Tháng trước' }));
+    expect((await screen.findByRole('alert')).textContent).toContain('kiểm tra kết nối');
+    expect(screen.queryByText('149.119.720đ')).toBeNull();
+    fireEvent.click(screen.getByRole('button', { name: 'Thử lại' }));
+    expect(await screen.findByText('Tổng Doanh Thu Tháng 10/2026')).toBeDefined();
+    expect(apiClient.financialGoals.getOverview).toHaveBeenLastCalledWith('2026-10', true);
   });
 
   it('opens and closes FinancialGoalConfigModal when clicking the close icon', async () => {
@@ -177,7 +230,7 @@ describe('FinancialGoalsPage', () => {
     );
 
     await waitFor(() => {
-      expect(screen.getByRole('button', { name: /cài đặt kpi/i })).toBeDefined();
+      expect(screen.getByRole('button', { name: /cài đặt kpi/i }).hasAttribute('disabled')).toBe(false);
     });
 
     fireEvent.click(screen.getByRole('button', { name: /cài đặt kpi/i }));
