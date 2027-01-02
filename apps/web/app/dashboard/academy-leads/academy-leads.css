@@ -303,6 +303,22 @@
   color: var(--ant-color-primary);
 }
 
+[data-seasonal-accent='tet-2027'] .academy-summary-metrics > * {
+  --mos-accent-text: var(--mos-seasonal-accent);
+  --mos-accent-soft: var(--mos-seasonal-ambient-start);
+  box-shadow: inset 0 3px var(--accent-primary);
+}
+
+[data-seasonal-accent='tet-2027'] .academy-summary-metrics > :nth-child(even) {
+  --mos-accent-soft: var(--mos-seasonal-ambient-end);
+  box-shadow: inset 0 3px var(--accent-secondary);
+}
+
+[data-seasonal-accent='tet-2027'] .academy-campaign-summary .ant-card-head {
+  background-image: linear-gradient(100deg, var(--mos-seasonal-ambient-start), var(--mos-seasonal-ambient-end));
+  border-bottom-color: var(--mos-seasonal-border);
+}
+
 @media (max-width: 767px) {
   .academy-campaign-form-steps .ant-steps-item-description {
     display: none;

@@ -1,10 +1,13 @@
 'use client';
 
-import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
+import { createContext, useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react';
 import { usePathname } from 'next/navigation';
 import type { SeasonalAccentPreset } from '@mos-lab/shared';
 import { apiClient } from '../lib/api-client';
 import { useTheme } from './ThemeContext';
+
+// Portals such as the mobile navigation drawer live outside the dashboard DOM.
+export const SeasonalAccentStyleContext = createContext<CSSProperties | undefined>(undefined);
 
 export function SeasonalAccentProvider({ children }: { children: ReactNode }) {
   const pathname = usePathname();
@@ -29,7 +32,11 @@ export function SeasonalAccentProvider({ children }: { children: ReactNode }) {
   const style = useMemo(() => {
     if (!preset) return undefined;
     const tokens = preset.modes[themeMode];
+    const { decoration } = preset;
     return {
+      '--accent-primary': decoration?.primary,
+      '--accent-secondary': decoration?.secondary,
+      '--mos-seasonal-decoration': decoration && `url("${decoration.image}")`,
       '--mos-seasonal-accent': tokens.accent,
       '--mos-seasonal-accent-contrast': tokens.accentContrast,
       '--mos-seasonal-ambient-start': tokens.ambientStart,
@@ -41,8 +48,10 @@ export function SeasonalAccentProvider({ children }: { children: ReactNode }) {
   }, [preset, themeMode]);
 
   return (
-    <div style={{ display: 'contents', ...style }} data-seasonal-accent={preset?.key || undefined}>
-      {children}
-    </div>
+    <SeasonalAccentStyleContext.Provider value={style}>
+      <div style={{ display: 'contents', ...style }} data-seasonal-accent={preset?.key || undefined}>
+        {children}
+      </div>
+    </SeasonalAccentStyleContext.Provider>
   );
 }

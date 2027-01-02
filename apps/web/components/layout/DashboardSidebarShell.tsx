@@ -7,6 +7,7 @@ import { X } from 'lucide-react';
 import { HeaderIconButton } from '../ui/HeaderIconButton';
 import dayjs from 'dayjs';
 import type { SafeAny } from '@mos-lab/shared';
+import { SeasonalAccentStyleContext } from '../../context/SeasonalAccentContext';
 import SidebarNav from './SidebarNav';
 
 const { Sider } = Layout;
@@ -45,6 +46,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
   onOpenChat,
 }) => {
   const { token } = theme.useToken();
+  const seasonalStyle = React.useContext(SeasonalAccentStyleContext);
 
   const renderSidebarContent = (navCollapsed: boolean) => (
     <>
@@ -119,6 +121,7 @@ export const DashboardSidebarShell: React.FC<DashboardSidebarShellProps> = ({
       {isMobileTier ? (
         <Drawer
           className="dashboard-mobile-nav"
+          rootStyle={seasonalStyle}
           closable={false}
           open={isMobileNavigationOpen}
           onClose={onCloseMobileNavigation}

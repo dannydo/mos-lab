@@ -275,7 +275,7 @@ export default function DashboardLayout({ children }: { children: React.ReactNod
                 isWarRoom ? ' dashboard-content--war-room' : ''
               }`}
               style={{
-                background: isWarRoom ? 'transparent' : token.colorBgContainer,
+                backgroundColor: isWarRoom ? 'transparent' : token.colorBgContainer,
                 color: token.colorText,
               }}
             >
