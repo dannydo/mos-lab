@@ -26,7 +26,7 @@ export function CampaignDetailSummarySection({
   return (
     <>
       <MetricGrid
-        className={styles.metricGrid}
+        className={`${styles.metricGrid} academy-summary-metrics`}
         columns={4}
         items={[
           {
@@ -65,6 +65,7 @@ export function CampaignDetailSummarySection({
       />
 
       <DataSection
+        className="academy-campaign-summary"
         title="Thiết lập chiến dịch"
         extra={
           canConfigure ? (

@@ -51,7 +51,7 @@ export function StudentMetricStrip({ summary }: { summary: AcademyStudentSummary
   ];
 
   return (
-    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
+    <div className="academy-summary-metrics grid grid-cols-2 lg:grid-cols-4 gap-2.5 mb-3">
       {cards.map((card) => (
         <div
           key={card.key}

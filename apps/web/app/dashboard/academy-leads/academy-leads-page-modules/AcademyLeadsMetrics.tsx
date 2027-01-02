@@ -11,6 +11,7 @@ export interface AcademyLeadsMetricsProps {
 export function AcademyLeadsMetrics({ summary }: AcademyLeadsMetricsProps) {
   return (
     <MetricGrid
+      className="academy-summary-metrics"
       columns={4}
       items={[
         {

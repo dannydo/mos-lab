@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="192" height="56" viewBox="0 0 192 56" fill="none">
+  <defs>
+    <radialGradient id="silk" cx=".4" cy=".35" r=".7">
+      <stop stop-color="#ff6941"/>
+      <stop offset=".55" stop-color="#e60000"/>
+      <stop offset="1" stop-color="#930017"/>
+    </radialGradient>
+    <g id="mai">
+      <path id="petal" d="M0 0C-10-6-4-14 0-11C4-14 10-6 0 0" fill="#ffd700" stroke="#e29300" stroke-width=".8"/>
+      <use href="#petal" transform="rotate(72)"/>
+      <use href="#petal" transform="rotate(144)"/>
+      <use href="#petal" transform="rotate(216)"/>
+      <use href="#petal" transform="rotate(288)"/>
+      <circle r="3.5" fill="#ff8900"/>
+      <circle r="1.7" fill="#be3013"/>
+    </g>
+    <g id="sprig">
+      <path d="M4 40Q31 40 51 22L72 14M29 34L35 20M46 26L63 30" stroke="#b67422" stroke-width="1.7" stroke-linecap="round"/>
+      <path d="M28 34Q15 35 13 25Q24 25 28 34M43 28Q49 18 42 11Q37 20 43 28M53 27Q59 37 71 35Q62 27 53 27" fill="#e3a124"/>
+      <circle cx="72" cy="14" r="3" fill="#ea4030"/>
+      <use href="#mai" transform="translate(32 21) rotate(-16) scale(.62)"/>
+      <use href="#mai" transform="translate(53 23) rotate(15)"/>
+      <use href="#mai" transform="translate(22 38) scale(.55)"/>
+      <path d="M70 38L72 42L76 43L72 44L70 48L69 44L65 43L69 42Z" fill="#f4ae00"/>
+    </g>
+  </defs>
+  <use href="#sprig"/>
+  <use href="#sprig" transform="translate(192 0) scale(-1 1)"/>
+  <path d="M96 0V10M96 36V49" stroke="#bd3219" stroke-width="2"/>
+  <path d="M96 44L92 54H100Z" fill="#e60000"/>
+  <circle cx="96" cy="44" r="2.5" fill="#ffbd13"/>
+  <ellipse cx="96" cy="23" rx="18" ry="14" fill="url(#silk)" stroke="#e39515"/>
+  <g stroke="#ffd700">
+    <ellipse cx="96" cy="23" rx="12" ry="14"/>
+    <ellipse cx="96" cy="23" rx="5" ry="14"/>
+  </g>
+  <g fill="#ffcb21" stroke="#bf6514">
+    <rect x="88" y="7" width="16" height="4" rx="1.5"/>
+    <rect x="88" y="35" width="16" height="4" rx="1.5"/>
+  </g>
+</svg>

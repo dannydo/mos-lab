@@ -40,6 +40,11 @@ export interface SeasonalAccentPreset {
   label: string;
   description: string;
   supportedModes: Array<'light' | 'dark'>;
+  decoration?: {
+    primary: string;
+    secondary: string;
+    image: string;
+  };
   modes: {
     light: SeasonalAccentModeTokens;
     dark: SeasonalAccentModeTokens;
@@ -60,6 +65,12 @@ export const MARKETING_EXPERIENCE_MANIFESTS: readonly MarketingExperienceManifes
     },
   },
 ] as const;
+
+const tetDecoration = {
+  primary: '#e60000',
+  secondary: '#ffd700',
+  image: '/seasonal/tet-2027.svg',
+};
 
 export const SEASONAL_ACCENT_PRESETS: readonly SeasonalAccentPreset[] = [
   {
@@ -85,6 +96,33 @@ export const SEASONAL_ACCENT_PRESETS: readonly SeasonalAccentPreset[] = [
         headerGradient: 'linear-gradient(90deg, rgba(127, 29, 29, 0.28), rgba(113, 63, 18, 0.12))',
         sidebarGradient: 'linear-gradient(180deg, rgba(127, 29, 29, 0.24), transparent 46%)',
         border: 'rgba(250, 204, 21, 0.22)',
+      },
+    },
+  },
+  {
+    key: 'tet-2027',
+    label: 'Tết 2027',
+    description: 'Đón xuân Đinh Mùi với đèn lồng đỏ và hoa mai vàng trên thanh điều hướng.',
+    supportedModes: ['light', 'dark'],
+    decoration: tetDecoration,
+    modes: {
+      light: {
+        accent: tetDecoration.primary,
+        accentContrast: '#ffffff',
+        ambientStart: 'rgba(230, 0, 0, 0.055)',
+        ambientEnd: 'rgba(255, 215, 0, 0.11)',
+        headerGradient: 'linear-gradient(105deg, rgba(230, 0, 0, 0.14), rgba(255, 215, 0, 0.16), rgba(230, 0, 0, 0.09))',
+        sidebarGradient: 'linear-gradient(165deg, rgba(230, 0, 0, 0.12), transparent 48%, rgba(255, 215, 0, 0.12))',
+        border: 'rgba(192, 40, 0, 0.26)',
+      },
+      dark: {
+        accent: tetDecoration.secondary,
+        accentContrast: '#490909',
+        ambientStart: 'rgba(230, 0, 0, 0.11)',
+        ambientEnd: 'rgba(255, 215, 0, 0.055)',
+        headerGradient: 'linear-gradient(105deg, rgba(175, 0, 0, 0.36), rgba(120, 35, 0, 0.24), rgba(175, 0, 0, 0.28))',
+        sidebarGradient: 'linear-gradient(165deg, rgba(175, 0, 0, 0.28), transparent 48%, rgba(255, 215, 0, 0.08))',
+        border: 'rgba(255, 215, 0, 0.32)',
       },
     },
   },
